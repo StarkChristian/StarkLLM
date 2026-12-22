@@ -6,7 +6,6 @@ from app.db import models
 from pydantic import BaseModel
 from app.api.auth import get_current_user
 from typing import Optional
-import os
 
 router = APIRouter()
 
@@ -93,7 +92,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     from app.core.protection import ProtectionLocked
     name, later = f"user_{user_id}_workspace_{ws.id}", False
     try:
-        retry_locked(lambda: rag_service.vector_client().delete_collection(name))
+        retry_locked(lambda: rag_service.delete_collection(name))
     except ProtectionLocked:
         raise                                           # 423: unlock first, nothing was deleted
     except Exception as e:
@@ -104,13 +103,11 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
             log.error(f"The search index of workspace {ws.id} could not be deleted, it is done at the next start: {e}")
             index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, name)
             later = True
-    for d in db.query(models.Document).filter(models.Document.workspace_id == ws.id).all():
+    from app.services import trash
+    for d in (db.query(models.Document).filter(models.Document.workspace_id == ws.id)
+              .execution_options(**models.WITH_TRASH).all()):   # what is in the trash goes too
         try:
-            if d.filepath:
-                from app.services import summaries
-                summaries.remove(d.filepath)
-            if d.filepath and os.path.exists(d.filepath):
-                os.remove(d.filepath)
+            trash.remove_files(d.filepath)
         except Exception as e:
             log.warning(f"Could not remove {d.filepath}: {e}")
         db.delete(d)
@@ -122,7 +119,8 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         from app.services.watch_service import watcher
         for folder_id in watched:
             watcher.forget_folder(folder_id)
-    chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id).all()]
+    chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id)
+                .execution_options(**models.WITH_TRASH).all()]
     if chat_ids:
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.SideQuestion).filter(models.SideQuestion.chat_id.in_(chat_ids)).delete(synchronize_session=False)
@@ -133,6 +131,8 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         log.warning(f"Could not clear memories of workspace {ws.id}, it is done at the next start: {e}")
         memory_service.clear_memories_later(ws.id)
         later = True
+    from app.services import chat_recall
+    chat_recall.clear(ws.id)        # the vectors of its earlier chats (their text was in the chats deleted above)
     return later
 
 class WorkspaceKBUpdate(BaseModel):

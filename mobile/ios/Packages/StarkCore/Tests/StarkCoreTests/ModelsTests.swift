@@ -28,6 +28,9 @@ struct ModelsTests {
         #expect(pair.deviceID == "d1" && pair.token == "t" && pair.pcName == "GEEKOM" && pair.level == "work")
         let hello = try decode(Hello.self, #"{"pc_name":"GEEKOM","signed_in":true,"level":"manage","via":"relay"}"#)
         #expect(hello.signedIn && hello.level == "manage" && hello.route == .relay)
+        // no PC up to 2.8.3 sends features: no web search for a phone
+        #expect(!hello.searchesWeb)
+        #expect(try decode(Hello.self, #"{"features":["something","web_search"]}"#).searchesWeb)
         // an older PC sends no level: "work"
         #expect(try decode(Hello.self, "{}").level == "work")
     }
@@ -39,6 +42,11 @@ struct ModelsTests {
         #expect(pair == #"{"code":"C","name":"iPhone"}"#)
         let chat = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo")), as: UTF8.self)
         #expect(chat == #"{"message":"Hallo","stream":true,"use_knowledge_base":false,"workspace_id":3}"#)
+        let named = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", requestID: "A-1")), as: UTF8.self)
+        #expect(named.contains(#""request_id":"A-1""#) && !chat.contains("request_id"))
+        #expect(String(decoding: try enc.encode(StopRequest(requestID: "A-1")), as: UTF8.self) == #"{"request_id":"A-1"}"#)
+        let web = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", useWebSearch: true)), as: UTF8.self)
+        #expect(web.contains(#""use_web_search":true"#))
     }
 
     @Test func homeAndDeadlinesWithDefaults() throws {
@@ -62,6 +70,14 @@ struct ModelsTests {
         #expect(p(403, #"{"error":"pair-at-home"}"#) == .pairAtHome)
         #expect(p(401, "Unauthorized") == .notSignedIn)
         #expect(p(500, "boom") == .server)
+        #expect(p(503, #"{"error":"engine-not-ready"}"#) == .notReady && p(429, #"{"error":"try-later"}"#) == .notReady)
+        // the engine may have had the request when it broke
+        #expect(p(502, #"{"error":"engine-not-reached"}"#) == .server)
+        for waits in [Problem.unreachable, .unreachableAway, .pcOffline, .notReady, .notSignedIn, .wrongPC, .awayOff] {
+            #expect(APIError(waits).staysWaiting && !APIError(waits, sent: true).staysWaiting)
+        }
+        for ends in [Problem.notAllowed, .server, .noAnswer, .unpaired] { #expect(!APIError(ends).staysWaiting) }
+        #expect(!APIError(.notSignedIn).keepsForLater && !APIError(.wrongPC).keepsForLater)
         #expect(!Problem.wrongPC.removesPairing)
         #expect(Problem.refusesWay(status: 403, body: Data(#"{"error":"direct-off"}"#.utf8)))
         #expect(!Problem.refusesWay(status: 403, body: Data(#"{"error":"not-allowed"}"#.utf8)))

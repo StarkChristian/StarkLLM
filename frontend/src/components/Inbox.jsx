@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine } from 'lucide-react';
+import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
-import { replyActionFor, replyModalKey } from '../utils/replyLetter';
+import { dueAmounts, replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
 import Deadlines from './Deadlines';
@@ -14,10 +14,12 @@ import { serverDate, localDay } from '../utils/time';
 import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
 import { accountLabel } from '../utils/accounts';
+import PictureNote from './PictureNote';
 import AmbiguousDate, { ChosenDate } from './AmbiguousDate';
 import { LucyHelper } from './Lucy';
 import styles from './Inbox.module.css';
 import { tabKeys } from '../utils/menuKeys';
+import { moveToTrash, useTrashChanged } from '../utils/trash';
 
 // The document inbox (docs/document-inbox-design.md, B4): what StarkLLM read in each new letter, to check and mark
 // done, and the letters grouped into cases by sender. Every fact links to the page it was read from. StarkLLM only
@@ -72,7 +74,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       const wanted = sessionStorage.getItem('starkllm_inbox_tab');
       sessionStorage.removeItem('starkllm_inbox_tab');
       return wanted === 'deadlines' ? 'deadlines' : 'new';
-    } catch (_) { return 'new'; }
+    } catch { return 'new'; }
   });
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null); // { key, title }
@@ -88,7 +90,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       setData(body);
       setError(false);
       if (onCountChange) onCountChange(body.new_count);
-    } catch (_) {
+    } catch {
       setError(true);
     }
   };
@@ -98,6 +100,8 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
     const timer = setInterval(load, 20000);  // new uploads show up without a reload
     return () => clearInterval(timer);
   }, [token]);
+
+  useTrashChanged(load); // a letter went into the trash or came back
 
   const save = async (doc, change) => {
     await fetch(`/api/v1/dashboard/inbox/${doc.scope}/${doc.id}`, {
@@ -156,7 +160,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
     const f = doc.facts || {};
     const key = `${doc.scope}-${doc.id}`;
     const isEditing = editing?.key === key;
-    const due = (f.amounts || []).filter((a) => !a.role).slice(0, 3);
+    const due = dueAmounts(f);
     const datesShown = (f.dates || []).filter((d) => d.value >= data.today || (d.ambiguous && Object.values(d.readings).some((v) => v >= data.today))).sort((a, b) => a.value.localeCompare(b.value)).slice(0, 3);
     return (
       <li key={key} className={`${styles.doc} ${doc.status === 'done' ? styles.docDone : ''}`}>
@@ -204,6 +208,11 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                 <Pencil size={15} />
               </button>
             )}
+            {!isEditing && doc.can_delete && (
+              <button className={styles.iconBtn} title={t('Move to the trash')} onClick={() => moveToTrash({ kind: 'document', id: doc.id, name: doc.filename, workspaceId: doc.workspace_id })}>
+                <Trash2 size={15} aria-hidden="true" />
+              </button>
+            )}
             {doc.status === 'new' ? (
               <button className={styles.doneBtn} onClick={() => save(doc, { status: 'done' })}>
                 <Check size={15} /> {t('Done')}
@@ -219,12 +228,15 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         <div className={styles.badges}>
           {doc.suspicious && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('Possible scam: do not pay before you checked it with the sender')}</span>}
           {doc.ai_note && !doc.suspicious && <span className={styles.badgeCaution}><ShieldAlert size={13} /> {t('Check before paying: the letter contains a note to AI assistants or hidden text')}</span>}
+          {doc.read_by_model && <span className={styles.badgeCaution}><ScanText size={13} /> {t('Read by the AI model, please check')}</span>}
           {doc.replaced && <span className={styles.badgeMuted}>{t('Replaced by a newer letter')}</span>}
           {doc.duplicate_of && <span className={styles.badgeMuted}><Copy size={12} /> {t('Same letter as {file}', { file: isolate(doc.duplicate_of.filename) })}</span>}
         </div>
         {replyActionFor(doc) === 'scam' && (
           <p className={styles.scamNote}>{t('No reply letter: this letter shows signs of a scam. Contact the sender only through an address or phone number you already know.')}</p>
         )}
+
+        <PictureNote doc={doc} token={token} onOpenSettings={onViewChange ? () => onViewChange('settings') : null} />
 
         <dl className={styles.facts}>
           {f.type && (<><dt>{t('Kind')}</dt><dd>{factLink(doc, f.type, TYPE_LABEL[f.type.value] || f.type.value)}</dd></>)}
@@ -364,7 +376,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           onClose={() => setReplying(null)}
           onOpenSource={(fact) => open(replying, fact)}
           onOpenSettings={onViewChange ? () => {
-            try { sessionStorage.setItem('starkllm_settings_section', 'letters'); } catch (_) { /* private mode */ }
+            try { sessionStorage.setItem('starkllm_settings_section', 'letters'); } catch { /* private mode */ }
             setReplying(null);
             onViewChange('settings');
           } : null}

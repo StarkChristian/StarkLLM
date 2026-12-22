@@ -5,7 +5,7 @@ by all accounts of this installation)."""
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
 from app.api.system import admin_only, is_admin
@@ -24,6 +24,10 @@ require_admin = admin_only(ADMIN_ONLY)
 
 class LanguagesRequest(BaseModel):
     languages: list[str]
+
+
+class AppLanguageRequest(BaseModel):
+    language: str = Field(max_length=10)
 
 
 def _overview(can_manage: bool = True) -> dict:
@@ -66,16 +70,29 @@ def set_languages(req: LanguagesRequest, current_user: models.User = Depends(req
     return _overview()
 
 
+@router.put("/app-language")
+def set_app_language(req: AppLanguageRequest, current_user: models.User = Depends(require_admin)):
+    """The app tells its language: until the user chooses, photos are read in it too, beside English and German."""
+    if ocr_languages.follow_app(req.language):
+        ocr_service.reset()
+    return {"wanted": ocr_service.wanted}
+
+
 @router.post("/languages/{code}/install")
 def install_language(code: str, current_user: models.User = Depends(require_admin)):
     if not ocr_languages.valid_code(code):
         raise HTTPException(status_code=404, detail="This language is not offered.")
     if not ocr_service.available:
         raise HTTPException(status_code=409, detail="Text recognition (Tesseract) is not available on this installation.")
+    if code in set(ocr_service.status().get("installed", [])):
+        return _overview()  # it came with StarkLLM (or is here already): nothing to download
+    offline = HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy and permissions to download the language.")
     if netguard.is_offline():
-        raise HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy & network to download the language.")
+        raise offline
     try:
         ocr_languages.install(code)
+    except netguard.OfflineBlocked:   # the switch closed during the download: nothing of it was kept
+        raise offline
     except Exception as e:
         logger.warning(f"OCR: language pack {code} could not be downloaded: {e}")
         raise HTTPException(status_code=502, detail=f"The language pack could not be downloaded ({e}). Check the internet connection and try again.")

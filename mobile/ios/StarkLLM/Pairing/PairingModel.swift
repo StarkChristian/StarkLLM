@@ -48,6 +48,10 @@ final class PairingModel {
         self.deviceName = deviceName
     }
 
+    /// the PC is being asked: the screen stays until it answered, or a pairing it made would be lost
+    var isPairing: Bool { if case .pairing = state { true } else { false } }
+    var isPaired: Bool { if case .paired = state { true } else { false } }
+
     /// a text the camera or a picture gave: any QR code may be seen, only a StarkLLM pairing code is taken
     func scanned(_ text: String) {
         guard case .idle = state else { return }
@@ -81,22 +85,6 @@ final class PairingModel {
         }
     }
 
-    /// what the screens say about a problem (the Android app's texts)
-    static func text(for problem: Problem) -> String {
-        switch problem {
-        case .unreachable: String(localized: "error_unreachable_ios")
-        case .unreachableAway: String(localized: "error_unreachable_away_ios")
-        case .wrongPC: String(localized: "error_wrong_pc")
-        case .codeClosed: String(localized: "error_code_closed")
-        case .wrongCode: String(localized: "error_wrong_code")
-        case .tooManyDevices: String(localized: "error_too_many_ios")
-        case .unpaired: String(localized: "error_unpaired_ios")
-        case .pcOffline: String(localized: "error_pc_offline_ios")
-        case .notSignedIn: String(localized: "several_accounts_ios")
-        case .notAllowed: String(localized: "error_not_allowed_ios")
-        case .awayOff: String(localized: "error_away_off_ios")
-        case .pairAtHome: String(localized: "error_pair_at_home_ios")
-        case .server: String(localized: "error_server")
-        }
-    }
+    /// what the screens say about a problem
+    static func text(for problem: Problem) -> String { problem.text }
 }

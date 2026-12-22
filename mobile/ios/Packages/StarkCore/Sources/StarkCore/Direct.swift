@@ -24,7 +24,7 @@ public enum Direct {
         return head + Array(mac)
     }
 
-    static func randomBytes(_ n: Int) -> [UInt8] {
+    public static func randomBytes(_ n: Int) -> [UInt8] {
         var g = SystemRandomNumberGenerator()
         return (0..<n).map { _ in UInt8.random(in: .min ... .max, using: &g) }
     }
@@ -89,9 +89,11 @@ public struct DirectOffer: Codable, Equatable, Sendable {
     public var ipv6: Bool
     /// a port on the PC's home router, when the user turned it on there
     public var mapped: DirectAddress?
+    /// the PC offers IPv4 through NAT over UDP (it has a STUN server): the phone may try the UDP way
+    public var udp: Bool
 
     enum CodingKeys: String, CodingKey {
-        case keyID = "key_id", key, expiresIn = "expires_in", ipv6, mapped
+        case keyID = "key_id", key, expiresIn = "expires_in", ipv6, mapped, udp
     }
 
     public init(from decoder: Decoder) throws {
@@ -101,12 +103,18 @@ public struct DirectOffer: Codable, Equatable, Sendable {
         expiresIn = try c.decodeIfPresent(Int.self, forKey: .expiresIn) ?? 900
         ipv6 = try c.decodeIfPresent(Bool.self, forKey: .ipv6) ?? false
         mapped = try c.decodeIfPresent(DirectAddress.self, forKey: .mapped)
+        udp = try c.decodeIfPresent(Bool.self, forKey: .udp) ?? false
     }
 }
 
 public struct DirectAddress: Codable, Equatable, Sendable {
     public var host: String
     public var port: Int
+
+    public init(host: String, port: Int) {
+        self.host = host
+        self.port = port
+    }
 }
 
 /// `POST /phone/v1/direct/punch`: this phone's IPv6 address and the port it bound

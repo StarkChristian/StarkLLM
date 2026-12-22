@@ -30,6 +30,11 @@ object StarkIcons {
             "M16,16h1.5v1.5H16V16z M17.5,14.5H19V16h-1.5V14.5z M17.5,17.5H19V19h-1.5V17.5z M22,7h-2V4h-3V2h5V7z M22,22v-5h-2v3h-3v2H22z " +
             "M2,22h5v-2H4v-3H2V22z M2,2v5h2V4h3V2H2z"
     )
+    /** lines of text in the corners of a picture: figures that were read from a photo */
+    val PictureText = icon(
+        "PictureText",
+        "M3,3h5v2H5v3H3V3z M16,3h5v5h-2V5h-3V3z M3,16h2v3h3v2H3V16z M19,16h2v5h-5v-2h3V16z M7,7.5h8v1.8H7V7.5z M7,11.1h10v1.8H7V11.1z M7,14.7h6v1.8H7V14.7z"
+    )
     val Stop = icon("Stop", "M6,6h12v12H6z")
     val Schedule = icon(
         "Schedule",

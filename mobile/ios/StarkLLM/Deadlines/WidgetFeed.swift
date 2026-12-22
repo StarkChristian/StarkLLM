@@ -14,7 +14,7 @@ final class WidgetFeed {
     }
 
     /// the deadlines were read, or one was marked as done
-    func update(_ deadlines: [Deadline], locked: Bool) { save(WidgetData(deadlines, locked: locked)) }
+    func update(_ deadlines: [Deadline], locked: Bool, now: Date = Date()) { save(WidgetData(deadlines, locked: locked, now: now)) }
 
     /// The app lock was switched. On: what the widget shows goes at once, also when the PC cannot be reached. Off: the
     /// deadlines come back with the next `update`.

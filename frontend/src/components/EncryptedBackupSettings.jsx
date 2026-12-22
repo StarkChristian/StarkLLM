@@ -3,6 +3,8 @@ import { Archive, CheckCircle, AlertTriangle, Loader, Download, Upload, ShieldCh
 import styles from './Settings.module.css';
 import { engineText } from '../utils/engineTexts';
 import { takeRestoredKey } from '../utils/restoredKey';
+import { sessionAfterRestore } from '../utils/renewSession';
+import { saveBackup } from '../utils/saveBackup';
 import { t } from '../i18n';
 
 // Settings > Backup (B7). One encrypted file, tested right after it is made: the engine restores it into a temporary folder
@@ -12,7 +14,7 @@ const bridge = () => (typeof window !== 'undefined' && window.starkllmDesktop &&
 
 const card = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHeight: 1.5, whiteSpace: 'pre-wrap', display: 'flex', gap: 8,
-  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? '#22c55e' : '#ef4444',
+  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? 'var(--success)' : 'var(--danger-text)',
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 // The engine sends a stable code with every refusal; the text shown is translated here.
@@ -24,6 +26,9 @@ const MESSAGES = {
   mismatch: t('The backup did not pass the restore test: what is inside does not match what was saved. Nothing was restored.'),
   newer_version: t('This backup was made by a newer version of StarkLLM. Update StarkLLM first.'),
   busy: t('Documents are still being processed. Make the backup when they are finished.'),
+  index_busy: t('The search index is in use right now, so no backup was made. Please try again in a moment.'),
+  index_not_whole: t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'),
+  index_left_out: t('The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection first.'),
   locked_files: t('The data files are in use. Close StarkLLM completely and open it again to finish the restore.'),
   migration: t('The backup could not be brought to this version. Nothing was changed.'),
@@ -50,6 +55,7 @@ function Report({ report }) {
         <strong>{t('Restore test passed.')}</strong>{' '}
         {t('The backup was restored into a temporary folder and compared with your data: {documents} documents, {rows} database rows in {tables} tables, {collections} search collections. Your real data was not touched.', {
           documents: report.documents, rows: report.rows, tables: report.tables, collections: report.collections })}
+        {report.index_left_out && <div>{MESSAGES.index_left_out}</div>}
         {report.protected && <div>{t('Your documents stay locked inside the backup.')}</div>}
       </div>
     </div>
@@ -62,6 +68,7 @@ export default function EncryptedBackupSettings({ token }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [made, setMade] = useState(null);          // { id, filename, report }
+  const [saved, setSaved] = useState('');           // the name of the file that was just saved
   const [verifyReport, setVerifyReport] = useState(null);
   const [restoreInfo, setRestoreInfo] = useState(null);
   const [undo, setUndo] = useState(false);
@@ -91,32 +98,15 @@ export default function EncryptedBackupSettings({ token }) {
 
   const create = () => run('create', async () => {
     if (pass !== pass2) throw new Error(t('The two passphrases are not the same.'));
-    setMade(null);
+    setMade(null); setSaved('');
     setMade(await request(token, '/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passphrase: pass }) }));
   });
 
-  // Choose where to save (a folder, a USB drive, a NAS) when the browser can; else the normal download.
+  // The app asks where (a folder, a USB drive, a NAS) and writes the file itself; a browser does both, or downloads it.
   const save = () => run('save', async () => {
-    let handle = null;
-    if (window.showSaveFilePicker) {
-      try { handle = await window.showSaveFilePicker({ suggestedName: made.filename, types: [{ description: 'StarkLLM backup', accept: { 'application/octet-stream': ['.starkbackup'] } }] }); }
-      catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const res = await fetch(`/api/v1/system/backup/download/${made.id}?filename=${encodeURIComponent(made.filename)}`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error(t('The backup is no longer here. Make a new one.'));
-    const blob = await res.blob();
-    if (handle) {
-      const w = await handle.createWritable();
-      await w.write(blob);
-      await w.close();
-    } else {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = made.filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-    setMade(null); setPass(''); setPass2('');
+    const name = await saveBackup(made, token, { t });
+    if (!name) return;                              // the window was closed: the backup can still be saved
+    setSaved(name); setMade(null); setPass(''); setPass2('');
   });
 
   const verify = () => run('verify', async () => {
@@ -136,11 +126,12 @@ export default function EncryptedBackupSettings({ token }) {
     const r = await request(token, '/restore', { method: 'POST', body: form }).finally(() => { restoring.current = false; });
     asked.current = true;                                       // the key of this restore is in the answer
     let recovery = null;
+    const session = r.restored ? await sessionAfterRestore(token) : token;
     if (r.data_key && bridge()) {                               // the backup was locked: its key becomes this PC's key
       const stored = await bridge().storeKey(r.data_key);
       if (stored.error) { asked.current = false; throw new Error(stored.message); }
       recovery = stored.recoveryKey;
-      await request(token, '/key-stored', { method: 'POST' }).catch(() => {}); // it is on this PC; a busy engine forgets it later
+      await request(session, '/key-stored', { method: 'POST' }).catch(() => {}); // it is on this PC; a busy engine forgets it later
       if (r.restored) await bridge().unlock();
     }
     setRestoreInfo({ ...r, recovery });
@@ -175,6 +166,7 @@ export default function EncryptedBackupSettings({ token }) {
             <button className="btn-primary" disabled={busy === 'save'} onClick={save} style={{ width: 'fit-content' }}>{t('Save the backup file…')}</button>
           </>
         )}
+        {saved && <div style={note(true)} role="status"><CheckCircle size={18} style={{ flexShrink: 0 }} /><span>{t('Saved')}: <bdi dir="auto">{saved}</bdi></span></div>}
       </div>
 
       <div style={card}>
@@ -189,7 +181,7 @@ export default function EncryptedBackupSettings({ token }) {
       </div>
 
       <div style={{ ...card, border: '1px solid rgba(239,68,68,0.25)', background: 'rgba(239,68,68,0.05)' }}>
-        <h4 style={{ margin: 0, color: '#ef4444' }}><Upload size={16} /> {t('Restore from a backup')}</h4>
+        <h4 style={{ margin: 0, color: 'var(--danger-text)' }}><Upload size={16} /> {t('Restore from a backup')}</h4>
         <div className={styles.hint}>{t('The file is tested first. A file that is damaged, changed, or opened with the wrong passphrase is refused and nothing changes.')}</div>
         <input type="file" ref={restoreFile} accept=".starkbackup" aria-label={t('Restore from a backup')} />
         <input type="password" placeholder={t('Passphrase')} aria-label={t('Passphrase')} value={restorePass} onChange={(e) => setRestorePass(e.target.value)} />

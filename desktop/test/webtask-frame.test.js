@@ -110,6 +110,8 @@ class Win extends EventEmitter {
   isVisible() { return true; }
   isMinimized() { return Boolean(this.mini); }
   show() {}
+  showInactive() {}
+  moveTop() {}
   focus() {}
   setTitle() {}
   close() { this.gone = true; this.emit('closed'); }
@@ -117,7 +119,7 @@ class Win extends EventEmitter {
 const barIpc = Object.assign(new EventEmitter(), { handle() {} });
 const electron = {
   app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, on() {}, getLocale: () => 'en' },
-  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc,
+  BrowserWindow: Win, nativeTheme: new EventEmitter(), WebContentsView: View, ipcMain: barIpc,
   session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, on() {}, webRequest: new Proxy({}, { get: () => () => {} }) }), defaultSession: {} },
   dialog: {}, Notification: class { static isSupported() { return false; } }, shell: {}, Menu: {}, clipboard: {}, net: {}, safeStorage: { isEncryptionAvailable: () => false },
 };
@@ -130,7 +132,7 @@ require('../netguard').initShared(userData);
 const steps = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, opts) => {
-  if (/\/api\/show$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
+  if (/\/api\/(show|ps)$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
   while (!steps.length) { await sleep(5); if (opts.signal && opts.signal.aborted) throw new Error('aborted'); }
   const call = steps.shift();
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ message: { content: '', tool_calls: [{ function: call }] } }) };
@@ -145,7 +147,7 @@ const sender = { isDestroyed: () => false, send: (_ch, e) => events.push(e) };
 const call = (name, ...args) => handlers[name]({ sender }, ...args);
 const win = () => wins.find((w) => !w.gone);
 const act = (what, arg = {}) => barIpc.emit('webbar:act', { sender: win().webContents }, what, arg);
-const isShield = (v) => /webtask-overlay\.html$/.test(v.webContents.getURL());
+const isShield = (v) => v.webContents.getURL().endsWith('webtask-overlay.html');
 const shield = () => win().contentView.children.find((v) => isShield(v) && v.bounds.width > frame.EDGE) || null; // over the page
 const shown = () => win().contentView.children.find((v) => v.visible && !isShield(v));
 const state = () => win().webContents.sent.filter(([ch]) => ch === 'webbar:state').pop()[1];
@@ -279,17 +281,39 @@ test('the bar crashes: no shield without its buttons', () => run(async () => {
   assert.equal(shield(), null);
 }));
 
-test('another tab and a panel have no frame', () => run(async () => {
+test('a panel beside the page keeps the frame ("Your turn"), one that covers the page and another tab have none', () => run(async () => {
   act('panel', { name: 'history' });
   steps.push({ name: 'read_page', arguments: {} });
-  await until(() => state().panel === 'history' && state().frame.mode === 'off', 'panel');
+  await until(() => state().panel === 'history' && is('user'), 'panel');
   assert.equal(shield(), null);
+  const w = win();
+  w.getContentSize = () => [800, 940];
+  w.emit('resize');
+  await until(() => state().frame.mode === 'off', 'the panel covers the page');
+  assert.equal(shown(), undefined);
+  delete w.getContentSize;
+  w.emit('resize');
   act('panel', { name: '' });
   await until(() => is('user'), 'your turn after the panel');
   act('new-tab');
   await until(() => state().tabs.length === 2, 'new tab');
   assert.ok(is('off'));
   assert.equal(state().tabs.find((x) => x.id !== state().active).task, 'paused', 'the tab of the task keeps its mark');
+}));
+
+test('Lucy\'s line: her steps, and the list above the page without a new size for the page', () => run(async () => {
+  const before = shown().bounds;
+  assert.match(state().line.steps[0].text, /Opened garden\.example/);
+  act('task-steps');
+  await until(() => state().frame.steps === frame.STEPS, 'the list');
+  assert.deepEqual(shown().bounds, { ...before, y: before.y + frame.STEPS });
+  assert.deepEqual(shield().bounds, shown().bounds, 'the shield stays over the page');
+  act('task-take-over');
+  await until(() => is('user'), 'your turn');
+  assert.equal(shown().bounds.height, before.height - frame.STEPS, 'the user sees all of the page');
+  act('task-steps');
+  await until(() => !state().frame.steps, 'closed');
+  assert.deepEqual(shown().bounds, before);
 }));
 
 test('a picture of the shield: see-through, not, not known', () => {
@@ -328,11 +352,11 @@ test('closing the window and closing the tab take the shield along', () => run(a
 }));
 
 // ── the AI's pointer ──
-test('the glide takes 300 to 500 ms, none with reduced motion; a point outside the page has no pointer', () => {
+test('the glide takes 400 to 800 ms (V3, owner demo film), none with reduced motion; a point outside the page has no pointer', () => {
   const from = { x: 0, y: 0 };
-  assert.equal(frame.glideMs(from, { x: 4, y: 0 }), 301);
-  assert.equal(frame.glideMs(from, { x: 300, y: 400 }), 425);
-  assert.equal(frame.glideMs(from, { x: 3000, y: 0 }), 500);
+  assert.equal(frame.glideMs(from, { x: 4, y: 0 }), 401);
+  assert.equal(frame.glideMs(from, { x: 300, y: 400 }), 567);
+  assert.equal(frame.glideMs(from, { x: 3000, y: 0 }), 800);
   assert.equal(frame.glideMs(from, { x: 3000, y: 0 }, true), 0);
   const size = { width: 100, height: 50 };
   for (const p of [null, { x: -1, y: 5 }, { x: 5, y: -1 }, { x: 100, y: 5 }, { x: 5, y: 50 }]) assert.equal(frame.inView(p, size), false);
@@ -350,7 +374,7 @@ test('the pointer glides to the place of the click, is there when it happens, wi
   await clicked();
   const [glide, exact, ripple] = told(shield());
   assert.deepEqual([glide.type, glide.x, glide.y], ['move', 150, 90]);
-  assert.ok(glide.ms >= 300 && glide.ms <= 500);
+  assert.ok(glide.ms >= 400 && glide.ms <= 800);
   assert.deepEqual([exact.x, exact.y, exact.ms], [156, 90, 0]);
   assert.equal(ripple.type, 'click');
   assert.deepEqual(at[0], [156, 90], 'the pointer is where the click is');
@@ -494,7 +518,7 @@ test('the colours of the strip and its buttons have enough contrast (WCAG AA)', 
   const html = fs.readFileSync(path.join(__dirname, '..', 'webtask-bar.html'), 'utf8');
   const sets = [...html.matchAll(/:root \{([^}]*)\}/g)].map((m) => Object.fromEntries([...m[1].matchAll(/--([\w-]+):(#[0-9a-f]{3,6})/g)].map((x) => [x[1], x[2]])));
   const lum = (hex) => {
-    const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1);
+    const h = hex.length === 4 ? hex.slice(1).split('').map((c) => c + c).join('') : hex.slice(1);
     const [r, g, b] = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };

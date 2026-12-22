@@ -12,8 +12,10 @@ final class ChatModel {
     private(set) var title: String
     private(set) var lines: [ChatLine] = []
     private(set) var loading = false
-    /// its only question waits for the PC now: the screen of this new chat closes
-    private(set) var closes = false
+    /// the questions of this new chat that wait for the PC: it stays open and shows them (as on Android, #572)
+    private(set) var kept: Set<String> = []
+    /// what the waiting questions of this new chat have in common until the PC gives it a number
+    private let newChat = UUID().uuidString
     /// the question field; a question the PC never got comes back into it
     var input = ""
 
@@ -30,9 +32,16 @@ final class ChatModel {
     }
 
     var isAnswering: Bool { pc.answering === self }
+    /// the stream has ended and the saved answer (title, sources) is being read from the PC
+    private(set) var settling = false
 
     /// an answer of this chat comes in, over the connection or because the PC goes on writing it
     var isWriting: Bool { isAnswering || lines.last?.streaming == true }
+
+    /// the id of the question this chat asked last
+    private var requestID: String?
+    /// the number of lines when the user stopped the last answer: the PC may have seen only a connection that ended
+    private var stoppedAt: Int?
 
     /// an answer this app has not seen the end of
     private var unfinished: Bool { !isAnswering && (lines.last?.streaming == true || lines.last?.failed == true) }
@@ -47,7 +56,11 @@ final class ChatModel {
         loading = false
         switch result {
         case .success(true): poll()
-        case .failure(let error): pc.failed(error)
+        case .failure(let error):
+            pc.failed(error) { [weak self] in
+                self?.pc.notice = nil
+                await self?.appear()
+            }
         default: break
         }
     }
@@ -65,6 +78,20 @@ final class ChatModel {
             pc.notice = nil
             if writing { poll() }
         }
+    }
+
+    /// a question that waits and belongs to this chat
+    func shows(_ q: QueuedQuestion) -> Bool {
+        kept.contains(q.id) || chatID != nil && q.chatID == chatID && q.workspaceID == workspace.id
+    }
+
+    /// one of its questions waits
+    var waits: Bool { pc.waiting.contains(where: shows) }
+
+    /// the PC has a question that waited: the new chat it was asked in is that chat now
+    func asked(_ question: String, in chat: Int) {
+        guard kept.remove(question) != nil, chatID == nil, !isAnswering else { return }
+        chatID = chat
     }
 
     /// an answer to a waiting question of this chat is there
@@ -90,6 +117,7 @@ final class ChatModel {
         // a chat that is behind what is shown (the question is not saved yet) does not replace it
         if open != nil, session.lines.count < lines.count - 1 { return }
         lines = session.lines
+        if stoppedAt == lines.count, lines.last?.incomplete == true { changeLast { $0.stopped = true; $0.incomplete = false } }
         if !session.title.isEmpty { title = session.title }
         if session.generating { return }
         if let open, lines.last?.isQuestion == true {
@@ -144,25 +172,20 @@ final class ChatModel {
         lines.append(ChatLine(role: "assistant", text: "", streaming: true))
         let request = ChatRequest(workspaceID: workspace.id, chatID: chatID, message: question, language: PCModel.language,
                                   model: pc.model.flatMap { pc.models.contains($0) ? $0 : nil },
-                                  useKnowledgeBase: pc.useKnowledgeBase)
+                                  useKnowledgeBase: pc.useKnowledgeBase, useWebSearch: pc.useWebSearch && pc.offersWebSearch, requestID: UUID().uuidString)
+        requestID = request.requestID
         Task { await answer(request) }
         return true
     }
 
-    /// Stop. The PC writes on when the connection closes, so it is told; before it took the question there is nothing to
-    /// stop there, so that waits for its first sign. A second tap closes the connection in any case.
+    /// Stop, for the answer this app asked for: the PC is told with the question's own id, so that it knows it was the
+    /// user and not a connection that ended. Before it took the question there is nothing to stop there, so that waits
+    /// for its first sign. A second tap closes the connection in any case.
     func stop() {
         if isAnswering {
             if stopping { work?.cancel(); return }
             stopping = true
             if reached { Task { await stopOnPC() } }
-        } else if isWriting, let chatID, !stopping {
-            stopping = true
-            Task {
-                do { try await pc.service.stopAnswer(chatID: chatID) } catch { pc.failed(error) }
-                _ = await refetch()
-                stopping = false
-            }
         }
     }
 
@@ -175,40 +198,55 @@ final class ChatModel {
 
     private func stopOnPC() async {
         let work = self.work
-        // an older PC does not know the call; there closing the connection stops the answer
-        if let chatID { try? await pc.service.stopAnswer(chatID: chatID) }
+        // a PC up to 2.8.3 does not know the call; there closing the connection stops the answer
+        if let requestID { try? await pc.service.stopAnswer(requestID: requestID) }
         work?.cancel()
     }
 
-    private enum Event: Sendable { case chat(Int), text(String) }
+    /// what came in so far; only the newest is shown
+    private struct Progress: Sendable { var chat: Int?; var text: String? }
+
+    private final class ProgressBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var now = Progress()
+        func change(_ change: (inout Progress) -> Void) -> Progress { lock.withLock { change(&now); return now } }
+    }
+
+    /// a long answer is laid out again each time: not with every word
+    static let showEvery = Duration.milliseconds(80)
 
     private func answer(_ request: ChatRequest) async {
         // iOS gives the app about 30 s after it is left; a longer answer is read from the PC when it comes back
         let background = UIApplication.shared.beginBackgroundTask(withName: "answer")
         defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
-        let (events, events_) = AsyncStream.makeStream(of: Event.self)
+        let (events, events_) = AsyncStream.makeStream(of: Progress.self, bufferingPolicy: .bufferingNewest(1))
+        let box = ProgressBox()
         let service = pc.service
         let work = Task {
             defer { events_.finish() }
-            return try await service.ask(request, onChat: { events_.yield(.chat($0)) }, onText: { events_.yield(.text($0)) })
+            return try await service.ask(request, onChat: { id in events_.yield(box.change { $0.chat = id }) },
+                                         onText: { text in events_.yield(box.change { $0.text = text }) })
         }
         self.work = work
         for await event in events {
-            switch event {
-            case .chat(let id): if chatID == nil, id > 0 { chatID = id }
-            case .text(let text): changeLast { $0.text = text }
+            if chatID == nil, let id = event.chat, id > 0 {
+                chatID = id
+                pc.join(newChat, to: id)
             }
+            if let text = event.text { changeLast { $0.text = text } }
             // the PC has the question: a failure after this is a cut-off answer, not a question it never got
             if !reached {
                 reached = true
                 if stopping { Task { await stopOnPC() } }
             }
+            try? await Task.sleep(for: Self.showEvery)
         }
         let result = await work.result
         let stopped = stopping || work.isCancelled
         self.work = nil
+        settling = true
         pc.answering = nil
-        defer { stopping = false }
+        defer { stopping = false; settling = false }
         switch result {
         case .success:
             // the source line and the quotation check are saved with the answer once it is complete
@@ -219,13 +257,14 @@ final class ChatModel {
             if !reached, problem?.sent != true {
                 lines.removeLast(2)
                 if stopped { return }
-                if problem?.keepsForLater == true, pc.keep(request, in: workspace) {
+                if problem?.keepsForLater == true, let id = pc.keep(request, in: workspace, newChat: chatID == nil ? newChat : nil) {
                     // it waits on this device; the chat shows what it showed before it was asked
-                    closes = chatID == nil && lines.isEmpty
+                    if chatID == nil { kept.insert(id) }
                     return
                 }
                 pc.failed(error)
                 if input.isEmpty { input = request.message }
+                if problem?.keepsForLater == true, let why = pc.whyNotKept { pc.notice = why }
             } else {
                 await finish(stopped: stopped, error: stopped ? nil : error)
             }
@@ -235,6 +274,7 @@ final class ChatModel {
     /// The stream ended, by itself or not: the PC says how the answer stands. `error`: why it was cut off.
     private func finish(stopped: Bool, error: Error?) async {
         if stopped || error == nil { changeLast { $0.streaming = false } }
+        stoppedAt = stopped ? lines.count : nil
         if error is CancellationError { return }
         guard let chatID else {
             changeLast { $0.streaming = false; $0.failed = !stopped }
@@ -251,7 +291,7 @@ final class ChatModel {
         // cut off, or complete: the saved answer (or the growing one). Stopped: the saved part, when there is one.
         if error != nil || session.lines.last?.isQuestion == false { show(session) }
         if stopped, !session.generating {
-            if lines.last?.isQuestion == false, lines.last?.text.isEmpty == true { lines.removeLast() }
+            if lines.last?.isQuestion == false, lines.last?.text.isEmpty == true, lines.last?.stopped == false { lines.removeLast() }
             else { changeLast { $0.stopped = true; $0.failed = false } }
         }
         if session.generating { poll() }

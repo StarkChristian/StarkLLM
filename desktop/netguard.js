@@ -51,7 +51,7 @@ class OfflineError extends Error {
 function hostOf(url) {
   try {
     return new URL(url).hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  } catch (e) {
+  } catch {
     return String(url || '').toLowerCase();
   }
 }
@@ -137,7 +137,29 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
   const localCounts = {};
   const announced = new Map(); // url -> open begin() calls (main-process requests already recorded)
   let nextId = 1;
+  // transfers that run (begin()): closing the switch ends them. id -> { feature, controller, done }
+  const live = new Map();
+  let stoppedLast = [];
   const statePath = dir && path.join(dir, 'privacy.json');
+
+  function watch(feature, host) {
+    if (classify(host) === 'this_pc') return null;
+    const item = { feature, host, controller: new AbortController(), done: false };
+    live.set(nextId++, item);
+    // an answer whose body may still be read stays in the list after its headers (done); the oldest of these go first
+    if (live.size > 200) for (const [id, i] of live) if (i.done) { live.delete(id); if (live.size <= 200) break; }
+    return item;
+  }
+  // the switch closed: every transfer that leaves this PC ends; -> the features of those that had not finished
+  function stopRunning() {
+    const stopped = [];
+    for (const [id, i] of live) {
+      live.delete(id);
+      i.controller.abort(new OfflineError(i.host, i.feature));
+      if (!i.done) stopped.push(i.feature);
+    }
+    return [...new Set(stopped)].sort();
+  }
   const logPath = dir && path.join(dir, 'network-log.jsonl');
 
   if (statePath) {
@@ -147,7 +169,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       confidential = saved.level === 'confidential';
       offline = saved.offline === true || confidential || saved.level === 'offline';
       asked = saved.asked === true;
-    } catch (e) {
+    } catch {
       // no file: the first start, online as before. A file that is there and cannot be read (cut off when the power went, an
       // empty one): the user may have turned the switch on, so it is on until the user turns it off
       if (fs.existsSync(statePath)) { offline = true; asked = true; }
@@ -162,11 +184,11 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         if (!line.trim()) continue;
         try {
           out.push(JSON.parse(line));
-        } catch (e) {
+        } catch {
           // a half-written line
         }
       }
-    } catch (e) {
+    } catch {
       // no log yet
     }
     return out;
@@ -185,7 +207,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         const keep = readAll().slice(-maxKeep);
         fs.writeFileSync(logPath, keep.map((e) => JSON.stringify(e)).join('\n') + '\n');
       }
-    } catch (e) {
+    } catch {
       // the log must never stop the app
     }
   }
@@ -203,9 +225,9 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         fs.closeSync(f);
       }
       fs.renameSync(tmp, statePath); // the old or the new one, never half of it
-    } catch (e) {
+    } catch {
       // the disk is full ...: kept in memory for this run; an empty file needs no room and means offline at the next start
-      try { if (offline) fs.truncateSync(statePath, 0); } catch (e2) { /* no file yet */ }
+      try { if (offline) fs.truncateSync(statePath, 0); } catch { /* no file yet */ }
     }
   }
 
@@ -216,6 +238,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       offline = Boolean(value);
       if (!offline) confidential = false;
       saveState();
+      stoppedLast = offline ? stopRunning() : [];
       return offline;
     },
     getLevel: () => (confidential ? 'confidential' : offline ? 'offline' : 'connected'),
@@ -225,8 +248,11 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       confidential = level === 'confidential';
       offline = level !== 'connected';
       saveState();
+      stoppedLast = offline ? stopRunning() : [];
       return guard.getLevel();
     },
+    // the features whose running transfers the last change of the switch ended (PrivacyPanel: "Ended just now")
+    lastStopped: () => stoppedLast.slice(),
     hasAsked: () => asked,
     markAsked() {
       asked = true;
@@ -298,14 +324,19 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         if (n > 0) announced.set(key, n); else announced.delete(key);
       };
       const entry = guard.record({ feature, host, purpose, scheme: u.protocol.replace(':', ''), port: u.port ? Number(u.port) : null, method, bytes_out: bytesOut, bytes_in: null, via: via ? 'local Ollama' : '' });
+      const item = watch(feature, host);
       const done = (patch) => {
         release();
+        if (item) item.done = true;
         if (entry) append({ ...entry, ...patch });
       };
+      const cut = () => Boolean(item && item.controller.signal.aborted);
       return {
         entry,
+        signal: item ? item.controller.signal : undefined, // aborted when the switch closes
         finish: ({ status = null, bytesIn = null } = {}) => done({ status, bytes_in: bytesIn }),
-        fail: (e) => done({ outcome: 'error', error: String((e && e.message) || e).slice(0, 200) })
+        // ended by the switch: "cut" in the network log (PrivacyPanel: "Ended by the switch"), not a failure
+        fail: (e) => done(cut() ? { outcome: 'cut', error: 'offline mode' } : { outcome: 'error', error: String((e && e.message) || e).slice(0, 200) })
       };
     },
 
@@ -325,7 +356,8 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       return async (url, opts = {}) => {
         const h = guard.begin(feature, url, purpose, { method: (opts && opts.method) || 'GET', bytesOut: opts && typeof opts.body === 'string' ? opts.body.length : 0 });
         try {
-          const res = await fetchFn(url, opts);
+          const signal = h.signal && opts && opts.signal ? AbortSignal.any([h.signal, opts.signal]) : h.signal;
+          const res = await fetchFn(url, signal ? { ...opts, signal } : opts);
           h.finish({ status: res.status, bytesIn: Number(res.headers && res.headers.get && res.headers.get('content-length')) || null });
           return res;
         } catch (e) {
@@ -347,7 +379,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       if (logPath) {
         try {
           fs.writeFileSync(logPath, '');
-        } catch (e) {
+        } catch {
           // nothing to clear
         }
       }
@@ -369,7 +401,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     // onlyOrigin(details): for the storage of a tool on this PC that the user allowed (local-allow.js). true: the request
     // goes to that tool itself; anything else is not made: no other address of this PC, no home network, no internet,
     // also where a redirect leads. An answer that did not come from this PC is not taken. Never while fully offline.
-    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {}, onlyOrigin = null } = {}) {
+    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {}, onlyOrigin = null, headers = null } = {}) {
       const open = new Map();
       let proxied = false;
       const known = new Map(); // host -> { local, until }
@@ -462,7 +494,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
           return callback({ cancel: true });
         });
       } else if (blockLocal && typeof wb.onHeadersReceived === 'function') wb.onHeadersReceived(all, (details, callback) => {
-        if (!cameFromLocal(details)) return callback({});
+        if (!cameFromLocal(details)) return callback(headers ? { responseHeaders: headers(details.responseHeaders) } : {}); // headers: webtask-passkey.js
         stopped(details, false);
         return callback({ cancel: true });
       });
@@ -493,7 +525,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
 function safeUrl(url) {
   try {
     return new URL(url);
-  } catch (e) {
+  } catch {
     return { protocol: '', port: '' };
   }
 }

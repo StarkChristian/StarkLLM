@@ -9,7 +9,7 @@ be wired together by hand.
 | 1. Interface | texts of the app, dates and numbers in the language | one file `frontend/src/i18n/<code>.json` |
 | 2. Letters | dates, amounts, reference numbers, deadlines, kinds of letters, signs of a scam | fragments in `backend/app/services/locale_rules.py`, plus a fixture letter and a test |
 | 3. Photos and scans (OCR) | the Tesseract language | nothing in the code; the user downloads it in Settings (see below) |
-| 4. Speech | voice for reading answers aloud; speech recognition | a Piper voice file; recognition already knows about 100 languages |
+| 4. Speech | voice for reading answers aloud; speech recognition | a voice package ([reading-aloud.md](reading-aloud.md)); recognition already knows about 100 languages |
 | 5. Studio | headings of generated documents in the language | optional: a block in `HEADINGS` in `backend/app/api/studio.py` |
 | 6. Desktop app | dialogs, tray menu, start screen and start-up problems of the Windows app | one file `desktop/locales/<code>.json` and the code in `LANGUAGES` in `desktop/i18n.js` |
 
@@ -59,7 +59,16 @@ the English text otherwise. So a missing translation shows English, never a key.
    into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
    connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
    `desktop/connections-core.js`.
-3. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
+3. Use one form of address in every text, the polite one: German "Sie", French "vous", Spanish "usted", Italian "Lei",
+   Turkish "siz", Persian "shoma", Chinese "nin", Japanese desu/masu; Arabic speaks to one person. Short button texts
+   may be bare verbs (Italian "Aggiungi", Turkish "Kaydet"), in Persian verbal nouns. Only what the user says to the
+   assistant (the example questions) is familiar. The check knows the words that give the familiar form away
+   (`frontend/scripts/i18n-address.mjs`); add them for the new language. Look at where a short text stands before you
+   translate it: "Change" is a noun in the list of dates, "Reminder" is a demand for payment in the kinds of letters.
+   One word for one thing: "chat" and "letter" have a single word in each language (French "conversation" and "courrier",
+   Spanish "conversación" and "carta", German "Chat" and "Brief"). Giving notice on a contract is not the word of the
+   Cancel button, and the name is always written StarkLLM, in Latin letters.
+4. That is all. The language appears in Settings > Look and language with its name in English and in itself (the
    browser knows the names), and it is chosen automatically when the system language is that language. Right-to-left
    languages (`ar`, `fa`, `he`, `ur`) set the page direction by themselves.
 
@@ -155,14 +164,15 @@ two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no 
 
 ## 3. Photos and scans (OCR languages)
 
-The program brings Tesseract with English and German. In Settings > Reading photos and scans the administrator picks up
+The program brings Tesseract with the ten languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
 to four languages. A language that is not installed has a Download button: it fetches that one language file (a few MB,
 from the official `tessdata_fast` data of the Tesseract project; `OCR_PACK_URL` can point to a mirror) into
 `data/tessdata`. Only the language file is requested, nothing about the user or the documents is sent. The bundled
-English and German data are never replaced: when a downloaded language is used, Tesseract reads from the data folder,
+data are never replaced: when a downloaded language is used, Tesseract reads from the data folder,
 which also holds links to the bundled files.
 
-The choice is stored in `data/ocr_settings.json`. Without a choice, `OCR_LANGUAGES` (default `eng+deu`) applies. A
+The choice is stored in `data/ocr_settings.json`. Without a choice, `OCR_LANGUAGES` (default `eng+deu`) applies; when
+the environment does not set it, the language of the app is read too (`OF_APP`, told by the app after the sign-in). A
 page is read again only when it is added again; documents that were read before keep their text. The list of offered
 languages is `CATALOG` in `backend/app/services/ocr_languages.py` (Tesseract codes such as `fra`, `spa`, `chi_sim`).
 
@@ -173,11 +183,12 @@ Tests: `backend/tests/test_ocr_languages.py`.
 * **Speech recognition** (the microphone): Whisper finds the language of the recording itself. The API takes an
   optional `language` hint (`POST /api/v1/voice/transcribe`, form field `language`) for short recordings.
 * **Reading aloud**: the voice follows the language of the text (`frontend/src/utils/speech.js` finds it by words and
-  letters). English and German voices are built in. For another language put a Piper voice into the folder named by
-  `STARKLLM_VOICES_DIR`: the files `fr_FR-siwis-medium.onnx` and `fr_FR-siwis-medium.onnx.json` (voice names are
-  `<language>_<REGION>-<name>-<quality>`). `GET /api/v1/voice/voices` lists what is installed. A text in a language
-  without a voice is read with the default voice.
-* **Studio podcast** uses the voices of the browser; the language of each line is set from the text.
+  letters) and is never the voice of another language. English and German voices are built in; the others are packages
+  the user fetches (`PACKAGES` in `backend/app/services/voice_packages.py`, rules in [reading-aloud.md](reading-aloud.md)).
+  For a voice of your own put it into the folder named by `STARKLLM_VOICES_DIR`: the files `fr_FR-siwis-medium.onnx` and
+  `fr_FR-siwis-medium.onnx.json` (voice names are `<language>_<REGION>-<name>-<quality>`). `GET /api/v1/voice/voices`
+  lists what is installed.
+* **Studio podcast** uses the voices of the browser for the language of each line, and says so when there is none.
 
 To make the language detector know another language add its word list to `WORDS` in `speech.js` (and letters to
 `LETTERS`) and a test in `frontend/tests/speech.test.mjs`.

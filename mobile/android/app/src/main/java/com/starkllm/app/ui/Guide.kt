@@ -81,7 +81,7 @@ internal fun GuideScreen(openDrawer: () -> Unit) {
                     Lucy(Modifier.width(92.dp), waving = true, description = stringResource(R.string.lucy))
                     Surface(
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = glassFill(), border = glassBorder(),
                         modifier = Modifier.padding(start = 12.dp),
                     ) {
                         Text(stringResource(R.string.help_hello), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
@@ -93,7 +93,7 @@ internal fun GuideScreen(openDrawer: () -> Unit) {
                 Surface(
                     onClick = { open = if (expanded) -1 else i },
                     shape = CardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = glassFill(), border = glassBorder(),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 ) {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {

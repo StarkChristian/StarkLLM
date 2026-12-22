@@ -26,7 +26,7 @@ function check(name, ok, detail = '') {
 async function until(fn, ms = 20000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    try { if (await fn()) return true; } catch (e) { /* not yet */ }
+    try { if (await fn()) return true; } catch { /* not yet */ }
     await sleep(50);
   }
   return false;
@@ -51,6 +51,7 @@ function model() {
       let body = '';
       req.on('data', (c) => { body += c; });
       req.on('end', async () => {
+        if (!req.url.endsWith('/chat')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{}'); } // what the model is, asked before the task
         const messages = JSON.parse(body || '{}').messages || [];
         const prompt = String((messages[messages.length - 1] || {}).content || '');
         while (!next.length) await sleep(50);
@@ -80,7 +81,7 @@ app.whenReady().then(async () => {
   session.fromPartition(webtask.PARTITION).protocol.handle('https', () => new Response(PAGE, { headers: { 'Content-Type': 'text/html' } }));
 
   const events = [];
-  const sender = { isDestroyed: () => false, send: (_ch, e) => events.push(e) };
+  const sender = { isDestroyed: () => false, getOwnerBrowserWindow: () => null, send: (_ch, e) => events.push(e) };
   const call = (name, ...args) => handlers[name]({ sender }, ...args);
   const win = () => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
   const kids = () => win().contentView.children;
@@ -189,7 +190,7 @@ app.whenReady().then(async () => {
     await shot('6-typing.png');
     await reached('type');
     const typed = await inPage("document.getElementById('q').value + '|' + seen.join()");
-    check('the task types, with Enter, under the shield', /^spade\|/.test(typed) && /keydown q Enter/.test(typed), typed);
+    check('the task types, with Enter, under the shield', typed.startsWith('spade|') && /keydown q Enter/.test(typed), typed);
     next.push({ name: 'click', label: 'Find', args: {} });
     await reached('click');
     { const r = await onClick(); check('the pointer is where the click was', r.ok, r.detail); }

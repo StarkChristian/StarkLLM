@@ -31,7 +31,7 @@ import java.util.Locale
 
 /**
  * Photos of letters for the PC: taken by the camera app into the app's cache (shared with it through the FileProvider),
- * sent to the PC, and then deleted. Nothing stays on the phone.
+ * sent to the PC, and then deleted. No photo stays on the phone.
  */
 object Photos {
     private fun dir(context: Context) = File(context.cacheDir, "photos")
@@ -105,7 +105,8 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             workspaceId = ws.id
             workspaceName = ws.name
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start.value()
-            else permission.launch(Manifest.permission.CAMERA)
+            // refused for good (HarmonyOS: after one refusal): the dialog with the settings, not a prompt that never comes
+            else context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true })
         }
     }
 }

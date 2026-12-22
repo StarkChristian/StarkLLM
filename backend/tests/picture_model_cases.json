@@ -1,0 +1,36 @@
+{
+  "_about": "Which installed model reads pictures (sizes in GB). Used by test_picture_model.py and desktop/test/models.test.js; best null: none, the recommended one is downloaded.",
+  "models": {
+    "qwen3.8:27b": {"size": 16.5, "family": "qwen35", "parameterSize": "27.3B"},
+    "qwen4:35b": {"size": 21.0, "family": "qwen4", "parameterSize": "35.0B"},
+    "gemma4:26b": {"size": 17.0, "family": "gemma4", "parameterSize": "25.8B"},
+    "gemma4:12b": {"size": 7.4, "family": "gemma4", "parameterSize": "12.2B"},
+    "gemma4:e4b": {"size": 6.1, "family": "gemma4", "parameterSize": "8.0B"},
+    "gemma3:12b": {"size": 7.5, "family": "gemma3", "parameterSize": "12.2B"},
+    "gemma3:4b": {"size": 3.1, "family": "gemma3", "parameterSize": "4.3B"},
+    "qwen2.5vl:7b": {"size": 5.6, "family": "qwen25vl", "parameterSize": "8.3B"},
+    "new-vision:70b": {"size": 10.0, "family": "new", "parameterSize": "70.0B"},
+    "llava:latest": {"size": 4.4, "family": "llama", "parameterSize": "7B"},
+    "qwen3:14b": {"size": 8.6, "family": "qwen3", "parameterSize": "14.8B", "capabilities": ["completion", "tools"]}
+  },
+  "cases": [
+    {"case": "24 GB card: the one that read most letters", "ram": 64, "vram": 24, "best": "qwen4:35b",
+     "installed": ["llava:latest", "gemma4:26b", "qwen4:35b", "qwen3.8:27b", "gemma3:12b"]},
+    {"case": "qwen3.8 before gemma4:26b", "ram": 64, "vram": 24, "best": "qwen3.8:27b",
+     "installed": ["gemma4:26b", "gemma4:12b", "qwen3.8:27b"]},
+    {"case": "12 GB card: gemma3:12b before gemma4:e4b, gemma4:12b and qwen2.5vl", "ram": 32, "vram": 12, "best": "gemma3:12b",
+     "installed": ["qwen2.5vl:7b", "gemma4:12b", "gemma4:e4b", "gemma3:12b", "llava:latest"]},
+    {"case": "gemma4:e4b before the larger gemma4:12b, as measured", "ram": 32, "vram": 12, "best": "gemma4:e4b",
+     "installed": ["gemma4:12b", "gemma4:e4b", "qwen2.5vl:7b"]},
+    {"case": "the one that fits the graphics card before one for the processor", "ram": 32, "vram": 8, "best": "qwen2.5vl:7b",
+     "installed": ["gemma3:12b", "qwen2.5vl:7b"]},
+    {"case": "llava comes last even when only it fits the graphics card", "ram": 32, "vram": 6, "best": "gemma3:12b",
+     "installed": ["llava:latest", "gemma3:12b"]},
+    {"case": "a model nobody measured before llava, after the measured ones", "ram": 32, "vram": 12, "best": "qwen2.5vl:7b",
+     "installed": ["llava:latest", "new-vision:70b", "qwen2.5vl:7b"]},
+    {"case": "a model nobody measured before llava", "ram": 32, "vram": 12, "best": "new-vision:70b",
+     "installed": ["llava:latest", "new-vision:70b"]},
+    {"case": "only llava", "ram": 16, "vram": 0, "best": "llava:latest", "installed": ["llava:latest", "qwen3:14b"]},
+    {"case": "none that sees pictures", "ram": 32, "vram": 12, "best": null, "installed": ["qwen3:14b"]}
+  ]
+}

@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Smartphone, AlertTriangle, CheckCircle, Loader, Trash2, QrCode, WifiOff } from 'lucide-react';
+import { Smartphone, AlertTriangle, CheckCircle, Loader, Trash2, QrCode, WifiOff, Copy, Check } from 'lucide-react';
 import styles from './Settings.module.css';
+import { SettingRow, Switch, Experts, nameOf } from './SettingsParts';
 import { t, locale } from '../i18n';
+import { copyPairLink, minutesLeft } from '../utils/pairLink';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
 // The desktop app does everything; this page switches it on, shows the pairing QR code and lists the paired phones.
@@ -11,11 +13,11 @@ export const hasPhoneLink = () => Boolean(bridge());
 
 const card = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHeight: 1.5, display: 'flex', gap: 8,
-  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? '#22c55e' : '#ef4444',
+  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? 'var(--success)' : 'var(--danger-text)',
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 const MESSAGES = {
-  offline: t('The phone link is closed while StarkLLM is fully offline (Settings > Privacy & network).'),
+  offline: t('The phone link is closed while StarkLLM is fully offline (Settings > Privacy and permissions).'),
   'port-busy': t('The phone link could not start: its network ports are used by another program.'),
   certificate: t('The phone link could not create its encryption certificate.'),
   failed: t('The phone link could not start.'),
@@ -69,6 +71,8 @@ export default function PhoneSettings() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [clock, setClock] = useState(Date.now());
+  const [copied, setCopied] = useState('');        // '', 'yes' (the link of this pairing is on the clipboard) or 'failed'
+  const [copyFlash, setCopyFlash] = useState(false);
   const pairingRef = useRef(null);
   pairingRef.current = pairing;
 
@@ -93,6 +97,15 @@ export default function PhoneSettings() {
     const timer = setInterval(refresh, 10000);
     return () => { off(); clearInterval(timer); };
   }, [api, refresh]);
+
+  // a new pairing, or none: the note about the copied link belongs to the pairing it was copied from
+  useEffect(() => { setCopied(''); setCopyFlash(false); }, [pairing]);
+
+  useEffect(() => {
+    if (!copyFlash) return undefined;
+    const timer = setTimeout(() => setCopyFlash(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copyFlash]);
 
   useEffect(() => {
     if (!pairing) return undefined;
@@ -122,8 +135,8 @@ export default function PhoneSettings() {
   const portMapText = (s) => ({
     mapping: t('Asking the router for a port…'),
     mapped: t('The router forwards a port to StarkLLM. Only your paired phones get past it; everything else is closed without an answer.'),
-    unavailable: t('The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6 or the relay.'),
-    'double-nat': t('The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6 or the relay.'),
+    unavailable: t('The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6, UDP through the routers or the relay.'),
+    'double-nat': t('The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6, UDP through the routers or the relay.'),
     offline: t('Fully offline: phones away from home are off.'),
   }[s] || '');
   const direct = status && status.direct;
@@ -138,6 +151,12 @@ export default function PhoneSettings() {
     const p = check(await api.startPairing(localStorage.getItem('token') || ''));
     setPairing({ ...p, devicesBefore: status ? status.devices.length : 0 });
   });
+  // "Copy link": only on this click, the same link as the QR code (single use, same expiry); never logged
+  const copyLink = async () => {
+    const ok = await copyPairLink(typeof navigator !== 'undefined' ? navigator.clipboard : null, pairing && pairing.uri);
+    setCopied(ok ? 'yes' : 'failed');
+    setCopyFlash(ok);
+  };
   const cancel = () => run('cancel', async () => { await api.cancelPairing(); setPairing(null); });
   const remove = (d) => {
     if (!window.confirm(t('Remove "{name}"? The phone can no longer reach StarkLLM until you pair it again.', { name: d.name }))) return;
@@ -148,21 +167,19 @@ export default function PhoneSettings() {
 
   const when = (iso) => (iso ? new Date(iso).toLocaleString(locale()) : '');
   const left = pairing ? Math.max(0, Math.round((pairing.expiresAt - clock) / 1000)) : 0;
+  const minutes = pairing ? minutesLeft(pairing.expiresAt, clock) : 0;
   const on = Boolean(status && status.enabled);
 
   return (
+    <>
     <div className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <Smartphone size={18} />
-        <h2>{t('Phone')}</h2>
-        <span className="badge badge-accent">{t('Preview')}</span>
-      </div>
+      <div><span className="badge badge-accent">{t('Preview')}</span></div>
       <p className={styles.panelDesc}>
         {t('Ask about your documents and send photos of letters from your Android phone. The documents and the AI model stay on this PC: the phone connects over your home network, encrypted, and only after you paired it here.')}
       </p>
       <p className={styles.hint}>
         {t('The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:')}{' '}
-        <a href="https://www.starkllm.com/android" target="_blank" rel="noreferrer">www.starkllm.com/android</a>
+        <a href="https://www.starkllm.com/android" style={{ textDecoration: 'underline' }} target="_blank" rel="noreferrer">www.starkllm.com/android</a>
       </p>
 
       {error && <div style={note(false)}><AlertTriangle size={18} style={{ flexShrink: 0 }} />{error}</div>}
@@ -194,30 +211,6 @@ export default function PhoneSettings() {
               {busy === 'away' ? <Loader size={16} className="spinner" /> : null} {status.away ? t('Turn off') : t('Turn on')}
             </button>
           </div>
-          {status.away && direct && direct.available && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input type="checkbox" checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={(e) => setDirect(e.target.checked)} />
-                {t('Try a direct connection first (faster; the relay stays the fallback)')}
-              </label>
-              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port.")}</div>
-              {direct.enabled && direct.active && (
-                <div className={styles.hint}>{direct.ipv6
-                  ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
-                  : t('This PC has no IPv6 address: a direct connection needs the port on the router, otherwise the relay is used.')}</div>
-              )}
-              {direct.enabled && direct.portMap && direct.portMap.available && (
-                <>
-                  <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <input type="checkbox" checked={Boolean(direct.portMap.enabled)} disabled={busy === 'portmap'} onChange={(e) => setPortMap(e.target.checked)} />
-                    {t('Open a port on the router for direct connections (UPnP / NAT-PMP)')}
-                  </label>
-                  <div className={styles.hint}>{t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this PC, and removes it again when you turn this off or quit StarkLLM.')}</div>
-                  {direct.portMap.enabled && portMapText(direct.portMap.state) && <div className={styles.hint}>{portMapText(direct.portMap.state)}</div>}
-                </>
-              )}
-            </div>
-          )}
         </div>
       )}
 
@@ -240,6 +233,22 @@ export default function PhoneSettings() {
                 {left > 0 ? t('Scan it with the StarkLLM app. The code works once and for {seconds} more seconds.', { seconds: left }) : t('The code has expired. Show a new one.')}
               </div>
               <div className={styles.hint} style={{ textAlign: 'center' }}>{t('Only show this code to your own phone: whoever scans it can use StarkLLM from the home network.')}</div>
+              {left > 0 && pairing.uri && (
+                <button type="button" className="btn-secondary" style={{ width: 'fit-content', alignSelf: 'center' }} onClick={copyLink}>
+                  {copyFlash ? <Check size={16} /> : <Copy size={16} />} {copyFlash ? t('Copied') : t('Copy link')}
+                </button>
+              )}
+              {left > 0 && copied === 'yes' && (
+                <div role="status" style={note(true)}>
+                  <CheckCircle size={18} style={{ flexShrink: 0 }} />
+                  <span>{minutes > 1
+                    ? t('Copied. Only open this link on your own phone. It works once and expires in {minutes} minutes.', { minutes })
+                    : t('Copied. Only open this link on your own phone. It works once and expires in 1 minute.')}</span>
+                </div>
+              )}
+              {left > 0 && copied === 'failed' && (
+                <div role="alert" style={note(false)}><AlertTriangle size={18} style={{ flexShrink: 0 }} />{t('The link could not be copied.')}</div>
+              )}
               <button className="btn-secondary" style={{ width: 'fit-content', alignSelf: 'center' }} onClick={left > 0 ? cancel : pair}>
                 {left > 0 ? t('Cancel') : t('Show QR code')}
               </button>
@@ -252,15 +261,15 @@ export default function PhoneSettings() {
         <div style={card}>
           <h4 style={{ margin: 0 }}>{t('Paired phones')}</h4>
           {status.devices.map((d) => (
-            <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div key={d.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
               <Smartphone size={18} style={{ flexShrink: 0 }} />
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <div>{d.name}{d.user && d.user !== 'local' ? <span className={styles.hint}> · {t('account {name}', { name: d.user })}</span> : null}</div>
                 <div className={styles.hint}>{t('Paired {time}', { time: when(d.created) })}{d.lastSeen ? ` · ${t('last seen {time}', { time: when(d.lastSeen) })}` : ''}</div>
-                <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                <label className={styles.hint} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   {t('This phone may:')}
                   <select value={d.level || 'work'} disabled={busy === `level-${d.id}`} onChange={(e) => setLevel(d, e.target.value)}
-                          style={{ background: 'transparent', color: 'inherit', colorScheme: 'light dark', border: '1px solid currentColor', borderRadius: 6, padding: '2px 6px' }}>
+                          style={{ maxWidth: '100%', background: 'transparent', color: 'inherit', colorScheme: 'light dark', border: '1px solid currentColor', borderRadius: 6, padding: '2px 6px' }}>
                     {LEVELS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
@@ -280,5 +289,24 @@ export default function PhoneSettings() {
         </div>
       )}
     </div>
+    {on && status.relay && status.relay.available && status.away && direct && direct.available && (
+      <Experts what={t('How a phone away from home reaches this PC')} alert={direct.enabled && direct.portMap && direct.portMap.enabled ? t('A port on the router is allowed.') : ''}>
+        <SettingRow id="phone-direct" name={t('Try a direct connection first (faster; the relay stays the fallback)')}
+          hint={t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this PC keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key. For UDP, this PC and the phone each ask Cloudflare's public STUN server for their public address; Cloudflare sees that address, nothing else.")}
+          below={direct.enabled && direct.active ? <p className={styles.hint}>{direct.ipv6
+            ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
+            : t('This PC has no IPv6 address: a direct connection goes over UDP through the routers or the port on the router, otherwise the relay is used.')}</p> : null}>
+          <Switch checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={setDirect} label={nameOf('phone-direct')} />
+        </SettingRow>
+        {direct.enabled && direct.portMap && direct.portMap.available && (
+          <SettingRow id="router-port" name={t('Open a port on the router for direct connections (UPnP / NAT-PMP)')}
+            hint={t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this PC, and removes it again when you turn this off or quit StarkLLM.')}
+            below={direct.portMap.enabled && portMapText(direct.portMap.state) ? <p className={styles.hint}>{portMapText(direct.portMap.state)}</p> : null}>
+            <Switch checked={Boolean(direct.portMap.enabled)} disabled={busy === 'portmap'} onChange={setPortMap} label={nameOf('router-port')} />
+          </SettingRow>
+        )}
+      </Experts>
+    )}
+    </>
   );
 }

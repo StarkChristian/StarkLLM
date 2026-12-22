@@ -6,11 +6,11 @@ is in [privacy-network.md](privacy-network.md).
 
 The claims:
 
-1. With **Fully offline** on (Settings > Privacy & network), StarkLLM, its engine and the programs it starts make **no
+1. With **Fully offline** on (Settings > Privacy and permissions), StarkLLM, its engine and the programs it starts make **no
    connection to anything except this PC**.
 2. With it off, the only connections are the ones listed in [privacy-network.md](privacy-network.md); each is something
    you turned on or a one-time download.
-3. The list in Settings > Privacy & network is complete for StarkLLM's own code.
+3. The list in Settings > Privacy and permissions is complete for StarkLLM's own code.
 
 Not claimed: what **other** programs do (Ollama, Docker Desktop, your browser, Windows). The steps below let you see
 those too, so you can switch them off yourself.
@@ -126,7 +126,7 @@ app's own access to the engine (`127.0.0.1:8000`) too, so the rule is the simple
 
 ## 6. The list inside StarkLLM, and the files behind it
 
-* Settings > Privacy & network: the live list, filter *Left this PC* / *Blocked*, export as CSV or JSON.
+* Settings > Privacy and permissions: the live list, filter *Left this PC* / *Blocked*, export as CSV or JSON.
 * The files: `%APPDATA%\StarkLLM\network-log.jsonl` (the app) and `%APPDATA%\StarkLLM\data\network_log.jsonl` (the engine), and
   `privacy.json` next to each (the switch). They are plain text; open them in Notepad.
 * The code: `desktop/netguard.js`, `backend/app/core/netguard.py`. The tests that fail when code goes around them:

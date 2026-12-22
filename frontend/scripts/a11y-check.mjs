@@ -13,15 +13,16 @@
 // them for this step (.github/workflows/checks.yml). Locally: NODE_PATH=<dir with playwright and axe-core>.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(process.argv[2] || path.join(HERE, '..', 'dist'));
-const ALL_THEMES = ['dark', 'pink', 'black', 'glass', 'emerald', 'amber', 'nord', 'light', 'doodle', 'doodle-night', 'flowers', 'matrix', 'stars'];
+import { THEME_IDS as ALL_THEMES } from '../src/utils/themeIds.js';
 const THEMES = (process.env.THEMES || ALL_THEMES.join(',')).split(',').filter(Boolean);
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
@@ -99,7 +100,29 @@ const MAIN = [
   ['knowledge-base', nav('Knowledge Base')],
   ['settings', nav('Settings')],
 ];
-const SETTINGS = ['Custom Instructions', 'Instructions for this workspace', 'Model Settings', 'Document search', 'Knowledge Base', 'Local Tools', 'Other apps', 'Privacy & network', 'Appearance', 'Language & Locale', 'Reading photos and scans', 'Keyboard Shortcuts', 'Protection', 'Backup & Restore', 'About StarkLLM'];
+// Settings: [page of the list, panel opened from it] (utils/settingsPages.js)
+const SETTINGS = [
+  ['Look and language'], ['Look and language', 'Languages'], ['Look and language', 'Keyboard Shortcuts'],
+  ['Answers and AI model'], ['Answers and AI model', 'About you and how to answer'], ['Answers and AI model', 'Instructions for this workspace'],
+  ['Documents and letters'], ['Documents and letters', 'Reading photos and scans'], ['Documents and letters', 'Knowledge Base'], ['Documents and letters', 'Document search'],
+  ['Privacy and permissions'], ['Protection and backup'], ['Protection and backup', 'Protection'], ['Protection and backup', 'Backup & Restore'],
+  ['Apps and tools'], ['Apps and tools', 'Local Tools'], ['Apps and tools', 'Other apps'], ['Updates and about'],
+];
+const openSettings = async (page, name, panel) => {
+  await nav('Settings')(page); await page.waitForTimeout(400);
+  await page.locator('nav.settings-list').getByRole('button', { name, exact: true }).click();
+  if (panel) await page.locator('main button[data-row]').filter({ hasText: panel }).first().click();
+};
+// the help centre and the guided tour (2.8.1): checked in every theme, below
+const openHelp = async (page) => { await page.keyboard.press('F1'); await page.getByRole('dialog', { name: 'Help centre' }).waitFor(); };
+const HELP_VIEWS = [
+  ['help/centre', openHelp],
+  ['help/article', async (page) => { await openHelp(page); await page.getByRole('dialog', { name: 'Help centre' }).getByRole('button', { name: /^Backup/ }).first().click(); await page.locator('#help-article-title').waitFor(); }],
+  ['help/search', async (page) => { await openHelp(page); await page.getByRole('searchbox', { name: 'Search help' }).fill('zzzz'); }],
+  ['tour', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); await page.locator('#tour-title').waitFor(); }],
+  ['lucy/welcome', async (page) => { await page.evaluate(() => localStorage.setItem('starkllm_lucy_welcome', 'ready')); await page.reload(); await page.getByRole('button', { name: 'Got it' }).waitFor(); }],
+  ['tour/privacy-step', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click(); }],
+];
 const EXTRA = [
   ['inbox/cases', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Cases/ }).click(); await page.getByRole('button', { name: /Stadtwerke/ }).first().click(); }],
   ['inbox/deadlines', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Deadlines/ }).click(); }],
@@ -110,14 +133,22 @@ const EXTRA = [
   ['dialog/new-workspace', async (page) => { await nav('Chat')(page); await page.waitForTimeout(500); await clickTitle('New Workspace')(page); }],
   ['dialog/sources', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.locator('button[class*="sourceGroup"]').first().click(); }],
   ['dialog/side-questions', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await clickTitle('Side questions')(page); await page.getByRole('dialog', { name: 'Side question' }).waitFor(); }],
-  ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add a file, an image or a prompt template' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
+  ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
+  // chat page F (#575): a mode chosen in the + menu is a chip in the box (here the picker of the second model), the
+  // knowledge base switch on with its gear
+  ['chat/mode-chip', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('switch', { name: 'Knowledge Base' }).click(); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menuitemcheckbox', { name: 'Compare models' }).click(); await page.getByRole('combobox', { name: 'Second model' }).waitFor(); }],
+  ['chat/find', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.keyboard.press('Control+f'); await page.getByRole('search', { name: 'Find in this chat' }).getByRole('textbox').fill('letter'); await page.getByText(/^1 of \d+$/).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
-  ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),
+  ...HELP_VIEWS,
+  ['settings/search', async (page) => { await nav('Settings')(page); await page.getByRole('searchbox', { name: 'Search settings' }).first().fill('backup'); await page.locator('[data-results] button').first().waitFor(); }],
+  // the closed part for experts, with the form of an online AI
+  ['settings/Answers and AI model › For experts', async (page) => { await openSettings(page, 'Answers and AI model'); await page.locator('summary', { hasText: 'For experts' }).click(); await page.getByRole('button', { name: 'Online or other' }).click(); }],
+  ...SETTINGS.map(([s, panel]) => [`settings/${s}${panel ? ` › ${panel}` : ''}`, (page) => openSettings(page, s, panel)]),
 ];
 
 const results = [];
-// A11Y_CONTRAST_PENDING=light,doodle,flowers: the colour contrast of these themes is reported but does not fail the
-// check (their fix is on the branch fix261/theme; drop the variable once it is merged).
+// A11Y_CONTRAST_PENDING=<theme,...>: the colour contrast of these themes is reported but does not fail the check
+// (for a theme still being worked on locally; CI sets no exception).
 const PENDING = (process.env.A11Y_CONTRAST_PENDING || '').split(',').filter(Boolean);
 const pending = [];
 const errors = [];
@@ -129,6 +160,7 @@ async function openApp(browser, theme, name, opts = {}) {
     localStorage.setItem('username', 'tester');
     if (onboarded) localStorage.setItem('starkllm_onboarding_done', 'true');
     localStorage.setItem('ui_theme', th);
+    localStorage.setItem('ui_theme_chosen', 'true'); // the theme under test is a deliberate choice, so the one-time move to Doodle Night leaves it alone
     localStorage.setItem('starkllm_language', 'en');
     localStorage.setItem('starkllm_market_prices_consent', 'yes');
     localStorage.setItem('default_model', 'qwen3:8b');
@@ -170,6 +202,10 @@ async function check(browser, theme, name, go, opts = {}) {
 const browser = await chromium.launch();
 for (const theme of process.env.A11Y_SKIP_AXE ? [] : THEMES) {
   for (const [name, go] of MAIN) await check(browser, theme, name, go);
+}
+// the help centre and the tour in every theme (owner, 8 Dec: the tour works with all themes)
+for (const theme of process.env.A11Y_SKIP_AXE ? [] : THEMES.filter((th) => th !== 'dark' && th !== 'light')) {
+  for (const [name, go] of HELP_VIEWS.filter(([n]) => n === 'help/article' || n === 'tour')) await check(browser, theme, name, go);
 }
 // sections and dialogs: in one dark and one light theme (the markup is the same in every theme)
 for (const theme of process.env.A11Y_SKIP_AXE ? [] : THEMES.filter((th) => th === 'dark' || th === 'light')) {
@@ -214,10 +250,14 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
       expect(h.mains === 1 && h.nav >= 1, `${view}: one main landmark and a named navigation`);
     }
     // dialogs: the focus moves in, Tab stays inside, Escape closes and the focus goes back to the opener
-    await MAIN[0][1](page); await page.waitForTimeout(400);
+    // the list of Settings stands in the place of the side bar; its first button brings the side bar back
+    expect(!(await page.locator('#app-nav > aside').isVisible()), 'settings: the side bar steps aside for the list');
+    await page.getByRole('button', { name: 'Back to StarkLLM' }).click(); await page.waitForTimeout(400);
+    expect(await page.locator('#app-nav > aside').isVisible(), 'settings: "Back to StarkLLM" brings the side bar back');
     const dialogs = [
       ['search (Ctrl+K)', async () => { await page.locator('[title="Global Search (Ctrl+K)"]').focus(); await page.keyboard.press('Control+k'); }],
       ['model hub', async () => { await page.locator('[title="Open StarkLLM Model Hub"]').focus(); await page.keyboard.press('Enter'); }],
+      ['help centre', async () => { await page.locator('[data-help-open]').focus(); await page.keyboard.press('Enter'); }],
     ];
     for (const [label, open] of dialogs) {
       await open(); await page.waitForTimeout(600);
@@ -233,6 +273,20 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
       a = await active(page);
       expect(a.tag === 'BUTTON' && !a.inDialog, `${label}: the focus goes back to the button that opened it (got ${a.tag} "${a.text}")`);
     }
+    // the guided tour: the focus is in its card, the arrow keys go forward and back, Escape skips it
+    await page.locator('[data-help-open]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'Start the tour again' }).click(); await page.waitForTimeout(400);
+    a = await active(page);
+    expect(a.inDialog && a.text === 'Next', `tour: the focus is on Next in the card (got ${a.tag} "${a.text}")`);
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
+    expect(/Step 2 of 8/.test(await page.locator('#tour-title').locator('xpath=..').innerText()), 'tour: the right arrow goes to step 2');
+    await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(200);
+    expect(/Step 1 of 8/.test(await page.locator('#tour-title').locator('xpath=..').innerText()), 'tour: the left arrow goes back to step 1');
+    let inTour = true;
+    for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); if (!(await active(page)).inDialog) { inTour = false; break; } }
+    expect(inTour, 'tour: Tab stays inside the card');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    expect(await page.locator('#tour-title').count() === 0, 'tour: Escape closes it');
     // the chat: a log that is not read token by token, and a polite status line for the finished answer
     await nav('Chat')(page); await page.waitForTimeout(800);
     const log = await page.evaluate(() => {
@@ -253,6 +307,60 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
         expect(m.main >= 320, `${label}, ${view}: the page keeps at least 320 px next to the sidebar (got ${Math.round(m.main)})`);
       } catch (e) { kbFailures.push(`${label}, ${view}: ${e.message.split('\n')[0]}`); }
     }
+    await z.ctx.close();
+  }
+  // the icon buttons explain themselves (components/HoverHint.jsx): with the mouse, with Tab; Escape closes the hint
+  const hints = await openApp(browser, THEMES[0], 'hints');
+  try {
+    const p = hints.page; const hint = p.getByRole('tooltip');
+    await p.getByRole('button', { name: 'Color Theme' }).hover(); await hint.waitFor();
+    await hint.hover(); await p.waitForTimeout(400);
+    expect(await hint.count() === 1, 'the mouse can move onto the hint of a button');
+    await p.mouse.move(700, 300); await p.waitForTimeout(400);
+    expect(await hint.count() === 0, 'the hint goes when the mouse leaves');
+    await p.locator('[data-help-open]').last().focus(); await p.keyboard.press('Tab'); await hint.waitFor();
+    const said = await p.evaluate(() => document.getElementById(document.activeElement.getAttribute('aria-describedby'))?.textContent || '');
+    expect(said.length > 10, 'the focused button is described by its hint');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+    expect(await hint.count() === 0, 'Escape closes the hint');
+    await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    expect(await hint.count() === 0, 'no hint over the menu its button opened');
+  } catch (e) { kbFailures.push(`hints: ${e.message.split('\n')[0]}`); }
+  await hints.ctx.close();
+  // text typed by a tool (text expander, dictation): 5,000 characters of the ten languages without a pause, none is lost
+  const fast = await openApp(browser, THEMES[0], 'fast typing');
+  try {
+    await nav('Chat')(fast.page); await fast.page.waitForTimeout(800);
+    const sample = [...'Frist \u00e4\u00f6\u00fc\u00df \u00e9\u00e8\u00e7 \u00f1\u00bf \u00f2\u00f9 \u011f\u0131\u0130\u015f \u0627\u0644\u0645\u0648\u0639\u062f \u0645\u0647\u0644\u062a \u06af\u067e\u0686 \u671f\u9650\u4e2d\u6587 \u671f\u9650\u306f\u3044\u3064 \u{1F600}\n'];
+    const typed = Array.from({ length: 5000 }, (_, i) => sample[i % sample.length]);
+    const kept = await fast.page.locator('textarea').first().evaluate(async (box, letters) => {
+      box.focus();
+      for (const c of letters) document.execCommand('insertText', false, c);
+      await new Promise((r) => setTimeout(r, 400));
+      return box.value.replace(/(^|\n)[\u200e\u200f]/g, '$1');
+    }, typed);
+    expect(kept === typed.join(''), `5,000 characters without a pause: ${[...kept].length} of them are in the message box`);
+  } catch (e) { kbFailures.push(`fast typing: ${e.message.split('\n')[0]}`); }
+  await fast.ctx.close();
+  // 400 % zoom of a window of 1424x880 is 356x220 CSS pixels (WCAG 1.4.10); 375x812 is a phone: the message box and
+  // Send are inside the window, the sidebar opens and closes with its button
+  for (const [w, h, label] of [[356, 220, '400 % zoom'], [375, 812, 'a phone']]) {
+    const z = await openApp(browser, THEMES[0], label, { context: { viewport: { width: w, height: h } } });
+    try {
+      await z.page.getByRole('button', { name: 'Open menu' }).click();
+      await nav('Chat')(z.page); await z.page.waitForTimeout(800);
+      const m = await z.page.evaluate(() => {
+        const box = (s) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b ? { in: b.left >= 0 && b.right <= innerWidth + 1 && b.top >= 0 && b.bottom <= innerHeight + 1, w: b.width } : { in: false, w: 0 }; };
+        return { field: box('textarea'), send: box('[aria-label="Send message"]'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, nav: getComputedStyle(document.getElementById('app-nav')).display };
+      });
+      expect(m.field.in && m.field.w >= 100, `${label}: the message field is inside the window (${JSON.stringify(m.field)})`);
+      expect(m.send.in, `${label}: Send is inside the window`);
+      expect(m.sw <= m.cw + 1, `${label}: no sideways scrolling (${m.sw} > ${m.cw})`);
+      expect(m.nav === 'none', `${label}: choosing a page closes the sidebar`);
+      await z.page.getByRole('button', { name: 'Open menu' }).click();
+      await z.page.keyboard.press('Tab'); await z.page.keyboard.press('Escape'); await z.page.waitForTimeout(300);
+      expect((await active(z.page)).text === 'Open menu', `${label}: Escape closes the sidebar and the focus goes back to its button`);
+    } catch (e) { kbFailures.push(`${label}: ${e.message.split('\n')[0]}`); }
     await z.ctx.close();
   }
 }

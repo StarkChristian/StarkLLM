@@ -57,6 +57,26 @@ class OtherScreensTest : ScreenTest() {
         assertTrue("cut: $cut", cut.none { c -> keep.any { c.contains(it) } })
     }
 
+    /** Flip5 with the owner's large text, 19 Dec: "bitte zahlen S...", "der Famil..." and "auf dem ..." were cut */
+    @Test
+    fun longSentencesNamesAndHintsWrapInsteadOfBeingCut() {
+        val sentence = "Finanzamt Musterstadt Einkommensteuerbescheid 2025 Sehr geehrte Frau Mustermann, bitte zahlen Sie 312,40 EUR " +
+            "bis zum 22.12.2026 auf das Konto der Finanzkasse und geben Sie dabei Ihre Steuernummer an."
+        val deadline = com.starkllm.app.data.Deadline("long", "2026-12-22", text = sentence, filename = "bescheid.txt", workspaceId = 1, state = "soon")
+        show { _, vm -> DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines, deadlines = listOf(deadline)), vm, openDrawer = {}) }
+        assertTrue(nodesWithText(sentence).isNotEmpty())
+        assertTrue("${cutTexts()}", cutTexts().none { it.startsWith("deadline-quote") })
+        close()
+        val name = "Stadtwerke & Versicherungen der Familie Mustermann"
+        show { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces, workspaces = listOf(com.starkllm.app.data.Workspace(1, name))), vm, openDrawer = {}) }
+        assertTrue(nodesWithText(name).isNotEmpty())
+        assertTrue("${cutTexts()}", cutTexts().none { name in it })
+        close()
+        show { a, vm -> ThisPcScreen(Demo.state().copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
+        val hint = activity.getString(R.string.privacy_open_hint)
+        assertTrue("${cutTexts()}", cutTexts().none { hint in it })
+    }
+
     @Test
     fun theAppLockChangesOnlyAfterThePersonConfirmed() {
         show { _, vm -> DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines), vm, openDrawer = {}) }
@@ -85,6 +105,20 @@ class OtherScreensTest : ScreenTest() {
         compose.onNodeWithText(Demo.queue[1].text).assertExists()
         assertEveryTapTargetIsLabelled()
         screenshot("chat-queue")
+    }
+
+    // #572: a question asked in a new chat while the PC cannot be reached waits in that chat, which stays open
+    @Test
+    fun aNewChatShowsTheQuestionItKept() {
+        val chat = Screen.Chat(Demo.workspace, null, "", Screen.Home, nonce = 2, kept = listOf("q1"))
+        val state = Demo.state(online = false, queue = Demo.queue).copy(screen = chat, lines = emptyList())
+        show { a, vm -> ChatScreen(state, vm, chat, a) }
+        assertEquals(1, compose.onAllNodesWithTag("waiting-question").fetchSemanticsNodes().size)
+        compose.onNodeWithText(Demo.queue[0].text).assertExists()
+        // another new chat does not show it
+        val other = chat.copy(nonce = 3, kept = emptyList())
+        show { a, vm -> ChatScreen(state.copy(screen = other), vm, other, a) }
+        assertEquals(0, compose.onAllNodesWithTag("waiting-question").fetchSemanticsNodes().size)
     }
 
     @Test

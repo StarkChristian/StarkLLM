@@ -13,9 +13,9 @@ const TEXTS = [
   'The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.',
   'Accept', 'Only necessary', 'Not decided yet (StarkLLM asks at the next cookie banner)',
   'The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?',
-  'Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.',
-  'This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.',
-  'The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.',
+  'Your choice is remembered for all websites from now on. You can change it under Settings › Privacy and permissions.',
+  'This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the Lucy by StarkLLM window.',
+  'The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the Lucy by StarkLLM window, then press Continue.',
 ];
 // the texts of the first version of this setting are gone
 const GONE = ['Only necessary (default)', 'Ask me each time', 'Leave the banner', 'The website {site} shows a cookie banner. What should StarkLLM choose?'];
@@ -29,7 +29,7 @@ test('the texts about cookie banners are translated in all nine languages, with 
     }
     for (const text of GONE) assert.ok(!(text in d), `${code}: ${text}`);
     // the card names the place in the settings as the settings page itself does
-    assert.ok(d[TEXTS[6]].includes(d['Privacy & network']), `${code}: the name of the settings page`);
+    assert.ok(d[TEXTS[6]].includes(d['Privacy and permissions']), `${code}: the name of the settings page`);
   }
 });
 

@@ -2,7 +2,7 @@
 // Model Hub for this PC.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDownloadTracker, durationParts, memoryText, sizeText, sortForThisPc, mainGraphics } from '../src/utils/modelFit.js';
+import { createDownloadTracker, durationParts, memoryText, sameModel, sizeText, sortForThisPc, mainGraphics } from '../src/utils/modelFit.js';
 
 const GIB = 1024 ** 3;
 
@@ -81,4 +81,14 @@ test('a larger chat model in use that fits well is kept; a smaller suggestion is
   assert.equal(largerFittingCurrent(rec, { name: 'qwen3:14b', fit: { fit: 'good', need_bytes: 11 * GIB } }), null, 'the same model');
   assert.equal(largerFittingCurrent(rec, null), null);
   assert.equal(largerFittingCurrent({ text: { name: 'x', need_bytes: 0 } }, big), null, 'unknown size of the suggestion: no claim');
+});
+
+test('two sizes of one family are two models; no tag means latest', () => {
+  assert.equal(sameModel('qwen3:4b', 'qwen3:4b'), true);
+  assert.equal(sameModel('qwen3:4b', 'qwen3:14b'), false);
+  assert.equal(sameModel('qwen3', 'qwen3:4b'), false);
+  assert.equal(sameModel('nomic-embed-text', 'nomic-embed-text:latest'), true);
+  assert.equal(sameModel('localhost:5000/owner/model', 'localhost:5000/owner/model:latest'), true);
+  assert.equal(sameModel('', 'qwen3:4b'), false);
+  assert.equal(sameModel(undefined, undefined), false);
 });
