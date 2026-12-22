@@ -22,7 +22,7 @@ from app.services import ollama_first_token as F  # noqa: E402
 
 env = page.env
 
-LANGUAGES = ("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa")
+LANGUAGES = ("en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa")
 
 
 def silent():
@@ -85,7 +85,8 @@ def test_the_note_under_the_cut_answer_is_in_the_language_of_the_chat():
     for code in LANGUAGES:
         note = endless_answer.note(slow_answer.SLOW, code)
         assert note == "\n\n" + slow_answer.TEXTS[code][slow_answer.CUT]
-    assert endless_answer.note(slow_answer.SLOW, "pt-BR") == "\n\n" + slow_answer.TEXTS["en"][slow_answer.CUT]
+    assert endless_answer.note(slow_answer.SLOW, "pt-BR") == "\n\n" + slow_answer.TEXTS["pt"][slow_answer.CUT]  # Portuguese is a language of the app
+    assert endless_answer.note(slow_answer.SLOW, "nl") == "\n\n" + slow_answer.TEXTS["en"][slow_answer.CUT]
     assert endless_answer.note(None, "de") == ""
 
 

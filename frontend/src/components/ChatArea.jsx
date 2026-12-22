@@ -27,7 +27,7 @@ import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
-import { answerEnd, messageKey } from '../utils/chatTurn';
+import { answerEnd, messageKey, withTimeoutEnd } from '../utils/chatTurn';
 import { tookTooLong } from '../utils/slowAnswer';
 import HintButton from './HoverHint';
 import { TOOL_RESULT_HEADINGS, lastAskedOf, malformedOf, toolResultAt, toolRunsOf } from '../utils/toolTurns';
@@ -71,6 +71,7 @@ function SourceChip({ label, labels, lang }) {
 const answerEndText = (ended, lang) => ({
   stopped: tIn(lang, 'You stopped this answer.'),
   'stopped-before': tIn(lang, 'You stopped this answer before it began.'),
+  timeout: tIn(lang, 'This answer stopped because the AI model wrote nothing for three minutes. Please try again.'),
   incomplete: tIn(lang, 'This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
   error: tIn(lang, 'This answer is not complete: the AI model ended with an error.'),
   generating: tIn(lang, 'This answer is still being written.'),
@@ -196,7 +197,7 @@ const hasContent = chatHasOutsideData;
 // One message. It is drawn again only when one of its props changed, so hand on nothing that is new with every drawing of
 // the chat: no object or function made on the spot (useSteady), no state of another message.
 const ChatMessageRenderer = React.memo(({
-  msg,
+  msg: given,
   i,
   photoCheck,
   editing,
@@ -239,6 +240,7 @@ const ChatMessageRenderer = React.memo(({
   malformed = 0,
   asked = ''
 }) => {
+  const msg = withTimeoutEnd(given); // a timed-out answer: its own note, not "You stopped this answer"
   const [exportOpen, setExportOpen] = useState(false);
   // the answer of a web task is text of the web and never a tool call
   const contentSegments = msg.role === 'assistant' && !msg.webTask && !(msg.sources && msg.sources.web_task) ? parseContentWithToolCalls(msg.content) : null;
@@ -263,6 +265,8 @@ const ChatMessageRenderer = React.memo(({
 
   const shown = citedSources(msg);
   const ended = answerEnd(msg);
+  // no text of the answer at all: the note stands in its place
+  const endOnly = ended === 'stopped-before' || (ended === 'timeout' && !msg.content.trim());
   // The notices, warnings and tips of an answer follow the language of the answer (kept with it by the engine), not
   // of the interface; the bubble has its direction set explicitly (the direction of its words, else of that language),
   // never the browser's first-letter rule: a paragraph that began with a Latin file name became left to right.
@@ -308,7 +312,7 @@ const ChatMessageRenderer = React.memo(({
             </div>
           ) : msg.webTask && msg.content === '' ? (
             <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />
-          ) : ended === 'stopped-before' ? (
+          ) : endOnly ? (
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img"
@@ -491,7 +495,7 @@ const ChatMessageRenderer = React.memo(({
           </div>
         )}
 
-        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
+        {ended && !endOnly && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
         {/* the answer took too long on this computer: a faster model is one click away (utils/slowAnswer.js) */}
         {onOpenModelHub && !isGenerating && tookTooLong(msg) && <button type="button" className={styles.chatRetryBtn} onClick={onOpenModelHub}>{t('Open StarkLLM Model Hub')}</button>}
 

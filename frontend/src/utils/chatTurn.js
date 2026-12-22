@@ -7,6 +7,9 @@
 
 // what the engine stores when an answer was stopped before its first word (services/answer_runs.py)
 export const STOPPED_MARK = '*[Generation stopped]*';
+// what stands behind an answer the page gave up on after 180 seconds without a word (App.jsx); the engine keeps it as
+// a stopped answer, but nobody pressed Stop: the note says the model was silent, not "You stopped this answer"
+export const TIMEOUT_MARK = '*[Response timed out]*';
 // the engine answers a stop within 10 s at the latest; then the next question goes anyway
 export const STOP_TIMEOUT_MS = 12000;
 
@@ -66,13 +69,24 @@ export function messageKey(msg, index) {
   return msg.id ? `id-${msg.id}` : `at-${index}`;
 }
 
-// Why an answer is not whole, for the note under it: 'stopped', 'stopped-before' (before its first word), 'incomplete'
+// Why an answer is not whole, for the note under it: 'stopped' (the user pressed Stop), 'stopped-before' (before its
+// first word), 'timeout' (the model wrote nothing for 180 seconds), 'incomplete'
 // (StarkLLM was closed, or the connection ended), 'error', 'generating' (another window), or null.
 export function answerEnd(msg) {
   if (!msg || msg.role !== 'assistant' || msg.isError) return null;
   if (msg.tooSlow || msg.status === 'slow') return null; // the page ended it as too slow, and the answer says so itself (utils/slowAnswer.js)
   if ((msg.content || '').trim() === STOPPED_MARK) return 'stopped-before';
-  return ['stopped', 'incomplete', 'error', 'generating'].includes(msg.status) ? msg.status : null;
+  if ((msg.content || '').trimEnd().endsWith(TIMEOUT_MARK)) return 'timeout';
+  return ['stopped', 'incomplete', 'error', 'generating', 'timeout'].includes(msg.status) ? msg.status : null;
+}
+
+// An answer that timed out, as the chat shows it: without the English mark, with the status 'timeout' (its note says
+// why it ended, in the language of the answer). Every other message stays the same object.
+export function withTimeoutEnd(msg) {
+  if (!msg || msg.role !== 'assistant' || msg.isError) return msg;
+  const content = String(msg.content || '').trimEnd();
+  if (!content.endsWith(TIMEOUT_MARK)) return msg;
+  return { ...msg, content: content.slice(0, -TIMEOUT_MARK.length).trimEnd(), status: 'timeout' };
 }
 
 // Asks the engine to stop an answer (all its requests: a comparison has a second one) and returns what is stored of it

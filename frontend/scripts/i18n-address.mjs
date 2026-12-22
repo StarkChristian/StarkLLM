@@ -10,6 +10,7 @@ const FAMILIAR = {
   fr: word('tu|toi|tes'), // not "ton" and "te": "un ton formel"
   es: word('t\u00FA|tus?|ti|contigo|tuy[oa]s?|puedes|quieres|tienes|debes'),
   it: word('tu|ti|te|tuo|tua|tuoi|tue|puoi|vuoi|hai|devi|voi|vostr[oaie]'), // not "sei", which is also "six"
+  pt: word('tu|te|ti|contigo|teu|tua|teus|tuas|podes|queres|tens|deves'), // the app says "voc\u00EA" (no pronoun)
   tr: word('sen|seni|sana|senin|kendin'),
   // the app speaks to one person: no plural
   ar: word('\u0644\u0643\u0645|\u0623\u0646\u062A\u0645|\u064A\u0645\u0643\u0646\u0643\u0645|\u0627\u0637\u0644\u0628\u0648\u0627|\u0627\u062E\u062A\u0627\u0631\u0648\u0627|\u0627\u0641\u062A\u062D\u0648\u0627'),

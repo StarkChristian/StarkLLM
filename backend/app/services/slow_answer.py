@@ -36,6 +36,8 @@ TEXTS = {
            CUT: "La réponse a pris trop de temps sur cet ordinateur et s'arrête ici. Elle n'est pas complète. Posez une question plus courte ou plus simple, ou choisissez un modèle plus rapide dans le hub de modèles."},
     "it": {NONE: "La risposta ha richiesto troppo tempo su questo computer. Faccia una domanda più breve o più semplice, oppure scelga un modello più veloce nell'hub dei modelli.",
            CUT: "La risposta ha richiesto troppo tempo su questo computer e si ferma qui. Non è completa. Faccia una domanda più breve o più semplice, oppure scelga un modello più veloce nell'hub dei modelli."},
+    "pt": {NONE: "A resposta demorou demais neste computador. Faça uma pergunta mais curta ou mais simples, ou escolha um modelo mais rápido na Central de modelos.",
+           CUT: "A resposta demorou demais neste computador e para aqui. Ela não está completa. Faça uma pergunta mais curta ou mais simples, ou escolha um modelo mais rápido na Central de modelos."},
     "tr": {NONE: "Yanıt bu bilgisayarda çok uzun sürdü. Lütfen daha kısa veya daha basit bir soru sorun ya da Model Merkezi'nde daha hızlı bir model seçin.",
            CUT: "Yanıt bu bilgisayarda çok uzun sürdü ve burada bitiyor. Tam değil. Lütfen daha kısa veya daha basit bir soru sorun ya da Model Merkezi'nde daha hızlı bir model seçin."},
     "zh": {NONE: "在这台电脑上，回答用的时间太长了。 请问一个更短或更简单的问题，或在模型中心选择一个更快的模型。",

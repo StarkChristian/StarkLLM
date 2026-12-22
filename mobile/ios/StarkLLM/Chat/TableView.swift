@@ -9,6 +9,8 @@ struct TableView: View {
     /// every cell's direction, the header's row first (StarkCore AnswerLayout); the table runs in its block's direction
     var cells: [[LaidOutCell]] = []
     @ScaledMetric(relativeTo: .callout) private var widest = 200.0
+    @Environment(\.textFont) private var textFont
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -39,7 +41,10 @@ struct TableView: View {
     private func cell(_ text: String, at row: Int, _ column: Int) -> some View {
         let laid = row < cells.count && column < cells[row].count ? cells[row][column] : nil
         return AtMost(width: min(widest, 280)) {
-            MarkdownView.inline(text, direction: laid?.direction ?? .ltr, inner: laid?.inner)
+            let direction = laid?.direction ?? .ltr
+            MarkdownView.inline(text, direction: direction, inner: laid?.inner,
+                                runs: InlineRuns(font: textFont.used(in: direction.layout), style: .callout, weight: row == 0 ? .semibold : nil, size: size))
+                .appFont(.callout, weight: row == 0 ? .semibold : nil)
                 // a cell reads in its own direction, as on the desktop
                 .environment(\.layoutDirection, (laid?.direction ?? .ltr).layout)
         }

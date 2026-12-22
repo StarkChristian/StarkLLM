@@ -366,17 +366,7 @@ class RAGService :
                         text =readable_text .cleaned (text )
 
                     if text and text.strip():
-                        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
-                            if chunk.strip():
-                                chunks.append(chunk.strip())
-                                metadatas.append({
-                                    "source": file_path,
-                                    "page": page_num,
-                                    "locator": f"Page {page_num + 1}",
-                                    "chunk": idx + 1
-                                })
-                                ids.append(f"{prefix}_{basename}_p{page_num}_c{idx}")
-                                pdf_chunks_created += 1
+                        pdf_chunks_created += self._add_pdf_text_page(text, page, page_num, file_path, prefix, basename, chunks, metadatas, ids)
                     else:
                         # a scan: OCR, or the vision model when OCR finds no readable text
                         try:
@@ -709,6 +699,20 @@ class RAGService :
                 ids .append (f"{id_base }_ocr_{idx }")
                 added +=1
         return added
+
+    def _add_pdf_text_page(self, text: str, page, page_num: int, file_path: str, prefix: str, basename: str,
+                           chunks: List[str], metadatas: List[Dict], ids: List[str]) -> int:
+        """The passages of a PDF page that has text, and its ruled tables once more as passages with cell names
+        (pdf_tables.add_passages). Returns the number of passages added."""
+        from app.services import pdf_tables
+        added = 0
+        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
+            if chunk.strip():
+                chunks.append(chunk.strip())
+                metadatas.append({"source": file_path, "page": page_num, "locator": f"Page {page_num + 1}", "chunk": idx + 1})
+                ids.append(f"{prefix}_{basename}_p{page_num}_c{idx}")
+                added += 1
+        return added + pdf_tables.add_passages(page, page_num, file_path, prefix, basename, chunks, metadatas, ids)
 
     def _add_mail(self, read_path: str, file_path: str, prefix: str, basename: str,
                   chunks: List[str], metadatas: List[Dict], ids: List[str]) -> None:
