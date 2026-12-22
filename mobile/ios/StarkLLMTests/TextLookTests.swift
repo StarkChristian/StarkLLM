@@ -38,7 +38,7 @@ import Testing
         // 110 % of 23 points is nearer 23 than 28, but a step is never lost
         #expect(TextLook.dynamicTypeSize(.xxxLarge, percent: 110) == .accessibility1)
         #expect(TextLook.dynamicTypeSize(.accessibility1, percent: 85) == .xxxLarge)
-        #expect(TextLook.dynamicTypeSize(.xSmall, percent: 200) == .xxxLarge)
+        #expect(TextLook.dynamicTypeSize(.xSmall, percent: 200) == .accessibility1)
     }
 
     @Test func itStopsAtTheEndsOfIOSSizes() {
@@ -81,8 +81,7 @@ import Testing
         let made = try #require(BundledFonts.font(font, points: 17, weight: 400))
         #expect(CTFontGetSize(made) == 17)
         for text in ["Größe", "Où ça", "Español", "Türkçe ğış İ"] {
-            let used = CTFontCreateForString(made, text as CFString, CFRange(location: 0, length: (text as NSString).length))
-            #expect(CTFontCopyFamilyName(used) as String == CTFontCopyFamilyName(made) as String, "\(font): \(text)")
+            #expect(Self.families(text, made) == [CTFontCopyFamilyName(made) as String], "\(font): \(text)")
         }
         let licence = ["inter": "inter", "readable": "atkinson-hyperlegible-next", "book": "literata", "dyslexic": "opendyslexic"][font.rawValue]!
         #expect(Bundle.main.url(forResource: "LICENSE-\(licence)-OFL", withExtension: "txt") != nil)
@@ -92,9 +91,17 @@ import Testing
     @Test(arguments: TextFont.allCases.filter { $0 != .system })
     func persianKeepsItsOwnLetters(font: TextFont) throws {
         let made = try #require(BundledFonts.font(font, points: 17, weight: 400))
-        let text = "سلام دنیا"
-        let used = CTFontCreateForString(made, text as CFString, CFRange(location: 0, length: (text as NSString).length))
-        #expect(CTFontCopyFamilyName(used) as String != CTFontCopyFamilyName(made) as String)
+        #expect(!Self.families("سلام", made).contains(CTFontCopyFamilyName(made) as String))
+    }
+
+    /// the families of the fonts a line of text is laid out in, as iOS draws it
+    static func families(_ text: String, _ font: CTFont) -> Set<String> {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
+        let runs = CTLineGetGlyphRuns(line) as! [CTRun]
+        return Set(runs.map { run in
+            let attributes = CTRunGetAttributes(run) as NSDictionary
+            return CTFontCopyFamilyName(attributes[kCTFontAttributeName] as! CTFont) as String
+        })
     }
 
     @Test func boldIsBolder() throws {
