@@ -43,7 +43,8 @@ struct SettingsView: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         // the sample: the footer is in the chosen size and font
-                        Text("text_sample").foregroundStyle(Color.primary)
+                        // the footer's own style, also in a bundled font (which would make it body text)
+                        Text("text_sample").appFont(.footnote).foregroundStyle(Color.primary)
                         QuietText("text_size_hint_ios")
                     }
                 }

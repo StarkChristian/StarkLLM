@@ -104,13 +104,46 @@ import Testing
         })
     }
 
-    @Test func boldIsBolder() throws {
-        let regular = try #require(BundledFonts.font(.inter, points: 17, weight: 400))
-        let bold = try #require(BundledFonts.font(.inter, points: 17, weight: 700))
-        let width = { (font: CTFont) -> Double in
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello world", attributes: [.font: font]))
-            return CTLineGetTypographicBounds(line, nil, nil, nil)
-        }
+    private func width(_ font: CTFont) -> Double {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello world", attributes: [.font: font]))
+        return CTLineGetTypographicBounds(line, nil, nil, nil)
+    }
+
+    /// bold comes from the weight axis of the variable fonts (OpenDyslexic has one weight only)
+    @Test(arguments: [TextFont.inter, .readable, .book])
+    func boldIsBolder(font: TextFont) throws {
+        let regular = try #require(BundledFonts.font(font, points: 17, weight: 400))
+        let bold = try #require(BundledFonts.font(font, points: 17, weight: 700))
         #expect(width(bold) > width(regular))
+    }
+
+    /// the bundled fonts are upright only: italic is the same font, slanted
+    @Test(arguments: TextFont.allCases.filter { $0 != .system })
+    func italicIsSlanted(font: TextFont) throws {
+        let upright = try #require(BundledFonts.font(font, points: 17, weight: 400))
+        let italic = try #require(BundledFonts.font(font, points: 17, weight: 400, italic: true))
+        #expect(CTFontGetMatrix(upright).c == 0)
+        #expect(abs(CTFontGetMatrix(italic).c - tan(12 * .pi / 180)) < 0.001)
+        #expect(CTFontCopyFamilyName(italic) as String == CTFontCopyFamilyName(upright) as String)
+    }
+
+    @Test func boldAndItalicRunsOnlyForBundledFonts() {
+        #expect(TextFont.system.run(.body, bold: true, italic: true, size: .large) == nil)
+        #expect(TextFont.inter.run(.body, bold: false, italic: false, size: .large) == nil)
+        #expect(TextFont.inter.run(.body, bold: true, italic: false, size: .large) != nil)
+        #expect(TextFont.book.run(.body, bold: false, italic: true, size: .large) != nil)
+    }
+
+    /// "For dyslexia" is for Latin text: right-to-left text and the Arabic, Persian, Chinese and Japanese app keep the
+    /// system font (its letters, its narrow spaces and its bold)
+    @Test func dyslexiaLeavesOtherScriptsToTheSystem() {
+        #expect(TextFont.dyslexic.used(in: .leftToRight, language: "en") == .dyslexic)
+        #expect(TextFont.dyslexic.used(in: .rightToLeft, language: "en") == .system)
+        for language in ["fa", "ar", "zh", "ja"] {
+            #expect(TextFont.dyslexic.used(in: .leftToRight, language: language) == .system, "\(language)")
+        }
+        // the other fonts have narrow spaces and weights: they stay
+        #expect(TextFont.book.used(in: .rightToLeft, language: "fa") == .book)
+        #expect(TextFont.inter.used(in: .leftToRight, language: "ja") == .inter)
     }
 }
