@@ -17,8 +17,8 @@ One file, nothing else of the repository needed, so it runs as a Hugging Face Jo
     python eval_job.py --base qwen --adapter out/qwen/adapter --data data/eval.jsonl --tasks letter_tasks.json --app-prompt hf_upload/app_prompt.json
 
 What is asked, with greedy decoding (the same answer every time):
-  * eval.jsonl, the 400 held-out questions about invented letters, in the short format and, when the dataset holds
-    app_prompt.json, also in the app's own format;
+  * eval.jsonl, the 400 held-out questions about invented letters (v2, --data-folder v2: and 150 letters to write,
+    up to 700 tokens each), in the short format and, when the dataset holds app_prompt.json, also in the app's own format;
   * letter_tasks.json, a few fixed letter tasks in German, English, Persian, Arabic and Turkish.
 Each of them once with the adapter switched off (the base model) and once with it on. The answers go to
 eval/answers.jsonl in the adapter's private repository; report.py scores them on any computer, without a model, and
@@ -51,6 +51,13 @@ def compact(row: dict) -> list:
 
 def in_app(row: dict, prompt: dict) -> list:
     """The app's own format (train_lora.app_messages without the answer)."""
+    if row.get("kind") == "write":  # v2 (train_lora.app_messages)
+        c = prompt.get(row["qlang"], {}).get("chat")
+        if not c:
+            return compact(row)
+        ask = row["question"] + ("\n\n" + row["document"] if row["document"] else "")
+        return [{"role": "system", "content": c["system"]}, {"role": "user", "content": ask + c["behind_question"]},
+                {"role": "system", "content": c["last"]}]
     p = prompt[row["qlang"]]
     return [{"role": "system", "content": p["before"] + row["document"] + p["after"]},
             {"role": "user", "content": row["question"] + p["behind_question"]},
@@ -70,7 +77,7 @@ def questions(rows: list, prompt, kit: dict, limit=None) -> list:
     out = []
     for mode in ("compact", "app") if prompt else ("compact",):
         for row in rows[:limit]:
-            out.append(("eval", row["id"], mode, compact(row) if mode == "compact" else in_app(row, prompt), 300))
+            out.append(("eval", row["id"], mode, compact(row) if mode == "compact" else in_app(row, prompt), 700 if row.get("kind") == "write" else 300))
     for task in kit["tasks"]:
         out.append(("tasks", task["id"], "compact", task_messages(task, kit), 700 if task["kind"] == "write" else 300))
     return out
@@ -81,8 +88,10 @@ def fetch(args) -> tuple:
     data, prompt, tasks = args.data, args.app_prompt, args.tasks
     if args.data_repo:
         from huggingface_hub import hf_hub_download
-        get = lambda name: hf_hub_download(args.data_repo, name, repo_type="dataset")  # noqa: E731
-        data, tasks = data or get("eval.jsonl"), tasks or get("letter_tasks.json")
+        folder = args.data_folder.strip("/") + "/" if args.data_folder else ""
+        get = lambda name: hf_hub_download(args.data_repo, folder + name, repo_type="dataset")  # noqa: E731
+        data = data or get("eval.jsonl")
+        tasks = tasks or hf_hub_download(args.data_repo, "letter_tasks.json", repo_type="dataset")  # one copy, at the top
         try:
             prompt = prompt or get("app_prompt.json")
         except Exception as e:  # not uploaded: the short format only
@@ -108,7 +117,9 @@ def answer_all(model, tokenizer, items: list, folded: bool, batch: int, who: str
         for i, ids in zip(part, made[:, enc["input_ids"].shape[1]:]):
             text = tokenizer.decode(ids, skip_special_tokens=True)
             out[i] = {"set": items[i][0], "id": items[i][1], "mode": items[i][2], "model": who,
-                      "answer": text.split("</think>")[-1].strip(), "tokens": int((ids != tokenizer.pad_token_id).sum())}
+                      "answer": text.split("</think>")[-1].strip(), "tokens": int((ids != tokenizer.pad_token_id).sum()),
+                      "limit": items[i][4]}
+            out[i]["cut"] = out[i]["tokens"] >= items[i][4]  # stopped at the limit, not at its end (report.py: a loop?)
         print(f"{who}: {min(n + batch, len(order))}/{len(order)} answered, {time.time() - start:.0f} s")
     return out
 
@@ -119,6 +130,7 @@ def main():
     p.add_argument("--model-id", help="another model of the same family (a trial run with a tiny stand-in)")
     p.add_argument("--adapter", required=True, help="the adapter: its private repository on Hugging Face or a folder")
     p.add_argument("--data-repo", help="the private dataset with eval.jsonl, letter_tasks.json and app_prompt.json")
+    p.add_argument("--data-folder", default="", help="the folder of the dataset with eval.jsonl and app_prompt.json, e.g. v2")
     p.add_argument("--data", help="eval.jsonl on this computer")
     p.add_argument("--tasks", help="letter_tasks.json on this computer")
     p.add_argument("--app-prompt", help="app_prompt.json on this computer")

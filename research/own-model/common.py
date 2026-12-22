@@ -51,13 +51,24 @@ def user_text(question: str, document: str) -> str:
 
 
 def compact_messages(row: dict, answer: bool = True) -> list:
-    """The short format: the instructions above, then the question with the letter under it."""
+    """The short format: the instructions above, then the question with the letter under it (a letter to write, v2: the
+    writing instructions, then the request, writing.messages)."""
+    if row.get("kind") == "write":
+        import writing
+        return writing.messages(row, answer)
     out = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_text(row["question"], row["document"])}]
     return out + [{"role": "assistant", "content": row["answer"]}] if answer else out
 
 
 def app_messages(row: dict, answer: bool = True) -> list:
-    """The format the app sends for a question about a document (the finished prompt of eval/model-languages, mode docs)."""
+    """The format the app sends for a question about a document (the finished prompt of eval/model-languages, mode docs);
+    for a letter to write (v2) its chat prompt (mode app), with a pasted letter under the request. A language the
+    prompts of eval/model-languages do not have (Portuguese) keeps the short format."""
+    if row.get("kind") == "write":
+        if row["qlang"] not in app_eval().NAMES:
+            return compact_messages(row, answer)
+        out = app_eval().messages(row["qlang"], "app", {"id": row["id"], "ask": row["question"], "letter": row["document"] or None})
+        return out + [{"role": "assistant", "content": row["answer"]}] if answer else out
     out = app_eval().messages(row["qlang"], "docs", {"id": row["id"], "ask": row["question"], "letter": row["document"]})
     return out + [{"role": "assistant", "content": row["answer"]}] if answer else out
 

@@ -1,0 +1,452 @@
+{
+ "about": "Letters to write, Italian. Hand-written; gaps in braces are filled by writing.py. No digits in any text: every number comes from the code.",
+ "marks": {
+  "opening": [
+   "gentil",
+   "egregi",
+   "spettabil",
+   "buongiorno",
+   "le scrivo",
+   "con la presente"
+  ],
+  "closing": [
+   "saluti",
+   "grazie",
+   "ringrazio"
+  ]
+ },
+ "missing_name": "[Il tuo nome]",
+ "me": [
+  " Mi chiamo {name}.",
+  " Sono {name}.",
+  " Firma con il mio nome, {name}."
+ ],
+ "addr": [
+  " Il mio indirizzo è {street}, {city}.",
+  " Abito in {street}, {city}."
+ ],
+ "pools": {
+  "train": {
+   "people": [
+    "Chiara Bellandi",
+    "Lorenzo Sartori",
+    "Francesca Morandini",
+    "Alessandro Pirovano",
+    "Martina Cavallaro",
+    "Riccardo Lombardelli",
+    "Valentina Ferraioli",
+    "Simone Castagnoli",
+    "Beatrice Galimberti",
+    "Andrea Nocentini",
+    "Federica Spadaro",
+    "Gabriele Terzani",
+    "Ilaria Benvenuti",
+    "Marco Zanardelli",
+    "Silvia Marchetto",
+    "Karim Benali"
+   ],
+   "cities": [
+    "Castelrosso",
+    "San Vitale al Monte",
+    "Poggiolungo",
+    "Villafranca sul Lete",
+    "Roccabruna Terme",
+    "Serravalle d'Ombra",
+    "Borgonuovo Tiberino",
+    "Campodoro",
+    "Lagofreddo",
+    "Monteverde Ligure",
+    "Acquaviva del Colle",
+    "Fiumelargo"
+   ],
+   "streets": [
+    "Via dei Tigli 12",
+    "Via Garibaldi 45",
+    "Corso Vittoria 8",
+    "Via delle Rose 3",
+    "Piazza del Popolo 19",
+    "Via Montebello 27",
+    "Viale dei Pini 64",
+    "Via San Rocco 5",
+    "Via delle Mimose 11",
+    "Corso Italia 102",
+    "Via del Castello 9",
+    "Via dei Campi 31"
+   ],
+   "contacts": [
+    [
+     "Sig. Giorgio Rinaldi",
+     "Gentile Sig. Rinaldi,"
+    ],
+    [
+     "Sig.ra Paola Mancuso",
+     "Gentile Sig.ra Mancuso,"
+    ],
+    [
+     "Sig. Fabio Corradini",
+     "Egregio Sig. Corradini,"
+    ],
+    [
+     "Sig.ra Laura Bassetti",
+     "Gentile Sig.ra Bassetti,"
+    ],
+    [
+     "Sig. Stefano Guidotti",
+     "Gentile Sig. Guidotti,"
+    ],
+    [
+     "Sig.ra Roberta Lancia",
+     "Gentile Sig.ra Lancia,"
+    ],
+    [
+     "Sig. Emanuele Fortis",
+     "Egregio Sig. Fortis,"
+    ],
+    [
+     "Sig.ra Cinzia Bertolini",
+     "Gentile Sig.ra Bertolini,"
+    ],
+    [
+     "Sig. Massimo Ventura",
+     "Gentile Sig. Ventura,"
+    ],
+    [
+     "Sig.ra Daniela Orsini",
+     "Gentile Sig.ra Orsini,"
+    ],
+    [
+     "Sig. Hamid Rostami",
+     "Gentile Sig. Rostami,"
+    ],
+    [
+     "Sig.ra Monica Pellizzari",
+     "Gentile Sig.ra Pellizzari,"
+    ]
+   ]
+  },
+  "eval": {
+   "people": [
+    "Elisa Brambati",
+    "Nicola Ferrante",
+    "Giada Tornabuoni",
+    "Filippo Agostinelli",
+    "Yasmin El Amrani",
+    "Carlo Vianello"
+   ],
+   "cities": [
+    "Valdirosa",
+    "Pianosole",
+    "Torrelupa",
+    "San Gerardo in Valle",
+    "Marinella del Faro"
+   ],
+   "streets": [
+    "Via dei Gelsi 6",
+    "Via Cavour 58",
+    "Vicolo del Pozzo 2",
+    "Viale Europa 73",
+    "Via delle Querce 15"
+   ],
+   "contacts": [
+    [
+     "Sig. Renato Gualtieri",
+     "Gentile Sig. Gualtieri,"
+    ],
+    [
+     "Sig.ra Ornella Pacini",
+     "Gentile Sig.ra Pacini,"
+    ],
+    [
+     "Sig. Bruno Scalise",
+     "Egregio Sig. Scalise,"
+    ],
+    [
+     "Sig.ra Teresa Carminati",
+     "Gentile Sig.ra Carminati,"
+    ],
+    [
+     "Sig. Omar Haddadi",
+     "Gentile Sig. Haddadi,"
+    ]
+   ]
+  }
+ },
+ "scenarios": {
+  "cancel_contract": {
+   "orgs": {
+    "train": [
+     "Linea Verde Mobile",
+     "Il Corriere della Valle",
+     "Parcheggi Centro S.r.l.",
+     "VisioPlus Streaming",
+     "Assicurazioni Casa Serena",
+     "Acqua Fonteviva a Domicilio",
+     "AutoInsieme Car Sharing",
+     "Scuola di Lingue Babele"
+    ],
+    "eval": [
+     "Rivista Orizzonti Abbonamenti",
+     "Depositi Sicuri S.r.l.",
+     "Cinemania Streaming"
+    ]
+   },
+   "requests": [
+    "Scrivimi una lettera per disdire il contratto con {org}. Il mio codice cliente è {ref} e il contratto deve finire il giorno {date}.{me}{addr}",
+    "Voglio chiudere l'abbonamento con {org} dal giorno {date}. Codice cliente {ref}. Mi scrivi tu la disdetta?{me}{addr}",
+    "Prepara una disdetta per {org}, per favore: codice cliente {ref}, ultimo giorno {date}. Vorrei che me la confermassero per iscritto.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}Spett.le {org}\n\nOggetto: disdetta del contratto, codice cliente {ref}\n\nGentili Signori,\n\ncon la presente comunico la disdetta del mio contratto con {org}, codice cliente {ref}, con effetto dal giorno {date}.\n\nVi prego di confermarmi per iscritto la disdetta e la data di cessazione. Se risultano ancora pagamenti dovuti o già anticipati, vi chiedo di informarmi.\n\nVi ringrazio per la collaborazione.\n\nDistinti saluti\n{name}",
+    "{sender}Spett.le {org}\n\nOggetto: disdetta dell'abbonamento, codice cliente {ref}\n\nGentili Signori,\n\ndesidero disdire il mio abbonamento con {org}. Il mio codice cliente è {ref} e vorrei che il contratto terminasse il giorno {date}.\n\nVi chiedo di interrompere tutti gli addebiti dopo tale data e di inviarmi una breve conferma scritta della disdetta.\n\nCordiali saluti\n{name}",
+    "{sender}Spett.le {org}\n\nOggetto: recesso dal contratto, codice cliente {ref}\n\nGentili Signori,\n\ncon questa lettera vi comunico il mio recesso dal contratto con {org} (codice cliente {ref}). L'ultimo giorno di validità del contratto dovrà essere il giorno {date}.\n\nVi sarei riconoscente se poteste confermarmelo per iscritto e indicarmi se devo restituire qualcosa.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "complaint_refund": {
+   "orgs": {
+    "train": [
+     "Emporio Stile S.r.l.",
+     "Clicca e Compra Online",
+     "Grandi Magazzini Aurora",
+     "Emporio Fabbri",
+     "MercatoDiretto Online",
+     "Magazzini Lombardi",
+     "Bottega del Centro",
+     "Spedimarket"
+    ],
+    "eval": [
+     "Grandi Magazzini Luna",
+     "Outlet Portanuova",
+     "Nuvola Market Online"
+    ]
+   },
+   "requests": [
+    "Scrivi un reclamo a {org}. L'aspirapolvere del mio ordine {ref} del giorno {doc_date} ha smesso di funzionare dopo due giorni. Rivoglio i miei soldi, {amount}.{me}{addr}",
+    "Il divano che ho comprato da {org} (ordine {ref}, {doc_date}) è arrivato con il rivestimento strappato. Scrivimi un reclamo per chiedere il rimborso di {amount}.{me}{addr}",
+    "Aiutami a scrivere una e-mail a {org}: ordine {ref} del giorno {doc_date}, le scarpe sono della misura sbagliata e non me le vogliono cambiare. Voglio il rimborso di {amount}.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}Spett.le {org}\n\nOggetto: reclamo per l'ordine {ref} del giorno {doc_date}\n\nGentili Signori,\n\nil giorno {doc_date} ho acquistato da voi un aspirapolvere (ordine numero {ref}). Dopo appena due giorni di uso normale ha smesso di funzionare.\n\nVi chiedo pertanto il rimborso completo di {amount}. Vi prego di indicarmi come restituire l'aspirapolvere.\n\nVi ringrazio fin d'ora per una rapida risposta.\n\nDistinti saluti\n{name}",
+    "{sender}Spett.le {org}\n\nOggetto: ordine {ref} del giorno {doc_date}, divano danneggiato\n\nGentili Signori,\n\nil divano del mio ordine {ref} del giorno {doc_date} mi è stato consegnato con il rivestimento strappato. Il danno non è stato causato da me e il divano, così com'è, non si può usare.\n\nVi chiedo di rimborsarmi il prezzo di acquisto di {amount} e di comunicarmi quando verrà ritirato il divano.\n\nIn attesa di un vostro riscontro, porgo cordiali saluti.\n{name}",
+    "{sender}Oggetto: rimborso per l'ordine {ref} del giorno {doc_date}\n\nGentili Signori,\n\nvi scrivo in merito al mio ordine {ref} presso {org}, effettuato il giorno {doc_date}. Le scarpe che ho ricevuto sono della misura sbagliata e non è stato possibile cambiarle.\n\nDesidero quindi ricevere il rimborso di {amount}. Vi prego di indicarmi come rispedire le scarpe.\n\nGrazie per l'aiuto.\n\nCordiali saluti\n{name}"
+   ]
+  },
+  "landlord_repair": {
+   "requests": [
+    "Scrivi una lettera alla persona a cui pago l'affitto ({contact}) per chiedere di eliminare la muffa nel bagno del mio appartamento in {street}, {city}. L'ho segnalata la prima volta il giorno {date}.{me}",
+    "La finestra della cucina del mio appartamento in {street}, {city} non si chiude bene dal giorno {date}. Scrivi a chi mi affitta la casa per chiedere la riparazione: {contact}.{me}",
+    "Per favore scrivi a chi mi affitta la casa, {contact}: la serratura del portone in {street}, {city} è rotta dal giorno {date} e va riparata presto.{me}"
+   ],
+   "letters": [
+    "{contact_dear}\n\nle scrivo riguardo al mio appartamento in {street}, {city}. Sulle pareti e sul soffitto del bagno c'è della muffa. Gliel'ho segnalato la prima volta il giorno {date}, ma finora il problema non è stato risolto.\n\nLe chiedo cortesemente di far individuare la causa e di far eliminare la muffa al più presto. Mi faccia sapere quando potrà venire un tecnico.\n\nLa ringrazio in anticipo.\n\nCordiali saluti\n{name}",
+    "{contact_dear}\n\nle scrivo perché dal giorno {date} la finestra della cucina del mio appartamento in {street}, {city} non si chiude più bene. Entrano aria fredda e pioggia, e la finestra non si può bloccare.\n\nLe chiedo di farla riparare il prima possibile. Sono disponibile a concordare un orario in cui qualcuno possa venire a vederla.\n\nLa ringrazio molto.\n\nCordiali saluti\n{name}",
+    "{contact_dear}\n\nle scrivo per segnalarle un problema in {street}, {city}. Dal giorno {date} la serratura del portone è rotta, per cui l'ingresso non si può chiudere in modo sicuro.\n\nLa prego di far riparare o sostituire la serratura a breve e di comunicarmi quando sarà possibile farlo.\n\nGrazie per la disponibilità.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "change_appointment": {
+   "orgs": {
+    "train": [
+     "Officina Meccanica Rinaldi",
+     "Cassa di Risparmio del Tirreno",
+     "Sportello del Cittadino di Castelrosso",
+     "Ufficio Passaporti di Poggiolungo",
+     "Scuola Primaria Arcobaleno",
+     "Ottica Visione Chiara",
+     "Studio Commercialista Bettini",
+     "Patronato Lavoro e Famiglia"
+    ],
+    "eval": [
+     "Centro Acustico Armonia",
+     "Autofficina Moretti & Figli",
+     "Ufficio Casa del Comune di Valdirosa"
+    ]
+   },
+   "requests": [
+    "Scrivi una breve e-mail a {org}: non posso venire all'appuntamento del giorno {date}. Chiedi un nuovo appuntamento nella settimana successiva. Il mio numero di riferimento è {ref}.{me}",
+    "Devo spostare il mio appuntamento da {org} del giorno {date} a un altro giorno. Riferimento {ref}. Scrivimi tu l'e-mail.{me}",
+    "Scrivi a {org} che devo annullare l'appuntamento del giorno {date} e che ne vorrei uno nuovo. Codice cliente {ref}.{me}"
+   ],
+   "letters": [
+    "Oggetto: nuovo appuntamento, riferimento {ref}\n\nGentili Signori,\n\nho un appuntamento presso {org} il giorno {date}. Purtroppo quel giorno non potrò essere presente.\n\nPotreste fissarmi un nuovo appuntamento nella settimana successiva? Il mio numero di riferimento è {ref}.\n\nGrazie per la comprensione.\n\nCordiali saluti\n{name}",
+    "Oggetto: spostamento dell'appuntamento del giorno {date}\n\nGentili Signori,\n\nvorrei spostare a un altro giorno il mio appuntamento presso {org} del giorno {date}, perché non potrò essere presente. Il mio numero di riferimento è {ref}.\n\nVi prego di comunicarmi quali altre date sono disponibili. Mi scuso per il disagio.\n\nCordiali saluti\n{name}",
+    "Oggetto: annullamento dell'appuntamento, codice cliente {ref}\n\nGentili Signori,\n\nmi dispiace, ma devo annullare il mio appuntamento presso {org} del giorno {date}. Il mio codice cliente è {ref}.\n\nVi sarei riconoscente se poteste propormi un nuovo appuntamento. Potete rispondermi direttamente a questa e-mail.\n\nVi ringrazio molto.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "leave_request": {
+   "requests": [
+    "Scrivi una breve e-mail alla persona responsabile del mio team, {contact}, per chiedere le ferie dal giorno {date} al giorno {date2}.{me}",
+    "Voglio prendermi un po' di ferie dal giorno {date} al giorno {date2} per il matrimonio di mia sorella. Scrivi la richiesta a chi guida il mio reparto: {contact}.{me}",
+    "Prepara una richiesta per la persona a cui rispondo al lavoro ({contact}) per dei giorni di permesso dal giorno {date} al giorno {date2}. Mi organizzerò perché il mio lavoro sia coperto.{me}"
+   ],
+   "letters": [
+    "Oggetto: richiesta di ferie dal giorno {date} al giorno {date2}\n\n{contact_dear}\n\ncon la presente vorrei chiedere un periodo di ferie dal giorno {date} al giorno {date2}.\n\nPrima di partire completerò le attività in corso e mi assicurerò di passare le consegne per tutto ciò che è importante. Mi faccia sapere se queste date vanno bene.\n\nLa ringrazio in anticipo.\n\nCordiali saluti\n{name}",
+    "Oggetto: giorni liberi dal giorno {date} al giorno {date2}\n\n{contact_dear}\n\nle scrivo perché mia sorella si sposa e vorrei prendermi alcuni giorni liberi dal giorno {date} al giorno {date2}.\n\nPrima dell'assenza mi assicurerò che il mio lavoro sia in pari e concorderò con i colleghi chi mi sostituirà. Le sarei riconoscente se potesse approvare la richiesta.\n\nCordiali saluti\n{name}",
+    "Oggetto: richiesta di permesso\n\n{contact_dear}\n\nle scrivo per chiederle alcuni giorni di permesso dal giorno {date} al giorno {date2}.\n\nDurante la mia assenza farò in modo che il mio lavoro sia coperto e resto a disposizione per qualsiasi domanda prima di allora. Mi faccia sapere se può approvarla.\n\nLa ringrazio molto.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "object_bill": {
+   "orgs": {
+    "train": [
+     "Acquedotto del Lete",
+     "Gas Naturale Appennino",
+     "Acque Pubbliche Valtorre",
+     "Gasnova Forniture",
+     "Servizio Idrico Collinare",
+     "Metano Sud Distribuzione",
+     "Acque della Pianura S.p.A.",
+     "Gas Domestico Adriatico"
+    ],
+    "eval": [
+     "Acquedotto Marinella",
+     "Metanord Gas",
+     "Acque Sorgive del Monte"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nGentile {name},\n\nNumero fattura: {ref}\nImporto da pagare: {amount}\nScadenza: {date}\n\nLa presente fattura riguarda la sua fornitura dell'ultimo trimestre. La ringraziamo per il pagamento.\n\nDistinti saluti\n{org}",
+    "{org}\nData: {doc_date}\n\nGentile {name},\n\nla sua bolletta {ref} è disponibile. Totale da pagare: {amount}. Il pagamento scade il giorno {date}.\n\nCordiali saluti\n{org}"
+   ],
+   "requests": [
+    "Questa bolletta è sbagliata: mi hanno fatto pagare due volte lo stesso periodo. Scrivimi una contestazione.",
+    "Non sono d'accordo con questa bolletta, la lettura del contatore che hanno usato è troppo alta. Scrivi una risposta per contestarla.",
+    "Scrivi una lettera per contestare questa fattura. Ho già pagato questo importo il mese scorso."
+   ],
+   "letters": [
+    "Spett.le {org}\n\nOggetto: contestazione della fattura {ref} del giorno {doc_date}\n\nGentili Signori,\n\ncon la presente contesto la vostra fattura {ref} del giorno {doc_date} di {amount}. Mi è stato addebitato due volte lo stesso periodo.\n\nVi chiedo di verificare la fattura e di inviarmene una corretta. Fino ad allora non pagherò l'importo contestato.\n\nVi ringrazio per l'attenzione.\n\nDistinti saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: fattura {ref} del giorno {doc_date}\n\nGentili Signori,\n\nnon concordo con la vostra fattura {ref} del giorno {doc_date} di {amount}. La lettura del contatore utilizzata è molto più alta di quella che risulta sul mio contatore.\n\nVi prego di verificare la lettura e di inviarmi una fattura corretta. Posso mandarvi volentieri una foto del contatore.\n\nCordiali saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: contestazione della fattura {ref}\n\nGentili Signori,\n\nvi scrivo in merito alla vostra fattura {ref} del giorno {doc_date} di {amount}. Ho già pagato questo importo il mese scorso, quindi ritengo che non sia più dovuto.\n\nVi prego di controllare i vostri registri e di confermarmi che la fattura risulta saldata.\n\nVi ringrazio in anticipo.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "instalments": {
+   "orgs": {
+    "train": [
+     "Gas Valpadana",
+     "Finanziaria Stella Credito",
+     "Autofficina Ricci",
+     "Mobile Stella Telefonia",
+     "Amministrazione Condominiale Ferri",
+     "Ospedale San Biagio",
+     "Università Popolare del Tirreno",
+     "Mobilificio Credito Casa"
+    ],
+    "eval": [
+     "Gas del Golfo",
+     "Prestiti Cobalto S.p.A.",
+     "Ufficio Tributi del Comune di Pianosole"
+    ]
+   },
+   "documents": [
+    "{org}\n\nGentile {name},\n\nSollecito di pagamento\nNumero di conto: {ref}\nImporto insoluto: {amount}\n\nNon abbiamo ancora ricevuto il suo pagamento. La preghiamo di saldare l'importo insoluto entro il giorno {date}.\n\nDistinti saluti\n{org}",
+    "{org}\n\nGentile {name},\n\ndai nostri registri risulta ancora non pagato l'importo di {amount} sul suo conto {ref}. La invitiamo a saldarlo entro il giorno {date} per evitare ulteriori spese.\n\nCordiali saluti\n{org}"
+   ],
+   "requests": [
+    "Non riesco a pagare tutto in una volta. Scrivi una lettera per chiedere di pagare in {count} rate mensili da {part}.",
+    "Scrivi loro e chiedi se posso pagare in {count} rate mensili da {part} ciascuna.",
+    "Aiutami a rispondere: voglio pagare il debito in {count} rate mensili da {part}, perché in questo periodo sono a corto di soldi."
+   ],
+   "letters": [
+    "Spett.le {org}\n\nOggetto: conto {ref}, richiesta di pagamento rateale\n\nGentili Signori,\n\nvi ringrazio per il sollecito relativo all'importo insoluto di {amount} sul conto {ref}.\n\nAl momento non sono in grado di pagare l'intera somma in un'unica soluzione. Vi chiedo quindi se posso saldarla in {count} rate mensili da {part}.\n\nVi prego di comunicarmi se siete d'accordo.\n\nDistinti saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: conto {ref}\n\nGentili Signori,\n\nho ricevuto il vostro sollecito di {amount}. Intendo saldare questo importo, ma non posso pagarlo tutto in una volta.\n\nSarebbe possibile pagarlo in {count} rate mensili da {part} ciascuna? Inizierei non appena mi confermerete l'accordo.\n\nGrazie per la comprensione.\n\nCordiali saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: richiesta di rateizzazione, conto {ref}\n\nGentili Signori,\n\nvi scrivo in merito all'importo insoluto di {amount} sul mio conto {ref}. In questo periodo ho difficoltà economiche, perciò vi chiedo se posso pagare il debito in {count} rate mensili da {part}.\n\nVi sarei riconoscente per una conferma scritta.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "deadline_extension": {
+   "orgs": {
+    "train": [
+     "Comune di Castelrosso, Servizi Sociali",
+     "Istituto Previdenza Regionale, Ufficio Pratiche",
+     "Agenzia delle Entrate di Poggiolungo",
+     "Ente Diritto allo Studio di Campodoro",
+     "Ufficio Tecnico del Comune di Roccabruna Terme",
+     "Centro per l'Impiego di Fiumelargo",
+     "Ufficio Anagrafe di Lagofreddo",
+     "Comune di Campodoro, Ufficio Casa"
+    ],
+    "eval": [
+     "Comune di Valdirosa, Ufficio Contributi",
+     "Ufficio Tributi di Torrelupa",
+     "Ufficio Licenze di Pianosole"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nPratica numero: {ref}\n\nGentile {name},\n\nper esaminare la sua domanda ci servono altri documenti: le ultime tre buste paga e una copia del contratto di affitto. La preghiamo di inviarli entro il giorno {date}.\n\nDistinti saluti\n{org}",
+    "{org}\nData: {doc_date}\nRiferimento: {ref}\n\nGentile {name},\n\nla preghiamo di inviarci un documento che attesti il suo reddito entro il giorno {date}. In mancanza, non potremo proseguire con la sua domanda.\n\nCordiali saluti\n{org}"
+   ],
+   "requests": [
+    "Non riesco a procurarmi i documenti in tempo. Scrivi una lettera per chiedere di prorogare la scadenza al giorno {date2}.",
+    "Chiedi loro più tempo, fino al giorno {date2}, perché il mio datore di lavoro non mi ha ancora mandato le buste paga.",
+    "Scrivi una risposta per chiedere una proroga della scadenza fino al giorno {date2}."
+   ],
+   "letters": [
+    "Spett.le {org}\n\nOggetto: pratica {ref}, richiesta di proroga\n\nGentili Signori,\n\nvi ringrazio per la vostra lettera, nella quale mi chiedete di inviare altri documenti entro il giorno {date}. Purtroppo non riesco a procurarmeli tutti entro quella data.\n\nVi chiedo quindi di prorogare la scadenza al giorno {date2}. Vi invierò i documenti non appena li avrò.\n\nDistinti saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: riferimento {ref}\n\nGentili Signori,\n\nmi avete chiesto di inviare i documenti entro il giorno {date}. Il mio datore di lavoro non mi ha ancora consegnato le buste paga, quindi non posso rispettare questa scadenza.\n\nPotreste concedermi più tempo, fino al giorno {date2}? Vi ringrazio per la comprensione.\n\nCordiali saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: proroga della scadenza, riferimento {ref}\n\nGentili Signori,\n\nho ricevuto la vostra lettera con cui mi chiedete dei documenti entro il giorno {date}. Non sono in grado di inviare tutto entro quella data.\n\nVi sarei riconoscente se poteste prorogare la scadenza fino al giorno {date2}. Vi manderò i documenti il prima possibile.\n\nDistinti saluti\n{name}"
+   ]
+  },
+  "confirm_receipt": {
+   "orgs": {
+    "train": [
+     "Cooperativa Edilizia Il Faro",
+     "Assicurazioni Brezza",
+     "Comune di Acquaviva del Colle",
+     "Fondo Pensione Vertice",
+     "Immobiliare Del Corso",
+     "Banca Rurale dei Colli",
+     "Scuola Primaria Girasole",
+     "Gas Città Alta"
+    ],
+    "eval": [
+     "Cooperativa Abitativa Muschio",
+     "Assicurazioni Ancora",
+     "Comune di San Gerardo in Valle"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nRiferimento: {ref}\n\nGentile {name},\n\nin allegato le inviamo le nuove condizioni contrattuali, valide dal prossimo mese. La preghiamo di confermare di aver ricevuto la presente lettera.\n\nDistinti saluti\n{org}",
+    "{org}\nData: {doc_date}\nNostro riferimento: {ref}\n\nGentile {name},\n\nle inviamo l'estratto conto annuale. La preghiamo di confermarne la ricezione per iscritto.\n\nCordiali saluti\n{org}"
+   ],
+   "requests": [
+    "Scrivi una breve risposta per confermare che ho ricevuto questa lettera.",
+    "Vogliono una conferma che l'ho ricevuta. Scrivila tu, per favore.",
+    "Scrivi una breve conferma di ricezione per questa lettera."
+   ],
+   "letters": [
+    "Spett.le {org}\n\nOggetto: vostra lettera del giorno {doc_date}, riferimento {ref}\n\nGentili Signori,\n\ncon la presente confermo di aver ricevuto la vostra lettera del giorno {doc_date} (riferimento {ref}) insieme alle nuove condizioni contrattuali.\n\nIn caso di domande vi contatterò.\n\nDistinti saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: conferma di ricezione, riferimento {ref}\n\nGentili Signori,\n\nvi ringrazio per la vostra lettera del giorno {doc_date}. Confermo di averla ricevuta, riferimento {ref}.\n\nCordiali saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: riferimento {ref}\n\nGentili Signori,\n\ncon questa lettera confermo la ricezione della vostra comunicazione del giorno {doc_date}, riferimento {ref}.\n\nSe dovessi avere domande, vi contatterò.\n\nGrazie per avermela inviata.\n\nCordiali saluti\n{name}"
+   ]
+  },
+  "reply_documents": {
+   "orgs": {
+    "train": [
+     "Scudo Casa Assicurazioni",
+     "AutoProtetta Assicurazioni",
+     "Viaggi Sicuri Assicurazioni",
+     "Cassa Salute Mutua",
+     "Faro Assicurazioni",
+     "Tutela Legale Prima",
+     "Amici a Quattro Zampe Assicurazioni",
+     "Serenità Vita Assicurazioni"
+    ],
+    "eval": [
+     "Drago Assicurazioni Casa",
+     "Pietrafonda Assicurazioni Auto",
+     "Frutteto Salute Mutua"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nNumero sinistro: {ref}\n\nGentile {name},\n\nper gestire la sua pratica ci servono la fattura della riparazione e le foto del danno. La preghiamo di inviarcele entro il giorno {date}.\n\nDistinti saluti\n{org}",
+    "{org}\nData: {doc_date}\nSinistro: {ref}\n\nGentile {name},\n\nprima di procedere al pagamento, la preghiamo di inviarci la ricevuta e una breve descrizione dell'accaduto. Ci servono entro il giorno {date}.\n\nCordiali saluti\n{org}"
+   ],
+   "requests": [
+    "Scrivi una risposta in cui dico che con questa lettera mando i documenti che mi hanno chiesto.",
+    "Scrivi la risposta a questa lettera: la fattura e le foto sono in allegato.",
+    "Aiutami a rispondere e a dire che allego i documenti che vogliono."
+   ],
+   "letters": [
+    "Spett.le {org}\n\nOggetto: sinistro numero {ref}, vostra lettera del giorno {doc_date}\n\nGentili Signori,\n\nvi ringrazio per la vostra lettera del giorno {doc_date}. Come richiesto, allego la fattura della riparazione e le foto del danno relative al sinistro {ref}.\n\nVi prego di farmi sapere se vi serve altro.\n\nDistinti saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: sinistro {ref}\n\nGentili Signori,\n\nin risposta alla vostra lettera del giorno {doc_date}, vi invio in allegato la fattura e le foto relative al mio sinistro {ref}.\n\nVi sarei riconoscente se ora poteste proseguire con la pratica.\n\nCordiali saluti\n{name}",
+    "Spett.le {org}\n\nOggetto: documenti per il sinistro {ref}\n\nGentili Signori,\n\nfacendo seguito alla vostra lettera del giorno {doc_date}, allego i documenti richiesti per il sinistro {ref}.\n\nVi prego di confermarmene la ricezione. Grazie in anticipo.\n\nCordiali saluti\n{name}"
+   ]
+  }
+ }
+}

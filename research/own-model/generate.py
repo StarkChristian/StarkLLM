@@ -2,6 +2,7 @@
 
     python research/own-model/generate.py            # writes data/train.jsonl, data/eval.jsonl, data/stats.json
     python research/own-model/generate.py --check    # fails when the files in data/ are not what this script writes
+    python research/own-model/generate.py --v2       # data/v2/: v1's questions and letters to write (writing.py)
 
 Every row is a letter in one of the ten languages of the app, a question, and the answer a careful reader gives. The
 answer is put together from what the generator itself wrote into the letter (its ground truth), never by a model:
@@ -21,6 +22,7 @@ are data (words/<code>.json). All names, places, numbers, accounts and links are
 TEST, phone numbers with +00, links end in .example.
 """
 import argparse
+import hashlib
 import json
 import random
 import sys
@@ -284,23 +286,63 @@ def stats(sets: dict) -> dict:
     return out
 
 
+# ---- v2: the questions of v1 and letters to write (writing.py), about half and half
+
+V2 = DATA / "v2"
+QA_PER_LANGUAGE_V2 = {"train": 150, "eval": 40}  # v1 had 300 per language in training: half of them stay
+
+
+def rows_v2(split: str) -> list:
+    """The v2 set: v1's questions (training: the first 150 per language that hold nothing of the letter tasks; held-out:
+    all 400, so the gate compares with v1) and the writing rows, mixed in a fixed order."""
+    import writing
+    forbidden = writing.banned()
+    keep, count = [], Counter()
+    for row in rows(split):
+        text = row["document"] + "\n" + row["question"] + "\n" + row["answer"]
+        if count[row["lang"]] < QA_PER_LANGUAGE_V2[split] and not (split == "train" and writing.clashes(text, forbidden)):
+            count[row["lang"]] += 1
+            keep.append(row)
+    mixed = keep + writing.rows(split, forbidden=forbidden)
+    return sorted(mixed, key=lambda r: hashlib.sha256(r["id"].encode()).hexdigest())
+
+
+def stats_v2(sets: dict) -> dict:
+    out = {"seed": SEED}
+    for split, items in sets.items():
+        part = lambda r: "write" if r["kind"] == "write" else "qa"  # noqa: E731
+        out[split] = {"rows": len(items), "by_part": dict(sorted(Counter(map(part, items)).items())),
+                      "write_share": round(sum(r["kind"] == "write" for r in items) / len(items), 3),
+                      "by_language": {lang: dict(sorted(Counter(part(r) for r in items if r["lang"] == lang).items()))
+                                      for lang in sorted({r["lang"] for r in items})},
+                      "by_scenario": dict(sorted(Counter(r["scenario"] for r in items if r["kind"] == "write").items())),
+                      "name_missing": sum(r["kind"] == "write" and not r["truth"]["name_given"] for r in items)}
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--check", action="store_true", help="compare with the files in data/ instead of writing them")
     p.add_argument("--sample", type=int, help="write only this many rows per set (a look at the data)")
+    p.add_argument("--v2", action="store_true", help="the second set: v1's questions and letters to write, in data/v2/")
     args = p.parse_args()
-    sets = {split: rows(split, size=args.sample) for split in SIZES}
+    if args.v2:
+        folder, sets = V2, {split: rows_v2(split) for split in SIZES}
+        info = stats_v2(sets)
+    else:
+        folder, sets = DATA, {split: rows(split, size=args.sample) for split in SIZES}
+        info = stats(sets)
     files = {f"{split}.jsonl": dump(items) for split, items in sets.items()}
-    files["stats.json"] = json.dumps(stats(sets), ensure_ascii=False, indent=1) + "\n"
+    files["stats.json"] = json.dumps(info, ensure_ascii=False, indent=1) + "\n"
     if args.check:
-        stale = [name for name, text in files.items() if not (DATA / name).exists() or (DATA / name).read_text(encoding="utf-8") != text]
-        print("data/ is up to date" if not stale else f"data/ differs from the generator: {', '.join(stale)}")
+        stale = [name for name, text in files.items() if not (folder / name).exists() or (folder / name).read_text(encoding="utf-8") != text]
+        print(f"{folder.name}/ is up to date" if not stale else f"{folder.name}/ differs from the generator: {', '.join(stale)}")
         sys.exit(1 if stale else 0)
-    DATA.mkdir(exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (DATA / name).write_text(text, encoding="utf-8", newline="\n")
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
         print(f"{name}: {len(text.encode('utf-8')) / 1e6:.2f} MB")
-    print(json.dumps({s: v["by_expect"] for s, v in stats(sets).items() if s != "seed"}))
+    print(json.dumps({s: v.get("by_expect", v.get("by_part")) for s, v in info.items() if s != "seed"}))
 
 
 if __name__ == "__main__":

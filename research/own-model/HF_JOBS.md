@@ -102,6 +102,54 @@ The model page shows the card and still says **Private**.
 
     hf upload StarkLLM/starkllm-letters-gemma-lora research/own-model/cards/gemma-lora.md README.md
 
+## Qwen v2: letters to write as well (after the v1 result)
+
+v1 answered the held-out questions far better (70 % to 99 %) but wrote worse letters (letter tasks 80 % to 40 %), and in
+Persian and Turkish it looped: its data held only short questions, and two epochs learned them by heart. v2 trains
+half questions (1,500 of v1's) and half letters to write (1,500, `writing.py`: 11 languages, Persian, Turkish, Arabic
+and German twice as many), one epoch, and watches the loss on the held-out file. Its held-out set: v1's 400
+questions and 150 letters to write. v1's files on the dataset stay as they are; v2 goes into the folder `v2/`.
+
+### V0: make the files (on this PC, a few minutes, free)
+
+    python research/own-model/writing.py --check
+    python research/own-model/generate.py --v2
+    python research/own-model/prepare_hf.py
+
+You see eleven lines `<language>: sound`, then `train.jsonl`, `eval.jsonl`, `stats.json` and
+`{"train": {"qa": 1500, "write": 1500}, "eval": {"qa": 400, "write": 150}}`, then `app_prompt.json: 99 kB`.
+
+### V1: upload into the folder v2/ of the private dataset (once)
+
+    hf upload StarkLLM/starkllm-letters-pilot research/own-model/data/v2 v2 --repo-type dataset
+    hf upload StarkLLM/starkllm-letters-pilot research/own-model/hf_upload/app_prompt.json v2/app_prompt.json --repo-type dataset
+
+The dataset page shows a folder `v2` with `train.jsonl`, `eval.jsonl`, `stats.json` and `app_prompt.json`; the files at
+the top (v1, and `letter_tasks.json`) are unchanged, and it still says **Private**.
+
+### V2: train (about 45 to 75 minutes)
+
+    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --data-folder v2 --need-app-format --epochs 1 --push-to StarkLLM/starkllm-letters-qwen-lora-v2
+
+If no L40S is free, the same with `--flavor a100-large` (faster, dearer per hour). The log shows
+`3000 rows to train on (... in the app's format), 300 to watch`; `eval_loss` (held-out rows) should go down and stay
+well above zero. **Done** with `pushed to the private repository StarkLLM/starkllm-letters-qwen-lora-v2`.
+
+### V3: the answers of base and tuned (about 60 to 90 minutes)
+
+    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/eval_job.py -- --base qwen --adapter StarkLLM/starkllm-letters-qwen-lora-v2 --data-repo StarkLLM/starkllm-letters-pilot --data-folder v2
+
+The letters to write may run to 700 tokens, so this takes longer than v1. **Done** with
+`pushed to the private repository StarkLLM/starkllm-letters-qwen-lora-v2, folder eval/`.
+
+### V4: the scores and the page (on this PC, free)
+
+    python research/own-model/report.py --repo StarkLLM/starkllm-letters-qwen-lora-v2 --data-folder v2
+
+The table now has the line `eval-write` (the 150 letters to write) next to `eval` (questions) and `tasks`, and the
+column `repeats`: the share of answers that loop (lower is better; a loop fails a letter). The gate is computed on the
+questions, as in v1.
+
 ## Handy
 
     hf jobs ps -a                     # every job and its state

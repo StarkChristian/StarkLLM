@@ -15,63 +15,51 @@ when the gate is not passed. The checks of every answer:
   invented   no number of three digits or more that is in neither the letter nor the question
   length     held-out questions: not longer than three times the ideal answer plus 200 characters; tasks: within the
              task's bounds
-  ok         held-out questions: right as eval_model counts it (the gate's measure); tasks: all of the above
+  repeats    the answer loops (eval_model.loops): a sentence or a run of 4 words said three times, a word three times in a
+             row, or cut at the token limit while repeating; shown as the share that loops (lower is better)
+  ok         held-out questions: right as eval_model counts it (the gate's measure); tasks and letters to write (v2,
+             set "eval-write"): all of the above, and a loop is a failure
 """
 import argparse
 import html
 import json
-import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 import eval_model
-from common import DATA, HERE, LANGS, app_eval, read_rows, words
+from common import DATA, HERE, app_eval, read_rows
 
-CHECKS = ("format", "language", "facts", "invented", "length", "ok")
-MARKUP = re.compile(r"<\|[a-z_]+\|>|</?think>|<(?:start|end)_of_turn>|<bos>|<eos>")
+CHECKS = ("format", "language", "facts", "invented", "length", "repeats", "ok")
+LOWER_IS_BETTER = {"repeats"}  # the share of answers that loop; every other column is the share that passes
+MARKUP = eval_model.MARKUP
 
 
 def clean(answer: str) -> bool:
     return bool((answer or "").strip()) and not MARKUP.search(answer) and not app_eval().repeats(answer)
 
 
-def score_eval(row: dict, answer: str) -> dict:
-    s = eval_model.score(row, answer)
+def score_eval(row: dict, answer: str, cut: bool = False) -> dict:
+    if row.get("kind") == "write":  # v2: a letter to write, measured like a letter task
+        return eval_model.score(row, answer, cut)
+    s = eval_model.score(row, answer, cut)
     known = eval_model.numbers(eval_model.plain(row["document"] + " " + row["question"]))
     facts = [s[k] for k in ("amounts", "dates", "strings", "refusal") if k in s]
-    return {"format": clean(answer), "language": s["language"], "facts": all(facts) if facts else None,
+    return {"format": clean(answer) and not s["repeats"], "language": s["language"], "facts": all(facts) if facts else None,
             "invented": not {n for n in eval_model.numbers(eval_model.plain(answer)) if len(n) >= 3} - known,
-            "length": s["short"], "ok": s["ok"], "why": s["why"]}
+            "length": s["short"], "repeats": s["repeats"], "ok": s["ok"], "why": s["why"]}
 
 
-def has_fact(text: str, fact: str) -> bool:
-    """Every number of the fact (digits alone) and every word of it (any case) stands in the text."""
-    plain = eval_model.plain(text).replace("\u200c", " ")
-    fact = eval_model.plain(fact).replace("\u200c", " ")
-    found = set(re.findall(r"[^\W\d_]+", plain))
-    return eval_model.numbers(fact) <= eval_model.numbers(plain) and set(re.findall(r"[^\W\d_]+", fact)) <= found
+has_fact = eval_model.has_fact
 
 
-def score_task(task: dict, answer: str) -> dict:
-    lang, text = task["lang"], (answer or "")
-    low = eval_model.plain(text)  # lower case; not casefold, which makes "grüße" "grüsse"
-    form = clean(text)
-    if task["kind"] == "write":
-        form = form and any(m in low for m in task["opening"]) and any(m in low for m in task["closing"])
-    own = text
-    for f in task["facts"]:
-        own = own.replace(f, " ")
-    said = app_eval().language_of(own, asked=lang) if sum(ch.isalpha() for ch in own) >= eval_model.SURE else ""
-    facts = [has_fact(text, f) for f in task["facts"]]
-    if task.get("expect") == "refusal":
-        facts.append(any(m in low for m in words(lang)["marks"]["refusal"]))
-    out = {"format": form, "language": not (said in LANGS and said != lang), "facts": all(facts),
-           "invented": not app_eval().new_numbers(text, task["request"] + "\n" + task.get("document", "")),
-           "length": task["min_chars"] <= len(text.strip()) <= task["max_chars"]}
-    out["ok"] = all(out.values())
-    out["why"] = [k for k in CHECKS[:-1] if out[k] is False]
-    return out
+def score_task(task: dict, answer: str, cut: bool = False) -> dict:
+    """A letter task: written letters need a greeting and a closing; a loop is a failure (eval_model.score_write)."""
+    spec = {**task, "opening": task.get("opening") if task["kind"] == "write" else None}
+    s = eval_model.score_write(task["lang"], spec, answer, task["request"] + "\n" + task.get("document", ""), cut)
+    s["format"] = s["format"] and clean(answer or "")
+    s["ok"] = s["ok"] and s["format"]
+    return s
 
 
 def scored(answers: list, rows: dict, tasks: dict) -> dict:
@@ -80,10 +68,11 @@ def scored(answers: list, rows: dict, tasks: dict) -> dict:
     for a in answers:
         if a["set"] == "eval" and a["id"] in rows:
             row = rows[a["id"]]
-            out[("eval", a["mode"], a["model"])].append((a["id"], row["qlang"], score_eval(row, a["answer"]), a["answer"]))
+            part = "eval-write" if row.get("kind") == "write" else "eval"  # v2: the letters to write in a line of their own
+            out[(part, a["mode"], a["model"])].append((a["id"], row["qlang"], score_eval(row, a["answer"], a.get("cut", False)), a["answer"]))
         elif a["set"] == "tasks" and a["id"] in tasks:
             t = tasks[a["id"]]
-            out[("tasks", a["mode"], a["model"])].append((a["id"], t["lang"], score_task(t, a["answer"]), a["answer"]))
+            out[("tasks", a["mode"], a["model"])].append((a["id"], t["lang"], score_task(t, a["answer"], a.get("cut", False)), a["answer"]))
     return out
 
 
@@ -125,7 +114,8 @@ def page(groups: dict, rows: dict, tasks: dict, verdict: dict, title: str) -> st
             cells = ""
             for k in CHECKS:
                 v, b = s[who][k], s["base"][k]
-                cls = "" if who == "base" or v is None or b is None or v == b else ("up" if v > b else "down")
+                better = v is not None and b is not None and ((v < b) if k in LOWER_IS_BETTER else (v > b))
+                cls = "" if who == "base" or v is None or b is None or v == b else ("up" if better else "down")
                 cells += f"<td class='{cls}'>{'-' if v is None else v}</td>"
             body.append(f"<tr><td>{e(name)} / {e(mode)}</td><td>{who}</td><td>{s[who]['n']}</td>{cells}</tr>")
     gate = "".join(f"<li><b>{e(m)}</b>: {'passed' if not f else 'not passed: ' + e('; '.join(f))}</li>" for m, f in verdict.items())
@@ -135,7 +125,8 @@ def page(groups: dict, rows: dict, tasks: dict, verdict: dict, title: str) -> st
         cols = ""
         for who, x in both.items():
             if x:
-                marks = " ".join(f"<span class='{'ok' if x[2][k] else 'no'}'>{k}</span>" for k in CHECKS if x[2].get(k) is not None)
+                marks = " ".join(f"<span class='{'ok' if bool(x[2][k]) != (k in LOWER_IS_BETTER) else 'no'}'>{k}</span>"
+                                 for k in CHECKS if x[2].get(k) is not None)
                 cols += f"<div class='ans'><h4>{who}</h4><div class='marks'>{marks}</div><pre dir='auto'>{e(x[3])}</pre></div>"
         doc = f"<details><summary>letter</summary><pre dir='auto'>{e(document)}</pre></details>" if document else ""
         best = f"<details><summary>ideal answer</summary><pre dir='auto'>{e(ideal)}</pre></details>" if ideal else ""
@@ -143,11 +134,11 @@ def page(groups: dict, rows: dict, tasks: dict, verdict: dict, title: str) -> st
 
     cards = [card("tasks", "compact", t["id"], t["request"], t.get("document"), t.get("good")) for t in tasks.values()]
     differ = []
-    for mode in ("compact", "app"):
-        base = {x[0]: x for x in groups.get(("eval", mode, "base"), [])}
-        for x in groups.get(("eval", mode, "tuned"), []):
+    for name, mode in [(n, m) for n in ("eval-write", "eval") for m in ("compact", "app")]:
+        base = {x[0]: x for x in groups.get((name, mode, "base"), [])}
+        for x in groups.get((name, mode, "tuned"), []):
             if x[0] in base and base[x[0]][2]["ok"] != x[2]["ok"]:
-                differ.append(card("eval", mode, x[0], rows[x[0]]["question"], rows[x[0]]["document"], rows[x[0]]["answer"]))
+                differ.append(card(name, mode, x[0], rows[x[0]]["question"], rows[x[0]]["document"], rows[x[0]]["answer"]))
     style = ("body{font:15px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:1100px;padding:0 1rem;color:#222}"
              "table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .5rem;text-align:right}"
              ".up{background:#d8f3dc}.down{background:#ffd6d6}.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}"
@@ -162,12 +153,12 @@ def page(groups: dict, rows: dict, tasks: dict, verdict: dict, title: str) -> st
             f"<h2>Held-out questions where the two differ ({len(differ)})</h2>{''.join(differ[:120])}</body></html>")
 
 
-def eval_rows() -> list:
-    path = DATA / "eval.jsonl"
+def eval_rows(folder: str = "") -> list:
+    path = DATA / folder / "eval.jsonl"
     if path.exists():
         return read_rows(path)
     import generate  # data/ is not in git: make the same rows again
-    return generate.rows("eval")
+    return generate.rows_v2("eval") if folder == "v2" else generate.rows("eval")
 
 
 def main():
@@ -175,6 +166,7 @@ def main():
     p.add_argument("--repo", help="the adapter's private repository; its eval/answers.jsonl is fetched")
     p.add_argument("--answers", help="or eval/answers.jsonl on this computer")
     p.add_argument("--html", help="the page to write (default: report-<name>.html here)")
+    p.add_argument("--data-folder", default="", help="v2 for an adapter asked the v2 held-out set (its letters to write)")
     args = p.parse_args()
     if not args.repo and not args.answers:
         p.error("--repo or --answers is needed")
@@ -182,7 +174,7 @@ def main():
     if not path:
         from huggingface_hub import hf_hub_download
         path = hf_hub_download(args.repo, "eval/answers.jsonl")
-    rows = {r["id"]: r for r in eval_rows()}
+    rows = {r["id"]: r for r in eval_rows(args.data_folder)}
     tasks = {t["id"]: t for t in json.loads((HERE / "letter_tasks.json").read_text(encoding="utf-8"))["tasks"]}
     groups = scored(read_rows(path), rows, tasks)
     verdict = gates(groups, rows)

@@ -23,8 +23,11 @@ The data is train.jsonl as generate.py writes it: every row carries the exchange
 ("messages"). When the dataset also holds app_prompt.json (prepare_hf.py), half of the rows, chosen by the row's id,
 are trained with the instructions the app really sends instead, so the model works inside the app and alone; without
 that file only the short form is trained, and the log says so. Only the answer is learned:
-the instructions, the letter and the question are masked out of the loss. One row in twenty is kept back to watch
-the loss. The held-out file (eval.jsonl) is never read here.
+the instructions, the letter and the question are masked out of the loss. The loss is watched
+on held-out rows (eval.jsonl of the same folder, --watch heldout: never trained on, so the number means something);
+with --watch train, or without that file, one training row in twenty is kept back instead. Since v2 the data may
+sit in a folder of the dataset (--data-folder v2); its rows include letters to write (writing.py), which get the
+app's chat prompt in the app's format. One epoch by default (v1: two epochs learned the rows by heart).
 
 Repositories this script creates on Hugging Face are private. It needs a token in HF_TOKEN for the private dataset,
 for the push, and for Gemma (whose terms must be accepted on its model page first).
@@ -81,6 +84,13 @@ def encode(tokenizer, messages: list, max_tokens: int) -> dict:
 
 def app_messages(row: dict, prompt: dict) -> list:
     """The exchange as the app sends it: its instructions around the letter, the question, the reminder of the language."""
+    if row.get("kind") == "write":  # v2: a letter to write gets the app's chat prompt; a pasted letter goes under the request
+        c = prompt.get(row["qlang"], {}).get("chat")
+        if not c:  # a language without the app's prompt here (Portuguese): the short format
+            return row["messages"]
+        ask = row["question"] + ("\n\n" + row["document"] if row["document"] else "")
+        return [{"role": "system", "content": c["system"]}, {"role": "user", "content": ask + c["behind_question"]},
+                {"role": "system", "content": c["last"]}, {"role": "assistant", "content": row["answer"]}]
     p = prompt[row["qlang"]]
     return [{"role": "system", "content": p["before"] + row["document"] + p["after"]},
             {"role": "user", "content": row["question"] + p["behind_question"]},
@@ -88,20 +98,39 @@ def app_messages(row: dict, prompt: dict) -> list:
             {"role": "assistant", "content": row["answer"]}]
 
 
+def in_folder(args, name: str) -> str:
+    return f"{args.data_folder.strip('/')}/{name}" if args.data_folder else name
+
+
+def read_jsonl(path) -> list:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
 def read_data(args) -> tuple:
-    """(rows, the app's instructions or None)."""
-    path, prompt = args.data, args.app_prompt
+    """(rows, the app's instructions or None, the held-out rows to watch the loss on or None)."""
+    path, prompt, heldout = args.data, args.app_prompt, args.watch_data
     if not path:
         from huggingface_hub import hf_hub_download
-        path = hf_hub_download(args.data_repo, "train.jsonl", repo_type="dataset")
+        get = lambda name: hf_hub_download(args.data_repo, in_folder(args, name), repo_type="dataset")  # noqa: E731
+        path = get("train.jsonl")
         try:
-            prompt = prompt or hf_hub_download(args.data_repo, "app_prompt.json", repo_type="dataset")
+            prompt = prompt or get("app_prompt.json")
         except Exception as e:  # not uploaded: train the short format only
             print(f"no app_prompt.json in {args.data_repo} ({type(e).__name__})")
-    with open(path, encoding="utf-8") as f:
-        rows = [json.loads(line) for line in f if line.strip()]
+        if args.watch == "heldout" and not heldout:
+            try:
+                heldout = get("eval.jsonl")
+            except Exception as e:
+                print(f"no eval.jsonl in {args.data_repo} ({type(e).__name__}): the loss is watched on held-back training rows")
+    rows = read_jsonl(path)
     assert rows and all(r["split"] == "train" for r in rows), "only the training file is trained on"
-    return rows, json.loads(Path(prompt).read_text(encoding="utf-8")) if prompt else None
+    watch = None
+    if args.watch == "heldout" and heldout:
+        watch = read_jsonl(heldout)
+        assert all(r["split"] == "eval" for r in watch), "the loss is watched on the held-out file only"
+        watch = sorted(watch, key=lambda r: hashlib.sha256(r["id"].encode()).hexdigest())[:args.watch_rows]
+    return rows, json.loads(Path(prompt).read_text(encoding="utf-8")) if prompt else None, watch
 
 
 def main():
@@ -112,12 +141,17 @@ def main():
     p.add_argument("--app-prompt", help="app_prompt.json of prepare_hf.py on this computer")
     p.add_argument("--need-app-format", action="store_true", help="stop when the app's instructions are missing instead of training the short format only")
     p.add_argument("--data-repo", help="or the private dataset on Hugging Face that holds it")
+    p.add_argument("--data-folder", default="", help="the folder of the dataset that holds the files, e.g. v2 (v1: the top)")
+    p.add_argument("--watch", choices=("heldout", "train"), default="heldout",
+                   help="watch the loss on the held-out file (eval.jsonl, never trained on) or on one training row in twenty")
+    p.add_argument("--watch-data", help="eval.jsonl on this computer, for --watch heldout")
+    p.add_argument("--watch-rows", type=int, default=300, help="held-out rows to watch the loss on (a fixed choice)")
     p.add_argument("--out", default="out/pilot")
     p.add_argument("--push-to", help="private model repository on Hugging Face for the adapter, e.g. StarkLLM/starkllm-letters-qwen-lora")
     p.add_argument("--rank", type=int, default=16)
     p.add_argument("--alpha", type=int, default=32)
     p.add_argument("--dropout", type=float, default=0.05)
-    p.add_argument("--epochs", type=float, default=2.0)
+    p.add_argument("--epochs", type=float, default=1.0, help="v1 used 2 and memorised the rows (loss ~0.001)")
     p.add_argument("--max-steps", type=int, default=-1, help="stop after this many steps (a trial run)")
     p.add_argument("--rate", type=float, default=2e-4)
     p.add_argument("--batch", type=int, default=4)
@@ -152,7 +186,7 @@ def main():
         print(f"merged model: {out / 'merged'}")
         return
 
-    rows, prompt = read_data(args)
+    rows, prompt, heldout = read_data(args)
     rows = rows[:args.limit]
     if not prompt:
         assert not args.need_app_format, "app_prompt.json is missing"
@@ -166,6 +200,13 @@ def main():
         app += bool(made) and in_app
         if made:
             (watch if watched(row["id"]) else train).append(made)
+    if heldout:  # the training rows are all trained on; the loss is watched on held-out rows, in both formats as trained
+        watch, train = [], train + watch
+        for row in heldout:
+            in_app = bool(prompt) and in_app_format(row["id"], args.app_share)
+            messages = app_messages(row, prompt) if in_app else row["messages"]
+            made = encode(tokenizer, fold(messages) if base["fold"] else messages, args.max_tokens)
+            watch += [made] if made else []
     print(f"{len(train)} rows to train on ({app} of all in the app's format), {len(watch)} to watch, {long} left out as longer than {args.max_tokens} tokens")
     assert train, "nothing to train on"
 
