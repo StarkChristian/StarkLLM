@@ -3127,5 +3127,14 @@
   "E-mail": "ایمیل",
   "Attachment of {name}": "پیوست {name}",
   "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "پاسخ روی این رایانه بیش از حد طول کشید. لطفاً پرسش کوتاه‌تر یا ساده‌تری بپرسید، یا در مرکز مدل‌ها مدل سریع‌تری انتخاب کنید.",
-  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "پاسخ روی این رایانه بیش از حد طول کشید و همین‌جا متوقف شد. پاسخ کامل نیست. لطفاً پرسش کوتاه‌تر یا ساده‌تری بپرسید، یا در مرکز مدل‌ها مدل سریع‌تری انتخاب کنید."
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "پاسخ روی این رایانه بیش از حد طول کشید و همین‌جا متوقف شد. پاسخ کامل نیست. لطفاً پرسش کوتاه‌تر یا ساده‌تری بپرسید، یا در مرکز مدل‌ها مدل سریع‌تری انتخاب کنید.",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "وقتی روشن است، StarkLLM پاسخ را در سندهای پایگاه دانش شما جستجو می‌کند.",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "وقتی روشن است، StarkLLM پاسخ را در وب جستجو می‌کند. پرسش شما به سرویس جستجو فرستاده می‌شود.",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "به‌جای نوشتن، حرف بزنید. StarkLLM حرف‌های شما را در کادر پیام می‌نویسد.",
+  "Sends your message. The Enter key does the same.": "پیام شما را می‌فرستد. کلید Enter هم همین کار را می‌کند.",
+  "Stops the answer that is being written.": "پاسخی را که اکنون نوشته می‌شود متوقف می‌کند.",
+  "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
+  "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
+  "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
 }

@@ -235,6 +235,12 @@ def points_at_one(message: str) -> bool:
     return bool(this or _POINTS.search(rest) or _QUESTION_MARK.search(text))
 
 
+def names_other(message: str) -> bool:
+    """The question is about another document, a kind of letter, several or all letters ("my documents", "all
+    letters", "the electricity bill"), not about the one in front of the user."""
+    return bool(_OTHER.search(_THIS.sub(" ", (message or "").strip())))
+
+
 def fresh_documents(db, chat_id: Optional[int], workspace_id: int, user_id: int, ids: Optional[Iterable[int]],
                     now: Optional[datetime] = None) -> List[tuple]:
     """[(filename, filepath)] of the documents added to this chat after its last answer: of ids (the uploads the page

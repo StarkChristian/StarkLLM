@@ -3120,5 +3120,12 @@
   "E-mail": "E-mail",
   "Attachment of {name}": "Anexo de {name}",
   "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "A resposta demorou demais neste computador. Faça uma pergunta mais curta ou mais simples, ou escolha um modelo mais rápido na Central de modelos.",
-  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "A resposta demorou demais neste computador e para aqui. Ela não está completa. Faça uma pergunta mais curta ou mais simples, ou escolha um modelo mais rápido na Central de modelos."
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "A resposta demorou demais neste computador e para aqui. Ela não está completa. Faça uma pergunta mais curta ou mais simples, ou escolha um modelo mais rápido na Central de modelos.",
+  "Text": "Texto",
+  "Tables ({count})": "Tabelas ({count})",
+  "All tables as Excel (XLSX)": "Todas as tabelas como Excel (XLSX)",
+  "Table {number} · page {page}": "Tabela {number} · página {page}",
+  "Download as CSV": "Baixar como CSV",
+  "Download as Excel (XLSX)": "Baixar como Excel (XLSX)",
+  "Showing the first {count} rows.": "Mostrando as primeiras {count} linhas."
 }

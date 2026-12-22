@@ -3127,5 +3127,14 @@
   "E-mail": "メール",
   "Attachment of {name}": "{name} の添付ファイル",
   "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "このコンピューターでは、回答に時間がかかりすぎました。 もっと短い質問か簡単な質問をするか、モデルハブでもっと速いモデルを選んでください。",
-  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "このコンピューターでは回答に時間がかかりすぎたため、ここで止まりました。回答は途中までです。 もっと短い質問か簡単な質問をするか、モデルハブでもっと速いモデルを選んでください。"
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "このコンピューターでは回答に時間がかかりすぎたため、ここで止まりました。回答は途中までです。 もっと短い質問か簡単な質問をするか、モデルハブでもっと速いモデルを選んでください。",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "オンにすると、StarkLLM はナレッジベースの文書から答えを探します。",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "オンにすると、StarkLLM は Web で答えを探します。質問は検索サービスに送られます。",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "入力の代わりに話してください。StarkLLM が話した言葉をメッセージ欄に書きます。",
+  "Sends your message. The Enter key does the same.": "メッセージを送信します。Enter キーでも送信できます。",
+  "Stops the answer that is being written.": "いま書かれている回答を止めます。",
+  "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
+  "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
+  "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
 }
