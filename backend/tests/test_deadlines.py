@@ -1,7 +1,6 @@
 """Deadlines across the inbox (B5): the list with page and line, reminders, and the calendar file. Everything comes
 from the text of the letters by rules; nothing is stored about a deadline except the user's reminders."""
-import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
