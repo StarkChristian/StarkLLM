@@ -1,5 +1,7 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
 const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, Notification, desktopCapturer } = require('electron');
+// a test or development copy has its own name and so its own key in the Mac Keychain (app-name.js)
+require('./app-name').applyAppName(app);
 // a separate test copy (--starkllm-profile=<folder>): all its files there, before anything reads userData (test-profile.js)
 require('./test-profile').applyProfile(app);
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
@@ -65,6 +67,8 @@ try {
 }
 let starting = false;
 let updater = null;
+// quitting never waits more than about 2 seconds, not even for an open Keychain question (quit-guard.js)
+require('./quit-guard').guardQuit(app, { beforeExit: () => stopNativeEngine(), log: (line) => logLine(line) });
 
 function logLine(line) {
   try {
@@ -1131,7 +1135,7 @@ app.on('window-all-closed', () => {
   }
 });
 
-// the port on the home router (Settings > Phone) is removed before StarkLLM ends; at most 3 seconds
+// the port on the home router (Settings > Phone) is removed before StarkLLM ends; at most 1.5 seconds (quit-guard.js ends the app after 2)
 let phonePortReleased = false;
 app.on('before-quit', (event) => {
   const portMap = phoneLink && phoneLink.status().direct.portMap.state;
@@ -1139,7 +1143,7 @@ app.on('before-quit', (event) => {
     event.preventDefault();
     phonePortReleased = true;
     isQuitting = true;
-    Promise.race([phoneLink.release().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).finally(() => app.quit());
+    Promise.race([phoneLink.release().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).finally(() => app.quit());
     return;
   }
   isQuitting = true;
