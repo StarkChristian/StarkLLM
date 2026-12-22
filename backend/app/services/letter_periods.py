@@ -54,6 +54,9 @@ FROM_LETTER = {
     # "с даты настоящего уведомления", "со дня выставления счета"; not "со дня получения" (the day it was received)
     "ru": r"(?:с|со|от|после)\s+(?:дня|даты|момента)\s+(?:(?:настоящего|данного|этого)\s+\w+|"
           r"(?:выставления|составления|отправки|направления|вынесения)(?:\s+\w+)?|покупки|приобретения)",
+    # "इस पत्र की तारीख़ से", "चालान की तारीख से", "जारी होने की तिथि से", "ख़रीद की तारीख़ से"; not "प्राप्ति की तारीख़ से" (the day it was received)
+    "hi": r"(?:(?:इस|इसी)\s+)?(?:पत्र|नोटिस|सूचना|आदेश|बिल|चालान|इनवॉइस|स्टेटमेंट)\s+(?:की|के\s+जारी\s+होने\s+की)\s+(?:तारीख़?|तिथि|दिनांक)\s+से|"
+          r"जारी\s+(?:होने|करने)\s+की\s+(?:तारीख़?|तिथि|दिनांक)\s+से|ख़?रीद(?:ारी|ी)?\s+(?:की\s+(?:तारीख़?|तिथि|दिनांक)\s+से|के\s+बाद)",
     "tr": r"(?:ihbarname|yazı|karar|belge|fatura|düzenleme|satış|satın\s+alma|teslim)(?:nin|nın)?\s+tarihinden\s+itibaren|"
           r"bu\s+\w+\s+tarihinden\s+itibaren",
 }
@@ -64,10 +67,11 @@ FROM_LETTER = {
 RETURNS = {
     "en": r"returns?|refunds?", "de": r"r[üu]ckgabe|umtausch", "fr": r"retours?|remboursements?",
     "es": r"devoluci[oó]n(?:es)?|cambios?", "it": r"resi|reso|cambi", "pt": r"devolu[çc](?:[ãa]o|[õo]es)|trocas?", "ru": r"возврат\w*|обмен\w*",
+    "hi": r"(?:वापसी|रिटर्न|रिफ़?ंड)(?:\s*/\s*[\u0900-\u0963\u0971-\u097f]+)?(?:\s+(?:नीति|पॉलिसी|के\s+नियम))?",
     "tr": r"[iİ]ade|değişim",
 }
 # a purchase, in the anchors of FROM (a period from the purchase is a shop's rule: no weekend moves it)
-PURCHASE = re.compile(r"purchase|kauf|achat|compra|acquist|satış|satın|购买|買上|買い上|購入|"
+PURCHASE = re.compile(r"purchase|kauf|achat|compra|acquist|satış|satın|购买|買上|買い上|購入|ख़?रीद|"
                       "\u0627\u0644\u0634\u0631\u0627\u0621|\u062e\u0631\u06cc\u062f", re.IGNORECASE)
 NEAR_RETURN = 160
 # a scan: "3O days", "l4 giorni", "2O26", "dal1a data di acquist0", "次曰起" (#590): a token of figures with one or
@@ -106,11 +110,12 @@ WEEKEND_MOVES = {
     "it": r"(?:sabato|domenica|festiv)[^.\n]{0,160}(?:primo|successivo)\s+giorno\s+(?:non\s+festivo|lavorativo|feriale)",
     "pt": r"(?:s[áa]bado|domingo|feriado)[^.\n]{0,160}(?:primeiro|pr[óo]ximo|seguinte)\s+dia\s+[úu]til",
     "ru": r"(?:суббот\w+|воскресень\w+|выходн\w+|праздничн\w+|нерабоч\w+)[^.\n]{0,160}(?:ближайш\w+|следующ\w+|перв\w+)\s+(?:за\s+ним\s+)?рабоч\w+\s+д(?:ень|ня)",
+    "hi": r"(?:शनिवार|रविवार|छुट्टी|अवकाश)[^.\n\u0964]{0,160}अगल[ेा]\s+(?:कार्य\s?दिवस|कामकाजी\s+दिन)",
     "tr": r"(?:tatil|cumartesi|pazar)[^.\n]{0,160}(?:ilk|izleyen)\s+iş\s+gün",
 }
 NEAR_BEFORE, NEAR_AFTER, DE_AFTER = 30, 120, 260
 _HEADER = re.compile(r"^\[(?:[^:\]\n]*:\s*)?(?P<file>[^\]\n]+?)(?:\s*\([^()\n]*\))?\]\s*$", re.MULTILINE)
-_SENTENCE_END = re.compile(r"[.!?\n。！？\u061f]")
+_SENTENCE_END = re.compile(r"[.!?\n。！？\u061f\u0964]")
 
 
 def _data_rule(name: str) -> str:
@@ -130,7 +135,7 @@ OBJECTION = locale_rules.compiled("objection", "(?:{})")
 # a question about objecting: the objection words of the ten languages, and "contestare", "dispute", "disagree"
 # (date_check acts on a period counted from the letter only for such a question: "when do I have to pay?" is
 # about another day)
-ASKED = re.compile(r"(?:" + locale_rules.rule("objection") + r")|contest\w*|disput\w*|disagree\w*", re.IGNORECASE)
+ASKED = re.compile(r"(?:" + locale_rules.rule("objection") + r")|contest\w*|disput\w*|disagree\w*|आपत्ति|अपील", re.IGNORECASE)
 
 
 def _sentence(text: str, pos: int) -> str:

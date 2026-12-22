@@ -17,7 +17,7 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
-from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, locale_ru, notice_periods, replaced_dates
+from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞА-ЯЁ"  # a letter that can start a sentence, in the languages above
@@ -88,7 +88,7 @@ BY_DATE = compiled("by_date", WB + r"(?:{})\s*$")
 BY_DATE_AFTER = re.compile(rf"^\s*(?:{rule('by_date_after')}){_END}", re.IGNORECASE)
 _DAY_NAMES = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|lundi|"
               r"mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|"
-              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS)
+              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS + "|" + locale_hi.WEEKDAYS)
 # a weekday between the word of a deadline (or of a new day) and its date: "by Friday, ", "bis Freitag, den ", "avant le vendredi ",
 # "\u0642\u0628\u0644 \u064a\u0648\u0645 \u0627\u0644\u062c\u0645\u0639\u0629 ", "\u062a\u0627 \u062c\u0645\u0639\u0647 "; behind a date: "（金）", " Cuma"
 _WEEKDAY_BEFORE = re.compile(rf"(?:(?<!\w)(?:the )?(?:{_DAY_NAMES}),?\s+(?:den |dem |le |the )?|"
@@ -171,21 +171,21 @@ CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\
 CJK_MULTIPLIERS.update({a + b: CJK_MULTIPLIERS[a] * CJK_MULTIPLIERS[b] for a in "\u5343\u767e" for b in "\u4e07\u842c\u4ebf\u5104"})
 _MULTIPLIER = "(?:" + "|".join(sorted(CJK_MULTIPLIERS, key=len, reverse=True)) + ")"
 # Persian says thousand, million and billion as words: "\u06f2\u06f5\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646" is 250,000, "\u06f2 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f5\u06f0\u06f0 \u0647\u0632\u0627\u0631" 2,500,000
-PERSIAN_SCALES = {"\u0647\u0632\u0627\u0631": 1000, "\u0645\u06cc\u0644\u06cc\u0648\u0646": 10**6, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f": 10**9}
+PERSIAN_SCALES = {"\u0647\u0632\u0627\u0631": 1000, "\u0645\u06cc\u0644\u06cc\u0648\u0646": 10**6, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f": 10**9, **locale_hi.SCALES}  # and "2.5 लाख रुपये"
 _PERSIAN_SCALE = "(?:" + "|".join(w.replace("\u06cc", "[\u06cc\u064a]") for w in PERSIAN_SCALES) + ")"
 _PART = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?"
 _JOIN = r"[\s\u200c]{0,2}"
 # a number of several parts: "1\u4e072,340\u5186", "3\u4e075\u5343\u5186", and the Persian ones above
 _MIXED = (rf"(?:{_PART}){_MULTIPLIER}(?:(?:{_PART}){_MULTIPLIER})*(?:{_PART})(?:{_MULTIPLIER})?|"
-          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}\u0648{_JOIN}(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}\u0648{_JOIN}(?:{_PART}))?")
+          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}(?:\u0648{_JOIN})?(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}(?:\u0648{_JOIN})?(?:{_PART}))?")
 _MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE})?")
 # a currency and its number stand on one line: "\u5143\n200" is the end of one table cell and the start of the next
 # (with a half-space or a direction mark: "\u06f1\u06f2\u06f5\u066c\u06f0\u06f0\u06f0\u200c\u062a\u0648\u0645\u0627\u0646")
 _GAP = r"[\u200c\u200e\u200f]?[^\S\n]?[\u200c\u200e\u200f]?"
 # "€1.2m", "$5k", "EUR 1.5 million": right behind the number ("€5 m" and "£3.00/m³" are none)
-_SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden)(?!\w)"
+_SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden|" + "|".join(locale_hi.SCALES) + r")(?!\w)"
 _SCALES = {"m": 10**6, "mn": 10**6, "mio": 10**6, "million": 10**6, "millions": 10**6, "millionen": 10**6, "k": 1000,
-           "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9}
+           "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9, **locale_hi.SCALES}
 _AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY}){_GAP}(?P<n1>{NUMBER})(?P<x1>{_MULTIPLIER}|{_SCALE})?)|"
                              rf"(?:(?P<n2>(?<![\d.,/\u3001\uff0c\u060c\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])(?:{_MIXED})|{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
                              re.IGNORECASE)
@@ -403,7 +403,7 @@ PERIOD_START_AFTER = re.compile(rf"^\s*(?:{rule('period_join')})\s*(?:\d{{1,2}}[
                                 rf"(?:\d{{4}}|{'|'.join(ERAS)})\s*年)", re.IGNORECASE)
 PERIOD_LABEL = re.compile(rf"{_START}(?:{rule('period_label')}){_NOT_WORD}[^\d\n]{{0,12}}$", re.IGNORECASE)
 # the line "Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026", "Madrid, 3 de noviembre de 2026"
-PLACE_DATE = re.compile(rf"^\s*(?:г\.\s?)?[{_UPPER}][\w .\-]{{1,40}},\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+|l[iì]\s+)?(?P<rest>[«“\"]?\d.{{5,30}})$", re.MULTILINE)
+PLACE_DATE = re.compile(rf"^\s*(?:(?:г\.\s?)?[{_UPPER}][\w .\-]{{1,40}}|[\u0900-\u097f][\u0900-\u097f .\-]{{1,40}}),\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+|l[iì]\s+)?(?P<rest>[«“\"]?\d.{{5,30}})$", re.MULTILINE)
 
 
 # Notice periods: "give notice at least 30 days before 31 March 2027" -> the last day to give notice is 1 March 2027.
@@ -828,7 +828,7 @@ def _sentences(text: str) -> List[str]:
     # Chinese or Japanese sentence ends at 。！？ with no space after it
     up = f"[{_UPPER}{NOSPACE}]"
     parts = re.split(rf"(?<=[^\d\s][.!?])\s+(?={up})|(?<=\d{{4}}[.!?])\s+(?={up})|(?<=\d[.!?])[ \t]*\n\s*(?={up})|\n{{2,}}"
-                     r"|(?<=[。！？])\s*(?=\S)", joined)
+                     r"|(?<=[。！？\u0964])\s*(?=\S)", joined)  # and the Hindi danda
     return [p.replace("\n", " ").strip() for p in parts if p.strip()]
 
 
@@ -1200,7 +1200,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # after "押金不变（4,200.00元）" (2.6.1 kit, zh/05)
             # in the other languages when it asks for an answer: "Ihre Kaltmiete beträgt 780,00 EUR. Bitte senden Sie uns
             # Ihre Zustimmung bis zum 18.12.2026." (n8n trial, 2.7.0: 780,00 EUR stood beside the consent)
-            about_money = not (re.search(r"[.!?。！？]$", sentence) and (
+            about_money = not (re.search(r"[.!?。！？\u0964]$", sentence) and (
                 _NOSPACE_CHAR.search(sentence) or kind == "deadline" and ASKS_ANSWER.search(sentence))) or bool(
                 PAYMENT_WORDS.search(ctx) or PAY_DUE.search(ctx) or PAY_VERB.search(ctx))
             for back in (1, 2) if about_money else ():  # "beträgt 687,12 EUR. … Der Betrag wird am 01.01.2027 eingezogen."

@@ -1,6 +1,6 @@
 """Notice periods of contracts in words: numbers, units, the words of giving notice and of "before", and the start of a
 contract (read by dates_service through locale_rules, which names them too). Fragments are regular expressions."""
-from app.services import locale_ru
+from app.services import locale_hi, locale_ru
 
 # Notice periods in contracts: "at least 30 days before 31 March 2027" means the notice has to be given by 1 March 2027.
 NUMBER_WORDS = {
@@ -33,10 +33,12 @@ PERIOD_BEFORE = {
     "en": r"before|prior to|ahead of", "de": r"vor|zum", "fr": r"avant", "es": r"antes\s+(?:del?|al?)",
     "it": r"prima\s+(?:del|della|dello|di)|prima",
 }
-NUMBER_WORDS.update(locale_ru.NUMBER_WORDS)
-for _unit, _words in locale_ru.PERIOD_UNITS.items():
-    PERIOD_UNITS[_unit] += "|" + _words
-NOTICE_WORDS["ru"], PERIOD_BEFORE["ru"] = locale_ru.NOTICE_WORDS, locale_ru.PERIOD_BEFORE
+for _code, _module in (("ru", locale_ru), ("hi", locale_hi)):
+    NUMBER_WORDS.update(_module.NUMBER_WORDS)
+    for _unit, _words in _module.PERIOD_UNITS.items():
+        PERIOD_UNITS[_unit] += "|" + _words
+    NOTICE_WORDS[_code] = _module.NOTICE_WORDS
+PERIOD_BEFORE["ru"] = locale_ru.PERIOD_BEFORE
 # a contract starting is not something to do: "The contract starts on 1 April 2026", "Vertragsbeginn: 01.04.2026"
 CONTRACT_START = (r"(?:contract|agreement|lease|tenancy|policy|membership|subscription)\s+(?:starts?|begins?|commences?|"
                   r"is effective)|start date|commencement|effective date of the"
@@ -45,4 +47,4 @@ CONTRACT_START = (r"(?:contract|agreement|lease|tenancy|policy|membership|subscr
                   r"|inicio del contrato|fecha de inicio|el contrato (?:comienza|empieza|entra en vigor)"
                   r"|inizio del contratto|data di inizio|il contratto (?:inizia|decorre)|decorrenza del contratto"
                   r"|s[öo]zle[sş]me ba[sş]lang[ıi][cç]|ba[sş]lang[ıi][cç] tarihi|s[öo]zle[sş]me .{0,20}ba[sş]lar"
-                  "|" + locale_ru.CONTRACT_START)
+                  "|" + locale_ru.CONTRACT_START + "|" + locale_hi.CONTRACT_START)

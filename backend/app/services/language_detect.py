@@ -83,6 +83,32 @@ def cyrillic_language(text: str) -> Optional[str]:
         if score[name] >= 2 and score[name] > score["Russian"] and score[name] > score[other]:
             return name
     return None
+# Devanagari is the script of Hindi, Marathi, Nepali and Sanskrit. Marathi has a letter of its own ("ळ") and other
+# little words ("आहे", "आणि", "नाही"), Nepali too ("छ", "हो", "र", "लाई"). Only a text that clearly is one of the two is
+# named so; a name, one word or anything unclear counts as Hindi, as before. Sanskrit, Konkani, Maithili, Bhojpuri and
+# Hindi written in Latin letters are not told apart at all.
+_DEVANAGARI_WORD = re.compile("[\u0900-\u0963\u0971-\u097f]+")
+_DEVANAGARI_WORDS = {
+    "Hindi": frozenset("है हैं का की के में और नहीं को से यह वह आप था थी थे हूँ हूं पर भी कि या लिए क्या कब कैसे कृपया धन्यवाद "
+                       "नमस्ते तक करें होगा होगी".split()),
+    "Marathi": frozenset("आहे आहेत आणि नाही नाहीत मला तुम्ही तुमचे तुमचा तुमची माझे माझा माझी काय कधी कसे हे ही ते होते होता "
+                         "साठी पण किंवा धन्यवाद कृपया करा झाले पाहिजे चा ची चे ला".split()),
+    "Nepali": frozenset("छ छन् छु हो होइन र लाई तपाईं तपाईंको मेरो हाम्रो के कहिले कसरी यो त्यो थियो भयो गर्नु गर्नुहोस् पनि "
+                        "तर वा धन्यवाद कृपया हुन्छ भएको लागि मा बाट मैले पर्छ कस्तो छैन सक्छु हुनुहुन्छ".split()),
+}
+
+
+def devanagari_language(text: str) -> str:
+    """"Marathi" or "Nepali" for Devanagari text that clearly is one of them, else "Hindi"."""
+    words = _DEVANAGARI_WORD.findall(text or "")
+    score = {name: sum(w in known for w in words) for name, known in _DEVANAGARI_WORDS.items()}
+    score["Marathi"] += 2 * (text or "").count("ळ")
+    for name, other in (("Marathi", "Nepali"), ("Nepali", "Marathi")):
+        if score[name] >= 2 and score[name] > score["Hindi"] and score[name] > score[other]:
+            return name
+    return "Hindi"
+
+
 # kana proper: hiragana and katakana without the middle dot (U+30FB) and the long-vowel mark (U+30FC), which Chinese
 # text uses too ("迈克尔・杰克逊")
 _KANA = re.compile("[ぁ-ゖゝゞァ-ヺヽヾㇰ-ㇿ]")
@@ -134,8 +160,9 @@ def script_language(message: str) -> Optional[str]:
         return "Persian" if persian + len(_PERSIAN_WORDS.findall(text)) > arabic else "Arabic"
     if script == "Cyrillic":
         return cyrillic_language(text)  # None for Russian: language_of and written_language say it
-    return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai",
-            "Devanagari": "Hindi"}.get(script)
+    if script == "Devanagari":
+        return devanagari_language(text)
+    return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai"}.get(script)
 
 
 # what stands in a message without being its language: quoted text, file names, addresses, and words with a digit
