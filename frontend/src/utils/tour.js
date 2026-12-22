@@ -9,8 +9,9 @@
 // open, a narrow window, the browser without the desktop app), the step is shown in the middle without a spotlight.
 export const PENDING_KEY = 'starkllm_tour_pending';
 export const OFF_KEY = 'starkllm_tour_off';
-// "Skip" in this run of the app (session storage): a reload of the page (a new language, a new calendar) is not a new
-// start, so a skipped tour stays closed until StarkLLM is opened again
+// "Skip" in this run of the app: a reload of the page (a new language, a new calendar) is not a new start, and neither
+// is closing the window and opening it again from the Dock or the tray (on a Mac the app keeps running). So a skipped
+// tour stays closed until StarkLLM is quit and opened again (runStorage)
 export const SKIPPED_KEY = 'starkllm_tour_skipped';
 
 export const TOUR_STEPS = [
@@ -30,6 +31,22 @@ const storageOf = () => {
 const sessionOf = () => {
   try { return globalThis.sessionStorage; } catch { return null; }
 };
+// the id of this run of the desktop app (desktop/preload.js): the same in every window until StarkLLM is quit
+const runOf = () => {
+  try { return String(globalThis.starkllmDesktop?.runId || ''); } catch { return ''; }
+};
+/**
+ * Where "Skip" is kept. In the desktop app: the local storage, holding the id of this run, so a new window (a new
+ * session storage) of the same run still knows it and the next run does not. In a browser: the tab's session storage.
+ */
+export function runStorage(run = runOf(), local = storageOf()) {
+  if (!run || !local) return sessionOf();
+  return {
+    getItem: (key) => { try { return local.getItem(key) === run ? '1' : null; } catch { return null; } },
+    setItem: (key) => local.setItem(key, run),
+    removeItem: (key) => local.removeItem(key),
+  };
+}
 const read = (key, storage = storageOf()) => {
   try { return storage?.getItem(key) === '1'; } catch { return false; }
 };
@@ -40,9 +57,9 @@ const write = (key, value, storage = storageOf()) => {
 /** The first-start check is done: the tour is due. */
 export const markTourPending = (storage) => write(PENDING_KEY, true, storage);
 /** Whether the tour opens by itself now. */
-export const tourDue = (storage, session = sessionOf()) => read(PENDING_KEY, storage) && !read(OFF_KEY, storage) && !read(SKIPPED_KEY, session);
+export const tourDue = (storage, session = runStorage()) => read(PENDING_KEY, storage) && !read(OFF_KEY, storage) && !read(SKIPPED_KEY, session);
 /** "Skip": closed for this run of the app, back at the next start. */
-export const tourSkipped = (session = sessionOf()) => write(SKIPPED_KEY, true, session);
+export const tourSkipped = (session = runStorage()) => write(SKIPPED_KEY, true, session);
 /** Finished (the last step) or "Don't show again": it does not open by itself again. */
 export function tourDone({ never = false } = {}, storage) {
   write(PENDING_KEY, false, storage);

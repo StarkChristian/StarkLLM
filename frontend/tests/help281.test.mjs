@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArticle, articlesFor, searchArticles, helpPassages, splitTopic, normalize, plainText } from '../src/utils/help.js';
-import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourSkipped, tourStep, cardPosition } from '../src/utils/tour.js';
+import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourSkipped, tourStep, cardPosition, runStorage } from '../src/utils/tour.js';
 
 const HELP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'help');
 const features = JSON.parse(fs.readFileSync(path.join(HELP, 'features.json'), 'utf8'));
@@ -104,6 +104,15 @@ test('Skip keeps the tour closed when the page reloads (a new language), not at 
   tourSkipped(run);
   assert.equal(tourDue(s, run), false); // reload in the same run: the language was changed
   assert.equal(tourDue(s, memory()), true); // StarkLLM opened again
+});
+
+test('in the desktop app Skip lasts for the run: a new window of the same run keeps it closed, the next run not', () => {
+  const s = memory();
+  markTourPending(s);
+  tourSkipped(runStorage('run-1', s));
+  assert.equal(tourDue(s, runStorage('run-1', s)), false); // the window was closed and opened again from the Dock
+  assert.equal(tourDue(s, runStorage('run-2', s)), true); // StarkLLM quit and opened again
+  assert.equal(tourDue(s), true); // without the desktop app: the tab's own session storage, nothing skipped there
 });
 
 test('the card of a step stays inside the window: below, above, beside or centred', () => {

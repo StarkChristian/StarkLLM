@@ -1,4 +1,5 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
+const RUN_ID = `${Date.now().toString(36)}-${process.pid}`; // this run of the app (desktop:run-id)
 const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
 // a separate test copy (--starkllm-profile=<folder>): all its files there, before anything reads userData (test-profile.js)
 require('./test-profile').applyProfile(app);
@@ -165,6 +166,9 @@ function initApp() {
       if (what === 'language') { if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop')); refreshTrayMenu(); refreshMacMenu(); }
       try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
     } });
+  // the id of this run of the app: the same for every window until StarkLLM is quit (frontend/src/utils/tour.js: a
+  // skipped tour stays closed when the window is closed and opened again from the Dock or the tray)
+  ipcMain.on('desktop:run-id', (event) => { event.returnValue = fromAppPage(event) ? RUN_ID : ''; });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
     event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? local.token : null;
