@@ -3112,5 +3112,9 @@
   "Smaller text": "文字を小さく",
   "Bigger text": "文字を大きく",
   "Normal size": "標準のサイズ",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "ペルシア語、アラビア語、中国語、日本語の文字はそれぞれの書体のままです。"
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "ペルシア語、アラビア語、中国語、日本語の文字はそれぞれの書体のままです。",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "このチャットは外部のテキスト（ウェブ、メール、文書、ワークフローの結果）を読み込んだため、StarkLLM が確認しています。そのようなテキストにはアシスタントへの隠れた命令が含まれていることがあります。",
+  "New workflow: “{name}”": "新しいワークフロー：「{name}」",
+  "Steps in it: {types}": "含まれる手順：{types}",
+  "It can send data to: {hosts}": "データの送信先：{hosts}"
 }

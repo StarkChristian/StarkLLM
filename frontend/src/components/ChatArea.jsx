@@ -34,6 +34,7 @@ import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
+import { chatHasOutsideData } from '../utils/outsideData';
 import WebServiceNote from './WebServiceNote';
 import SourceChipText from './SourceChipText';
 import PhotoCheckNote from './PhotoCheckNote';
@@ -189,7 +190,8 @@ function isFresh(msg) {
 }
 
 // documents, mails or web pages were read for an answer of this chat
-const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
+// documents, mails, web pages, web tasks or pictures were read into this chat (utils/outsideData.js)
+const hasContent = chatHasOutsideData;
 
 // One message. It is drawn again only when one of its props changed, so hand on nothing that is new with every drawing of
 // the chat: no object or function made on the spot (useSteady), no state of another message.

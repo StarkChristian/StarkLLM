@@ -30,7 +30,7 @@ struct TableView: View {
                     }
                 }
             }
-            .font(.callout)
+            .appFont(.callout)
             // the box as wide as the table, so the lines between the rows reach its edges
             .background(.themeCard, in: .rect(cornerRadius: 8))
         }
