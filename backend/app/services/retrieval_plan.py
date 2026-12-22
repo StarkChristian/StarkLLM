@@ -234,8 +234,9 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
         if mode == "whole":  # every piece stays; the knowledge base gets what they leave free
             kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
                                small_cpu.PASSAGE_TOKENS - small_cpu.used_tokens(ws))
-        else:  # "all pieces" of a small workspace: as many of them as fit, not only the best six
-            ws, kb = small_cpu.fit_both(ws, kb, question, ws_limit=max(k, len(ws)) if mode == "all pieces" else None)
+        else:  # the workspace passages are fitted in chat.py, after their neighbouring pieces were added
+            kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
+                               int(small_cpu.PASSAGE_TOKENS * small_cpu.KB_SHARE) if ws else small_cpu.PASSAGE_TOKENS)
     for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
         r.setdefault("_raw_chars", len(r.get("content") or ""))
         r["_kept_chars"] = len(r.get("content") or "")

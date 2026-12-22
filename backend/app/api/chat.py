@@ -820,9 +820,10 @@ async def _retrieve_documents(ct):
             translate_model=ct.translate_model,
             status=ct.search_status,
         )
-        # a small PC without a graphics card: the neighbouring pieces only fill what its token budget leaves (small_cpu.py)
-        _room = [small_cpu.neighbour_chars(ws_res, kb_res)] if small_cpu.active(req.provider, req.base_url) else []
-        ws_res = ws_res if ct.doc_need == document_need.FEW else await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id, *_room)
+        ws_res = ws_res if ct.doc_need == document_need.FEW else await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
+        # a small PC without a graphics card: the passages and their neighbours within its token budget (small_cpu.py)
+        if small_cpu.active(req.provider, req.base_url) and not any(r.get("_whole_workspace") for r in ws_res):
+            ws_res = small_cpu.fit_workspace(ws_res, kb_res, ct.retrieval_query or req.message)
         ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
         # a replaced letter's text is left out: small models still quoted its old amount when it was only
         # labelled outdated; the note keeps the model aware that it exists

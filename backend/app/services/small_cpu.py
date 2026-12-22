@@ -10,13 +10,14 @@ character as English).
 On such a PC (`active`) the document text of one answer is at most PASSAGE_TOKENS estimated tokens
 (context_budget.estimate_tokens, by script), workspace and knowledge base together:
 
-- at most MAX_PASSAGES passages of each, the search's best first; a passage with an exact code of the question or with
-  a number the question names always comes before the others;
+- a passage with an exact code of the question or with a number the question names stays whole;
 - a passage that says what an earlier one says is left out (the same file in the workspace and in the knowledge base);
-- the passage that does not fit whole is shortened sentence by sentence: sentences with a number of the question,
-  with a word of the question and with any number (amounts, dates, reference numbers) stay first. No sentence is cut
-  in the middle, so an amount or a date is never half there;
-- the whole workspace is only read when it fits in that budget, and the neighbouring pieces only fill what is left.
+- when the passages do not fit, every passage is shortened sentence by sentence instead of leaving the lower ranked
+  ones out: sentences with a number of the question, with a word of the question and with any number (amounts,
+  dates, reference numbers) stay first, over all passages. No sentence is cut in the middle, so an amount or a date
+  is never half there;
+- the whole workspace is only read when it fits in that budget; the neighbouring pieces are added as before and
+  shortened with the passages (fit_workspace).
 
 Everything here looks at data, never at the wording of a language. A PC with a graphics card of its own, a Mac with
 Apple Silicon, a PC with more memory and every cloud provider get what they got before.
@@ -34,13 +35,13 @@ GIB = 1024 ** 3
 RAM_MAX = 12 * GIB         # "8 GB" and "12 GB" PCs; with 16 GB the larger models and windows are in use
 PASSAGE_TOKENS = 1800      # document text of one answer: workspace and knowledge base together
 KB_SHARE = 0.4             # of it for the knowledge base when both have passages
-MAX_PASSAGES = 12          # per collection; short passages: the tokens decide, not the number
+MAX_PASSAGES = 24          # per collection (retrieval_plan.MAX_LOCAL_PASSAGES): the tokens decide, not the number
 HEADER_TOKENS = 12         # "[Document: name (Page n)]" in front of every passage (retrieval_plan.PIECE_HEADER_TOKENS)
 MIN_PIECE_TOKENS = 60      # less room than this: the next passage is left out, not shortened to a stub
 ENV = "STARKLLM_SMALL_CPU"  # "1": always, "0": never (test PCs and the tests)
 
 _DIGITS = re.compile(r"\d+")
-_WORD = re.compile(r"[^\W\d_]{4,}")
+_WORD = re.compile(r"[^\W\d_]{3,}")
 # the end of a sentence in Latin, Arabic-script and CJK text, or a line break (as rag_service._compress_context)
 _SENTENCE = re.compile(r"(?<=[.?!\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*|\s*\n\s*")
 
@@ -83,6 +84,12 @@ def _words(text) -> set:
     return {w.casefold() for w in _WORD.findall(str(text or ""))}
 
 
+def _shares_word(asked: set, text) -> bool:
+    """A word of text is a word of the question, or one begins with the other ("dog" and "dogs", in any language)."""
+    own = _words(text)
+    return bool(asked & own) or any(a.startswith(w) or w.startswith(a) for a in asked for w in own)
+
+
 def _key(text) -> str:
     return "".join(c for c in str(text or "").casefold() if c.isalnum())
 
@@ -104,7 +111,7 @@ def shorten(text: str, budget: int, question: str = "") -> str:
 
     def weight(sentence: str) -> int:
         own = numbers(sentence)
-        return ((4 if asked_numbers & own else 0) + (2 if asked_words & _words(sentence) else 0)
+        return ((4 if asked_numbers & own else 0) + (2 if _shares_word(asked_words, sentence) else 0)
                 + (1 if _DIGITS.search(sentence) else 0))
 
     keep, used = set(), 0
@@ -136,34 +143,83 @@ def without_repeats(results: List[Dict], seen: Optional[List[str]] = None) -> Li
     return out
 
 
+def _sentences(text: str) -> List[str]:
+    return [p.strip() for p in _SENTENCE.split(str(text or "")) if p and p.strip()]
+
+
+def _join(parts: List[str], keep: set) -> str:
+    out, last = [], -1
+    for i in sorted(keep):
+        if out and i != last + 1:
+            out.append("[...]")
+        out.append(parts[i])
+        last = i
+    return "\n".join(out)
+
+
 def fit(results: List[Dict], question: str, budget: int, limit: int = MAX_PASSAGES) -> List[Dict]:
-    """At most `limit` of the passages within budget tokens, in the order they came in. Chosen in this order: the
-    passages that must stay (must_keep), then the others as the search ranked them. The one that does not fit whole
-    is shortened (shorten); the search's fields of a passage are kept."""
-    asked = numbers(question)
-    order = sorted(range(len(results or [])), key=lambda i: (not must_keep(results[i], asked), i))
-    kept: Dict[int, Dict] = {}
-    used = 0
-    for i in order:
-        if len(kept) >= limit:
-            break
-        r = results[i]
-        text = r.get("content") or ""
-        cost = tokens(text) + HEADER_TOKENS
-        if used + cost <= budget:
-            kept[i] = r
+    """The first `limit` passages within budget tokens, in the order they came in. When they fit, they are unchanged.
+    Otherwise the passages that must stay (must_keep) are taken whole, and of the others the sentences are chosen
+    sentence by sentence: with a number of the question, with a word of the question, with any number, then the rest.
+    Every passage first gets the same share of the budget for its best sentences, then the better ranked passages
+    get what is left. So a passage far down the list keeps its sentence about the question instead of being left out
+    whole; no sentence is cut. The search's fields of a passage are kept."""
+    results = list(results or [])[:limit]
+    if sum(tokens(r.get("content")) + HEADER_TOKENS for r in results) <= budget:
+        return results
+    asked_numbers, asked_words = numbers(question), _words(question)
+    whole, used = set(), 0
+    for i, r in enumerate(results):
+        cost = tokens(r.get("content")) + HEADER_TOKENS
+        if must_keep(r, asked_numbers) and used + cost <= budget:
+            whole.add(i)
             used += cost
-            continue
-        room = budget - used - HEADER_TOKENS
-        if room < MIN_PIECE_TOKENS:
-            continue  # a shorter passage further down may still fit whole
-        short = shorten(text, room, question)
-        if short:
-            kept[i] = {**r, "content": short, "_raw_chars": r.get("_raw_chars", len(text))}
+    parts = {i: _sentences(r.get("content")) for i, r in enumerate(results) if i not in whole}
+
+    # a word of the question that most passages hold (a filler word, the name of the sender in every letter) says
+    # little about which sentence answers: it counts less the more passages have it
+    def has(word: str, own: set) -> bool:
+        return word in own or any(word.startswith(w) or w.startswith(word) for w in own)
+
+    passage_words = {i: _words(results[i].get("content")) for i in parts}
+    rare = {a: max(0.0, 1 - 2 * sum(has(a, w) for w in passage_words.values()) / max(1, len(parts))) for a in asked_words}
+
+    def weight(sentence: str) -> float:
+        own = _words(sentence)
+        return ((4 if asked_numbers & numbers(sentence) else 0) + (1 if _DIGITS.search(sentence) else 0)
+                + 2 * sum(r for a, r in rare.items() if r and has(a, own)))
+
+    keep: Dict[int, set] = {}
+    weights = {(i, j): weight(parts[i][j]) for i in parts for j in range(len(parts[i]))}
+
+    def take(i: int, j: int, room: int) -> int:
+        cost = tokens(parts[i][j]) + 1 + (0 if i in keep else HEADER_TOKENS)
+        if j in keep.get(i, ()) or cost > room:
+            return 0
+        keep.setdefault(i, set()).add(j)
+        return cost
+
+    # every passage first gets its fair share, its best sentences first: one long or well ranked document does not
+    # take the budget of the others. Then what is left, over all passages.
+    share = (budget - used) // max(1, len(parts))
+    for i in parts:
+        mine = 0
+        for j in sorted(range(len(parts[i])), key=lambda j: (-weights[(i, j)], j)):
+            mine += take(i, j, min(share - mine, budget - used - mine))
+        used += mine
+    for i, j in sorted(weights, key=lambda ij: (-weights[ij], ij[0], ij[1])):
+        used += take(i, j, budget - used)
+    out = []
+    for i, r in enumerate(results):
+        if i in whole or (i in keep and len(keep[i]) == len(parts[i])):
+            out.append(r)
+        elif i in keep:
+            text = r.get("content") or ""
+            short = {**r, "content": _join(parts[i], keep[i]), "_raw_chars": r.get("_raw_chars", len(text))}
             if r.get("for_model"):
-                kept[i]["for_model"] = shorten(r["for_model"], room, question) or short
-            used += tokens(short) + HEADER_TOKENS
-    return [kept[i] for i in sorted(kept)]
+                short["for_model"] = shorten(r["for_model"], tokens(short["content"]), question) or short["content"]
+            out.append(short)
+    return out
 
 
 def fit_both(ws: List[Dict], kb: List[Dict], question: str, budget: int = PASSAGE_TOKENS,
@@ -184,10 +240,8 @@ def used_tokens(results: List[Dict]) -> int:
     return sum(tokens(r.get("for_model") or r.get("content")) + HEADER_TOKENS for r in results or [])
 
 
-def neighbour_chars(ws: List[Dict], kb: List[Dict], budget: int = PASSAGE_TOKENS) -> int:
-    """How many characters the workspace passages may have with their neighbouring pieces (neighbours.with_neighbours
-    counts characters): what they have now and what the budget leaves free, at their own characters per token."""
-    chars = sum(len(r.get("content") or "") for r in ws or [])
-    used = sum(tokens(r.get("content")) for r in ws or [])
-    free = max(0, budget - used_tokens(ws) - used_tokens(kb))
-    return chars + int(free * (chars / used if used else 1.0))
+def fit_workspace(ws: List[Dict], kb: List[Dict], question: str, budget: int = PASSAGE_TOKENS) -> List[Dict]:
+    """The workspace passages, with their neighbouring pieces (chat.py), within what the knowledge base passages
+    leave of the budget. Done after the neighbours were added: the answer is often in the piece next to the one the
+    search found, and its sentence about the question stays (fit)."""
+    return fit(without_repeats(ws), question, budget - used_tokens(kb))
