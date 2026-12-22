@@ -3,7 +3,7 @@ import { X, Stethoscope, Loader, AlertTriangle, CheckCircle2 } from 'lucide-reac
 import styles from './DocumentHealthModal.module.css';
 import { useEscape } from '../utils/useEscape';
 import { pageList } from '../utils/documentHealth';
-import { readByModelText, ReadingHint } from './PictureNote';
+import { hardScanText, readByModelText, ReadingHint } from './PictureNote';
 import { joinList } from '../i18n/locales.js';
 import { t, locale } from '../i18n';
 import { indexingError } from '../utils/indexingError';
@@ -35,6 +35,8 @@ function warningText(w) {
       return t('Hidden text (white, tiny or invisible) was found and left out.');
     case 'read_by_model':
       return readByModelText(w.pages);
+    case 'hard_scan':
+      return hardScanText();
     case 'not_indexed':
       return t('This document is not indexed yet.');
     default:

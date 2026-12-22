@@ -1,7 +1,7 @@
 # Settings of the engine and the desktop app (environment variables)
 
 Most people never set any of these: the desktop app sets what its engine needs. They are for running the engine in
-Docker or from the source code, for administrators and for tests. `backend/tests/test_settings_doc.py` checks that
+Docker or from the source code, for administrators and for tests. `backend/tests/test_secret_key_576.py` checks that
 every `STARKLLM_*` name the code reads is on this page.
 
 ## Key and accounts
@@ -41,10 +41,13 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_PYCACHE` | (none) | Folder for Python's bytecode cache of the engine without Docker (set by the desktop app). |
 | `STARKLLM_STOP_FILE` | (none) | A file the desktop app writes to end the engine without Docker between two writes to the search index. |
 | `STARKLLM_TZ` | the PC's time zone | Time zone of "today" and "overdue" (set by the desktop app). |
+| `STARKLLM_COMPUTER` | (none) | `Mac`: the engine's own texts say "Mac" instead of "PC" (set by the desktop app on a Mac). |
+| `STARKLLM_OFF_HERE` | (none) | Features that are off on this computer, comma-separated (desktop/platform-features.js); the app names them as not there yet when asked about itself. Set by the desktop app on a Mac. |
 | `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
+| `STARKLLM_OLLAMA_START` | `on` | `off`: the engine never starts Ollama again when a chat answer cannot reach it (it does so only for the local Ollama it runs itself). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
-| `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with an installer. |
+| `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with the installer or the Docker image. The engine never downloads it; without it, search works without re-ranking. When you run the engine from the source, put it into `backend/data/models` once: `cd backend && python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"`. |
 | `STARKLLM_MULTILINGUAL_RERANKER_DIR` | `data/models/...` | Folder of the multilingual reranker model. |
 
 ## Features
@@ -77,6 +80,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_UPDATE_CHECK` | on | `0`: no automatic check for updates (administrators, tests). |
 | `STARKLLM_ASK_OFFLINE` | asks | `0`: the first start does not ask about the offline switch (administrators, tests). |
 | `STARKLLM_RELEASES_URL` | the official releases | Where the engine without Docker is downloaded from (tests). |
+| `STARKLLM_VOICES_URL` | the maker of the voice, then our releases | Where the voices for reading aloud are downloaded from; one address replaces both, for a mirror (docs/privacy-network.md, E7d). |
 | `STARKLLM_ENGINE_PACKAGE` | (none) | A local zip of the engine instead of the download (tests). |
 | `STARKLLM_ENGINE_ANSWER_MS` | 180000 / 600000 | How long the app waits for its engine to answer (Docker / without Docker). |
 | `STARKLLM_PREBUILT` | `1` when installed | `0`: the Docker images are always built; `1`: pulled also from source (tests). |

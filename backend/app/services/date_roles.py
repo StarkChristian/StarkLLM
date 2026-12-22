@@ -30,6 +30,7 @@ RULES.setdefault("signed", {}).update({
     "fr": r"sign[ée]e?s?|signature\w*",
     "es": r"firmad[oa]s?|firmó|firma\w*|suscrit[oa]s?",
     "it": r"firmat[oa]|firmati|firmate|sottoscritt[oa]|firma\w*",
+    "pt": r"assinad[oa]s?|assinou|assinatura\w*|firmad[oa]s?",
     "tr": r"imzala\w*|imza\w*",
 })
 RULES.setdefault("booking_date", {}).update({
@@ -38,6 +39,7 @@ RULES.setdefault("booking_date", {}).update({
     "fr": r"date de valeur|date (?:d['’]|de l['’])op[ée]ration|date comptable|valeur",
     "es": r"fecha (?:de )?valor|fecha (?:de (?:la )?)?operaci[óo]n|fecha contable",
     "it": r"data (?:di )?valuta|valuta|data (?:dell['’])?operazione|data contabile",
+    "pt": r"data (?:de |do )?(?:valor|lan[çc]amento|movimento|opera[çc][ãa]o|transa[çc][ãa]o)|data cont[áa]bil",
     "tr": r"val[öo]r|i[şs]lem tarihi",
 })
 RULES.setdefault("contract_term", {}).update({
@@ -51,6 +53,8 @@ RULES.setdefault("contract_term", {}).update({
     "es": r"permanencia|duración (?:mínima|del contrato)|per[íi]odo de prueba|si el contrato|el contrato (?:termina|finaliza) antes|"
           r"baja anticipada",
     "it": r"vincolo|durata (?:minima|del contratto)|periodo di prova|se il contratto|il contratto cessa prima|recesso anticipato",
+    "pt": r"fidelidade|fideliza[çc][ãa]o|per[íi]odo m[íi]nimo|prazo (?:m[íi]nimo|do contrato)|vig[êe]ncia do contrato|"
+          r"per[íi]odo de (?:experi[êe]ncia|teste)|se o contrato|o contrato (?:terminar|for encerrado) antes|rescis[ãa]o antecipada",
     "tr": r"taahhüt süresi|sözleşme süresi|deneme süresi|sözleşme\w* [^.]{0,30}önce sona er\w*|sona ermesi halinde|erken fesih",
 })
 SIGNED = compiled("signed")
@@ -60,12 +64,13 @@ TERM = compiled("contract_term")
 RULES.setdefault("renewal", {}).update({
     "de": r"verlänger\w*|erneuer\w*|verlängerung", "en": r"renew\w*|auto-?renew\w*|roll(?:s|ed)? over",
     "fr": r"renouvel\w*|reconduction|reconduit\w*", "es": r"renov\w*|prórroga|prorroga\w*",
-    "it": r"rinnov\w*|proroga\w*", "tr": r"yenilen\w*|yenileme\w*|uzatıl\w*",
+    "it": r"rinnov\w*|proroga\w*", "pt": r"renova\w*|renov[ae]\w*|prorroga\w*", "tr": r"yenilen\w*|yenileme\w*|uzatıl\w*",
 })
 RENEWAL = compiled("renewal")
 RULES.setdefault("refuse_renewal", {}).update({  # "If you do not wish to renew, ... notice by 15 December 2026"
     "de": r"kündig\w*|widerspr\w*|widerruf\w*", "en": r"cancel\w*|notice|terminat\w*|do not wish|opt out",
     "fr": r"résili\w*|préavis|annul\w*", "es": r"baja|cancel\w*|preaviso", "it": r"disdett\w*|recesso|annull\w*",
+    "pt": r"cancel\w*|rescis\w*|rescind\w*|aviso pr[ée]vio|n[ãa]o (?:deseja|quiser)",
     "tr": r"iptal\w*|fesih\w*|cayma\w*",
 })
 REFUSE = compiled("refuse_renewal")
@@ -80,7 +85,7 @@ _ON_THE_DAY = re.compile(r"\s*tarih(?:inde|te|li)\s*$", re.IGNORECASE)
 RULES.setdefault("recurring", {}).update({
     "de": r"jedes jahr|jährlich|alljährlich", "en": r"each year|every year|annually|yearly",
     "fr": r"chaque année|tous les ans", "es": r"(?:de )?cada año|todos los años",
-    "it": r"(?:di )?ogni anno|tutti gli anni", "tr": r"her yıl\w*",
+    "it": r"(?:di )?ogni anno|tutti gli anni", "pt": r"(?:de )?cada ano|todos os anos|anualmente", "tr": r"her yıl\w*",
 })
 RECURRING = compiled("recurring")
 # a window to act in ("vom 1. bis 15. Dezember können Sie Einspruch einlegen", "pay between 1 and 10 Dey"): its end is a
@@ -88,7 +93,8 @@ RECURRING = compiled("recurring")
 RULES.setdefault("act_window", {}).update({
     "de": r"anmeld\w*|beantrag\w*|einreich\w*|registrier\w*|bewerb\w*", "en": r"apply|register\w*|submit\w*|enrol\w*",
     "fr": r"inscri\w*|déposer|présenter", "es": r"inscrib\w*|inscripci\w*|solicit\w*|presentar",
-    "it": r"iscriv\w*|iscrizion\w*|presentare", "tr": r"başvur\w*|kayıt\w*",
+    "it": r"iscriv\w*|iscrizion\w*|presentare", "pt": r"inscrev\w*|inscri[çc]\w*|candidat\w*|apresentar",
+    "tr": r"başvur\w*|kayıt\w*",
 })
 ACT = re.compile("|".join(f"(?:{rule(k)})" for k in ("act_window", "pay_verb", "objection")), re.IGNORECASE)
 _PERIOD_WORD = re.compile(rule("period_label"), re.IGNORECASE)
@@ -109,7 +115,7 @@ RANGE_BY = re.compile(r"^\s*(?:まで(?:に|には)|前(?![往去来進进行面
 # the header of an e-mail: "差出人：…" / "宛先：…" / "日時：2026年12月6日 6:12", "From: … / To: … / Date: …": its date is
 # the day the mail was sent
 HEADER_LINE = re.compile(r"^[ \t]*(?:from|to|sent|date|subject|von|an|gesendet|datum|betreff|de|à|envoyé|objet|para|"
-                         r"enviado|fecha|asunto|da|inviato|oggetto|kimden|kime|tarih|konu|差出人|宛先|送信日時|日時|件名|"
+                         r"enviado|fecha|asunto|da|inviato|oggetto|data|assunto|kimden|kime|tarih|konu|差出人|宛先|送信日時|日時|件名|"
                          r"发件人|收件人|发送时间|日期|主题|寄件者|收件者|"
                          "\u0627\u0644\u0645\u0631\u0633\u0644|\u0625\u0644\u0649|\u0627\u0644\u062a\u0627\u0631\u064a\u062e|"
                          "\u0627\u0644\u0645\u0648\u0636\u0648\u0639|\u0641\u0631\u0633\u062a\u0646\u062f\u0647|"

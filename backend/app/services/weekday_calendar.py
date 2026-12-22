@@ -8,6 +8,7 @@ per weekday of every month that holds a date of the question or the passages, an
 "one month" ends there). The model looks a weekday up instead of counting.
 """
 import calendar
+import re
 from datetime import date
 from typing import Iterable, List, Optional
 
@@ -38,7 +39,14 @@ RULE = ("- CALENDAR: the weekday of a date is in the CALENDAR below, and the end
 # its end. Now each line is one day, written as the answer writes it, Solar Hijri date first with its Persian weekday
 # and the Gregorian date in Persian in brackets, then the English weekday and how far it is from today; the line of
 # today starts with "today".
-SOLAR_RULE = ("- PERSIAN DATES: the user writes Persian, so every date of the answer is a Solar Hijri date, written as the\n"
+# MSI, 19 Dec 2026 (2.8.3, fa): "change the start date to 11 March 2027" wrote "21 Esfand 1405" into the file: "every date
+# of the answer is a Solar Hijri date" asked for the conversion, and the tool turn had no line for it (it is 20 Esfand).
+# The date the user gives is the user's; KEEP_RULE stands for every language, in front of the rules of the calendars.
+KEEP_RULE = ("- DATES THE USER WRITES: a date of the user's message stays in the calendar the user wrote it in, in the answer\n"
+             "  and above all in a file, a letter or a tool call: never convert it unless the user asks for another calendar.\n"
+             "  When the user does ask, take the converted date from the lists below, never work it out yourself.\n")
+SOLAR_RULE = ("- PERSIAN DATES: the user writes Persian, so every date of the answer that comes from a document or that you\n"
+              "  give yourself (not one the user wrote in another calendar) is a Solar Hijri date, written as the\n"
               "  list below gives it before the \"=\": weekday, day, Persian month name, year, and the Gregorian date in\n"
               "  brackets behind it. A date a document writes in the Solar Hijri calendar is given as written, never as a\n"
               "  Gregorian date. Each line is one day: never take the weekday or a date of one line for the date of\n"
@@ -53,6 +61,7 @@ LOCAL_WEEKDAYS = {
     "French": "lundi mardi mercredi jeudi vendredi samedi dimanche",
     "Spanish": "lunes martes mi\u00e9rcoles jueves viernes s\u00e1bado domingo",
     "Italian": "luned\u00ec marted\u00ec mercoled\u00ec gioved\u00ec venerd\u00ec sabato domenica",
+    "Portuguese": "segunda-feira ter\u00e7a-feira quarta-feira quinta-feira sexta-feira s\u00e1bado domingo",
     "Turkish": "Pazartesi Sal\u0131 \u00c7ar\u015famba Per\u015fembe Cuma Cumartesi Pazar",
     "Chinese": "\u661f\u671f\u4e00 \u661f\u671f\u4e8c \u661f\u671f\u4e09 \u661f\u671f\u56db \u661f\u671f\u4e94 "
                "\u661f\u671f\u516d \u661f\u671f\u65e5",
@@ -150,6 +159,11 @@ def _solar_line(d: date, today: date, names: List[str]) -> str:
     return f"- {persian} = {english}, {_from_today(d, today)}"
 
 
+def _asks_islamic(question: Optional[str]) -> bool:
+    """The question names the Islamic calendar (Arabic "hijri", Persian "qamari")."""
+    return bool(re.search("\u0647\u062c\u0631\u064a|\u0642\u0645\u0631\u06cc|\\bhijri\\b", question or "", re.I))
+
+
 def _asks_weekday(question: Optional[str]) -> bool:
     from app.services.date_check import WEEKDAY_ASKED
     return bool(WEEKDAY_ASKED.search(question or ""))
@@ -159,22 +173,29 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
     question (texts[0]). For a Persian question SOLAR_RULE and one line per day (_solar_line); for German,
     French, Spanish, Italian, Turkish, Chinese, Japanese and Arabic LOCAL_RULE and "Gregorian = weekday"; "" for English
-    and a question whose language is unclear."""
+    and a question whose language is unclear, and when a text in another language alone is asked for ("write a letter in
+    German")."""
     from app.services.language_detect import language_of
+    from app.services.language_wish import asked_languages
     question = texts[0] if texts else ""
+    wished = asked_languages(question or "")
+    if wished and language_of(question or "") not in wished:
+        return ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
     names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
     if not names and language_of(question or "") == "English" and _asks_weekday(question):
         names = list(WEEKDAYS)  # #633: the weekday asked for, from the list (en Q11/Q15 got it wrong from the CALENDAR)
     if len(names) != 7:
         return ""
-    found = [today] + [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
+    found = [today] + date_facts.dates_in(question or "")  # the user's own dates also when they are far away
+    found += [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
+    islamic = _asks_islamic(question)
     lines = []
     for d in list(dict.fromkeys(found))[:MAX_SOLAR_DATES]:
         if solar:
-            lines.append(_solar_line(d, today, names))
+            lines.append(_solar_line(d, today, names) + (f" = {date_facts.say(d, 'islamic')}" if islamic else ""))
             continue
-        line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}"
+        line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}" + (f" = {date_facts.say(d, 'islamic')}" if islamic else "")
         lines.append(line + (" (today)" if d == today else ""))
     if solar:
         return SOLAR_RULE + "SOLAR HIJRI DATES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
@@ -183,7 +204,7 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
 
 def prompt_part(today: date, *texts: Optional[str], workspace=None) -> str:
     """RULE, the CALENDAR and the DATE FACTS (date_facts.py), the Solar Hijri dates of a Persian question and the order
-    of the amounts of a comparison (amount_facts.py) for the system prompt, or "" without a date near today and
+    of the amounts of a comparison (amount_facts.py) for the system prompt, or "" without a date and
     without a period. texts: the question first, then the passages. A date the question names as today ("Today is
     Tuesday, December 8, 2026") is the today of both blocks (MSI test of 12 Dec 2026)."""
     question = texts[0] if texts else ""
@@ -192,7 +213,8 @@ def prompt_part(today: date, *texts: Optional[str], workspace=None) -> str:
     facts = date_facts.section(today, question or "", "\n".join(t or "" for t in texts[1:]))
     # which of the amounts is larger (amount_facts.py), for a question that compares them
     # the weekdays of the dates of the question, the passages and the DATE FACTS, in the language of the question
-    local = solar_dates(named or today, *texts, facts) if section or facts else ""
+    given = bool(date_facts.dates_in(question or ""))
+    local = (KEEP_RULE if given else "") + (solar_dates(named or today, *texts, facts) if section or facts or given else "")
     passages = "\n".join(t or "" for t in texts[1:])
     # net pay from the passages and the whole payslips (#571, #634); the end of the minimum term and the notice period
     # of a contract, kept apart (contract_end.py, #619)

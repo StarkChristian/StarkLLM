@@ -12,6 +12,7 @@
 
 const { spawn } = require('child_process');
 const { system32, APP_CONTROL } = require('./programs');
+const { guardGroup, groups } = require('./process-group');
 
 const PROTOCOL = '2025-06-18';
 const CALL_SECONDS = 60;
@@ -30,6 +31,10 @@ function cleanTool(tool) {
   return { name, description: cleanText(tool.description, 600), parameters };
 }
 
+// In front of the result of a tool that reported an error (result.isError). In front, so that a long text never cuts it
+// off; the card (frontend utils/toolResult.js isFailedResult) and the engine (services/change_claims.py) know it by this.
+const TOOL_ERROR = 'Error: the tool reported an error. What it was asked to do is not done; do not say that it worked. The tool said:';
+
 // the text of a tools/call result for the chat (text parts; other parts are named)
 function resultText(result) {
   if (!result) return '';
@@ -40,7 +45,7 @@ function resultText(result) {
     return '';
   }).filter(Boolean).join('\n');
   const body = text || (result.structuredContent ? JSON.stringify(result.structuredContent, null, 2) : '');
-  return cleanText(body, 20000) + (result.isError ? '\n(the tool reported an error)' : '');
+  return (result.isError ? `${TOOL_ERROR}\n` : '') + cleanText(body, 20000);
 }
 
 function localUrl(u) {
@@ -65,7 +70,8 @@ class StdioConnection {
     }
     this.child = viaShell
       ? spawnFn([command, ...args].map(quote).join(' '), [], { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: system32('cmd') })
-      : spawnFn(command, args, { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+      : spawnFn(command, args, { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, detached: groups });
+    this.endGroup = guardGroup(this.child);
     this.child.stdin.on('error', () => {}); // the server ended: the pending calls fail with its exit message
     this.pending = new Map();
     this.nextId = 1;
@@ -131,7 +137,7 @@ class StdioConnection {
       // the server with every program it started (a .cmd launcher starts node, which starts the server)
       require('child_process').execFile(system32('taskkill'), ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
     } else {
-      try { this.child.kill(); } catch { /* gone */ }
+      this.endGroup(); // the server with every program it started, also one that does not listen to SIGTERM
     }
   }
 }
@@ -227,10 +233,14 @@ async function connect(conn) {
   return { server: { name: cleanText(info.name, 80), version: cleanText(info.version, 40) }, tools, raw };
 }
 
+// -> { text, isError }: isError as the tool itself reported it
 async function callTool(conn, name, args) {
   const r = await conn.request('tools/call', { name, arguments: args && typeof args === 'object' ? args : {} }, CALL_SECONDS);
-  return resultText(r);
+  return { text: resultText(r), isError: Boolean(r && r.isError) };
 }
+
+// the result of a tool of StarkLLM's own (file-search-core.js) in the same form
+const ownResult = ({ text, isError }) => ({ text: resultText({ content: [{ type: 'text', text }], isError }), isError: Boolean(isError) });
 
 // The name the model uses for a tool of a server: ext__<server id>__<tool>
 const externalName = (serverId, tool) => `ext__${serverId}__${tool}`;
@@ -242,4 +252,4 @@ function parseExternalName(name) {
 // Smart App Control or another application control rule
 const blockedByWindows = (text) => process.platform === 'win32' && (/spawn UNKNOWN/.test(text) || APP_CONTROL.test(text));
 
-module.exports = { blockedByWindows, StdioConnection, HttpConnection, connect, callTool, cleanTool, cleanText, resultText, localUrl, externalName, parseExternalName, PROTOCOL };
+module.exports = { blockedByWindows, StdioConnection, HttpConnection, connect, callTool, cleanTool, cleanText, resultText, ownResult, TOOL_ERROR, localUrl, externalName, parseExternalName, PROTOCOL };

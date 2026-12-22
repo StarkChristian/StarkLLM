@@ -164,6 +164,10 @@ def prepare_database():
     cfg.set_main_option("script_location", os.path.join(HERE, "alembic"))
     command.upgrade(cfg, "head")
 
+    # create_all leaves its connection open for the next use. A restore that waits for this start (app/main.py) has to
+    # move the database file, and Windows does not let a file be moved that is open, not even by the engine itself.
+    engine.dispose()
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Start the StarkLLM engine without Docker")

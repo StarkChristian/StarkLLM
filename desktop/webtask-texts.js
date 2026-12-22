@@ -6,7 +6,7 @@
 const i18n = require('./i18n');
 
 // the language of the task -> the code of the app's texts, so the app writes its notes under the answer in it (facts.lang)
-const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
+const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Portuguese: 'pt', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
 // a click that did not arrive twice: the window shown (MSI 17 Dec, a covered window) or minimised/hidden
 const CLICK_LOST_PLAIN = 'A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.';
 const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
@@ -60,6 +60,9 @@ const ENDS = [
   [/^The user did not tick "(.*)", which only the user may do, so the task was stopped\.$/, (m, t) => t('You did not tick “{label}”, which only you may do, so the task was stopped.', { label: m[1] })],
   [/^The AI model asked the same question again and again, so it was stopped\.$/, (m, t) => t('The AI model asked the same question again and again, so it was stopped.')],
   [/^The AI model asked more than five times and was stopped\.$/, (m, t) => t('The AI model asked more than five times and was stopped.')],
+  // an error page that came back, and the model did not finish (MSI 18 Dec 2026, W17; webtask-trail.js)
+  [/^The task was ended early, because (.+?) kept showing an error or the same page\. No complete result was found\.(?: Noted until then: ([\s\S]*))?$/, (m, t) => [
+    t('The task was ended early, because {sites} kept showing an error or the same page. No complete result was found.', { sites: m[1] }), m[2] ? t('Noted until then: {notes}', { notes: m[2] }) : ''].filter(Boolean).join(' ')],
   [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^The cookie page of (\S+) did not let the task continue after "(.*)" was clicked\.$/, (m, t) => t('The cookie page of {site} did not let the task continue after “{label}” was clicked.', { site: m[1], label: m[2] })], // MSI round 12, W17
   [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
@@ -107,6 +110,12 @@ function nothingReadText(language) {
   return t('Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.');
 }
 
+// What stands above an answer that said "not open yet", "sold out" or "no flights" though no page did (webtask-claims.js)
+function unseenClaimText(language) {
+  const t = (key) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key);
+  return t('The AI model wrote that something is not open yet, sold out or not offered, but no page of this task said so. Please check that on the site.');
+}
+
 function snippetText(language) {
   const t = (key) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key);
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
@@ -121,4 +130,4 @@ function phoneRemovedText(language, bracketed = false) {
   return bracketed ? say : ['zh', 'ja'].includes(code) ? `\uff08${say}\uff09` : `(${say})`;
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText, phoneRemovedText };
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText, unseenClaimText, phoneRemovedText };

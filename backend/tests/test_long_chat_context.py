@@ -195,6 +195,60 @@ def test_a_long_chat_keeps_early_facts_and_the_style_instruction(env):
     assert all(v is not None and v < 600 for t, v in out["style_tokens_from_end"].items() if t >= 15), out
 
 
+def _impatient(env, monkeypatch, body=None):
+    """The same chat, but the next question always comes while the summary after the answer is being written."""
+    from app.api import chat as chat_module
+    from app.services import context_budget, summaries
+    client, headers, ws_id, state = env
+    monkeypatch.setattr(context_budget, "window_for", lambda *a, **k: 8192)
+    careful, state["given_up"], answered = chat_module.llm_service.generate_chat, 0, set()
+
+    def model(model_name, messages, stream=False, *a, **k):
+        out = careful(model_name, messages, stream, *a, **k)
+        if "running summary" not in str(messages[0].get("content")).lower():
+            answered.add(state["turn"])
+        elif state["turn"] in answered:
+            state["given_up"] += 1
+            summaries.note_chat()
+        return out
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
+    lost, chat_id, texts = [], None, []
+    for turn in range(1, 26):
+        state["turn"] = turn
+        r = client.post("/api/v1/chat/", headers=headers, json={
+            "workspace_id": ws_id, "message": question(turn), "stream": False, "model": "m", "language": "en",
+            **({"chat_id": chat_id} if chat_id else {}), **(body or {})})
+        assert r.status_code == 200, r.text
+        texts.append(r.text)
+        chat_id = chat_id or int(r.headers["X-Chat-ID"])
+        ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+        lost.append(max(0, (ctx.get("left_out") or 0) - (ctx.get("summarised_messages") or 0)))
+    return lost, texts
+
+
+def test_questions_without_a_pause_lose_nothing_either(env, monkeypatch):
+    """Topol, 2.8.3: every question ended the summary of the answer before, so the oldest turns left the prompt and no
+    summary held them. Now it is made before the answer at the latest then."""
+    lost, _ = _impatient(env, monkeypatch)
+    state = env[3]
+    assert state["given_up"] >= 3                  # the background summary never came to its end
+    assert max(lost) == 0, lost
+    at_the_end = measure(state["prompts"][25])
+    assert all(at_the_end["facts"].values()) and at_the_end["style_tokens_from_end"] is not None
+    assert at_the_end["tokens"] < 8192
+
+
+def test_the_page_is_told_that_older_messages_are_summarised_first(env, monkeypatch):
+    from app.services.chat_compaction import SUMMARIZING
+    from app.services.llm_service import status_marker
+    lost, texts = _impatient(env, monkeypatch, {"stream": True, "stream_status": True})
+    told = [t for t in texts if status_marker(SUMMARIZING) in t]
+    assert max(lost) == 0, lost
+    assert 0 < len(told) < 8 and all(t.index(status_marker(SUMMARIZING)) < t.index("Here is an overview") for t in told)
+    saved = env[0].get("/api/v1/chat/sessions/%d" % env[2], headers=env[1])     # never part of a stored answer
+    assert "summarizing" not in saved.text
+
+
 # ------------------------------------------------------------------------------------------------ the user's side (P5)
 
 def _short_chat(env, turns: int):
@@ -302,7 +356,7 @@ def test_chat_settings_are_read_saved_and_used(env, monkeypatch):
     assert r.status_code == 200 and r.json()["keep_turns"] == 5
     # the size of a model: what the engine allows, and what the user chose
     size = client.get("/api/v1/chat/settings/context-size", headers=headers, params={"model": "m"}).json()
-    assert size["max"] == WINDOW and size["chosen"] == 8192 and size["min"] == context_budget.MIN_CONTEXT
+    assert size["max"] == WINDOW and size["chosen"] == 8192 and size["min"] == context_budget.SMALLEST_CHAT
     # the chosen size is the window of the next question (and reaches the model as num_ctx)
     seen = {}
     from app.api import chat as chat_module

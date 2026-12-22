@@ -7,11 +7,12 @@ import { readFileSync } from 'node:fs';
 
 const card = readFileSync(new URL('../src/components/ToolCallCard.jsx', import.meta.url), 'utf8');
 const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+const turns = readFileSync(new URL('../src/utils/toolTurns.js', import.meta.url), 'utf8');
 
 test('the card sends the user\'s latest question with an external call; only the newest answer gets it', () => {
   assert.match(card, /bridge\.call\(toolName, argsObj, \{ confirmed: auto !== true, checked, chatId, content, asked \}\)/);
   assert.match(area, /asked=\{i === messages\.length - 1 \? asked : ''\}/);
-  assert.match(area, /function lastAskedOf\(messages\)[\s\S]*?toolResultOf\(messages\[k\]/, 'a tool result is no question');
+  assert.match(turns, /function lastAskedOf\(messages\)[\s\S]*?toolResultAt\(messages, k\)/, 'a tool result is no question');
 });
 
 test('a malformed create_workflow_simple: the app builds it only when the desktop reports a verified, filled create', () => {
@@ -31,5 +32,5 @@ test('malformed calls are capped: after two the model is told to stop and ask on
   assert.ok(!isCreateCall('{"name": "run_workflow"}'));
   assert.match(card, /malformed >= MALFORMED_CAP \? brokenStopText/);
   assert.match(area, /malformed=\{i === messages\.length - 1 \? malformed : 0\}/);
-  assert.match(area, /function malformedOf\(messages\)/);
+  assert.match(turns, /function malformedOf\(messages\)/);
 });

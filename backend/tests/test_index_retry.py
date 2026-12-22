@@ -85,8 +85,17 @@ def workspace(db, tmp_path):
     return ws, path
 
 
+def store_with(delete):
+    """A store that only deletes."""
+    def none(name):
+        raise ValueError(f"Collection {name} does not exist.")
+    return type("C", (), {"delete_collection": staticmethod(delete), "get_collection": staticmethod(none),
+                          "list_collections": staticmethod(lambda: [])})()
+
+
 def client(monkeypatch, delete):
-    monkeypatch.setattr(rag_service, "vector_client", lambda: type("C", (), {"delete_collection": staticmethod(delete)})())
+    fake = store_with(delete)
+    monkeypatch.setattr(rag_service, "vector_client", lambda: fake)
     monkeypatch.setattr(memory_service, "clear_memories", lambda ws_id: None)
 
 
@@ -202,12 +211,12 @@ def test_a_workspace_with_a_damaged_index_can_be_deleted_and_nothing_is_forgotte
     name = f"user_{owner}_workspace_{number}"
     assert index_deletions.entries(note_dir) == [{"collection": name}]
     # still damaged at the next start: noted on; a new workspace with the same number never sees the old text
-    broken = type("C", (), {"delete_collection": staticmethod(delete)})()
+    broken = store_with(delete)
     assert index_deletions.settle(note_dir, broken, db) == 1
     with pytest.raises(index_deletions.NotDeletedYet):
         index_deletions.before_use(note_dir, name, broken)
     gone = []
-    good = type("C", (), {"delete_collection": staticmethod(gone.append)})()
+    good = store_with(gone.append)
     index_deletions.before_use(note_dir, name, good)
     assert gone == [name] and index_deletions.entries(note_dir) == [] and not os.path.exists(os.path.join(note_dir, index_deletions.FILE))
     index_deletions.before_use(note_dir, name, good)
@@ -225,7 +234,7 @@ def test_the_next_start_deletes_what_is_noted(db, note_dir):
         if name.endswith("6"):
             raise ValueError("Collection user_1_workspace_6 does not exist.")
         gone.append(name)
-    assert index_deletions.settle(note_dir, type("C", (), {"delete_collection": staticmethod(delete)})(), db) == 0
+    assert index_deletions.settle(note_dir, store_with(delete), db) == 0
     assert gone == ["user_1_workspace_5"]
 
 
@@ -293,32 +302,34 @@ def test_a_locked_protection_says_so_and_deletes_nothing(db, kb, tmp_path, monke
 
 # --- a single document -----------------------------------------------------------------------------------------------
 
-def delete_document(db, ws, doc, action, monkeypatch):
+def delete_document(db, ws, doc, action, monkeypatch, forever):
     import asyncio
     from app.api import documents
     monkeypatch.setattr(rag_service, "get_or_create_collection", lambda w, u: type("C", (), {"delete": staticmethod(action)})())
-    return asyncio.run(documents.delete_document(ws.id, doc.id, db=db, current_user=db.user))
+    return asyncio.run(documents.delete_document(ws.id, doc.id, forever=forever, db=db, current_user=db.user))
 
 
+@pytest.mark.parametrize("forever", [True, False])   # for good, and into the trash (2.8.3)
 @pytest.mark.parametrize("error,code", [(LOCKED, "index_busy"), (DAMAGED, "index_damaged")])
-def test_a_document_whose_text_cannot_be_deleted_stays(db, tmp_path, monkeypatch, error, code):
+def test_a_document_whose_text_cannot_be_deleted_stays(db, tmp_path, monkeypatch, error, code, forever):
     ws, path = workspace(db, tmp_path)
     doc = db.query(models.Document).one()
     action, _ = flaky(99, error)
     with pytest.raises(HTTPException) as e:
-        delete_document(db, ws, doc, action, monkeypatch)
+        delete_document(db, ws, doc, action, monkeypatch, forever)
     assert (e.value.status_code, e.value.detail["code"]) == (503, code)
     assert ("in use" in e.value.detail["message"]) is (code == "index_busy")
     assert path.exists() and db.query(models.Document).count() == 1
     action, state = flaky(2)
-    assert delete_document(db, ws, doc, action, monkeypatch)["status"] == "deleted" and state["n"] == 3
-    assert not path.exists() and db.query(models.Document).count() == 0
+    assert delete_document(db, ws, doc, action, monkeypatch, forever)["status"] == "deleted" and state["n"] == 3
+    assert path.exists() is not forever and db.query(models.Document).count() == 0
 
 
-def test_a_document_while_protection_is_locked(db, tmp_path, monkeypatch):
+@pytest.mark.parametrize("forever", [True, False])
+def test_a_document_while_protection_is_locked(db, tmp_path, monkeypatch, forever):
     ws, path = workspace(db, tmp_path)
     with pytest.raises(ProtectionLocked):
-        delete_document(db, ws, db.query(models.Document).one(), lambda **k: (_ for _ in ()).throw(ProtectionLocked("locked")), monkeypatch)
+        delete_document(db, ws, db.query(models.Document).one(), lambda **k: (_ for _ in ()).throw(ProtectionLocked("locked")), monkeypatch, forever)
     assert path.exists() and db.query(models.Document).count() == 1
 
 

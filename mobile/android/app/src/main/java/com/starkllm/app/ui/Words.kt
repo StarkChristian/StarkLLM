@@ -42,6 +42,9 @@ object Words {
      */
     fun letterLine(list: List<String>): String = list.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" \u00B7 ")
 
+    /** An amount of a letter as it stands there, kept together: "84,90 EUR" never breaks before its currency */
+    fun amount(text: String): String = text.trim().replace(' ', '\u00A0')
+
     /**
      * Between the parts of one of the app's own lines ("date · in 3 days", "sender · amount"): a middle dot, and in Persian
      * and Arabic the Arabic comma (U+060C), as in their lists. There a middle dot next to a digit reads as their digit
@@ -64,6 +67,9 @@ object Words {
         val zero = zeroOf(locale) ?: return text
         return buildString(text.length) { text.forEach { c -> append(if (c in '0'..'9') zero + (c - '0') else c) } }
     }
+
+    /** 0.42 as the language writes it ("42%", "42 %"), in the digits of [digits] */
+    fun percent(part: Float, locale: Locale): String = digits(java.text.NumberFormat.getPercentInstance(locale).format(part.toDouble()), locale)
 
     private fun zeroOf(locale: Locale): Char? = when (locale.language) {
         "fa" -> '\u06F0'

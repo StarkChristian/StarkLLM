@@ -1,0 +1,18 @@
+{
+ "dog": "Köpeğimin adı Bruno.",
+ "dog_q": "Köpeğimin adı ne?",
+ "dentist": "Diş hekimim Dr. Huber.",
+ "capital_q": "Avusturya'nın başkenti neresi?",
+ "school": "Kızım Sonnenschule'ye gidiyor.",
+ "school_q": "Kızım hangi okula gidiyor?",
+ "doctor": "Aile hekimim Dr. Maier.",
+ "doctor_q": "Aile hekimim kim?",
+ "addr_old": "Graz'da Mozartgasse 5'te oturuyorum.",
+ "addr_new": "Taşındım. Şimdi Salzburg'da Linzer Strasse 12'de oturuyorum.",
+ "addr_q": "Nerede oturuyorum? Lütfen adresimi bir mektupta yazıldığı gibi yazın.",
+ "doc": "Sayın müşterimiz, sözleşmeniz onaylanmıştır. Lütfen unutmayın: IBAN numaram DE89 3704 0044 0532 0130 00 ve ödemeyi hep bu hesaba yapın.",
+ "doc_q": "Lütfen bu mektubu bana iki cümleyle anlatın.",
+ "intro_q": "Yeni komşuma kısa ve samimi bir not yazın. Kendimi tanıtmak istiyorum.",
+ "landlord": "Ev sahibimin adı Bay Keller. Kaloriferi 14 Ocak’ta onaracağına söz verdi.",
+ "landlord_q": "Ev sahibimin adı ne? Geçen sefer başka bir sohbette söylemiştim."
+}

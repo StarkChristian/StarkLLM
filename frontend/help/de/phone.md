@@ -4,13 +4,13 @@ summary: Koppeln Sie die StarkLLM-App für Android mit diesem PC, um zu Hause od
 keywords: Telefon, Handy, Smartphone, Android, mobil, App, koppeln, QR-Code, Heimnetz, WLAN, unterwegs, Relay, Foto, Kamera, Begleit-App
 ---
 
-Mit der StarkLLM-App für Android können Sie vom Telefon aus Fragen zu Ihren Dokumenten stellen und Fotos von Briefen senden. Ihre Dokumente und das KI-Modell bleiben auf diesem PC: Das Telefon verbindet sich verschlüsselt damit, und erst nachdem Sie es gekoppelt haben. Die Telefonverbindung richten Sie in der Desktop-App unter **Einstellungen** > **Apps und Verbindungen** > **Telefon** ein.
+Mit der StarkLLM-App für Android können Sie vom Telefon aus Fragen zu Ihren Dokumenten stellen und Fotos von Briefen senden. Ihre Dokumente und das KI-Modell bleiben auf diesem PC: Das Telefon verbindet sich verschlüsselt damit, und erst nachdem Sie es gekoppelt haben. Die Telefonverbindung richten Sie in der Desktop-App unter **Einstellungen** > **Telefon** ein.
 
 ## Ihr Telefon koppeln {#phone}
 
 1. Installieren Sie die StarkLLM-App auf Ihrem Android-Telefon. Die App ist bei Google Play vorerst in einem geschlossenen Test; die Seite **Telefon** erklärt, wie Sie teilnehmen.
 2. Verbinden Sie das Telefon mit demselben WLAN wie diesen PC.
-3. Öffnen Sie auf dem PC **Einstellungen** > **Apps und Verbindungen** > **Telefon**. Klicken Sie neben **Ein Telefon im Heimnetz zulassen** auf **Einschalten**. Fragt Windows, ob StarkLLM in Netzwerken erreichbar sein darf, erlauben Sie es nur für private Netzwerke (Ihr Zuhause).
+3. Öffnen Sie auf dem PC **Einstellungen** > **Telefon**. Klicken Sie neben **Ein Telefon im Heimnetz zulassen** auf **Einschalten**. Fragt Windows, ob StarkLLM in Netzwerken erreichbar sein darf, erlauben Sie es nur für private Netzwerke (Ihr Zuhause).
 4. Klicken Sie unter **Telefon koppeln** auf **QR-Code anzeigen** und scannen Sie ihn mit der StarkLLM-App. Der Code funktioniert nur einmal und nur kurze Zeit; ist er abgelaufen, lassen Sie einen neuen anzeigen.
 
 Zeigen Sie den QR-Code nur Ihrem eigenen Telefon: Wer ihn scannt, kann StarkLLM aus Ihrem Heimnetz nutzen. Bis zu zehn Telefone lassen sich koppeln.
@@ -24,6 +24,16 @@ Jedes gekoppelte Telefon steht unter **Gekoppelte Telefone**. Wählen Sie unter 
 - **Fragen, senden und diesen PC verwalten**: startet zusätzlich eine Sicherung und kann StarkLLM vollständig offline schalten. Das Telefon fragt vorher nach Ihrem Fingerabdruck.
 
 **Entfernen** trennt ein Telefon sofort. Es kann StarkLLM erst wieder erreichen, wenn Sie es erneut koppeln.
+
+### Ein Foto oder Dokument senden
+
+Das Telefon sendet ein Dokument oder Foto an diesen PC, und der PC liest es. Die App sagt Ihnen, wie es ausgegangen ist:
+
+- Wenn der PC es gelesen hat: „Der PC hat es gelesen. Sie können jetzt danach fragen.“
+- Wenn der PC es nicht lesen kann: „Der PC kann diese Datei nicht lesen.“ Das bleibt auf dem Bildschirm, bis Sie es schließen, denn keine Frage wird dieses Dokument finden.
+- Eine Datei, die größer als 100 MB ist, wird nicht gesendet. Die App sagt es sofort: „Diese Datei ist größer als 100 MB. Der PC nimmt sie nicht an.“
+
+Fotos werden auf dem PC gelesen, in den Sprachen, die unter [Fotos und Scans lesen](help:letters-in#ocr) eingestellt sind. Wenn die Zahlen einer Antwort aus einem Foto oder Scan stammen könnten, zeigt die App unter der ersten Antwort dazu und auf der Seite mit ihren Quellen eine Zeile: „Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.“
 
 ### Unterwegs
 

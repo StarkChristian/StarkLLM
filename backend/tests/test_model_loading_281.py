@@ -27,7 +27,7 @@ class FakeResponse:
 
     def __init__(self, lines=None, hang=0.0, status=200, body=None):
         self.status_code = status
-        self._lines = [json.dumps(x).encode() for x in (lines or [])]
+        self._lines = [json.dumps(x).encode() for x in (lines or ([body] if body is not None else []))]
         self._hang = hang
         self._body = body
         self.text = json.dumps(body) if body is not None else ""
@@ -73,6 +73,66 @@ def _stream(monkeypatch, responses, statuses=None, seen=None, model="qwen3:4b"):
     monkeypatch.setattr(requests, "post", post)
     kw = {"on_status": statuses.append} if statuses is not None else {}
     return "".join(L.LLMService().generate_chat(model, [{"role": "user", "content": "hi"}], stream=True, **kw))
+
+
+class SlowStream(FakeResponse):
+    """A model that writes a word every `pause` seconds; silent_after: it says nothing more after that many words."""
+
+    def __init__(self, words, pause, silent_after=None):
+        super().__init__([{"message": {"role": "assistant", "content": w}} for w in words]
+                         + [{"done": True, "message": {"role": "assistant", "content": ""}, "eval_count": len(words), "done_reason": "stop"}])
+        self._pause, self._silent_after = pause, silent_after
+
+    def iter_lines(self):
+        for i, line in enumerate(self._lines):
+            if i == self._silent_after:
+                raise requests.exceptions.ReadTimeout("silent")
+            time.sleep(self._pause)
+            yield line
+
+
+# ---- 0. only silence is limited, never the length of an answer (Topol, long chat L08: 504 after 150 s, nothing kept)
+
+def test_an_answer_in_one_piece_is_asked_for_as_a_stream_and_may_take_longer_than_every_limit(monkeypatch, quick):
+    monkeypatch.setattr(L, "REQUEST_TIMEOUT_SECONDS", 0.3)
+    seen = []
+
+    def post(url, json=None, timeout=None, **kw):
+        seen.append(json)
+        if not json["stream"]:   # Ollama without a stream is silent until the last word
+            raise requests.exceptions.ReadTimeout("silent")
+        return SlowStream([f"w{i} " for i in range(15)], 0.05)   # 0.75 s, more than 0.3 and 0.4
+    monkeypatch.setattr(requests, "post", post)
+    data = L.LLMService().generate_chat("qwen3:14b", [{"role": "user", "content": "hi"}], options={"num_ctx": 4096})
+    assert data["message"] == {"role": "assistant", "content": "".join(f"w{i} " for i in range(15))}
+    assert data["eval_count"] == 15 and data["done_reason"] == "stop" and len(seen) == 1
+
+
+def test_an_answer_in_one_piece_leaves_the_speed_of_the_streamed_one_alone(monkeypatch, quick):
+    monkeypatch.setattr(requests, "post", lambda url, **kw: FakeResponse(
+        [{"message": {"content": "PONG"}}, {"done": True, "eval_count": 9, "eval_duration": 10 ** 9}]))
+    L._stream_stats.value = {"tokens": 5, "seconds": 1.0}
+    L.LLMService().generate_chat("qwen3:4b", [{"role": "user", "content": "hi"}])
+    assert L.take_stream_stats() == {"tokens": 5, "seconds": 1.0}
+
+
+def test_a_model_that_stops_in_the_middle_is_an_error_after_the_words_it_wrote(monkeypatch, quick):
+    monkeypatch.setattr(requests, "post", lambda url, **kw: SlowStream(["one ", "two ", "three"], 0.0, silent_after=2))
+    got = []
+    with pytest.raises(L.LLMBackendError) as e:
+        for piece in L.LLMService().generate_chat("qwen3:4b", [{"role": "user", "content": "hi"}], stream=True):
+            got.append(piece)
+    assert "".join(got) == "one two " and e.value.kind == "timeout"
+
+
+def test_a_long_prompt_gets_more_time_for_its_first_word():
+    from app.services import ollama_first_token as F
+    ask = lambda words: {"messages": [{"role": "user", "content": "word " * words}]}
+    assert F.first_word_limit(ask(100)) == 180
+    assert 300 < F.first_word_limit(ask(4000)) < 600
+    assert F.first_word_limit(ask(60000)) == F.LONGEST_FIRST_WORD
+    for words in (100, 4000, 60000):   # the watch of the first word decides, not the socket
+        assert F.stream_socket_timeout(ask(words)) > F.first_word_limit(ask(words))
 
 
 # ---- 1. the wait for the first word
@@ -273,6 +333,46 @@ THINKING_ONLY = [{"message": {"content": "", "thinking": "Der Nutzer fragt nach 
                  {"message": {"content": "", "thinking": "Ich sollte ..."}}, {"done": True}]
 # Persian, written as escapes (Arabic script only in translation files, scripts/check-languages.py):
 # "the payment period " + "is 30 days."
+# ---- 0b. a model that thinks for minutes on a slow PC: the thought is not shown, so the page saw nothing and its own
+# wait for a word (180 s) ended an answer that was still being thought out. The page now hears that the model works.
+
+def _thinks(pieces, pause):
+    stream = SlowStream([], pause)
+    stream._lines = [json.dumps({"message": {"role": "assistant", "thinking": f"t{i} "}}).encode() for i in range(pieces)] \
+        + [json.dumps(x).encode() for x in ANSWER]
+    return stream
+
+
+def test_a_long_thought_tells_the_page_that_the_model_works_and_is_never_shown(monkeypatch, quick):
+    statuses = []
+    # 12 pieces of a thought, 0.6 s: longer than the wait for a first word (0.4 s), and no piece of it is silent
+    assert _stream(monkeypatch, [_thinks(12, 0.05)], statuses) == "PONG"
+    thinking = [s for s in statuses if s == L.ollama_first_token.THINKING]   # the first piece may come after a loading note
+    assert 3 <= len(thinking) <= 11   # about one note every MODEL_LOADING_NOTICE_SECONDS, and none before a piece came
+    assert set(statuses) <= {L.ollama_first_token.THINKING, L.MODEL_LOADING}
+
+
+def test_a_short_thought_and_a_written_answer_send_no_note(monkeypatch):
+    statuses = []   # the usual 20 s between two notes
+    assert _stream(monkeypatch, [_thinks(5, 0.0)], statuses) == "PONG"
+    assert _stream(monkeypatch, [SlowStream(["a ", "b "], 0.0)], statuses) == "a b "
+    assert statuses == []
+
+
+def test_a_thought_without_a_page_that_listens_and_a_note_that_fails_do_not_end_the_answer(monkeypatch, quick):
+    assert _stream(monkeypatch, [_thinks(6, 0.05)]) == "PONG"
+
+    def broken(status):
+        raise RuntimeError("the page is gone")
+    monkeypatch.setattr(requests, "post", lambda url, **kw: _thinks(6, 0.05))
+    assert "".join(L.LLMService().generate_chat("qwen3:8b", [{"role": "user", "content": "hi"}], stream=True,
+                                                on_status=broken)) == "PONG"
+
+
+def test_the_thinking_note_is_a_status_marker_the_page_takes_out():
+    assert L.status_marker(L.ollama_first_token.THINKING) == '\x1e{"status": "thinking"}\x1e'
+
+
 FA_START, FA_END = "\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a ", "\u06f3\u06f0 \u0631\u0648\u0632 \u0627\u0633\u062a."
 FA_ANSWER = [{"message": {"content": FA_START}}, {"message": {"content": FA_END}}, {"done": True}]
 
@@ -295,11 +395,13 @@ def test_thinking_twice_ends_with_the_empty_answer_error(monkeypatch):
     assert e.value.kind == "empty_answer" and len(seen) == 2
 
 
-def test_empty_answer_without_thinking_is_not_asked_again(monkeypatch):
+def test_empty_answer_without_thinking_is_asked_again_once(monkeypatch):
+    # until 2.8.3 it was the error at once (2 of 150 requests with a tool on a real PC)
     seen = []
+    empty = [{"message": {"content": " "}}, {"done": True}]
     with pytest.raises(L.LLMBackendError) as e:
-        _stream(monkeypatch, [FakeResponse([{"message": {"content": " "}}, {"done": True}])], seen=seen)
-    assert e.value.kind == "empty_answer" and len(seen) == 1
+        _stream(monkeypatch, [FakeResponse(empty), FakeResponse(empty)], seen=seen)
+    assert e.value.kind == "empty_answer" and len(seen) == 2
 
 
 def test_not_streamed_answer_with_only_thinking_is_asked_again(monkeypatch):

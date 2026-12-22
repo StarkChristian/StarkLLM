@@ -43,13 +43,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM usa la fotocamera solo quando toccate: per leggere il codice QR del vostro PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
+            "value": "StarkLLM usa la fotocamera solo quando Lei tocca: per leggere il codice QR del Suo PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM がカメラを使うのは、あなたがタップしたときだけです: PC の QR コードを読み取るときや、PC に送る手紙を撮影するときです。バックグラウンドで記録することはありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM usa a câmera só quando você toca: para ler o código QR do seu PC ou fotografar uma carta para o seu PC. Nada é gravado em segundo plano."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует камеру только по вашему нажатию: чтобы считать QR-код компьютера или сфотографировать письмо для компьютера. В фоновом режиме ничего не записывается."
           }
         },
         "tr": {
@@ -109,13 +121,25 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM usa Face ID per sbloccare l'app quando attivate il blocco dell'app."
+            "value": "StarkLLM usa Face ID per sbloccare l'app quando Lei attiva il blocco dell'app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
             "value": "アプリロックをオンにすると、StarkLLM は Face ID でアプリのロックを解除します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM usa o Face ID para desbloquear o aplicativo quando você ativa o bloqueio do aplicativo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует Face ID, чтобы разблокировать приложение, когда вы включаете блокировку приложения."
           }
         },
         "tr": {
@@ -175,13 +199,25 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM si collega a StarkLLM sul vostro PC nella rete di casa. Raggiunge solo il PC che avete collegato."
+            "value": "StarkLLM si collega a StarkLLM sul Suo PC nella rete di casa. Raggiunge solo il PC che Lei ha collegato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM はホームネットワーク内で PC 上の StarkLLM に接続します。接続するのはペアリングした PC だけです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM se conecta ao StarkLLM no seu PC na sua rede doméstica. Ele acessa apenas o PC que você pareou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM подключается к StarkLLM на вашем компьютере в домашней сети. Он обращается только к компьютеру, который вы привязали."
           }
         },
         "tr": {
@@ -241,13 +277,25 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM usa il microfono solo mentre registrate con il pulsante del microfono. La registrazione va al vostro PC, che scrive ciò che avete detto."
+            "value": "StarkLLM usa il microfono solo mentre Lei registra con il pulsante del microfono. La registrazione va al Suo PC, che scrive ciò che ha detto."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM がマイクを使うのは、マイクボタンで録音している間だけです。録音は PC に送られ、PC が話した内容を文字にします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM usa o microfone só enquanto você grava com o botão do microfone. A gravação vai para o seu PC, que escreve o que você disse."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует микрофон, только пока вы записываете кнопкой микрофона. Запись уходит на ваш компьютер, и он записывает текстом то, что вы сказали."
           }
         },
         "tr": {

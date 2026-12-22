@@ -4,13 +4,13 @@ summary: Pair the StarkLLM app for Android with this PC to ask about your docume
 keywords: phone, android, mobile, app, pair, QR code, home network, wifi, away from home, relay, photo, camera, companion
 ---
 
-With the StarkLLM app for Android you can ask about your documents and send photos of letters from your phone. Your documents and the AI model stay on this PC: the phone connects to it, encrypted, and only after you paired it. The phone link is set up in the desktop app, under **Settings** > **Apps and connections** > **Phone**.
+With the StarkLLM app for Android you can ask about your documents and send photos of letters from your phone. Your documents and the AI model stay on this PC: the phone connects to it, encrypted, and only after you paired it. The phone link is set up in the desktop app, under **Settings** > **Phone**.
 
 ## Pair your phone {#phone}
 
 1. Install the StarkLLM app on your Android phone. The app is in a closed test on Google Play for now; the **Phone** page says how to take part.
 2. Connect the phone to the same Wi-Fi as this PC.
-3. On the PC, open **Settings** > **Apps and connections** > **Phone**. Next to **Allow a phone on the home network**, click **Turn on**. If Windows asks whether StarkLLM may be reached on networks, allow it for private networks (your home) only.
+3. On the PC, open **Settings** > **Phone**. Next to **Allow a phone on the home network**, click **Turn on**. If Windows asks whether StarkLLM may be reached on networks, allow it for private networks (your home) only.
 4. Under **Pair a phone**, click **Show QR code** and scan it with the StarkLLM app. The code works once and only for a short time; if it has expired, show a new one.
 
 Only show the QR code to your own phone: whoever scans it can use StarkLLM from your home network. Up to ten phones can be paired.
@@ -24,6 +24,16 @@ Each paired phone is listed under **Paired phones**. Under **This phone may:** c
 - **Ask, send and manage this PC**: also starts a backup and can switch StarkLLM fully offline. The phone asks for your fingerprint first.
 
 **Remove** disconnects a phone at once. It can no longer reach StarkLLM until you pair it again.
+
+### Sending a photo or a document
+
+The phone sends a document or photo to this PC, and the PC reads it. The app tells you how it went:
+
+- When the PC has read it: “The PC has read it. You can ask about it now.”
+- When the PC cannot read it: “The PC cannot read this file.” This stays on the screen until you close it, because no question will find that document.
+- A file larger than 100 MB is not sent. The app says so at once: “This file is larger than 100 MB, so the PC does not take it.”
+
+Photos are read on the PC, in the languages set under [Reading photos and scans](help:letters-in#ocr). When the figures of an answer may come from a photo or scan, the app shows a line under the first answer about it and on the page with its sources: “Read from a picture: please check amounts, dates and numbers against the original.”
 
 ### Away from home
 

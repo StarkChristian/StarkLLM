@@ -16,6 +16,7 @@ const { formatBytes } = require('./progress');
 const { getShared } = require('./netguard');
 const { system32, APP_CONTROL } = require('./programs');
 const { t } = require('./i18n');
+const { OFF } = require('./platform-features');
 
 const OFFICIAL = 'https://github.com/StarkChristian/StarkLLM/releases/download';
 // for tests and runs from source; an installed app takes its engine from the official place only (ensurePackage)
@@ -340,6 +341,8 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
   if (platform === 'darwin') {
     base = Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('PYTHON')));
     if (pycache) extra.PYTHONPYCACHEPREFIX = pycache;
+    extra.STARKLLM_OFF_HERE = (OFF[platform] || []).join(','); // what the app says about itself (about_facts.py)
+    extra.STARKLLM_COMPUTER = 'Mac'; // the word in the engine's own texts (backend/app/core/this_computer.py)
     Object.assign(extra, { PYTHONNOUSERSITE: '1', PYTHONSAFEPATH: '1', PYTHONUTF8: '1' });
   }
   return {

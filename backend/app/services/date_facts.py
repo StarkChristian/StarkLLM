@@ -25,7 +25,7 @@ import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import locale_rules, solar_hijri
+from app.services import locale_rules, reply_letters, solar_hijri
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.locale_rules import gregorian_to_jalali, jalali_month_length, jalali_to_gregorian, normalize_digits
 
@@ -34,14 +34,14 @@ FAR = 400  # days from today: a date further away is history, not for counting
 _DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 # "today" in the ten languages (Arabic and Persian escaped)
-_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|bug[üu]n)(?!\w)|今天|今日|本日|"
+_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|bug[üu]n)(?!\w)|今天|今日|本日|"
                     "\u0627\u0644\u064a\u0648\u0645|\u0627\u0645\u0631\u0648\u0632", re.IGNORECASE)
 
 # periods in the languages written in Latin letters: units and the number words letters use (1-12, 15, 20, 30, 60, 90)
 _UNITS = {
     "days": r"days?|calendar days?|tage?n?|kalendertage?n?|jours?|d[ií]as?|giorni|giorno|g[üu]n",
     "weeks": r"weeks?|wochen?|semaines?|semanas?|settimane|settimana|hafta",
-    "months": r"months?|monate?n?|mois|mes(?:es)?|mesi|mese|ay",
+    "months": r"months?|monate?n?|mois|m[eê]s(?:es)?|mesi|mese|ay",
 }
 _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "en": "one two three four five six seven eight nine ten eleven twelve fourteen fifteen twenty thirty sixty ninety",
@@ -49,11 +49,13 @@ _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "fr": "un deux trois quatre cinq six sept huit neuf dix onze douze quatorze quinze vingt trente soixante quatre-vingt-dix",
     "es": "un dos tres cuatro cinco seis siete ocho nueve diez once doce catorce quince veinte treinta sesenta noventa",
     "it": "un due tre quattro cinque sei sette otto nove dieci undici dodici quattordici quindici venti trenta sessanta novanta",
+    "pt": "um dois três quatro cinco seis sete oito nove dez onze doze catorze quinze vinte trinta sessenta noventa",
     "tr": "bir iki üç dört beş altı yedi sekiz dokuz on onbir oniki ondört onbeş yirmi otuz altmış doksan",
 }
 _VALUES = list(range(1, 13)) + [14, 15, 20, 30, 60, 90]
 _WORDS = {w: n for words in _NUMBER_WORDS.values() for w, n in zip(words.split(), _VALUES)}
-_WORDS.update({"eine": 1, "einen": 1, "einem": 1, "dreissig": 30, "une": 1, "uno": 1, "una": 1, "a": 1, "an": 1})
+_WORDS.update({"eine": 1, "einen": 1, "einem": 1, "dreissig": 30, "une": 1, "uno": 1, "una": 1, "a": 1, "an": 1,
+               "uma": 1, "duas": 2, "tres": 3, "quatorze": 14})
 
 
 def _latin_rule():
@@ -89,7 +91,7 @@ def _data_rules():
 _LATIN = _latin_rule()
 _DATA = _data_rules()
 # a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter
-_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|i[sş] g[üu]n|工作日|営業日|"
+_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|i[sş] g[üu]n|工作日|営業日|"
                       "\u0639\u0645\u0644|\u06a9\u0627\u0631\u06cc", re.IGNORECASE)
 
 
@@ -122,19 +124,8 @@ def _notice_words() -> re.Pattern:
 NOTICE = _notice_words()
 
 
-def notice_periods_in(text: str) -> List[Tuple[int, str]]:
-    """The periods written in a line about giving notice ("Notice period: 2 months"), in order, without repeats."""
-    text = normalize_digits(text or "")
-    out = []
-    for pos, n, unit in _periods_at(text):
-        line = text[text.rfind("\n", 0, pos) + 1:(text.find("\n", pos) + 1 or len(text) + 1) - 1]
-        if NOTICE.search(line) and (n, unit) not in out:
-            out.append((n, unit))
-    return out
-
-
-def _periods_at(text: str) -> List[Tuple[int, int, str]]:
-    """(position, number, unit) of every period of the text, in order."""
+def period_spans(text: str) -> List[Tuple[int, int, int, str]]:
+    """(start, stop, number, unit) of every period of the text, in order."""
     text = normalize_digits(text or "")
     found = []
     for rx, numbers in [(_LATIN, {})] + [(rx, numbers) for _, rx, numbers in _DATA]:
@@ -146,16 +137,39 @@ def _periods_at(text: str) -> List[Tuple[int, int, str]]:
                 continue
             n = 2 if unit.endswith("_2") else _number(m.group("n") or "", numbers)
             unit = unit[:-2] if unit.endswith("_2") else unit
-            if n and 0 < n <= 400 and (m.start(), n, unit) not in found:
-                found.append((m.start(), n, unit))
+            if n and 0 < n <= 400 and (m.start(), m.end(), n, unit) not in found:
+                found.append((m.start(), m.end(), n, unit))
     return sorted(found)
 
 
+def _periods_at(text: str) -> List[Tuple[int, int, str]]:
+    """(position, number, unit) of every period of the text, in order."""
+    return [(start, n, unit) for start, _, n, unit in period_spans(text)]
+
+
+# Portuguese dates ("15 de janeiro de 2027", "1º de março de 2027"): the date patterns of dates_service are those of
+# the languages letters are read in, and Portuguese is none yet
+PT_DATE = re.compile(rf"(?<![\w.])(?P<d>\d{{1,2}})(?:º|°)?\s+de\s+(?P<m>{reply_letters.PT_MONTH_PATTERN})\s+de\s+"
+                     r"(?P<y>\d{4})(?!\d)", re.IGNORECASE)
+
+
+def pt_dates(text: str) -> List[Tuple[int, int, date]]:
+    """(start, end, date) of the Portuguese dates of the text."""
+    out = []
+    for m in PT_DATE.finditer(text or ""):
+        try:
+            out.append((m.start(), m.end(), date(int(m.group("y")), reply_letters.month_number(m.group("m")), int(m.group("d")))))
+        except (ValueError, TypeError):
+            pass
+    return out
+
+
 def dates_in(text: str) -> List[date]:
-    """The dates written in the text, in order (all the calendars of dates_service)."""
+    """The dates written in the text, in order (all the calendars of dates_service, and Portuguese dates)."""
     text = normalize_digits(text or "")
     order = date_order(text)
-    hits = sorted((m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text))
+    hits = sorted([(m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text)]
+                  + [(s, d) for s, _, d in pt_dates(text)])
     out = []
     for _, d in hits:
         if d and d not in out:
@@ -295,16 +309,25 @@ def section(today: date, question: str, passages: str = "") -> str:
     # ends, the Turkish answer said 12 October 2027 and the Arabic one 11 February 2027 for a notice of two months.
     # a period the letter counts from its own date ("within 60 days from the date of this letter") is counted from
     # that date, never from today (#589: "today + 60 days" was copied as the last day to object)
-    from app.services import letter_periods
+    from app.services import letter_periods, notice_end, notice_question
     own = letter_periods.found(passages)
     counted = letter_periods.counted_periods(passages)
     found = [p for p in found if p not in counted or p in periods(question)]
-    notice = [p for p in notice_periods_in(passages) if p in found] if NOTICE.search(normalize_digits(question)) else []
-    if notice:
-        found = [p for p in periods(question) if p not in notice] + notice
+    # a period of a sentence about cancelling is counted only where the contract and the question leave no doubt: from the
+    # day of the notice (running) or back from the end of the contract (last_day), see notice_end.py
+    # a period the question itself names, the same way: only for a question that counts from today ("... so that it is not
+    # extended by 3 months?" is not today + 3 months)
+    held, own_day = notice_end.periods(passages), bool(named) or notice_question.from_today(question)
+    found = [p for p in found if p not in held or (p in periods(question) and (asked or own_day) and p not in notice_end.renewals("", question))]
+    runs = notice_end.running(question, passages, named or today)
+    back = notice_end.last_day(question, passages, named or today)
+    notice = [runs] if runs else []
+    if notice or back or notice_question.cancels(question):
+        found = [p for p in periods(question) if own_day and p not in notice + notice_end.renewals(passages, question)] + notice
         written = []
     anchors = (asked or [named or today])[:MAX_ANCHORS]
     lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
+    lines += [notice_end.fact(back, cal, named or today)] if back else []
     if asked or found:
         lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]

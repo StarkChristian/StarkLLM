@@ -98,6 +98,14 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
 
 * **Off by default.** Every tool of every connection starts off. Tools in `blockedTools` cannot be turned on; with
   `readOnly`, only read tools can.
+* **Search inside files.** The Files server finds names only, so StarkLLM adds one reading tool of its own to that
+  connection, `search_file_contents` (`file-search-core.js`): plain text files in the chosen folders only, no links
+  followed, with limits on number, size and time, and it says what it did not search. It asks like every reading tool. It
+  is on together with the tool that reads text files, until the user switches it.
+* **What ran decides.** A tool that reports an error (`isError`) is shown as an error, logged as one, and its result starts
+  with "Error:" for the model. When an answer claims a change and no tool that can change something ran successfully, the
+  engine writes "Nothing was changed" behind it (`backend/app/services/change_claims.py`; the tier of each tool comes from
+  here with `mcp:enabled-tools`).
 * **Risk tiers.** *Read* tools may be "allowed for this session" (until StarkLLM closes or "Stop all connections"):
   then they run without asking. *Write* tools ask every time. *Exec / send / delete* tools ask every time, show the full
   arguments in red and **never** offer "allow for the session". Tools of `.mcpb` bundles and of servers added by hand have
@@ -121,6 +129,9 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   (`mcp:set-tool`) is a click on the page: it runs nothing.
 * **Folders** of a connection or a bundle are the ones chosen in the folder dialog of this run (or a bundle's own default,
   which its question shows); a typed path is refused.
+* **A connection without its folder** (Excel and Word added before 2.8.3): the first call, after the yes in the chat, or
+  "Choose folder" in Settings asks for it (`connection-folder.js`: a question of its own, then the folder dialog). The
+  connection starts again with the folder and the call goes on; its name, rights and tools stay.
 * **Secrets** only in Windows Credential Manager; servers get the user's environment without secrets
   (`serverEnv`), plus their own.
 * **Audit log** `connections-audit.jsonl` in the profile: time, connection, tool, tier, arguments (cut at 4000
@@ -328,7 +339,16 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   card asks, after content of other sources, it shows the backup's name and whether the workflow was deleted). When a tool gets a workflow n8n does not know, its result names the three
   closest workflow names (by name or id; only for something that can be a name or an id). As for every connection, once content of another
   source (documents, mails, web pages, another connection) is in the chat, a tool that changes or runs asks again with
-  the second tick; n8n's own answers do not count for this. Every call is in the call log, marked `auto` when it ran
+  the second tick; n8n's own answers about itself do not count for this. **Outside data** (owner's decision, 21 Dec
+  2026; one definition in `desktop/outside-data.js`): once the chat has read text that neither the user nor StarkLLM
+  wrote (documents, mails, attachments, web pages, web search, web tasks, pictures, the result of another connection,
+  and the output of an n8n run: `get_execution`, `run_workflow`, `test_workflow`, `show_workflow_result`), the chat is
+  marked (per chat, kept across turns and restarts) and `create_workflow`, `create_workflow_simple`, `run_workflow`,
+  `test_workflow`, `activate_workflow` and an `update_workflow` that adds or sets more than names, notes, tags or
+  positions ask with the yes and the tick. The card says why it asks and shows the workflow, its node types and the
+  addresses it can reach, as far as the call and n8n show them. The mark comes from where a text came from, never from
+  what it says. In n8n's editor (web task) running and switching on are always clicks the user is asked about, and
+  only StarkLLM's own templates are pasted. Every call is in the call log, marked `auto` when it ran
   without a question. The privacy switch (Offline, Confidential) turns the connection off.
 - **Backups:** before `update_workflow`, `delete_workflow` and `restore_backup`, the workflow as n8n returns it is
   written to `<profile>/n8n-backups/<workflow id>/<time>-<action>.json` (importable in n8n); the last 20 of each

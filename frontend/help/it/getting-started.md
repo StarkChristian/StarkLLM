@@ -36,13 +36,13 @@ Il centro assistenza spiega ogni parte di StarkLLM. Può aprirlo in tre modi:
 
 Il centro assistenza fa parte dell'app e funziona senza connessione a Internet. Usi la casella di ricerca per trovare un articolo: scriva alcune parole, per esempio "scadenza" o "backup".
 
-Puoi anche [chiedere a Lucy](help:support#ask-lucy) «Come faccio a…?» o [inviare una domanda al supporto](help:support#support).
+Può anche [chiedere a Lucy](help:support#ask-lucy) «Come faccio a…?» o [inviare una domanda al supporto](help:support#support).
 
 ## Lucy, il robot assistente {#lucy}
 
 Lucy è il piccolo robot blu di StarkLLM. Quando la visita guidata termina per la prima volta, La saluta una sola volta nella **Dashboard** con un breve consiglio: le domande come «Come faccio a…?» trovano risposta nella guida, con il pulsante **?** o `F1`. Prema **Capito** per chiudere il suo messaggio; non ricompare. Dopodiché compare solo nelle pagine vuote, per esempio quando non ha ancora documenti, con un breve consiglio su che cosa fare lì.
 
-Lucy non copre mai i pulsanti e non compare mai nei messaggi di errore. Per nasconderla, prema **Nascondi Lucy** nel suo fumetto. Per farla tornare, vada in **Impostazioni** > **Generale** > **Aspetto** e attivi **Mostra Lucy, il robot assistente**.
+Lucy non copre mai i pulsanti e non compare mai nei messaggi di errore. Per nasconderla, prema **Nascondi Lucy** nel suo fumetto. Per farla tornare, vada in **Impostazioni** > **Aspetto e lingua** e attivi **Mostra Lucy, il robot assistente**.
 
 > **Nota:** StarkLLM è un assistente basato sull'IA. Le sue risposte possono contenere errori, quindi verifichi le informazioni importanti nel documento originale.
 

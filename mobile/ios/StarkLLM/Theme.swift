@@ -40,7 +40,7 @@ enum Brand {
 struct QuietText: View {
     let key: LocalizedStringKey
     init(_ key: LocalizedStringKey) { self.key = key }
-    var body: some View { Text(key).foregroundStyle(Brand.quiet) }
+    var body: some View { Text(key).foregroundStyle(Brand.quiet).noteFont() }
 }
 
 extension Section where Parent == QuietText, Content: View, Footer == EmptyView {

@@ -23,15 +23,25 @@ StarkLLM fragt, bevor es handelt:
 
 Ist die Aufgabe erledigt, bleibt die Antwort im Chat. Mit **Diese Seite im Arbeitsbereich speichern** können Sie die Seite aufheben und später Fragen dazu stellen. **Lucy by StarkLLM öffnen** öffnet den Browser für Ihre eigene Nutzung. Web-Aufgaben funktionieren mit einem größeren lokalen Modell (14B oder mehr) deutlich besser.
 
+## Der Browser für Sie selbst {#browser}
+
+Die große Schaltfläche **Browser öffnen** über dem Menü öffnet das Browserfenster jederzeit. Sie sagt auch, wenn Lucy Sie braucht; ihre Frage steht im Chat.
+
+- Schreiben Sie oben eine Webadresse oder einen Suchbegriff. Gesucht wird mit DuckDuckGo, und erst, wenn Sie `Enter` drücken.
+- Sie können mehrere Tabs öffnen, Seiten unter **Favoriten** aufheben und besuchte Seiten unter **Verlauf** finden. Beides bleibt verschlüsselt und nur auf diesem PC.
+- Die Startseite zeigt **Oft benutzt** und **Dort weitermachen, wo Sie waren**. **Verlauf löschen** leert beides.
+
+Im Modus **Offline** und **Vertraulich** ist der Browser aus.
+
 ## Geplante Web-Aufgaben {#scheduled}
 
 Wählen Sie nach einer abgeschlossenen Web-Aufgabe **Diese Aufgabe wiederholen**, dann **täglich** oder **wöchentlich**, einen Tag und eine Uhrzeit, und klicken Sie auf **Planen**. Eine geplante Aufgabe läuft von selbst, solange StarkLLM läuft und online ist. Sie schaut nur: Jede Rückfrage wird mit „Nein“ beantwortet, sodass sie nie etwas kauft, bucht oder sendet. Ihre Anmeldungen verwendet sie nur, wenn Sie das Häkchen bei **Darf Ihre Anmeldungen in Lucy by StarkLLM verwenden** setzen. Eine Benachrichtigung erscheint, wenn sich eine Antwort geändert hat.
 
-Verwalten Sie sie unter **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk**, im Abschnitt **Geplante Web-Aufgaben**: **Jetzt ausführen**, **Pausieren**, **Entfernen** und **Letzte Antwort**.
+Verwalten Sie sie unter **Einstellungen** > **Datenschutz und Erlaubnisse**, im Abschnitt **Geplante Web-Aufgaben**: **Jetzt ausführen**, **Pausieren**, **Entfernen** und **Letzte Antwort**.
 
 ## In einem Projektordner arbeiten {#project-folder}
 
-Schalten Sie zuerst **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** ein. Öffnen Sie dann im Chat das Menü **+**, wählen Sie unter **Modi** das **Terminal** und wählen Sie einen Projektordner (kein ganzes Laufwerk, nicht Ihren Benutzerordner und keinen Systemordner). StarkLLM kann dann seine Dateien lesen und ändern und dort Befehle ausführen. Das funktioniert auch im Modus Offline, aber nicht im Modus Vertraulich.
+Schalten Sie zuerst **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Erlaubnisse** ein. Öffnen Sie dann im Chat das Menü **+**, wählen Sie unter **Modi** das **Terminal** und wählen Sie einen Projektordner (kein ganzes Laufwerk, nicht Ihren Benutzerordner und keinen Systemordner). StarkLLM kann dann seine Dateien lesen und ändern und dort Befehle ausführen. Das funktioniert auch im Modus Offline, aber nicht im Modus Vertraulich.
 
 - Jede Dateiänderung wird zuerst angezeigt: **Diese Änderung übernehmen**, **Alle Änderungen dieser Aufgabe übernehmen** oder **Nicht ändern**.
 - Jeder Befehl fragt nach: **Einmal ausführen**, **Diesen Befehl für die Aufgabe erlauben** oder **Nicht ausführen**. Einige wenige Befehle, die nur nachschauen, laufen ohne Rückfrage.

@@ -18,9 +18,9 @@ Ouvrez **Boîte de réception** dans la barre latérale. Elle comporte quatre on
 
 Certains courriers portent une étiquette d'avertissement, par exemple **Arnaque possible : ne payez pas avant d'avoir vérifié auprès de l'expéditeur**. Ne contactez un tel expéditeur qu'au moyen d'une adresse ou d'un numéro de téléphone que vous connaissez déjà.
 
-### Rédiger une lettre de réponse
+### Rédiger un courrier de réponse
 
-Pour de nombreux courriers, le bouton **Lettre de réponse** apparaît. Choisissez ce que la lettre doit faire, par exemple **Résilier un contrat ou un abonnement** ou **Demander un délai de paiement ou un échéancier**. Le modèle d'IA local rédige un brouillon à partir des faits du courrier et de vos informations saisies dans **Vos coordonnées pour les lettres**. Complétez les parties entre crochets, vérifiez les échéances affichées à côté, puis utilisez **Copier**, **Word** ou **PDF**. StarkLLM n'envoie jamais de lettres : imprimez-la ou enregistrez-la, signez-la et envoyez-la vous-même. Le brouillon ne constitue pas un conseil juridique.
+Pour de nombreux courriers, le bouton **Courrier de réponse** apparaît. Choisissez ce que le courrier doit faire, par exemple **Résilier un contrat ou un abonnement** ou **Demander un délai de paiement ou un échéancier**. Le modèle d'IA local rédige un brouillon à partir des faits du courrier et de vos informations saisies dans **Vos coordonnées pour les courriers**. Complétez les parties entre crochets, vérifiez les échéances affichées à côté, puis utilisez **Copier**, **Word** ou **PDF**. StarkLLM n'envoie jamais de courriers : imprimez-la ou enregistrez-la, signez-la et envoyez-la vous-même. Le brouillon ne constitue pas un conseil juridique.
 
 ### Exporter pour votre conseiller fiscal
 
@@ -33,5 +33,7 @@ L'onglet **Échéances** liste chaque échéance, date de paiement, date de pré
 - **Me le rappeler** : choisissez **7 jours avant**, **3 jours avant**, **1 jour avant** ou **Le jour même**. Les rappels arrivés à échéance et les échéances dépassées apparaissent sous **Échéances à examiner** dans le **Tableau de bord**, où vous pouvez cliquer sur **Terminé** ou **Compris**.
 - **Terminé** marque une échéance comme traitée ; le courrier reste dans la boîte de réception. **Non terminé** l'annule. Cochez **Afficher les terminées** pour les revoir.
 - **Ajouter au calendrier** (l'icône de calendrier) enregistre une échéance dans un fichier de calendrier. Cochez-en plusieurs et utilisez **Ajouter la sélection au calendrier**, ou utilisez **Tout ajouter au calendrier** pour toutes les échéances à partir d'aujourd'hui. Ouvrez le fichier avec Outlook, Google Agenda ou votre téléphone.
+
+Vous pouvez aussi demander dans le chat jusqu'à quand vous pouvez résilier un contrat. Si le contrat indique une fin claire et un délai de préavis clair, la réponse affiche la fin, le délai et le dernier jour, afin que vous puissiez les vérifier. Si le contrat laisse place au doute, StarkLLM n'indique aucun jour et renvoie à la clause du contrat. La liste des échéances n'affiche pas la fin d'un contrat comme dernier jour pour donner le préavis. La réponse peut être fausse : vérifiez un délai important dans le contrat.
 
 Les rappels et les fichiers de calendrier restent sur ce PC jusqu'à ce que vous les ouvriez ou les partagiez vous-même.

@@ -32,10 +32,6 @@ Q17 = {
 }
 
 TODAY = date(2026, 12, 15)
-# the notice period each contract gives (es: two working days, tr: 24 hours; none counted)
-LAST_DAY = {"en": "Thursday, 1 July 2027", "de": "Wednesday, 30 June 2027", "fr": "Wednesday, 21 July 2027",
-            "es": None, "it": "Thursday, 1 July 2027", "tr": None, "ar": "Thursday, 1 July 2027",
-            "fa": "Thursday, 1 July 2027", "zh": "Thursday, 1 July 2027", "ja": "Thursday, 1 July 2027"}
 
 
 def _doc(code):
@@ -43,22 +39,15 @@ def _doc(code):
 
 
 @pytest.mark.parametrize("code", list(DOCS))
-def test_q17_the_end_of_the_minimum_term_and_the_last_day_for_notice(code):
+def test_q17_the_end_of_the_minimum_term(code):
     facts = contract_end.section(TODAY, Q17[code], _doc(code), "solar" if code == "fa" else "gregorian")
     assert facts.startswith("CONTRACT END FACTS")
     assert "[04_phone_internet_contract.txt]: the minimum term ends on" in facts and "Saturday, 31 July 2027" in facts
     assert "never add the notice period to the end of the minimum term" in facts
     assert "the contract ends at the earliest on" in facts
-    if LAST_DAY[code]:
-        assert f"the notice must reach them by {LAST_DAY[code]}" in facts or f"(= {LAST_DAY[code]})" in facts
-        assert "notice given today is in time" in facts
-    else:
-        assert "Notice period" not in facts
-
-
-def test_too_late_for_the_end_of_the_minimum_term():
-    facts = contract_end.section(date(2027, 7, 10), Q17["en"], _doc("en"))
-    assert "later than Thursday, 1 July 2027: too late for an end on Saturday, 31 July 2027" in facts
+    assert "minus" not in facts and "must reach" not in facts  # the last day for notice: notice_end.py alone
+    prompt = weekday_calendar.prompt_part(TODAY, Q17[code], _doc(code))
+    assert "last day to give notice" not in prompt and "notice period of the documents: " not in prompt
 
 
 def test_a_minimum_term_that_is_over():
@@ -78,4 +67,4 @@ def test_no_facts_without_a_minimum_term():
 
 def test_in_the_prompt_with_the_date_facts():
     part = weekday_calendar.prompt_part(TODAY, Q17["de"], _doc("de"))
-    assert "CONTRACT END FACTS" in part and "Wednesday, 30 June 2027" in part
+    assert "CONTRACT END FACTS" in part and "Saturday, 31 July 2027" in part

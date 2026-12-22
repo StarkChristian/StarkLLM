@@ -10,12 +10,15 @@ const http = require('http');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { probe } = require('./diagnostics');
-const { t, format } = require('./i18n');
+const { t, format, language } = require('./i18n');
 const { getShared, FEATURES: NET_FEATURES } = require('./netguard');
 const { chooseModels } = require('./models');
+const { chooseWithoutOllama } = require('./model-start');
 const integratedGpu = require('./igpu');
 const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
+const { languagesFile, loadLanguages } = require('./model-languages');
+const { whyThisModel } = require('./model-why');
 const { createPullProgress, createModelProgress, createSpeedMeter, durationParts, throttle, formatBytes } = require('./progress');
 const native = require('./native-engine');
 const ollamaMac = require('./ollama-mac');
@@ -204,10 +207,10 @@ async function waitFor(check, timeoutMs, intervalMs = 2000) {
   return false;
 }
 
-function launchDetached(file, env = process.env) {
+function launchDetached(file, env = process.env, args = []) {
   try {
     if (!fs.existsSync(file)) return false;
-    spawn(file, [], { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
+    spawn(file, args, { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
     return true;
   } catch (e) {
     log(`could not launch ${file}: ${e.message}`);
@@ -358,16 +361,6 @@ function duration(seconds) {
   if (d.key === '{n} s') return t('{n} s', d.values);
   if (d.key === '{n} min') return t('{n} min', d.values);
   return t('{h} h {m} min', d.values);
-}
-
-// The one sentence that explains the model chosen at the first start, by hardware tier (model_tiers.json).
-function whyThisModel(tier, model, hw) {
-  const card = modelTiers.graphicsCard(hw);
-  if (tier.kind === 'unified') return t('StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: `${Math.round(hw.ram_total / 1024 ** 3)} GB` });
-  const vram = card ? `${Math.round(card.vram_total / 1024 ** 3)} GB` : ''; // video memory as the card is sold: 12 GB
-  if (tier.kind === 'gpu' && tier.gpu_gb >= 20) return t('StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
-  if (tier.kind === 'gpu') return t('StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
-  return t('StarkLLM chose {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.', { model });
 }
 
 // Ollama's own log (the per-user install writes it to %LOCALAPPDATA%\Ollama\server.log): the last 512 KB
@@ -543,14 +536,16 @@ async function pullWithRetry(name, onStatus, { pull = pullModel, wait = sleep, d
 async function ensureOllama(status, progress, warnings) {
   status('Checking Ollama (the local AI runtime)...');
   let models = await ollamaModels();
-  if (models === null && ((IS_WIN && launchDetached(OLLAMA_APP, ollamaEnv({ offline: getShared().isOffline() }))) || (IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })))) {
-    status('Starting Ollama...');
-    await waitFor(async () => (models = await ollamaModels()) !== null, 45000);
-  }
+  if (models === null && IS_WIN) { // the app first, then its server itself when the app brings none up (fresh installs)
+    await require('./ollama-start').startOllamaWin({ appFile: OLLAMA_APP, isUp: async () => (models = await ollamaModels()) !== null, waitFor, status, log, launch: (file, args) => launchDetached(file, ollamaEnv({ offline: getShared().isOffline() }), args) });
+  } else if (models === null && IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })) { status('Starting Ollama...'); await waitFor(async () => (models = await ollamaModels()) !== null, 45000); }
   if (models === null) {
     log('Ollama not reachable');
-    const saved = readSavedModels();
-    if (saved) useModels(saved);
+    try {
+      useModels(readSavedModels() || chooseWithoutOllama({ machine: await hardware(null), engineDir: engineDir(), language: language(), existingIndex: hasIndex(userPaths().data) }));
+    } catch (e) {
+      log('models: could not choose for this PC without Ollama: ' + e.message);
+    }
     return false;
   }
   // integrated graphics (AMD Radeon, Intel Arc/Iris) that Ollama leaves out: turned on once (igpu.js)
@@ -577,8 +572,10 @@ async function ensureOllama(status, progress, warnings) {
   const machine = await hardware(gpu.used);
   const hw = hardwareInfo.forModelChoice(machine);
   // one recommended chat and image model per hardware tier (model_tiers.json), for a PC without a suitable model
-  const tier = modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir())));
-  const choice = chooseModels({ installed, hw, saved: readSavedModels(), existingIndex: hasIndex(userPaths().data), recommended: tier });
+  // ... and a model that is good enough in the user's language, when the tier has one
+  const languages = loadLanguages(languagesFile(engineDir()));
+  const tier = modelTiers.forLanguage(modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir()))), language(), languages);
+  const choice = chooseModels({ installed, hw, saved: readSavedModels(), existingIndex: hasIndex(userPaths().data), recommended: tier, language: language(), languages });
   log(`models: ${installed.length} installed; RAM ${size(hw.ramBytes)}, video memory ${hw.vramBytes ? size(hw.vramBytes) : 'unknown'}${gpu.used ? ` (integrated graphics: ${gpu.used.name})` : ''}; hardware tier ${tier ? `${tier.id} (${tier.text}, images ${tier.vision})` : 'unknown (model_tiers.json not found)'}`);
   choice.notes.forEach((n) => log('models: ' + n));
   // the first start on this PC: the recommended model is preselected and explained in one sentence on the start
@@ -597,11 +594,13 @@ async function ensureOllama(status, progress, warnings) {
     if (hasModel(models, name)) continue;
     if (getShared().isOffline()) {
       log(`pull ${name} skipped: the app is fully offline`);
-      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy to download it.', { model: name }));
+      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
       continue;
     }
-    if (why && name === choice.text) status(why);
-    else status('Downloading AI model {model}...', { model: name });
+    // the size is named before the download begins, with the model really chosen
+    const big = modelTiers.sizeOf(modelTiers.tiersFile(engineDir()), name);
+    if (why && name === choice.text) status(big ? `${why} ${t('The download is about {size}.', { size: big })}` : why);
+    else status(big ? 'Downloading AI model {model} (about {size})...' : 'Downloading AI model {model}...', { model: name, size: big });
     try {
       await pullWithRetry(name, progress);
       log(`pulled ${name}`);
@@ -664,7 +663,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   } catch (e) {
     log('engine package: ' + e.message);
     if (e && e.code === 'STARKLLM_OFFLINE') {
-      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.') };
+      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.') };
     }
     if (e && e.code === 'STARKLLM_ENGINE_MISSING') {
       return { ok: false, native: true, stage: 'engine', detail: t('The engine files of this installation are missing or incomplete. Please install StarkLLM again over it. Your chats and documents stay as they are.') };
@@ -946,7 +945,7 @@ async function startEngine(appUrl, onStatus) {
     up = await noBuildUp();
     if (up.code !== 0) {
       up.lines.slice(-8).forEach((l) => log('compose (offline): ' + l));
-      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
+      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
     }
   } else if (usePrebuilt()) {
     const images = engineImages(app.getVersion());
@@ -1076,4 +1075,4 @@ function offlineUpArgs(project, composeFile) {
   return ['compose', '-p', project, '-f', composeFile, 'up', '-d', '--no-build', '--pull', 'never'];
 }
 
-module.exports = { trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };
+module.exports = { engineDir, readSavedModels, trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };

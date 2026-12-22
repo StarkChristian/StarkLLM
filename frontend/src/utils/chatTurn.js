@@ -7,6 +7,9 @@
 
 // what the engine stores when an answer was stopped before its first word (services/answer_runs.py)
 export const STOPPED_MARK = '*[Generation stopped]*';
+// what stands behind an answer the page gave up on after 180 seconds without a word (App.jsx); the engine keeps it as
+// a stopped answer, but nobody pressed Stop: the note says the model was silent, not "You stopped this answer"
+export const TIMEOUT_MARK = '*[Response timed out]*';
 // the engine answers a stop within 10 s at the latest; then the next question goes anyway
 export const STOP_TIMEOUT_MS = 12000;
 
@@ -35,6 +38,10 @@ export function withQuestionId(messages, turnId, id) {
   next[k] = { ...next[k], id };
   return next;
 }
+// The messages without this turn: its question never came to the engine and is in the message box again.
+export function withoutTurn(messages, turnId) {
+  return messages.filter((m) => m.turnId !== turnId && m.turnId !== questionTurn(turnId));
+}
 
 // Which messages the engine has: not the greeting, the lines of uploads, the notes of the page, a question that was
 // never sent. Regenerate and "Save & Submit" counted those too, deleted too little, and the question was stored twice,
@@ -62,12 +69,23 @@ export function messageKey(msg, index) {
   return msg.id ? `id-${msg.id}` : `at-${index}`;
 }
 
-// Why an answer is not whole, for the note under it: 'stopped', 'stopped-before' (before its first word), 'incomplete'
+// Why an answer is not whole, for the note under it: 'stopped' (the user pressed Stop), 'stopped-before' (before its
+// first word), 'timeout' (the model wrote nothing for 180 seconds), 'incomplete'
 // (StarkLLM was closed, or the connection ended), 'error', 'generating' (another window), or null.
 export function answerEnd(msg) {
   if (!msg || msg.role !== 'assistant' || msg.isError) return null;
   if ((msg.content || '').trim() === STOPPED_MARK) return 'stopped-before';
-  return ['stopped', 'incomplete', 'error', 'generating'].includes(msg.status) ? msg.status : null;
+  if ((msg.content || '').trimEnd().endsWith(TIMEOUT_MARK)) return 'timeout';
+  return ['stopped', 'incomplete', 'error', 'generating', 'timeout'].includes(msg.status) ? msg.status : null;
+}
+
+// An answer that timed out, as the chat shows it: without the English mark, with the status 'timeout' (its note says
+// why it ended, in the language of the answer). Every other message stays the same object.
+export function withTimeoutEnd(msg) {
+  if (!msg || msg.role !== 'assistant' || msg.isError) return msg;
+  const content = String(msg.content || '').trimEnd();
+  if (!content.endsWith(TIMEOUT_MARK)) return msg;
+  return { ...msg, content: content.slice(0, -TIMEOUT_MARK.length).trimEnd(), status: 'timeout' };
 }
 
 // Asks the engine to stop an answer (all its requests: a comparison has a second one) and returns what is stored of it
@@ -104,17 +122,17 @@ export async function stopOnEngine(answer, { fetch: fetchImpl, headers, timeoutM
 // The answers being written, each in its own chat: going to another chat leaves them running (S04: opening a new chat
 // killed the answer without a hint). A new question of a chat waits until a stopped answer of that chat is stored.
 //   stop(answer): stopOnEngine above, with the page's fetch; onStopped(answer, stored): show what is stored;
-//   onChange(): an answer began or ended
+//   onChange(): an answer began or ended; onEnd(answer): it ended by itself, not by Stop
 // A place is what the page shows: { chatId, view }; view is a number that changes with every chat that is opened. An
 // answer in a chat that is not created yet belongs to the view it was asked in.
-export function createAnswers({ stop, onStopped, onChange = () => {} }) {
+export function createAnswers({ stop, onStopped, onChange = () => {}, onEnd = () => {} }) {
   const running = new Map();   // turnId -> answer
   const storing = new Map();   // answer -> promise: stopped, not stored yet
   const at = (answer, place) => (answer.chatId != null ? String(answer.chatId) === String(place.chatId) : answer.view === place.view);
   const settled = (place) => Promise.all([...storing].filter(([a]) => at(a, place)).map(([, done]) => done)).then(() => {});
   return {
     begin({ turnId = newTurnId(), chatId = null, view = 0 } = {}) {
-      const answer = { turnId, requestIds: [turnId], chatId, view, text: '', note: '', fields: {}, stopped: false, controller: new AbortController() };
+      const answer = { turnId, requestIds: [turnId], chatId, view, text: '', note: '', fields: {}, stopped: false, startedAt: Date.now(), controller: new AbortController() };
       running.set(turnId, answer);
       onChange();
       return answer;
@@ -123,6 +141,7 @@ export function createAnswers({ stop, onStopped, onChange = () => {} }) {
       if (running.get(answer.turnId) !== answer) return false;
       running.delete(answer.turnId);
       onChange();
+      onEnd(answer);
       return true;
     },
     // the answer that is being written where the page is, or null

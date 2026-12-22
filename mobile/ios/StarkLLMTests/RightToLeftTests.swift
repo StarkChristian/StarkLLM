@@ -9,7 +9,7 @@ import Testing
 struct RightToLeftTests {
     @Test func aTextPutIntoASentenceIsIsolated() {
         #expect(L.format("attach_hint", "Letters").contains("\u{2068}Letters\u{2069}"))
-        #expect(L.format("inbox_new_ios", 3) == String(format: String(localized: "inbox_new_ios"), locale: .current, 3), "numbers stay as they are")
+        #expect(L.format("queue_full_ios", 3) == String(format: String(localized: "queue_full_ios"), locale: .current, 3), "numbers stay as they are")
     }
 
     @Test func theSourceLineIsolatesTheFileName() {

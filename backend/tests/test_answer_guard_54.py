@@ -71,7 +71,7 @@ def test_a_label_line_with_the_answer_after_it_keeps_the_answer():
 
 @pytest.mark.parametrize("code, words", [
     ("ja", ["回答", SOURCE]), ("en", ["could not write", SOURCE]), ("de", ["Antwort", SOURCE]),
-    ("tr", ["yanıt", SOURCE]), ("zh", ["回答", SOURCE]), ("ar", [SOURCE]), ("fa", [SOURCE]),
+    ("tr", ["yanıt", SOURCE]), ("zh", ["回答", SOURCE]), ("ar", [SOURCE]), ("fa", [SOURCE]), ("pt", ["resposta", SOURCE]),
 ])
 def test_the_note_is_in_the_question_language_and_names_the_source(code, words):
     note = no_answer_message(code, SOURCE)
@@ -287,3 +287,10 @@ def test_json_of_the_listing_call_is_what_the_card_reads():
     block = listing_call([LIST_DIR])
     call = json.loads(block[len("```tool_call\n"):-len("\n```")])
     assert call == {"name": "ext__c1ab2cd__list_directory", "arguments": {"path": "C:\\StarkLLM-test\\watch"}}
+
+
+def test_portuguese_notes():
+    from app.services.answer_guard import FAKE_CLAIM
+    assert no_answer_message("pt").startswith("Desta vez não consegui")
+    assert tool_not_run_message("pt") != tool_not_run_message("en") and "ferramenta" in tool_not_run_message("pt")
+    assert FAKE_CLAIM.search("Com base no resultado da ferramenta, a pasta tem três arquivos.")

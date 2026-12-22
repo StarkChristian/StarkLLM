@@ -4,7 +4,7 @@ summary: Erstellen Sie eine verschlüsselte Sicherung aller Dokumente, Chats und
 keywords: Sicherung, sichern, Backup, wiederherstellen, Wiederherstellung, verschlüsselte Sicherung, automatische Sicherung, Passphrase, USB-Stick, USB-Laufwerk, NAS, Cloud-Ordner, starkbackup, zip, Kopie, Daten retten
 ---
 
-Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einstellungen. Bewahren Sie sie auf einem USB-Laufwerk, einem NAS oder in einem Cloud-Ordner auf, getrennt von diesem PC. Sicherungen erstellen Sie unter **Einstellungen** > **Datenschutz und Sicherheit** > **Sicherung und Wiederherstellung**. Nur der Administrator dieses StarkLLM kann Sicherungen erstellen oder wiederherstellen.
+Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einstellungen. Bewahren Sie sie auf einem USB-Laufwerk, einem NAS oder in einem Cloud-Ordner auf, getrennt von diesem PC. Sicherungen erstellen Sie unter **Einstellungen** > **Schutz und Sicherung** > **Sicherung und Wiederherstellung**. Nur der Administrator dieses StarkLLM kann Sicherungen erstellen oder wiederherstellen.
 
 ## Sicherungen erstellen und wiederherstellen {#backup}
 
@@ -15,6 +15,8 @@ Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einste
 3. Ist die Prüfung bestanden, klicken Sie auf **Sicherungsdatei speichern…** und wählen, wo sie aufbewahrt werden soll.
 
 Schreiben Sie die Passphrase auf. Wenn Sie sie verlieren, kann niemand die Sicherung öffnen, auch wir nicht.
+
+Sie können eine Sicherung erstellen, während StarkLLM noch Dokumente einliest. Wird der Suchindex gerade benutzt, steht auf der Seite, dass keine Sicherung erstellt wurde: Versuchen Sie es etwas später noch einmal. Steht dort, dass der Suchindex offenbar beschädigt ist, schließen Sie StarkLLM vollständig und öffnen Sie es erneut: Dann prüft es den Suchindex und versucht, ihn zu reparieren. Schlägt das fehl, wird die verschlüsselte Sicherung ohne den Suchindex erstellt, und die Seite sagt das: Dokumente, Chats und Einstellungen sind darin, gespeicherte Erinnerungen nicht. Damit der Suchindex wieder funktioniert, stellen Sie diese Sicherung wieder her: StarkLLM liest dann alle Dokumente neu ein, das kann eine Weile dauern. Eine Sicherung ohne Suchindex trägt „-no-index“ im Dateinamen, und die automatische Sicherung behält immer die neueste vollständige Kopie.
 
 ### Automatisch sichern
 
@@ -45,4 +47,4 @@ Ihre Daten von vor der Wiederherstellung werden auf diesem PC beiseitegelegt. We
 
 ### Ältere Sicherungen (.zip)
 
-**Ältere Sicherung (.zip)** erstellt und lädt die frühere Art von Sicherung, ohne Passphrase, mit **Sicherung herunterladen** und **Sicherung (.zip) auswählen**. Das Wiederherstellen einer solchen Datei überschreibt alle Ihre aktuellen Daten und lässt sich nicht rückgängig machen. Verwenden Sie besser die verschlüsselte Sicherung.
+**Ältere Sicherung (.zip)** erstellt und lädt die frühere Art von Sicherung, ohne Passphrase, mit **Sicherung herunterladen** und **Sicherung (.zip) auswählen**. Das Wiederherstellen einer solchen Datei überschreibt alle Ihre aktuellen Daten und lässt sich nicht rückgängig machen. Verwenden Sie besser die verschlüsselte Sicherung. Bewahren Sie eine solche Datei so vertraulich auf wie Ihre Dokumente.

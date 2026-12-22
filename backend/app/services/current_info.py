@@ -24,11 +24,12 @@ import re
 import unicodedata
 from typing import Dict, List, Optional, Tuple
 
+from app.core import this_computer
 from app.services import locale_rules
 from app.services.language_detect import language_of
 
 # the languages of the app's interface: the notices exist in these (api/chat.py APP_LANGUAGES)
-APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
+APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it")
 _CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
 
 _FILE = re.compile(r"\.(pdf|docx?|odt|rtf|txt|md|csv|xlsx?|pptx?|epub|eml|msg|png|jpe?g|tiff?|webp)\b", re.IGNORECASE)
@@ -177,6 +178,37 @@ SPEC: Dict[str, Dict[str, str]] = {
                   r"messaggi|messaggio|pdf|ricevut[ae]|estratt[oi] conto|scansion\w*|caricat[oi]|base di conoscenza|novit[àa])\b",
         "meta": r"\b(?:cerca\w*|ricerca|internet|online|web|google)\b",
         "and": r"\s(?:e|inoltre)\s",
+    },
+    "pt": {
+        "now": r"\b(?:hoje|agora|atual|atuais|atualmente|[úu]ltim[oa]s?|esta (?:manh[ãa]|tarde|noite|semana)|"
+               r"este fim de semana|ontem|ontem [àa] noite|amanh[ãa]|neste momento|no momento|ao vivo|recentes?)\b",
+        "news": r"\b(?:not[íi]cias|noticiário|noticiario|manchetes|telejornal|jornal|resultados? das elei[çc][õo]es)\b",
+        "news_strong": r"\b(?:[úu]ltimas not[íi]cias|not[íi]cias (?:de hoje|do dia)|manchetes(?: do dia)?|"
+                       r"principais not[íi]cias|plant[ãa]o de not[íi]cias)\b",
+        "news_unless": r"\bnot[íi]cias (?:de|do|da|dos|das) (?:meu|minha|meus|minhas|seu|sua)\b|"
+                       r"\b(?:recebi|me mandaram|me enviaram)\b",
+        "weather": r"\b(?:previs[ãa]o do tempo|clima|chuva|chover|chove|chovendo|neve|nevar|temperatura)\b",
+        "weather_strong": r"\b(?:previs[ãa]o do tempo|como (?:est[áa]|vai estar|estar[áa]|fica) o tempo|"
+                          r"que tempo (?:faz|vai fazer|far[áa])|vai chover)\b",
+        "market": r"\b(?:c[âa]mbio|cota[çc][ãa]o|bolsa de valores|bolsa|ibovespa|a[çc][õo]es|bitcoin|criptomoedas?|"
+                  r"petr[óo]leo|taxa de juros|juros|selic|ouro)\b",
+        "market_strong": r"\b(?:(?:cota[çc][ãa]o|c[âa]mbio|pre[çc]o|valor) (?:do|da|de) (?:d[óo]lar|euro|bitcoin|ouro|"
+                         r"petr[óo]leo|gasolina|real|libra|iene|a[çc][õo]es)|quanto (?:vale|est[áa]|custa) (?:o|um) "
+                         r"(?:d[óo]lar|euro|bitcoin))\b",
+        "result": r"\b(?:resultados?|placar|quem ganhou|quem venceu|quem est[áa] ganhando|como (?:foi|terminou) o jogo)\b",
+        "game": r"\b(?:jogo|jogos|partida|partidas|futebol|brasileir[ãa]o|campeonato|libertadores|champions|"
+                r"copa do mundo|f[óo]rmula 1|grande pr[êe]mio|cl[áa]ssico)\b",
+        "sports_strong": r"\b(?:como est[áa] o jogo|placar do jogo)\b",
+        "happened": r"\b(?:o que (?:aconteceu|est[áa] acontecendo|acontece(?! se\b)|h[áa] de novo)|"
+                    r"que (?:aconteceu|est[áa] acontecendo))",
+        "when": r"\b(?:hoje|esta semana|ontem|agora|no mundo|no brasil|em portugal|na europa)\b",
+        "events_strong": r"\b(?:situa[çc][ãa]o atual|[úu]ltimos acontecimentos|[úu]ltimas atualiza[çc][õo]es) "
+                         r"(?:em|no|na|nos|nas|sobre) (?!meu\b|minha\b|est[ea]\b|ess[ea]\b|a carta\b|o documento\b)",
+        "unless": r"\b(?:cartas?|documentos?|arquivos?|faturas?|boletos?|contratos?|anexos?|e-?mails?|mensage(?:m|ns)|"
+                  r"pdf|recibos?|comprovantes?|extratos?|notifica[çc](?:[ãa]o|[õo]es)|digitaliza\w*|"
+                  r"base de conhecimento|contas? de (?:luz|[áa]gua|g[áa]s|telefone|internet))\b",
+        "meta": r"\b(?:pesquis\w*|procur\w*|busca\w*|internet|online|web|google)\b",
+        "and": r"\s(?:e|al[ée]m disso|tamb[ée]m)\s",
     },
     "tr": {
         "now": r"\b(?:bugün\w*|bu (?:sabah|akşam|gece|hafta|hafta sonu)|şimdi|şu an\w*|güncel|son dakika|en son|son (?:durum|haberler)|"
@@ -363,7 +395,7 @@ def notice_language(message: str, ui_language: Optional[str] = None, matched: Op
 # the names of the privacy levels as the app shows them (frontend/src/i18n)
 LEVEL_NAMES = {
     "en": ("Offline", "Confidential"), "de": ("Offline", "Vertraulich"), "fr": ("Hors ligne", "Confidentiel"),
-    "es": ("Sin conexión", "Confidencial"), "it": ("Offline", "Riservato"), "tr": ("Çevrimdışı", "Gizli"),
+    "es": ("Sin conexión", "Confidencial"), "it": ("Offline", "Riservato"), "pt": ("Offline", "Confidencial"), "tr": ("Çevrimdışı", "Gizli"),
     "zh": ("离线", "机密"), "ja": ("オフライン", "機密"),
     "fa": ("\u0622\u0641\u0644\u0627\u06cc\u0646", "\u0645\u062d\u0631\u0645\u0627\u0646\u0647"), "ar": ("\u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644", "\u0633\u0631\u0651\u064a"),
 }
@@ -425,6 +457,18 @@ TEXTS = {
         "empty": "La ricerca web per ora non ha trovato nulla su questo. Riprovi più tardi o chieda con altre parole.",
         "part": "Sulla parte della sua domanda che richiede informazioni attuali: ",
     },
+    "pt": {
+        "off": ("Funciono neste PC e não tenho notícias ao vivo nem outras informações atuais, como as notícias de hoje, "
+                "a previsão do tempo, preços ou placares. Para pesquisar, ative a pesquisa na web. Ou faça uma pergunta "
+                "sobre os seus próprios documentos."),
+        "offline": ("Funciono neste PC e não tenho notícias ao vivo nem outras informações atuais, como as notícias de "
+                    "hoje, a previsão do tempo, preços ou placares. No nível de privacidade “{level}”, a pesquisa na web "
+                    "fica desativada, então não posso pesquisar. Você pode me perguntar sobre os seus próprios "
+                    "documentos."),
+        "empty": ("A pesquisa na web não encontrou nada sobre isso agora. Tente de novo mais tarde ou pergunte com "
+                  "outras palavras."),
+        "part": "Sobre a parte da sua pergunta que precisa de informações atuais: ",
+    },
     "tr": {
         "off": ("Bu bilgisayarda çalışıyorum ve canlı haberlere ya da güncel bilgilere, örneğin bugünün haberlerine, hava "
                 "durumuna, fiyatlara veya maç skorlarına erişimim yok. Bunu aramak için web aramasını açın. Ya da bana "
@@ -480,7 +524,7 @@ def notice(kind: str, language: Optional[str], level: str = "offline", part: boo
     if kind == "offline":
         offline_name, confidential_name = LEVEL_NAMES.get(code, LEVEL_NAMES["en"])
         text = text.replace("{level}", confidential_name if level == "confidential" else offline_name)
-    return texts["part"] + text if part else text
+    return this_computer.named(texts["part"] + text if part else text)
 
 
 # what the model is told (api/chat.py adds it to the prompt)

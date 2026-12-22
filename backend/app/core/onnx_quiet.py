@@ -18,7 +18,10 @@ def quiet() -> None:
         pass
 
 
-# the same for a module run in a Python of its own ("-c" CODE module arguments ...)
+# the same for a module, or a .py file, run in a Python of its own ("-c" CODE module arguments ...)
 RUN_QUIET = ("import os, runpy, sys; os.environ['ORT_DISABLE_TELEMETRY'] = '1'; import onnxruntime; "
              "onnxruntime.disable_telemetry_events(); module = sys.argv.pop(1); "
+             # the text comes as UTF-8; Windows would read it in its own character set
+             "sys.stdin and sys.stdin.reconfigure(encoding='utf-8'); "
+             "runpy.run_path(module, run_name='__main__') if module.endswith('.py') else "
              "runpy.run_module(module, run_name='__main__', alter_sys=True)")

@@ -1,8 +1,8 @@
 import Foundation
 
-/// How urgent a deadline is, from the state the PC gave it (deadlines_service.py: overdue, today, soon = within a week,
-/// upcoming). The app does not count days itself while the PC answers: its clock or time zone could differ from the PC's.
-/// Only deadlines kept from an earlier day are counted here (`onDay`). (Android: `Letters.kt`)
+/// How urgent a deadline is. The days and the state are counted on the phone from the deadline's own date and the phone's
+/// date (`onDay`, with the PC's rules from deadlines_service.py: overdue, today, soon = within a week, upcoming): the number
+/// the PC stored may be from yesterday. Only a date that cannot be read keeps the PC's number and state. (Android: `Letters.kt`)
 public enum Urgency: Sendable { case overdue, thisWeek, later, done }
 
 extension Deadline: Identifiable {
@@ -39,8 +39,8 @@ extension Deadline: Identifiable {
     /// year, month and day of a readable date, else nil
     public var day: DateComponents? { isoDay(date) }
 
-    /// A deadline kept from an earlier day, counted again for `today` with the PC's rules (`_state`): what was "today"
-    /// yesterday is overdue. A date that cannot be read keeps the PC's state.
+    /// The deadline counted for `today` with the PC's rules (`_state`): whole calendar days between two dates of the Gregorian
+    /// calendar, so summer time cannot move a day. A date that cannot be read keeps the PC's days and state.
     public func onDay(_ today: DateComponents) -> Deadline {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
@@ -70,15 +70,39 @@ public func isoDay(_ iso: String) -> DateComponents? {
 
 private let states = ["overdue", "today", "soon", "upcoming"]
 
-/// what is still open: overdue first, then today, this week, later; each by date
-public func openDeadlines(_ all: [Deadline]) -> [Deadline] {
-    func rank(_ d: Deadline) -> Int { states.firstIndex(of: d.state) ?? states.count }
-    return all.filter { !$0.done }.sorted { (rank($0), $0.date) < (rank($1), $1.date) }
+/// overdue for at most this many days: still pressing (reminders, first lines of Today and the widget)
+public let recentOverdueDays = 14
+
+extension Deadline {
+    /// due today or within a week, or overdue for at most two weeks: what reminders are about
+    public var isPressing: Bool { pressing < 3 }
+
+    fileprivate var pressing: Int {
+        switch state {
+        case "today": 0
+        case "soon": 1
+        case "overdue": abs(days) <= recentOverdueDays ? 2 : 4
+        case "upcoming": 3
+        default: 5
+        }
+    }
+}
+
+/// What is still open, most pressing first: due today, then this week (nearest first), then overdue for at most two
+/// weeks (newest first), then later ones, then older overdue ones (newest first). Today and the widget show the first
+/// lines, the reminders follow the same order. (Android: `PRESSING_FIRST`, #573)
+public func openDeadlines(_ all: [Deadline], now: Date = Date(), timeZone: TimeZone = .current) -> [Deadline] {
+    let today = dayHere(now, timeZone: timeZone)
+    return all.filter { !$0.done }.map { $0.onDay(today) }.sorted { a, b in
+        if a.pressing != b.pressing { return a.pressing < b.pressing }
+        if a.state == "overdue" { return (abs(a.days), b.date) < (abs(b.days), a.date) }
+        return (a.date, a.days) < (b.date, b.days)
+    }
 }
 
 /// the groups of the deadlines screen, in this order; an unknown state of a newer PC counts as "upcoming"
-public func groupedDeadlines(_ all: [Deadline]) -> [(state: String, deadlines: [Deadline])] {
-    let open = openDeadlines(all)
+public func groupedDeadlines(_ all: [Deadline], now: Date = Date(), timeZone: TimeZone = .current) -> [(state: String, deadlines: [Deadline])] {
+    let open = openDeadlines(all, now: now, timeZone: timeZone)
     let groups = states.map { s in
         (state: s, deadlines: open.filter { $0.state == s || (s == "upcoming" && !states.contains($0.state)) })
     }

@@ -1,12 +1,15 @@
-fastapi==0.161.1
-uvicorn==0.54.0
-pydantic==2.14.1
-pydantic-settings==2.16.1
-sqlalchemy==2.1.6
-python-multipart==0.0.32
+fastapi==0.168.3
+uvicorn==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+python-multipart==0.0.37
 chromadb==1.5.9
 faster-whisper==1.2.1
-piper-tts==1.8.0
+piper-tts==1.9.2
+# reading Chinese aloud (app/services/speak_chinese.py): how a character is spoken, and numbers as words
+pypinyin==0.55.0
+unicode-rbnf==2.5.2
 pypdfium2==5.15.2
 requests==2.34.2
 pytesseract==0.3.13
@@ -16,16 +19,19 @@ flashrank==0.2.10
 # the Windows, Linux and macOS wheels (tests/test_native_network.py; raise it only with that test)
 onnxruntime==1.28.0
 # pandas: the chat's code runner offers it to the user's own snippets (app/api/system.py, tests/test_code_runner.py)
-pandas==3.1.0
+pandas==3.1.2
+# the time zones for "what time is it in Tehran" (app/services/world_time.py): Windows has none of its own for Python, and
+# pandas brings this package there only
+tzdata==2026.6
 python-jose[cryptography]==3.5.0
 passlib[argon2]==1.7.4
 argon2-cffi==25.1.0
-cryptography==50.0.2
+cryptography==51.0.1
 alembic==1.20.1
 python-docx==1.2.0
-ddgs==9.16.0
-httpx==0.28.1
-youtube-transcript-api==1.2.4
+ddgs==9.16.1
+httpx==0.29.0
+youtube-transcript-api==1.2.6
 openpyxl==3.1.5
 # dates of the Islamic (Umm al-Qura) calendar in Arabic letters (app/services/hijri_dates.py); pure Python, no dependencies
 hijridate==2.6.0

@@ -1,7 +1,6 @@
 """Deadlines across the inbox (B5): the list with page and line, reminders, and the calendar file. Everything comes
 from the text of the letters by rules; nothing is stored about a deadline except the user's reminders."""
-import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -653,3 +652,9 @@ def test_the_last_day_to_refuse_a_renewal_is_still_called_notice():
                    "If you do not wish to renew, we must receive your written notice by 15 December 2026.\n")
     day = found[("2026-12-15", "deadline")]
     assert day.cancel and day.amount is None
+
+
+def test_the_calendar_words_in_portuguese():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["pt"]) == set(LABELS["en"]) and LABELS["pt"]["deadline"] == "Prazo"
+    assert LABELS["pt"]["source"].format(file="a.pdf", page=2) == "Fonte: a.pdf, página 2"

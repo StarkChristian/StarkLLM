@@ -8,7 +8,7 @@ La página **Acerca de StarkLLM** muestra su versión de StarkLLM, le permite bu
 
 ## Versión y actualizaciones {#about}
 
-Abra **Ajustes** > **Acerca de** > **Acerca de StarkLLM**. Arriba verá el número de versión de StarkLLM.
+Abra **Ajustes** > **Actualizaciones e información**. Arriba verá el número de versión de StarkLLM.
 
 ### Buscar actualizaciones
 
@@ -29,7 +29,7 @@ A veces Windows retiene durante un tiempo un instalador nuevo después de su pub
 
 ### Licencia
 
-StarkLLM es gratuito y de código abierto, con la licencia Apache License 2.0. Está diseñado para funcionar primero en local: sus datos se quedan en su PC. Como el código es abierto, usted puede comprobar qué envía la aplicación por la red. Solo se conecta a internet para lo que usted activa o pide. En **Ajustes** > **Privacidad y seguridad** > **Privacidad y red** aparecen todas las conexiones.
+StarkLLM es gratuito y de código abierto, con la licencia Apache License 2.0. Está diseñado para funcionar primero en local: sus datos se quedan en su PC. Como el código es abierto, usted puede comprobar qué envía la aplicación por la red. Solo se conecta a internet para lo que usted activa o pide. En **Ajustes** > **Privacidad y permisos** aparecen todas las conexiones.
 
 El software se proporciona «tal cual», sin garantía de ningún tipo.
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ToolCallCard.module.css';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
-import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult } from '../utils/toolResult';
+import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult, isFailedResult } from '../utils/toolResult';
 import { tIn } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
 import { list } from '../utils/locale';
@@ -19,6 +19,19 @@ const N8N_CONFIRM = {
   activate_workflow: (t) => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
   delete_workflow: (t) => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
 };
+// why n8n asks before it builds or runs a workflow in this chat, and what the workflow does as far as the call and n8n
+// show it (desktop/n8n.js check, desktop/outside-data.js describe)
+function n8nOutsideLines(outside, t) {
+  if (!outside || typeof outside !== 'object') return [];
+  const lines = [t('StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.')];
+  if (outside.name) lines.push(t('New workflow: “{name}”', { name: String(outside.name) }));
+  const types = Array.isArray(outside.types) ? outside.types.map(String) : [];
+  const hosts = Array.isArray(outside.hosts) ? outside.hosts.map(String) : [];
+  if (types.length) lines.push(t('Steps in it: {types}', { types: list(types) }));
+  if (hosts.length) lines.push(t('It can send data to: {hosts}', { hosts: list(hosts) }));
+  return lines;
+}
+
 // which workflow the card asks about, as n8n has it now (desktop/n8n-core.js target; Topol, 12 Dec 2026: only an id)
 function n8nTargetLines(target, t) {
   if (!target || typeof target !== 'object') return [];
@@ -93,6 +106,8 @@ export default function ToolCallCard({
   const [status, setStatus] = useState('pending'); // 'pending' | 'running' | 'executed' | 'cancelled' | 'error'
   const [execResult, setExecResult] = useState(null);
   const [execError, setExecError] = useState(null);
+  // the tool answered, but it reported an error or did not run (wrong arguments): never shown as "Executed"
+  const [failed, setFailed] = useState(false);
   const pendingRegisteredRef = useRef(false);
   // the rules of the desktop app for this call (docs/connections.md): risk tier, session allowance, second tick
   const [policy, setPolicy] = useState(null);
@@ -392,7 +407,7 @@ export default function ToolCallCard({
           reachRef.current = false; // a new failure in this card may open the page again
           if (openReach(reachCode(r)) || reach) { setStatus('error'); return; }
         }
-        setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
+        setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Apps and tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
               : r && r.code === 'unreachable' ? t('n8n does not answer. Is n8n running?') : r && r.code === 'unauthorized' ? t("n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.")
@@ -402,9 +417,11 @@ export default function ToolCallCard({
         return;
       }
       setExecResult(r.result);
+      const didNot = Boolean(r.toolError || r.invalid) || isFailedResult(r.result);
+      setFailed(didNot);
       if (r.n8n) setN8nInfo(r.n8n);
       setStatus('executed');
-      if (onToolExecuted) onToolExecuted(toolName, argsObj, r.result);
+      if (onToolExecuted && !didNot) onToolExecuted(toolName, argsObj, r.result);
       sendResult(r.result);
       return;
     }
@@ -491,12 +508,12 @@ export default function ToolCallCard({
             <X size={12} /> {t('Cancelled')}
           </span>
         )}
-        {status === 'executed' && (
+        {status === 'executed' && !failed && (
           <span className={`${styles.statusChip} ${styles.statusChipSuccess}`}>
             <Check size={12} /> {t('Executed')}
           </span>
         )}
-        {status === 'error' && (
+        {(status === 'error' || (status === 'executed' && failed)) && (
           <span className={`${styles.statusChip} ${styles.statusChipError}`}>
             <AlertTriangle size={12} /> {t('Execution Error')}
           </span>
@@ -537,6 +554,9 @@ export default function ToolCallCard({
           )}
           {n8n && policy && policy.n8n && n8nTargetLines(policy.n8n.target, t).map((line) => (
             <div key={line} className={styles.argsLabelNote} dir="auto"><strong>{line}</strong></div>
+          ))}
+          {n8n && policy && policy.n8n && n8nOutsideLines(policy.n8n.outside, t).map((line, i) => (
+            <div key={line} className={i === 0 ? styles.argsError : styles.argsLabelNote} dir="auto">{i === 0 && <AlertTriangle size={13} />} {line}</div>
           ))}
           {tier === 'exec' && !n8n && (
             <div className={styles.argsError}>
@@ -595,7 +615,7 @@ export default function ToolCallCard({
               {n8nInfo.verified ? t('Read back from n8n: verified.') : t('Not verified: StarkLLM could not read this back from n8n as done.')}
             </div>
           )}
-          <div className={styles.argsLabel} style={{ color: '#10b981', marginTop: '0.4rem' }}>
+          <div className={styles.argsLabel} style={{ color: failed ? 'var(--danger, #ef4444)' : '#10b981', marginTop: '0.4rem' }}>
             {t('Result of the tool:')}
           </div>
           <div className={styles.resultBox}>

@@ -1,0 +1,19 @@
+cash> Otra cosa entre medias: llevo las cuentas de nuestro club de jardinería. Este es nuestro libro de caja, tengo que revisarlo. ¿Te llama la atención alguna línea?
+  Libro de caja del club de jardinería Lindenhain: fecha, concepto, euros
+payees: semillas y bulbos; gasolina para el cortacésped; café para la reunión; arena y grava; sellos; pintura para la valla; tornillos y clavos; alquiler del remolque; tierra en sacos; regaderas nuevas
+vet: veterinario para el erizo herido
+tools> Volvamos un momento al club. Estas son las normas para pedir prestadas las máquinas del club. ¿Hay algo que no esté claro?
+  Normas para pedir prestadas las máquinas del club de jardinería Lindenhain
+  1. Todos los socios del club pueden pedir las máquinas. Una máquina se reserva con al menos 10 días de antelación en el cuaderno del cobertizo y se puede tener 4 días como máximo.
+  2. La trituradora cuesta {a} € al día y la motoazada {b} € al día. Las herramientas pequeñas son gratis. El dinero se pone en la caja del cobertizo al recoger la máquina.
+  3. Las máquinas se entregan los sábados entre las 9 y las 12. Quien no pueda venir manda a otro socio, nunca a un niño.
+  4. Quien devuelva una máquina con retraso paga {late} € por cada día de retraso. Esto vale también si nadie más la esperaba.
+  5. La máquina se devuelve limpia y con el depósito lleno. Si el club tiene que limpiarla, cuesta {clean} €.
+  6. Quien pierda la llave del cobertizo paga {key} € por la cerradura nueva y avisa a la junta el mismo día.
+  7. Los daños se comunican enseguida y nunca los repara uno mismo. El socio paga el 35 por ciento de la reparación y el club paga el resto.
+  8. Las máquinas se quedan en el terreno del club. No está permitido prestarlas a vecinos o amigos.
+house> Y otra lista más del club, el invernadero en grados. ¿Hace bastante calor para los tomates?
+  Invernadero del club de jardinería Lindenhain: fecha, mañana, mediodía, noche
+q-late> En las normas del club para las máquinas: ¿cuánto se paga por cada día de retraso al devolver una máquina?
+q-vet> ¿Cuánto pagó el club al veterinario por el erizo, según el libro de caja?
+q-temp> ¿Qué temperatura había a mediodía en el invernadero del club el {date}?

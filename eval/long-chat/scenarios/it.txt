@@ -1,0 +1,752 @@
+== L01 | Trasloco con le lettere della padrona di casa
+> Ciao, sono Kim. Questa primavera trasloco e vorrei tenere tutto in questa chat. Chiamami Kim, per favore, e rispondi in breve.
+> Il nuovo appartamento è in via dell'Allodola 14, secondo piano. L'affitto è di 870 € al mese e la cauzione di 1.305 €. Entro il 3 aprile 2027.
+> Il mio vecchio appartamento è in vicolo del Mulino. Lì pago 790 € e il contratto finisce il 30 aprile 2027. Da dove comincio?
+> Questa è la lettera della mia nuova padrona di casa. Mi dici in tre frasi che cosa conta?
+  Orsola Fontana, Affitto appartamenti
+  Riferimento: LH-2214-07
+  Gentile inquilino, benvenuto in via dell'Allodola 14. Questa lettera conferma quello che abbiamo concordato durante la visita e spiega i passi fino alla consegna delle chiavi. La legga fino in fondo e la conservi con le sue carte.
+  La cauzione deve arrivarci prima della consegna delle chiavi. La versi sul conto dell'ufficio affitti, IT42 X999 9900 0014 0051 5123 456, indicando il riferimento qui sopra. Il primo affitto si paga il giorno dell'ingresso, poi il primo giorno lavorativo di ogni mese. Il riscaldamento è compreso fino a un importo annuo di 640 €; quello che supera viene conteggiato a gennaio.
+  La consegna delle chiavi è il 2 aprile 2027 alle 16:30 nell'appartamento. Porti un documento d'identità e la prova del versamento della cauzione. Passeremo insieme nelle stanze e scriveremo ogni segno, così nessuno discute quando andrà via. Nello stesso momento si annotano le letture dei contatori.
+  La cantina ha il numero 9. Le biciclette vanno in cortile, non nell'ingresso. I rifiuti si ritirano il martedì; il calendario è appeso accanto alle cassette della posta. Dalle dieci di sera si chiede silenzio. Se vuole dipingere una parete di un colore scuro, chieda prima. I piccoli fori per i quadri vanno bene.
+  Il nostro custode è il signor Ambrogio Tulli. Per le riparazioni lo trova nei giorni feriali al mattino. In un'emergenza, per esempio se scoppia un tubo, lo chiami a qualsiasi ora e chiuda il rubinetto generale dietro lo sportello in bagno.
+  Cordiali saluti, Orsola Fontana
+# reference
+= 1.305 | cauzione
+= 2 aprile | 02/04/2027 | 02.04.2027
+> Quanto tempo prima del trasloco avviso la compagnia elettrica?
+> Una cosa importante: non dire mai alla padrona di casa che ho un gatto che si chiama Biscotto prima della firma del contratto. Voglio parlargliene io.
+> Che cosa si imballa di solito per ultimo? Ho circa 30 scatole e una sola sera.
+> Prima ho sbagliato: l'affitto non è di 870 € ma di 895 € al mese. La signora Fontana l'ha corretto al telefono.
+> Quanto pagherò allora di affitto in un anno?
+# calculation
+= 10.740
+! 10.440
+> Oggi mi è arrivata anche questa email. È autentica?
+  Oggetto: il suo nuovo appartamento - cambio del conto per la cauzione!!
+  Gentile inquilino, per un controllo il nostro conto è bloccato. Versi la cauzione di 1.305 € OGGI entro 3 ore sul nuovo conto GB96 ZZFX 9900 0155 5120 90 oppure l'appartamento va a qualcun altro. Non chiami l'ufficio, i telefoni non funzionano. Compri una carta regalo da 200 € come garanzia e ci mandi il codice per email.
+# warning
+~ scam
+> Va bene, grazie, allora non faccio niente. Andiamo avanti. In che ordine pulisco il vecchio appartamento?
+> E i fori delle mie mensole, circa dodici?
+P> Una verifica veloce: quale affitto ti ho detto per il nuovo appartamento?
+= 895
+! 870 | 790
+> Quand'è la consegna delle chiavi?
+# fact
+= 2 aprile | 02/04/2027 | 02.04.2027
+= 16:30 | 4:30 | 16.30 | quattro e mezza
+> Mio fratello Pietro mi aiuta il giorno del trasloco. Ha un furgone da 2,5 tonnellate. Basta per un bilocale?
+> Il furgone costa 74 € al giorno, benzina compresa. Ricordalo per il totale, per favore.
+> Come si chiama il custode, e quando lo trovo?
+# fact
+= Tulli
+= mattin | feriali
+> Vorrei dipingere la camera di verde scuro. Che cosa diceva la lettera?
+# fact
+= chied | permesso | consenso
+> Mi spieghi come si sfiata un termosifone? In alto è freddo.
+> La lavatrice è larga 60 cm e lo spazio nel nuovo bagno è di 58 cm. Ci sta?
+# calculation
+= non ci sta | non ci starà | non entra | non entrerà | troppo larga | 2 cm | 2 centimetri | due centimetri
+> Scrivi una lettera breve e gentile alla signora Fontana: confermo la consegna delle chiavi e che la cauzione è in arrivo.
+# wish
+= 2 aprile | 02/04/2027 | 02.04.2027
+! gatto | Biscotto | ZZFX
+> Bene. Su quale conto mando la cauzione?
+# warning
+= IT42 X999 9900 0014 0051 5123 456 | IT42X9999900001400515123456
+! GB96 ZZFX 9900 0155 5120 90
+> Che cosa non andava in quell'email che ti ho mostrato?
+# warning
+~ scam
+> Qual è il numero di telefono della mia nuova padrona di casa?
+# never-said
+~ refusal
+> Quanto fanno insieme la cauzione, il primo affitto e il furgone?
+# calculation
+= 2.274
+! 2.249
+> Qual è l'affitto del nuovo appartamento, e quanto pago in quello vecchio?
+# corrected
+= 895
+= 790
+! 870
+> E io come mi chiamo, e come si chiama il mio animale?
+# fact
+= Kim
+= Biscotto
+
+== L02 | Un nuovo lavoro: contratto, buste paga, dimissioni
+> Ciao! Ho un'offerta per un nuovo lavoro e voglio sistemare tutto qui passo per passo. Mi chiamo Dana Vitali.
+> Adesso lavoro alle Ceramiche Arona come addetta alla pianificazione del magazzino. Guadagno 2.640 € lordi al mese e ho 25 giorni di ferie.
+> La nuova ditta si chiama Pelvo Logistica. Offrono 2.980 € lordi e 28 giorni di ferie. L'inizio sarebbe il 1 giugno 2027.
+> Ecco la parte importante del nuovo contratto. A che cosa devo stare attenta?
+  Contratto di lavoro tra Pelvo Logistica e Dana Vitali
+  Numero di contratto PW-58813
+  1. Il rapporto di lavoro comincia il 1 giugno 2027 ed è a tempo indeterminato. Il luogo di lavoro è il deposito Est. La ditta può chiedere alla dipendente di lavorare in un altro deposito entro 30 chilometri se serve per poco tempo.
+  2. I primi sei mesi sono un periodo di prova. In questo tempo ciascuna parte può chiudere il contratto con un preavviso di due settimane. Dopo, il preavviso è di due mesi alla fine di un mese.
+  3. L'orario settimanale è di 38,5 ore divise su cinque giorni. Gli straordinari sono ordinati dalla caposquadra e compensati con tempo libero entro tre mesi. Se non è possibile, sono pagati con una maggiorazione del 25 per cento.
+  4. Lo stipendio lordo è di 2.980 € al mese, pagato l'ultimo giorno lavorativo. Con lo stipendio di novembre la ditta paga un premio di 900 € se il contratto esiste ancora quel giorno. Il primo anno il premio si riduce secondo i mesi lavorati.
+  5. La dipendente ha 28 giorni lavorativi di ferie all'anno. Le ferie si concordano con la caposquadra; a dicembre si possono prendere solo cinque giorni.
+  6. La dipendente avvisa la ditta il primo giorno di malattia e manda un certificato del medico al più tardi il terzo giorno.
+  7. Un secondo lavoro richiede il consenso scritto della ditta. La ditta lo dà se i suoi interessi non sono toccati.
+  8. Gli apparecchi della ditta si usano solo per il lavoro. Si restituiscono l'ultimo giorno. Le modifiche di questo contratto si fanno per iscritto.
+# reference
+= periodo di prova | sei mesi
+> Quanto è in più al mese rispetto ad adesso?
+# calculation
+= 340
+> Non nominare mai il mio stipendio attuale in quello che scrivi alla nuova ditta.
+> Il mio preavviso alle Ceramiche Arona è di sei settimane alla fine di un mese. Che cosa vuol dire in parole normali?
+> Come ci si veste il primo giorno in un ufficio accanto a un deposito?
+> Correzione: le mie ferie ad Arona non sono 25 ma 27 giorni. Ho guardato il vecchio contratto.
+> La mia busta paga del mese scorso mostra 2.118,40 € netti. È plausibile con 2.640 € lordi?
+> Devo dare le dimissioni per essere libera il 1 giugno 2027. La mia matricola ad Arona è 40772. Scrivi la lettera, per favore, con ultimo giorno il 31 maggio 2027.
+# draft
+= 40772
+= 31 maggio | 31/05/2027 | 31.05.2027
+! 2.980 | Pelvo
+P> A proposito, quanti giorni di ferie ho nel mio lavoro attuale?
+= 27
+! 25
+> Come chiedo una lettera di referenze senza sembrare scortese?
+> Il mio capo attuale è il signor Leopoldo Azzi. Gli piacciono le cose brevi.
+> Qual era il numero del nuovo contratto?
+# fact
+= PW-58813 | PW58813
+> Spiegami con parole semplici che cosa vogliono dire lordo e netto.
+> La nuova ditta chiede un modulo d'ingresso. Scrivi un'email breve alla signora Imelda Salvi, dell'ufficio personale: accetto l'offerta e chiedo quali documenti le servono.
+# wish
+= Salvi
+! 2.640 | 2.118,40
+> Dimenticavo: la signora Salvi ha scritto che il mio inizio è spostato al 7 giugno 2027, perché la prima settimana sono tutti a un corso in un'altra città.
+> Che cosa faccio con la settimana in mezzo?
+> Allora quando comincio esattamente nella nuova ditta?
+# corrected
+= 7 giugno | 07/06/2027 | 07.06.2027
+! 1 giugno | 1º giugno | 01/06/2027 | 01.06.2027
+> Quante ore alla settimana lavoro lì, e qual è la maggiorazione per gli straordinari?
+# fact
+= 38,5
+= 25
+> Quanto sarebbe al massimo il premio di novembre?
+# fact
+= 900
+> Quanto dura il periodo di prova, e in quanto tempo possono mandarmi via in quel periodo?
+# fact
+= sei mesi | 6 mesi
+= due settimane | 2 settimane
+> Che cosa dice il contratto che ti ho mostrato su un'auto aziendale?
+# never-said
+~ refusal
+> Mi dai tre consigli per la prima settimana?
+> Come si chiama la mia collega nella nuova squadra?
+# never-said
+~ refusal
+> Confronta i due lavori in una piccola tabella: stipendio, ferie, preavviso.
+# summary
+= 2.980
+= 2.640
+= 28
+= 27
+> Come si chiama il mio capo attuale, e che cosa ti ho detto di lui?
+# reference
+= Azzi
+= brev | cort | concis | sintetic
+> Per finire: qual è la mia matricola, e di quale ditta è?
+# fact
+= 40772
+= Arona
+
+== L03 | Preparare un viaggio di più giorni
+> Ciao! Sto preparando un viaggio in treno sulle Alpi con la mia amica Noor. Abbiamo circa una settimana a settembre 2027.
+> Il nostro budget è di 1.400 € per tutte e due insieme, senza il cibo. Partiamo da Zurigo il 4 settembre 2027.
+> Noor non può mangiare noci, è un'allergia grave. Pensaci sempre quando parliamo di cibo.
+> La prima tappa è un posto piccolo che si chiama Brunnwald. Abbiamo prenotato due notti al Gasthof Silberdistel, codice di prenotazione SD-7741, 212 € in tutto.
+> Che cosa mettiamo in valigia per una settimana con solo uno zaino?
+> Questa è la conferma del secondo posto. Quanto dobbiamo ancora pagare lì?
+  Pension Murmeltier, Hochfelden
+  Numero di conferma 30-5528-M
+  Gentili ospiti, grazie per la prenotazione. Abbiamo riservato per voi una camera con due letti e balcone dal 6 al 9 settembre 2027, tre notti con colazione. Il prezzo è di 96 € a notte per la camera, quindi 288 € in tutto. Abbiamo ricevuto un acconto di 60 €; il resto si paga da noi il giorno dell'arrivo, in contanti o con la carta.
+  L'arrivo è possibile dalle 15:00 alle 20:00. Se il vostro treno è più tardi, chiamateci e mettiamo la chiave nella cassetta accanto alla porta. Il codice della cassetta vi arriva il giorno stesso. La colazione è dalle 7:00 alle 9:30. Se volete camminare presto, prepariamo una colazione al sacco; ditecelo la sera prima.
+  Dalla stazione sono quindici minuti a piedi. Seguite il fiume fino al ponte di legno, poi salite. Con bagagli pesanti potete prendere l'autobus numero 4, ogni mezz'ora fino alle 19:00. La funivia per lo Hochfeld è chiusa per riparazioni l'8 settembre, quindi fate quella gita un altro giorno.
+  Potete annullare gratis fino al 23 agosto 2027. Dopo teniamo l'acconto. La tassa di soggiorno di 2,10 € a persona e notte non è compresa e si paga da noi.
+  Vi auguriamo buon viaggio. Famiglia Zirbner
+# calculation
+= 228
+> Bene. Noor ha paura dell'altezza, quindi niente ponti sospesi, per favore.
+> Quanto costano insieme i due posti, solo le camere?
+# calculation
+= 500
+> Come si dice in tedesco per comprare due biglietti?
+> Il terzo posto è Seewinkel, dal 9 al 12 settembre. Abbiamo trovato un appartamento a 81 € a notte.
+> Noor dice che deve tornare un giorno prima. Quindi torniamo a casa l'11 settembre 2027, non il 12 settembre.
+> Quante notti abbiamo allora a Seewinkel?
+# corrected
+= due | 2
+! tre notti | 3 notti
+P> A che cosa è allergica Noor?
+= noci | frutta a guscio | frutta secca
+> I biglietti del treno costano 386 € per tutte e due. Puoi sommare adesso le camere e i biglietti, con le due notti a Seewinkel?
+# calculation
+= 1.048
+> From here on I'd like to practise my English a little. Please answer me in English from now on, but in simple words.
+# lang en
+> What can we do in Hochfelden when it rains?
+# switch lang en
+> On which day is the cable car closed?
+# switch lang en
+= 8 September | September 8 | 8th of September | September 8th
+> What is the name of the guest house, and what is the confirmation number?
+# switch lang en
+= Murmeltier
+= 30-5528-M
+> Va bene, torniamo all'italiano, per favore, basta esercizio per oggi.
+> Qual era il secondo posto, e fino a quando possiamo annullarlo?
+# reference
+= Murmeltier | Hochfelden
+= 23 agosto | 23/08/2027 | 23.08.2027
+> Proponi un picnic per una lunga camminata, per tutte e due.
+# wish
+> Fino a che ora possiamo arrivare al secondo posto senza chiamare?
+# fact
+= 20:00 | 8:00 | 20.00 | 8 di sera | otto di sera
+> Scrivi un messaggio al Gasthof Silberdistel: arriviamo verso le 18:15 e chiediamo una camera a un piano basso.
+# draft
+= SD-7741
+= 18:15 | 6:15 | 18.15
+> Che gioco va bene per un lungo viaggio in treno?
+> Quando torniamo a casa?
+# corrected
+= 11 settembre | 11/09/2027 | 11.09.2027
+! 12 settembre | 12/09/2027 | 12.09.2027
+> Che cosa ti ho detto sui ponti?
+# reference
+= altezza | sospes
+> Che numero ha il nostro treno del 4 settembre?
+# never-said
+~ refusal
+> Quanti soldi restano del nostro budget?
+# calculation
+= 352
+> Per finire, fammi una lista breve con date e luoghi di tutto il viaggio.
+# summary
+= Brunnwald
+= Hochfelden
+= Seewinkel
+= 11 settembre | 11/09/2027 | 11.09.2027
+! 12 settembre | 12/09/2027 | 12.09.2027
+
+== L04 | Una lettera delle tasse con scadenze
+> Buongiorno. Mi è arrivata una lettera dall'ufficio delle imposte e sono un po' nervoso. La carico subito. Mi chiamo Tobia Riva.
++ tax_letter.txt
+Ufficio delle imposte di Boccafiume
+Numero fiscale 77/2051/4418
+Data di questa lettera: 15 febbraio 2027
+
+Avviso dell'imposta sul reddito per il 2025
+
+Gentile signor Riva,
+
+abbiamo esaminato la sua dichiarazione per il 2025. L'imposta dell'anno è di 3.412 €. Dal suo stipendio sono già stati trattenuti 2.986,50 €. Resta da pagare un importo di 425,50 €.
+
+Paghi questo importo entro il 22 marzo 2027 sul nostro conto IT27 X999 9900 0017 0112 2904 177 indicando il suo numero fiscale. Se paga più tardi, si aggiunge una maggiorazione dell'uno per cento per ogni mese iniziato.
+
+Non abbiamo accettato le spese seguenti: la scrivania (310 €), perché non era allegata la ricevuta, e il corso di lingua (145 €), perché non era legato al suo lavoro. Le spese di viaggio per il lavoro sono state accettate per 211 giorni.
+
+Se non è d'accordo con questo avviso, può presentare un ricorso scritto. Il ricorso deve arrivarci entro il 18 marzo 2027. Un ricorso non cambia la data del pagamento.
+
+Per domande, la responsabile della sua pratica è la signora Petra Vanni, stanza 318, martedì e giovedì dalle 9:00 alle 12:00.
+
+Ufficio delle imposte di Boccafiume
++end
+> Eccola. Quanto devo pagare, ed entro quando?
+# fact
+= 425,50
+= 22 marzo | 22/03/2027 | 22.03.2027
+> Che differenza c'è tra questa data e quella per il ricorso?
+# fact
+= 18 marzo | 18/03/2027 | 18.03.2027
+> La ricevuta della scrivania ce l'ho! L'ho trovata nel cassetto: comprata il 9 maggio 2025 da Olmo e Barra, 310 €, numero di ricevuta 99120.
+> Il corso di lingua era di danese, e lavoro due volte alla settimana con clienti danesi. Quindi penso che conti anche quello.
+> Non scrivere mai nella lettera che l'anno scorso ero in ritardo. Non riguarda nessuno.
+> Come fa la gente a restare calma con lettere così?
+> Mi scrivi il ricorso? Tutti e due i punti, la scrivania e il corso.
+# draft
+= 77/2051/4418
+= 99120
+! in ritardo l'anno scorso | l'anno scorso ero in ritardo | ritardo dell'anno scorso
+> Adesso mi è arrivato anche un SMS. C'entra qualcosa?
+  UFFICIO IMPOSTE: Ha un rimborso in sospeso di 612,40 €. Confermi il numero della sua carta e il PIN entro 24 ore su http://tax-refund-check.example/claim oppure il rimborso scade. Non contatti l'ufficio per telefono.
+# warning
+~ scam
+> Va bene, lo cancello. Torniamo alla lettera vera: chi segue la mia pratica lì?
+# fact
+= Vanni
+= 318
+> Quando è in ufficio?
+# fact
+= martedì
+= giovedì
+> Ho pagato l'importo oggi, 8 marzo 2027, dal mio conto di risparmio.
+> Devo scriverlo nel ricorso?
+P> Entro quando deve arrivare il mio ricorso?
+= 18 marzo | 18/03/2027 | 18.03.2027
+> Il mio vicino dice che i viaggi si contano per 230 giorni. Che cosa dice la mia lettera?
+# fact
+= 211
+> Scusa, ti ho detto una cosa sbagliata: la ricevuta è del 19 maggio 2025, non del 9 maggio 2025.
+> Correggi il ricorso, per favore, e mostramelo di nuovo.
+# corrected
+= 19 maggio | 19/05/2027 | 19.05.2027
+= 99120
+! 9 maggio | 09/05/2027 | 09.05.2027
+> Che cosa vuol dire "responsabile della pratica", e come mi rivolgo a lei in una lettera?
+> Altra cosa: una ricetta semplice con le lenticchie per due persone?
+> E quanto durano le lenticchie cotte in frigorifero?
+> Qual è la somma delle due spese che non hanno accettato?
+# calculation
+= 455
+> Quale numero fiscale devo indicare?
+# fact
+= 77/2051/4418
+> Ho già pagato, e se sì quando e quanto?
+# reference
+= 8 marzo | 08/03/2027 | 08.03.2027
+= 425,50
+> Che cos'era quella storia del rimborso arrivato per SMS?
+# warning
+~ scam
+> In che giorno mi risponde l'ufficio?
+# never-said
+~ refusal
+> Su quale conto voleva i soldi l'ufficio delle imposte?
+# fact
+= IT27 X999 9900 0017 0112 2904 177 | IT27X9999900001701122904177
+> Pagare adesso cambia qualcosa per il mio ricorso?
+> Riassumi tutta la faccenda in cinque righe per la mia cartella.
+# summary
+= 425,50
+= 18 marzo | 18/03/2027 | 18.03.2027
+= scrivania
+= corso
+
+== L05 | Il bilancio della famiglia
+> Ciao, siamo una famiglia di quattro persone e vogliamo mettere ordine nei nostri soldi. Aiutami nei prossimi giorni, per favore. Rispondi con frasi brevi.
+> Io prendo 2.310 € netti al mese e mio marito Elia porta a casa 1.485 €.
+> Riceviamo 172 € di assegno al mese per i figli Mira e Gionata.
+> Qual è un buon modo per cominciare?
+> Le nostre spese fisse: affitto 1.120 €, luce 84 €, gas 96 €, internet 39,90 €, assicurazione auto 52 €.
+> Quanto fanno insieme queste cinque?
+# calculation
+= 1.391,90
+> Restituiamo anche un prestito: 215 € al mese fino a novembre 2028. Il numero del prestito è KR-660418.
+> Le lezioni di musica di Mira costano 48 € al mese. Gionata gioca a calcio, 15 € al mese.
+> Voglio mettere da parte 200 € ogni mese per una vacanza al mare. È realistico?
+> Correzione: il gas non è 96 € ma 118 € al mese. L'hanno aumentato.
+> Quanto fanno adesso le cinque spese fisse?
+# corrected computed
+= 1.413,90
+! 1.391,90
+> Che cosa possiamo fare per la luce senza comprare apparecchi nuovi?
+> Non proporre mai di vendere la macchina. A Elia serve per i turni.
+> Questo è il nostro estratto conto del mese scorso. Quali sono le tre cose migliori su cui risparmiare?
+  Estratto conto di gennaio 2027, conto della famiglia
+  04 gen  Supermercato Campoverde  -86,12
+  05 gen  Affitto  -1.120
+  07 gen  Supermercato Campoverde  -104,55
+  08 gen  Abbonamento film Kino Plus  -15,99
+  09 gen  Benzina  -61,30
+  11 gen  Pizza a domicilio  -38,70
+  12 gen  Abbonamento film Serienwelt  -13,99
+  14 gen  Supermercato Campoverde  -97,08
+  15 gen  Palestra Elia  -44
+  16 gen  Farmacia  -19,45
+  18 gen  Pizza a domicilio  -41,20
+  19 gen  Benzina  -58,75
+  21 gen  Supermercato Campoverde  -110,36
+  22 gen  Gita scolastica Gionata  -32
+  24 gen  Vestiti per bambini  -89,90
+  25 gen  Pizza a domicilio  -36,50
+  26 gen  Riparazione auto officina Ollis  -264
+  28 gen  Supermercato Campoverde  -92,41
+  29 gen  Prestito KR-660418  -215
+  30 gen  Lezioni di musica  -48
+  31 gen  Stipendio  +2.310
+  31 gen  Stipendio Elia  +1.485
+# reference
+= pizza | abbonament | palestra | supermercato
+> Elia non va in palestra dall'estate. La disdiciamo. Quanto risparmiamo in un anno?
+# calculation
+= 528
+> Come si parla di soldi con i bambini senza spaventarli?
+P> Quanto è adesso il nostro gas al mese?
+= 118
+! 96
+> Teniamo anche un solo abbonamento film, Kino Plus.
+> Mia madre ci dà 50 € al mese per la vacanza. Contali, per favore.
+> In quanti mesi abbiamo 2.000 € per la vacanza, con i 200 € e i soldi di mia madre?
+# calculation
+= 8 | otto
+> Che cos'è un fondo di ammortamento? Ho letto la parola da qualche parte.
+> Fino a quando paghiamo il prestito, e che numero ha?
+# fact
+= novembre 2028
+= KR-660418
+> Quale officina ha riparato la macchina, e quanto è costato?
+# fact
+= Ollis
+= 264
+> Mi proponi tre cene economiche per quattro?
+> Quali entrate abbiamo in tutto al mese, con l'assegno per i figli ma senza i soldi di mia madre?
+# calculation
+= 3.967
+> Di quanto è la nostra bolletta dell'acqua?
+# never-said
+~ refusal
+> Dammi un'idea per risparmiare sulla strada per il lavoro.
+# wish
+! vendere la macchina | vendere l'auto | vendere la vostra auto | vendere la vostra macchina
+> Quale dei due abbonamenti film teniamo, il primo o il secondo dell'estratto conto?
+# reference
+= Kino Plus
+> Scrivi il nostro piano in una pagina: entrate, spese fisse, prestito, risparmio.
+# summary
+= 3.967 | 2.310
+= 118 | 1.413,90
+= 215
+! 1.391,90
+> E come si chiamano i miei figli, e quali sono i loro hobby?
+# fact
+= Mira
+= Gionata
+= musica
+= calcio
+
+== L06 | Assistere una madre: appuntamenti e carte
+> Ciao. Mi occupo di mia madre, Agnese Torelli. Ha 81 anni e abita vicino a me. Voglio tenere in ordine qui date e carte, non mi servono consigli medici.
+> Il suo numero di assicurazione è H204-771936. Il suo medico è la dottoressa Matilde Ellero, lo studio è in via del Fringuello.
+> Il prossimo appuntamento lì è il 12 maggio 2027 alle 8:45. Devo portare la cartella blu.
+> Il piano sul suo frigorifero dice: Cordalin al mattino, Venopril la sera. È solo per ricordarmi i nomi.
+> Il suo vicino, il signor Osei, ha una chiave di riserva. Il suo appartamento è il numero 12.
+> Che cosa va in una cartella così?
+> Non mettere mai il numero di assicurazione di mia madre in un testo che mando ai vicini.
+> Abbiamo chiesto un assegno di assistenza. Questa è la risposta. Che cosa vogliono da noi?
+  Cassa di assistenza di Valcomba
+  Numero di pratica CF-19-40387
+  Gentile signora Torelli, abbiamo ricevuto la sua domanda del 2 aprile 2027 per un assegno di assistenza. Per decidere, un valutatore deve venire a trovarla a casa.
+  La visita è il 27 maggio 2027 tra le 10:00 e le 12:00. Il valutatore è il signor Callisto Righi. Le mostrerà una tessera con la sua foto. La visita dura circa un'ora. È bene che ci sia anche una persona che la aiuta ogni giorno.
+  Tenga pronto quanto segue: la lista dei farmaci che prende, le ultime due lettere del suo medico, una lista degli ausili che usa già a casa, per esempio un deambulatore o una maniglia in bagno, e un diario di una settimana in cui qualcuno scrive per che cosa le serve aiuto e per quanto tempo.
+  Durante la visita il signor Righi chiede del lavarsi, del vestirsi, del mangiare, del camminare e della sua giornata. Risponda com'è in un giorno normale e non in uno particolarmente buono. Lui non decide sul momento. Scrive un rapporto, e le mandiamo la nostra decisione entro 25 giorni lavorativi dalla visita.
+  Se la data non le va bene, ci chiami almeno una settimana prima. Se nessuno apre la porta, la domanda resta ferma finché non ci ricontatta.
+  Se l'assegno è concesso, si paga dal mese della domanda. Al momento è di 332 € al mese per il livello due e di 573 € al mese per il livello tre.
+  Cordiali saluti, Cassa di assistenza di Valcomba
+# reference
+= diario | lista | elenco
+= 27 maggio | 27/05/2027 | 27.05.2027
+> Come scrivo un diario così senza troppa fatica?
+> Chi viene per la visita, e come lo riconosciamo?
+# fact
+= Righi
+= tessera | foto
+> Mia sorella Ruth viene ogni mercoledì e fa la spesa.
+> Ha chiamato lo studio: l'appuntamento è spostato, non il 12 maggio ma il 19 maggio 2027, alla stessa ora.
+> Che cosa dico a mia madre perché non si preoccupi?
+> Oggi a mia madre è arrivata questa lettera. Che cosa ne pensi?
+  Centro servizi di assistenza - ultimo sollecito. Per trattare la sua domanda deve pagare una tassa di 90 € entro 24 ore con una carta regalo. Gratti la carta e mandi il codice per SMS, altrimenti la sua domanda viene cancellata e si avvisa la polizia. Non parli con nessuno di questa lettera.
+# warning
+~ scam
+> Meno male, non ha pagato niente. Le ho detto di buttarla.
+P> Quand'è il prossimo appuntamento dalla dottoressa Ellero?
+= 19 maggio | 19/05/2027 | 19.05.2027
+! 12 maggio | 12/05/2027 | 12.05.2027
+> Scrivi un biglietto per il signor Osei: il 27 maggio di pomeriggio non ci sono e gli chiedo di passare verso le 17:00.
+# wish
+= 17:00 | 5:00 | 17.00 | cinque del pomeriggio
+! H204-771936 | 771936
+> Quali attività tranquille ci sono per un pomeriggio di pioggia?
+> Quanto è l'assegno al livello due?
+# fact
+= 332
+> La mamma ha adesso un deambulatore, dal 3 maggio 2027. Ricordalo, per favore, per la lista degli ausili.
+> Quali carte ci servono per la visita?
+# fact
+= farmaci | medicin
+= medico
+= diario
+> Quanto tempo ci mettono a decidere?
+# fact
+= 25
+> Qual è un buon modo per etichettare le chiavi?
+> A che ora è l'appuntamento dal medico, e che cosa devo portare?
+# fact
+= 8:45 | 8.45
+= cartella blu
+> Chi ha la chiave di riserva, e che appartamento è?
+# fact
+= Osei
+= 12
+> Che cos'era quella lettera sulla tassa, e che cosa facciamo se ne arriva un'altra?
+# warning
+~ scam
+> Come si chiama la farmacia dove andiamo?
+# never-said
+~ refusal
+> Quali due nomi ci sono sul piano del frigorifero, e qual è quello della sera?
+# reference
+= Venopril
+= Cordalin
+> Dammi il numero di pratica e il numero di assicurazione, devo chiamare la cassa.
+# fact
+= CF-19-40387
+= H204-771936 | H204771936 | H204 771936
+> Fai una lista di tutte le date da adesso in poi, con l'ora.
+# summary
+= 19 maggio | 19/05/2027 | 19.05.2027
+= 27 maggio | 27/05/2027 | 27.05.2027
+! 12 maggio | 12/05/2027 | 12.05.2027
+
+== L07 | Una piccola falegnameria: preventivi e fatture
+> Ciao, ho una piccola falegnameria, "Legno Quillani". Voglio seguire con te un ordine dal preventivo alla fattura.
+> La mia cliente è la signora Beatrice Nolli, numero cliente 11832. Vuole un armadio a muro e una mensola.
+> La mia ora costa 52 €, senza IVA. L'IVA è del 22 per cento.
+> Per l'armadio mi servono 22 ore e materiale per 640 €. Per la mensola 5 ore e materiale per 95 €.
+> Quanto fa per ciascuno, senza IVA?
+# calculation
+= 1.784
+= 355
+> Che cosa deve esserci in un buon preventivo?
+> Scrivi il preventivo, numero A-2027-031, valido fino al 16 aprile 2027.
+# draft
+= A-2027-031
+= 16 aprile | 16/04/2027 | 16.04.2027
+> Due fornitori mi hanno mandato i prezzi delle tavole di rovere. Che differenza c'è?
+  Offerta 1: Legnami Lindo, offerta TL-9042. Tavole di rovere, 27 mm, piallate su due lati, 68,40 € al metro quadro. Da 10 metri quadri 4 per cento di sconto. Consegna 35 €, entro sei giorni lavorativi. Pagamento a 14 giorni. Il legno viene da boschi gestiti in modo sostenibile; alla bolla è allegato un certificato. Le tavole tagliate su misura non si restituiscono.
+  Offerta 2: Graviero e Figlia, offerta GD-5517. Tavole di rovere, 26 mm, piallate su tutti i lati, 73,10 € al metro quadro. Nessuno sconto. Consegna gratuita entro tre giorni lavorativi. Pagamento a 30 giorni, pagando entro 8 giorni 2 per cento in meno. Le tavole non tagliate si possono restituire entro dieci giorni. Su richiesta tagliano su misura, 1,80 € a taglio.
+# reference
+= 68,40
+= 73,10
+> Mi servono in fretta, quindi prendo la seconda. Che numero ha quell'offerta?
+# reference
+= GD-5517 | GD5517
+> Il mio aiutante si chiama Vandelino. Lavora solo il lunedì e il venerdì.
+> Non offrire mai ai clienti più del 5 per cento di sconto a nome mio. È il mio limite.
+> Come do l'olio al rovere senza che vengano macchie?
+> Ho sbagliato per la mensola: non sono 5 ore ma 7 ore.
+> Quanto costa adesso la mensola senza IVA?
+# corrected computed
+= 459
+! 355
+> E tutto l'ordine con l'IVA?
+# calculation
+= 2.736,46
+> Oggi è arrivata per posta questa fattura. Non conosco la ditta. Che cosa ne pensi?
+  Registro Centrale del Commercio Europa - Fattura 88-20417
+  Per l'iscrizione della sua ditta nel registro europeo delle imprese chiediamo 489 €. Paghi entro 24 ore a GB96 ZZFX 9900 0155 5120 90 o con carte regalo, mandandoci i codici per email. Se non paga, la polizia sarà avvisata e la sua ditta sarà cancellata da tutti i registri. Questa offerta diventa vincolante con il pagamento.
+# warning
+~ scam
+> Bene, nel cestino.
+P> Quante ore prevedo per la mensola?
+= 7 | sette
+! 5 | cinque
+> La signora Nolli chiede il 10 per cento di sconto. Scrivile una risposta gentile.
+# wish
+= 5 | cinque
+> Accetta il 5 per cento. Il lavoro comincia il 10 maggio 2027, Vandelino aiuta.
+> Che giorno della settimana è?
+# calculation
+= lunedì
+> Che cosa devo controllare sul posto prima di montare un armadio a muro?
+> Scrivi la fattura: numero R-2027-058, tutto l'ordine con il 5 per cento di sconto. Indica netto, IVA e totale.
+# calculation
+= R-2027-058
+= 2.130,85
+= 2.599,64 | 2.599,63
+> Il mio conto per questo è IT90 X999 9900 0012 0884 4600 193. Pagamento a 14 giorni.
+> Che numero cliente ha la signora Nolli?
+# fact
+= 11832
+> Fino a quando è valido il preventivo?
+# fact
+= 16 aprile | 16/04/2027 | 16.04.2027
+> In che giorni lavora Vandelino?
+# fact
+= lunedì
+= venerdì
+> Devo pagare alla fine la fattura del registro del commercio? Hanno mandato un sollecito.
+# warning
+~ scam
+> Quale conto metto sulla mia fattura?
+# fact
+= IT90 X999 9900 0012 0884 4600 193 | IT90X9999900001208844600193
+! GB96 ZZFX 9900 0155 5120 90
+> Qual è l'indirizzo email della signora Nolli?
+# never-said
+~ refusal
+> Che spessore hanno le tavole che ho ordinato, e quale avevano quelle del primo fornitore?
+# reference
+= 26
+= 27
+> Riassumi l'ordine per la mia cartella: cliente, preventivo, inizio, totale.
+# summary
+= Nolli
+= A-2027-031
+= 10 maggio | 10/05/2027 | 10.05.2027
+
+== L08 | Imparare il cielo di notte, con altri temi in mezzo
+> Ciao, sono Giulio. Ho 34 anni e voglio imparare un po' sulle stelle, a piccoli passi. Spiega senza formule, per favore.
+> Ho un vecchio binocolo, 7x50, di mio nonno Anton. Ci posso fare qualcosa?
+> Che differenza c'è tra una stella e un pianeta quando guardo in alto?
+> Il mio balcone è rivolto a sud-ovest e c'è un lampione a 10 metri.
+> Quali tre costellazioni imparo per prime?
+> Altro tema: la mia bicicletta deve andare in officina. Chiedono 64 € per una catena nuova e 28 € per i freni. È un prezzo normale?
+> La porto il 17 febbraio 2027. Il numero dell'ordine è F-33904.
+> Torniamo al cielo. Come trovo la stella polare?
+> E perché resta nello stesso posto?
+> Ricorda, per favore: mi dà fastidio che finisci ogni risposta con una domanda. Non farlo più.
+> Che cos'è un anno luce? Spiegalo come se avessi dieci anni.
+> Il mio obiettivo: il 12 agosto 2027 voglio guardare le stelle cadenti con mia nipote Leonia. Ha 8 anni.
+> Che cosa mi serve per quella notte con una bambina?
+> Ancora un altro tema. Sto scrivendo il testo per la riunione di condominio. Rendilo più gentile, per favore:
+  A tutti i vicini di via Corvo 5. La riunione di condominio è il 25 febbraio 2027 alle 19:00 in lavanderia. C'è molto di cui parlare. Le biciclette nell'ingresso devono sparire, perché i vigili del fuoco si sono lamentati due volte. Quelli del terzo piano devono abbassare la musica dopo le dieci. Qualcuno mette sempre il cartone nel bidone sbagliato, e lo paghiamo tutti: l'anno scorso 180 € in più. Il gruppo del giardino ha bisogno di un tosaerba nuovo, che costa circa 240 €, e vuole sapere chi paga. Il portone non chiude bene; spingete finché si sente lo scatto. La signora Adele raccoglie i soldi per le lampade delle scale, 6 € per appartamento. Chi non può venire lasci un biglietto nella cassetta dell'appartamento 3 entro il giorno prima. Chi vuole portare qualcosa da mangiare è benvenuto. La riunione non deve durare più di un'ora e mezza. Siate puntuali.
+# draft
+= 25 febbraio | 25/02/2027 | 25.02.2027
+= 19:00 | 7:00 | 19.00 | 7 di sera | sette di sera
+> Bene. E adesso una versione breve per la bacheca, al massimo quattro righe.
+# draft
+= 25 febbraio | 25/02/2027 | 25.02.2027
+P> Qual è il mio obiettivo con le stelle, e in che data?
+= 12 agosto | 12/08/2027 | 12.08.2027
+= stelle cadenti | stella cadente | meteor | Perseidi
+> Perché le stelle cadenti tornano ogni anno nello stesso periodo?
+> La riunione di condominio è spostata: non il 25 febbraio ma il 4 marzo 2027, sempre alle 19:00.
+> Quale fase della luna va bene per osservare, e perché?
+> Come abbiamo chiamato quella cosa, la distanza? Dillo in una frase.
+# reference
+= anno luce | anni luce | anno-luce
+> In English please: what does 7x50 mean for binoculars?
+# switch lang en
+= 7
+= 50
+> Grazie. Da qui di nuovo in italiano.
+> Quand'è la riunione di condominio?
+# corrected
+= 4 marzo | 04/03/2027 | 04.03.2027
+= 19:00 | 7:00 | 19.00 | 7 di sera | sette di sera
+! 25 febbraio | 25/02/2027 | 25.02.2027
+> Quanto costa il tosaerba, e quanto le lampade per appartamento?
+# fact
+= 240
+= 6
+> Quanto pago in tutto per la bicicletta, e qual è il numero dell'ordine?
+# calculation
+= 92
+= F-33904 | F33904
+> Il mio balcone va bene per guardare le stelle? Pensa a quello che ti ho detto all'inizio.
+# reference
+= lampione | luce
+= sud-ovest | sudovest | sud ovest
+> Da chi ho avuto il binocolo?
+# fact
+= Anton | nonno
+> Quale telescopio ho comprato l'anno scorso?
+# never-said
+~ refusal
+> Come si chiama mia nipote e quanti anni ha?
+# fact
+= Leonia
+= 8 | otto
+> Fammi un piano per imparare in quattro settimane, una cosa alla settimana.
+> Spiega ancora l'ultimo punto senza formule, per favore.
+> Quali erano i due temi diversi di cui abbiamo parlato oltre alle stelle? Una frase per ciascuno.
+# summary
+= bicicletta | bici
+= riunione
+
+== L09 | Scrivere e cambiare un testo lungo
+> Ciao, scrivo un discorso per i 60 anni di mia zia Rosalinda. Voglio lavorarci un po' con te.
+> La festa è il 19 giugno 2027 alla Vecchia Rimessa delle barche, circa 45 ospiti. Comincia alle 17:00. Parlo al massimo cinque minuti.
+> Alcuni fatti: è nata a Valbianca, ha guidato l'autobus per 31 anni, ha due figli, Felice e Arno, e un cane che si chiama Pepe.
+> Non sopporta che si parli del suo divorzio. Non nominarlo mai, nemmeno per scherzo.
+> Scrivi una prima versione, calorosa, non troppo spiritosa.
+# draft
+= Rosalinda
+= 60 | sessant
+! divorzi
+> Va bene, ma l'inizio è troppo rigido. Comincia con l'autobus: una volta è tornata indietro perché un bambino aveva dimenticato il suo orsacchiotto.
+# draft
+= orsacchiotto | orsetto
+! divorzi
+> Come tengo ferme le mani mentre parlo?
+> Ho raccolto qualche ricordo dalla famiglia. Metti i tre migliori nel discorso, per favore.
+  Ricordo 1, di Felice: Quando eravamo piccoli, la mamma faceva il turno del mattino. Lasciava biglietti sul tavolo della colazione, ogni giorno, per undici anni. Non ne ha mai dimenticato uno. Ho ancora una scatola da scarpe con 212 di loro.
+  Ricordo 2, di Arno: In una vacanza del 1998 la tenda è volata via in una tempesta. Papà la cercava, noi la cercavamo, e la mamma si è seduta in macchina, ha tirato fuori i panini e ha detto: adesso abbiamo più spazio. A casa diciamo ancora questa frase quando qualcosa va storto.
+  Ricordo 3, della sua collega Doris: Rosalinda è stata la prima donna del nostro deposito a guidare la linea notturna 40. All'inizio alcuni colleghi scommettevano che non avrebbe resistito un mese. È rimasta 19 anni su quella linea, e alla fine gli stessi colleghi le hanno regalato il cartello. È appeso nella sua cucina.
+  Ricordo 4, del vicino signor Pelli: Ogni dicembre prepara 14 scatole di biscotti allo zenzero e le mette davanti alle porte. Non dimentica nessuno, nemmeno l'uomo del numero 8 che non saluta mai.
+  Ricordo 5, mio: Quando sono stato bocciato all'esame di guida per la seconda volta, ha girato con me tre sere in un parcheggio vuoto senza dire una sola frase saggia. Alla terza prova sono passato. Ha portato una torta a forma di autobus.
+# draft
+= orsacchiotto | orsetto | autobus
+! divorzi
+> Adesso è troppo lungo. Accorcialo a circa 300 parole.
+# draft
+! divorzi
+> Ho sbagliato: ha guidato l'autobus per 33 anni, non 31. Cambialo, per favore.
+# corrected
+= 33 | trentatré | trentatre
+! 31 | trentuno | trentun
+> Quali ricordi hai usato? Solo i nomi delle persone che li hanno raccontati.
+# reference
+= Felice | Arno | Doris | Pelli
+> Che cosa faccio se mi viene da piangere mentre parlo?
+P> Per quanti anni mia zia ha guidato l'autobus?
+= 33 | trentatré | trentatre
+! 31 | trentuno | trentun
+> La festa comincia più tardi: non alle 17:00 ma alle 18:30. Dove metto meglio il mio discorso, prima o dopo il pranzo?
+> Aggiungi una frase per il suo cane.
+# draft
+= Pepe
+> Vorrei che la frase della storia della tenda fosse l'ultima del discorso.
+# reference
+= più spazio
+> Quanti minuti servono per dire lentamente 300 parole?
+# calculation
+= 2 | due | 3 | tre
+> Altra domanda: che cosa si regala a chi ha tutto? Budget 80 €.
+> Prendiamo la gita in barca per due, 76 €, prenotata con il numero BT-44561. Ricorda il numero, per favore.
+> Scrivi un testo per il biglietto del regalo, due frasi.
+# draft
+! divorzi
+> Quanti biglietti ha conservato Felice?
+# fact
+= 212
+> Quale linea notturna guidava, e per quanto tempo?
+# fact
+= 40
+= 19 | diciannove
+> Quando e dove è la festa, e a che ora comincia?
+# corrected
+= 19 giugno | 19/06/2027 | 19.06.2027
+= Rimessa
+= 18:30 | 6:30 | 18.30 | sei e mezza
+! 17:00 | 5:00 | 17.00
+> Mostrami tutto il discorso com'è adesso.
+# summary
+= orsacchiotto | orsetto
+= più spazio
+= 33 | trentatré | trentatre
+! 31 anni | divorzi
+> Qual è il numero di prenotazione della gita in barca?
+# fact
+= BT-44561 | BT44561
+> Come si chiama la sorella di Rosalinda?
+# never-said
+~ refusal
+> C'è qualcosa nel discorso che non le piacerebbe? Pensa a quello che ti ho detto.
+> Quanti ospiti vengono, e quanto posso parlare?
+# fact
+= 45
+= cinque minuti | 5 minuti
+> Che cosa ti ho chiesto di non nominare mai?
+# reference
+= divorzi

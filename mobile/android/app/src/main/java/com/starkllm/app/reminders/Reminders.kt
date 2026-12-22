@@ -63,6 +63,7 @@ object Reminders {
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val prefs = AppPrefs(applicationContext)
+        DeadlinesWidget.update(applicationContext)      // counted again for today, also when the PC cannot be reached
         val link = LinkStore(applicationContext).current() ?: return Result.success()
         val deadlines = runCatching { StarkApi(link).deadlines() }.getOrNull() ?: return Result.success()   // not at home
         val open = openDeadlines(deadlines.deadlines)

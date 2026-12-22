@@ -11,7 +11,7 @@ Wenn Sie nicht wissen, wie etwas funktioniert, fragen Sie zuerst Lucy. Sie antwo
 Öffnen Sie das **Hilfe-Center** mit der Schaltfläche **?** oder `F1`. Solange kein Artikel geöffnet ist, tippen Sie Ihre Frage unter **Lucy fragen** ein, zum Beispiel „Wie erstelle ich eine Sicherung?“, und drücken Sie **Fragen**.
 
 - Lucy sucht die Stellen der Hilfe, die Ihre Frage beantworten, und listet sie unter **Aus der Hilfe:** auf. Ein Klick öffnet den Artikel an dieser Stelle.
-- Wenn Ihr KI-Modell auf diesem PC läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nichts außer der Hilfe: Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
+- Wenn Ihr KI-Modell auf diesem PC läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nur die Hilfe und das, was die App über sich selbst weiß (zum Beispiel, wer sie gemacht hat): Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
 - Steht in der Hilfe nichts dazu, sagt sie **Dazu habe ich in der Hilfe nichts gefunden.** und bietet **Support fragen** und **Verbesserung vorschlagen** an.
 
 Ihre Frage verlässt diesen PC nie. Lucy funktioniert in jedem Datenschutz-Modus, auch in Offline und Vertraulich, und verwendet nie einen Online-KI-Anbieter oder ein Cloud-Modell.
@@ -33,6 +33,6 @@ Sie können alle 30 Sekunden eine Nachricht senden.
 
 Das Formular ist der einzige Teil der Hilfe, der etwas sendet, und das nur, wenn Sie **Senden** drücken. Die Nachricht geht an die StarkLLM-Website (www.starkllm.com), die sie an unser Support-Postfach weiterleitet. Dokumente, Chats, Dateien oder Einstellungen werden nicht gesendet. Wir bewahren Ihre Nachricht und Ihre E-Mail-Adresse 90 Tage auf und löschen sie dann.
 
-In den Modi **Offline** und **Vertraulich** kann das Formular nicht senden: Es sagt das, und die StarkLLM-Engine verweigert die Verbindung ebenfalls. Um eine Nachricht zu senden, wechseln Sie zuerst in der oberen Leiste zu **Verbunden**. Jede gesendete Nachricht steht unter **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** als Verbindung zu www.starkllm.com; siehe [Datenschutz-Schalter und Netzwerk](help:privacy#settings).
+In den Modi **Offline** und **Vertraulich** kann das Formular nicht senden: Es sagt das, und die StarkLLM-Engine verweigert die Verbindung ebenfalls. Um eine Nachricht zu senden, wechseln Sie zuerst in der oberen Leiste zu **Verbunden**. Jede gesendete Nachricht steht unter **Einstellungen** > **Datenschutz und Erlaubnisse** als Verbindung zu www.starkllm.com; siehe [Datenschutz-Schalter und Netzwerk](help:privacy#settings).
 
 > **Hinweis:** Wie jede Website sieht auch unsere Ihre Internetadresse, wenn die Nachricht ankommt. Sie verwendet sie nur, um Missbrauch des Formulars zu verhindern, und speichert sie nicht mit Ihrer Nachricht.

@@ -9,6 +9,7 @@
 //   APPLE_TEAM_ID                  the Team ID (the check of the signed app, build/check-signed-mac.js --team)
 const fs = require('fs');
 const { build } = require('../../package.json');
+const notarizeDmgs = require('./notarize-dmg');
 
 const SIGN = ['CSC_LINK', 'CSC_KEY_PASSWORD'];
 const NOTARIZE = ['APPLE_API_KEY', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER', 'APPLE_TEAM_ID'];
@@ -34,6 +35,7 @@ function releaseConfig(env = process.env, exists = fs.existsSync) {
     ...build,
     mac: { ...build.mac, notarize: true },
     dmg: { ...build.dmg, sign: true },
+    afterAllArtifactBuild: ({ artifactPaths }) => { notarizeDmgs(artifactPaths, env); return []; },
   };
 }
 

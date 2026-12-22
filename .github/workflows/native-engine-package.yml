@@ -29,12 +29,13 @@ env:
   # Reading files of the app's languages from tessdata_fast (Apache-2.0), one pinned commit, each pinned by hash
   # (backend/app/services/ocr_languages.py BUNDLED; the macOS package: packaging/macos/build-tesseract.sh). German is
   # the same file the Docker engine gets from Debian's tesseract-ocr-deu. Size in bytes behind each; English comes
-  # with the Tesseract setup. Together 19 MB, of which 17.5 MB are new in 2.8.
+  # with the Tesseract setup. Together 21 MB: 17.5 MB new in 2.8, 2 MB (Portuguese) in the version after 2.8.5.
   TESSDATA_FAST: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
   TESSDATA_DEU_SHA256: 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d      # 1525436
   TESSDATA_FRA_SHA256: ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca      # 1130365
   TESSDATA_SPA_SHA256: 6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464      # 2294433
   TESSDATA_ITA_SHA256: b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827      # 2701314
+  TESSDATA_POR_SHA256: c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb      # 1982756
   TESSDATA_TUR_SHA256: 7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7      # 4550554
   TESSDATA_ARA_SHA256: e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729      # 1432056
   TESSDATA_FAS_SHA256: db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505      # 431500
@@ -89,13 +90,13 @@ jobs:
           # Each folder is only imported by code StarkLLM does not run; the next step proves the parts that stay work.
           #   kubernetes        ChromaDB requires it for its distributed server (segment_directory); the local database
           #                     StarkLLM uses never imports it
-          #   piper\hebrew      Piper's Hebrew voices (loaded only for a Hebrew voice; StarkLLM ships none). Arabic
-          #                     (piper\tashkeel) stays for the planned Arabic voice
+          #   piper_tts\hebrew  Piper's Hebrew voices (loaded only for a Hebrew voice; StarkLLM ships none). Arabic
+          #                     (piper_tts\tashkeel) stays for the planned Arabic voice
           #   test folders      pandas\tests, numpy\tests, chromadb\test: the projects' own test suites
           # The licences (*.dist-info) stay in the package.
           $sp = "$env:PKG\runtime\Lib\site-packages"
           $before = (Get-ChildItem $env:PKG -Recurse -File | Measure-Object Length -Sum).Sum
-          foreach ($d in 'kubernetes', 'piper\hebrew', 'pandas\tests', 'numpy\tests', 'chromadb\test') {
+          foreach ($d in 'kubernetes', 'piper_tts\hebrew', 'pandas\tests', 'numpy\tests', 'chromadb\test') {
             if (-not (Test-Path "$sp\$d")) { throw "expected $d in the package (did a new version move it? check before removing anything else)" }
             Remove-Item -Recurse -Force "$sp\$d"
           }
@@ -136,9 +137,14 @@ jobs:
           assert col.count() == 2
           r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
           assert r['ids'][0] == ['1'], r
-          from piper import PiperVoice
+          from piper_tts import PiperVoice
           import pypdfium2, faster_whisper, av, pandas, numpy
-          print('local database, piper, PDF, voice input and pandas load without the removed parts')
+          # the time zones of "what time is it in Tehran" (backend/app/services/world_time.py): Windows has none of its own
+          import tzdata, zoneinfo
+          from datetime import datetime, timedelta
+          assert not zoneinfo.TZPATH, zoneinfo.TZPATH
+          assert datetime(2026, 7, 1, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')).utcoffset() == timedelta(hours=3, minutes=30)
+          print('local database, piper, PDF, voice input, pandas and the time zones load without the removed parts')
           "@
           & $py -c $code
           if ($LASTEXITCODE -ne 0) { throw "a part the engine needs does not load ($LASTEXITCODE)" }
@@ -158,6 +164,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force "$env:PKG\backend" | Out-Null
           Copy-Item -Recurse backend/app, backend/alembic, backend/alembic.ini, backend/serve_native.py "$env:PKG\backend"
+          python packaging/bundled_voices.py "$env:PKG\backend\app"   # the switch: do the two voices come with the setup?
+          if ($LASTEXITCODE -ne 0) { throw 'the voices of the package are not complete' }
           Get-ChildItem "$env:PKG\backend" -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
           Push-Location frontend
           npm ci --no-audit --no-fund
@@ -215,7 +223,7 @@ jobs:
           Copy-Item -Recurse "$x\tessdata\configs" "$t\tessdata"
           # the app's other languages, each checked against its pinned hash. The vertical variants (jpn_vert,
           # chi_sim_vert) stay out: the engine reads with --psm 3 and never asks for them
-          $bundled = 'deu', 'fra', 'spa', 'ita', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
+          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
           foreach ($l in $bundled) {
             $file = "$t\tessdata\$l.traineddata"
             Invoke-WebRequest "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
@@ -332,11 +340,11 @@ jobs:
           if ($code -ne 0) { throw "the voice self-test failed ($code)" }
           # one more OCR language the way Settings > Reading photos and scans adds it: one file downloaded into the
           # user's data folder, read together with the bundled languages (Windows without the right to make links gets
-          # copies of the bundled files), with the package's Tesseract. Portuguese, as the app's own languages are bundled
+          # copies of the bundled files), with the package's Tesseract. Dutch, as the app's own languages are bundled
           $ocr = "$env:RUNNER_TEMP\ocr-language-test"
           New-Item -ItemType Directory -Force $ocr | Out-Null
           Push-Location $ocr
-          & "$dir\runtime\python.exe" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('por'); o.save(['eng', 'deu', 'por']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'por'}, st; assert set(st['installed']) >= {'fra', 'spa', 'ita', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'}, st"
+          & "$dir\runtime\python.exe" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('nld'); o.save(['eng', 'deu', 'nld']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'nld'}, st; assert set(st['installed']) >= {'fra', 'spa', 'ita', 'por', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'}, st"
           $code = $LASTEXITCODE
           Pop-Location
           if ($code -ne 0) { throw "a downloaded OCR language is not read ($code)" }

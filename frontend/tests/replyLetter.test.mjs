@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPLY_KINDS, replyActionFor, letterExport, shownDeadlines, profileComplete, cautionView, replyKindsFor, replyModalKey } from '../src/utils/replyLetter.js';
+import { REPLY_KINDS, replyActionFor, letterExport, shownDeadlines, profileComplete, cautionView, replyKindsFor, replyModalKey, dueAmounts } from '../src/utils/replyLetter.js';
 import { printableHtml } from '../src/utils/exportDocs.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
@@ -154,7 +154,7 @@ test('the reply is written in the language the user chooses, else in that of the
   assert.deepEqual(draftRequest(doc, 'cancel', 'en', ''), { scope: 'ws', document_id: 4, kind: 'cancel', ui_language: 'en' });
   assert.equal(draftRequest(doc, 'cancel', 'en', 'fa').language, 'fa');
   assert.equal('language' in draftRequest(doc, 'cancel', 'en', 'xx'), false);
-  assert.equal(REPLY_LANGUAGES.length, 11);
+  assert.equal(REPLY_LANGUAGES.length, 12);
   // by number of speakers, as the language list of the interface
   const { languageList } = await import('../src/i18n/locales.js');
   assert.deepEqual(REPLY_LANGUAGES.slice(1), languageList(REPLY_LANGUAGES.slice(2)).map((l) => l.code));
@@ -166,4 +166,35 @@ test('the PDF of a right-to-left letter stands at the right as a whole, Latin li
   assert.match(html, /<html lang="fa" dir="rtl">/);
   assert.match(html, /<p dir="rtl"><bdi dir="ltr">A\. Muster<\/bdi><br><bdi dir="ltr">10115 Berlin<\/bdi><\/p>/);
   assert.equal((html.match(/<p dir="rtl">/g) || []).length, 2);
+});
+
+test('the inbox names the amount to pay first, not the cover limits that stand before it', () => {
+  const amounts = ['250,000 GBP', '6,000 GBP', '250 GBP', '446.40 GBP'].map((value) => ({ value }));
+  const dates = [{ kind: 'payment', value: '2026-12-31', amount: '446.40 GBP' }];
+  assert.deepEqual(dueAmounts({ amounts, dates }).map((a) => a.value), ['446.40 GBP', '250,000 GBP', '6,000 GBP']);
+  // no date with an amount, or an amount of a fee: the order of the letter stays, at most three
+  assert.deepEqual(dueAmounts({ amounts, dates: [{ kind: 'appointment', value: '2026-12-31', amount: '446.40 GBP' }] }).map((a) => a.value),
+    ['250,000 GBP', '6,000 GBP', '250 GBP']);
+  assert.deepEqual(dueAmounts({ amounts: [{ value: '5 EUR', role: 'fee' }, ...amounts.slice(0, 1)], dates: [] }).map((a) => a.value), ['250,000 GBP']);
+  assert.deepEqual(dueAmounts({}), []);
+});
+
+test('a scan that was hard to read says so where the letter appears, and the reply view never says "no deadline" for it', () => {
+  const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
+  const modal = read('components', 'ReplyLetterModal.jsx');
+  assert.match(modal, /draft\.hard_scan\s*\?\s*t\('This scan was hard to read, so a deadline may be missing[^']*'\)\s*:\s*t\('The letter states no deadline/);
+  assert.match(read('components', 'PictureNote.jsx'), /hard && !read/);   // the inbox and the document list
+  assert.match(read('components', 'Deadlines.jsx'), /HardScanList files=\{data\.index\?\.hard_scan\}/);
+  assert.match(read('components', 'Dashboard.jsx'), /doc\.hard_scan && doc\.is_letter/);
+  assert.match(read('components', 'DocumentHealthModal.jsx'), /case 'hard_scan'/);
+  for (const code of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+    const dict = JSON.parse(read('i18n', `${code}.json`));
+    for (const key of ['This scan was hard to read, so a deadline may be missing. Please check the original before you write.',
+      'These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.',
+      'This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.',
+      'Hard-to-read scan, please check']) {
+      assert.ok(dict[key] && dict[key] !== key, `${code}: ${key}`);
+    }
+    assert.ok(dict['These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.'].includes('{files}'));
+  }
 });

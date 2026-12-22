@@ -26,7 +26,7 @@ Die **Übersicht** ist die erste Seite, die Sie sehen. Sie zeigt, was in Ihren D
 
 - **Möglicher Betrug**: Der Brief zeigt Anzeichen von Betrug.
 - **Vor dem Bezahlen prüfen**: Bei einer Zahlung sollte etwas geprüft werden.
-- **Durch neueres Schreiben ersetzt**: Es gibt einen neueren Brief in derselben Sache.
+- **Durch neueren Brief ersetzt**: Es gibt einen neueren Brief in derselben Sache.
 - **Vom KI-Modell gelesen, bitte prüfen**: Der Text wurde vom KI-Modell gelesen, das Fehler machen kann.
 
 Darunter stehen drei kleine Karten zu diesem PC:

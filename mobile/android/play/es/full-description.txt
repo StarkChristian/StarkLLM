@@ -16,7 +16,7 @@ QUÉ HACE LA APLICACIÓN
 • Bloqueo, temas e idiomas: Bloqueo de la aplicación con tu huella, 13 temas y los seis idiomas de StarkLLM: inglés, alemán, español, francés, italiano y turco.
 
 TUS DOCUMENTOS SE QUEDAN EN TU PC
-• Los documentos, el índice de búsqueda y el modelo de IA se quedan en el PC. El móvil solo guarda lo que muestra (la lista de chats, el chat abierto, los próximos plazos) y sus ajustes.
+• Los documentos, el índice de búsqueda y el modelo de IA se quedan en el PC. El móvil también guarda los espacios de trabajo, los plazos y las preguntas en espera, todo cifrado, además de los PC emparejados y sus ajustes.
 • Sin cuenta, sin nube, sin servicio de notificaciones push, sin analítica.
 • Una pregunta desde el móvil nunca sale a internet: ni búsqueda web ni modelos en la nube.
 

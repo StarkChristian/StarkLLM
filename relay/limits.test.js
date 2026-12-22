@@ -5,8 +5,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const net = require('net');
 const WebSocket = require('ws');
-const { createRelay, LIMITS, addressOf, proxySettings } = require('./server');
+const { createRelay, LIMITS, addressOf, networkOf, proxySettings } = require('./server');
 const { createRelayClient } = require('../desktop/phone-relay');
 
 async function relay(t, opts = {}) {
@@ -73,7 +74,8 @@ test('one address cannot use up the registrations of everybody', async (t) => {
 test('registrations of new ids have a cap for all together', async (t) => {
   const r = await relay(t, { now: () => 1000000 });
   const results = [];
-  for (let i = 0; i < LIMITS.registrationsPerMinute + 2; i++) results.push(await register(r.port, regId(i), { 'cf-connecting-ip': `198.51.${i >> 8}.${i & 255}` }));
+  // every caller in its own /24, so only the cap for all together counts
+  for (let i = 0; i < LIMITS.registrationsPerMinute + 2; i++) results.push(await register(r.port, regId(i), { 'cf-connecting-ip': `198.${i >> 8}.${i & 255}.1` }));
   assert.strictEqual(results.filter((x) => x === 'ok').length, LIMITS.registrationsPerMinute);
   assert.strictEqual(results.pop(), 4430);
 });
@@ -121,6 +123,7 @@ test('an id whose PC never comes back is forgotten; a confirmed one stays', asyn
   const stays = await pc(r.port, regId(3), 'k'.repeat(40));         // stays connected
   clock += LIMITS.unconfirmedMs + 1000;
   assert.strictEqual(r.forgetUnconfirmed(), 1);
+  await r.flush();
   const kept = JSON.parse(fs.readFileSync(path.join(r.dir, 'pcs.json'), 'utf8'));
   assert.deepStrictEqual(Object.keys(kept).sort(), [regId(2), regId(3)]);
   assert.ok(!kept[regId(2)].unconfirmed && !kept[regId(3)].unconfirmed);
@@ -202,6 +205,96 @@ test('a PC that answers pings stays connected across heartbeats', async (t) => {
   ws.close();
 });
 
+// a connection that nobody closes but that carries nothing any more (a tunnel or a proxy in between, a network change)
+async function silentNetwork(t, relayPort) {
+  const pairs = [];
+  const n = { silent: false, connections: 0 };
+  const server = net.createServer((a) => {
+    n.connections += 1;
+    a.on('error', () => {});
+    if (n.silent) { a.resume(); pairs.push({ a }); return; }
+    const b = net.connect(relayPort, '127.0.0.1');
+    const p = { a, b, dead: false };
+    pairs.push(p);
+    b.on('error', () => {});
+    a.on('data', (d) => { if (!p.dead) b.write(d); });
+    b.on('data', (d) => { if (!p.dead) a.write(d); });
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  t.after(() => { for (const p of pairs) { p.a.destroy(); if (p.b) p.b.destroy(); } server.close(); });
+  n.port = server.address().port;
+  n.goSilent = () => { n.silent = true; for (const p of pairs) p.dead = true; };
+  n.comeBack = () => { n.silent = false; };   // only for new connections, as in a real network
+  return n;
+}
+
+const within = async (fn, ms) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (fn()) return true; await new Promise((ok) => setTimeout(ok, 20)); }
+  return false;
+};
+
+const pcSide = (t, port, more = {}) => {
+  const states = [];
+  const c = createRelayClient({ url: `ws://127.0.0.1:${port}`, id: 'N'.repeat(22), key: 'k'.repeat(40), localPort: () => 1, guard: null,
+    onState: (s) => states.push(s), WebSocketImpl: WebSocket, setTimer: (fn, ms) => setTimeout(fn, Math.min(ms, 50)), ...more });
+  t.after(() => c.stop());
+  c.start();
+  return { c, states };
+};
+
+test('a connection that goes silent: the PC notices it and comes back', async (t) => {
+  const r = await relay(t);
+  const n = await silentNetwork(t, r.port);
+  const { c, states } = pcSide(t, n.port, { pingMs: 100, helloMs: 300 });
+  assert.ok(await within(() => c.state() === 'online', 3000));
+  await new Promise((ok) => setTimeout(ok, 500));
+  assert.strictEqual(n.connections, 1, 'a living connection is kept');
+  n.goSilent();
+  assert.ok(await within(() => c.state() !== 'online', 3000), 'the PC does not stay "online"');
+  // while the network is silent, new connections get no hello: given up and tried again, each time
+  const before = n.connections;
+  assert.ok(await within(() => n.connections >= before + 2, 5000), 'it keeps trying');
+  n.comeBack();
+  assert.ok(await within(() => c.state() === 'online', 5000), 'online again');
+  assert.ok(states.includes('retrying'));
+});
+
+test('a hello that comes after the PC gave up changes nothing', () => {
+  const sockets = [];
+  class Fake extends EventTarget {
+    constructor() { super(); this.readyState = 1; sockets.push(this); }
+    send() {}
+    close() {}
+  }
+  const timers = [];
+  const c = createRelayClient({ url: 'wss://relay.test', id: 'i', key: 'k', localPort: () => 1, guard: null,
+    WebSocketImpl: Fake, setTimer: (fn) => { timers.push(fn); return timers.length; }, clearTimer: () => {} });
+  const event = (type, more) => Object.assign(new Event(type), more);
+  c.start();
+  sockets[0].dispatchEvent(event('close', { code: 1006 }));
+  timers.at(-1)();
+  assert.strictEqual(sockets.length, 2);
+  sockets[0].dispatchEvent(event('message', { data: '{"type":"hello","direct":true}' }));
+  assert.strictEqual(c.state(), 'connecting');
+  sockets[1].dispatchEvent(event('message', { data: '{"type":"hello","direct":true}' }));
+  assert.strictEqual(c.state(), 'online');
+  c.stop();
+});
+
+test('an older relay answers no ping: the PC keeps the connection', async (t) => {
+  let connections = 0;
+  const wss = new WebSocket.Server({ port: 0, host: '127.0.0.1' });
+  t.after(() => { for (const ws of wss.clients) ws.terminate(); wss.close(); });
+  await new Promise((ok) => wss.on('listening', ok));
+  wss.on('connection', (ws) => { connections += 1; ws.once('message', () => ws.send(JSON.stringify({ type: 'hello', direct: true }))); });
+  const { c } = pcSide(t, wss.address().port, { pingMs: 50, helloMs: 200 });
+  assert.ok(await within(() => c.state() === 'online', 3000));
+  await new Promise((ok) => setTimeout(ok, 600));
+  assert.strictEqual(c.state(), 'online');
+  assert.strictEqual(connections, 1);
+});
+
 test('a damaged key file stops the relay instead of freeing every id', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-'));
   fs.writeFileSync(path.join(dir, 'pcs.json'), '{"broken"');
@@ -215,4 +308,181 @@ test('a setting that cannot be read stops the relay with a message', () => {
   const r = spawnSync(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, RELAY_DATA: dir, PORT: '0', RELAY_PROXIES: 'nginx' }, encoding: 'utf8', timeout: 20000 });
   assert.strictEqual(r.status, 1);
   assert.match(r.stderr, /relay not started: RELAY_PROXIES: "nginx" is not an address/);
+});
+
+// ---- stricter relay limits (21 Dec 2026) ----
+
+// sets some LIMITS for one test and puts them back afterwards
+function withLimits(t, changes) {
+  const old = {};
+  for (const k of Object.keys(changes)) { old[k] = LIMITS[k]; LIMITS[k] = changes[k]; }
+  t.after(() => Object.assign(LIMITS, old));
+}
+
+test('registrations have a daily budget per address and per wider network', async (t) => {
+  let clock = Date.parse('2026-12-21T08:00:00Z');
+  const r = await relay(t, { now: () => clock });
+  // one address, a new minute each time: the daily budget ends it
+  const one = [];
+  for (let i = 0; i < LIMITS.registrationsPerAddressDay + 2; i++) {
+    one.push(await register(r.port, regId(i), { 'cf-connecting-ip': '2001:db8:aa:1::1' }));
+    clock += 61000;
+  }
+  assert.strictEqual(one.filter((x) => x === 'ok').length, LIMITS.registrationsPerAddressDay);
+  assert.strictEqual(one.pop(), 4430);
+  // many /64s of one /48: the network budget ends it
+  const many = [];
+  for (let i = 0; i < LIMITS.registrationsPerNetworkDay; i++) {
+    many.push(await register(r.port, regId(1000 + i), { 'cf-connecting-ip': `2001:db8:aa:${(i + 2).toString(16)}::1` }));
+    if (i % 4 === 3) clock += 61000;
+  }
+  assert.strictEqual(many.filter((x) => x === 'ok').length, LIMITS.registrationsPerNetworkDay - LIMITS.registrationsPerAddressDay);
+  assert.strictEqual(await register(r.port, regId(5000), { 'cf-connecting-ip': '2001:db8:bb:1::1' }), 'ok', 'another /48 is not affected');
+  assert.strictEqual(await register(r.port, regId(0), { 'cf-connecting-ip': '2001:db8:aa:1::1' }), 'ok', 'a registered PC always comes back');
+  clock = Date.parse('2026-12-22T00:00:01Z');
+  assert.strictEqual(await register(r.port, regId(6000), { 'cf-connecting-ip': '2001:db8:aa:1::1' }), 'ok', 'the next day new ids are taken again');
+  assert.strictEqual(networkOf('203.0.113.5'), '203.0.113.0/24');
+  assert.strictEqual(networkOf('2001:db8:aa:1'), '2001:db8:aa::/48');
+});
+
+test('a confirmed id whose PC is not seen for a long time is forgotten; a PC that comes back keeps it', async (t) => {
+  let clock = Date.parse('2026-09-01T00:00:00Z');
+  const r = await relay(t, { now: () => clock });
+  await register(r.port, regId(1));
+  await register(r.port, regId(2));
+  clock += LIMITS.confirmMs + 1000;
+  await register(r.port, regId(1));
+  await register(r.port, regId(2));                       // both confirmed
+  clock += LIMITS.unseenMs - 2 * 24 * 3600 * 1000;
+  assert.strictEqual(await register(r.port, regId(2)), 'ok'); // id 2 is seen again
+  clock += 3 * 24 * 3600 * 1000;
+  assert.strictEqual(r.forgetUnconfirmed(), 1);
+  await r.flush();
+  const kept = JSON.parse(fs.readFileSync(path.join(r.dir, 'pcs.json'), 'utf8'));
+  assert.deepStrictEqual(Object.keys(kept), [regId(2)]);
+  assert.ok(kept[regId(2)].seen, 'the record keeps the day it was last seen');
+});
+
+test('pcs.json is written in the background, once for a burst, and on close', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const r = createRelay({ dataDir: dir });
+  await new Promise((ok) => r.server.listen(0, '127.0.0.1', ok));
+  const port = r.server.address().port;
+  const file = path.join(dir, 'pcs.json');
+  const writes = [];
+  const orig = fs.promises.writeFile;
+  fs.promises.writeFile = (...a) => { writes.push(a[0]); return orig.apply(fs.promises, a); };
+  t.after(() => { fs.promises.writeFile = orig; });
+  for (let i = 0; i < 5; i++) await register(port, regId(i), { 'cf-connecting-ip': `203.0.113.${i}` });
+  assert.ok(!fs.existsSync(file), 'not written on the request path');
+  await r.flush();
+  assert.strictEqual(writes.length, 1, 'one write for the burst');
+  assert.strictEqual(Object.keys(JSON.parse(fs.readFileSync(file, 'utf8'))).length, 5);
+  await register(port, regId(9), { 'cf-connecting-ip': '203.0.113.9' });
+  await new Promise((ok) => r.server.close(ok));
+  await r.finish();
+  assert.strictEqual(Object.keys(JSON.parse(fs.readFileSync(file, 'utf8'))).length, 6, 'written on close');
+  // a new relay on the same folder knows all six
+  const again = createRelay({ dataDir: dir });
+  assert.strictEqual(again.stats().ids, 6);
+});
+
+test('a connection that sends a large first message before its secret is cut off', async (t) => {
+  const r = await relay(t);
+  const code = await new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${r.port}/v1/pc?id=${regId(1)}`);
+    ws.on('open', () => ws.send(JSON.stringify({ type: 'auth', key: 'k'.repeat(40), pad: 'x'.repeat(LIMITS.preAuthBytes * 4) })));
+    ws.on('close', resolve);
+    ws.on('error', () => {});
+  });
+  assert.strictEqual(code, 1006, 'the socket is closed without a handshake');
+  assert.strictEqual(r.stats().ids, 0);
+  assert.strictEqual(await register(r.port, regId(2)), 'ok', 'a normal PC still registers');
+});
+
+test('PCs online at the same time are capped per address', async (t) => {
+  withLimits(t, { pcsOnlinePerAddress: 3 });
+  const r = await relay(t);
+  const h = { 'cf-connecting-ip': '203.0.113.50' };
+  const online = [];
+  for (let i = 0; i < 3; i++) online.push(await pc(r.port, regId(i), 'k'.repeat(40), h));
+  assert.ok(online.every((x) => typeof x !== 'number'));
+  assert.strictEqual(await pc(r.port, regId(3), 'k'.repeat(40), h), 4430);
+  const other = await pc(r.port, regId(4), 'k'.repeat(40), { 'cf-connecting-ip': '203.0.113.51' });
+  assert.strictEqual(typeof other, 'object', 'another address is not affected');
+  const again = await pc(r.port, regId(0), 'k'.repeat(40), h);   // the same PC reconnecting replaces itself
+  assert.strictEqual(typeof again, 'object');
+  online[1].close();
+  await new Promise((ok) => setTimeout(ok, 100));
+  const later = await pc(r.port, regId(3), 'k'.repeat(40), h);
+  assert.strictEqual(typeof later, 'object', 'a free place is given back');
+  for (const ws of [...online, again, later, other]) if (typeof ws === 'object') ws.close();
+});
+
+test('phone connections are capped per address and for the whole relay', async (t) => {
+  withLimits(t, { phonesPerAddress: 2, streamsTotal: 3, waitingPerPc: 10 });
+  const r = await relay(t);
+  const id = regId(1);
+  const ctl = await pc(r.port, id, 'k'.repeat(40));
+  const phone = (ip) => new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${r.port}/v1/phone?id=${id}`, { headers: { 'cf-connecting-ip': ip } });
+    ws.on('unexpected-response', (_q, res) => resolve(res.statusCode));
+    ws.on('open', () => resolve(ws));
+    ws.on('error', () => {});
+  });
+  const a = [await phone('203.0.113.60'), await phone('203.0.113.60')];
+  assert.strictEqual(await phone('203.0.113.60'), 429, 'per address');
+  const b = await phone('203.0.113.61');
+  assert.strictEqual(typeof b, 'object');
+  assert.strictEqual(await phone('203.0.113.62'), 503, 'whole relay');
+  a[0].close();
+  await new Promise((ok) => setTimeout(ok, 100));
+  const c = await phone('203.0.113.60');
+  assert.strictEqual(typeof c, 'object', 'a free place is given back');
+  for (const ws of [a[1], b, c]) ws.close();
+  ctl.close();
+});
+
+test('open connections of the whole relay are capped', async (t) => {
+  withLimits(t, { connectionsTotal: 2 });
+  const r = await relay(t);
+  const x = await pc(r.port, regId(1), 'k'.repeat(40), { 'cf-connecting-ip': '203.0.113.70' });
+  const y = await pc(r.port, regId(2), 'k'.repeat(40), { 'cf-connecting-ip': '203.0.113.71' });
+  assert.strictEqual(await status(r.port, `/v1/pc?id=${regId(3)}`), 503);
+  x.close();
+  await new Promise((ok) => setTimeout(ok, 100));
+  assert.strictEqual(await status(r.port, `/v1/pc?id=${regId(3)}`), 101);
+  y.close();
+});
+
+test('bytes of the whole relay per minute have a cap', async (t) => {
+  withLimits(t, { bytesPerMinuteTotal: 64 * 1024 });
+  const r = await relay(t);
+  const id = regId(1);
+  const key = 'k'.repeat(40);
+  const ctl = await pc(r.port, id, key);
+  // the PC opens the stream of each phone and sends back what it gets
+  ctl.on('message', (d) => {
+    const m = JSON.parse(String(d));
+    if (m.type !== 'open') return;
+    const s = new WebSocket(`ws://127.0.0.1:${r.port}/v1/pc-stream?id=${id}&sid=${m.sid}`);
+    s.on('open', () => s.send(JSON.stringify({ type: 'auth', key })));
+    s.on('message', (data, bin) => { if (bin && s.readyState === 1) s.send(data, { binary: true }); });
+    s.on('error', () => {});
+  });
+  const code = await new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${r.port}/v1/phone?id=${id}`);
+    let echoed = 0;
+    ws.on('message', (d, bin) => {
+      if (!bin) { if (JSON.parse(String(d)).type === 'ready') ws.send(Buffer.alloc(1000), { binary: true }); return; }
+      echoed += d.length;
+      if (ws.readyState === 1) ws.send(Buffer.alloc(8 * 1024), { binary: true });
+    });
+    ws.on('close', (c) => resolve({ c, echoed }));
+    ws.on('error', () => {});
+  });
+  assert.strictEqual(code.c, 4429);
+  assert.ok(code.echoed > 0 && code.echoed <= LIMITS.bytesPerMinuteTotal, 'data flowed until the cap');
+  ctl.close();
 });

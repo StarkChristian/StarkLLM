@@ -42,7 +42,7 @@ and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (
 table. If the app comes up in the simulator's own language and text size, leave `AUDIT_SIZE` out and set the size on the
 simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra-extra-extra-large` (back with `large`).
 
-A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
+A "Contrast failed" on text that the audit scrolled partly behind the navigation bar, or off the screen,
 is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
 
 ## On a real iPhone
@@ -94,6 +94,17 @@ Android have a key of their own (`..._ios`) that says "device", for iPhone and i
 name of the place on the PC. A text the app needs that Android
 does not have yet is added in the catalog in all ten languages (or marked "new", which shows English until it is
 translated). Arabic and Persian script is allowed only in this catalog (`scripts/check-languages.py`, rule R2).
+
+Portuguese (`pt`, Brazilian, with the desktop's terms from `docs/glossary/pt.md`) is in both catalogs too, but not
+shipped yet: `XCSTRINGS_LANGUAGES_TO_COMPILE` in `project.yml` lists the shipped languages, so the build makes no
+`pt.lproj` and iOS neither offers Portuguese nor uses it (an iPhone set to Portuguese gets the next language of its
+list, else English, as before). Adding `pt` to that list ships it. A new key needs a Portuguese text all the same:
+`scripts/check-catalogs.py` checks that every key is there in every language of the catalogs. Android has no
+Portuguese yet, so `scripts/import-android-strings.py` keeps the catalog's Portuguese texts as they are.
+
+Russian (`ru`, with the terms of the desktop's `frontend/src/i18n/ru.json` and the polite "вы"; the iPhone's own
+settings are «Настройки», as in iOS) is prepared the same way: in both catalogs, checked by `scripts/check-catalogs.py`,
+kept by `scripts/import-android-strings.py`, and not shipped until `ru` is added to `XCSTRINGS_LANGUAGES_TO_COMPILE`.
 
 ## Brand
 

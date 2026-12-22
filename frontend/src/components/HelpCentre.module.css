@@ -211,7 +211,6 @@
 }
 .foot button { display: inline-flex; align-items: center; gap: 6px; }
 
-:global([dir='rtl']) .flip { transform: scaleX(-1); }
 
 /* a narrow window (a phone, 400 % zoom): the list, or the article with a way back to the list */
 @media (max-width: 720px) {

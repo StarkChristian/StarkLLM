@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Users, Loader, UserPlus, LogOut, Trash2, Check, History, Lock } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
+import { withShownNames } from '../utils/givenNames';
 import { t } from '../i18n';
 import HelpButton from './HelpButton';
 import { isolate } from '../utils/bidi';
@@ -22,6 +23,7 @@ const ACTION_TEXT = {
   invitation_withdrawn: (a) => t('{name} withdrew the invitation of {member}', { name: a.actor, member: a.target }),
   document_added: (a) => t('{name} added {file}', { name: a.actor, file: a.document }),
   document_deleted: (a) => t('{name} deleted {file}', { name: a.actor, file: a.document }),
+  document_restored: (a) => t('{name} restored {file}', { name: a.actor, file: a.document }),
   marked_done: (a) => t('{name} marked {file} as done', { name: a.actor, file: a.document }),
   marked_new: (a) => t('{name} marked {file} as new', { name: a.actor, file: a.document }),
   edited: (a) => t('{name} changed the title or case of {file}', { name: a.actor, file: a.document }),
@@ -54,8 +56,9 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
     try {
       const res = await fetch('/api/v1/household', { headers });
       if (!res.ok) throw new Error();
-      setData(await res.json());
-    } catch (_) {
+      const body = await res.json();
+      setData({ ...body, invitations: withShownNames(body.invitations, t), workspaces: withShownNames(body.workspaces, t) });
+    } catch {
       setError(t('The shared workspaces could not be loaded.'));
     } finally {
       setLoading(false);
@@ -69,7 +72,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
     const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
     if (!res.ok) {
       let detail = null;
-      try { detail = (await res.json())?.detail; } catch (_) { /* no body */ }
+      try { detail = (await res.json())?.detail; } catch { /* no body */ }
       setError(ERRORS[detail?.code] || (String(detail?.code || '').startsWith('index_') || res.status === 423
         ? deleteProblem(res.status, detail) : t('That did not work. Please try again.')));
       return false;

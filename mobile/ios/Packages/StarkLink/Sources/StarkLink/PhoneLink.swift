@@ -428,8 +428,8 @@ public actor PhoneLink {
 
     /// Stops the answer that is being written in a chat; the PC saves what there is (closing the connection does not
     /// stop it: docs/phone-answer-api.md). Safe to repeat.
-    public func stopAnswer(chatID: Int) async throws {
-        _ = try await checked(LinkRequest(.POST, "/api/v1/chat/session/\(chatID)/stop"))
+    public func stopAnswer(requestID: String) async throws {
+        _ = try await checked(.json(.POST, "/api/v1/chat/stop", StopRequest(requestID: requestID)))
     }
 
     public func deleteChat(chatID: Int) async throws {
@@ -450,11 +450,14 @@ public actor PhoneLink {
     }
 
     /// Dictation: the recording is turned into text by the speech model on the PC, not by an online service
-    /// The PC chooses among the user's languages (`languages=auto`); `uiLanguage` is the app's language, for a user
-    /// who named none (docs/dictation-languages.md).
-    public func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    /// The PC chooses among the user's languages (`languages=auto`); `uiLanguage` is the app's language and
+    /// `phoneLanguages` those set on the phone ("fa,de"), both for a user who named none (docs/dictation-languages.md).
+    /// A PC from before ignores the fields it does not know.
+    public func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?,
+                           phoneLanguages: String) async throws -> Transcription {
+        let hints = [("ui_language", uiLanguage ?? ""), ("phone_languages", phoneLanguages)].filter { !$0.1.isEmpty }
         let data = try await checked(.multipart("/api/v1/voice/transcribe", file: audio, fileName: fileName, mimeType: mimeType,
-                                                fields: [("languages", "auto")] + (uiLanguage.map { [("ui_language", $0)] } ?? [])))
+                                                fields: [("languages", "auto")] + hints))
         return Self.trimmed(try JSONDecoder().decode(Transcription.self, from: data))
     }
 

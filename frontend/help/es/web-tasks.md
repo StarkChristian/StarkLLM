@@ -23,15 +23,25 @@ StarkLLM pregunta antes de actuar:
 
 Cuando la tarea termina, la respuesta se queda en la conversación. Puede usar **Guardar esta página en el espacio de trabajo** y preguntar sobre ella más tarde. **Abrir Lucy by StarkLLM** abre el navegador para su propio uso. Las tareas web funcionan mucho mejor con un modelo local más grande (14B o más).
 
+## El navegador para usted {#browser}
+
+El botón grande **Abrir el navegador**, encima del menú, abre la ventana del navegador en cualquier momento. También avisa cuando Lucy le necesita; su pregunta está en la conversación.
+
+- Escriba arriba una dirección web o una búsqueda. Las búsquedas van a DuckDuckGo, y solo cuando pulsa `Enter`.
+- Puede abrir varias pestañas, guardar páginas en **Favoritos** y encontrar las páginas visitadas en **Historial**. Ambos se guardan cifrados y solo en este PC.
+- La página de inicio muestra **Más usados** y **Siga donde lo dejó**. **Borrar el historial** vacía ambos.
+
+El navegador está apagado en el modo **Sin conexión** y **Confidencial**.
+
 ## Tareas web programadas {#scheduled}
 
 Después de una tarea web terminada, elija **Repetir esta tarea**, escoja **a diario** o **cada semana**, un día y una hora, y haga clic en **Programar**. Una tarea programada se ejecuta sola mientras StarkLLM está en marcha y con conexión. Solo mira: a todas las preguntas se responde «no», así que nunca compra, reserva ni envía nada. Solo usa sus inicios de sesión si marca **Puede usar sus inicios de sesión de Lucy by StarkLLM**. Una notificación le avisa cuando una respuesta ha cambiado.
 
-Gestiónelas en **Ajustes** > **Privacidad y seguridad** > **Privacidad y red**, en **Tareas web programadas**: **Ejecutar ahora**, **Pausar**, **Quitar** y **Última respuesta**.
+Gestiónelas en **Ajustes** > **Privacidad y permisos**, en **Tareas web programadas**: **Ejecutar ahora**, **Pausar**, **Quitar** y **Última respuesta**.
 
 ## Trabajar en una carpeta de proyecto {#project-folder}
 
-Primero active **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y seguridad** > **Privacidad y red**. Luego abra el menú **+** en la conversación, elija **Terminal** en **Modos** y elija una carpeta de proyecto (no una unidad entera, su carpeta de usuario ni una carpeta del sistema). Entonces StarkLLM puede leer y cambiar sus archivos y ejecutar comandos en ella. Esto también funciona en el modo Sin conexión, pero no en el modo Confidencial.
+Primero active **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y permisos**. Luego abra el menú **+** en la conversación, elija **Terminal** en **Modos** y elija una carpeta de proyecto (no una unidad entera, su carpeta de usuario ni una carpeta del sistema). Entonces StarkLLM puede leer y cambiar sus archivos y ejecutar comandos en ella. Esto también funciona en el modo Sin conexión, pero no en el modo Confidencial.
 
 - Cada cambio en un archivo se muestra primero: **Aplicar este cambio**, **Aplicar todos los cambios de esta tarea** o **No cambiar**.
 - Cada comando pregunta: **Ejecutar una vez**, **Permitir este comando para la tarea** o **No ejecutar**. Algunos comandos que solo consultan se ejecutan sin preguntar.

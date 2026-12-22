@@ -2,14 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './StudioModal.module.css';
 import { 
   Headphones, FileText, BookOpen, Layers, Play, Pause, 
-  RotateCcw, Sparkles, Download, Copy, Check, Volume2, 
-  VolumeX, HelpCircle, Eye, EyeOff 
+  Sparkles, Download, Copy, Check,
+  Eye, EyeOff 
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
 import { speechLanguage, pageVoice, listVoices } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
+import { savedFileName } from '../utils/givenNames';
 import { blockRemoteImages } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { answerDirections } from '../utils/answerBidi';
@@ -139,10 +140,11 @@ export default function StudioModal({
     const voice = pageVoice(voices, utterance.lang, offlineRef.current);
     if (voice === null) {
       setIsPlaying(false);
-      setError(t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.'));
+      setError(offlineRef.current ? t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.')
+        : t('There is no voice on this PC for the language of this text.'));
       return;
     }
-    if (voice) utterance.voice = voice;
+    utterance.voice = voice;
 
     // Use distinct pitch for Alex vs Taylor
     if (turn.speaker === 'Taylor') {
@@ -366,7 +368,7 @@ export default function StudioModal({
                     <button className={styles.tabBtn} onClick={() => handleCopyText(results.briefing)}>
                       {copied ? <Check size={14} color="#10b981" /> : <Copy size={14} />} {copied ? t('Copied') : t('Copy')}
                     </button>
-                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.briefing, 'executive_briefing.md')}>
+                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.briefing, savedFileName(t('Executive Briefing'), 'md'))}>
                       <Download size={14} /> {t('Download .md')}
                     </button>
                   </div>
@@ -418,7 +420,7 @@ export default function StudioModal({
                     {results.study_guide.quiz.map((q, idx) => (
                       <div key={idx} className={styles.quizCard}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>Question {idx + 1}</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>{t('Question {number}', { number: idx + 1 })}</span>
                           <button
                             className={styles.revealBtn}
                             onClick={() => setRevealedQuiz(prev => ({ ...prev, [idx]: !prev[idx] }))}
@@ -458,7 +460,7 @@ export default function StudioModal({
                     <button className={styles.tabBtn} onClick={() => handleCopyText(results.comparison)}>
                       {copied ? <Check size={14} color="#10b981" /> : <Copy size={14} />} {copied ? t('Copied') : t('Copy')}
                     </button>
-                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.comparison, 'comparative_analysis.md')}>
+                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.comparison, savedFileName(t('Comparative Analysis'), 'md'))}>
                       <Download size={14} /> {t('Download .md')}
                     </button>
                   </div>

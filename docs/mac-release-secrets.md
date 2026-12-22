@@ -46,6 +46,15 @@ the certificate's name.
 
 ## 4. The secrets in GitHub
 
+The short way: put the `.p12` and the `AuthKey_<KEYID>.p8` into a folder of their own and let the script set all six
+(`--check` only looks at the files). It asks for the `.p12` password and the Issuer ID, checks that the certificate is a
+Developer ID Application one, takes the Team ID from it, and prints no secret. The owner starts it himself:
+
+    mkdir -m 700 ~/starkllm-release
+    packaging/macos/set-release-secrets.sh ~/starkllm-release
+
+By hand it is:
+
 github.com/StarkChristian/StarkLLM → Settings → Secrets and variables → Actions → New repository secret:
 
 | Secret | Content |
@@ -65,12 +74,14 @@ the `.p8` cannot be downloaded again, so keep one copy in a password manager if 
 1. Builds the engine package and the app (`npm run dist:mac`).
 2. Signs every program file inside-out with the hardened runtime and Apple's timestamp (`build/mac/sign.js`), then the
    dmg.
-3. Sends the app to Apple's notary service (notarytool with the API key) and staples the ticket.
+3. Sends the app, and then the dmg, to Apple's notary service (notarytool with the API key) and staples the tickets.
 4. Checks it as a user's Mac will: `build/check-signed-mac.js --team <TEAMID> --notarized`, `stapler validate`,
    `spctl --assess` for the app and the dmg.
 5. Keeps the dmg and the zip as an artifact for 14 days. A GitHub release is the owner's decision.
+6. Starts the app from that dmg on a second, clean Mac, where Ollama is installed but not running: the app starts it,
+   reads a scanned letter and answers a question about it (`.github/scripts/mac-first-start.mjs`).
 
 ## Renewal
 
 The membership is renewed every year. If it lapses, notarized releases keep working, but no new one can be signed. The
-Developer ID certificate is valid for five years; the API key until it is revoked.
+Developer ID certificate made on 19 Dec 2026 is valid until 18 Jan 2028; the API key until it is revoked.

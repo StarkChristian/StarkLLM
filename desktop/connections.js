@@ -11,8 +11,10 @@ const path = require('path');
 const core = require('./connections-core');
 const runtimes = require('./runtimes');
 const mcpb = require('./mcpb');
+const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
+const { createFolderQuestion } = require('./connection-folder');
 const { getShared } = require('./netguard');
 const { system32 } = require('./programs');
 const { featureOn } = require('./platform-features');
@@ -34,11 +36,12 @@ const cat = () => {
 };
 const findEntry = (id) => cat().entries.find((e) => e.id === id);
 
-// ends a program together with everything it started
-function endProgram(child) {
+// ends a program together with everything it started; endGroup: of guardGroup (macOS, Linux)
+function endProgram(child, endGroup) {
   if (process.platform === 'win32' && child.pid) {
     execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
   } else {
+    endGroup();
     try { child.kill(); } catch { /* gone */ }
   }
 }
@@ -56,18 +59,19 @@ function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
     }
     let child;
     try {
-      child = spawnFn(step.command, step.args, { env: mcp.serverEnv(step.env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawnFn(step.command, step.args, { env: mcp.serverEnv(step.env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], detached: groups });
     } catch (e) {
       if (handle) handle.fail(e);
       reject(e);
       return;
     }
+    const endGroup = guardGroup(child); // a step that hangs ends with what it started, also when StarkLLM quits
     let out = '';
     let err = '';
-    const timer = setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    const timer = setTimeout(() => { endGroup(); try { child.kill(); } catch { /* gone */ } }, STEP_MINUTES * 60 * 1000);
     // the privacy switch closed: the program ends with everything it started; nothing it left counts as installed
     const closed = handle && handle.signal;
-    const end = () => endProgram(child);
+    const end = () => endProgram(child, endGroup);
     if (closed) closed.addEventListener('abort', end, { once: true });
     // over: its number may belong to another program by the time the switch closes
     const over = () => { clearTimeout(timer); if (closed) closed.removeEventListener('abort', end); };
@@ -329,7 +333,14 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     seal: sealOk ? (t) => safeStorage.encryptString(t).toString('base64') : null,
     unseal: sealOk ? (d) => safeStorage.decryptString(Buffer.from(d, 'base64')) : null,
   });
-  mcp.configure({ secrets, launch: launchFor });
+  const pickFolder = async (event) => {
+    const win = event && event.sender ? BrowserWindow.fromWebContents(event.sender) : null;
+    const opts = { properties: ['openDirectory'] };
+    const r = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts));
+    return r.canceled ? '' : r.filePaths[0] || '';
+  };
+  const folder = createFolderQuestion({ findEntry, mcp, confirm, pick: pickFolder, log });
+  mcp.configure({ secrets, launch: launchFor, folder });
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -348,11 +359,15 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     return { entries, secretStore: secrets.kind, offline: isOffline() };
   }));
   ipcMain.handle('connections:pick-folder', allowed(async (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
-    if (r.canceled || !r.filePaths[0]) return { canceled: true };
-    chosenFolders.add(r.filePaths[0]);
-    return { path: r.filePaths[0] };
+    const chosen = await pickFolder(event);
+    if (!chosen) return { canceled: true };
+    chosenFolders.add(chosen);
+    return { path: chosen };
+  }));
+  // Settings: the folder of a connection that an older version made without one
+  ipcMain.handle('connections:give-folder', allowed(async (event, serverId) => {
+    if (isOffline()) return { error: 'offline' };
+    return { ...(await folder.ask(String(serverId), event)), servers: mcp.view() };
   }));
   ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...opts, onProgress: progressTo(event, id) })));
   ipcMain.handle('connections:uninstall', allowed(async (_e, serverId) => uninstall(serverId)));

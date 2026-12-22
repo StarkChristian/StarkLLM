@@ -26,6 +26,10 @@ settings:
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
+    # The languages the app ships: only these get an .lproj, so only these are offered (Settings > Apps > StarkLLM >
+    # Language) and used. The catalogs also hold Portuguese ("pt") and Russian ("ru"), prepared but not shipped yet: add
+    # pt or ru here to ship it.
+    XCSTRINGS_LANGUAGES_TO_COMPILE: en de es fr it tr ar fa zh-Hans ja
 targets:
   StarkLLM:
     type: application
@@ -42,6 +46,8 @@ targets:
         # the reminders (off by default)
         BGTaskSchedulerPermittedIdentifiers: [com.starkllm.app.deadlines]
         UIBackgroundModes: [fetch]
+        # the app's page in the iPhone's settings offers the language also when the iPhone has only one (Settings > Language)
+        UIPrefersShowingLanguageSettings: true
         # where the device tokens are (AppGroup.swift); the prefix is the team's, empty in the Simulator
         StarkKeychainGroup: $(AppIdentifierPrefix)com.starkllm.app.shared
     entitlements:
@@ -86,6 +92,7 @@ targets:
       - path: StarkLLMWidget
       - path: Shared
       - path: StarkLLM/Theme.swift
+      - path: StarkLLM/TextLook.swift
       - path: StarkLLM/AppTheme.swift
       - path: StarkLLM/Deadlines/Dates.swift
       - path: StarkLLM/Resources/Localizable.xcstrings
@@ -124,6 +131,7 @@ targets:
       - path: Shared
       - path: StarkLLM/Share
       - path: StarkLLM/Theme.swift
+      - path: StarkLLM/TextLook.swift
       - path: StarkLLM/AppTheme.swift
       - path: StarkLLM/L.swift
       - path: StarkLLM/Deadlines/Dates.swift

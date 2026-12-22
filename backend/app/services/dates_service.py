@@ -17,7 +17,7 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
-from app.services import cjk_dates, date_roles, hijri_dates, letter_periods, notice_periods, replaced_dates
+from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, notice_periods, replaced_dates
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞ"  # a letter that can start a sentence, in the languages above
@@ -508,6 +508,8 @@ def notice_deadline(sentence: str, start: int, end: int, when: date) -> Optional
     """When the sentence is about giving notice of a contract and says that this has to happen N days, weeks or months
     before the date at sentence[start:end], {"date", "base", "count", "unit"}: the last day to give notice, counted back
     from the date, which is the end of the contract and is not the deadline itself."""
+    if not cancel_day.counted(sentence):
+        return None
     if not NOTICE_SENTENCE.search(sentence):  # Arabic, Persian, Chinese, Japanese: notice_periods
         return notice_periods.deadline(sentence, start, end, when)
     hit = NOTICE_BEFORE.search(sentence[max(0, start - 110):start]) or NOTICE_AFTER.search(sentence[end:end + 70])
@@ -697,14 +699,14 @@ def date_order_evidence(text: str) -> Optional[str]:
 
 
 # languages whose countries write the day first. English is written both ways; Chinese and Japanese write the year first.
-_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Arabic", "Persian")
+_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Portuguese", "Arabic", "Persian")
 _ENGLISH = re.compile(r"(?<!\w)(?:the|and|your|please|dear|you|is)(?!\w)", re.IGNORECASE)
 
 
 def language_order(text: str) -> Optional[str]:
     """"dmy" when the letter is written in a language that writes the day first and names no dollar (a Spanish letter from the
     US or a French one from Canada may put the month first), else None: both readings are shown and the user chooses."""
-    if not text or re.search(r"\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
+    if not text or re.search(r"(?<!R)\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
         return None
     from app.services.language_detect import language_of
     return "dmy" if language_of(text) in _DAY_FIRST else None
@@ -1174,8 +1176,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             if cancel:
                 kind = "deadline"
             # "If you cannot attend, please cancel by 7 December": the appointment is cancelled, no contract ends, so
-            # the date is not called the last day to give notice (and it has no amount either)
-            call_off = cancel and bool(APPOINTMENT_WORDS.search(ctx))
+            # the date is not called the last day to give notice (no amount either); nor is the end of the contract (cancel_day)
+            call_off = cancel and (bool(APPOINTMENT_WORDS.search(ctx)) or not cancel_day.stated(before, sentence[m.end():], bool(by), OPT_OUT))
             key = (when.isoformat(), kind)
             if nearest:
                 key = (key[0], f"{kind}?")  # never one entry with a date that exists

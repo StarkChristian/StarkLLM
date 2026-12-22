@@ -47,6 +47,17 @@ ADDED_COLUMNS = (
     ("chats", "summary_auto", "INTEGER"),
     ("users", "chat_settings", "TEXT"),   # Settings > Chat (services/chat_settings.py)
     ("chats", "pins", "TEXT"),   # pinned messages and documents of a chat (services/chat_pins.py)
+    # the trash (services/trash.py)
+    ("chats", "trashed_at", "DATETIME"),
+    ("documents", "trashed_at", "DATETIME"),
+    ("documents", "trashed_by", "INTEGER"),
+    ("documents", "trashed_status", "TEXT"),
+    # the answer language and the form of address (services/answer_persona.py)
+    ("users", "answer_language", "TEXT"),
+    ("users", "call_me", "TEXT"),
+    ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
+    # attachments of saved mails (services/mail_files.py)
+    ("documents", "parent_id", "INTEGER"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

@@ -7,8 +7,18 @@ struct Answered: Identifiable, Equatable {
     let workspace: Workspace
     let chatID: Int
     let question: String
-    /// the PC has it and is still writing the answer
-    var writing = false
+    /// how its answer stands on the PC
+    var ending = AnswerEnding.whole
+
+    var state: LocalizedStringKey {
+        switch ending {
+        case .whole: "queue_answered"
+        case .writing: "answer_writing"
+        case .stopped: "answer_stopped"
+        case .failed: "answer_failed"
+        case .incomplete: "answer_incomplete"
+        }
+    }
 }
 
 /// On Home: the questions that wait for the PC, and the ones it answered meanwhile
@@ -27,7 +37,7 @@ struct WaitingSection: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: a.question).lineLimit(2).foregroundStyle(Color.primary)
-                                (Text(a.writing ? "answer_writing" : "queue_answered") + Text(verbatim: " · ") + Text("queue_open")).font(.footnote)
+                                (Text(a.state) + Text(verbatim: " · ") + Text("queue_open")).appFont(.footnote)
                             }
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,8 +70,8 @@ struct WaitingRow: View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
         layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: question.text).lineLimit(3)
-                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Brand.quiet)
+                Text(verbatim: question.text).lines(3)
+                Text(verbatim: status).appFont(.footnote).foregroundStyle(question.failed ? Brand.red : Brand.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -83,12 +93,13 @@ struct WaitingRow: View {
                 .buttonStyle(.borderless)
                 .tint(Brand.quiet)
                 .accessibilityLabel(Text("queue_cancel"))
+                .accessibilityIdentifier("waiting_cancel")
         }
     }
 
     private var status: String {
         let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? (question.interrupted == false ? "queue_failed" : "queue_interrupted") : "queue_waiting")
-        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(question.workspaceName)) · \(state)") : state
+        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(L.workspaceName(question.workspaceName))) · \(state)") : state
     }
 }
 
@@ -98,9 +109,10 @@ struct WaitingInChat: View {
     let chat: ChatModel
 
     var body: some View {
-        ForEach(pc.waiting.filter { chat.chatID != nil && $0.chatID == chat.chatID && $0.workspaceID == chat.workspace.id }) { q in
+        ForEach(pc.waiting.filter(chat.shows)) { q in
             WaitingRow(pc: pc, question: q)
                 .padding(.leading, 12)
+                .padding(.vertical, 8)     // the text stood on the edge of the card
                 .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }

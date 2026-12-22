@@ -28,7 +28,7 @@ Ouvrez un dossier de la liste pour voir ses documents. L'ouverture vérifie disc
 - **Tout indexer** : lit tous les documents encore en attente.
 - **Supprimer le dossier** : retire le dossier de la Base de connaissances. Les fichiers de votre ordinateur ne sont pas supprimés.
 
-Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** ou **Échec**). **Aperçu** affiche son texte, **Index** relit ce seul document. Utilisez **Filtrer les documents…** pour trouver un fichier, et **Rechercher des dossiers…** en haut pour trouver un dossier.
+Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** ou **Échec**). **Aperçu** affiche son texte, **Indexer** relit ce seul document. Utilisez **Filtrer les documents…** pour trouver un fichier, et **Rechercher des dossiers…** en haut pour trouver un dossier.
 
 ## L'utiliser dans la conversation {#use}
 
@@ -39,6 +39,6 @@ Les documents que vous avez ajoutés à un espace de travail lui appartiennent d
 
 ## Paramètres de la Base de connaissances {#settings}
 
-Ouvrez **Paramètres** > **Documents et lettres** > **Base de connaissances**. La page liste les **Types de fichiers pris en charge** : PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF et TIFF. Les autres formats ne sont pas indexés. La page comporte aussi l'interrupteur **Indexation automatique à l'import** ; choisissez **Enregistrer les paramètres de la base de connaissances** après une modification.
+Ouvrez **Paramètres** > **Documents et lettres** > **Base de connaissances**. La page liste les **Types de fichiers pris en charge** : PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF et TIFF. Les autres formats ne sont pas indexés.
 
 La façon dont les documents sont parcourus se règle sur une page à part : voir [Recherche de documents](help:document-search#rag).

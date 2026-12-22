@@ -24,7 +24,7 @@ Bei vielen Briefen erscheint die Schaltfläche **Antwortbrief**. Wählen Sie, wa
 
 ### Export für Ihre Steuerberatung
 
-**Export für meine Steuerberatung** legt die Schreiben über Geld und die Belege eines Jahres in eine ZIP-Datei, umbenannt und in Ordner sortiert, mit einer Übersichtstabelle. Wählen Sie das Jahr und die Arbeitsbereiche, prüfen Sie die Liste und wählen Sie dann **ZIP speichern…**. Sie können optional ein Passwort für die ZIP-Datei festlegen. Es wird nichts irgendwohin gesendet.
+**Export für meine Steuerberatung** legt die Briefe über Geld und die Belege eines Jahres in eine ZIP-Datei, umbenannt und in Ordner sortiert, mit einer Übersichtstabelle. Wählen Sie das Jahr und die Arbeitsbereiche, prüfen Sie die Liste und wählen Sie dann **ZIP speichern…**. Sie können optional ein Passwort für die ZIP-Datei festlegen. Es wird nichts irgendwohin gesendet.
 
 ## Fristen und Erinnerungen {#deadlines}
 
@@ -33,5 +33,7 @@ Der Reiter **Fristen** listet jede Frist, jeden Zahlungstermin, jede Kündigungs
 - **Erinnern**: Wählen Sie **7 Tage vorher**, **3 Tage vorher**, **1 Tag vorher** oder **Am Tag selbst**. Fällige Erinnerungen und abgelaufene Fristen erscheinen in der **Übersicht** unter **Fristen im Blick**, wo Sie auf **Fertig** oder **Verstanden** klicken können.
 - **Fertig** markiert eine Frist als erledigt; der Brief bleibt im Posteingang. **Nicht erledigt** nimmt das zurück. Setzen Sie das Häkchen bei **Erledigte anzeigen**, um sie wieder zu sehen.
 - **Zum Kalender** (das Kalendersymbol) speichert eine einzelne Frist als Kalenderdatei. Setzen Sie bei mehreren ein Häkchen und verwenden Sie **Auswahl zum Kalender hinzufügen**, oder nutzen Sie **Alle zum Kalender hinzufügen** für alle Fristen ab heute. Öffnen Sie die Datei mit Outlook, Google Kalender oder Ihrem Telefon.
+
+Sie können auch im Chat fragen, bis wann Sie einen Vertrag kündigen können. Nennt der Vertrag ein klares Ende und eine klare Kündigungsfrist, zeigt die Antwort Ende, Frist und letzten Tag, damit Sie sie prüfen können. Lässt der Vertrag Raum für Zweifel, nennt StarkLLM keinen Tag und verweist auf die Klausel im Vertrag. Die Liste der Fristen zeigt das Vertragsende nicht als letzten Tag für die Kündigung. Die Antwort kann falsch sein, prüfen Sie eine wichtige Frist deshalb im Vertrag.
 
 Erinnerungen und Kalenderdateien bleiben auf diesem PC, bis Sie sie selbst öffnen oder weitergeben.

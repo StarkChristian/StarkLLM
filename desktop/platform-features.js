@@ -8,7 +8,9 @@
 //  * programConnections: connections that download or start a program (the catalog's npm, uv and built-in ones, .mcpb
 //    bundles, Local Tools that name a program). Install, isolation, stop and removal were never shown on a Mac.
 //    Connections to an address start nothing and stay.
-const OFF = { darwin: ['terminal', 'webTasks', 'programConnections'] };
+//  * appUpdates: the app replacing itself with a newer release (docs/mac-update-design.md): never shown with two signed
+//    versions. Off: nothing is loaded or installed; a newer version is named, with a link to the download page.
+const OFF = { darwin: ['terminal', 'webTasks', 'programConnections', 'appUpdates'] };
 
 const featureOn = (name, platform = process.platform) => !(OFF[platform] || []).includes(name);
 

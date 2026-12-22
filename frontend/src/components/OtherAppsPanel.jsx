@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Plug, KeyRound, Trash2, Copy, Check, ShieldCheck, AlertTriangle } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
 import styles from './OtherAppsPanel.module.css';
+import parts from './SettingsParts.module.css';
+import { Experts } from './SettingsParts';
 import { t, locale } from '../i18n';
 
 // Settings > Other apps: programs on this PC (VS Code, Cursor, Claude Desktop, scripts) can use StarkLLM through the
@@ -21,7 +23,7 @@ function CopyBox({ label, value }) {
     <div className={styles.copyBox}>
       {label && <span className={styles.copyLabel}>{label}</span>}
       <div className={styles.copyRow}>
-        <pre className={styles.code}>{value}</pre>
+        <pre className={styles.code} tabIndex={0}>{value}</pre>
         <button type="button" className={styles.iconBtn} onClick={copy} title={t('Copy')}>
           {copied ? <Check size={14} /> : <Copy size={14} />}
         </button>
@@ -77,6 +79,7 @@ export default function OtherAppsPanel({ token }) {
   const python = `from openai import OpenAI\n\nclient = OpenAI(base_url="${origin}/v1", api_key="${key}")\nanswer = client.chat.completions.create(\n    model="starkllm-rag",  # answers from your documents; "starkllm-default" = the model alone\n    messages=[{"role": "user", "content": "Welche Fristen habe ich diesen Monat?"}],\n)\nprint(answer.choices[0].message.content)`;
 
   return (
+    <>
     <div className={styles.panel}>
       {removing && (
         <ConfirmDialog
@@ -147,7 +150,13 @@ export default function OtherAppsPanel({ token }) {
               ))}
             </ul>
           )}
-
+        </>
+      )}
+    </div>
+    {/* a key was just made: the set-up below has it filled in, so it opens by itself */}
+    {state && (
+      <Experts what={t('Addresses, and the set-up of VS Code, Cursor, Claude Desktop and Python')} open={Boolean(newKey)}>
+        <div className={parts.wide} data-setting="app-addresses">
           <h3 className={styles.sub}>{t('Addresses')}</h3>
           <div className={styles.grid}>
             <CopyBox label={t('MCP server')} value={`${origin}/mcp`} />
@@ -163,8 +172,9 @@ export default function OtherAppsPanel({ token }) {
           <CopyBox label={t('Cursor: ~/.cursor/mcp.json')} value={cursor} />
           <CopyBox label={t('Claude Desktop: claude_desktop_config.json (needs Node.js)')} value={claude} />
           <CopyBox label={t('Python (openai package)')} value={python} />
-        </>
-      )}
-    </div>
+        </div>
+      </Experts>
+    )}
+    </>
   );
 }

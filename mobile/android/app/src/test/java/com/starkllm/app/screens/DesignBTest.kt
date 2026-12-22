@@ -16,19 +16,19 @@ import com.starkllm.app.ui.SettingsScreen
 import com.starkllm.app.ui.ThisPcScreen
 import com.starkllm.app.ui.Mode
 import com.starkllm.app.ui.Words
-import com.starkllm.app.ui.shownModes
+import androidx.compose.ui.test.onNodeWithContentDescription
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Design B, "violet glass" (owner, 7 Dec): the screens in English, Persian and Arabic, in the PC's two default themes
- * (Paper light, Doodle Night dark), with the floating pill as in the app. The screenshots are named
+ * Design B, "violet glass" (owner, 7 Dec): the screens in English, Persian and Arabic, in the two default colours
+ * (14 Dec 2026: the warm Paper colours light, the warm brown dark), without the floating pill (chat page F). The screenshots are named
  * b-<screen>-<language>-<theme>.png (build/outputs/screens).
  */
 class DesignBTest : ScreenTest() {
     private val languages = listOf("en", "fa", "ar")
-    private val themes = listOf("paper", "doodle-night")
+    private val themes = listOf("warm-light", "warm-dark")
     private val chatState = Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines + com.starkllm.app.data.ChatLine("assistant",
         "Die Nachzahlung ist bis zum 01.12.2026 zu überweisen.", com.starkllm.app.data.AnswerSources(listOf("Steuerbescheid-2025.pdf (Page 2)"), emptyList())))
 
@@ -89,35 +89,27 @@ class DesignBTest : ScreenTest() {
         assertTrue("a short answer does not fill the line", short.getLineRight(0) < short.size.width - 20f)
     }
 
+    /** Chat page F (owner, 14 Dec 2026): no floating pill any more; the menu button opens the drawer */
     @Test
-    fun thePillIsOnTheMainPlacesAndNamesTheSelectedOne() {
-        show(theme = "paper") { a, vm ->
-            CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
-        }
-        compose.onNodeWithTag("nav-pill", useUnmergedTree = true).assertExists()
-        assertTrue(nodesWithText(activity.getString(R.string.nav_home)).isNotEmpty())
-        assertEveryTapTargetIsLabelled()
-    }
-
-    @Test
-    fun noPillOnTheCoverScreen() {
-        show(device = COVER, theme = "paper") { a, vm ->
+    fun noPillTheMenuOpensTheDrawer() {
+        show(theme = "warm-light") { a, vm ->
             CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
         }
         compose.onNodeWithTag("nav-pill", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription(activity.getString(R.string.menu)).assertExists()
+        assertEveryTapTargetIsLabelled()
     }
 
-    /** "Confidential" is shown only while the PC is in it (owner, 8 Dec): not in Connected or Offline */
+    /** The track has the two modes a phone can know; a PC in "Confidential" answers no phone, so it is no stop here */
     @Test
-    fun confidentialIsShownOnlyWhileItIsOn() {
-        for (now in listOf(null, Mode.CONNECTED, Mode.OFFLINE)) assertEquals("$now", listOf(Mode.CONNECTED, Mode.OFFLINE), shownModes(now))
-        assertEquals(Mode.entries.toList(), shownModes(Mode.CONFIDENTIAL))
+    fun thePrivacyTrackHasConnectedAndOffline() {
+        assertEquals(listOf(Mode.CONNECTED, Mode.OFFLINE), Mode.entries.toList())
         show(device = device("en"), fontScale = 1.0f, theme = "paper") { a, vm ->
             PrivacyScreen(Demo.state(level = "manage").copy(screen = Screen.Privacy), vm, a, openDrawer = {})
         }
         assertTrue(nodesWithText(activity.getString(R.string.mode_offline)).isNotEmpty())
-        assertTrue(nodesWithText(activity.getString(R.string.mode_confidential)).isEmpty())
-        assertTrue(nodesWithText(activity.getString(R.string.mode_confidential_hint)).isEmpty())
+        assertTrue(nodesWithText("Confidential").isEmpty())
+        assertTrue(nodesWithText("This device also keeps your workspaces, deadlines and waiting questions, encrypted.").isNotEmpty())
     }
 
     /** The app's own counts in the Arabic interface are in Eastern Arabic digits: "in 3 days", "New: 2" */
