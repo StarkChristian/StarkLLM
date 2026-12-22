@@ -215,7 +215,8 @@ struct ThemeCard: ShapeStyle {
 
 /// The theme's background, nearly opaque, for bars over the content (the question bar)
 struct ThemeBar: ShapeStyle {
-    func resolve(in environment: EnvironmentValues) -> Color { environment.appTheme.bg.opacity(0.92) }
+    var opacity = 0.92
+    func resolve(in environment: EnvironmentValues) -> Color { environment.appTheme.bg.opacity(opacity) }
 }
 
 extension ShapeStyle where Self == ThemeCard {

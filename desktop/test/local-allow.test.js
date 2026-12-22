@@ -358,6 +358,8 @@ class Win extends EventEmitter {
   isVisible() { return true; }
   isMinimized() { return false; }
   show() {}
+  showInactive() {}
+  moveTop() {}
   focus() {}
   setTitle() {}
   close() { this.gone = true; this.emit('closed'); }
@@ -365,7 +367,7 @@ class Win extends EventEmitter {
 const barIpc = Object.assign(new EventEmitter(), { handle() {} });
 const electron = {
   app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, on() {}, getLocale: () => 'en' },
-  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc,
+  BrowserWindow: Win, nativeTheme: new EventEmitter(), WebContentsView: View, ipcMain: barIpc,
   session: { fromPartition: sessionOf, defaultSession: {} },
   dialog: {}, Notification: class { static isSupported() { return false; } }, shell: {}, Menu: {}, clipboard: {}, net: {}, safeStorage: { isEncryptionAvailable: () => false },
 };
@@ -377,7 +379,7 @@ require('../netguard').initShared(userData);
 const steps = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, opts) => {
-  if (/\/api\/show$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
+  if (/\/api\/(show|ps)$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
   while (!steps.length) { await sleep(5); if (opts.signal && opts.signal.aborted) throw new Error('aborted'); }
   const call = steps.shift();
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ message: { content: '', tool_calls: [{ function: call }] } }) };
@@ -403,7 +405,7 @@ const toolViews = (origin = N8N) => allViews.filter((v) => v.partition === local
 const request = (partition, details) => new Promise((resolve) => sessionOf(partition).h.before({ id: 1, method: 'GET', resourceType: 'xhr', ...details }, resolve));
 const did = (action, part = '') => events.some((e) => e.type === 'step' && e.action === action && String(e.detail || '').includes(part));
 const has = (type) => events.some((e) => e.type === type);
-const listFile = () => { try { return JSON.parse(fs.readFileSync(path.join(userData, 'webtask-local.json'), 'utf8')); } catch (e) { return null; } };
+const listFile = () => { try { return JSON.parse(fs.readFileSync(path.join(userData, 'webtask-local.json'), 'utf8')); } catch { return null; } };
 
 test('the list is empty at first, and only the user\'s yes in the app\'s own dialog adds to it', async () => {
   assert.deepEqual(await call('webtask:local-origins'), { origins: [] });

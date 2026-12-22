@@ -42,7 +42,7 @@ FROM_LETTER = {
     "fr": rf"(?:à\s+compter|à\s+partir|à\s+dater)\s+(?:de\s+la\s+date\s+(?:d{_A}\s?(?:établissement|émission|envoi)|"
           rf"de\s+(?:la\s+)?(?:notification|présente?|cet|ce))|du\s+présent|de\s+la\s+présente)|"
           rf"(?:à\s+compter\s+de|après)\s+(?:la\s+date\s+d{_A}\s?)?(?:l{_A}\s?)?achat",
-    "es": r"(?:a\s+partir|desde)\s+(?:del\s+día\s+siguiente\s+al\s+de\s+(?:la\s+)?notificación|de\s+la\s+fecha\s+de\s+"
+    "es": r"(?:a\s+partir|desde)\s+(?:(?:del|el)\s+día\s+siguiente\s+al\s+de\s+(?:la\s+|esta\s+)?notificación|de\s+la\s+fecha\s+de\s+"
           r"(?:la\s+notificación|(?:este|esta|la\s+presente|el\s+presente)\s+\w+|emisión))|"
           r"(?:desde|a\s+partir\s+de)\s+la\s+(?:fecha\s+de\s+(?:la\s+)?)?compra",
     "it": rf"dalla\s+data\s+(?:della\s+presente|del\s+presente|di\s+questa|di\s+questo|di\s+emissione|"
@@ -143,6 +143,7 @@ class LetterPeriod:
     letter_moves: bool   # the letter itself says a weekend end moves to the next working day
     objection: bool = False  # the sentence of the period is about an objection or appeal
     purchase: bool = False   # counted from the day of a purchase (the date of the receipt)
+    sentence: str = ""       # the sentence of the period
 
     @property
     def result(self) -> date:
@@ -257,9 +258,27 @@ def found(passages: str) -> List[LetterPeriod]:
                 while moved.weekday() in _weekend(text):
                     moved += timedelta(days=1)
             item = LetterPeriod(name, n, unit, letter, start, inclusive, end, moved, bool(MOVES.search(text)),
-                                bool(OBJECTION.search(_sentence(text, pos))), purchase)
+                                bool(OBJECTION.search(_sentence(text, pos))), purchase, _sentence(text, pos).strip())
             if all((o.file, o.n, o.unit) != (name, n, unit) for o in out):
                 out.append(item)
+    return out
+
+
+def deadlines(text: str, have: list) -> list:
+    """The last days of the periods a letter counts from its own date, as dates_service.FoundDate deadlines (an objection
+    when the sentence is about one), for the deadline list (#676: the traffic fines of the kit, "Within 28 days of the
+    date of this notice, tell us who was driving", "dentro de los 20 días naturales contados desde el día siguiente al
+    de esta notificación", had no due date at all). have: the dates found already; a day among them is not added twice
+    ("au plus tard le 15 janvier 2027" is the end of the 45 days). Not a return window of a receipt: that is no task."""
+    from app.services.dates_service import FoundDate
+    days = {f.date for f in have}
+    out = []
+    for p in found(text):
+        if p.purchase or p.result.isoformat() in days:
+            continue
+        days.add(p.result.isoformat())
+        out.append(FoundDate(date=p.result.isoformat(), kind="objection" if p.objection else "deadline",
+                             text=p.sentence[:240]))
     return out
 
 

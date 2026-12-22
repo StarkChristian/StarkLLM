@@ -40,6 +40,8 @@ final class Reminders {
     private let cancel: () -> Void
     /// the deadlines that were read: the widget
     var onDeadlines: (([Deadline]) -> Void)?
+    /// the clock of this phone (a test sets another)
+    var now: () -> Date = { Date() }
     /// whether the app lock is on: then a notification shows no contents
     var locked: () -> Bool = { false }
 
@@ -101,7 +103,8 @@ final class Reminders {
         settle(deadlines.deadlines)
         guard await notifier.allowed() else { return }
         var reminded = (prefs.dictionary(forKey: Self.remindedKey) as? [String: String] ?? [:]).filter { $0.value == deadlines.today }
-        for d in Self.due(deadlines, reminded: reminded) {
+        // the newest notification is on top: the most pressing one comes last (#573)
+        for d in Self.due(deadlines, reminded: reminded, now: now()).reversed() {
             guard isOn else { return }
             await notifier.show(Self.reminder(d, locked: locked()))
             reminded[d.key] = deadlines.today
@@ -125,9 +128,10 @@ final class Reminders {
         notifier.clear()
     }
 
-    /// overdue, today and this week, as the PC says; not those shown today already
-    static func due(_ all: Deadlines, reminded: [String: String]) -> [Deadline] {
-        openDeadlines(all.deadlines).filter { ["overdue", "today", "soon"].contains($0.state) }.prefix(most)
+    /// today, this week and overdue for at most two weeks, counted on this phone from their dates, most pressing first; not
+    /// those shown today already
+    static func due(_ all: Deadlines, reminded: [String: String], now: Date = Date()) -> [Deadline] {
+        openDeadlines(all.deadlines, now: now).filter(\.isPressing).prefix(most)
             .filter { reminded[$0.key] != all.today }
     }
 

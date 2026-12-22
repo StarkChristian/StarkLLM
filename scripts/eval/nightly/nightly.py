@@ -23,6 +23,9 @@ end of them (or exits with code 3 with --exit-in-quiet); a later start of the sc
 the last 20 hours, without asking a question twice. Heat: no new question at --heat-stop degrees C or more until
 --heat-resume; an answer is stopped at --heat-stop. On battery it waits for mains power.
 
+One run at a time: <work>/nightly.lock names the running process. A lock left behind by a process that has ended (or
+whose PID belongs to another program today) does not stop the next run; the log says so.
+
 The script never schedules itself; the test PC's own task scheduler starts it.
 """
 import argparse
@@ -115,13 +118,77 @@ def open_run(work, now=None):
     return d, False
 
 
-def take_lock(work):
-    """One nightly run at a time. A lock older than 30 hours is stale."""
-    lock = Path(work) / "nightly.lock"
-    if lock.exists() and time.time() - lock.stat().st_mtime < 30 * 3600:
+def process_start(pid):
+    """Start time (epoch seconds) of a running process; None = no such process, 0.0 = it runs, start time unknown."""
+    if pid <= 0:
         return None
-    lock.write_text(str(os.getpid()), encoding="ascii")
-    return lock
+    if sys.platform == "win32":  # never os.kill(pid, 0) here: on Windows that is not a harmless test
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+        k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        h = k32.OpenProcess(0x1000 | 0x100000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE
+        if not h:
+            return None if ctypes.get_last_error() == 87 else 0.0  # 87: no such PID; 5: it runs, access denied
+        try:
+            if k32.WaitForSingleObject(h, 0) == 0:
+                return None  # ended, only a handle keeps the PID
+            t = [wintypes.FILETIME() for _ in range(4)]
+            if not k32.GetProcessTimes(h, *map(ctypes.byref, t)):
+                return 0.0
+            return ((t[0].dwHighDateTime << 32) + t[0].dwLowDateTime) / 1e7 - 11644473600
+        finally:
+            k32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+    except PermissionError:
+        pass
+    except (ProcessLookupError, OverflowError):
+        return None
+    try:
+        ticks = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])
+        boot = next(int(x.split()[1]) for x in Path("/proc/stat").read_text().splitlines() if x.startswith("btime"))
+        return boot + ticks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, StopIteration):
+        return 0.0
+
+
+def stale_reason(lock):
+    """Why the lock no longer counts, or '' while its run may still be alive."""
+    written = lock.stat().st_mtime
+    try:
+        pid, *start = lock.read_text(encoding="ascii").split()
+        pid, start = int(pid), float(start[0]) if start else None
+    except ValueError:
+        return "unreadable, names no process"
+    now = process_start(pid)
+    if now is None:
+        return f"process {pid} has ended"
+    if not now:  # it runs, but whose it is cannot be seen: the old rule
+        return f"process {pid} not readable, lock older than 30 hours" if time.time() - written > 30 * 3600 else ""
+    # The owner started before it wrote the lock. A process that started later only got the same PID.
+    other = abs(now - start) > 5 if start else now > written + 5
+    return f"PID {pid} is another program today" if other else ""
+
+
+def take_lock(work):
+    """One nightly run at a time. Returns (lock or None, note): the note says why an old lock was replaced."""
+    lock = Path(work) / "nightly.lock"
+    note = ""
+    if lock.exists():
+        why = stale_reason(lock)
+        if not why:
+            return None, ""
+        written = dt.datetime.fromtimestamp(lock.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+        note = f"old lock of {written} replaced: {why}"
+    tmp = lock.with_name(f"nightly.lock.{os.getpid()}")  # replaced in one step, so nobody reads half a lock
+    tmp.write_text(f"{os.getpid()} {process_start(os.getpid()) or ''}", encoding="ascii")
+    os.replace(tmp, lock)
+    return lock, note
 
 
 def seconds_until(t, now=None):
@@ -201,16 +268,18 @@ def main(argv=None):
         write_report(cfg, run_dir, json.loads((run_dir / "run.json").read_text(encoding="utf-8")),
                      Log(run_dir / "nightly.log"))
         return 0
-    lock = take_lock(cfg.work)
+    lock, note = take_lock(cfg.work)
     if not lock:
         print("another nightly run holds " + str(cfg.work / "nightly.lock"))
         return 2
     try:
         if runner.in_quiet(dt.datetime.now().time(), cfg.quiet_start, cfg.quiet_end, cfg.quiet_margin):
-            print("quiet hours: not started")
+            print((note + "; " if note else "") + "quiet hours: not started")
             return 3
         run_dir, resumed = open_run(cfg.work)
         log = Log(run_dir / "nightly.log")
+        if note:
+            log(note)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         if not resumed or "sha" not in meta:
             _, meta["sha"] = engine.fetch_source(cfg, run_dir, log)

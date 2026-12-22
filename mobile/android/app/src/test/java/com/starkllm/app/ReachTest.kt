@@ -1,0 +1,87 @@
+package com.starkllm.app
+
+import com.starkllm.app.data.Hello
+import com.starkllm.app.data.Link
+import com.starkllm.app.ui.reachText
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** What the top bar says about the PC (#645): "Connected" only after a hello that was answered */
+class ReachTest {
+    private val link = Link("Topol", listOf("192.168.0.47"), 8443, "fp", "dev", "token")
+    private val hello = Hello(pcName = "Topol", signedIn = true)
+
+    @Test
+    fun onlyAnAnsweredHelloIsConnected() {
+        assertEquals(Reach.NONE, reachOf(paired = false, answered = true, silent = false, checking = false))
+        assertEquals(Reach.CONNECTED, reachOf(paired = true, answered = true, silent = false, checking = false))
+        assertEquals(Reach.UNREACHABLE, reachOf(paired = true, answered = false, silent = false, checking = false))
+        assertEquals(Reach.BUSY, reachOf(paired = true, answered = true, silent = true, checking = false))
+        // a check on its way: an older answer is not shown as "Connected" meanwhile
+        assertEquals(Reach.CHECKING, reachOf(paired = true, answered = true, silent = false, checking = true))
+        assertEquals(Reach.CHECKING, reachOf(paired = true, answered = false, silent = true, checking = true))
+    }
+
+    @Test
+    fun theStateOfTheApp() {
+        assertEquals(Reach.NONE, UiState().reach)
+        // cold start: paired, the hello not answered yet
+        assertEquals(Reach.CHECKING, UiState(link = link, checking = true).reach)
+        assertFalse(UiState(link = link, checking = true).online)
+        // the PC's port did not answer: not reachable, not just the PC's name without a state
+        assertEquals(Reach.UNREACHABLE, UiState(link = link).reach)
+        assertFalse(UiState(link = link).online)
+        assertTrue(UiState(link = link, hello = hello).online)
+        assertFalse("back from the background, checked again", UiState(link = link, hello = hello, checking = true).online)
+    }
+
+    @Test
+    fun theWebSearchIsOfferedOnlyByAPcThatSaysSo() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val today = json.decodeFromString(Hello.serializer(), """{"pc_name":"Topol","version":"2.8.3","signed_in":true,"level":"manage"}""")
+        assertFalse(UiState(link = link, hello = today).offersWebSearch)
+        val later = json.decodeFromString(Hello.serializer(), """{"pc_name":"Topol","signed_in":true,"features":["something","web_search"]}""")
+        assertTrue(UiState(link = link, hello = later).offersWebSearch)
+        assertFalse(UiState(link = link, hello = later, pc = com.starkllm.app.data.PcStatus(offline = true)).offersWebSearch)
+        assertFalse("unknown while it cannot be reached", UiState(link = link).offersWebSearch)
+    }
+
+    @Test
+    fun theListsAreReadAgainAfterAFewMinutesAway() {
+        assertFalse(listsAreOld(0))
+        assertFalse(listsAreOld(60_000))
+        assertTrue(listsAreOld(LISTS_OLD_MS))
+        assertTrue(listsAreOld(11 * 60_000L))
+    }
+
+    @Test
+    fun everyStateHasItsText() {
+        assertNull(reachText(Reach.NONE, null))
+        assertEquals(R.string.pc_checking, reachText(Reach.CHECKING, hello))
+        assertEquals(R.string.connected, reachText(Reach.CONNECTED, hello))
+        assertEquals(R.string.connected_away, reachText(Reach.CONNECTED, hello.copy(via = "relay")))
+        assertEquals(R.string.connected_away_direct, reachText(Reach.CONNECTED, hello.copy(via = "direct")))
+        assertEquals(R.string.connection_busy, reachText(Reach.BUSY, hello))
+        assertEquals(R.string.pc_unreachable, reachText(Reach.UNREACHABLE, null))
+    }
+
+    @Test
+    fun theQuietChecksGrowRarerAndBeginAgainAfterAChange() {
+        val pauses = generateSequence(RECHECK_FIRST_MS) { nextPause(it, changed = false) }.take(6).map { it / 1000 }.toList()
+        assertEquals(listOf(30L, 60L, 120L, 240L, 300L, 300L), pauses)
+        assertEquals(RECHECK_FIRST_MS, nextPause(RECHECK_MAX_MS, changed = true))
+    }
+
+    @Test
+    fun noQuietCheckWhileSomethingElseAsksThePc() {
+        val link = com.starkllm.app.data.Link("PC", listOf("192.168.0.10"), 1, "f", "d", "t")
+        val idle = UiState(link = link)
+        assertEquals(true, idle.mayRecheck)
+        val waiting = com.starkllm.app.data.QueuedQuestion("q", link.id, 1, text = "Frage")
+        for (s in listOf(UiState(), idle.copy(busy = true), idle.copy(checking = true), idle.copy(answeringFor = 1), idle.copy(uploading = true),
+            idle.copy(queueSending = "q"), idle.copy(transcribing = true), idle.copy(queue = listOf(waiting)))) assertEquals(false, s.mayRecheck)
+    }
+}

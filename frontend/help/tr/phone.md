@@ -4,13 +4,13 @@ summary: Evde veya dışarıdayken belgeleriniz hakkında soru sormak ve mektup 
 keywords: telefon, android, mobil, cep telefonu, telefonu bağla, bağlan, uygulama, eşle, eşleştir, QR kodu, ev ağı, wifi, evden uzakta, aktarıcı, relay, fotoğraf, kamera, yardımcı uygulama
 ---
 
-Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru sorabilir ve mektup fotoğrafları gönderebilirsiniz. Belgeleriniz ve yapay zekâ modeli bu bilgisayarda kalır: telefon bu bilgisayara şifreli olarak ve yalnızca siz eşledikten sonra bağlanır. Telefon bağlantısı masaüstü uygulamasında, **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** altında kurulur.
+Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru sorabilir ve mektup fotoğrafları gönderebilirsiniz. Belgeleriniz ve yapay zekâ modeli bu bilgisayarda kalır: telefon bu bilgisayara şifreli olarak ve yalnızca siz eşledikten sonra bağlanır. Telefon bağlantısı masaüstü uygulamasında, **Ayarlar** > **Telefon** altında kurulur.
 
 ## Telefonunuzu eşleyin {#phone}
 
 1. StarkLLM uygulamasını Android telefonunuza yükleyin. Uygulama şimdilik Google Play'de kapalı testtedir; **Telefon** sayfası teste nasıl katılacağınızı anlatır.
 2. Telefonu bu bilgisayarla aynı Wi-Fi ağına bağlayın.
-3. Bilgisayarda **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** bölümünü açın. **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Aç** düğmesine tıklayın. Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.
+3. Bilgisayarda **Ayarlar** > **Telefon** bölümünü açın. **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Aç** düğmesine tıklayın. Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.
 4. **Telefon eşle** bölümünde **QR kodunu göster** düğmesine tıklayın ve kodu StarkLLM uygulamasıyla tarayın. Kod yalnızca bir kez ve kısa bir süre için geçerlidir; süresi dolduysa yenisini gösterin.
 
 QR kodunu yalnızca kendi telefonunuza gösterin: onu tarayan herkes ev ağınızdan StarkLLM'i kullanabilir. En fazla on telefon eşlenebilir.
@@ -24,6 +24,16 @@ Eşlenen her telefon **Eşlenen telefonlar** altında listelenir. **Bu telefon �
 - **Soru sormak, göndermek ve bu bilgisayarı yönetmek**: ayrıca bir yedekleme başlatır ve StarkLLM'i tamamen çevrimdışı moda geçirebilir. Telefon önce parmak izinizi ister.
 
 **Kaldır** bir telefonun bağlantısını hemen keser. Telefon, siz yeniden eşleyene kadar StarkLLM'e erişemez.
+
+### Fotoğraf veya belge göndermek
+
+Telefon bu bilgisayara bir belge veya fotoğraf gönderir, bilgisayar da onu okur. Uygulama size nasıl sonuçlandığını söyler:
+
+- Bilgisayar okuduğunda: “Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz.”
+- Bilgisayar okuyamadığında: “Bilgisayar bu dosyayı okuyamıyor.” Bu ileti siz kapatana kadar ekranda kalır, çünkü hiçbir soru bu belgeyi bulamaz.
+- 100 MB'tan büyük bir dosya gönderilmez. Uygulama bunu hemen söyler: “Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor.”
+
+Fotoğraflar bilgisayarda, [Fotoğrafları ve taramaları okuma](help:letters-in#ocr) altında ayarlanan dillerde okunur. Bir yanıttaki rakamlar bir fotoğraftan veya taramadan gelmiş olabilirse, uygulama bununla ilgili ilk yanıtın altında ve kaynaklarının sayfasında bir satır gösterir: “Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.”
 
 ### Evden uzaktayken
 

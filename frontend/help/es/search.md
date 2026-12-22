@@ -39,13 +39,14 @@ En un Mac, use `Cmd` en lugar de `Ctrl`.
 En cualquier parte de la aplicación:
 
 - `Ctrl+K`: abrir o cerrar **Buscar en todo…**
+- `Ctrl+F`: buscar palabras en la conversación abierta
 - `Esc`: cerrar una ventana, un cuadro de diálogo o un menú
 - `F1`: **Centro de ayuda**
 
 En el cuadro de mensaje:
 
 - `Enter`: enviar el mensaje
-- `Shift+Enter`: empezar una línea nueva
+- `Shift+Enter` o `Ctrl+Enter`: empezar una línea nueva
 - `Ctrl+Z`: deshacer lo escrito
 
 En **Buscar en todo…**:
@@ -55,6 +56,6 @@ En **Buscar en todo…**:
 
 En el menú **+** junto al cuadro de mensaje, `↑` y `↓` se mueven entre los elementos y `Esc` cierra el menú.
 
-Puede ver esta lista en cualquier momento en **Ajustes** > **General** > **Atajos de teclado**.
+Puede ver esta lista en cualquier momento en **Ajustes** > **Apariencia e idioma** > **Atajos de teclado**.
 
 > **Nota:** La ayuda de la página abierta siempre está a un clic: pulse el botón **?**. Consulte [Primeros pasos](help:getting-started#help).

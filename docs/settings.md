@@ -1,7 +1,7 @@
 # Settings of the engine and the desktop app (environment variables)
 
 Most people never set any of these: the desktop app sets what its engine needs. They are for running the engine in
-Docker or from the source code, for administrators and for tests. `backend/tests/test_settings_doc.py` checks that
+Docker or from the source code, for administrators and for tests. `backend/tests/test_secret_key_576.py` checks that
 every `STARKLLM_*` name the code reads is on this page.
 
 ## Key and accounts
@@ -34,15 +34,20 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_KB_SYNC` | (none) | The name of the cloud service that syncs the Knowledge Base folder (OneDrive, ...); the app warns about it. Set by the desktop app. |
 | `STARKLLM_API_PORT` | `8000` | Port of the engine's API (Docker). |
 | `STARKLLM_UI_PORT` | `5173` | Port of the web UI (Docker). |
+| `STARKLLM_PROFILE` | (none) | Desktop app, for testing: a separate test copy (also `--starkllm-profile=<folder>`). Everything the app writes (lock, engine log, data, keys, settings) goes to that folder; the Knowledge Base to `STARKLLM_KB_DIR` or `<folder>/Knowledge Base`. Give it its own `STARKLLM_UI_PORT` and `STARKLLM_API_PORT`. |
+| `STARKLLM_KB_DIR` | (none) | Only with `STARKLLM_PROFILE`: the Knowledge Base folder of the test copy. |
 | `STARKLLM_URL` | `http://localhost:<UI port>` | Desktop app: the address of the web UI it opens. |
 | `STARKLLM_STATIC_DIR` | (none) | The built web UI (frontend/dist), served by the engine itself on the API port (without Docker). |
 | `STARKLLM_PYCACHE` | (none) | Folder for Python's bytecode cache of the engine without Docker (set by the desktop app). |
 | `STARKLLM_STOP_FILE` | (none) | A file the desktop app writes to end the engine without Docker between two writes to the search index. |
 | `STARKLLM_TZ` | the PC's time zone | Time zone of "today" and "overdue" (set by the desktop app). |
+| `STARKLLM_COMPUTER` | (none) | `Mac`: the engine's own texts say "Mac" instead of "PC" (set by the desktop app on a Mac). |
+| `STARKLLM_OFF_HERE` | (none) | Features that are off on this computer, comma-separated (desktop/platform-features.js); the app names them as not there yet when asked about itself. Set by the desktop app on a Mac. |
 | `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
+| `STARKLLM_OLLAMA_START` | `on` | `off`: the engine never starts Ollama again when a chat answer cannot reach it (it does so only for the local Ollama it runs itself). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
-| `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with an installer. |
+| `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with the installer or the Docker image. The engine never downloads it; without it, search works without re-ranking. When you run the engine from the source, put it into `backend/data/models` once: `cd backend && python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"`. |
 | `STARKLLM_MULTILINGUAL_RERANKER_DIR` | `data/models/...` | Folder of the multilingual reranker model. |
 
 ## Features
@@ -53,6 +58,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
+| `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
@@ -74,6 +80,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_UPDATE_CHECK` | on | `0`: no automatic check for updates (administrators, tests). |
 | `STARKLLM_ASK_OFFLINE` | asks | `0`: the first start does not ask about the offline switch (administrators, tests). |
 | `STARKLLM_RELEASES_URL` | the official releases | Where the engine without Docker is downloaded from (tests). |
+| `STARKLLM_VOICES_URL` | the maker of the voice, then our releases | Where the voices for reading aloud are downloaded from; one address replaces both, for a mirror (docs/privacy-network.md, E7d). |
 | `STARKLLM_ENGINE_PACKAGE` | (none) | A local zip of the engine instead of the download (tests). |
 | `STARKLLM_ENGINE_ANSWER_MS` | 180000 / 600000 | How long the app waits for its engine to answer (Docker / without Docker). |
 | `STARKLLM_PREBUILT` | `1` when installed | `0`: the Docker images are always built; `1`: pulled also from source (tests). |
@@ -85,6 +92,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_PHONE_SILENT_MS` | 360000 | After this long without the engine the phone link says so. |
 | `STARKLLM_NO_SHIELD` | (none) | Web tasks without the see-through shield over the window (docs/web-tasks.md). |
 | `STARKLLM_WEBTASK_TEST_HOSTS` | (none) | Hosts a web task may open from a source run (tests). |
+| `STARKLLM_FAST_STEPS` | (none): visible steps | Any value: a web task works without the visible steps (the AI pointer jumps instead of gliding, text appears at once instead of being typed). Only for test runners and headless runs; not a setting for users. |
 
 ## Installer scripts (scripts/install)
 

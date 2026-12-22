@@ -1,0 +1,14 @@
+{
+ "StarkLLM then asks GitHub for the newest version number. No documents, chats or usage data are sent. You can change this in the tray menu.": {
+  "en": "StarkLLM then asks GitHub for the newest version number. No documents, chats or usage data are sent. You can change this in the StarkLLM menu at the top right of the menu bar.",
+  "de": "StarkLLM fragt dann bei GitHub nach der neuesten Versionsnummer. Es werden keine Dokumente, Chats oder Nutzungsdaten gesendet. Sie können dies im Menü von StarkLLM oben rechts in der Menüleiste ändern.",
+  "fr": "StarkLLM demande alors à GitHub le numéro de la version la plus récente. Aucun document, aucune conversation ni aucune donnée d'utilisation n'est envoyé. Vous pouvez modifier ce réglage dans le menu de StarkLLM, en haut à droite de la barre des menus.",
+  "es": "StarkLLM consulta entonces a GitHub el número de la versión más reciente. No se envían documentos, conversaciones ni datos de uso. Puede cambiar esto en el menú de StarkLLM, arriba a la derecha en la barra de menús.",
+  "it": "StarkLLM chiede quindi a GitHub il numero della versione più recente. Non vengono inviati documenti, chat né dati di utilizzo. Può modificare questa impostazione nel menu di StarkLLM, in alto a destra nella barra dei menu.",
+  "tr": "StarkLLM bu durumda GitHub'dan en yeni sürüm numarasını ister. Hiçbir belge, sohbet veya kullanım verisi gönderilmez. Bunu menü çubuğunun sağ üstündeki StarkLLM menüsünden değiştirebilirsiniz.",
+  "ar": "سيسأل StarkLLM حينها GitHub عن رقم أحدث إصدار. لا تُرسَل أي مستندات أو محادثات أو بيانات استخدام. يمكنك تغيير ذلك من قائمة StarkLLM في شريط القوائم أعلى الشاشة.",
+  "fa": "در این صورت StarkLLM فقط شمارهٔ جدیدترین نسخه را از GitHub می‌پرسد. هیچ سند، گفتگو یا دادهٔ استفاده‌ای ارسال نمی‌شود. می‌توانید این را در منوی StarkLLM در نوار منوی بالای صفحه تغییر دهید.",
+  "zh": "StarkLLM 会向 GitHub 查询最新版本号。不会发送任何文档、对话或使用数据。您可以在屏幕右上角菜单栏的 StarkLLM 菜单中更改此设置。",
+  "ja": "確認する場合、StarkLLM は GitHub に最新のバージョン番号を問い合わせます。ドキュメント、チャット、利用状況のデータは送信されません。この設定は、メニューバー右上の StarkLLM メニューで変更できます。"
+ }
+}

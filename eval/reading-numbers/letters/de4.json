@@ -1,0 +1,77 @@
+{
+ "id": "de4",
+ "lang": "de",
+ "font": "georgia",
+ "rtl": false,
+ "kind": "second set",
+ "sender": "Kreisstadt Auental",
+ "iban": "DE80 5455 0010 0072 8391 64",
+ "blocks": [
+  [
+   "sender",
+   "Kreisstadt Auental"
+  ],
+  [
+   "small",
+   "Ordnungsamt \u00b7 Rathausplatz 3 \u00b7 67098 Auental"
+  ],
+  [
+   "addr",
+   "Frau\nHanna Beispiel\nBurgweg 14\n67098 Auental"
+  ],
+  [
+   "date",
+   "18.09.2027"
+  ],
+  [
+   "subject",
+   "Verwarnung mit Verwarnungsgeld"
+  ],
+  [
+   "kv",
+   "Aktenzeichen 32.7/2027-58419"
+  ],
+  [
+   "p",
+   "Sehr geehrte Frau Beispiel,"
+  ],
+  [
+   "p",
+   "am 02.09.2027 um 14:36 Uhr stand Ihr Fahrzeug im Halteverbot. Daf\u00fcr setzen wir ein Verwarnungsgeld samt Auslagen fest."
+  ],
+  [
+   "kv",
+   "Betrag 83,50 \u20ac"
+  ],
+  [
+   "kv",
+   "Frist 09.10.2027"
+  ],
+  [
+   "p",
+   "Zahlen Sie nicht bis zum 09.10.2027, leiten wir ein Bu\u00dfgeldverfahren ein."
+  ],
+  [
+   "kv",
+   "Konto DE80 5455 0010 0072 8391 64"
+  ],
+  [
+   "p",
+   "Sie erreichen uns unter 06322 / 961 748."
+  ],
+  [
+   "p",
+   "Im Auftrag"
+  ],
+  [
+   "p",
+   "Weber"
+  ]
+ ],
+ "others": [],
+ "questions": [],
+ "amount": "83,50 \u20ac",
+ "date": "18.09.2027",
+ "deadline": "09.10.2027",
+ "phone": "06322 / 961 748"
+}

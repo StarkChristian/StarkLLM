@@ -1,5 +1,61 @@
 # StarkLLM Release Notes
 
+## Version 2.8.5 — An encrypted backup can be saved by hand again
+
+- **Encrypted backup saved by hand.** On Windows, "Save the backup file…" (Settings → Backup & Restore) showed an error in earlier versions and left an empty file. StarkLLM now writes the file itself, checks that it is complete and tells you its name. If saving fails, for example because a USB drive is full, no empty or incomplete file stays, an older backup of the same name is kept, and you can try again.
+- **Please check the backups you have.** If you saved an encrypted backup by hand with an earlier version, look at the size of the file. If it is 0 bytes, it is empty: delete it and make a new backup. "Test a backup file" on the same page shows whether a file can be restored.
+
+Nothing else has changed. Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
+## Version 2.8.4 — Quicker answers on small PCs, a cancel date you can check, more reliable backups
+
+- **Small PCs.** The AI model that StarkLLM sets up on a PC with little memory now answers at once in the chat, without thinking first. If you already use `qwen3:4b`, you keep it, and it no longer writes its thinking in front of the answer. In our test on a PC without a graphics card, two sentences took 7 seconds instead of more than 7 minutes.
+- **Cancelling a contract in time.** When a contract states one clear end and one clear notice period, StarkLLM counts back from that end and shows the end, the period and the last day to give notice, so you can check them. When the contract leaves room for doubt, StarkLLM names no day and points to the clause in the contract. The list of deadlines no longer shows the end of a contract as the last day to give notice. Answers depend on the AI model and can still be wrong: please check an important deadline against the contract.
+- **Backup.** A backup made while documents are being read is complete: StarkLLM copies the search index while nothing is being written to it, and checks every copy. If that does not work, it says so. StarkLLM tries to repair a damaged search index at the next start. If that fails, you can still make an encrypted backup: your documents, chats and settings are in it, saved memories are not, and StarkLLM tells you so.
+- **Restoring an encrypted backup.** On Windows the restore of an encrypted backup stayed unfinished, also after a restart. It is now finished at the next start. If a restore is still waiting on your PC, this version finishes it when you open it: the data of the backup then takes the place of the present data, which is kept until you delete the copy.
+- **First start without Ollama.** "Open StarkLLM anyway" showed a sign-in page. It now opens the app.
+- **Backups you already have.** Keep older .zip backups as private as your documents, or make a new backup with this version and delete the old ones.
+
+**Restoring a backup on a new PC:** afterwards close StarkLLM completely and open it again. Until then it may show the sign-in page.
+
+Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
+## Version 2.8.3 — Connections that start, and tools the chat really uses
+
+- **Connections to Git, Excel, Word, Blender and others start on Windows.** Windows 11 with Smart App Control blocked their program files. StarkLLM now brings a Python that is signed by its publisher, so nothing unsigned has to be started. If such a connection did not start before, remove it in Settings → Connections and add it again. Excel and Word now ask for the folder they may use: please add these two again in any case.
+- **Your connected tools work in the chat.** A request to the "Files" connection was cut off when the folder has a long path ("Malformed Tool Call JSON"), or the answer was that your documents say nothing about it. Both are fixed: the chat now uses the tool and asks you before each call, as before.
+- **Clearer messages.** When Windows blocks a program file of a connection, StarkLLM says so.
+- **The language of your question.** In rare cases a longer question in a new language was answered in the language the chat had before. Fixed.
+
+Every connection still asks you before it reads or changes anything. Answers depend on the AI model: a small model can still overlook a tool.
+
+Your documents, chats and search index stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
+## Version 2.8.2 — Safer web tasks, deadlines counted right, a tidier chat page
+
+- **Web tasks that keep to your words.** StarkLLM checks the day and time against your words before it books, and does not type a number or a name you did not give. When something is missing, it asks once and then says plainly what it could not do. A phone number that no page showed is taken out of the answer.
+- **Cookies and sign-in.** Your choice for cookie banners applies to every web task. A page that asks for a passkey no longer opens the Windows dialog during a task.
+- **The privacy switch also ends what is running.** Offline and Confidential now stop running downloads and online answers at once. Two exceptions: a web search that is already running can take a few more seconds, and with Docker, a download of the engine itself that has already started runs to its end.
+- **Deadlines from your letters.** Periods that run from the date of the letter, a purchase or a contract are counted from that day, in all ten languages. The last day to object, the last day to send something back and the earliest end of a contract are named more reliably.
+- **Payslips and amounts.** Net pay is read from the payslip itself, and the difference between two months is worked out by the program instead of the AI model.
+- **Scam signs.** A letter with signs of a scam is no longer called genuine, and a fake reminder no longer replaces the real bill. Ordinary telephone contract terms in Arabic and Turkish are no longer flagged. These warnings help but cannot catch every scam.
+- **A tidier chat page.** The switches of the message box are in the "+" menu.
+- **n8n.** Sign in once and stay connected, also after n8n restarts. Create a workflow from simple steps or a template, and restore a deleted one.
+- **When the engine does not start,** the app offers a newer version at once, if you allow update checks. The engine now also starts on a PC without Microsoft's Visual C++ runtime.
+- Many smaller fixes. A copy of your data is made before each update from within the app.
+
+Still difficult: web tasks on sites that ask for a CAPTCHA or block automatic visitors, for example some flight searches. StarkLLM then says that it did not finish. Also, the connections to Git, Blender, Word and Excel may not start on some PCs (fixed in 2.8.3).
+
+Your documents, chats and search index stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.8.1 — Help on board, long chats that remember, clearer answers from your documents
 
 - **Help on board.** A short guided tour at the first start and a help centre in the app. Lucy answers questions about StarkLLM from the help on this PC. A form for support requests and suggestions; your messages are kept for 90 days.

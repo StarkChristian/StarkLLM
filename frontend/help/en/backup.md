@@ -4,7 +4,7 @@ summary: Make an encrypted backup of all your documents, chats and settings, bac
 keywords: backup, back up, restore, encrypted backup, automatic backup, passphrase, USB drive, NAS, cloud folder, starkbackup, zip, copy, recover data
 ---
 
-A backup is one file with all your documents, chats and settings. Keep it on a USB drive, a NAS or in a cloud folder, away from this PC. Backups are made under **Settings** > **Privacy and safety** > **Backup & Restore**. Only the administrator of this StarkLLM can make or restore backups.
+A backup is one file with all your documents, chats and settings. Keep it on a USB drive, a NAS or in a cloud folder, away from this PC. Backups are made under **Settings** > **Protection and backup** > **Backup & Restore**. Only the administrator of this StarkLLM can make or restore backups.
 
 ## Make and restore backups {#backup}
 
@@ -15,6 +15,8 @@ A backup is one file with all your documents, chats and settings. Keep it on a U
 3. When the test has passed, click **Save the backup file…** and choose where to keep it.
 
 Write the passphrase down. If you lose it, nobody can open the backup, including us.
+
+You can make a backup while StarkLLM is still reading documents. If the search index is in use at that moment, the page says that no backup was made: try again a little later. If it says that the search index seems to be damaged, close StarkLLM completely and open it again: it then checks the search index and tries to repair it. If that fails, the encrypted backup is made without the search index, and the page says so: documents, chats and settings are in it, saved memories are not. To get a working search index again, restore this backup: StarkLLM then reads all documents again, which can take a while. A copy without the search index has "-no-index" in its file name, and the automatic backup always keeps the newest complete copy.
 
 ### Back up automatically
 
@@ -45,4 +47,4 @@ Your data from before the restore is kept aside on this PC. When you have checke
 
 ### Older backups (.zip)
 
-**Older backup (.zip)** makes and restores the earlier kind of backup, without a passphrase, with **Download Backup** and **Select Backup Zip**. Restoring such a file overwrites all your current data and cannot be undone. Prefer the encrypted backup.
+**Older backup (.zip)** makes and restores the earlier kind of backup, without a passphrase, with **Download Backup** and **Select Backup Zip**. Restoring such a file overwrites all your current data and cannot be undone. Prefer the encrypted backup. Keep such a file as private as your documents.

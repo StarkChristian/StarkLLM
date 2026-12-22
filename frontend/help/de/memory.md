@@ -37,4 +37,35 @@ Hat eine Antwort einen Gedächtniseintrag verwendet, erscheint darunter eine Zei
 - **Gedächtnis exportieren (JSON)** speichert alle Einträge dieses Arbeitsbereichs als Datei.
 - **Gesamtes Gedächtnis löschen** entfernt alle Einträge und Vorschläge dieses Arbeitsbereichs. Sie werden um Bestätigung gebeten, und das lässt sich nicht rückgängig machen.
 
+### Was die Liste zeigt
+
+Ein Satz oben sagt, was das Gedächtnis ist. Angeheftete Einträge stehen zuerst, dann die anderen. Unter jedem Eintrag sehen Sie, warum er da ist (zum Beispiel „Sie haben „Merken“ an einer Antwort in ... gewählt.“), wie viele Antworten ihn verwendet haben und wann zuletzt. **Chat öffnen** bringt Sie zu dem Chat, aus dem er stammt.
+
+## Gedächtnis ein- oder ausschalten {#memory-switches}
+
+Jeder Arbeitsbereich hat zwei Schalter. Sie finden sie oben im Gedächtnis und unter **Einstellungen > Anweisungen für diesen Arbeitsbereich**. Sie gelten nur für Sie, auch in einem geteilten Arbeitsbereich.
+
+- **Gedächtnis verwenden** (eingeschaltet, solange Sie es nicht ausschalten): Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. Ist es aus, wird ab der nächsten Frage keiner verwendet. Die Liste bleibt, und Sie können es wieder einschalten.
+- **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten.
+
+## In früheren Chats nachsehen {#earlier-chats}
+
+Ist das eingeschaltet, durchsucht StarkLLM Ihre eigenen früheren Chats im selben Arbeitsbereich nach Ihrer Frage, zum Beispiel „Was haben wir letztes Mal über den Vermieter gesagt?“. Es fügt der Antwort bis zu drei kurze Abschnitte hinzu und zeigt darunter jeden Chat an, zum Beispiel „Aus dem Chat „Brief an den Vermieter“, 3. Nov. 2026“. Ein Klick öffnet diesen Chat.
+
+- Durchsucht werden nur Ihre eigenen Chats in diesem Arbeitsbereich: keine anderen Arbeitsbereiche, nicht die Chats anderer Personen in einem geteilten Arbeitsbereich, keine Chats im Papierkorb und nicht der Chat, in dem Sie gerade sind.
+- Dabei wird nichts ins Gedächtnis übernommen. Abschnitte aus älteren Chats können veraltet sein; prüfen Sie, worauf es ankommt.
+- Ein Chat oder eine Nachricht, die Sie löschen, wird nicht mehr durchsucht.
+- Fragen Sie nach einem früheren Chat, während das ausgeschaltet ist, bietet StarkLLM einmal an, es einzuschalten.
+- Schalten Sie es aus, hört StarkLLM sofort auf und fragt, ob der Suchindex Ihrer früheren Chats gelöscht werden soll. Ihre Chats bleiben erhalten.
+
+## Dinge zum Behalten und Angaben für alle Arbeitsbereiche {#keep-and-global}
+
+Wenn Sie einen Chat verlassen oder eine Weile pausieren, kann eine kleine Karte am Rand melden, dass StarkLLM etwas bemerkt hat, das Sie behalten könnten. Sie stammt nur aus Ihren eigenen Nachrichten, nie aus Antworten, Dokumenten oder Webseiten, und es wird nichts gespeichert, bevor Sie klicken. Zu jedem Punkt können Sie **Behalten**, **Nicht dieses** oder **Solche Vorschläge nie machen** wählen (ähnliche Vorschläge hören dann auf; unten im Gedächtnis können Sie sie wieder erlauben). Die Karte erscheint höchstens einmal pro Chat, nie bei ausgeschaltetem **Gedächtnis verwenden** und gar nicht, wenn es nichts zu behalten gibt. Schließen Sie sie, warten die Vorschläge unter **Vorschläge**.
+
+Passt etwas zu einem vorhandenen Eintrag, zum Beispiel eine neue Adresse, fragt die Karte „„…“ durch „…“ ersetzen?“. Wählen Sie **Ersetzen**, **Beide behalten** oder **Nein**. Ein ersetzter Eintrag wird nicht gelöscht: Er wandert mit seinen Daten nach **Früher**, wird in Antworten nicht verwendet, und Sie können ihn mit **Wiederherstellen** zurückholen oder löschen.
+
+Mit der Weltkugel an einem Eintrag verwenden Sie ihn in **allen meinen Arbeitsbereichen**, zum Beispiel Ihren Namen, Ihre Sprache oder Ihre Adresse. Bis zu 8 solcher Angaben sind möglich. Sie zählen in dieselben Grenzen wie andere Einträge, folgen dem Schalter **Gedächtnis verwenden** jedes Arbeitsbereichs, und andere Personen Ihres Haushalts sehen sie nie.
+
+Wurde ein Eintrag ein halbes Jahr in keiner Antwort verwendet, zeigt er **Stimmt das noch?** mit **Ja, stimmt noch**, **Ändern** und **Löschen**. Nichts wird von selbst gelöscht.
+
 > **Hinweis:** Das Gedächtnis wird auf diesem PC gespeichert. Ist der Schutz eingeschaltet, wird der Text Ihrer Einträge verschlüsselt gespeichert. Siehe [Konto und Schutz](help:account-protection#protection).

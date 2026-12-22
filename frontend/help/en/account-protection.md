@@ -8,14 +8,14 @@ Your account is how you sign in to StarkLLM. **Protection** locks your documents
 
 ## Your account {#account}
 
-Open **Settings** > **General** > **Account**.
+Open **Settings** > **Account**.
 
 - **Username** shows the name you signed in with. It cannot be changed after registration.
 - To change your password, enter your **Current Password**, then the **New Password** twice, and click **Change Password**. The new password needs at least 6 characters.
 
 ## Protect your data {#protection}
 
-Open **Settings** > **Privacy and safety** > **Protection**. Protection needs the desktop app, and only the administrator of this StarkLLM can change it. The key is kept in the Windows key store of your account, so you do not type a password every day.
+Open **Settings** > **Protection and backup** > **Protection**. Protection needs the desktop app, and only the administrator of this StarkLLM can change it. The key is kept in the Windows key store of your account, so you do not type a password every day.
 
 ### Turn on protection
 

@@ -5,13 +5,12 @@ import logging
 import threading
 import time
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
-from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db, SessionLocal
 from app.db import models
 from app.db.models import DocStatus
 import re
-from typing import Optional, List
+from typing import Optional
 from pydantic import BaseModel
 from app.services.rag_service import rag_service, HTMLTextExtractor
 from app.services.llm_service import describe_indexing_error
@@ -19,6 +18,7 @@ from app.core.config import settings
 from app.core import netguard
 import requests
 from app.services import vault
+from app.services import read_progress
 from app.core.protection import ProtectionLocked, protection
 from app.services import label_search
 from app.services import household
@@ -164,8 +164,9 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # Run the synchronous rag_service call
         more = {"rebuild": True} if rebuild else {}
         # read to its end: from here on only the embedding is cut off when StarkLLM is closed, which may happen often
-        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
-                                 on_read=lambda: _note_resume(doc_id, 0), **more)
+        with read_progress.track(doc_id):  # the page being read is shown in the document list
+            rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
+                                     on_read=lambda: _note_resume(doc_id, 0), **more)
         if not _document_exists(doc_id):
             # deleted while it was being indexed (Delete is no longer disabled then): no vectors may stay behind
             try:
@@ -664,7 +665,6 @@ def ingest_youtube(
     if not video_id:
         raise HTTPException(status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
 
-    import json
 
     # Fetch title & author via YouTube oEmbed
     video_title = f"YouTube Video {video_id}"
@@ -819,7 +819,6 @@ def ingest_github(
             detail="Invalid GitHub repository. Format: https://github.com/owner/repo or owner/repo"
         )
 
-    import json
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Agent/1.0",
@@ -1103,6 +1102,7 @@ def get_documents(
             "status": effective_status,
             "error_message": d.error_message,
             "summary_status": d.summary_status,
+            "reading_page": read_progress.of(d.id) if d.status in read_progress.IN_PROGRESS else None,  # [page, pages in all]
             "added_by": added.get(d.added_by),   # shared workspace: who added it
         })
 
@@ -1136,7 +1136,8 @@ def get_document_status(
     if not exists and doc.status == DocStatus.INDEXED:
         effective_status = "missing"
 
-    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message}
+    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message,
+            "reading_page": read_progress.of(doc.id) if doc.status in read_progress.IN_PROGRESS else None}
 
 
 @router.get("/{workspace_id}/preview/{document_id}")
@@ -1215,10 +1216,11 @@ def reindex_document(
 async def delete_document(
     workspace_id: int,
     document_id: int,
+    forever: bool = False,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
-    """Delete a document from DB and remove its vectors from ChromaDB."""
+    """Put a document into the trash; with forever=true delete it for good."""
     ws = db.query(models.Workspace).filter(
         models.Workspace.id == workspace_id,
         household.ws_visible(current_user.id)
@@ -1235,37 +1237,31 @@ async def delete_document(
     if not household.may_delete_document(db, ws, doc, current_user.id):
         raise HTTPException(status_code=403, detail="In a shared workspace only the owner and the person who added a document can delete it.")
 
-    # The search index first: while its text is there, the record and the file stay (they are what would delete it). The
-    # error was logged and forgotten, and the deleted letter could still be found.
-    from app.core.index_retry import IndexBusy, IndexDamaged, answer, is_locked, retry_locked
-    path = doc.filepath
-
-    def forget_text():
-        retry_locked(lambda: rag_service.get_or_create_collection(workspace_id, current_user.id).delete(where={"source": path}))
+    from app.services import trash
+    for_good = forever and not netguard.is_phone_request()   # a phone never deletes for good (services/trash.py)
+    name = doc.filename
     try:
-        if path:
-            await asyncio.to_thread(forget_text)
-    except ProtectionLocked:
-        raise
-    except Exception as e:
-        logger.error(f"Could not remove the text of document {document_id} from the search index, it was not deleted: {e}")
-        raise HTTPException(status_code=503, detail=answer(IndexBusy() if is_locked(e) else IndexDamaged()))
+        if for_good:
+            await asyncio.to_thread(trash.delete_document_for_good, db, ws, doc, current_user.id)
+        else:
+            await asyncio.to_thread(trash.move_document, db, ws, doc, current_user.id)
+    except trash.TrashProblem as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    if for_good and ws.shared:
+        household.log(db, ws.id, current_user.id, "document_deleted", detail=name)
+        db.commit()
+    return {"status": "deleted", "document_id": document_id, "in_trash": not for_good}
 
-    # Remove file from disk
-    try:
-        if doc.filepath:
-            from app.services import summaries
-            summaries.remove(doc.filepath)
-        if doc.filepath and os.path.exists(doc.filepath):
-            os.remove(doc.filepath)
-    except Exception as e:
-        logger.warning(f"Could not remove file {doc.filepath} from disk: {e}")
 
-    if ws.shared:
-        household.log(db, ws.id, current_user.id, "document_deleted", detail=doc.filename)
-    db.delete(doc)
-    db.commit()
-    return {"status": "deleted", "document_id": document_id}
+def read_restored(db, doc, ws, user_id: int):
+    """A document that came back from the trash without its passages: read again, like one that was cut off."""
+    if doc.filepath and os.path.exists(doc.filepath):
+        _start_indexing(db, doc, ws.id, user_id, doc.filepath)
+        return
+    from app.services import meetings
+    if not meetings.resume(doc.id):
+        _set_doc_status(doc.id, DocStatus.FAILED, error_message="Indexing was interrupted and the file is no longer "
+                        "on this PC. Delete this entry and upload the file again.")
 
 
 @router.get("/{workspace_id}/documents/{document_id}/file")
@@ -1460,6 +1456,7 @@ def get_document_content(
         "id": doc.id,
         "filename": doc.filename,
         "file_type": doc.file_type,
+        "can_delete": household.may_delete_document(db, ws, doc, current_user.id),
         "page_count": len(pages),
         "pages": pages,
         "full_text": full_text,

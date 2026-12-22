@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import BrandMark from './BrandMark';
 import styles from './ChatArea.module.css';
 import { t } from '../i18n';
-import { STARTER_PROMPTS } from './starterPrompts';
+import { starterPrompts } from './starterPrompts';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 
 // The start page of a chat (chat page F, issue #575; it was part of ChatArea.jsx): the mark, the name, what StarkLLM
@@ -28,7 +28,7 @@ export default function StartPage({ notices = [], newestDocument, onSelectStarte
       ))}
 
       <div className={styles.suggestionsGrid}>
-        {STARTER_PROMPTS.map((item, idx) => {
+        {starterPrompts().map((item, idx) => {
           const Icon = item.icon;
           return (
             <button
@@ -36,7 +36,7 @@ export default function StartPage({ notices = [], newestDocument, onSelectStarte
               key={idx}
               className={styles.suggestionCard}
               onClick={() => {
-                if (item.upload) starterFileRef.current && starterFileRef.current.click();
+                if (item.upload) starterFileRef.current?.click();
                 else if (onSelectStarter) onSelectStarter(item.promptFor && newestDocument ? item.promptFor(newestDocument) : item.prompt);
               }}
             >
@@ -58,7 +58,7 @@ export default function StartPage({ notices = [], newestDocument, onSelectStarte
             const files = [...(e.target.files || [])];
             e.target.value = '';
             for (const f of files) {
-              try { onUpload && (await onUpload(f)); } catch { /* the chat shows the error */ }
+              try { if (onUpload) await onUpload(f); } catch { /* the chat shows the error */ }
             }
           }}
         />

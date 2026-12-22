@@ -18,7 +18,7 @@ If a workspace with the same name already exists, StarkLLM tells you, because bo
 
 To switch, open the workspace list under **Workspace** in the sidebar and click a name. You can also press `Ctrl+K` and pick a workspace under **Switch Workspace**. See [Search](help:search#search).
 
-Each workspace can have its own instructions for the assistant: **Settings** > **AI and answers** > **Instructions for this workspace**. See [Instructions](help:instructions#workspace).
+Each workspace can have its own instructions for the assistant: **Settings** > **Answers and AI model** > **Instructions for this workspace**. See [Instructions](help:instructions#workspace).
 
 ## Folders {#folders}
 

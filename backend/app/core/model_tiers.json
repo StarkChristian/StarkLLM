@@ -6,15 +6,35 @@
     "RECOMMENDED_MODELS (backend/app/services/llm_service.py) with its size on disk. The tests check both.",
     "A tier applies when the PC has at least gpu_gb of video memory on a graphics card of its own (gpu tiers) or at",
     "least ram_gb of memory (processor tiers, also for integrated graphics, which share the PC's memory).",
+    "text_also, vision_also: other models for a language the tier's own model is poor in (model_languages.json).",
+    "text_by_language: the chat model a new PC of this tier gets in that language of the app, where a model other than the",
+    "tier's own was measured as the better writer (everyday battery on a PC with 8 GB and no graphics card, 21 Dec 2026).",
+    "Only for the first choice and the recommendation: a model the user already has is never changed. Keep the three small",
+    "tiers (cpu, gpu_8, unified) the same; the tests compare them. Languages not named get the tier's own model.",
+    "es, fr, zh, en, ru and de keep the tier's own model (measured 21 Dec 2026: it won there, and it has tools); ja uses gemma3:4b",
+    "(the tier's model knew more facts in Japanese, 100 against 80, but wrote it clearly worse: naturalness 3.24 against 3.86).",
     "The highest tier that applies wins. Macs with Apple Silicon (one memory for processor and graphics) use only the",
     "unified tiers, by their memory; these are not measured on Macs yet (docs/macos-port-plan.md)."
   ],
+  "sizes": {
+    "_about": "The download size of every model a first start can fetch, as the start screen names it before the download begins. Same figures as RECOMMENDED_MODELS (the tests compare them).",
+    "qwen3:4b-instruct": "2.5 GB",
+    "qwen3:8b": "5.2 GB",
+    "qwen3:14b": "9.3 GB",
+    "gemma3:4b": "3.3 GB",
+    "gemma3:12b": "8.1 GB",
+    "qwen2.5vl:7b": "6.0 GB",
+    "nomic-embed-text": "274 MB"
+  },
   "tiers": [
-    { "id": "cpu",    "kind": "cpu", "ram_gb": 0,  "text": "qwen3:4b",  "vision": "gemma3:4b" },
-    { "id": "gpu_8",  "kind": "gpu", "gpu_gb": 6,  "text": "qwen3:4b",  "vision": "gemma3:4b" },
+    { "id": "cpu",    "kind": "cpu", "ram_gb": 0,  "text": "qwen3:4b-instruct", "text_also": ["gemma3:4b"], "vision": "gemma3:4b",
+      "text_by_language": {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b", "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b"} },
+    { "id": "gpu_8",  "kind": "gpu", "gpu_gb": 6,  "text": "qwen3:4b-instruct", "text_also": ["gemma3:4b"], "vision": "gemma3:4b",
+      "text_by_language": {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b", "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b"} },
     { "id": "gpu_12", "kind": "gpu", "gpu_gb": 11, "text": "qwen3:8b",  "vision": "qwen2.5vl:7b" },
     { "id": "gpu_24", "kind": "gpu", "gpu_gb": 20, "text": "qwen3:14b", "vision": "gemma3:12b" },
-    { "id": "unified",    "kind": "unified", "ram_gb": 0,  "text": "qwen3:4b",  "vision": "gemma3:4b" },
+    { "id": "unified",    "kind": "unified", "ram_gb": 0,  "text": "qwen3:4b-instruct", "text_also": ["gemma3:4b"], "vision": "gemma3:4b",
+      "text_by_language": {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b", "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b"} },
     { "id": "unified_16", "kind": "unified", "ram_gb": 15, "text": "qwen3:8b",  "vision": "qwen2.5vl:7b" },
     { "id": "unified_32", "kind": "unified", "ram_gb": 30, "text": "qwen3:14b", "vision": "gemma3:12b" }
   ]

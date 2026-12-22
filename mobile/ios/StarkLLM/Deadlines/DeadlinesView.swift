@@ -10,6 +10,7 @@ struct DeadlinesView: View {
         List {
             Group {
                 if let all = pc.deadlines {
+                    if pc.deadlinesKept { QuietText("deadlines_kept_ios") }
                     let groups = groupedDeadlines(all)
                     if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
                     ForEach(groups, id: \.state) { group in
@@ -34,7 +35,7 @@ struct DeadlinesView: View {
         .refreshable { await pc.loadDeadlines() }
         .navigationTitle(Text("nav_deadlines"))
         .modifier(TitleSize())
-        .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
+        .modifier(NoticeAtBottom(pc: pc))
         .onAppear { Task { await pc.loadDeadlines() } }
         .sheet(item: $toCalendar) { d in
             CalendarEditor(deadline: d) { toCalendar = nil }.ignoresSafeArea()
@@ -55,21 +56,28 @@ private struct DeadlineCard: View {
                 DeadlineWhen(deadline: deadline)
                 if !deadline.what.isEmpty { Text(verbatim: L.line(deadline.what)).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
-                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
-                        // the row would otherwise cut it to one line with the largest text
+                    Text(verbatim: deadline.text).appFont(.footnote).foregroundStyle(Brand.quiet)
+                        // the whole sentence: the row would otherwise cut it
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
+                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).appFont(.caption).foregroundStyle(Brand.quiet).lines(1)
                 }
             }
             .accessibilityElement(children: .combine)
             // beside each other when both fit on one line, else under each other (long words, large text)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { actions.lineLimit(1) }
-                VStack(alignment: .leading, spacing: 6) { actions }
+            Group {
+                if size.isAccessibilitySize {
+                    // here each button takes the whole width: side by side on an iPad one was cut
+                    VStack(alignment: .leading, spacing: 6) { actions }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { actions.lineLimit(1) }
+                        VStack(alignment: .leading, spacing: 6) { actions }
+                    }
+                }
             }
-            .font(.footnote)
+            .appFont(.footnote)
             .buttonStyle(.bordered)
             .modifier(ButtonShape())
         }

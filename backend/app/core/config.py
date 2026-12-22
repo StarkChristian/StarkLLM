@@ -6,12 +6,15 @@ from pydantic_settings import BaseSettings
 # The libraries the engine uses can report usage to their makers; StarkLLM never allows that, wherever it runs
 # (docker-compose.yml sets the same variables). setdefault: a developer may still choose otherwise on purpose.
 for _name, _value in (("ANONYMIZED_TELEMETRY", "False"), ("HF_HUB_DISABLE_TELEMETRY", "1"), ("DO_NOT_TRACK", "1"),
-                      ("RAGAS_DO_NOT_TRACK", "true")):
+                      ("RAGAS_DO_NOT_TRACK", "true"),
+                      # speech models come through Python's own connections, which the privacy switch can end; hf-xet
+                      # (Rust) opens its own, past the network layer
+                      ("HF_HUB_DISABLE_XET", "1")):
     os.environ.setdefault(_name, _value)
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "StarkLLM"
-    VERSION: str = "2.8.1"  # shown by /health; keep equal to the released app version
+    VERSION: str = "2.8.5"  # shown by /health; keep equal to the released app version
     
     # API settings
     API_V1_STR: str = "/api/v1"
@@ -95,6 +98,9 @@ class Settings(BaseSettings):
     # Settings > Chat.
     CHAT_TRACE: bool = os.getenv("STARKLLM_CHAT_TRACE", "") == "1"
     CHAT_TRACE_DIR: str = "data/traces"
+    # answers per trace file; a full file moves to user-<id>.1.jsonl (the one before it goes), so the newest
+    # CHAT_TRACE_LINES to 2 x CHAT_TRACE_LINES answers are kept. A long test session sets it higher (#639).
+    CHAT_TRACE_LINES: int = max(10, int(os.getenv("STARKLLM_CHAT_TRACE_LINES", "") or 200))
     
     # Advanced RAG
     RAG_HYBRID_SEARCH: bool = True

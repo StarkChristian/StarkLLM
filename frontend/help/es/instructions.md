@@ -8,10 +8,10 @@ Las instrucciones cambian cómo responde StarkLLM sin que tenga que repetirse en
 
 ## Instrucciones personalizadas {#instructions}
 
-Abra **Ajustes** > **IA y respuestas** > **Instrucciones personalizadas**. Hay dos campos:
+Abra **Ajustes** > **Respuestas y modelo de IA** > **Sobre usted y cómo responder**. Hay dos campos:
 
-- **Contexto del perfil**: lo que StarkLLM debe saber de usted, por ejemplo su profesión o la ciudad donde vive.
-- **Instrucciones personalizadas**: cómo debe responder StarkLLM, por ejemplo «Sé siempre conciso», «Usa viñetas» o «Usa un tono formal».
+- **Sobre usted**: lo que StarkLLM debe saber de usted, por ejemplo su profesión o la ciudad donde vive.
+- **Cómo debe responder StarkLLM**: por ejemplo «Sé siempre conciso», «Usa viñetas» o «Usa un tono formal».
 
 Elija **Guardar instrucciones**. Se usan en las respuestas de su cuenta en todos los espacios de trabajo.
 
@@ -20,7 +20,7 @@ Elija **Guardar instrucciones**. Se usan en las respuestas de su cuenta en todos
 Un espacio de trabajo puede tener su propio papel, por ejemplo asistente de programación, analista jurídico o profesor de idiomas.
 
 1. Cambie al espacio de trabajo que quiera modificar. La página siempre trabaja con el espacio de trabajo activo y muestra su nombre.
-2. Abra **Ajustes** > **IA y respuestas** > **Instrucciones para este espacio de trabajo**.
+2. Abra **Ajustes** > **Respuestas y modelo de IA** > **Instrucciones para este espacio de trabajo**.
 3. Escriba las instrucciones en **Prompt de sistema del espacio de trabajo**.
 4. Elija **Guardar instrucciones**.
 

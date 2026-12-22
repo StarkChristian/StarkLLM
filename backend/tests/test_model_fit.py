@@ -51,7 +51,7 @@ def test_a_model_larger_than_card_and_memory_will_not_fit():
 
 
 def test_without_a_graphics_card_small_models_fit_and_medium_ones_are_slower():
-    assert model_fit.assess(SIZES["qwen3:4b"], DESKTOP_16)["fit"] == "good"
+    assert model_fit.assess(SIZES["qwen3:4b-instruct"], DESKTOP_16)["fit"] == "good"
     r = model_fit.assess(SIZES["qwen3:8b"], DESKTOP_16)
     assert (r["fit"], r["reason"]) == ("tight", "cpu_slow")
     assert model_fit.assess(SIZES["qwen3:14b"], LAPTOP_8)["fit"] == "no"
@@ -78,7 +78,7 @@ def test_not_enough_disk_space_will_not_fit_but_installed_models_are_not_judged_
 
 
 def test_unknown_hardware_never_crashes():
-    r = model_fit.assess(SIZES["qwen3:4b"], {})
+    r = model_fit.assess(SIZES["qwen3:4b-instruct"], {})
     assert r["fit"] == "no" and r["reason"] == "memory"
     assert model_fit.assess(0, None)["need_bytes"] > 0
 
@@ -97,7 +97,7 @@ def test_one_tier_per_hardware_class():
 
 
 def test_the_tier_sizes_follow_the_plan():
-    params = lambda name: float(name.split(":")[1].rstrip("b"))
+    params = lambda name: float(name.split(":")[1].split("-")[0].rstrip("b"))
     assert params(model_fit.choose_tier(DESKTOP_16)["text"]) <= 4        # CPU only: 2-4B
     assert params(model_fit.choose_tier(RTX_8)["text"]) <= 4             # 8 GB: a small 4B
     assert 7 <= params(model_fit.choose_tier(RTX_12)["text"]) <= 9       # 12-16 GB: 8-9B
@@ -187,7 +187,7 @@ def test_the_model_hub_gets_fit_size_and_recommendation(monkeypatch):
     by_name = {m["name"]: m for m in catalog["catalog"]}
     assert by_name["qwen3:8b"]["recommended"] == "text" and by_name["qwen3:8b"]["is_installed"]
     assert by_name["qwen2.5vl:7b"]["recommended"] == "vision"
-    assert by_name["qwen3:4b"]["recommended"] is None
+    assert by_name["qwen3:4b-instruct"]["recommended"] is None
     assert by_name["qwen3:8b"]["size_bytes"] == int(5.2e9)
     assert all(m["fit"]["fit"] in ("good", "tight", "no") for m in catalog["catalog"])
     detailed = {m["name"]: m["fit"]["fit"] for m in models_router.get_detailed_models()["models"]}
@@ -267,3 +267,15 @@ def test_a_mac_without_the_hardware_file_still_knows_its_memory(monkeypatch):
     monkeypatch.setattr(model_fit.subprocess, "run", sysctl)
     asked.clear()
     assert model_fit._memory() == (0, None) and asked == []
+
+
+def test_the_sizes_the_start_screen_names_are_those_of_the_model_hub():
+    """desktop/model-tiers.js names the download size before the first download, from model_tiers.json."""
+    import json
+    sizes = {k: v for k, v in json.load(open(model_fit.TIERS_FILE, encoding="utf-8"))["sizes"].items() if k != "_about"}
+    hub = {m["name"].removesuffix(":latest"): m["size"] for m in RECOMMENDED_MODELS}
+    for name, size in sizes.items():
+        assert hub[name] == size, name
+    for t in model_fit.load_tiers():
+        for name in [t["text"], t["vision"], *t.get("text_also", [])]:
+            assert name in sizes, name

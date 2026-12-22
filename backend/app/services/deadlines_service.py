@@ -43,7 +43,7 @@ LABELS = {
            "notice": "Fesih bildirimi için son gün", "source": "Kaynak: {file}, sayfa {page}", "line": ", satır {line}"},
     "ar": {"deadline": "موعد نهائي", "payment": "دفعة", "appointment": "موعد", "date": "تاريخ",
            "objection": "موعد الاعتراض", "change": "تغيير", "incoming": "مبلغ وارد",
-           "notice": "آخر يوم لتقديم الإلغاء", "source": "المصدر: {file}، الصفحة {page}", "line": "، السطر {line}"},
+           "notice": "آخر يوم لتقديم إشعار إنهاء العقد", "source": "المصدر: {file}، الصفحة {page}", "line": "، السطر {line}"},
     "fa": {"deadline": "مهلت", "payment": "پرداخت", "appointment": "قرار ملاقات", "date": "تاریخ",
            "objection": "مهلت اعتراض", "change": "تغییر", "incoming": "واریزی به شما",
            "notice": "آخرین روز برای اعلام فسخ", "source": "منبع: {file}، صفحهٔ {page}", "line": "، خط {line}"},

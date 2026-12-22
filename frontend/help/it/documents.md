@@ -14,6 +14,7 @@ Può aggiungere file in diversi modi:
 - Nella chat, prema **+** e poi **Aggiungi un file**.
 - Trascini i file in un punto qualsiasi della finestra di StarkLLM.
 - In **Gestisci documenti**, prema **Carica file**.
+- In Windows faccia clic con il pulsante destro su un file, scelga **Apri con** e poi **StarkLLM**. Veda [Aprire con StarkLLM](help:documents#open-with).
 
 I file vengono aggiunti all'area di lavoro aperta.
 
@@ -36,9 +37,30 @@ Per il documento selezionato può:
 - **Apri**: visualizzarlo pagina per pagina, cercare al suo interno o premere **Scarica il file originale**.
 - **Stato del documento**: vedere che cosa StarkLLM ha potuto leggere e che cosa potrebbe mancare.
 - **Reindicizza**: leggere di nuovo il file e aggiornare la ricerca.
-- **Elimina**: lo prema, poi prema **Confermare l'eliminazione?** per rimuovere il documento.
+- **Sposta nel cestino** o **Elimina per sempre**: vedere [Cestino](help:documents#trash).
 
 Può anche aggiungere **+ URL web**, **+ Video YouTube**, **+ Repository GitHub** e **+ Nuova nota**. I primi tre richiedono Internet, quindi funzionano solo quando l'interruttore della privacy è su **Connesso**.
+
+## Aprire con StarkLLM {#open-with}
+
+Nell'app desktop su Windows può aprire un file direttamente dalla sua cartella: ci faccia clic con il pulsante destro, scelga **Apri con** e poi **StarkLLM**. Funziona con PDF, Word (.docx), testo, Markdown e immagini fino a 100 MB. StarkLLM mostra il nome del file e chiede che cosa fare; prima non viene letto né aggiunto nulla.
+
+- **Aggiungi e chiedi**: una copia va nello spazio di lavoro che sceglie. La ritrova lì e nelle risposte successive.
+- **Chiedi soltanto**: fa domande sul file in questa finestra. Non vengono conservati né il file né le risposte, e il file viene letto solo su questo PC. Di un file lungo StarkLLM usa l'inizio e le parti adatte alla Sua domanda; per cercare in tutto il file, lo aggiunga.
+
+Copi prima su questo PC un file che si trova su un altro computer o in rete.
+
+## Cestino {#trash}
+
+Le chat e i documenti che elimina vanno prima nel cestino. Può eliminare un documento in **Gestisci documenti**, nella sua riga della posta in arrivo o nella sua anteprima, e una chat nella barra laterale. Se è stato un errore, prema subito **Annulla**.
+
+Il pulsante **Cestino**, in basso nella barra laterale, mostra che cosa c'è e da quando. Ciò che è nel cestino si trova ancora su questo PC, ma StarkLLM non lo usa: né in elenchi, ricerca o risposte, né per le scadenze, né sul telefono.
+
+- **Ripristina** riporta una chat o un documento con tutto ciò che ha deciso al riguardo.
+- **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo PC. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
+- Nulla viene eliminato da solo dal cestino: solo Lei lo svuota.
+
+Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del PC.
 
 ## Registrare una riunione {#meeting}
 

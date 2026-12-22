@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Lock, Unlock, ShieldCheck, ShieldAlert, Loader, CheckCircle, Copy } from 'lucide-react';
 import styles from './Settings.module.css';
+import { SettingRow, Experts } from './SettingsParts';
 import { t } from '../i18n';
 import { needsRecoveryKey, showsUnlock } from '../utils/protectionKey';
 import { day } from '../utils/locale';
@@ -12,7 +13,7 @@ const bridge = () => (typeof window !== 'undefined' && window.starkllmDesktop &&
 
 const card = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHeight: 1.5, whiteSpace: 'pre-wrap',
-  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? '#22c55e' : '#ef4444',
+  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? 'var(--success)' : 'var(--danger-text)',
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 const STEP_TEXT = { database: t('Chats and settings'), files: t('Documents'), vectors: t('Search index'), start: t('Starting'), done: t('Done') };
@@ -91,7 +92,7 @@ export default function ProtectionSettings({ token }) {
         setStep('idle');
         if (m.state === 'done' && m.direction === 'disable') {
           // protection is off for good: the safety copy (locked with the key) and the key are no longer needed
-          try { await call('/finalize', { method: 'POST' }); if (bridge()) await bridge().forgetKey(); } catch (e) { /* the page shows the state */ }
+          try { await call('/finalize', { method: 'POST' }); if (bridge()) await bridge().forgetKey(); } catch { /* the page shows the state */ }
           await refresh();
         }
         if (m.state === 'failed' || m.state === 'rolled_back') {
@@ -207,6 +208,7 @@ export default function ProtectionSettings({ token }) {
   const working = step === 'running' || step === 'turning-off' || (status && status.running);
 
   return (
+    <>
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
         <Lock size={18} />
@@ -235,7 +237,7 @@ export default function ProtectionSettings({ token }) {
 
       {showsUnlock({ locked, needRecovery }) && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Unlock')}</h4>
+          <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Unlock')}</h4>
           {needRecovery && !locked ? null : keyInfo && keyInfo.passphrase ? (
             <>
               <input type="password" autoComplete="off" value={passCurrent} onChange={(e) => setPassCurrent(e.target.value)} placeholder={t('Passphrase')} />
@@ -282,7 +284,7 @@ export default function ProtectionSettings({ token }) {
       {/* Turn on */}
       {status && !on && step === 'idle' && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Turn on protection')}</h4>
+          <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Turn on protection')}</h4>
           <div className={styles.hint}>
             {t('You get a recovery key once. Write it down and keep it away from this PC: it is the only way back in if you reinstall Windows or move to a new PC. Turning on takes a few minutes for a big archive; keep StarkLLM open.')}
           </div>
@@ -294,7 +296,7 @@ export default function ProtectionSettings({ token }) {
 
       {step === 'key' && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Your recovery key')}</h4>
+          <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Your recovery key')}</h4>
           <div style={{ fontFamily: 'monospace', fontSize: '1.05rem', letterSpacing: 1, wordBreak: 'break-all', padding: 12, background: 'var(--bg-primary)', borderRadius: 8 }}>
             {recoveryKey}
           </div>
@@ -355,7 +357,7 @@ export default function ProtectionSettings({ token }) {
 
       {on && !working && !locked && bridge() && keyInfo && keyInfo.hasKey && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Start-up passphrase')}</h4>
+          <h4 data-setting="passphrase recovery-key" style={{ margin: 0 }}>{t('Start-up passphrase')}</h4>
           {keyInfo.passphrase ? (
             <>
               <div className={styles.hint}>{t('StarkLLM asks for your passphrase every time it starts. The passphrase is never saved; if you forget it, your recovery key opens StarkLLM.')}</div>
@@ -370,21 +372,6 @@ export default function ProtectionSettings({ token }) {
               <button className="btn-secondary" disabled={busy || pass.length < 12} onClick={setPassphrase} style={{ width: 'fit-content' }}>{t('Ask for a passphrase at start')}</button>
             </>
           )}
-        </div>
-      )}
-
-      {on && !working && !locked && (
-        <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Locked search index')}</h4>
-          <div className={styles.hint}>
-            {t('The search index keeps a list of numbers for every piece of text, plus its file name, page and path. Locking the search index hides these too, so nothing about your documents can be read from the disk. It needs more memory while StarkLLM runs (about 400 MB for every 100,000 pieces of text, which is several thousand letters) and is loaded when StarkLLM starts.')}
-          </div>
-          <strong style={{ fontSize: '0.9rem' }}>
-            {status.vector_mode === 'secure' ? t('The search index is locked.') : t('The search index is not locked yet.')}
-          </strong>
-          {status.vector_mode === 'secure'
-            ? <button className="btn-secondary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('chroma')}>{t('Go back to the normal search index')}</button>
-            : <button className="btn-primary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('secure')}>{t('Lock the search index')}</button>}
         </div>
       )}
 
@@ -403,5 +390,18 @@ export default function ProtectionSettings({ token }) {
         </div>
       )}
     </div>
+    {on && !working && !locked && (
+      <Experts what={t('Also locks the list the search uses')}>
+        <SettingRow id="locked-index" name={t('Locked search index')} hint={t('The search index keeps a list of numbers for every piece of text, plus its file name, page and path. Locking the search index hides these too, so nothing about your documents can be read from the disk. It needs more memory while StarkLLM runs (about 400 MB for every 100,000 pieces of text, which is several thousand letters) and is loaded when StarkLLM starts.')} below={(
+          <>
+            <p className={styles.hint}><strong>{status.vector_mode === 'secure' ? t('The search index is locked.') : t('The search index is not locked yet.')}</strong></p>
+            {status.vector_mode === 'secure'
+              ? <button className="btn-secondary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('chroma')}>{t('Go back to the normal search index')}</button>
+              : <button className="btn-primary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('secure')}>{t('Lock the search index')}</button>}
+          </>
+        )} />
+      </Experts>
+    )}
+    </>
   );
 }

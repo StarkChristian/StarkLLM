@@ -23,15 +23,25 @@ StarkLLM asks before it acts:
 
 When the task is done, the answer stays in the chat. You can **Save this page to the workspace** and ask about it later. **Open Lucy by StarkLLM** opens the browser for your own use. Web tasks work much better with a larger local model (14B or more).
 
+## The browser for yourself {#browser}
+
+The large button **Open the browser** above the menu opens the browser window at any time. It also says when Lucy needs you; her question is in the chat.
+
+- Type a web address or a search at the top. Searches go to DuckDuckGo, and only when you press `Enter`.
+- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this PC only.
+- The start page shows **Often used** and **Pick up where you left off**. **Clear history** empties both.
+
+The browser is off in **Offline** and **Confidential** mode.
+
 ## Scheduled web tasks {#scheduled}
 
 After a finished web task, choose **Repeat this task**, pick **daily** or **weekly**, a day and a time, and click **Schedule**. A scheduled task runs by itself while StarkLLM is running and online. It only looks: every question is answered with "no", so it never buys, books or sends anything. It uses your sign-ins only if you tick **May use your sign-ins of Lucy by StarkLLM**. A notification shows when an answer changed.
 
-Manage them in **Settings** > **Privacy and safety** > **Privacy & network**, under **Scheduled web tasks**: **Run now**, **Pause**, **Remove**, and **Last answer**.
+Manage them in **Settings** > **Privacy and permissions**, under **Scheduled web tasks**: **Run now**, **Pause**, **Remove**, and **Last answer**.
 
 ## Work in a project folder {#project-folder}
 
-First turn on **Show the terminal in the + menu** in **Settings** > **Privacy and safety** > **Privacy & network**. Then open the **+** menu in the chat, choose **Terminal** under **Modes** and choose a project folder (not a whole drive, your user folder or a system folder). StarkLLM can then read and change its files and run commands there. This also works in Offline mode, but not in Confidential mode.
+First turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. Then open the **+** menu in the chat, choose **Terminal** under **Modes** and choose a project folder (not a whole drive, your user folder or a system folder). StarkLLM can then read and change its files and run commands there. This also works in Offline mode, but not in Confidential mode.
 
 - Each change of a file shows the change first: **Apply this change**, **Apply all changes in this task** or **Do not change**.
 - Each command asks: **Run once**, **Allow this command for the task** or **Do not run**. A few commands that only look run without asking.

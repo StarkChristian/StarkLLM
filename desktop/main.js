@@ -1,23 +1,32 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
 const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
+// a separate test copy (--starkllm-profile=<folder>): all its files there, before anything reads userData (test-profile.js)
+require('./test-profile').applyProfile(app);
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
 const fs = require('fs');
 const path = require('path');
 const { diagnose, buildErrorPage } = require('./diagnostics');
-const { startEngine, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
+const { startEngine, engineDir, readSavedModels, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
 const { localFetch, appRequest, createEngineGate, PAGE_MS } = require('./engine-trust');
+const { createLocalSession } = require('./local-session');
+const saveTitle = require('./save-title');
 const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
 const { createUnlockFlow } = require('./unlock-flow');
 const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
+const { CloudKeys, createCloudKey, once, register: registerCloudKey } = require('./cloud-key'); // the key of an online AI service
+const { createAccountOf } = require('./account-of');
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
 const { createUpdater } = require('./updates');
+const { macNativeUpdater } = require('./mac-update');
 const { installOllama } = require('./ollama-install');
 const { autoUpdater } = require('electron-updater');
 const i18n = require('./i18n');
+const { attachPageMenu } = require('./page-menu');
+const { attachTextSize } = require('./text-size');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
@@ -31,6 +40,7 @@ const exportPdf = require('./export-pdf');
 const { pageAddress, resolverRules, onThisPc } = require('./local-address');
 const mcp = require('./mcp');
 const connections = require('./connections');
+const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
 const { showText } = require('./long-text');
@@ -48,7 +58,7 @@ if (rules) app.commandLine.appendSwitch('host-resolver-rules', rules);
 const startFolder = process.cwd();
 try {
   process.chdir(app.isPackaged ? path.dirname(process.execPath) : __dirname);
-} catch (e) {
+} catch {
   // the folder cannot be entered: programs are started with full paths anyway
 }
 let starting = false;
@@ -57,7 +67,7 @@ let updater = null;
 function logLine(line) {
   try {
     fs.appendFileSync(userPaths().log, `[${new Date().toISOString()}] ${line}\n`);
-  } catch (e) {
+  } catch {
     // logging must never stop the app
   }
 }
@@ -70,14 +80,9 @@ if (!gotTheLock) {
   app.on('second-instance', (_event, argv, folder) => {
     // StarkLLM still runs without its main window (another window kept it open): starting it again brings the main
     // window back instead of showing nothing (2.7.0 rc2 §51)
-    if ((!mainWindow || mainWindow.isDestroyed()) && app.isReady()) createMainWindow();
-    // a .mcpb bundle opened while StarkLLM runs: Settings › Connections shows it and asks first (connections.js)
-    for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(folder || startFolder, a), mainWindow);
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.show();
-      mainWindow.focus();
-    }
+    if (app.isReady()) openMainWindow();
+    // a file opened with StarkLLM while it runs: the window shows it and asks first (open-with.js, connections.js)
+    openWith.take(argv, folder || startFolder, mainWindow);
   });
 
   // macOS hands over an opened .mcpb file this way (Windows: argv), also before the app is ready
@@ -142,6 +147,7 @@ function applyOffline() {
 }
 
 function initApp() {
+  i18n.setPlatform(process.platform);
   i18n.init(app.getPath('userData'), app.getLocale());  // the language the user chose in Settings, else Windows's
   guard = initShared(app.getPath('userData'));
   guard.attachSession(session.defaultSession, {
@@ -150,7 +156,7 @@ function initApp() {
     failed: (d) => { if (/ERR_(CONNECTION|SOCKET|EMPTY_RESPONSE|ADDRESS)/.test(String(d.error)) && sameOrigin(onThisPc(d.url), onThisPc(APP_URL))) trust.forget(); }
   });
   applyOffline();
-  updater = createUpdater({ app, dialog, shell, net, autoUpdater, getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
+  updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
   // The web UI tells the desktop app which language the user chose (Settings > Language), for dialogs and the tray menu
   ipcMain.on('desktop:set-language', (event, code) => {
@@ -160,17 +166,18 @@ function initApp() {
     if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop'));
     refreshTrayMenu();
     refreshMacMenu();
-    try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
+    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
   });
   // ... and which calendar for dates (Settings > Language & Locale): the history of the browser window
   ipcMain.on('desktop:set-calendar', (event, calendar) => {
     if (!fromAppPage(event) || !i18n.setCalendar(calendar)) return;
-    try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
+    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
   });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
-    event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? localToken : null;
+    event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? local.token : null;
   });
+  ipcMain.handle('desktop:renew-session', (event, refused) => (fromAppPage(event) ? local.renew(refused) : { error: 'not-allowed' }));
   // Knowledge Base > "Open folder": only the app's own page, and only the knowledge-base folder (no path from the page)
   ipcMain.handle('kb:open-folder', async (event) => {
     if (!event.senderFrame || !sameOrigin(event.senderFrame.url, APP_URL)) return { error: 'not allowed' };
@@ -229,7 +236,8 @@ function initApp() {
     auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl'), taintFile: path.join(app.getPath('userData'), 'connections-taint.json') });
   // Settings › Connections: the catalog, installations through the bundled runtimes, .mcpb bundles (docs/connections.md)
   connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, confirm });
-  for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(startFolder, a), null);
+  openWith.register(ipcMain, { fromApp, log: logLine, openBundle: connections.openBundleFile });
+  openWith.take(process.argv, startFolder, null);
   app.on('will-quit', () => mcp.stopAll());
   const privacyState = () => ({ offline: guard.isOffline(), level: guard.getLevel(), localCounts: guard.localCounts() });
   ipcMain.handle('privacy:get', (event) => (fromApp(event) ? privacyState() : { error: 'not allowed' }));
@@ -257,19 +265,22 @@ function initApp() {
   const ownPorts = () => {
     const ports = [];
     for (const address of [APP_URL, apiUrl()]) {
-      try { const u = new URL(address); ports.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch (e) { /* no address yet */ }
+      try { const u = new URL(address); ports.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch { /* no address yet */ }
     }
     try {
       const s = phoneLink ? phoneLink.status() : null;
       if (s) ports.push(Number(s.port) || 0, Number(s.direct && s.direct.port) || 0);
-    } catch (e) { /* the phone link is off */ }
+    } catch { /* the phone link is off */ }
     return ports.filter(Boolean);
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
+  require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key' });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -286,6 +297,10 @@ function initApp() {
     if (!fromApp(event) || process.platform !== 'win32') return { ok: false };
     meetingArmedAt = Date.now();
     return { ok: true };
+  });
+  // the window that asks where a file of the page is saved: a normal title, not the blob address (save-title.js)
+  saveTitle.attach(session.defaultSession, {
+    t, downloadsDir: () => app.getPath('downloads'), isAppContents: (contents) => Boolean(mainWindow && !mainWindow.isDestroyed() && contents === mainWindow.webContents),
   });
   // confidential (the privacy switch): the page writes nothing to the clipboard
   const allowed = (permission, url, details) => (permission === 'display-capture'
@@ -345,6 +360,8 @@ function createMainWindow() {
   });
   // a scheduled web task runs in a hidden window: it ends with the main window, so StarkLLM does not stay open unseen
   mainWindow.on('closed', () => webtask.shutdown());
+  attachPageMenu(mainWindow, { Menu, isOffline: () => guard.isOffline() }); // right mouse button
+  attachTextSize(mainWindow.webContents); // Ctrl+Plus/Minus/0: the text size of Settings > Look, not Electron's zoom
   // Windows is shutting down or the user signs out: no 'before-quit' then, the engine is asked to end here
   mainWindow.on('session-end', () => stopNativeEngine());
 
@@ -394,7 +411,7 @@ function createMainWindow() {
       // Retry also tries a new engine again at once, instead of a day after it failed
       forgetFailedUpdate();
       retryConnection();
-    } else if (what === 'continue') loadApp();
+    } else if (what === 'continue') showApp(); // not only the page: the data key and the session of "local" belong to it
   };
   contents.on('will-navigate', navigate);
   contents.on('will-redirect', (event, url, _inPage, isMainFrame) => { if (isMainFrame) navigate(event, url); });
@@ -406,7 +423,7 @@ function createMainWindow() {
     showUntrusted();
   });
 
-  mainWindow.on('close', (event) => {
+  mainWindow.on('close', (_event) => {
     if (!isQuitting) {
       // Allow standard close on Windows
       mainWindow = null;
@@ -465,7 +482,7 @@ async function loadApp() {
 }
 
 async function showEngineProblem(result) {
-  const diagnosis = await diagnose({ ...result, logFile: userPaths().log });
+  const diagnosis = await diagnose({ ...result, firstDownload: result.ollama ? null : require('./first-download').firstDownloadHere({ saved: readSavedModels(), engineDir: engineDir() }), logFile: userPaths().log });
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(buildErrorPage(diagnosis)));
   // no engine or no Ollama: when a new version helps most (#574), so the update check does not wait a day for it
   if (updater && (!result.ok || !result.ollama)) updater.engineProblem().catch((e) => logLine(`update check: ${e.message}`));
@@ -478,30 +495,19 @@ const SPLASH_FADE_MS = 350;
 let splashShownAt = 0;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Single user on this PC: the backend signs in a "local" user for a request only this app can make (engine-trust.js,
-// backend/app/api/auth.py, desktop-session). Refused (409) once other accounts exist.
-let localToken = null;
+// The session of the account "local" of this PC (local-session.js)
+const local = createLocalSession({
+  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') }),
+  log: logLine
+});
 let questions = null; // native-confirm.js; without it nothing that needs a yes is done
 const notDone = () => ({ error: 'cancelled', message: t('Nothing was changed.') });
-// The session of "local" that was signed in with its password in this window: for backups and the phones of that account
-// while it is signed in. It is never given to a page (desktop:local-token): after signing out, the password is asked for.
-let localPasswordSession = null;
-const localSession = () => localPasswordSession || localToken;
 // The phone link: the session of each account signed in in this window (account -> session), in memory only. A phone
 // paired while an account was signed in here uses that account (Settings > Phone; several accounts on one PC).
 const phoneSessions = new Map();
 
-async function accountOf(token) {
-  if (!token || !(await trust.current(apiUrl()))) return '';
-  try {
-    const res = await guard.wrapFetch(localFetch, 'local_engine', 'Which account is signed in, for the phone link')(`${apiUrl()}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return '';
-    const me = await res.json();
-    return typeof me.username === 'string' ? me.username : '';
-  } catch (e) {
-    return '';
-  }
-}
+const whoIs = (token, purpose) => createAccountOf({ trust, guard, apiUrl })(token, purpose);
+const accountOf = async (token) => ((await whoIs(token, 'Which account is signed in, for the phone link')) || { name: '' }).name;
 
 async function keepPhoneSession(token) {
   const user = await accountOf(String(token || ''));
@@ -515,7 +521,7 @@ async function phoneSessionFor(token) {
     const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/phone-session', headers: { authorization: `Bearer ${token}` }, fetchImpl: engineFetch('A session for a paired phone') });
     if (!res.ok) return '';
     return (await res.json()).access_token || '';
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -525,23 +531,8 @@ function phoneSealAvailable() {
   try {
     return Boolean(safeStorage && safeStorage.isEncryptionAvailable && safeStorage.isEncryptionAvailable())
       && !(typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text');
-  } catch (e) {
+  } catch {
     return false;
-  }
-}
-
-async function fetchLocalSession() {
-  try {
-    const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') });
-    if (res.ok) {
-      localToken = (await res.json()).access_token || null;
-      logLine('signed in as the local user');
-    } else {
-      localToken = null;
-      logLine(`local session not used (${res.status}): accounts exist, the login is shown`);
-    }
-  } catch (e) {
-    logLine(`local session failed: ${e.message}`);
   }
 }
 
@@ -611,9 +602,9 @@ function registerProtectionHandlers() {
     },
     engineStatus: async () => {
       try {
-        const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${localToken}` }, signal: AbortSignal.timeout(8000) });
+        const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${local.token}` }, signal: AbortSignal.timeout(8000) });
         return res.ok ? await res.json() : null;
-      } catch (e) {
+      } catch {
         return null;
       }
     },
@@ -664,6 +655,11 @@ function mailSecrets() {
   return mailStore;
 }
 
+const serviceKey = (file, more) => once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine, ...more,
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage), file }) }));
+const cloudKey = serviceKey('cloud-keys.json');
+const searchKey = serviceKey('search-keys.json', { api: '/api/v1/search-key/internal', subject: 'the search service' }); // docs/search-key.md
+
 function engineFetch(purpose) {
   return guard.wrapFetch(localFetch, 'local_engine', purpose);
 }
@@ -710,12 +706,13 @@ let quitLocked = false;
 function lockEngineOnQuit() {
   app.on('before-quit', (event) => {
     const lock = keyManager().status().passphrase;
-    if (quitLocked || (!lock && !mailDelivered)) return;
-    event.preventDefault();                       // wait (briefly) until the engine has forgotten the key and the mail passwords
+    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending() && !searchKey().pending())) return;
+    event.preventDefault();                       // wait (briefly) until the engine has forgotten the keys and the mail passwords
     quitLocked = true;
     Promise.allSettled([
       lock ? lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }) : null,
-      mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null
+      mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null,
+      cloudKey().end(), searchKey().end()
     ]).finally(() => app.quit());
   });
 }
@@ -728,13 +725,13 @@ function backupScheduler() {
       dir: path.join(app.getPath('userData'), 'protection'),
       keyStore: keyManager().keyStore,
       getApi: async () => {
-        const token = localSession();
+        const token = local.current();
         return token && (await trust.current(apiUrl())) ? { url: apiUrl(), token } : null;
       },
       notify: (title, body) => {
         try {
           if (Notification.isSupported()) new Notification({ title, body }).show();
-        } catch (e) {
+        } catch {
           // a missing notification must not matter
         }
       },
@@ -770,6 +767,15 @@ function registerBackupHandlers() {
     return backupScheduler().configure({ folder, keep, intervalDays, passphrase });
   }));
   ipcMain.handle('backup:run-now', guard(() => backupScheduler().runNow()));
+  ipcMain.handle('backup:save', guard(async ({ id, filename, token } = {}) => {
+    const name = String(filename || '').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 120);
+    const r = await dialog.showSaveDialog(mainWindow, {
+      defaultPath: path.join(app.getPath('documents'), name.endsWith('.starkbackup') ? name : 'starkllm.starkbackup'),
+      filters: [{ name: 'StarkLLM', extensions: ['starkbackup'] }],
+    });
+    if (r.canceled || !r.filePath) return { canceled: true };
+    return backupScheduler().saveByHand(id, r.filePath, typeof token === 'string' ? token : '');
+  }));
   ipcMain.handle('backup:disable', guard(() => backupScheduler().disable()));
 }
 
@@ -781,11 +787,11 @@ function phone() {
     phoneLink = createPhoneLink({
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
-      getApi: () => ({ url: apiUrl(), token: localSession() }),
+      getApi: () => ({ url: apiUrl(), token: local.current() }),
       engineReady: () => trust.current(apiUrl()),
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
-      refreshToken: fetchLocalSession,
+      refreshToken: () => local.obtain(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
@@ -845,9 +851,9 @@ function registerPhoneLinkHandlers() {
   // the account signed in in the window: also the owner of the browser window's favourites, history and downloads list
   ipcMain.handle('phone:user-session', allowed(async (token) => {
     const user = await keepPhoneSession(token);
-    if (user === 'local' && String(token) !== localToken) {
-      localPasswordSession = String(token);       // its newest session: a new password ends the one before
-      if (localToken) await fetchLocalSession();  // still without a password, or not any more
+    if (user === 'local' && String(token) !== local.token) {
+      local.withPassword = String(token);       // its newest session: a new password ends the one before
+      if (local.token) await local.obtain();  // still without a password, or not any more
     }
     browserOwner = accountAfter(browserOwner, { user, token: String(token || '') });
     webtask.setAccount(browserOwner.account);
@@ -857,10 +863,10 @@ function registerPhoneLinkHandlers() {
   ipcMain.handle('phone:signed-out', allowed(async (token) => {
     browserOwner = { account: '', session: '' };
     webtask.setAccount('');
-    const own = localPasswordSession !== null && localPasswordSession === String(token || '');
-    if (own) localPasswordSession = null;
+    const own = local.withPassword !== null && local.withPassword === String(token || '');
+    if (own) local.withPassword = null;
     const user = await accountOf(String(token || ''));
-    if (user === 'local' || !user) localPasswordSession = null;   // also when the engine could not say whose it was
+    if (user === 'local' || !user) local.withPassword = null;   // also when the engine could not say whose it was
     if (!user) return { ok: false };
     phoneSessions.delete(user);
     phone().removeDevicesOf(user);
@@ -901,13 +907,14 @@ async function showApp() {
   if (!engineUnlocked) {
     if (keyManager().status().passphrase) {
       await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language() } });
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
       return;                                     // the passphrase page calls showApp() again once the key is handed over
     }
     await unlockEngine();
   }
-  await fetchLocalSession();
+  await local.obtain();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
+  for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -965,12 +972,7 @@ function createTray() {
     refreshTrayMenu();
 
     // on macOS a click opens the menu
-    if (!mac) tray.on('double-click', () => {
-      if (mainWindow) {
-        mainWindow.show();
-        mainWindow.focus();
-      }
-    });
+    if (!mac) tray.on('double-click', openMainWindow);
   } catch (err) {
     console.warn('System tray creation non-fatal error:', err.message);
   }
@@ -1105,8 +1107,7 @@ function refreshTrayMenu() {
       checked: integratedGpu.readSetting(engineSettingsFile()).mode !== 'off',
       click: (item) => chooseIntegratedGpu(item.checked).catch((e) => logLine(`integrated graphics: ${e.message}`))
     }] : []),
-    // no Mac release to update to yet (docs/macos-port-plan.md, P3)
-    ...(process.platform === 'darwin' ? [] : [{
+    ...(!updater.available ? [] : [{
       label: t('Check for Updates...'),
       enabled: !(guard && guard.isOffline()),
       click: () => updater.check({ manual: true }).catch((e) => logLine(`update check: ${e.message}`))

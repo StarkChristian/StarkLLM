@@ -3,6 +3,7 @@
 // browser version the browser's print dialog ("Save as PDF") opens instead.
 
 import { textDirection } from './bidi.js';
+import { keptWebSources } from './searchKey.js';
 
 // the direction of a part, by most of its words: a Persian answer in an English page is right to left, its full stop at
 // the left end (S06); nothing for text without letters
@@ -101,7 +102,7 @@ export function sourcesOf(msg, readable = (x) => x) {
   const s = [];
   for (const x of msg.wsSources || []) s.push(typeof x === 'string' ? x : x.filename || x.title || '');
   for (const x of msg.kbSources || []) s.push(typeof x === 'string' ? x : x.filename || x.title || '');
-  for (const x of msg.webSources || []) s.push(typeof x === 'string' ? x : (x.url ? `${x.title || x.url} (${x.url})` : x.title || ''));
+  for (const x of keptWebSources(msg)) s.push(typeof x === 'string' ? x : (x.url ? `${x.title || x.url} (${x.url})` : x.title || ''));
   return s.filter(Boolean).map(readable);
 }
 

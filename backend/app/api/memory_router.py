@@ -21,7 +21,9 @@ from app.db import models
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404
 from app.services.household import memory_scope, chat_owned  # memories come from private chats: per account in a shared workspace
-from app.services.memory_service import memory_service, MemoryRejected, MAX_CHARS
+from app.services.memory_service import memory_service, MemoryRejected, MAX_CHARS, MAX_GLOBAL
+from app.services.memory_extras import global_scope
+from app.services import memory_card
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -29,6 +31,7 @@ logger = logging.getLogger(__name__)
 REJECTED = {
     "empty": "The memory is empty.",
     "too_long": f"A memory can have at most {MAX_CHARS} characters.",
+    "global_full": f"You can keep at most {MAX_GLOBAL} facts for all your workspaces. Move one back to this workspace first.",
     "addresses_ai": "This text speaks to an AI assistant (for example \"ignore previous instructions\" or a note for "
                     "assistants). Text like this is not saved as memory, because it could steer later answers.",
 }
@@ -56,6 +59,20 @@ class AcceptSuggestionRequest(BaseModel):
     content: Optional[str] = Field(None, max_length=20000)
 
 
+def _global(user, items=None):
+    """The account's facts for all workspaces. They may come from a chat of another workspace: no link to it here."""
+    items = memory_service.get_memories(global_scope(user.id)) if items is None else items
+    for e in items:
+        if e.get("scope") == "global":
+            e["chat_id"], e["message_id"], e["from_role"], e["chat_title"] = None, None, None, None
+    return items
+
+
+def _both(ws, user):
+    """(the workspace's scope, the account's global scope): where an entry may be for this account here."""
+    return memory_scope(ws, user.id), global_scope(user.id)
+
+
 def _chat_titles(db: Session, workspace_id: int, entries):
     """The title of the chat each entry came from (None when the chat was deleted)."""
     ids = {e["chat_id"] for e in entries if e.get("chat_id")}
@@ -77,7 +94,7 @@ def get_memories(
 ):
     """Every memory of a workspace with its provenance, pinned first."""
     scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
-    return _chat_titles(db, workspace_id, memory_service.get_memories(scope))
+    return _chat_titles(db, workspace_id, memory_service.get_memories(scope) + _global(current_user))
 
 
 @router.get("/memory/{workspace_id}/suggestions")
@@ -100,6 +117,8 @@ def export_memories(
     """All memories and suggestions of the workspace as a JSON file."""
     ws = get_workspace_or_404(db, workspace_id, current_user.id)
     data = memory_service.export(memory_scope(ws, current_user.id))
+    data["memories"] += _global(current_user)
+    data["earlier"] = memory_service.get_earlier(_both(ws, current_user))
     data["workspace_id"] = workspace_id
     _chat_titles(db, workspace_id, data["memories"])
     _chat_titles(db, workspace_id, data["suggestions"])
@@ -153,7 +172,7 @@ def update_memory(
     current_user: models.User = Depends(get_current_user),
 ):
     """Edit the text of a memory, or pin / unpin it."""
-    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    scope = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
     if req.content is None and req.pinned is None:
         raise HTTPException(status_code=400, detail="Nothing to change")
     try:
@@ -184,6 +203,115 @@ def accept_suggestion(
     return _chat_titles(db, workspace_id, [entry])[0]
 
 
+@router.get("/memory/{workspace_id}/earlier")
+def get_earlier(
+    workspace_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Facts a newer one replaced: kept, never used in answers, can be restored or deleted."""
+    scopes = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+    return _global(current_user, _chat_titles(db, workspace_id, memory_service.get_earlier(scopes)))
+
+
+class ReplaceRequest(BaseModel):
+    old_id: str
+    content: Optional[str] = Field(None, max_length=20000)
+
+
+class ScopeRequest(BaseModel):
+    scope: Literal["workspace", "global"]
+
+
+def _done(db, workspace_id, entry):
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Memory not found")
+    return _chat_titles(db, workspace_id, [entry])[0]
+
+
+@router.post("/memory/{workspace_id}/{memory_id}/replace")
+def replace_memory(
+    workspace_id: int,
+    memory_id: str,
+    req: ReplaceRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """"Replace the old one?" answered with Replace: the suggestion becomes memory, the old fact moves to "Earlier"."""
+    scopes = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+    try:
+        return _done(db, workspace_id, memory_service.replace_memory(scopes, memory_id, req.old_id, content=req.content))
+    except MemoryRejected as e:
+        _rejected(e)
+
+
+@router.post("/memory/{workspace_id}/{memory_id}/restore")
+def restore_memory(workspace_id: int, memory_id: str, db: Session = Depends(get_db),
+                   current_user: models.User = Depends(get_current_user)):
+    """An earlier fact is in use again."""
+    scopes = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+    return _done(db, workspace_id, memory_service.restore_memory(scopes, memory_id))
+
+
+@router.post("/memory/{workspace_id}/{memory_id}/still-true")
+def still_true(workspace_id: int, memory_id: str, db: Session = Depends(get_db),
+               current_user: models.User = Depends(get_current_user)):
+    """"Still true? Yes": the 180 days start again."""
+    scopes = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+    return _done(db, workspace_id, memory_service.confirm_still_true(scopes, memory_id))
+
+
+@router.put("/memory/{workspace_id}/{memory_id}/scope")
+def set_scope(workspace_id: int, memory_id: str, req: ScopeRequest, db: Session = Depends(get_db),
+              current_user: models.User = Depends(get_current_user)):
+    """This workspace (default) or all of the account's workspaces; at most MAX_GLOBAL facts for all."""
+    scope, gscope = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+    try:
+        entry = memory_service.move_scope(scope, gscope, memory_id, req.scope == "global")
+    except MemoryRejected as e:
+        _rejected(e)
+    if entry is not None and entry["scope"] == "global":
+        _global(current_user, [entry])
+    return _done(db, workspace_id, entry)
+
+
+@router.post("/memory/{workspace_id}/{memory_id}/never")
+def never_suggest(workspace_id: int, memory_id: str, db: Session = Depends(get_db),
+                  current_user: models.User = Depends(get_current_user)):
+    """"Never suggest this kind": suggestions like this one stop."""
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    if not memory_service.never_suggest(scope, memory_id):
+        raise HTTPException(status_code=404, detail="Suggestion not found")
+    return {"status": "blocked"}
+
+
+@router.get("/memory/{workspace_id}/blocked")
+def get_blocked(workspace_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    return {"count": len(memory_service.get_blocked(scope))}
+
+
+@router.delete("/memory/{workspace_id}/blocked")
+def clear_blocked(workspace_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """Suggestions of every kind may come again."""
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    return {"cleared": memory_service.clear_blocked(scope)}
+
+
+@router.post("/memory/{workspace_id}/card/{chat_id}")
+def end_of_chat_card(workspace_id: int, chat_id: int, db: Session = Depends(get_db),
+                     current_user: models.User = Depends(get_current_user)):
+    """The small card "StarkLLM noticed N things you could keep" for a chat the user left or paused: the pending
+    suggestions made from it, each with the memory it is close to. Empty when "Use memory" is off, when there is nothing,
+    and after the card of this chat was shown once."""
+    ws = get_workspace_or_404(db, workspace_id, current_user.id)
+    chat = db.query(models.Chat).filter(models.Chat.id == chat_id, models.Chat.workspace_id == workspace_id,
+                                        chat_owned(ws, current_user.id)).first()
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    return memory_card.build(db, db.get(models.User, current_user.id), workspace_id, _both(ws, current_user), chat_id)
+
+
 @router.delete("/memory/{workspace_id}/{memory_id}")
 def delete_memory(
     workspace_id: int,
@@ -192,7 +320,7 @@ def delete_memory(
     current_user: models.User = Depends(get_current_user),
 ):
     """Delete a memory, or dismiss a suggestion."""
-    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    scope = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
     if not memory_service.delete_memory(scope, memory_id):
         raise HTTPException(status_code=404, detail="Memory not found")
     return {"status": "deleted"}
@@ -208,3 +336,60 @@ def clear_memories(
     scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
     memory_service.clear_memories(scope)
     return {"status": "cleared"}
+
+
+# ------------------------------------------------------------------------------------------------ the switches
+class MemorySettingsRequest(BaseModel):
+    memory: Optional[bool] = None       # "Use memory": the saved memories go with the questions
+    recall: Optional[bool] = None       # "Look into earlier chats"
+    hint_shown: Optional[bool] = None   # the offer to turn it on was answered
+
+
+def _settings(db, ws, user):
+    from app.services import chat_recall
+    return {**chat_recall.settings_for(user, ws.id), "indexed": chat_recall.count(user.id, ws.id)}
+
+
+@router.get("/memory/{workspace_id}/settings")
+def get_memory_settings(
+    workspace_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """The memory switches of the workspace for this account, and how many pieces of earlier chats are indexed."""
+    return _settings(db, get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+
+
+@router.put("/memory/{workspace_id}/settings")
+def save_memory_settings(
+    workspace_id: int,
+    req: MemorySettingsRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Turns "Use memory" or "Look into earlier chats" on or off for this workspace. Off works from the next question;
+    turning the look into earlier chats on starts indexing them in the background."""
+    from app.services import chat_recall
+    ws = get_workspace_or_404(db, workspace_id, current_user.id)
+    user = db.get(models.User, current_user.id)
+    before = chat_recall.settings_for(user, ws.id)
+    after = chat_recall.save(db, user, ws.id, req.model_dump())
+    if after["recall"] and not before["recall"]:
+        chat_recall.start_sync(current_user.id, ws.id)
+    return _settings(db, ws, user)
+
+
+@router.delete("/memory/{workspace_id}/settings/recall-index")
+def delete_recall_index(
+    workspace_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Deletes what was indexed of this account's earlier chats in the workspace (the chats themselves stay). Only with
+    the look into earlier chats off: otherwise the next answer would index them again."""
+    from app.services import chat_recall
+    ws = get_workspace_or_404(db, workspace_id, current_user.id)
+    if chat_recall.settings_for(db.get(models.User, current_user.id), ws.id)["recall"]:
+        raise HTTPException(status_code=409, detail="Turn off \"Look into earlier chats\" first")
+    chat_recall.clear(ws.id, current_user.id)
+    return {"status": "deleted"}

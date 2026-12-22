@@ -187,6 +187,74 @@ struct ShareTests {
         #expect(file.name == "photo.jpg" && max(small.size.width, small.size.height) == 100)
     }
 
+    // MARK: a passage of text
+
+    @Test func aPassageWaitsForTheAppAndThePcIsNotAsked() async throws {
+        let service = FakeChat(), texts = SharedText(try folder())
+        let model = passage("  Rent: 850 euros  ", service, keep: texts.keep)
+        await model.start()
+        #expect(model.state == .passage("  Rent: 850 euros  ") && service.calls.isEmpty)
+        model.ask()
+        #expect(model.state == .kept(String(localized: "share_text_kept_ios")))
+        #expect(service.calls.isEmpty && service.asked.isEmpty && service.uploaded.isEmpty, "nothing is sent")
+        #expect(texts.take() == "Rent: 850 euros" && texts.take() == nil, "once")
+    }
+
+    @Test func aPassageCanStillGoAsADocument() async throws {
+        let service = FakeChat(), texts = SharedText(try folder()), file = try file()
+        let model = passage("Rent", service, file: file, keep: texts.keep)
+        await model.start()
+        await model.asDocument()
+        #expect(model.state == .choosing && texts.take() == nil)
+        model.send()
+        await until { service.uploaded.count == 1 }
+    }
+
+    @Test func aPassageIsNotShownBeforeThePersonOrWithoutAPairing() async throws {
+        let check = FakeCheck()
+        check.answer = false
+        let locked = passage("Rent", FakeChat(), locked: true, check: check) { _ in true }
+        await locked.start()
+        #expect(locked.state == .locked)
+        locked.ask()
+        #expect(locked.state == .locked)
+        let none = ShareModel(pcName: "", service: nil, lockIsOn: false, text: { "Rent" }) { .failure(.unreadable) }
+        await none.start()
+        #expect(none.state == .refused(String(localized: "share_not_paired_ios")))
+    }
+
+    @Test func aPassageThatCannotBeKeptIsSaid() async throws {
+        #expect(!SharedText(nil).keep("Rent") && SharedText(nil).take() == nil)
+        let model = passage("Rent", FakeChat()) { _ in false }
+        await model.start()
+        model.ask()
+        #expect(model.state == .failed(String(localized: "share_text_not_kept_ios")))
+    }
+
+    @Test func onlyTheNewestPassageIsKeptAndNotInBackups() throws {
+        let folder = try folder(), texts = SharedText(folder)
+        #expect(texts.keep("old") && texts.keep(String(repeating: "a", count: SharedText.max + 5)))
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isExcludedFromBackupKey])
+        #expect(try files.count == 1 && files[0].resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        #expect(texts.take()?.count == SharedText.max)
+        #expect(texts.keep("new"))
+        texts.remove()
+        #expect(texts.take() == nil)
+    }
+
+    private func passage(_ text: String, _ service: FakeChat, file: UploadFile? = nil, locked: Bool = false, check: FakeCheck = FakeCheck(),
+                         keep: @escaping (String) -> Bool) -> ShareModel {
+        ShareModel(pcName: "PC", service: service, lockIsOn: locked, check: check, text: { text }, keep: keep) {
+            file.map { .success($0) } ?? .failure(.unreadable)
+        }
+    }
+
+    private func folder() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
     private func model(_ service: FakeChat, file: UploadFile, locked: Bool = false, check: FakeCheck = FakeCheck()) -> ShareModel {
         ShareModel(pcName: "PC", service: service, lockIsOn: locked, check: check) { .success(file) }
     }

@@ -14,6 +14,7 @@ Dosyaları birkaç yolla ekleyebilirsiniz:
 - Sohbette **+** düğmesine, ardından **Dosya ekleyin** seçeneğine basın.
 - Dosyaları StarkLLM penceresinin herhangi bir yerine bırakın.
 - **Belgeleri Yönet** içinde **Dosya yükle** düğmesine basın.
+- Windows'ta bir dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. Bkz. [StarkLLM ile açma](help:documents#open-with).
 
 Dosyalar açık olan çalışma alanına eklenir.
 
@@ -36,9 +37,30 @@ Seçili belge için şunları yapabilirsiniz:
 - **Aç**: belgeyi sayfa sayfa görüntüleyin, içinde arayın veya **Özgün dosyayı indir** düğmesine basın.
 - **Belge durumu**: StarkLLM'in neyi okuyabildiğini ve nelerin eksik olabileceğini görün.
 - **Yeniden dizinle**: dosyayı yeniden okuyun ve aramayı güncelleyin.
-- **Sil**: düğmeye basın, ardından belgeyi kaldırmak için **Silme onaylansın mı?** düğmesine basın.
+- **Çöp kutusuna taşı** veya **Kalıcı olarak sil**: bkz. [Çöp kutusu](help:documents#trash).
 
 Ayrıca **+ Web URL**, **+ YouTube Videosu**, **+ GitHub Deposu** ve **+ Yeni Not** ekleyebilirsiniz. İlk üçü internet gerektirir; bu yüzden yalnızca gizlilik anahtarı **Bağlı** konumdayken çalışır.
+
+## StarkLLM ile açma {#open-with}
+
+Windows'taki masaüstü uygulamasında bir dosyayı doğrudan klasöründen açabilirsiniz: dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. Bu, 100 MB'a kadar PDF, Word (.docx), metin, Markdown ve görsellerle çalışır. StarkLLM dosyanın adını gösterir ve ne yapacağını sorar; bundan önce hiçbir şey okunmaz veya eklenmez.
+
+- **Ekle ve sor**: bir kopya seçtiğiniz çalışma alanına gider. Onu daha sonra orada ve yanıtlarda yeniden bulursunuz.
+- **Yalnızca sor**: dosya hakkında bu pencerede soru sorarsınız. Ne dosya ne de yanıtlar saklanır ve dosya yalnızca bu bilgisayarda okunur. StarkLLM uzun bir dosyanın başını ve sorunuza uyan kısımlarını kullanır; tamamında arama yapmak için dosyayı ekleyin.
+
+Başka bir bilgisayardaki veya ağ paylaşımındaki dosyayı önce bu bilgisayara kopyalayın.
+
+## Çöp kutusu {#trash}
+
+Sildiğiniz sohbetler ve belgeler önce çöp kutusuna gider. Bir belgeyi **Belgeleri Yönet** içinde, gelen kutusundaki satırında veya önizlemesinde, bir sohbeti ise kenar çubuğunda silebilirsiniz. Yanlışlıkla olduysa hemen **Geri al** düğmesine basın.
+
+Kenar çubuğunun altındaki **Çöp kutusu** düğmesi, orada ne olduğunu ve ne zamandan beri olduğunu gösterir. Çöp kutusundakiler hâlâ bu bilgisayardadır, ama StarkLLM onları kullanmaz: listelerde, aramada, yanıtlarda, son tarihlerde ve telefonunuzda yer almazlar.
+
+- **Geri yükle**, sohbeti veya belgeyi onunla ilgili tüm kararlarınızla birlikte geri getirir.
+- **Kalıcı olarak sil** ve **Çöp kutusunu boşalt** onu bu bilgisayardan kaldırır. StarkLLM önce sorar; bu geri alınamaz. Daha önce aldığınız yedeklerde hâlâ bulunabilir.
+- Çöp kutusundan hiçbir şey kendiliğinden silinmez: onu yalnızca siz boşaltırsınız.
+
+Bir sohbetten uzun süreli belleğe bilgi kaydettiyseniz StarkLLM sohbeti kalıcı olarak silmeden önce sorar: **Bellekte kalsınlar** veya **Onlar da unutulsun**. Her hesap yalnızca kendi çöp kutusunu görür. Telefonda sildiğiniz sohbet bilgisayardaki çöp kutusuna gider.
 
 ## Toplantı kaydedin {#meeting}
 

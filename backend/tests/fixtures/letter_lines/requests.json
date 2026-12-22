@@ -1,0 +1,327 @@
+{
+ "English": {
+  "letter": [
+   "Write a short letter to my landlord, Mr. Baker: the heating in my flat has not worked since Monday, and I would like it repaired this week.",
+   "Write a short letter that ends my gym membership on 31 December. My membership number is 4821.",
+   "Write a short letter to my son's teacher, Mr. Cole: my son Ben has a doctor's appointment tomorrow and will be absent. Please ask him to excuse the absence.",
+   "Write a short letter to my daughter's teacher, Mr. Cole: she has a fever today."
+  ],
+  "other": [
+   "Explain this letter to me.",
+   "Write a summary of this letter.",
+   "What does the letter say?",
+   "Who wrote me a letter in May?",
+   "How do I cook a simple potato soup? Write five short steps.",
+   "My mother turns 70 next week. Give me three ideas for a small present, each with one sentence that says why.",
+   "What are the capitals of Australia, Egypt, Austria, Turkey, Argentina and Poland? Write one line per country."
+  ],
+  "friends": [
+   "Write a short letter to my friend Anna: thank her for the lovely weekend, and say that I would like to see her again soon.",
+   "Write a letter to my mother for her birthday.",
+   "Please draft an email to a good friend of mine about our trip."
+  ],
+  "opening": [
+   [
+    "Write a letter to my landlord that Mr. Smith upstairs is too loud.",
+    ""
+   ],
+   [
+    "Write a letter to Ms. Parker and one to Mr. Baker.",
+    ""
+   ],
+   [
+    "Write an email to Anna Baker about the invoice.",
+    ""
+   ],
+   [
+    "Write a letter to Dr. Cole. My name is Reza Karimi.",
+    "Dear Dr Cole"
+   ]
+  ]
+ },
+ "German": {
+  "letter": [
+   "Schreibe einen kurzen Brief an meinen Vermieter, Herrn Becker: Die Heizung in meiner Wohnung funktioniert seit Montag nicht, und ich möchte, dass sie diese Woche repariert wird.",
+   "Schreibe einen kurzen Brief, mit dem ich meine Mitgliedschaft im Fitnessstudio zum 31. Dezember kündige. Meine Mitgliedsnummer ist 4821.",
+   "Schreibe einen kurzen Brief an den Lehrer meines Sohnes, Herrn Krüger: Mein Sohn Ben hat morgen einen Arzttermin und fehlt. Bitte ihn, das Fehlen zu entschuldigen.",
+   "Schreibe einen kurzen Brief an die Lehrerin meiner Tochter: Sie hat heute Fieber."
+  ],
+  "other": [
+   "Erkläre mir diesen Brief.",
+   "Schreibe eine Zusammenfassung von diesem Brief.",
+   "Was steht in dem Brief?",
+   "Ich habe einen Brief bekommen. Was soll ich tun?",
+   "Wie koche ich eine einfache Kartoffelsuppe? Schreibe fünf kurze Schritte.",
+   "Meine Mutter wird nächste Woche 70. Nenne mir drei Ideen für ein kleines Geschenk, jeweils mit einem Satz, warum.",
+   "Wie heißen die Hauptstädte von Australien, Ägypten, Österreich, der Türkei, Argentinien und Polen? Schreibe eine Zeile pro Land."
+  ],
+  "friends": [
+   "Schreibe einen kurzen Brief an meine Freundin Anna: Danke ihr für das schöne Wochenende und sage, dass ich sie bald wiedersehen möchte.",
+   "Schreib mir bitte einen Brief an meine Oma zum Geburtstag.",
+   "Schreibe eine E-Mail an einen alten Freund."
+  ],
+  "opening": [
+   [
+    "Schreibe einen Brief an meinen Vermieter, dass Herr Schulz über mir zu laut ist.",
+    ""
+   ],
+   [
+    "Schreibe Frau Dr. Vogel eine kurze E-Mail: Ich komme morgen nicht.",
+    "Sehr geehrte Frau Dr. Vogel"
+   ],
+   [
+    "Schreibe einen Brief an Herrn Becker und Frau Vogel.",
+    ""
+   ]
+  ]
+ },
+ "Spanish": {
+  "letter": [
+   "Escribe una carta corta a mi casero, el señor Molina: la calefacción de mi piso no funciona desde el lunes y quiero que la reparen esta semana.",
+   "Escribe una carta corta para darme de baja del gimnasio el 31 de diciembre. Mi número de socio es 4821.",
+   "Escribe una carta corta al profesor de mi hijo, el señor Navarro: mi hijo Leo tiene cita con el médico mañana y va a faltar. Pídele que justifique la ausencia.",
+   "Escribe una carta corta al profesor de mi hija: hoy tiene fiebre."
+  ],
+  "other": [
+   "Explícame esta carta.",
+   "Escribe un resumen de esta carta.",
+   "¿Qué dice la carta?",
+   "¿Cómo se prepara una sopa de patata sencilla? Escribe cinco pasos cortos.",
+   "Mi madre cumple 70 años la próxima semana. Dame tres ideas para un regalo pequeño, cada una con una frase que diga por qué.",
+   "¿Cuáles son las capitales de Australia, Egipto, Austria, Turquía, Argentina y Polonia? Escribe una línea por país."
+  ],
+  "friends": [
+   "Escribe una carta corta a mi amiga Ana: dale las gracias por el bonito fin de semana y dile que me gustaría volver a verla pronto.",
+   "Escribe una carta a mi abuela por su cumpleaños."
+  ],
+  "opening": [
+   [
+    "Escribe una carta a la señora Prieto: hoy no puedo ir.",
+    "Estimada señora Prieto"
+   ],
+   [
+    "Escribe una carta a mi casero: el señor Ruiz hace ruido.",
+    ""
+   ]
+  ]
+ },
+ "French": {
+  "letter": [
+   "Écris une courte lettre à mon propriétaire, Monsieur Moulin : le chauffage de mon appartement ne marche plus depuis lundi et je voudrais qu’il soit réparé cette semaine.",
+   "Écris une courte lettre pour résilier mon abonnement à la salle de sport au 31 décembre. Mon numéro d’adhérent est 4821.",
+   "Écris une courte lettre au professeur de mon fils, Monsieur Garnier : mon fils Léo a un rendez-vous chez le médecin demain et sera absent. Demande-lui d’excuser son absence.",
+   "Écris une courte lettre au professeur de ma fille : elle a de la fièvre aujourd’hui."
+  ],
+  "other": [
+   "Explique-moi cette lettre.",
+   "Écris un résumé de cette lettre.",
+   "Que dit la lettre ?",
+   "Comment préparer une soupe de pommes de terre simple ? Écris cinq étapes courtes.",
+   "Ma mère fête ses 70 ans la semaine prochaine. Donne-moi trois idées de petit cadeau, chacune avec une phrase qui dit pourquoi.",
+   "Quelles sont les capitales de l’Australie, de l’Égypte, de l’Autriche, de la Turquie, de l’Argentine et de la Pologne ? Écris une ligne par pays."
+  ],
+  "friends": [
+   "Écris une courte lettre à mon amie Anna : remercie-la pour le beau week-end et dis-lui que j’aimerais la revoir bientôt.",
+   "Écris une lettre à ma mère pour son anniversaire."
+  ],
+  "opening": [
+   [
+    "Écris une lettre à Madame Perrin : je suis malade.",
+    "Madame Perrin"
+   ],
+   [
+    "Écris une lettre à mon propriétaire : Monsieur Petit fait trop de bruit.",
+    ""
+   ]
+  ]
+ },
+ "Italian": {
+  "letter": [
+   "Scrivi una breve lettera al mio padrone di casa, il signor Molinari: il riscaldamento del mio appartamento non funziona da lunedì e vorrei che fosse riparato questa settimana.",
+   "Scrivi una breve lettera per disdire il mio abbonamento in palestra al 31 dicembre. Il mio numero di socio è 4821.",
+   "Scrivi una breve lettera all’insegnante di mio figlio, il signor Conti: domani mio figlio Leo ha un appuntamento dal medico e sarà assente. Chiedigli di giustificare l’assenza.",
+   "Scrivi una breve lettera all’insegnante di mia figlia: oggi ha la febbre."
+  ],
+  "other": [
+   "Spiegami questa lettera.",
+   "Scrivi un riassunto di questa lettera.",
+   "Che cosa dice la lettera?",
+   "Come si prepara una semplice zuppa di patate? Scrivi cinque passi brevi.",
+   "La prossima settimana mia madre compie 70 anni. Dammi tre idee per un piccolo regalo, ognuna con una frase che dice perché.",
+   "Quali sono le capitali di Australia, Egitto, Austria, Turchia, Argentina e Polonia? Scrivi una riga per paese."
+  ],
+  "friends": [
+   "Scrivi una breve lettera alla mia amica Anna: ringraziala per il bel fine settimana e dille che vorrei rivederla presto.",
+   "Scrivi una lettera a mia madre per il suo compleanno."
+  ],
+  "opening": [
+   [
+    "Scrivi una lettera alla signora Parisi: oggi ho la febbre.",
+    "Gentile signora Parisi"
+   ],
+   [
+    "Scrivi una lettera al mio padrone di casa: il signor Russo fa rumore.",
+    ""
+   ]
+  ]
+ },
+ "Turkish": {
+  "letter": [
+   "Ev sahibim Yılmaz Bey’e kısa bir mektup yaz: Dairemdeki kalorifer pazartesiden beri çalışmıyor ve bu hafta tamir edilmesini istiyorum.",
+   "Spor salonu üyeliğimi 31 Aralık’ta sona erdirmek için kısa bir mektup yaz. Üye numaram 4821.",
+   "Oğlumun öğretmeni Murat Bey’e kısa bir mektup yaz: Oğlum Emre’nin yarın doktor randevusu var ve okula gelemeyecek. Devamsızlığını mazeretli saymasını rica et.",
+   "Kızımın öğretmenine kısa bir mektup yaz: bugün ateşi var.",
+   "Dairemdeki kombi üç haftadır çalışmıyor. Ev sahibime resmi ve kibar bir yazı yaz.",
+   "Belediyeye kısa ve resmi bir yazı hazırla."
+  ],
+  "other": [
+   "Bu mektubu bana açıkla.",
+   "Bu mektubun özetini yaz.",
+   "Mektupta ne yazıyor?",
+   "Basit bir patates çorbası nasıl yapılır? Beş kısa adım yaz.",
+   "Annem gelecek hafta 70 yaşına giriyor. Bana küçük bir hediye için üç fikir ver, her birinin nedenini bir cümleyle söyle.",
+   "Avustralya, Mısır, Avusturya, Türkiye, Arjantin ve Polonya’nın başkentleri nelerdir? Her ülke için bir satır yaz.",
+   "Kediler hakkında kısa bir yazı yaz.",
+   "Nezaket hakkında kibar bir yazı yaz.",
+   "Resmi yazı nasıl yazılır?",
+   "Bu resmi yazıyı bana açıkla.",
+   "Okul gazetesi için güzel bir yazı yaz."
+  ],
+  "friends": [
+   "Arkadaşım Ayşe’ye kısa bir mektup yaz: Güzel hafta sonu için ona teşekkür et ve onu yakında tekrar görmek istediğimi söyle.",
+   "Anneme doğum günü için bir mektup yaz."
+  ],
+  "opening": [
+   [
+    "Aylin Hanım’a bir mektup yaz: bugün gelemiyorum.",
+    "Sayın Aylin Hanım"
+   ],
+   [
+    "Ev sahibime bir mektup yaz: Murat Bey çok gürültü yapıyor.",
+    ""
+   ]
+  ]
+ },
+ "Arabic": {
+  "letter": [
+   "اكتب رسالة قصيرة إلى صاحب البيت السيد حداد: التدفئة في شقتي لا تعمل منذ يوم الاثنين، وأريد إصلاحها هذا الأسبوع.",
+   "اكتب رسالة قصيرة لإنهاء اشتراكي في النادي الرياضي في 31 ديسمبر. رقم عضويتي هو 4821.",
+   "اكتب رسالة قصيرة إلى معلم ابني السيد خليل: ابني سامي لديه موعد عند الطبيب غدًا وسيغيب عن المدرسة. اطلب منه أن يعذر غيابه.",
+   "اكتب رسالة قصيرة إلى معلمة ابنتي: لديها حمى اليوم."
+  ],
+  "other": [
+   "اشرح لي هذه الرسالة.",
+   "اكتب ملخصًا لهذه الرسالة.",
+   "ماذا تقول الرسالة؟",
+   "كيف أطبخ حساء بطاطس بسيطًا؟ اكتب خمس خطوات قصيرة.",
+   "ستبلغ أمي السبعين الأسبوع المقبل. أعطني ثلاث أفكار لهدية صغيرة، ومع كل فكرة جملة واحدة تقول لماذا.",
+   "ما عواصم أستراليا ومصر والنمسا وتركيا والأرجنتين وبولندا؟ اكتب سطرًا لكل بلد."
+  ],
+  "friends": [
+   "اكتب رسالة قصيرة إلى صديقتي ليلى: اشكرها على عطلة نهاية الأسبوع الجميلة، وقل لها إنني أود رؤيتها مرة أخرى قريبًا.",
+   "اكتب رسالة لأمي بمناسبة عيد ميلادها."
+  ],
+  "opening": [
+   [
+    "اكتب رسالة إلى السيدة منصور: عندي حمى اليوم.",
+    "السيدة منصور المحترمة"
+   ],
+   [
+    "اكتب رسالة إلى صاحب البيت: السيد خليل يسبب ضوضاء.",
+    ""
+   ]
+  ]
+ },
+ "Persian": {
+  "letter": [
+   "یک نامهٔ کوتاه به صاحب‌خانه‌ام آقای کریمی بنویس: گرمایش آپارتمانم از دوشنبه کار نمی‌کند و می‌خواهم همین هفته تعمیر شود.",
+   "یک نامهٔ کوتاه بنویس که عضویت من در باشگاه ورزشی در پایان اسفند تمام شود. شمارهٔ عضویت من ۴۸۲۱ است.",
+   "یک نامهٔ کوتاه به معلم پسرم آقای رضایی بنویس: پسرم نیما فردا وقت دکتر دارد و به مدرسه نمی‌آید. خواهش کن غیبت او را موجه کند.",
+   "یک نامه کوتاه و مودبانه به باشگاه ورزشی بنویس: می‌خواهم قرارداد عضویتم را در اولین زمان ممکن فسخ کنم و لطفاً فسخ را کتبی تأیید کنند. نام من رضا کریمی است و شماره عضویتم ۴۸۲۱ است.",
+   "یک نامه کوتاه و مودبانه به معلم دخترم بنویس: دخترم نیلوفر امروز تب دارد و نمی‌تواند به مدرسه بیاید، لطفاً غیبتش را موجه کنند. نام من مریم حسینی است.",
+   "یک نامهٔ کوتاه به معلم دخترم بنویس: امروز تب دارد."
+  ],
+  "other": [
+   "این نامه را برایم توضیح بده.",
+   "خلاصهٔ این نامه را بنویس.",
+   "در نامه چه نوشته شده است؟",
+   "یک سوپ سیب‌زمینی ساده را چطور بپزم؟ پنج مرحلهٔ کوتاه بنویس.",
+   "مادرم هفتهٔ آینده ۷۰ ساله می‌شود. سه پیشنهاد برای یک هدیهٔ کوچک بده و برای هر کدام در یک جمله بگو چرا.",
+   "پایتخت استرالیا، مصر، اتریش، ترکیه، آرژانتین و لهستان کدام شهرها هستند؟ برای هر کشور یک خط بنویس."
+  ],
+  "friends": [
+   "یک نامهٔ کوتاه به دوستم لیلا بنویس: از او برای آخر هفتهٔ خوبمان تشکر کن و بگو که دوست دارم به‌زودی دوباره ببینمش.",
+   "یک نامه برای مادرم بنویس و تولدش را تبریک بگو."
+  ],
+  "opening": [
+   [
+    "یک نامه به خانم احمدی بنویس: امروز تب دارم.",
+    "سرکار خانم احمدی"
+   ],
+   [
+    "یک نامه به صاحب‌خانه‌ام بنویس که آقای رضایی سروصدا می‌کند.",
+    ""
+   ]
+  ]
+ },
+ "Chinese": {
+  "letter": [
+   "请给我的房东王先生写一封短信：我公寓的暖气从星期一起就坏了，我希望这个星期能修好。",
+   "请写一封短信，在12月31日终止我的健身房会员资格。我的会员号是4821。",
+   "请给我儿子的老师陈老师写一封短信：我儿子小明明天要去看医生，不能上学。请老师准假。",
+   "请给我女儿的老师写一封短信：她今天发烧了。"
+  ],
+  "other": [
+   "请解释这封信。",
+   "请写一份这封信的摘要。",
+   "这封信说了什么？",
+   "简单的土豆汤怎么做？请写五个简短的步骤。",
+   "我妈妈下星期满70岁。请给我三个小礼物的主意，每个用一句话说明为什么。",
+   "澳大利亚、埃及、奥地利、土耳其、阿根廷和波兰的首都分别是哪里？每个国家写一行。"
+  ],
+  "friends": [
+   "请给我的朋友小丽写一封短信：感谢她陪我度过了愉快的周末，并说我希望很快能再见到她。",
+   "请给妈妈写一封生日信。"
+  ],
+  "opening": [
+   [
+    "请给李女士写一封信：我今天发烧了。",
+    "尊敬的李女士"
+   ],
+   [
+    "请给我的房东写一封信：楼上的王先生太吵了。",
+    ""
+   ]
+  ]
+ },
+ "Japanese": {
+  "letter": [
+   "大家の田中さんに短い手紙を書いてください。月曜日から私の部屋の暖房が動かず、今週中に修理してほしいという内容です。",
+   "12月31日でスポーツジムを退会するための短い手紙を書いてください。会員番号は4821です。",
+   "息子の担任の山本先生に短い手紙を書いてください。息子の健太は明日病院の予約があり、学校を欠席します。欠席を認めてもらえるようお願いしてください。",
+   "娘の先生に短い手紙を書いてください。今日は熱があります。"
+  ],
+  "other": [
+   "この手紙を説明してください。",
+   "この手紙の要約を書いてください。",
+   "手紙には何と書いてありますか。",
+   "簡単なじゃがいものスープはどうやって作りますか？短い手順を五つ書いてください。",
+   "母が来週70歳になります。小さなプレゼントの案を三つ、それぞれ理由を一文で教えてください。",
+   "オーストラリア、エジプト、オーストリア、トルコ、アルゼンチン、ポーランドの首都はどこですか。国ごとに一行で書いてください。"
+  ],
+  "friends": [
+   "友人のあかりさんに短い手紙を書いてください。楽しい週末のお礼と、近いうちにまた会いたいという内容です。",
+   "母に誕生日の手紙を書いてください。"
+  ],
+  "opening": [
+   [
+    "佐藤さんに手紙を書いてください。今日は熱があります。",
+    "佐藤様"
+   ],
+   [
+    "大家さんに手紙を書いてください。上の階の田中さんがうるさいです。",
+    ""
+   ]
+  ]
+ }
+}

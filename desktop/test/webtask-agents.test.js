@@ -24,7 +24,7 @@ function play(steps, { pages = {}, start = '', page = null, over = {} } = {}) {
   const events = [];
   const state = { url: start };
   const empty = { title: '', text: 'text', elements: [], links: [], more: false, scroll: 0 };
-  const now = () => ({ ...empty, ...(page || pages[state.url] || {}), url: state.url });
+  const now = () => ({ ...empty, ...(page || pages[state.url]), url: state.url });
   const browser = {
     hasPage: () => Boolean(state.url), address: () => state.url,
     open: async (u) => { did.push(`open ${u}`); state.url = u; }, snapshot: async () => now(),
@@ -172,7 +172,7 @@ test('webtask.js: no task, schedule or run with a model that runs elsewhere; a y
   const listeners = {};
   const real = Module._load;
   Module._load = function load(request, ...rest) {
-    if (request === 'electron') return { app: { getPath: () => userData, on: (n, f) => { listeners[n] = f; }, isPackaged: true }, dialog: {}, BrowserWindow: { getAllWindows: () => [] }, session: { fromPartition: () => ({}) }, Notification: {}, shell: {} };
+    if (request === 'electron') return { app: { getPath: () => userData, on: (n, f) => { listeners[n] = f; }, isPackaged: true }, dialog: {}, BrowserWindow: { getAllWindows: () => [], fromWebContents: () => null }, session: { fromPartition: () => ({}) }, Notification: {}, shell: {} };
     return real.call(this, request, ...rest);
   };
   t.after(() => { Module._load = real; });

@@ -67,6 +67,28 @@ def dates_block(today: date, dates: list) -> str:
     )
 
 
+def for_period(today: date, dates: list, message: str, limit: int) -> str:
+    """The dates list for a date question; when it asks about a period ("diese Woche", "next week", "in December":
+    payments_overview.asked_period, counted from the user's today), only the dates in it, today included, with the
+    period named in front (#676: "Welche Fristen stehen diese Woche an?" listed items 23 to 46 days away and missed the
+    ones due on 16 and 22 Dec). With none in it the list says so and keeps the next three dates after it."""
+    try:
+        period = asked_period(message or "", today)
+    except Exception:
+        period = None
+    if not period:
+        return dates_block(today, dates[:limit])
+    first, last = period[0], period[1]
+    dated = [d for d in dates if d.get("date") and not d.get("ambiguous")]
+    inside = [d for d in dated if first <= date.fromisoformat(d["date"]) <= last]
+    head = (f"\nASKED PERIOD: {first.isoformat()} ({first:%a}) to {last.isoformat()} ({last:%a}), both included. "
+            + (f"These {len(inside)} dates are all the letters' dates in it; name each of them and no date outside it."
+               if inside else "No letter has a date in this period: say so plainly; you may name the next date after it, "
+                              "with its own date, as later."))
+    later = [d for d in dated if date.fromisoformat(d["date"]) > last][:3]
+    return head + dates_block(today, (inside or later)[:limit])
+
+
 # ── which question asks for the list ────────────────────────────────────────────────────────────────────────────────
 # Words of a question about several dates at once: what is due, deadlines, appointments, a week or a month. A question
 # about one letter ("By when do I have to pay the tax?") has none of them. Arabic and Persian questions keep the whole

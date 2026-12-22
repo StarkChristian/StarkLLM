@@ -51,7 +51,7 @@ async function diagnose(engine = {}) {
   let models = [];
   try {
     models = (JSON.parse(ollama.body).models || []).map((m) => m.name);
-  } catch (e) {
+  } catch {
     // Ollama not reachable or not JSON: handled via ollama.ok below
   }
   // The same two models the engine start downloads (DEFAULT_TEXT_MODEL / DEFAULT_EMBEDDING_MODEL).
@@ -110,7 +110,9 @@ function buildRows(d) {
     rows.push({
       ok: false,
       title: t('Ollama is not installed'),
-      detail: t('StarkLLM runs its AI models with Ollama (free). It can download the official installer from ollama.com (about 2 GB), check its signature and install it for you; no administrator rights are needed.'),
+      detail: t('StarkLLM runs its AI models with Ollama (free). It can download the official installer from ollama.com (about 2 GB), check its signature and install it for you; no administrator rights are needed.')
+        // the one figure before anything is downloaded: Ollama and the models chosen for this PC (first-download.js)
+        + (d.engine && d.engine.firstDownload ? ' ' + t('With the AI models for this PC, the first start downloads about {size} in all.', { size: d.engine.firstDownload }) : ''),
       action: { href: 'starkllm-install-ollama:', label: t('Install Ollama for me') },
       link: { href: LINKS.ollama, label: t('or download it yourself') }
     });
@@ -166,8 +168,7 @@ function heading(d) {
   return t('StarkLLM is running, but an AI model is missing');
 }
 
-// platform: a Mac gets no updates yet (updates.js), so its page has no "Check for updates"
-function buildErrorPage(d, { platform = process.platform } = {}) {
+function buildErrorPage(d) {
   const rows = buildRows(d)
     .map((r) => {
       const code = r.code ? '<pre>' + r.code.map(esc).join('\n') + '</pre>' : '';
@@ -217,7 +218,7 @@ function buildErrorPage(d, { platform = process.platform } = {}) {
   <div class="actions">
     <a class="btn" href="starkllm-retry:">${esc(t('Retry'))}</a>
     ${d.engine.ok ? '<a class="link" href="starkllm-continue:">' + esc(t('Open StarkLLM anyway')) + '</a>' : ''}
-    ${platform === 'darwin' ? '' : '<a class="link" href="starkllm-update:">' + esc(t('Check for updates')) + '</a>'}
+    <a class="link" href="starkllm-update:">${esc(t('Check for updates'))}</a>
     <a class="link" href="${LINKS.guide}" target="_blank">${esc(t('Setup guide'))}</a>
   </div>
 </div>

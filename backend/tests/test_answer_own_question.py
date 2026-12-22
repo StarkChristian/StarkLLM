@@ -474,10 +474,10 @@ def test_two_windows_ask_in_the_same_chat(env):
 
 def test_a_question_asked_while_the_first_is_prepared_is_not_answered_twice(env, monkeypatch):
     """The first question is still searched in the documents when the second comes: its prompt ends with itself."""
-    from app.api import chat as chat_module
+    from app.services import chat_recall
     hold = threading.Event()
     chat = env.new_chat()
-    from app.api.chat import memory_context_and_sources as real_memory
+    real_memory = chat_recall.for_answer
     first = threading.Event()
 
     def slow_memory(*a, **k):
@@ -485,7 +485,7 @@ def test_a_question_asked_while_the_first_is_prepared_is_not_answered_twice(env,
             first.set()
             hold.wait(5)
         return real_memory(*a, **k)
-    monkeypatch.setattr(chat_module, "memory_context_and_sources", slow_memory)
+    monkeypatch.setattr(chat_recall, "for_answer", slow_memory)
     out = {}
     t = threading.Thread(target=lambda: out.update(a=env.ask("Tell me about Q-first.", chat).text))
     t.start()
@@ -510,7 +510,8 @@ def test_the_page_is_reloaded_while_an_answer_is_written(env):
     chat = int(r.headers["X-Chat-ID"])
     seen = env.read_lines(r, 3)
     r.close()                                   # the reload
-    msgs = env.until(chat, lambda m: len(m) == 2, 4)
+    # the first line is stored at once (B17): the row is the whole of what was written only when the answer has ended
+    msgs = env.until(chat, lambda m: len(m) == 2 and m[1]["status"] != "generating", 4)
     assert pairs(msgs) == [("Q-first", {"Q-first"})] and msgs[1]["content"].startswith(seen.strip())
     env.ask("Tell me about Q-second.", chat).text
     assert pairs(env.messages(chat)) == [("Q-first", {"Q-first"}), ("Q-second", {"Q-second"})]

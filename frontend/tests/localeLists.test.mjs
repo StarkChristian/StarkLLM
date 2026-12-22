@@ -39,7 +39,8 @@ test('sizes the app writes itself use the locale digits; the unit stays', () => 
   assert.equal(formatSize(5, 'GB', 'en', { decimals: 1, fixed: true }), '5.0 GB');
   assert.equal(formatSize(5, 'GB', 'en', { decimals: 1 }), '5 GB');
   assert.equal(formatSize(1.5, 'GB', 'de', { decimals: 1 }), '1,5 GB');
-  assert.equal(megabytes(357941199, 'fa'), lri(`${FA_358} MB`));
+  assert.equal(megabytes(357941199, 'fa'), `${FA_358} \u0645\u06af\u0627\u0628\u0627\u06cc\u062a`); // the word, as in the translations
+  assert.equal(megabytes(357941199, 'ar'), lri('358 MB'));
   assert.equal(megabytes(357941199), '358 MB');
   assert.equal(memoryText(1.6 * 1024 ** 3, 'fa'), lri(`${FA_1_6} GB`));
   assert.equal(sizeText(5.2e9, 'de'), '5,2 GB');

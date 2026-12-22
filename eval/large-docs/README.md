@@ -15,10 +15,13 @@ after every change of phase 2.
 
 ```
 python make_corpus.py
-python run.py --user <account>            # password in STARK_PASSWORD
+python run.py --base http://127.0.0.1:<port> --user <account>            # password in STARK_PASSWORD
 ```
 
 Both scripts run with StarkLLM's own engine Python, which has requests:
 `%LOCALAPPDATA%\Programs\StarkLLM\resources\engine-native\runtime\python.exe`.
 
 The keyword scoring is only a first filter: read the answers. `corpus/` and `results/` are not committed.
+
+`run.py` is only for a separate test copy of the app with its own data folder, port and test account. It refuses a key
+file from the profile of the app a person uses (`%APPDATA%\StarkLLM`, `%LOCALAPPDATA%\StarkLLM`).

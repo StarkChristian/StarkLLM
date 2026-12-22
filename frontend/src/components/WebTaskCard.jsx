@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
-import { t } from '../i18n';
+import { t, tIn } from '../i18n';
 import { isolateUrlParts } from '../utils/bidi';
 import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
 import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
@@ -170,7 +170,7 @@ function AskBox({ ask, onReply }) {
         <ShieldAlert size={18} />
         <div className={styles.askBody}>
           <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
-          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
+          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy and permissions.')}</p>
           {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the Lucy by StarkLLM window.')}</p>}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
@@ -235,7 +235,7 @@ function RepeatForm({ onSchedule, task }) {
     setState(ok ? `saved:${ruleInWords(rule)}` : 'failed');
   };
   if (state.startsWith('saved:')) {
-    return <span className={styles.hint}>{t('Scheduled {when}. It only looks; results are under Settings › Privacy & network.', { when: state.slice(6) })}</span>;
+    return <span className={styles.hint}>{t('Scheduled {when}. It only looks; results are under Settings › Privacy and permissions.', { when: state.slice(6) })}</span>;
   }
   if (!open) {
     return (
@@ -275,6 +275,10 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
   const [taskSaved, setTaskSaved] = useState('');
   const [undone, setUndone] = useState('');
   const [stepsOpen, setStepsOpen] = useState(false);
+  // a new question or confirm card, or "Zum Chat" in the task window: the card's buttons in view (MSI demo film v2)
+  const askEnd = useRef(null);
+  const askId = task.ask ? task.ask.qid : '';
+  useEffect(() => { if (askId && askEnd.current && askEnd.current.scrollIntoView) askEnd.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [askId, task.shown]);
   const files = task.files || [];
   // a web task that stopped or was not finished: the user can go on in the window, or try again with a stronger model
   // that is already on this PC (the desktop app names it; nothing is downloaded)
@@ -348,7 +352,8 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
         </details>
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
-      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
+      {task.ask && <span ref={askEnd} aria-hidden="true" />}
+      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task, (text, values) => tIn(task.lang, text, values))}</p>}
       {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
         // it only opens the page where the user can allow a tool; nothing is allowed from the chat
         <div className={styles.saveRow}>

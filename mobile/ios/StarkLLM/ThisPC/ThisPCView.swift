@@ -10,18 +10,20 @@ struct ThisPCView: View {
     let select: (PairedPC) -> Void
     let add: () -> Void
     let unpair: () -> Void
+    let privacy: () -> Void
     @State private var confirmOffline = false
     @State private var confirmUnpair = false
 
     var body: some View {
         List {
             Group {
+                NoticeRow(pc: pc, shown: noticeShown)
                 Section {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: pc.pc.pcName).font(.headline)
-                        Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                        Text(verbatim: pc.pc.pcName).appFont(.headline)
+                        Text(pc.connectionText).appFont(.footnote).foregroundStyle(Brand.quiet)
                         if let version = [pc.status?.version, pc.hello?.version].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
-                            Text(L.format("pc_version", version)).font(.footnote).foregroundStyle(Brand.quiet)
+                            Text(L.format("pc_version", version)).appFont(.footnote).foregroundStyle(Brand.quiet)
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -42,6 +44,24 @@ struct ThisPCView: View {
                     }
                     row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
                 }
+                Section {
+                    Button(action: privacy) {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("nav_privacy").foregroundStyle(Color.primary)
+                                    Text("privacy_open_hint").appFont(.footnote).foregroundStyle(Brand.quiet)
+                                }
+                            } icon: {
+                                Image(systemName: "lock.shield")
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward").appFont(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .accessibilityIdentifier("pc_privacy")
+                }
                 // nothing reaches a PC that is fully offline: no actions offered
                 if !pc.pcOffline { actions }
                 Section(quiet: "paired_pcs") {
@@ -51,7 +71,7 @@ struct ThisPCView: View {
                                 VStack(alignment: .leading) {
                                     Text(verbatim: p.pcName).foregroundStyle(Color.primary)
                                     if let address = p.addresses.first {
-                                        Text(verbatim: address).font(.footnote).foregroundStyle(Brand.quiet)
+                                        Text(verbatim: address).appFont(.footnote).foregroundStyle(Brand.quiet)
                                     }
                                 }
                                 Spacer()
@@ -72,25 +92,18 @@ struct ThisPCView: View {
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
         .modifier(TitleSize())
-        .safeAreaInset(edge: .bottom) {
-            // the offline row above says it already
-            if !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) {
-                NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8)
-            }
-        }
+        .modifier(NoticeAtBottom(pc: pc, shown: noticeShown))
         .onAppear { Task { await pc.refreshPC() } }
-        .alert("action_offline", isPresented: $confirmOffline) {
-            Button("action_offline_go", role: .destructive) { confirmed("go-offline") }
-            Button("cancel", role: .cancel) {}
-        } message: {
-            Text("action_offline_confirm_ios")
-        }
+        .modifier(OfflineQuestion(shown: $confirmOffline) { confirmed("go-offline") })
         .confirmationDialog(Text("unpair_ios"), isPresented: $confirmUnpair, titleVisibility: .visible) {
             Button("unpair_ios", role: .destructive, action: unpair)
         } message: {
             Text("unpair_confirm_ios")
         }
     }
+
+    /// the offline row says it already
+    private var noticeShown: Bool { !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) }
 
     /// Face ID, Touch ID or the passcode first
     private var actions: some View {
@@ -117,7 +130,7 @@ struct ThisPCView: View {
     private func row(_ title: LocalizedStringKey, _ value: String, @ViewBuilder icon: () -> some View) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.footnote).foregroundStyle(Brand.quiet)
+                Text(title).appFont(.footnote).foregroundStyle(Brand.quiet)
                 Text(verbatim: value)
             }
         } icon: {

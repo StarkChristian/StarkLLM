@@ -4,7 +4,7 @@
 
 // the section headings the model writes (in English, chat_compaction.SECTIONS); `shown` is the same list in the
 // language of the interface (ChatMemory.jsx, headings())
-export const MODEL_HEADINGS = ['STANDING INSTRUCTIONS', 'FACTS THE USER GAVE', 'GOALS', 'DECISIONS AND AGREEMENTS',
+export const MODEL_HEADINGS = ['STANDING INSTRUCTIONS', 'WARNINGS', 'FACTS THE USER GAVE', 'GOALS', 'DECISIONS AND AGREEMENTS',
   'DOCUMENTS AND FILES', 'OPEN QUESTIONS'];
 const sections = (shown) => MODEL_HEADINGS.map((model, i) => [model, (shown && shown[i]) || model]);
 
@@ -87,8 +87,16 @@ export function unpinnedDocuments(docs, ctx) {
   return (Array.isArray(docs) ? docs : []).filter((d) => d && d.id && !pinned.has(d.id));
 }
 
-// the settings of the model the chat uses (the same as a question sends)
+// the settings of the model the chat uses (the same as a question sends; the key comes from utils/cloudKey.js)
 export function modelSettings(storage) {
   const get = (k) => { try { return storage.getItem(k) || undefined; } catch { return undefined; } };
-  return { model: get('default_model'), provider: get('llm_provider') || 'ollama', base_url: get('llm_base_url'), api_key: get('llm_api_key') };
+  return { model: get('default_model'), provider: get('llm_provider') || 'ollama', base_url: get('llm_base_url') };
+}
+
+// calls tell() now and every 4 minutes until the returned function is called (the engine keeps the model for 6)
+export const STILL_OPEN_MS = 4 * 60 * 1000;
+export function everyFewMinutes(tell, clock = globalThis) {
+  tell();
+  const timer = clock.setInterval(tell, STILL_OPEN_MS);
+  return () => clock.clearInterval(timer);
 }

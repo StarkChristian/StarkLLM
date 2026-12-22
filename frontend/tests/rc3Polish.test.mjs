@@ -36,6 +36,16 @@ test('a source label in two parts: the file name and the place', async () => {
   assert.equal(readableSource('plain', 'en'), 'plain');
 });
 
+test('an answer from the summary of a whole document names it in the language of the answer', async () => {
+  const { sourceParts } = await loadSources();
+  const words = 'summary of the whole document'; // the label services/summaries.py writes
+  assert.ok(read('../../backend/app/services/summaries.py').includes(`(${words})`));
+  const fa = JSON.parse(read('../src/i18n/fa.json'))['Summary of the whole document'];
+  assert.ok(fa);
+  assert.deepEqual(sourceParts(`moby-dick.pdf (${words})`, 'fa'), { file: 'moby-dick.pdf', place: fa });
+  assert.equal(sourceParts(`moby-dick.pdf (${words})`, 'en').place, 'Summary of the whole document');
+});
+
 test('Persian answer: label, file name and place are three isolates, the file name in its own direction', () => {
   const html = chip({ label: '\u0627\u0633\u0646\u0627\u062f', sources: [{ file: 'rc2-test-anbar.txt', place: '\u0628\u062e\u0634 \u06f1' }], lang: 'fa', dir: 'rtl' });
   assert.equal(html,
@@ -101,7 +111,7 @@ test('a chat title too long for its row ends after a whole word, never inside on
 
 test('the chat title takes the free width of its row and keeps the full title for the tooltip and screen readers', () => {
   const bar = read('../src/components/Sidebar.jsx');
-  assert.ok(bar.includes("<ChatTitle text={!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title} />"));
+  assert.ok(bar.includes("<ChatTitle text={shownChatTitle(chat.title, t)} />"));
   assert.ok(bar.includes('<span ref={ref} className={styles.chatTitleText} title={text}>'));
   assert.ok(bar.includes('<span aria-hidden="true">{shown}</span>'));
   assert.ok(bar.includes('<span className="sr-only">{text}</span>'));

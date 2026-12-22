@@ -7,6 +7,7 @@
 .summary {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 12px; cursor: pointer; list-style: revert;
 }
+.failed { color: var(--danger, #ef4444); }
 .hint { font-style: italic; opacity: 0.8; margin-inline-start: auto; }
 .body {
   margin: 0; padding: 8px 12px; max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;

@@ -39,6 +39,11 @@ data class PairingInfo(
             return PairingInfo(name, addresses.take(8), port, fingerprint, code, relayUrl?.takeIf { relayId != null }, relayId)
         }
 
+        private val LINK = Regex("""starkllm://\S+""", RegexOption.IGNORE_CASE)
+
+        /** The pairing link in a pasted text (with words around it, for example from a message); else the text itself */
+        fun linkIn(text: String): String = LINK.find(text)?.value ?: text
+
         private fun query(raw: String): Map<String, String> =
             raw.split('&').mapNotNull { part ->
                 val i = part.indexOf('=')

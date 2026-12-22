@@ -12,9 +12,14 @@ struct QueuedQuestion: Codable, Equatable, Identifiable, Sendable {
     var workspaceName = ""
     /// the chat it was asked in; nil: a new chat
     var chatID: Int?
+    /// the new chat of this app it was asked in: the questions of one new chat become one chat on the PC. Optional: a
+    /// question that an earlier version stored has none.
+    var newChat: String?
     var text: String
     var model: String?
     var useKnowledgeBase = false
+    /// Optional: a question that an earlier version stored has none
+    var useWebSearch: Bool?
     var language: String?
     var askedAt = Date()
     /// the PC refused it (the workspace is gone, the phone may no longer ask), or it is not known whether the PC got it:
@@ -75,6 +80,11 @@ final class QuestionQueue: @unchecked Sendable {
     /// false: it could not be written down, so the question must not be sent now
     func setSending(_ id: String, _ sending: Bool) -> Bool {
         lock.withLock { change { $0.id == id ? $0.mutated { $0.sending = sending } : $0 } }
+    }
+
+    /// The PC made a chat of this new chat: its other questions go into that chat too
+    func join(_ newChat: String, to chatID: Int) {
+        lock.withLock { change { $0.newChat == newChat && $0.chatID == nil ? $0.mutated { $0.chatID = chatID } : $0 } }
     }
 
     /// the PC was unpaired: its questions are dropped

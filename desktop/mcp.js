@@ -15,6 +15,7 @@ const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
 const toolArgs = require('./tool-args');
+const fileSearch = require('./file-search-core'); // StarkLLM's own reading tool of a Files connection
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -23,6 +24,7 @@ let policy = createPolicy();
 let secretStore = null; // set by connections.js (secret-store.js)
 let confirm = null; // the native questions (native-confirm.js); without them nothing that needs one is done
 let resolveLaunch = () => null; // set by connections.js: catalog and bundle entries -> { command, args, env }
+let folders = null; // set by connections.js: asks for the folder an older version did not ask for (connection-folder.js)
 let log = () => {};
 
 function file() {
@@ -33,7 +35,7 @@ function readServers() {
   try {
     const list = JSON.parse(fs.readFileSync(file(), 'utf8'));
     return Array.isArray(list) ? list : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -88,6 +90,7 @@ function cleanServer(input, id) {
 // catalog entries carry the catalog's rules. Other servers (added by hand, a .mcpb bundle) have none: every tool is "exec"
 // (each call is asked in a dialog of the main process). Their own output counts as untrusted.
 function toolTier(entry, tool) {
+  if (fileSearch.isSearch(entry, tool)) return 'read';
   return entry.rules ? core.tierOf(entry.rules, tool) : core.guessTier(tool);
 }
 function toolLocked(entry, tool) {
@@ -103,10 +106,22 @@ function stop(id) {
   const c = connections.get(id);
   if (c && c.conn) c.conn.close();
   connections.delete(id);
+  return c && c.conn;
 }
 
+// stops the server and waits (at most 10 s) until its program is gone: its files can be replaced or removed then
+async function stopAndWait(id) {
+  const conn = stop(id);
+  if (!conn || !conn.ended) return;
+  let timer;
+  await Promise.race([conn.ended, new Promise((resolve) => { timer = setTimeout(resolve, 10000); })]);
+  clearTimeout(timer);
+}
+
+const isRunning = (id) => Boolean((connections.get(id) || {}).conn);
+
 function stopAll() {
-  for (const id of [...connections.keys()]) stop(id);
+  for (const id of Array.from(connections.keys())) stop(id); // a copy: stop() deletes from the map
 }
 
 // Closing the privacy switch (Offline, Confidential) stops the tool servers; back on Connected, those that ran before
@@ -167,7 +182,7 @@ async function start(entry) {
       command: launch ? launch.command : entry.command,
       args: [...(launch ? launch.args : []), ...(entry.args || []).map((a) => fillSecrets(a, secrets))],
       cwd: entry.cwd || undefined,
-      env: serverEnv({ ...(entry.env || {}), ...((launch && launch.env) || {}), ...secretEnv }),
+      env: serverEnv({ ...entry.env, ...(launch && launch.env), ...secretEnv }),
     });
   }
   try {
@@ -188,12 +203,17 @@ async function start(entry) {
         current = updateServer(entry.id, (s) => ({ ...s, changedTools: [...new Set([...(s.changedTools || []), ...changed])], enabledTools: (s.enabledTools || []).filter((t) => !changed.includes(t)) })) || current;
       }
     }
-    connections.set(entry.id, { conn, tools: r.tools, raw: r.raw, server: r.server, error: '' });
+    connections.set(entry.id, { conn, tools: fileSearch.withSearch(entry, r.tools), raw: r.raw, server: r.server, error: '' });
     return r;
   } catch (e) {
     conn.close();
-    connections.set(entry.id, { conn: null, tools: [], raw: [], server: null, error: String(e.message || e).slice(0, 300) });
-    throw e;
+    let why = String(e.message || e);
+    if (client.blockedByWindows(`${why}\n${conn.stderr || ''}`)) {
+      log(`MCP server ${entry.name}: blocked by Windows: ${why}`);
+      why = t('Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.');
+    }
+    connections.set(entry.id, { conn: null, tools: [], raw: [], server: null, error: why.slice(0, 400) });
+    throw why === String(e.message || e) ? e : new Error(why);
   }
 }
 
@@ -203,22 +223,26 @@ function view() {
     const tools = ((c && c.tools) || []).map((t) => ({ ...t, tier: toolTier(s, t.name), locked: toolLocked(s, t.name) }));
     return {
       id: s.id, name: s.name, transport: s.transport, kind: s.kind || 'manual', catalogId: s.catalogId || '', command: s.command || '', args: s.args || [], url: s.url || '',
-      envNames: Object.keys(s.env || {}), enabledTools: s.enabledTools || [], readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
+      envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
       changedTools: s.changedTools || [], secretNames: Object.keys(s.secretRefs || {}),
+      needsFolder: Boolean(folders && folders.missing(s)),
       running: Boolean(c && c.conn), error: (c && c.error) || '', tools, server: (c && c.server) || null,
     };
   });
 }
 
 // the tools the user turned on, of the servers that run: for the model's prompt (names ext__<server>__<tool>)
-function enabledTools() {
-  const out = [...n8n.enabledTools()]; // the user's own n8n (n8n.js), first: the list has room for 30
+function enabledTools(opts = {}) {
+  const out = [...n8n.enabledTools(opts)]; // the user's own n8n (n8n.js), first: the list has room for 30
   for (const s of readServers()) {
     const c = connections.get(s.id);
     if (!c || !c.conn) continue;
+    const on = fileSearch.enabledNames(s);
     for (const t of c.tools) {
-      if ((s.enabledTools || []).includes(t.name) && !toolLocked(s, t.name)) {
-        out.push({ name: client.externalName(s.id, t.name), description: `${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters, roots: core.rootsOf(s) });
+      if (on.includes(t.name) && !toolLocked(s, t.name)) {
+        const names = fileSearch.hasSearch(s) && t.name === 'search_files' ? `${fileSearch.NAMES_ONLY} ${on.includes(fileSearch.NAME) ? `For a word inside files use ${client.externalName(s.id, fileSearch.NAME)}.` : 'For a word inside files read the files.'} ` : '';
+        // tier: the engine tells a tool that only reads from one that can change something (services/change_claims.py)
+        out.push({ name: client.externalName(s.id, t.name), description: `${names}${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters, roots: core.rootsOf(s), tier: toolTier(s, t.name) });
       }
     }
   }
@@ -246,6 +270,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   log = logFn;
   confirm = ask;
   policy = createPolicy({ auditFile, taintFile });
+  n8n.useAudit((entry) => policy.audit(entry)); // restores from Settings › Your own n8n are in the call log too
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -265,7 +290,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (readServers().length >= MAX_SERVERS) return { error: 'too-many' };
     writeServers([...readServers(), entry]);
     log(`MCP server added: ${entry.name} (${entry.transport})`);
-    try { await start(entry); } catch (e) { /* shown in the list */ }
+    try { await start(entry); } catch { /* shown in the list */ }
     return { ok: true, servers: view() };
   }));
   ipcMain.handle('mcp:remove', allowed(async (_e, id) => {
@@ -288,7 +313,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     updateServer(entry.id, (s) => {
       const set = new Set(s.enabledTools || []);
       if (on) set.add(String(tool)); else set.delete(String(tool));
-      return { ...s, enabledTools: [...set].slice(0, 100) };
+      return { ...s, enabledTools: [...set].slice(0, 100), ...(fileSearch.isSearch(s, String(tool)) ? { searchChosen: true } : {}) };
     });
     return { ok: true, servers: view() };
   }));
@@ -305,18 +330,18 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     updateServer(String(id), (s) => ({ ...s, ...core.pinned(c.raw), changedTools: [] }));
     return { ok: true, servers: view() };
   }));
-  ipcMain.handle('mcp:enabled-tools', allowed(async () => ({ tools: enabledTools() })));
+  ipcMain.handle('mcp:enabled-tools', allowed(async (_e, o) => ({ tools: enabledTools({ model: o && typeof o.model === 'string' ? o.model : '' }) })));
   // what the tool card must ask: { tier, ask, canAllowSession, needsCheck, ... }
   // with the model's arguments: a required path it left out is filled with the connection's only folder, so the card
   // shows what will run (§52)
   // content: the page says that documents, mails or web pages are in this chat (it can only make the rules stricter)
   ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args, content) => {
-    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'));
+    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'), args);
     const l = lookup(name);
     if (l.error) return l;
     if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(l.s);
-    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), args, roots) : null;
+    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier: l.tier, rules: l.s.rules }), roots) : null;
     const c = policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId });
     // a tool that can run programs, send or delete: the main process asks (mcp:call), with the second tick when it is needed
     if (l.tier === 'exec') Object.assign(c, { native: true, needsCheck: false, canAllowSession: false });
@@ -330,18 +355,27 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     return policy.allowSession({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId }) ? { ok: true } : { error: 'not-read-tool' };
   }));
   // one call, after the user's yes in the tool card of the chat (or a read tool allowed for this session)
-  ipcMain.handle('mcp:call', allowed(async (_e, name, args, approval) => {
+  ipcMain.handle('mcp:call', allowed(async (event, name, args, approval) => {
     // the user's n8n: list, explain, create, edit and test without a question; activate and delete after the yes (n8n.js)
     if (n8n.owns(name)) return n8n.call(name, args, approval, policy, t('your documents, mails or web pages'));
-    const l = lookup(name);
+    let l = lookup(name);
     if (l.error) return l;
-    const { p, s, c, tier } = l;
-    if (!(s.enabledTools || []).includes(p.tool) || toolLocked(s, p.tool)) return { error: 'tool-off' };
+    if (!fileSearch.enabledNames(l.s).includes(l.p.tool) || toolLocked(l.s, l.p.tool)) return { error: 'tool-off' };
     if (isOffline()) return { error: 'offline' };
     const a = approval && typeof approval === 'object' ? approval : {};
+    // the first use of a connection without the folder it needs: asked now, then it starts again and the call goes on
+    if (folders && folders.missing(l.s) && (a.confirmed === true || !policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId: a.chatId }).ask)) {
+      const given = await folders.ask(l.s.id, event);
+      if (given.error) return given;
+      l = lookup(name);
+      if (l.error) return l;
+      if (!fileSearch.enabledNames(l.s).includes(l.p.tool) || toolLocked(l.s, l.p.tool)) return { error: 'tool-off' };
+      if (isOffline()) return { error: 'offline' };
+    }
+    const { p, s, c, tier } = l;
     if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(s);
-    const fill = core.fillToolArgs(toolSchema(l), args, roots);
+    const fill = core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier, rules: s.rules }), roots);
     args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
     // the page's yes is enough for reading and writing; a tool that can run programs, send or delete runs only after the
@@ -361,7 +395,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
         const again = lookup(name);
         if (again.error) return again;
         if (again.c.conn !== c.conn || again.tier !== tier) return { error: 'not-running' };
-        if (!(again.s.enabledTools || []).includes(p.tool) || toolLocked(again.s, p.tool)) return { error: 'tool-off' };
+        if (!fileSearch.enabledNames(again.s).includes(p.tool) || toolLocked(again.s, p.tool)) return { error: 'tool-off' };
         if (isOffline()) return { error: 'offline' };
         // untrusted content came into the chat while the question was open: ask again with the warning
         if (!c0.needsCheck && policy.check({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId }).needsCheck) given.checked = false;
@@ -386,10 +420,11 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     log(`MCP call: ${s.name} / ${p.tool} (${tier})`);
     const t0 = Date.now();
     try {
-      const text = await client.callTool(c.conn, p.tool, args);
-      policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto });
+      const own = (c.tools.find((x) => x.name === p.tool) || {}).own;
+      const { text, isError } = own ? client.ownResult(await fileSearch.search(roots, args)) : await client.callTool(c.conn, p.tool, args);
+      policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto, ...(isError ? { outcome: 'error', error: text.slice(client.TOOL_ERROR.length).trim() } : {}) });
       policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, serverId: s.id, tool: p.tool });
-      return { ok: true, result: text, tier, filled: fill.filled };
+      return { ok: true, result: text, tier, filled: fill.filled, ...(isError ? { toolError: true } : {}) };
     } catch (e) {
       policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });
       throw e;
@@ -409,12 +444,13 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
 // the secrets of connections (secret-store.js), for n8n.js
 const secrets = () => secretStore;
 
-function configure({ secrets, launch }) {
+function configure({ secrets, launch, folder }) {
   if (secrets) secretStore = secrets;
   if (launch) resolveLaunch = launch;
+  if (folder) folders = folder;
 }
 
 module.exports = {
-  register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, view, toolTier, toolLocked,
+  register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, stopAndWait, isRunning, view, toolTier, toolLocked,
   stopEverything: stopForLevel, startAgain, MAX_SERVERS, secrets,
 };

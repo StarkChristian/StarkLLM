@@ -218,7 +218,16 @@ def kv_bytes_per_token(show: dict):
     """Memory of the context cache per token (16-bit cache), from the model's shape; None when unknown."""
     layers = _positive_int(model_info_value(show, "block_count"))
     heads = _positive_int(model_info_value(show, "attention.head_count"))
-    kv_heads = _positive_int(model_info_value(show, "attention.head_count_kv")) or heads
+    per_layer = model_info_value(show, "attention.head_count_kv")
+    kv_heads = _positive_int(per_layer) or heads
+    # models that mix two kinds of layers (Qwen3.5, Qwen3-Next): only every n-th layer has a cache that grows with the
+    # window. Ollama names the layers one by one (0 heads: no such cache) or only says n.
+    every = _positive_int(model_info_value(show, "full_attention_interval"))
+    cached = None
+    if isinstance(per_layer, list) and len(per_layer) == layers and kv_heads:
+        cached = sum(h for h in per_layer if isinstance(h, (int, float)) and h > 0)      # heads of all layers together
+    elif layers and kv_heads:
+        cached = (max(1, layers // every) if every and every > 1 else layers) * kv_heads
     key_len = _positive_int(model_info_value(show, "attention.key_length"))
     value_len = _positive_int(model_info_value(show, "attention.value_length"))
     if not (key_len and value_len):
@@ -226,9 +235,7 @@ def kv_bytes_per_token(show: dict):
         if not (embed and heads):
             return None
         key_len = value_len = embed // heads
-    if not (layers and kv_heads):
-        return None
-    return layers * kv_heads * (key_len + value_len) * 2
+    return int(cached * (key_len + value_len) * 2) if cached else None
 
 
 GIB = 1024 ** 3
@@ -259,6 +266,58 @@ def choose_context(model_limit, mem_cap: int, config_max: int) -> int:
     return max(MIN_CONTEXT, min(int(limit), int(mem_cap), int(config_max)))
 
 
+SMALLEST_CHAT = 8192       # less leaves a chat with documents no room: the system prompt alone may take 3000 tokens
+_no_room: dict = {}        # model -> True when SMALLEST_CHAT does not fit in the memory of this PC
+
+
+def fits_in_memory(hw: dict, model_bytes, kv_per_token, window: int) -> bool:
+    """The model with this window fits in the memory (RAM and graphics card together). True when a figure is unknown:
+    every PC got DEFAULT_CONTEXT before."""
+    from app.services import model_fit
+    ram = (hw or {}).get("ram_total")
+    if not ram or not model_bytes or not kv_per_token:
+        return True
+    card = model_fit.graphics_card(hw)
+    have = model_fit.ram_budget(ram) + (card["vram_total"] * GPU_USABLE if card else 0)
+    return have >= float(model_bytes) + WORK_BUFFERS + kv_per_token * CACHE_SLACK * window
+
+
+def smallest_chat_window(model: str, top: int) -> int:
+    """The smallest window a chat with this model gets: SMALLEST_CHAT, unless the model cannot read that much (top) or
+    the memory of this PC does not allow it."""
+    return min(SMALLEST_CHAT if not _no_room.get(model) else MIN_CONTEXT, int(top))
+
+
+_start: dict = {}          # model -> the window a chat starts with (start_window), when the PC's figures are known
+
+
+def start_window(hw: dict, model_bytes, kv_per_token, top: int) -> int:
+    """The window a chat gets from its first question on, so that web search, documents or a side question later do not
+    need a larger one (Ollama loads the model again for it: 4.9 s on a Mac, 2.8.1). The largest the chat may ever use,
+    when memory allows; SMALLEST_CHAT when a figure is unknown, or when the model fits on the graphics card only
+    with the small one: every answer would be slower then, for something most chats never need."""
+    from app.services import model_fit
+    if not (hw or {}).get("ram_total") or not model_bytes or not kv_per_token:
+        return min(SMALLEST_CHAT, int(top))
+    card = model_fit.graphics_card(hw)
+
+    def on_card(window):
+        return bool(card) and card["vram_total"] * GPU_USABLE >= float(model_bytes) + WORK_BUFFERS + kv_per_token * CACHE_SLACK * window
+    if on_card(top):
+        return int(top)
+    large = min(DEFAULT_CONTEXT, int(top))
+    if on_card(SMALLEST_CHAT) or not fits_in_memory(hw, model_bytes, kv_per_token, large):
+        return min(SMALLEST_CHAT, int(top))
+    return large
+
+
+def first_chat_window(model: str, top: int) -> int:
+    """start_window() of this model on this PC, never below what a chat needs."""
+    if _no_room.get(model):
+        return smallest_chat_window(model, top)
+    return min(max(_start.get(model) or 0, smallest_chat_window(model, top)), int(top))
+
+
 _cache: dict = {}
 CACHE_SECONDS = 600
 FAILED_CACHE_SECONDS = 60
@@ -267,10 +326,23 @@ FAILED_CACHE_SECONDS = 60
 def _show(model: str) -> dict:
     from app.core import netguard
     from app.services.llm_service import llm_service
-    r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json={"model": model}, timeout=5)
-    r.raise_for_status()
-    data = r.json()
-    return data if isinstance(data, dict) else {}
+
+    def ask(body, timeout):
+        r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json=body, timeout=timeout)
+        r.raise_for_status()
+        data = r.json()
+        return data if isinstance(data, dict) else {}
+    show = ask({"model": model}, 5)
+    info = show.get("model_info") if isinstance(show.get("model_info"), dict) else {}
+    # Ollama leaves a list out of the short answer (null or []): only the long one has the heads of every layer
+    empty = [k for k in info if str(k).endswith(".attention.head_count_kv") and not info[k]]
+    if empty:
+        try:
+            full = (ask({"model": model, "verbose": True}, 20).get("model_info") or {}).get(empty[0])
+            show = dict(show, model_info=dict(info, **({empty[0]: full} if isinstance(full, list) else {})))
+        except Exception as e:
+            logger.info(f"layers of {model} not read ({type(e).__name__}); counted as if all were alike")
+    return show
 
 
 def _model_bytes(model: str):
@@ -296,8 +368,14 @@ def max_context(model: str, now: float = None) -> int:
         show = _show(model)
         limit = model_context_length(show)
         kv = kv_bytes_per_token(show)
-        cap = memory_cap(_hardware(), _model_bytes(model), kv) if kv else DEFAULT_CONTEXT
+        cap = DEFAULT_CONTEXT
+        if kv:
+            hw, size_on_disk = _hardware(), _model_bytes(model)
+            cap = memory_cap(hw, size_on_disk, kv)
+            _no_room[model] = not fits_in_memory(hw, size_on_disk, kv, SMALLEST_CHAT)
         size = choose_context(limit, cap, configured_max())
+        if kv:
+            _start[model] = start_window(hw, size_on_disk, kv, size)
         logger.info(f"Context size for {model}: {size} tokens (model {limit}, memory {cap}, setting {configured_max()})")
         _cache[model] = (size, now, CACHE_SECONDS)
     except Exception as e:
@@ -458,11 +536,22 @@ def split_prompt(messages: list) -> tuple:
 # a passage of the documents in the system prompt starts with its label (api/chat.py: "[Document: ...]")
 _PASSAGE_START = re.compile(r"\n\n(?=\[(?:Document|Personal KB Document): [^\]\n]*\]\n)")
 TURN_ROOM = 256  # beyond the current turn: room for a few lines of it the estimate may miss
+# The chat before the passages: the newest turns keep up to this share of the window (the running summary is kept anyway).
+# Test laptop, 20 Dec 2026, gemma4:e4b in a German 32-turn budget chat: 3,500-6,000 tokens of letters next to 44-357 tokens
+# of chat, and the model asked for the budget again (document_need.py decides when no letter is searched at all).
+HISTORY_SHARE = 0.25
 
 
 def _data_blocks(text: str) -> list:
     from app.services.untrusted import BEGIN_DATA, END_DATA  # untrusted imports nothing of this module
     return list(re.finditer(rf"<<<{BEGIN_DATA}>>>\n(.*?)\n<<<{END_DATA}>>>", text, re.S))
+
+
+def passages(messages: list) -> set:
+    """The different document passages of the system messages."""
+    return {p.strip() for m in messages if m.get("role") == "system" and isinstance(m.get("content"), str)
+            for block in _data_blocks(m["content"]) for p in _PASSAGE_START.split("\n\n" + block.group(1))
+            if p.strip().startswith(("[Document: ", "[Personal KB Document: "))}
 
 
 def trim_documents(head: list, over: int) -> tuple:
@@ -516,7 +605,7 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
 
     The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
     beside the chat) and the reminder are never cut, except the document passages in them when they leave the current
-    question no room (trim_documents): Ollama would cut the front of the prompt itself, the question with it. Room is kept for the answer and a margin for the estimate.
+    question no room, or the chat less than HISTORY_SHARE of the window (trim_documents): Ollama would cut the front of the prompt itself, the question with it. Room is kept for the answer and a margin for the estimate.
     numbers, when given, is filled with what happened (window, budget, fixed_tokens, history_tokens before fitting,
     tokens after, shortened, dropped, and fresh_tokens: the newest `fresh` history messages, those no summary covers
     yet): chat_compaction decides by it when to summarise."""
@@ -526,13 +615,17 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     history = cap_turn_results(history, section_budgets(window, num_predict)["tool_result"])
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-    need = _turn_tokens(history) + TURN_ROOM
-    if budget < need:  # the documents leave the question no room: their last passages are left out
+    # the current turn, and the newest turns of the chat up to HISTORY_SHARE: the documents never crowd the chat out.
+    # Only the turns no summary covers yet (`fresh`) claim that room: older ones are in the summary, and a passage of the
+    # user's letter must not go for them (tests/test_question_first.py).
+    uncovered = history if fresh is None else history[max(0, len(history) - max(0, int(fresh))):]
+    need = max(_turn_tokens(history) + TURN_ROOM, min(estimate_messages(uncovered), int(int(window) * HISTORY_SHARE)))
+    if budget < need:  # the documents leave the chat too little room: their last passages are left out
         head, freed, dropped = trim_documents(head, need - budget)
         if dropped:
             fixed = estimate_messages(head) + estimate_messages(tail)
             budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-            logger.warning(f"Chat context: the documents left the question no room in window {window}: "
+            logger.warning(f"Chat context: the documents left the chat too little room in window {window}: "
                            f"{dropped} passage(s) left out (~{freed} tokens), history budget now {budget}")
     settled = 0 if fresh is None else max(0, len(history) - max(0, int(fresh)))
     fitted, report = fit_history(history, max(0, budget), recent, keep,

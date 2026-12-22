@@ -204,61 +204,10 @@ internal fun Kicker(text: String, modifier: Modifier = Modifier) {
         color = brandText(), modifier = modifier)
 }
 
-// ---- the floating pill of the main places
+// ---- navigation
 
-/** Where the pill goes; given by StarkApp. Null (a screen alone, as in the tests) shows no pill. */
+/** Where a tap on a place goes; given by StarkApp. Null: a screen alone, as in the tests. */
 val LocalNavigate = compositionLocalOf<((Screen) -> Unit)?> { null }
-
-internal enum class NavTab(val screen: Screen, val label: Int) {
-    HOME(Screen.Home, R.string.nav_home),
-    DOCUMENTS(Screen.Documents, R.string.nav_documents),
-    DEADLINES(Screen.Deadlines, R.string.nav_deadlines),
-    SETTINGS(Screen.Settings, R.string.nav_settings),
-}
-
-private fun NavTab.icon(): ImageVector = when (this) {
-    NavTab.HOME -> Icons.Filled.Home
-    NavTab.DOCUMENTS -> StarkIcons.Document
-    NavTab.DEADLINES -> Icons.Filled.DateRange
-    NavTab.SETTINGS -> Icons.Filled.Settings
-}
-
-/**
- * The glass pill at the bottom of the four main screens: the selected place in the theme's gradient with its name, the
- * others as icons (TalkBack reads every name). Hidden while the keyboard is open and on the small cover screen.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun FloatingNav(selected: NavTab) {
-    val navigate = LocalNavigate.current ?: return
-    if (WindowInsets.isImeVisible || isCompactHeight()) return
-    val t = LocalStarkTheme.current
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier.brandGlow(14.dp, RoundedCornerShape(30.dp), 0.35f).glass(RoundedCornerShape(30.dp)).padding(5.dp).selectableGroup().testTag("nav-pill"),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NavTab.entries.forEach { tab ->
-                val on = tab == selected
-                val label = stringResource(tab.label)
-                Row(
-                    Modifier.clip(RoundedCornerShape(24.dp))
-                        .then(if (on) Modifier.background(textGradientOf(t)) else Modifier)
-                        .selectable(selected = on, role = Role.Tab, onClick = { if (!on) navigate(tab.screen) })
-                        .heightIn(min = 44.dp)
-                        .padding(horizontal = if (on) 14.dp else 13.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(tab.icon(), contentDescription = if (on) null else label, Modifier.size(20.dp),
-                        tint = if (on) onGradientOf(t) else MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (on) Text(label, style = MaterialTheme.typography.labelLarge, color = onGradientOf(t), maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 7.dp))
-                }
-            }
-        }
-    }
-}
 
 /** A glass panel with content (the cards of the screens) */
 @Composable

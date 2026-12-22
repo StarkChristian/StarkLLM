@@ -11,12 +11,9 @@ from fastapi.responses import StreamingResponse
 from app.db import models
 from app.services import injected_names
 from app.services.llm_service import take_stream_stats
-from app.services.payments_overview import (
-    asked_period, letter_rows, named_letters, overview_block, replaced_rows,
-)
 from app.services.document_checks import fact_block, note
 from app.services.locale_rules import LANGUAGE_NAMES
-from app.services.language_detect import language_of
+from app.services.language_detect import MIN_POINTS, hint_scores, language_of
 from app.services import answer_runs
 from app.services.memory_service import is_tool_result
 from app.core import netguard
@@ -24,10 +21,9 @@ from app.services import untrusted
 from app.services.follow_up import previous_turn, search_text
 from app.core.config import settings
 from app.services import named_files
-from app.services.date_list import dates_block as _dates_block  # the dates list of the prompt (tests read it here)
 from typing import Optional
 from app.services.chat_pipeline.citations import (
-    EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, DATES_IN_PROMPT,
+    EVIDENCE_CHARS, EVIDENCE_PER_SOURCE,
 )
 
 logger = logging.getLogger("app.api.chat")
@@ -74,6 +70,8 @@ def _measured(chunks, speed: dict):
         speed["seconds"] += got["seconds"]
         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
             speed["cut"] = True
+        if got.get("endless"):  # it repeated itself or ran past the window (endless_answer.py)
+            speed["endless"] = got["endless"]
         if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
             speed["prompt_tokens"] = got["prompt_tokens"]
 
@@ -143,13 +141,14 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
 APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
 
 
-def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None) -> str:
+def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None,
+                    chat_language: Optional[str] = None) -> str:
     """The language of the notices, warnings and tips of an answer (2.8, owner on Topol: a Persian question in the
     Arabic interface got Arabic boxes around a Persian answer): the language the user asks the answer in, else the
     language of the question, when it is one of the app's languages; else the interface language; else English. The
     interface itself (buttons, menus, the message box) keeps its own language."""
     for code in (_LANGUAGE_CODES.get(wished or ""), _LANGUAGE_CODES.get(language_of(message or "") or ""),
-                 (ui_language or "").lower().split("-")[0]):
+                 _LANGUAGE_CODES.get(chat_language or ""), (ui_language or "").lower().split("-")[0]):
         if code in APP_LANGUAGES:
             return code
     return "en"
@@ -347,3 +346,38 @@ def _question_before_tool_result(db, chat_id: int) -> str:
         if m.role == "user" and m.content and not is_tool_result(m.content):
             return m.content
     return ""
+
+
+def message_language(message: str, chat_lang: Optional[str]) -> Optional[str]:
+    """The language of this message; the chat's one only for a message too short to tell. A longer unclear one gives None
+    ("answer in the language of the user's message"): a French question of twelve words after a Spanish one, which hints
+    at French and Dutch alike, was answered in Spanish (2.8.2). Unless the chat's language is the one it fits best: "My
+    hourly rate is £52, without VAT. VAT is 20 per cent." in an English chat (long chat L07) is nearly Dutch as well."""
+    told = language_of(message or "")
+    if told or not chat_lang or len((message or "").split()) <= 6:
+        return told or chat_lang
+    scores = hint_scores(message or "")
+    best = max(scores.values(), default=0)
+    return chat_lang if scores.get(chat_lang, 0) == best >= MIN_POINTS and list(scores.values()).count(best) == 1 else None
+
+
+def chat_language(db, chat_id: int, message: str = "") -> Optional[str]:
+    """The language the user writes this chat in, for a message whose own language cannot be told ("Switch on
+    TEST-en-3", "7:30 please"): that of the newest own message (not a tool result) whose language can be told, so the
+    answer and its cards keep the chat's language instead of the interface's (real n8n, 16 Dec 2026: an English chat on
+    a German interface was answered in German for a whole turn, and the confirm card was German too). None when the
+    message tells its language itself, or when nothing does."""
+    if language_of(message or ""):
+        return None
+    try:
+        rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id, models.Message.role == "user")
+                .order_by(models.Message.created_at.desc(), models.Message.id.desc()).limit(20).all())
+    except Exception as e:
+        logger.warning(f"language of the chat not found: {e}")
+        return None
+    for m in rows:
+        if m.content and not is_tool_result(m.content):
+            lang = language_of(m.content)
+            if lang:
+                return lang
+    return None

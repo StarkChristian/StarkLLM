@@ -29,16 +29,18 @@ struct WritingTests {
         #expect(!chat.send() && chat.input == "And when?" && service.asked.isEmpty)
     }
 
-    @Test func anOpenedChatShowsTheGrowingAnswerAndStopEndsIt() async {
+    /// an answer that was asked for elsewhere (the PC, another phone) is followed; it is not this app's to stop
+    @Test func anOpenedChatShowsTheGrowingAnswer() async {
         let service = FakeChat()
         service.sessions = [FakeChat.chat("52", "generating")]
         let pc = model(service), chat = pc.open(ChatSummary(id: 42, title: "Bill"), in: letters)
         await chat.appear()
         #expect(chat.isWriting)
-        service.sessions = [FakeChat.chat("52", "stopped")]
         chat.stop()
-        await until { !chat.isWriting && !chat.stopping }
-        #expect(service.stops == [42] && chat.lines.last?.stopped == true)
+        #expect(service.stops.isEmpty && !chat.stopping)
+        service.sessions = [FakeChat.chat("52 euros", "complete")]
+        await until { !chat.isWriting }
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "52 euros"))
     }
 
     @Test func pollingEndsWhenNothingChangesAndWhenTheChatIsLeft() async {
@@ -92,7 +94,7 @@ struct WritingTests {
         chat.stop()
         #expect(chat.stopping && service.stops.isEmpty)
         await until { pc.answering == nil }
-        #expect(service.stops == [42])
+        #expect(service.stops.count == 1 && service.stops == service.asked.map(\.requestID))
         await until { chat.lines.last?.stopped == true && !chat.stopping }
     }
 
@@ -139,9 +141,100 @@ struct WritingTests {
         _ = queue.add(QueuedQuestion(id: "a", pcID: "f", workspaceID: 1, text: "How much?"))
         let pc = model(service, queue: queue)
         await pc.sendWaiting()
-        #expect(pc.waiting.isEmpty && pc.answered.first?.writing == true)
-        await until { pc.answered.first?.writing == false }
+        #expect(pc.waiting.isEmpty && pc.answered.first?.ending == .writing)
+        await until { pc.answered.first?.ending == .whole }
         #expect(service.asked.count == 1)
+    }
+
+    @Test func whatBecameOfAWaitingQuestion() async {
+        for (status, ending) in [("stopped", AnswerEnding.stopped), ("error", .failed), ("incomplete", .incomplete), ("complete", .whole)] {
+            // the connection held, or it broke while the PC was writing
+            for mode in [FakeChat.Mode.answer, .cutOff] {
+                let service = FakeChat()
+                service.mode = mode
+                service.sessions = [FakeChat.chat("52", status)]
+                let queue = QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), keys: MemoryQueueKey())
+                _ = queue.add(QueuedQuestion(id: "a", pcID: "f", workspaceID: 1, text: "How much?"))
+                let pc = model(service, queue: queue)
+                await pc.sendWaiting()
+                await until { pc.answered.first?.ending == ending }
+                #expect(service.asked.count == 1, "\(status)")
+            }
+        }
+    }
+
+    /// right after the connection broke the PC has not saved anything yet
+    @Test func anAnswerThatIsSavedAMomentLater() async {
+        let service = FakeChat()
+        service.mode = .cutOff
+        service.sessions = [FakeChat.chat(nil, "complete"), FakeChat.chat("52", "incomplete")]
+        let queue = QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), keys: MemoryQueueKey())
+        _ = queue.add(QueuedQuestion(id: "a", pcID: "f", workspaceID: 1, text: "How much?"))
+        let pc = model(service, queue: queue)
+        await pc.sendWaiting()
+        await until { pc.answered.first?.ending != .writing }
+        #expect(pc.answered.first?.ending == .incomplete)
+    }
+
+    @Test func anUnfinishedAnswerIsNotShownAsAWholeOne() async {
+        let service = FakeChat()
+        service.sessions = [FakeChat.chat("52", "incomplete")]
+        let chat = model(service).open(ChatSummary(id: 42, title: "Bill"), in: letters)
+        await chat.appear()
+        #expect(chat.lines.last?.incomplete == true && !chat.isWriting)
+    }
+
+    /// today's PC sees only that the connection ended and calls the answer incomplete
+    @Test func anAnswerTheUserStoppedStaysStopped() async {
+        let service = FakeChat()
+        service.mode = .hang
+        service.sessions = [FakeChat.chat("52", "generating"), FakeChat.chat("52", "incomplete")]
+        let chat = ask(model(service))
+        await until { chat.lines.last?.text.isEmpty == false }
+        chat.stop()
+        await until { !chat.isWriting && chat.lines.last?.stopped == true }
+        #expect(chat.lines.last?.incomplete == false)
+    }
+
+    @Test func everyQuestionHasItsOwnID() async throws {
+        let service = FakeChat()
+        let pc = model(service), chat = ask(pc)
+        await until { pc.answering == nil && !chat.settling }
+        chat.input = "And when?"
+        chat.send()
+        await until { pc.answering == nil }
+        let ids = service.asked.compactMap(\.requestID)
+        #expect(ids.count == 2 && Set(ids).count == 2)
+        #expect(ids.allSatisfy { $0.wholeMatch(of: #/[A-Za-z0-9-]{1,36}/#) != nil }, "what the PC takes")
+    }
+
+    @Test func stoppedBeforeTheFirstWord() async {
+        let service = FakeChat()
+        service.mode = .hang
+        service.sessions = [FakeChat.chat("*[Generation stopped]*", "stopped")]
+        let pc = model(service), chat = ask(pc)
+        await until { chat.chatID == 42 }
+        chat.stop()
+        await until { pc.answering == nil && !chat.stopping }
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "", stopped: true), "the PC's English words are not shown")
+    }
+
+    /// another workspace chosen in the menu or on the Documents page is for new chats only
+    @Test func anOpenChatKeepsItsWorkspace() async {
+        let service = FakeChat()
+        service.sessions = [FakeChat.chat("52 euros", "complete")]
+        let pc = model(service)
+        pc.workspaceID = 1
+        let old = pc.open(ChatSummary(id: 42, title: "Bill"), in: letters), new = pc.newChat(in: letters)
+        await old.appear()
+        pc.workspaceID = 2
+        for chat in [old, new] {
+            chat.input = "And when?"
+            #expect(chat.send())
+            await until { !chat.isWriting && pc.answering == nil }
+        }
+        #expect(service.asked.map(\.workspaceID) == [1, 1] && service.asked.first?.chatID == 42)
+        #expect(old.workspace == letters && new.workspace == letters && pc.workspaceID == 2)
     }
 
     private func ask(_ pc: PCModel) -> ChatModel {

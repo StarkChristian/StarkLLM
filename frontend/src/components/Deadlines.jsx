@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
-import { NotInThisList } from './PictureNote';
+import { HardScanList, NotInThisList } from './PictureNote';
 import { indexUnreadable } from '../utils/indexState';
 import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
+import { savedFileName } from '../utils/givenNames';
 import { scopeQuery } from '../utils/deadlineScope';
 import { t, language } from '../i18n';
 import styles from './Deadlines.module.css';
@@ -33,7 +34,7 @@ export function whenText(days) {
   return t('in {days} days', { days });
 }
 
-const icsName = (keys) => (keys.length === 1 ? 'StarkLLM-deadline.ics' : 'StarkLLM-deadlines.ics');
+const icsName = (keys) => savedFileName(keys.length === 1 ? t('Deadline') : t('Deadlines'), 'ics');
 
 async function saveCalendar(headers, keys, scope) {
   const query = new URLSearchParams(scope || '');
@@ -52,7 +53,7 @@ function useDeadlines(token, every, scope = '') {
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
       setError(false);
-    } catch (_) {
+    } catch {
       setError(true);
     }
   };
@@ -118,6 +119,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
         {scopeNote && <p className={styles.note}>{scopeNote}</p>}
         <IndexProblem index={data.index} />
         <NotInThisList files={data.index?.read_by_model} />
+        <HardScanList files={data.index?.hard_scan} />
         {!indexUnreadable(data.index) && <EmptyState icon={CalendarClock} title={t('No deadlines')} hint={t('When a letter names a deadline, a payment date or an appointment, it shows up here.')} />}
       </>
     );
@@ -129,6 +131,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
       {scopeNote && <p className={styles.note}>{scopeNote}</p>}
       <IndexProblem index={data.index} />
       <NotInThisList files={data.index?.read_by_model} />
+      <HardScanList files={data.index?.hard_scan} />
       <div className={styles.toolbar}>
         <span className={styles.summary}>
           {counts.overdue > 0 && <span className={styles.stateOverdue}>{t('{count} overdue', { count: counts.overdue })}</span>}

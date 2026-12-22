@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import shutil
+import threading
 from datetime import datetime
 from typing import Optional
 
@@ -17,7 +18,8 @@ from pydantic import BaseModel
 from app.api.system import require_admin
 from app.core import netguard
 from app.core.config import settings
-from app.core.protection import ProtectionLocked, protection
+from app.core.index_space import StoreBusy
+from app.core.protection import protection
 from app.db import models
 from app.services import backup_service as backups
 from app.services import protection_migration as migration
@@ -27,7 +29,7 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 STATUS_FOR_CODE = {"wrong_passphrase": 403, "weak_passphrase": 400, "not_a_backup": 400, "damaged": 400,
-                   "mismatch": 400, "newer_version": 400, "busy": 409, "locked": 423, "locked_files": 409, "migration": 500,
+                   "mismatch": 400, "newer_version": 400, "busy": 409, "index_busy": 409, "index_not_whole": 409, "locked": 423, "locked_files": 409, "migration": 500,
                    "unreadable": 400, "restore_pending": 409, "restore_incomplete": 409}
 
 
@@ -59,23 +61,36 @@ def create(req: CreateRequest, current_user: models.User = Depends(require_admin
         report = backups.create_and_test(path, req.passphrase, chroma_client=rag_service.chroma_client, secure_client=secure,
                                          app_version=settings.VERSION, busy_check=lambda: migration._busy_documents(
                                              migration.default_targets()))
-    except backups.BackupError as e:
+    except (backups.BackupError, StoreBusy) as e:
         _fail(e)
-    return {"id": token, "filename": "starkllm-" + datetime.now().strftime("%Y-%m-%d_%H-%M") + backups.EXTENSION,
+    return {"id": token, "filename": "starkllm-" + datetime.now().strftime("%Y-%m-%d_%H-%M")
+            + ("-no-index" if report.get("index_left_out") else "") + backups.EXTENSION,    # desktop/backup-schedule.js reads it
             "report": report}
 
 
 @router.get("/download/{token}")
-def download(token: str, background: BackgroundTasks, filename: Optional[str] = None,
+def download(token: str, background: BackgroundTasks, filename: Optional[str] = None, keep: bool = False,
              current_user: models.User = Depends(require_admin)):
+    """The file, once. keep: it stays until DELETE, so that a failed saving (full drive, stick pulled out) can be repeated."""
     if not re.fullmatch(r"[0-9a-f]{32}", token):
         raise HTTPException(status_code=404, detail="No such backup.")
     path = os.path.join(_backup_dir(), token + backups.EXTENSION)
     if not os.path.exists(path):
         raise HTTPException(status_code=404, detail="The backup is no longer here. Make a new one.")
-    background.add_task(lambda: os.path.exists(path) and os.remove(path))
+    if not keep:
+        background.add_task(lambda: os.path.exists(path) and os.remove(path))
     name = re.sub(r"[^A-Za-z0-9._-]", "_", filename or "starkllm" + backups.EXTENSION)
     return FileResponse(path, media_type="application/octet-stream", filename=name, background=background)
+
+
+@router.delete("/download/{token}")
+def forget(token: str, current_user: models.User = Depends(require_admin)):
+    """The backup was saved (download with keep): the engine's own copy goes."""
+    if re.fullmatch(r"[0-9a-f]{32}", token):
+        path = os.path.join(_backup_dir(), token + backups.EXTENSION)
+        if os.path.exists(path):
+            os.remove(path)
+    return {"ok": True}
 
 
 def _save_upload(file: UploadFile) -> str:
@@ -153,6 +168,16 @@ def _reopen_live_state(data_key_b64: Optional[str]):
         raise HTTPException(status_code=500, detail="The database could not be brought to this version. Restart StarkLLM.")
 
 
+def _read_documents() -> None:
+    """After the restore of a backup without the search index into the running engine, in the background: what the next start would do."""
+    from app.api.documents import resume_interrupted_indexing
+    from app.db.session import SessionLocal
+    from app.services.kb_service import kb_service
+    resume_interrupted_indexing()
+    with SessionLocal() as db:
+        kb_service.index_pending_documents(db)
+
+
 @router.post("/restore")
 def restore(file: UploadFile = File(...), passphrase: str = Form(...), current_user: models.User = Depends(require_admin)):
     """Test the backup, then put it in place. A backup that fails the test is refused and nothing changes.
@@ -184,6 +209,8 @@ def restore(file: UploadFile = File(...), passphrase: str = Form(...), current_u
     if applied is None:
         return {"restored": False, "pending": True, "report": report, "data_key": staged_key,
                 "message": "Close StarkLLM completely and open it again to finish the restore."}
+    if report.get("index_left_out"):                              # a backup without the search index: it is built again now
+        threading.Thread(target=_read_documents, name="read-documents-again", daemon=True).start()
     return {"restored": True, "pending": False, "report": report, "data_key": staged_key,
             "protected": protection.enabled}
 

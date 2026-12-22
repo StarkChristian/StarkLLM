@@ -57,7 +57,7 @@
 }
 
 .textarea {
-  flex: 1;
+  flex: none;   /* the box is a column: its height comes from the text (InputBar.jsx), flex: 1 kept it at one line */
   background: transparent;
   border: none;
   color: var(--text-primary);
@@ -483,12 +483,12 @@
 
 /* the image of the next question (docs/roadmap-2026-12.md, R2) */
 .imageChip {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 16px;
+  display: flex; align-items: center; flex-wrap: wrap; min-width: min(460px, 100%); gap: 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 16px;
   border: 1px solid var(--border-color, rgba(127,127,127,0.3)); background: var(--bg-secondary, rgba(127,127,127,0.06)); font-size: 0.85em;
   color: var(--text-secondary, inherit);
 }
 .imageChip img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
-.imageChip span { flex: 1; }
+.imageChip span { flex: 1 1 180px; }
 .imageChip button { background: none; border: none; color: inherit; cursor: pointer; display: inline-flex; padding: 4px; }
 
 /* the microphone while it records */
@@ -496,6 +496,38 @@
 /* the dictation button while recording: a red square and the word "Stop" */
 .recordingBtn { gap: 4px; padding: 6px 12px; border-radius: 999px; width: auto; }
 .recordingStopLabel { font-size: 0.85rem; font-weight: 600; color: #ef4444; }
+
+/* dictation: "Change to Persian" above the message box (the engine was not sure between two of the user's languages) */
+.imageChip .dictationChoice {
+  border: 1px solid var(--border-color, rgba(127,127,127,0.4)); border-radius: 999px; padding: 4px 10px; font: inherit;
+  align-items: center; gap: 4px; white-space: nowrap;
+}
+.imageChip .dictationChoice:hover:not(:disabled) { background: var(--bg-hover, rgba(127,127,127,0.12)); }
+.imageChip .dictationChoice:disabled { opacity: 0.6; cursor: default; }
+
+/* once, before the first dictation: the languages the user speaks. A question, not a note: a clear frame, the text size
+   of the page, and one button that stands out (the owner did not see it as a small grey note) */
+.languageQuestion {
+  display: flex; flex-direction: column; gap: 10px; margin: 0 0 10px; padding: 14px 16px; border-radius: 14px;
+  border: 2px solid var(--accent-bright, #8c14fc); background: var(--bg-secondary, Canvas); color: var(--text-primary, inherit);
+  font-size: 1rem; text-align: start;
+}
+.languageTitle { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+.languageTitle svg { flex-shrink: 0; color: var(--accent-bright, currentColor); }
+.languageQuestion p { margin: 0; }
+.languageQuestion .languageChoices { flex: none; gap: 8px 18px; padding: 0; }
+.languageQuestion .languageChoices input { width: 18px; height: 18px; accent-color: var(--accent, #8c14fc); }
+.languageAnswers { display: flex; flex-wrap: wrap; gap: 8px; }
+.languageAnswers button {
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--text-secondary, currentColor); background: transparent;
+  color: var(--text-primary, inherit); font: inherit; cursor: pointer;
+}
+.languageAnswers .languageSave { border-color: var(--accent, #8c14fc); background: var(--accent, #8c14fc); color: var(--on-accent, #fff); font-weight: 600; }
+.languageAnswers button:disabled { opacity: 0.6; cursor: default; }
+.languageAnswers button:focus-visible { outline: 2px solid var(--accent-bright, #8c14fc); outline-offset: 2px; }
+.languageChoices { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 4px; }
+.languageChoices label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.languageChoices select { background: var(--bg-primary, transparent); color: inherit; font: inherit; border: 1px solid var(--border-color, rgba(127,127,127,0.4)); border-radius: 8px; max-width: 100%; }
 
 /* narrow (a phone, 400 % zoom) and low windows: the box and Send stay in view, the switches are one line to swipe */
 @media (max-width: 620px), (max-height: 420px) {

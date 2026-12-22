@@ -72,11 +72,15 @@ def env(monkeypatch, tmp_path):
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
 
-    def ask(message, chat_id=None, stream=False, tools=(LIST_DIR,)):
-        r = client.post("/api/v1/chat/", headers=headers, json={
-            "workspace_id": ws_id, "chat_id": chat_id, "message": message, "stream": stream, "model": "test-model",
-            "extra_tools": list(tools)})
+    def ask(message, chat_id=None, stream=False, tools=(LIST_DIR,), language=None, headers_out=None):
+        body = {"workspace_id": ws_id, "chat_id": chat_id, "message": message, "stream": stream, "model": "test-model",
+                "extra_tools": list(tools)}
+        if language:
+            body["language"] = language
+        r = client.post("/api/v1/chat/", headers=headers, json=body)
         assert r.status_code == 200, r.text
+        if headers_out is not None:
+            headers_out.update(r.headers)
         cid = int(r.headers["X-Chat-ID"]) if r.headers.get("X-Chat-ID") else r.json().get("chat_id")
         return (r.text if stream else r.json()["response"]), cid
     return ask, model, searched
@@ -164,9 +168,10 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     from app.api.chat import NATIVE_REMINDERS
     ask, model, _ = env
     _, chat_id = ask(question)
+    first = len(model.prompts)  # the request of the turn; its English answer is asked for again (language_guard)
     ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", chat_id=chat_id)
-    prompt = model.prompts[-1]
-    messages = model.messages[-1]
+    prompt = model.prompts[first]
+    messages = model.messages[first]
     assert "TOOL RESULT" in prompt
     assert f"in the language of that question ({language})" in prompt
     assert f"The user's question was: \"{question}\" ({language})" in prompt
@@ -177,6 +182,44 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     assert native in messages[-1]["content"]
     assert messages[-2]["role"] == "user" and messages[-2]["content"].startswith("Result of the tool")
     assert native in messages[-2]["content"]
+
+
+@pytest.mark.parametrize("question, kept", [
+    ("Wann muss ich die Rechnung bezahlen?", "Names, amounts, dates and reference numbers"),
+    ("\u06a9\u06cc \u0628\u0627\u06cc\u062f \u0642\u0628\u0636 \u0631\u0627 \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f", "Names, amounts and reference numbers")])
+def test_the_prompt_says_one_thing_about_dates(env, question, kept):
+    """Persian: "dates from a document stay exactly as written" stood behind the rule that gives them in the Solar Hijri
+    calendar."""
+    ask, model, _ = env
+    ask(question)
+    assert f"{kept} from a document stay exactly as written in it." in model.prompts[0]
+    assert ("PERSIAN DATES" in model.prompts[0]) == ("dates and" not in kept)
+
+
+def test_a_short_message_in_an_english_chat_on_a_german_interface_stays_english(env):
+    """Real n8n, 16 Dec 2026: in an English chat on a German interface the model answered a whole turn in German and
+    the confirm card was German too. "Switch on TEST-en-3" has no common English word ("en" in the name even counted
+    as Dutch), so the answer fell back to the interface language. A message too short to tell now keeps the chat's
+    language: in the prompt, in the answer's notices and cards (X-Answer-Language) and after the tool's result."""
+    ask, model, _ = env
+    _, chat_id = ask("Which files are in the folder?", language="de")
+    seen = {}
+    ask("Switch on TEST-en-3", chat_id=chat_id, language="de", headers_out=seen)
+    assert "The user's message is in English" in model.prompts[-1]
+    assert seen.get("x-answer-language") == "en"
+    ask("Result of the tool list_directory:\n\n[FILE] a.pdf", chat_id=chat_id, language="de", headers_out=seen)
+    prompt = [p for p in model.prompts if "TOOL RESULT" in p][-1]  # not the memory step after it
+    assert "in the language of that question (English)" in prompt
+    assert "The user's message is in English" in prompt
+    assert seen.get("x-answer-language") == "en"
+
+
+def test_a_short_first_message_still_falls_back_to_the_interface_language(env):
+    ask, model, _ = env
+    seen = {}
+    ask("TEST-en-3?", language="de", headers_out=seen)
+    assert "The user's message is in" not in model.prompts[-1]
+    assert seen.get("x-answer-language") == "de"
 
 
 def test_an_error_result_asks_the_model_to_retry_in_the_language_of_the_question(env):
@@ -226,3 +269,60 @@ def test_external_tool_entries_are_checked():
 def test_the_language_of_short_folder_questions(question, language):
     from app.services.language_detect import language_of
     assert language_of(question) == language
+
+
+# ---------------------------------------------------------------- 2.8.3: a file in a connected folder, MSI 19 Dec 2026
+
+@pytest.mark.parametrize("question", [
+    "Read the file einkauf.txt in my folder and tell me what is in it.",
+    "Lies die Datei einkauf.txt und sage mir, was darin steht.",
+])
+def test_without_passages_the_connected_tools_come_before_the_document_rules(env, monkeypatch, question):
+    """On 2.8.2 "file" or ".txt" chose the strict document mode, also with nothing of the documents in the prompt: the
+    model said "I can answer only from the passages" and did not call the tool (en 1 of 15 right)."""
+    from app.services.rag_service import rag_service
+    ask, model, _ = env
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
+    ask(question)
+    prompt = model.prompts[-1]
+    assert "CONNECTED TOOLS" in prompt and "`ext__c1ab2cd__list_directory`" in prompt
+    assert "STRICT DOCUMENT RAG MODE" not in prompt and "you MUST refuse to answer" not in prompt
+    assert "LOCAL TOOLS reaches" in model.messages[-1][-1]["content"]  # the last line the model reads
+
+
+def test_with_passages_the_refusal_lets_the_tool_come_first(env):
+    ask, model, _ = env
+    ask("Read the file einkauf.txt in my folder.")
+    prompt = model.prompts[-1]
+    assert "Rechnung Nr. 4711" in prompt
+    assert "you MUST refuse to answer" not in prompt
+    assert "write the tool call block" in prompt
+
+
+def test_without_connected_tools_the_strict_refusal_stays(env):
+    ask, model, _ = env
+    ask("What does the file say?", tools=())
+    assert "you MUST refuse to answer" in model.prompts[-1]
+    assert "LOCAL TOOLS reaches" not in model.messages[-1][-1]["content"]
+
+
+def test_the_chats_language_counts_only_for_a_short_message():
+    from app.services.chat_pipeline.answer_text import message_language
+    long_one = "Pourquoi les feuilles changent-elles de couleur en automne ? R\u00e9ponds en deux phrases."
+    assert message_language(long_one, "Spanish") in (None, "French")
+    assert message_language("7:30 please", "English") == "English"
+    assert message_language("TEST-en-3", "German") == "German"
+
+
+# 2.8.3 on a real PC: the model asked "shall I read it?" in words, with passages in the prompt (strict document mode) and
+# after the result of a search; both prompts said nothing about it outside of the short reminder.
+def test_the_next_tool_is_called_not_asked_for_in_words(env):
+    ask, model, _ = env
+    _, cid = ask("Which files are in the folder?")
+    strict = " ".join(model.prompts[-1].split())
+    assert "Rechnung Nr. 4711" in strict and "STRICT DOCUMENT RAG MODE" in strict
+    assert "write the tool call block. Do not ask in words whether you may: the app asks the user" in strict
+    ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", chat_id=cid)
+    after = " ".join(model.prompts[-1].split())
+    assert "write the next tool call block at once. Do not ask in words whether you may" in after
+    assert "only after the result of the tool that does it" in after

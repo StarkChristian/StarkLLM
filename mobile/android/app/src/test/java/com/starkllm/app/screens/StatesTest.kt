@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -111,17 +112,29 @@ class StatesTest : ScreenTest() {
             .fetchSemanticsNodes().flatMap { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }.orEmpty() })
     }
     private fun seen(text: String) = settle { nodesWithText(text).isNotEmpty() }
-    private fun field() = compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
+    /** the question field (the drawer's search field is there too, closed) */
+    private fun question() = hasSetTextAction() and !androidx.compose.ui.test.hasText(app.getString(R.string.search_chats))
+    private fun field() = compose.onAllNodes(question()).fetchSemanticsNodes()
     private fun inField(text: String) = field().any { it.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text.contains(text) }
 
     private fun model(a: MainActivity) = androidx.lifecycle.ViewModelProvider(a)[com.starkllm.app.AppViewModel::class.java]
+
+    /** the PC of these tests is not there: its workspaces as if it had sent them */
+    private fun withWorkspaces(s: ActivityScenario<MainActivity>, list: List<Workspace> = listOf(Workspace(1, "Briefe"))) = s.onActivity { a ->
+        val field = com.starkllm.app.AppViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (field.get(model(a)) as kotlinx.coroutines.flow.MutableStateFlow<com.starkllm.app.UiState>).let { f -> f.value = f.value.copy(workspaces = list) }
+    }
 
     @Test
     fun t09_whatWasTypedOutlivesTheEndOfTheProcess() {
         paired()
         launch().use { s ->
+            // Today has no field (chat page F): a new chat
+            withWorkspaces(s)
+            s.onActivity { a -> model(a).startNewChat() }
             settle { field().isNotEmpty() }
-            compose.onNode(hasSetTextAction()).performTextInput("Was ist offen?")
+            compose.onNode(question()).performTextInput("Was ist offen?")
             s.recreate()
             settle { inField("Was ist offen?") }
         }
@@ -138,6 +151,26 @@ class StatesTest : ScreenTest() {
         AppPrefs(app).introSeen = true
         launch(share(Uri.parse("content://com.example.files/a.pdf"))).use {
             seen(app.getString(R.string.share_not_paired))
+        }
+    }
+
+    @Test
+    fun t10b_sharedTextIsAskedAboutOrSentAsADocument() {
+        paired()
+        launch(share(null, "Die Miete steigt im Januar.", "text/plain")).use { s ->
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_as_document))
+            screenshotOfWindow("t-shared-text", 1)
+            compose.onNodeWithText(app.getString(R.string.share_as_document)).performClick()
+            settle { nodesWithText("Briefe").isNotEmpty() }
+            assertTrue("now the workspace", nodesWithText(app.getString(R.string.share_ask)).isEmpty())
+        }
+        launch(share(null, "Die Miete steigt im Januar.", "text/plain")).use { s ->
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_ask))
+            compose.onNodeWithText(app.getString(R.string.share_ask)).performClick()
+            settle { inField("Die Miete steigt im Januar.") }
+            assertTrue(nodesWithText(app.getString(R.string.share_title)).isEmpty())
         }
     }
 
@@ -180,7 +213,11 @@ class StatesTest : ScreenTest() {
     @Test
     fun t14_aSharedTextIsInTheFieldAndCutToItsLimit() {
         paired()
-        launch(share(null, "Was steht hier? " + "x".repeat(30_000), "text/plain")).use {
+        launch(share(null, "Was steht hier? " + "x".repeat(30_000), "text/plain")).use { s ->
+            // a new chat takes the text once the workspaces are known (Today has no field since chat page F)
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_ask))
+            compose.onNodeWithText(app.getString(R.string.share_ask)).performClick()
             settle { inField("Was steht hier?") }
             assertTrue(field().first().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].length <= 20_000)
         }
@@ -275,5 +312,23 @@ class StatesTest : ScreenTest() {
     }
 
     @Test
-    fun t22_anEmptyWidgetSaysSo() = assertEquals(listOf("Keine offenen Fristen."), widget("de", 1f))
+    fun t22_anEmptyWidgetSaysSo() {
+        assertEquals("never read", listOf("Öffnen Sie StarkLLM, um Ihre Fristen zu sehen."), widget("de", 1f))
+        AppPrefs(app).cachedDeadlines = emptyList()
+        assertEquals(listOf("Keine offenen Fristen."), widget("de", 1f))
+    }
+
+    @Test
+    fun t23_aWidgetThatCannotReadTheDeadlinesNeverSaysThereAreNone() {
+        AppPrefs(app).cachedDeadlines = listOf(Deadline("a", "2026-12-03", sender = "Finanzamt", amount = "12,00 EUR", state = "soon"))
+        FakeAndroidKeyStore.KEYS.clear()
+        for (lock in listOf(false, true)) {
+            AppPrefs(app).appLock = lock
+            for (l in languages) for (scale in listOf(1f, 2f)) {
+                val rows = widget(l, scale)
+                assertEquals("$l $scale $rows", 1, rows.size)
+                assertTrue("$l: $rows", "StarkLLM" in rows.single())
+            }
+        }
+    }
 }

@@ -23,6 +23,7 @@ from typing import Iterable, Iterator, Optional
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
                                               quote_open, self_talk, starts_quote, without_pieces)
+from app.services import prompt_labels
 from app.services import date_check
 from app.services.romaji_tail import NAMES_JAPANESE, is_romaji_sentence
 from app.services.untrusted import strip_markers
@@ -99,6 +100,7 @@ _MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "s
 
 def without_prompt_names(text: str, language: Optional[str] = None) -> str:
     """The text without the names of the prompt's parts; a line that is only such a heading goes."""
+    text = prompt_labels.scrub(text, _MEANT.get(language or "", "your documents"))  # the markers and file list (#639)
     if "ontext" not in text and "assages" not in text and "MODE" not in text and "ONTEXT" not in text:
         return text
     if _HEADING_LINE.match(text.strip()):
@@ -170,6 +172,10 @@ def _shingles(words, n=SHINGLE):
     return {" ".join(words[i:i + n]) for i in range(max(0, len(words) - n + 1))}
 
 
+_CALL_OPEN = re.compile(r"```[ \t]*tool_call|<tool_call>")
+_CALL_CLOSE = re.compile(r"```|</tool_call>")
+
+
 class AnswerSanitizer:
     def __init__(self, instructions: str = "", language: Optional[str] = None, passages: str = "", reminders: str = ""):
         """instructions: the instruction text of the prompt WITHOUT the user's documents, web results or memory (an
@@ -206,6 +212,7 @@ class AnswerSanitizer:
         self.hold_kind = ""
         self.tail = []             # sentences in romanized Japanese: dropped if the answer ends with them (romaji_tail)
         self.tail_dropped = ""
+        self.in_call = False       # inside a tool call block: given out as it is
         self.names_japanese = False   # the answer speaks of Japan or Japanese: its romaji is meant (no tail is dropped)
 
     # ── public ──
@@ -308,6 +315,8 @@ class AnswerSanitizer:
     def _unit(self, unit: str) -> str:
         """One unit; a sentence in romanized Japanese after the start of an answer in a Latin-script language is held
         until something else follows (then it is given out as it was) or the answer ends (then it is dropped)."""
+        if self.in_call or _CALL_OPEN.search(unit):
+            return self._call(unit)
         if self.tail:
             if not unit.strip() or self._romaji(unit):
                 self.tail.append(unit)
@@ -318,6 +327,31 @@ class AnswerSanitizer:
             self.tail = [unit]
             return ""
         return self._seen(self._unit_now(unit))
+
+    def _call(self, unit: str) -> str:
+        """A tool call block is for the app, not prose: nothing is taken out of it. The prompt names the folders a tool may
+        read, and a call with such a folder as its "path" counted as a quote of the instructions and was cut off in the
+        middle (2.8.2, "Files": 147 calls in one test run, shown as "Malformed Tool Call JSON")."""
+        out = ""
+        at = 0
+        if not self.in_call:
+            opener = _CALL_OPEN.search(unit)
+            if unit[:opener.start()].strip():
+                out += self._unit(unit[:opener.start()])
+            while self.held:
+                out += self._settle(final=True)
+            held, self.tail = self.tail, []
+            out += "".join(self._unit_now(u) for u in held)
+            unit, at = unit[opener.start():], opener.end() - opener.start()
+            out += self.blank if self.started else ""
+            self.in_call, self.started, self.blank = True, True, ""
+            self.dropping = self.skip_line = self.mid_skip = self.mid_cut = self.line_cut = self.mid.active = False
+        end = _CALL_CLOSE.search(unit, at)
+        call, rest = (unit[:end.end()], unit[end.end():]) if end else (unit, "")
+        self.in_call = not end
+        self.line_shown = True
+        self.line_start = self.ended_line = call.endswith("\n")
+        return out + call + (self._unit(rest) if rest else "")
 
     def _seen(self, out: str) -> str:
         if out and not self.names_japanese and NAMES_JAPANESE.search(out):

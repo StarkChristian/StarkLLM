@@ -16,7 +16,6 @@
   flex: 1;
   min-height: 0;   /* critical: lets flex child honour overflow-y */
   overflow-y: auto;
-  scroll-behavior: smooth;
   padding: 24px 20px 32px;
   display: flex;
   flex-direction: column;
@@ -26,9 +25,12 @@
 
 /* between the phone layout and a window with free space beside the messages: the column of the export buttons stays
    free, they covered the user's picture */
-@media (min-width: 769px) and (max-width: 1320px) {
+@media (min-width: 621px) and (max-width: 1320px) {
   .messages { padding-inline-end: 68px; }
 }
+
+/* marks a message for utils/chatScroll.js; no box of its own, the message stays a child of the column */
+.messageAnchor { display: contents; }
 
 /* Chat page F (issue #575): one column of --chat-col (chatLayout.css) for the conversation and the message box;
    the answer is text beside Lucy, the question a bubble at the inline end without a picture */
@@ -310,7 +312,7 @@ button.sourceGroup:focus-visible {
   gap: 6px;
   background-color: rgba(16, 185, 129, 0.06);
   border: 1px solid rgba(16, 185, 129, 0.18);
-  color: #10b981;
+  color: var(--text-primary);
   font-size: 0.74rem;
   padding: 4px 10px;
   border-radius: 6px;
@@ -337,9 +339,11 @@ button.sourceGroup:focus-visible {
 
 .webSourceDomain {
   font-size: 0.65rem;
-  opacity: 0.6;
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
+
+.webSourceLink svg { color: var(--success); flex-shrink: 0; }
 
 
 /* ── RTL & BiDi Support ── */

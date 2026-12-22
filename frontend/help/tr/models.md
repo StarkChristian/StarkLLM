@@ -27,17 +27,29 @@ Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduk
 
 ## Model Ayarları {#settings}
 
-**Ayarlar** > **Yapay zekâ ve yanıtlar** > **Model Ayarları** bölümünü açın.
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** bölümünü açın.
 
-**Yapay Zeka Çıkarım Sağlayıcısı** altında şunlardan birini seçin:
+Modeli **Yapay zekâ modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
 
-- **Yerel Ollama**: model bu bilgisayarda çalışır. Modeli **Yerel Ollama Modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
-- **Özel / Bulut API**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Temel URL**, **API Anahtarı** ve **Model Kimliği** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz.
+Diğer her şey, başta kapalı olan **Uzmanlar için** bölümündedir. **Yapay zekânın çalıştığı yer** altında seçin:
+
+- **Bu PC'de**: model bu bilgisayarda çalışır.
+- **Çevrimiçi veya başka**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Adres**, **Anahtar** ve **Model** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz. Masaüstü uygulaması anahtarı bu bilgisayarın korumalı anahtar deposunda saklar ve bir daha göstermez; anahtar yedeklere dahil değildir. **Kaydet ve bu yapay zekâyı kullan** düğmesini seçene kadar hiçbir şey değişmez.
 
 Bunun altında yanıtlara ince ayar yapabilirsiniz:
 
-- **Sıcaklık**: yüksek değerler yanıtları daha yaratıcı, düşük değerler daha öngörülebilir yapar.
-- **Top P**: sözcük seçiminin ne kadar çeşitli olacağını belirler.
-- **Maks. Token**: izin verilen en uzun yanıt. Modelin kendi sınırını kullanmak için boş bırakın.
+- **Yaratıcılık**: yüksek değerler yanıtları daha yaratıcı, düşük değerler daha öngörülebilir yapar.
+- **Sözcük çeşitliliği**: sözcük seçiminin ne kadar çeşitli olacağını belirler.
+- **En uzun yanıt**: izin verilen en uzun yanıt. Modelin kendi sınırını kullanmak için boş bırakın.
 
-Değişikliklerinizi saklamak için **Ayarları Kaydet**, standart değerlere dönmek için **Varsayılanlara Sıfırla** düğmesini seçin.
+Bu değerlerdeki değişiklik hemen kaydedilir. **Sıfırla** olağan değerlere döner.
+
+## Kendi anahtarınızla web araması {#web-search-key}
+
+Deneyimli kullanıcılar için; bu da **Uzmanlar için** bölümünde ve yalnızca masaüstü uygulamasında bulunur. [Web aramalarınızı](help:chat#options) resmî bir arama hizmetine yaptırabilirsiniz: **Brave Search** veya **Mojeek**. Bunun için o hizmetten bir anahtar gerekir; sayfasının bağlantısı ayarlardadır.
+
+- **Web araması** açıkken StarkLLM önce bu hizmete sorar. Anahtar yanlışsa ya da tükenmişse veya hizmet yanıt vermiyorsa sohbet bunu söyler ve StarkLLM eskisi gibi web'de anahtarınız olmadan arar.
+- Hizmet sorunuzu ve anahtarınızı alır, ama hiçbir belgeyi ve sohbetten başka hiçbir şeyi almaz. Bunun için sizden ücret alabilir. StarkLLM bundan hiçbir şey kazanmaz.
+- Bulunan sayfalar yanıtın altında durur. Hizmetler bunların saklanmasına izin vermez: sohbeti daha sonra yeniden açtığınızda yalnızca yanıt durur. Sohbetin dışa aktarılan dosyasında da yer almazlar.
+- Anahtar bu bilgisayarın korumalı anahtar deposunda tutulur. Bir daha gösterilmez ve yedeğin parçası değildir. **Anahtarı kaldır** onu siler.
+- **Anahtarı dene**, “test” sözcüğü için tek bir arama yapar. [Gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumundayken hiçbir şey gönderilmez.

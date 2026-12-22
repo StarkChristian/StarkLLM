@@ -26,6 +26,7 @@ test('the name of an unnamed workspace is free', () => {
 
 test('the dialog shows the hint and the app gives it the list', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.match(app, /workspaceNamed\(value, workspaces\)/);
+  const dialog = readFileSync(new URL('../src/components/WorkspaceNameModal.jsx', import.meta.url), 'utf8');
+  assert.match(dialog, /workspaceNamed\(value, workspaces\)/);
   assert.match(app, /<WorkspaceNameModal[^>]*\n\s*workspaces=\{workspaces\}/);
 });

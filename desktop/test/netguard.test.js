@@ -213,6 +213,9 @@ const NETWORK_USERS = {
   'main.js': /guard\.wrapFetch/,
   // web tasks: the local AI model through the network layer; the window's requests through attachSession
   'webtask.js': /getShared\(\)\.wrapFetch\(fetch, 'web_task'/,
+  // the icon of a site: its fetch is the text of a script that runs in the visited page, so it is a request of that tab,
+  // seen and refused by attachSession like all of them; the page's own origin only
+  'webtask-icons.js': /executeJavaScriptInIsolatedWorld\(WORLD, \[\{ code: iconScript\(url\) \}\]/,
   // tool servers on this PC only (mcp-client.js refuses other addresses)
   'mcp.js': /getShared\(\)\.wrapFetch\(base, 'mcp'/,
   'mcp-client.js': /localUrl\(url\)/,
@@ -257,7 +260,11 @@ test('every web address in the code is one that docs/privacy-network.md knows', 
     'registry.ollama.ai', 'registry-1.docker.io', 'pypi.org', 'deb.debian.org', 'starkllm.com', 'duckduckgo.com',
     'registry.npmjs.org',
     // XML namespaces of SOAP in the router requests (port-map.js): names, never contacted
-    'schemas.xmlsoap.org']);
+    'schemas.xmlsoap.org',
+    // the reserved example domain in the example calls of n8n-simple.js (texts for the model): never contacted
+    'example.org',
+    // the known news feeds of n8n-news.js: written into a workflow, fetched by the user's own n8n, never by StarkLLM
+    'www.tagesschau.de', 'www.spiegel.de', 'newsfeed.zeit.de', 'www.faz.net', 'www.heise.de', 'rss.dw.com', 'feeds.bbci.co.uk', 'rss.nytimes.com', 'www.theguardian.com', 'feeds.npr.org', 'www.aljazeera.com', 'www.lemonde.fr', 'www.france24.com', 'feeds.elpais.com', 'www.ansa.it', 'www.repubblica.it', 'www.ntv.com.tr', 'www3.nhk.or.jp']);
   const doc = fs.readFileSync(path.join(DESKTOP, '..', 'docs', 'privacy-network.md'), 'utf8');
   const unknown = [];
   for (const [file, text] of sources) {

@@ -20,19 +20,18 @@
     "desktop/engine.js": 1079,
     "desktop/main.js": 1158,
     "desktop/phonelink.js": 963,
-    "desktop/webtask-core.js": 1495,
-    "desktop/webtask.js": 2108,
+    "desktop/webtask-core.js": 1405,
+    "desktop/webtask.js": 2104,
     "frontend/src/App.jsx": 2274,
     "frontend/src/components/ChatArea.jsx": 1117,
     "frontend/src/components/DocumentManager.jsx": 1067,
     "frontend/src/components/KnowledgeBase.jsx": 926,
     "frontend/src/components/KnowledgeBase.module.css": 938,
-    "frontend/src/components/Settings.jsx": 1553,
     "frontend/src/components/Sidebar.jsx": 812,
     "frontend/src/components/Sidebar.module.css": 1312,
     "frontend/src/index.css": 1094,
-    "mobile/android/app/src/main/java/com/starkllm/app/AppViewModel.kt": 947,
-    "mobile/android/app/src/main/java/com/starkllm/app/ui/ChatUi.kt": 1090
+    "mobile/android/app/src/main/java/com/starkllm/app/AppViewModel.kt": 864,
+    "mobile/android/app/src/main/java/com/starkllm/app/ui/ChatUi.kt": 680
   },
   "functions": {
     "backend/app/api/documents.py::ingest_github": 190,

@@ -3,11 +3,7 @@ package com.starkllm.app.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
 val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
@@ -41,7 +37,12 @@ data class Hello(
     @SerialName("via_relay") val viaRelay: Boolean = false,
     /** the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay) */
     val via: String = "",
+    /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
+    val features: List<String> = emptyList(),
 )
+
+/** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
+const val FEATURE_WEB_SEARCH = "web_search"
 
 /** the way the last answer came, for the top bar ("Connected · away · direct") */
 val Hello.route: Route
@@ -144,7 +145,50 @@ data class InboxCount(@SerialName("new_count") val newCount: Int = 0)
 data class ModelList(val models: List<String> = emptyList())
 
 @Serializable
-data class Transcription(val text: String = "")
+data class Transcription(
+    val text: String = "",
+    /** the fields below come from a PC that chooses among the user's languages; a PC from before sends only the text */
+    val language: String? = null,
+    /** the PC was not sure between two of the user's languages */
+    val uncertain: Boolean = false,
+    /** a language the user did not name on the PC, heard clearly */
+    val outside: Boolean = false,
+    val alternatives: List<String> = emptyList(),
+    /** the recording in the PC's memory (two minutes): for "write it down in another language" */
+    val id: String? = null,
+    val empty: Boolean = false,
+    /** why there is no text: "no_speech" or "unclear" */
+    val reason: String? = null,
+) {
+    /** whether another language is offered above the question field: whenever the PC had more than one to choose from */
+    val offersOther: Boolean get() = id != null && language != null && alternatives.isNotEmpty()
+}
+
+@Serializable
+data class DictationAgain(val id: String, val language: String)
+
+@Serializable
+data class DictationDone(val id: String, val kept: Boolean)
+
+/**
+ * Whether a dictated text is still (mostly) in the question that is sent: only then its language counts as used on
+ * the PC. Small corrections do not matter; a text that was deleted or rewritten does.
+ */
+fun dictationKept(question: String, dictated: String): Boolean {
+    fun words(s: String) = s.lowercase().split(Regex("[\\s\\p{P}]+")).filter { it.isNotEmpty() }
+    val said = words(dictated)
+    if (said.isEmpty()) return false
+    val sent = words(question).toSet()
+    return said.count { it in sent } * 10 >= said.size * 6
+}
+
+/** The same recording written down again: the new text takes the place of the old one; typed text is never lost. */
+fun replaceDictated(text: String, before: String, after: String): String {
+    val old = before.trim()
+    val at = if (old.isEmpty()) -1 else text.lastIndexOf(old)
+    if (at < 0) return listOf(text.trim(), after.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+    return text.substring(0, at) + after.trim() + text.substring(at + old.length)
+}
 
 @Serializable
 data class BackupInfo(
@@ -190,7 +234,14 @@ data class ActionResult(val ok: Boolean = false, val action: String = "")
 data class DoneRequest(val key: String, val done: Boolean)
 
 @Serializable
-data class UploadResult(val id: Int = 0, val filename: String = "", val status: String = "")
+data class UploadResult(val id: Int = 0, val filename: String = "", val status: String = "") {
+    /** null while the PC is still reading the document, else whether it could */
+    val readable: Boolean? get() = when (status) {
+        "indexed" -> true
+        "failed", "missing" -> false
+        else -> null
+    }
+}
 
 /**
  * The models the phone offers: not embedding models (they only turn text into numbers for the search and cannot answer),
@@ -234,27 +285,17 @@ data class ChatRequest(
     val language: String? = null,
     val model: String? = null,
     @SerialName("use_knowledge_base") val useKnowledgeBase: Boolean = false,
+    /** the PC also searches the web; it ignores this while it is offline (backend chat.py) */
+    @SerialName("use_web_search") val useWebSearch: Boolean = false,
+    /** made up for this question; POST chat/stop with it stops its answer (a PC up to 2.8.3 drops it) */
+    @SerialName("request_id") val requestId: String? = null,
 )
 
-/** What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that
- * are not in the documents. */
-data class AnswerSources(val documents: List<String>, val unverifiedQuotes: List<String>) {
-    companion object {
-        val NONE = AnswerSources(emptyList(), emptyList())
+/** Letters, digits and dashes, at most 36: the PC takes nothing else (desktop/phonelink.js, REQUEST_ID) */
+fun newRequestId(): String = java.util.UUID.randomUUID().toString()
 
-        fun from(sources: JsonElement?): AnswerSources {
-            val o = sources as? JsonObject ?: return NONE
-            fun strings(key: String) = (o[key] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-            val docs = (strings("ws") + strings("kb")).map(::documentName).filter { it.isNotBlank() }.distinct()
-            return AnswerSources(docs, strings("unverified_quotes"))
-        }
-
-        private val CHUNK = Regex("""\s*\((Chunk|chunk|Abschnitt)\s*\d+\)\s*$""")
-
-        /** "folder/report.pdf (Chunk 3)" -> "report.pdf": the source line names documents, not search passages */
-        fun documentName(label: String): String = CHUNK.replace(label.substringAfterLast('/').substringAfterLast('\\'), "").trim()
-    }
-}
+/** What the PC saves for an answer that was stopped before its first word; the app has its own words for that */
+const val STOPPED_MARK = "*[Generation stopped]*"
 
 /** One line of the chat as the phone shows it */
 data class ChatLine(

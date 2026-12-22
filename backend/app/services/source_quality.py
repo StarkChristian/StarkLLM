@@ -397,12 +397,13 @@ def absent_topic(message: str, results: List[Dict], present: Optional[Callable[[
 
 
 def no_good_source(results: List[Dict], message: str, *, strict_document_mode: bool, whole_document: bool = False,
-                   named_files: bool = False, overview: bool = False,
+                   named_files: bool = False, overview: bool = False, chat_answers: bool = False,
                    present: Optional[Callable[[str], bool]] = None) -> Optional[Dict]:
     """The notice for the answer (a warning of kind "no_good_source") or None. Not for questions about a whole document
     (they are answered from its summaries), a file the user named, or the list of all letters (dates and payments).
-    present(word): does any document of the workspace contain the word (absent_topic)."""
-    if whole_document or named_files or overview or not results:
+    present(word): does any document of the workspace contain the word (absent_topic). chat_answers: the question points
+    back at this chat and names no document (chat_reference.py): "What did we decide?" is answered from the chat."""
+    if whole_document or named_files or overview or chat_answers or not results:
         return None
     if any(r.get("_exact_code") for r in results):
         return None  # a passage holds the code or number the question asks for (exact_codes.py)

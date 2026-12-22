@@ -23,22 +23,22 @@ INFOPLIST_CATALOG = ROOT / "mobile/ios/StarkLLM/Resources/InfoPlist.xcstrings"
 # iOS language code -> Android values folder
 LANGUAGES = {
     "en": "values", "de": "values-de", "es": "values-es", "fr": "values-fr", "it": "values-it", "tr": "values-tr",
-    "ar": "values-ar", "fa": "values-fa", "zh-Hans": "values-zh-rCN", "ja": "values-ja",
+    "ar": "values-ar", "fa": "values-fa", "zh-Hans": "values-zh", "ja": "values-ja",
 }
 
 KEYS = [
     "queue_failed", "queue_interrupted", "queue_send_again",
-    "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
+    "nav_deadlines", "nav_this_pc", "nav_settings",
     "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
     "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "add_pc",
     "error_wrong_pc", "error_code_closed", "error_wrong_code",
     "error_server",
     "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
-    "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
+    "greeting_evening", "workspaces", "no_workspaces", "workspace_numbered", "my_documents", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
-    "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
-    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part",
+    "answer_failed", "answer_incomplete", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
+    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_slide", "src_sheet", "src_section", "src_chapter",
     "src_ocr", "src_vision", "no_deadlines", "state_overdue", "state_today", "state_soon", "state_upcoming", "state_done",
     "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
     "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
@@ -56,6 +56,16 @@ KEYS = [
     "kind_price_change", "kind_rent_increase", "kind_payment_notice", "kind_notice", "kind_insurance", "kind_prize",
     "kind_message",
     "reminders", "reminder_public_title", "reminder_public_text",
+    "asks_in", "calendar", "calendar_auto", "calendar_gregory", "calendar_hint", "calendar_islamic",
+    "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
+    "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
+    "search_chats", "try_again", "upload_no_space",
+    "nav_privacy", "privacy_intro", "mode_offline", "mode_now",
+    "nav_guide", "help_hello", "intro1_title", "intro2_title", "intro2_body", "intro3_title", "intro_next", "intro_start",
+    "nav_documents", "documents_none", "documents_unread",
+    "photo_check", "src_summary", "chats_unread", "privacy_open_hint",
+    "intro_skip", "help_connect_title", "help_ask_title", "help_add_title", "help_dictate_title", "help_dictate",
+    "help_deadlines_title", "help_privacy_title", "help_trouble_title",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
@@ -88,17 +98,27 @@ def rtl_start(text: str) -> str:
     iOS takes a paragraph's direction from its first letter. A right-to-left mark in front fixes the direction."""
     # a name and its number stay together, left to right (iOS isolates the inserted number on its own)
     text = re.sub(r"(StarkLLM %1\$@)", "\u2066\\1\u2069", text)
+    # menu paths: Android draws the arrow "←" itself, the iPhone's own texts use ">", which iOS mirrors
+    text = text.replace(" ← ", " > ")
     return text if text.startswith(RLM) else RLM + text.replace("\n", "\n" + RLM)
 
 
 def read(folder: str) -> dict:
     path = RES / folder / "strings.xml"
     if not path.exists():
-        return {}
+        # a renamed folder must not pass for "nothing is translated": that would put English over the whole language
+        sys.exit(f"{path.relative_to(ROOT)} is missing: correct LANGUAGES, nothing was written")
     out = {}
     for el in ET.parse(path).getroot().iter("string"):
         out[el.get("name")] = ios_text("".join(el.itertext()))
     return out
+
+
+def keep_others(entry: dict, localizations: dict) -> dict:
+    """The imported languages, and the catalog's languages that Android does not have (Portuguese, translated on iOS
+    only for now), so a run does not delete them."""
+    others = {lang: value for lang, value in entry.get("localizations", {}).items() if lang not in LANGUAGES}
+    return {**localizations, **others}
 
 
 def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
@@ -122,7 +142,7 @@ def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
             localizations[lang] = {"stringUnit": {"state": state, "value": value}}
         entry = catalog["strings"].get(key, {})
         entry["extractionState"] = "manual"
-        entry["localizations"] = localizations
+        entry["localizations"] = keep_others(entry, localizations)
         catalog["strings"][key] = entry
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -147,7 +167,8 @@ def import_plurals(missing: list) -> None:
             localizations[lang] = {"variations": {"plural": {
                 quantity: {"stringUnit": {"state": "translated", "value": rtl_start(text) if lang in RTL else text}}
                 for quantity, text in forms.items()}}}
-        catalog["strings"][key] = {"extractionState": "manual", "localizations": localizations}
+        catalog["strings"][key] = {"extractionState": "manual",
+                                   "localizations": keep_others(catalog["strings"].get(key, {}), localizations)}
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 

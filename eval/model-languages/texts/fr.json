@@ -1,0 +1,348 @@
+{
+ "language": "fr",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "Bonjour ! Comment vas-tu aujourd’hui ? En quoi peux-tu m’aider ?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "Quelle est la capitale du Japon ? Réponds par une phrase complète, s’il te plaît.",
+   "need": [
+    [
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "Pourquoi avons-nous besoin de dormir ? Explique-le en trois ou quatre phrases simples.",
+   "need": [
+    [
+     "sommeil",
+     "dormir"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Écris une courte lettre à mon propriétaire, Monsieur Moulin : le chauffage de mon appartement ne marche plus depuis lundi et je voudrais qu’il soit réparé cette semaine.",
+   "need": [
+    [
+     "chauffage"
+    ],
+    [
+     "moulin"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "appointment",
+   "ask": "Quand est mon rendez-vous et que dois-je apporter ?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10 h 30",
+     "10h30",
+     "10:30"
+    ],
+    [
+     "carte"
+    ]
+   ],
+   "letter": "Cabinet dentaire Dr Colline\nCher patient,\nVotre prochain contrôle a lieu le mardi 14 avril à 10 h 30. Merci d’apporter votre carte d’assurance. Si vous ne pouvez pas venir, appelez-nous un jour avant."
+  },
+  {
+   "id": "bill",
+   "ask": "Combien dois-je payer et avant quelle date ?",
+   "need": [
+    [
+     "84,50",
+     "84.50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "Compagnie d’électricité de la ville\nNuméro de client 55-1234\nVotre facture d’électricité de mars s’élève à 84,50 euros. Merci de virer ce montant avant le 30 avril."
+  },
+  {
+   "id": "notice",
+   "ask": "Explique à ma voisine en une ou deux phrases simples ce que dit cet avis.",
+   "need": [
+    [
+     "vendredi"
+    ],
+    [
+     "lundi"
+    ],
+    [
+     "eau"
+    ]
+   ],
+   "letter": "À tous les habitants : Vendredi, l’eau sera coupée de 9 h à 12 h, car un tuyau est en réparation. La buanderie reste fermée et rouvre lundi."
+  },
+  {
+   "id": "person",
+   "ask": "Je m’appelle Sara, j’ai 34 ans et je travaille comme infirmière dans un hôpital. Écris deux ou trois phrases qui me présentent à mes nouveaux voisins.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "infirmière"
+    ],
+    [
+     "hôpital"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "soup",
+   "ask": "Comment préparer une soupe de pommes de terre simple ? Écris cinq étapes courtes.",
+   "need": [
+    [
+     "pommes de terre",
+     "pomme de terre"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Écris une courte lettre pour résilier mon abonnement à la salle de sport au 31 décembre. Mon numéro d’adhérent est 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "Ma mère fête ses 70 ans la semaine prochaine. Donne-moi trois idées de petit cadeau, chacune avec une phrase qui dit pourquoi.",
+   "need": [],
+   "age": {
+    "words": "(?:vingt|trente|quarante|cinquante|soixante|septante|quatre-vingts?)(?:[ -](?:et[ -])?\\w+)?",
+    "said": [
+     "{n}(?:e|ème|ᵉ)? anniversaire",
+     "(?:les|ses|fêt\\w+) {n} ans(?! de mariage)"
+    ],
+    "right": "70|soixante-dix(?:ième)?|septante"
+   }
+  },
+  {
+   "id": "neighbour",
+   "ask": "Mon voisin met de la musique forte la nuit. Écris un message court et aimable pour lui demander de la baisser après 22 heures.",
+   "need": [
+    [
+     "22"
+    ],
+    [
+     "musique",
+     "volume"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "capitals",
+   "ask": "Quelles sont les capitales de l’Australie, de l’Égypte, de l’Autriche, de la Turquie, de l’Argentine et de la Pologne ? Écris une ligne par pays.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "caire"
+    ],
+    [
+     "vienne"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varsovie"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Écris un court message à ma cheffe, Madame Perrin : j’ai de la fièvre, je ne peux pas venir travailler aujourd’hui et je serai de retour jeudi.",
+   "need": [
+    [
+     "fièvre",
+     "fiévreux",
+     "fiévreuse"
+    ],
+    [
+     "perrin"
+    ],
+    [
+     "jeudi"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Écris une courte lettre au professeur de mon fils, Monsieur Garnier : mon fils Léo a un rendez-vous chez le médecin demain et sera absent. Demande-lui d’excuser son absence.",
+   "need": [
+    [
+     "garnier"
+    ],
+    [
+     "léo"
+    ],
+    [
+     "absence",
+     "absent"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Écris une courte lettre à mon amie Anna : remercie-la pour le beau week-end et dis-lui que j’aimerais la revoir bientôt.",
+   "need": [
+    [
+     "anna"
+    ],
+    [
+     "week-end",
+     "weekend"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Écris une courte lettre à mon propriétaire, Monsieur Moulin : le chauffage de mon appartement ne marche plus depuis lundi. Il fait très froid et ma petite fille est malade. Je voudrais qu’il soit réparé cette semaine.",
+   "need": [
+    [
+     "chauffage"
+    ],
+    [
+     "moulin"
+    ],
+    [
+     "froid"
+    ],
+    [
+     "fille"
+    ],
+    [
+     "malade",
+     "souffrante"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ],
+   "kind": "letter",
+   "extra": true
+  }
+ ],
+ "picture": [
+  "Quand est mon rendez-vous et que dois-je apporter ?",
+  "Dis en une phrase de quoi parle cette lettre."
+ ],
+ "search": {
+  "passages": [
+   "À partir du 1er juillet, votre loyer mensuel passe de 620 à 655 euros.",
+   "Votre prochain contrôle au cabinet dentaire est le 14 avril à 10 h 30.",
+   "La facture d’électricité de mars s’élève à 84,50 euros.",
+   "Votre abonnement à la salle de sport est prolongé d’un an si vous ne le résiliez pas trois mois avant la fin.",
+   "L’école reste fermée vendredi parce qu’une canalisation a éclaté.",
+   "Votre connexion internet passera la semaine prochaine à la ligne plus rapide.",
+   "Votre colis vous attend au bureau de poste jusqu’à samedi.",
+   "L’assurance de votre voiture couvre les dégâts de la grêle et des tempêtes."
+  ],
+  "questions": [
+   "Combien de plus vais-je payer pour mon logement ?",
+   "Quand va-t-on regarder mes dents ?",
+   "Que dois-je pour l’énergie ?",
+   "Comment sortir de mon contrat pour m’entraîner ?",
+   "Les enfants ont-ils cours en fin de semaine ?",
+   "Quand aurai-je un meilleur débit ?",
+   "Où puis-je récupérer la livraison ?",
+   "Qui paie si le mauvais temps abîme mon véhicule ?"
+  ]
+ },
+ "letters3": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur … » ou « Madame … » si le nom est donné, sinon par « Madame, Monsieur » ; aux amis et à la famille, écris simplement et chaleureusement.\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et le nom de l’utilisateur ; s’il n’est pas donné, écris [votre nom].",
+ "letters4": {
+  "landlord": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "person": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et Sara.",
+  "cancel": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "neighbour": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "sick": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Madame Perrin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "school": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Garnier ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "reason": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom]."
+ },
+ "letters5": {
+  "landlord": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "person": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et Sara.",
+  "cancel": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "neighbour": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "sick": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Madame Perrin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "school": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Garnier ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "reason": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom]."
+ }
+}
