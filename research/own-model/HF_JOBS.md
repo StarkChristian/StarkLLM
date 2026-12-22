@@ -17,30 +17,37 @@ Nothing below has been run. Everything created is **private**. Type the commands
 For the Gemma run only: open https://huggingface.co/google/gemma-3-4b-it in the browser, signed in with the same
 account, and accept Google's terms there. Without that the download fails with "gated repo".
 
-## 1. The dataset (private)
+## 1. The dataset (private): done, one small file to add
+
+`StarkLLM/starkllm-letters-pilot` is uploaded: `README.md`, `train.jsonl` (8.12 MB), `eval.jsonl` (1.11 MB) and
+`stats.json`, as they are in `research/own-model/data/`. The training script reads `train.jsonl` exactly like that
+(the fields `messages`, `document`, `question`, `answer`, `qlang`, `id`, `split`).
+
+Check that https://huggingface.co/datasets/StarkLLM/starkllm-letters-pilot shows "Private".
+
+One small file is still missing, `app_prompt.json` (about 70 kB): the instructions the app really sends, per
+language. With it half of the rows are trained in the app's own format; **without it the run still works but trains
+only the short format**, and the model may do worse inside the app. Make it and add it to the same dataset:
 
     python research/own-model/prepare_hf.py
-    hf repos create StarkLLM/starkllm-letters-pilot --repo-type dataset --private
-    hf upload StarkLLM/starkllm-letters-pilot research/own-model/hf_upload . --repo-type dataset
+    hf upload StarkLLM/starkllm-letters-pilot research/own-model/hf_upload/app_prompt.json app_prompt.json --repo-type dataset
 
-`prepare_hf.py` writes `research/own-model/hf_upload/`: `train.jsonl` (30 MB), `eval.jsonl` (4 MB) and `README.md`
-(the dataset card). Create the repository first, as above: `hf upload` alone would also create it, but the page does
-not say that it would be private. Afterwards look at https://huggingface.co/datasets/StarkLLM/starkllm-letters-pilot :
-it must show "Private".
+(or with the web uploader: the file is `research/own-model/hf_upload/app_prompt.json`). The commands below carry
+`--need-app-format`: the job then stops at once, before the model is loaded, when the file is missing.
 
 ## 2. A trial that costs nothing
 
-    hf jobs uv run --dry-run --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-qwen
+    hf jobs uv run --dry-run --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-4b-pilot-qwen
 
 `--dry-run` only shows what would be started. Everything after the lone `--` goes to our script.
 
 ## 3. Run one: Qwen3 4B Instruct
 
-    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-qwen
+    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-4b-pilot-qwen
 
 ## 4. Run two: Gemma 3 4B
 
-    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base gemma --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-gemma
+    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base gemma --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-4b-pilot-gemma
 
 Each command prints the number of its job. `--secrets HF_TOKEN` hands the job the token of `hf auth login`; it is
 not written into the command and not into the logs. The script creates the model repository as private, and puts

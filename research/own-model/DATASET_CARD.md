@@ -16,8 +16,7 @@ configs:
 
 # StarkLLM letters pilot
 
-Planned as the **private** dataset `StarkLLM/starkllm-letters-pilot`. This card is the text for it; nothing has been
-uploaded. The license above is a proposal (the same as the StarkLLM code) and only matters if the dataset is ever made
+The **private** dataset `StarkLLM/starkllm-letters-pilot`. The license above is a proposal (the same as the StarkLLM code) and only matters if the dataset is ever made
 public.
 
 ## What it is
@@ -56,7 +55,6 @@ built from what the program itself wrote into the letter, so it is right by cons
 | `kind`, `qtype`, `expect` | kind of letter, kind of question, `answer` / `missing` / `scam` / `no_signs` |
 | `document`, `question`, `answer` | the letter, the question, the ideal answer |
 | `messages` | the same as a chat with short instructions: system, user, assistant |
-| `messages_app` | the same as a chat with the full instructions the StarkLLM app sends (only in the uploaded files) |
 | `truth` | what is true of the letter: sender, days (ISO and as written), amounts in the smallest unit, scam signs |
 | `check` | what an answer is measured by (`eval_model.py`) |
 | `templates` | which sentence of each kind was used (0 and 1: training, 2: held back) |

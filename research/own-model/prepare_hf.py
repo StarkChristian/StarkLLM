@@ -1,29 +1,36 @@
-"""Make the folder that becomes the private dataset on Hugging Face (HF_JOBS.md). Uploads nothing.
+"""Make the one extra file the private dataset on Hugging Face needs for training (HF_JOBS.md). Uploads nothing.
 
-    python research/own-model/prepare_hf.py        # writes research/own-model/hf_upload/ (not in git)
+    python research/own-model/prepare_hf.py        # writes research/own-model/hf_upload/app_prompt.json (not in git)
 
-The files are those of data/ with one field more per row, "messages_app": the same exchange with the instructions
-the app really sends (common.app_messages), so the training script needs nothing else of this repository. README.md is
-DATASET_CARD.md.
+The dataset holds data/train.jsonl and data/eval.jsonl as they are. app_prompt.json holds, per language of the
+question, the instructions the app really sends for a question about a document (eval/model-languages, mode docs):
+the system message with a gap for the letter, what the app adds behind the question, and the last system message.
+With it train_lora.py trains half of the rows in the app's own format without anything else of this repository;
+without it only the short format is trained. tests/test_generate.py checks that both ways give the same messages.
 """
 import json
-import shutil
 
-from common import DATA, HERE, app_messages, read_rows
+from common import HERE, LANGS, app_eval
 
 OUT = HERE / "hf_upload"
+LETTER, ASK = "\u0001LETTER\u0001", "\u0001ASK\u0001"
+
+
+def app_prompt() -> dict:
+    out = {}
+    for lang in LANGS:
+        system, user, last = app_eval().messages(lang, "docs", {"id": "x", "ask": ASK, "letter": LETTER})
+        assert system["content"].count(LETTER) == 1 and user["content"].startswith(ASK) and last["role"] == "system"
+        before, after = system["content"].split(LETTER)
+        out[lang] = {"before": before, "after": after, "behind_question": user["content"][len(ASK):], "last": last["content"]}
+    return out
 
 
 def main():
     OUT.mkdir(exist_ok=True)
-    for name in ("train", "eval"):
-        rows = read_rows(DATA / f"{name}.jsonl")
-        with open(OUT / f"{name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
-            for row in rows:
-                f.write(json.dumps({**row, "messages_app": app_messages(row)}, ensure_ascii=False, sort_keys=True) + "\n")
-        print(f"{name}.jsonl: {len(rows)} rows, {(OUT / f'{name}.jsonl').stat().st_size / 1e6:.1f} MB")
-    shutil.copyfile(HERE / "DATASET_CARD.md", OUT / "README.md")
-    print(f"ready: {OUT}")
+    text = json.dumps(app_prompt(), ensure_ascii=False, indent=1) + "\n"
+    (OUT / "app_prompt.json").write_text(text, encoding="utf-8", newline="\n")
+    print(f"{OUT / 'app_prompt.json'}: {len(text.encode('utf-8')) / 1000:.0f} kB")
 
 
 if __name__ == "__main__":

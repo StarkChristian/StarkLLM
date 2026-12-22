@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE))
 import common  # noqa: E402
 import eval_model  # noqa: E402
 import generate  # noqa: E402
+import prepare_hf  # noqa: E402
 import train_lora  # noqa: E402
 from app.services import locale_rules, solar_hijri  # noqa: E402 - common puts backend/ on the path
 
@@ -233,9 +234,10 @@ class _Letters:
 
 
 def test_training_learns_only_the_answer_in_both_formats():
-    tokenizer = _Letters()
+    tokenizer, prompt = _Letters(), json.loads(json.dumps(prepare_hf.app_prompt()))
+    assert all(train_lora.app_messages(r, prompt) == common.app_messages(r) for r in ROWS[::7])  # the job builds what the app sends
     for row in EVAL[:20]:
-        app = common.app_messages(row)
+        app = train_lora.app_messages(row, prompt)
         assert [m["role"] for m in app] == ["system", "user", "system", "assistant"]
         folded = train_lora.fold(app)  # for Gemma: the reminder of the language joins the question
         assert [m["role"] for m in folded] == ["system", "user", "assistant"] and folded[1]["content"].endswith(app[2]["content"])

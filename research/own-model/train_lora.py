@@ -16,12 +16,13 @@
     python train_lora.py --base qwen  --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-qwen
     python train_lora.py --base gemma --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-gemma
     # at home, from the folder prepare_hf.py writes:
-    python train_lora.py --base qwen --data hf_upload/train.jsonl --out out/qwen
+    python train_lora.py --base qwen --data data/train.jsonl --app-prompt hf_upload/app_prompt.json --out out/qwen
     python train_lora.py --base qwen --out out/qwen --merge        # adapter + base model -> out/qwen/merged (export_gguf.md)
 
-The data is the training file of the dataset (prepare_hf.py): every row carries the exchange twice, with the short
-instructions ("messages") and with the instructions the app really sends ("messages_app"). Half of the rows are
-trained in each form, chosen by the row's id, so the model works inside the app and alone. Only the answer is learned:
+The data is train.jsonl as generate.py writes it: every row carries the exchange with the short instructions
+("messages"). When the dataset also holds app_prompt.json (prepare_hf.py), half of the rows, chosen by the row's id,
+are trained with the instructions the app really sends instead, so the model works inside the app and alone; without
+that file only the short form is trained, and the log says so. Only the answer is learned:
 the instructions, the letter and the question are masked out of the loss. One row in twenty is kept back to watch
 the loss. The held-out file (eval.jsonl) is never read here.
 
@@ -78,22 +79,38 @@ def encode(tokenizer, messages: list, max_tokens: int) -> dict:
     return {"input_ids": ids, "attention_mask": [1] * len(ids), "labels": [-100] * start + ids[start:]}
 
 
-def read_rows(args) -> list:
-    path = args.data
+def app_messages(row: dict, prompt: dict) -> list:
+    """The exchange as the app sends it: its instructions around the letter, the question, the reminder of the language."""
+    p = prompt[row["qlang"]]
+    return [{"role": "system", "content": p["before"] + row["document"] + p["after"]},
+            {"role": "user", "content": row["question"] + p["behind_question"]},
+            {"role": "system", "content": p["last"]},
+            {"role": "assistant", "content": row["answer"]}]
+
+
+def read_data(args) -> tuple:
+    """(rows, the app's instructions or None)."""
+    path, prompt = args.data, args.app_prompt
     if not path:
         from huggingface_hub import hf_hub_download
         path = hf_hub_download(args.data_repo, "train.jsonl", repo_type="dataset")
+        try:
+            prompt = prompt or hf_hub_download(args.data_repo, "app_prompt.json", repo_type="dataset")
+        except Exception as e:  # not uploaded: train the short format only
+            print(f"no app_prompt.json in {args.data_repo} ({type(e).__name__})")
     with open(path, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
     assert rows and all(r["split"] == "train" for r in rows), "only the training file is trained on"
-    return rows
+    return rows, json.loads(Path(prompt).read_text(encoding="utf-8")) if prompt else None
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--base", default="qwen", help="qwen, gemma, or the name of another model on Hugging Face (trained like qwen)")
     p.add_argument("--model-id", help="another model of the same family as --base (a trial run with a tiny stand-in)")
-    p.add_argument("--data", help="train.jsonl of prepare_hf.py on this computer")
+    p.add_argument("--data", help="train.jsonl on this computer (research/own-model/data)")
+    p.add_argument("--app-prompt", help="app_prompt.json of prepare_hf.py on this computer")
+    p.add_argument("--need-app-format", action="store_true", help="stop when the app's instructions are missing instead of training the short format only")
     p.add_argument("--data-repo", help="or the private dataset on Hugging Face that holds it")
     p.add_argument("--out", default="out/pilot")
     p.add_argument("--push-to", help="private model repository on Hugging Face for the adapter, e.g. StarkLLM/starkllm-4b-pilot-qwen")
@@ -135,11 +152,15 @@ def main():
         print(f"merged model: {out / 'merged'}")
         return
 
-    rows = read_rows(args)[:args.limit]
+    rows, prompt = read_data(args)
+    rows = rows[:args.limit]
+    if not prompt:
+        assert not args.need_app_format, "app_prompt.json is missing"
+        print("WARNING: the app's instructions are missing: every row is trained in the short format only")
     train, watch, long, app = [], [], 0, 0
     for row in rows:
-        in_app = bool(row.get("messages_app")) and in_app_format(row["id"], args.app_share)
-        messages = row["messages_app"] if in_app else row["messages"]
+        in_app = bool(prompt) and in_app_format(row["id"], args.app_share)
+        messages = app_messages(row, prompt) if in_app else row["messages"]
         made = encode(tokenizer, fold(messages) if base["fold"] else messages, args.max_tokens)
         long += not made
         app += bool(made) and in_app
