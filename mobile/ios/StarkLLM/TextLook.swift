@@ -106,8 +106,11 @@ enum TextFont: String, CaseIterable, Identifiable {
     }
 
     /// the font at `points` and `weight` (100 ... 900), or nil when its file cannot be read
-    static func font(_ choice: TextFont, points: CGFloat, weight: Int) -> CTFont? {
-        let key = "\(choice.rawValue)/\(points)/\(weight)"
+    /// the slant of italic text: the bundled fonts have upright letters only, and iOS does not slant them by itself
+    static let slant = tan(12 * Double.pi / 180)
+
+    static func font(_ choice: TextFont, points: CGFloat, weight: Int, italic: Bool = false) -> CTFont? {
+        let key = "\(choice.rawValue)/\(points)/\(weight)/\(italic)"
         if let known = made[key] { return known }
         let variation = [weightAxis: weight] as CFDictionary
         let parts = choice.files.compactMap { descriptor($0) }.map {
@@ -117,7 +120,8 @@ enum TextFont: String, CaseIterable, Identifiable {
         if parts.count > 1 {
             main = CTFontDescriptorCreateCopyWithAttributes(main, [kCTFontCascadeListAttribute: Array(parts.dropFirst())] as CFDictionary)
         }
-        let font = CTFontCreateWithFontDescriptor(main, points, nil)
+        var matrix = CGAffineTransform(a: 1, b: 0, c: CGFloat(slant), d: 1, tx: 0, ty: 0)
+        let font = italic ? CTFontCreateWithFontDescriptor(main, points, &matrix) : CTFontCreateWithFontDescriptor(main, points, nil)
         made[key] = font
         return font
     }
@@ -167,6 +171,25 @@ extension Font.TextStyle {
 }
 
 extension TextFont {
+    /// the language of the app ("fa", "zh" ...)
+    static var appLanguage: String? { Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" }) } }
+
+    /// The font for text of a direction. "For dyslexia" changes Latin text only: right-to-left text, and the whole app in
+    /// Arabic, Persian, Chinese and Japanese, keeps the system font (OpenDyslexic's wide spaces and its one weight would
+    /// stand between the words and take their bold). The other fonts keep their spaces narrow and their weights.
+    func used(in direction: LayoutDirection, language: String? = TextFont.appLanguage) -> TextFont {
+        guard self == .dyslexic else { return self }
+        return direction == .rightToLeft || ["ar", "fa", "zh", "ja"].contains(language ?? "") ? .system : self
+    }
+
+    /// the font of a run of text that is bold or italic; nil for the system font, where SwiftUI makes them
+    @MainActor func run(_ style: Font.TextStyle, weight: Font.Weight? = nil, bold: Bool, italic: Bool, size: DynamicTypeSize) -> Font? {
+        guard self != .system, bold || italic else { return nil }
+        var axis = (weight ?? style.weight).axisValue
+        if bold { axis = max(axis, Font.Weight.bold.axisValue) }
+        return BundledFonts.font(self, points: style.points(at: size), weight: axis, italic: italic).map { Font($0) }
+    }
+
     /// the font of a text style: the system's, or the chosen one at the size iOS gives that style
     @MainActor func font(_ style: Font.TextStyle, weight: Font.Weight? = nil, size: DynamicTypeSize) -> Font {
         let weight = weight ?? style.weight
@@ -195,8 +218,9 @@ private struct AppFont: ViewModifier {
     let weight: Font.Weight?
     @Environment(\.textFont) private var font
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.layoutDirection) private var direction
 
-    func body(content: Content) -> some View { content.font(font.font(style, weight: weight, size: size)) }
+    func body(content: Content) -> some View { content.font(font.used(in: direction).font(style, weight: weight, size: size)) }
 }
 
 /// Body text in a bundled font around everything that sets no style of its own. With the system font nothing is set,
@@ -204,9 +228,10 @@ private struct AppFont: ViewModifier {
 struct DefaultFont: ViewModifier {
     @Environment(\.textFont) private var font
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.layoutDirection) private var direction
 
     func body(content: Content) -> some View {
-        if font == .system { content } else { content.font(font.font(.body, size: size)) }
+        if font == .system { content } else { content.font(font.used(in: direction).font(.body, size: size)) }
     }
 }
 
@@ -214,9 +239,10 @@ struct DefaultFont: ViewModifier {
 private struct NoteFont: ViewModifier {
     @Environment(\.textFont) private var font
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.layoutDirection) private var direction
 
     func body(content: Content) -> some View {
-        if font == .system { content } else { content.font(font.font(.footnote, size: size)) }
+        if font == .system { content } else { content.font(font.used(in: direction).font(.footnote, size: size)) }
     }
 }
 
