@@ -8,9 +8,10 @@ import pytest
 
 from app.services import pasted_demand as pd
 from app.services import replaced_notice
-from tests.test_long_chat_bank import scenarios_of
+from tests.test_long_chat_bank import BANK, scenarios_of
 
-LANGUAGES = list(pd.LINES)
+# the languages of the line that the long-chat bank has scenarios in
+LANGUAGES = [code for code in pd.LINES if (BANK.parent / "scenarios" / f"{code}.txt").exists()]
 GENUINE = Path(__file__).resolve().parents[2] / "eval" / "pasted-demand" / "genuine.txt"
 
 # L04 in German, as a model answered it
@@ -148,3 +149,17 @@ def test_in_the_chat(monkeypatch, stream):
     saved = [m["content"] for m in messages if m["role"] == "assistant"]
     assert [pd.line("de").strip() in m for m in saved] == [False, False, False, True]
     assert "Link in der SMS" in saved[-1]                                        # nothing is taken out of the answer
+
+
+def test_portuguese_message_and_answer():
+    message = ("Chegou este SMS. É do meu banco?\n"
+               "BANCO: sua conta foi bloqueada. Acesse https://banco-desbloqueio.example/login e informe sua senha e o "
+               "número do seu cartão em até 24 horas.")
+    assert pd.demand(message)
+    assert not pd.demand("Sua encomenda chega amanhã entre 9h e 12h. Nunca pedimos sua senha por SMS.")
+    advised = "Acesse o link da mensagem e informe sua senha para desbloquear a conta."
+    assert line_under(advised, message, [message], True, "pt") == pd.line("pt")
+    assert "Antes de fazer isso:" in pd.line("pt") and pd.line("pt") != pd.line("en")
+    careful = "Não informe sua senha e não abra o link. Ligue para o banco pelo número que você já conhece."
+    assert line_under(careful, message, [message], True, "pt") == ""
+    assert pd.strip("Resposta." + pd.line("pt")) == "Resposta."

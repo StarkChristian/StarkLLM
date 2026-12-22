@@ -9,6 +9,9 @@
 // open, a narrow window, the browser without the desktop app), the step is shown in the middle without a spotlight.
 export const PENDING_KEY = 'starkllm_tour_pending';
 export const OFF_KEY = 'starkllm_tour_off';
+// "Skip" in this run of the app (session storage): a reload of the page (a new language, a new calendar) is not a new
+// start, so a skipped tour stays closed until StarkLLM is opened again
+export const SKIPPED_KEY = 'starkllm_tour_skipped';
 
 export const TOUR_STEPS = [
   { id: 'chat', target: 'chat', help: 'chat' },
@@ -22,19 +25,24 @@ export const TOUR_STEPS = [
 ];
 
 const storageOf = () => {
-  try { return globalThis.localStorage; } catch (_) { return null; }
+  try { return globalThis.localStorage; } catch { return null; }
+};
+const sessionOf = () => {
+  try { return globalThis.sessionStorage; } catch { return null; }
 };
 const read = (key, storage = storageOf()) => {
-  try { return storage?.getItem(key) === '1'; } catch (_) { return false; }
+  try { return storage?.getItem(key) === '1'; } catch { return false; }
 };
 const write = (key, value, storage = storageOf()) => {
-  try { if (value) storage?.setItem(key, '1'); else storage?.removeItem(key); } catch (_) { /* blocked storage */ }
+  try { if (value) storage?.setItem(key, '1'); else storage?.removeItem(key); } catch { /* blocked storage */ }
 };
 
 /** The first-start check is done: the tour is due. */
 export const markTourPending = (storage) => write(PENDING_KEY, true, storage);
 /** Whether the tour opens by itself now. */
-export const tourDue = (storage) => read(PENDING_KEY, storage) && !read(OFF_KEY, storage);
+export const tourDue = (storage, session = sessionOf()) => read(PENDING_KEY, storage) && !read(OFF_KEY, storage) && !read(SKIPPED_KEY, session);
+/** "Skip": closed for this run of the app, back at the next start. */
+export const tourSkipped = (session = sessionOf()) => write(SKIPPED_KEY, true, session);
 /** Finished (the last step) or "Don't show again": it does not open by itself again. */
 export function tourDone({ never = false } = {}, storage) {
   write(PENDING_KEY, false, storage);

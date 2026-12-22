@@ -10,7 +10,7 @@ const { macWords } = require('./this-computer');
 const MAC_TEXTS = require('./locales-mac.json'); // texts that differ on a Mac by more than the word "PC"
 
 // by total number of speakers, largest first: the order and its source are in frontend/src/i18n/locales.js
-const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
+const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'pt', 'de', 'ja', 'tr', 'fa', 'it'];
 // languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
 const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';
@@ -73,11 +73,16 @@ function setLanguage(code) {
  * dir: the user-data folder; systemLocale: app.getLocale().
  */
 function init(dir, systemLocale) {
-  let saved = null;
+  return setLanguage(savedChoice(dir) || supported(systemLocale) || 'en');
+}
+
+/** The language saved in userData/language.json, or null. The page (frontend/src/i18n) keeps the user's choice in its
+ * local storage; when that storage is empty (a new page origin, cleared site data) the preload puts this one back, so
+ * a choice once made is never replaced by the language of Windows. */
+function savedChoice(dir) {
   try {
-    saved = JSON.parse(fs.readFileSync(path.join(dir, 'language.json'), 'utf8')).language;
-  } catch { /* not chosen yet */ }
-  return setLanguage(supported(saved) || supported(systemLocale) || 'en');
+    return supported(JSON.parse(fs.readFileSync(path.join(dir, 'language.json'), 'utf8')).language);
+  } catch { return null; /* not chosen yet */ }
 }
 
 /** Remembers the user's choice, so the desktop app starts in it before the page is loaded. */
@@ -118,4 +123,4 @@ function tIn(code, text, values) {
   return format(textIn(supported(code) || 'en', text), values);
 }
 
-module.exports = { t, tIn, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };
+module.exports = { t, tIn, format, init, save, savedChoice, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };

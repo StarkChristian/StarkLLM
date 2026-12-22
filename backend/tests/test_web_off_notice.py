@@ -117,7 +117,8 @@ def test_no_notice_when_web_search_is_off_or_connected(env):
 
 def test_the_notice_is_stripped_from_history_and_has_all_ten_languages():
     from app.services import replaced_notice
-    assert set(web_off_notice.TEXTS) == {"en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa"}
+    assert set(web_off_notice.TEXTS) == {"en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa"}
+    assert web_off_notice.notice("confidential", "pt").startswith("A pesquisa na web fica desativada no modo Confidencial")
     for code in web_off_notice.TEXTS:
         for level in ("offline", "confidential"):
             n = web_off_notice.notice(level, code)
