@@ -3116,5 +3116,7 @@
   "Yes, still true": "Да, еще верно",
   "You can keep at most {count} facts for all your workspaces. Move one back to this workspace first.": "Для всех рабочих областей можно хранить не больше {count} записей. Сначала верните одну в эту рабочую область.",
   "letters, typeface, easy to read, dyslexia, serif": "буквы, шрифт, легко читать, дислексия, засечки",
-  "{count} more are waiting in the memory panel.": "Еще {count} ждут в панели памяти."
+  "{count} more are waiting in the memory panel.": "Еще {count} ждут в панели памяти.",
+  "E-mail": "Эл. почта",
+  "Attachment of {name}": "Вложение из {name}"
 }
