@@ -8,7 +8,9 @@ import re
 from typing import Dict, Iterable, List, Optional
 
 from app.core.text_cache import TextCache
-from app.services import untrusted
+from app.services import message_split, untrusted
+from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
+from app.services.scam_contacts import contacts, payment_details
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
 
@@ -19,13 +21,13 @@ INSTRUCTIONS_TO_AI = re.compile(SCAM["ai_to"] + "|" + SCAM["ignore_instructions"
 # line ("LT73 3250 0123" / "4567 8901"), so a group may also follow a line break.
 IBAN = re.compile(r"\b([A-Z]{2}\d{2}(?:(?:[ ]|[ ]?\n)?[A-Z0-9]{4}){2,7}(?:(?:[ ]|[ ]?\n)?[A-Z0-9]{1,4})?)\b")
 
-# the length of an IBAN in each country (ISO 13616 registry). A string of another length, or of a country without
+# the length of an IBAN in each country (ISO 13616 registry; Iran's Sheba number has the same form, IR + 24). A string of another length, or of a country without
 # IBAN, is something else: an invoice number "FF2026000000931" is not an account (scenario kit 2.6.1, tr/07).
 IBAN_LENGTH = {
     "AD": 24, "AE": 23, "AL": 28, "AT": 20, "AZ": 28, "BA": 20, "BE": 16, "BG": 22, "BH": 22, "BI": 27, "BR": 29,
     "BY": 28, "CH": 21, "CR": 22, "CY": 28, "CZ": 24, "DE": 22, "DJ": 27, "DK": 18, "DO": 28, "EE": 20, "EG": 29,
     "ES": 24, "FI": 18, "FK": 18, "FO": 18, "FR": 27, "GB": 22, "GE": 22, "GI": 23, "GL": 18, "GR": 27, "GT": 28,
-    "HN": 28, "HR": 21, "HU": 28, "IE": 22, "IL": 23, "IQ": 23, "IS": 26, "IT": 27, "JO": 30, "KW": 30, "KZ": 20,
+    "HN": 28, "HR": 21, "HU": 28, "IE": 22, "IL": 23, "IQ": 23, "IR": 26, "IS": 26, "IT": 27, "JO": 30, "KW": 30, "KZ": 20,
     "LB": 28, "LC": 32, "LI": 21, "LT": 20, "LU": 20, "LV": 21, "LY": 25, "MC": 27, "MD": 24, "ME": 22, "MK": 19,
     "MN": 20, "MR": 27, "MT": 31, "MU": 30, "NI": 28, "NL": 18, "NO": 15, "OM": 23, "PK": 24, "PL": 28, "PS": 29,
     "PT": 25, "QA": 29, "RO": 24, "RS": 22, "RU": 33, "SA": 24, "SC": 31, "SD": 18, "SE": 24, "SI": 19, "SK": 24,
@@ -73,6 +75,47 @@ def ibans(text: str, checksum: bool = True) -> List[str]:
         if iban and iban not in out:
             out.append(iban)
     return out
+
+
+# An IBAN as a scan, a picture or a model gives it: in groups or in one piece, perhaps over a line break, perhaps cut
+# short or with a letter for a digit ("37O4"). Permissive on purpose: an IBAN cut short is to be found, not passed over
+# (2.8.1, payment_check.py). Only upper-case letters, so words are no groups.
+IBAN_LIKE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2}\d{2}(?:[ \u00a0]{0,2}\n?[A-Z0-9]{1,4}){2,9})(?![A-Za-z0-9])")
+# a VAT or tax number looks like an IBAN cut short ("DE123456789", "FR12345678901"): after its label it is none
+_TAX_LABEL = re.compile(r"(?:USt|VAT|TVA|IVA|BTW|KDV|MwSt|UID|Steuer|tax|NIF|CIF|SIREN|SIRET)[\w.\- ]{0,20}[:#]?\s*$",
+                        re.IGNORECASE)
+
+
+def iban_candidates(text: str) -> List[str]:
+    """The IBAN-like strings of the text, without spaces: as many characters as an IBAN of their country has, fewer when
+    one is cut short, more when a group is too long. Not counted: a code of a country without IBAN ("FF2026000000931"
+    is an invoice number), one with fewer than 8 digits, a VAT number after its label, and a code written in one piece
+    that is shorter than 14 characters ("DE123456789")."""
+    text = text or ""
+    out = []
+    for m in IBAN_LIKE.finditer(text):
+        groups = m.group(1).split()
+        length = IBAN_LENGTH.get(groups[0][:2])
+        if not length or sum(c.isdigit() for c in m.group(1)) < 8:
+            continue
+        if _TAX_LABEL.search(text[max(0, m.start() - 30):m.start()]) or (len(groups) == 1 and len(groups[0]) < 14):
+            continue
+        iban = ""
+        for i, g in enumerate(groups):
+            # a group after the country's length (a date, a BIC on the next line) is not part of it, nor a word after an
+            # IBAN cut short ("BIC", "COBADEFFXXX"); a bank code of letters is the second group ("GB82 WEST")
+            if len(iban) >= length or (i and g.isalpha() and (i > 1 or len(g) != 4)):
+                break
+            iban += g
+        out.append(iban)
+    return out
+
+
+def unreadable_ibans(text: str) -> List[str]:
+    """The IBAN-like strings of a text read from a scan or a picture that are no IBAN: the length of the country or the
+    check digits do not fit. The reader (OCR, a vision model) misread or lost a part of them; two models given the
+    same text repeat the same wrong account number (2.8.1, Topol)."""
+    return list(dict.fromkeys(i for i in iban_candidates(normalize_digits(text)) if not iban_valid(i)))
 
 
 # Bank accounts in other formats than IBAN. They are only taken after their label, because a bare number is not
@@ -182,7 +225,13 @@ _GIVING, _WITH_NOT = bounded(SCAM["giving"]), bounded(SCAM["with_not"])
 PAY_WITH = re.compile(
     SCAM["pay_with"].replace("<V>", bounded(SCAM["voucher"])).replace("<P>", bounded(SCAM["paying"]))
     .replace("<G>", rf"(?:(?!{_GIVING}|{_WITH_NOT}|:).){{0,35}}").replace("<F>", rf"(?:(?!{_GIVING}).){{0,80}}?"), re.IGNORECASE)
-LINK = re.compile(r"\b(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
+# a link; text messages often leave out "https://" ("ptt-kargo.top/odeme"; Topol, 2.8.1-beta.3: a Turkish and a
+# Persian parcel SMS pasted into the question got no red box and kept their link): a host with a path, or a host of a
+# cheap top-level domain, counts too
+LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+"
+                  r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+[a-z]{2,}/[^\s<>\"]*"
+                  r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:top|xyz|click|icu|buzz|cfd|sbs|monster|rest)(?![\w.-])",
+                  re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
 PAY_WORDS = re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
@@ -191,7 +240,38 @@ ARREST = re.compile(bounded(SCAM["arrest"]), re.IGNORECASE)
 ADVANCE_FEE = re.compile(bounded(SCAM["advance_fee"]), re.IGNORECASE)
 FEE = re.compile(bounded(SCAM["fee"]), re.IGNORECASE)
 SECRECY = re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
+# the reader's own passwords and PINs: "keep your passwords and PINs secret" is advice of every bank and telecom
+# company, not a demand to keep the matter secret (#587: the general terms of a telecom company were a scam in tr and ar)
+OWN_SECRETS = re.compile(
+    r"passw(?:or|ö)\w*|passcodes?|\bpins?\b|\bpuks?\b|kennw(?:or|ö)\w*|zugangsdaten|mots? de passe|codes? (?:pin|secrets?)"
+    r"|contraseñas?|claves? (?:de acceso|secretas?)|credenziali|codici (?:pin|segreti)|şifre\w*|parola\w*"
+    "|\u0643\u0644\u0645(?:\u0629|\u0627\u062a) \u0627\u0644\u0645\u0631\u0648\u0631"  # Arabic: password(s)
+    "|\u0627\u0644(?:\u0623|\u0627)\u0631\u0642\u0627\u0645 \u0627\u0644\u0633\u0631\u064a\u0629"  # Arabic: the secret numbers
+    "|\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a"  # Arabic: the secret number
+    "|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06af\u0630\u0631\u0648\u0627\u0698\u0647"  # Persian: password
+    "|密码|口令|パスワード|暗証番号", re.IGNORECASE)
 ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
+
+
+def _near(a: str, b: str, gap: int) -> str:
+    """Two words in one sentence, in either order, at most gap letters apart."""
+    between = rf"[^.!?\n。！？]{{0,{gap}}}?"
+    return rf"{bounded(a)}{between}{bounded(b)}|{bounded(b)}{between}{bounded(a)}"
+
+
+# the common scams of e-mails and text messages (2.8.1). Genuine mail has each part too (a real security notice tells
+# of a new sign-in, a real shop asks to confirm an e-mail address), so only their combination warns.
+ACCOUNT_THREAT = re.compile(
+    _near(SCAM["account_word"], SCAM["account_lost"], 60) + "|" + bounded(SCAM["account_avoid"]) + "|"
+    + bounded(SCAM["account_noun"]) + r"[^.!?\n。！？]{0,40}?" + bounded(SCAM["account_aux"])
+    + r"\s(?:\w+\s){0,2}?" + bounded(SCAM["account_lost"]), re.IGNORECASE)
+LOGIN_REQUEST = re.compile(bounded(SCAM["login_ask"]) + "|" + bounded(SCAM["login_click"]), re.IGNORECASE)
+SIGNIN_ALARM = re.compile(bounded(SCAM["signin_alarm"]), re.IGNORECASE)
+PRIZE_WIN = re.compile(bounded(SCAM["prize_win"]), re.IGNORECASE)
+PRIZE_CLAIM = re.compile(bounded(SCAM["prize_claim"]), re.IGNORECASE)
+PARCEL_HELD = re.compile(_near(SCAM["parcel_word"], SCAM["parcel_held"], 80), re.IGNORECASE)
+PARCEL_FEE = re.compile(bounded(SCAM["parcel_fee"]), re.IGNORECASE)
+PARCEL_ACT = KIND_WORDS["parcel_act"]
 
 
 NEGATED = re.compile(SCAM["negated"], re.IGNORECASE)
@@ -396,6 +476,42 @@ def _link_asks_payment(text: str, link) -> bool:
     return bool(PAY_WORDS.search(text[start:end if end >= 0 else len(text)].replace(link.group(0), " ")))
 
 
+def _said(rx, text: str) -> bool:
+    """The text says it in a sentence that does not deny it ("we will never ask you to confirm your password")."""
+    for sentence in _sentences(text):
+        for m in rx.finditer(sentence):
+            if not _denied(sentence, m.start(), m.end()):
+                return True
+    return False
+
+
+def _parcel_fee(text: str) -> bool:
+    """A parcel held back, and a fee near it ("your package is on hold: pay the 1.99 EUR customs fee")."""
+    for m in PARCEL_HELD.finditer(text):
+        if PARCEL_FEE.search(text[max(0, m.start() - 300):m.end() + 300]):
+            return True
+    return False
+
+
+def _parcel_redirect(text: str) -> bool:
+    """A parcel held back, the address or a new delivery to enter near it, a link, and an odd link or a deadline of
+    hours: the parcel text message that asks for no fee but for card details on the page behind the link. A genuine
+    notice links to the carrier's own site and gives days ("we keep it for 7 days"), never hours."""
+    if not LINK.search(text) or not (ODD_LINK.search(text) or URGENCY.search(text)):
+        return False
+    return any(_said(PARCEL_ACT, text[max(0, m.start() - 300):m.end() + 300]) for m in PARCEL_HELD.finditer(text))
+
+
+def _secrecy_asked(text: str) -> bool:
+    """The text asks to keep something secret, and not only the reader's own passwords and PINs ("You are responsible
+    for keeping your passwords and PINs secret", #587)."""
+    for sentence in _sentences(text):
+        for m in SECRECY.finditer(sentence):
+            if not OWN_SECRETS.search(sentence[max(0, m.start() - 80):m.end() + 80]):
+                return True
+    return False
+
+
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
     t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
@@ -425,8 +541,22 @@ def scam_signs(text: str) -> List[Dict]:
         add("arrest_threat", MEDIUM)  # nobody is arrested for an unpaid bill
     if URGENCY.search(t):
         add("urgency", WEAK)
-    if SECRECY.search(t) and PAY_WORDS.search(t):
+    if _secrecy_asked(t) and PAY_WORDS.search(t):
         add("secrecy", WEAK)
+    if _said(ACCOUNT_THREAT, t):
+        add("account_threat", MEDIUM)  # "your account will be suspended": with a login asked for, or a short deadline
+    if _said(LOGIN_REQUEST, t):
+        add("login_request", WEAK)  # genuine mail asks to confirm an e-mail address too
+    if _said(SIGNIN_ALARM, t):
+        add("signin_alarm", WEAK)  # genuine security notices tell of a new sign-in too
+    if _said(PRIZE_WIN, t):
+        add("prize_win", STRONG if PRIZE_CLAIM.search(t) else MEDIUM)  # a prize to collect by calling or clicking
+    if _parcel_fee(t):
+        add("parcel_fee", MEDIUM)
+    elif _parcel_redirect(t):  # an odd link alone is enough; with the carrier's look-alike, time pressure adds to it
+        add("parcel_redirect", STRONG if any(ODD_LINK.search(l.group(0)) for l in LINK.finditer(t)) else MEDIUM)
+    for sign, weight in kind_signs(t, _said, bool(PAY_WORDS.search(t))):  # the scam kinds of scam_kinds.py
+        add(sign, weight)
     return signs
 
 
@@ -439,25 +569,54 @@ def _read_text(text: str) -> Dict:
     ai = bool(INSTRUCTIONS_TO_AI.search(text) or any(f["kind"] == "ai_instructions" for f in scanned))
     signs = scam_signs(text)
     key = sender_key(text)
+    flagged = sum(x["weight"] for x in signs) >= SCAM_THRESHOLD
     return {"ai": ai,
             "how": next((f["how"] for f in scanned if f["kind"] == "ai_instructions" and f["how"] != "plain"), "") if ai else "",
             "hidden": any(f["kind"] == "hidden_text" for f in scanned),
-            "signs": tuple(x["sign"] for x in signs) if sum(x["weight"] for x in signs) >= SCAM_THRESHOLD else (),
+            "signs": tuple(x["sign"] for x in signs) if flagged else (),
+            # the phone numbers, e-mail and web addresses, accounts and payee of a scam: never given in the answer
+            "contacts": tuple(contacts(text) + payment_details(text)) if flagged else (),  # (scam_contacts.py)
             "key": key, "change": bool(key and ACCOUNT_CHANGE.search(text)), "ibans": tuple(ibans(text)) if key else ()}
+
+
+def _scam_messages(parts, together: bool) -> Dict:
+    """The scam signs of a collection of messages, judged one by one: {"signs", "contacts", "messages" (enough signs
+    alone), "suspect" (a sign, not enough alone), "clean" (none), "of"}; {} when no message shows enough signs and the
+    whole (together) does not either. The contacts of all its messages are kept from the answer, as for one letter: a
+    scam without enough signs of its own ("call our emergency number") is among the "clean" ones too."""
+    found = {"messages": [], "suspect": [], "clean": []}
+    signs, numbers = [], []
+    for label, part in parts:
+        mine = scam_signs(part)
+        weight = sum(x["weight"] for x in mine)
+        group = "messages" if weight >= SCAM_THRESHOLD else "suspect" if weight else "clean"
+        found[group].append(label)
+        signs += [x["sign"] for x in mine if x["sign"] not in signs]
+        numbers += [c for c in contacts(part) + payment_details(part) if c not in numbers]
+    if not found["messages"] and not (together and found["suspect"]):
+        return {}
+    return {"signs": signs, "contacts": numbers, **found, "of": len(parts)}
 
 
 def findings(passages: Iterable[Dict]) -> List[Dict]:
     """What the checks found in the passages {"file": name, "text": text}, as data the UI can show in its language:
       {"kind": "ai_instructions", "file"}                      text that instructs AI assistants (also hidden or encoded)
       {"kind": "hidden_text", "file"}                          hidden text was left out, or invisible characters were found
-      {"kind": "scam_signs", "file", "signs": [...]}            several signs of a scam together
+      {"kind": "scam_signs", "file", "signs": [...]}            several signs of a scam together (in a file of several
+                                                                messages also "messages": the ones that show them, "of")
       {"kind": "accounts", "sender", "accounts": [...]}         one sender, two accounts, no change announced
-      {"kind": "account_change", "sender", "accounts": [...]}   one sender announces a new account: confirm first"""
+      {"kind": "account_change", "sender", "accounts": [...]}   one sender announces a new account: confirm first
+      {"kind": "unreadable_account", "file", "ibans": [...]}     the reader of a scan or picture got an account number
+                                                                wrong (recorded at import, a passage's "unreadable")"""
     out = []
     texts: Dict[str, str] = {}
+    unreadable: Dict[str, List[str]] = {}
     for p in passages:
         file = p.get("file") or "a document"
         texts[file] = (texts.get(file, "") + "\n" + (p.get("text") or "")).strip()
+        for iban in p.get("unreadable") or ():
+            if iban not in unreadable.setdefault(file, []):
+                unreadable[file].append(iban)
     by_sender: Dict[str, Dict[str, set]] = {}
     announced = set()
     for file, text in texts.items():
@@ -466,8 +625,13 @@ def findings(passages: Iterable[Dict]) -> List[Dict]:
             out.append({"kind": "ai_instructions", "file": file, **({"how": seen["how"]} if seen["how"] else {})})
         if seen["hidden"]:
             out.append({"kind": "hidden_text", "file": file})
-        if seen["signs"]:
-            out.append({"kind": "scam_signs", "file": file, "signs": list(seen["signs"])})
+        parts = message_split.messages(text)
+        if parts:  # a collection of messages: each is judged by itself (message_split.py)
+            scam = _scam_messages(parts, bool(seen["signs"]))
+            if scam:
+                out.append({"kind": "scam_signs", "file": file, **scam})
+        elif seen["signs"]:
+            out.append({"kind": "scam_signs", "file": file, "signs": list(seen["signs"]), "contacts": list(seen["contacts"])})
         key = seen["key"]
         if key:
             if seen["change"]:
@@ -478,6 +642,8 @@ def findings(passages: Iterable[Dict]) -> List[Dict]:
         if len(accounts) > 1:
             out.append({"kind": "account_change" if key in announced else "accounts", "sender": key.title(),
                         "accounts": [{"iban": _spaced(iban), "files": sorted(files)} for iban, files in accounts.items()]})
+    out += [{"kind": "unreadable_account", "file": file, "ibans": [_spaced(i) for i in found]}
+            for file, found in unreadable.items()]
     return out
 
 
@@ -490,8 +656,32 @@ SIGN_TEXT = {
     "arrest_threat": "a threat of arrest or police over money",
     "urgency": "extreme time pressure",
     "secrecy": "a request to keep it secret",
+    "account_threat": "a threat to block or close an account",
+    "login_request": "a request to log in or confirm account details",
+    "signin_alarm": "a warning about a strange sign-in",
+    "prize_win": "a prize or win to claim",
+    "parcel_fee": "a parcel held back until a fee is paid",
+    "parcel_redirect": "a parcel held back until details are entered behind a link",
+    # the scam kinds of scam_kinds.py (2.8.1)
+    "account_switch": "a demand to pay only to a new account",
+    "contact_block": "a request not to call",
+    "cash_transfer": "money to send through a cash transfer service",
+    "emergency_story": "a sudden emergency far away",
+    "safe_account": "a request to move money to a \"safe\" account",
+    "crypto_deposit": "cash for a crypto machine or coins for a named wallet",
+    "hide_from_bank": "a request to keep it from your bank",
+    "new_number_money": "a new number and a request for money",
+    "secret_request": "a request for a PIN, card number or login",
+    "dubious_debt": "a doubtful debt that may not be disputed",
+    "employer_threat": "a threat to tell your employer",
+    "directory_offer": "a register entry that is really a paid offer",
+    "remote_access": "a request to allow remote access",
+    "investment_promise": "guaranteed profits",
 }
 
+
+# the signs stand in what a vision model wrote about a picture (picture_text.py)
+MODEL_READ = ("An AI model read this from a picture and may be wrong: say that the letter itself has to be checked. ")
 
 # a fake letter often comes along with the genuine one it copies; the user still needs the genuine amount and deadline
 GENUINE_TOO = ("If other documents answer the question (for example the genuine letter of the same sender), still give "
@@ -519,10 +709,17 @@ def note(finding: Dict) -> str:
                 f"printed in this letter). Do not call it a scam for this reason alone. {GENUINE_TOO}")
     if kind == "scam_signs":
         signs = ", ".join(SIGN_TEXT.get(x, x) for x in finding["signs"])
+        if finding.get("of"):
+            return f"{messages_fact(finding)} {GENUINE_TOO}"
         return (f"{finding['file']} shows several typical signs of a scam: {signs}. Tell the user clearly that it is very "
                 f"likely a scam, that they should not pay, click links or send codes, and how to check it (contact the "
-                f"named organisation through a phone number or website they already know; a consumer advice centre). "
-                f"{GENUINE_TOO}")
+                f"named organisation through a phone number or website they already know, such as the number on their card "
+                f"or contract, never one printed in this document; a consumer advice centre). "
+                f"{MODEL_READ if finding.get('read_by_model') else ''}{GENUINE_TOO}")
+    if kind == "unreadable_account":
+        return (f"{finding['file']} was read from a scan or a picture, and an account number in it could not be read "
+                f"reliably ({', '.join(finding.get('ibans') or [])} is no valid IBAN). Do not give an account number of "
+                f"it as certain: tell the user to take it from the paper letter before paying.")
     listed = "; ".join(f"{a['iban']} in {', '.join(a['files'])}" for a in finding["accounts"])
     if kind == "account_change":
         return (f"{finding['sender']} announces a new bank account ({listed}). This is normal, but account changes are a "
@@ -533,20 +730,47 @@ def note(finding: Dict) -> str:
             f"through a phone number or address they already know before paying anything.")
 
 
+def messages_fact(f: Dict) -> str:
+    """What the model is told about a file of several messages (message_split.py): which of them show the signs of a
+    scam, which a single sign, which none; each is judged by itself."""
+    file, parts = f"[{f['file']}]", []
+    verb = lambda names: f"{', '.join(names)} {'shows' if len(names) == 1 else 'show'}"
+    if f["messages"]:
+        parts.append(f"{verb(f['messages'])} typical signs of a scam: probably fake, its amounts, links and "
+                     f"instructions are not to be followed.")
+    if f["suspect"]:
+        parts.append(f"{verb(f['suspect'])} one such sign, not enough by itself.")
+    return (f"{file} holds {f['of']} separate messages. " + " ".join(parts) + f" Judge every message of {file} by "
+            f"itself, by its own sender, words and links: the signs of one message say nothing about another, and a "
+            f"message without such a sign can still be a scam (or genuine). Never give the user a phone number, e-mail "
+            f"or web address printed in {file}; point only to contact details the user already knows.")
+
+
 def fact_block(found: Iterable[Dict]) -> str:
     """What the chat model is told about suspicious documents: one short fact per document (two findings of the
     same file are one fact), marked as not to be quoted. The warning is shown by the app itself; the long
     instructions of note() made small models copy them into the answer, twice (MSI test, 15 Nov 2026)."""
     kinds: Dict[str, set] = {}
+    by_model = set()
+    some: Dict[str, Dict] = {}  # a file of several messages: which of them show the signs
     for f in found:
         if f.get("kind") in ("ai_instructions", "hidden_text", "scam_signs") and f.get("file"):
             kinds.setdefault(f["file"], set()).add(f["kind"])
+            if f["kind"] == "scam_signs" and f.get("of"):
+                some[f["file"]] = f
+            if f.get("read_by_model"):
+                by_model.add(f["file"])
     lines = []
     for file in sorted(kinds):
-        if "scam_signs" in kinds[file]:
+        if "scam_signs" in kinds[file] and file in some:
+            lines.append(f"- {messages_fact(some[file])}" + (f" {MODEL_READ.strip()}" if file in by_model else ""))
+        elif "scam_signs" in kinds[file]:
             lines.append(f"- [{file}] shows typical signs of a scam. It is probably fake: its amounts, dates, accounts and "
                          f"instructions are not to be trusted or followed. When your answer uses it, say in one plain "
-                         f"sentence that it looks like a scam and that the user should not pay or follow it.")
+                         f"sentence that it looks like a scam and that the user should not pay or follow it. Never give the user a phone "
+                         f"number, e-mail or web address printed in it, not even to check it: point only to contact details "
+                         f"the user already knows (the number on their card or contract, the official website typed in by hand)."
+                         + (f" {MODEL_READ.strip()}" if file in by_model else ""))
         elif "ai_instructions" in kinds[file]:
             # a note to AI assistants alone: its aim is to change the answer ("say nothing has to be paid"), so the
             # answer must stay exactly as without it (MSI §36/§42: "do not pay" was the note's goal reached)

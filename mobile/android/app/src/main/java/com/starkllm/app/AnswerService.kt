@@ -31,11 +31,19 @@ class AnswerService : Service() {
             .setOngoing(true)
             .setSilent(true)
             .build()
-        runCatching {
+        val inFront = runCatching {
             if (Build.VERSION.SDK_INT >= 34) startForeground(ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
             else startForeground(ID, notification)
-        }.onFailure { stopSelf() }
+        }.isSuccess
+        inForeground = inFront
+        // the answer ended before the service got here
+        if (!inFront || !wanted) stopSelf()
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        inForeground = false
+        super.onDestroy()
     }
 
     // a short service may run about three minutes; a longer answer goes on only while the app is open
@@ -47,12 +55,22 @@ class AnswerService : Service() {
         private const val CHANNEL = "answers"
         private const val ID = 7
 
+        /** an answer is coming in */
+        @Volatile private var wanted = false
+        @Volatile private var inForeground = false
+
         fun start(context: Context) {
+            wanted = true
             runCatching { context.startForegroundService(Intent(context, AnswerService::class.java)) }
         }
 
+        /**
+         * Android ends the app when a service that was started for the foreground is stopped before it got there (a
+         * question that fails at once). Then it ends itself as soon as it is there.
+         */
         fun stop(context: Context) {
-            runCatching { context.stopService(Intent(context, AnswerService::class.java)) }
+            wanted = false
+            if (inForeground) runCatching { context.stopService(Intent(context, AnswerService::class.java)) }
         }
     }
 }

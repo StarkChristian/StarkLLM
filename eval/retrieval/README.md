@@ -163,3 +163,48 @@ All 12 answers are in the language of the question (two were in English in §49)
 in §49. Two of the partial answers are the "what do I pay in December" lists: the payment overview is in the prompt (the
 translated question is recognised as a payment question), but the 7B model lists only some of its letters when it
 answers in Arabic or Chinese. That is the overview's wording and the model, not the search.
+
+# Same language, ten languages (StarkLLM 2.8.1, `same_lang.py`)
+
+Does every piece an answer needs reach the prompt? The model-compare pack (contract, law summary, letter, five SMS)
+in all ten app languages, k=24 pieces as a local model gets them, through `retrieval_plan.retrieve`. Material and how
+to run it: the docstring of `same_lang.py`. For fa, de and en the needed pieces are the MSI key of 12 Dec 2026
+(2.8.1-beta.1, qwen3:8b); this eval reproduces the app's piece lists there: 239 of the 240 pieces sent for the 30
+questions are the same as in the MSI log.
+
+Cells: questions with every needed piece in the prompt, after the neighbouring pieces chat.py adds (as the answer
+gets them). "before": main at #512; "after": this branch. Chunks: nomic-embed-text for every model (as the MSI);
+cross-language translations: qwen2.5:3b (qwen3:8b does not fit the server's 3 GB test container), cached, the same
+text before and after.
+
+| model | | en | zh | es | ar | fr | de | ja | tr | fa | it | all | cross |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| nomic-embed-text (default) | before | 8/10 | 9/9 | 5/9 | 3/9 | 5/9 | 4/10 | 9/9 | 3/9 | 8/10 | 6/9 | 60/93 | 4/10 |
+| | after | 10/10 | 9/9 | 6/9 | 6/9 | 5/9 | 7/10 | 9/9 | 6/9 | 9/10 | 7/9 | 74/93 | 10/10 |
+| bge-m3 | before | 8/10 | 9/9 | 6/9 | 5/9 | 7/9 | 5/10 | 9/9 | 5/9 | 8/10 | 7/9 | 69/93 | 8/10 |
+| | after | 9/10 | 9/9 | 6/9 | 7/9 | 7/9 | 7/10 | 9/9 | 6/9 | 9/10 | 8/9 | 77/93 | 10/10 |
+| qwen3-embedding:0.6b | before | 7/10 | 9/9 | 5/9 | 6/9 | 7/9 | 6/10 | 9/9 | 5/9 | 8/10 | 6/9 | 68/93 | 8/10 |
+| | after | 9/10 | 9/9 | 6/9 | 8/9 | 8/9 | 8/10 | 9/9 | 5/9 | 9/10 | 8/9 | 79/93 | 9/10 |
+
+No language and no cross-language case is lower after, with any of the three models.
+
+What made the difference:
+
+- Keyword search (`keyword_search.py`): the stop words of every language, folded like the text (Persian and Arabic
+  ones were never removed, accented ones never matched), BM25 with numbers left out of a piece's length (a piece of
+  SMS with dates and amounts counted as twice as long), word endings (Turkish "mesaja" finds "mesaj"). Persian P9:
+  SMS 4 and 5 from rank 29 to 9.
+- Neighbouring pieces (`neighbours.py`): ids of text and Markdown pieces have no page and never matched, so #512 (the
+  small document completed first) did nothing for them; the MSI pack is Markdown.
+- Documents of the question (`focus_documents.py`): documents with little weight among the k places keep their two
+  best pieces, the rest of their places go to the documents the question is about.
+- Compression after the choice (`retrieval_plan.py`): a sentence is removed from a piece only when a piece that is
+  sent holds it (German annex piece: 697 > 607 characters before, 697 > 681 now); lines without letters or digits
+  (table rules) are never removed.
+- Query bridge: a Latin question about Latin documents in another language (Turkish about Spanish) is translated
+  too when its language is sure.
+
+Still missed with nomic-embed-text: de P4 (the annex "Anlage B", rank 29), de P5, de P10 (a law-summary piece, rank
+31-32), fa P4 (piece 18, rank 33), and in es, fr, ar, tr, it mostly contract questions (P1, P2, P4, P10: needed pieces
+at rank 24-48; two Turkish ones not among the 48 candidates at all). They need a better ranking of the pieces themselves (an embedding model or the reranker), not
+another share of the 24 places.

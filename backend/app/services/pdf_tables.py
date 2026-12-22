@@ -19,7 +19,7 @@ import bisect
 import logging
 from typing import Dict, List
 
-from app.services import pdf_reader, untrusted
+from app.services import pdf_reader, readable_text, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def _slot(lines: List[float], value: float, descending: bool = False) -> int:
 def _cell_text(parts: List[List[Dict]]) -> str:
     out = []
     for chars in parts:
-        text = "".join(ch["c"] for ch in chars)
+        text = readable_text.cleaned("".join(ch["c"] for ch in chars))   # no control signs, as in the text of the page
         if untrusted._RTL_LETTER.search(text):
             text = untrusted.rtl_line([{"chars": chars}])
         text = " ".join(text.split())

@@ -7,6 +7,7 @@ as text, never as raw Markdown symbols where they can be avoided.
 """
 import io
 import re
+import unicodedata
 from typing import Dict, List, Optional
 
 from docx import Document
@@ -263,6 +264,95 @@ def _ai_footer(doc, text: str):
         r.font.color.rgb = RGBColor(0x77, 0x77, 0x77)
 
 
+# ── right to left (S06, MSI 2.7.1-t1: Persian and Arabic answers were left aligned, the full stop on the wrong side) ──
+def is_rtl(text: str) -> bool:
+    """Most words of the text are written from right to left (a Latin name in a Persian sentence does not turn it)."""
+    rtl = ltr = 0
+    for word in (text or "").split():
+        kinds = {unicodedata.bidirectional(c) for c in word}
+        if kinds & {"R", "AL"}:
+            rtl += 1
+        elif "L" in kinds:
+            ltr += 1
+    return rtl > ltr or (rtl == ltr and rtl > 0)
+
+
+# the places of these elements in w:pPr, w:rPr and w:tblPr are fixed: they go before these
+_AFTER_BIDI = ("w:adjustRightInd", "w:snapToGrid", "w:spacing", "w:ind", "w:contextualSpacing", "w:mirrorIndents",
+               "w:suppressOverlap", "w:jc", "w:textDirection", "w:textAlignment", "w:textboxTightWrap", "w:outlineLvl",
+               "w:divId", "w:cnfStyle", "w:rPr", "w:sectPr", "w:pPrChange")
+_AFTER_RTL = ("w:cs", "w:em", "w:lang", "w:eastAsianLayout", "w:specVanish", "w:oMath")
+_AFTER_SZCS = ("w:highlight", "w:u", "w:effect", "w:bdr", "w:shd", "w:fitText", "w:vertAlign") + ("w:rtl",) + _AFTER_RTL
+_AFTER_BCS = ("w:i", "w:iCs", "w:caps", "w:smallCaps", "w:strike", "w:dstrike", "w:outline", "w:shadow", "w:emboss", "w:imprint",
+              "w:noProof", "w:snapToGrid", "w:vanish", "w:webHidden", "w:color", "w:spacing", "w:w", "w:kern", "w:position",
+              "w:sz", "w:szCs") + _AFTER_SZCS
+_AFTER_VISUAL = ("w:tblStyleRowBandSize", "w:tblStyleColBandSize", "w:tblW", "w:jc", "w:tblCellSpacing", "w:tblInd", "w:tblBorders",
+                 "w:shd", "w:tblLayout", "w:tblCellMar", "w:tblLook")
+
+
+def _put(parent, tag: str, successors, **attrs):
+    el = parent.find(qn(tag))
+    if el is None:
+        el = OxmlElement(tag)
+        after = [c for c in parent if c.tag in {qn(t) for t in successors}]
+        if after:
+            after[0].addprevious(el)
+        else:
+            parent.append(el)
+    for k, v in attrs.items():
+        el.set(qn(f"w:{k}"), v)
+    return el
+
+
+def _run_rtl(r):
+    """A run of a right-to-left paragraph: its letters in the fonts, size and weight of complex scripts."""
+    rpr = r.get_or_add_rPr()
+    _put(rpr, "w:rtl", _AFTER_RTL)
+    if rpr.find(qn("w:b")) is not None:
+        _put(rpr, "w:bCs", _AFTER_BCS)
+    size = rpr.find(qn("w:sz"))
+    if size is not None:
+        _put(rpr, "w:szCs", _AFTER_SZCS, val=size.get(qn("w:val")))
+
+
+def _paragraph_direction(p, rtl: bool):
+    if not rtl:
+        return
+    _put(p._p.get_or_add_pPr(), "w:bidi", _AFTER_BIDI)
+    for r in p._p.iter(qn("w:r")):
+        fonts = r.find(qn("w:rPr") + "/" + qn("w:rFonts")) if r.find(qn("w:rPr")) is not None else None
+        text = "".join(t.text or "" for t in r.iter(qn("w:t")))
+        if fonts is not None and fonts.get(qn("w:ascii")) == "Consolas" and not is_rtl(text):
+            continue  # code stays as it is
+        if any(unicodedata.bidirectional(c) == "L" for c in text) and not any(unicodedata.bidirectional(c) in ("R", "AL") for c in text):
+            continue  # "120 EUR" keeps the order of its parts
+        _run_rtl(r)
+
+
+RTL_LANGUAGES = ("fa", "ar", "he", "ur")
+
+
+def _set_directions(doc, rtl_letter: bool = False):
+    """Every paragraph and table in the direction of most of its words; rtl_letter: a letter in a right-to-left language
+    stands at the right as a whole, also its lines in Latin letters (a street, a name)."""
+    for style in ("Normal",):
+        rpr = doc.styles[style].element.get_or_add_rPr()
+        rpr.get_or_add_rFonts().set(qn("w:cs"), "Arial")  # Arabic letters; the Latin font of the document has none
+    for p in doc.paragraphs:
+        _paragraph_direction(p, rtl_letter or is_rtl(p.text))
+    for table in doc.tables:
+        rtl = is_rtl(" ".join(c.text for row in table.rows for c in row.cells))
+        if rtl:
+            _put(table._tbl.tblPr, "w:bidiVisual", _AFTER_VISUAL)
+        for row in table.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    _paragraph_direction(p, rtl)
+    for section in doc.sections:
+        for p in section.footer.paragraphs:
+            _paragraph_direction(p, is_rtl(p.text))
+
+
 def _set_language(doc, lang: str):
     """The language of the text, for Word's spelling check ("de", "fr-FR")."""
     if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,4})?", lang or ""):
@@ -308,6 +398,7 @@ def chat_to_docx(title: str, messages: List[Dict], labels: Optional[Dict[str, st
                     if k:
                         p.add_run().add_break()
                     p.add_run(line)
+        _set_directions(doc, (lang or "")[:2] in RTL_LANGUAGES)
         buf = io.BytesIO()
         doc.save(buf)
         return buf.getvalue()
@@ -349,6 +440,7 @@ def chat_to_docx(title: str, messages: List[Dict], labels: Optional[Dict[str, st
         sep = doc.add_paragraph()
         sep.alignment = WD_ALIGN_PARAGRAPH.CENTER
         sep.add_run("· · ·").font.color.rgb = RGBColor(0xBB, 0xBB, 0xBB)
+    _set_directions(doc)
     buf = io.BytesIO()
     doc.save(buf)
     return buf.getvalue()

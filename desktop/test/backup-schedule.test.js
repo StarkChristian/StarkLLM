@@ -14,7 +14,7 @@ function tmp(prefix) {
 }
 
 // A stand-in for the engine's three backup endpoints.
-function fakeEngine({ createError, verifyError, blob = Buffer.from('SLLMBKP-fake-encrypted-bytes') } = {}) {
+function fakeEngine({ createError, verifyError, leftOut, blob = Buffer.from('SLLMBKP-fake-encrypted-bytes') } = {}) {
   const calls = [];
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const fetchImpl = async (url, opts = {}) => {
@@ -22,14 +22,14 @@ function fakeEngine({ createError, verifyError, blob = Buffer.from('SLLMBKP-fake
     assert.match(opts.headers.Authorization, /^Bearer /);
     if (url.endsWith('/create')) {
       assert.strictEqual(JSON.parse(opts.body).passphrase, PASS);
-      return createError ? json(createError.status, { detail: createError.detail }) : json(200, { id: 'a'.repeat(32), filename: 'x.starkbackup', report: { ok: true } });
+      return createError ? json(createError.status, { detail: createError.detail }) : json(200, { id: 'a'.repeat(32), filename: 'x.starkbackup', report: { ok: true, index_left_out: Boolean(typeof leftOut === 'function' ? leftOut() : leftOut) } });
     }
     if (url.includes('/download/')) return new Response(blob, { status: 200 });
     if (url.endsWith('/verify')) {
       assert.strictEqual(opts.body.get('passphrase'), PASS);
       const sent = Buffer.from(await opts.body.get('file').arrayBuffer());
       assert.ok(sent.equals(blob), 'the copy from the folder is what gets verified');
-      return verifyError ? json(400, { detail: verifyError }) : json(200, { ok: true, documents: 3, rows: 40, protected: true, size: blob.length });
+      return verifyError ? json(400, { detail: verifyError }) : json(200, { ok: true, documents: 3, rows: 40, protected: true, size: blob.length, index_left_out: Boolean(typeof leftOut === 'function' ? leftOut() : leftOut) });
     }
     throw new Error('unexpected ' + url);
   };
@@ -131,6 +131,79 @@ test('engine refusals give clear messages and a later retry, not a notification 
     assert.deepStrictEqual(fs.readdirSync(folder), []);
     assert.ok(s.nextDue() > clock.t);
     if (code === 'busy') assert.strictEqual(notes.length, 0);
+  }
+});
+
+test('a backup without the damaged search index is told', async () => {
+  const { s, folder, notes } = setup({ engine: fakeEngine({ leftOut: true }) });
+  s.configure({ folder, passphrase: PASS });
+  assert.strictEqual((await s.runNow()).ok, true);
+  assert.strictEqual(s.status().lastReport.index_left_out, true);
+  assert.match(JSON.stringify(notes), /made without it/);
+});
+
+// --- copies without the search index: the newest complete one is never removed for them ------------------------------
+
+const copy = (day, mark = '') => `starkllm-2026-10-${day}_10-00${mark}.starkbackup`;
+const put = (folder, names, bytes = 'SLLMBKP-old') => names.forEach((n) => fs.writeFileSync(path.join(folder, n), bytes));
+
+test('copies without the index: the newest complete one stays beyond the number, until there is a new complete one', async () => {
+  for (const keep of [1, 2, 3]) {
+    let leftOut = true;
+    const { s, folder, clock } = setup({ engine: fakeEngine({ leftOut: () => leftOut }) });
+    s.configure({ folder, passphrase: PASS, keep });
+    put(folder, [copy('01'), copy('08'), copy('15')]);             // made before the mark existed: complete
+    for (let i = 0; i < 6; i++) { clock.t += 7 * DAY; assert.strictEqual((await s.runNow()).ok, true); }
+    const files = fs.readdirSync(folder);
+    assert.deepStrictEqual(files.filter((n) => !n.includes('-no-index')), [copy('15')]);
+    assert.strictEqual(files.length, keep + 1);                    // the number itself still holds for the others
+    leftOut = false;
+    clock.t += 7 * DAY;
+    const r = await s.runNow();
+    assert.ok(!r.file.includes('-no-index'));
+    assert.strictEqual(fs.readdirSync(folder).length, keep);
+    assert.ok(!fs.existsSync(path.join(folder, copy('15'))));
+  }
+});
+
+test('a complete copy among the newest is enough: nothing is kept beyond the number', async () => {
+  const { s, folder } = setup({ engine: fakeEngine({ leftOut: true }) });
+  s.configure({ folder, passphrase: PASS, keep: 3 });
+  put(folder, [copy('01'), copy('08'), copy('15'), copy('22', '-no-index')]);
+  await s.runNow();
+  assert.deepStrictEqual(fs.readdirSync(folder).slice(0, 2), [copy('15'), copy('22', '-no-index')]);
+  assert.strictEqual(fs.readdirSync(folder).length, 3);
+});
+
+test('a copy that cannot be read does not count as complete and is kept, and so is the complete one behind it', async () => {
+  const { s, folder } = setup({ engine: fakeEngine({ leftOut: true }) });
+  s.configure({ folder, passphrase: PASS, keep: 1 });
+  put(folder, [copy('01'), copy('08')]);
+  put(folder, [copy('15')], '');                                   // empty
+  put(folder, [copy('22', '-no-index')]);
+  put(folder, [copy('29')]);                                       // cannot be opened
+  const open = (f, ...a) => (f.endsWith(copy('29')) ? Promise.reject(Object.assign(new Error('x'), { code: 'EIO' })) : fs.promises.open(f, ...a));
+  s.fs = Object.create(fs, { promises: { value: Object.create(fs.promises, { open: { value: open } }) } });
+  const r = await s.runNow();
+  assert.deepStrictEqual(fs.readdirSync(folder), [copy('08'), copy('15'), copy('29'), r.file]);
+});
+
+test('a complete copy that still waits for its test does not replace the tested one', async () => {
+  const { s, folder } = setup({ engine: fakeEngine({ leftOut: true }) });
+  s.configure({ folder, passphrase: PASS, keep: 1 });
+  put(folder, [copy('01'), copy('08'), copy('15')]);
+  s.record({ untested: { folder, file: copy('15') } });
+  const r = await s.runNow();
+  assert.deepStrictEqual(fs.readdirSync(folder), [copy('08'), copy('15'), r.file]);
+});
+
+test('a search index in use is a quiet retry, a damaged one is told with what to do', async () => {
+  for (const [code, told] of [['index_busy', 0], ['index_not_whole', 1]]) {
+    const { s, folder, notes } = setup({ engine: fakeEngine({ createError: { status: 409, detail: { code, message: 'x' } } }) });
+    s.configure({ folder, passphrase: PASS });
+    const r = await s.runNow();
+    assert.deepStrictEqual([r.code, notes.length], [code, told]);
+    assert.match(r.message, told ? /open it again/ : /tried again later/);
   }
 });
 
@@ -331,4 +404,74 @@ test('a copy with the wrong passphrase or that is no backup is still removed rig
     assert.strictEqual((await s.runNow()).code, 'copy-failed');
     assert.deepStrictEqual([fs.readdirSync(folder), notes.length], [[], 1]);
   }
+});
+
+// --- the notifications are in the language of the app --------------------------------------------------------------------
+
+test('every notification text of the automatic backup is translated in all languages, and is not the English one', async () => {
+  const i18n = require('../i18n');
+  const { MESSAGES } = require('../backup-schedule');
+  const english = {};
+  for (const k of Object.keys(MESSAGES)) english[k] = MESSAGES[k];
+  const titles = (code) => [i18n.tIn(code, 'StarkLLM backup'), i18n.tIn(code, 'StarkLLM backup failed')];
+  try {
+    for (const code of i18n.LANGUAGES.filter((c) => c !== 'en')) {
+      i18n.setLanguage(code);
+      for (const k of Object.keys(english)) assert.notStrictEqual(MESSAGES[k], english[k], `${code}: ${k} is English`);
+      assert.deepStrictEqual(titles(code).filter((x) => x.startsWith('StarkLLM backup')), [], `${code}: title is English`);
+      const { s, folder, notes } = setup({ engine: fakeEngine({ leftOut: true }) });
+      s.configure({ folder, passphrase: PASS });
+      await s.runNow();
+      assert.strictEqual(notes[0][1], MESSAGES.index_left_out);
+      assert.notStrictEqual(notes[0][0], 'StarkLLM backup', `${code}: notification title is English`);
+    }
+  } finally {
+    i18n.setLanguage('en');
+  }
+});
+
+// a backup made by hand (until 2.8.4 the page tried to write it and left a file of 0 bytes)
+function handEngine(answer) {
+  const calls = [];
+  return { calls, fetchImpl: async (url, opts = {}) => {
+    calls.push([opts.method || 'GET', url.replace(/^.*backup/, ''), opts.headers.Authorization]);
+    return opts.method === 'DELETE' ? new Response('{}', { status: 200 }) : answer();
+  } };
+}
+const ID = 'b'.repeat(32);
+
+test('a backup made by hand is written whole, and only then the engine forgets its copy', async () => {
+  const bytes = Buffer.concat([Buffer.from('SLLMBKP'), Buffer.alloc(300000, 7)]);
+  const engine = handEngine(() => new Response(bytes, { status: 200, headers: { 'Content-Length': String(bytes.length) } }));
+  const { s, folder } = setup({ engine });
+  const file = path.join(folder, 'mine.starkbackup');
+  fs.writeFileSync(file, 'older backup');
+  assert.deepStrictEqual(await s.saveByHand(ID, file, 'page'), { ok: true, name: 'mine.starkbackup', size: bytes.length });
+  assert.ok(fs.readFileSync(file).equals(bytes));
+  assert.deepStrictEqual(fs.readdirSync(folder), ['mine.starkbackup']);
+  assert.deepStrictEqual(engine.calls, [['GET', `/download/${ID}?keep=true`, 'Bearer page'], ['DELETE', `/download/${ID}`, 'Bearer page']]);
+});
+
+test('a backup that cannot be saved whole leaves no empty file, keeps the older one and can be tried again', async () => {
+  const cases = {
+    empty: () => new Response('', { status: 200 }),
+    cut: () => new Response('SLLMBKP12', { status: 200, headers: { 'Content-Length': '900' } }),
+    'something else': () => new Response('<html>', { status: 200 }),
+    gone: () => new Response(JSON.stringify({ detail: 'x' }), { status: 404 }),
+  };
+  for (const [what, answer] of Object.entries(cases)) {
+    const engine = handEngine(answer);
+    const { s, folder } = setup({ engine });
+    const file = path.join(folder, 'mine.starkbackup');
+    fs.writeFileSync(file, 'older backup');
+    fs.writeFileSync(`${file}.part`, 'a file of the user');
+    await assert.rejects(s.saveByHand(ID, file, 'page'), (e) => e.code === (what === 'gone' ? 'gone' : 'failed'), what);
+    assert.deepStrictEqual(fs.readdirSync(folder).sort(), ['mine.starkbackup', 'mine.starkbackup.part'], what);
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), 'older backup', what);
+    assert.ok(!engine.calls.some((c) => c[0] === 'DELETE'), what);
+  }
+  const { s, folder } = setup({ engine: handEngine(() => new Response('SLLMBKP', { status: 200 })) });
+  await assert.rejects(s.saveByHand(ID, path.join(folder, 'no such folder', 'x.starkbackup'), 'page'), (e) => e.code === 'folder-not-writable');
+  await assert.rejects(s.saveByHand('../../etc', path.join(folder, 'x.starkbackup'), 'page'));
+  assert.deepStrictEqual(fs.readdirSync(folder), []);
 });

@@ -4,10 +4,12 @@
 // A file counts as translated once it imports t from the i18n module.
 // Also (§53, scripts/i18n-gaps.mjs): English written into a component without t(), a key of the network layers without
 // a name on the privacy page, and a connection of the catalog without a text in one of the UI languages.
+// Also (scripts/i18n-address.mjs): a text of the web or desktop app that addresses the user in another form than the rest.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hardCodedEnglish, featureKeys, unnamedFeatures, unlocalizedCatalog } from './i18n-gaps.mjs';
+import { wrongAddress } from './i18n-address.mjs';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const dictionaries = fs.readdirSync(path.join(SRC, 'i18n')).filter((f) => /^[a-z]{2,3}(-[A-Za-z]+)?\.json$/.test(f) && f !== 'en.json')
@@ -23,11 +25,14 @@ const walk = (d) => {
 };
 walk(SRC);
 
-const pattern = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+// t('...'), and t() in the language of an answer: tIn(lang, '...') and tr('...') (i18n/index.js; ChatArea.jsx,
+// DocumentWarnings.jsx)
+const pattern = /\b(?:t\(|tr\(|tIn\(\s*[\w.]+\s*,)\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
 const used = new Map();
 for (const f of files) {
   const src = fs.readFileSync(f, 'utf8');
-  if (!/import \{[^}]*\bt\b[^}]*\} from '[./]+i18n'/.test(src)) continue;
+  // a helper without the import gets the translator handed over: export function shownChatTitle(title, t)
+  if (!/import \{[^}]*\b(?:t|tIn)\b[^}]*\} from '[./]+i18n'/.test(src) && !/^export (?:async )?function \w+\([^)]*\bt\b[,)]/m.test(src)) continue;
   for (const m of src.matchAll(pattern)) {
     const key = (m[1] ?? m[2]).replace(/\\'/g, "'").replace(/\\"/g, '"');
     if (!used.has(key)) used.set(key, path.relative(SRC, f));
@@ -51,7 +56,7 @@ const hardCoded = [];
 for (const f of files) {
   if (!f.endsWith('.jsx')) continue;
   const src = fs.readFileSync(f, 'utf8');
-  if (!/import {[^}]*t[^}]*} from '[./]+i18n'/.test(src)) continue;
+  if (!/import \{[^}]*\bt\b[^}]*\} from '[./]+i18n'/.test(src)) continue;
   for (const h of hardCodedEnglish(src)) hardCoded.push(`${path.relative(SRC, f)}:${h.line}: ${h.text}`);
 }
 for (const h of hardCoded) console.log(`English without t(): ${h}`);
@@ -79,6 +84,15 @@ for (const [code, dict] of dictionaries) {
   for (const k of badPlaceholders) console.log(`[${code}] placeholders differ: ${k}`);
   console.log(`[${code}] ${used.size} texts, ${missing.length} without translation, ${unused.length} unused, ${badPlaceholders.length} with other placeholders`);
   if (missing.length || badPlaceholders.length) failed = true;
+}
+for (const [code, dict] of dictionaries) {
+  const desktop = JSON.parse(read(`desktop/locales/${code}.json`) || '{}');
+  // the help articles, line by line
+  const help = path.join(SRC, '..', 'help', code);
+  const lines = !fs.existsSync(help) ? [] : fs.readdirSync(help).flatMap((f) => fs.readFileSync(path.join(help, f), 'utf8').split(/\r?\n/));
+  const wrong = [dict, desktop, Object.fromEntries(lines.map((l) => [l, l]))].flatMap((texts) => wrongAddress(code, texts));
+  for (const w of wrong) console.log(`[${code}] another form of address (${w.word}): ${w.key}`);
+  if (wrong.length) failed = true;
 }
 if (!dictionaries.length) console.log('no translation files found');
 process.exit(failed ? 1 : 0);

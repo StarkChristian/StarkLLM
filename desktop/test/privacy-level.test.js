@@ -116,7 +116,7 @@ test('a more private level sets the app at once and the engine after it', async 
   const order = [];
   const r = await switchLevel({ guard: g, level: 'confidential', setEngine: async (level) => { order.push([level, g.getLevel()]); return { ok: true, offline: true, level }; } });
   assert.deepStrictEqual(order, [['confidential', 'confidential']], 'the app was confidential before the engine was asked');
-  assert.deepStrictEqual(r, { level: 'confidential', offline: true, engine: true, engineLevel: 'confidential', engineError: null, engineDetail: null });
+  assert.deepStrictEqual(r, { level: 'confidential', offline: true, engine: true, engineLevel: 'confidential', engineError: null, engineDetail: null, stopped: [] });
   const down = await switchLevel({ guard: g, level: 'confidential', setEngine: async () => { throw new Error('ECONNREFUSED'); } });
   assert.strictEqual(down.level, 'confidential');
   assert.strictEqual(down.engineError, 'unreachable');

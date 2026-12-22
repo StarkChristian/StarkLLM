@@ -12,6 +12,14 @@ public struct LaidOutBlock: Equatable, Sendable {
     public let inner: TextDirection?
     /// a list item: the direction of its list (most of its items), which decides the side of the marker
     public let list: TextDirection?
+    /// a table: every cell's direction, the header's row first (the table itself reads in the direction of most of them)
+    public var cells: [[LaidOutCell]] = []
+}
+
+/// A table cell's direction, as a block's
+public struct LaidOutCell: Equatable, Sendable {
+    public let direction: TextDirection
+    public let inner: TextDirection?
 }
 
 public enum AnswerLayout {
@@ -20,15 +28,18 @@ public enum AnswerLayout {
     /// The answer's main direction and every block's, in an app of the direction `ui`
     public static func layout(_ blocks: [MarkdownBlock], ui: TextDirection) -> (answer: TextDirection, blocks: [LaidOutBlock]) {
         let texts = blocks.map(plainText)
-        let answer = AnswerDirection.answer(texts.filter { !$0.isEmpty }, ui: ui)
+        // a table votes with its cells, as answerBidi.js does
+        let votes = zip(blocks, texts).flatMap { block, text in
+            if case .table(let header, _, let rows) = block { return ([header] + rows).flatMap { $0.map(cellText) } }
+            return [text]
+        }
+        let answer = AnswerDirection.answer(votes.filter { !$0.isEmpty }, ui: ui)
         var out: [LaidOutBlock] = []
         var list: [Int] = [] // the items of the current list
         func closeList() {
             guard !list.isEmpty else { return }
             let dirs = list.map { out[$0].direction }
-            let rtl = dirs.filter { $0 == .rtl }.count, ltr = dirs.count - rtl
-            // most of the items; a tie: the first item's (as answerBidi.js majority)
-            let dir: TextDirection = rtl > ltr ? .rtl : ltr > rtl ? .ltr : dirs[0]
+            let dir = majority(dirs, else: answer)
             for i in list { out[i] = LaidOutBlock(block: out[i].block, direction: out[i].direction, inner: out[i].inner, list: dir) }
             list = []
         }
@@ -37,6 +48,16 @@ public enum AnswerLayout {
             case .code, .rule:
                 closeList()
                 out.append(LaidOutBlock(block: block, direction: .ltr, inner: nil, list: nil))
+            case .table(let header, _, let rows):
+                closeList()
+                let cells = ([header] + rows).map { row in
+                    row.map { cell in
+                        let b = AnswerDirection.block(cellText(cell), answer: answer)
+                        return LaidOutCell(direction: b.direction, inner: b.inner)
+                    }
+                }
+                out.append(LaidOutBlock(block: block, direction: majority(cells.flatMap { $0.map(\.direction) }, else: answer),
+                                        inner: nil, list: nil, cells: cells))
             default:
                 let b = AnswerDirection.block(text, answer: answer)
                 if case .item = block { list.append(out.count) } else { closeList() }
@@ -47,13 +68,24 @@ public enum AnswerLayout {
         return (answer, out)
     }
 
+    /// most of the directions; a tie: the first one's (answerBidi.js majority)
+    static func majority(_ dirs: [TextDirection], else fallback: TextDirection) -> TextDirection {
+        let rtl = dirs.filter { $0 == .rtl }.count, ltr = dirs.count - rtl
+        return rtl > ltr ? .rtl : ltr > rtl ? .ltr : dirs.first ?? fallback
+    }
+
+    /// The words of a table cell as the reader sees them
+    public static func cellText(_ cell: String) -> String {
+        plainText(.paragraph(cell))
+    }
+
     /// The words of a block as the reader sees them: no marks, inline code as a space (answerBidi.js plainText)
     public static func plainText(_ block: MarkdownBlock) -> String {
         switch block {
         case .heading(_, let text), .paragraph(let text), .item(_, let text, _), .quote(let text):
             parseInline(text).map { $0.code ? " " : $0.text }.joined()
-        case .code, .rule:
-            ""
+        case .code, .rule, .table:
+            "" // a table's words are its cells' (cellText)
         }
     }
 

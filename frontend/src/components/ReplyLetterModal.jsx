@@ -4,7 +4,7 @@ import { t, language } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { UI_LOCALE } from '../utils/locale';
 import { saveAsWord, saveAsPdf } from '../utils/exportDocs';
-import { replyKindsFor, letterExport, shownDeadlines, cautionView } from '../utils/replyLetter';
+import { replyKindsFor, letterExport, shownDeadlines, cautionView, draftRequest, letterDirection, REPLY_LANGUAGES } from '../utils/replyLetter';
 import { useToast } from './Toast';
 import styles from './ReplyLetterModal.module.css';
 
@@ -26,7 +26,7 @@ const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(U
 function languageLabel(code) {
   try {
     return new Intl.DisplayNames([UI_LOCALE], { type: 'language' }).of(code) || code;
-  } catch (_) {
+  } catch {
     return code;
   }
 }
@@ -40,6 +40,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null); // 'scam' | 'failed'
+  const [replyLanguage, setReplyLanguage] = useState(''); // '': the language of the letter
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(null);
   // the answer of an older request (another letter, another kind) is dropped
@@ -53,9 +54,10 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
     setText('');
     setError(null);
     setLoading(false);
+    setReplyLanguage('');
   }, [doc?.scope, doc?.id]);
 
-  const write = async (chosen) => {
+  const write = async (chosen, inLanguage = replyLanguage) => {
     const id = ++request.current;
     setKind(chosen);
     setLoading(true);
@@ -65,7 +67,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
       const res = await fetch('/api/v1/letters/draft', {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scope: doc.scope, document_id: doc.id, kind: chosen, ui_language: language() }),
+        body: JSON.stringify(draftRequest(doc, chosen, language(), inLanguage)),
       });
       const body = await res.json().catch(() => ({}));
       if (id !== request.current) return;
@@ -73,7 +75,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
       if (!res.ok) throw new Error(String(res.status));
       setDraft(body);
       setText(body.text);
-    } catch (_) {
+    } catch {
       if (id === request.current) setError('failed');
     } finally {
       if (id === request.current) setLoading(false);
@@ -86,7 +88,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-    } catch (_) {
+    } catch {
       toast.error(t('Could not copy the letter.'));
     }
   };
@@ -97,10 +99,10 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
     try {
       // the letter alone, in its own language: no "Exported from StarkLLM" line or title in the UI language above it;
       // the AI note at the foot is in the letter's language too
-      const args = { title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM'), ...(draft?.ai_note ? { ai_note: draft.ai_note } : {}) }, dateText: new Date().toLocaleDateString(UI_LOCALE), headers, lang: draft?.language || 'en', dir: 'ltr', letter: true };
+      const args = { title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM'), ...(draft?.ai_note ? { ai_note: draft.ai_note } : {}) }, dateText: new Date().toLocaleDateString(UI_LOCALE), headers, lang: draft?.language || 'en', dir: letterDirection(draft?.language), letter: true };
       const ok = format === 'docx' ? await saveAsWord(args) : await saveAsPdf(args);
       if (ok === false) toast.error(t('The export did not work.'));
-    } catch (_) {
+    } catch {
       toast.error(t('The export did not work.'));
     } finally {
       setExporting(null);
@@ -152,7 +154,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
           )}
 
           {draft && !loading && caution && (
-            <div className={styles.caution} lang={caution.lang} role="note">
+            <div className={styles.caution} lang={caution.lang} dir={letterDirection(caution.lang)} role="note">
               <ShieldAlert size={16} />
               <div>
                 <p>{caution.text}</p>
@@ -171,13 +173,25 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
                 <div className={styles.editorHead}>
                   <strong>{KIND_LABEL[kind]}</strong>
                   <span className={styles.muted}>{t('Written in {language}, as letters are written there.', { language: languageLabel(draft.language) })}</span>
+                  <label className={styles.languageChoice}>
+                    <span>{t('Language of the reply')}</span>
+                    <select value={replyLanguage} onChange={(e) => { setReplyLanguage(e.target.value); write(kind, e.target.value); }}>
+                      {REPLY_LANGUAGES.map((code) => <option key={code} value={code}>{code ? languageLabel(code) : t('Like the letter')}</option>)}
+                    </select>
+                  </label>
                 </div>
+                {draft.language_from === 'interface' && (
+                  <p className={styles.muted} role="note">{t('The language of the letter is unclear or not one of the ten languages of replies: this draft is in {language}. Choose another language if it does not fit.', { language: languageLabel(draft.language) })}</p>
+                )}
                 <textarea
                   className={styles.textarea}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   spellCheck
                   lang={draft.language}
+                  dir={letterDirection(draft.language)}
+                  // a street or a postcode in Latin letters keeps its order in a right-to-left letter
+                  style={letterDirection(draft.language) === 'rtl' ? { unicodeBidi: 'plaintext', textAlign: 'right' } : undefined}
                   aria-label={t('Reply letter (draft)')}
                 />
                 <p className={styles.muted}>
@@ -203,7 +217,9 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
                 {deadlines.length === 0 ? (
                   <div className={styles.warn}>
                     <strong>{t('Please check the deadline')}</strong>
-                    <span>{t('The letter states no deadline. StarkLLM does not make one up.')}</span>
+                    <span>{draft.hard_scan
+                      ? t('This scan was hard to read, so a deadline may be missing. Please check the original before you write.')
+                      : t('The letter states no deadline. StarkLLM does not make one up.')}</span>
                   </div>
                 ) : (
                   <ul className={styles.deadlines}>

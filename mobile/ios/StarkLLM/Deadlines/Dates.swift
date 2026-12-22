@@ -44,10 +44,11 @@ enum Dates {
         f.locale = locale
         f.calendar = calendar
         f.timeZone = zone
+        // the digits are the ones of every other number of the app (a Persian iPhone may be set to 0-9)
         if id == .gregorian {
             f.dateStyle = .medium
         } else if locale.language.languageCode?.identifier == "fa" {
-            if id == .persian { f.locale = Locale(identifier: "fa_IR@calendar=persian") }
+            if id == .persian { f.locale = Locale(identifier: "fa_IR@calendar=persian;numbers=\(locale.numberingSystem.identifier)") }
             f.dateFormat = "d MMMM y"
         } else {
             f.dateStyle = .long
@@ -65,6 +66,15 @@ enum Dates {
         return "\(show(iso, locale: locale, calendar: choice)) \u{2066}(\(original))\u{2069}"
     }
 
+    /// the date, and the letter's own date if it is there
+    static func lines(_ date: String) -> [String] {
+        guard let own = date.range(of: " \u{2066}") else { return [date] }
+        return [String(date[..<own.lowerBound]), String(date[date.index(after: own.lowerBound)...])]
+    }
+
+    /// "3 December 2026" may take two lines, "03.12.2026" may not
+    static func breaks(_ date: String) -> Bool { date.contains(" ") }
+
     private static let gregorian: Calendar = {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = .gmt
@@ -73,7 +83,7 @@ enum Dates {
 }
 
 extension Deadline {
-    /// "Overdue", "Due today", "in 3 days": the PC's own count, never one made in the app
+    /// "Overdue", "Due today", "in 3 days": of a deadline counted on this phone from its date (`onDay`, `openDeadlines`)
     var relativeText: String {
         if done { return "" }
         switch state {

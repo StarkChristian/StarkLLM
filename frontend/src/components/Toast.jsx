@@ -67,12 +67,13 @@ export function ToastProvider({ children }) {
               <div className={styles.toastContent}>
                 <span className={styles.toastMsg}>{item.message}</span>
                 {item.action && (
-                  <button 
-                    className={styles.toastAction} 
-                    onClick={() => { item.action.onClick(); dismiss(item.id); }}
-                  >
-                    {item.action.label}
-                  </button>
+                  <div className={styles.toastActions}>
+                    {[].concat(item.action).map((action) => ( // one action or a list of them
+                      <button key={action.label} className={styles.toastAction} onClick={() => { action.onClick(); dismiss(item.id); }}>
+                        {action.label}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
               <button

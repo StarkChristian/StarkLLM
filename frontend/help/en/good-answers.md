@@ -1,0 +1,30 @@
+---
+title: How to get good answers
+summary: A few simple habits that help StarkLLM answer your questions about letters and documents well.
+keywords: good answers, better answers, tips, wrong answer, mistake, new chat, new topic, ask, check, long chat
+---
+
+StarkLLM works with an AI model on your own PC. A few habits help it a lot.
+
+## Asking about a letter {#ask}
+
+- **One topic, one chat.** For another letter or another matter, choose **New Chat**. What was said earlier in a chat goes along with every question and can mix things up.
+- **Say which letter you mean.** "What does the letter from the electricity company of 3 May want from me?" is better than "What does it want?", above all when the workspace holds many documents.
+- **Ask one thing at a time.** First "By when must I pay?", then "How much?".
+- **Use the right workspace.** A chat uses the documents of its own workspace. See [Workspaces](help:workspaces#create).
+
+## When a chat gets long {#long}
+
+The AI can only read a limited amount at once. In a long chat it reads a summary of the older part, and details can get lost.
+
+- Start a new chat when the topic changes.
+- To go on with the same topic, open the summary and choose **Start a new chat with this summary**. See [Long chats](help:chat-memory#summary).
+- Pin a message the AI must keep word for word. See [Pins](help:chat-memory#pins).
+
+## Check what matters {#check}
+
+- Compare amounts, dates and account numbers with the letter. Click **Documents** under the answer to see the passages it is based on.
+- If an answer looks wrong, look in **Manage Documents** under **Document health**: perhaps a page could not be read well. A sharper photo often helps.
+- Ask again in other words, or choose **Regenerate response**.
+
+> **Note:** StarkLLM checks some dates and figures itself, but it does not find every mistake.

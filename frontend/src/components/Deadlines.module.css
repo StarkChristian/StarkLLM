@@ -35,7 +35,7 @@
 .text:hover, .source:hover { color: var(--accent-bright); }
 
 .kind_deadline, .kind_payment, .kind_appointment, .kind_objection { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
-.kind_deadline, .kind_objection { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+.kind_deadline, .kind_objection { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger-text, var(--danger)); }
 .kind_payment { background: rgba(56, 189, 248, 0.14); color: var(--info); }
 .kind_appointment { background: var(--bg-active); color: var(--accent-bright); }
 

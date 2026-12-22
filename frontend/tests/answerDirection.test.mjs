@@ -272,6 +272,26 @@ test('a short left-to-right run is not broken at its hyphens; a long one may wra
   assert.match(read('index.css'), /\.bidi-text \.keep-together \{ white-space: nowrap; \}/);
 });
 
+test('a long file name stays whole, with the square brackets the model writes around it (Persian and Arabic)', () => {
+  const name = '09-bundessteuerzentrale-vollstreckung.txt'; // 41 characters: one more than a short run
+  const whole = `<bdi dir="ltr" class="keep-whole">[${name}]</bdi>`;
+  const md = renderer('rtl');
+  for (const words of [`${FILE} [${name}] ${INSTALL}.`, `${CONTRACT} [${name}] ${CONTRACT}.`]) {
+    assert.ok(md.render(words).includes(whole), md.render(words));
+    assert.ok(md.render(`- ${words}\n- ${words}`).includes(whole), 'in a list');
+    assert.ok(md.render(`| ${FILE} | ${YEAR} |\n|---|---|\n| ${words} | 2026 |`).includes(whole), 'in a table');
+  }
+  // without brackets, and a short one with them
+  assert.ok(md.render(`${FILE} ${name} ${INSTALL}.`).includes(`<bdi dir="ltr" class="keep-whole">${name}</bdi>`));
+  assert.ok(md.render(`${FILE} [a-b.pdf] ${INSTALL}.`).includes('<bdi dir="ltr" class="keep-together">[a-b.pdf]</bdi>'));
+  // a real link, a code block and other words in brackets stay as they are
+  const link = md.render(`${FILE} [${name}](https://example.org/a) ${INSTALL}`);
+  assert.ok(link.includes(`>${name}</a>`) && !link.includes('keep-whole'), link);
+  assert.ok(md.render(`${FILE}\n\n\`\`\`\n[${name}]\n\`\`\``).includes(`[${name}]\n</code>`));
+  assert.ok(!md.render(`${FILE} [Docker] ${INSTALL}`).includes('>[Docker]<'));
+  assert.match(read('index.css'), /\.bidi-text \.keep-whole \{ display: inline-block; max-width: 100%; overflow-wrap: anywhere;/);
+});
+
 // While an answer is streamed the renderer sees it grow word by word.
 function streamed(text, ui) {
   const words = text.split(' ');
@@ -308,7 +328,8 @@ test('the chat, the summary and the studio use this renderer and the class its C
   const chat = read('components/ChatArea.jsx');
   assert.match(chat, /import \{ answerDirections \} from '\.\.\/utils\/answerBidi';/);
   assert.match(chat, /\nanswerDirections\(md\);/);
-  assert.equal((chat.match(/className="bidi-text" dangerouslySetInnerHTML=\{\{ __html: md\.render\(/g) || []).length, 3);
+  assert.equal((chat.match(/<RenderedText [^\n]*md=\{md\}/g) || []).length, 3);
+  assert.match(read('components/RenderedText.jsx'), /className="bidi-text" dangerouslySetInnerHTML=\{\{ __html: md\.render\(/);
   for (const file of ['components/SummaryModal.jsx', 'components/StudioModal.jsx']) {
     const source = read(file);
     assert.match(source, /const md = answerDirections\(/, file);

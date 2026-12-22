@@ -16,14 +16,15 @@ from sqlalchemy.exc import IntegrityError
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func
 
 from app.core import app_auth, netguard
 from app.core.names import may_be_new, name_key, stored_form
 from app.core.app_auth import require_app
 from app.core.config import settings
+from app.core.protection import ProtectionLocked, protection
 from app.db.session import get_db
-from app.db.models import Chat, Document, EndedSession, User, Workspace
+from app.db.models import EndedSession, User, Workspace
+from app.services import answer_persona
 
 router = APIRouter()
 
@@ -74,6 +75,8 @@ class UserResponse(BaseModel):
     username: str
     profile_context: Optional[str] = None
     custom_instructions: Optional[str] = None
+    answer_language: Optional[str] = None
+    call_me: Optional[str] = None
     default_model: Optional[str] = None
     temperature: Optional[float] = None
     top_p: Optional[float] = None
@@ -247,13 +250,24 @@ def is_phone_session(authorization: str) -> bool:
         return False
 
 
+class DesktopSession(BaseModel):
+    again: bool = False   # the app is running and its session was refused (a restored backup), not the start of the app
+
+
 @router.post("/desktop-session", response_model=Token)
-def desktop_session(_app=Depends(require_app), db: Session = Depends(get_db)):
+def desktop_session(req: Optional[DesktopSession] = None, _app=Depends(require_app), db: Session = Depends(get_db)):
     with _accounts:
-        return _desktop_session(db)
+        return _desktop_session(db, again=bool(req and req.again))
 
 
-def _desktop_session(db: Session):
+def _desktop_session(db: Session, again: bool = False):
+    if again:
+        # only an account that is known to have no password: one with a password, or one that was signed out of, signs in
+        if protection.locked:
+            raise ProtectionLocked("StarkLLM is locked: the key for your protected data has not been unlocked.")
+        local = db.query(User).filter(User.username == LOCAL_USERNAME).first()
+        if local is None or password_state(local) != 0:
+            raise HTTPException(status_code=409, detail="This account has a password; sign in.")
     users = db.query(User).limit(2).all()
     if not users:
         hashed = get_password_hash(secrets.token_urlsafe(32))
@@ -374,6 +388,9 @@ def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(get
     the desktop app signs it in again with the same session."""
     if current_user.username == LOCAL_USERNAME and password_state(current_user) == 0:
         return {"ok": True, "ended": False}
+    from app.services import cloud_keys, search_keys
+    cloud_keys.forget(current_user.id)   # the desktop app hands them over again after the next sign-in
+    search_keys.forget(current_user.id)
     now = int(datetime.utcnow().replace(tzinfo=timezone.utc).timestamp())
     ends = int(jwt.get_unverified_claims(token).get("exp") or now + 366 * 86400)
     db.query(EndedSession).filter(EndedSession.ends < now).delete()
@@ -402,8 +419,11 @@ class ChangePasswordRequest(BaseModel):
     current_password: str = Field(default="", max_length=72)
 
 class UpdateInstructionsRequest(BaseModel):
-    profile_context: Optional[str] = None
-    custom_instructions: Optional[str] = None
+    """Only what is sent changes: the card "Keep this for all chats?" sends one value (services/answer_persona.py)."""
+    profile_context: Optional[str] = Field(None, max_length=answer_persona.TEXT_LIMIT)
+    custom_instructions: Optional[str] = Field(None, max_length=answer_persona.TEXT_LIMIT)
+    answer_language: Optional[str] = Field(None, max_length=10)   # "" or None: the language of the question
+    call_me: Optional[str] = Field(None, max_length=answer_persona.CALL_ME_LIMIT)
 
 @router.put("/instructions", response_model=UserResponse)
 def update_instructions(
@@ -411,11 +431,28 @@ def update_instructions(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    current_user.profile_context = req.profile_context
-    current_user.custom_instructions = req.custom_instructions
+    sent = req.model_dump(exclude_unset=True)
+    try:
+        if "answer_language" in sent:
+            sent["answer_language"] = answer_persona.clean_language(sent["answer_language"])
+    except ValueError:
+        raise HTTPException(status_code=422, detail="unknown_language")
+    if "call_me" in sent:
+        sent["call_me"] = answer_persona.clean_call_me(sent["call_me"])
+    for name, value in sent.items():
+        setattr(current_user, name, value)
     db.commit()
     db.refresh(current_user)
     return current_user
+
+class RuleOfferRequest(BaseModel):
+    message: str = Field("", max_length=8000)
+
+@router.post("/rule-offer")
+def rule_offer(req: RuleOfferRequest, current_user: User = Depends(get_current_user)):
+    """What a chat message sets for all chats ("always answer in Persian", "call me ..."): the card under the answer
+    asks "Keep this for all chats?". Nothing is saved here."""
+    return {"offers": answer_persona.offers(req.message, current_user)}
 
 class UpdateGenerationSettingsRequest(BaseModel):
     default_model: Optional[str] = Field(None, max_length=200)

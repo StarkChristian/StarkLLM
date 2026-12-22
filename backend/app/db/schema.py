@@ -34,6 +34,28 @@ ADDED_COLUMNS = (
     ("documents", "index_attempts", "INTEGER"),
     ("documents", "by_phone", "INTEGER"),
     ("mail_accounts", "secret_for", "TEXT"),
+    # the question an answer belongs to (services/answer_runs.py)
+    ("messages", "question_id", "INTEGER"),
+    # how an answer ended when not normally (services/answer_runs.py)
+    ("messages", "status", "TEXT"),
+    # 2.8.1: the running summary of a long chat (services/chat_compaction.py)
+    ("chats", "summary", "TEXT"),
+    ("chats", "summary_upto", "INTEGER"),
+    ("chats", "summary_at", "DATETIME"),
+    ("chats", "summary_prev", "TEXT"),
+    ("chats", "summary_prev_upto", "INTEGER"),
+    ("chats", "summary_auto", "INTEGER"),
+    ("users", "chat_settings", "TEXT"),   # Settings > Chat (services/chat_settings.py)
+    ("chats", "pins", "TEXT"),   # pinned messages and documents of a chat (services/chat_pins.py)
+    # the trash (services/trash.py)
+    ("chats", "trashed_at", "DATETIME"),
+    ("documents", "trashed_at", "DATETIME"),
+    ("documents", "trashed_by", "INTEGER"),
+    ("documents", "trashed_status", "TEXT"),
+    # the answer language and the form of address (services/answer_persona.py)
+    ("users", "answer_language", "TEXT"),
+    ("users", "call_me", "TEXT"),
+    ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

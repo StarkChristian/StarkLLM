@@ -1,0 +1,72 @@
+name: "Release published: start the website deploy"
+
+# When the owner publishes a final release (not a draft, not a pre-release), this tells the website repository
+# StarkChristian/starkllm-website to build and deploy the site for that version (docs/release-site-sync.md, #556).
+# The website workflow (docs/site-workflow/release-site.yml) builds with the numbers of the GitHub release only, checks
+# the download page and the changelog in all ten languages, waits for the owner's approval of the "production"
+# environment, deploys, and checks the live pages again.
+#
+# The secret SITE_DISPATCH_TOKEN is a fine-grained token made by the owner: only the repository starkllm-website,
+# permission "Contents: Read and write" (that is what repository_dispatch needs). Without the secret this workflow
+# does nothing and says so; the site can then be deployed by hand (website workflow, "Run workflow").
+# Started by hand it sends the event again for a version, e.g. after a failed website run (Actions tab, "Run workflow").
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to deploy the site for, e.g. 2.8.2 (must be a published final release)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-published
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tell the website repository
+        env:
+          TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          DRAFT: ${{ github.event.release.draft }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = release ]; then
+            if [ "$PRERELEASE" = true ] || [ "$DRAFT" = true ]; then
+              echo "::notice::$TAG is a pre-release or draft: the website stays as it is."
+              exit 0
+            fi
+            version="${TAG#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+          if ! echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::\"$version\" is not a version like 2.8.2: the website stays as it is."
+            exit 0
+          fi
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::SITE_DISPATCH_TOKEN is not set: the website deploy for v$version was not started. Start the website workflow by hand or add the secret (docs/site-workflow/OWNER-STEPS.md)."
+            { echo "### Website deploy not started"; echo; echo "SITE_DISPATCH_TOKEN is not set (docs/site-workflow/OWNER-STEPS.md)."; } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          body=$(jq -cn --arg v "$version" '{event_type: "app-release", client_payload: {version: $v}}')
+          code=$(curl -sS -o resp.txt -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+            https://api.github.com/repos/StarkChristian/starkllm-website/dispatches -d "$body")
+          if [ "$code" != 204 ]; then
+            echo "::error::the website repository answered $code (is the token still valid, for starkllm-website, with Contents: Read and write?)"
+            cat resp.txt
+            exit 1
+          fi
+          echo "website deploy for v$version requested; it waits for the owner's approval in starkllm-website (environment production)"
+          { echo "### Website deploy requested for v$version"; echo; echo "Approve it in https://github.com/StarkChristian/starkllm-website/actions"; } >> "$GITHUB_STEP_SUMMARY"

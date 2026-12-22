@@ -1,5 +1,7 @@
 # Roadmap: features compared with other private AI assistants (from 22 November 2026)
 
+> All items here are built. The current roadmap is [roadmap.md](roadmap.md) (from 14 December 2026).
+
 The owner agreed (22 November 2026) to build every gap found in a comparison with other local and private AI
 assistants: AnythingLLM, GPT4All, LM Studio, Jan, Msty, Open WebUI, Khoj, PrivateGPT and Reor. Each step is its own
 pull request with tests and translations. Merging and releasing follow the usual rule: only with the owner's OK

@@ -16,7 +16,7 @@ export const KIND_LABEL = {
   invoice: t('Invoice'),
   job_offer: t('Job offer'),
   contract: t('Contract'),
-  invitation: t('Invitation'),
+  invitation: t('Invitation or appointment'),
   medical: t('Medical letter'),
   price_change: t('Change of terms'),
   rent_increase: t('Rent increase'),

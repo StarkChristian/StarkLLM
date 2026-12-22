@@ -1,0 +1,124 @@
+"""The language the user asks the answer to be written in ("Write one sentence in Persian", "Antworte auf Englisch").
+
+MSI, 2.7.1-t1 (S06b): the interface and the question were English, so the prompt said "Write your whole answer in
+English" under a question for a Persian and an Arabic sentence. The model discussed that contradiction, and its
+discussion was the answer. A language the user names comes before the language of the question and of the interface.
+
+Only a request to write counts (write, answer, translate, summarise ... in X), not a question about a text in that
+language ("Which letters are in German?"). The ten languages of the app; rules only, no model call.
+"""
+import re
+from typing import Dict, List
+
+# language: its name in English, German, French, Spanish, Italian, Turkish, Persian, Arabic (no article), Chinese, Japanese
+_NAMES = {
+    "English": ("english", "englisch", "anglais", "inglés", "inglese", "ingilizce", "\u0627\u0646\u06af\u0644\u06cc\u0633\u06cc", "\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629|\u0627\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "英语|英文", "英語"),
+    "German": ("german", "deutsch", "allemand", "alemán", "tedesco", "almanca", "\u0622\u0644\u0645\u0627\u0646\u06cc", "\u0623\u0644\u0645\u0627\u0646\u064a\u0629|\u0627\u0644\u0645\u0627\u0646\u064a\u0629", "德语|德文", "ドイツ語"),
+    "French": ("french", "französisch", "français", "francés", "francese", "fransızca", "\u0641\u0631\u0627\u0646\u0633\u0648\u06cc|\u0641\u0631\u0627\u0646\u0633\u0647", "\u0641\u0631\u0646\u0633\u064a\u0629", "法语|法文", "フランス語"),
+    "Spanish": ("spanish", "spanisch", "espagnol", "español", "spagnolo", "ispanyolca", "\u0627\u0633\u067e\u0627\u0646\u06cc\u0627\u06cc\u06cc", "\u0625\u0633\u0628\u0627\u0646\u064a\u0629|\u0627\u0633\u0628\u0627\u0646\u064a\u0629", "西班牙语|西班牙文", "スペイン語"),
+    "Italian": ("italian", "italienisch", "italien", "italiano", "italiano", "italyanca", "\u0627\u06cc\u062a\u0627\u0644\u06cc\u0627\u06cc\u06cc", "\u0625\u064a\u0637\u0627\u0644\u064a\u0629|\u0627\u064a\u0637\u0627\u0644\u064a\u0629", "意大利语|意大利文", "イタリア語"),
+    "Turkish": ("turkish", "türkisch", "turc", "turco", "turco", "türkçe", "\u062a\u0631\u06a9\u06cc", "\u062a\u0631\u0643\u064a\u0629", "土耳其语|土耳其文", "トルコ語"),
+    "Persian": ("persian|farsi", "persisch|farsi", "persan|farsi", "persa|farsi", "persiano|farsi", "farsça", "\u0641\u0627\u0631\u0633\u06cc", "\u0641\u0627\u0631\u0633\u064a\u0629", "波斯语|波斯文", "ペルシア語|ペルシャ語"),
+    "Arabic": ("arabic", "arabisch", "arabe", "árabe", "arabo", "arapça", "\u0639\u0631\u0628\u06cc", "\u0639\u0631\u0628\u064a\u0629", "阿拉伯语|阿拉伯文", "アラビア語"),
+    "Chinese": ("chinese|mandarin", "chinesisch", "chinois", "chino", "cinese", "çince", "\u0686\u06cc\u0646\u06cc", "\u0635\u064a\u0646\u064a\u0629", "中文|汉语", "中国語"),
+    "Japanese": ("japanese", "japanisch", "japonais", "japonés", "giapponese", "japonca", "\u0698\u0627\u067e\u0646\u06cc", "\u064a\u0627\u0628\u0627\u0646\u064a\u0629", "日语|日文", "日本語"),
+    "Russian": ("russian", "russisch", "russe", "ruso", "russo", "rusça", "\u0631\u0648\u0633\u06cc", "\u0631\u0648\u0633\u064a\u0629", "俄语|俄文", "ロシア語"),
+    "Portuguese": ("portuguese", "portugiesisch", "portugais", "portugués", "portoghese", "portekizce", "\u067e\u0631\u062a\u063a\u0627\u0644\u06cc", "\u0628\u0631\u062a\u063a\u0627\u0644\u064a\u0629", "葡萄牙语", "ポルトガル語"),
+    "Dutch": ("dutch", "niederländisch|holländisch", "néerlandais", "neerlandés|holandés", "olandese", "felemenkçe|hollandaca", "\u0647\u0644\u0646\u062f\u06cc", "\u0647\u0648\u0644\u0646\u062f\u064a\u0629", "荷兰语", "オランダ語"),
+    "Polish": ("polish", "polnisch", "polonais", "polaco", "polacco", "lehçe|polonyaca", "\u0644\u0647\u0633\u062a\u0627\u0646\u06cc", "\u0628\u0648\u0644\u0646\u062f\u064a\u0629", "波兰语", "ポーランド語"),
+    "Korean": ("korean", "koreanisch", "coréen", "coreano", "coreano", "korece", "\u06a9\u0631\u0647\u200c\u0627\u06cc", "\u0643\u0648\u0631\u064a\u0629", "韩语|韩文", "韓国語"),
+    "Ukrainian": ("ukrainian", "ukrainisch", "ukrainien", "ucraniano", "ucraino", "ukraynaca", "\u0627\u0648\u06a9\u0631\u0627\u06cc\u0646\u06cc", "\u0623\u0648\u0643\u0631\u0627\u0646\u064a\u0629", "乌克兰语", "ウクライナ語"),
+}
+
+
+def _any(k: int) -> str:
+    return "|".join(n[k] for n in _NAMES.values())
+
+
+def _lookup() -> Dict[str, str]:
+    out = {}
+    for language, names in _NAMES.items():
+        for n in names:
+            for one in n.split("|"):
+                out.setdefault(one, language)
+    return out
+
+
+_BY_NAME = _lookup()
+# "italien" is the country in German and the language in French: the rules below only meet the words of their language
+
+_QUESTION = re.compile(r"^\W*(?:which|what|who|whose|when|where|why|did|does|do|is|are|was|were|has|have|how many|how much|"
+                       r"welche\w*|was|wer|wann|wo|warum|hat|haben|ist|sind|quel\w*|qui|quand|où|pourquoi|"
+                       r"qu[ée]|cu[aá]l\w*|qui[eé]n|d[oó]nde|quale|quali|chi|dove|perch[eé])\b", re.I)
+
+_VERBS = {
+    "en": r"(?:^|[.!?;:,\n]\s*|\b(?:please|you|and|then|to|just|also|now|me)\s+)(?:write|answer|reply|respond|translate|give|"
+          r"summari[sz]e|explain|tell|describe|list|make|draft|compose|formulate|continue|create|put)\b",
+    "de": r"\b(?:schreib\w*|antworte\w*|beantworte\w*|übersetz\w*|formulier\w*|gib|geben sie|erklär\w*|fass\w*|nenn\w*|"
+          r"beschreib\w*|erstell\w*|verfass\w*)\b",
+    "fr": r"\b(?:écri\w*|répond\w*|tradui\w*|rédig\w*|résum\w*|expliqu\w*|donne\w*|formul\w*)\b",
+    "es": r"\b(?:escrib\w*|respond\w*|contest\w*|traduc\w*|traduzca\w*|redact\w*|resum\w*|expli\w*|haga|haz)\b",
+    "it": r"\b(?:scriv\w*|rispond\w*|traduc\w*|traduca|riassum\w*|spieg\w*|formul\w*|dammi)\b",
+}
+_IN = {"en": r"(?:in|into|to)", "de": r"(?:auf|ins|in)", "fr": r"en", "es": r"(?:en|al)", "it": r"(?:in|al)"}
+_AND = {"en": r"and|&|or", "de": r"und|&|oder", "fr": r"et|&", "es": r"y|e|&", "it": r"e|ed|&"}
+_PLACE = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4}
+
+_LATIN = {}
+for _code, _k in _PLACE.items():
+    _one = rf"(?:{_any(_k)})(?:e[rnms]?)?"
+    _LATIN[_code] = (re.compile(_VERBS[_code] + r"(?P<rest>[^.?!\n]{0,160})", re.I),
+                     re.compile(rf"\b{_IN[_code]}\s+(?:(?:simple|plain|einfachem|gutem)\s+)?({_one}(?:\s*(?:,|{_AND[_code]})\s*(?:{_IN[_code]}\s+)?{_one})*)\b(?!\s+(?:law|literature|history|food|culture))", re.I),
+                     re.compile(_any(_k), re.I))
+
+_SENTENCE = re.compile(r"[^.?!\n\u3002\uff01\uff1f\u061f]+")
+_TURKISH = (re.compile(rf"\b({_any(5)})(?:'?y[ae]|\s+olarak)?\b(?=[^.?!\n]*\b(?:yaz|yanıtla|cevapla|cevap ver|yanıt ver|çevir|özetle|açıkla|anlat)\w*)", re.I),)
+_FA_VERB = re.compile("(?:\u0628\u0646\u0648\u06cc\u0633|\u067e\u0627\u0633\u062e|\u062c\u0648\u0627\u0628|\u062a\u0631\u062c\u0645\u0647|\u062e\u0644\u0627\u0635\u0647|\u062a\u0648\u0636\u06cc\u062d|\u0628\u06af\u0648|\u0634\u0631\u062d)")
+_FA = re.compile("\u0628\u0647\\s+(?:\u0632\u0628\u0627\u0646\\s+)?" + f"({_any(6)})(?:\\s*(?:\u0648|\u060c)\\s*(?:\u0628\u0647\\s+)?({_any(6)}))?")
+_AR_VERB = re.compile("(?:\u0627\u0643\u062a\u0628|\u0623\u0643\u062a\u0628|\u0623\u062c\u0628|\u0627\u062c\u0628|\u062a\u0631\u062c\u0645|\u0644\u062e\u0635|\u0644\u062e\u0651\u0635|\u0627\u0634\u0631\u062d|\u0631\u062f|\u0635\u063a)")
+_AR = re.compile("(?:\u0628|\u0625\u0644\u0649\\s+|\u0627\u0644\u0649\\s+)(?:\u0627\u0644\u0644\u063a\u0629\\s+)?(?:\u0627\u0644|\u0644\u0644)" + f"({_any(7)})(?:\\s*\u0648(?:\u0628)?(?:\u0627\u0644)?({_any(7)}))?")
+_ZH = re.compile(rf"(?:用|以)({_any(8)})(?:(?:和|、|及)({_any(8)}))?(?:来|请)?[^。！？\n]{{0,6}}?(?:写|回答|回复|说明|解释|总结|概括|列出)|(?:翻译|译)(?:成|为)({_any(8)})")
+_JA = re.compile(rf"({_any(9)})(?:(?:と|、)({_any(9)}))?で[^。！？\n]{{0,12}}?(?:書|答|回答|返信|説明|要約|まとめ|教え)|({_any(9)})に(?:翻訳|訳)")
+
+
+def _add(out: List[str], name: str) -> None:
+    language = _BY_NAME.get(name) or _BY_NAME.get(name.lower())
+    if language and language not in out:
+        out.append(language)
+
+
+def asked_languages(message: str) -> List[str]:
+    """The languages the user asks for, in their order ("Persian", "Arabic"); [] when none is named."""
+    out: List[str] = []
+    for m in _SENTENCE.finditer(message or ""):
+        sentence = m.group(0).strip()
+        if not sentence:
+            continue
+        # a question about letters in a language is no wish; "Which ...? Answer in German." has its own sentence
+        if not _QUESTION.match(sentence):
+            for verb, where, name in _LATIN.values():
+                v = verb.search(sentence)
+                if not v:
+                    continue
+                for w in where.finditer(v.group("rest")):
+                    # "write to the Chinese embassy", "write to German clients": only a translation goes "to" a language
+                    if w.group(0).lower().startswith("to ") and "translat" not in sentence.lower():
+                        continue
+                    for n in name.finditer(w.group(1)):
+                        _add(out, n.group(0).lower())
+            for rule in _TURKISH:
+                for n in rule.finditer(sentence):
+                    _add(out, n.group(1).lower().replace("i\u0307", "i"))
+        if _FA_VERB.search(sentence):
+            for n in _FA.finditer(sentence):
+                for g in n.groups():
+                    _add(out, g or "")
+        if _AR_VERB.search(sentence):
+            for n in _AR.finditer(sentence):
+                for g in n.groups():
+                    _add(out, g or "")
+        for rule in (_ZH, _JA):
+            for n in rule.finditer(sentence):
+                for g in n.groups():
+                    _add(out, g or "")
+    return out

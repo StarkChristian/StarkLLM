@@ -4,7 +4,8 @@ import markup from '../assets/lucy/lucy-markup.html?raw';
 import '../assets/lucy/lucy.css';
 import styles from './Lucy.module.css';
 import { t } from '../i18n';
-import { isHidden, setHidden, guideDone, setGuideDone, stepAfter, GUIDE_POSES, CHANGE_EVENT } from '../utils/lucy';
+import { isHidden, setHidden, guideDone, setGuideDone, stepAfter, GUIDE_POSES, CHANGE_EVENT, welcomeDue, dismissWelcome } from '../utils/lucy';
+import { openHelp } from '../utils/help';
 
 // Lucy, the helper robot. She lives inside the page (never floats over it), speaks only texts of the translation files,
 // moves only when the system allows motion, can be hidden once (and is then remembered), and is not used in error
@@ -26,7 +27,7 @@ function useReducedMotion() {
 
 /** Whether she is shown (the user can hide her; Settings > Appearance brings her back) and whether the guide is done. */
 export function useLucy() {
-  const read = () => ({ visible: !isHidden(), guideIsDone: guideDone() });
+  const read = () => ({ visible: !isHidden(), guideIsDone: guideDone(), welcome: welcomeDue() });
   const [state, setState] = useState(read);
   useEffect(() => {
     const on = () => setState(read());
@@ -50,8 +51,8 @@ export function LucyFigure({ state = 'idle', size = 96 }) {
 
 /** Lucy with a speech bubble in the flow of the page: an empty page explained. `text` is already translated. */
 export function LucyHelper({ text, state = 'point' }) {
-  const { visible, guideIsDone } = useLucy();
-  if (!visible || !guideIsDone) return null;  // not while the first-start guide speaks: one Lucy at a time
+  const { visible, guideIsDone, welcome } = useLucy();
+  if (!visible || !guideIsDone || welcome) return null;  // not while the first-start guide or her welcome speaks: one Lucy at a time
   return (
     <aside className={styles.helper}>
       <LucyFigure state={state} />
@@ -89,6 +90,24 @@ export function LucyGuide() {
             ? <button className={styles.primary} onClick={finish}>{t('Got it')}</button>
             : <button className={styles.primary} onClick={() => setIndex(stepAfter(index, steps.length, 1))}>{t('Next')}</button>}
           <button onClick={() => setHidden(true)}><X size={12} /> {t('Hide Lucy')}</button>
+        </span>
+      </div>
+    </aside>
+  );
+}
+
+/** Her welcome after the guided tour, once (utils/lucy.js): the help answers "how do I ...?", with ? or F1. */
+export function LucyWelcome() {
+  const { welcome } = useLucy();
+  if (!welcome) return null;
+  return (
+    <aside className={styles.helper} aria-label={t('First steps with Lucy')}>
+      <LucyFigure state="wave" />
+      <div className={styles.bubble} role="status">
+        <p>{t('Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.')}</p>
+        <span className={styles.buttons}>
+          <button onClick={() => { dismissWelcome(); openHelp(); }}>{t('Help centre')}</button>
+          <button className={styles.primary} onClick={() => dismissWelcome()}>{t('Got it')}</button>
         </span>
       </div>
     </aside>

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.text.TextLayoutResult
 import com.starkllm.app.R
 import com.starkllm.app.ui.Dates
+import com.starkllm.app.ui.Words
 import com.starkllm.app.ui.HomeScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,7 +54,9 @@ class LanguagesScreenTest : ScreenTest() {
             n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
             val r = results.first()
             val text = r.layoutInput.text.text
-            val date = text.substringBefore(" · ")
+            val date = text.substringBefore(Words.separator(locale))
+            // Persian and Arabic: no middle dot, which next to their digits reads as a zero
+            if (Words.rtl(locale)) assertFalse("$language: $text", text.contains('\u00B7'))
             assertTrue("$language: the date is seen whole in $text", r.getLineEnd(0, visibleEnd = true) >= date.length)
         }
     }
@@ -80,8 +83,8 @@ class LanguagesScreenTest : ScreenTest() {
         assertTranslated("fa")
         assertDirection(rtl = true)
         assertDates("fa")
-        // the letter's own date stays next to the Solar Hijri one: "(20.11.2026)"
-        assertTrue(nodesWithText("(20.11.2026)").isNotEmpty())
+        // the letter's own date stays next to the Solar Hijri one, in Persian digits: "(20.11.2026)"
+        assertTrue(nodesWithText(com.starkllm.app.ui.Words.digits("(20.11.2026)", java.util.Locale("fa"))).isNotEmpty())
         screenshot("home-fa")
     }
 
@@ -91,6 +94,19 @@ class LanguagesScreenTest : ScreenTest() {
         assertTranslated("zh")
         assertDirection(rtl = false)
         screenshot("home-zh")
+    }
+
+    /**
+     * A phone or a per-app choice that says only "zh" (HarmonyOS, adb), or "zh-Hans": Chinese, not English. (Traditional
+     * Chinese, zh-TW and zh-HK, is not translated: Android does not give it the simplified texts, it shows English.)
+     */
+    @Test
+    fun chineseWithoutARegionIsChineseToo() {
+        for (tag in listOf("zh-ldltr", "zh-rCN-ldltr", "b+zh+Hans-ldltr", "b+zh+Hans+CN-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("zh", activity.resources.configuration.locales[0].language)
+        }
     }
 
     @Test

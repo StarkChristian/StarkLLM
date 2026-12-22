@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPLY_KINDS, replyActionFor, letterExport, shownDeadlines, profileComplete, cautionView, replyKindsFor, replyModalKey } from '../src/utils/replyLetter.js';
+import { REPLY_KINDS, replyActionFor, letterExport, shownDeadlines, profileComplete, cautionView, replyKindsFor, replyModalKey, dueAmounts } from '../src/utils/replyLetter.js';
 import { printableHtml } from '../src/utils/exportDocs.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
@@ -19,6 +19,10 @@ test('a scam letter gets a warning and never the reply-letter action', () => {
   assert.equal(replyActionFor({ suspicious: true, facts: { letter: true, warnings: ['ai_instructions', 'scam_signs'] } }), 'scam');
   assert.equal(replyActionFor({ suspicious: false, facts: { letter: true, warnings: [] } }), 'reply');
   assert.equal(replyActionFor({ suspicious: false, facts: { letter: false } }), null);   // a note, a table, a book
+  // a picture only an AI model read has no facts for a reply, but a scam warning stays
+  assert.equal(replyActionFor({ read_by_model: { all: true }, facts: { letter: false, warnings: ['ai_instructions'] } }), null);
+  assert.equal(replyActionFor({ read_by_model: { all: true }, facts: { letter: false, warnings: ['scam_signs'] } }), 'scam');
+  assert.equal(replyActionFor({ read_by_model: { all: false }, facts: { letter: true, warnings: [] } }), 'reply');
   assert.equal(replyActionFor(null), null);
 });
 
@@ -132,9 +136,65 @@ test('the exported letter is the letter alone: no title, export line or labels i
   const { title, items, words } = letterExport(letter, 'Verweigerung der Zustimmung zur Mieterhöhung', 'Reply letter (draft)');
   const html = printableHtml(title, items, { ...words, sources: 'Sources', exported: 'Exported from StarkLLM', ai_note: 'Mit KI-Unterstützung erstellt (StarkLLM)' }, '29/11/2026', 'de', 'ltr', true);
   assert.ok(!html.includes('Exported from StarkLLM') && !html.includes('Reply letter (draft)') && !html.includes('<h1>'));
-  assert.match(html, /<p>Markus Sommerfeld<br>Lindenallee 7<\/p>\n<p>Kranich &amp; Söhne Hausverwaltung GmbH<\/p>/);
+  assert.match(html, /<p dir="ltr">Markus Sommerfeld<br>Lindenallee 7<\/p>\n<p dir="ltr">Kranich &amp; Söhne Hausverwaltung GmbH<\/p>/);
   assert.match(html, /<footer class="ai-note">Mit KI-Unterstützung erstellt \(StarkLLM\)<\/footer>/);
   assert.match(html, /<html lang="de"/);
   const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');
   assert.match(modal, /letter: true \};/);
+});
+
+test('a Persian or Arabic draft is written from right to left (S18)', async () => {
+  const { letterDirection } = await import('../src/utils/replyLetter.js');
+  assert.deepEqual(['fa', 'ar', 'de', 'zh', undefined].map(letterDirection), ['rtl', 'rtl', 'ltr', 'ltr', 'ltr']);
+});
+
+test('the reply is written in the language the user chooses, else in that of the letter', async () => {
+  const { draftRequest, REPLY_LANGUAGES } = await import('../src/utils/replyLetter.js');
+  const doc = { scope: 'ws', id: 4 };
+  assert.deepEqual(draftRequest(doc, 'cancel', 'en', ''), { scope: 'ws', document_id: 4, kind: 'cancel', ui_language: 'en' });
+  assert.equal(draftRequest(doc, 'cancel', 'en', 'fa').language, 'fa');
+  assert.equal('language' in draftRequest(doc, 'cancel', 'en', 'xx'), false);
+  assert.equal(REPLY_LANGUAGES.length, 11);
+  // by number of speakers, as the language list of the interface
+  const { languageList } = await import('../src/i18n/locales.js');
+  assert.deepEqual(REPLY_LANGUAGES.slice(1), languageList(REPLY_LANGUAGES.slice(2)).map((l) => l.code));
+});
+
+test('the PDF of a right-to-left letter stands at the right as a whole, Latin lines keep their order', async () => {
+  const { printableHtml } = await import('../src/utils/exportDocs.js');
+  const html = printableHtml('x', [{ role: 'assistant', content: 'A. Muster\n10115 Berlin\n\n\u0628\u0627 \u0633\u0644\u0627\u0645' }], {}, '', 'fa', 'rtl', true);
+  assert.match(html, /<html lang="fa" dir="rtl">/);
+  assert.match(html, /<p dir="rtl"><bdi dir="ltr">A\. Muster<\/bdi><br><bdi dir="ltr">10115 Berlin<\/bdi><\/p>/);
+  assert.equal((html.match(/<p dir="rtl">/g) || []).length, 2);
+});
+
+test('the inbox names the amount to pay first, not the cover limits that stand before it', () => {
+  const amounts = ['250,000 GBP', '6,000 GBP', '250 GBP', '446.40 GBP'].map((value) => ({ value }));
+  const dates = [{ kind: 'payment', value: '2026-12-31', amount: '446.40 GBP' }];
+  assert.deepEqual(dueAmounts({ amounts, dates }).map((a) => a.value), ['446.40 GBP', '250,000 GBP', '6,000 GBP']);
+  // no date with an amount, or an amount of a fee: the order of the letter stays, at most three
+  assert.deepEqual(dueAmounts({ amounts, dates: [{ kind: 'appointment', value: '2026-12-31', amount: '446.40 GBP' }] }).map((a) => a.value),
+    ['250,000 GBP', '6,000 GBP', '250 GBP']);
+  assert.deepEqual(dueAmounts({ amounts: [{ value: '5 EUR', role: 'fee' }, ...amounts.slice(0, 1)], dates: [] }).map((a) => a.value), ['250,000 GBP']);
+  assert.deepEqual(dueAmounts({}), []);
+});
+
+test('a scan that was hard to read says so where the letter appears, and the reply view never says "no deadline" for it', () => {
+  const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
+  const modal = read('components', 'ReplyLetterModal.jsx');
+  assert.match(modal, /draft\.hard_scan\s*\?\s*t\('This scan was hard to read, so a deadline may be missing[^']*'\)\s*:\s*t\('The letter states no deadline/);
+  assert.match(read('components', 'PictureNote.jsx'), /hard && !read/);   // the inbox and the document list
+  assert.match(read('components', 'Deadlines.jsx'), /HardScanList files=\{data\.index\?\.hard_scan\}/);
+  assert.match(read('components', 'Dashboard.jsx'), /doc\.hard_scan && doc\.is_letter/);
+  assert.match(read('components', 'DocumentHealthModal.jsx'), /case 'hard_scan'/);
+  for (const code of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+    const dict = JSON.parse(read('i18n', `${code}.json`));
+    for (const key of ['This scan was hard to read, so a deadline may be missing. Please check the original before you write.',
+      'These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.',
+      'This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.',
+      'Hard-to-read scan, please check']) {
+      assert.ok(dict[key] && dict[key] !== key, `${code}: ${key}`);
+    }
+    assert.ok(dict['These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.'].includes('{files}'));
+  }
 });

@@ -47,7 +47,7 @@ function fakeOllama() {
 async function until(fn, ms = 20000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    try { if (await fn()) return true; } catch (e) { /* not yet */ }
+    try { if (await fn()) return true; } catch { /* not yet */ }
     await sleep(200);
   }
   return false;
@@ -75,8 +75,12 @@ app.whenReady().then(async () => {
   const barWc = BrowserWindow.getAllWindows()[0].webContents;
   const origSend = barWc.send.bind(barWc);
   barWc.send = (ch, s) => { if (ch === 'webbar:state') state = s; return origSend(ch, s); };
-  await until(() => pages().length === 1 && !pages()[0].isLoading() && /duckduckgo/.test(pages()[0].getURL()));
-  check('first tab: start page', /duckduckgo\.com/.test(pages()[0].getURL()), pages()[0].getURL());
+  act('refresh');
+  await until(() => state && state.start);
+  check('first tab: the own start page, nothing loaded', state && state.start && pages()[0].getURL() === '', pages()[0].getURL());
+  open('duckduckgo.com');
+  await until(() => !pages()[0].isLoading() && /duckduckgo/.test(pages()[0].getURL()));
+  check('a page in the same tab', pages().length === 1 && /duckduckgo\.com/.test(pages()[0].getURL()), pages()[0].getURL());
 
   // 2. a second tab with example.org from the address bar (Alt+Enter: new tab)
   open('example.org', true);
@@ -147,7 +151,7 @@ app.whenReady().then(async () => {
   const events = [];
   let ended;
   const done = new Promise((resolve) => { ended = resolve; });
-  const sender = { isDestroyed: () => false, send: (_ch, e) => { events.push(e); if (e.type === 'ask') setTimeout(() => handlers['webtask:reply']({ sender }, e.qid, { ok: false }), 20); if (e.type === 'ended') ended(); } };
+  const sender = { isDestroyed: () => false, getOwnerBrowserWindow: () => null, send: (_ch, e) => { events.push(e); if (e.type === 'ask') setTimeout(() => handlers['webtask:reply']({ sender }, e.qid, { ok: false }), 20); if (e.type === 'ended') ended(); } };
   const s = await handlers['webtask:start']({ sender }, { task: 'Open example.org and follow its link', model: 'fake', language: 'en' });
   check('task starts', s && s.ok, JSON.stringify(s));
   await Promise.race([done, sleep(90000)]);

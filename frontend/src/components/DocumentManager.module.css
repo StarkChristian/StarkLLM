@@ -464,3 +464,17 @@
 }
 
 .docItemIcon { flex-shrink: 0; color: var(--text-secondary); }
+
+/* why the buttons that need the internet are off (a sentence, not only a greyed button) */
+.offlineNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 24px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border-strong, var(--border-color));
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+}
+.offlineNote svg { flex-shrink: 0; margin-top: 3px; }

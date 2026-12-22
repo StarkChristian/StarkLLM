@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Database, Loader, CheckSquare, Square } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import { useEscape } from '../utils/useEscape';
 import DialogBox from './DialogBox';
 
@@ -89,6 +90,7 @@ export default function WorkspaceKBModal({ isOpen, onClose, activeWorkspace, tok
     <div className={styles.modalOverlay}>
       <DialogBox className={styles.modalContent} style={{ maxWidth: '500px' }} onClose={onClose} labelledBy="dlg-kbsettings-title">
         <button className={styles.closeBtn} onClick={onClose}><X size={20} /></button>
+        <HelpButton topic="knowledge-base#kb" label={t('Knowledge Base Settings')} className={`help-btn ${styles.helpCorner}`} />
         <h3 id="dlg-kbsettings-title" className={styles.modalTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Database size={20} className={styles.iconAccent} />
           {t('Knowledge Base Settings')}

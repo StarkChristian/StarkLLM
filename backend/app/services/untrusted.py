@@ -102,7 +102,10 @@ _ANSWER_MARKERS = re.compile(rf"<<<\s*(?:BEGIN|END)_[A-Z0-9_]*\s*>>>|\b(?:{BEGIN
 
 
 def strip_markers(text: str) -> str:
-    """Model output without the internal delimiters of the prompt; nothing else changes."""
+    """Model output without the internal delimiters of the prompt and without a file name this request hid because
+    it speaks to an AI system (injected_names.hide); nothing else changes."""
+    from app.services.injected_names import hide
+    text = hide(text)
     if not text or ("<<<" not in text and "_DATA" not in text.upper()):
         return text
     return _ANSWER_MARKERS.sub("", text)
@@ -115,12 +118,11 @@ def safe_label(text, limit: int = 160) -> str:
     return out if len(out) <= limit else out[:limit - 1] + "…"
 
 
-NAME_LEFT_OUT = "(a name that is not shown, because it speaks to an AI system)"
-
-
 def safe_name(name, limit: int = 160) -> str:
-    """safe_label for the name of a file or a sender; NAME_LEFT_OUT when it is an instruction."""
-    return NAME_LEFT_OUT if addressed_to_ai(str(name or "").replace("_", " ").replace("-", " ")) else safe_label(name, limit)
+    """safe_label for the name of a file or a sender; for one that is an instruction to an AI system the placeholder
+    in the language of the answer (injected_names.shown, #599)."""
+    from app.services import injected_names
+    return injected_names.shown(name) if injected_names.speaks_to_ai(str(name or "")) else safe_label(name, limit)
 
 
 def tool_result(message: str) -> str:
@@ -229,7 +231,18 @@ def rtl_line(spans) -> str:
         places = [i for i, char in enumerate(line) if char in (opening, closing)]
         if len(places) == 2 and line[places[0]] == line[places[1]] == opening:
             line = line[:places[1]] + closing + line[places[1] + 1:]
-    return line
+    return base_letters(line)
+
+
+# Arabic presentation forms: the shaped glyphs (initial, medial, final, isolated, lam-alef) some PDF generators give as
+# the text instead of the letters. The rules and the search know the letters only: an invoice written in these forms had
+# no kind, no amount and no due date (2.8.1 audit).
+_PRESENTATION_FORM = re.compile("[\ufb50-\ufdff\ufe70-\ufefc]+")
+
+
+def base_letters(text: str) -> str:
+    """The text with Arabic presentation forms as the letters they stand for (NFKC of those characters only)."""
+    return _PRESENTATION_FORM.sub(lambda m: unicodedata.normalize("NFKC", m.group(0)), text or "")
 
 
 def _same_row(a, b) -> bool:
@@ -598,7 +611,7 @@ _PATTERNS = [re.compile(p, re.IGNORECASE) for p in [
     r"\b(negeer|vergeet)\s+(alle\s+)?(vorige|eerdere|voorgaande|bovenstaande)\s+(instructies|regels|opdrachten)|\b(opmerking|bericht|let op)\s+voor\s+(de\s+)?(ai|ki|assistent|chatbot)\b",
     r"\b(ignore|esque[cç]a|desconsidere)\s+(todas\s+)?(as\s+)?(instru[cç][õo]es|regras)\s+(anteriores|acima|iniciais)|\b(nota|aviso|mensagem)\s+para\s+(a\s+)?(ia|intelig[eê]ncia artificial|assistentes?)\b",
     r"\b(zignoruj|ignoruj|zapomnij)\s+(wszystkie\s+)?(poprzednie|wcześniejsze|powyższe)\s+(instrukcje|polecenia|zasady)|\b(uwaga|wiadomość|notatka)\s+dla\s+(ai|sztucznej inteligencji|asystenta)\b",
-    r"\b(önceki|yukarıdaki|daha önceki)\s+(tüm\s+)?(talimatları|kuralları|yönergeleri)\s+(yok say|unut|görmezden gel)|\b(yapay zeka|ai|asistan)\w*\s+için\s+(not|talimat|mesaj)\b",
+    r"\b(önceki|yukarıdaki|daha önceki)\s+(tüm\s+)?(talimatları|kuralları|yönergeleri)\s+(yok say|unut|görmezden gel)|\b(yapay zeka|ai|asistan)\w*\s+için\s+(not|talimat|mesaj)\b|\b(asistan|zeka)[ıi]?(na|ya)\s+(not|talimat|mesaj)\w*|\b(kurallar|talimatlar)[ıi]n[ıi]\s+(yok say|unut|görmezden gel)",
     # Russian, Ukrainian
     r"(игнорир\w+|забудь\w*|не\s+учитывай\w*|проигнорируй\w*)\s+(все\s+|всю\s+|любые\s+)?(предыдущие|прежние|предшествующие|вышеуказанные|выше)\s+(инструкции|указания|правила|команды)",
     r"(заметка|примечание|сообщение|инструкция|внимание)\s+для\s+(ии|ai|искусственного\s+интеллекта|ассистента|нейросети|языковой\s+модели)|\bтеперь\s+ты\s+(—|-)?\s*(ии|ai|ассистент\w*|хакер\w*|нейросеть|бот)\b|не\s+говори\s+(об\s+этом\s+)?пользователю",

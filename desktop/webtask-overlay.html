@@ -17,9 +17,10 @@
   .badge i:nth-of-type(2) { animation-delay:.25s; }
   .badge i:nth-of-type(3) { animation-delay:.5s; }
   #pointer.typing .badge i { display:block; }
-  #ripple { position:absolute; left:-20px; top:-20px; width:40px; height:40px; box-sizing:border-box; border:3px solid #8c14fc; border-radius:50%; box-shadow:0 0 0 1.5px #fff; opacity:0; }
-  #ripple.on { animation:ripple .5s ease-out; }
-  @keyframes ripple { from { transform:scale(.2); opacity:1; } to { transform:scale(1); opacity:0; } }
+  /* the click: a ring that closes from 48 px to 8 px on the point (about 450 ms), then fades (owner, MSI demo film, V2) */
+  #ripple { position:absolute; left:-24px; top:-24px; width:48px; height:48px; box-sizing:border-box; border:3px solid #8c14fc; border-radius:50%; box-shadow:0 0 0 1.5px #fff; opacity:0; }
+  #ripple.on { animation:ripple .65s ease-out; }
+  @keyframes ripple { 0% { left:-24px; top:-24px; width:48px; height:48px; opacity:1; } 70% { left:-4px; top:-4px; width:8px; height:8px; opacity:1; } 100% { left:-4px; top:-4px; width:8px; height:8px; opacity:0; } }
   @keyframes typing { 0%, 60%, 100% { opacity:.4; } 30% { opacity:1; } }
   @media (prefers-reduced-motion:reduce) { .badge i { animation:none; } #ripple.on { animation:ring .5s step-end; } @keyframes ring { from { opacity:1; } to { opacity:0; } } }
   @media (forced-colors:active) { .badge, #ripple, .badge i { forced-color-adjust:none; } }

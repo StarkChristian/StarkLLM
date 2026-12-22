@@ -141,10 +141,20 @@ def test_the_notice_stands_in_front_of_the_shown_and_the_saved_answer(chat, stre
 
 @pytest.mark.parametrize("stream", [True, False])
 @pytest.mark.parametrize("code", sorted(rn.TEXTS))
-def test_the_notice_is_in_the_interface_language(chat, code, stream):
-    out = chat("Amount and deadline of 06-zahnarzt.pdf?", language=code, stream=stream)
+def test_the_notice_is_in_the_interface_language_when_the_question_has_none(chat, code, stream):
+    # 2.8 (owner): the answer and its notices follow the language of the question when it is one of the app's
+    # languages (chat.notice_language); a question with no words of a language keeps the interface language
+    out = chat("06-zahnarzt.pdf?", language=code, stream=stream)
     assert out["saved"].startswith(rn.line("06-zahnarzt.pdf", "07-storno.pdf", "\n".join(OLD), code) + "\n\n")
     assert out["saved"].endswith(chat.reply["text"]) and out["shown"] == out["saved"]
+
+
+@pytest.mark.parametrize("ui", ["de", "fa"])
+def test_the_notice_follows_the_language_of_the_question_not_the_interface(chat, ui):
+    out = chat("Amount and deadline of 06-zahnarzt.pdf?", language=ui)
+    assert out["saved"].startswith(rn.line("06-zahnarzt.pdf", "07-storno.pdf", "\n".join(OLD), "en") + "\n\n")
+    assert out["sources"]["language"] == "en"
+    assert chat("Was steht in 06-zahnarzt.pdf und wann ist das fällig?", language="en")["saved"].startswith("06-zahnarzt.pdf wurde")
 
 
 def test_without_an_interface_language_the_language_of_the_question(chat):

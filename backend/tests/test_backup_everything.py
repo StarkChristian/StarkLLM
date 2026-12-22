@@ -95,3 +95,19 @@ def test_restore_test_fails_when_a_locked_label_cannot_be_decrypted(env, monkeyp
     with pytest.raises(bk.BackupError) as e:
         bk.restore_test(out, PASS)
     assert e.value.code == "mismatch"
+
+
+def test_documents_counted_are_documents_not_trash_notes_or_recording_parts(env):
+    """A document in the trash has a note beside it, and a live recording has parts: saved and tested, but not "documents"."""
+    fill_chroma(env)
+    paths = make_world(env)                                   # one document
+    up = paths.uploads
+    vault.write_bytes(os.path.join(up, "2_old.pdf"), b"old")
+    open(os.path.join(up, "2_old.pdf.trash.json"), "w").write("{}")      # its note in the trash
+    os.makedirs(os.path.join(up, "meetings", "abc"))
+    open(os.path.join(up, "meetings", "abc", "part1.webm"), "wb").write(b"audio")
+    out = str(env.tmp / "c.starkbackup")
+    report = bk.create_and_test(out, PASS, paths=paths, chroma_client=env.chroma, secure_client=env.secure, kdf=LIGHT)
+    assert report["documents"] == 2                           # the letter and the trashed file; not the note, not the recording
+    assert report["manifest"]["documents"] == 2
+    assert report["files"] >= 4

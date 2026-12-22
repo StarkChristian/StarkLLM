@@ -1,5 +1,8 @@
 package com.starkllm.app.ui
 
+import java.util.concurrent.atomic.AtomicReference
+import androidx.lifecycle.LiveData
+import androidx.camera.core.CameraState
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -39,6 +42,7 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
     val latest = rememberUpdatedState(onCode)
     val latestError = rememberUpdatedState(onError)
     val found = remember { AtomicBoolean(false) }
+    val watched = remember { AtomicReference<LiveData<CameraState>?>(null) }
     val analyzer = remember { Executors.newSingleThreadExecutor() }
     val providerFuture = remember { ProcessCameraProvider.getInstance(context) }
 
@@ -81,7 +85,15 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
                         }
                     }
                     provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+                    // a camera that is switched off (by the device's administrator) or held by another app does not fail here:
+                    // CameraX says so afterwards, and the picture would only stay black
+                    val state = provider.bindToLifecycle(lifecycleOwner, camera, preview, analysis).cameraInfo.cameraState
+                    watched.set(state)
+                    state.observe(lifecycleOwner) { now ->
+                        val code = now.error?.code ?: return@observe
+                        // what CameraX tries again on its own gets a moment (the camera app is just closing)
+                        view.postDelayed({ if (watched.get() === state && state.value?.error != null) latestError.value() }, cameraPatience(code))
+                    }
                 } catch (e: Exception) {
                     // no camera, a camera in use by another app, or CameraX could not start: say so instead of crashing
                     android.util.Log.w("StarkLLM", "camera for the QR code", e)
@@ -94,10 +106,18 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
 
     DisposableEffect(Unit) {
         onDispose {
+            watched.get()?.removeObservers(lifecycleOwner)
+            watched.set(null)
             runCatching { providerFuture.get().unbindAll() }
             analyzer.shutdown()
         }
     }
+}
+
+/** how long an error of the camera must last before the scanner gives up: CameraX tries some again on its own */
+internal fun cameraPatience(code: Int): Long = when (code) {
+    CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE, CameraState.ERROR_OTHER_RECOVERABLE_ERROR -> 3_000L
+    else -> 0L
 }
 
 private val HINTS = mapOf(DecodeHintType.TRY_HARDER to true)

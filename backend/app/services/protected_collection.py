@@ -10,7 +10,7 @@ like a normal collection and never sees the difference. What stays readable in t
 """
 import numpy as np
 
-from app.core import chroma_clean, chroma_store
+from app.core import chroma_clean, chroma_store, index_adding
 from app.core.config import settings
 from app.core.protection import protection
 
@@ -32,22 +32,45 @@ def open_documents(documents):
 
 
 class ProtectedCollection:
-    """Wraps a chromadb Collection; anything not listed here is passed straight through."""
+    """Wraps a chromadb Collection; anything not listed here is passed straight through. A collection that was rebuilt
+    without its deleted passages (chroma_store.current) is followed to the one in its place."""
 
     def __init__(self, inner):
         self._inner = inner
 
+    def _now(self):
+        self._inner = chroma_store.current(self._inner)
+        return self._inner
+
     def __getattr__(self, name):
-        return getattr(self._inner, name)
+        if name == "_inner":
+            raise AttributeError(name)
+        return getattr(self._now(), name)
 
     @property
     def inner(self):
-        return self._inner
+        return self._now()
+
+    def _read(self, action):
+        """action(collection). A rebuild that ends meanwhile deletes the collection that is being read; then it is read
+        from the one in its place."""
+        while True:
+            inner = self._now()
+            try:
+                return action(inner)
+            except Exception:
+                if chroma_store.current(inner) is inner:
+                    raise
+
+    def count(self):
+        return self._read(lambda inner: inner.count())
 
     def _write(self, method, ids, embeddings, metadatas, documents, kwargs):
         sealed = seal_documents(documents)
-        with chroma_store.WRITE_LOCK:
-            result = getattr(self._inner, method)(ids=ids, embeddings=embeddings, metadatas=metadatas,
+        # "update" adds nothing to the index
+        new = 0 if method == "update" else 1 if isinstance(ids, str) else len(ids)
+        with index_adding.adding_to(self._now(), new) if new else chroma_store.WRITE_LOCK:
+            result = getattr(self._now(), method)(ids=ids, embeddings=embeddings, metadatas=metadatas,
                                                   documents=sealed, **kwargs)
         if protection.enabled:
             # new index files can hold uncleared memory with readable text (see chroma_store)
@@ -58,7 +81,7 @@ class ProtectedCollection:
         return self._write("add", ids, embeddings, metadatas, documents, kwargs)
 
     def upsert(self, ids, embeddings=None, metadatas=None, documents=None, **kwargs):
-        if self._inner.get(ids=ids, include=[], limit=1).get("ids"):
+        if self._now().get(ids=ids, include=[], limit=1).get("ids"):
             self._note_deleted()                            # it replaces text
         return self._write("upsert", ids, embeddings, metadatas, documents, kwargs)
 
@@ -68,7 +91,11 @@ class ProtectedCollection:
 
     def delete(self, *args, **kwargs):
         self._note_deleted()
-        return self._inner.delete(*args, **kwargs)
+        with chroma_store.WRITE_LOCK:                       # not while the collection is being rebuilt
+            result = self._now().delete(*args, **kwargs)
+        # the index keeps the place of every deleted passage; one that is mostly such places is rebuilt soon
+        chroma_store.passages_deleted(settings.CHROMA_PERSIST_DIRECTORY)
+        return result
 
     @staticmethod
     def _note_deleted():
@@ -76,13 +103,13 @@ class ProtectedCollection:
         chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)
 
     def get(self, *args, **kwargs):
-        result = self._inner.get(*args, **kwargs)
+        result = self._read(lambda inner: inner.get(*args, **kwargs))
         if result and result.get("documents") is not None:
             result["documents"] = open_documents(result["documents"])
         return result
 
     def query(self, *args, **kwargs):
-        result = search(self._inner, *args, **kwargs)
+        result = self._read(lambda inner: search(inner, *args, **kwargs))
         if result and result.get("documents") is not None:
             result["documents"] = open_documents(result["documents"])
         return result

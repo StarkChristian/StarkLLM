@@ -1,0 +1,13 @@
+{
+  "_about": "Questions a user may ask Lucy, per UI language (tests/helpLucy.test.mjs): the article that answers each one, and one question the help does not answer (none).",
+  "en": [["How do I make a backup of my data?", "backup"], ["How do I switch to offline mode?", "privacy"], ["How do I connect my phone?", "phone"], ["How do I download another AI model?", "models"], ["How do I bake a chocolate cake?", null]],
+  "de": [["Wie erstelle ich eine Sicherung meiner Daten?", "backup"], ["Wie schalte ich in den Offline-Modus?", "privacy"], ["Wie verbinde ich mein Handy?", "phone"], ["Wie lade ich ein anderes KI-Modell herunter?", "models"], ["Wie backe ich einen Schokoladenkuchen?", null]],
+  "es": [["¿Cómo hago una copia de seguridad de mis datos?", "backup"], ["¿Cómo cambio al modo sin conexión?", "privacy"], ["¿Cómo conecto mi teléfono?", "phone"], ["¿Cómo descargo otro modelo de IA?", "models"], ["¿Cómo horneo un pastel de chocolate?", null]],
+  "fr": [["Comment faire une sauvegarde de mes données ?", "backup"], ["Comment passer en mode hors ligne ?", "privacy"], ["Comment connecter mon téléphone ?", "phone"], ["Comment télécharger un autre modèle d'IA ?", "models"], ["Comment faire un gâteau au chocolat ?", null]],
+  "it": [["Come faccio un backup dei miei dati?", "backup"], ["Come passo alla modalità offline?", "privacy"], ["Come collego il mio telefono?", "phone"], ["Come scarico un altro modello di IA?", "models"], ["Come preparo una torta al cioccolato?", null]],
+  "tr": [["Verilerimin yedeğini nasıl alırım?", "backup"], ["Çevrimdışı moda nasıl geçerim?", "privacy"], ["Telefonumu nasıl bağlarım?", "phone"], ["Başka bir yapay zekâ modelini nasıl indiririm?", "models"], ["Çikolatalı kek nasıl yapılır?", null]],
+  "zh": [["如何备份我的数据？", "backup"], ["如何切换到离线模式？", "privacy"], ["如何连接我的手机？", "phone"], ["如何下载另一个AI模型？", "models"], ["如何烤巧克力蛋糕？", null]],
+  "ja": [["データをバックアップするには？", "backup"], ["オフラインモードに切り替えるには？", "privacy"], ["スマートフォンを接続するには？", "phone"], ["別のAIモデルをダウンロードするには？", "models"], ["チョコレートケーキの焼き方は？", null]],
+  "fa": [["چطور از داده‌هایم پشتیبان بگیرم؟", "backup"], ["چطور به حالت آفلاین بروم؟", "privacy"], ["چطور گوشی‌ام را وصل کنم؟", "phone"], ["چطور یک مدل هوش مصنوعی دیگر دانلود کنم؟", "models"], ["چطور کیک شکلاتی بپزم؟", null]],
+  "ar": [["كيف أنشئ نسخة احتياطية من بياناتي؟", "backup"], ["كيف أنتقل إلى وضع عدم الاتصال؟", "privacy"], ["كيف أوصل هاتفي؟", "phone"], ["كيف أنزّل نموذج ذكاء اصطناعي آخر؟", "models"], ["كيف أخبز كعكة الشوكولاتة؟", null]]
+}

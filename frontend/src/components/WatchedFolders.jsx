@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import own from './WatchedFolders.module.css';
 import { useToast } from './Toast';
 import { t, locale } from '../i18n';
+import { shownWorkspaceName, withShownNames } from '../utils/givenNames';
 import { parseImportError } from '../utils/watchFolders';
 
 // Settings > Letters from a folder (2.7, option 8): folders the engine watches; new letters there go into the inbox
@@ -55,12 +56,12 @@ export default function WatchedFolders({ token }) {
         fetch('/api/v1/workspaces/', { headers }),
       ]);
       if (!f.ok || !h.ok || !w.ok) throw new Error(String(f.status));
-      const list = await w.json();
+      const list = withShownNames(await w.json(), t);
       setFolders(await f.json());
       setHistory(await h.json());
       setWorkspaces(list);
       setWorkspaceId((now) => now || (list[0] ? String(list[0].id) : ''));
-    } catch (_) {
+    } catch {
       setFolders((now) => now || []);
       toast.error(t('Could not load the watched folders.'));
     }
@@ -88,7 +89,7 @@ export default function WatchedFolders({ token }) {
     try {
       const r = await desktop.chooseFolder();
       if (r && r.folder) setPath(r.folder);
-    } catch (_) { /* the path can be typed instead */ }
+    } catch { /* the path can be typed instead */ }
   };
 
   // without Docker the desktop app adds the folder: it passes on only a folder that was chosen in its folder dialog.
@@ -123,7 +124,7 @@ export default function WatchedFolders({ token }) {
 
   const when = (iso) => {
     if (!iso) return '';
-    try { return new Date(iso.endsWith('Z') ? iso : `${iso}Z`).toLocaleString(locale()); } catch (_) { return iso; }
+    try { return new Date(iso.endsWith('Z') ? iso : `${iso}Z`).toLocaleString(locale()); } catch { return iso; }
   };
 
   if (folders === null) return <div className={styles.panel}><Loader size={18} className="spinner" /></div>;
@@ -186,7 +187,7 @@ export default function WatchedFolders({ token }) {
                   <strong>{f.folder_name}</strong>
                   <code className={own.path}>{f.folder_path}</code>
                   <span className={own.meta}>
-                    {t('Letters go to: {workspace}', { workspace: f.workspace_name || '—' })} · {t('{count} imported', { count: f.imported_count })}
+                    {t('Letters go to: {workspace}', { workspace: shownWorkspaceName(f.workspace_name, t) || '—' })} · {t('{count} imported', { count: f.imported_count })}
                   </span>
                 </div>
                 <button className={own.small} disabled={busy !== null} title={t('Stop watching')}

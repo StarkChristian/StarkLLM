@@ -40,9 +40,9 @@ test('1: the user\'s own words stay the user\'s, also when they start like a res
 });
 
 test('1: the chat shows it as a tool result card, not as "You wrote:"; the stored message is unchanged', () => {
-  assert.match(chat, /toolResult=\{toolResultOf\(msg, messages\[i - 1\], TOOL_RESULT_HEADINGS\)\}/);
+  assert.match(chat, /toolResult=\{toolResultAt\(messages, i\)\}/);
   assert.match(chat, /if \(toolResult\) return <ToolResultNote/);
-  assert.match(chat, /translationsOf\('Result of the tool \{tool\}:'\)/);
+  assert.match(read('utils', 'toolTurns.js'), /translationsOf\('Result of the tool \{tool\}:'\)/);
   assert.ok(!note.includes("t('You wrote:')"));
   assert.match(note, /<details/);
   assert.match(note, /t\('StarkLLM sent this tool result to the assistant:'\)/);

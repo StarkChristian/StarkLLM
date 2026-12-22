@@ -10,19 +10,24 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.data.SharedFiles
+import com.starkllm.app.ui.CappedWidth
 import com.starkllm.app.ui.LockScreen
 import com.starkllm.app.ui.Photos
 import com.starkllm.app.ui.StarkApp
 import com.starkllm.app.ui.StarkTheme
+import kotlinx.coroutines.launch
 
-/** A file shared to StarkLLM from another app, waiting for the user to choose the workspace */
-data class Shared(val uri: Uri, val mime: String?)
+/** A file or a passage of text shared to StarkLLM from another app, waiting for the user to choose what happens with it */
+data class Shared(val uri: Uri?, val mime: String?, val text: String? = null)
 
 class MainActivity : FragmentActivity() {
     private val vm: AppViewModel by viewModels()
@@ -30,6 +35,11 @@ class MainActivity : FragmentActivity() {
     private var shared by mutableStateOf<Shared?>(null)
     private var focusAsk by mutableStateOf(0)
     private var stoppedAt = 0L
+
+    // the app's own language below Android 13 (Settings, Language); from 13 on Android applies it
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.starkllm.app.ui.AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -41,12 +51,14 @@ class MainActivity : FragmentActivity() {
             Photos.clear(this)
             handle(intent)
         }
+        // only while the app is in the foreground; ended in the background (no battery use there)
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { launch { vm.watchConnection() }; launch { vm.watchDay() } } }
         setContent {
             val ui by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(ui.appLock) { secure(ui.appLock) }
             StarkTheme(themeId = ui.theme) {
                 if (locked) {
-                    LockScreen(this) { locked = false }
+                    CappedWidth { LockScreen(this) { locked = false } }
                 } else {
                     StarkApp(
                         vm,
@@ -85,6 +97,8 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         if (vm.state.value.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 30_000) locked = true
+        // back from the background: whether the PC can still be reached is asked again, not taken from before (#645)
+        if (stoppedAt > 0) vm.checkConnection(awayMs = SystemClock.elapsedRealtime() - stoppedAt)
     }
 
     private fun handle(intent: Intent?) {
@@ -96,13 +110,14 @@ class MainActivity : FragmentActivity() {
                 when {
                     uri != null && SharedFiles.acceptable(uri.scheme, uri.authority, Photos.authority(this)) -> shared = Shared(uri, intent.type)
                     uri != null -> vm.refuseShared()             // a file:// path, or the app's own files
-                    // shared text (a passage of a web page, a message): into the question field, to ask about it
-                    text != null -> vm.sharedText(text)
+                    // shared text (a passage of a web page, a message): to ask about it, or as a document for the PC
+                    text != null -> shared = Shared(null, "text/plain", text)
                 }
             }
             intent.getStringExtra(EXTRA_OPEN) == OPEN_DEADLINES -> if (vm.state.value.link != null) vm.go(Screen.Deadlines)
+            // the "Ask" shortcut and tile: a new chat with the keyboard up (Today has no question field since chat page F)
             intent.getStringExtra(EXTRA_OPEN) == OPEN_ASK -> if (vm.state.value.link != null) {
-                vm.go(Screen.Home)
+                vm.startNewChat()
                 focusAsk++
             }
             // Debug builds only (src/debug/AndroidManifest.xml): a starkllm://pair link opened with adb. The app asks first.

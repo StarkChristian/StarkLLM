@@ -20,9 +20,12 @@
             android:src="@drawable/ic_widget_mark" />
 
         <TextView
+            android:id="@+id/widget_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="@string/nav_deadlines"
             android:textColor="#FFE7E5F0"
             android:textSize="14sp"
@@ -34,7 +37,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="@string/no_deadlines"
+        android:text="@string/widget_unread"
         android:textColor="#FFC6C4D6"
         android:textSize="13sp" />
 
