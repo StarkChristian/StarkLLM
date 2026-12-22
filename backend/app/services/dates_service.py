@@ -171,14 +171,14 @@ CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\
 CJK_MULTIPLIERS.update({a + b: CJK_MULTIPLIERS[a] * CJK_MULTIPLIERS[b] for a in "\u5343\u767e" for b in "\u4e07\u842c\u4ebf\u5104"})
 _MULTIPLIER = "(?:" + "|".join(sorted(CJK_MULTIPLIERS, key=len, reverse=True)) + ")"
 # Persian says thousand, million and billion as words: "\u06f2\u06f5\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646" is 250,000, "\u06f2 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f5\u06f0\u06f0 \u0647\u0632\u0627\u0631" 2,500,000
-PERSIAN_SCALES = {"\u0647\u0632\u0627\u0631": 1000, "\u0645\u06cc\u0644\u06cc\u0648\u0646": 10**6, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f": 10**9, **locale_hi.SCALES}  # and "2.5 लाख रुपये"
+PERSIAN_SCALES = {"\u0647\u0632\u0627\u0631": 1000, "\u0645\u06cc\u0644\u06cc\u0648\u0646": 10**6, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f": 10**9}
 _PERSIAN_SCALE = "(?:" + "|".join(w.replace("\u06cc", "[\u06cc\u064a]") for w in PERSIAN_SCALES) + ")"
 _PART = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?"
 _JOIN = r"[\s\u200c]{0,2}"
 # a number of several parts: "1\u4e072,340\u5186", "3\u4e075\u5343\u5186", and the Persian ones above
 _MIXED = (rf"(?:{_PART}){_MULTIPLIER}(?:(?:{_PART}){_MULTIPLIER})*(?:{_PART})(?:{_MULTIPLIER})?|"
-          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}(?:\u0648{_JOIN})?(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}(?:\u0648{_JOIN})?(?:{_PART}))?")
-_MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE})?")
+          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}\u0648{_JOIN}(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}\u0648{_JOIN}(?:{_PART}))?|"  rf"(?:{_PART}){_JOIN}{locale_hi.SCALE}(?:{_JOIN}(?:{_PART}){_JOIN}{locale_hi.SCALE})*(?:{_JOIN}(?:{_PART}))?")
+_MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE}|{locale_hi.SCALE})?", re.IGNORECASE)
 # a currency and its number stand on one line: "\u5143\n200" is the end of one table cell and the start of the next
 # (with a half-space or a direction mark: "\u06f1\u06f2\u06f5\u066c\u06f0\u06f0\u06f0\u200c\u062a\u0648\u0645\u0627\u0646")
 _GAP = r"[\u200c\u200e\u200f]?[^\S\n]?[\u200c\u200e\u200f]?"
@@ -214,7 +214,7 @@ def mixed_number(written: str) -> Optional[Decimal]:
     total, before, scaled = Decimal(0), None, False
     for m in _MIXED_PART.finditer(written):
         word = (m.group("x") or "").replace("\u064a", "\u06cc")
-        scale = CJK_MULTIPLIERS.get(word) or PERSIAN_SCALES.get(word) or 1
+        scale = CJK_MULTIPLIERS.get(word) or PERSIAN_SCALES.get(word) or locale_hi.SCALES.get(word.lower()) or 1
         value = Decimal(m.group("n").replace(",", "")) * scale
         if before is not None and (scale >= before or value >= before):
             return None
@@ -232,7 +232,7 @@ def _doubtful(text: str, m) -> bool:
     number = m.group("n1") or m.group("n2")
     if re.fullmatch(r"0{2,}", number) or _WORDS_BEFORE.search(text[max(0, m.start() - 24):m.start()]):
         return True
-    return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE})", number) and mixed_number(number) is None)
+    return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE}|{locale_hi.SCALE})", number, re.IGNORECASE) and mixed_number(number) is None)
 
 
 def _year_before_amount(text: str, m) -> bool:

@@ -357,8 +357,7 @@ def _write(value: Decimal, items: list, language: str) -> str:
     if point is None:
         point = {".": ",", ",": ".", "\u066c": "\u066b"}.get(group) or ("," if comma else ".")
     text = f"{value:,.2f}" if value != value.to_integral_value() else f"{value:,.0f}"
-    if language == "hi" or any(re.fullmatch(r"\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d+)?", s.parts[1]) for s in items):
-        # India: the last three digits, then groups of two ("1,25,000")
+    if language == "hi":  # India, in Hindi only: the last three digits, then groups of two ("1,25,000")
         text = re.sub(r"^[\d,]+", lambda m: re.sub(r"(?<=\d)(?=(?:\d{2})*\d{3}$)", ",", m.group(0).replace(",", "")), text)
     text = text.replace(",", "\0").replace(".", point).replace("\0", group)
     zero = next((z for z in (0x660, 0x6F0) if any(z <= ord(c) <= z + 9 for s in items for c in s.parts[1])), None)

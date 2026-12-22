@@ -39,8 +39,11 @@ function numberOf(raw) {
 
 const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fromData = (part, key) => WORDS.flatMap((w) => (w[part] && w[part][key]) || []);
-// first the Indian grouping (1,00,000 and 12,34,567.50: twos, then one group of three), which the other two would cut
-const NUM = String.raw`\d{1,2}(?:,\d{2})+,\d{3}(?!\d)(?:\.\d+)?|\d{1,3}(?:[ .,']\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?`;
+const NUM_WEST = String.raw`\d{1,3}(?:[ .,']\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?`;
+// an answer in Hindi script or with rupees: first the Indian grouping (1,00,000 and 12,34,567.50: twos, then one group
+// of three), which the other two would cut. Any other answer reads as before.
+const NUM_INDIA = String.raw`\d{1,2}(?:,\d{2})+,\d{3}(?!\d)(?:\.\d+)?|` + NUM_WEST;
+const INDIA = /[\u0900-\u097f₹]|\b(?:inr|rs|rupees?)\b/i;
 // currency signs and names -> one code, so "€71" and "71 EUR" are the same amount
 const CURRENCIES = [
   ['EUR', String.raw`€|\beur\b|\beuros?\b|欧元|ユーロ`],
@@ -80,6 +83,7 @@ const pad = (n) => String(n).padStart(2, '0');
 // on the wording, and as it was written (for the notification)
 function valuesOf(answer) {
   let text = asciiDigits(answer).replace(/<think>[\s\S]*?<\/think>/g, '');
+  const NUM = INDIA.test(text) ? NUM_INDIA : NUM_WEST;
   const values = [];
   const take = (re, toKey) => {
     text = text.replace(re, (...m) => {

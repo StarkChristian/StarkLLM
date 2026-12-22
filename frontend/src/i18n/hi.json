@@ -3112,5 +3112,9 @@
   "You can keep at most {count} facts for all your workspaces. Move one back to this workspace first.": "आप सभी वर्कस्पेस के लिए ज़्यादा से ज़्यादा {count} बातें रख सकते हैं। पहले किसी एक को वापस इस वर्कस्पेस में ले जाएँ।",
   "letters, typeface, easy to read, dyslexia, serif": "अक्षर, फ़ॉन्ट, पढ़ने में आसान, डिस्लेक्सिया, सेरिफ़",
   "{count} more are waiting in the memory panel.": "{count} और याद रखी गई बातों के पैनल में इंतज़ार कर रही हैं।",
-  "{count} results found": "{count} नतीजे मिले"
+  "{count} results found": "{count} नतीजे मिले",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "StarkLLM इसलिए पूछता है क्योंकि इस चैट ने बाहर का टेक्स्ट पढ़ा है (वेब, ईमेल, दस्तावेज़ या किसी वर्कफ़्लो का नतीजा)। ऐसे टेक्स्ट में असिस्टेंट के लिए छिपे हुए आदेश हो सकते हैं।",
+  "New workflow: “{name}”": "नया वर्कफ़्लो: “{name}”",
+  "Steps in it: {types}": "इसके चरण: {types}",
+  "It can send data to: {hosts}": "यह यहाँ डेटा भेज सकता है: {hosts}"
 }

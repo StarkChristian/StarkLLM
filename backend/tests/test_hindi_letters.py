@@ -127,3 +127,64 @@ def test_the_language_of_a_hindi_answer_is_checked():
     marathi = "बिल 25 जानेवारीपर्यंत भरायचे आहे आणि पूर्ण रक्कम एकदाच भरावी लागेल, नाही तर दंड आहे."
     assert not language_guard.right_language(marathi, "Hindi") and language_guard.other_language(marathi, "Hindi") is None
     assert language_guard.right_language("धन्यवाद, सब ठीक है।", "Hindi")
+
+
+# ---- what Hindi shares with the other languages reads as before -----------------------------------------------------
+_MIL, _HEZ, _VA, _TOMAN = "\u0645\u06cc\u0644\u06cc\u0648\u0646", "\u0647\u0632\u0627\u0631", "\u0648", "\u062a\u0648\u0645\u0627\u0646"
+_PERSIAN_DIGITS = {48 + i: 0x6f0 + i for i in range(10)}
+
+
+def _amounts(text):
+    return [f"{a['number']} {a['currency']}" for a in facts_service.document_facts({1: text}, "a.pdf", "2026-12-01")["amounts"]]
+
+
+# the values are those of the released program (measured on main, 22 Dec 2026): Persian joins the parts of a number with
+# its "and"; without it the parts stay apart, as before. Only the Hindi words join without one.
+@pytest.mark.parametrize("text, want", [
+    (f"2 {_MIL} {_VA} 500 {_HEZ} {_TOMAN}", ["2500000.00 IRT"]),
+    (f"2 {_MIL} {_VA} 500 {_HEZ} {_VA} 250 {_TOMAN}", ["2500250.00 IRT"]),
+    (f"12 {_HEZ} {_VA} 500 {_TOMAN}", ["12500.00 IRT"]),
+    (f"2.5 {_MIL} {_TOMAN}", ["2500000.00 IRT"]),
+    (f"125 {_HEZ} {_TOMAN}", ["125000.00 IRT"]),
+    # a number in words that goes on in words: not read, never a part of it
+    (f"\u062f\u0648 {_MIL} {_VA} \u067e\u0627\u0646\u0635\u062f {_HEZ} {_TOMAN}", []),
+    # without the "and": as before, the last part alone
+    (f"2 {_MIL} 500 {_HEZ} {_TOMAN}", ["500000.00 IRT"]),
+    (f"2 {_MIL}\u200c500 {_HEZ} {_TOMAN}", ["500000.00 IRT"]),
+    (f"12 {_HEZ} 500 {_TOMAN}", ["500.00 IRT"]),
+])
+def test_persian_amounts_read_as_before(text, want):
+    letter = "\u0646\u0627\u0645\u0647 "
+    assert _amounts(letter + text) == want
+    assert _amounts(letter + text.translate(_PERSIAN_DIGITS)) == want
+    assert set(ds.PERSIAN_SCALES) == {_HEZ, _MIL, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f"}  # no Hindi word among them
+
+
+def test_the_scale_words_of_hindi_join_without_a_word_and_are_whole_words():
+    assert ds.mixed_number("1 करोड़ 20 लाख") == 12_000_000 and ds.mixed_number("12 हज़ार 500") == 12_500
+    assert ds.mixed_number("3 Lakh 500") == 300_500
+    assert ds.mixed_number("20 लाख 1 करोड़") is None  # the parts must get smaller
+    assert _amounts("कुल 5 लाखों रुपये") != ["500000.00 INR"]  # "लाखों" (lakhs of) is another word
+
+
+def test_lakh_groups_are_read_only_beside_hindi_script_or_rupees():
+    from app.services import payment_check as pc
+
+    def read(text):
+        return sorted(v[0] for v in pc._money(pc._plain(text)))
+    # as before: no number at all in a text of another language
+    for text in ("The total is 1,25,000 EUR.", "Gesamt 1,25,000 Euro, davon 12,34,567.50 USD", "合計 1,25,000 円", "Toplam 1,25,000 TL"):
+        assert read(text) == [], text
+    assert pc._cents("1,25,000") == set() and pc._cents("1,234,567.50") == {123456750} and pc._cents("1.234,56") == {123456}
+    assert read("1,234,567.50 USD and 1.234,56 €") == [123456, 123456750]
+    assert pc.problems("The total is 1,25,000 EUR.", "Invoice total 125,000 EUR") == []
+    # Hindi script or rupees: one number
+    assert read("Total ₹1,25,000 due") == read("कुल 1,25,000 रुपये") == [12500000]
+    assert read("Total Rs. 12,34,567.50") == [123456750]
+    assert pc.problems("Total ₹1,30,000", "कुल राशि ₹1,25,000 है") == ["amount_not_found"]
+
+
+@pytest.mark.parametrize("language, written", [("hi", "₹1,25,000"), ("en", "₹125,000"), ("de", "₹125,000"), ("fr", "₹125,000"), ("pt", "₹125,000"), ("ru", "₹125,000")])
+def test_a_total_is_written_with_lakh_groups_in_hindi_only(language, written):
+    from tests.test_sum_facts import total
+    assert total("How much are rent and van together?", "The rent is ₹1,20,000.", "The van costs ₹5,000.", language=language) == f"₹1,20,000 + ₹5,000 = {written}"

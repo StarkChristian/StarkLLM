@@ -155,7 +155,7 @@ _SCALE = {"हज़ार": 1000, "हजार": 1000, "लाख": 100000, "l
 _PERCENT = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)[ \u00a0]?%")
 
 
-def _cents(token: str) -> Set[int]:
+def _cents(token: str, indian: bool = False) -> Set[int]:
     """The values a written number can mean, in cents: "1.234,56", "1,234.56" and "1234.56" are 123456; "1,234" is
     123400 (a decimal part has one or two digits); a date "12.11.2026" or a phone number with dots is none."""
     t = re.sub(r"[ \u00a0\u202f'’]", "", token)
@@ -170,17 +170,21 @@ def _cents(token: str) -> Set[int]:
     kinds = {t[i] for i in seps}
     if len(kinds) == 2 or (len(seps) == 1 and len(tail) in (1, 2)):
         # the last mark is the decimal one; the others group thousands
-        if len(tail) not in (1, 2) or last in head or not _grouped(head):
+        if len(tail) not in (1, 2) or last in head or not _grouped(head, indian):
             return set()
         whole = int(re.sub(r"[.,]", "", head) or "0")
         return {whole * 100 + int(tail.ljust(2, "0"))}
     # one kind of mark: thousands groups ("1.234.567", "1,234")
-    return {int(re.sub(r"[.,]", "", t)) * 100} if _grouped(t) else set()
+    return {int(re.sub(r"[.,]", "", t)) * 100} if _grouped(t, indian) else set()
 
 
-def _grouped(text: str) -> bool:
+# Hindi script or rupees in the text: only there "1,25,000" is one number (thousands, then groups of two)
+_INDIA = re.compile(r"[\u0900-\u097f₹]|\b(?:INR|Rs|[Rr]upees?)\b")
+
+
+def _grouped(text: str, indian: bool = False) -> bool:
     parts = re.split(r"[.,]", text)
-    if re.fullmatch(r"\d{1,2}(?:,\d{2})+,\d{3}", text):  # India: "1,25,000", thousands, then groups of two
+    if indian and re.fullmatch(r"\d{1,2}(?:,\d{2})+,\d{3}", text):
         return True
     return bool(parts[0]) and len(parts[0]) <= 3 and all(len(p) == 3 for p in parts[1:]) if len(parts) > 1 else bool(text)
 
@@ -193,8 +197,9 @@ def _plain(text: str) -> str:
 def _money(text: str, spans: bool = False):
     """(value in cents, has a currency beside it, has a decimal part) for every number of the text; with spans also
     (start, end) of the number with its currency sign or word."""
+    indian = bool(_INDIA.search(text))
     for m in _NUMBER.finditer(text):
-        values = _cents(m.group(0))
+        values = _cents(m.group(0), indian)
         if not values:
             continue
         before = _CURRENCY_BEFORE.search(text[max(0, m.start() - 6):m.start()])

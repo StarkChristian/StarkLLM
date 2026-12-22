@@ -43,3 +43,23 @@ test('the status words of Hindi pages are values', () => {
   assert.deepEqual(keys('ट्रेन 20 मिनट देरी से चल रही है'), ['status:delayed']);
   assert.deepEqual(keys('यह अनुपलब्ध है और दुकान बंद है'), ['status:unavailable', 'status:closed']);
 });
+
+test('lakh groups are read only in an answer in Hindi script or with rupees; any other answer reads as before', () => {
+  const all = (answer) => { const v = valuesOf(answer); return [...v.values, ...v.numbers].map((x) => x.key); };
+  // as in the released program: a comma before two digits is a decimal comma, the rest is not read
+  assert.deepEqual(all('1,20,300 EUR'), ['number:1.2']);
+  assert.deepEqual(all('sizes 1,20,300'), ['number:1.2']);
+  assert.deepEqual(all('Preis 1.234,56 € statt 1,20,300'), ['money:EUR:1234.56', 'number:1.2']);
+  assert.deepEqual(all('Total 12,34,567.50 USD'), ['number:12.34']);
+  assert.deepEqual(all('USD 1,25,000'), ['money:USD:1.25']);
+  assert.deepEqual(all('1,00,000 people came'), ['number:1']);
+  assert.deepEqual(all('リスト 1,20,300 円'), ['number:1.2']);
+  assert.deepEqual(all('1,20,300 toman'), ['number:1.2']);
+  assert.deepEqual(all("CHF 1'234.50, 12,5 % und 1 234,56 €"), ['percent:12.5', 'money:CHF:1234.5', 'money:EUR:1234.56']);
+  assert.deepEqual(all('1,234 EUR and 71,50 EUR'), ['money:EUR:1234', 'money:EUR:71.5']);
+  // rupees or Hindi script: one number
+  assert.deepEqual(all('1,20,300 Rs'), ['money:INR:120300']);
+  assert.deepEqual(all('₹1,20,300'), ['money:INR:120300']);
+  assert.deepEqual(all('1,20,300 रुपये'), ['money:INR:120300']);
+  assert.deepEqual(all('The price is 1,20,300 rupees'), ['money:INR:120300']);
+});
