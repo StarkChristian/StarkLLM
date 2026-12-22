@@ -6,7 +6,7 @@
 const i18n = require('./i18n');
 
 // the language of the task -> the code of the app's texts, so the app writes its notes under the answer in it (facts.lang)
-const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
+const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Portuguese: 'pt', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
 // a click that did not arrive twice: the window shown (MSI 17 Dec, a covered window) or minimised/hidden
 const CLICK_LOST_PLAIN = 'A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.';
 const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';

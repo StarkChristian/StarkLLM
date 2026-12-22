@@ -15,7 +15,8 @@
 //    that folder only, each change and command after the user's yes, the file changes can be undone afterwards.
 //    Commands run as the user, with the user's rights, without the secrets of StarkLLM's own environment;
 //  * scheduled web tasks (schedule-core.js) run in a hidden window and only look.
-const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage, systemPreferences, screen } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, systemPreferences, screen } = require('electron');
+const keychain = require('./keychain-gate');
 const fs = require('fs');
 const os = require('os');
 const { engineBase } = require('./native-engine');
@@ -100,17 +101,14 @@ let account = '';
 let profile = null;
 let saveTimer = null;
 
-function sealer() {
-  try {
-    if (!safeStorage || !safeStorage.isEncryptionAvailable()) return null;
-    if (typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text') return null;
-    return { seal: (s) => safeStorage.encryptString(s), unseal: (b) => safeStorage.decryptString(b) };
-  } catch { return null; }
-}
-
+// keychain-gate.js: a Mac is asked for its Keychain in the background; until the yes the lists are in memory only
+const sealer = () => { try { return keychain.shared().sealer(); } catch { return null; } };
+let profileSealed = false;
 function getProfile() {
+  if (profile && !profileSealed && keychain.shared().available()) profile = null; // the key store opened meanwhile: the saved lists
   if (!profile) {
     const s = sealer();
+    profileSealed = Boolean(s);
     profile = browser.createProfile({ dir: path.join(app.getPath('userData'), 'browser'), account, seal: s && s.seal, unseal: s && s.unseal });
   }
   return profile;
@@ -441,7 +439,7 @@ function placeShield() {
   const at = page.view.getBounds();
   if (!shield || shield.webContents.isDestroyed()) {
     shieldState = 'trying';
-    shield = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+    shield = new WebContentsView({ webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
     const wc = shield.webContents;
     shield.setBackgroundColor('#00000000');
     wc.on('will-navigate', (event) => event.preventDefault());
@@ -737,7 +735,7 @@ function newTab(kind = 'user', url = '', { activate = true, afterActive = false,
     prepareLocalSession(local);
     writeLocalList(localList().map((e) => (e.origin === local ? { ...e, used: new Date().toISOString() } : e)));
   }
-  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+  const view = new WebContentsView({ webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
   views.set(tab.id, { view, failedUrl: '', local });
   win.contentView.addChildView(view);
   setupPage(view, tab.id);
@@ -1028,7 +1026,7 @@ function openWindow() {
     minHeight: 360,
     show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
     title: 'StarkLLM', autoHideMenuBar: true, ...titleBar.options(browser.HEIGHTS.tabs),
-    webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   win.webContents.loadFile(path.join(__dirname, 'webtask-bar.html')).catch(() => {});
   win.webContents.on('will-navigate', (event) => event.preventDefault()); // the bar never navigates anywhere
@@ -1136,7 +1134,7 @@ function openBackgroundWindow() {
     width: 1180,
     height: 860,
     show: false,
-    webPreferences: { partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   const wc = bgWin.webContents;
   guardPage(wc);

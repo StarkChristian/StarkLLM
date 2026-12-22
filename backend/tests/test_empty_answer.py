@@ -202,9 +202,10 @@ def test_an_online_model_is_asked_once_more_too(monkeypatch):
         list(service.generate_chat("m", [], stream=True, provider="openai", base_url="http://127.0.0.1:1234/v1"))
 
 
-def test_the_note_in_ten_languages():
+def test_the_note_in_every_app_language():
     from app.services.chat_pipeline.answer_text import APP_LANGUAGES
     assert set(empty_answer.TEXTS) == set(APP_LANGUAGES)
     notes = [empty_answer.note(c, [("a", 3), ("b", 4), ("c", 5)], thought) for c in APP_LANGUAGES for thought in (False, True)]
-    assert len(set(notes)) == 20 and all(len(t) == 8 and all(t) for t in empty_answer.TEXTS.values())
-    assert empty_answer.note("pt") == empty_answer.note("en")
+    assert len(set(notes)) == 2 * len(APP_LANGUAGES) and all(len(t) == 8 and all(t) for t in empty_answer.TEXTS.values())
+    assert empty_answer.note("pt") != empty_answer.note("en")
+    assert empty_answer.note("ru") == empty_answer.note("en")

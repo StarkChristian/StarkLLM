@@ -138,6 +138,9 @@ TEXTS = {
     "it": ("Attenzione: il modello per immagini {model} può descrivere una foto, ma non riesce quasi a leggere il "
            "testo. Non si affidi a nomi, date o importi di questa risposta. Per far leggere le lettere, installi "
            "{better} nel Model Hub; StarkLLM lo consiglia per questo PC."),
+    "pt": ("Atenção: o modelo de imagens {model} consegue descrever uma foto, mas quase não consegue ler texto. Não "
+           "confie nos nomes, datas e valores desta resposta. Para que cartas sejam lidas, instale o {better} no "
+           "Model Hub; o StarkLLM o recomenda para este PC."),
     "tr": ("Lütfen dikkat: {model} görsel modeli bir fotoğrafı anlatabilir, ancak yazıyı neredeyse hiç okuyamaz. Bu "
            "yanıttaki adlara, tarihlere ve tutarlara güvenmeyin. Mektupların okunması için lütfen Model Hub'dan "
            "{better} modelini kurun; StarkLLM bu bilgisayar için onu öneriyor."),

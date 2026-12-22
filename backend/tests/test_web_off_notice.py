@@ -68,9 +68,12 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(chat_module, "DDGS", NoWeb)
     real_external = netguard.external
 
-    def external(*a, **k):
-        calls["network"] += 1
-        return real_external(*a, **k)
+    def external(feature, *a, **k):
+        # only this request's search counts: a speech model download or another test's background work may use the
+        # network layer at the same moment (it failed now and then on CI with {"network": 1})
+        if feature == "web_search":
+            calls["network"] += 1
+        return real_external(feature, *a, **k)
     monkeypatch.setattr(netguard, "external", external)
     monkeypatch.setattr(chat_module, "wikipedia_search", lambda *a, **k: calls.__setitem__("web", calls["web"] + 1) or [])
     seen = []
@@ -117,7 +120,8 @@ def test_no_notice_when_web_search_is_off_or_connected(env):
 
 def test_the_notice_is_stripped_from_history_and_has_all_ten_languages():
     from app.services import replaced_notice
-    assert set(web_off_notice.TEXTS) == {"en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa"}
+    assert set(web_off_notice.TEXTS) == {"en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa"}
+    assert web_off_notice.notice("confidential", "pt").startswith("A pesquisa na web fica desativada no modo Confidencial")
     for code in web_off_notice.TEXTS:
         for level in ("offline", "confidential"):
             n = web_off_notice.notice(level, code)

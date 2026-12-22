@@ -10,7 +10,7 @@ const i18n = require('../i18n');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCES = ['main.js', 'privacy-level.js', 'updates.js', 'engine.js', 'diagnostics.js', 'ollama-install.js', 'native-engine.js', 'webtask.js', 'mcp.js', 'export-pdf.js', 'mac-menu.js', 'native-confirm.js', 'offline-choice.js', 'schedule-values.js', 'webtask-texts.js'];
-SOURCES.push('webtask-bar-words.js', 'webtask-line.js', 'connection-folder.js', 'backup-schedule.js');
+SOURCES.push('webtask-bar-words.js', 'webtask-line.js', 'connection-folder.js', 'backup-schedule.js', 'keychain-gate.js', 'keychain-start.js');
 const LITERAL = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`;
 // t('...') and status('...') (also the two branches of status(cond ? 'a' : 'b'))
 const CALLS = [new RegExp(String.raw`(?<![\w.])t\(\s*${LITERAL}`, 'g'), new RegExp(String.raw`(?<![\w.])status\(\s*(?:[\w.]+\s*\?\s*)?${LITERAL}(?:\s*:\s*${LITERAL})?`, 'g')];
@@ -50,7 +50,9 @@ test('every desktop text has a translation in every language, with the same plac
 test('a language is chosen from the saved choice, else from Windows, else English', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-lang-'));
   assert.equal(i18n.init(dir, 'de-DE'), 'de');
-  assert.equal(i18n.init(dir, 'pt-BR'), 'en');
+  assert.equal(i18n.init(dir, 'pt-BR'), 'pt');
+  assert.equal(i18n.init(dir, 'pt-PT'), 'pt');
+  assert.equal(i18n.init(dir, 'ru-RU'), 'en');
   assert.equal(i18n.init(dir, 'ja-JP'), 'ja');
   assert.equal(i18n.init(dir, 'ar-SA'), 'ar');
   assert.equal(i18n.init(dir, 'fa-IR'), 'fa');

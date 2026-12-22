@@ -8,10 +8,13 @@ const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'yi']);
 
 const base = (tag) => String(tag || '').toLowerCase().split(/[-_]/)[0];
 
+// an interface text written in one variant of its language is named with it: "português (Brasil)", not "português"
+const VARIANTS = { pt: 'pt-BR' };
+
 function displayName(code, inLanguage) {
   try {
-    return new Intl.DisplayNames([inLanguage], { type: 'language' }).of(code) || code;
-  } catch (_) {
+    return new Intl.DisplayNames([inLanguage], { type: 'language' }).of(VARIANTS[code] || code) || code;
+  } catch {
     return code;
   }
 }
@@ -48,7 +51,7 @@ export function applyLanguage(doc, code) {
 // Iranian Persian. Arabic is Modern Standard Arabic, the Arabic the interface is written in: that list has no entry
 // for the macrolanguage and counts each spoken variety on its own (Egyptian Arabic: 118).
 // The same order by hand: desktop/i18n.js, mobile/android/.../res/xml/locales_config.xml, website src/i18n/ui.ts.
-export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, es: 561, ar: 335, fr: 334, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
+export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, es: 561, ar: 335, fr: 334, pt: 269, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
 
 /** [{ code, name (English), nativeName, dir }]: by total speakers, largest first; a language without a figure after them, by English name. */
 export function languageList(codes) {
@@ -116,7 +119,7 @@ export function calendarLocale(locale, calendar) {
 export function ownCalendar(locale) {
   try {
     return new Intl.DateTimeFormat(locale).resolvedOptions().calendar !== 'gregory';
-  } catch (_) {
+  } catch {
     return false;
   }
 }
@@ -149,7 +152,7 @@ export function formatCount(value, locale, { grouping = true } = {}) {
   if (!Number.isFinite(n)) return String(value ?? '');
   try {
     return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: grouping ? 'min2' : false }).format(n);
-  } catch (_) {
+  } catch {
     return String(value);
   }
 }
@@ -166,7 +169,7 @@ export function formatValues(values, locale) {
 export function formatMoney(value, currency, locale, decimals = 2) {
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
-  } catch (_) {
+  } catch {
     return `${Number(value).toFixed(decimals)} ${currency}`;
   }
 }
@@ -192,7 +195,7 @@ export function formatSize(value, unit, locale, { decimals = 0, fixed = false } 
       minimumFractionDigits: fixed ? decimals : 0,
       useGrouping: 'min2',
     }).format(n);
-  } catch (_) {
+  } catch {
     number = fixed ? n.toFixed(decimals) : String(Number(n.toFixed(decimals)));
   }
   // Arabic and Persian: number and unit are one left-to-right island (LEFT-TO-RIGHT ISOLATE ... POP DIRECTIONAL
@@ -200,6 +203,15 @@ export function formatSize(value, unit, locale, { decimals = 0, fixed = false } 
   return RTL_SIZE.has(base(locale)) ? `\u2066${number} ${unit}\u2069` : `${number} ${unit}`;
 }
 const RTL_SIZE = new Set(['ar', 'fa']);
+
+/** A size the engine sends as text ("9.3 GB" in the model list) in the locale: "9,3 GB" in Portuguese or German,
+ *  "\u06f9\u066b\u06f3 GB" in Persian. As many decimals as the text has; a text that is not a plain size stays as it is. */
+export function sizeLabel(text, locale) {
+  const m = String(text ?? '').trim().match(/^(\d+)(?:[.,](\d+))?\s*(B|KB|MB|GB|TB)$/i);
+  if (!m) return String(text ?? '');
+  const decimals = m[2] ? m[2].length : 0;
+  return formatSize(Number(`${m[1]}.${m[2] || 0}`), m[3].toUpperCase(), locale, { decimals, fixed: true });
+}
 
 /** Bytes in binary steps (B, KB, MB, GB, TB), one decimal at most: "1.5 MB", "\u06f1\u066b\u06f5 MB" in Persian. */
 export function formatBytes(bytes, locale, { fixed = false } = {}) {

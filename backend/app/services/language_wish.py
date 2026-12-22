@@ -10,24 +10,25 @@ language ("Which letters are in German?"). The ten languages of the app; rules o
 import re
 from typing import Dict, List
 
-# language: its name in English, German, French, Spanish, Italian, Turkish, Persian, Arabic (no article), Chinese, Japanese
+# language: its name in English, German, French, Spanish, Italian, Turkish, Persian, Arabic (no article), Chinese, Japanese,
+# Portuguese
 _NAMES = {
-    "English": ("english", "englisch", "anglais", "inglés", "inglese", "ingilizce", "\u0627\u0646\u06af\u0644\u06cc\u0633\u06cc", "\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629|\u0627\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "英语|英文", "英語"),
-    "German": ("german", "deutsch", "allemand", "alemán", "tedesco", "almanca", "\u0622\u0644\u0645\u0627\u0646\u06cc", "\u0623\u0644\u0645\u0627\u0646\u064a\u0629|\u0627\u0644\u0645\u0627\u0646\u064a\u0629", "德语|德文", "ドイツ語"),
-    "French": ("french", "französisch", "français", "francés", "francese", "fransızca", "\u0641\u0631\u0627\u0646\u0633\u0648\u06cc|\u0641\u0631\u0627\u0646\u0633\u0647", "\u0641\u0631\u0646\u0633\u064a\u0629", "法语|法文", "フランス語"),
-    "Spanish": ("spanish", "spanisch", "espagnol", "español", "spagnolo", "ispanyolca", "\u0627\u0633\u067e\u0627\u0646\u06cc\u0627\u06cc\u06cc", "\u0625\u0633\u0628\u0627\u0646\u064a\u0629|\u0627\u0633\u0628\u0627\u0646\u064a\u0629", "西班牙语|西班牙文", "スペイン語"),
-    "Italian": ("italian", "italienisch", "italien", "italiano", "italiano", "italyanca", "\u0627\u06cc\u062a\u0627\u0644\u06cc\u0627\u06cc\u06cc", "\u0625\u064a\u0637\u0627\u0644\u064a\u0629|\u0627\u064a\u0637\u0627\u0644\u064a\u0629", "意大利语|意大利文", "イタリア語"),
-    "Turkish": ("turkish", "türkisch", "turc", "turco", "turco", "türkçe", "\u062a\u0631\u06a9\u06cc", "\u062a\u0631\u0643\u064a\u0629", "土耳其语|土耳其文", "トルコ語"),
-    "Persian": ("persian|farsi", "persisch|farsi", "persan|farsi", "persa|farsi", "persiano|farsi", "farsça", "\u0641\u0627\u0631\u0633\u06cc", "\u0641\u0627\u0631\u0633\u064a\u0629", "波斯语|波斯文", "ペルシア語|ペルシャ語"),
-    "Arabic": ("arabic", "arabisch", "arabe", "árabe", "arabo", "arapça", "\u0639\u0631\u0628\u06cc", "\u0639\u0631\u0628\u064a\u0629", "阿拉伯语|阿拉伯文", "アラビア語"),
-    "Chinese": ("chinese|mandarin", "chinesisch", "chinois", "chino", "cinese", "çince", "\u0686\u06cc\u0646\u06cc", "\u0635\u064a\u0646\u064a\u0629", "中文|汉语", "中国語"),
-    "Japanese": ("japanese", "japanisch", "japonais", "japonés", "giapponese", "japonca", "\u0698\u0627\u067e\u0646\u06cc", "\u064a\u0627\u0628\u0627\u0646\u064a\u0629", "日语|日文", "日本語"),
-    "Russian": ("russian", "russisch", "russe", "ruso", "russo", "rusça", "\u0631\u0648\u0633\u06cc", "\u0631\u0648\u0633\u064a\u0629", "俄语|俄文", "ロシア語"),
-    "Portuguese": ("portuguese", "portugiesisch", "portugais", "portugués", "portoghese", "portekizce", "\u067e\u0631\u062a\u063a\u0627\u0644\u06cc", "\u0628\u0631\u062a\u063a\u0627\u0644\u064a\u0629", "葡萄牙语", "ポルトガル語"),
-    "Dutch": ("dutch", "niederländisch|holländisch", "néerlandais", "neerlandés|holandés", "olandese", "felemenkçe|hollandaca", "\u0647\u0644\u0646\u062f\u06cc", "\u0647\u0648\u0644\u0646\u062f\u064a\u0629", "荷兰语", "オランダ語"),
-    "Polish": ("polish", "polnisch", "polonais", "polaco", "polacco", "lehçe|polonyaca", "\u0644\u0647\u0633\u062a\u0627\u0646\u06cc", "\u0628\u0648\u0644\u0646\u062f\u064a\u0629", "波兰语", "ポーランド語"),
-    "Korean": ("korean", "koreanisch", "coréen", "coreano", "coreano", "korece", "\u06a9\u0631\u0647\u200c\u0627\u06cc", "\u0643\u0648\u0631\u064a\u0629", "韩语|韩文", "韓国語"),
-    "Ukrainian": ("ukrainian", "ukrainisch", "ukrainien", "ucraniano", "ucraino", "ukraynaca", "\u0627\u0648\u06a9\u0631\u0627\u06cc\u0646\u06cc", "\u0623\u0648\u0643\u0631\u0627\u0646\u064a\u0629", "乌克兰语", "ウクライナ語"),
+    "English": ("english", "englisch", "anglais", "inglés", "inglese", "ingilizce", "\u0627\u0646\u06af\u0644\u06cc\u0633\u06cc", "\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629|\u0627\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "英语|英文", "英語", "inglês|ingles"),
+    "German": ("german", "deutsch", "allemand", "alemán", "tedesco", "almanca", "\u0622\u0644\u0645\u0627\u0646\u06cc", "\u0623\u0644\u0645\u0627\u0646\u064a\u0629|\u0627\u0644\u0645\u0627\u0646\u064a\u0629", "德语|德文", "ドイツ語", "alemão|alemao"),
+    "French": ("french", "französisch", "français", "francés", "francese", "fransızca", "\u0641\u0631\u0627\u0646\u0633\u0648\u06cc|\u0641\u0631\u0627\u0646\u0633\u0647", "\u0641\u0631\u0646\u0633\u064a\u0629", "法语|法文", "フランス語", "francês|frances"),
+    "Spanish": ("spanish", "spanisch", "espagnol", "español", "spagnolo", "ispanyolca", "\u0627\u0633\u067e\u0627\u0646\u06cc\u0627\u06cc\u06cc", "\u0625\u0633\u0628\u0627\u0646\u064a\u0629|\u0627\u0633\u0628\u0627\u0646\u064a\u0629", "西班牙语|西班牙文", "スペイン語", "espanhol"),
+    "Italian": ("italian", "italienisch", "italien", "italiano", "italiano", "italyanca", "\u0627\u06cc\u062a\u0627\u0644\u06cc\u0627\u06cc\u06cc", "\u0625\u064a\u0637\u0627\u0644\u064a\u0629|\u0627\u064a\u0637\u0627\u0644\u064a\u0629", "意大利语|意大利文", "イタリア語", "italiano"),
+    "Turkish": ("turkish", "türkisch", "turc", "turco", "turco", "türkçe", "\u062a\u0631\u06a9\u06cc", "\u062a\u0631\u0643\u064a\u0629", "土耳其语|土耳其文", "トルコ語", "turco"),
+    "Persian": ("persian|farsi", "persisch|farsi", "persan|farsi", "persa|farsi", "persiano|farsi", "farsça", "\u0641\u0627\u0631\u0633\u06cc", "\u0641\u0627\u0631\u0633\u064a\u0629", "波斯语|波斯文", "ペルシア語|ペルシャ語", "persa|farsi"),
+    "Arabic": ("arabic", "arabisch", "arabe", "árabe", "arabo", "arapça", "\u0639\u0631\u0628\u06cc", "\u0639\u0631\u0628\u064a\u0629", "阿拉伯语|阿拉伯文", "アラビア語", "árabe|arabe"),
+    "Chinese": ("chinese|mandarin", "chinesisch", "chinois", "chino", "cinese", "çince", "\u0686\u06cc\u0646\u06cc", "\u0635\u064a\u0646\u064a\u0629", "中文|汉语", "中国語", "chinês|chines|mandarim"),
+    "Japanese": ("japanese", "japanisch", "japonais", "japonés", "giapponese", "japonca", "\u0698\u0627\u067e\u0646\u06cc", "\u064a\u0627\u0628\u0627\u0646\u064a\u0629", "日语|日文", "日本語", "japonês|japones"),
+    "Russian": ("russian", "russisch", "russe", "ruso", "russo", "rusça", "\u0631\u0648\u0633\u06cc", "\u0631\u0648\u0633\u064a\u0629", "俄语|俄文", "ロシア語", "russo"),
+    "Portuguese": ("portuguese", "portugiesisch", "portugais", "portugués", "portoghese", "portekizce", "\u067e\u0631\u062a\u063a\u0627\u0644\u06cc", "\u0628\u0631\u062a\u063a\u0627\u0644\u064a\u0629", "葡萄牙语", "ポルトガル語", "português|portugues"),
+    "Dutch": ("dutch", "niederländisch|holländisch", "néerlandais", "neerlandés|holandés", "olandese", "felemenkçe|hollandaca", "\u0647\u0644\u0646\u062f\u06cc", "\u0647\u0648\u0644\u0646\u062f\u064a\u0629", "荷兰语", "オランダ語", "holandês|holandes|neerlandês"),
+    "Polish": ("polish", "polnisch", "polonais", "polaco", "polacco", "lehçe|polonyaca", "\u0644\u0647\u0633\u062a\u0627\u0646\u06cc", "\u0628\u0648\u0644\u0646\u062f\u064a\u0629", "波兰语", "ポーランド語", "polonês|polones|polaco"),
+    "Korean": ("korean", "koreanisch", "coréen", "coreano", "coreano", "korece", "\u06a9\u0631\u0647\u200c\u0627\u06cc", "\u0643\u0648\u0631\u064a\u0629", "韩语|韩文", "韓国語", "coreano"),
+    "Ukrainian": ("ukrainian", "ukrainisch", "ukrainien", "ucraniano", "ucraino", "ukraynaca", "\u0627\u0648\u06a9\u0631\u0627\u06cc\u0646\u06cc", "\u0623\u0648\u0643\u0631\u0627\u0646\u064a\u0629", "乌克兰语", "ウクライナ語", "ucraniano"),
 }
 
 
@@ -49,7 +50,8 @@ _BY_NAME = _lookup()
 
 _QUESTION = re.compile(r"^\W*(?:which|what|who|whose|when|where|why|did|does|do|is|are|was|were|has|have|how many|how much|"
                        r"welche\w*|was|wer|wann|wo|warum|hat|haben|ist|sind|quel\w*|qui|quand|où|pourquoi|"
-                       r"qu[ée]|cu[aá]l\w*|qui[eé]n|d[oó]nde|quale|quali|chi|dove|perch[eé])\b", re.I)
+                       r"qu[ée]|cu[aá]l\w*|qui[eé]n|d[oó]nde|quale|quali|chi|dove|perch[eé]|"
+                       r"o que|qual|quais|quem|onde|quando|por que)\b", re.I)
 
 _VERBS = {
     "en": r"(?:^|[.!?;:,\n]\s*|\b(?:please|you|and|then|to|just|also|now|me)\s+)(?:write|answer|reply|respond|translate|give|"
@@ -59,10 +61,12 @@ _VERBS = {
     "fr": r"\b(?:écri\w*|répond\w*|tradui\w*|rédig\w*|résum\w*|expliqu\w*|donne\w*|formul\w*)\b",
     "es": r"\b(?:escrib\w*|respond\w*|contest\w*|traduc\w*|traduzca\w*|redact\w*|resum\w*|expli\w*|haga|haz)\b",
     "it": r"\b(?:scriv\w*|rispond\w*|traduc\w*|traduca|riassum\w*|spieg\w*|formul\w*|dammi)\b",
+    "pt": r"\b(?:escrev\w*|respond\w*|traduz\w*|traduza|resum\w*|expliqu\w*|explic\w*|redij\w*|redig\w*|formul\w*|"
+          r"d[êe]-me|me d[êe])(?!\w)",
 }
-_IN = {"en": r"(?:in|into|to)", "de": r"(?:auf|ins|in)", "fr": r"en", "es": r"(?:en|al)", "it": r"(?:in|al)"}
-_AND = {"en": r"and|&|or", "de": r"und|&|oder", "fr": r"et|&", "es": r"y|e|&", "it": r"e|ed|&"}
-_PLACE = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4}
+_IN = {"en": r"(?:in|into|to)", "de": r"(?:auf|ins|in)", "fr": r"en", "es": r"(?:en|al)", "it": r"(?:in|al)", "pt": r"(?:em|para(?:\s+o)?|pro)"}
+_AND = {"en": r"and|&|or", "de": r"und|&|oder", "fr": r"et|&", "es": r"y|e|&", "it": r"e|ed|&", "pt": r"e(?:\s+o)?|ou(?:\s+o)?|&"}
+_PLACE = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4, "pt": 10}
 
 _LATIN = {}
 for _code, _k in _PLACE.items():
@@ -103,6 +107,9 @@ def asked_languages(message: str) -> List[str]:
                 for w in where.finditer(v.group("rest")):
                     # "write to the Chinese embassy", "write to German clients": only a translation goes "to" a language
                     if w.group(0).lower().startswith("to ") and "translat" not in sentence.lower():
+                        continue
+                    # the same in Portuguese: "escreva para o alemão" is a person, "traduza para o alemão" a language
+                    if re.match(r"(?:para|pro)\s", w.group(0), re.I) and "traduz" not in sentence.lower():
                         continue
                     for n in name.finditer(w.group(1)):
                         _add(out, n.group(0).lower())

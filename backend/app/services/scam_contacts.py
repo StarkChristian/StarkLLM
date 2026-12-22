@@ -17,7 +17,7 @@ The prompt says so (document_checks.fact_block), and this module makes sure of i
   address of the answer that is one of those is replaced by a short bracket, and one sentence at the end says which
   contact to use instead. A number of a genuine letter, or one the scam does not hold, stays as it is.
 
-The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
+The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
 from typing import Iterable, List, Optional, Set
@@ -57,6 +57,9 @@ TEXTS = {
     "it": ("[rimosso: contatto dal messaggio sospetto]",
            "Usi solo un numero di telefono o un sito che conosce già, per esempio quello sulla sua carta, sul suo contratto "
            "o il sito ufficiale che digita lei stesso, mai quelli del messaggio sospetto."),
+    "pt": ("[removido: contato da mensagem suspeita]",
+           "Use só um telefone ou site que você já conhece, por exemplo o do seu cartão, do seu contrato ou o site "
+           "oficial que você mesmo digita, nunca os da mensagem suspeita."),
     "tr": ("[kaldırıldı: şüpheli mesajdaki iletişim bilgisi]",
            "Yalnızca zaten bildiğiniz bir telefon numarasını veya web sitesini kullanın, örneğin kartınızdaki, "
            "sözleşmenizdeki numarayı ya da kendiniz yazdığınız resmi web sitesini; asla şüpheli mesajdakileri değil."),
@@ -80,6 +83,7 @@ PAY_MARK = {
     "fr": "[supprimé : coordonnées de paiement du message suspect]",
     "es": "[eliminado: datos de pago del mensaje sospechoso]",
     "it": "[rimosso: dati di pagamento dal messaggio sospetto]",
+    "pt": "[removido: dados de pagamento da mensagem suspeita]",
     "tr": "[kaldırıldı: şüpheli mesajdaki ödeme bilgisi]",
     "ar": "[\u062a\u0645 \u0627\u0644\u062d\u0630\u0641: \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062f\u0641\u0639 \u0645\u0646 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0645\u0634\u0628\u0648\u0647\u0629]",
     "fa": "[\u062d\u0630\u0641 \u0634\u062f: \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0627\u0632 \u067e\u06cc\u0627\u0645 \u0645\u0634\u06a9\u0648\u06a9]",
@@ -92,13 +96,13 @@ PAY_MARK = {
 # user as account holder at its top: "户名：陈静")
 _ACCOUNT_LABEL = re.compile(
     r"account (?:number|no\.?)|acct\.?|kontonummer|konto-?nr\.?|n(?:°|º|o\.?|uméro) de compte|número de cuenta|"
-    r"n(?:ú|u)m\. de cuenta|numero di conto|n\. conto|hesap (?:no|numarası)|账号|帐号|收款账户|卡号|口座番号|普通|当座|"
+    r"n(?:ú|u)m\. de cuenta|numero di conto|n\. conto|n[úu]mero da conta|conta corrente|conta n[º°]|hesap (?:no|numarası)|账号|帐号|收款账户|卡号|口座番号|普通|当座|"
     r"\u0631\u0642\u0645 \u0627\u0644\u062d\u0633\u0627\u0628|\u0634\u0645\u0627\u0631\u0647 \u062d\u0633\u0627\u0628|\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a", re.IGNORECASE)
 _ACCOUNT_NUMBER = re.compile(r"\d[\d \-\u3000]{4,30}\d")
 MIN_ACCOUNT_DIGITS = 6
 _PAYEE = re.compile(
     r"(?:account (?:name|holder)|payee|beneficiary|kontoinhaber(?:in)?|zahlungsempfänger|empfänger|bénéficiaire|"
-    r"titulaire(?: du compte)?|beneficiario|titular|intestatario|alıcı(?: adı)?|hesap sahibi|户名|收款人|收款单位|"
+    r"titulaire(?: du compte)?|beneficiario|benefici[áa]rio|favorecido|titular|intestatario|alıcı(?: adı)?|hesap sahibi|户名|收款人|收款单位|"
     r"口座名義|受取人|\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u0641\u064a\u062f|\u0627\u0644\u0645\u0633\u062a\u0641\u064a\u062f|\u0635\u0627\u062d\u0628 \u062d\u0633\u0627\u0628|\u0628\u0647 \u0646\u0627\u0645)\s*[:：]\s*([^\n(（]{3,80})", re.IGNORECASE)
 PAYEE_NEAR = 3  # lines between the payee and an account number of the letter
 MIN_PAYEE = 4
