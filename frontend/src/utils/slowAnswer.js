@@ -15,9 +15,9 @@ export function slowNote(answer, t) {
   return t(String(answer.text || '').trim() ? SLOW_CUT_NOTE : SLOW_NOTE);
 }
 
-// Whether this answer ended because it took too long: the Model Hub is offered under it.
+// Whether this answer ended because it took too long (status 'slow': as the engine stored it, after a reload): the Model Hub is offered under it.
 export function tookTooLong(msg) {
-  return Boolean(msg && msg.role === 'assistant' && (msg.tooSlow || msg.streamStatus === TOO_SLOW));
+  return Boolean(msg && msg.role === 'assistant' && (msg.tooSlow || msg.status === 'slow' || msg.streamStatus === TOO_SLOW));
 }
 
 // An answer the engine ended as too slow is no text of the model: no speed line, no second model after it.

@@ -206,6 +206,7 @@ class SavePartialRequest(BaseModel):
     chat_id: int
     content: str
     question_id: Optional[int] = None  # X-Question-ID of the answer; without it, the newest question of the chat
+    reason: Optional[str] = Field(None, max_length=20)  # "slow": the page ended it as too slow (answer_runs.SLOW)
 
 
 class StopRequest(BaseModel):
@@ -467,7 +468,7 @@ def save_partial_message(
             # the same text with a note of the page behind it ("Response timed out")
             if saved.content == answer_runs.STOPPED_MARK or content.startswith(saved.content):
                 saved.content = content
-                saved.status = saved.status or answer_runs.STOPPED
+                saved.status = answer_runs.ended_as(req.reason, saved.status)
                 db.commit()
             return {"status": "saved", "message_id": saved.id}
 
@@ -476,7 +477,7 @@ def save_partial_message(
         role="assistant",
         content=content,
         question_id=question.id if question is not None else None,
-        status=answer_runs.STOPPED,
+        status=answer_runs.ended_as(req.reason),
         created_at=answer_runs.place_after(db, question) if question is not None else datetime.utcnow(),
     )
     db.add(ast_msg)
