@@ -265,8 +265,12 @@ class StatesTest : ScreenTest() {
     /** The rows of the languages were 36 dp high: every choice in the settings is at least 48 dp, a finger's height */
     @Test
     fun t10i_theLanguagesAndCalendarsAreHighEnoughForAFinger() {
-        show(fontScale = 1.0f) { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
-        val density = activity.window.decorView.width / 339f     // FLIP5 is 339 dp wide
+        var density = 1f
+        show(fontScale = 1.0f) { a, vm ->
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.SideEffect { density = d.density }
+            SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {})
+        }
         val rows = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a language or a calendar") { n ->
             n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }.orEmpty().let { it.startsWith("language-") && it != "language-picker" || it.startsWith("calendar-") }
         }).fetchSemanticsNodes()
