@@ -3116,6 +3116,13 @@
   "New workflow: “{name}”": "Yeni iş akışı: “{name}”",
   "Steps in it: {types}": "İçindeki adımlar: {types}",
   "It can send data to: {hosts}": "Şuraya veri gönderebilir: {hosts}",
+  "Text": "Metin",
+  "Tables ({count})": "Tablolar ({count})",
+  "All tables as Excel (XLSX)": "Tüm tablolar Excel (XLSX) olarak",
+  "Table {number} · page {page}": "Tablo {number} · sayfa {page}",
+  "Download as CSV": "CSV olarak indir",
+  "Download as Excel (XLSX)": "Excel (XLSX) olarak indir",
+  "Showing the first {count} rows.": "İlk {count} satır gösteriliyor.",
   "E-mail": "E-posta",
   "Attachment of {name}": "{name} e-postasının eki"
 }

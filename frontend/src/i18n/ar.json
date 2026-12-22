@@ -3116,6 +3116,13 @@
   "New workflow: “{name}”": "سير عمل جديد: «{name}»",
   "Steps in it: {types}": "الخطوات فيه: {types}",
   "It can send data to: {hosts}": "يمكنه إرسال بيانات إلى: {hosts}",
+  "Text": "النص",
+  "Tables ({count})": "الجداول ({count})",
+  "All tables as Excel (XLSX)": "كل الجداول بصيغة Excel ‏(XLSX)",
+  "Table {number} · page {page}": "الجدول {number} · الصفحة {page}",
+  "Download as CSV": "تنزيل بصيغة CSV",
+  "Download as Excel (XLSX)": "تنزيل بصيغة Excel ‏(XLSX)",
+  "Showing the first {count} rows.": "تُعرض أول {count} صف.",
   "E-mail": "بريد إلكتروني",
   "Attachment of {name}": "مرفق من {name}"
 }

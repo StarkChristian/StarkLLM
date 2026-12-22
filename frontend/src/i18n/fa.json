@@ -3116,6 +3116,13 @@
   "New workflow: “{name}”": "گردش کار تازه: «{name}»",
   "Steps in it: {types}": "مرحله‌های آن: {types}",
   "It can send data to: {hosts}": "می‌تواند داده بفرستد به: {hosts}",
+  "Text": "متن",
+  "Tables ({count})": "جدول‌ها ({count})",
+  "All tables as Excel (XLSX)": "همهٔ جدول‌ها به‌صورت Excel ‏(XLSX)",
+  "Table {number} · page {page}": "جدول {number} · صفحهٔ {page}",
+  "Download as CSV": "دریافت به‌صورت CSV",
+  "Download as Excel (XLSX)": "دریافت به‌صورت Excel ‏(XLSX)",
+  "Showing the first {count} rows.": "{count} ردیف نخست نشان داده می‌شود.",
   "E-mail": "ایمیل",
   "Attachment of {name}": "پیوست {name}"
 }
