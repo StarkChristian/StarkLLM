@@ -32,31 +32,48 @@ MESSAGE_OVERHEAD = 4       # role markers and separators of one message in the c
 # Han, kana, hangul, CJK punctuation and full-width forms: about one token per character
 _CJK = re.compile("[⺀-⿟　-ヿ㄀-ㇿ㐀-䶿一-鿿ꥠ-꥿"
                   "가-퟿豈-﫿＀-￯\U00020000-\U0003134f]")
-# other scripts (Cyrillic, Greek, Arabic, Persian, Hebrew, Devanagari, Thai, ...): about 2.5 characters per token
-_OTHER_SCRIPT = re.compile("[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-\ufdff\ufe70-\ufefc]")
-# Arabic script (Persian, Arabic, Urdu) with the zero-width (non-)joiner of Persian half-spaces: fewer characters per
-# token than the other scripts. beta.4 eval, 13 Dec 2026: a Persian prompt was estimated below 16384 at 2.5 (ZWNJ at
-# 3.5) but was 16148 real tokens, so the 16384 window left no room and the answer was cut off ("length").
-_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff\u200c\u200d]")
+# other scripts (Cyrillic, Greek, Hebrew, Armenian, Georgian, ...): about 2.5 characters per token
+_OTHER_SCRIPT = re.compile("[\u0370-\u1fff\u2c00-\u2dff\ua640-\ua8ff\ufb1d-\ufdff\ufe70-\ufefc]")
+# Arabic script (Persian, Arabic, Urdu): far fewer characters per token than Cyrillic or Greek. beta.4 eval, 13 Dec
+# 2026: a Persian prompt was estimated below 16384 at 2.5 but was 16148 real tokens, so the 16384 window left no room
+# and the answer was cut off ("length"). Measured again on 22 Dec 2026 (tests/test_script_tokens.py: the long-chat
+# scenarios and the texts of the app, counted with a multilingual byte-pair tokenizer): Persian letters 1.10-1.18 per
+# token, Arabic 1.47-1.51; at 1.8 a long Persian chat was counted a quarter too small, the prompt was larger than the
+# window asked for, and Ollama cut its beginning (the facts of the first turns) without a word.
+_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
+# the zero-width (non-)joiner of Persian half-spaces and of Indic conjuncts: a token of its own
+_JOINER = re.compile("[\u200c\u200d]")
+# Devanagari and the other scripts of South and South-East Asia (Bengali, Tamil, ..., Thai, Lao, Tibetan, Burmese,
+# Khmer): vowel signs and viramas are characters of their own, so a token is less than one character on average
+# (measured on Hindi, 22 Dec 2026: 0.74 letters per token; counted at 2.5 before, a third of the real size)
+_INDIC = re.compile("[\u0900-\u109f\u1780-\u17ff]")
 # digits: many local models (Qwen) make one token of every digit; amounts, IBANs and dates are full of them
 _DIGIT = re.compile(r"\d")
 LATIN_CHARS_PER_TOKEN = 3.5
 OTHER_CHARS_PER_TOKEN = 2.5
-ARABIC_CHARS_PER_TOKEN = 1.8
+ARABIC_CHARS_PER_TOKEN = 1.2
+INDIC_CHARS_PER_TOKEN = 0.75
+
+
+def _script_counts(s: str) -> dict:
+    """Characters of s per script class; every character is counted once."""
+    cjk, arabic, indic = len(_CJK.findall(s)), len(_ARABIC.findall(s)), len(_INDIC.findall(s))
+    other = len(_OTHER_SCRIPT.findall(s)) - arabic - indic   # those two lie inside the ranges of the other scripts
+    return {"cjk": cjk, "arabic": arabic, "indic": indic, "other": max(0, other), "joiners": len(_JOINER.findall(s))}
 
 
 def estimate_tokens(text) -> int:
-    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits 1, Arabic script (with ZWNJ)
-    chars/1.8, other scripts chars/2.5, Latin text and everything else chars/3.5."""
+    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits and zero-width joiners 1,
+    Indic and South-East Asian scripts chars/0.75, Arabic script chars/1.2, other scripts chars/2.5, Latin text and
+    everything else chars/3.5."""
     s = str(text or "")
     if not s:
         return 0
-    cjk = len(_CJK.findall(s))
-    arabic = len(_ARABIC.findall(s))
-    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))  # Arabic letters are in both: counted once
+    n = _script_counts(s)
     digits = len(_DIGIT.findall(s))
-    rest = max(0, len(s) - cjk - other - arabic - digits)
-    return int(math.ceil(cjk + digits + arabic / ARABIC_CHARS_PER_TOKEN + other / OTHER_CHARS_PER_TOKEN
+    rest = max(0, len(s) - sum(n.values()) - digits)
+    return int(math.ceil(n["cjk"] + digits + n["joiners"] + n["arabic"] / ARABIC_CHARS_PER_TOKEN
+                         + n["indic"] / INDIC_CHARS_PER_TOKEN + n["other"] / OTHER_CHARS_PER_TOKEN
                          + rest / LATIN_CHARS_PER_TOKEN))
 
 
@@ -79,12 +96,12 @@ _last_count: dict = {}            # model -> {"prompt_tokens", "estimated", "scr
 
 
 def main_script(messages) -> str:
-    """The script of most of the estimated tokens of the messages: cjk, arabic, other or latin."""
+    """The script of most of the estimated tokens of the messages: cjk, arabic, indic, other or latin."""
     s = "".join(str((m or {}).get("content") or "") for m in messages or [])
-    cjk, arabic = len(_CJK.findall(s)), len(_ARABIC.findall(s))
-    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))
-    latin = max(0, len(s) - cjk - arabic - other)
-    parts = {"cjk": cjk, "arabic": arabic / ARABIC_CHARS_PER_TOKEN, "other": other / OTHER_CHARS_PER_TOKEN,
+    n = _script_counts(s)
+    latin = max(0, len(s) - sum(n.values()))
+    parts = {"cjk": n["cjk"], "arabic": n["arabic"] / ARABIC_CHARS_PER_TOKEN + n["joiners"],
+             "indic": n["indic"] / INDIC_CHARS_PER_TOKEN, "other": n["other"] / OTHER_CHARS_PER_TOKEN,
              "latin": latin / LATIN_CHARS_PER_TOKEN}
     return max(parts, key=parts.get)
 
@@ -282,6 +299,23 @@ def fits_in_memory(hw: dict, model_bytes, kv_per_token, window: int) -> bool:
     return have >= float(model_bytes) + WORK_BUFFERS + kv_per_token * CACHE_SLACK * window
 
 
+def memory_window(hw: dict, model_bytes, kv_per_token, size: int) -> int:
+    """size, or less when the model with that window does not fit in the memory of this PC: DEFAULT_CONTEXT, else
+    SMALLEST_CHAT. Test PC with 8 GB and no graphics card, 21 Dec 2026, qwen3:4b: the chat was fitted to 16384 like
+    everywhere, a long Persian chat grew into that window near message 28 (model and cache about 5.9 GB), and the PC
+    ran out of memory; shorter prompts (German, English) never asked for it. Unchanged when a figure is unknown."""
+    for window in (int(size), DEFAULT_CONTEXT, SMALLEST_CHAT):
+        if window <= size and (window <= SMALLEST_CHAT or fits_in_memory(hw, model_bytes, kv_per_token, window)):
+            return window
+    return int(size)
+
+
+def known_context(model: str):
+    """max_context(model) when it was worked out already, else None: no question to Ollama."""
+    hit = _cache.get(model) or _cache.get(f"{model}:latest")
+    return hit[0] if hit else None
+
+
 def smallest_chat_window(model: str, top: int) -> int:
     """The smallest window a chat with this model gets: SMALLEST_CHAT, unless the model cannot read that much (top) or
     the memory of this PC does not allow it."""
@@ -375,6 +409,7 @@ def max_context(model: str, now: float = None) -> int:
             _no_room[model] = not fits_in_memory(hw, size_on_disk, kv, SMALLEST_CHAT)
         size = choose_context(limit, cap, configured_max())
         if kv:
+            size = memory_window(hw, size_on_disk, kv, size)
             _start[model] = start_window(hw, size_on_disk, kv, size)
         logger.info(f"Context size for {model}: {size} tokens (model {limit}, memory {cap}, setting {configured_max()})")
         _cache[model] = (size, now, CACHE_SECONDS)
