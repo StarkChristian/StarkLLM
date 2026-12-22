@@ -3118,5 +3118,12 @@
   "Steps in it: {types}": "Etapas que ele contém: {types}",
   "It can send data to: {hosts}": "Pode enviar dados para: {hosts}",
   "E-mail": "E-mail",
-  "Attachment of {name}": "Anexo de {name}"
+  "Attachment of {name}": "Anexo de {name}",
+  "Text": "Texto",
+  "Tables ({count})": "Tabelas ({count})",
+  "All tables as Excel (XLSX)": "Todas as tabelas como Excel (XLSX)",
+  "Table {number} · page {page}": "Tabela {number} · página {page}",
+  "Download as CSV": "Baixar como CSV",
+  "Download as Excel (XLSX)": "Baixar como Excel (XLSX)",
+  "Showing the first {count} rows.": "Mostrando as primeiras {count} linhas."
 }
