@@ -62,6 +62,7 @@ NOTE = ("DATE RESULT (worked out by StarkLLM for this question; it is exact):\n{
 _HOLIDAY_NOTE = " Say in one short sentence that public holidays are not counted."
 
 WEEKDAYS = weekday_calendar.WEEKDAYS
+EXAMPLE_DAY = date(2026, 12, 18)  # the day of the examples above, in both calendars (1405-09-27)
 _LATIN_SOLAR = "Farvardin Ordibehesht Khordad Tir Mordad Shahrivar Mehr Aban Azar Dey Bahman Esfand".split()
 _CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
 _WEEKEND_WORDS = {(4,): "Friday is off", (4, 5): "Friday and Saturday are off", (5, 6): "Saturday and Sunday are off"}
@@ -164,13 +165,93 @@ def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bo
     return line + f" Calendar days; {HOLIDAYS}."
 
 
-def between_line(a: date, b: date, code: Optional[str], solar: bool = False) -> str:
-    n = date_math.days_between(a, b)
+# how a question wants the days between two dates counted (Topol, 22 Dec 2026: with "54 days; counting both days 55" in
+# one line a small model answered 55 to "first day not counted, last day counted", and 15 where both days were asked)
+_BOTH_DAYS = re.compile(
+    r"inclusiv|including|both\s+(?:days|dates)|count(?:ing)?\s+both|einschlie(?:\u00df|ss)lich|inklusive|beide[nr]?\s+tage|"
+    r"\binclu[si]|incluid|incluyendo|ambos|y\s+compris|les\s+deux\s+jours|compres[oi]|entrambi|\bdahil\b|"
+    "\u5305\u62ec|\u542b\u9996\u5c3e|\u90fd\u7b97|\u542b\u3081|\u542b\u3080|\u4e21\u65b9|"
+    "\u0628\u0627[\\s\u200c]+\u0627\u062d\u062a\u0633\u0627\u0628|\u0634\u0627\u0645\u0644|\u0647\u0631[\\s\u200c]+\u062f\u0648[\\s\u200c]+\u0631\u0648\u0632|"
+    "\u0643\u0644\u0627\\s+\u0627\u0644\u064a\u0648\u0645\u064a\u0646|\u0628\u0645\u0627\\s+\u0641\u064a\\s+\u0630\u0644\u0643", re.I)
+_FIRST_DAY = re.compile(r"\bfirst\b|\bstart|\berste[nr]?\b|anfangs|\bprimer|\bpremier|\bprimo\b|\bilk\b|\u7b2c\u4e00|\u9996\u65e5|\u521d\u65e5|"
+                        "\u0627\u0648\u0644|\u0623\u0648\u0644|\u0634\u0631\u0648\u0639", re.I)
+_NOT_COUNTED = re.compile(r"\bnot\b|n't|exclud|without|\bnicht\b|\bohne\b|\bsin\b|\bno\b|\bsans\b|\bpas\b|\bsenza\b|\bnon\b|"
+                          r"hari[c\u00e7]|\bsayma|\u4e0d|\u9664|\u542b\u3081\u305a|\u542b\u307e\u305a|"
+                          "\u0628\u062f\u0648\u0646|\u0646\u06a9\u0646|\u062f\u0648\u0646|\u0644\u0627\\s", re.I)
+ONE_DAY, BOTH_DAYS = "one", "both"
+
+
+def counting(question: str) -> Optional[str]:
+    """How the question counts the days between two dates: BOTH_DAYS ("bis einschlie\u00dflich", "inclusive", both days
+    counted), ONE_DAY when it says that the first day is not counted, None when it does not say."""
+    q = normalize_digits(question or "")
+    if _FIRST_DAY.search(q) and _NOT_COUNTED.search(q):
+        return ONE_DAY
+    return BOTH_DAYS if _BOTH_DAYS.search(q) else None
+
+
+def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how: Optional[str] = None,
+                 working: bool = True) -> str:
+    """One number first, the one the question asks for (how: counting()), each number with its way of counting right
+    beside it; the other way only when the question does not rule it out. working: the working days too."""
+    n = abs(date_math.days_between(a, b))
     w = date_math.working_days_between(a, b, code)
-    return (f"- from {say(a, code, solar)} to {say(b, code, solar)}: {abs(n)} days"
-            + (" (the second date is the earlier one)" if n < 0 else "")
-            + f"; counting both days {abs(n) + 1}; working days after the first date up to the second: {abs(w)} "
-              f"({weekend_words(code)}).")
+    line = f"- from {say(a, code, solar)} to {say(b, code, solar)}: "
+    if how == BOTH_DAYS:
+        line += (f"{n + 1} days, the first day and the last day both counted, as the question asks "
+                 f"(with the first day not counted it would be {n})")
+    elif how == ONE_DAY:
+        line += f"{n} days, the first day not counted and the last day counted, as the question asks"
+    else:
+        line += (f"{n} days, the first day not counted and the last day counted: this is the number of days between the "
+                 f"two dates. Only if someone asks to count the first day AND the last day: {n + 1}")
+    if date_math.days_between(a, b) < 0:
+        line += " (the second date is the earlier one)"
+    if working:
+        line += f"; working days after the first date up to the second: {abs(w)} ({weekend_words(code)})"
+    return line + "."
+
+
+# a question about the other calendar ("which Gregorian date is 27 Dey 1405?"); Topol, 22 Dec 2026: no line of the facts
+# said it for a question that is not Persian, and the answer was the day of the calculator's own example
+_CALENDAR_WORD = re.compile(
+    r"gregor|\bmilad[i\u00ee]\b|hijri|hicri|jalal[i\u00ee]|\bshamsi\b|\b\u015femsi\b|"
+    r"(?:pers|iran|\u0130ran)\w*[\s\-]+(?:calendar|kalender|calendrier|calendario|takvim)|"
+    r"(?:calendar|kalender|calendrier|calendario|takvim)\w*\s+(?:\w+\s+)?(?:pers|iran)|"
+    "\u516c\u5386|\u516c\u66c6|\u6ce2\u65af\u5386|\u4f0a\u6717\u5386|\u897f\u66a6|\u30b0\u30ec\u30b4\u30ea\u30aa|"
+    "\u30da\u30eb\u30b7\u30a2\u66a6|\u30a4\u30e9\u30f3\u66a6|"
+    "\u0645\u06cc\u0644\u0627\u062f\u06cc|\u0645\u064a\u0644\u0627\u062f\u064a|\u0634\u0645\u0633\u06cc|\u0634\u0645\u0633\u064a|"
+    "\u062e\u0648\u0631\u0634\u06cc\u062f\u06cc|\u0647\u062c\u0631\u06cc|\u0647\u062c\u0631\u064a", re.I)
+MAX_CONVERSIONS = 2
+
+
+def written_solar(d: date, text: str) -> bool:
+    """The text writes this day in the Solar Hijri calendar: its Solar Hijri year stands there, its Gregorian one not."""
+    text = normalize_digits(text or "")
+    return str(date_math.to_solar(d)[0]) in text and str(d.year) not in text
+
+
+def convert_line(d: date, solar: bool, code: Optional[str] = None) -> str:
+    """One day in both calendars, the calendar it was written in first."""
+    jy, jm, jd = date_math.to_solar(d)
+    persian = (f"{weekday_calendar._persian_weekdays()[d.weekday()]} {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy}"
+               .translate(_PERSIAN_DIGITS))
+    there = f"{jd} {_LATIN_SOLAR[jm - 1]} {jy} (month {jm} of the Solar Hijri calendar, {date_math.iso(d, date_math.SOLAR)}; in Persian: {persian})"
+    local = _local_days(code)
+    here = (f"{WEEKDAYS[d.weekday()]}, {d.day} {calendar.month_name[d.month]} {d.year} ({d.isoformat()})"
+            + (f" ({local[d.weekday()]})" if len(local) == 7 and code != "fa" else ""))
+    if solar:
+        return f"- calendar conversion: {there} in the Solar Hijri (Persian) calendar is {here} in the Gregorian calendar."
+    return f"- calendar conversion: {here} in the Gregorian calendar is {there} in the Solar Hijri (Persian) calendar."
+
+
+def conversion_lines(question: str, code: Optional[str]) -> List[str]:
+    """The days of the question in the other calendar, when it asks about a calendar or, not being Persian, writes a day
+    in the Solar Hijri one."""
+    q = question or ""
+    asked = bool(_CALENDAR_WORD.search(q))
+    return [convert_line(d, written_solar(d, q), code) for d in date_facts.dates_in(q)
+            if asked or (code != "fa" and written_solar(d, q))][:MAX_CONVERSIONS]
 
 
 def weekday_line(start: int, n: int, code: Optional[str]) -> str:
@@ -202,7 +283,7 @@ def _day(value, today: date):
     found = date_facts.dates_in(text)
     if found:
         d = found[0]
-        return d, str(date_math.to_solar(d)[0]) in text and str(d.year) not in text
+        return d, written_solar(d, text)
     days = weekdays_in(text)
     return days[0] if days else None
 
@@ -224,8 +305,9 @@ def _month(args: dict, today: date):
     return None
 
 
-def run(arguments: dict, today: date, code: Optional[str] = None) -> str:
-    """The result of one call as lines of text; a line that says what is missing when the arguments give no sum."""
+def run(arguments: dict, today: date, code: Optional[str] = None, question: str = "") -> str:
+    """The result of one call as lines of text; a line that says what is missing when the arguments give no sum.
+    question: the message of the user, for the way it counts the days between two dates."""
     args = arguments if isinstance(arguments, dict) else {}
     op = str(args.get("operation") or "").strip().lower()
     try:
@@ -250,10 +332,11 @@ def run(arguments: dict, today: date, code: Optional[str] = None) -> str:
             second = _day(args.get("date2"), today)
             if not isinstance(second, tuple):
                 return "- The second date (date2) could not be read. Give it as YYYY-MM-DD."
-            return between_line(d, second[0], code, solar or second[1])
+            return between_line(d, second[0], code, solar or second[1], counting(question),
+                                working or bool(date_facts._WORKING.search(question or "")) or not question)
         if op == "date_info" or n is None:
             y, m = date_math.to_solar(d)[:2] if solar else (d.year, d.month)
-            return f"- {say(d, code, True)}.\n" + month_line(y, m, date_math.SOLAR if solar else date_math.GREGORIAN)
+            return convert_line(d, solar, code) + "\n" + month_line(y, m, date_math.SOLAR if solar else date_math.GREGORIAN)
         return deadline_line(d, n, working, code, solar) if op == "deadline" else plus_line(d, n, working, code, solar)
     except (ValueError, OverflowError) as e:
         return f"- This cannot be counted: {e}."
@@ -334,7 +417,8 @@ def fact_lines(today: date, question: str) -> List[str]:
         for d in ([x for x in dates if x != named] or [today])[:2]:
             lines.append(deadline_line(d, n, True, code, solar))
     if len(dates) == 2 and named not in dates:
-        lines.append(between_line(dates[0], dates[1], code, solar))
+        lines.append(between_line(dates[0], dates[1], code, solar, counting(q), bool(date_facts._WORKING.search(q))))
+    lines += conversion_lines(q, code)
     if counts_from_weekday(q):
         lines += [weekday_line(weekdays_in(q)[0], n, code) for n in _day_periods(q)[:2]]
     lines += [month_line(*m) for m in months_in(q)[:2]]
@@ -398,6 +482,20 @@ def offer(ct) -> str:
     return SECTION
 
 
+def own_dates(arguments, question: str):
+    """The arguments of a call, with the day of the question in place of the day of the example above when the model
+    copied the example (a small model does) and the question names one day of its own."""
+    if not isinstance(arguments, dict):
+        return arguments
+    mine = date_facts.dates_in(question or "")
+    out = dict(arguments)
+    for key in ("date", "date2"):
+        d = date_math.parse_iso(normalize_digits(str(out.get(key) or "")))
+        if d and d[0] == EXAMPLE_DAY and len(mine) == 1 and EXAMPLE_DAY not in mine:
+            out[key] = date_math.iso(mine[0], date_math.SOLAR if written_solar(mine[0], question) else date_math.GREGORIAN)
+    return out
+
+
 def answered(ct, call_text: str, without_tools) -> Optional[list]:
     """The messages to ask the model again with the result, when its answer is a call of the calculator; else None.
     The calculator is then taken from the tools of the turn: one sum per answer, no second call."""
@@ -405,7 +503,8 @@ def answered(ct, call_text: str, without_tools) -> Optional[list]:
     call = refused_calls.parse_call(call_text or "")
     if not call or call.get("name") != NAME:
         return None
-    result = run(call["arguments"], ct._today, code_of(ct.req.message) or getattr(ct, "_answer_code", None))
+    result = run(own_dates(call["arguments"], ct.req.message), ct._today,
+                 code_of(ct.req.message) or getattr(ct, "_answer_code", None), ct.req.message)
     ct.active_tools = [t for t in ct.active_tools if t.get("name") != NAME]
     mine = getattr(ct, "_user_dates", None)
     if mine is not None:  # the dates of the result are given to the model, not copying slips (user_dates.py)
