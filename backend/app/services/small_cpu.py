@@ -7,8 +7,12 @@ the prompt, and most of the prompt was document text: the best passages, their n
 characters, and up to 4000 characters of the knowledge base (Persian text is about three times as many tokens per
 character as English).
 
-On such a PC (`active`) the document text of one answer is at most PASSAGE_TOKENS estimated tokens
-(context_budget.estimate_tokens, by script), workspace and knowledge base together:
+On such a PC (`active`) the document text of one answer is at most passage_tokens(window) estimated tokens
+(context_budget.estimate_tokens, by script), workspace and knowledge base together: PASSAGE_TOKENS in a window below
+16384, LARGE_WINDOW_TOKENS in a window of 16384 and more. There the old plan read up to 24 passages, and with 1800
+tokens the passage with the answer was left out more often than before (tests/test_small_cpu.py, Persian 10/11 ->
+7/11); choosing the sentences by words, by the stand-in embedding or per document did not bring it back, more room
+did (from 3400 tokens on).
 
 - a passage with an exact code of the question or with a number the question names stays whole;
 - a passage that says what an earlier one says is left out (the same file in the workspace and in the knowledge base);
@@ -34,6 +38,8 @@ logger = logging.getLogger(__name__)
 GIB = 1024 ** 3
 RAM_MAX = 12 * GIB         # "8 GB" and "12 GB" PCs; with 16 GB the larger models and windows are in use
 PASSAGE_TOKENS = 1800      # document text of one answer: workspace and knowledge base together
+LARGE_WINDOW = 16384       # from this window on the old plan read up to 24 passages ...
+LARGE_WINDOW_TOKENS = 3600  # ... and the document text gets twice the room (still far below the old 4600 to 10000)
 KB_SHARE = 0.4             # of it for the knowledge base when both have passages
 MAX_PASSAGES = 24          # per collection (retrieval_plan.MAX_LOCAL_PASSAGES): the tokens decide, not the number
 HEADER_TOKENS = 12         # "[Document: name (Page n)]" in front of every passage (retrieval_plan.PIECE_HEADER_TOKENS)
@@ -69,6 +75,11 @@ def active(provider: Optional[str] = None, base_url: Optional[str] = None) -> bo
     except Exception as e:  # the hardware unknown: as every PC before
         logger.debug(f"small CPU profile: hardware unknown ({type(e).__name__})")
         return False
+
+
+def passage_tokens(window: Optional[int] = None) -> int:
+    """The tokens of document text for one answer in this window (PASSAGE_TOKENS when the window is unknown)."""
+    return LARGE_WINDOW_TOKENS if (window or 0) >= LARGE_WINDOW else PASSAGE_TOKENS
 
 
 def tokens(text) -> int:

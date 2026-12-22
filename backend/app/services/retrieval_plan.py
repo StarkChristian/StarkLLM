@@ -62,9 +62,10 @@ def window(model: str, provider: Optional[str], base_url: Optional[str]) -> int:
 
 def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None) -> int:
     """Tokens the layered summaries of a whole-document question may take in this model's window (#560)."""
-    budget = context_budget.section_budgets(window(model, provider, base_url), num_predict)["summaries"]
+    win = window(model, provider, base_url)
+    budget = context_budget.section_budgets(win, num_predict)["summaries"]
     # a small PC without a graphics card reads a few dozen tokens per second (small_cpu.py)
-    return min(budget, small_cpu.PASSAGE_TOKENS) if small_cpu.active(provider, base_url) else budget
+    return min(budget, small_cpu.passage_tokens(win)) if small_cpu.active(provider, base_url) else budget
 
 
 def whole_budget(window_tokens: int, num_predict=None) -> int:
@@ -186,11 +187,11 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     k = min(few, passages_in(win, num_predict, local)) if few else passages_in(win, num_predict, local)
     # a small PC without a graphics card: fewer passages and a budget in tokens for all of them (small_cpu.py)
     small = small_cpu.active(provider, base_url)
-    whole_tokens = whole_budget(win, num_predict)
+    whole_tokens, room = whole_budget(win, num_predict), small_cpu.passage_tokens(win)
     if small:
         k = min(k, small_cpu.MAX_PASSAGES)
         share = 1 - small_cpu.KB_SHARE if search.get("use_kb") else 1
-        whole_tokens = min(whole_tokens, int(small_cpu.PASSAGE_TOKENS * share))
+        whole_tokens = min(whole_tokens, int(room * share))
     pieces, count = None, 0
     try:
         collection = rag.get_or_create_collection(search["workspace_id"], search["user_id"])
@@ -233,10 +234,10 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
         question = search.get("query_text") or ""
         if mode == "whole":  # every piece stays; the knowledge base gets what they leave free
             kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
-                               small_cpu.PASSAGE_TOKENS - small_cpu.used_tokens(ws))
+                               room - small_cpu.used_tokens(ws))
         else:  # the workspace passages are fitted in chat.py, after their neighbouring pieces were added
             kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
-                               int(small_cpu.PASSAGE_TOKENS * small_cpu.KB_SHARE) if ws else small_cpu.PASSAGE_TOKENS)
+                               int(room * small_cpu.KB_SHARE) if ws else room)
     for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
         r.setdefault("_raw_chars", len(r.get("content") or ""))
         r["_kept_chars"] = len(r.get("content") or "")

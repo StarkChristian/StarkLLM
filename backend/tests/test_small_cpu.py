@@ -78,6 +78,12 @@ def test_a_shortened_passage_keeps_the_sentence_with_the_amount_and_the_date(lan
     assert small_cpu.shorten(text, small_cpu.tokens(text), FACT[lang][1]) == text
 
 
+def test_a_window_of_16384_gets_twice_the_room_and_still_far_less_than_before():
+    assert small_cpu.passage_tokens(8192) == small_cpu.passage_tokens(12000) == small_cpu.PASSAGE_TOKENS == 1800
+    assert small_cpu.passage_tokens(16384) == small_cpu.passage_tokens(32768) == small_cpu.LARGE_WINDOW_TOKENS == 3600
+    assert small_cpu.passage_tokens(None) == small_cpu.passage_tokens(0) == small_cpu.PASSAGE_TOKENS
+
+
 def test_numbers_are_read_in_every_digit_script():
     assert small_cpu.numbers("Rechnung 4711 vom 03.01.2027, Seite 3") == {"4711", "3", "1", "2027"}
     assert "1405" in small_cpu.numbers("\u06f1\u06f4\u06f0\u06f5") and "1405" in small_cpu.numbers("\u0661\u0664\u0660\u0665")
@@ -166,7 +172,7 @@ def _ask(ws, question, small, monkeypatch, window=8192):
     # as chat.py: the neighbouring pieces, within the profile's room on a small PC
     from app.services.neighbours import with_neighbours
     found = with_neighbours(found, ws[0], ws[1])
-    return small_cpu.fit_workspace(found, [], question) if small else found
+    return small_cpu.fit_workspace(found, [], question, small_cpu.passage_tokens(window)) if small else found
 
 
 @pytest.mark.parametrize("lang", ["en", "fa"])
@@ -177,25 +183,21 @@ def test_small_pc_reads_less_document_text_and_still_the_answers(workspaces, mon
     for question, _file, answer in questions:
         old = _ask(workspaces[lang], question, False, monkeypatch, window)
         new = _ask(workspaces[lang], question, True, monkeypatch, window)
-        assert _tokens(new) <= small_cpu.PASSAGE_TOKENS
+        assert _tokens(new) <= small_cpu.passage_tokens(window)
         assert len(new) <= small_cpu.MAX_PASSAGES
         before, after = before + _tokens(old), after + _tokens(new)
         have_before += answer in "\n".join(r["content"] for r in old)
         have_after += answer in "\n".join(r["content"] for r in new)
-        if os.environ.get("SMALL_CPU_DEBUG") and answer in "\n".join(r["content"] for r in old) and answer not in "\n".join(r["content"] for r in new):
-            rank = [i for i, r in enumerate(old) if answer in r["content"]]
-            sent = [x for r in old for x in small_cpu._sentences(r["content"]) if answer in x] or [[x for x in r["content"].split("\n") if answer.split()[0] in x] for r in old if answer in r["content"]]
-            print("LOST", lang, window, ascii(question), ascii(answer), rank, len(old), ascii(sent)[:300])
     n = len(questions)
     if os.environ.get("SMALL_CPU_REPORT") == "1":
         with capsys.disabled():
             print(f"\n[{lang}] window {window}: document text {before // n} -> {after // n} tokens per question; "
                   f"answer in the prompt {have_before}/{n} -> {have_after}/{n}")
-    # 8192: the pieces of this workspace are short and five of them were within the budget already
-    assert after <= before if window == 8192 else after < before
-    # 8192 (what an 8 GB PC gets when the model leaves no room for more): no answer is lost. 16384: the old plan
-    # read 24 passages; answers whose sentence shares no word and no number with the question are still lost (open)
-    assert have_after >= have_before - (0 if window == 8192 else 3)
+    # English: the pieces of this workspace are short and were within the budget already; Persian is cut in both
+    assert after < before if lang == "fa" else after <= before
+    # the passage with the answer is in the prompt as often as before, in both windows (1800 tokens in the 16384
+    # window lost one English and three Persian answers: passage_tokens)
+    assert have_after >= have_before
 
 
 def test_other_pcs_are_not_touched(workspaces, monkeypatch):
