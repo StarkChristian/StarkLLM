@@ -190,7 +190,7 @@ test('a key that was saved before: a closed Keychain does not ask for the recove
   await closed.ask();
   assert.equal(closed.problem().error, 'keychain-refused');
   assert.ok(!/recovery/i.test(closed.problem().message));
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8'), /if \(!keys\.status\(\)\.passphrase && keychain\.problem\(\)\) return keychain\.problem\(\);[^\n]*\n(?:.*\n){0,2}.*keys\.load\(passphrase\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8'), /if \(!keys\.status\(\)\.passphrase && keychain\.problem\(\)\) return keychain\.problem\(\);[^\n]*\n(?:.*\r?\n){0,2}.*keys\.load\(passphrase\)/);
   const mailLater = new MailSecrets({ dir, keyStore: closed.keyStore() });
   assert.deepEqual(mailLater.passwords(), {}, 'not readable now');
   assert.deepEqual(mailLater.ids(), [7], 'and not thrown away');
