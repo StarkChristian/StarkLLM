@@ -416,6 +416,7 @@ private fun LanguagePicker(activity: FragmentActivity) {
             (listOf("") + AppLanguage.TAGS).forEach { tag ->
                 Row(Modifier.fillMaxWidth().testTag("language-${tag.ifEmpty { "system" }}")
                     .selectable(selected = tag == selected, role = Role.RadioButton, onClick = { if (tag != selected) AppLanguage.set(activity, tag) })
+                    .heightIn(min = 48.dp)      // a finger's height (the rows were 36 dp; tablet test, 22 Dec 2026)
                     .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = tag == selected, onClick = null)
                     Text(if (tag.isEmpty()) stringResource(R.string.language_system) else AppLanguage.NAMES.getValue(tag),
@@ -443,6 +444,7 @@ private fun CalendarPicker(selected: CalendarChoice, onSelect: (CalendarChoice) 
             CalendarChoice.entries.forEach { choice ->
                 Row(Modifier.fillMaxWidth().testTag("calendar-${choice.id}")
                     .selectable(selected = choice == selected, role = Role.RadioButton, onClick = { onSelect(choice) })
+                    .heightIn(min = 48.dp)
                     .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = choice == selected, onClick = null)
                     Column(Modifier.padding(start = 12.dp)) {
