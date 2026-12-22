@@ -107,20 +107,28 @@ async function runSteps(steps, { onProgress = () => {}, ...opts } = {}) {
 
 // the program a catalog or bundle entry starts (mcp.js asks before each start)
 function launchFor(server) {
-  if (server.kind === 'bundle') return { command: server.command, args: [], env: {} };
+  if (server.kind === 'bundle') {
+    // a bundle installed by a run from source, where the development Electron was its Node
+    if (paths && server.command === process.execPath) {
+      const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
+      return node && { command: node.command, args: [], env: node.env };
+    }
+    return { command: server.command, args: [], env: {} };
+  }
   const entry = findEntry(server.catalogId);
   if (!entry || !paths) return null;
-  const launch = runtimes.launchCommand(entry, paths, { electronPath: process.execPath });
-  if (!launch) return null;
-  // without the bundled Node (a run from source), Electron itself runs as Node
-  if (launch.command === paths.node && !fs.existsSync(paths.node)) return { command: process.execPath, args: launch.args, env: { ELECTRON_RUN_AS_NODE: '1' } };
-  return launch;
+  const launch = runtimes.launchCommand(entry, paths);
+  if (!launch || launch.command !== paths.node) return launch;
+  const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
+  if (!node) return null;
+  return { ...launch, command: node.command, env: { ...launch.env, ...node.env } };
 }
 
 function runtimeReady(entry) {
   const rt = entry.package && entry.package.runtime;
   const pythonReady = (v) => fs.existsSync(paths.uv) && (!paths.python[v] || fs.existsSync(paths.python[v]));
   if (rt === 'uv') return pythonReady(entry.package.python);
+  if (rt === 'builtin') return Boolean(runtimes.nodeCommand(paths, { packaged: app.isPackaged }));
   if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || pythonReady(entry.package.python));
   return true;
 }
@@ -288,8 +296,9 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   if (mcpb.sha256(bytes) !== p.info.sha256) { previews.delete(String(token)); return { error: 'expired' }; }
   const serverId = newId();
   const dir = path.join(paths.mcpb, `${man.name.replace(/[^\w.-]/g, '_').slice(0, 40)}-${serverId}`);
-  const node = fs.existsSync(paths.node) ? paths.node : process.execPath;
-  const srv = mcpb.bundleServer(man, { dir, values: plain, secretIds: Object.keys(secretValues), paths: { ...paths, node } });
+  const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
+  if (!node) return { error: 'runtime-missing' };
+  const srv = mcpb.bundleServer(man, { dir, values: plain, secretIds: Object.keys(secretValues), paths: { ...paths, node: node.command } });
   const bind = core.checkBinding({ args: srv.args, env: srv.env });
   if (bind) return { error: bind };
   if (!confirm || !(await confirm.installBundle({ name: man.displayName, version: man.version, author: man.author, command: srv.command, args: srv.args, env: srv.env, sha256: p.info.sha256 }))) return { error: 'cancelled' };
@@ -300,7 +309,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
     await runSteps(runtimes.pythonSteps(paths, '3.12', man.name), { onProgress });
   }
   mcpb.unpackBundle(bytes, dir);
-  if (node === process.execPath) srv.env.ELECTRON_RUN_AS_NODE = '1';
+  if (srv.command === node.command) Object.assign(srv.env, node.env);
   const secretRefs = await saveSecrets(serverId, secretValues);
   const server = {
     id: serverId, name: man.displayName, transport: 'stdio', kind: 'bundle', version: man.version, command: srv.command, args: srv.args, env: srv.env, cwd: srv.cwd,

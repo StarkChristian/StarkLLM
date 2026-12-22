@@ -98,6 +98,7 @@ jobs:
         run: |
           app=dist/mac-arm64/StarkLLM.app
           node build/check-signed-mac.js "$app" --team "$APPLE_TEAM_ID" --notarized
+          node build/check-fuses.js "$app"
           xcrun stapler validate "$app"
           spctl --assess --type execute -vv "$app"
           for dmg in dist/*.dmg; do
