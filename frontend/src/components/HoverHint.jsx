@@ -63,6 +63,9 @@ export default function HintButton({ name, text, shortcut, beside = false, child
   const leave = (e) => { if (e.pointerType !== 'touch') later(close, LINGER); };
 
   useEffect(() => () => { clearTimeout(timer.current); if (closeOpen === close) closeOpen = null; }, [close]);
+  // the button opened its own menu (the "+" of the message box opens on pointing): the menu takes the place of the hint
+  const expanded = rest['aria-expanded'] === true;
+  useEffect(() => { if (expanded) close(); }, [expanded, close]);
   useEffect(() => {
     if (!anchor) return undefined;
     const key = (e) => {

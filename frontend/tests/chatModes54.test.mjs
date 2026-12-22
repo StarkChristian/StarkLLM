@@ -100,7 +100,7 @@ test('2: the open picker always has a way off: an entry in the list, the × and 
   assert.match(picker, /if \(v && v !== COMPARE_OFF\) onSetCompareModel\(v\);\s*\n\s*setComparePicking\(false\);/);
   assert.match(picker, /e\.key === 'Escape'[^}]*setComparePicking\(false\)/);
   assert.match(picker, /\{off\(t\('Turn comparing off'\), \(\) => setComparePicking\(false\)\)\}/);
-  assert.match(chips, /const off = \(label, action\) => \(\s*<button type="button" className=\{styles\.chipX\} onClick=\{action\} title=\{label\} aria-label=\{label\}>/);
+  assert.match(chips, /const off = \(label, action, then\) => \(\s*<HintButton className=\{styles\.chipX\} onClick=\{action\} name=\{label\} text=\{then\}>/);
 });
 
 test('2: "Turn comparing off" is translated in every UI language', () => {

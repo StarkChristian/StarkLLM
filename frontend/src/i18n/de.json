@@ -3129,5 +3129,9 @@
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Wenn das an ist, sucht StarkLLM die Antwort im Web. Ihre Frage geht an den Suchdienst.",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "Sprechen statt tippen. StarkLLM schreibt Ihre Worte in das Nachrichtenfeld.",
   "Sends your message. The Enter key does the same.": "Sendet Ihre Nachricht. Die Eingabetaste tut dasselbe.",
-  "Stops the answer that is being written.": "Hält die Antwort an, die gerade geschrieben wird."
+  "Stops the answer that is being written.": "Hält die Antwort an, die gerade geschrieben wird.",
+  "Opens the list of what you can add to your message.": "Öffnet die Liste dessen, was Sie Ihrer Nachricht hinzufügen können.",
+  "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
+  "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
+  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner."
 }

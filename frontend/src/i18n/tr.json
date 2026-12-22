@@ -3129,5 +3129,9 @@
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Açıkken StarkLLM yanıtı web’de arar. Sorunuz arama hizmetine gönderilir.",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "Yazmak yerine konuşun. StarkLLM söylediklerinizi mesaj kutusuna yazar.",
   "Sends your message. The Enter key does the same.": "Mesajınızı gönderir. Enter tuşu da aynı işi yapar.",
-  "Stops the answer that is being written.": "Şu anda yazılan yanıtı durdurur."
+  "Stops the answer that is being written.": "Şu anda yazılan yanıtı durdurur.",
+  "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
+  "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
+  "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
 }

@@ -19,6 +19,7 @@ function buttons(src, tag = 'button') {
 test('every button has an aria-label or visible translated text', () => {
   for (const f of FILES) {
     const list = buttons(read(f));
+    if (f === FILES[2]) { assert.equal(list.length, 0); assert.equal(buttons(read(f), 'HintButton').length, 1); continue; } // the × of the chips
     assert.ok(list.length >= 1, f);
     for (const b of list.filter((x) => !/role="menuitem"/.test(x.attrs))) { // menu items are named by their text (ITEMS)
       const named = /aria-label=\{/.test(b.attrs) || /aria-labelledby=\{/.test(b.attrs) || /\{[^}]*\bt\(/.test(b.body) || /\bt\(/.test(b.body);
@@ -31,7 +32,7 @@ test('send, microphone, attach and stop buttons carry a translated aria-label', 
   const bar = read(FILES[0]);
   for (const k of ['Send message', 'Stop generating', 'Record voice message']) assert.ok(bar.includes(`name={t('${k}')}`) || bar.includes(`name={isRecording ? t('Stop recording') : t('${k}')}`), k);
   for (const b of buttons(bar, 'HintButton')) assert.match(b.attrs, /\bname=\{/, 'a hint button without a name');
-  assert.ok(read(FILES[1]).includes("aria-label={buttonName}"));
+  assert.ok(read(FILES[1]).includes("name={buttonName}"));
   // the × of each mode chip says what it turns off
   const chips = read(FILES[2]);
   for (const k of ['Turn off web task', 'Turn comparing off', 'Stop comparing', 'Stop using this folder']) assert.ok(chips.includes(`off(t('${k}')`), k);

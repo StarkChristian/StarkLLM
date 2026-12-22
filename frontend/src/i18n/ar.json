@@ -3129,5 +3129,9 @@
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "عند تشغيله يبحث StarkLLM عن الإجابة على الويب. يُرسَل سؤالك إلى خدمة البحث.",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "تكلّم بدل الكتابة. يكتب StarkLLM كلامك في مربع الرسالة.",
   "Sends your message. The Enter key does the same.": "يرسل رسالتك. مفتاح Enter يفعل الشيء نفسه.",
-  "Stops the answer that is being written.": "يوقف الإجابة التي تُكتب الآن."
+  "Stops the answer that is being written.": "يوقف الإجابة التي تُكتب الآن.",
+  "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
+  "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
+  "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
 }

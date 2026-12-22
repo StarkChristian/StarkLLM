@@ -70,3 +70,17 @@ test('the buttons of the message box explain themselves: the two switches, the g
     assert.ok(cat[sentences.find((k) => k.includes('search service'))].split(/[.。]/).filter((x) => x.trim()).length >= 2, lang);
   }
 });
+
+test('the "+" of the message box and the × of the mode chips explain themselves, and the menu takes the place of the hint', () => {
+  const plus = read('components/AddMenu.jsx');
+  const chips = read('components/ModeChips.jsx');
+  const sentences = [...plus.matchAll(/ text=\{t\('([^']+)'\)\}/g), ...chips.matchAll(/\{off\(t\('[^']+'\), [^\n]*?, t\('([^']+)'\)\)\}/g)].map((m) => m[1]);
+  assert.equal(sentences.length, 4, 'the "+", and the × of web task, compare and terminal');
+  assert.doesNotMatch(chips, /<button\b/);
+  for (const lang of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {
+    const cat = JSON.parse(read(`i18n/${lang}.json`));
+    for (const k of sentences) assert.ok(cat[k] && cat[k] !== k, `${lang}: ${k}`);
+  }
+  const self = read('components/HoverHint.jsx');
+  assert.match(self, /const expanded = rest\['aria-expanded'\] === true;\n  useEffect\(\(\) => \{ if \(expanded\) close\(\); \}, \[expanded, close\]\);/);
+});
