@@ -222,5 +222,6 @@ kept in `language.json` in the user-data folder), before that the language of Wi
 `cd desktop && npm test` fails when a text asked for with `t('...')` or `status('...')` misses a translation.
 
 The installer (NSIS) is built as a multi-language installer for the same languages (`nsis.installerLanguages` in
-`desktop/package.json`); it starts in the language of Windows. The two log lines added in `desktop/build/installer.nsh`
+`desktop/package.json`); it starts in the language of Windows. Persian and Hindi are not in that list (their NSIS
+language files break the build), so the installer is English there. The two log lines added in `desktop/build/installer.nsh`
 stay English. A change to the installer is class **R**: test a fresh install and an update on a Windows PC.

@@ -116,8 +116,11 @@ test('the installer speaks the languages of the app', () => {
   const langs = pkg.build.nsis.installerLanguages.map((l) => l.split('_')[0]);
   // Persian: electron-builder asks NSIS for Persian.nlf, which NSIS names Farsi.nlf, so fa_IR breaks the build; the
   // installer shows English to Persian users, the app itself is in Persian.
-  for (const code of i18n.LANGUAGES.filter((c) => c !== 'fa')) assert.ok(langs.includes(code), `installer without ${code}`);
+  // Hindi: the Hindi.nsh of the NSIS that electron-builder brings (3.0.4.1) has an unterminated string, so hi_IN breaks
+  // the build too; the installer shows English to Hindi users, the app itself is in Hindi.
+  for (const code of i18n.LANGUAGES.filter((c) => c !== 'fa' && c !== 'hi')) assert.ok(langs.includes(code), `installer without ${code}`);
   assert.ok(!langs.includes('fa'), 'fa_IR breaks the NSIS build (no Persian.nlf)');
+  assert.ok(!langs.includes('hi'), 'hi_IN breaks the NSIS build (Hindi.nsh of NSIS 3.0.4.1)');
 });
 
 module.exports = { collectKeys };
