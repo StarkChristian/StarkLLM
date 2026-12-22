@@ -25,7 +25,7 @@ import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import locale_rules, solar_hijri
+from app.services import date_math, locale_rules, solar_hijri
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.locale_rules import gregorian_to_jalali, jalali_month_length, jalali_to_gregorian, normalize_digits
 
@@ -88,7 +88,8 @@ def _data_rules():
 
 _LATIN = _latin_rule()
 _DATA = _data_rules()
-# a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter
+# a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter; one
+# the question itself asks about is counted by date_tool.py, with the weekend of the language and without holidays
 _WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|i[sş] g[üu]n|工作日|営業日|"
                       "\u0639\u0645\u0644|\u06a9\u0627\u0631\u06cc", re.IGNORECASE)
 
@@ -212,24 +213,19 @@ def month_end(d: date, cal: str = "gregorian") -> str:
     """"from X through the last day of its month: 16 days, counting both (the month has 30 days)"."""
     if cal == "solar":
         jy, jm, jd = gregorian_to_jalali(d)
-        length, day, name = jalali_month_length(jy, jm), jd, f"{PERSIAN_MONTHS[jm - 1]} {jy}"
+        length, day, name = date_math.month_length(jy, jm, date_math.SOLAR), jd, f"{PERSIAN_MONTHS[jm - 1]} {jy}"
     elif cal == "islamic" and _islamic(d):
         hy, hm, day, length = _islamic(d)
         name = f"{ISLAMIC_MONTHS[hm - 1]} {hy} AH"
     else:
-        length, day, name = calendar.monthrange(d.year, d.month)[1], d.day, f"{calendar.month_name[d.month]} {d.year}"
+        length, day, name = date_math.month_length(d.year, d.month), d.day, f"{calendar.month_name[d.month]} {d.year}"
     left = length - day + 1
     return (f"- {say(d, cal)} through the last day of {name}: {left} days counting both "
             f"({left - 1} days after it; {name} has {length} days).")
 
 
 def _add_months(d: date, n: int, cal: str) -> date:
-    if cal == "solar":
-        jy, jm, jd = gregorian_to_jalali(d)
-        jy, jm = jy + (jm - 1 + n) // 12, (jm - 1 + n) % 12 + 1
-        return jalali_to_gregorian(jy, jm, min(jd, jalali_month_length(jy, jm)))
-    y, m = d.year + (d.month - 1 + n) // 12, (d.month - 1 + n) % 12 + 1
-    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+    return date_math.add_months(d, n, date_math.SOLAR if cal == "solar" else date_math.GREGORIAN)
 
 
 def period_end(d: date, n: int, unit: str, cal: str = "gregorian") -> str:
@@ -305,6 +301,9 @@ def section(today: date, question: str, passages: str = "") -> str:
     if notice or back or notice_question.cancels(question):
         found = [p for p in periods(question) if own_day and p not in notice + notice_end.renewals(passages, question)] + notice
         written = []
+    from app.services import date_tool
+    if date_tool.counts_from_weekday(question):  # "Monday + 10 days": counted from that weekday, not from today
+        found = [p for p in found if p[1] != "days" or p not in periods(question)]
     anchors = (asked or [named or today])[:MAX_ANCHORS]
     lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
     lines += [notice_end.fact(back, cal, named or today)] if back else []
@@ -320,6 +319,9 @@ def section(today: date, question: str, passages: str = "") -> str:
                 if ym not in months:
                     months.append(ym)
         lines += [solar_month(jy, jm) for jy, jm in months[:MAX_MONTHS]]
+    # the sums of the question the lines above leave out: working days, the days between its two dates, a weekday plus
+    # days, the length of a Solar Hijri month (date_tool.py; test laptop, 21 Dec 2026)
+    lines += date_tool.fact_lines(named or today, question) + date_tool.letter_lines(named or today, passages, question)
     if not lines:
         return ""
     head = f"today is {say(today, cal)}"
