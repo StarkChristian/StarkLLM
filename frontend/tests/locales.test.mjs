@@ -20,7 +20,7 @@ test('English is first (most speakers) and the other languages are named by the 
 
 test('the languages are offered by their total number of speakers, largest first (owner, 2 Dec 2026)', () => {
   const codes = (list) => languageList(list).map((l) => l.code);
-  assert.deepEqual(codes(FILES), ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it']);
+  assert.deepEqual(codes(FILES), ['en', 'zh', 'es', 'ar', 'fr', 'pt', 'de', 'ja', 'tr', 'fa', 'it']);
   assert.deepEqual(codes(['it', 'fa', 'de', 'zh']), ['en', 'zh', 'de', 'fa', 'it'], 'whatever the order of the files');
   // a language without a figure yet comes after the others, by its English name
   assert.deepEqual(codes(['sv', 'it', 'nl']), ['en', 'it', 'nl', 'sv']);
@@ -85,6 +85,8 @@ test('money is written with the separators of the locale and the symbol of its c
 test('a language can be named in the interface language (Settings > Language, second line)', () => {
   assert.equal(languageName('fr', 'de'), 'Französisch');
   assert.equal(languageName('de', 'de'), 'Deutsch');
+  assert.equal(languageName('pt', 'pt'), 'português (Brasil)'); // the texts are Brazilian Portuguese, and the name says so
+  assert.match(languageName('pt', 'en'), /Brazil/);
   assert.equal(languageName('de', 'en'), 'German');
 });
 

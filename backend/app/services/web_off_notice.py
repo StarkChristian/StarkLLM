@@ -3,7 +3,7 @@ Confidential (an old client, a race with the switch). The web search is not made
 comes from the documents; this line says so, in the language of the question, so the user does not wonder where the
 web data is.
 
-The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
+The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
 from typing import Optional
@@ -20,6 +20,8 @@ TEXTS = {
            'La recherche web est désactivée en mode Confidentiel ; réponse donnée uniquement à partir de vos documents.'),
     'it': ('La ricerca web è disattivata in modalità Offline; risposta data solo dai tuoi documenti.',
            'La ricerca web è disattivata in modalità Riservato; risposta data solo dai tuoi documenti.'),
+    'pt': ('A pesquisa na web fica desativada no modo Offline; resposta dada só com base nos seus documentos.',
+           'A pesquisa na web fica desativada no modo Confidencial; resposta dada só com base nos seus documentos.'),
     'tr': ('Web araması Çevrimdışı modunda kapalı; yanıt yalnızca belgelerinizden verildi.',
            'Web araması Gizli modda kapalı; yanıt yalnızca belgelerinizden verildi.'),
     'zh': ('“离线”模式下网页搜索已关闭；仅根据你的文档回答。',

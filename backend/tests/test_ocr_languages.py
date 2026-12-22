@@ -77,16 +77,16 @@ def test_a_downloaded_pack_does_not_break_the_bundled_languages(folder):
     base = L.bundled_dir(ocr_service_cmd())
     assert base and os.path.exists(os.path.join(base, "eng.traineddata"))
     before = os.path.getsize(os.path.join(base, "eng.traineddata"))
-    # stand in for a Portuguese pack with the English data (a real one is a download of a few MB)
+    # stand in for a Dutch pack with the English data (a real one is a download of a few MB)
     with open(os.path.join(base, "eng.traineddata"), "rb") as f:
-        L.install("por", lambda url: f.read())
-    ocr = OcrService("eng+deu+por")
+        L.install("nld", lambda url: f.read())
+    ocr = OcrService("eng+deu+nld")
     status = ocr.status()
-    assert {"eng", "deu", "por"} <= set(status["languages"]) and status["orientation"]
+    assert {"eng", "deu", "nld"} <= set(status["languages"]) and status["orientation"]
     text = ocr.read_image(letter_image()).text
     assert "Einkommensteuer" in text and "1.234,56" in text  # German still read
     assert os.path.getsize(os.path.join(base, "eng.traineddata")) == before  # the bundled file is untouched
-    L.remove("por")
+    L.remove("nld")
     ocr.reset()
     assert OcrService("eng+deu").status()["languages"] == ["eng", "deu"]
 
@@ -131,7 +131,7 @@ def admin(accounts):
 def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkeypatch):
     listing = client.get("/api/v1/ocr/languages").json()
     codes = {c["code"]: c for c in listing["catalog"]}
-    assert listing["wanted"] == ["eng", "deu"] and codes["por"]["installed"] is False and codes["eng"]["bundled"] is True
+    assert listing["wanted"] == ["eng", "deu"] and codes["nld"]["installed"] is False and codes["eng"]["bundled"] is True
     # a language that is not installed cannot be chosen before it is downloaded
     r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "pol"]})
     assert r.status_code == 409 and "Download" in r.json()["detail"]
@@ -213,7 +213,7 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 # described it in English; its amount, 751,000, never reached the index)
 
 ROOT = Path(__file__).resolve().parents[2]
-UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "tr": "tur", "ar": "ara", "fa": "fas",
+UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 

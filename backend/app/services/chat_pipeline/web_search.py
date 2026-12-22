@@ -88,7 +88,7 @@ def overall(reasons: list):
 
 WIKIPEDIA_AGENT = "StarkLLM/2.6 (https://starkllm.com; local document assistant)"
 _SEARCH_REGIONS = {"German": "de-de", "Spanish": "es-es", "French": "fr-fr", "Italian": "it-it", "Turkish": "tr-tr",
-                   "Portuguese": "pt-pt", "Dutch": "nl-nl", "Polish": "pl-pl", "Russian": "ru-ru",
+                   "Portuguese": "br-pt", "Dutch": "nl-nl", "Polish": "pl-pl", "Russian": "ru-ru",
                    "Arabic": "xa-ar", "Chinese": "cn-zh", "Japanese": "jp-jp"}
 WORLDWIDE = "wt-wt"
 

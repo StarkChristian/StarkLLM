@@ -62,7 +62,8 @@ def test_the_memory_of_a_mac_and_of_integrated_graphics():
 
 
 def test_the_notice_in_ten_languages_is_taken_out_again():
-    assert sorted(model_choice.TEXTS) == sorted(["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"])
+    assert sorted(model_choice.TEXTS) == sorted(["en", "de", "fr", "es", "it", "pt", "tr", "ar", "fa", "zh", "ja"])
+    assert model_choice.notice("a:1b", "b:2b", "pt").startswith("O modelo de IA a:1b não está instalado")
     for code in model_choice.TEXTS:
         note = model_choice.notice("qwen2.5:7b", "hf.co/Org/My-Model.v1:Q4_K_M", code)
         assert "qwen2.5:7b" in note and "hf.co/Org/My-Model.v1:Q4_K_M" in note

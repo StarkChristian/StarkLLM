@@ -131,6 +131,19 @@
   font-weight: 600;
 }
 
+.countSpin {
+  display: block;
+  animation: countSpin 1s linear infinite;
+}
+
+@keyframes countSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countSpin { animation: none; }
+}
+
 .tabBtnActive .countBadge {
   background: var(--accent);
   color: var(--on-accent, #fff);
@@ -200,11 +213,13 @@
 }
 
 /* Category Filters */
+/* the chips wrap to a second line instead of running out of the window on the right (long names in Portuguese,
+   Russian, German) */
 .categoryBar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
-  overflow-x: auto;
   padding-bottom: 4px;
 }
 

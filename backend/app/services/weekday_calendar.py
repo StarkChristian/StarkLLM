@@ -61,6 +61,7 @@ LOCAL_WEEKDAYS = {
     "French": "lundi mardi mercredi jeudi vendredi samedi dimanche",
     "Spanish": "lunes martes mi\u00e9rcoles jueves viernes s\u00e1bado domingo",
     "Italian": "luned\u00ec marted\u00ec mercoled\u00ec gioved\u00ec venerd\u00ec sabato domenica",
+    "Portuguese": "segunda-feira ter\u00e7a-feira quarta-feira quinta-feira sexta-feira s\u00e1bado domingo",
     "Turkish": "Pazartesi Sal\u0131 \u00c7ar\u015famba Per\u015fembe Cuma Cumartesi Pazar",
     "Chinese": "\u661f\u671f\u4e00 \u661f\u671f\u4e8c \u661f\u671f\u4e09 \u661f\u671f\u56db \u661f\u671f\u4e94 "
                "\u661f\u671f\u516d \u661f\u671f\u65e5",

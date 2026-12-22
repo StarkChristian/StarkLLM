@@ -175,7 +175,7 @@ def test_a_question_goes_to_the_best_reader_not_to_the_largest():
 @pytest.mark.parametrize("code", sorted(P.TEXTS))
 def test_the_notice_exists_in_every_language_and_is_no_part_of_the_answer(code):
     notice = P.notice("llava:latest", "qwen2.5vl:7b", code)
-    assert "llava:latest" in notice and "qwen2.5vl:7b" in notice and len(P.TEXTS) == 10
+    assert "llava:latest" in notice and "qwen2.5vl:7b" in notice and len(P.TEXTS) == 11
     assert P.strip(notice + "84 EUR.") == "84 EUR." == replaced_notice.strip(notice + "84 EUR.")
     msgs = iq.messages_for("And the date?", "AAAA", "German", ("What is due?", notice + "84 EUR."))
     assert msgs[2]["content"] == "84 EUR."
