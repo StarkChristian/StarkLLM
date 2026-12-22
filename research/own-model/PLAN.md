@@ -91,9 +91,11 @@ the Ollama model with our Modelfile: the chat format of the base model and our s
 
 ## Cost and time (estimates, nothing measured)
 
-On Hugging Face Jobs only the training runs: one L40S card (1.80 dollars an hour), about one hour per base model, at
-most two with the time limit: **about 4 dollars for both runs, at most 7.20**. The measurement needs Ollama and runs
-on our own computers. The table is the whole way on one rented 24 GB card, for comparison:
+On Hugging Face Jobs: one L40S card (1.80 dollars an hour) per step, training and then the answers of the base and
+the tuned model (`eval_job.py`), for each base model: **about 5.50 to 7.50 dollars for all four steps, at most 14.40
+with the time limits** (`HF_JOBS.md` has the table). The scores and the side-by-side page (`report.py`) are made on
+any PC without a model. The check through Ollama (`eval_model.py`, the GGUF file the app would run) comes after, on
+our own computers. The table is the whole way on one rented 24 GB card, for comparison:
 
 | Step | Time |
 | --- | --- |
@@ -108,7 +110,7 @@ A rented card with 24 GB (RTX 3090 or 4090 class) costs about 0.30 to 0.80 US do
 so one run is 1 to 4 dollars. With a second run on Gemma and one repeat: plan **15 dollars and one working day**.
 The disk needs 40 GB.
 
-## The gate (`eval_model.py --compare`)
+## The gate (`report.py` after Hugging Face Jobs, `eval_model.py --compare` through Ollama)
 
 The tuned model goes on only when all of this holds, each measured with the short prompt and with the app's prompt:
 
@@ -134,12 +136,15 @@ Passing the gate on invented letters proves little about real ones. A model that
 | File | What it is |
 | --- | --- |
 | `generate.py`, `common.py`, `words/<language>.json` | the generator and the words of each language |
-| `data/train.jsonl`, `data/eval.jsonl`, `data/stats.json` | the data (9 MB), made by `python generate.py` |
+| `data/train.jsonl`, `data/eval.jsonl`, `data/stats.json` | the data (9 MB, not in git), made by `python generate.py` |
 | `tests/test_generate.py` | dates, sums, no shared values, the measure against the ideal answers; runs in CI |
 | `train_lora.py` | the training script for both base models (tried for two steps on tiny stand-in models only) |
 | `prepare_hf.py`, `HF_JOBS.md` | the folder for the private dataset, and the commands the owner types |
 | `export_gguf.md`, `Modelfile.template` | from the adapter to an Ollama model |
 | `eval_model.py` | asks a model in Ollama the held-back questions, the table, the gate |
+| `eval_job.py`, `letter_tasks.json` | on Hugging Face Jobs: the base and the tuned model answer the held-back questions and 15 fixed letter tasks |
+| `report.py`, `tests/test_eval.py` | the scores by rules (no judge model), the gate, the side-by-side page; its test runs in CI |
+| `cards/` | the drafts of the two private model cards |
 | `DATASET_CARD.md` | the card for a private dataset on Hugging Face (nothing is uploaded) |
 
 ## For the owner to decide

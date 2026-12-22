@@ -4,10 +4,10 @@ Not run yet. All steps happen on the rented computer; only the finished `.gguf` 
 
 ## 1. Merge the adapter into the base model
 
-    hf download StarkLLM/starkllm-4b-pilot-qwen --local-dir out/pilot/adapter      # the adapter of the Jobs run (private)
+    hf download StarkLLM/starkllm-letters-qwen-lora --local-dir out/pilot/adapter      # the adapter of the Jobs run (private)
     python research/own-model/train_lora.py --base qwen --out out/pilot --merge     # needs the packages listed at the top of the script
 
-For the Gemma run: `starkllm-4b-pilot-gemma` and `--base gemma`, in another folder.
+For the Gemma run: `starkllm-letters-gemma-lora` and `--base gemma`, in another folder.
 
 Writes `out/pilot/merged` (about 8 GB, safetensors). If the adapter was trained with `--four-bit`, this step still loads
 the base model in full precision: a merge into a 4-bit model loses quality.

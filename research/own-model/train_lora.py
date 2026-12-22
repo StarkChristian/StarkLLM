@@ -13,8 +13,8 @@
 """Train the pilot adapter (LoRA) for one of the two base models. One file, nothing else of the repository needed.
 
     # on Hugging Face Jobs (HF_JOBS.md has the exact commands), or anywhere with one 24 GB card or more:
-    python train_lora.py --base qwen  --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-qwen
-    python train_lora.py --base gemma --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-4b-pilot-gemma
+    python train_lora.py --base qwen  --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-letters-qwen-lora
+    python train_lora.py --base gemma --data-repo StarkLLM/starkllm-letters-pilot --push-to StarkLLM/starkllm-letters-gemma-lora
     # at home, from the folder prepare_hf.py writes:
     python train_lora.py --base qwen --data data/train.jsonl --app-prompt hf_upload/app_prompt.json --out out/qwen
     python train_lora.py --base qwen --out out/qwen --merge        # adapter + base model -> out/qwen/merged (export_gguf.md)
@@ -113,7 +113,7 @@ def main():
     p.add_argument("--need-app-format", action="store_true", help="stop when the app's instructions are missing instead of training the short format only")
     p.add_argument("--data-repo", help="or the private dataset on Hugging Face that holds it")
     p.add_argument("--out", default="out/pilot")
-    p.add_argument("--push-to", help="private model repository on Hugging Face for the adapter, e.g. StarkLLM/starkllm-4b-pilot-qwen")
+    p.add_argument("--push-to", help="private model repository on Hugging Face for the adapter, e.g. StarkLLM/starkllm-letters-qwen-lora")
     p.add_argument("--rank", type=int, default=16)
     p.add_argument("--alpha", type=int, default=32)
     p.add_argument("--dropout", type=float, default=0.05)
@@ -190,7 +190,9 @@ def main():
             output_dir=str(out / "checkpoints"), num_train_epochs=args.epochs, max_steps=args.max_steps, learning_rate=args.rate,
             lr_scheduler_type="cosine", warmup_steps=int(0.03 * steps), per_device_train_batch_size=args.batch, per_device_eval_batch_size=args.batch,
             gradient_accumulation_steps=args.accumulate, bf16=gpu, logging_steps=10, eval_strategy="steps" if watch else "no",
-            eval_steps=50, save_strategy="no", seed=args.seed, report_to=[]),
+            eval_steps=50, save_strategy="no", seed=args.seed, report_to=[],
+            # rows of about the same length in one batch: less padding, a shorter (cheaper) run, where the version has it
+            **({"group_by_length": True} if "group_by_length" in TrainingArguments.__dataclass_fields__ else {})),
         train_dataset=train, eval_dataset=watch or None,
         data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=-100))
     result = trainer.train()
@@ -205,7 +207,8 @@ def main():
         from huggingface_hub import HfApi
         api = HfApi()
         api.create_repo(args.push_to, private=True, exist_ok=True)
-        api.upload_folder(repo_id=args.push_to, folder_path=str(out / "adapter"), commit_message="Pilot adapter")
+        api.upload_folder(repo_id=args.push_to, folder_path=str(out / "adapter"), commit_message="Pilot adapter",
+                          ignore_patterns=["README.md"])  # the model card (cards/) is uploaded by hand, never replaced
         api.upload_file(repo_id=args.push_to, path_or_fileobj=str(out / "run.json"), path_in_repo="run.json", commit_message="Run settings and loss")
         print(f"pushed to the private repository {args.push_to}")
 

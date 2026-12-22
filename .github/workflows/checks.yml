@@ -197,7 +197,10 @@ jobs:
       - name: The nightly eval loop's own tests (scripts/eval/nightly, no engine or model)
         run: python3 scripts/eval/nightly/test_nightly.py
       - name: The data of the own-model pilot (research/own-model, no engine or model)
-        run: python3 research/own-model/tests/test_generate.py
+        run: |  # data/ is not in git: the generator writes it (seeded, the same bytes every time)
+          python3 research/own-model/generate.py
+          python3 research/own-model/tests/test_generate.py
+          python3 research/own-model/tests/test_eval.py
 
   style:
     # code style, REPORT ONLY for now (owner decision 9 Dec 2026): ruff for Python (ruff.toml), oxlint for the

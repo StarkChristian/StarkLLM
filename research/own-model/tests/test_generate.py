@@ -32,7 +32,9 @@ def fields(text):
 
 
 def test_the_ten_languages_of_the_app():
-    assert set(common.LANGS) == set(locale_rules.LANGUAGES)
+    # the pilot data was made for the ten languages the app had then; Portuguese (#872) came later and is not in it
+    assert set(common.LANGS) <= set(locale_rules.LANGUAGES)
+    assert set(locale_rules.LANGUAGES) - set(common.LANGS) <= {"pt"}
     assert len(TRAIN) == 3000 and len(EVAL) == 400
     for rows, each in ((TRAIN, 300), (EVAL, 40)):
         assert {lang: sum(r["lang"] == lang for r in rows) for lang in common.LANGS} == dict.fromkeys(common.LANGS, each)

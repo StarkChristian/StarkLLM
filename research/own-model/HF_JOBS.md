@@ -1,80 +1,133 @@
-# Training on Hugging Face Jobs: the commands for the owner
+# The pilot on Hugging Face Jobs: the owner's steps
 
-Two runs, one per base model, each on one L40S card (48 GB, 1.80 US dollars an hour, billed by the minute; price
-list read on 22 December 2026). With `--timeout 2h` a run can cost at most 3.60 dollars; expected is about one hour
-each, so **about 4 dollars for both, at most 7.20**. Jobs need a positive credit balance on the account or the
-organization that pays (here: the organization StarkLLM).
+One command per step. Type them in PowerShell, in the folder of the repository, on the branch
+`research/own-model-pilot`. Qwen first; Gemma only when Qwen has worked. Everything created stays **private**.
+Each step says what you should see; if you see something else, stop and send the last lines to the coordinator.
 
-Nothing below has been run. Everything created is **private**. Type the commands in the folder of the repository.
+## What it costs
 
-## 0. Once
+One L40S card (48 GB) at 1.80 US dollars an hour, billed by the minute (price list read on 22 December 2026). The
+time limit (`--timeout`) is the most a step can cost.
 
-    pip install -U huggingface_hub        # gives the "hf" command
-    hf auth login                          # opens the browser; the token must be allowed to write in StarkLLM
-    hf jobs hardware                       # the list of cards: check that "l40sx1" is in it
-    hf jobs uv run --help                  # check that --namespace, --secrets, --timeout and --dry-run are listed
+| Step | Expected | At most |
+| --- | --- | --- |
+| Train Qwen | about 1 to 1.5 hours: 1.80 to 2.70 $ | 3 h: 5.40 $ |
+| Answers Qwen (base and tuned) | about 30 minutes: 0.90 $ | 1 h: 1.80 $ |
+| Train Gemma | about 1 to 1.5 hours: 1.80 to 2.70 $ | 3 h: 5.40 $ |
+| Answers Gemma | about 30 minutes: 0.90 $ | 1 h: 1.80 $ |
+| **All four** | **about 5.50 to 7.50 $** | **14.40 $** |
 
-For the Gemma run only: open https://huggingface.co/google/gemma-3-4b-it in the browser, signed in with the same
-account, and accept Google's terms there. Without that the download fails with "gated repo".
+Steps 3 and 4 of a model run on your PC and cost nothing; nothing is downloaded there but a small answer file.
 
-## 1. The dataset (private): done, one small file to add
+## Before: once (you, in the browser)
 
-`StarkLLM/starkllm-letters-pilot` is uploaded: `README.md`, `train.jsonl` (8.12 MB), `eval.jsonl` (1.11 MB) and
-`stats.json`, as they are in `research/own-model/data/`. The training script reads `train.jsonl` exactly like that
-(the fields `messages`, `document`, `question`, `answer`, `qlang`, `id`, `split`).
+- [ ] Credit loaded: https://huggingface.co/settings/billing (Jobs need a positive balance).
+- [ ] For Gemma: on https://huggingface.co/google/gemma-3-4b-it, signed in, accept Google's terms. The page then says
+      you have access.
 
-Check that https://huggingface.co/datasets/StarkLLM/starkllm-letters-pilot shows "Private".
+## Step 0: sign in on this PC (once)
 
-One small file is still missing, `app_prompt.json` (about 70 kB): the instructions the app really sends, per
-language. With it half of the rows are trained in the app's own format; **without it the run still works but trains
-only the short format**, and the model may do worse inside the app. Make it and add it to the same dataset:
+    pip install -U huggingface_hub
 
-    python research/own-model/prepare_hf.py
-    hf upload StarkLLM/starkllm-letters-pilot research/own-model/hf_upload/app_prompt.json app_prompt.json --repo-type dataset
+You see `Successfully installed huggingface_hub-...` (or "already satisfied").
 
-(or with the web uploader: the file is `research/own-model/hf_upload/app_prompt.json`). The commands below carry
-`--need-app-format`: the job then stops at once, before the model is loaded, when the file is missing.
+    hf auth login
 
-## 2. A trial that costs nothing
+It asks for a token: make one on https://huggingface.co/settings/tokens ("Write", or fine-grained with write access to
+the organization StarkLLM) and paste it. You see `Login successful`. The token is not shown again; never send it to
+anyone.
 
-    hf jobs uv run --dry-run --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-4b-pilot-qwen
+    hf auth whoami
 
-`--dry-run` only shows what would be started. Everything after the lone `--` goes to our script.
+You see `ChristianStark` and, under orgs, `StarkLLM`.
 
-## 3. Run one: Qwen3 4B Instruct
+## Step 1: the letter tasks into the private dataset (once)
 
-    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-4b-pilot-qwen
+    hf upload StarkLLM/starkllm-letters-pilot research/own-model/letter_tasks.json letter_tasks.json --repo-type dataset
 
-## 4. Run two: Gemma 3 4B
+You see a link ending in `.../datasets/StarkLLM/starkllm-letters-pilot/...`. The dataset page now lists
+`letter_tasks.json` next to `train.jsonl`, `eval.jsonl` and `app_prompt.json`, and still says **Private**.
 
-    hf jobs uv run --detach --flavor l40sx1 --timeout 2h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base gemma --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-4b-pilot-gemma
+## Qwen
 
-Each command prints the number of its job. `--secrets HF_TOKEN` hands the job the token of `hf auth login`; it is
-not written into the command and not into the logs. The script creates the model repository as private, and puts
-the adapter (about 130 MB) and `run.json` (settings, loss) into it. The base model is not copied.
+### Q1: train (about 1 to 1.5 hours)
 
-## 5. Watch, stop, check
+    hf jobs uv run --detach --flavor l40sx1 --timeout 3h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base qwen --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-letters-qwen-lora
 
-    hf jobs ps -a                          # all jobs and their state
-    hf jobs logs <job number>              # what the script prints: rows, loss every 10 steps, "pushed to ..."
-    hf jobs cancel <job number>            # stop it, and the billing with it
+You see a job id (a long number and letter code). Watch it, with that id:
 
-A run is good when the log ends with `pushed to the private repository StarkLLM/starkllm-4b-pilot-...` and the watched
-loss in `run.json` is clearly lower than at the first step. Then both model pages must show "Private".
-The money spent: https://huggingface.co/settings/billing (or the organization's billing page).
+    hf jobs logs <job id>
+
+First the packages are installed (a few minutes), then a line `... rows to train on (... in the app's format)`, then a
+loss every 10 steps that goes down. **Done** when the last line is
+`pushed to the private repository StarkLLM/starkllm-letters-qwen-lora`. `hf jobs ps -a` shows it as COMPLETED.
+
+### Q2: the answers of base and tuned (about 30 minutes)
+
+    hf jobs uv run --detach --flavor l40sx1 --timeout 1h --namespace StarkLLM --secrets HF_TOKEN research/own-model/eval_job.py -- --base qwen --adapter StarkLLM/starkllm-letters-qwen-lora --data-repo StarkLLM/starkllm-letters-pilot
+
+`hf jobs logs <job id>` shows `base: 24/815 answered`, counting up, then the same for `tuned`. **Done** with
+`pushed to the private repository StarkLLM/starkllm-letters-qwen-lora, folder eval/`.
+
+### Q3: the scores and the page (on this PC, a minute, free)
+
+    python research/own-model/report.py --repo StarkLLM/starkllm-letters-qwen-lora
+
+You see a table, base and tuned, one line per set (held-out questions in the short and the app format, the letter
+tasks), and `GATE (compact): passed` or `NOT passed` with the reasons. Last line: where the page is
+(`report-starkllm-letters-qwen-lora.html`). Open it: the scores, then every letter task and every held-out question
+where the two models differ, both answers side by side. Green: tuned better; red: worse.
+
+### Q4: the model card (once, a few seconds)
+
+    hf upload StarkLLM/starkllm-letters-qwen-lora research/own-model/cards/qwen-lora.md README.md
+
+The model page shows the card and still says **Private**.
+
+## Gemma (the same, with gemma)
+
+### G1: train
+
+    hf jobs uv run --detach --flavor l40sx1 --timeout 3h --namespace StarkLLM --secrets HF_TOKEN research/own-model/train_lora.py -- --base gemma --data-repo StarkLLM/starkllm-letters-pilot --need-app-format --push-to StarkLLM/starkllm-letters-gemma-lora
+
+### G2: the answers
+
+    hf jobs uv run --detach --flavor l40sx1 --timeout 1h --namespace StarkLLM --secrets HF_TOKEN research/own-model/eval_job.py -- --base gemma --adapter StarkLLM/starkllm-letters-gemma-lora --data-repo StarkLLM/starkllm-letters-pilot
+
+### G3: the scores and the page
+
+    python research/own-model/report.py --repo StarkLLM/starkllm-letters-gemma-lora
+
+### G4: the model card
+
+    hf upload StarkLLM/starkllm-letters-gemma-lora research/own-model/cards/gemma-lora.md README.md
+
+## Handy
+
+    hf jobs ps -a                     # every job and its state
+    hf jobs cancel <job id>           # stop a job, and the billing with it
+
+The money spent: https://huggingface.co/settings/billing (or the billing page of the organization StarkLLM).
 
 ## What can go wrong
 
-| What the log says | What to do |
+| What you see | What to do |
 | --- | --- |
-| `gated repo` / 403 for `google/gemma-3-4b-it` | accept the terms on the model page (step 0), start run two again |
-| 401 or 404 for the dataset | the token cannot read the organization's private dataset: `hf auth login` again with a token that may |
-| stops after 2 hours without "pushed" | nothing is saved (the adapter is pushed only at the end): tell the coordinator, do not just raise the time |
-| `out of memory` | add `--batch 2 --accumulate 8` after the lone `--` |
-| the Gemma model does not load as a text model | a known open point (the script was tried only on tiny stand-in models): send the log |
+| `gated repo` or 403 for `google/gemma-3-4b-it` | accept the terms on the model page (Before), start G1 again |
+| 401 or 404 for the dataset or the model | the token may not read or write in StarkLLM: `hf auth login` again with a token that may |
+| `app_prompt.json is missing` | the job stopped at once, nearly free: tell the coordinator |
+| `out of memory` | start the same command again with `--batch 2 --accumulate 8` (training) or `--batch 8` (answers) added at the end |
+| stops at the time limit without `pushed` | nothing is saved; tell the coordinator, do not just raise the time |
+| the Gemma model does not load as a text model | a known open point (the scripts were tried only on tiny stand-in models): send the log |
 
-## After the two runs (not on Jobs)
+## What is measured, in short
 
-The measurement needs Ollama, so it runs on one of our own computers: download the adapter, merge, convert, measure
-(`export_gguf.md`). A Gemma model that is ever given to anyone ships only with the Gemma Terms of Use and a notice
-file next to it (`PLAN.md`).
+- **400 held-out questions** about invented letters (never trained on), in the short format and in the app's own
+  format. The gate of `PLAN.md`: the tuned model must be right at least 5 points more often overall, lose no more than
+  3 points in any language, never call a letter safe, and say "not in the document" and warn of scams at least as
+  often as the base model.
+- **15 letter tasks** in German, English, Persian, Arabic and Turkish (`letter_tasks.json`): 10 letters to write
+  from given facts and 5 questions about a letter. Writing letters was not trained; these show that it did not get
+  worse.
+- Every answer is checked by rules, without a judge model: **format** (greeting and closing, no leftover markup, no
+  loops), **language**, **facts kept**, **nothing invented** (no number that was not given) and **length**.
