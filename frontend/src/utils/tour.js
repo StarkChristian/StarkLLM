@@ -24,13 +24,13 @@ export const TOUR_STEPS = [
 ];
 
 const storageOf = () => {
-  try { return globalThis.localStorage; } catch (_) { return null; }
+  try { return globalThis.localStorage; } catch { return null; }
 };
 const read = (key, storage = storageOf()) => {
-  try { return storage?.getItem(key) === '1'; } catch (_) { return false; }
+  try { return storage?.getItem(key) === '1'; } catch { return false; }
 };
 const write = (key, value, storage = storageOf()) => {
-  try { if (value) storage?.setItem(key, '1'); else storage?.removeItem(key); } catch (_) { /* blocked storage */ }
+  try { if (value) storage?.setItem(key, '1'); else storage?.removeItem(key); } catch { /* blocked storage */ }
 };
 
 /** The first-start check is done: the tour is due. */
