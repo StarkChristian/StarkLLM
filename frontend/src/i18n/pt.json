@@ -3116,5 +3116,7 @@
   "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "O StarkLLM pergunta porque este chat leu texto de fora (web, e-mail, documentos ou o resultado de um fluxo de trabalho). Esse texto pode esconder ordens para o assistente.",
   "New workflow: “{name}”": "Novo fluxo de trabalho: “{name}”",
   "Steps in it: {types}": "Etapas que ele contém: {types}",
-  "It can send data to: {hosts}": "Pode enviar dados para: {hosts}"
+  "It can send data to: {hosts}": "Pode enviar dados para: {hosts}",
+  "E-mail": "E-mail",
+  "Attachment of {name}": "Anexo de {name}"
 }

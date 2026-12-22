@@ -31,6 +31,9 @@ import UncensoredPage from './UncensoredPage';
 import ConfirmDialog from './ConfirmDialog';
 import UncensoredMark from './UncensoredMark';
 import { splitByLanguage } from '../utils/modelLanguage';
+import { sentenceParts, cardPlace, namedModels } from '../utils/modelCardLink';
+import { lessMotion } from '../utils/chatScroll';
+import { isolate } from '../utils/bidi';
 import { poorGroupTitle, poorGroupReason } from '../utils/modelLanguageText';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import KnotSpinner from './KnotSpinner';
@@ -61,6 +64,9 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
   const [hardware, setHardware] = useState(null);
   const [recommendation, setRecommendation] = useState(null);
+  // the card a model id of the recommendation points to: shown and marked for a moment, never chosen by that click
+  const [pointed, setPointed] = useState(null); // { name, n }
+  const bodyRef = useRef(null);
   // the models are shared by all accounts: only the administrator installs and deletes them (the engine refuses everyone
   // else). null while unknown, so the buttons do not flash up for an account that may not use them.
   const [canManage, setCanManage] = useState(null);
@@ -79,6 +85,21 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   // ends a download. So closing is always possible, and the window shows the download again when it is opened.
   const openRef = useRef(isOpen);
   useEffect(() => { openRef.current = isOpen; }, [isOpen]);
+
+  // after the tab and the filter show the card: bring it on the screen, put the keyboard on the card itself (not on
+  // its button, so Enter chooses nothing) and mark it for a moment
+  useEffect(() => {
+    if (!pointed) return undefined;
+    const card = [...(bodyRef.current?.querySelectorAll('[data-model-id]') || [])].find((el) => el.dataset.modelId === pointed.name);
+    if (card) {
+      const group = card.closest('details');
+      if (group) group.open = true;
+      card.scrollIntoView({ block: 'center', behavior: lessMotion() ? 'auto' : 'smooth' });
+      card.focus({ preventScroll: true });
+    }
+    const timer = setTimeout(() => setPointed(null), 2600);
+    return () => clearTimeout(timer);
+  }, [pointed]);
   const offlineRef = useRef(offline);
   useEffect(() => { offlineRef.current = offline; }, [offline]);
 
@@ -292,6 +313,19 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const inUse = installedModels.find((m) => sameModel(m.name, currentModel));
   const recommendedText = recommendationSentence(recommendation, hardware, inUse && { name: inUse.name, fit: inUse.fit, grade: inUse.language_grade });
   const pcText = hardwareSummary(hardware);
+  const linked = namedModels(recommendation, inUse).filter((name) => cardPlace(name, catalog, installedModels));
+  const showCard = (name) => {
+    const place = cardPlace(name, catalog, installedModels);
+    if (!place) return;
+    setActiveTab(place.tab);
+    if (place.tab === 'explore') setActiveCategory('All');
+    setPointed((p) => ({ name: place.name, n: (p?.n || 0) + 1 }));
+  };
+  // a model id inside a sentence: a link to its card (the id is the link's name; it sits left to right in every language)
+  const withCardLinks = (text) => sentenceParts(text, linked).map((part, i) => (part.model
+    ? <button key={i} type="button" dir="ltr" className={styles.cardLink} aria-controls="models-list" onClick={() => showCard(part.model)}>{part.model}</button>
+    : <React.Fragment key={i}>{part.text}</React.Fragment>));
+  const isPointed = (name) => pointed?.name === name;
 
   const filteredCatalog = activeCategory === 'All' 
     ? catalog 
@@ -300,7 +334,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const { offered, poor } = splitByLanguage(filteredCatalog);
 
   const catalogCard = (model) => (
-    <div key={model.name} className={`${styles.card} ${model.recommended ? styles.recommendedCard : ''}`}>
+    <div key={model.name} data-model-id={model.name} tabIndex={-1} role="group" aria-label={`${model.title} (${model.name})`}
+      className={`${styles.card} ${model.recommended ? styles.recommendedCard : ''} ${isPointed(model.name) ? styles.pointedCard : ''}`}>
       <div>
         {model.recommended && (
           <span className={styles.recommendedBadge}>
@@ -308,7 +343,11 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           </span>
         )}
         <div className={styles.cardTop}>
-          <h3 className={styles.cardName}>{model.title}</h3>
+          <div>
+            <h3 className={styles.cardName}>{model.title}</h3>
+            {/* the id the recommendation and the chat's model list use */}
+            {model.name !== model.title && <code className={styles.cardId} dir="ltr">{model.name}</code>}
+          </div>
           {model.is_installed && (
             <span className={styles.installedBadge}>
               <Check size={12} /> {t('Installed')}
@@ -419,7 +458,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
         </div>
 
         {/* Modal Body */}
-        <div className={styles.body}>
+        <div className={styles.body} id="models-list" ref={bodyRef}>
           {/* Active Download Banner */}
           {pullingModel && (
             <div className={styles.progressBanner}>
@@ -453,9 +492,9 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           {(pcText || recommendedText) && (
             <div className={styles.pcBox}>
               {pcText && <div className={styles.pcHardware}>{t('This PC: {hardware}', { hardware: pcText })}</div>}
-              {recommendedText && <p className={styles.pcRecommendation}>{recommendedText}</p>}
+              {recommendedText && <p className={styles.pcRecommendation}>{withCardLinks(recommendedText)}</p>}
               {recommendation?.vision?.name && (
-                <div className={styles.pcHardware}>{t('For questions about images: {model}', { model: recommendation.vision.name })}</div>
+                <div className={styles.pcHardware}>{withCardLinks(t('For questions about images: {model}', { model: isolate(recommendation.vision.name) }))}</div>
               )}
             </div>
           )}
@@ -544,7 +583,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                   {installedModels.map(m => {
                     const isCurrent = sameModel(currentModel, m.name);
                     return (
-                      <div key={m.name} className={styles.card}>
+                      <div key={m.name} data-model-id={m.name} tabIndex={-1} role="group" aria-label={m.name} className={`${styles.card} ${isPointed(m.name) ? styles.pointedCard : ''}`}>
                         <div>
                           <div className={styles.cardTop}>
                             <h3 className={styles.cardName}>{m.name}<UncensoredMark model={m.name} /></h3>

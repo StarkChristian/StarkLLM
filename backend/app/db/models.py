@@ -159,6 +159,7 @@ class Document(Base):
     trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
     trashed_by = Column(Integer, nullable=True)    # in whose trash
     trashed_status = Column(String, nullable=True)   # its status before
+    parent_id = Column(Integer, nullable=True)  # an attachment of a saved mail: the mail's document (services/mail_files.py)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     workspace = relationship("Workspace", back_populates="documents")
