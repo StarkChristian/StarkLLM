@@ -43,6 +43,8 @@ function tutorPage() {
 
   const count = (spec, want) => matches(spec, want).length;
   const text = (spec, want) => { const all = matches(spec, want); return all.length === 1 ? String(all[0].innerText || '').slice(0, 20000) : ''; };
+  // what the one field of a target holds now (read back after the typing); null when there is not exactly one field
+  const value = (spec, want) => { const all = matches(spec, want); return all.length === 1 && typeof all[0].value === 'string' ? all[0].value : null; };
 
   // the version of this n8n as its own page says it (the release in n8n's error-report setting, "n8n@3.5.4"), the
   // path, and whether a sign-in form is shown
@@ -58,7 +60,7 @@ function tutorPage() {
     return { version, path: String(window.location.pathname || ''), signin, title: String(document.title || '').slice(0, 150) };
   }
 
-  window.__starkllmTutor = { find, count, text, state };
+  window.__starkllmTutor = { find, count, text, value, state };
 }
 
 const TUTOR_SCRIPT = `(${tutorPage.toString()})();`;

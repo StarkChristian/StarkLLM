@@ -227,7 +227,13 @@ async function act({ s, data, page, guard, wait, findMs, mismatch }) {
       r = { stopped: 'changed' };
     }
     if (r && r.refused) throw new Stop('', 'stopped');
-    if (!r || !r.stopped) return;
+    if (!r || !r.stopped) {
+      // a typed value is read back: n8n 3.5 sometimes draws a fresh field anew after its first letter, and the rest of
+      // the typing is lost ("u" instead of "urgent", real editor, 22 Dec 2026). Typed once more (the field is selected
+      // first, so nothing doubles), else the step stops. A name confirmed with Enter closes its field: not read back.
+      if (s.do !== 'type' || s.enter || (await page.value(target, s.text || '')) === String(s.value)) return;
+      r = { stopped: 'changed' };
+    }
     if (r.stopped === 'taken') await guard();
     else await wait(500);
   }

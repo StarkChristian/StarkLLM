@@ -99,6 +99,24 @@ test('two elements that both fit are not a choice: the tutor stops', async () =>
   assert.match(r.text, /stopped at step 3/);
 });
 
+test('a field that kept only the first letter is typed once more; a field that never takes the value stops the tutor', async () => {
+  // real n8n 3.5.4, 22 Dec 2026: a fresh parameter field was drawn anew after the first letter ("u" instead of "urgent")
+  const firstLetterOnly = (ed, times) => {
+    let left = times;
+    return { ...ed.page, type: async (n, value, enter) => ed.page.type(n, String(value).startsWith('https://') && left-- > 0 ? String(value).slice(0, 1) : value, enter) };
+  };
+  const once = createEditor();
+  const a = await run({ ...once, page: firstLetterOnly(once, 1) });
+  assert.equal(a.r.status, 'done', a.r.text);
+  assert.equal(once.state.nodes[1].url, NEWS.values.url);
+  assert.equal(once.state.typed.filter(([id]) => id === 'parameter-input-url').length, 2, 'typed once more, not more');
+  const always = createEditor();
+  const b = await run({ ...always, page: firstLetterOnly(always, 99) });
+  assert.equal(b.r.status, 'error');
+  assert.match(b.r.text, /stopped at step 1[0-9] of/);
+  assert.equal(always.state.executed, '', 'nothing is run with a wrong value');
+});
+
 test('a run that fails in n8n is said as it is; the workflow stays saved and off', async () => {
   const ed = createEditor({ feedWorks: false });
   const { r, events } = await run(ed);

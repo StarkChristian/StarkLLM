@@ -20,6 +20,7 @@ function pageOf({ browser, look, signal = {} }) {
     find: (target, text) => call(`window.__starkllmTutor.find(${json(target)}, ${json(text)})`),
     count: async (target, text) => Number(await call(`window.__starkllmTutor.count(${json(target)}, ${json(text)})`)) || 0,
     text: async (target, text) => String((await call(`window.__starkllmTutor.text(${json(target)}, ${json(text)})`)) || ''),
+    value: async (target, text) => { const v = await call(`window.__starkllmTutor.value(${json(target)}, ${json(text)})`); return typeof v === 'string' ? v : null; },
     click: (n) => browser.click(n, acts),
     type: (n, value, enter) => browser.type(n, value, enter, acts),
   };

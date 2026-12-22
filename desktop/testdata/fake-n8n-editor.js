@@ -150,6 +150,7 @@ function createEditor({ version = '3.5.4', signedIn = true, hourId = 'parameter-
     find: async (target, text) => run(`window.__starkllmTutor.find(${JSON.stringify(target)}, ${JSON.stringify(text)})`),
     count: async (target, text) => run(`window.__starkllmTutor.count(${JSON.stringify(target)}, ${JSON.stringify(text)})`),
     text: async (target, text) => run(`window.__starkllmTutor.text(${JSON.stringify(target)}, ${JSON.stringify(text)})`),
+    value: async (target, text) => run(`window.__starkllmTutor.value(${JSON.stringify(target)}, ${JSON.stringify(text)})`),
     async click(n) { const el = numbered.get(n); if (!el) throw new Error('the element is no longer on the page'); onClick(el); return { done: true }; },
     async type(n, value, enter) { const el = numbered.get(n); if (!el) throw new Error('the field is no longer on the page'); onType(el, String(value), enter); return { kind: '' }; },
   };
