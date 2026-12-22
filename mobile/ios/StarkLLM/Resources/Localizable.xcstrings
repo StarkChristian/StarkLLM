@@ -52,6 +52,12 @@
             "value": "このアプリについて"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -116,6 +122,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "無料のオープンソースです。PC の StarkLLM がドキュメントを読み取り、回答します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuito e de código aberto. O StarkLLM no seu PC lê seus documentos e responde."
           }
         },
         "tr": {
@@ -183,6 +195,12 @@
             "value": "今すぐバックアップ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer backup agora"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -246,6 +264,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC のバックアップが完了し、テストも済みました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O backup no PC foi concluído e testado."
           }
         },
         "tr": {
@@ -313,6 +337,12 @@
             "value": "PC のバックアップがうまくいきませんでした。PC の「設定 > バックアップ」を確認してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O backup no PC não funcionou. Veja em Configurações > Backup no PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -376,6 +406,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "完全オフラインに切り替え"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficar totalmente offline"
           }
         },
         "tr": {
@@ -444,6 +480,12 @@
             "value": "PC は完全オフラインに切り替え中です。PC で確認してください。PC で接続をもう一度オンにすると、このデバイスから再び接続できます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC está ficando totalmente offline. Confira no PC; este dispositivo poderá acessá-lo de novo quando você reativar a conexão lá."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -508,6 +550,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で接続をもう一度オンにしてください (設定 > プライバシーと許可)。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no PC passa então a recusar novas conexões e encerra a conexão com este dispositivo. Para usar o dispositivo de novo, reative a conexão no PC (Configurações > Privacidade e permissões)."
           }
         },
         "tr": {
@@ -576,6 +624,12 @@
             "value": "PC はオフラインに切り替わりませんでした。もう一度試すか、PC で切り替えてください (設定 > プライバシーと許可)。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não ficou offline. Tente de novo ou altere isso no PC (Configurações > Privacidade e permissões)."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -641,6 +695,12 @@
             "value": "オフラインに切り替え"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficar offline"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -704,6 +764,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の操作"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ações no PC"
           }
         },
         "tr": {
@@ -772,6 +838,12 @@
             "value": "このデバイスからバックアップを開始したり StarkLLM をオフラインに切り替えたりするには、PC の「設定 > スマートフォン」で「管理」を許可してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para iniciar um backup ou deixar o StarkLLM offline a partir deste dispositivo, permita “gerenciar” para ele no PC em Configurações > Celular."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -835,6 +907,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "別の PC とペアリング"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parear outro PC"
           }
         },
         "tr": {
@@ -902,6 +980,12 @@
             "value": "カレンダーに追加"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ao calendário"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -965,6 +1049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の AI モデル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de IA no PC"
           }
         },
         "tr": {
@@ -1032,6 +1122,12 @@
             "value": "回答が途中で途切れました。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A resposta foi interrompida."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1097,6 +1193,12 @@
             "value": "この回答は完全ではありません。作成中に StarkLLM が閉じられたか、接続が終了しました。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta resposta não está completa: o StarkLLM foi fechado, ou a conexão caiu, enquanto ela era escrita."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1160,6 +1262,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "別の回答がまだ届いています。少し待ってからもう一度質問してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outra resposta ainda está chegando. Pergunte de novo daqui a pouco."
           }
         },
         "tr": {
@@ -1228,6 +1336,12 @@
             "value": "停止しました"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompida"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -1292,6 +1406,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "停止しています…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompendo…"
           }
         },
         "tr": {
@@ -1360,6 +1480,12 @@
             "value": "PCはまだこの回答を作成しています。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC ainda está escrevendo esta resposta."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -1423,6 +1549,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "アプリのロック"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueio do aplicativo"
           }
         },
         "tr": {
@@ -1491,6 +1623,12 @@
             "value": "アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。アプリスイッチャーでは内容が隠れます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir Face ID, Touch ID ou o código quando o aplicativo abrir. O conteúdo fica oculto no alternador de aplicativos."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -1555,6 +1693,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "まずこのデバイスにパスコードを設定してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defina primeiro um código neste dispositivo."
           }
         },
         "tr": {
@@ -1633,6 +1777,12 @@
             "state": "translated",
             "value": "質問先"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunta em"
+          }
         }
       }
     },
@@ -1685,6 +1835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "追加"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar"
           }
         },
         "tr": {
@@ -1752,6 +1908,12 @@
             "value": "カメラ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câmera"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1815,6 +1977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ファイル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos"
           }
         },
         "tr": {
@@ -1882,6 +2050,12 @@
             "value": "PC のワークスペース「%1$@」に追加されます。PC が写真内の文字も含めて読み取ります。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai para o espaço de trabalho “%1$@” no seu PC; o PC o lê, inclusive o texto em fotos."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1945,6 +2119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "写真"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos"
           }
         },
         "tr": {
@@ -2012,6 +2192,12 @@
             "value": "自動バックアップ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup automático"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2075,6 +2261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "前回は失敗しました"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o último falhou"
           }
         },
         "tr": {
@@ -2142,6 +2334,12 @@
             "value": "前回 %1$@"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "último: %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2205,6 +2403,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "次回 %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "próximo: %1$@"
           }
         },
         "tr": {
@@ -2272,6 +2476,12 @@
             "value": "オフ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativado"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2335,6 +2545,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "オン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativado"
           }
         },
         "tr": {
@@ -2403,6 +2619,12 @@
             "value": "暦"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendário"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -2467,6 +2689,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "自動（言語に合わせる）"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automático, pelo idioma"
           }
         },
         "tr": {
@@ -2535,6 +2763,12 @@
             "value": "西暦（グレゴリオ暦）"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gregoriano"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -2599,6 +2833,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM が表示する日付の暦です。言語と文書は変わりません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O calendário das datas que o StarkLLM escreve. Seu idioma e seus documentos continuam como estão."
           }
         },
         "tr": {
@@ -2667,6 +2907,12 @@
             "value": "イスラム暦（ヒジュラ暦）"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Islâmico (Hégira)"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -2731,6 +2977,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "イラン暦（イラン、アフガニスタン）"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hégira Solar (Irã, Afeganistão)"
           }
         },
         "tr": {
@@ -2798,6 +3050,12 @@
             "value": "StarkLLM がカメラを使うのは、あなたがタップしたときだけです: PC の QR コードを読み取るときや、PC に送る手紙を撮影するときです。バックグラウンドで記録することはありません。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM usa a câmera só quando você toca: para ler o código QR do seu PC ou fotografar uma carta para o seu PC. Nada é gravado em segundo plano."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2861,6 +3119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "キャンセル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         },
         "tr": {
@@ -2928,6 +3192,12 @@
             "value": "チャット"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2991,6 +3261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "それ以前"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteriores"
           }
         },
         "tr": {
@@ -3058,6 +3334,12 @@
             "value": "ピン留め"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixados"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3121,6 +3403,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "今日"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
           }
         },
         "tr": {
@@ -3188,6 +3476,12 @@
             "value": "PC が応答すると、チャットがここに表示されます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus chats aparecem aqui quando o PC responder."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3251,6 +3545,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "昨日"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontem"
           }
         },
         "tr": {
@@ -3319,6 +3619,12 @@
             "value": "コードの画像を選択"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher uma imagem do código"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -3382,6 +3688,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "閉じる"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
           }
         },
         "tr": {
@@ -3449,6 +3761,12 @@
             "value": "本人確認"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme que é você"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3512,6 +3830,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM はホームネットワーク上のこの PC (%1$@) に接続します。コードがご自身の PC に表示されている場合にのみ続行してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM vai se conectar a este PC na sua rede doméstica (%1$@). Só continue se o código estiver sendo mostrado no seu próprio PC."
           }
         },
         "tr": {
@@ -3579,6 +3903,12 @@
             "value": "%1$@ とペアリングしますか?"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parear com %1$@?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3642,6 +3972,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接続済み"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
           }
         },
         "tr": {
@@ -3709,6 +4045,12 @@
             "value": "接続済み · 外出先 · リレー経由"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado · fora de casa · via relay"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3772,6 +4114,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接続済み · 外出先 · 直接"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado · fora de casa · direto"
           }
         },
         "tr": {
@@ -3840,6 +4188,12 @@
             "value": "ビジー状態または応答なし"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocupado ou sem resposta"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -3903,6 +4257,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC は完全オフライン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalmente offline no PC"
           }
         },
         "tr": {
@@ -3970,6 +4330,12 @@
             "value": "コピーしました"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4033,6 +4399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "コピー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
           }
         },
         "tr": {
@@ -4214,6 +4586,24 @@
             }
           }
         },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em %lld dia"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em %lld dias"
+                }
+              }
+            }
+          }
+        },
         "tr": {
           "variations": {
             "plural": {
@@ -4297,6 +4687,12 @@
             "value": "期限切れ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencido"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4362,6 +4758,12 @@
             "value": "今日が期限"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vence hoje"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4425,6 +4827,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の StarkLLM は、決まったルールで手紙からこれらの日付を読み取ります。AI モデルが推測することはありません。日付に頼る前に手紙を確認してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no PC lê estas datas das suas cartas por regras fixas; nenhum modelo de IA as adivinha. Confira a carta antes de confiar em uma data."
           }
         },
         "tr": {
@@ -4493,6 +4901,12 @@
             "value": "このデバイスに保存された内容です。最新でない可能性があります。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo neste dispositivo. Pode estar desatualizado."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -4556,6 +4970,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "削除"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir"
           }
         },
         "tr": {
@@ -4623,6 +5043,12 @@
             "value": "チャットを削除"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir chat"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4686,6 +5112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC 上の「%1$@」も削除しますか? PC の StarkLLM にごみ箱があれば、まずそこに入ります。古いバージョンでは元に戻せません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir “%1$@” também no PC? Se o StarkLLM no PC tiver uma Lixeira, o chat vai primeiro para ela. Em uma versão mais antiga, isso não pode ser desfeito."
           }
         },
         "tr": {
@@ -4753,6 +5185,12 @@
             "value": "**追加支払い**は52.40ユーロです。\n\n- 支払期限：*12月15日*\n- 新しい月額：81.00ユーロ\n\n> 14日以内にお振り込みください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O **pagamento adicional** é de 52,40 euros.\n\n- vence em *15 de dezembro*\n- novo valor mensal: 81,00 euros\n\n> Transfira o valor dentro de 14 dias."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4816,6 +5254,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "デモ · サンプルデータ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demonstração · dados de exemplo"
           }
         },
         "tr": {
@@ -4883,6 +5327,12 @@
             "value": "電気料金の請求書"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta de luz"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4946,6 +5396,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "解約の最終日。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último dia para cancelar."
           }
         },
         "tr": {
@@ -5013,6 +5469,12 @@
             "value": "モバイル回線の契約"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano móvel"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5076,6 +5538,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "駐車違反の反則金を払う。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagar a multa de estacionamento."
           }
         },
         "tr": {
@@ -5143,6 +5611,12 @@
             "value": "本を返す。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolver o livro."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5206,6 +5680,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "追加支払いの期限。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pagamento adicional vence."
           }
         },
         "tr": {
@@ -5273,6 +5753,12 @@
             "value": "書類を送る。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar o formulário."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5336,6 +5822,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "近づいている期限は？"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quais prazos estão chegando?"
           }
         },
         "tr": {
@@ -5403,6 +5895,12 @@
             "value": "デモを終了"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar demonstração"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5466,6 +5964,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "デモPC"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC de demonstração"
           }
         },
         "tr": {
@@ -5533,6 +6037,12 @@
             "value": "いくら、いつまでに払えばいいですか？"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto tenho que pagar e até quando?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5596,6 +6106,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "14日以内"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dentro de 14 dias"
           }
         },
         "tr": {
@@ -5663,6 +6179,12 @@
             "value": "市役所"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefeitura"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5726,6 +6248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "住宅組合"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cooperativa Habitacional"
           }
         },
         "tr": {
@@ -5793,6 +6321,12 @@
             "value": "図書館"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5856,6 +6390,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "電力会社"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companhia de energia"
           }
         },
         "tr": {
@@ -5923,6 +6463,12 @@
             "value": "税務署"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receita"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5986,6 +6532,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "市水道局"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companhia de águas"
           }
         },
         "tr": {
@@ -6053,6 +6605,12 @@
             "value": "デモを試す"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentar a demonstração"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6116,6 +6674,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PCなしで、サンプルの手紙を使ってアプリを試せます。何も送信されません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja o aplicativo com cartas de exemplo, sem PC. Nada é enviado para lugar nenhum."
           }
         },
         "tr": {
@@ -6183,6 +6747,12 @@
             "value": "住まいと契約"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa e contratos"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6246,6 +6816,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "郵便物"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartas"
           }
         },
         "tr": {
@@ -6324,6 +6900,12 @@
             "state": "translated",
             "value": "改为%1$@"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar para %1$@"
+          }
         }
       }
     },
@@ -6377,6 +6959,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "何も聞き取れませんでした。もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi entendido. Tente de novo."
           }
         },
         "tr": {
@@ -6455,6 +7043,12 @@
             "state": "translated",
             "value": "电脑上已没有这段录音。请重新听写。"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não tem mais a gravação. Dite de novo."
+          }
         }
       }
     },
@@ -6520,6 +7114,12 @@
             "state": "translated",
             "value": "保留"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter"
+          }
         }
       }
     },
@@ -6573,6 +7173,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "音声入力を開始"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar ditado"
           }
         },
         "tr": {
@@ -6641,6 +7247,12 @@
             "value": "録音中。音声入力を終了"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravando. Encerrar ditado"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -6705,6 +7317,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "通話中などの理由で、現在マイクを使用できません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone não pode ser usado agora, por exemplo por causa de uma ligação."
           }
         },
         "tr": {
@@ -6783,6 +7401,12 @@
             "state": "translated",
             "value": "无法听清录音。请再试一次。"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível entender a gravação. Tente de novo."
+          }
         }
       }
     },
@@ -6848,6 +7472,12 @@
             "state": "translated",
             "value": "已按%1$@转写。"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrito como %1$@."
+          }
         }
       }
     },
@@ -6900,6 +7530,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新しいドキュメントはありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum documento novo."
           }
         },
         "tr": {
@@ -6967,6 +7603,12 @@
             "value": "PC が応答すると、新しいドキュメントがここに表示されます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos novos aparecem aqui quando o PC responder."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -7030,6 +7672,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このワークスペースのドキュメントについて、何でも質問してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte o que quiser sobre os documentos deste espaço de trabalho."
           }
         },
         "tr": {
@@ -7098,6 +7746,12 @@
             "value": "このデバイスは、ホームネットワーク内でのみ PC に接続できます。外出先で使うには、PC の「設定 > スマートフォン」で許可してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo só pode acessar o PC na sua rede doméstica. Para usá-lo fora de casa, permita isso no PC em Configurações > Celular."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7161,6 +7815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このコードは有効期限が切れたか、すでに使用されています。PC で新しい QR コードを表示してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código expirou ou já foi usado. Mostre um novo código QR no PC."
           }
         },
         "tr": {
@@ -7229,6 +7889,12 @@
             "value": "PC がビジー状態か、現在応答していません。しばらくしてからもう一度お試しください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC está ocupado ou não está respondendo agora. Tente de novo daqui a pouco."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7293,6 +7959,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "PC はこのデバイスにこの操作を許可していません。PC の「設定 > スマートフォン」で変更できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não permite isso para este dispositivo. Você pode mudar isso no PC em Configurações > Celular."
           }
         },
         "tr": {
@@ -7361,6 +8033,12 @@
             "value": "ホームネットワーク内で、PC と同じ Wi-Fi に接続してデバイスをペアリングしてください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pareie o dispositivo na sua rede doméstica, na mesma rede Wi-Fi do PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7427,6 +8105,12 @@
             "value": "PC の StarkLLM は完全オフラインのため、現在デバイスを受け付けていません。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no PC está totalmente offline, por isso não aceita o dispositivo agora."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7490,6 +8174,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の StarkLLM はこの操作を実行できませんでした。少し待ってからもう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no PC não conseguiu fazer isso. Tente de novo daqui a pouco."
           }
         },
         "tr": {
@@ -7558,6 +8248,12 @@
             "value": "この PC にはすでに 10 台のデバイスがペアリングされています。先に PC で 1 台削除してください (設定 > スマートフォン)。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já há dez dispositivos pareados com este PC. Remova um no PC primeiro (Configurações > Celular)."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7622,6 +8318,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "このデバイスは PC とのペアリングが解除されています。もう一度ペアリングしてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo não está mais pareado com o PC. Pareie-o de novo."
           }
         },
         "tr": {
@@ -7690,6 +8392,12 @@
             "value": "PC に接続できません。PC の電源は入っていて、StarkLLM は起動していますか? 自宅の場合: デバイスと PC は同じ Wi-Fi に接続していますか? 外出先の場合: PC でこのデバイスの外出先での接続を許可していますか (設定 > スマートフォン)?"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível acessar o PC. Ele está ligado e o StarkLLM está em execução? Em casa: o dispositivo e o PC estão na mesma rede Wi-Fi? Fora de casa: este dispositivo tem permissão para uso fora de casa no PC (Configurações > Celular)?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7754,6 +8462,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "PC に接続できません。PC の電源は入っていますか? StarkLLM は起動していますか? デバイスと PC は同じ Wi-Fi に接続していますか?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível acessar o PC. Ele está ligado, o StarkLLM está em execução e o dispositivo e o PC estão na mesma rede Wi-Fi?"
           }
         },
         "tr": {
@@ -7821,6 +8535,12 @@
             "value": "PC がコードを受け付けませんでした。PC で新しい QR コードを表示してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não aceitou o código. Mostre um novo código QR no PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -7884,6 +8604,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC のアドレスで応答したのは、ペアリング済みの PC ではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。PC で StarkLLM を再インストールした場合は、新しい QR コードでもう一度ペアリングしてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro aparelho respondeu no endereço do PC, não o PC pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no PC, pareie de novo com um novo código QR."
           }
         },
         "tr": {
@@ -7951,6 +8677,12 @@
             "value": "こんにちは"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olá"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8016,6 +8748,12 @@
             "value": "こんばんは"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boa noite"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8079,6 +8817,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "おはようございます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bom dia"
           }
         },
         "tr": {
@@ -8147,6 +8891,12 @@
             "value": "• 「+」> カメラ: 手紙を撮影すると、PC が文字を読み取ります (OCR)。\n• 「+」> 写真またはファイル: PDF、EPUB、Word、PowerPoint、テキスト、画像。\n• 他のアプリから: 共有 > StarkLLM を選び、ワークスペースを選びます。\n• 他のアプリで選択したテキスト: 共有 > StarkLLM > 新しいチャットでこれについて質問。StarkLLM を開くと質問欄に入っています。\n• PC がインデックスを作成し、少しすると質問できるようになります。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• “+” > Câmera: fotografe uma carta; o PC lê o texto (OCR).\n• “+” > Fotos ou Arquivos: PDF, EPUB, Word, PowerPoint, texto, imagens.\n• De outros aplicativos: Compartilhar > StarkLLM, depois escolha o espaço de trabalho.\n• Texto selecionado em outro aplicativo: Compartilhar > StarkLLM > Perguntar sobre isso em um novo chat. Ele estará no campo de pergunta quando você abrir o StarkLLM.\n• O PC o indexa; depois de um momento, você pode perguntar sobre ele."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8211,6 +8961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "手紙やファイルを送る"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar cartas e arquivos"
           }
         },
         "tr": {
@@ -8279,6 +9035,12 @@
             "value": "• 新しいチャットのボタンの下、またはメニューでワークスペースを選んでから質問します。\n• 回答の下には、使われたドキュメントが表示されます。オレンジ色の注意書きは、ドキュメントにない引用語句を警告します。\n• チャット上部のスライダーのボタンで AI モデルを選びます。ナレッジベースは質問欄の上でオン・オフします。\n• チャットやアプリを離れても、回答は届き続けます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Escolha o espaço de trabalho abaixo do botão Novo chat ou no menu, depois pergunte.\n• Abaixo da resposta: os documentos que ela usou. Uma nota âmbar avisa sobre palavras citadas que não estão nos seus documentos.\n• O botão com os controles deslizantes no topo do chat escolhe o modelo de IA. A base de conhecimento é ativada e desativada acima do campo de pergunta.\n• Você pode sair do chat ou do aplicativo: a resposta continua chegando."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8343,6 +9105,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ドキュメントについて質問"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar sobre documentos"
           }
         },
         "tr": {
@@ -8411,6 +9179,12 @@
             "value": "• PC で: StarkLLM > 設定 > スマートフォン > オンにする > QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• デバイスと PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。iOS は、StarkLLM がネットワーク上のデバイスを見つけてよいか確認します: 許可してください。\n• 他の PC: メニュー > この PC > 別の PC とペアリング。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• No PC: StarkLLM > Configurações > Celular > Ativar > Mostrar código QR.\n• No aplicativo: Escanear código QR, depois Parear.\n• O dispositivo e o PC precisam estar na mesma rede Wi-Fi. O Windows pode perguntar uma vez: permita somente redes privadas. O iOS pergunta se o StarkLLM pode encontrar dispositivos na sua rede: permita.\n• Mais PCs: menu > Este PC > Parear outro PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8475,6 +9249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC に接続"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar ao seu PC"
           }
         },
         "tr": {
@@ -8543,6 +9323,12 @@
             "value": "• PC は、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。PC にも反映されます。\n• 設定 > 期限のリマインダー: このデバイスが自宅にあるとき、ときどき PC に確認します。タイミングは iOS が決めます。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押しして、ウィジェットを追加します。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• O PC lê vencimentos e valores das suas cartas por regras fixas (sem adivinhação de IA).\n• “Concluído” marca um prazo como pago ou resolvido, também no PC.\n• Ajustes > Lembretes de prazos: quando este dispositivo está em casa, ele consulta o PC de vez em quando. O iOS decide quando.\n• Widget “Prazos do StarkLLM”: toque e mantenha pressionada a Tela de Início, depois adicione o widget."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8607,6 +9393,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "期限とリマインダー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prazos e lembretes"
           }
         },
         "tr": {
@@ -8675,6 +9467,12 @@
             "value": "• 話している間マイクボタンを押したままにし、話し終えたら離します。\n• 録音は PC に送られ、PC の音声モデルが質問欄に文字を入力します。オンラインサービスは使いません。\n• 初回は、PC が音声モデルを一度だけダウンロードします。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Segure o botão do microfone enquanto fala, depois solte.\n• A gravação vai para o seu PC; o modelo de fala dele escreve o texto no campo de pergunta. Nenhum serviço online.\n• Na primeira vez, o PC baixa o modelo de fala uma única vez."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8739,6 +9537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "音声入力"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditar"
           }
         },
         "tr": {
@@ -8807,6 +9611,12 @@
             "value": "こんにちは、Lucy です! このアプリでできることをすべて紹介します。トピックをタップしてください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olá, eu sou a Lucy! Aqui está tudo o que o aplicativo sabe fazer. Toque em um tema."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8871,6 +9681,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• PC の「設定 > スマートフォン」で、デバイスごとに設定します: 質問のみ、質問とドキュメント送信、または PC の管理まで。\n• 「この PC」にはモデル、バックアップ、保護が表示されます。「管理」では、今すぐのバックアップと完全オフラインへの切り替えもできます。どちらも Face ID、Touch ID、またはパスコードの確認後です。\n• 複数の PC: メニューで切り替えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• No PC, Configurações > Celular define para cada dispositivo: só perguntar, perguntar e enviar documentos, ou também gerenciar o PC.\n• “Este PC” mostra o modelo, o backup e a proteção. Com “gerenciar”, também oferece Fazer backup agora e Ficar totalmente offline, cada um depois do Face ID, Touch ID ou código.\n• Vários PCs: troque no menu."
           }
         },
         "tr": {
@@ -8939,6 +9755,12 @@
             "value": "PC とこのデバイスでできること"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PCs e o que este dispositivo pode fazer"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -9003,6 +9825,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• ドキュメントと AI モデルが PC の外に出ることはありません。このデバイスに保存されるものは、メニューの「プライバシー」に書かれています。\n• 接続は暗号化され、このデバイスは QR コードを読み取った PC だけを信頼します。\n• 接続用の鍵はこのデバイスのキーチェーンにあります。アプリに広告やトラッキングはありません。\n• 設定 > アプリのロック で、アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Os documentos e o modelo de IA nunca saem do seu PC. O que este dispositivo guarda está listado em Privacidade, no menu.\n• A conexão é criptografada, e este dispositivo só confia no PC cujo código QR ele escaneou.\n• A chave da conexão fica no Keychain deste dispositivo. O aplicativo não tem anúncios nem rastreamento.\n• Ajustes > Bloqueio do aplicativo pede Face ID, Touch ID ou o código quando o aplicativo abre."
           }
         },
         "tr": {
@@ -9071,6 +9899,12 @@
             "value": "プライバシーとセキュリティ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade e segurança"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9135,6 +9969,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? このデバイスは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 > スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 > プライバシーと許可」で接続をもう一度オンにしてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• “Não é possível acessar o PC”: o PC está ligado, o StarkLLM está em execução, este dispositivo está na mesma rede Wi-Fi e o Windows permitiu redes privadas?\n• “Não é o PC pareado”: o StarkLLM foi reinstalado ou o certificado dele é novo; pareie de novo com um novo código QR.\n• “O PC não permite isso”: mude o nível no PC em Configurações > Celular.\n• “Totalmente offline”: reative a conexão no PC em Configurações > Privacidade e permissões."
           }
         },
         "tr": {
@@ -9203,6 +10043,12 @@
             "value": "うまくいかないときは"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se algo não funcionar"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9266,6 +10112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "押したまま話す"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segure para falar"
           }
         },
         "tr": {
@@ -9333,6 +10185,12 @@
             "value": "手紙を撮影"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotografar uma carta"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9396,6 +10254,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の「%1$@」に送られます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai para “%1$@” no seu PC"
           }
         },
         "tr": {
@@ -9474,6 +10338,12 @@
             "state": "translated",
             "value": "今日"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
         }
       }
     },
@@ -9527,6 +10397,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM はあなたの PC で動作します。このアプリはデバイス上の窓口です: あなたが質問し、PC が読み取って答えます。クラウドは使いません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM roda no seu PC. Este aplicativo é a janela dele no seu dispositivo: você pergunta, seu PC lê e responde. Sem nuvem."
           }
         },
         "tr": {
@@ -9595,6 +10471,12 @@
             "value": "ドキュメントは自宅に"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus documentos ficam em casa"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9659,6 +10541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "手紙や本について質問したり、新しい手紙を撮影して PC に送ったり、質問を音声入力したり、期限のリマインダーを受け取ったりできます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte sobre suas cartas e livros, fotografe uma carta nova para o seu PC, dite uma pergunta e receba lembretes de prazos."
           }
         },
         "tr": {
@@ -9727,6 +10615,12 @@
             "value": "質問、撮影、管理"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte, fotografe, acompanhe"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9791,6 +10685,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "PC で: StarkLLM の「設定 > スマートフォン」で「QR コードを表示」。このデバイスで読み取れば、お互いを認識します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No seu PC: StarkLLM, Configurações > Celular, “Mostrar código QR”. Escaneie-o com este dispositivo, e os dois se reconhecem."
           }
         },
         "tr": {
@@ -9859,6 +10759,12 @@
             "value": "接続は一度だけ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecte uma vez"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9923,6 +10829,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "次へ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançar"
           }
         },
         "tr": {
@@ -9991,6 +10903,12 @@
             "value": "スキップ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pular"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10055,6 +10973,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "始めましょう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos lá"
           }
         },
         "tr": {
@@ -10122,6 +11046,12 @@
             "value": "契約"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrato"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10185,6 +11115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "債権回収"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobrança de dívida"
           }
         },
         "tr": {
@@ -10252,6 +11188,12 @@
             "value": "罰金"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multa"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10315,6 +11257,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "保険"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguro"
           }
         },
         "tr": {
@@ -10382,6 +11330,12 @@
             "value": "招待"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convite"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10445,6 +11399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "請求書"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatura"
           }
         },
         "tr": {
@@ -10512,6 +11472,12 @@
             "value": "求人"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oferta de emprego"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10575,6 +11541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "医療関係の手紙"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carta médica"
           }
         },
         "tr": {
@@ -10642,6 +11614,12 @@
             "value": "テキストメッセージ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem de texto"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10705,6 +11683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "公的な通知"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificação oficial"
           }
         },
         "tr": {
@@ -10772,6 +11756,12 @@
             "value": "口座引き落としの通知"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de débito automático"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10835,6 +11825,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "給与明細"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contracheque"
           }
         },
         "tr": {
@@ -10902,6 +11898,12 @@
             "value": "規約の変更"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alteração de condições"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10965,6 +11967,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "当選通知"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de prêmio"
           }
         },
         "tr": {
@@ -11032,6 +12040,12 @@
             "value": "督促"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de cobrança"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11095,6 +12109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "家賃の値上げ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumento de aluguel"
           }
         },
         "tr": {
@@ -11162,6 +12182,12 @@
             "value": "明細書"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extrato"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11225,6 +12251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "税金の通知"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificação de imposto"
           }
         },
         "tr": {
@@ -11292,6 +12324,12 @@
             "value": "解約"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescisão"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11355,6 +12393,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "言語"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma"
           }
         },
         "tr": {
@@ -11423,6 +12467,12 @@
             "value": "別のページが開いた場合：設定 > アプリ > StarkLLM > 言語"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se outra página abrir: Ajustes > Apps > StarkLLM > Idioma."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -11486,6 +12536,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "質問のみ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só perguntar"
           }
         },
         "tr": {
@@ -11553,6 +12609,12 @@
             "value": "質問、送信、この PC の管理"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar, enviar e gerenciar este PC"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11616,6 +12678,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "質問とドキュメント送信"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar e enviar documentos"
           }
         },
         "tr": {
@@ -11683,6 +12751,12 @@
             "value": "読み込み中…"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregando…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11746,6 +12820,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM はロックされています"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM está bloqueado"
           }
         },
         "tr": {
@@ -11813,6 +12893,12 @@
             "value": "完了"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluído"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11878,6 +12964,12 @@
             "value": "メニュー"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11941,6 +13033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ドキュメントについて質問…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte sobre seus documentos…"
           }
         },
         "tr": {
@@ -12009,6 +13107,12 @@
             "value": "PC は自宅で、許可していれば外出先でも、このデバイスに応答します。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC responde a este dispositivo em casa e, se você permitiu, fora de casa."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -12074,6 +13178,12 @@
             "value": "現在"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agora"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12137,6 +13247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "完全オフライン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalmente offline"
           }
         },
         "tr": {
@@ -12205,6 +13321,12 @@
             "value": "PC の StarkLLM はこのデバイスを含むすべての接続を拒否します。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no PC recusa todas as conexões, inclusive a deste dispositivo."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -12268,6 +13390,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI モデル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de IA"
           }
         },
         "tr": {
@@ -12335,6 +13463,12 @@
             "value": "PC の既定"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O padrão do PC"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12398,6 +13532,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "マイドキュメント"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meus documentos"
           }
         },
         "tr": {
@@ -12465,6 +13605,12 @@
             "value": "期限"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prazos"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12528,6 +13674,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ドキュメント"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos"
           }
         },
         "tr": {
@@ -12596,6 +13748,12 @@
             "value": "ヘルプとガイド"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda e guia"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12659,6 +13817,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "プライバシー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade"
           }
         },
         "tr": {
@@ -12726,6 +13890,12 @@
             "value": "設定"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12791,6 +13961,12 @@
             "value": "この PC"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este PC"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12854,6 +14030,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新しいチャット"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo chat"
           }
         },
         "tr": {
@@ -12932,6 +14114,12 @@
             "state": "translated",
             "value": "手紙のことでも、ほかのことでも質問できます"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte sobre uma carta ou qualquer outra coisa"
+          }
         }
       }
     },
@@ -12984,6 +14172,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このワークスペースには、このタイトルのチャットはありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum chat com este título neste espaço de trabalho."
           }
         },
         "tr": {
@@ -13051,6 +14245,12 @@
             "value": "このワークスペースにはまだチャットがありません。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há chats neste espaço de trabalho."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13114,6 +14314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "未完了の期限はありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum prazo em aberto."
           }
         },
         "tr": {
@@ -13181,6 +14387,12 @@
             "value": "まだワークスペースはありません。PC の StarkLLM で作成してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há espaços de trabalho. Crie um no StarkLLM no seu PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13244,6 +14456,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "これは StarkLLM のペアリングコードではありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este não é um código de pareamento do StarkLLM."
           }
         },
         "tr": {
@@ -13311,6 +14529,12 @@
             "value": "未接続"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não conectado"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13374,6 +14598,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定を開く"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
           }
         },
         "tr": {
@@ -13441,6 +14671,12 @@
             "value": "ペアリング"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parear"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13506,6 +14742,12 @@
             "value": "PC で StarkLLM を開きます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o StarkLLM no seu PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13569,6 +14811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "「設定 > スマートフォン」を開いてオンにし、「QR コードを表示」を選びます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vá em Configurações > Celular, ative e escolha “Mostrar código QR”."
           }
         },
         "tr": {
@@ -13637,6 +14885,12 @@
             "value": "このデバイスでコードを読み取ります。デバイスと PC は同じ Wi-Fi に接続している必要があります。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneie o código com este dispositivo. O dispositivo e o PC precisam estar na mesma rede Wi-Fi."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -13701,6 +14955,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "PC 上のドキュメントについて、デバイスから質問できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte sobre os documentos do seu PC pelo seu dispositivo."
           }
         },
         "tr": {
@@ -13768,6 +15028,12 @@
             "value": "PC に接続"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar ao seu PC"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13833,6 +15099,12 @@
             "value": "ペアリング済みの PC"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PCs pareados"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13896,6 +15168,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接続中…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando…"
           }
         },
         "tr": {
@@ -13964,6 +15242,12 @@
             "value": "または、PC の StarkLLM がコピーしたリンクを貼り付けます:"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou cole o link que o StarkLLM no seu PC copiou:"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -14029,6 +15313,12 @@
             "value": "PC はインターネットに接続せず、このデバイスを受け付けません。PC で「接続」に戻すまで、質問はここで待ちます (設定 > プライバシーと許可)。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não faz nenhuma conexão com a internet e não aceita este dispositivo. Suas perguntas esperam aqui até que ele volte para Conectado no PC (Configurações > Privacidade e permissões)."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14092,6 +15382,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の StarkLLM %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM %1$@ no PC"
           }
         },
         "tr": {
@@ -14160,6 +15456,12 @@
             "value": "音声入力にはマイクが必要です。設定で許可できます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ditado precisa do microfone. Você pode permitir isso em Ajustes."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -14224,6 +15526,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "リマインダーには通知の許可が必要です。設定で許可できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os lembretes precisam de permissão para mostrar notificações. Você pode permitir isso em Ajustes."
           }
         },
         "tr": {
@@ -14291,6 +15599,12 @@
             "value": "許可が必要です"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permissão necessária"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14354,6 +15668,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "画像から読み取った内容です。金額・日付・番号を原本と照らし合わせてご確認ください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lido de uma imagem: confira valores, datas e números com o original."
           }
         },
         "tr": {
@@ -14421,6 +15741,12 @@
             "value": "写真"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14484,6 +15810,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の StarkLLM の現在のプライバシーの状態です。ドキュメントと AI モデルが PC の外に出ることはありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quão privado o StarkLLM no seu PC está agora. Seus documentos e o modelo de IA nunca saem do PC."
           }
         },
         "tr": {
@@ -14552,6 +15884,12 @@
             "value": "このデバイスは、ワークスペース、期限、待機中の質問も暗号化して保存します。他のアプリから共有したテキストは、StarkLLM を開くまでこのデバイスで待機します。ウィジェットは次の 3 件の期限を保存し、アプリのロックがオンのときは件数だけを保存します。PC への接続のために、PC の名前とアドレス、およびこのデバイスのキーチェーン内の鍵を保存します。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo também guarda seus espaços de trabalho, prazos e perguntas em espera, criptografados. O texto que você compartilha de outro aplicativo espera nele até você abrir o StarkLLM. O widget guarda os próximos três prazos, ou só a quantidade deles enquanto o bloqueio do aplicativo está ativado. Para a conexão com o seu PC, ele guarda o nome e o endereço do PC e uma chave no Keychain deste dispositivo."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -14618,6 +15956,12 @@
             "value": "ドキュメントと AI モデルは PC に残ります。このデバイスはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もこのデバイスから PC まで暗号化されます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus documentos e o modelo de IA ficam no seu PC. Este dispositivo se conecta pela sua rede doméstica ou, fora de casa, diretamente ou pelo relay do StarkLLM, se você permitir isso no PC; de um jeito ou de outro, a conexão é criptografada deste dispositivo até o PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -14681,6 +16025,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の StarkLLM のプライバシー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quão privado o StarkLLM no PC está"
           }
         },
         "tr": {
@@ -14749,6 +16099,12 @@
             "value": "このデバイスからはプライバシーを高めることしかできません。元に戻すには PC で変更してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo só pode deixá-lo mais privado. Para voltar, altere isso no PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -14812,6 +16168,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存データの保護"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteção em repouso"
           }
         },
         "tr": {
@@ -14879,6 +16241,12 @@
             "value": "オフ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativada"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14942,6 +16310,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "オン: ドキュメントとチャットは PC 上で暗号化されています"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativada: documentos e chats são criptografados no PC"
           }
         },
         "tr": {
@@ -15009,6 +16383,12 @@
             "value": "回答あり"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondida"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15074,6 +16454,12 @@
             "value": "この質問をキャンセル"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar esta pergunta"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15137,6 +16523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC がこの質問を受け付けませんでした。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não aceitou esta pergunta."
           }
         },
         "tr": {
@@ -15205,6 +16597,12 @@
             "value": "PC に接続できず、すでに %1$lld 件の質問が待機しています。質問は入力欄に残っています。保存するには、待機中の質問を 1 件取り消してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível acessar o PC, e já há %1$lld perguntas em espera. Sua pergunta continua no campo; cancele uma pergunta em espera para guardá-la."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -15271,6 +16669,12 @@
             "value": "質問はこのデバイス上にのみ暗号化して保存され、あなたの PC にだけ送信されます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As perguntas são guardadas criptografadas somente neste dispositivo e enviadas somente para o seu PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -15334,6 +16738,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "送信が中断されました。PC がすでに受け取っている可能性があるため、自動では再送信しません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O envio foi interrompido. O PC talvez já a tenha recebido, por isso ela não é enviada de novo sozinha."
           }
         },
         "tr": {
@@ -15402,6 +16812,12 @@
             "value": "PC に接続できず、空き容量がないなどの理由で、質問をこのデバイスに保存できませんでした。質問は入力欄に残っています。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível acessar o PC, e este dispositivo não conseguiu guardar sua pergunta para depois, por exemplo porque não tem espaço livre. Ela continua no campo."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -15465,6 +16881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "回答を開く"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a resposta"
           }
         },
         "tr": {
@@ -15533,6 +16955,12 @@
             "value": "PC に接続できません。質問はこのデバイスに保存され、PC に接続でき次第送信されます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível acessar o PC. Sua pergunta fica neste dispositivo e é enviada assim que o PC puder ser acessado."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -15596,6 +17024,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "もう一度送信"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar de novo"
           }
         },
         "tr": {
@@ -15663,6 +17097,12 @@
             "value": "PC に送信中…"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando para o PC…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15728,6 +17168,12 @@
             "value": "待機中の質問"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntas em espera"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15791,6 +17237,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC を待っています。接続でき次第送信します"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando o PC; será enviada quando ele puder ser acessado"
           }
         },
         "tr": {
@@ -15869,6 +17321,12 @@
             "state": "translated",
             "value": "最近のチャット"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats recentes"
+          }
         }
       }
     },
@@ -15921,6 +17379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新しいドキュメント"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos novos"
           }
         },
         "tr": {
@@ -15988,6 +17452,12 @@
             "value": "録音中… 指を離すと終了"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravando… solte para terminar"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16051,6 +17521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar"
           }
         },
         "tr": {
@@ -16118,6 +17594,12 @@
             "value": "StarkLLM を開いて確認してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o StarkLLM para ver."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16183,6 +17665,12 @@
             "value": "期限のリマインダー"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrete de prazo"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16246,6 +17734,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "期限のリマインダー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembretes de prazos"
           }
         },
         "tr": {
@@ -16314,6 +17808,12 @@
             "value": "このデバイスが自宅にあるとき、ときどき PC に確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドサービスは使いません。リマインダーはロック画面に期限の内容を表示することがあります。アプリのロックがオンのときは、期限があることだけを知らせます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando este dispositivo está em casa, ele consulta o PC de vez em quando. O iOS decide quando, e não enquanto o dispositivo está bloqueado. Nenhum serviço em nuvem. Um lembrete pode mostrar o texto do prazo na Tela Bloqueada. Com o bloqueio do aplicativo ativado, ele só diz que há um."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16377,6 +17877,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "未完了に戻す"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reabrir"
           }
         },
         "tr": {
@@ -16444,6 +17950,12 @@
             "value": "QR コードを読み取る"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código QR"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16507,6 +18019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC の画面に表示された QR コードにカメラを向けてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aponte a câmera para o código QR na tela do seu PC."
           }
         },
         "tr": {
@@ -16574,6 +18092,12 @@
             "value": "チャットを検索"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar chats"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16637,6 +18161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "送信"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
           }
         },
         "tr": {
@@ -16705,6 +18235,12 @@
             "value": "PC の StarkLLM に、このデバイス用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、このデバイスをもう一度ペアリングしてください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no PC não tem nenhuma conta conectada para este dispositivo. Abra o StarkLLM no PC e entre na sua conta. Se o PC tiver várias contas, pareie este dispositivo de novo enquanto a sua conta estiver conectada no PC."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16769,6 +18305,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "文書として PC に送信"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar ao PC como documento"
           }
         },
         "tr": {
@@ -16837,6 +18379,12 @@
             "value": "新しいチャットでこれについて質問"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar sobre isso em um novo chat"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16900,6 +18448,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "先に StarkLLM アプリでこのデバイスを PC とペアリングしてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pareie primeiro este dispositivo com o seu PC, no aplicativo StarkLLM."
           }
         },
         "tr": {
@@ -16968,6 +18522,12 @@
             "value": "StarkLLM を開いてください。テキストは新しいチャットの質問欄に入っています。まだ何も送信されていません。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora abra o StarkLLM: o texto está no campo de pergunta de um novo chat. Nada foi enviado ainda."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -17032,6 +18592,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "空き容量がないなどの理由で、このデバイスにテキストを保存できませんでした。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo não conseguiu guardar o texto, por exemplo porque não tem espaço livre."
           }
         },
         "tr": {
@@ -17100,6 +18666,12 @@
             "value": "この回答は、これらの箇所をもとに作成されました。頼る前に元のドキュメントと照らし合わせてください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A resposta foi escrita a partir destes trechos. Confira-os com o original antes de confiar nela."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17164,6 +18736,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "この回答の出典"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fontes desta resposta"
           }
         },
         "tr": {
@@ -17232,6 +18810,12 @@
             "value": "%1$@"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -17295,6 +18879,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "章「%1$@」"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capítulo “%1$@”"
           }
         },
         "tr": {
@@ -17363,6 +18953,12 @@
             "value": "%1$@、%2$@"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17426,6 +19022,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "画像から読み取り"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lido da imagem"
           }
         },
         "tr": {
@@ -17493,6 +19095,12 @@
             "value": "%1$@ ページ"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17556,6 +19164,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "パート %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parte %1$@"
           }
         },
         "tr": {
@@ -17623,6 +19237,12 @@
             "value": "写真"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17686,6 +19306,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "セクション「%1$@」"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seção “%1$@”"
           }
         },
         "tr": {
@@ -17753,6 +19379,12 @@
             "value": "シート「%1$@」"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planilha “%1$@”"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17816,6 +19448,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "スライド %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide %1$@"
           }
         },
         "tr": {
@@ -17883,6 +19521,12 @@
             "value": "ドキュメント全体の要約"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumo do documento inteiro"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17946,6 +19590,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "画像モデルによる説明"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "descrito pelo modelo de imagem"
           }
         },
         "tr": {
@@ -18013,6 +19663,12 @@
             "value": "完了"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluídos"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18076,6 +19732,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "期限切れ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencidos"
           }
         },
         "tr": {
@@ -18143,6 +19805,12 @@
             "value": "今週"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18206,6 +19874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "今日"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
           }
         },
         "tr": {
@@ -18273,6 +19947,12 @@
             "value": "後で"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais tarde"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18336,6 +20016,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "準備未完了"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não está pronto"
           }
         },
         "tr": {
@@ -18403,6 +20089,12 @@
             "value": "準備完了"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pronto"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18466,6 +20158,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar"
           }
         },
         "tr": {
@@ -18533,6 +20231,12 @@
             "value": "近づいている期限はどれですか?"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quais prazos estão chegando?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18596,6 +20300,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "一番新しいドキュメントを要約してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resuma o documento mais recente."
           }
         },
         "tr": {
@@ -18663,6 +20373,12 @@
             "value": "いくら、いつまでに支払う必要がありますか?"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto tenho que pagar e até quando?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18726,6 +20442,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "支払う前に確認"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira antes de pagar"
           }
         },
         "tr": {
@@ -18793,6 +20515,12 @@
             "value": "この手紙には、AI アシスタントあての隠れた注記が含まれています。StarkLLM はそれを無視しました。支払う前に手紙を確認してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta carta contém uma nota oculta para assistentes de IA. O StarkLLM a ignorou; confira a carta antes de pagar."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18856,6 +20584,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "詐欺の可能性"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possível golpe"
           }
         },
         "tr": {
@@ -18923,6 +20657,12 @@
             "value": "詐欺の可能性: 差出人に確認するまで支払わないでください"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possível golpe: não pague antes de confirmar com o remetente"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18986,6 +20726,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ドキュメントを読んでいます…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo os documentos…"
           }
         },
         "tr": {
@@ -19054,6 +20800,12 @@
             "value": "このデバイスでできること"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo pode"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19117,6 +20869,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC が話した内容を文字に起こしています…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC está escrevendo o que você disse…"
           }
         },
         "tr": {
@@ -19185,6 +20943,12 @@
             "value": "もう一度試す"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar de novo"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19248,6 +21012,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ロック解除"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
           }
         },
         "tr": {
@@ -19316,6 +21086,12 @@
             "value": "StarkLLM を再び使うには、PC から新しい QR コードが必要です。PC の「設定 > スマートフォン」でも、このデバイスを削除してください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para usar o StarkLLM de novo, você precisará de um novo código QR do PC. Remova também este dispositivo no PC em Configurações > Celular."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19382,6 +21158,12 @@
             "value": "このデバイスのペアリングを解除"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desparear este dispositivo"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19445,6 +21227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM は、引用されたこれらの語句をドキュメント内で見つけられませんでした。頼る前に確認してください:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM não encontrou estas palavras citadas nos documentos. Confira-as antes de confiar nelas:"
           }
         },
         "tr": {
@@ -19513,6 +21301,12 @@
             "value": "ファイルは送信されませんでした。デバイスがロックされたなどの理由で、ファイルを読み取れなくなりました。もう一度お試しください。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O arquivo não foi enviado: este dispositivo não conseguiu mais lê-lo, por exemplo porque estava bloqueado. Tente de novo."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19577,6 +21371,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ファイルは送信されませんでした。このデバイスの空き容量が足りず、準備できません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O arquivo não foi enviado: não há espaço livre suficiente neste dispositivo para prepará-lo."
           }
         },
         "tr": {
@@ -19645,6 +21445,12 @@
             "value": "PCが読み取りました。これについて質問できます。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC já o leu. Agora você pode perguntar sobre ele."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19709,6 +21515,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "このファイルは100 MBを超えているため、PCは受け付けません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo tem mais de 100 MB, por isso o PC não o aceita."
           }
         },
         "tr": {
@@ -19777,6 +21589,12 @@
             "value": "PCはこのファイルを読み取れません。"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC não consegue ler este arquivo."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19840,6 +21658,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "「%1$@」に送信しました。PC が今読み取っています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado para “%1$@”. O PC está lendo agora."
           }
         },
         "tr": {
@@ -19907,6 +21731,12 @@
             "value": "PC に送信中…"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando para o PC…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -19970,6 +21800,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ナレッジベース"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base de conhecimento"
           }
         },
         "tr": {
@@ -20037,6 +21873,12 @@
             "value": "ナレッジベースのフォルダーも検索する"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar também nas pastas da base de conhecimento"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20102,6 +21944,12 @@
             "value": "Web 検索"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisa na web"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20165,6 +22013,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "手紙に書かれた直近の期限"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os próximos prazos das suas cartas"
           }
         },
         "tr": {
@@ -20364,6 +22218,30 @@
             }
           }
         },
+        "pt": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de prazos em aberto"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld prazo em aberto"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld prazos em aberto"
+                }
+              }
+            }
+          }
+        },
         "tr": {
           "variations": {
             "plural": {
@@ -20447,6 +22325,12 @@
             "value": "StarkLLM の期限"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prazos do StarkLLM"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20512,6 +22396,12 @@
             "value": "ワークスペース %1$@"
           }
         },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espaço de trabalho %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20575,6 +22465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ワークスペース"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espaços de trabalho"
           }
         },
         "tr": {
