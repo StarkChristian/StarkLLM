@@ -70,6 +70,7 @@ export function messageKey(msg, index) {
 // (StarkLLM was closed, or the connection ended), 'error', 'generating' (another window), or null.
 export function answerEnd(msg) {
   if (!msg || msg.role !== 'assistant' || msg.isError) return null;
+  if (msg.tooSlow) return null; // the page ended it as too slow, and the answer says so itself (utils/slowAnswer.js)
   if ((msg.content || '').trim() === STOPPED_MARK) return 'stopped-before';
   return ['stopped', 'incomplete', 'error', 'generating'].includes(msg.status) ? msg.status : null;
 }

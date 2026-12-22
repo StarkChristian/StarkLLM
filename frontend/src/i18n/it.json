@@ -3117,5 +3117,7 @@
   "Steps in it: {types}": "Passi contenuti: {types}",
   "It can send data to: {hosts}": "Può inviare dati a: {hosts}",
   "E-mail": "E-mail",
-  "Attachment of {name}": "Allegato di {name}"
+  "Attachment of {name}": "Allegato di {name}",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "La risposta ha richiesto troppo tempo su questo computer. Faccia una domanda più breve o più semplice, oppure scelga un modello più veloce nell'hub dei modelli.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "La risposta ha richiesto troppo tempo su questo computer e si ferma qui. Non è completa. Faccia una domanda più breve o più semplice, oppure scelga un modello più veloce nell'hub dei modelli."
 }

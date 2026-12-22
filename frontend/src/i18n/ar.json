@@ -3117,5 +3117,7 @@
   "Steps in it: {types}": "الخطوات فيه: {types}",
   "It can send data to: {hosts}": "يمكنه إرسال بيانات إلى: {hosts}",
   "E-mail": "بريد إلكتروني",
-  "Attachment of {name}": "مرفق من {name}"
+  "Attachment of {name}": "مرفق من {name}",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "استغرقت الإجابة وقتًا طويلًا جدًا على هذا الحاسوب. يُرجى طرح سؤال أقصر أو أبسط، أو اختيار نموذج أسرع في مركز النماذج.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "استغرقت الإجابة وقتًا طويلًا جدًا على هذا الحاسوب وتوقفت هنا. الإجابة غير كاملة. يُرجى طرح سؤال أقصر أو أبسط، أو اختيار نموذج أسرع في مركز النماذج."
 }

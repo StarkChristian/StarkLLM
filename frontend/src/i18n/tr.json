@@ -3117,5 +3117,7 @@
   "Steps in it: {types}": "İçindeki adımlar: {types}",
   "It can send data to: {hosts}": "Şuraya veri gönderebilir: {hosts}",
   "E-mail": "E-posta",
-  "Attachment of {name}": "{name} e-postasının eki"
+  "Attachment of {name}": "{name} e-postasının eki",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "Yanıt bu bilgisayarda çok uzun sürdü. Lütfen daha kısa veya daha basit bir soru sorun ya da Model Merkezi'nde daha hızlı bir model seçin.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "Yanıt bu bilgisayarda çok uzun sürdü ve burada bitiyor. Tam değil. Lütfen daha kısa veya daha basit bir soru sorun ya da Model Merkezi'nde daha hızlı bir model seçin."
 }
