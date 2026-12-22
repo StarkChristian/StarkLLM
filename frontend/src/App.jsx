@@ -84,6 +84,7 @@ import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { moveToTrash, useTrashChanged } from './utils/trash';
+import { tutorTaskText } from './utils/n8nTutor';
 import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -998,7 +999,7 @@ export default function App() {
       setWebTaskContent(message);
       liveWebTaskRef.current = null;
     };
-    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel) {
+    if (!(retry && retry.tutor) && ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel)) { // the n8n tutor needs no AI model
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
@@ -1036,7 +1037,7 @@ export default function App() {
       });
     });
     try {
-      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline, ...(retry && retry.tutor ? { tutor: retry.tutor } : {}) };
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {
@@ -1086,6 +1087,7 @@ export default function App() {
           refreshChatList(activeWorkspace.id).catch(() => {});
         }
       }
+      return state.built ? 'done' : state.status; // how it ended: the n8n tutor's card offers the background creation when it was not built
     } catch (err) {
       fail(t('The web task could not start.'));
       console.error('Web task error:', err);
@@ -1932,6 +1934,7 @@ export default function App() {
                 onUndo: handleUndoTerminal,
                 onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
+                onTutor: busy || offline ? null : (offer, lang) => handleWebTask(tutorTaskText(offer), { tutor: { ...offer, lang } }), // the n8n tutor (utils/n8nTutor.js)
                 // Settings > Privacy and permissions, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {
                   try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }

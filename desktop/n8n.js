@@ -488,6 +488,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   log = logFn;
   ownPorts = ports;
   secrets = secretStore;
+  // the chat card asks whether the workflow can be built in front of the user in the n8n editor (n8n-tutor.js)
+  require('./n8n-tutor').register(ipcMain, { fromApp, address: () => view().url });
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {

@@ -3136,5 +3136,12 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Build it in front of me in the n8n editor: every day at {time}, the headlines of {feed} ({address})": "Monte na minha frente no editor do n8n: todos os dias às {time}, as manchetes de {feed} ({address})",
+  "Built in the n8n editor in front of you. The steps are below.": "Montado no editor do n8n na sua frente. Os passos estão abaixo.",
+  "StarkLLM builds it in the n8n editor now: watch the Lucy by StarkLLM window and the steps below.": "O StarkLLM está montando agora no editor do n8n: acompanhe na janela Lucy by StarkLLM e nos passos abaixo.",
+  "It was not finished in the n8n editor. You can create it in the background instead.": "Não ficou pronto no editor do n8n. Você pode criá-lo em segundo plano.",
+  "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "O StarkLLM pode montar este workflow na sua frente no editor do n8n, clique por clique, explicar cada passo aqui no chat e rodá-lo uma vez para você ver o resultado. Ele não o liga. Ou ele o cria em segundo plano, como antes.",
+  "Create it in the background": "Criar em segundo plano",
+  "Show me in the n8n editor": "Mostrar no editor do n8n"
 }

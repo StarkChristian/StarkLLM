@@ -351,6 +351,7 @@ const ChatMessageRenderer = React.memo(({
                         asked={asked}
                         malformed={malformed}
                         lang={lang}
+                        onTutor={webTaskActions && webTaskActions.onTutor ? webTaskActions.onTutor : null}
                       />
                     );
                   }

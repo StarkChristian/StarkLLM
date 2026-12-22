@@ -473,6 +473,9 @@ the user must do, the reliable order of steps) and one more tool, `paste_workflo
 - Tests: `desktop/test/webtask-knowledge.test.js` (where the notes appear, the format of the templates, the questions
   before running, the sign-up page).
 
+The n8n tutor (`docs/n8n-tutor.md`) is a web task without a model: it builds a simple workflow in the real n8n
+editor with designed, tested steps, and explains each step in the chat.
+
 ## Reading app pages, and a "done" that needs evidence (8 December 2026)
 
 Two problems from the n8n tests on the test PC, checked again with a live n8n 3.5.4:

@@ -79,6 +79,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     health: () => ipcRenderer.invoke('n8n:health'),
     // a step in the chat could not reach n8n: open the page of n8n the user needs (n8n, its MCP settings, the sign-in)
     openPage: (code) => ipcRenderer.invoke('n8n:open-page', String(code || '')),
+    // can create_workflow_simple be built in front of the user in the n8n editor? ({ offer } or { offer: null }; n8n-tutor.js)
+    tutorOffer: (args, asked) => ipcRenderer.invoke('n8n:tutor-offer', args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, String(asked || '').slice(0, 2000)),
     // the backups per workflow, and restoring one after the yes in the panel's dialog
     backups: () => ipcRenderer.invoke('n8n:backups'),
     restore: (backupId) => ipcRenderer.invoke('n8n:restore', String(backupId || '')),
@@ -244,6 +246,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       browser: Boolean(opts && opts.browser),
       // the user was told that the model is small and goes on with it
       smallOk: Boolean(opts && opts.smallOk),
+      // the n8n tutor: a workflow built in front of the user in the n8n editor (desktop/n8n-tutor.js; checked there again)
+      ...(opts && opts.tutor && typeof opts.tutor === 'object' ? { tutor: {
+        template: String(opts.tutor.template || '').slice(0, 40), base: String(opts.tutor.base || '').slice(0, 200), lang: String(opts.tutor.lang || '').slice(0, 10),
+        values: { time: String((opts.tutor.values && opts.tutor.values.time) || '').slice(0, 5), url: String((opts.tutor.values && opts.tutor.values.url) || '').slice(0, 500), name: String((opts.tutor.values && opts.tutor.values.name) || '').slice(0, 80) },
+      } } : {}),
     }),
     // how the installed models suit web tasks ({ fits: { name: 'good' | 'limited' | 'unsuitable' | '' } }), and for one
     // model a stronger one that is already on this PC ({ fit, stronger }); nothing is downloaded
