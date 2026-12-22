@@ -23,7 +23,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -138,6 +140,10 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     val state by vm.state.collectAsStateWithLifecycle()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    // a wide window: the list (the drawer's content) beside the page (TwoPane.kt); not while a PC is being paired
+    val twoPane = isWideWindow() && state.link != null && state.screen != Screen.Pair
+    // the window got wide or narrow (the tablet was turned, the pairing page opened): the drawer is closed
+    LaunchedEffect(twoPane) { drawer.snapTo(DrawerValue.Closed) }
     BackHandler {
         if (drawer.isOpen) scope.launch { drawer.close() } else if (!vm.back()) onExit()
     }
@@ -152,16 +158,20 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     }
     val takePhoto = rememberPhotoCamera(vm)
     val posture = rememberPosture(activity)
-    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture, LocalNavigate provides vm::go) {
+    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture, LocalNavigate provides vm::go, LocalTwoPane provides twoPane) {
         Box(Modifier.fillMaxSize()) {
             // the theme's background (and pattern) behind every screen, as on the PC
             ThemeBackground(LocalStarkTheme.current)
+            TwoPane(twoPane, list = { Drawer(state, vm) {} }) {
             ModalNavigationDrawer(
                 drawerState = drawer,
                 // also in a chat (chat page F: the menu button there opens it, Back returns to Today)
-                gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null,
+                gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null && !twoPane,
                 drawerContent = {
-                    if (state.link != null) Drawer(state, vm, open = !(drawer.isClosed && drawer.targetValue == DrawerValue.Closed)) { scope.launch { drawer.close() } }
+                    // beside the list the drawer is empty but as wide as ever: one without a width counted as open, and lay
+                    // over the page as soon as it had its content again (pairing page, tablet turned upright; retest 22 Dec)
+                    if (twoPane || state.link == null) Spacer(Modifier.width(ListPaneWidth).fillMaxHeight())
+                    else Drawer(state, vm, open = !(drawer.isClosed && drawer.targetValue == DrawerValue.Closed)) { scope.launch { drawer.close() } }
                 },
             ) {
                 AnimatedContent(
@@ -193,6 +203,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                     }
                   }
                 }
+            }
             }
         }
     }
@@ -361,7 +372,7 @@ internal fun Bar(
         navigationIcon = {
             when {
                 onBack != null -> IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                onMenu != null -> IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
+                onMenu != null && !LocalTwoPane.current -> IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
             }
         },
         actions = { actions() },
