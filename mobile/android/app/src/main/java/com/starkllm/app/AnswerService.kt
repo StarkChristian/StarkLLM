@@ -20,6 +20,9 @@ import androidx.core.app.NotificationCompat
 class AnswerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // the notice in the app's language, not the phone's (below Android 13)
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(com.starkllm.app.ui.AppLanguage.wrap(base))
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.channel_answers), NotificationManager.IMPORTANCE_LOW))

@@ -161,7 +161,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                 // also in a chat (chat page F: the menu button there opens it, Back returns to Today)
                 gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null,
                 drawerContent = {
-                    if (state.link != null) Drawer(state, vm) { scope.launch { drawer.close() } }
+                    if (state.link != null) Drawer(state, vm, open = !(drawer.isClosed && drawer.targetValue == DrawerValue.Closed)) { scope.launch { drawer.close() } }
                 },
             ) {
                 AnimatedContent(
@@ -185,7 +185,8 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                         is Screen.Chat -> ChatScreen(state, vm, (state.screen as? Screen.Chat)?.takeIf { it.nonce == screen.nonce } ?: screen, activity, openDrawer)
                         Screen.Deadlines -> DeadlinesScreen(state, vm, openDrawer)
                         Screen.ThisPc -> ThisPcScreen(state, vm, activity, openDrawer)
-                        Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer)
+                        // before pairing there is no menu: Back returns to the pairing page
+                        Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer, onBack = if (state.link == null) ({ vm.back(); Unit }) else null)
                         Screen.Guide -> GuideScreen(openDrawer)
                         Screen.Documents -> DocumentsScreen(state, vm, openDrawer)
                         Screen.Privacy -> PrivacyScreen(state, vm, activity, openDrawer)

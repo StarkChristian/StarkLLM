@@ -37,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,9 +69,11 @@ import java.time.ZoneId
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
+internal fun Drawer(state: UiState, vm: AppViewModel, open: Boolean = true, close: () -> Unit) {
     var pcs by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    // closed: the next time it shows all chats again, not the search of the last time (tablet test, 22 Dec 2026)
+    LaunchedEffect(open) { if (!open) query = "" }
     var toDelete by remember { mutableStateOf<RecentChat?>(null) }
     val groups = remember(state.recent, state.workspace?.id, query) {
         chatGroups(state.recent, state.workspace?.id, query, LocalDate.now(), ZoneId.systemDefault())
