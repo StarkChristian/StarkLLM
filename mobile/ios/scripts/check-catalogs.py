@@ -46,7 +46,7 @@ def check(path: Path, problems: list) -> set:
             for quantity, text in own.items():
                 found = sorted(PLACEHOLDER.findall(text))
                 wanted = sorted(PLACEHOLDER.findall(english.get(quantity if quantity in ("", "other") else "other", "")))
-                # "one", "two" ... may say the number in words ("um dia", Arabic "يومين"), so they may leave it out
+                # "one", "two" ... may say the number in words ("um dia", Arabic "\u064a\u0648\u0645\u064a\u0646"), so they may leave it out
                 if not text.strip():
                     problems.append(f"{path.name}: {key}: {lang} is empty")
                 elif found != wanted and (quantity in ("", "other") or not set(found) <= set(wanted)):
