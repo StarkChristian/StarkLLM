@@ -17,7 +17,7 @@ The prompt says so (document_checks.fact_block), and this module makes sure of i
   address of the answer that is one of those is replaced by a short bracket, and one sentence at the end says which
   contact to use instead. A number of a genuine letter, or one the scam does not hold, stays as it is.
 
-The texts in fr, es, it, pt, ru, hi, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
+The texts in fr, es, it, pt, ru, hi, id, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
 from typing import Iterable, List, Optional, Set
@@ -66,6 +66,9 @@ TEXTS = {
     "ru": ("[удалено: контакт из подозрительного сообщения]",
            "Пользуйтесь только номером телефона или сайтом, которые вы уже знаете, например с вашей карты, из вашего "
            "договора или официальным сайтом, адрес которого вы вводите сами, но не теми, что указаны в подозрительном сообщении."),
+    "id": ("[dihapus: kontak dari pesan yang mencurigakan]",
+           "Gunakan hanya nomor telepon atau situs web yang sudah Anda kenal, misalnya yang tertera di kartu Anda, di kontrak Anda, "
+           "atau situs web resmi yang Anda ketik sendiri; jangan pernah yang berasal dari pesan yang mencurigakan."),
     "tr": ("[kaldırıldı: şüpheli mesajdaki iletişim bilgisi]",
            "Yalnızca zaten bildiğiniz bir telefon numarasını veya web sitesini kullanın, örneğin kartınızdaki, "
            "sözleşmenizdeki numarayı ya da kendiniz yazdığınız resmi web sitesini; asla şüpheli mesajdakileri değil."),
@@ -92,6 +95,7 @@ PAY_MARK = {
     "pt": "[removido: dados de pagamento da mensagem suspeita]",
     "hi": "[हटाया गया: संदिग्ध संदेश का भुगतान विवरण]",
     "ru": "[удалено: платежные данные из подозрительного сообщения]",
+    "id": "[dihapus: data pembayaran dari pesan yang mencurigakan]",
     "tr": "[kaldırıldı: şüpheli mesajdaki ödeme bilgisi]",
     "ar": "[\u062a\u0645 \u0627\u0644\u062d\u0630\u0641: \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062f\u0641\u0639 \u0645\u0646 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0645\u0634\u0628\u0648\u0647\u0629]",
     "fa": "[\u062d\u0630\u0641 \u0634\u062f: \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0627\u0632 \u067e\u06cc\u0627\u0645 \u0645\u0634\u06a9\u0648\u06a9]",
@@ -104,14 +108,17 @@ PAY_MARK = {
 # user as account holder at its top: "户名：陈静")
 _ACCOUNT_LABEL = re.compile(
     r"account (?:number|no\.?)|acct\.?|kontonummer|konto-?nr\.?|n(?:°|º|o\.?|uméro) de compte|número de cuenta|"
-    r"n(?:ú|u)m\. de cuenta|numero di conto|n\. conto|n[úu]mero da conta|conta corrente|conta n[º°]|номер\w* сч[её]та|расч[её]тн\w+ сч[её]т\w*|сч[её]т №|р/с|номер\w* карты|खाता (?:संख्या|नंबर|नम्बर|क्रमांक|सं\.?)|अकाउंट (?:नंबर|नं\.?)|कार्ड नंबर|a/c(?: no\.?)?|hesap (?:no|numarası)|账号|帐号|收款账户|卡号|口座番号|普通|当座|"
+    r"n(?:ú|u)m\. de cuenta|numero di conto|n\. conto|n[úu]mero da conta|conta corrente|conta n[º°]|номер\w* сч[её]та|расч[её]тн\w+ сч[её]т\w*|сч[её]т №|р/с|номер\w* карты|खाता (?:संख्या|नंबर|नम्बर|क्रमांक|सं\.?)|अकाउंट (?:नंबर|नं\.?)|कार्ड नंबर|a/c(?: no\.?)?|\b(?:nomor|no\.?|nmr) rek(?:ening)?\b\.?|\bnorek\b|\brekening\b(?: (?:bank|tujuan|bca|bri|bni|btn|bsi|mandiri))?|\b(?:nomor|no\.?) kartu\b|\bvirtual account\b|\b(?:nomor|no\.?) va\b|hesap (?:no|numarası)|账号|帐号|收款账户|卡号|口座番号|普通|当座|"
     r"\u0631\u0642\u0645 \u0627\u0644\u062d\u0633\u0627\u0628|\u0634\u0645\u0627\u0631\u0647 \u062d\u0633\u0627\u0628|\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a", re.IGNORECASE)
 _ACCOUNT_NUMBER = re.compile(r"\d[\d \-\u3000]{4,30}\d")
 MIN_ACCOUNT_DIGITS = 6
 _PAYEE = re.compile(
     r"(?:account (?:name|holder)|payee|beneficiary|kontoinhaber(?:in)?|zahlungsempfänger|empfänger|bénéficiaire|"
-    r"titulaire(?: du compte)?|beneficiario|benefici[áa]rio|favorecido|titular|получатель(?: платежа)?|владелец сч[её]та|бенефициар|खाताधारक(?: का नाम)?|लाभार्थी(?: का नाम)?|प्राप्तकर्ता(?: का नाम)?|खाते का नाम|beneficiary name|intestatario|alıcı(?: adı)?|hesap sahibi|户名|收款人|收款单位|"
+    r"titulaire(?: du compte)?|beneficiario|benefici[áa]rio|favorecido|titular|получатель(?: платежа)?|владелец сч[её]та|бенефициар|खाताधारक(?: का नाम)?|लाभार्थी(?: का नाम)?|प्राप्तकर्ता(?: का नाम)?|खाते का नाम|beneficiary name|atas nama|a\.n\.?|a/n|nama penerima|penerima|(?:nama )?pemilik rekening|nama rekening|intestatario|alıcı(?: adı)?|hesap sahibi|户名|收款人|收款单位|"
     r"口座名義|受取人|\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u0641\u064a\u062f|\u0627\u0644\u0645\u0633\u062a\u0641\u064a\u062f|\u0635\u0627\u062d\u0628 \u062d\u0633\u0627\u0628|\u0628\u0647 \u0646\u0627\u0645)\s*[:：]\s*([^\n(（]{3,80})", re.IGNORECASE)
+# Indonesian: the payee stands behind "a.n." or "atas nama" without a colon ("Rekening BCA 1234567890 a.n. Budi Santoso"); only a name
+# written with capital letters, as "atas nama perusahaan kami" names nobody
+_ID_PAYEE = re.compile(r"(?<![\w.])(?i:a\.n\.?|a/n|atas nama)\s*[:：]?\s*((?:[A-Z][\w.'-]*)(?: [A-Z][\w.'-]*){0,4})")
 PAYEE_NEAR = 3  # lines between the payee and an account number of the letter
 MIN_PAYEE = 4
 
@@ -143,7 +150,7 @@ def payment_details(text: str) -> List[str]:
     for i, line in enumerate(lines):
         if not any(abs(i - j) <= PAYEE_NEAR for j in numbered):
             continue
-        for m in _PAYEE.finditer(line):
+        for m in list(_PAYEE.finditer(line)) + list(_ID_PAYEE.finditer(line)):
             name = m.group(1).strip(" \t\u3000.,;:")
             if len(name) >= MIN_PAYEE:
                 out.append("name:" + name.casefold())

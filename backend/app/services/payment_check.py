@@ -83,6 +83,12 @@ TEXTS = {
            "इस जवाब का खाता नंबर (IBAN) ठीक से पढ़ा नहीं जा सका: दस्तावेज़ में यह इस रूप में नहीं मिला।",
            "इस जवाब की राशि ठीक से पढ़ी नहीं जा सकी: दस्तावेज़ में यह इस रूप में नहीं मिली।",
            "भुगतान से पहले यह जानकारी काग़ज़ वाले पत्र से मिला लें।"),
+    "id": ("Periksa sebelum membayar:",
+           "Nomor rekening (IBAN) dalam jawaban ini tidak terbaca dengan pasti; ini bukan IBAN yang valid.",
+           "Sebuah nomor rekening dalam dokumen tidak terbaca dengan pasti dari hasil pindaian.",
+           "Nomor rekening (IBAN) dalam jawaban ini tidak terbaca dengan pasti; nomor ini tidak ditemukan seperti ini dalam dokumen.",
+           "Jumlah dalam jawaban ini tidak terbaca dengan pasti; jumlah ini tidak ditemukan seperti ini dalam dokumen.",
+           "Mohon periksa data ini pada surat kertasnya sebelum membayar."),
     "tr": ("Ödemeden önce kontrol edin:",
            "Bu yanıttaki hesap numarası (IBAN) güvenilir şekilde okunamadı; geçerli bir IBAN değil.",
            "Belgedeki bir hesap numarası taramadan güvenilir şekilde okunamadı.",
@@ -138,18 +144,19 @@ def _iban_problems(answer: str, read: str) -> Set[str]:
 
 # ---- amounts --------------------------------------------------------------------------------------------------------
 _CURRENCY_BEFORE = re.compile(
-    r"(?:€|\$|£|¥|₺|₽|₹|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|RUB|INR|Rs)\.?|रु\.?)"
+    r"(?:€|\$|£|¥|₺|₽|₹|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|RUB|INR|Rs|IDR|Rp)\.?|रु\.?)"
     r"[ \u00a0]?$")
 _CURRENCY_AFTER = re.compile(
     r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|₽|₹|\ufdfc|円|元|रुपय[ेा]|रुपए|रु\.?(?![\u0900-\u0963\u0971-\u097f])|"
-    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|INR|Rs\.?|[Rr]upees?|RUB|руб(?:\.|лей|ля|ль)?|евро|доллар(?:ов|а)?|"
+    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|INR|Rs\.?|[Rr]upees?|IDR|Rp\.?|[Rr]upiah|RUB|руб(?:\.|лей|ля|ль)?|евро|доллар(?:ов|а)?|"
     r"[Ee]uros?|[Dd]ollars?|[Pp]ounds?|[Ff]ranken|[Ff]rancs?|[Ll]ira|[Ll]iras|[Yy]en|[Yy]uan|"
     r"\u06cc\u0648\u0631\u0648|\u062a\u0648\u0645\u0627\u0646|\u0631\u06cc\u0627\u0644|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u064a\u0648\u0631\u0648|\u062f\u0648\u0644\u0627\u0631|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647|\u062f\u0631\u0647\u0645|\u0644\u064a\u0631\u0629)(?![A-Za-z]))")
 # a number: groups of three after spaces ("1 234,56"), or digits with . , ' and one / ("\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648" is 84.20)
 _NUMBER = re.compile(r"(?<![\d.,'/])(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?|\d(?:[\d.,'’/]*\d)?)(?![\d])")
-# "125 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646", "3万円", "2 Mio. Euro": the number times the word
-_SCALE_AFTER = re.compile(r"^[ \u00a0\u200c]?(\u0647\u0632\u0627\u0631|\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u064a\u0644\u064a\u0648\u0646|\u0623\u0644\u0641|\u0622\u0644\u0627\u0641|万|千|億|हज़ार|हजार|लाख|करोड़|lakhs?\b|crores?\b|thousand|million|Mio\b|Tsd\b|Mrd\b)", re.IGNORECASE)
-_SCALE = {"हज़ार": 1000, "हजार": 1000, "लाख": 100000, "lakh": 100000, "lakhs": 100000, "करोड़": 10000000, "crore": 10000000, "crores": 10000000,
+# "125 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646", "3万円", "2 Mio. Euro", "Rp 1,5 juta": the number times the word
+_SCALE_AFTER = re.compile(r"^[ \u00a0\u200c]?(\u0647\u0632\u0627\u0631|\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u064a\u0644\u064a\u0648\u0646|\u0623\u0644\u0641|\u0622\u0644\u0627\u0641|万|千|億|हज़ार|हजार|लाख|करोड़|lakhs?\b|crores?\b|ribu\b|juta\b|miliar\b|milyar\b|triliun\b|rb\b|jt\b|thousand|million|Mio\b|Tsd\b|Mrd\b)", re.IGNORECASE)
+_SCALE = {"ribu": 1000, "rb": 1000, "juta": 1000000, "jt": 1000000, "miliar": 1000000000, "milyar": 1000000000, "triliun": 1000000000000,
+          "हज़ार": 1000, "हजार": 1000, "लाख": 100000, "lakh": 100000, "lakhs": 100000, "करोड़": 10000000, "crore": 10000000, "crores": 10000000,
           "\u0647\u0632\u0627\u0631": 1000, "\u0623\u0644\u0641": 1000, "\u0622\u0644\u0627\u0641": 1000, "千": 1000, "thousand": 1000, "tsd": 1000, "万": 10000,
           "\u0645\u06cc\u0644\u06cc\u0648\u0646": 1000000, "\u0645\u064a\u0644\u064a\u0648\u0646": 1000000, "million": 1000000, "mio": 1000000, "億": 100000000, "mrd": 1000000000}
 _PERCENT = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)[ \u00a0]?%")
@@ -209,6 +216,8 @@ def _money(text: str, spans: bool = False):
         scale = _SCALE_AFTER.match(text[m.end():m.end() + 10])
         span = (max(0, m.start() - 6) + before.start() if before else m.start(),
                 m.end() + after.end() if after else m.end())
+        if scale:  # "Rp 1,5 juta", "€2 million": the amount is the number times the word; the number alone is no amount of money
+            currency, span = False, (span[0], max(span[1], m.end() + scale.end()))
         for v in values:
             yield (v, currency, decimal, span) if spans else (v, currency, decimal)
             if scale:
