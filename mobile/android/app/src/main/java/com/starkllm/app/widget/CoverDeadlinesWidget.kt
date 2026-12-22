@@ -1,5 +1,6 @@
 package com.starkllm.app.widget
 
+import android.os.Bundle
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
@@ -12,4 +13,7 @@ import android.content.Context
  */
 class CoverDeadlinesWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = DeadlinesWidget.render(context, manager, ids)
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
+        DeadlinesWidget.render(context, manager, intArrayOf(id))
 }

@@ -3,11 +3,12 @@ import { Globe, WifiOff, Lock } from 'lucide-react';
 import styles from './PrivacySwitch.module.css';
 import { t } from '../i18n';
 import ConfirmDialog from './ConfirmDialog';
+import HelpButton from './HelpButton';
 import { useToast } from './Toast';
 import { LEVELS, isLoosening } from '../utils/privacyLevel';
 import { readLevel, refreshLevel, setLevel, onLevelChange } from '../utils/privacy';
 
-// The privacy switch, always visible in the top bar (and again in Settings > Privacy & network): Connected, Offline,
+// The privacy switch, always visible in the top bar (and again in Settings > Privacy and permissions): Connected, Offline,
 // Confidential. One control with an icon, a word and a colour for each level. A more private level is set at once; a
 // less private one asks first. The level is kept and enforced by the desktop app and the engine, not by this page.
 
@@ -23,7 +24,7 @@ export function levelName(level) {
 export function levelHelp(level) {
   if (level === 'confidential') return t('Confidential: like Offline, and StarkLLM also runs no tasks in a project folder and copies nothing to the clipboard. Your documents never leave this PC.');
   if (level === 'offline') return t('Offline: nothing goes to the internet. No web search, web tasks, updates, downloads, online AI providers, tool servers or phone link. Everything on this PC keeps working.');
-  return t('Connected: the internet features you turned on are allowed (web search, web tasks, updates, model downloads, online AI providers, phone link). Every connection is listed in Settings > Privacy & network.');
+  return t('Connected: the internet features you turned on are allowed (web search, web tasks, updates, model downloads, online AI providers, phone link). Every connection is listed in Settings > Privacy and permissions.');
 }
 
 // The level, read from the engine and the desktop app (the more private side wins), on every page.
@@ -73,7 +74,7 @@ export default function PrivacySwitch({ token, level }) {
 
   return (
     <>
-      <div className={`${styles.group} ${styles[level] || ''}`} role="radiogroup" aria-label={t('Privacy mode')} data-privacy-level={level}>
+      <div className={`${styles.group} ${styles[level] || ''}`} data-tour="privacy-switch" role="radiogroup" aria-label={t('Privacy mode')} data-privacy-level={level}>
         {LEVELS.map((l) => {
           const Icon = ICONS[l];
           return (
@@ -102,9 +103,11 @@ export default function PrivacySwitch({ token, level }) {
 }
 
 // The top bar: the switch at the end of the line (right; left in Arabic and Persian), on every page.
-export function PrivacyBar({ token, level }) {
+// Beside it the "?" of the page on screen: the help article that explains it (2.8.1).
+export function PrivacyBar({ token, level, helpTopic, helpLabel }) {
   return (
     <div className={styles.bar}>
+      {helpTopic !== undefined && <HelpButton topic={helpTopic} label={helpLabel} className={styles.help} />}
       <PrivacySwitch token={token} level={level} />
     </div>
   );

@@ -61,7 +61,7 @@ final class LockAnchor: UIView {
             window?.endEditing(true)
             let w = UIWindow(windowScene: scene)
             w.windowLevel = .alert + 1
-            w.rootViewController = UIHostingController(rootView: LockScreen(lock: lock).tint(Brand.violet))
+            w.rootViewController = UIHostingController(rootView: LockScreen(lock: lock).themed(.current))
             w.accessibilityViewIsModal = true
             w.isHidden = false
             cover = w
@@ -74,27 +74,31 @@ final class LockAnchor: UIView {
 
 /// The cover: the logo alone in the app switcher, with "Unlock" when the app is locked
 struct LockScreen: View {
+    @Environment(\.appTheme) private var theme
     let lock: AppLock
 
     var body: some View {
         ZStack {
-            Color(.systemBackground).ignoresSafeArea()
-            VStack(spacing: 20) {
+            ThemeBackground(theme: theme)
+            GeometryReader { space in ScrollView { VStack(spacing: 20) {
                 Brand.logo.resizable().scaledToFit().frame(width: 96, height: 96).accessibilityHidden(true)
                 if lock.locked {
                     Text("lock_title").font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                     if !lock.available {
-                        Text("app_lock_unavailable_ios").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Text("app_lock_unavailable_ios").foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                     }
                     Button { Task { await lock.unlock() } } label: {
                         Label("unlock", systemImage: "lock.open").padding(.horizontal, 12)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).tint(theme.fill)
                     .controlSize(.large)
                     .disabled(lock.asking || !lock.available)
                 }
             }
             .padding(24)
+            .frame(maxWidth: .infinity, minHeight: space.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize) }
         }
     }
 }

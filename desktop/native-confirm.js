@@ -77,7 +77,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       if (!win.isVisible()) win.show();
       win.focus();
       if (win.flashFrame) win.flashFrame(true);
-    } catch (e) { /* the window is closing */ }
+    } catch { /* the window is closing */ }
   }
 
   // One message box. It is closed (a no) when its question no longer matters, for example when its task was stopped:
@@ -93,7 +93,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       return await Promise.race([shown, closed]);
     } finally {
       clearInterval(watch);
-      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch (e) { /* closing */ }
+      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch { /* closing */ }
     }
   }
 
@@ -159,6 +159,13 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Allow')
     }),
+    // a connection of an older version, which did not ask for its folder (connection-folder.js)
+    chooseFolder: ({ name, writes }) => ask({
+      message: t('Choose the folder for {name}', { name: oneLine(name) }),
+      intro: t('This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.'),
+      body: writes ? t('You allowed this connection to change things: it may also change files in this folder.') : '',
+      button: t('Choose folder…')
+    }),
     acceptTools: ({ server, tools }) => ask({
       message: t('Use the changed tools of {server}?', { server: oneLine(server) }),
       intro: t('These tools changed since you last looked at them. They stay off until you turn them on.'),
@@ -175,14 +182,14 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     }),
     useSignIns: ({ task }) => ask({
       message: t('Let this scheduled task use your sign-ins?'),
-      intro: t('It then opens pages the way you see them when you are signed in in StarkLLM\'s browser, also when you are not there. It only looks.'),
+      intro: t('It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.'),
       body: String(task || ''),
       button: t('Allow')
     }),
     // a tool on this PC for StarkLLM's browser (local-allow.js): the address as the browser will use it
     allowLocalTool: ({ origin }) => ask({
-      message: t('Allow this local tool for StarkLLM\'s browser?'),
-      intro: t('StarkLLM\'s browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
+      message: t('Allow this local tool for Lucy by StarkLLM?'),
+      intro: t('Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
       body: fieldText(origin),
       button: t('Allow')
     }),

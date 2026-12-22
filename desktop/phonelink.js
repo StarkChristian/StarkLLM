@@ -21,8 +21,11 @@ const path = require('path');
 const crypto = require('crypto');
 const http = require('http');
 const https = require('https');
+const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
+const phoneChat = require('./phone-chat');
+const { isCloudModel } = phoneChat;
 
 const FIRST_PORT = 47615;
 const PORT_TRIES = 10;
@@ -56,7 +59,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/chat\/messages\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/chat\/models$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/?$/, 'ask'],
-  ['POST', /^\/api\/v1\/voice\/transcribe$/, 'ask'],
+  ['POST', /^\/api\/v1\/chat\/stop$/, 'ask'], // the phone's own answers only (phone-chat.js)
+  ['POST', /^\/api\/v1\/voice\/(transcribe|again|done)$/, 'ask'], // again: in another language; done: the engine drops the sound
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
@@ -68,8 +72,7 @@ const ALLOWED = [
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
 const PHONE_ACTIONS = ['backup-now', 'go-offline'];
 const CHAT = /^\/api\/v1\/chat\/?$/;
-// the fields of a chat request a phone may set (the apps send these); every other one is dropped, also one the engine learns later
-const CHAT_FIELDS = new Set(['workspace_id', 'chat_id', 'message', 'stream', 'language', 'model', 'use_knowledge_base', 'today']);
+const STOP = /^\/api\/v1\/chat\/stop$/;
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
@@ -105,13 +108,6 @@ function bodyLimit(pathname) {
   return SMALL_BODY;
 }
 
-// Ollama's cloud models run on Ollama's servers although StarkLLM talks to the local Ollama. The same rule as
-// is_cloud_model in backend/app/core/netguard.py.
-function isCloudModel(name) {
-  const n = String(name || '').toLowerCase();
-  if (!n) return false;
-  return n.endsWith(':cloud') || n.endsWith('-cloud') || n.split('/').pop().includes(':cloud') || n.split(':').pop().includes('-cloud');
-}
 const levelOf = (device) => (LEVELS.includes(device && device.level) ? device.level : DEFAULT_LEVEL);
 
 const plainAddress = (a) => String(a || '').replace(/^::ffff:/i, '');
@@ -130,7 +126,7 @@ function homeAddresses(interfaces = os.networkInterfaces()) {
     if (VIRTUAL.test(name)) continue;
     for (const a of list || []) {
       const v4 = a.family === 'IPv4' || a.family === 4;
-      if (!v4 || a.internal || /^169\.254\./.test(a.address) || classify(a.address) !== 'lan') continue;
+      if (!v4 || a.internal || a.address.startsWith('169.254.') || classify(a.address) !== 'lan') continue;
       if (!out.includes(a.address)) out.push(a.address);
     }
   }
@@ -199,7 +195,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     state = { enabled: saved.enabled === true, port: Number(saved.port) || null, devices: Array.isArray(saved.devices) ? saved.devices : [],
       away: saved.away === true, relay: saved.relay && typeof saved.relay.id === 'string' ? saved.relay : null,
       direct: saved.direct !== false, portMap: saved.portMap === true, directPort: Number(saved.directPort) || null };
-  } catch (e) {
+  } catch {
     // first use: off
   }
   let server = null;
@@ -222,6 +218,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     return state.relay;
   }
   const relayedSockets = new WeakSet();
+  // the relay's switch for direct connections (relay/relay-direct): when off, no new direct way is offered or accepted;
+  // connections that are up stay up, and the phones use the relay for everything new. Kept until the relay says otherwise.
+  let relayAllowsDirect = true;
   const fromRelay = (socket) => Boolean(socket) && ['127.0.0.1', '::1'].includes(plainAddress(socket.remoteAddress)) && relayedPorts.has(socket.remotePort);
   const isRelayed = (socket) => Boolean(socket) && relayedSockets.has(socket);
   function syncRelay() {
@@ -230,7 +229,13 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       const r = relayIdentity();
       relay = createRelay({ url: relayUrl, id: r.id, key: r.key, localPort: () => port, guard, log,
         onRelayed: (p, on) => { if (on) relayedPorts.add(p); else relayedPorts.delete(p); },
-        onState: (s) => { relayState = s; onChange(); } });
+        onState: (s) => { relayState = s; onChange(); },
+        onDirect: (on) => {
+          if (on === relayAllowsDirect) return;
+          relayAllowsDirect = on;
+          log(`phone direct: ${on ? 'allowed again by the relay' : 'turned off by the relay (new phone connections go through the relay)'}`);
+          onChange();
+        } });
       relay.start();
     } else if (!wanted && relay) {
       relay.stop();
@@ -256,9 +261,10 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   function syncDirect() {
     const wanted = directWanted();
     if (wanted && !direct) {
-      direct = createDirect({ guard, log, now,
+      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect,
         onSocket: (raw, info) => {
           if (!server) { raw.destroy(); return; }
+          if (info.kind === 'udp') { bridgeUdp(raw, info); return; }
           const key = peerKey(raw);
           directPeers.set(key, info);
           raw.once('close', () => directPeers.delete(key));
@@ -271,6 +277,36 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       for (const [socket] of sockets) if (directOf(socket)) socket.destroy();
     }
     syncPortMap();
+  }
+  // A stream over UDP (udp-direct.js) that showed a valid key reaches the TLS server like the relayed connections do:
+  // through a connection of its own to 127.0.0.1, whose port says which phone it belongs to. An end on one side ends the
+  // other after its last byte (the stream still delivers what it holds); an error ends both at once.
+  function bridgeUdp(stream, info) {
+    const b = net.connect({ host: '127.0.0.1', port: server.address().port });
+    let key = null;
+    let grace = null;
+    const forget = () => { if (key) { directPeers.delete(key); key = null; } };
+    const fail = () => {
+      forget();
+      clearTimeout(grace);
+      stream.destroy();
+      b.destroy();
+    };
+    b.once('connect', () => {
+      key = `127.0.0.1|${b.localPort}`;
+      directPeers.set(key, info);
+      stream.pipe(b);
+      b.pipe(stream);
+    });
+    b.on('error', fail);
+    stream.on('error', fail);
+    stream.on('close', () => { forget(); clearTimeout(grace); b.destroy(); });
+    // the TLS server closed: the stream sends what is left and its end; a phone that never ends its side is let go
+    b.on('close', () => {
+      forget();
+      grace = setTimeout(() => stream.destroy(), 30000);
+      if (grace.unref) grace.unref();
+    });
   }
   // the port on the home router: only while the user wants it and the direct way is on
   function syncPortMap() {
@@ -303,7 +339,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
         mapping = null;
         if (direct) direct.unlisten();
         if (had && portMapper) {
-          try { await portMapper.unmap(); } catch (e) { /* the lease ends by itself */ }
+          try { await portMapper.unmap(); } catch { /* the lease ends by itself */ }
         }
         mapState = 'off';
         onChange();
@@ -327,7 +363,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       const keyPem = fs.readFileSync(keyPath, 'utf8');
       const certPem = fs.readFileSync(certPath, 'utf8');
       return { keyPem, certPem, fingerprint: fingerprintOf(certPem) };
-    } catch (e) {
+    } catch {
       const made = createSelfSigned({ name: `StarkLLM phone link (${cleanName(pcName) || 'PC'})` });
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(keyPath, made.keyPem, { mode: 0o600 });
@@ -363,7 +399,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     probes.set(address, t);
     try {
       guard.record({ feature: 'phone_link', host: address, purpose: 'A device without a pairing tried the phone link', method: 'IN', scheme: 'https', outcome: 'blocked', error: 'not paired' });
-    } catch (e) {
+    } catch {
       // the list is not essential here
     }
   }
@@ -520,15 +556,20 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     let model = null;
     if (req.method === 'POST' && CHAT.test(url.pathname)) {
       try {
-        const data = JSON.parse((await readBody(req, SMALL_BODY)).toString('utf8'));
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
-        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f)) delete data[f];
+        const data = phoneChat.question(device, await readBody(req, SMALL_BODY));
         model = data.model;
         body = Buffer.from(JSON.stringify(data));
       } catch (e) {
         return send(res, e.status || 400, { error: 'bad-request' });
       }
       if (isCloudModel(model)) return send(res, 403, { error: 'cloud-model-not-on-phone' });
+      headers['content-type'] = 'application/json';
+    } else if (req.method === 'POST' && STOP.test(url.pathname)) {
+      try {
+        body = Buffer.from(JSON.stringify(phoneChat.stop(device, await readBody(req, 4096))));
+      } catch (e) {
+        return send(res, e.status || 400, { error: 'bad-request' });
+      }
       headers['content-type'] = 'application/json';
     } else if (WITH_BODY.has(req.method)) {
       try {
@@ -602,14 +643,14 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     let url;
     try {
       url = new URL(req.url, 'http://127.0.0.1');
-    } catch (e) {
+    } catch {
       return send(res, 400, { error: 'bad-request' });
     }
     if (req.method === 'POST' && url.pathname === '/phone/v1/pair') {
       if (away) return send(res, 403, { error: 'pair-at-home' });   // pairing only in the home network
       try {
         guard.inbound('phone_link', address, 'A phone asked to pair (Settings > Phone)');
-      } catch (e) {
+      } catch {
         return send(res, 503, { error: 'offline' });
       }
       return pair(req, res, address);
@@ -630,9 +671,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (viaDirect && !direct) return send(res, 403, { error: 'direct-off' });
     if (!sockets.get(req.socket)) {
       try {
-        if (viaDirect) guard.inbound('phone_direct', 'paired phone (direct)', `A paired phone away from home, directly (${viaDirect.kind === 'mapped' ? 'port on the router' : 'IPv6'}; encrypted end to end)`);
+        if (viaDirect) guard.inbound('phone_direct', 'paired phone (direct)', `A paired phone away from home, directly (${{ mapped: 'port on the router', udp: 'UDP through the routers' }[viaDirect.kind] || 'IPv6'}; encrypted end to end)`);
         else guard.inbound('phone_link', viaRelay ? 'StarkLLM relay' : address, viaRelay ? 'A paired phone away from home, through the StarkLLM relay (encrypted end to end)' : 'A paired phone on the home network (Settings > Phone)');
-      } catch (e) {
+      } catch {
         return send(res, 503, { error: 'offline' });
       }
       sockets.set(req.socket, device.id);
@@ -642,19 +683,33 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
-        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && state.away && device.away) });
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key
     if (req.method === 'POST' && url.pathname === '/phone/v1/direct/offer') {
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
-      if (!direct) return send(res, 409, { error: 'direct-off' });
+      if (!direct || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       const m = mapping && state.portMap ? { host: mapping.externalHost, port: mapping.externalPort } : null;
-      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m });
+      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()) });
+    }
+    // IPv4 through NAT over UDP: the phone names a session, the key of its offer and its public address and port (from
+    // a public STUN server); the PC answers its own and both send probes now. Through the relay, inside the pinned TLS.
+    if (req.method === 'POST' && url.pathname === '/phone/v1/direct/udp') {
+      if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
+      if (!direct || !direct.udpPunch || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
+      let body;
+      try {
+        body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
+      } catch (e) {
+        return send(res, e.status || 400, { error: 'bad-request' });
+      }
+      const r = await direct.udpPunch(device.id, { keyId: body.key_id, session: body.session, candidates: body.candidates });
+      return send(res, r.error ? (['bad-address', 'bad-session', 'bad-key'].includes(r.error) ? 400 : 409) : 200, r);
     }
     if (req.method === 'POST' && url.pathname === '/phone/v1/direct/punch') {
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
-      if (!direct) return send(res, 409, { error: 'direct-off' });
+      if (!direct || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       let body;
       try {
         body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
@@ -797,6 +852,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
       away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState },
       direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
+        udp: Boolean(direct && direct.udpAvailable && direct.udpAvailable()), relayAllows: relayAllowsDirect,
         portMap: { available: Boolean(portMapper), enabled: Boolean(state.portMap), state: mapState } }
     };
   }
@@ -848,7 +904,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       syncRelay();
       return status();
     },
-    // Settings > Phone: try the direct way first (on by default with "away from home"; it opens no port by itself)
+    // Settings > Phone: try the direct way first (on by default with "away from home"; it opens no port on the router, but once a phone asked for the UDP way the
+    // PC keeps one UDP port bound until the feature stops; it answers only packets with a paired phone's key)
     setDirect(on) {
       state.direct = Boolean(on);
       save();
@@ -903,4 +960,4 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
 }
 
 module.exports = { createPhoneLink, isAllowed, neededLevel, homeAddresses, pairingUri, isCloudModel, bodyLimit, ALLOWED, LEVELS,
-  DEFAULT_LEVEL, PHONE_ACTIONS, CHAT_FIELDS, DEVICE_HEADER, FIRST_PORT };
+  DEFAULT_LEVEL, PHONE_ACTIONS, DEVICE_HEADER, FIRST_PORT };

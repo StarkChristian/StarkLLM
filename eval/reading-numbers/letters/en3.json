@@ -1,0 +1,77 @@
+{
+ "id": "en3",
+ "lang": "en",
+ "font": "verdana",
+ "rtl": false,
+ "kind": "second set",
+ "sender": "Harbourline Insurance Ltd",
+ "iban": "GB17 LOYD 3096 7836 4152 97",
+ "blocks": [
+  [
+   "sender",
+   "Harbourline Insurance Ltd"
+  ],
+  [
+   "small",
+   "Claims and Policies \u00b7 48 Quay Street \u00b7 Manchester M3 7QE"
+  ],
+  [
+   "addr",
+   "Mr Tom Sample\n9 Station Road\nStockport\nSK4 1PN"
+  ],
+  [
+   "date",
+   "07/06/2027"
+  ],
+  [
+   "subject",
+   "Your home insurance renewal"
+  ],
+  [
+   "kv",
+   "Policy number: HL-6683-9427"
+  ],
+  [
+   "p",
+   "Dear Mr Sample,"
+  ],
+  [
+   "p",
+   "Your policy ends soon. The new premium includes your discount of \u00a3148.36 for six years without a claim."
+  ],
+  [
+   "kv",
+   "Premium to pay: \u00a32,376.49"
+  ],
+  [
+   "kv",
+   "Please pay by 28/06/2027"
+  ],
+  [
+   "p",
+   "You can pay by bank transfer to the account below or by card over the phone."
+  ],
+  [
+   "kv",
+   "Account: GB17 LOYD 3096 7836 4152 97"
+  ],
+  [
+   "p",
+   "Questions? Call 0161 496 0357 between 8am and 6pm."
+  ],
+  [
+   "p",
+   "Kind regards"
+  ],
+  [
+   "p",
+   "Harbourline Insurance"
+  ]
+ ],
+ "others": [],
+ "questions": [],
+ "amount": "\u00a32,376.49",
+ "date": "07/06/2027",
+ "deadline": "28/06/2027",
+ "phone": "0161 496 0357"
+}

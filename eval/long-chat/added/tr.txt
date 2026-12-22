@@ -1,0 +1,19 @@
+cash> Arada başka bir şey: Bahçe derneğimizin hesaplarını ben tutuyorum. Bu bizim kasa defterimiz, kontrol etmem gerekiyor. Göze çarpan bir kayıt var mı?
+  Lindenhain Bahçe Derneği kasa defteri: tarih, ne için, lira
+payees: tohum ve soğan; çim makinesine benzin; toplantı için kahve; kum ve çakıl; posta pulu; çit için boya; vida ve çivi; römork kirası; torba toprak; yeni sulama kovaları
+vet: yaralı kirpi için veteriner
+tools> Kısaca derneğe dönelim. Derneğin makinelerini ödünç alma kuralları şöyle. Anlaşılmayan bir yer var mı?
+  Lindenhain Bahçe Derneği makinelerini ödünç alma kuralları
+  1. Derneğin her üyesi makineleri ödünç alabilir. Makine en az 10 gün önceden kulübedeki deftere yazılır ve en fazla 4 gün tutulabilir.
+  2. Dal öğütücünün günlüğü {a} TL, çapa makinesinin günlüğü {b} TL'dir. Küçük aletler ücretsizdir. Para, makine alınırken kulübedeki kutuya konur.
+  3. Makineler cumartesi günleri 9 ile 12 arasında verilir. Gelemeyen başka bir üyeyi gönderir, asla bir çocuğu göndermez.
+  4. Makineyi geç getiren, gecikilen her gün için {late} TL öder. Makineyi başka bekleyen olmasa da bu geçerlidir.
+  5. Makine temiz ve deposu dolu olarak geri gelir. Dernek temizlemek zorunda kalırsa {clean} TL tutar.
+  6. Kulübenin anahtarını kaybeden, yeni kilit için {key} TL öder ve aynı gün yönetime haber verir.
+  7. Hasar hemen bildirilir ve asla kendi başına onarılmaz. Üye onarımın yüzde 35'ini, dernek kalanını öder.
+  8. Makineler derneğin arazisinde kalır. Komşulara veya arkadaşlara vermek yasaktır.
+house> Dernekten bir liste daha, derece olarak sera. Domates için yeterince sıcak mı?
+  Lindenhain Bahçe Derneği serası: tarih, sabah, öğle, akşam
+q-late> Derneğin makine kurallarında: makine geç getirilirse gecikilen her gün için ne kadar ödenir?
+q-vet> Kasa defterine göre dernek kirpi için veterinere ne kadar ödedi?
+q-temp> {date} günü öğlen derneğin serası kaç dereceydi?

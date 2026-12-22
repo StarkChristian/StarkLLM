@@ -15,7 +15,7 @@ import pytest
 
 from app.services.answer_guard import (AnswerStream, ToolHonestyGuard, listing_call, no_answer_message,
                                        tool_not_run_message)
-from app.services.answer_sanitizer import AnswerSanitizer, sanitize_answer
+from app.services.answer_sanitizer import AnswerSanitizer, as_citation, sanitize_answer
 
 SOURCE = "04-harbourline-insurance-renewal.pdf (Page 1)"
 PASSAGE = ("This year (2026) Next year (2027) Professional indemnity, limit £250,000 included included Equipment cover "
@@ -58,9 +58,10 @@ def test_the_japanese_answer_stays_and_a_raw_passage_after_it_goes():
     "The letter says: \"Your premium goes up by £62.40 (16.25%).\" The reason is higher repair costs.",
 ])
 def test_an_english_answer_that_quotes_the_passage_stays(text):
-    assert sanitize_answer(text, "", "English", CONTEXT) == text
+    # a passage label in the text is shown as the plain citation (test_answer_leaks_281.py)
+    assert sanitize_answer(text, "", "English", CONTEXT) == as_citation(text)
     out, s = stream(text, 4, language="English", passages=CONTEXT)
-    assert out == text and not s.copied
+    assert out == as_citation(text) and not s.copied
 
 
 def test_a_label_line_with_the_answer_after_it_keeps_the_answer():

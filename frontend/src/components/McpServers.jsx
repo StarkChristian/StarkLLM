@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Play, Square, Trash2, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Plus, Play, Square, Trash2, AlertTriangle, CheckCircle, FolderOpen } from 'lucide-react';
 import styles from './Settings.module.css';
-import { t } from '../i18n';
+import { t, tIn } from '../i18n';
 import { list } from '../utils/locale';
 import { mcpBridge } from '../utils/mcpBridge';
 import { connectionsBridge, serversOfKinds, sortTools } from '../utils/connections';
@@ -9,19 +9,20 @@ import { webTaskErrorText } from '../utils/webTaskText';
 import ConfirmDialog from './ConfirmDialog';
 
 // the risk tier of a tool, in words (docs/connections.md)
-export const tierText = (tier) => ({
-  read: t('Reads'),
-  write: t('Changes'),
-  exec: t('Runs, sends or deletes'),
-  blocked: t('Always off'),
-}[tier] || t('Runs, sends or deletes'));
+// tr: the translate function (a tool card in the chat passes the chat's language)
+export const tierText = (tier, tr = t) => ({
+  read: tr('Reads'),
+  write: tr('Changes'),
+  exec: tr('Runs, sends or deletes'),
+  blocked: tr('Always off'),
+}[tier] || tr('Runs, sends or deletes'));
 
-const TIER_COLORS = { read: 'var(--success, #10b981)', write: '#d4af37', exec: 'var(--danger, #ef4444)', blocked: 'var(--text-secondary)' };
+const TIER_COLORS = { read: 'var(--success, #10b981)', write: '#d4af37', exec: 'var(--danger-text)', blocked: 'var(--text-secondary)' };
 
-export function TierBadge({ tier }) {
+export function TierBadge({ tier, lang = '' }) {
   return (
     <span style={{ fontSize: '0.72rem', border: `1px solid ${TIER_COLORS[tier] || TIER_COLORS.exec}`, color: TIER_COLORS[tier] || TIER_COLORS.exec, borderRadius: 4, padding: '0 4px', whiteSpace: 'nowrap' }}>
-      {tierText(tier)}
+      {tierText(tier, (x) => tIn(lang, x))}
     </span>
   );
 }
@@ -108,7 +109,15 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
               <button type="button" className="btn-secondary" onClick={() => setRemoving(s)}><Trash2 size={14} /> {t('Remove')}</button>
             </div>
           </div>
-          {s.error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', margin: '0.4rem 0 0' }}>{webTaskErrorText(s.error)}</p>}
+          {s.error && <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem', margin: '0.4rem 0 0' }}>{webTaskErrorText(s.error)}</p>}
+          {s.needsFolder && (
+            <div className={styles.infoBox} style={{ margin: '0.5rem 0' }}>
+              <AlertTriangle size={14} /> {t('This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.')}
+              <div style={{ marginTop: 6 }}>
+                <button type="button" className="btn-secondary" onClick={async () => after(await connectionsBridge().giveFolder(s.id))}><FolderOpen size={14} /> {t('Choose folder…')}</button>
+              </div>
+            </div>
+          )}
           {s.changedTools.length > 0 && (
             <div className={styles.infoBox} style={{ margin: '0.5rem 0' }}>
               <AlertTriangle size={14} /> {t('Some tools of this connection changed since it was installed: {tools}. They are off until you have looked at them.', { tools: list(s.changedTools) })}
@@ -143,7 +152,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
             ))}
         </div>
       ))}
-      {error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem' }}>{error}</p>}
       {allowAdd && (form ? (
         <div style={{ display: 'grid', gap: '0.5rem', maxWidth: 560 }}>
           <input placeholder={t('Name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />

@@ -18,7 +18,7 @@ import email.utils
 import os
 import re
 from email import policy
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Callable, Dict, Iterator, List, Tuple
 
 from app.services import mail_parts
 
@@ -153,12 +153,13 @@ def files(data: bytes) -> List[Tuple[str, bytes]]:
     return [(mail_parts.safe_filename(name, ext, when), payload) for name, ext, payload in attachments(msg)]
 
 
-def store_attachments(mail_doc_id: int, workspace_id: int, user_id: int, file_path: str) -> List[int]:
+def store_attachments(mail_doc_id: int, workspace_id: int, user_id: int, file_path: str, store: Callable) -> List[int]:
     """Background job after a mail was added: its attachments become documents with parent_id = the mail. A
     duplicate (the same file is already in the workspace) is linked to the mail too, unless it belongs to another
-    mail. Returns the ids of the child documents."""
+    mail. store: the upload pipeline for bytes (api/documents.store_document_bytes; this layer does not import the
+    API). An attachment is never opened as a mail again (.eml is no attachment type): mails are read one level deep.
+    Returns the ids of the child documents."""
     import logging
-    from app.api import documents as docs_api
     from app.db import models
     from app.db.session import SessionLocal
     from app.services import vault
@@ -178,7 +179,7 @@ def store_attachments(mail_doc_id: int, workspace_id: int, user_id: int, file_pa
         try:
             if db.query(models.Document.id).filter(models.Document.id == mail_doc_id).first() is None:
                 return out           # the mail was deleted meanwhile
-            doc, _ = docs_api.store_document_bytes(db, workspace_id, user_id, name, payload, parent_id=mail_doc_id)
+            doc, _ = store(db, workspace_id, user_id, name, payload, parent_id=mail_doc_id)
             out.append(doc.id)
         except Exception as e:
             logger.warning(f"An attachment of mail document {mail_doc_id} was not added: {e}")

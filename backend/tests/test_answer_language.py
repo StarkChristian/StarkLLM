@@ -79,3 +79,13 @@ def test_words_in_no_document_are_named_but_compounds_of_known_words_are_not(tmp
         assert _terms_missing("Was kostet meine Autoversicherung?", ws_id, user_id, False) == []
     finally:
         rag_service.chroma_client.delete_collection(f"user_{user_id}_workspace_{ws_id}")
+
+
+def test_overview_requests_name_their_language():
+    # Topol 2.8.1-beta.4, kit v1.1 it Q01: no language found ("una" is Italian and Spanish), the German interface won
+    assert language_of("Dammi una breve panoramica di tutti i miei documenti.") == "Italian"
+    assert language_of("Dame un breve resumen de todos mis documentos.") == "Spanish"
+    assert language_of("Donne-moi un bref aperçu de tous mes documents.") == "French"
+    assert language_of("Give me a short overview of all my documents.") == "English"
+    assert language_of("Gib mir einen kurzen Überblick über alle meine Dokumente.") == "German"
+    assert language_of("Bana tüm belgelerimin kısa bir özetini ver.") == "Turkish"

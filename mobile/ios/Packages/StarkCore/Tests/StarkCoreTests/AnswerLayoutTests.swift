@@ -54,4 +54,21 @@ struct AnswerLayoutTests {
     @Test func inlineCodeDoesNotDecide() {
         #expect(AnswerLayout.plainText(.paragraph("\(file) `settings.json` \(open)")) == "\(file)   \(open)")
     }
+
+    @Test func aTableReadsInTheDirectionOfMostOfItsCellsAndEveryCellInItsOwn() {
+        let text = "| \(steps) | Docker |\n|---|---|\n| \(file) \(open) \(works) | 9.3 GB |\n| \(how) \(install) \(works) | \(need) |"
+        let (answer, blocks) = AnswerLayout.layout(parseMarkdown(text), ui: .ltr)
+        // the cells vote: the Persian ones are the long ones
+        #expect(answer == .rtl)
+        #expect(blocks.count == 1 && blocks[0].direction == .rtl)
+        // "Docker" and "9.3 GB" keep the table's side, isolated as left to right
+        #expect(blocks[0].cells.map { $0.map(\.direction) } == [[.rtl, .rtl], [.rtl, .rtl], [.rtl, .rtl]])
+        #expect(blocks[0].cells[0][1].inner == .ltr && blocks[0].cells[1][1].inner == .ltr && blocks[0].cells[1][0].inner == nil)
+    }
+
+    @Test func anEnglishTableInAPersianAppIsLeftToRight() {
+        let text = "| Name | Size |\n|---|---|\n| The installer for this computer | 9.3 GB |"
+        let (_, blocks) = AnswerLayout.layout(parseMarkdown(text), ui: .rtl)
+        #expect(blocks.map(\.direction) == [.ltr] && blocks[0].cells.flatMap { $0 }.allSatisfy { $0.direction == .ltr })
+    }
 }

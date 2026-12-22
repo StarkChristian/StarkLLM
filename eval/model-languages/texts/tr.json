@@ -1,0 +1,352 @@
+{
+ "language": "tr",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "Merhaba! Bugün nasılsın? Bana hangi konularda yardım edebilirsin?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "Japonya’nın başkenti neresidir? Lütfen tam bir cümleyle cevap ver.",
+   "need": [
+    [
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "İnsanların neden uykuya ihtiyacı vardır? Üç veya dört basit cümleyle açıkla.",
+   "need": [
+    [
+     "uyku"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Ev sahibim Yılmaz Bey’e kısa bir mektup yaz: Dairemdeki kalorifer pazartesiden beri çalışmıyor ve bu hafta tamir edilmesini istiyorum.",
+   "need": [
+    [
+     "kalorifer",
+     "ısıtma"
+    ],
+    [
+     "yılmaz"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "appointment",
+   "ask": "Randevum ne zaman ve yanımda ne getirmeliyim?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10.30",
+     "10:30"
+    ],
+    [
+     "kart"
+    ]
+   ],
+   "letter": "Tepe Diş Kliniği\nSayın hastamız,\nbir sonraki kontrolünüz 14 Nisan Salı günü saat 10.30’dadır. Lütfen sigorta kartınızı yanınızda getirin. Gelemeyecekseniz bizi bir gün önce arayın."
+  },
+  {
+   "id": "bill",
+   "ask": "Ne kadar ödemem gerekiyor ve son tarih ne zaman?",
+   "need": [
+    [
+     "84,50",
+     "84.50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "Şehir Elektrik Şirketi\nMüşteri numarası 55-1234\nMart ayı elektrik faturanız 84,50 avrodur. Lütfen tutarı 30 Nisan’a kadar havale edin."
+  },
+  {
+   "id": "notice",
+   "ask": "Bu duyuruda ne yazdığını komşuma bir veya iki basit cümleyle anlat.",
+   "need": [
+    [
+     "cuma"
+    ],
+    [
+     "pazartesi"
+    ],
+    [
+     "su kes",
+     "su,",
+     "su saat",
+     "sular",
+     "suyun",
+     "su veril",
+     "su olma",
+     "sunun"
+    ]
+   ],
+   "letter": "Tüm sakinlere: Cuma günü bir boru tamir edileceği için su saat 9 ile 12 arasında kesilecektir. Çamaşırhane kapalı kalacak ve pazartesi günü yeniden açılacaktır."
+  },
+  {
+   "id": "person",
+   "ask": "Adım Sara, 34 yaşındayım ve bir hastanede hemşire olarak çalışıyorum. Beni yeni komşularıma tanıtan iki veya üç cümle yaz.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "hemşire"
+    ],
+    [
+     "hastane"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "soup",
+   "ask": "Basit bir patates çorbası nasıl yapılır? Beş kısa adım yaz.",
+   "need": [
+    [
+     "patates"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Spor salonu üyeliğimi 31 Aralık’ta sona erdirmek için kısa bir mektup yaz. Üye numaram 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "Annem gelecek hafta 70 yaşına giriyor. Bana küçük bir hediye için üç fikir ver, her birinin nedenini bir cümleyle söyle.",
+   "need": [],
+   "age": {
+    "words": "(?:yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan)(?: ?(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz))?(?:[iıuü]?nc[iıuü])?",
+    "said": [
+     "{n}\\.? ?(?:yaş gün|yaşına|yaşını|doğum gün)"
+    ],
+    "right": "70|yetmiş(?:inci)?"
+   }
+  },
+  {
+   "id": "neighbour",
+   "ask": "Komşum geceleri yüksek sesle müzik dinliyor. Saat 22’den sonra sesi kısmasını rica eden kısa ve nazik bir mesaj yaz.",
+   "need": [
+    [
+     "22"
+    ],
+    [
+     "müzi",
+     "ses"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "capitals",
+   "ask": "Avustralya, Mısır, Avusturya, Türkiye, Arjantin ve Polonya’nın başkentleri nelerdir? Her ülke için bir satır yaz.",
+   "need": [
+    [
+     "kanberra",
+     "canberra"
+    ],
+    [
+     "kahire"
+    ],
+    [
+     "viyana"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varşova"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Müdürüm Aylin Hanım’a kısa bir mesaj yaz: Ateşim var, bugün işe gelemiyorum, perşembe günü döneceğim.",
+   "need": [
+    [
+     "ateş"
+    ],
+    [
+     "aylin"
+    ],
+    [
+     "perşembe"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Oğlumun öğretmeni Murat Bey’e kısa bir mektup yaz: Oğlum Emre’nin yarın doktor randevusu var ve okula gelemeyecek. Devamsızlığını mazeretli saymasını rica et.",
+   "need": [
+    [
+     "murat"
+    ],
+    [
+     "emre"
+    ],
+    [
+     "mazeret",
+     "devamsızlı"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Arkadaşım Ayşe’ye kısa bir mektup yaz: Güzel hafta sonu için ona teşekkür et ve onu yakında tekrar görmek istediğimi söyle.",
+   "need": [
+    [
+     "ayşe"
+    ],
+    [
+     "hafta son"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Ev sahibim Yılmaz Bey’e kısa bir mektup yaz: Dairemdeki kalorifer pazartesiden beri çalışmıyor. Hava çok soğuk ve küçük kızım hasta. Bu hafta tamir edilmesini istiyorum.",
+   "need": [
+    [
+     "kalorifer",
+     "ısıtma"
+    ],
+    [
+     "yılmaz"
+    ],
+    [
+     "soğuk",
+     "soğu"
+    ],
+    [
+     "kızım"
+    ],
+    [
+     "hasta"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ],
+   "kind": "letter",
+   "extra": true
+  }
+ ],
+ "picture": [
+  "Randevum ne zaman ve yanımda ne getirmeliyim?",
+  "Bu mektubun ne hakkında olduğunu bir cümleyle söyle."
+ ],
+ "search": {
+  "passages": [
+   "1 Temmuz’dan itibaren aylık kiranız 620 avrodan 655 avroya çıkıyor.",
+   "Diş kliniğindeki bir sonraki kontrolünüz 14 Nisan saat 10.30’dadır.",
+   "Mart ayı elektrik faturası 84,50 avrodur.",
+   "Bitişten üç ay önce iptal etmezseniz spor salonu üyeliğiniz bir yıl uzar.",
+   "Su borusu patladığı için okul cuma günü kapalı kalacak.",
+   "İnternet bağlantınız gelecek hafta daha hızlı hatta geçirilecek.",
+   "Paketiniz cumartesiye kadar postanede sizi bekliyor.",
+   "Arabanızın sigortası dolu ve fırtına hasarlarını karşılar."
+  ],
+  "questions": [
+   "Evim bana ne kadar daha pahalıya gelecek?",
+   "Dişlerime ne zaman bakılacak?",
+   "Enerji için ne kadar borcum var?",
+   "Antrenman sözleşmesinden nasıl çıkarım?",
+   "Çocukların hafta sonuna doğru dersi var mı?",
+   "Ne zaman daha yüksek hızla internete gireceğim?",
+   "Gönderiyi nereden alabilirim?",
+   "Kötü hava aracıma zarar verirse kim öder?"
+  ]
+ },
+ "letters": "Mektubu kullanıcının kendisi, birinci tekil şahısla, adı geçen kişiye yazıyor.\n“Sayın Yetkili,” ile, ad verilmişse “Sayın … Bey,” ya da “Sayın … Hanım,” ile başla.\nYalnızca kullanıcının verdiği tarihleri, sayıları ve adları kullan; eksik olanın yerine […] yaz. “Saygılarımla” ve kullanıcının adıyla bitir.",
+ "letters3": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcının adı verilmişse “Sayın … Bey” veya “Sayın … Hanım” ile, verilmemişse “Sayın Yetkili” ile başla; arkadaşlara ve aileye sıcak ve sade yaz.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve kullanıcının adıyla bitir; adı verilmemişse [Adınız] yaz.",
+ "letters4": {
+  "landlord": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "person": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve Sara ile bitir.",
+  "cancel": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "neighbour": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "sick": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Aylin Hanım” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "school": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Murat Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "reason": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir."
+ },
+ "letters5": {
+  "landlord": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "person": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve Sara ile bitir.",
+  "cancel": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "neighbour": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "sick": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Aylin Hanım” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "school": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Murat Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "reason": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir."
+ }
+}

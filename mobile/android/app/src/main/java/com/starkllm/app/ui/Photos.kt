@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.data.Problem
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -30,7 +31,7 @@ import java.util.Locale
 
 /**
  * Photos of letters for the PC: taken by the camera app into the app's cache (shared with it through the FileProvider),
- * sent to the PC, and then deleted. Nothing stays on the phone.
+ * sent to the PC, and then deleted. No photo stays on the phone.
  */
 object Photos {
     private fun dir(context: Context) = File(context.cacheDir, "photos")
@@ -42,6 +43,8 @@ object Photos {
         context.getString(R.string.photo_file_prefix) + "-" + SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.ROOT).format(Date()) + ".jpg"
 
     fun newFile(context: Context): File = File(dir(context).apply { mkdirs() }, name(context))
+
+    fun noRoom(context: Context): Boolean = context.cacheDir.usableSpace < 16L * 1024 * 1024
 
     /** At a fresh start of the app: photos left over (the app was ended while one was taken or sent) */
     fun clear(context: Context) {
@@ -75,14 +78,20 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             }
         }
     }
-    val start = rememberUpdatedState<() -> Unit> {
+    val start = rememberUpdatedState<() -> Unit> start@{
+        // without room for the picture the camera app would come back with nothing, and nothing would be said
+        if (Photos.noRoom(context)) {
+            vm.show(Problem.NO_SPACE)
+            return@start
+        }
         val file = Photos.newFile(context)
         path = file.absolutePath
         try {
             take.launch(FileProvider.getUriForFile(context, Photos.authority(context), file))
         } catch (e: Exception) {
-            file.delete()       // no camera app on the phone
+            file.delete()       // no camera app on the phone, or the device does not let it be used
             path = null
+            vm.say(R.string.camera_unavailable)
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -96,7 +105,8 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             workspaceId = ws.id
             workspaceName = ws.name
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start.value()
-            else permission.launch(Manifest.permission.CAMERA)
+            // refused for good (HarmonyOS: after one refusal): the dialog with the settings, not a prompt that never comes
+            else context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true })
         }
     }
 }

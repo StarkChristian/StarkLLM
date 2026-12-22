@@ -6,40 +6,42 @@ import math
 import hashlib 
 import unicodedata 
 from collections import Counter 
-import tempfile
 import threading
 import logging  
 from typing import List ,Dict ,Any ,Tuple ,Optional 
 from html .parser import HTMLParser 
-from app .core import index_deletions
+from app .core import collection_names ,index_deletions
 from app .core .chroma_store import open_chroma 
 from app .core import chroma_clean
+from app .core import chroma_store
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
+from app .services import file_kind
 from app .services .llm_service import llm_service 
-from app .services import vault 
+from app .services import embed_job ,vault 
 from app .services .protected_collection import wrap as protect_collection 
-from app .services .vision_service import vision_service 
+from app .services import readable_text
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
+from app .services import garbled_ocr 
+from app.services import read_progress
 from app .services import untrusted 
 from app .services import named_files 
+from app .services import exact_codes 
 from app .services import search_words
-from app .services import reranker as ml_reranker 
+from app .services import ocr_numbers ,ocr_words
+from app .services import date_words
+from app .services import keyword_search
+from app .services .query_bridge import question_script as query_bridge_script
+from app .services import reranker as ml_reranker ,small_reranker 
 from app .services import pdf_reader
 
 logger =logging .getLogger (__name__ )
 
-try :
-    from app.core import onnx_quiet
-    onnx_quiet.quiet()
-    from flashrank import Ranker ,RerankRequest 
-except ImportError :
-    Ranker ,RerankRequest =None ,None 
-
 WRITE_BATCH =5000 # passages per write
+COPY_BATCH =1000 # passages copied at once when a collection is rebuilt without its deleted passages
 MOVE_BATCH =200 # passages embedded at once when a collection moves to another embedding model
-NEW_MODEL ,OLD_MODEL ="__newmodel","__oldmodel"
+NEW_MODEL ,OLD_MODEL ="__newmodel",collection_names .ASIDE
 
 
 class EmbeddingModelChanged (ValueError ):
@@ -50,13 +52,6 @@ class EmbeddingModelChanged (ValueError ):
         f"The search index was made with another embedding model ({have } numbers per passage, now {got }), so this "
         "document was not added. Nothing else was changed. Choose the earlier embedding model again, or press Re-index "
         "on this document: then all documents here are moved to the new model.")
-
-
-def reranker_dir ()->str :
-    shipped =os .environ .get ("STARKLLM_RERANKER_DIR")
-    if shipped and os .path .isdir (os .path .join (shipped ,"ms-marco-TinyBERT-L-2-v2")):
-        return shipped 
-    return "./data/models"
 
 
 # A period ends a sentence, except after a day number ("3. Januar 2027", "bis zum 3.") or a common abbreviation
@@ -133,23 +128,6 @@ OTHER_STOP_WORDS ={
 "een","het","de","en","of","maar","niet","is","zijn","was","hebben","dat","wie","wat","wanneer","hoe","waarom","waar","mijn","ik","je",
 }
 
-# Asked of the vision model for a scanned page OCR could not read (forms, certificates, handwriting).
-SCANNED_FORM_PROMPT = (
-    "This is a scanned page from a PDF document. "
-    "It may be a filled form, certificate, or template. "
-    "Please extract the content carefully, paying special attention "
-    "to the difference between the original template text (e.g., "
-    "placeholders, labels) and the actual filled-in values. "
-    "Identify and structure key information: "
-    "1. Clearly separate the template structure from the filled content. "
-    "2. Prioritize extracting the filled-in values (e.g., names, dates, "
-    "addresses, company names, signatures). "
-    "3. If fields use different font sizes, handwriting, or colors, "
-    "pay special attention to those areas as they are usually the filled values. "
-    "4. Provide a structured summary focusing on what was actually entered "
-    "into the document, followed by a detailed transcription."
-)
-
 
 def _cosine (a ,b )->Optional [float ]:
     try :
@@ -159,6 +137,9 @@ def _cosine (a ,b )->Optional [float ]:
         return dot /(na *nb )if na and nb else None 
     except (TypeError ,ValueError ):
         return None 
+
+
+MODEL_PASSAGE_CHARS =1500
 
 
 def ocr_languages_used ()->str :
@@ -173,6 +154,11 @@ def _fold(text :str )->str :
     """Lowercase and fold German umlauts / accents so 'Zähler' matches 'Zaehler' and 'Straße' matches 'Strasse'."""
     text =text .lower ().replace ("ä","ae").replace ("ö","oe").replace ("ü","ue").replace ("ß","ss")
     return "".join (c for c in unicodedata .normalize ("NFKD",text )if not unicodedata .combining (c ))
+
+
+# the keyword search compares folded words ("icin" for "için") and needs the Arabic and Persian ones too
+KEYWORD_STOP_WORDS =keyword_search .stop_words (lambda w :_fold (w ),ENGLISH_STOP_WORDS ,GERMAN_STOP_WORDS ,OTHER_STOP_WORDS ,
+search_words .ARABIC_SCRIPT_STOP_WORDS )
 
 
 class HTMLTextExtractor (HTMLParser ):
@@ -224,27 +210,33 @@ class HTMLTextExtractor (HTMLParser ):
         return "\n\n".join (x for x in (text ,note )if x )
 
 
-# passages of a file named in the question that join the candidates when the searches did not bring them
-NAMED_FILE_CHUNKS =10 
+# passages of each file named in the question that join the candidates when the searches did not bring them
+NAMED_FILE_CHUNKS =10
+# a question that names several files gets passages of each of them: this many per file, and room for them in the prompt
+NAMED_FILES_MAX =6
+PASSAGES_PER_NAMED_FILE =2 
+# a passage with a code of the question as a whole: above every other, below a file named in the question
+EXACT_CODE_BOOST =5.0 
+NAMED_FILE_CHARS ,NAMED_FILES_CHARS_MAX =1500 ,6000
+
+
+def _file_of (cand :Dict )->str :
+    """The name of a passage's file as the user knows it (uploads are stored as '<8 hex>_<name>')."""
+    meta =cand .get ("metadata")or {}
+    return meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (meta .get ("source")or meta .get ("file_path")or ""))
 
 
 class RAGService :
+    # held while a collection takes the name of another (a rebuild, a move, protection at rest; core/collection_names.py):
+    # a collection opened by name in that moment would be made anew, empty
+    _names_lock =collection_names .NAMES_LOCK
+
     def __init__ (self ):
         self .chroma_client =open_chroma (settings .CHROMA_PERSIST_DIRECTORY )
         self .embedding_model =settings .DEFAULT_EMBEDDING_MODEL
         self ._index_lock =threading .RLock ()# one write at a time: none may land in a collection that is being exchanged
         self ._moves_checked =None
-        self .ranker =None  
-        if Ranker :
-            try :
-                # the engine image ships the model (Dockerfile); elsewhere it is fetched once into data/models
-                self .ranker =Ranker (
-                model_name ="ms-marco-TinyBERT-L-2-v2",cache_dir =reranker_dir ()
-                )
-            except Exception as e :
-                # The reranker model is downloaded on first use; without network access
-                # the backend must still start (retrieval just skips reranking).
-                logger .warning (f"Reranker unavailable, continuing without reranking: {e }")
+        self .ranker =small_reranker .load ()# None: search works without re-ranking
 
             # ------------------------------------------------------------------
             # Collection helpers
@@ -262,7 +254,16 @@ class RAGService :
         from app .services .household import storage_owner
         user_id =storage_owner (workspace_id ,user_id )
         name =f"user_{user_id }_workspace_{workspace_id }"
-        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+        return self ._open_or_create (name )
+
+    def _open_or_create (self ,name :str ):
+        client =self ._usable (name )
+        with self ._names_lock :
+            found =collection_names .find (client ,name )
+            if found is None :
+                collection_names .put_back (client ,name ,name +OLD_MODEL )
+                found =client .get_or_create_collection (name =name )
+            return protect_collection (found )
 
     def _usable (self ,name :str ):
         """The index client; a collection that is noted for deletion is deleted before its name is used again."""
@@ -270,12 +271,16 @@ class RAGService :
         index_deletions .before_use (settings .CHROMA_PERSIST_DIRECTORY ,name ,client )
         return client
 
+    def delete_collection (self ,name :str ):
+        """Delete a collection and what an exchange that was cut off left of it."""
+        collection_names .delete (self ._index_client (),name )
+
     def get_kb_collection_name (self ,user_id :int )->str :
         return f"user_{user_id }_knowledge_base"
 
     def get_or_create_kb_collection (self ,user_id :int ):
         name =self .get_kb_collection_name (user_id )
-        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+        return self ._open_or_create (name )
 
     def get_document_preview(self, collection, filepath: str) -> str:
         """Fetches the first few chunks of a document to serve as a preview."""
@@ -307,11 +312,12 @@ class RAGService :
     )->Tuple [List [str ],List [Dict ],List [str ]]:
         """Chunks of a file. A protected (encrypted) upload is read from a temporary decrypted copy that is removed
         afterwards; chunk sources and ids still use the real path."""
-        with vault .plain_path (file_path )as readable :
-            return self ._process_file_to_chunks_impl (file_path ,readable )
+        ext =os .path .splitext (file_path )[1 ].lower ()
+        with vault .plain_path (file_path )as readable ,file_kind .readable_as (readable ,ext ,vault .temp_dir ())as (read_path ,real ):
+            return self ._process_file_to_chunks_impl (file_path ,read_path ,real )
 
     def _process_file_to_chunks_impl (
-    self ,file_path :str ,read_path :str 
+    self ,file_path :str ,read_path :str ,file_ext :Optional [str ]=None
     )->Tuple [List [str ],List [Dict ],List [str ]]:
         """
         Parse *file_path* and return (chunks, metadatas, ids).
@@ -323,13 +329,15 @@ class RAGService :
             .docx               — python-docx paragraph extraction
             .epub / .pptx       — e-books by chapter, slides with speaker notes (book_formats.py)
         """
-        file_ext =os .path .splitext (file_path )[1 ].lower ()
+        file_ext =file_ext or os .path .splitext (file_path )[1 ].lower ()# what the file is (file_kind.py)
         prefix =self ._file_id_prefix (file_path )
         basename =os .path .basename (file_path )
 
         chunks :List [str ]=[]
         metadatas :List [Dict ]=[]
         ids :List [str ]=[]
+        unreadable_pages :List [int ]=[]# of a PDF: signs instead of letters (readable_text.py)
+        unread_picture =None # the reason of the first scanned page nobody could read (garbled_ocr.UnreadPicture)
 
         try :
         # ---------------------------------------------------------------- PDF
@@ -337,9 +345,9 @@ class RAGService :
                 logger.info (f"RAG: Starting PDF processing for {file_path }")
                 doc =pdf_reader .open (read_path )
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
-                pdf_chunks_created =0 
+                pdf_chunks_created =0
 
-                for page_num in range (doc .whole_pages ()):
+                for page_num in read_progress.pages (doc .whole_pages ()):# the document list shows the page
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
                     try :
                         page =doc [page_num ]
@@ -349,10 +357,16 @@ class RAGService :
                         page ,text ,hidden_parts =None ,pdf_reader .left_out_note (page_num +1 ),0
                     if hidden_parts and text .strip ():
                         text =text +"\n"+untrusted .hidden_marker (hidden_parts )
+                    # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
+                    if readable_text .unreadable (text ):
+                        logger.warning (f"RAG: the text of page {page_num + 1} cannot be read; trying OCR")
+                        unreadable_pages .append (page_num +1 )
+                        text =""
+                    else :
+                        text =readable_text .cleaned (text )
 
                     if text and text.strip():
-                        page_chunks = self._semantic_chunk_text(text)
-                        for idx, chunk in enumerate(page_chunks):
+                        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
                             if chunk.strip():
                                 chunks.append(chunk.strip())
                                 metadatas.append({
@@ -366,15 +380,16 @@ class RAGService :
                     else:
                         # a scan: OCR, or the vision model when OCR finds no readable text
                         try:
-                            scanned = ocr_service.text_of_scanned_pdf_page(
-                                page, page_num, vision_prompt=SCANNED_FORM_PROMPT
-                            )
+                            scanned = ocr_service.text_of_scanned_pdf_page(page, page_num)
                         except Exception as ocr_err:
                             logger.error(
                                 f"RAG: OCR/Vision fallback failed for page {page_num}: {ocr_err}"
                             )
                             scanned = None
-                        if scanned:
+                            if isinstance (ocr_err ,garbled_ocr .UnreadPicture ):
+                                unreadable_pages .append (page_num +1 )
+                                unread_picture =unread_picture or ocr_err
+                        if scanned and not readable_text .unreadable (scanned .text ):
                             pdf_chunks_created += self._add_picture_text(
                                 chunks, metadatas, ids, scanned, file_path,
                                 f"{prefix}_{basename}_p{page_num}", f"Page {page_num + 1}",
@@ -386,6 +401,14 @@ class RAGService :
                 logger.info(
                     f"RAG: PDF processing complete — {pdf_chunks_created} chunk(s) created"
                 )
+                if unread_picture and not chunks :
+                    raise unread_picture # with the language that would read it (shown with a download button)
+                if unreadable_pages and not chunks :
+                    raise readable_text .UnreadableText ()
+                read_pages ={m .get ("page")for m in metadatas }
+                left_out =",".join (str (p )for p in unreadable_pages if p -1 not in read_pages )
+                for m in metadatas if left_out else []:
+                    m ["unreadable_pages"]=left_out
 
             # ---------------------------------------------------------------- Images
             elif file_ext in PICTURE_EXTENSIONS:
@@ -397,7 +420,7 @@ class RAGService :
                         chunks, metadatas, ids, picture, file_path,
                         f"{prefix}_{basename}" + (f"_p{picture.page}" if several else ""), place,
                         page=picture.page if several else None, vision_type="image_description",
-                        vision_locator=place,
+                        vision_locator=f"{place} (Vision)",
                     )
 
             # ---------------------------------------------------------------- Plain text / Markdown
@@ -418,8 +441,7 @@ class RAGService :
                         })
                         ids.append(f"{prefix}_{basename}_t{idx}")
                     text = ""
-                file_chunks = self._semantic_chunk_text(text) if text else []
-                for idx, chunk in enumerate(file_chunks):
+                for idx, chunk in enumerate(self._semantic_chunk_text(text) if text else []):
                     if chunk.strip():
                         chunks.append(chunk.strip())
                         metadatas.append({
@@ -430,22 +452,8 @@ class RAGService :
                         })
                         ids.append(f"{prefix}_{basename}_c{idx}")
 
-            # ---------------------------------------------------------------- saved e-mail (.eml)
-            elif file_ext == ".eml":
-                # sender, recipients, date, subject and the text; attachments are documents of their own (mail_files.py)
-                from app.services import mail_files
-                with open(read_path, "rb") as f:
-                    text = mail_files.text(mail_files.read(f.read()))
-                for idx, chunk in enumerate(self._semantic_chunk_text(text)):
-                    if chunk.strip():
-                        chunks.append(chunk.strip())
-                        metadatas.append({
-                            "source": file_path,
-                            "type": "mail",
-                            "chunk": idx + 1,
-                            "locator": f"Chunk {idx + 1}"
-                        })
-                        ids.append(f"{prefix}_{basename}_c{idx}")
+            elif file_ext == ".eml":   # a saved e-mail
+                self._add_mail(read_path, file_path, prefix, basename, chunks, metadatas, ids)
 
             # ---------------------------------------------------------------- HTML
             elif file_ext == ".html":
@@ -454,8 +462,7 @@ class RAGService :
                 extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
                 text = extractor.text_with_note()   # the user is told about hidden parts, like for a PDF
-                file_chunks = self._semantic_chunk_text(text)
-                for idx, chunk in enumerate(file_chunks):
+                for idx, chunk in enumerate(self._semantic_chunk_text(text)):
                     if chunk.strip():
                         chunks.append(chunk.strip())
                         metadatas.append({
@@ -650,10 +657,19 @@ class RAGService :
             logger.error (f"RAG: Error processing document {file_path }: {e }")
             raise 
 
+        if chunks and readable_text .unreadable ("\n".join (chunks )):
+            raise readable_text .UnreadableText ()
+        chunks =[readable_text .cleaned (c )for c in chunks ]
         if not chunks :
             # never report "indexed" for a file that produced nothing searchable
             raise ValueError (f"No text content could be extracted from '{basename }'")
         return chunks ,metadatas ,ids 
+
+    def model_parts (self ,text :str )->List [str ]:
+        """What a vision model wrote about a page, as passages: a description stays whole, a transcribed page is cut."""
+        if len (text )<=MODEL_PASSAGE_CHARS :
+            return [text ]
+        return [p .strip ()for p in self ._semantic_chunk_text (text )if p .strip ()]or [text ]
 
     def _add_picture_text (
     self ,chunks ,metadatas ,ids ,picture ,file_path :str ,id_base :str ,place :str ,
@@ -663,28 +679,57 @@ class RAGService :
         base ={"source":file_path }
         if page is not None :
             base ["page"]=page
+        if picture .script :
+            base ["picture_script"]=picture .script
+        # 2.8.1: an account number the reader got wrong (mod 97 or length): recorded with the passages, so the checks
+        # of an answer know it (document_checks.findings, "unreadable_account"). Never stops the import.
+        try :
+            from app .services .document_checks import unreadable_ibans
+            unreadable =unreadable_ibans (picture .text or "")
+        except Exception as e :
+            logger .warning (f"RAG: account numbers of a scan not checked: {e }")
+            unreadable =[]
+        if unreadable :
+            base ["unreadable_accounts"]=" | ".join (unreadable )
         if picture .method =="vision":
-            chunks .append (picture .text )
-            metadatas .append ({**base ,"type":vision_type ,"locator":vision_locator or place ,"chunk":1 })
-            ids .append (f"{id_base }_vision")
-            return 1
+            # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+            parts =self .model_parts (picture .text )
+            for idx ,part in enumerate (parts ):
+                chunks .append (part )
+                metadatas .append ({**base ,"type":vision_type ,"locator":vision_locator or place ,"chunk":idx +1 })
+                ids .append (f"{id_base }_vision"+(f"_{idx }"if len (parts )>1 else ""))
+            return len (parts )
         added =0
         for idx ,chunk in enumerate (self ._semantic_chunk_text (picture .text )):
             if chunk .strip ():
                 chunks .append (chunk .strip ())
                 metadatas .append ({**base ,"type":"ocr","ocr_confidence":picture .confidence ,
                 "ocr_languages":ocr_languages_used (),
-                "locator":f"{place } (OCR)","chunk":idx +1 })
+                "locator":f"{place } (OCR)","chunk":idx +1 ,**ocr_numbers .meta (getattr (picture ,"unsure",None ),chunk )})
                 ids .append (f"{id_base }_ocr_{idx }")
                 added +=1
         return added
+
+    def _add_mail(self, read_path: str, file_path: str, prefix: str, basename: str,
+                  chunks: List[str], metadatas: List[Dict], ids: List[str]) -> None:
+        """A saved e-mail (.eml): sender, recipients, date, subject and the text (an HTML mail without its hidden parts,
+        mail_files._body); its attachments are documents of their own (mail_files.py)."""
+        from app.services import mail_files
+        with open(read_path, "rb") as f:
+            text = mail_files.text(mail_files.read(f.read()))
+        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
+            if chunk.strip():
+                chunks.append(chunk.strip())
+                metadatas.append({"source": file_path, "type": "mail", "chunk": idx + 1, "locator": f"Chunk {idx + 1}"})
+                ids.append(f"{prefix}_{basename}_c{idx}")
 
     def _embed_and_store (self ,collection ,chunks ,metadatas ,ids ,label :str ,rebuild :bool =False ):
         """Embed a list of chunks and put them in place of what the collection has of this document."""
         if not chunks :
             logger.info (f"RAG: No chunks to store for {label }")
             return
-        embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,chunks )
+        # a scan's "0ktober" is embedded as "Oktober"; the passage keeps its text (ocr_words.py)
+        embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (c )for c in chunks ])
         collection =self .replace_passages (
         collection ,{"source":metadatas [0 ]["source"]},chunks ,embeddings ,metadatas ,ids ,rebuild =rebuild )
         logger.info (
@@ -753,25 +798,26 @@ class RAGService :
         name ,metadata =collection .name ,collection .metadata
         logger .warning (f"RAG: '{name }' gets a new vector length; it holds no other document")
         chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-        self .vector_client ().delete_collection (name )
-        return protect_collection (self .vector_client ().create_collection (name =name ,metadata =metadata ))
+        return protect_collection (collection_names .recreate (self .vector_client (),name ,metadata ))
 
     def _move_to_current_model (self ,collection ):
         """All passages of a collection, embedded with the current model into a new collection with the same settings.
         The old one is exchanged only when the new one is complete, and
         deleted after that; a failure before leaves it as it is."""
         client ,name =self .vector_client (),collection .name
+        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):
+            raise RuntimeError (f"What an earlier exchange of '{name }' left is still there; the search index stays as it is.")
         logger .warning (f"RAG: '{name }' is moved to the embedding model '{self .embedding_model }'")
         try :
             client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
         except Exception :
             pass
-        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection .metadata ))
+        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection_names .marked (collection .metadata )))
         try :
             ids =collection .get (include =[])["ids"]
             for i in range (0 ,len (ids ),MOVE_BATCH ):
                 got =collection .get (ids =ids [i :i +MOVE_BATCH ],include =["documents","metadatas"])
-                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,got ["documents"])
+                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (d )for d in got ["documents"]])
                 new .upsert (documents =got ["documents"],embeddings =vectors ,metadatas =got ["metadatas"],ids =got ["ids"])
             kept =set (collection .get (include =[])["ids"])
             gone =[i for i in ids if i not in kept ]# deleted by the user in the meantime
@@ -779,29 +825,23 @@ class RAGService :
                 new .delete (ids =gone )
             if new .count ()!=len (ids )-len (gone ):
                 raise RuntimeError (f"The new search index of '{name }' is incomplete; the old one is still in use.")
+            collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
         except Exception :
             try :
                 client .delete_collection (name +NEW_MODEL )
             except Exception as e :
                 logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
             raise
-        collection .modify (name =name +OLD_MODEL )
-        new .modify (name =name )
-        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-        client .delete_collection (name +OLD_MODEL )
+        collection_names .drop (client ,name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
 
     def _finish_moves (self ,client ):
         """Once per start, before the first use: an exchange of two collections that was cut off. The old collection goes
-        only when the new one is in its place with at least as many passages; otherwise it gets its name back."""
+        when the new one is in its place; otherwise it gets its name back (collection_names.put_back)."""
         store =getattr (client ,"store",None )# the encrypted index: without decrypting every collection
         names =set (store .list_names ()if store else [getattr (c ,"name",c )for c in client .list_collections ()])
         for old in [n for n in names if n .endswith (OLD_MODEL )]:
-            name =old [:-len (OLD_MODEL )]
-            if name not in names :
-                client .get_collection (old ).modify (name =name )
-            elif client .get_collection (name ).count ()>=client .get_collection (old ).count ():
-                client .delete_collection (old )
+            collection_names .put_back (client ,old [:-len (OLD_MODEL )],old )
         for new in [n for n in names if n .endswith (NEW_MODEL )]:
             client .delete_collection (new )
 
@@ -819,6 +859,78 @@ class RAGService :
                     self ._moves_checked =client
         return client
 
+    def compact_collection (self ,name :str ,of :Optional [str ]=None ,wait :Optional [float ]=None )->bool :
+        """Rebuild a collection whose search index is mostly deleted passages (chroma_store measures that while the
+        engine is released): ChromaDB never gives the place of a deleted passage to a new one, so the index files only
+        grow. The passages are copied as they are stored (vectors and sealed text; nothing is embedded again) into a new
+        collection, which takes the place of the old one the way a move to another embedding model does: the old one is
+        deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
+        off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
+        searches go on. of: the id of the collection that is meant; nothing is done when another one has the name by now.
+        wait: the most seconds to wait for another write (None: as long as it takes). Returns whether it was rebuilt."""
+        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name )and name not in collection_names .ALSO_REBUILT :
+            return False
+        # one after the other: the lock of _compact_unless_protecting then only fails while protection changes
+        if not self ._index_lock .acquire (timeout =-1 if wait is None else wait ):
+            return False
+        try :
+            return self ._compact_unless_protecting (name ,of )
+        finally :
+            self ._index_lock .release ()
+
+    def _compact_unless_protecting (self ,name :str ,of :Optional [str ])->bool :
+        # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
+        from app .services import protection_migration
+        if not protection_migration ._RUN_LOCK .acquire (blocking =False ):
+            return False
+        try :
+            migration =(protection .state ()or {}).get ("migration")or {}
+            if protection .vector_mode ()=="secure"or migration .get ("state")=="running"or migration .get ("vector_swaps"):
+                return False
+            done =self ._compact (name ,of )
+        finally :
+            protection_migration ._RUN_LOCK .release ()
+        if done and protection .enabled :
+            # the new index files can hold uncleared memory with readable text (see chroma_store)
+            chroma_store .scrub_soon (settings .CHROMA_PERSIST_DIRECTORY )
+        return done
+
+    def _compact (self ,name :str ,of :Optional [str ]=None )->bool :
+        client =self .chroma_client
+        with self ._index_lock ,chroma_store .WRITE_LOCK :
+            try :
+                old =client .get_collection (name )
+            except Exception :
+                return False
+            if of is not None and str (old .id )!=of :
+                return False
+            if not collection_names .put_back (client ,name ,name +OLD_MODEL ):# of an exchange that was cut off
+                return False
+            try :
+                client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
+            except Exception :
+                pass
+            new =client .create_collection (name =name +NEW_MODEL ,metadata =collection_names .marked (old .metadata ))
+            try :
+                ids =old .get (include =[])["ids"]
+                for i in range (0 ,len (ids ),COPY_BATCH ):
+                    got =old .get (ids =ids [i :i +COPY_BATCH ],include =["embeddings","documents","metadatas"])
+                    if len (got ["ids"]):
+                        new .add (ids =got ["ids"],embeddings =got ["embeddings"],documents =got ["documents"],
+                        metadatas =got ["metadatas"])
+                if new .count ()!=old .count ():
+                    raise RuntimeError (f"The rebuilt search index of '{name }' is incomplete; the old one stays.")
+                collection_names .swap (old ,new ,name ,name +OLD_MODEL )
+            except Exception :
+                try :
+                    client .delete_collection (name +NEW_MODEL )
+                except Exception as e :
+                    logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
+                raise
+            chroma_store .replaced (old ,new )
+            collection_names .drop (client ,name +OLD_MODEL )
+        return True
+
             # ------------------------------------------------------------------
             # Public indexing methods
             # ------------------------------------------------------------------
@@ -831,23 +943,25 @@ class RAGService :
         rebuild: the user asked for a new index; with another embedding model the whole workspace moves to it.
         on_read: called when the file was read, before its passages are embedded.
         """
-        collection =self .get_or_create_collection (workspace_id ,user_id )
-        logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
-        chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
-        if on_read :
-            on_read ()
-        if display_name :
-            for m in metadatas :
-                m ["file_name"]=display_name
-        more ={"rebuild":True }if rebuild else {}
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
+        with embed_job .reading ():# the embedding model stays loaded between the pages, and goes at the end
+            collection =self .get_or_create_collection (workspace_id ,user_id )
+            logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
+            chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+            if on_read :
+                on_read ()
+            if display_name :
+                for m in metadatas :
+                    m ["file_name"]=display_name
+            more ={"rebuild":True }if rebuild else {}
+            self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
 
     def add_kb_document (self ,user_id :int ,file_path :str ):
         """Index a file into the user's personal Knowledge Base collection."""
-        collection =self .get_or_create_kb_collection (user_id )
-        logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
-        chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
+        with embed_job .reading ():
+            collection =self .get_or_create_kb_collection (user_id )
+            logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
+            chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+            self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
 
         # ------------------------------------------------------------------
         # Internal query helpers
@@ -925,7 +1039,7 @@ class RAGService :
                 filename =meta .get ("file_name")or os .path .basename (meta .get ("source")or meta .get ("file_path")or "")
                 prefix =f"[Document: {filename}]\n"if filename else ""
                 passages .append ({"id":str (i ),"text":prefix +r ["content"],"meta":meta })
-            reranked =self .ranker .rerank (RerankRequest (query =query_text ,passages =passages ))
+            reranked =self .ranker .rerank (small_reranker .request (query_text ,passages ))
             # The bundled cross-encoder is English-only; on German text its order is close to noise and used to
             # replace the hybrid (vector + keyword) order completely. Fuse both orders (RRF) instead, and never
             # drop the hybrid's best candidate or the vector search's nearest neighbour.
@@ -1171,6 +1285,33 @@ class RAGService :
                     kept ["_vector_top"]=True
         return [items [cid ]for cid in sorted (scores ,key =lambda x :scores [x ],reverse =True )]
 
+    @staticmethod
+    def _of_each_named (candidates :List [Dict ],ranked :List [Dict ],names :set ,n_results :int )->List [Dict ]:
+        """ranked (all candidates, reranked) with passages of every named file in front, in turn: of each file the best of
+        the search, then the best of the reranker, then the next. Else two passages of one file and three others were the
+        five the answer got, and a file the question named was "not found"."""
+        queues =[]
+        for name in list (dict .fromkeys (_file_of (c )for c in candidates if _file_of (c )in names ))[:NAMED_FILES_MAX ]:
+            own ,best =[c for c in candidates if _file_of (c )==name ],[c for c in ranked if _file_of (c )==name ]
+            order =own [:1 ]+best +own
+            queues .append (list ({id (c ):c for c in order }.values ()))
+        front =[q [i ]for i in range (PASSAGES_PER_NAMED_FILE )for q in queues if i <len (q )]
+        have ={id (c )for c in front }
+        out =front +[c for c in ranked if id (c )not in have ]
+        return out [:max (n_results ,len (front ))]
+
+    @staticmethod
+    def _exact_first (candidates :List [Dict ],ranked :List [Dict ],n_results :int )->List [Dict ]:
+        """ranked (all candidates, reranked) with the passages that hold a code of the question in front, in turn when it has
+        several codes; one place stays for the best of the others. The rerankers read meaning, not numbers."""
+        exact =[c for c in candidates if c .get ("_exact_code")]
+        numbers =sorted ({n for c in exact for n in c ["_codes"]})
+        queues =[[c for c in exact if n in c ["_codes"]]for n in numbers ]
+        front =[q [i ]for i in range (max (map (len ,queues ),default =0 ))for q in queues if i <len (q )]
+        front =list ({id (c ):c for c in front }.values ())[:max (len (numbers ),n_results -1 )]
+        have ={id (c )for c in front }
+        return (front +[c for c in ranked if id (c )not in have ])[:max (n_results ,len (front ))]
+
     def query_merged (
     self ,
     workspace_id :int ,
@@ -1184,7 +1325,7 @@ class RAGService :
     use_hybrid_search :Optional [bool ]=None ,
     use_query_rewriting :Optional [bool ]=None ,
     use_context_compression :Optional [bool ]=None ,
-    max_ws_chars :Optional [int ]=None ,
+    max_ws_chars :Optional [int ]=None ,n_candidates :Optional [int ]=None ,
     translate_model :Optional [str ]=None ,
     status :Optional [dict ]=None ,
     )->Tuple [List [Dict ],List [Dict ]]:
@@ -1196,7 +1337,7 @@ class RAGService :
         """
         use_rewrite =use_query_rewriting if use_query_rewriting is not None else getattr (settings ,"RAG_QUERY_REWRITING",True )
         queries =self .rewrite_query (query_text )if use_rewrite else [query_text ]
-        n_candidates =self ._pool_size (n_results *4 )
+        n_candidates =self ._pool_size (n_candidates or n_results *4 )# retrieval_plan.py: a longer list, not more candidates
         use_hybrid =use_hybrid_search if use_hybrid_search is not None else getattr (settings ,"RAG_HYBRID_SEARCH",True )
 
         status ={}if status is None else status
@@ -1219,7 +1360,9 @@ class RAGService :
         weights =[1.0 ]*len (queries )
         if bridge and bridge not in queries :
             queries .append (bridge )
-            weights =[self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
+            # a translation in the question's own script (Turkish > Spanish): names and numbers of the question still match
+            same =query_bridge_script (query_text )==query_bridge_script (bridge )
+            weights =[1.0 if same else self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
 
         ws_lists =[]
         kb_lists =[]
@@ -1257,8 +1400,24 @@ class RAGService :
 
         # 3. Re-rank workspace and Knowledge Base pools separately to prevent dilution (with a bridge: see
         #    _rerank_or_truncate for which text each reranker reads)
-        ws_results =self ._rerank_or_truncate (ws_candidates ,query_text ,n_results ,bridge )
-        kb_results =self ._rerank_or_truncate (kb_candidates ,query_text ,n_results ,bridge )
+        max_chars =getattr (settings ,"RAG_MAX_CONTEXT_CHARS",8000 )
+        limits =[max_ws_chars or max_chars //2 ,max_chars //2 ]
+        picked =[]
+        for i ,cands in enumerate ((ws_candidates ,kb_candidates )):
+            names =named_files .named (query_text ,{_file_of (c )for c in cands })
+            if len (names )<2 :
+                # with a named file, only a code in that file moves its passage to the front
+                exact =[c for c in cands if c .get ("_exact_code")and (not names or _file_of (c )in names )]
+                if not exact :
+                    picked .append (self ._rerank_or_truncate (cands ,query_text ,n_results ,bridge ))
+                    continue
+                ranked =self ._rerank_or_truncate (cands ,query_text ,len (cands ),bridge )
+                picked .append (self ._exact_first (exact ,ranked ,n_results ))
+                continue
+            ranked =self ._rerank_or_truncate (cands ,query_text ,len (cands ),bridge )
+            picked .append (self ._of_each_named (cands ,ranked ,names ,n_results ))
+            limits [i ]=max (limits [i ],min (NAMED_FILE_CHARS *len (names ),NAMED_FILES_CHARS_MAX ))
+        ws_results ,kb_results =picked
         if bridge :
             for r in ws_results +kb_results :
                 r ["_bridge_query"]=bridge # source_quality.py also compares the translation's words
@@ -1270,9 +1429,8 @@ class RAGService :
             kb_results =self ._compress_context (kb_results )
 
             # 5. Apply context truncation to protect LLM context windows
-        max_chars =getattr (settings ,"RAG_MAX_CONTEXT_CHARS",8000 )
-        ws_results =self ._truncate_context (ws_results ,max_ws_chars or max_chars //2 )
-        kb_results =self ._truncate_context (kb_results ,max_chars //2 )
+        ws_results =self ._truncate_context (ws_results ,limits [0 ])
+        kb_results =self ._truncate_context (kb_results ,limits [1 ])
 
         logger.info (
         f"RAG [retrieval]: hybrid={use_hybrid } | rewrite={use_rewrite } | compression={use_compression } | "
@@ -1565,9 +1723,10 @@ class RAGService :
         return {"$and":[_make_field_filter (k ,v )for k ,v in valid .items ()]}
 
     def _keyword_query (
-    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None 
+    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None ,exact :str =None 
     )->List [Dict [str ,Any ]]:
         """
+        exact: the question as the user wrote it, whose codes are looked for (a translation may have lost them).
         Retrieve all documents from a collection (applying optional filters) and
         rank them by TF-IDF relevance against stop-word filtered query terms.
         """
@@ -1601,14 +1760,11 @@ class RAGService :
         if N ==0 :
             return []
 
-            # Tokenize query, filter stop words
-        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded
-        raw_words =search_words .tokens (_fold (query_text ))
-        query_terms =[w for w in raw_words if len (w )>1 and w not in ENGLISH_STOP_WORDS and w not in GERMAN_STOP_WORDS and w not in OTHER_STOP_WORDS ]
-        if not query_terms :
-        # Safeguard fallback: if all query terms are stop words, retain them
-            query_terms =[w for w in raw_words if len (w )>1 ]
-
+        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded;
+        # keyword_search.py: the folded stop words of all languages, BM25 without the numbers, word endings
+        query_terms =keyword_search .question_words (search_words .tokens (_fold (query_text )),KEYWORD_STOP_WORDS )
+        # "octubre" finds "01/10/2026": the months of the question and of each piece as words (date_words.py)
+        query_terms =query_terms +[w for w in date_words .tokens (query_text )if w not in query_terms ]
         if not query_terms :
         # Fallback to returning sequential elements if no terms can be analyzed
             return [
@@ -1620,13 +1776,10 @@ class RAGService :
             for i in range (min (n_candidates ,N ))
             ]
 
-            # Tokenize document texts — also include filename tokens from metadata
-            # so that queries mentioning a filename (e.g. "book4page") score the
-            # correct file's chunks without polluting stored chunk text.
+        # the words of each piece and of its file name: a question that names "book4page" finds that file's pieces
         doc_words =[]
         for doc_idx ,doc in enumerate (docs ):
-            words =search_words .tokens (_fold (doc ))
-            # Append filename-derived tokens from metadata
+            words =search_words .tokens (_fold (ocr_words .readable (doc )))+date_words .tokens (doc )# "0ktober" of a scan: "oktober"
             meta =metas [doc_idx ]if doc_idx <len (metas )else {}
             for meta_key in ("file_name","source","file_path"):
                 raw_name =meta .get (meta_key ,"")
@@ -1636,50 +1789,31 @@ class RAGService :
                     name_tokens =search_words .tokens (_fold (basename ))
                     if ext :
                         name_tokens .append (ext .replace (".","").lower ())
-                    # Also index the raw filename and full lowercased name
                     name_tokens .append (_fold (filename ))
                     words =words +name_tokens
                     break # one source is enough
             doc_words .append (words )
+        scored =keyword_search .rank (query_terms ,doc_words )
 
-            # Term counts per chunk (one pass over the tokens instead of one list scan per query term)
-        doc_counts =[Counter (words )for words in doc_words ]
-
-            # Document frequency count
-        df ={}
-        for term in query_terms :
-            df [term ]=sum (1 for counts in doc_counts if term in counts )
-
-            # Calculate IDF values
-        idf ={}
-        for term in query_terms :
-            doc_freq =df [term ]
-            idf [term ]=math .log (N /doc_freq )+1.0 if doc_freq >0 else 0.0 
-
-            # Score candidates
-        scored =[]
-        for i ,words in enumerate (doc_words ):
-            if not words :
-                continue 
-
-            score =0.0 
-            counts =doc_counts [i ]
-            for term in query_terms :
-                term_count =counts .get (term ,0 )
-                if term_count >0 :
-                    tf =term_count /len (words )
-                    score +=tf *idf [term ]
-
-            if score >0.0 :
-                scored .append ((score ,i ))
-
-        scored .sort (reverse =True ,key =lambda x :x [0 ])
+        # a code, reference or number of the question as a whole ("ZK-4117", not "zk" and "4117"): these come first
+        wanted =[exact_codes .pattern (c )for c in exact_codes .codes (exact or query_text )]
+        hits :Dict [int ,List [int ]]={}
+        if wanted :
+            for i ,doc in enumerate (docs ):
+                text =exact_codes .plain (doc )
+                found =[n for n ,pat in enumerate (wanted )if pat .search (text )]
+                if found :
+                    hits [i ]=found
+            known ={i for _ ,i in scored }
+            scored +=[(0.0 ,i )for i in hits if i not in known ]
+        scored .sort (reverse =True ,key =lambda x :(x [1 ]in hits ,x [0 ]))
         return [
         {
         "content":docs [idx ],
         "metadata":metas [idx ]if idx <len (metas )else {},
         "id":ids [idx ]if idx <len (ids )else f"gen_{hashlib .md5 (docs [idx ].encode ()).hexdigest ()}",
         "keyword_score":score ,
+        **({"_exact_code":True ,"_codes":hits [idx ]}if idx in hits else {}),
         }
         for score ,idx in scored [:n_candidates ]
         ]
@@ -1736,17 +1870,18 @@ class RAGService :
         k =60 # RRF constant
         status ={}if status is None else status
         vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters ,status )
-        keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters )
+        keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters ,question )
 
         # a file the question names is a candidate even when neither search found it (a name in another script)
         if named_sources and (vector_cands or keyword_cands ):
             have ={c .get ("id")for c in vector_cands +keyword_cands }
             try :
-                got =collection .get (where ={"source":{"$in":list (named_sources )}},include =["documents","metadatas"],limit =NAMED_FILE_CHUNKS )
-                keyword_cands =keyword_cands +[
-                {"content":text ,"metadata":meta or {},"id":cid }
-                for cid ,text ,meta in zip (got .get ("ids")or [],got .get ("documents")or [],got .get ("metadatas")or [])
-                if cid not in have ]
+                for source in list (named_sources )[:NAMED_FILES_MAX ]:# each on its own: a long file must not use up the limit
+                    got =collection .get (where ={"source":source },include =["documents","metadatas"],limit =NAMED_FILE_CHUNKS )
+                    keyword_cands =keyword_cands +[
+                    {"content":text ,"metadata":meta or {},"id":cid }
+                    for cid ,text ,meta in zip (got .get ("ids")or [],got .get ("documents")or [],got .get ("metadatas")or [])
+                    if cid not in have ]
             except ProtectionLocked :
                 raise
             except Exception as e :
@@ -1774,6 +1909,9 @@ class RAGService :
             cid =cand .get ("id")or hashlib .md5 (cand ["content"].encode ()).hexdigest ()
             rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+(1.0 +words_first )/(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
+            if cand .get ("_exact_code"):
+                all_by_id [cid ].update (_exact_code =True ,_codes =cand ["_codes"])
+                rrf_scores [cid ]+=EXACT_CODE_BOOST
 
         # A question in Arabic script, kanji or kana that quotes a reference number ("ZK-4103"): the same letter can
         # be there in several languages, each with the number. The words of the number are in all of them, and the
@@ -1796,10 +1934,7 @@ class RAGService :
                     if asked_language and script_language (text )==asked_language :
                         rrf_scores [cid ]+=1.0
 
-        def cand_name (cand ):
-            meta =cand .get ("metadata")or {}
-            return meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (meta .get ("source")or meta .get ("file_path")or ""))
-        names ={cand_name (c )for c in all_by_id .values ()}
+        names ={_file_of (c )for c in all_by_id .values ()}
         named =named_files .named (query_text ,names )|(named_files .named (question ,names )if question else set ())
 
         # Boost candidates whose filename is explicitly mentioned in the query
@@ -1813,11 +1948,24 @@ class RAGService :
             
             # 2. The question names the file: 'Project card.md', "06-zahnarzt" (named_files.py). Uploads are stored as
             #    '<8 hex>_<name>', so the uploaded name is compared.
-            if cand_name (cand )in named or (named_sources and source in named_sources ):
+            is_named =_file_of (cand )in named or (named_sources and source in named_sources )
+            if is_named :
                 rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+10.0
 
         sorted_cids =sorted (rrf_scores ,key =lambda x :rrf_scores [x ],reverse =True )
-        results =[all_by_id [cid ]for cid in sorted_cids [:n_candidates ]]
+        ranked =[all_by_id [cid ]for cid in sorted_cids ]
+        files =list (dict .fromkeys (_file_of (c )for c in ranked if _file_of (c )in named ))
+        if len (files )>1 :
+            # several named files: the passages of one of them must not fill the whole list
+            share =max (PASSAGES_PER_NAMED_FILE ,n_candidates //min (len (files ),NAMED_FILES_MAX ))
+            taken =Counter ()
+            first ,rest =[],[]
+            for c in ranked :
+                f =_file_of (c )
+                taken [f ]+=f in named
+                (first if f in named and taken [f ]<=share else rest ).append (c )
+            ranked =first +rest
+        results =ranked [:n_candidates ]
 
         logger.info (
         f"RAG [hybrid-query]: vector={len (vector_cands )}, keyword={len (keyword_cands )}, "
@@ -1835,24 +1983,26 @@ class RAGService :
 
         for item in context_list :
             content =item .get ("content","")
-            sentences =re .split (r'(?<=[.?!])\s+',content )
+            sentences =re .split (r'((?<=[.?!\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*|\s*\n\s*)',content )# also U+061F U+06D4, CJK 。！？ (no space), line breaks
             unique =[]
-            for s in sentences :
+            for s ,sep in zip (sentences [0 ::2 ],sentences [1 ::2 ]+[""]):# sep: what followed the sentence
                 s_strip =s .strip ()
                 if not s_strip :
                     continue 
                     # Normalise: lowercase + alphanumeric only for dedup key
                 s_key ="".join (c for c in s_strip .lower ()if c .isalnum ())
-                if s_key not in seen_sentences :
+                # a line without letters or digits (a table rule "|---|---|") is no sentence: never removed (2.8.1)
+                if not s_key or s_key not in seen_sentences :
                     seen_sentences .add (s_key )
-                    unique .append (s_strip )
+                    unique .append (s_strip +("\n"*min (2 ,sep .count ("\n"))or " "[:len (sep )]))# its line break stays
 
             if unique :
-                item_copy =item .copy ()
-                item_copy ["content"]=" ".join (unique )
+                item_copy ={**item ,"_raw_chars":len (content )}# length before compression (retrieval_plan.log_prompt)
+                item_copy ["content"]="".join (unique ).rstrip ()
                 compressed .append (item_copy )
 
         return compressed 
 
 
 rag_service =RAGService ()
+chroma_store .set_compactor (rag_service .compact_collection )

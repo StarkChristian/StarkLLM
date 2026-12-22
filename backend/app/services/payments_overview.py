@@ -40,9 +40,9 @@ named as one bill when their number says so, else as possibly the same.
 import re
 from contextvars import ContextVar
 from datetime import date, timedelta
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, List, Optional
 
-from app.services import bill_identity
+from app.services import bill_identity, injected_names, letter_names
 from app.services import untrusted
 from app.services.locale_rules import (
     CURRENCY as _CURRENCY, FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
@@ -161,52 +161,8 @@ FRAUD_WORDS = {
 }
 
 
-# Words of a question that never name a letter: question words, pronouns, verbs and time words of the six languages.
-# What remains ("Stadtwerke", "insurance", "Finanzamt") names a letter when its sender or file name has it.
-_STOP = set("""
-what which when where have need must should will still much many pay paying payment payments paid bill bills due
-until year years month months week weeks today tomorrow end next upcoming open outstanding owe deadline deadlines
-appointment appointments letter letters there their this that these those does from with about
-muss musst müssen habe haben ich bezahlen zahlen nachzahlen einzahlen zahlung zahlungen frist fristen termin termine
-jahresende ende jahres monat monats woche wochen heute morgen noch bald welche welcher alles insgesamt bitte brief briefe
-qué tengo debo tiene pagar pago pagos antes hasta final año años mes semana hoy mañana cuánto cuándo todo todos plazo
-plazos vencimiento fecha fechas carta cartas factura facturas
-dois doit devrais payer paiement paiements avant jusqu fin année années mois semaine aujourd demain combien quand tout
-tous lettre lettres facture factures échéance échéances date dates limite
-cosa devo deve pagare pagamento pagamenti entro fine anno anni mese settimana oggi domani quanto quando tutto tutti
-scadenza scadenze lettera lettere bolletta bollette
-sonuna kadar ödemem ödemeliyim gerekiyor ödeme ödemeler ödenecek yıl yılın ayın hafta bugün yarın kadar ne zaman tüm
-hepsi mektup mektuplar fatura faturalar son tarih
-must have need does what when nous devons avons quelle quel quels quelles payer régler dobbiamo abbiamo tenemos
-debemos müssen wir haben neyi zamana ayında aralık ayı gereken
-january february march april june july august september october november december
-januar februar märz april juni juli august oktober dezember
-enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre
-janvier février mars avril juin juillet août septembre octobre novembre décembre
-gennaio febbraio aprile maggio giugno luglio agosto settembre ottobre dicembre
-ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık
-""".split())
-
-
-def _words(text: str) -> List[str]:
-    return [w for w in re.findall(r"[^\W\d_]+", (text or "").lower()) if len(w) >= 4]
-
-
-def named_letters(message: str, letters: Iterable[Dict]) -> List[str]:
-    """The file names of the letters the question names by a word of their sender or file name ("Stadtwerke",
-    "Finanzamt", "car insurance"). Question words, verbs and time words of the six languages never count, so
-    "¿Qué tengo que pagar antes de fin de año?" names none."""
-    asked = [w for w in _words(message) if w not in _STOP]
-    if not asked:
-        return []
-    out = []
-    for letter in letters:
-        head = _words(re.sub(r"\.[a-z0-9]{2,5}$", "", letter.get("filename") or "", flags=re.I) + " "
-                      + (letter.get("sender") or ""))
-        if any(any(h == w or (len(w) >= 6 and h.startswith(w[:6])) or (len(h) >= 6 and w.startswith(h[:6]))
-                   for h in head) for w in asked):
-            out.append(letter["filename"])
-    return out
+# the letters a question names by their sender or file name (letter_names.py, ten languages)
+named_letters = letter_names.named_letters
 
 
 def replaced_rows(items: List[Dict]) -> List[Dict]:
@@ -255,7 +211,7 @@ def same_bills(rows: List[Dict]) -> Dict[int, str]:
     out = {}
     for n in {*groups, *possible}:
         same = [m for m in groups if m != n and groups[m] == groups.get(n)]
-        names = ", ".join(sorted({rows[m]["filename"] for m in same or possible.get(n, [])}))
+        names = ", ".join(sorted({injected_names.shown(rows[m]["filename"]) for m in same or possible.get(n, [])}))
         out[n] = f"{'same_bill_as' if same else 'possibly_same_bill_as'}={names}"
     return out
 
@@ -333,6 +289,14 @@ _YEAR_END = re.compile(r"\b(end of (?:the |this )?year|year[- ]end|jahresende|en
                        r"yılın sonu\w*)" + _more("year_end"), re.I)
 # Chinese and Japanese months: "12月", "十二月"
 _CJK_MONTH = re.compile(r"(?<!\d)(1[0-2]|0?[1-9])\s*月|(?<![一二三四五六七八九十])(十[一二]?|[一二三四五六七八九])月")
+# "this week", "next week" (#676: "Welche Fristen stehen diese Woche an?" asked on 16 Dec 2026 listed items 23 to 46 days
+# away and missed the ones due on 16 and 22 Dec): the calendar week from today, or the whole next one; asked_week
+_THIS_WEEK = re.compile(r"\b(this week|the current week|(?:in )?diese[rnm]? woche|laufende[nr]? woche|cette semaine|"
+                        r"esta semana|questa settimana|bu hafta\w*)\b" + _more("this_week"), re.I)
+_NEXT_WEEK = re.compile(r"\b(next week|the coming week|the following week|nächste[nr]? woche|kommende[nr]? woche|"
+                        r"(?:la )?semaine prochaine|(?:la )?próxima semana|la semana que viene|(?:la )?settimana prossima|"
+                        r"(?:la )?prossima settimana|gelecek hafta\w*|önümüzdeki hafta\w*|haftaya)\b" + _more("next_week"), re.I)
+_ARABIC_SCRIPT = re.compile("[\u0600-\u06ff]")
 _CJK_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
 
 
@@ -345,8 +309,8 @@ _YEAR_AFTER = re.compile(rf"\s*[,.]?\s*(?:de |del |di |of |d['’]|yılı |anno 
 _YEAR_BEFORE = re.compile(rf"(?<!\d){_YEAR}(?:\s*年の?\s*|\s+yılı\w*\s+|['’]?\w{{0,4}}\s+)$", re.I)
 # "bis Ende 2027", "by the end of 2027", "fin 2027", "a finales de 2027", "fine del 2027", "2027 sonuna kadar", "2027年底"
 _END_OF_YEAR = re.compile(
-    rf"(?:\b(?:(?:the )?end of|ende|jahresende|year[- ]end|fin(?:ales)?|final|fine)\s+(?:of |de |del |di |d['’]|des )?"
-    rf"(?:the year |year |jahres? |l['’]an(?:née)? |année |an |el año |año |dell['’]anno |anno )?"
+    r"(?:\b(?:(?:the )?end of|ende|jahresende|year[- ]end|fin(?:ales)?|final|fine)\s+(?:of |de |del |di |d['’]|des )?"
+    r"(?:the year |year |jahres? |l['’]an(?:née)? |année |an |el año |año |dell['’]anno |anno )?"
     + (rf"|(?:{_PAYMENTS['end_of']})\s*(?:[{_ARABIC}]{{1,6}}\s+)?" if _PAYMENTS.get("end_of") else "")
     + rf"){_YEAR}|(?<!\d)(?P<y2>20\d\d)(?:['’]?\w{{0,4}}\s+(?:yılı\w*\s+)?son\w*|\s*年\s*[底末])", re.I)
 # "What do I have to pay in 2027?"
@@ -382,9 +346,24 @@ def _whole_year(year: int, today: date, name: str, past: bool = False):
     return (today if year > today.year and name == "year_end" else date(year, 1, 1)), date(year, 12, 31), name
 
 
+def asked_week(text: str, today: date, past: bool = False):
+    """(first day, last day, "week") for "this week" and "next week", or None. "This week" is today and the six days
+    after it, so it holds the rest of the calendar week and a question on a Wednesday still sees the Tuesday after
+    (#676: the items due on 16 and 22 Dec were missed on 16 Dec); about the past, the week's first day to today. "Next
+    week" is the whole calendar week after this one: Monday to Sunday, for a question in Arabic or Persian Saturday to
+    Friday (the week of Iran and of most Arab countries). today is the user's day (the PC's local date)."""
+    this, coming = _THIS_WEEK.search(text), _NEXT_WEEK.search(text)
+    if not (this or coming):
+        return None
+    last = today + timedelta(days=((4 if _ARABIC_SCRIPT.search(text) else 6) - today.weekday()) % 7)  # this week's end
+    if coming:
+        return (today if this else last + timedelta(days=1)), last + timedelta(days=7), "week"
+    return (last - timedelta(days=6), today, "week") if past else (today, today + timedelta(days=6), "week")
+
+
 def asked_period(message: str, today: date):
-    """(first day, last day, name) of the period a question asks about, or None: a month named in one of the languages
-    ("in December", "im Dezember", "a dicembre", "Aralık ayında"), "this month", "next month", "by the end of the year"
+    """(first day, last day, name) of the period a question asks about, or None: "this week", "next week" (asked_week),
+    a month named in one of the languages ("in December", "im Dezember", "a dicembre", "Aralık ayında"), "this month", "next month", "by the end of the year"
     (today to 31 December), "by the end of 2027" or "in 2027". A year named with the month counts ("im Oktober 2026",
     "December 2025", "next year"; A9). Without one, a month before the current one is the one of next year, or the last
     one when the question is about the past ("Was musste ich im Oktober zahlen?")."""
@@ -392,6 +371,9 @@ def asked_period(message: str, today: date):
     text = normalize_digits(message)
     past = bool(_PAST.search(text))
     named_year = None
+    week = asked_week(text, today, past)
+    if week:
+        return week
     if _THIS_MONTH.search(text):
         first = today.replace(day=1)
     elif _NEXT_MONTH.search(text):

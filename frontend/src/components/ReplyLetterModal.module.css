@@ -101,3 +101,20 @@
 .caution p { margin: 0; }
 .checkList { margin: 8px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 2px; }
 .checkLabel { font-weight: 600; }
+
+.languageChoice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.languageChoice select {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px 8px;
+  max-width: 180px;
+}

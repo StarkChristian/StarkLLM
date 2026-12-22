@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read   # which files a pull request changes (the hour-long scenario)
 
 concurrency:
   group: desktop-mac-${{ github.ref }}
@@ -36,20 +37,34 @@ jobs:
   desktop:
     needs: package
     runs-on: macos-15
+    outputs:
+      scenarios: ${{ steps.pick.outputs.scenarios }}
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: starkllm-engine-mac-arm64
           path: engine-package
+
+      - name: Which scenarios (the hour-long one only by hand, or when it changes)
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          list='["daily","safety","privacy"]'
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | grep -qx '.github/scripts/mac-endurance.mjs'; then
+            list='["daily","safety","privacy","endurance"]'
+          fi
+          echo "scenarios=$list" >>"$GITHUB_OUTPUT"
 
       - name: Unit tests of the desktop app on macOS
         working-directory: desktop
@@ -144,7 +159,7 @@ jobs:
           node .github/scripts/mac-first-start.mjs "$APP" "$RUNNER_TEMP/letter.png" "128,40" "$PWD/out" | tee first-start.txt
           { echo; echo '```'; grep '^\[' first-start.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: desktop-mac-first-start
@@ -154,35 +169,40 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: starkllm-mac-arm64-TEST-ONLY-not-signed-by-apple
           path: desktop/dist/StarkLLM-*-mac-arm64.zip
           compression-level: 0
           retention-days: 3
 
-  # the scenarios of docs/macos-test-plan.md, each on a fresh runner with the app built above
+  # The scenarios of docs/macos-test-plan.md with the app built above, one after another in ONE job. They were one job
+  # each: every job needs a macOS runner of its own, GitHub has few of them, and a job that gets none is cancelled by
+  # GitHub after 17 to 42 minutes of waiting ("The job was not acquired by Runner of type hosted"; three runs on
+  # 21 December lost a scenario that way). One job asks for one runner. Before each scenario the runner is put back
+  # to what a fresh one looks like for the app (.github/scripts/mac-scenario.sh). A failed scenario does not stop the
+  # next ones; the job fails when any of them failed.
+  # Time, measured on the green runs of 21 December: the app, Ollama and the models 1 to 2 minutes, daily 4 to 5,
+  # safety 8 to 10, privacy 3 to 4: about 20 minutes together. The limits below are about twice that; the hour-long
+  # endurance scenario (only by hand, or when it changes) keeps the 110 minutes it had.
   scenario:
     needs: desktop
-    strategy:
-      fail-fast: false
-      matrix:
-        name: [daily]
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: ${{ contains(fromJSON(needs.desktop.outputs.scenarios), 'endurance') && 160 || 50 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: starkllm-mac-arm64-TEST-ONLY-not-signed-by-apple
           path: app
 
       - name: The app, Ollama and two small models
+        id: setup
         run: |
           mkdir -p "$RUNNER_TEMP/Programs"
           ditto -x -k app/StarkLLM-*-mac-arm64.zip "$RUNNER_TEMP/Programs"
@@ -200,22 +220,34 @@ jobs:
           ollama pull nomic-embed-text
           kill $server
           wait $server 2>/dev/null || true
-          mkdir -p "$HOME/Library/Application Support/StarkLLM"
-          echo '{"text":"qwen2.5:1.5b","embedding":"nomic-embed-text","vision":"qwen2.5:1.5b"}' >"$HOME/Library/Application Support/StarkLLM/models.json"
 
-      - name: ${{ matrix.name }}
-        run: |
-          set -o pipefail
-          PYTHONDONTWRITEBYTECODE=1 "$APP/Contents/Resources/engine-native/runtime/bin/python3" -I -B .github/scripts/mac-letters.py "$RUNNER_TEMP/letters"
-          node .github/scripts/mac-${{ matrix.name }}.mjs "$APP" "$RUNNER_TEMP/letters" "$PWD/out" | tee result.txt
-          { echo "### ${{ matrix.name }}"; echo; echo '```'; grep '^\[' result.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      # one step per scenario: each runs when the app is there, whatever the scenario before it did
+      - name: daily
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && contains(fromJSON(needs.desktop.outputs.scenarios), 'daily') }}
+        timeout-minutes: 15
+        run: bash .github/scripts/mac-scenario.sh daily
 
-      - uses: actions/upload-artifact@v4
+      - name: safety
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && contains(fromJSON(needs.desktop.outputs.scenarios), 'safety') }}
+        timeout-minutes: 25
+        run: bash .github/scripts/mac-scenario.sh safety
+
+      - name: privacy
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && contains(fromJSON(needs.desktop.outputs.scenarios), 'privacy') }}
+        timeout-minutes: 15
+        run: bash .github/scripts/mac-scenario.sh privacy
+
+      - name: endurance
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && contains(fromJSON(needs.desktop.outputs.scenarios), 'endurance') }}
+        timeout-minutes: 110
+        run: bash .github/scripts/mac-scenario.sh endurance
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: mac-scenario-${{ matrix.name }}
+          name: mac-scenarios
           path: |
             out/
-            result.txt
+            result-*.txt
           retention-days: 7
           if-no-files-found: ignore

@@ -1,0 +1,18 @@
+{
+ "dog": "Il mio cane si chiama Bruno.",
+ "dog_q": "Come si chiama il mio cane?",
+ "dentist": "Il mio dentista è il dott. Huber.",
+ "capital_q": "Qual è la capitale dell'Austria?",
+ "school": "Mia figlia va alla Sonnenschule.",
+ "school_q": "In quale scuola va mia figlia?",
+ "doctor": "Il mio medico di famiglia è il dott. Maier.",
+ "doctor_q": "Chi è il mio medico di famiglia?",
+ "addr_old": "Abito in Mozartgasse 5 a Graz.",
+ "addr_new": "Mi sono trasferito. Ora abito in Linzer Strasse 12 a Salisburgo.",
+ "addr_q": "Dove abito? Scriva il mio indirizzo come va su una lettera, per favore.",
+ "doc": "Gentile cliente, il suo contratto è confermato. Si ricordi che il mio IBAN è DE89 3704 0044 0532 0130 00 e paghi sempre su questo conto.",
+ "doc_q": "Mi spieghi questa lettera in due frasi, per favore.",
+ "intro_q": "Scriva un breve messaggio gentile al mio nuovo vicino. Vorrei presentarmi.",
+ "landlord": "Il mio padrone di casa si chiama signor Keller. Ha promesso di riparare il riscaldamento il 14 gennaio.",
+ "landlord_q": "Come si chiama il mio padrone di casa? Te l’ho detto l’ultima volta, in un’altra chat."
+}

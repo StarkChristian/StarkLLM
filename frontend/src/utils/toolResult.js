@@ -8,6 +8,20 @@ export function toolResultMessage(heading, result) {
   return `${heading}\n\n${body}`;
 }
 
+// the result sent after Cancel (2.8.0 rc1: the chat stayed silent). The backend knows it by "cancelled_by_user"
+// (services/refused_calls.py) and the model answers without the tool.
+export function cancelledResult() {
+  return { status: 'cancelled_by_user', note: 'The user cancelled this tool call. The tool did not run.' };
+}
+
+// A result that says the tool did not do it: the desktop app's own first words (mcp-client.js TOOL_ERROR, tool-args.js,
+// connections-core.js missingArgsText, toolCallJson.js, toolRoute.js), or the line at the end that versions up to 2.8.3
+// wrote. A file that was read and begins with "Error:" is no failure. The same words: services/change_claims.py.
+const FAILED = /^(?:Error: (?:the tool reported an error\.|the app did not run the tool |the tool \S+ did not run |your tool call was not valid JSON)|"[^"\n]{0,64}" is not a tool StarkLLM has)|\n\(the tool reported an error\)$/;
+export function isFailedResult(result) {
+  return typeof result === 'string' && FAILED.test(result.trim());
+}
+
 // the result goes on by itself once: after a run the user confirmed (or a read tool allowed for this session), when
 // the chat can take it and it was not sent already
 export function shouldSendResult({ executed, hasResult, canSend, alreadySent }) {

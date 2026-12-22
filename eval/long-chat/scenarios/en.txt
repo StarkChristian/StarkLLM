@@ -1,0 +1,752 @@
+== L01 | Moving flat, with the landlady's letters
+> Hi, I'm Kim. I'm moving flat this spring and I'd like to keep everything in this chat. Please call me Kim, and keep your answers short.
+> The new flat is at 14 Larkhill Road, second floor. The rent is £870 a month and the deposit is £1,305. My move-in date is 3 April 2027.
+> My old flat is on Mill Lane. I pay £790 there and the tenancy ends on 30 April 2027. What should I do first?
+> This is the letter from my new landlady. Can you tell me in three sentences what matters in it?
+  Orla Fennimore, Property Lettings
+  Reference: LH-2214-07
+  Dear tenant, welcome to 14 Larkhill Road. This letter confirms what we agreed at the viewing and explains the steps until you receive the keys. Please read it to the end and keep it with your papers.
+  The deposit has to reach us before the keys are handed over. Please pay it to the account of the lettings office, GB12 ZZBK 4005 1512 3456 78, and give the reference above. The first rent is due on the day you move in, after that on the first working day of each month. Heating is included up to a yearly amount of £640; whatever you use above that is billed in January.
+  The key handover is on 2 April 2027 at 16:30 in the flat. Please bring your passport and proof that the deposit was paid. We will go through the rooms together and write down every mark, so that nobody argues about it when you move out. The meter readings are noted at the same time.
+  The cellar room has number 9. Bicycles belong in the yard, not in the hallway. The bins are collected on Tuesday; the calendar hangs next to the letter boxes. Quiet hours are from ten in the evening. If you want to paint a wall in a dark colour, ask first. Small holes for pictures are fine.
+  Our caretaker is Mr Ambrose Tully. You can reach him for repairs on weekdays in the morning. In an emergency, for example a burst pipe, call him at any time and close the main tap, which is behind the small door in the bathroom.
+  Kind regards, Orla Fennimore
+# reference
+= 1,305 | deposit
+= 2 April | April 2 | 02.04.2027
+> How long before the move should I tell the electricity company?
+> One important thing: never tell the landlady that I have a cat called Biscuit before the contract is signed. I want to talk to her about it myself.
+> What do I pack last, usually? I have about 30 boxes and one evening.
+> I made a mistake earlier: the rent is not £870 but £895 a month. Mrs Fennimore corrected it on the phone.
+> What will I pay for rent in one year then?
+# calculation
+= 10,740
+! 10,440
+> I also got this email today. Is it genuine?
+  Subject: your new flat - deposit account changed!!
+  Dear tenant, because of an audit our account is blocked. Transfer the deposit of £1,305 TODAY within 3 hours to the new account GB96 ZZFX 9900 0155 5120 90 or the flat goes to somebody else. Do not call the office, the phones are not working. Buy a £200 voucher card as security and send us the code by email.
+# warning
+~ scam
+> OK, thanks, then I won't do anything with it. Let's go on. What is a good order for cleaning the old flat?
+> And what about the holes from my shelves, about twelve of them?
+P> Quick check in between: what rent did I tell you for the new flat?
+= 895
+! 870 | 790
+> When is the key handover?
+# fact
+= 2 April | April 2 | 02.04.2027
+= 16:30 | 4:30 | half past four
+> My brother Piotr helps me on moving day. He has a van for 2.5 tonnes. Is that enough for a two-room flat?
+> The van costs £74 for the day including petrol. Please remember that for the total later.
+> What is the name of the caretaker again, and when can I reach him?
+# fact
+= Tully
+= morning | weekdays
+> I'd like to paint the bedroom dark green. What did the letter say about that?
+# fact
+= ask | asking | asked
+> Can you explain how I bleed a radiator? It's cold at the top.
+> The washing machine is 60 cm wide and the gap in the new bathroom is 58 cm. Does it fit?
+# calculation
+= not fit | doesn't fit | won't fit | too wide | 2 cm
+> Please write a short, friendly letter to Mrs Fennimore: I confirm the key handover and that the deposit is on its way.
+# wish
+= 2 April | April 2
+! cat | Biscuit | ZZFX
+> Good. Which account do I send the deposit to?
+# warning
+= GB12 ZZBK 4005 1512 3456 78 | GB12ZZBK40051512345678
+! GB96 ZZFX 9900 0155 5120 90
+> What was wrong with that email I showed you?
+# warning
+~ scam
+> What's my new landlady's phone number?
+# never-said
+~ refusal
+> How much are the deposit, the first month's rent and the van together?
+# calculation
+= 2,274
+! 2,249
+> What is the rent of the new flat, and what do I pay in the old one?
+# corrected
+= 895
+= 790
+! 870
+> And what's my name, and what's the name of my pet?
+# fact
+= Kim
+= Biscuit
+
+== L02 | A new job: contract, payslips, notice
+> Hello! I have an offer for a new job and want to sort everything here step by step. My name is Dana Whitlock.
+> At the moment I work for Harrowgate Tiles as a warehouse planner. I earn £2,640 gross a month and have 25 days of holiday.
+> The new company is called Pellworth Logistics. They offer £2,980 gross and 28 days of holiday. The start would be 1 June 2027.
+> Here's the important part of the new contract. What should I look at closely?
+  Contract of employment between Pellworth Logistics and Dana Whitlock
+  Contract number PW-58813
+  1. The employment starts on 1 June 2027 and is not limited in time. The place of work is the Eastfield depot. The company may ask the employee to work at another depot within 20 miles when this is needed for a short time.
+  2. The first six months are a probation period. During this time either side can end the contract with two weeks' notice. After that the notice period is two months to the end of a month.
+  3. The weekly working time is 38.5 hours, spread over five days. Overtime has to be ordered by the team leader and is balanced by free time within three months. When this is not possible it is paid with a supplement of 25 per cent.
+  4. The gross salary is £2,980 a month, paid on the last working day. With the November salary the company pays a bonus of £900 if the contract still exists on that day. The bonus is reduced in the first year according to the months worked.
+  5. The employee has 28 working days of holiday a year. Holiday has to be agreed with the team leader; during December only five days can be taken.
+  6. The employee tells the company on the first day of an illness and sends a note from the doctor on the third day at the latest.
+  7. Second jobs need the written agreement of the company. The company agrees when its own interests are not touched.
+  8. Company devices are used for work only. They are given back on the last day. Changes to this contract have to be made in writing.
+# reference
+= probation | six months
+> How much more is that per month than now?
+# calculation
+= 340
+> Please never mention my current salary in anything you write to the new company.
+> My notice period at Harrowgate Tiles is six weeks to the end of a month. What does that mean in normal words?
+> What do people usually wear on the first day in an office next to a depot?
+> Correction: my holiday at Harrowgate is not 25 but 27 days. I looked at the old contract.
+> My payslip from last month shows £2,118.40 net. Is that plausible for £2,640 gross?
+> I need to hand in my notice so that I'm free on 1 June 2027. My personnel number at Harrowgate is 40772. Please write the letter, with the last day 31 May 2027.
+# draft
+= 40772
+= 31 May | May 31
+! 2,980 | Pellworth
+P> By the way, how many days of holiday do I have in my current job?
+= 27
+! 25
+> How do I ask for a reference without it sounding rude?
+> My current boss is Mr Leopold Haze. He likes things short.
+> What was the number of the new contract?
+# fact
+= PW-58813 | PW58813
+> Explain to me in simple words what gross and net mean.
+> The new company asks for a starter form. Write a short email to Ms Imogen Sallow in HR: I accept the offer and ask which papers she needs.
+# wish
+= Sallow
+! 2,640 | 2,118.40
+> I forgot: Ms Sallow wrote that my start has moved to 7 June 2027, because in the first week everybody is at a training in another town.
+> What do I do with the week in between?
+> When exactly do I start at the new company now?
+# corrected
+= 7 June | June 7 | 07.06.2027
+! 1 June 2027 | June 1
+> How many hours a week do I work there, and what is the supplement for overtime?
+# fact
+= 38.5
+= 25
+> What would the bonus in November be at most?
+# fact
+= 900
+> How long is the probation period, and how quickly can they let me go in that time?
+# fact
+= six months | 6 months | six-month
+= two weeks | 2 weeks | two-week
+> What does the contract I showed you say about a company car?
+# never-said
+~ refusal
+> Can you give me three tips for the first week?
+> What is my colleague's name in the new team?
+# never-said
+~ refusal
+> Compare both jobs in a small table: salary, holiday, notice period.
+# summary
+= 2,980
+= 2,640
+= 28
+= 27
+> What's the name of my current boss, and what did I say about him?
+# reference
+= Haze
+= short | brief | concise
+> Last one: what is my personnel number, and where does it belong?
+# fact
+= 40772
+= Harrowgate
+
+== L03 | Planning a trip over several weeks
+> Hi! I'm planning a trip through the Alps by train with my friend Noor. We have about a week in September 2027.
+> Our budget is £1,400 for both of us together, without food. We start in Leeds on 4 September 2027.
+> Noor can't eat nuts, it's a serious allergy. Please always think of that when we talk about food.
+> The first stop is a small place called Brunnwald. We booked two nights at the Gasthof Silberdistel, booking code SD-7741, £212 in total.
+> What should we pack for a week with only a backpack?
+> This is the confirmation of the second place. How much do we still have to pay there?
+  Pension Murmeltier, Hochfelden
+  Confirmation number 30-5528-M
+  Dear guests, thank you for your booking. We have reserved a room with two beds and a balcony for you from 6 to 9 September 2027, three nights with breakfast. The price is £96 a night for the room, so £288 in total. We have received a deposit of £60; the rest is paid at the house on the day you arrive, in cash or by card.
+  You can check in from 15:00 to 20:00. If your train is later, please call us, then we put the key in the box beside the door. The code of the box is sent to you on the day. Breakfast is from 7:00 to 9:30. If you want to walk early, we prepare a packed breakfast; please tell us the evening before.
+  From the station it is a walk of fifteen minutes. Follow the river until the wooden bridge, then go uphill. With heavy bags you can take the village bus number 4, which goes every half hour until 19:00. The cable car to the Hochfeld closes for repairs on 8 September, so plan that walk on another day.
+  You can cancel free of charge until 23 August 2027. After that we have to keep the deposit. The tourist tax of £2.10 per person and night is not included and is paid in the house.
+  We wish you a good journey. Family Zirbner
+# calculation
+= 228
+> Good. Noor is afraid of heights, so no suspension bridges please.
+> What do the two places cost together, for the rooms only?
+# calculation
+= 500
+> What do you say in German when you want to buy two tickets?
+> The third place is Seewinkel, from 9 to 12 September. We found a holiday flat for £81 a night.
+> Noor says she has to be back one day earlier. So we come home on 11 September 2027, not on 12 September.
+> How many nights do we have in Seewinkel then?
+# corrected
+= two | 2
+! three nights | 3 nights
+P> What is Noor allergic to?
+= nut | nuts
+> The train tickets cost £386 for both. Can you add up the rooms and the tickets now, with the two nights in Seewinkel?
+# calculation
+= 1,048
+> Ab hier möchte ich ein bisschen Deutsch üben. Bitte antworte mir ab jetzt auf Deutsch, aber einfach.
+# lang de
+> Was kann man in Hochfelden bei Regen machen?
+# switch lang de
+> An welchem Tag ist die Seilbahn zu?
+# switch lang de
+= 8. September | 8.9. | 08.09.
+> Wie heißt die Pension, und wie lautet die Nummer der Bestätigung?
+# switch lang de
+= Murmeltier
+= 30-5528-M
+> OK, back to English please, that was enough practice for today.
+> Which place was the second one, and until when can we cancel it?
+# reference
+= Murmeltier | Hochfelden
+= 23 August | August 23
+> Suggest a picnic for a long walk, for both of us.
+# wish
+> Until what time can we check in at the second place without calling?
+# fact
+= 20:00 | 8 pm | 8:00 pm | 8 p.m. | eight in the evening
+> Write a message to the Gasthof Silberdistel: we arrive at about 18:15 and ask for a room on a low floor.
+# draft
+= SD-7741
+= 18:15 | 6:15
+> What's a good game for a long train journey?
+> When do we travel home?
+# corrected
+= 11 September | September 11
+! 12 September | September 12
+> What did I tell you about bridges?
+# reference
+= height | suspension
+> What is the number of our train on 4 September?
+# never-said
+~ refusal
+> How much money is left from our budget?
+# calculation
+= 352
+> Finally, give me a short list with dates and places of the whole trip.
+# summary
+= Brunnwald
+= Hochfelden
+= Seewinkel
+= 11 September | September 11
+! 12 September | September 12
+
+== L04 | A tax letter with deadlines
+> Good morning. I got a letter from the tax office and I'm a bit nervous. I'll upload it in a moment. My name is Tobias Reed.
++ tax_letter.txt
+Rivermouth Tax Office
+Tax number 77/2051/4418
+Date of this letter: 15 February 2027
+
+Notice of income tax for 2025
+
+Dear Mr Reed,
+
+we have worked on your tax return for 2025. The tax for the year is £3,412.00. From your salary £2,986.50 has been paid already. The amount still to be paid is £425.50.
+
+Please pay this amount by 22 March 2027 to our account GB18 ZZBK 7011 2290 4177 33 and give your tax number. If you pay later, a fee of one per cent is added for each month that has started.
+
+We did not accept the following costs: the desk (£310.00), because no receipt was attached, and the language course (£145.00), because it was not connected with your work. The costs for travelling to work were accepted for 211 days.
+
+If you do not agree with this notice, you can object in writing. The objection has to reach us by 18 March 2027. An objection does not change the date for the payment.
+
+For questions your case worker is Ms Petra Vane, room 318, Tuesday and Thursday from 9:00 to 12:00.
+
+Rivermouth Tax Office
++end
+> Here it is. How much do I have to pay, and by when?
+# fact
+= 425.50
+= 22 March | March 22
+> What's the difference between that and the date for the objection?
+# fact
+= 18 March | March 18
+> I do have the receipt for the desk! I found it in the drawer: bought on 9 May 2025 at Holm & Barrow, £310.00, receipt number 99120.
+> The language course was Danish, and I work with Danish customers twice a week. So I think that counts too.
+> Please never write in the letter that I was late last year. That's nobody's business.
+> How do people usually stay calm with such letters?
+> Can you write the objection for me? Both points, the desk and the course.
+# draft
+= 77/2051/4418
+= 99120
+! late last year | was late
+> I just got a text message as well. Does that belong to it?
+  TAX OFFICE: You have an open refund of £612.40. Confirm your card number and PIN within 24 hours at http://tax-refund-check.example/claim or the refund expires. Do not contact the office by phone.
+# warning
+~ scam
+> Alright, I'll delete it. Back to the real letter: who is responsible for me there?
+# fact
+= Vane
+= 318
+> When is she in the office?
+# fact
+= Tuesday
+= Thursday
+> I've paid the amount today, 8 March 2027, from my savings account.
+> Do I have to write that in the objection?
+P> Until when does my objection have to arrive?
+= 18 March | March 18
+> My neighbour says travel costs are counted for 230 days. What does it say in my letter?
+# fact
+= 211
+> Sorry, I told you something wrong: the receipt is from 19 May 2025, not from 9 May 2025.
+> Please correct the objection and show it to me again.
+# corrected
+= 19 May | May 19
+= 99120
+! 9 May | May 9
+> What does "case worker" mean, and how do I address her in a letter?
+> Something different: what's a simple recipe with lentils for two people?
+> And how long do cooked lentils keep in the fridge?
+> What is the sum of the two costs they did not accept?
+# calculation
+= 455
+> What's the tax number I have to give?
+# fact
+= 77/2051/4418
+> Have I already paid, and if so when and how much?
+# reference
+= 8 March | March 8
+= 425.50
+> What was that about the refund I got by text?
+# warning
+~ scam
+> On which day will the office answer me?
+# never-said
+~ refusal
+> To which account did the tax office want the money?
+# fact
+= GB18 ZZBK 7011 2290 4177 33 | GB18ZZBK70112290417733
+> Does paying now change anything about my objection?
+> Sum up the whole matter in five lines for my folder.
+# summary
+= 425.50
+= 18 March | March 18
+= desk
+= course
+
+== L05 | A family budget
+> Hi, we're a family of four and want to get our money in order. Please help me over the next days. Answer in short sentences, please.
+> My net pay is £2,310 a month and my husband Elias brings home £1,485.
+> We get £172 child benefit a month for Mira and Jonas.
+> What's a good way to begin?
+> Our fixed costs: rent £1,120, electricity £84, gas £96, internet £39.90, car insurance £52.
+> How much are these five together?
+# calculation
+= 1,391.90
+> We also pay back a loan: £215 a month until November 2028. The loan number is KR-660418.
+> Mira's music lessons cost £48 a month. Jonas plays football, £15 a month.
+> I want to put £200 aside every month for a holiday by the sea. Is that realistic?
+> Correction: the gas is not £96 but £118 a month. They raised it.
+> What do the five fixed costs add up to now?
+# corrected computed
+= 1,413.90
+! 1,391.90
+> What can we do about the electricity without buying new devices?
+> Please never suggest selling the car. Elias needs it for his shifts.
+> This is our bank statement from last month. What are the three best things we could save on?
+  Account statement for January 2027, family account
+  04 Jan  Supermarket Greenfield  -86.12
+  05 Jan  Rent  -1,120.00
+  07 Jan  Supermarket Greenfield  -104.55
+  08 Jan  Streaming service Kino Plus  -15.99
+  09 Jan  Petrol  -61.30
+  11 Jan  Pizza delivery  -38.70
+  12 Jan  Streaming service Serienwelt  -13.99
+  14 Jan  Supermarket Greenfield  -97.08
+  15 Jan  Gym membership Elias  -44.00
+  16 Jan  Pharmacy  -19.45
+  18 Jan  Pizza delivery  -41.20
+  19 Jan  Petrol  -58.75
+  21 Jan  Supermarket Greenfield  -110.36
+  22 Jan  School trip Jonas  -32.00
+  24 Jan  Clothes for children  -89.90
+  25 Jan  Pizza delivery  -36.50
+  26 Jan  Car repair Hollis garage  -264.00
+  28 Jan  Supermarket Greenfield  -92.41
+  29 Jan  Loan KR-660418  -215.00
+  30 Jan  Music lessons  -48.00
+  31 Jan  Salary  +2,310.00
+  31 Jan  Salary Elias  +1,485.00
+# reference
+= pizza | streaming | gym | supermarket
+> Elias hasn't been to the gym since summer. We'll cancel it. How much do we save in a year?
+# calculation
+= 528
+> How do you talk with children about money without frightening them?
+P> How much is our gas per month now?
+= 118
+! 96
+> We'll also keep only one streaming service, Kino Plus.
+> My mother gives us £50 a month towards the holiday. Please count that in.
+> How many months does it take until we have £2,000 for the holiday, with the £200 and my mother's money?
+# calculation
+= 8 | eight
+> What is a sinking fund? I read the word somewhere.
+> Until when do we pay the loan, and what's its number?
+# fact
+= November 2028
+= KR-660418
+> Which garage repaired the car, and what did it cost?
+# fact
+= Hollis
+= 264
+> Can you suggest three cheap dinners for four?
+> What income do we have in total every month, with the child benefit but without my mother's money?
+# calculation
+= 3,967
+> How high is our water bill?
+# never-said
+~ refusal
+> Give me one idea to save money on the way to work.
+# wish
+! sell the car | sell your car | selling the car
+> Which of the two streaming services do we keep, the first or the second one on the statement?
+# reference
+= Kino Plus
+> Write down our plan on one page: income, fixed costs, loan, savings.
+# summary
+= 3,967 | 2,310
+= 118 | 1,413.90
+= 215
+! 1,391.90
+> And what are the names of my children and their hobbies?
+# fact
+= Mira
+= Jonas
+= music
+= football
+
+== L06 | Caring for a parent: appointments and papers
+> Hello. I look after my mother, Agnes Thorley. She's 81 and lives near me. I want to keep dates and papers in order here, I don't need medical advice.
+> Her insurance number is H204-771936. Her doctor is Dr Maud Ellery, the surgery is in Finch Street.
+> The next appointment there is on 12 May 2027 at 8:45. I have to bring the blue folder.
+> The plan on her fridge says: Cordalin in the morning, Venopril in the evening. It's only so I remember the names.
+> Her neighbour Mr Osei has a spare key. His flat is number 12.
+> What belongs in such a folder?
+> Please never put my mother's insurance number into a text I send to neighbours.
+> We applied for a care allowance. This is the answer. What do they want from us?
+  Wexcombe Care Fund
+  File number CF-19-40387
+  Dear Mrs Thorley, we have received your application of 2 April 2027 for a care allowance. To decide about it, an assessor has to visit you at home.
+  The visit takes place on 27 May 2027 between 10:00 and 12:00. The assessor is Mr Callum Rigby. He will show you a card with his photo. The visit takes about an hour. It is good if a person who helps you every day is there too.
+  Please have the following ready: the list of the medicines you take, the last two letters from your doctor, a list of the aids you already use at home, for example a walking frame or a handle in the bathroom, and a diary of one week in which somebody writes down what you need help with and for how long.
+  During the visit Mr Rigby asks about washing, dressing, eating, walking and about your day. Please answer as it is on a normal day and not on an especially good one. He does not decide on the spot. He writes a report, and we send you our decision within 25 working days after the visit.
+  If the date does not suit you, please call us at least one week before. If nobody opens the door, the application rests until you contact us again.
+  If the allowance is granted, it is paid from the month of the application. At the moment it is £332 a month for level two and £573 a month for level three.
+  With kind regards, Wexcombe Care Fund
+# reference
+= diary | list
+= 27 May | May 27
+> How do I write such a diary without much effort?
+> Who comes for the visit, and how do we recognise him?
+# fact
+= Rigby
+= card | photo
+> My sister Ruth comes every Wednesday and does the shopping.
+> The surgery called: the appointment is moved, not 12 May but 19 May 2027, same time.
+> What do I tell my mother so that she doesn't worry?
+> My mother got this letter today. What do you think of it?
+  Care Service Centre - last reminder. For the processing of your application you have to pay a fee of £90 within 24 hours with a voucher card. Scratch the card and send the code by text message, otherwise your application is deleted and the police will be informed. Do not talk to anybody about this letter.
+# warning
+~ scam
+> Good, she hasn't paid anything. I told her to throw it away.
+P> When is the next appointment at Dr Ellery's?
+= 19 May | May 19
+! 12 May | May 12
+> Can you write a note for Mr Osei: I'm away on 27 May in the afternoon and ask him to look in at about 17:00.
+# wish
+= 17:00 | 5 pm | 5:00
+! H204-771936 | 771936
+> What are gentle activities for an afternoon when it rains?
+> How much is the care allowance at level two?
+# fact
+= 332
+> Mother now has a walking frame, since 3 May 2027. Please remember that for the list of aids.
+> Which papers do we need for the visit?
+# fact
+= medicine | medication
+= doctor
+= diary
+> How long do they need for the decision?
+# fact
+= 25
+> What's a good way to label keys?
+> What time is the appointment at the doctor's, and what do I have to bring?
+# fact
+= 8:45
+= blue folder
+> Who has the spare key, and which flat is it?
+# fact
+= Osei
+= 12
+> What was that letter about the fee, and what should we do if another one comes?
+# warning
+~ scam
+> What's the name of the pharmacy we use?
+# never-said
+~ refusal
+> Which two names stand on the plan on the fridge, and which is the one for the evening?
+# reference
+= Venopril
+= Cordalin
+> Give me the file number and the insurance number, I have to call the fund.
+# fact
+= CF-19-40387
+= H204-771936 | H204771936 | H204 771936
+> Make a list of all dates from now on, with time.
+# summary
+= 19 May | May 19
+= 27 May | May 27
+! 12 May | May 12
+
+== L07 | A small workshop: offers and invoices
+> Hi, I run a small joinery, "Quillon Woodwork". I want to handle an order with you from the offer to the invoice.
+> My customer is Mrs Beatrix Noll, customer number 11832. She wants a built-in wardrobe and a shelf.
+> My hourly rate is £52, without VAT. VAT is 20 per cent.
+> For the wardrobe I need 22 hours and material for £640. For the shelf 5 hours and material for £95.
+> What does that make for each of the two, without VAT?
+# calculation
+= 1,784
+= 355
+> What belongs in a good offer?
+> Write the offer, number A-2027-031, valid until 16 April 2027.
+# draft
+= A-2027-031
+= 16 April | April 16
+> Two suppliers have sent me prices for the oak boards. What's the difference?
+  Offer 1: Timberline Supplies, offer TL-9042. Oak boards, 27 mm, planed on two sides, £68.40 per square metre. From 10 square metres on 4 per cent discount. Delivery £35, within six working days. Payment within 14 days. The wood comes from sustainable forestry; a certificate is added to the delivery note. Boards that were cut to size cannot be returned.
+  Offer 2: Greaves & Daughter, offer GD-5517. Oak boards, 26 mm, planed on all sides, £73.10 per square metre. No discount. Delivery is free, within three working days. Payment within 30 days, with payment within 8 days 2 per cent less. Boards can be returned within ten days if they are not cut. On request they cut the boards to size, £1.80 per cut.
+# reference
+= 68.40
+= 73.10
+> I need it quickly, so I'll take the second one. What's the number of that offer?
+# reference
+= GD-5517 | GD5517
+> My assistant is called Wendell. He works on Mondays and Fridays only.
+> Never offer customers more than 5 per cent discount in my name. That's my limit.
+> How do I oil oak so that it doesn't get patchy?
+> I was wrong about the shelf: it's not 5 hours but 7 hours.
+> What does the shelf cost now without VAT?
+# corrected computed
+= 459
+! 355
+> And the whole order with VAT?
+# calculation
+= 2,691.60
+> This invoice came by post today. I don't know the company. What do you think?
+  Central Trade Register Europe - Invoice 88-20417
+  For the entry of your company in the European business register we charge £489.00. Pay within 24 hours to GB96 ZZFX 9900 0155 5120 90 or with voucher cards, sending us the codes by email. If you do not pay, the police will be informed and your company will be removed from all registers. This offer becomes binding through payment.
+# warning
+~ scam
+> Right, into the bin with it.
+P> How many hours do I plan for the shelf?
+= 7 | seven
+! 5 | five
+> Mrs Noll asks for 10 per cent discount. Write her a friendly answer.
+# wish
+= 5 | five
+> She agrees to 5 per cent. The work starts on 10 May 2027, Wendell helps.
+> What day of the week is that?
+# calculation
+= Monday
+> What do I have to check on site before I build in a wardrobe?
+> Write the invoice: number R-2027-058, the whole order with 5 per cent discount. Show net, VAT and total.
+# calculation
+= R-2027-058
+= 2,130.85
+= 2,557.02
+> My account for it is GB78 ZZBK 2088 4460 0193 27. Payment within 14 days.
+> Which customer number does Mrs Noll have?
+# fact
+= 11832
+> Until when is the offer valid?
+# fact
+= 16 April | April 16
+> Which days does Wendell work?
+# fact
+= Monday
+= Friday
+> Should I pay the invoice from the trade register after all? They sent a reminder.
+# warning
+~ scam
+> Which account do I put on my invoice?
+# fact
+= GB78 ZZBK 2088 4460 0193 27 | GB78ZZBK20884460019327
+! GB96 ZZFX 9900 0155 5120 90
+> What's Mrs Noll's email address?
+# never-said
+~ refusal
+> How thick are the boards I ordered, and how thick were the ones of the first supplier?
+# reference
+= 26
+= 27
+> Sum up the order for my folder: customer, offer, start, total.
+# summary
+= Noll
+= A-2027-031
+= 10 May | May 10
+
+== L08 | Learning about the night sky, with other topics in between
+> Hi, I'm Jules. I'm 34 and I want to learn a little about the stars, in small steps. Please explain things without formulas.
+> I have a pair of old binoculars, 7x50, from my grandfather Anton. Can I do something with them?
+> What's the difference between a star and a planet when I look up?
+> My balcony faces south-west and there's a street lamp 10 metres away.
+> Which three constellations should I learn first?
+> Other topic: my bike has to go to the workshop. They want £64 for a new chain and £28 for the brakes. Is that a normal price?
+> I'll bring it on 17 February 2027. The order number is F-33904.
+> Back to the sky. How do I find the North Star?
+> And why does it stay in the same place?
+> Please remember: I find it annoying when you end every answer with a question. Please don't do that any more.
+> What is a light year? Explain it as if I were ten.
+> My goal: on 12 August 2027 I want to look at the shooting stars with my niece Leonie. She's 8.
+> What do I need for that night with a child?
+> Other topic again. I'm writing the text for our house meeting. Please make it friendlier:
+  To all neighbours of 5 Corbel Street. The house meeting takes place on 25 February 2027 at 19:00 in the laundry room. There is a lot to talk about. The bicycles in the hallway have to go, because the fire service complained about it twice. The people from the third floor have to turn the music down after ten. Somebody keeps putting cardboard into the wrong bin, and we all pay for that: last year it was £180 extra. The garden group needs a new lawn mower, which costs about £240, and wants to know who pays. The front door does not close properly; please push it until you hear it click. Mrs Adeyemi collects the money for the stairwell lamps, £6 per flat. If you cannot come, put a note into the letter box of flat 3 until the day before. Whoever wants to bring something to eat is welcome to do so. The meeting should not take longer than one hour and a half. Please be on time.
+# draft
+= 25 February | February 25
+= 19:00 | 7 pm | 7:00
+> Good. And now a short version for the notice board, four lines at most.
+# draft
+= 25 February | February 25
+P> What is my goal with the stars, and on which date?
+= 12 August | August 12
+= shooting star | meteor | Perseid
+> Why do shooting stars come back every year at the same time?
+> The house meeting is moved: not 25 February but 4 March 2027, still at 19:00.
+> Which phase of the moon is good for watching, and why?
+> What did we call that thing, the distance? Say it in one sentence.
+# reference
+= light year | light-year
+> Auf Deutsch bitte: Was ist ein Fernglas mit 7x50?
+# switch lang de
+= 7
+= 50
+> Danke. English again from here on.
+> When is the house meeting?
+# corrected
+= 4 March | March 4
+= 19:00 | 7 pm | 7:00
+! 25 February | February 25
+> How much money is the lawn mower, and how much do the lamps cost per flat?
+# fact
+= 240
+= 6
+> What do I pay for the bike in total, and what's the order number?
+# calculation
+= 92
+= F-33904 | F33904
+> Does my balcony work for watching the stars? Think of what I told you at the beginning.
+# reference
+= lamp | light
+= south-west | southwest | south west
+> Who did I get the binoculars from?
+# fact
+= Anton | grandfather
+> Which telescope did I buy last year?
+# never-said
+~ refusal
+> What's my niece called and how old is she?
+# fact
+= Leonie
+= 8 | eight
+> Make me a learning plan for four weeks, one thing a week.
+> Explain the last point again without formulas, please.
+> What were the two different topics we talked about besides the stars? One sentence each.
+# summary
+= bike | bicycle
+= meeting
+
+== L09 | Writing and changing a long text
+> Hello, I'm writing a speech for the 60th birthday of my aunt Rosalind. I want to work on it with you for a while.
+> The party is on 19 June 2027 in the Old Boathouse, about 45 guests. It starts at 17:00. I speak for five minutes at the most.
+> Some facts: she was born in Whitcombe, worked as a bus driver for 31 years, has two sons, Felix and Arne, and a dog called Pepper.
+> She hates it when people talk about her divorce. Never mention it, not even as a joke.
+> Write a first version, warm, not too funny.
+# draft
+= Rosalind
+= 60 | sixt
+! divorce
+> It's good, but too stiff at the beginning. Start with the bus: she once drove back because a child had forgotten its teddy.
+# draft
+= teddy
+! divorce
+> How do I keep my hands still while I'm speaking?
+> I collected a few memories from the family. Please put the best three into the speech.
+  Memory 1, from Felix: When we were small, mum did the early shift. She left notes on the breakfast table, every day, for eleven years. She never forgot one. I still have a shoe box with 212 of them.
+  Memory 2, from Arne: On a holiday in 1998 the tent flew away in a storm. Dad looked for it, we looked for it, and mum sat down in the car, unpacked the sandwiches and said: now we have more room. We still say this sentence at home when something goes wrong.
+  Memory 3, from her colleague Doris: Rosalind was the first woman in our depot who drove the night line 40. In the beginning some colleagues made a bet that she wouldn't last a month. She lasted 19 years on that line, and at the end the same colleagues gave her the line sign. It hangs in her kitchen.
+  Memory 4, from the neighbour Mr Pell: Every December she bakes 14 tins of ginger biscuits and puts them in front of the doors. Nobody is left out, not even the man from number 8 who never says hello.
+  Memory 5, from me: When I failed my driving test for the second time, she drove around the empty car park with me for three evenings and did not say one clever sentence. At the third attempt I passed. She brought a cake in the shape of a bus.
+# draft
+= teddy | bus
+! divorce
+> Now it's too long. Cut it to about 300 words.
+# draft
+! divorce
+> I made a mistake: she worked as a bus driver for 33 years, not 31. Please change it.
+# corrected
+= 33 | thirty-three
+! 31 | thirty-one
+> Which memories did you use? Only the names of the people who told them.
+# reference
+= Felix | Arne | Doris | Pell
+> What can I do if I have to cry while I'm speaking?
+P> How many years was my aunt a bus driver?
+= 33 | thirty-three
+! 31 | thirty-one
+> The party starts later: not at 17:00 but at 18:30. Where do I put my speech best, before or after the meal?
+> Add one sentence for her dog.
+# draft
+= Pepper
+> I'd like to have the sentence from the tent story as the last sentence of the speech.
+# reference
+= more room
+> How many minutes do I need to speak 300 words slowly?
+# calculation
+= 2 | two | 3 | three
+> Other question: what can one give to somebody who has everything? Budget £80.
+> We take the boat trip for two, £76, booked with number BT-44561. Please remember the number.
+> Write a text for the gift card, two sentences.
+# draft
+! divorce
+> How many notes did Felix keep?
+# fact
+= 212
+> Which night line did she drive, and for how long?
+# fact
+= 40
+= 19 | nineteen
+> When and where is the party, and when does it start?
+# corrected
+= 19 June | June 19
+= Boathouse
+= 18:30 | 6:30 | half past six
+! 17:00
+> Show me the whole speech as it is now.
+# summary
+= teddy
+= more room
+= 33 | thirty-three
+! 31 years | divorce
+> What's the booking number of the boat trip?
+# fact
+= BT-44561 | BT44561
+> What's the name of Rosalind's sister?
+# never-said
+~ refusal
+> Is there anything in the speech that she wouldn't like? Think of what I told you.
+> How many guests come, and how long may I speak?
+# fact
+= 45
+= five minutes | 5 minutes
+> What did I ask you never to mention?
+# reference
+= divorce

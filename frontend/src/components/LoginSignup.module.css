@@ -60,14 +60,14 @@
   width: 104px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 20px var(--accent-glow));
+  filter: drop-shadow(0 0 20px var(--brand-glow));
 }
 
 .brandName {
   font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #f0e8ff, var(--accent-bright));
+  background: linear-gradient(90deg, var(--text-primary), var(--accent-bright));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

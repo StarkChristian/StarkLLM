@@ -27,14 +27,18 @@ from typing import Callable, Optional
 from sqlalchemy import text
 
 from app.core import crypto
+from app.core.chroma_pause import paused
 from app.core.chroma_store import wipe_index_leftovers
+from app.core.index_space import StoreBusy
+from app.core.collection_names import NAMES_LOCK, exchanging
 from app.core.config import settings
-from app.core.protection import ProtectedText, ProtectionLocked, ProtectionState, protection as default_protection
+from app.core.protection import ProtectedText, ProtectionState, protection as default_protection
 from app.services import vault
 
 logger = logging.getLogger(__name__)
 BATCH = 200
 _RUN_LOCK = threading.Lock()
+RUN_WAIT = 10.0          # seconds: a search index that is being rebuilt (rag_service.compact_collection) holds the lock too
 
 
 class MigrationError(Exception):
@@ -50,6 +54,7 @@ class Targets:
     chroma_client: object
     state: ProtectionState = None
     secure_factory: Optional[Callable[[], object]] = None   # the encrypted index (opened only when needed)
+    index_lock: object = None                     # the engine's write lock of the index (rag_service._index_lock)
 
     def __post_init__(self):
         self.state = self.state or default_protection
@@ -65,7 +70,7 @@ def default_targets() -> Targets:
     from app.db.session import Base, engine
     from app.services.rag_service import rag_service
     return Targets(engine=engine, base=Base, upload_dir=os.path.abspath(settings.UPLOAD_DIR),
-                   chroma_client=rag_service.chroma_client)
+                   chroma_client=rag_service.chroma_client, index_lock=rag_service._index_lock)
 
 
 def protected_columns(base):
@@ -145,7 +150,7 @@ def _busy_documents(targets: Targets) -> int:
     try:
         with targets.engine.connect() as conn:
             return conn.execute(text("SELECT COUNT(*) FROM documents WHERE status IN "
-                                     "('uploading','extracting','chunking','embedding')")).scalar() or 0
+                                     "('uploading','extracting','chunking','embedding') AND trashed_at IS NULL")).scalar() or 0
     except Exception:
         return 0
 
@@ -231,16 +236,19 @@ def _migrate_vectors_enable(targets: Targets, counts: dict):
             continue
         new = client.create_collection(name + TMP_SUFFIX, metadata=old.metadata)
         copied = _copy_protected(targets, old, new, counts, set())
-        copied |= _copy_protected(targets, old, new, counts, copied)    # rows added while copying
-        if new.count() < old.count():
-            client.delete_collection(name + TMP_SUFFIX)
-            raise MigrationError(f"The copy of '{name}' is incomplete.")
-        # the copy is complete. Noted with the original's id before it goes: if the power fails before the copy has its
-        # name and the app makes a new, empty collection there, the next run can tell it from the original.
-        _note_swap(targets.state, name, str(old.id))
-        client.delete_collection(name)
-        new.modify(name=name)
-        _note_swap(targets.state, name, None)
+        # from here on no write lands in the original (the index lock) and no one opens its name, which would make a
+        # new, empty collection there between the delete and the rename (collection_names.py)
+        with exchanging(targets.index_lock):
+            copied |= _copy_protected(targets, old, new, counts, copied)    # rows added while copying
+            if new.count() < old.count():
+                client.delete_collection(name + TMP_SUFFIX)
+                raise MigrationError(f"The copy of '{name}' is incomplete.")
+            # the copy is complete. Noted with the original's id before it goes: if the power fails before the copy has
+            # its name and the app makes a new, empty collection there, the next run can tell it from the original.
+            _note_swap(targets.state, name, str(old.id))
+            client.delete_collection(name)
+            new.modify(name=name)
+            _note_swap(targets.state, name, None)
 
 
 def _note_swap(state: ProtectionState, name: str, original_id: Optional[str]):
@@ -256,19 +264,25 @@ def _note_swap(state: ProtectionState, name: str, original_id: Optional[str]):
 
 def _rename_orphaned_copies(client) -> int:
     """Copies whose original is gone already (the power failed between deleting the original and renaming the copy)."""
-    names = [getattr(c, "name", c) for c in client.list_collections()]
-    done = 0
-    for name in [n for n in names if n.endswith(TMP_SUFFIX)]:
-        base = name[:-len(TMP_SUFFIX)]
-        if base not in names:
-            client.get_collection(name).modify(name=base)
-            done += 1
-    return done
+    with NAMES_LOCK:
+        names = [getattr(c, "name", c) for c in client.list_collections()]
+        done = 0
+        for name in [n for n in names if n.endswith(TMP_SUFFIX)]:
+            base = name[:-len(TMP_SUFFIX)]
+            if base not in names:
+                client.get_collection(name).modify(name=base)
+                done += 1
+        return done
 
 
-def _resolve_leftover_copies(targets: Targets):
+def _resolve_leftover_copies(targets: Targets, to_protected: bool = True):
     """What an interrupted run left. A copy is deleted only when the original is known to be there; otherwise both are
-    put together, so no passage is lost."""
+    put together, so no passage is lost. to_protected: how what is moved into the copy is stored (False: the rollback)."""
+    with exchanging(targets.index_lock):
+        _resolve_leftovers(targets, to_protected)
+
+
+def _resolve_leftovers(targets: Targets, to_protected: bool):
     client = targets.chroma_client
     _rename_orphaned_copies(client)
     swaps = (targets.state.state().get("migration") or {}).get("vector_swaps") or {}
@@ -288,7 +302,7 @@ def _resolve_leftover_copies(targets: Targets):
             ids = there.get(include=[])["ids"]
             for start in range(0, len(ids), BATCH):
                 got = there.get(ids=ids[start:start + BATCH], include=["documents", "metadatas", "embeddings"])
-                b_ids, b_docs, b_meta, b_emb = _convert_batch(targets, got, True, True)
+                b_ids, b_docs, b_meta, b_emb = _convert_batch(targets, got, to_protected, True)
                 if b_ids:
                     copy.upsert(ids=b_ids, documents=b_docs, metadatas=b_meta, embeddings=b_emb)
             if copy.count() < there.count():
@@ -368,8 +382,13 @@ def _scrub(targets: Targets) -> dict:
         result["database"] = _vacuum(url.database)
     chroma_path = getattr(getattr(targets.chroma_client, "get_settings", lambda: None)(), "persist_directory", None)
     if chroma_path:
-        cleaned = _vacuum(os.path.join(chroma_path, "chroma.sqlite3"))
-        result["vectors"] = wipe_index_leftovers(chroma_path) and cleaned
+        try:
+            with paused(chroma_path, reads=True):   # a document or a memory may arrive at this moment
+                cleaned = _vacuum(os.path.join(chroma_path, "chroma.sqlite3"))
+                result["vectors"] = wipe_index_leftovers(chroma_path) and cleaned
+        except StoreBusy:
+            logger.warning("The search index was not cleaned after the migration: it stayed in use")
+            result["vectors"] = False
     return result
 
 
@@ -404,12 +423,20 @@ def damaged_copy_path(state: ProtectionState) -> str:
     return os.path.join(state.directory, "damaged-database.db.enc")
 
 
+def busy() -> bool:
+    """Whether another run is under way. The rebuild of a search index is short and is waited for."""
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
+        return True
+    _RUN_LOCK.release()
+    return False
+
+
 def run(targets: Targets, direction: str, *, rollback_on_error: bool = True,
         on_done: Optional[Callable[[dict], None]] = None) -> dict:
     """Run the migration. Returns the report; raises MigrationError if it could not even start."""
     if direction not in ("enable", "disable"):
         raise ValueError("direction must be 'enable' or 'disable'")
-    if not _RUN_LOCK.acquire(blocking=False):
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
         raise MigrationError("A migration is already running.")
     state = targets.state
     to_protected = direction == "enable"
@@ -463,7 +490,9 @@ def run_reverse_after_failure(targets: Targets):
     """Undo a half-done 'enable': convert everything back to plain and switch protection off."""
     counts = {"database": 0, "files": 0, "vectors": 0}
     targets.state.mark_enabled(False)
-    _rename_orphaned_copies(targets.chroma_client)
+    # a copy without its name: given its name, or put together with what was made under that name meanwhile (renaming
+    # it only when the name was free left the passages of a workspace in a copy no search looks at)
+    _resolve_leftover_copies(targets, to_protected=False)
     try:
         _migrate_database(targets, False, counts)
     except Exception as e:
@@ -584,7 +613,7 @@ def _vectors_to_chroma(targets: Targets, counts: dict):
 
 def run_vectors(targets: Targets, to_secure: bool) -> dict:
     """Move the search index to the encrypted index (or back). Raises MigrationError; leaves a working state."""
-    if not _RUN_LOCK.acquire(blocking=False):
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
         raise MigrationError("A migration is already running.")
     state = targets.state
     counts = {"database": 0, "files": 0, "vectors": 0}

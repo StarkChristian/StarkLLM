@@ -136,6 +136,9 @@ sealed interface DirectWay {
 
     /** IPv6: the phone and the PC connect to each other at the same moment (TCP simultaneous open) */
     data class Ipv6(val local: InetAddress) : DirectWay
+
+    /** IPv4 through NAT: both send UDP probes at the same moment, then a reliable stream over that path (Udp.kt) */
+    data class Udp4(val stun: InetSocketAddress?) : DirectWay
 }
 
 /** The PC said no to a direct connection (or could not be asked): no further tries for this connection */
@@ -143,9 +146,15 @@ class DirectRefusedException(message: String) : IOException(message)
 
 /**
  * One direct way. [signal] asks the PC (through the relay) to connect to this phone's address and port, and returns the
- * PC's address and port; it is used for the IPv6 way, once per connection.
+ * PC's address and port; it is used for the IPv6 way, once per connection. [udpSignal] tells the PC (through the relay)
+ * a session id, the key id and this phone's candidates, and returns the PC's candidates; the UDP way, once per connection.
  */
-class DirectPlan(val way: DirectWay, key: DirectKey, val signal: (InetAddress, Int) -> InetSocketAddress) {
+class DirectPlan(
+    val way: DirectWay,
+    key: DirectKey,
+    val udpSignal: (ByteArray, ByteArray, List<InetSocketAddress>) -> List<InetSocketAddress> = { _, _, _ -> throw DirectRefusedException("no UDP way") },
+    val signal: (InetAddress, Int) -> InetSocketAddress,
+) {
     @Volatile var key: DirectKey = key
 }
 
@@ -176,6 +185,7 @@ class DirectSocket(private val plan: DirectPlan) : Socket() {
         val s = when (val way = plan.way) {
             is DirectWay.Mapped -> Socket().also { it.connect(way.address, minOf(budget, 2_500)) }
             is DirectWay.Ipv6 -> punch(way.local, budget)
+            is DirectWay.Udp4 -> udp(way, key, budget)
         }
         try {
             s.tcpNoDelay = true
@@ -224,6 +234,24 @@ class DirectSocket(private val plan: DirectPlan) : Socket() {
             }
         }
         throw last ?: SocketTimeoutException("No direct connection in time")
+    }
+
+    // IPv4 through NAT: this phone's public address from a public STUN server, the session through the relay, then probes
+    private fun udp(way: DirectWay.Udp4, key: DirectKey, budget: Int): Socket {
+        val deadline = System.currentTimeMillis() + budget
+        val ep = UdpEndpoint()
+        try {
+            val mine = ep.candidates(way.stun)
+            if (mine.isEmpty()) throw DirectRefusedException("No public address for the UDP way")
+            val session = ByteArray(8).also { SecureRandom().nextBytes(it) }
+            val theirs = plan.udpSignal(session, key.id, mine)
+            val left = (deadline - System.currentTimeMillis() - 300).coerceIn(500, 6_000)
+            val stream = ep.connect(session, key.secret, theirs, left) ?: throw SocketTimeoutException("No direct UDP path in time")
+            return UdpStreamSocket(stream, ep, InetSocketAddress(theirs.first().address, theirs.first().port))
+        } catch (e: Exception) {
+            ep.close()
+            throw e as? IOException ?: IOException(e.message)
+        }
     }
 
     private fun connected(): Socket = inner ?: throw IOException("not connected")

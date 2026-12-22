@@ -1,0 +1,1 @@
+letters,documents,mail,deadlines,scam,scanner,assistant,private,local,AI,PC,reminders,widget

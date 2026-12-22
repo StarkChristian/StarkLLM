@@ -147,7 +147,7 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  color: #22c55e;
+  color: var(--success);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -248,3 +248,6 @@
 
 .statusBadge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; background: rgba(127,127,127,0.12); }
 .spinningBtn { opacity: 0.8; cursor: progress; }
+
+/* Light themes (Daylight, Doodle, Flowers): the status rows were darkened with black, which made them grey under the green "ready" badges (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-scheme="light"]) .statusItem { background: var(--bg-tertiary); }

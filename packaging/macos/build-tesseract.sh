@@ -16,11 +16,22 @@ LEPTONICA_URL=https://github.com/DanBloomberg/leptonica/releases/download/1.87.0
 LEPTONICA_SHA256=c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7
 TESSERACT_URL=https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.5.tar.gz
 TESSERACT_SHA256=b02cf6f37cfc95be5bf7e4b2d39e51997b1ac41f7beb4e2bd16777bb67561c79
-# tessdata_fast, the same commit as the German model of the Windows package (native-engine-package.yml)
+# tessdata_fast (Apache-2.0), the same commit and files as the Windows package (native-engine-package.yml): orientation
+# and the reading files of the ten languages of the app (backend/app/services/ocr_languages.py BUNDLED)
 TESSDATA=https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
-DEU_SHA256=19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d
-ENG_SHA256=7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
-OSD_SHA256=9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff
+TESSDATA_FILES=(  # name sha256 (size in bytes)
+  "osd 9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"      # 10562727
+  "eng 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"      # 4113088
+  "deu 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d"      # 1525436
+  "fra ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca"      # 1130365
+  "spa 6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464"      # 2294433
+  "ita b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827"      # 2701314
+  "tur 7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7"      # 4550554
+  "ara e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729"      # 1432056
+  "fas db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505"      # 431500
+  "chi_sim a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730"  # 2469156
+  "jpn 1f5de9236d2e85f5fdf4b3c500f2d4926f8d9449f28f5394472d9e8d83b91b4d"      # 2471260
+)
 
 # the build folder stays in the temporary folder of the system, which cleans it up
 WORK=$(mktemp -d)
@@ -68,9 +79,10 @@ cp "$PREFIX/bin/tesseract" "$OUT/tesseract"
 strip -x "$OUT/tesseract"
 cp -R "$WORK/tesseract/tessdata/configs" "$OUT/tessdata/"
 cp "$WORK/tesseract/tessdata/pdf.ttf" "$OUT/tessdata/"
-get "$TESSDATA/deu.traineddata" "$DEU_SHA256" "$OUT/tessdata/deu.traineddata"
-get "$TESSDATA/eng.traineddata" "$ENG_SHA256" "$OUT/tessdata/eng.traineddata"
-get "$TESSDATA/osd.traineddata" "$OSD_SHA256" "$OUT/tessdata/osd.traineddata"
+for entry in "${TESSDATA_FILES[@]}"; do
+  read -r name sha <<<"$entry"
+  get "$TESSDATA/$name.traineddata" "$sha" "$OUT/tessdata/$name.traineddata"
+done
 cp "$WORK/tesseract/LICENSE" "$WORK/tesseract/AUTHORS" "$OUT/doc/"
 cp "$WORK/leptonica/leptonica-license.txt" "$OUT/doc/leptonica-license.txt"
 cp "$WORK/libpng/LICENSE" "$OUT/doc/libpng-license.txt"

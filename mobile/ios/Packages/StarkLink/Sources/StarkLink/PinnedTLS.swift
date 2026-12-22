@@ -23,6 +23,7 @@ enum PinnedTLS {
                 promise.succeed(.failed)
                 return
             }
+            outcome.verified()
             promise.succeed(.certificateVerified)
         }
     }
@@ -33,9 +34,19 @@ final class PinOutcome: @unchecked Sendable {
     private let lock = NSLock()
     private var _mismatch = false
     private var _sent = false
+    private var _verified = false
+    private var _silent = false
 
     func mismatch() { lock.withLock { _mismatch = true } }
     var wasMismatch: Bool { lock.withLock { _mismatch } }
+
+    /// the paired PC itself is at the other end
+    func verified() { lock.withLock { _verified = true } }
+    var wasVerified: Bool { lock.withLock { _verified } }
+
+    /// the paired PC said nothing for too long
+    func silent() { lock.withLock { _silent = true } }
+    var wasSilent: Bool { lock.withLock { _silent } }
 
     /// the whole request was written over the pinned TLS
     func sent() { lock.withLock { _sent = true } }

@@ -3,14 +3,17 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle, Check
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
+import { savedFileName } from '../utils/givenNames';
 import { engineText } from '../utils/engineTexts';
-import { readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
+import { isolateLatinNames } from '../utils/bidi';
+import { readNetworkLog, clearNetworkLog, toCsv, download, lastStopped, onLevelChange } from '../utils/privacy';
 import { LEVELS, BLOCKS } from '../utils/privacyLevel';
 import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
 import { webTaskBridge } from '../utils/webTask';
+import { terminalEnabled, setTerminalEnabled } from '../utils/terminalSetting';
 import ScheduledWebTasks from './ScheduledWebTasks';
 
-// Settings > Privacy & network (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
+// Settings > Privacy and permissions (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
 // fully offline, Confidential) with the table of what each level blocks, and the list of every
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
 // path, a search term or a file name.
@@ -22,6 +25,7 @@ function featureLabel(key) {
     case 'model_download': return t('AI model download');
     case 'ollama_cloud_model': return t('Ollama cloud model');
     case 'web_search': return t('Web search');
+    case 'web_search_key': return t('Web search with your own key');
     case 'web_import': return t('Web page import');
     case 'youtube_import': return t('YouTube import');
     case 'github_import': return t('GitHub import');
@@ -30,6 +34,7 @@ function featureLabel(key) {
     case 'speech_model_download': return t('Speech model download');
     case 'ocr_language_pack': return t('OCR language download');
     case 'reranker_model_download': return t('Reranker model download');
+    case 'voice_download': return t('Voice download');
     case 'mail_import': return t('Letters from e-mail');
     case 'update_check': return t('Update check');
     case 'update_download': return t('Update download');
@@ -41,10 +46,11 @@ function featureLabel(key) {
     case 'phone_relay': return t('Phones away from home (StarkLLM relay)');
     case 'phone_direct': return t('Phones away from home (direct)');
     case 'port_mapping': return t('Router port for phones (UPnP / NAT-PMP)');
-    case 'web_task': return t('Web task (StarkLLM browser window)');
-    case 'web_task_local': return t('Local tool (StarkLLM browser window)');
+    case 'web_task': return t('Web task (Lucy by StarkLLM)');
+    case 'web_task_local': return t('Local tool (Lucy by StarkLLM)');
     case 'mcp': return t('Tool server (MCP) you added');
     case 'connection_install': return t('Connection package download');
+    case 'support_request': return t('Question or suggestion to StarkLLM support');
     case 'unattributed': return t('Not through the network layer');
     default: return t('Other connection');
   }
@@ -55,7 +61,7 @@ function blockLabel(id) {
   switch (id) {
     case 'on_this_pc': return t('Chat, documents, search and the AI model on this PC');
     case 'web_search_import': return t('Web search and imports from the web (pages, YouTube, GitHub)');
-    case 'web_tasks': return t('Web tasks in the StarkLLM browser window');
+    case 'web_tasks': return t('Web tasks in Lucy by StarkLLM');
     case 'updates_downloads': return t('Updates and downloads (models, languages, engine)');
     case 'online_ai': return t('Online AI providers and cloud models');
     case 'mail_prices': return t('Letters from e-mail and live prices');
@@ -71,6 +77,7 @@ function outcomeLabel(o, error) {
   if (o === 'blocked' && error === 'local address') return t('Blocked (this PC or home network)');
   if (o === 'blocked' && error && error !== 'offline mode') return t('Blocked');
   if (o === 'blocked') return t('Blocked (offline)');
+  if (o === 'cut') return t('Ended by the switch');
   if (o === 'error') return t('Failed');
   return t('Sent');
 }
@@ -98,6 +105,10 @@ export default function PrivacyPanel({ token }) {
   const [data, setData] = useState({ entries: [], localRequests: 0 });
   const [filter, setFilter] = useState('all');
   const [live, setLive] = useState(true);
+  const [terminalShown, setTerminalShown] = useState(() => terminalEnabled());
+  // what closing the switch just ended (downloads, updates, requests that ran)
+  const [stopped, setStopped] = useState([]);
+  useEffect(() => onLevelChange(() => setStopped(lastStopped())), []);
 
   const load = useCallback(async () => setData(await readNetworkLog(token)), [token]);
 
@@ -114,8 +125,8 @@ export default function PrivacyPanel({ token }) {
 
   const exportAs = (kind) => {
     const stamp = new Date().toISOString().slice(0, 10);
-    if (kind === 'csv') download(`starkllm-network-log-${stamp}.csv`, toCsv(data.entries), 'text/csv;charset=utf-8');
-    else download(`starkllm-network-log-${stamp}.json`, JSON.stringify(data.entries, null, 2), 'application/json');
+    if (kind === 'csv') download(savedFileName(t('Network log'), 'csv', stamp), toCsv(data.entries), 'text/csv;charset=utf-8');
+    else download(savedFileName(t('Network log'), 'json', stamp), JSON.stringify(data.entries, null, 2), 'application/json');
   };
   // Web tasks: the StarkLLM browser window keeps its own cookies and sign-ins; this deletes them
   const [browserCleared, setBrowserCleared] = useState(false);
@@ -173,7 +184,7 @@ export default function PrivacyPanel({ token }) {
     if (r && r.origins) setLocalTools(r.origins);
   };
   const clearBrowser = async () => {
-    if (!window.confirm(t('Delete the cookies, sign-ins and stored pages of the StarkLLM browser window? Your own browser is not affected.'))) return;
+    if (!window.confirm(t('Delete the cookies, sign-ins and stored pages of Lucy by StarkLLM? Your own browser is not affected.'))) return;
     const r = await webTaskBridge().clearData();
     setBrowserCleared(Boolean(r && r.ok));
   };
@@ -201,12 +212,15 @@ export default function PrivacyPanel({ token }) {
         </div>
         <PrivacySwitch token={token} level={level} />
       </div>
+      <p className={styles.notice} role="status" hidden={!(offline && stopped.length)}>
+        {offline && stopped.length > 0 && t('Ended just now: {list}', { list: stopped.map(featureLabel).join(', ') })}
+      </p>
       {offline && (
         <p className={styles.notice}><WifiOff size={14} /> {t('The first start needs internet once, to download the engine and an AI model. Do this before you turn the switch on.')}</p>
       )}
 
       <h3 className={styles.sub}>{t('What each mode blocks')}</h3>
-      <div className={styles.tableWrap}>
+      <div className={styles.tableWrap} role="region" aria-label={t('What each mode blocks')} tabIndex={0}>
         <table className={`${styles.table} ${styles.modes}`}>
           <thead>
             <tr>
@@ -217,7 +231,7 @@ export default function PrivacyPanel({ token }) {
           <tbody>
             {BLOCKS.map((row) => (
               <tr key={row.id}>
-                <th scope="row">{blockLabel(row.id)}</th>
+                <th scope="row">{isolateLatinNames(blockLabel(row.id))}</th>
                 {LEVELS.map((l) => (
                   <td key={l} className={`${row[l] ? styles.modeYes : styles.modeNo} ${l === level ? styles.modeNow : ''}`}>
                     {row[l] ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />} {row[l] ? t('Allowed') : t('Switched off')}
@@ -236,7 +250,7 @@ export default function PrivacyPanel({ token }) {
           the list can be very long, and what the user sets must not sit below it */}
       {webTaskBridge() && (
         <>
-          <h3 className={styles.sub}>{t('StarkLLM browser window (web tasks)')}</h3>
+          <h3 className={styles.sub}>{isolateLatinNames(t('Lucy by StarkLLM (browser for web tasks)'))}</h3>
           <p className={styles.summary}>
             {t('Web tasks run in a separate browser window with its own storage, never in your own browser. Sites you visited there may have stored cookies or a sign-in.')}
           </p>
@@ -257,7 +271,7 @@ export default function PrivacyPanel({ token }) {
               ))}
             </fieldset>
           )}
-          <p className={styles.summary}>
+          <p className={styles.summary} data-setting="site-rules">
             {t('Banks, payment, health and government sites: StarkLLM asks before it works there. Adult sites are blocked. Your answers "always" and "never" are listed here.')}
           </p>
           {Object.keys(siteRules).length === 0 ? (
@@ -266,17 +280,26 @@ export default function PrivacyPanel({ token }) {
             <ul className={styles.siteRules}>
               {Object.entries(siteRules).sort(([a], [b]) => a.localeCompare(b)).map(([host, rule]) => (
                 <li key={host}>
-                  <code>{host}</code> <span className={styles.muted}>{rule === 'allow' ? t('always allowed') : t('never')}</span>
+                  <code>{host}</code> <span className={styles.muted}>{rule === 'allow' ? t('always allowed') : t('never allowed')}</span>
                   <button type="button" className={styles.btn} onClick={() => removeSiteRule(host)}>{t('Remove')}</button>
                 </li>
               ))}
             </ul>
           )}
+          {/* the terminal of the "+" menu: off by default, it changes files on this PC (chat page F, issue #575) */}
+          <h3 className={styles.sub}>{t('Terminal')}</h3>
+          <label className={styles.liveLabel}>
+            <input type="checkbox" checked={terminalShown} onChange={(e) => { setTerminalEnabled(e.target.checked); setTerminalShown(e.target.checked); }} />
+            {t('Show the terminal in the + menu')}
+          </label>
+          <p className={styles.summary}>
+            {t('The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.')}
+          </p>
           {webTaskBridge().localTools && (
             <>
               <h3 className={styles.sub} ref={showIfAsked}>{t('Local tools on this PC')}</h3>
               <p className={styles.summary}>
-                {t('StarkLLM\'s browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
+                {t('Lucy by StarkLLM does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
               </p>
               <p className={styles.summary}>
                 {t('A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.')}
@@ -306,7 +329,7 @@ export default function PrivacyPanel({ token }) {
         </>
       )}
 
-      <h3 className={styles.sub}>{t('Connections')}</h3>
+      <h3 className={styles.sub} data-setting="connection-log">{t('Connections')}</h3>
       <p className={styles.summary}>
         {t('{left} left this PC, {blocked} were blocked. {local} requests stayed on this PC (they are only counted).', { left, blocked, local: data.localRequests })}
       </p>
@@ -328,7 +351,7 @@ export default function PrivacyPanel({ token }) {
       {rows.length === 0 ? (
         <p className={styles.empty}><ShieldCheck size={14} /> {t('No connection to the internet so far.')}</p>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={styles.tableWrap} role="region" aria-label={t('Connections')} tabIndex={0}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -341,7 +364,7 @@ export default function PrivacyPanel({ token }) {
                 <tr key={e.id} className={e.outcome === 'blocked' ? styles.rowBlocked : e.outcome === 'error' ? styles.rowError : ''}>
                   <td>{new Date(e.time).toLocaleString(locale())}</td>
                   <td><code>{e.host}</code>{e.via ? <span className={styles.muted}> ({t('via the local Ollama')})</span> : null}</td>
-                  <td title={e.purpose}>{featureLabel(e.feature)}</td>
+                  <td title={e.purpose}>{isolateLatinNames(featureLabel(e.feature))}</td>
                   <td>{e.source === 'app' ? t('App') : t('Engine')}</td>
                   <td>{bytes(e.bytes_out)}</td>
                   <td>{bytes(e.bytes_in)}</td>

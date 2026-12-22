@@ -13,14 +13,15 @@ const { system32 } = require('./programs');
 const INSTALLER_URL = 'https://ollama.com/download/OllamaSetup.exe';
 
 // Follows redirects (ollama.com -> GitHub releases); onProgress(downloaded, total)
-function download(url, target, onProgress = () => {}, redirects = 5, onHop = () => {}) {
+// signal: ends the download (netguard.js, begin(): the privacy switch closed)
+function download(url, target, onProgress = () => {}, redirects = 5, onHop = () => {}, signal = undefined) {
   return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { 'User-Agent': 'StarkLLM-Desktop' }, timeout: 60000 }, (res) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'StarkLLM-Desktop' }, timeout: 60000, signal }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
         res.resume();
         const next = new URL(res.headers.location, url).toString();
         onHop(next); // the download goes on at another host: the network layer lists it too
-        resolve(download(next, target, onProgress, redirects - 1, onHop));
+        resolve(download(next, target, onProgress, redirects - 1, onHop, signal));
         return;
       }
       if (res.statusCode !== 200) {
@@ -117,9 +118,9 @@ async function installOllama({ onStatus = () => {}, log = () => {}, deps = {} } 
       try {
         guard.begin('ollama_install', hop, 'Download of the Ollama installer (redirect)').finish({});
       } catch (e) {
-        // the switch was turned on during the download: the next start refuses; this callback must not throw
+        // the switch was turned on during the download: the signal ends it; this callback must not throw
       }
-    }));
+    }, announced.signal));
     announced.finish({ status: 200, bytesIn: bytes });
   } catch (e) {
     announced.fail(e);

@@ -4,16 +4,19 @@
 // Package downloads go through the network layer (netguard, feature "connection_install") and are refused while fully
 // offline.
 const { app, dialog, BrowserWindow, safeStorage } = require('electron');
-const { spawn } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const core = require('./connections-core');
 const runtimes = require('./runtimes');
 const mcpb = require('./mcpb');
+const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
+const { createFolderQuestion } = require('./connection-folder');
 const { getShared } = require('./netguard');
+const { system32 } = require('./programs');
 const { featureOn } = require('./platform-features');
 
 const STEP_MINUTES = 15;
@@ -33,6 +36,16 @@ const cat = () => {
 };
 const findEntry = (id) => cat().entries.find((e) => e.id === id);
 
+// ends a program together with everything it started; endGroup: of guardGroup (macOS, Linux)
+function endProgram(child, endGroup) {
+  if (process.platform === 'win32' && child.pid) {
+    execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
+  } else {
+    endGroup();
+    try { child.kill(); } catch { /* gone */ }
+  }
+}
+
 // one command of an installation; host: announced to netguard first (refused while fully offline)
 function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
   if (!featureOn('programConnections')) return Promise.reject(new Error('not-on-mac'));
@@ -46,21 +59,31 @@ function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
     }
     let child;
     try {
-      child = spawnFn(step.command, step.args, { env: mcp.serverEnv(step.env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawnFn(step.command, step.args, { env: mcp.serverEnv(step.env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], detached: groups });
     } catch (e) {
       if (handle) handle.fail(e);
       reject(e);
       return;
     }
+    const endGroup = guardGroup(child); // a step that hangs ends with what it started, also when StarkLLM quits
     let out = '';
     let err = '';
-    const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    const timer = setTimeout(() => { endGroup(); try { child.kill(); } catch { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    // the privacy switch closed: the program ends with everything it started; nothing it left counts as installed
+    const closed = handle && handle.signal;
+    const end = () => endProgram(child, endGroup);
+    if (closed) closed.addEventListener('abort', end, { once: true });
+    // over: its number may belong to another program by the time the switch closes
+    const over = () => { clearTimeout(timer); if (closed) closed.removeEventListener('abort', end); };
     child.stdout.on('data', (b) => { out = (out + b.toString('utf8')).slice(-20000); });
     child.stderr.on('data', (b) => { err = (err + b.toString('utf8')).slice(-20000); });
-    child.on('error', (e) => { clearTimeout(timer); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });
+    child.on('error', (e) => { over(); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });
     child.on('close', (code) => {
-      clearTimeout(timer);
-      if (code === 0) {
+      over();
+      if (closed && closed.aborted) {
+        handle.fail(closed.reason);
+        reject(closed.reason);
+      } else if (code === 0) {
         if (handle) handle.finish({ status: 0 });
         resolve({ stdout: out, stderr: err });
       } else {
@@ -96,8 +119,9 @@ function launchFor(server) {
 
 function runtimeReady(entry) {
   const rt = entry.package && entry.package.runtime;
-  if (rt === 'uv') return fs.existsSync(paths.uv);
-  if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || fs.existsSync(paths.uv));
+  const pythonReady = (v) => fs.existsSync(paths.uv) && (!paths.python[v] || fs.existsSync(paths.python[v]));
+  if (rt === 'uv') return pythonReady(entry.package.python);
+  if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || pythonReady(entry.package.python));
   return true;
 }
 
@@ -136,15 +160,25 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
     if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env }))) return { error: 'cancelled' };
   }
-  const steps = runtimes.installSteps(entry, paths);
-  const captured = await runSteps(steps, { onProgress });
+  // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
+  // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.
+  const running = mcp.readServers().filter((s) => s.kind === 'catalog' && s.catalogId === entry.id && mcp.isRunning(s.id));
+  const inPlace = running.some((s) => s.version === entry.package.version);
+  const steps = runtimes.installSteps(entry, paths).filter((s) => !inPlace || s.capture);
+  let captured;
+  try {
+    if (!inPlace) for (const s of running) await mcp.stopAndWait(s.id);
+    captured = await runSteps(steps, { onProgress });
+  } finally {
+    if (!inPlace) for (const s of running) mcp.start(s).catch((e) => log(`MCP server ${s.name} did not start again: ${e.message}`));
+  }
   const env = { ...form.env };
   if (entry.package.pythonEnv && captured.python) env[entry.package.pythonEnv] = captured.python;
   // a program that keeps its own files (DaVinci Resolve's helper): inside StarkLLM's folder, not in the user's profile
   if (entry.package.dataDirEnv) env[entry.package.dataDirEnv] = path.join(paths.base, 'data', entry.id);
   // the setup of the entry (the Blender add-on, the GIMP plug-in ...), with the program that was just installed
   const launch = launchFor({ kind: 'catalog', catalogId: entry.id });
-  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...(launch.env || {}) } }));
+  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
   // DaVinci Resolve's setup ends with a check that needs Resolve itself: without it the helper is still in place, and the
   // server says what is missing when it is used
   let setupWarning = '';
@@ -152,7 +186,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     try {
       await runSteps(setup, { onProgress });
     } catch (e) {
-      if (!entry.package.setupOptional) throw e;
+      if (!entry.package.setupOptional || e.code === 'STARKLLM_OFFLINE') throw e;
       setupWarning = String(e.message || e).slice(0, 300);
       log(`Connection ${entry.id}: setup incomplete: ${setupWarning}`);
     }
@@ -184,14 +218,14 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   mcp.writeServers([...mcp.readServers(), server]);
   log(`Connection installed: ${entry.id} ${server.version}`);
   let startError = '';
-  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 300); }
+  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 400); }
   return { ok: true, serverId, startError: startError || setupWarning, servers: mcp.view() };
 }
 
 async function uninstall(serverId) {
   const server = mcp.readServers().find((s) => s.id === String(serverId));
   if (!server) return { error: 'unknown' };
-  mcp.stop(server.id);
+  await mcp.stopAndWait(server.id);
   mcp.writeServers(mcp.readServers().filter((s) => s.id !== server.id));
   await removeSecrets(server);
   try {
@@ -199,11 +233,9 @@ async function uninstall(serverId) {
       fs.rmSync(server.bundleDir, { recursive: true, force: true });
     } else if (server.kind === 'catalog') {
       const entry = findEntry(server.catalogId);
-      const others = mcp.readServers().filter((s) => s.kind === 'catalog' && s.catalogId && findEntry(s.catalogId) && entry && findEntry(s.catalogId).package.name === entry.package.name);
-      if (entry && !others.length) {
-        if (entry.package.runtime === 'npm') fs.rmSync(runtimes.npmDir(paths, entry.id), { recursive: true, force: true });
-        fs.rmSync(path.join(paths.base, 'data', entry.id), { recursive: true, force: true });
-        for (const step of runtimes.uninstallSteps(entry, paths)) if (fs.existsSync(step.command)) await runStep(step).catch(() => {});
+      const others = mcp.readServers().filter((s) => s.kind === 'catalog').map((s) => findEntry(s.catalogId)).filter(Boolean);
+      if (entry && !others.some((e) => e.id === entry.id)) {
+        for (const dir of runtimes.installedFolders(entry, paths, others)) await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
       }
     }
   } catch (e) {
@@ -265,7 +297,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   if (man.serverType === 'python' || man.command === 'uv' || man.command === 'uvx') {
     if (isOffline()) return { error: 'offline' };
     if (!fs.existsSync(paths.uv)) return { error: 'runtime-missing' };
-    await runSteps([{ command: paths.uv, args: ['python', 'install', '3.12'], env: runtimes.uvEnv(paths), host: runtimes.HOSTS.python, purpose: `Python for ${man.name}` }], { onProgress });
+    await runSteps(runtimes.pythonSteps(paths, '3.12', man.name), { onProgress });
   }
   mcpb.unpackBundle(bytes, dir);
   if (node === process.execPath) srv.env.ELECTRON_RUN_AS_NODE = '1';
@@ -277,7 +309,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   mcp.writeServers([...mcp.readServers(), server]);
   log(`Connection installed from a bundle: ${man.name} ${man.version}`);
   let startError = '';
-  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 300); }
+  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 400); }
   return { ok: true, serverId, startError, servers: mcp.view() };
 }
 
@@ -301,7 +333,14 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     seal: sealOk ? (t) => safeStorage.encryptString(t).toString('base64') : null,
     unseal: sealOk ? (d) => safeStorage.decryptString(Buffer.from(d, 'base64')) : null,
   });
-  mcp.configure({ secrets, launch: launchFor });
+  const pickFolder = async (event) => {
+    const win = event && event.sender ? BrowserWindow.fromWebContents(event.sender) : null;
+    const opts = { properties: ['openDirectory'] };
+    const r = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts));
+    return r.canceled ? '' : r.filePaths[0] || '';
+  };
+  const folder = createFolderQuestion({ findEntry, mcp, confirm, pick: pickFolder, log });
+  mcp.configure({ secrets, launch: launchFor, folder });
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -310,7 +349,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
       return { error: e && e.code === 'STARKLLM_OFFLINE' ? 'offline' : e && e.code === 'STARKLLM_BUSY' ? 'busy' : 'failed', message: String((e && e.message) || e).slice(0, 300) };
     }
   };
-  const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch (e) { /* window closed */ } };
+  const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch { /* window closed */ } };
   ipcMain.handle('connections:catalog', allowed(async (_e, lang) => {
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
     const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
@@ -320,13 +359,17 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     return { entries, secretStore: secrets.kind, offline: isOffline() };
   }));
   ipcMain.handle('connections:pick-folder', allowed(async (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
-    if (r.canceled || !r.filePaths[0]) return { canceled: true };
-    chosenFolders.add(r.filePaths[0]);
-    return { path: r.filePaths[0] };
+    const chosen = await pickFolder(event);
+    if (!chosen) return { canceled: true };
+    chosenFolders.add(chosen);
+    return { path: chosen };
   }));
-  ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...(opts || {}), onProgress: progressTo(event, id) })));
+  // Settings: the folder of a connection that an older version made without one
+  ipcMain.handle('connections:give-folder', allowed(async (event, serverId) => {
+    if (isOffline()) return { error: 'offline' };
+    return { ...(await folder.ask(String(serverId), event)), servers: mcp.view() };
+  }));
+  ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...opts, onProgress: progressTo(event, id) })));
   ipcMain.handle('connections:uninstall', allowed(async (_e, serverId) => uninstall(serverId)));
   ipcMain.handle('connections:choose-bundle', allowed(async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);

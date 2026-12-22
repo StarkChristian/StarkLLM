@@ -6,22 +6,9 @@ import { useToast } from './Toast';
 import { t } from '../i18n';
 import { UI_LOCALE, list } from '../utils/locale';
 import { ocrLanguageName, ocrFailure, ocrFailureDetail } from '../utils/ocrLanguages';
+import { failureText } from '../utils/ocrFailureText';
 
-function failureText(kind, detail) {
-  switch (kind) {
-    case 'admin': return t('Only the administrator of this StarkLLM can add languages.');
-    case 'offline': return t('Fully offline mode is on, so no language can be downloaded now. You can turn it off in Settings > Privacy & network.');
-    case 'no_ocr': return t('Text recognition is not available on this installation. Pictures are described by the image model instead.');
-    case 'not_installed': return t('A chosen language is not installed yet. Download it first.');
-    case 'download': return detail
-      ? t('The language could not be downloaded ({error}). Check the internet connection and try again.', { error: detail })
-      : t('The language could not be downloaded. Check the internet connection and try again.');
-    case 'unreachable': return t('Cannot reach StarkLLM backend. Make sure the server is running.');
-    default: return detail ? t('That did not work: {message}', { message: detail }) : t('That did not work. Please try again.');
-  }
-}
-
-// The languages photos and scans are read in (Tesseract, on this PC). English and German come with the program; any
+// The languages photos and scans are read in (Tesseract, on this PC). Ten languages come with the program (BUNDLED in ocr_languages.py); any
 // other language is a download of a few MB, only when asked here. Changing languages is for the administrator.
 export default function OcrSettings({ token }) {
   const toast = useToast();
@@ -42,7 +29,7 @@ export default function OcrSettings({ token }) {
       const res = await fetch('/api/v1/ocr/languages', { headers });
       if (!res.ok) throw new Error(String(res.status));
       take(await res.json());
-    } catch (_) {
+    } catch {
       toast.error(t('Could not load the reading languages.'));
     }
   };
@@ -63,7 +50,7 @@ export default function OcrSettings({ token }) {
       }
       kind = ocrFailure(res.status, body.detail, options.method === 'POST');
       detail = ocrFailureDetail(body.detail);
-    } catch (_) {
+    } catch {
       // no answer at all
     } finally {
       setBusy(null);
@@ -100,7 +87,7 @@ export default function OcrSettings({ token }) {
         <h2>{t('Reading photos and scans')}</h2>
       </div>
       <p className={styles.panelDesc}>
-        {t('StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.')}
+        {t('StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.')}
       </p>
       {!info.available && (
         <p className={styles.panelDesc}>{t('Text recognition is not available on this installation. Pictures are described by the image model instead.')}</p>

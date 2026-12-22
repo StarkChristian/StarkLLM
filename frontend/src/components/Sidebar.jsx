@@ -1,11 +1,14 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { SidebarTokenMeter } from './ChatMemory';
+import BrandMark from './BrandMark';
+import BrowserButton from './BrowserButton';
 import styles from './Sidebar.module.css';
 import {
   LayoutDashboard, MessageSquare, Database, Settings,
   Plus, LogOut, Monitor, ChevronRight, Trash2, Check, X,
-  MessageCircle, ChevronDown, FileText, FolderOpen, BrainCircuit,
-  Pencil, Search, Pin, PinOff, AlignLeft, SearchCheck,
-  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users
+  MessageCircle, ChevronDown, FolderOpen, BrainCircuit,
+  Pencil, Search, Pin, PinOff, AlignLeft,
+  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, CircleHelp
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';
 import { keyName, shortcutText } from '../utils/shortcuts';
@@ -13,9 +16,15 @@ import EmptyState from './EmptyState';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
+import HintButton from './HoverHint';
+import { isGivenTitle, shownChatTitle } from '../utils/givenNames';
 import { t } from '../i18n';
-import { pageDirection, textDirection } from '../utils/bidi';
-import BrandLogo from './BrandLogo';
+import { openHelp } from '../utils/help';
+import { openTrash } from '../utils/trash';
+import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
+import { fitWords, textMeasure } from '../utils/fitTitle';
+import { isUncensoredName } from '../utils/uncensored';
+import UncensoredMark from './UncensoredMark';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -24,6 +33,31 @@ const NAV_ITEMS = [
   { id: 'knowledge-base', label: t('Knowledge Base'),  icon: Database },
   { id: 'settings',       label: t('Settings'),        icon: Settings },
 ];
+
+// The title of a chat in the list: it takes the free width of its row, and a title too long for it is shortened at a
+// word with "…" (utils/fitTitle.js), measured again when the row changes its width (the sidebar, the row's buttons on
+// hover, the fonts). The full title is the tooltip and what a screen reader reads.
+function ChatTitle({ text }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(text);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const fit = () => setShown(fitWords(text, el.clientWidth - 1, textMeasure(el)));
+    fit();
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (watch) watch.observe(el);
+    let live = true;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (live) fit(); });
+    return () => { live = false; if (watch) watch.disconnect(); };
+  }, [text]);
+  return (
+    <span ref={ref} className={styles.chatTitleText} title={text}>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
 
 export default function Sidebar({
   workspaces,
@@ -51,7 +85,6 @@ export default function Sidebar({
   setChatSearchQuery,
   // Workspace documents props
   workspaceDocs = [],
-  onDeleteDocument,
   onManageDocuments,
   onManageMemories,
   // Global search
@@ -66,12 +99,11 @@ export default function Sidebar({
   currentModel,
   onOpenModelHub,
   onOpenStudio,
+  writingChatIds = [], offline = false, webTask = null,
 }) {
   // The single local user of the desktop app has no account: nothing to sign out of.
   const isLocal = username === 'local';
   const isChat = activeView === 'chat';
-  const [deletingChatId, setDeletingChatId] = useState(null);
-  const [deletingDocId, setDeletingDocId] = useState(null);
   const [deletingFolderId, setDeletingFolderId] = useState(null);
   const [wsDropdownOpen, setWsDropdownOpen] = useState(false);
   const [docsCollapsed, setDocsCollapsed] = useState(false);
@@ -143,13 +175,12 @@ export default function Sidebar({
   const startRename = (e, chat) => {
     e.stopPropagation();
     setEditingChatId(chat.id);
-    setEditTitle(chat.title || '');
-    setDeletingChatId(null); // cancel any pending delete
+    setEditTitle(shownChatTitle(chat.title, t));
   };
 
   const submitRename = (e) => {
     e?.stopPropagation?.();
-    if (editTitle.trim() && editTitle.trim() !== (chats.find(c => c.id === editingChatId)?.title || '')) {
+    if (editTitle.trim() && editTitle.trim() !== shownChatTitle(chats.find(c => c.id === editingChatId)?.title, t)) {
       onRenameChat(editingChatId, editTitle.trim());
     }
     setEditingChatId(null);
@@ -191,38 +222,6 @@ export default function Sidebar({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const handleDeleteChat = (e, chatId) => {
-    e.stopPropagation();
-    setDeletingChatId(chatId);
-  };
-
-  const confirmDeleteChat = (e, chatId) => {
-    e.stopPropagation();
-    onDeleteChat(chatId);
-    setDeletingChatId(null);
-  };
-
-  const cancelDeleteChat = (e) => {
-    e.stopPropagation();
-    setDeletingChatId(null);
-  };
-
-  const handleDeleteDoc = (e, docId) => {
-    e.stopPropagation();
-    setDeletingDocId(docId);
-  };
-
-  const confirmDeleteDoc = (e, docId) => {
-    e.stopPropagation();
-    onDeleteDocument(docId);
-    setDeletingDocId(null);
-  };
-
-  const cancelDeleteDoc = (e) => {
-    e.stopPropagation();
-    setDeletingDocId(null);
-  };
-
   const startRenameFolder = (e, folder) => {
     e.stopPropagation();
     setEditingFolderId(folder.id);
@@ -261,18 +260,7 @@ export default function Sidebar({
         key={chat.id}
         className={`${styles.chatItem} ${activeChatId === chat.id ? styles.chatActive : ''}`}
       >
-        {deletingChatId === chat.id ? (
-          /* ── Delete confirmation row ── */
-          <div className={styles.deleteConfirm}>
-            <span className={styles.deletePrompt}>{t('Delete?')}</span>
-            <button className={styles.confirmBtn} onClick={(e) => confirmDeleteChat(e, chat.id)} title={t('Confirm')}>
-              <Check size={11} />
-            </button>
-            <button className={styles.cancelBtn} onClick={cancelDeleteChat} title={t('Cancel')}>
-              <X size={11} />
-            </button>
-          </div>
-        ) : editingChatId === chat.id ? (
+        {editingChatId === chat.id ? (
           /* ── Inline rename row ── */
           <div className={styles.renameRow}>
             <input
@@ -301,12 +289,14 @@ export default function Sidebar({
               onDoubleClick={(e) => startRename(e, chat)}
               aria-current={activeChatId === chat.id ? 'true' : undefined}
             >
-              <MessageCircle size={13} className={styles.chatIcon} />
+              {writingChatIds.includes(chat.id)
+                ? <span className={styles.chatWriting} role="img" aria-label={t('StarkLLM is writing the answer…')} title={t('StarkLLM is writing the answer…')} />
+                : <MessageCircle size={13} className={styles.chatIcon} />}
               <div className={styles.chatInfo}>
                 {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
-                <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
+                <span className={styles.chatName} dir={!isGivenTitle(chat.title) ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
-                  {!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title}
+                  <ChatTitle text={shownChatTitle(chat.title, t)} />
                 </span>
                 <div className={styles.chatMeta}>
                   {chat.content_match && chatSearchQuery.trim() && (
@@ -363,8 +353,8 @@ export default function Sidebar({
               </button>
               <button
                 className={styles.chatActionBtn + ' ' + styles.chatActionDanger}
-                onClick={(e) => handleDeleteChat(e, chat.id)}
-                title={t('Delete chat')}
+                onClick={(e) => { e.stopPropagation(); onDeleteChat(chat); }}
+                title={t('Move to the trash')}
               >
                 <Trash2 size={11} />
               </button>
@@ -383,7 +373,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <BrandLogo small className={styles.brandLogo} />
+        <BrandMark small className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 
@@ -398,11 +388,13 @@ export default function Sidebar({
         <kbd className={styles.globalSearchKbd} aria-hidden="true">{keyName('Ctrl')} K</kbd>
       </button>
 
+      <BrowserButton offline={offline} task={webTask} />
       {/* ── Top navigation ── */}
       <nav className={styles.nav} aria-label={t('Main navigation')}>
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
+            data-tour={id}
             className={`${styles.navItem} ${activeView === id ? styles.navActive : ''}`}
             onClick={() => onViewChange(id)}
             aria-current={activeView === id ? 'page' : undefined}
@@ -419,7 +411,7 @@ export default function Sidebar({
 
       {/* ── Workspace Selector (compact dropdown) ── */}
       {isChat && (
-        <div className={styles.wsSelector} ref={wsDropdownRef} onKeyDown={(e) => { if (e.key === 'Escape' && wsDropdownOpen) { e.stopPropagation(); setWsDropdownOpen(false); } }}>
+        <div className={styles.wsSelector} data-tour="workspaces" ref={wsDropdownRef} onKeyDown={(e) => { if (e.key === 'Escape' && wsDropdownOpen) { e.stopPropagation(); setWsDropdownOpen(false); } }}>
           <div className={styles.wsSelectorHeader}>
             <span className={styles.sectionLabel}>{t('Workspace')}</span>
             {onOpenHousehold && (
@@ -519,6 +511,7 @@ export default function Sidebar({
               className={styles.searchInput}
               placeholder={t('Search chats & messages…')}
               value={chatSearchQuery}
+              dir={inputDirection(chatSearchQuery)}
               onChange={e => setChatSearchQuery(e.target.value)}
               aria-label={t('Search chats')}
             />
@@ -685,11 +678,7 @@ export default function Sidebar({
 
       {/* ── Active Model & Model Hub ── */}
       <div className={styles.modelSection}>
-        <button 
-          className={styles.modelHubBtn}
-          onClick={onOpenModelHub}
-          title={t('Open StarkLLM Model Hub')}
-        >
+        <button className={styles.modelHubBtn} onClick={onOpenModelHub} title={t('Open StarkLLM Model Hub')}>
           <Cpu size={18} className={styles.modelIcon} />
           <div className={styles.modelDetails}>
             <span className={styles.modelLabel}>{t('AI Model')}</span>
@@ -697,6 +686,9 @@ export default function Sidebar({
           </div>
           <Sparkles size={14} className={styles.modelSparkle} />
         </button>
+        {/* a model whose refusals were removed by others: the mark and its explanation (outside the button, so that it can be reached by keyboard) */}
+        {currentModel && isUncensoredName(currentModel) && <div style={{ padding: '2px 12px 0' }}><UncensoredMark model={currentModel} /></div>}
+        <SidebarTokenMeter token={token} chatId={activeChatId} model={currentModel} writing={(writingChatIds || []).includes(activeChatId)} />
       </div>
 
       {/* ── AI Studio Quick Launch ── */}
@@ -706,12 +698,12 @@ export default function Sidebar({
             className={styles.modelHubBtn}
             onClick={onOpenStudio}
             title={t('Open AI Studio - Podcast, Briefing, Study Guide')}
-            style={{ background: 'linear-gradient(135deg, rgba(140, 20, 252,0.12) 0%, rgba(192,132,252,0.12) 100%)', borderColor: 'rgba(140, 20, 252,0.3)' }}
+            style={{ background: 'var(--studio-bg)', borderColor: 'var(--studio-border)' }}
           >
-            <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon, #c084fc)' }} />
+            <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon)' }} />
             <div className={styles.modelDetails}>
               <span className={styles.modelLabel}>{t('AI Studio')}</span>
-              <span className={styles.modelValue} style={{ color: 'var(--studio-text, #a78bfa)', whiteSpace: 'normal' }}>{t('Podcast • Briefing • Quiz')}</span>
+              <span className={styles.modelValue} style={{ color: 'var(--studio-text)', whiteSpace: 'normal' }}>{t('Podcast • Briefing • Quiz')}</span>
             </div>
           </button>
         </div>
@@ -727,14 +719,26 @@ export default function Sidebar({
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>
-          <button
+          <HintButton
             className={styles.themeToggleBtn}
+            onClick={() => openHelp()}
+            name={t('Open the help centre (F1)')}
+            data-help-open
+          >
+            <CircleHelp size={16} aria-hidden="true" />
+          </HintButton>
+          <HintButton className={styles.themeToggleBtn} onClick={openTrash} name={t('Trash')} text={t('Deleted chats and documents wait here. You can bring them back.')}>
+            <Trash2 size={16} aria-hidden="true" />
+          </HintButton>
+          <HintButton
+            className={styles.themeToggleBtn}
+            data-tour="theme"
             onClick={() => setShowThemeMenu(prev => !prev)}
-            title={t('Color Theme')}
+            name={t('Color Theme')} text={t('Choose how StarkLLM looks: light or dark, in many colors.')}
             aria-expanded={showThemeMenu}
           >
             <Palette size={16} />
-          </button>
+          </HintButton>
 
           {showThemeMenu && (
             <div className={styles.themePopover} role="group" aria-label={t('Color Theme')}>
@@ -760,9 +764,9 @@ export default function Sidebar({
           )}
 
           {!isLocal && (
-            <button className={styles.logoutBtn} onClick={onLogout} title={t('Log out')}>
+            <HintButton className={styles.logoutBtn} onClick={onLogout} name={t('Log out')}>
               <LogOut size={16} />
-            </button>
+            </HintButton>
           )}
         </div>
       </div>

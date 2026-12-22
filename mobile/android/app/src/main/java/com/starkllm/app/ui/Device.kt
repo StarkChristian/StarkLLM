@@ -2,6 +2,7 @@ package com.starkllm.app.ui
 
 import android.content.ContentResolver
 import android.content.Context
+import android.media.AudioManager
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
@@ -14,8 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+import okio.Buffer
 import okio.BufferedSink
 import okio.source
+import com.starkllm.app.data.LocalFileException
 import java.io.File
 import java.io.IOException
 
@@ -26,7 +29,25 @@ class UriBody(private val context: Context, private val uri: Uri, private val mi
     override fun writeTo(sink: BufferedSink) {
         // only what another app offers through its provider: a file:// path could name the app's own private files
         if (!uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)) throw IOException("only content:// is sent")
-        context.contentResolver.openInputStream(uri)?.use { sink.writeAll(it.source()) }
+        // a failure to read is the phone's, not the connection's (and no file at all is not an empty file)
+        val input = try {
+            context.contentResolver.openInputStream(uri) ?: throw LocalFileException(noSpace = false)
+        } catch (e: Exception) {
+            throw LocalFileException.of(e)
+        }
+        input.use {
+            val source = it.source()
+            val piece = Buffer()
+            while (true) {
+                val n = try {
+                    source.read(piece, 8192)
+                } catch (e: Exception) {
+                    throw LocalFileException.of(e)
+                }
+                if (n < 0) break
+                sink.write(piece, n)
+            }
+        }
     }
 }
 
@@ -49,8 +70,12 @@ class Dictation(private val context: Context) {
     private val file = File(context.cacheDir, "dictation.ogg")
     private var started = 0L
 
+    /** false: the microphone cannot be used right now (a call, another recorder, no space for the recording) */
     fun start(): Boolean {
         cancel()                // a recording that was not ended (it would keep the microphone)
+        // during a call Android lets the recording start and fills it with silence
+        val mode = context.getSystemService(AudioManager::class.java)?.mode
+        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) return false
         file.delete()
         var r: MediaRecorder? = null
         return try {

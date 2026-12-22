@@ -48,11 +48,20 @@ def safe_filename(name: Optional[str], ext: str, when: Optional[datetime]) -> st
     return base[:160]
 
 
-def _leaves(part, in_related: bool = False):
+MAX_NESTED_MAILS = 3   # a forwarded mail inside a mail is opened; deeper than this its parts are left out
+
+
+def _leaves(part, in_related: bool = False, nested: int = 0):
+    """The parts of a mail that are no containers. A mail attached to the mail (message/rfc822, a forwarded one) is
+    opened too, up to MAX_NESTED_MAILS deep, so a file of mails inside mails cannot make the reading go on and on."""
+    if part.get_content_type() == "message/rfc822":
+        nested += 1
+        if nested > MAX_NESTED_MAILS:
+            return
     if part.is_multipart():
         related = in_related or part.get_content_subtype() == "related"
         for sub in part.iter_parts():
-            yield from _leaves(sub, related)
+            yield from _leaves(sub, related, nested)
     else:
         yield part, in_related
 

@@ -9,6 +9,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { normalizeStart } = require('./browser-start');
 
 const MAX_TABS = 20;
 const MAX_CLOSED = 10;
@@ -30,7 +31,7 @@ function cleanUrl(url) {
     const u = new URL(s);
     if (u.username || u.password) return '';
     return u.href;
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -38,7 +39,7 @@ function cleanUrl(url) {
 function cleanTitle(title, url) {
   const s = String(title || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE);
   if (s) return s;
-  try { return new URL(url).hostname; } catch (e) { return ''; }
+  try { return new URL(url).hostname; } catch { return ''; }
 }
 
 // ── Tabs ──
@@ -100,6 +101,18 @@ function createTabs({ max = MAX_TABS } = {}) {
       if (tab) tab.kind = kind === 'task' ? 'task' : 'user';
     },
   };
+}
+
+// The tab a new task works in (MSI 16 Dec, B1: every task added a tab, and from the 21st on, with the window full, every
+// task failed). A task tab of a task that has ended is taken over: the tab of the task before (last), else the oldest
+// task tab that fits (fits: the same local tool, so the same storage). None fits and the window is full: the oldest task
+// tab is closed to make room. -> { reuse: id } | { close: id } | {} (a new tab). No task runs in these tabs any more.
+function taskTabChoice(list, { last = null, fits = () => true, full = false } = {}) {
+  const old = (list || []).filter((x) => x.kind === 'task');
+  const ok = old.filter((x) => fits(x.id));
+  const pick = ok.find((x) => x.id === last) || ok[0];
+  if (pick) return { reuse: pick.id };
+  return full && old.length ? { close: old[0].id } : {};
 }
 
 // Where a link that asks for a new window (target="_blank", window.open, Ctrl+click) opens. While a task works in
@@ -219,7 +232,7 @@ function normalize(data) {
   if (!data || typeof data !== 'object') return p;
   p.favourites = asList(data.favourites).map((f) => f && { id: String(f.id || newId()), url: cleanUrl(f.url), title: cleanTitle(f.title, f.url), at: Number(f.at) || 0 })
     .filter((f) => f && f.url).slice(0, MAX_FAVOURITES);
-  p.history = asList(data.history).map((h) => h && { id: String(h.id || newId()), url: cleanUrl(h.url), title: cleanTitle(h.title, h.url), at: Number(h.at) || 0 })
+  p.history = asList(data.history).map((h) => h && { id: String(h.id || newId()), url: cleanUrl(h.url), title: cleanTitle(h.title, h.url), at: Number(h.at) || 0, ...(h.task === true ? { task: true } : {}) })
     .filter((h) => h && h.url).slice(0, MAX_HISTORY);
   p.downloads = asList(data.downloads).filter((d) => d && typeof d === 'object').map((d) => ({
     id: String(d.id || newId()), name: safeFileName(d.name), host: String(d.host || '').slice(0, 253), path: String(d.path || ''),
@@ -227,6 +240,7 @@ function normalize(data) {
     received: Number(d.received) || 0, total: Number(d.total) || 0, at: Number(d.at) || 0,
   })).slice(0, MAX_DOWNLOADS);
   p.showBar = data.showBar !== false;
+  if (normalizeStart(data.start)) p.start = normalizeStart(data.start);
   return p;
 }
 
@@ -242,7 +256,7 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
   const persistent = Boolean(file && seal && unseal);
   let data = emptyProfile();
   if (persistent) {
-    try { data = normalize(JSON.parse(unseal(fsx.readFileSync(file)))); } catch (e) { data = emptyProfile(); }
+    try { data = normalize(JSON.parse(unseal(fsx.readFileSync(file)))); } catch { data = emptyProfile(); }
   }
   let dirty = false;
 
@@ -320,17 +334,19 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
     },
 
     // a page the window showed; the same address twice in a row is one entry (a reload, a title that came later)
-    visit(url, title) {
+    // task: a web task opened it (it does not count for the start page, browser-start.js)
+    visit(url, title, task = false) {
       const u = cleanUrl(url);
       if (!u) return null;
       const last = data.history[0];
       if (last && last.url === u) {
         if (title) last.title = cleanTitle(title, u);
         last.at = now();
+        if (!task) delete last.task;
         changed();
         return last;
       }
-      const h = { id: newId(), url: u, title: cleanTitle(title, u), at: now() };
+      const h = { id: newId(), url: u, title: cleanTitle(title, u), at: now(), ...(task ? { task: true } : {}) };
       data.history.unshift(h);
       if (data.history.length > MAX_HISTORY) data.history.length = MAX_HISTORY;
       changed();
@@ -353,8 +369,20 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
       if (data.history.length !== n) changed();
       return { ok: data.history.length !== n };
     },
+    // every entry of one address ("Pick up where you left off" shows an address once)
+    forgetPage(url) {
+      const key = (x) => cleanUrl(x).split('#')[0];
+      const n = data.history.length;
+      if (key(url)) data.history = data.history.filter((h) => key(h.url) !== key(url));
+      if (data.history.length !== n) changed();
+      return { ok: data.history.length !== n };
+    },
+    // the start page: { off: no lists, hidden: the sites the user took out of "Often used" }
+    get start() { return data.start || { off: false, hidden: [] }; },
+    setStart(x) { const s = normalizeStart(x); if (s) data.start = s; else delete data.start; changed(); },
     clearHistory() {
       data.history = [];
+      if (data.start) this.setStart({ off: data.start.off }); // the names of the sites taken out go too
       changed();
       return { ok: true };
     },
@@ -402,12 +430,24 @@ function accountAfter({ account = '', session = '' }, { user = '', token = '' })
 
 // The height of the bar above the page: tabs, address bar, the favourites bar when shown, the find row when open.
 // local: the strip of a tab that shows a local tool the user allowed ("Local tool allowed: …")
-const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40, local: 28 };
+const HEIGHTS = { tabs: 42, toolbar: 50, favourites: 32, find: 40, local: 28 };
+// Where the task window goes when a task starts (owner, live demo 17 Dec: he did not see the browser at all): the right
+// part of the work area of the display the chat is on, at least 760 px wide, the whole height; the chat keeps the left
+function taskWindowBounds(area) {
+  const width = Math.min(area.width, Math.max(760, Math.round(area.width / 2)));
+  return { x: area.x + area.width - width, y: area.y, width, height: area.height };
+}
+// The chat beside the task window (MSI demo film v2: the confirm card sat under the task window): the part of the work
+// area left of the task window, when it is at least 560 px wide and the task window is on the right of that area
+function chatBesideTask(area, task) {
+  const width = task.x - area.x;
+  return width >= 560 && task.x + task.width <= area.x + area.width ? { x: area.x, y: area.y, width, height: area.height } : null;
+}
 function topHeight({ favouritesBar = false, find = false, local = false } = {}) {
   return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0) + (local ? HEIGHTS.local : 0);
 }
 
 module.exports = {
   MAX_TABS, MAX_FAVOURITES, MAX_HISTORY, MAX_DOWNLOADS, ZOOM_STEPS, HEIGHTS,
-  isWeb, cleanUrl, createTabs, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
+  taskWindowBounds, chatBesideTask, isWeb, cleanUrl, createTabs, taskTabChoice, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
 };

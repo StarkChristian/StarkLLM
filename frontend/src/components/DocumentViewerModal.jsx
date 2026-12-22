@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DocumentViewerModal.module.css';
-import { FileText, Download, Search, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { FileText, Download, Search, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { answerLineRange, passageRange } from '../utils/sourceLine';
 import DialogBox from './DialogBox';
+import { inputDirection } from '../utils/bidi';
+import { moveToTrash, useTrashChanged } from '../utils/trash';
 
 export default function DocumentViewerModal({
   isOpen,
@@ -25,6 +27,7 @@ export default function DocumentViewerModal({
   const [imageUrl, setImageUrl] = useState(null);
   const markRef = useRef(null);
   useEscape(onClose, isOpen);
+  useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document' && id === docData?.id) onClose(); });
 
   // The original photo or recording, loaded with the login token (a plain <img src> would not send it)
   useEffect(() => {
@@ -103,8 +106,6 @@ export default function DocumentViewerModal({
     };
   }, [isOpen, workspaceId, documentId, initialFilename, initialPage, token]);
 
-  if (!isOpen) return null;
-
   const totalPages = docData?.pages?.length || 1;
   const currentText = docData?.pages?.find(p => p.page === currentPage)?.text || docData?.full_text || '';
 
@@ -118,6 +119,8 @@ export default function DocumentViewerModal({
   useEffect(() => {
     if (cited && markRef.current) markRef.current.scrollIntoView({ block: 'center' });
   }, [cited && cited[0], currentPage, loading]);
+
+  if (!isOpen) return null;   // after every hook: React needs the same ones at each render
 
   const renderHighlightedContent = (text, query) => {
     if (cited) {
@@ -181,6 +184,15 @@ export default function DocumentViewerModal({
                 <Download size={16} />
               </button>
             )}
+            {docData?.can_delete && (
+              <button
+                className={styles.iconBtn}
+                onClick={() => moveToTrash({ kind: 'document', id: docData.id, name: docData.filename, workspaceId })}
+                title={t('Move to the trash')}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            )}
             <button className={styles.closeBtn} onClick={onClose} title={t('Close')}>
               ✕
             </button>
@@ -195,6 +207,7 @@ export default function DocumentViewerModal({
               placeholder={t('Search in document...')}
               aria-label={t('Search in document...')}
               value={searchQuery}
+              dir={inputDirection(searchQuery)}
               onChange={e => setSearchQuery(e.target.value)}
             />
           </div>

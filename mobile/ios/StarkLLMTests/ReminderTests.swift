@@ -32,12 +32,25 @@ struct ReminderTests {
         r.onDeadlines = { widget = $0.count }
         await r.set(true)
         #expect(n.shown.map(\.id) == ["over", "soon"] && pc.scheduled == 1 && widget == 4)
-        #expect(n.shown[1].title.contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
+        #expect(Bidi.plain(n.shown[1].title).contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
         await r.run()
         #expect(n.shown.count == 2 && pc.scheduled == 2)
         pc.value = try deadlines("2026-12-01")
         await r.run()
         #expect(n.shown.count == 4)
+    }
+
+    @Test func aDoneOrRemovedDeadlineTakesItsReminderAway() async throws {
+        let n = FakeNotifier(), pc = FakeDeadlines(try deadlines())
+        let r = reminders(n, pc)
+        await r.set(true)
+        #expect(n.removed.isEmpty)
+        var now = pc.value!.deadlines
+        now[now.firstIndex { $0.key == "soon" }!].done = true
+        r.settle(now)
+        #expect(n.removed == ["soon"])
+        r.settle(now.filter { $0.key != "over" })
+        #expect(n.removed == ["soon", "over", "soon"])
     }
 
     @Test func withTheAppLockNoContents() async throws {
@@ -93,10 +106,23 @@ struct ReminderTests {
     }
 
     @Test func atMostFive() throws {
-        let many = (0..<9).map { #"{"key":"\#($0)","date":"2026-11-0\#($0)","state":"overdue"}"# }.joined(separator: ",")
+        let many = (0..<9).map { #"{"key":"\#($0)","date":"2026-11-1\#($0)","state":"overdue"}"# }.joined(separator: ",")
         let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(many)]}"#.utf8))
-        #expect(Reminders.due(all, reminded: [:]).count == 5)
-        #expect(Reminders.due(all, reminded: ["0": "t", "1": "y"]).map(\.key) == ["1", "2", "3", "4"])
+        let now = noonUTC(2026, 11, 20)
+        #expect(Reminders.due(all, reminded: [:], now: now).count == 5)
+        #expect(Reminders.due(all, reminded: ["8": "t", "7": "y"], now: now).map(\.key) == ["7", "6", "5", "4"], "the newest overdue ones")
+    }
+
+    @Test func oldOverdueOnesDoNotTakeThePlacesAndTheMostPressingIsOnTop() async throws {
+        let old = (1...6).map { #"{"key":"old\#($0)","date":"2026-02-0\#($0)","state":"overdue","days":-30\#($0)}"# }
+        let list = old + [#"{"key":"yesterday","date":"2026-12-13","state":"overdue","days":-1}"#,
+                          #"{"key":"soon","date":"2026-12-16","state":"soon","days":2}"#, #"{"key":"today","date":"2026-12-14","state":"today"}"#]
+        let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(list.joined(separator: ","))]}"#.utf8))
+        let now = noonUTC(2026, 12, 14)
+        #expect(Reminders.due(all, reminded: [:], now: now).map(\.key) == ["today", "soon", "yesterday"])
+        let n = FakeNotifier()
+        await reminders(n, FakeDeadlines(all), now: now).set(true)
+        #expect(n.shown.map(\.id) == ["yesterday", "soon", "today"], "the newest notification is on top")
     }
 
     @Test func aSlowPcIsGivenUp() async {
@@ -114,9 +140,11 @@ struct ReminderTests {
         #expect(Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] == ["fetch"])
     }
 
-    private func reminders(_ n: FakeNotifier, _ pc: FakeDeadlines) -> Reminders {
-        Reminders(prefs: UserDefaults(suiteName: UUID().uuidString)!, notifier: n, read: { await pc.read() },
-                  schedule: { pc.scheduled += 1 }, cancel: { pc.cancelled += 1 })
+    private func reminders(_ n: FakeNotifier, _ pc: FakeDeadlines, now: Date = noonUTC(2026, 11, 30)) -> Reminders {
+        let r = Reminders(prefs: UserDefaults(suiteName: UUID().uuidString)!, notifier: n, read: { await pc.read() },
+                          schedule: { pc.scheduled += 1 }, cancel: { pc.cancelled += 1 })
+        r.now = { now }
+        return r
     }
 }
 
@@ -144,5 +172,7 @@ final class FakeNotifier: Notifier, @unchecked Sendable {
     }
     func allowed() async -> Bool { allow }
     func show(_ reminder: Reminder) async { lock.withLock { _shown.append(reminder) } }
+    var removed: [String] = []
+    func remove(_ ids: [String]) { removed += ids }
     func clear() { cleared += 1 }
 }

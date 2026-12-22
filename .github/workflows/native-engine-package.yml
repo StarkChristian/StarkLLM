@@ -4,7 +4,8 @@ name: Engine package for Windows (no Docker)
 #   runtime\   the embeddable Python 3.11 from python.org with the backend's packages in Lib\site-packages
 #   backend\   the backend code and serve_native.py
 #   ui\        the built web UI (served by the backend)
-#   tesseract\ Tesseract OCR (UB Mannheim's signed Windows build) with German, English and orientation data
+#   tesseract\ Tesseract OCR (UB Mannheim's signed Windows build) with orientation data and the reading files of the ten
+#              languages of the app (English, German, French, Spanish, Italian, Turkish, Arabic, Persian, Chinese, Japanese)
 #   models\    the search reranker's model (the Docker image ships it too), so nothing is fetched on the user's PC
 # Then it unpacks the zip into a new folder the way the desktop app will (tar.exe, part of Windows) and starts the
 # engine from it, with Python not on PATH and fully offline, to show the package needs nothing else. It also lists
@@ -12,7 +13,7 @@ name: Engine package for Windows (no Docker)
 
 on:
   pull_request:
-    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml']
+    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml', '.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1']
   workflow_dispatch:
   workflow_call:   # the end-to-end test (native-desktop-e2e.yml) builds the package first
   release:
@@ -20,12 +21,25 @@ on:
 
 env:
   PYTHON_EMBED: https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip
+  # pinned by hash; the file's python.org signature (Steve Dower, 7ED10B6531D7C8E1BC296021FC624643487034E5) was checked once
+  PYTHON_EMBED_SHA256: 009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b
   # Tesseract for Windows as recommended by the Tesseract project, signed by Universitaet Mannheim. Pinned by hash.
   TESSERACT_SETUP: https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe
   TESSERACT_SETUP_SHA256: c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9
-  # German model from tessdata_fast, the same file the Docker engine gets from Debian's tesseract-ocr-deu
-  TESSDATA_DEU: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/deu.traineddata
-  TESSDATA_DEU_SHA256: 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d
+  # Reading files of the app's languages from tessdata_fast (Apache-2.0), one pinned commit, each pinned by hash
+  # (backend/app/services/ocr_languages.py BUNDLED; the macOS package: packaging/macos/build-tesseract.sh). German is
+  # the same file the Docker engine gets from Debian's tesseract-ocr-deu. Size in bytes behind each; English comes
+  # with the Tesseract setup. Together 19 MB, of which 17.5 MB are new in 2.8.
+  TESSDATA_FAST: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
+  TESSDATA_DEU_SHA256: 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d      # 1525436
+  TESSDATA_FRA_SHA256: ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca      # 1130365
+  TESSDATA_SPA_SHA256: 6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464      # 2294433
+  TESSDATA_ITA_SHA256: b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827      # 2701314
+  TESSDATA_TUR_SHA256: 7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7      # 4550554
+  TESSDATA_ARA_SHA256: e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729      # 1432056
+  TESSDATA_FAS_SHA256: db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505      # 431500
+  TESSDATA_CHI_SIM_SHA256: a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730  # 2469156
+  TESSDATA_JPN_SHA256: 1f5de9236d2e85f5fdf4b3c500f2d4926f8d9449f28f5394472d9e8d83b91b4d      # 2471260
 
 permissions:
   contents: write   # attach the zip to a published release
@@ -35,14 +49,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # the same Python version as the embeddable one, only to install the packages into the package folder
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.11.9'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -52,6 +66,8 @@ jobs:
           $pkg = "$env:RUNNER_TEMP\starkllm-engine"
           New-Item -ItemType Directory -Force "$pkg\runtime" | Out-Null
           Invoke-WebRequest $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\embed.zip" -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:PYTHON_EMBED_SHA256) { throw "Embeddable Python has hash $hash, expected $env:PYTHON_EMBED_SHA256" }
           Expand-Archive "$env:RUNNER_TEMP\embed.zip" "$pkg\runtime"
           # python311._pth replaces sys.path: the standard library, the packages and the backend code; "import site"
           # lets the packages register themselves. PYTHONPATH and an installed Python are ignored.
@@ -73,18 +89,39 @@ jobs:
           # Each folder is only imported by code StarkLLM does not run; the next step proves the parts that stay work.
           #   kubernetes        ChromaDB requires it for its distributed server (segment_directory); the local database
           #                     StarkLLM uses never imports it
-          #   piper\hebrew      Piper's Hebrew voices (loaded only for a Hebrew voice; StarkLLM ships none). Arabic
-          #                     (piper\tashkeel) stays for the planned Arabic voice
+          #   piper_tts\hebrew  Piper's Hebrew voices (loaded only for a Hebrew voice; StarkLLM ships none). Arabic
+          #                     (piper_tts\tashkeel) stays for the planned Arabic voice
           #   test folders      pandas\tests, numpy\tests, chromadb\test: the projects' own test suites
           # The licences (*.dist-info) stay in the package.
           $sp = "$env:PKG\runtime\Lib\site-packages"
           $before = (Get-ChildItem $env:PKG -Recurse -File | Measure-Object Length -Sum).Sum
-          foreach ($d in 'kubernetes', 'piper\hebrew', 'pandas\tests', 'numpy\tests', 'chromadb\test') {
+          foreach ($d in 'kubernetes', 'piper_tts\hebrew', 'pandas\tests', 'numpy\tests', 'chromadb\test') {
             if (-not (Test-Path "$sp\$d")) { throw "expected $d in the package (did a new version move it? check before removing anything else)" }
             Remove-Item -Recurse -Force "$sp\$d"
           }
           $after = (Get-ChildItem $env:PKG -Recurse -File | Measure-Object Length -Sum).Sum
           "left out: $([math]::Round(($before - $after) / 1MB)) MB"
+
+      - name: Visual C++ runtime into the package (#620)
+        shell: pwsh
+        run: |
+          # chromadb_rust_bindings (and maybe other .pyd files) need MSVCP140.dll of the Visual C++ runtime. The
+          # embeddable Python brings only vcruntime140*.dll, and a PC that never installed the Visual C++
+          # Redistributable has no MSVCP140.dll: 2.8.1 on a clean Windows Sandbox stopped with "DLL load failed while
+          # importing chromadb_rust_bindings". The runner has the redistributable installed, so every runtime DLL a
+          # file of the package imports is copied from System32 next to python.exe, where Windows looks for every
+          # extension module (Microsoft allows shipping these files with an application). Each copied file must
+          # carry Microsoft's valid signature.
+          $before = @(Get-ChildItem "$env:PKG\runtime" -Filter *.dll | ForEach-Object Name)
+          python .github/scripts/engine-dlls.py $env:PKG --copy-from "$env:SystemRoot\System32"
+          if ($LASTEXITCODE -ne 0) { throw "the package imports DLLs it does not carry ($LASTEXITCODE)" }
+          $copied = @(Get-ChildItem "$env:PKG\runtime" -Filter *.dll | Where-Object { $before -notcontains $_.Name })
+          if (-not ($copied | Where-Object Name -eq 'msvcp140.dll')) { throw 'msvcp140.dll was expected to be copied (chromadb_rust_bindings imports it)' }
+          foreach ($f in $copied) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "$($f.Name): $($sig.Status) $($sig.SignerCertificate.Subject)" }
+            "$($f.Name) $($f.VersionInfo.FileVersion), signed by Microsoft"
+          }
 
       - name: What stays still works (local database, read-aloud, PDF, voice input)
         shell: pwsh
@@ -99,9 +136,14 @@ jobs:
           assert col.count() == 2
           r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
           assert r['ids'][0] == ['1'], r
-          from piper import PiperVoice
+          from piper_tts import PiperVoice
           import pypdfium2, faster_whisper, av, pandas, numpy
-          print('local database, piper, PDF, voice input and pandas load without the removed parts')
+          # the time zones of "what time is it in Tehran" (backend/app/services/world_time.py): Windows has none of its own
+          import tzdata, zoneinfo
+          from datetime import datetime, timedelta
+          assert not zoneinfo.TZPATH, zoneinfo.TZPATH
+          assert datetime(2026, 7, 1, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')).utcoffset() == timedelta(hours=3, minutes=30)
+          print('local database, piper, PDF, voice input, pandas and the time zones load without the removed parts')
           "@
           & $py -c $code
           if ($LASTEXITCODE -ne 0) { throw "a part the engine needs does not load ($LASTEXITCODE)" }
@@ -121,6 +163,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force "$env:PKG\backend" | Out-Null
           Copy-Item -Recurse backend/app, backend/alembic, backend/alembic.ini, backend/serve_native.py "$env:PKG\backend"
+          python packaging/bundled_voices.py "$env:PKG\backend\app"   # the switch: do the two voices come with the setup?
+          if ($LASTEXITCODE -ne 0) { throw 'the voices of the package are not complete' }
           Get-ChildItem "$env:PKG\backend" -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
           Push-Location frontend
           npm ci --no-audit --no-fund
@@ -176,9 +220,17 @@ jobs:
           foreach ($f in $files) { Copy-Item "$x\$f" $t }
           Copy-Item "$x\tessdata\eng.traineddata", "$x\tessdata\osd.traineddata", "$x\tessdata\pdf.ttf" "$t\tessdata"
           Copy-Item -Recurse "$x\tessdata\configs" "$t\tessdata"
-          Invoke-WebRequest $env:TESSDATA_DEU -OutFile "$t\tessdata\deu.traineddata"
-          $hash = (Get-FileHash "$t\tessdata\deu.traineddata" -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne $env:TESSDATA_DEU_SHA256) { throw "deu.traineddata has hash $hash, expected $env:TESSDATA_DEU_SHA256" }
+          # the app's other languages, each checked against its pinned hash. The vertical variants (jpn_vert,
+          # chi_sim_vert) stay out: the engine reads with --psm 3 and never asks for them
+          $bundled = 'deu', 'fra', 'spa', 'ita', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
+          foreach ($l in $bundled) {
+            $file = "$t\tessdata\$l.traineddata"
+            Invoke-WebRequest "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
+            $want = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_SHA256")
+            if (-not $want) { throw "no pinned hash for $l.traineddata" }
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            if ($hash -ne $want) { throw "$l.traineddata has hash $hash, expected $want" }
+          }
           Copy-Item -Recurse "$x\doc" "$t\doc"   # LICENSE (Apache-2.0), AUTHORS
           if (-not (Test-Path "$t\doc\LICENSE")) { throw 'the Tesseract license is missing' }
           # it must run from its folder alone: only Windows itself on PATH, so no DLL is borrowed from Git or MSYS
@@ -186,8 +238,22 @@ jobs:
           $env:TESSDATA_PREFIX = "$t\tessdata"
           $langs = & "$t\tesseract.exe" --list-langs 2>&1
           if ($LASTEXITCODE -ne 0) { throw "tesseract.exe does not start from the package: $langs" }
-          foreach ($l in 'deu', 'eng', 'osd') { if (-not ($langs -match "^$l$")) { throw "language $l missing: $langs" } }
+          foreach ($l in @('eng', 'osd') + $bundled) { if (-not ($langs -match "^$l$")) { throw "language $l missing: $langs" } }
           "tesseract: $((Get-ChildItem $t -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) MB, languages: $($langs -join ' ')"
+
+      - name: List of the parts the engine needs (engine-files.json)
+        shell: pwsh
+        run: |
+          # The desktop app starts the engine only when all of these are there (native-engine.js, missingParts): the
+          # installer of an update copies the files one by one, and an engine started before the last of them are in
+          # place does not find its packages (2.7.2 -> 2.8.0 test: "No module named 'sqlalchemy'"). Folders only, never
+          # __pycache__: electron-builder leaves out some file names, but no folder of these.
+          $need = @(Get-ChildItem "$env:PKG\runtime\Lib\site-packages" -Directory | Where-Object { $_.Name -ne '__pycache__' } | Sort-Object Name | ForEach-Object { "runtime/Lib/site-packages/$($_.Name)" })
+          if ($need.Count -lt 20 -or -not ($need -contains 'runtime/Lib/site-packages/sqlalchemy')) { throw "unexpected site-packages ($($need.Count) folders)" }
+          $need += 'runtime/msvcp140.dll', 'runtime/python.exe', 'runtime/python311._pth', 'runtime/python311.zip', 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini', 'backend/alembic', 'ui/index.html', 'models', 'tesseract/tesseract.exe'
+          foreach ($p in $need) { if (-not (Test-Path (Join-Path $env:PKG $p))) { throw "engine-files.json names $p, which is not in the package" } }
+          @{ required = $need } | ConvertTo-Json -Depth 3 | Set-Content "$env:PKG\engine-files.json" -Encoding utf8NoBOM
+          "engine-files.json: $($need.Count) parts"
 
       - name: Zip
         shell: pwsh
@@ -201,6 +267,12 @@ jobs:
           "$hash  $zip" | Set-Content "$zip.sha256"
           "zip: $zip $([math]::Round((Get-Item $zip).Length / 1MB)) MB, sha256 $hash"
           "ZIP=$zip" | Out-File -Append $env:GITHUB_ENV
+
+      - name: Every DLL the package imports is in it or part of Windows (#620)
+        shell: pwsh
+        run: |
+          python .github/scripts/engine-dlls.py $env:PKG
+          if ($LASTEXITCODE -ne 0) { throw 'a program file of the package needs a DLL that a clean Windows does not have' }
 
       - name: The package runs on its own
         shell: pwsh
@@ -266,16 +338,22 @@ jobs:
           Pop-Location
           if ($code -ne 0) { throw "the voice self-test failed ($code)" }
           # one more OCR language the way Settings > Reading photos and scans adds it: one file downloaded into the
-          # user's data folder, read together with the bundled English and German (Windows without the right to make
-          # links gets copies of the bundled files), with the package's Tesseract
+          # user's data folder, read together with the bundled languages (Windows without the right to make links gets
+          # copies of the bundled files), with the package's Tesseract. Portuguese, as the app's own languages are bundled
           $ocr = "$env:RUNNER_TEMP\ocr-language-test"
           New-Item -ItemType Directory -Force $ocr | Out-Null
           Push-Location $ocr
-          & "$dir\runtime\python.exe" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('fra'); o.save(['eng', 'deu', 'fra']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'fra'}, st"
+          & "$dir\runtime\python.exe" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('por'); o.save(['eng', 'deu', 'por']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'por'}, st; assert set(st['installed']) >= {'fra', 'spa', 'ita', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'}, st"
           $code = $LASTEXITCODE
           Pop-Location
           if ($code -ne 0) { throw "a downloaded OCR language is not read ($code)" }
           if (-not (Test-Path "$ocr\data\tessdata\deu.traineddata")) { throw 'the bundled German data is not next to the downloaded pack' }
+
+      - name: The desktop app finds the unpacked package complete
+        shell: pwsh
+        run: |
+          node -e "const m = require('./desktop/native-engine').missingParts(process.argv[1], 'win32'); if (m.length) { console.error('missing: ' + m.join(', ')); process.exit(1); } console.log('the package is complete for the desktop app')" "$env:RUNNER_TEMP\unpacked"
+          if ($LASTEXITCODE -ne 0) { throw 'the desktop app would wait for parts the package does not have' }
 
       - name: Program files and their signatures (Smart App Control)
         shell: pwsh
@@ -305,7 +383,7 @@ jobs:
           $summary -join "`n" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
           $summary -join "`n" | Set-Content "$env:RUNNER_TEMP\engine-binaries.md"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: starkllm-engine-binaries
           path: |
@@ -313,7 +391,7 @@ jobs:
             ${{ runner.temp }}/engine-binaries.md
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: starkllm-engine-win-x64
           path: |
@@ -326,4 +404,53 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
-        run: gh release upload "${{ github.event.release.tag_name }}" $env:ZIP "$env:ZIP.sha256" --clobber
+        # The desktop app pins the sha256 of the engine zip it was built with
+        # (engine-package.json). A zip built here is byte-different, so never
+        # replace one the release already carries; attach only if it is missing.
+        run: |
+          $tag = "${{ github.event.release.tag_name }}"
+          $names = gh release view $tag --json assets --jq .assets[].name
+          if ($names -contains (Split-Path $env:ZIP -Leaf)) {
+            "The release already has $(Split-Path $env:ZIP -Leaf); kept it (the app expects that exact file)." | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          } else {
+            gh release upload $tag $env:ZIP "$env:ZIP.sha256"
+          }
+
+
+  clean-windows:
+    # The package on a Windows without the Visual C++ Redistributable (#620). GitHub's runners have it installed, so
+    # the steps above cannot see a missing runtime DLL; Windows Server Core in a container has none, like a new PC or
+    # the Windows Sandbox. Docker with Windows containers is on the windows-2022 runners.
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: starkllm-engine-win-x64
+          path: engine-zip
+
+      - name: Unpack the package
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem engine-zip -Filter *.zip | Select-Object -First 1
+          $dir = "$env:RUNNER_TEMP\engine"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          tar.exe -xf $zip.FullName -C $dir
+          if ($LASTEXITCODE -ne 0) { throw "tar could not unpack the zip ($LASTEXITCODE)" }
+          Copy-Item .github/scripts/clean-windows-engine.ps1 $dir
+
+      - name: The engine starts in Windows Server Core (no Visual C++ runtime)
+        shell: pwsh
+        run: |
+          $build = [Environment]::OSVersion.Version.Build
+          $tag = if ($build -ge 26100) { 'ltsc2025' } elseif ($build -ge 20348) { 'ltsc2022' } else { throw "no Server Core image for Windows build $build" }
+          # on some runners Docker is installed but not started yet (twice on 19 Dec 2026)
+          if ((Get-Service docker -ErrorAction SilentlyContinue).Status -ne 'Running') { Start-Service docker }
+          foreach ($i in 1..12) { docker info *> $null; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 5 }
+          docker pull "mcr.microsoft.com/windows/servercore:$tag"
+          if ($LASTEXITCODE -ne 0) { throw "docker pull failed ($LASTEXITCODE)" }
+          docker run --rm -v "$env:RUNNER_TEMP\engine:C:\engine" "mcr.microsoft.com/windows/servercore:$tag" powershell -NoProfile -ExecutionPolicy Bypass -File C:\engine\clean-windows-engine.ps1
+          if ($LASTEXITCODE -ne 0) { throw "the engine does not start on a Windows without the Visual C++ runtime ($LASTEXITCODE)" }

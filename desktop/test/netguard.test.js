@@ -177,8 +177,8 @@ test('offline: the update check, the Ollama installer and the engine download se
     const fakeNet = { fetch: async (...a) => { sent.push(a[0]); throw new Error('network used'); } };
     const dialog = { showMessageBox: async () => ({ response: 0 }) };
     const u = createUpdater({ app: { getVersion: () => '2.0.15', getPath: () => tmp(), isPackaged: false }, dialog, shell: {}, net: fakeNet, getWindow: () => null, guard: real });
-    assert.deepStrictEqual(await u.check({ manual: false }), { error: 'offline' });
-    assert.deepStrictEqual(await u.check({ manual: true }), { error: 'offline' });
+    assert.deepStrictEqual(await u.check({ manual: false }), { error: 'offline', stage: 'check' });
+    assert.deepStrictEqual(await u.check({ manual: true }), { error: 'offline', stage: 'check' });
     await u.onStart();
     // Ollama installer
     const { installOllama } = require('../ollama-install');
@@ -213,6 +213,9 @@ const NETWORK_USERS = {
   'main.js': /guard\.wrapFetch/,
   // web tasks: the local AI model through the network layer; the window's requests through attachSession
   'webtask.js': /getShared\(\)\.wrapFetch\(fetch, 'web_task'/,
+  // the icon of a site: its fetch is the text of a script that runs in the visited page, so it is a request of that tab,
+  // seen and refused by attachSession like all of them; the page's own origin only
+  'webtask-icons.js': /executeJavaScriptInIsolatedWorld\(WORLD, \[\{ code: iconScript\(url\) \}\]/,
   // tool servers on this PC only (mcp-client.js refuses other addresses)
   'mcp.js': /getShared\(\)\.wrapFetch\(base, 'mcp'/,
   'mcp-client.js': /localUrl\(url\)/,
@@ -224,6 +227,9 @@ const NETWORK_USERS = {
   'phone-relay.js': /guard\.record\(\{ feature: 'phone_relay'/,
   // phones away from home, directly: recorded and refused while offline; only paired phones with a valid key get in
   'phone-direct.js': /guard\.record\(\{ feature: 'phone_direct'/,
+  // the UDP way of phone-direct.js (IPv4 through NAT): used only by phone-direct.js, which refuses it while offline;
+  // every request to the STUN server goes through the record() it is given there (guard.record, feature phone_direct)
+  'udp-direct.js': /record\(\{ host: server\.host, port: server\.port \}\)/,
   // the port on the home router: only the router of the home network, every request recorded
   'port-map.js': /guard\.record\(\{ feature: 'port_mapping'/
 };
@@ -254,7 +260,11 @@ test('every web address in the code is one that docs/privacy-network.md knows', 
     'registry.ollama.ai', 'registry-1.docker.io', 'pypi.org', 'deb.debian.org', 'starkllm.com', 'duckduckgo.com',
     'registry.npmjs.org',
     // XML namespaces of SOAP in the router requests (port-map.js): names, never contacted
-    'schemas.xmlsoap.org']);
+    'schemas.xmlsoap.org',
+    // the reserved example domain in the example calls of n8n-simple.js (texts for the model): never contacted
+    'example.org',
+    // the known news feeds of n8n-news.js: written into a workflow, fetched by the user's own n8n, never by StarkLLM
+    'www.tagesschau.de', 'www.spiegel.de', 'newsfeed.zeit.de', 'www.faz.net', 'www.heise.de', 'rss.dw.com', 'feeds.bbci.co.uk', 'rss.nytimes.com', 'www.theguardian.com', 'feeds.npr.org', 'www.aljazeera.com', 'www.lemonde.fr', 'www.france24.com', 'feeds.elpais.com', 'www.ansa.it', 'www.repubblica.it', 'www.ntv.com.tr', 'www3.nhk.or.jp']);
   const doc = fs.readFileSync(path.join(DESKTOP, '..', 'docs', 'privacy-network.md'), 'utf8');
   const unknown = [];
   for (const [file, text] of sources) {

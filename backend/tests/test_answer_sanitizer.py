@@ -94,3 +94,22 @@ def test_a_split_tag_is_held_back_and_not_shown():
     out = s.feed("<thi") + s.feed("nk>reasoning</th") + s.feed("ink>" + ANSWER_ZH) + s.finish()
     assert out.strip() == ANSWER_ZH
     assert "<" not in out
+
+
+@pytest.mark.parametrize("folder", [
+    r"C:\\Users\\max\\Documents\\Rechnungen 2026",
+    r"C:\\Users\\max\\OneDrive\\Dokumente\\Haus und Garten",
+    r"C:\\StarkLLM-test\\web1\\tooltest\\ordner",
+])
+@pytest.mark.parametrize("step", [1, 7, 10000])
+def test_a_tool_call_with_a_folder_the_prompt_names_is_never_cut(folder, step):
+    """2.8.2 with "Files" on the MSI: the path was taken for a quote of "Folders this tool may read: ..."."""
+    from app.services.answer_sanitizer import AnswerSanitizer
+    plain = folder.replace("\\\\", "\\")
+    prompt = ("If you need one of these tools output a tool call block EXACTLY in this format.\n"
+              f"  Folders this tool may read: {plain}. For a path argument use one of these folders or a folder inside it.")
+    call = '```tool_call\n{"name": "ext__c1__list_directory", "arguments": {"path": "' + folder + '"}}\n```'
+    for answer in (call, "I look into the folder.\n\n" + call):
+        s = AnswerSanitizer(language="English", instructions=prompt)
+        got = "".join(s.feed(answer[i:i + step]) for i in range(0, len(answer), step)) + s.finish()
+        assert got.strip() == answer
