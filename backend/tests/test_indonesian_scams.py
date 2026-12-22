@@ -147,7 +147,7 @@ def test_rupiah_amounts_are_read():
     assert list(pc._money("Total tagihan: Rp 1.500.000")) == [(150000000, True, False)]
     assert list(pc._money("Rp1.500.000,00")) == [(150000000, True, True)]
     assert list(pc._money("IDR 75.000")) == list(pc._money("75.000 rupiah")) == list(pc._money("Rp. 75.000")) == [(7500000, True, False)]
-    for text, cents in (("Rp 1,5 juta", 150000000), ("900 ribu rupiah", 90000000), ("900 rb", 90000000), ("2 jt", 200000000),
+    for text, cents in (("Rp 1,5 juta", 150000000), ("900 ribu rupiah", 90000000), ("Rp 900 rb", 90000000), ("Rp 2 jt", 200000000), ("900 rb rupiah", 90000000),
                         ("3 miliar", 300000000000), ("3 milyar", 300000000000), ("1 triliun", 100000000000000)):
         assert (cents, True, False) in list(pc._money(text)), text
 
@@ -226,3 +226,21 @@ def test_the_total_of_amounts_written_with_rp():
     texts = ("Sewa saya Rp 1.500.000 per bulan.", "Listrik Rp 350.000 per bulan.")
     assert total("Berapa total sewa dan listrik?", *texts) == "Rp 1.500.000 + Rp 350.000 = Rp 1.850.000"
     assert total("Berapa total sewa dan listrik?", "Sewa saya Rp 1.500.000/bulan.", "Listrik Rp 350.000/bulan.") == "Rp 1.500.000 + Rp 350.000 = Rp 1.850.000"
+
+
+@pytest.mark.parametrize("text", [
+    "Abfahrt 14:05 RB 48 nach K\u00f6ln", "Der Zug 20 RB f\u00e4hrt heute nicht.", "Aktenzeichen 12 JT", "Fatura 12 JT kodlu",
+    "Das kostet 50 Rp. pro Minute.", "Tarif: 8 Rp./kWh"])
+def test_rb_jt_and_rp_are_money_words_only_beside_rupiah(text):
+    """A German regional train ("RB 48"), a code ("12 JT") and Swiss Rappen ("50 Rp.") are no rupiah: without "Rp" in
+    front of a number, "IDR" or "rupiah" in the text, the number stays a plain number and no note is written."""
+    assert all(not currency for _, currency, _ in pc._money(text)), list(pc._money(text))
+    assert pc.problems(text, "Rechnung\nGesamtbetrag: 120,00 EUR") == []
+
+
+def test_scale_words_of_other_languages_still_make_one_amount():
+    assert (200000000, True, False) in list(pc._money("\u20ac2 Mio"))
+    assert (200000000, True, False) in list(pc._money("$2 million"))
+    assert (3000000, True, False) in list(pc._money("\u00a53\u4e07"))
+    assert (50000000, True, False) in list(pc._money("\u20b95 lakh"))
+    assert (300000000000, True, False) in list(pc._money("3 milyar TL"))

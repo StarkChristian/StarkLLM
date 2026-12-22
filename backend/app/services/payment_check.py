@@ -187,6 +187,10 @@ def _cents(token: str, indian: bool = False) -> Set[int]:
 
 # Hindi script or rupees in the text: only there "1,25,000" is one number (thousands, then groups of two)
 _INDIA = re.compile(r"[\u0900-\u097f₹]|\b(?:INR|Rs|[Rr]upees?)\b")
+# rupiah in the text ("Rp" in front of a number, "IDR", "rupiah"): only there "Rp", "rb" and "jt" are money words. Elsewhere
+# "RB 48" is a German train, "50 Rp." Swiss Rappen and "12 JT" a code.
+_RUPIAH = re.compile(r"\b(?:IDR|[Rr]upiah)\b|\bRp\.?[ \u00a0]?\d")
+_RUPIAH_ONLY = re.compile(r"^[ \u00a0\u200c]?(?:rp|rb|jt)\b", re.IGNORECASE)
 
 
 def _grouped(text: str, indian: bool = False) -> bool:
@@ -204,16 +208,20 @@ def _plain(text: str) -> str:
 def _money(text: str, spans: bool = False):
     """(value in cents, has a currency beside it, has a decimal part) for every number of the text; with spans also
     (start, end) of the number with its currency sign or word."""
-    indian = bool(_INDIA.search(text))
+    indian, rupiah = bool(_INDIA.search(text)), bool(_RUPIAH.search(text))
     for m in _NUMBER.finditer(text):
         values = _cents(m.group(0), indian)
         if not values:
             continue
         before = _CURRENCY_BEFORE.search(text[max(0, m.start() - 6):m.start()])
         after = _CURRENCY_AFTER.match(text[m.end():m.end() + 8])
-        currency = bool(before or after)
         decimal = bool(re.search(r"[.,/]\d{1,2}$", re.sub(r"[ \u00a0\u202f]", "", m.group(0))))
         scale = _SCALE_AFTER.match(text[m.end():m.end() + 10])
+        if not rupiah:  # without rupiah in the text these three are no money words
+            before = None if before and _RUPIAH_ONLY.match(before.group(0)) else before
+            after = None if after and _RUPIAH_ONLY.match(after.group(0)) else after
+            scale = None if scale and _RUPIAH_ONLY.match(scale.group(0)) else scale
+        currency = bool(before or after)
         span = (max(0, m.start() - 6) + before.start() if before else m.start(),
                 m.end() + after.end() if after else m.end())
         if scale:  # "Rp 1,5 juta", "€2 million": the amount is the number times the word; the number alone is no amount of money
