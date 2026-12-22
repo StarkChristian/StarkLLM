@@ -32,6 +32,7 @@ RULES.setdefault("signed", {}).update({
     "es": r"firmad[oa]s?|firmó|firma\w*|suscrit[oa]s?",
     "it": r"firmat[oa]|firmati|firmate|sottoscritt[oa]|firma\w*",
     "pt": r"assinad[oa]s?|assinou|assinatura\w*|firmad[oa]s?",
+    "id": r"ditandatangani|menandatangani|penandatanganan|tanda ?tangan\w*|diteken",
     "ru": r"подписа\w*|подпис[ьи]\w*",
     "tr": r"imzala\w*|imza\w*",
 })
@@ -42,6 +43,7 @@ RULES.setdefault("booking_date", {}).update({
     "es": r"fecha (?:de )?valor|fecha (?:de (?:la )?)?operaci[óo]n|fecha contable",
     "it": r"data (?:di )?valuta|valuta|data (?:dell['’])?operazione|data contabile",
     "pt": r"data (?:de |do )?(?:valor|lan[çc]amento|movimento|opera[çc][ãa]o|transa[çc][ãa]o)|data cont[áa]bil",
+    "id": r"(?:tanggal|tgl\.?) (?:transaksi|pembukuan|posting|valuta|efektif|mutasi)",
     "ru": r"дата (?:валютирования|проводки|проведения|операции|списания|зачисления|транзакции)",
     "tr": r"val[öo]r|i[şs]lem tarihi",
 })
@@ -58,6 +60,8 @@ RULES.setdefault("contract_term", {}).update({
     "it": r"vincolo|durata (?:minima|del contratto)|periodo di prova|se il contratto|il contratto cessa prima|recesso anticipato",
     "pt": r"fidelidade|fideliza[çc][ãa]o|per[íi]odo m[íi]nimo|prazo (?:m[íi]nimo|do contrato)|vig[êe]ncia do contrato|"
           r"per[íi]odo de (?:experi[êe]ncia|teste)|se o contrato|o contrato (?:terminar|for encerrado) antes|rescis[ãa]o antecipada",
+    "id": r"masa (?:kontrak|sewa|percobaan|minimum|berlaku (?:kontrak|perjanjian))|jangka waktu (?:kontrak|perjanjian|sewa|minimum)|periode minimum|"
+          r"(?:jika|apabila|bila) (?:kontrak|perjanjian)|(?:kontrak|perjanjian) (?:berakhir|diakhiri) sebelum|pengakhiran (?:lebih )?(?:awal|dini)|diakhiri lebih awal",
     "ru": r"минимальн\w+ срок\w*|срок\w* (?:действия )?договора|испытательн\w+ срок\w*|пробн\w+ период\w*|если договор|"
           r"договор (?:закончится|прекратится|будет расторгнут) до|досрочн\w+ расторжени\w+",
     "tr": r"taahhüt süresi|sözleşme süresi|deneme süresi|sözleşme\w* [^.]{0,30}önce sona er\w*|sona ermesi halinde|erken fesih",
@@ -71,20 +75,21 @@ TERM = devanagari.added(compiled("contract_term"), r"न्यूनतम अ�
 RULES.setdefault("renewal", {}).update({
     "de": r"verlänger\w*|erneuer\w*|verlängerung", "en": r"renew\w*|auto-?renew\w*|roll(?:s|ed)? over",
     "fr": r"renouvel\w*|reconduction|reconduit\w*", "es": r"renov\w*|prórroga|prorroga\w*",
-    "it": r"rinnov\w*|proroga\w*", "pt": r"renova\w*|renov[ae]\w*|prorroga\w*", "ru": r"продл\w+|пролонг\w+|возобновл\w+", "tr": r"yenilen\w*|yenileme\w*|uzatıl\w*",
+    "it": r"rinnov\w*|proroga\w*", "pt": r"renova\w*|renov[ae]\w*|prorroga\w*", "id": r"\w*perpanjang\w*|diperbarui|memperbarui|pembaruan", "ru": r"продл\w+|пролонг\w+|возобновл\w+", "tr": r"yenilen\w*|yenileme\w*|uzatıl\w*",
 })
 RENEWAL = devanagari.added(compiled("renewal"), r"नवीनीकरण|नवीकरण|नवीनीकृत|रिन्यू(?:अल)?|अपने आप (?:आगे )?बढ़")
 RULES.setdefault("refuse_renewal", {}).update({  # "If you do not wish to renew, ... notice by 15 December 2026"
     "de": r"kündig\w*|widerspr\w*|widerruf\w*", "en": r"cancel\w*|notice|terminat\w*|do not wish|opt out",
     "fr": r"résili\w*|préavis|annul\w*", "es": r"baja|cancel\w*|preaviso", "it": r"disdett\w*|recesso|annull\w*",
     "pt": r"cancel\w*|rescis\w*|rescind\w*|aviso pr[ée]vio|n[ãa]o (?:deseja|quiser)",
+    "id": r"mengakhiri|diakhiri|pengakhiran|berhenti berlangganan|membatalkan|dibatalkan|pembatalan|tidak (?:ingin|mau|berkenan|bermaksud)",
     "ru": r"расторг\w*|расторж\w*|отказ\w*|отмен\w*|уведом\w*|не (?:хотите|желаете)",
     "tr": r"iptal\w*|fesih\w*|cayma\w*",
 })
 REFUSE = devanagari.added(compiled("refuse_renewal"), r"रद्द|समाप्त कर(?:ना|ने|ें)?|नोटिस|सूचना (?:दें|देनी|देना)|नहीं चाहते")
 # tr "1 Ocak 2027 tarihinde yenilenecek" is "on", not "by": a renewal on that day still is no task
 # a renewal that charges money ("Your subscription renews on 1 December 2026 for EUR 9.99") is a payment after all
-_PRICE = re.compile(r"[€$£¥₺₹]|\b(?:EUR|USD|GBP|CHF|TL|TRY|INR|Rs)\b|元|円|रुपये|रुपए|रु\.|"
+_PRICE = re.compile(r"[€$£¥₺₹]|\b(?:EUR|USD|GBP|CHF|TL|TRY|INR|Rs|IDR)\b|\bRp\.?\s?(?=\d)|\b[Rr]upiah\b|元|円|रुपये|रुपए|रु\.|"
                     r"\u0631\u06cc\u0627\u0644|\u062a\u0648\u0645\u0627\u0646|\u062f\u0631\u0647\u0645|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647")
 _ANY_BY = re.compile("|".join(f"(?:{rule(k)})" for k in ("by_date", "by_date_after")), re.IGNORECASE)
 _ON_THE_DAY = re.compile(r"\s*tarih(?:inde|te|li)\s*$", re.IGNORECASE)
@@ -93,7 +98,7 @@ _ON_THE_DAY = re.compile(r"\s*tarih(?:inde|te|li)\s*$", re.IGNORECASE)
 RULES.setdefault("recurring", {}).update({
     "de": r"jedes jahr|jährlich|alljährlich", "en": r"each year|every year|annually|yearly",
     "fr": r"chaque année|tous les ans", "es": r"(?:de )?cada año|todos los años",
-    "it": r"(?:di )?ogni anno|tutti gli anni", "pt": r"(?:de )?cada ano|todos os anos|anualmente", "ru": r"кажд\w+ год\w*|ежегодн\w+", "tr": r"her yıl\w*",
+    "it": r"(?:di )?ogni anno|tutti gli anni", "pt": r"(?:de )?cada ano|todos os anos|anualmente", "id": r"(?:se)?tiap tahun(?:nya)?|per tahun|tahunan", "ru": r"кажд\w+ год\w*|ежегодн\w+", "tr": r"her yıl\w*",
 })
 RECURRING = devanagari.added(compiled("recurring"), r"हर साल|हर वर्ष|प्रति ?वर्ष|सालाना|वार्षिक")
 # a window to act in ("vom 1. bis 15. Dezember können Sie Einspruch einlegen", "pay between 1 and 10 Dey"): its end is a
@@ -102,6 +107,7 @@ RULES.setdefault("act_window", {}).update({
     "de": r"anmeld\w*|beantrag\w*|einreich\w*|registrier\w*|bewerb\w*", "en": r"apply|register\w*|submit\w*|enrol\w*",
     "fr": r"inscri\w*|déposer|présenter", "es": r"inscrib\w*|inscripci\w*|solicit\w*|presentar",
     "it": r"iscriv\w*|iscrizion\w*|presentare", "pt": r"inscrev\w*|inscri[çc]\w*|candidat\w*|apresentar",
+    "id": r"mendaftar\w*|pendaftaran|didaftarkan|mengajukan|diajukan|pengajuan|melapor\w*|pelaporan",
     "ru": r"подать|подайте|подач\w+|зарегистрир\w+|регистрац\w+|записаться|запишитесь|заявк\w+|заявлени\w+",
     "tr": r"başvur\w*|kayıt\w*",
 })
@@ -127,13 +133,13 @@ RANGE_BY = re.compile(r"^\s*(?:まで(?:に|には)|前(?![往去来進进行面
 # the header of an e-mail: "差出人：…" / "宛先：…" / "日時：2026年12月6日 6:12", "From: … / To: … / Date: …": its date is
 # the day the mail was sent
 HEADER_LINE = re.compile(r"^[ \t]*(?:from|to|sent|date|subject|von|an|gesendet|datum|betreff|de|à|envoyé|objet|para|"
-                         r"enviado|fecha|asunto|da|inviato|oggetto|data|assunto|от|кому|отправлено|дата|тема|kimden|kime|tarih|konu|差出人|宛先|送信日時|日時|件名|"
+                         r"enviado|fecha|asunto|da|inviato|oggetto|data|assunto|от|кому|отправлено|дата|тема|kimden|kime|tarih|konu|dari|kepada|dikirim|tanggal|perihal|subjek|差出人|宛先|送信日時|日時|件名|"
                          r"发件人|收件人|发送时间|日期|主题|寄件者|收件者|प्रेषक|प्राप्तकर्ता|सेवा में|दिनांक|तारीख़|तारीख|विषय|"
                          "\u0627\u0644\u0645\u0631\u0633\u0644|\u0625\u0644\u0649|\u0627\u0644\u062a\u0627\u0631\u064a\u062e|"
                          "\u0627\u0644\u0645\u0648\u0636\u0648\u0639|\u0641\u0631\u0633\u062a\u0646\u062f\u0647|"
                          "\u06af\u06cc\u0631\u0646\u062f\u0647|\u062a\u0627\u0631\u06cc\u062e|\u0645\u0648\u0636\u0648\u0639)"
                          r"\s*[:：]", re.IGNORECASE)
-_SENDER_LINE = re.compile(r"^[ \t]*(?:from|von|de|kimden|差出人|发件人|寄件者|प्रेषक|\u0627\u0644\u0645\u0631\u0633\u0644|"
+_SENDER_LINE = re.compile(r"^[ \t]*(?:from|von|de|kimden|dari|pengirim|差出人|发件人|寄件者|प्रेषक|\u0627\u0644\u0645\u0631\u0633\u0644|"
                           r"\u0641\u0631\u0633\u062a\u0646\u062f\u0647)\s*[:：]", re.IGNORECASE)
 _HI_BOOKING = devanagari.word(r"(?:लेन-?देन|ट्रांज़ैक्शन|वैल्यू|पोस्टिंग|बुकिंग|एंट्री) (?:की )?(?:तारीख़|तिथि|दिनांक|डेट)")
 BOOKING_LABEL = re.compile(rf"(?:{rule('booking_date')}|{_HI_BOOKING})\s*[:：]?\s*$", re.IGNORECASE)

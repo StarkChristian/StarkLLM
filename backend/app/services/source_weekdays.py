@@ -30,6 +30,10 @@ _FULL = {
     "ru": ["[\u041f\u043f]\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a\\w*", "[\u0412\u0432]\u0442\u043e\u0440\u043d\u0438\u043a\\w*", "[\u0421\u0441]\u0440\u0435\u0434\u0443|[\u0421\u0441]\u0440\u0435\u0434\u0430\u043c|[\u0421\u0441]\u0440\u0435\u0434\u0430(?=,|:| \\d)", "[\u0427\u0447]\u0435\u0442\u0432\u0435\u0440\u0433\\w*", "[\u041f\u043f]\u044f\u0442\u043d\u0438\u0446\\w+",
            "[\u0421\u0441]\u0443\u0431\u0431\u043e\u0442\\w+", "[\u0412\u0432]\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\\w+"],
     "hi": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार|बृहस्पतिवार|वीरवार", "शुक्रवार", "शनिवार", "रविवार|इतवार"],
+    # Indonesian: "Senin" is Turkish for "your", "Minggu" also "week" and "Ahad" a name: those only behind "hari", in a
+    # range of days, before a time or a date, or before "tutup / libur / buka" (closed, open)
+    "id": ["hari Senin|Senin(?= ?[-\u2013] ?(?:Selasa|Rabu|Kamis|Jum'?at|Sabtu|Minggu)|: |,? \\d| (?:tutup|libur|buka)\\b)", "[Ss]elasa", "[Rr]abu", "[Kk]amis", "[Jj]um['\u2019]?at", "[Ss]abtu",
+           "hari (?:Minggu|Ahad)|(?<=[-\u2013] )Minggu|(?<=[-\u2013])Minggu|(?:Minggu|Ahad)(?=: |,? \\d{1,2}[.:]\\d\\d| (?:tutup|libur|buka)\\b)"],
 }
 _SHORT = {
     "en": ["Mon", "Tues?", "Wed", "Thu(?:rs?)?", "Fri", "Sat", "Sun"],
