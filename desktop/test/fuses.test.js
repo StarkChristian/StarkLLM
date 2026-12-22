@@ -34,8 +34,9 @@ test('the Mac test build has the release fuses, only the main process may be ins
   assert.deepEqual(fuses.wantedFuses({ testBuild: true }), { ...RELEASE, enableNodeCliInspectArguments: true });
   // set in afterPack before the ad-hoc signature, not again by electron-builder after it
   assert.ok(!('electronFuses' in config));
-  // electron-builder refuses keys it does not know: the test build has only keys of the release configuration
-  assert.deepEqual(Object.keys(config).filter((k) => !(k in pkg.build)), []);
+  // electron-builder refuses keys it does not know: the test build has only keys of the release configuration, and
+  // extraMetadata (an electron-builder key: the test build is called "StarkLLM Dev", app-name.js)
+  assert.deepEqual(Object.keys(config).filter((k) => !(k in pkg.build) && k !== 'extraMetadata'), []);
   assert.match(fs.readFileSync(path.join(DESKTOP, 'build', 'mac', 'test-config.js'), 'utf8'), /addElectronFuses[\s\S]*adhocSign/);
 });
 
