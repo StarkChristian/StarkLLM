@@ -1,5 +1,5 @@
 // Reads the Electron fuses of a built app and compares them with the configuration (package.json "electronFuses";
-// with --mac-test the Mac test build's, build/mac/test-config.js). Read-only; stops the CI job when one differs.
+// with --mac-test the Mac test build's, build/mac/test-fuses.js). Read-only; stops the CI job when one differs.
 //   node build/check-fuses.js dist/win-unpacked/StarkLLM.exe
 //   node build/check-fuses.js dist/mac-arm64/StarkLLM.app [--mac-test]
 // The fuse wire follows @electron/fuses: a sentinel, then the wire version, its length and one byte per fuse.
@@ -51,7 +51,7 @@ function problems(found, wanted) {
 }
 
 function wantedFuses({ testBuild = false } = {}) {
-  const fuses = testBuild ? require('./mac/test-config').fuses : require('../package.json').build.electronFuses;
+  const fuses = testBuild ? require('./mac/test-fuses') : require('../package.json').build.electronFuses;
   return Object.fromEntries(Object.entries(fuses).filter(([name]) => FUSES.includes(name)));
 }
 

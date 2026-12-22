@@ -34,6 +34,8 @@ test('the Mac test build has the release fuses, only the main process may be ins
   assert.deepEqual(fuses.wantedFuses({ testBuild: true }), { ...RELEASE, enableNodeCliInspectArguments: true });
   // set in afterPack before the ad-hoc signature, not again by electron-builder after it
   assert.ok(!('electronFuses' in config));
+  // electron-builder refuses keys it does not know: the test build has only keys of the release configuration
+  assert.deepEqual(Object.keys(config).filter((k) => !(k in pkg.build)), []);
   assert.match(fs.readFileSync(path.join(DESKTOP, 'build', 'mac', 'test-config.js'), 'utf8'), /addElectronFuses[\s\S]*adhocSign/);
 });
 
@@ -86,4 +88,11 @@ test('nothing in the app starts a program with ELECTRON_RUN_AS_NODE, except the 
   const src = fs.readFileSync(path.join(DESKTOP, 'runtimes.js'), 'utf8');
   assert.equal(src.match(/ELECTRON_RUN_AS_NODE: '1'/g).length, 1);
   assert.match(src, /if \(packaged\) return null;\s*\r?\n\s*return \{ command: electronPath, env: \{ ELECTRON_RUN_AS_NODE: '1' \} \}/);
+});
+
+test('electron-builder accepts the release and the Mac test configuration', async () => {
+  const { validateConfiguration } = require('app-builder-lib/out/util/config/config');
+  const { DebugLogger } = require('builder-util');
+  await validateConfiguration(JSON.parse(JSON.stringify(pkg.build)), new DebugLogger(false));
+  await validateConfiguration({ ...require('../build/mac/test-config') }, new DebugLogger(false));
 });
