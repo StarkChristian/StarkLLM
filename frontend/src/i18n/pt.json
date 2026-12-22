@@ -3125,5 +3125,12 @@
   "It was not finished in the n8n editor. You can create it in the background instead.": "Não ficou pronto no editor do n8n. Você pode criá-lo em segundo plano.",
   "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "O StarkLLM pode montar este workflow na sua frente no editor do n8n, clique por clique, explicar cada passo aqui no chat e rodá-lo uma vez para você ver o resultado. Ele não o liga. Ou ele o cria em segundo plano, como antes.",
   "Create it in the background": "Criar em segundo plano",
-  "Show me in the n8n editor": "Mostrar no editor do n8n"
+  "Show me in the n8n editor": "Mostrar no editor do n8n",
+  "Text": "Texto",
+  "Tables ({count})": "Tabelas ({count})",
+  "All tables as Excel (XLSX)": "Todas as tabelas como Excel (XLSX)",
+  "Table {number} · page {page}": "Tabela {number} · página {page}",
+  "Download as CSV": "Baixar como CSV",
+  "Download as Excel (XLSX)": "Baixar como Excel (XLSX)",
+  "Showing the first {count} rows.": "Mostrando as primeiras {count} linhas."
 }

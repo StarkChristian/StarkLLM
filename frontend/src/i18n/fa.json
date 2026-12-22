@@ -2796,7 +2796,7 @@
   "It was not finished in the n8n editor. You can create it in the background instead.": "در ویرایشگر n8n کامل نشد. می‌توانید به‌جای آن، آن را در پس‌زمینه بسازید.",
   "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "StarkLLM می‌تواند این گردش‌کار را جلوی چشم شما در ویرایشگر n8n، کلیک به کلیک، بسازد، هر گام را همین‌جا در گفت‌وگو توضیح دهد و یک بار اجرایش کند تا نتیجه را ببینید. آن را روشن نمی‌کند. یا مثل قبل آن را در پس‌زمینه می‌سازد.",
   "Create it in the background": "ساخت در پس‌زمینه",
-  "Show me in the n8n editor": "در ویرایشگر n8n نشانم بده",
+  "Show me in the n8n editor": "در ویرایشگر n8n نشانم بدهید",
   "Delete for good": "حذف همیشگی",
   "Move to the trash": "انتقال به سطل زباله",
   "{name} restored {file}": "{name} فایل {file} را بازیابی کرد",
