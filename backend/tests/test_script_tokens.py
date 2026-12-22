@@ -273,6 +273,15 @@ def _play(small_pc, lang: str) -> dict:
     return {"rows": rows, "turns": turns, "summaries": state["summaries"], "summary_calls": state.get("summary_calls", [])}
 
 
+def _facts_are_read(out: dict) -> None:
+    """What the user said in turns 1 and 3 is still read at turn 30, word for word or in the summary, and those turns
+    have left the prompt by then: the summary is what keeps them. (A line of the summary has no space at its end.)"""
+    assert out["summaries"] >= 1
+    last = out["rows"][TURNS]["text"]
+    for i in FACT_TURNS:
+        assert out["turns"][i].splitlines()[0][:FACT_CHARS].strip() in last, i + 1
+
+
 def test_a_long_persian_chat_fits_its_window_and_keeps_the_early_facts(small_pc):
     out = _play(small_pc, "fa")
     rows = out["rows"]
@@ -283,11 +292,7 @@ def test_a_long_persian_chat_fits_its_window_and_keeps_the_early_facts(small_pc)
     for num_ctx, messages in out["summary_calls"]:
         real = sum(real_tokens(str(m.get("content") or "")) + cb.MESSAGE_OVERHEAD for m in messages)
         assert num_ctx <= WINDOW_8GB and real <= num_ctx, (num_ctx, real)
-    assert out["summaries"] >= 1
-    # what the user said in turns 1 and 3 is still read at turn 30: word for word or in the summary
-    last = rows[TURNS]["text"]
-    for i in FACT_TURNS:
-        assert out["turns"][i].splitlines()[0][:FACT_CHARS] in last, i + 1
+    _facts_are_read(out)
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -295,4 +300,4 @@ def test_the_same_chat_in_german_and_english_holds_as_before(small_pc, lang):
     out = _play(small_pc, lang)
     for n, r in sorted(out["rows"].items()):
         assert r["num_ctx"] <= WINDOW_8GB and r["real"] + r["answer"] <= r["num_ctx"], (n, r)
-    assert out["turns"][0].splitlines()[0][:FACT_CHARS] in out["rows"][TURNS]["text"]   # the name and the wish of turn 1
+    _facts_are_read(out)
