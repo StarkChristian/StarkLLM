@@ -1134,7 +1134,10 @@ async def _retrieve_checks(ct):
     # How sure it is that the question is about the documents (the same test that picks the prompt mode below):
     # "documents" (strict mode), "maybe" (passages offered, the model decides), "none". With "maybe" the app shows
     # sources only for files the answer names: a code answer listed every retrieved file (MSI test §15).
-    ct.sources_mode = ("documents" if (ct.is_rag_intent or ct.matched_filepaths)
+    # A question about the letter just added to this chat ("Wie viel muss ich bezahlen?", this_document.py) is about
+    # that document, whatever its words are: a short answer that shares one amount with it keeps it as its source
+    # (Mac hand test, 22 Dec 2026: "Sie müssen 128,40 EUR bezahlen." was shown without any source).
+    ct.sources_mode = ("documents" if (ct.is_rag_intent or ct.matched_filepaths or ct.fresh_names)
                     else "maybe" if ct.docs_available else "none")
     ct.sources_json = json.dumps({
         "mode": ct.sources_mode,
