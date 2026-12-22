@@ -3,7 +3,7 @@
 // The locale comes from the UI language and the system's region (i18n/locales.js): English is en-GB unless the system
 // says en-US, en-AU, ...; German is de-DE unless the system says de-AT or de-CH.
 import { locale } from '../i18n';
-import { formatDay, formatMoney, formatCount, formatSize, formatBytes, joinList, gregorianDay } from '../i18n/locales.js';
+import { formatDay, formatMoney, formatCount, formatSize, formatBytes, sizeLabel, joinList, gregorianDay } from '../i18n/locales.js';
 
 export const UI_LOCALE = locale();
 
@@ -20,6 +20,11 @@ export function size(value, unit, options) {
 
 export function bytes(value, options) {
   return formatBytes(value, UI_LOCALE, options);
+}
+
+// A size the engine sends as text ("9.3 GB" in the model list): "9,3 GB" in Portuguese, German, French ...
+export function sizeOf(text) {
+  return sizeLabel(text, UI_LOCALE);
 }
 
 // A list the app joins itself, with the locale's comma ("a\u060C b" in Arabic and Persian, "a\u3001b" in Chinese)

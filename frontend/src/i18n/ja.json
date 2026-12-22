@@ -1864,6 +1864,7 @@
   "StarkLLM answered:": "StarkLLM の回答:",
   "You stopped this answer.": "この回答は停止されました。",
   "You stopped this answer before it began.": "この回答は始まる前に停止されました。",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "AI モデルが 3 分間何も書かなかったため、この回答は止まりました。もう一度お試しください。",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "この回答は完全ではありません。作成中に StarkLLM が閉じられたか、接続が終了しました。",
   "This answer is not complete: the AI model ended with an error.": "この回答は完全ではありません。AI モデルがエラーで終了しました。",
   "This answer is still being written.": "この回答はまだ作成中です。",
@@ -3111,5 +3112,18 @@
   "Smaller text": "文字を小さく",
   "Bigger text": "文字を大きく",
   "Normal size": "標準のサイズ",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "ペルシア語、アラビア語、中国語、日本語の文字はそれぞれの書体のままです。"
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "ペルシア語、アラビア語、中国語、日本語の文字はそれぞれの書体のままです。",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "このチャットは外部のテキスト（ウェブ、メール、文書、ワークフローの結果）を読み込んだため、StarkLLM が確認しています。そのようなテキストにはアシスタントへの隠れた命令が含まれていることがあります。",
+  "New workflow: “{name}”": "新しいワークフロー：「{name}」",
+  "Steps in it: {types}": "含まれる手順：{types}",
+  "It can send data to: {hosts}": "データの送信先：{hosts}",
+  "Text": "テキスト",
+  "Tables ({count})": "表 ({count})",
+  "All tables as Excel (XLSX)": "すべての表を Excel (XLSX) で",
+  "Table {number} · page {page}": "表 {number} · {page} ページ",
+  "Download as CSV": "CSV でダウンロード",
+  "Download as Excel (XLSX)": "Excel (XLSX) でダウンロード",
+  "Showing the first {count} rows.": "最初の {count} 行を表示しています。",
+  "E-mail": "メール",
+  "Attachment of {name}": "{name} の添付ファイル"
 }

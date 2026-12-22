@@ -1864,6 +1864,7 @@
   "StarkLLM answered:": "StarkLLM ha risposto:",
   "You stopped this answer.": "Ha interrotto questa risposta.",
   "You stopped this answer before it began.": "Ha interrotto questa risposta prima che iniziasse.",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "Questa risposta si è interrotta perché il modello di IA non ha scritto nulla per tre minuti. Riprovi.",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "Questa risposta non è completa: StarkLLM è stato chiuso, o la connessione è terminata, mentre veniva scritta.",
   "This answer is not complete: the AI model ended with an error.": "Questa risposta non è completa: il modello di IA è terminato con un errore.",
   "This answer is still being written.": "Questa risposta è ancora in fase di scrittura.",
@@ -3111,5 +3112,18 @@
   "Smaller text": "Testo più piccolo",
   "Bigger text": "Testo più grande",
   "Normal size": "Dimensione normale",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "Il testo in persiano, arabo, cinese e giapponese mantiene le sue lettere."
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "Il testo in persiano, arabo, cinese e giapponese mantiene le sue lettere.",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "StarkLLM chiede perché questa chat ha letto testo dall’esterno (web, e-mail, documenti o il risultato di un workflow). Un testo così può nascondere ordini per l’assistente.",
+  "New workflow: “{name}”": "Nuovo workflow: «{name}»",
+  "Steps in it: {types}": "Passi contenuti: {types}",
+  "It can send data to: {hosts}": "Può inviare dati a: {hosts}",
+  "Text": "Testo",
+  "Tables ({count})": "Tabelle ({count})",
+  "All tables as Excel (XLSX)": "Tutte le tabelle come Excel (XLSX)",
+  "Table {number} · page {page}": "Tabella {number} · pagina {page}",
+  "Download as CSV": "Scarica come CSV",
+  "Download as Excel (XLSX)": "Scarica come Excel (XLSX)",
+  "Showing the first {count} rows.": "Sono mostrate le prime {count} righe.",
+  "E-mail": "E-mail",
+  "Attachment of {name}": "Allegato di {name}"
 }

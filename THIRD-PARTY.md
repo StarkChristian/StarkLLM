@@ -258,10 +258,10 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | zh_CN-chaowen-medium |  | voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
 | ms-marco-TinyBERT-L-2-v2 |  | model Apache-2.0; ONNX export CC-BY-SA-4.0 (FlashRank, Prithiviraj Damodaran, https://huggingface.co/prithivida/flashrank) | https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 | engine (search) |
 | Geist and Geist Mono |  | OFL-1.1 | https://github.com/vercel/geist-font | desktop app |
-| Inter | 5.3.2 (Fontsource) | OFL-1.1 | https://github.com/rsms/inter | app (standard font) |
-| Atkinson Hyperlegible Next | 5.3.1 (Fontsource) | OFL-1.1 | https://github.com/googlefonts/atkinson-hyperlegible-next | app (Settings, Look, Font) |
-| Literata | 5.3.1 (Fontsource) | OFL-1.1 | https://github.com/googlefonts/literata | app (Settings, Look, Font) |
-| OpenDyslexic | 5.3.1 (Fontsource) | OFL-1.1 | https://github.com/antijingoist/opendyslexic | app (Settings, Look, Font) |
+| Inter | 5.3.2 (Fontsource) | OFL-1.1 | https://github.com/rsms/inter | app (standard font); iOS app (Settings, Text, Font) |
+| Atkinson Hyperlegible Next | 5.3.1 (Fontsource) | OFL-1.1 | https://github.com/googlefonts/atkinson-hyperlegible-next | app (Settings, Look, Font); iOS app (Settings, Text, Font) |
+| Literata | 5.3.1 (Fontsource) | OFL-1.1 | https://github.com/googlefonts/literata | app (Settings, Look, Font); iOS app (Settings, Text, Font) |
+| OpenDyslexic | 5.3.1 (Fontsource) | OFL-1.1 | https://github.com/antijingoist/opendyslexic | app (Settings, Look, Font); iOS app (Settings, Text, Font) |
 
 ## Docker images
 

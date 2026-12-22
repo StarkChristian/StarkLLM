@@ -21,6 +21,8 @@ struct StarkLLMApp: App {
         WindowGroup {
             RootView(store: store, reminders: reminders)
                 .themed(AppTheme.named(themeID))
+                // the text size and the font of Settings > Text
+                .textLook()
         }
         .backgroundTask(.appRefresh(Reminders.taskID)) { await reminders.run() }
     }

@@ -7,9 +7,10 @@ from app.services import chat_values as cv
 from app.services import pasted_texts
 from app.services import summary_check as sc
 from app.services import summary_sections as sec
-from tests.test_long_chat_bank import scenarios_of
+from tests.test_long_chat_bank import BANK, scenarios_of
 
-LANGUAGES = list(pasted_texts.LABELS)
+# the languages of the label that the long-chat bank has scenarios in
+LANGUAGES = [code for code in pasted_texts.LABELS if (BANK.parent / "scenarios" / f"{code}.txt").exists()]
 DOCUMENTS = sc.DOCUMENTS
 
 
@@ -100,3 +101,11 @@ def test_a_label_is_written_once():
         line = pasted_texts.label("x 12", language)
         assert line.startswith(text) and pasted_texts.without_label(line) == "x 12"
     assert pasted_texts.without_label("x 12") == ""
+
+
+def test_portuguese_has_its_own_label():
+    message = ("Recebi esta carta do meu senhorio. O que é importante nela?\n"
+               "Prezada inquilina, a partir de 1º de março de 2027 o aluguel passa a ser de R$ 1.850,00 por mês.")
+    body = pasted_texts.lines(message)
+    assert body and pasted_texts.label(body[0], "pt").startswith("O texto colado diz:")
+    assert pasted_texts.without_label(pasted_texts.label("x 12", "pt")) == "x 12"

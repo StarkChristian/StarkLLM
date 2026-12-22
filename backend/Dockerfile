@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     tesseract-ocr-fra \
     tesseract-ocr-spa \
     tesseract-ocr-ita \
+    tesseract-ocr-por \
     tesseract-ocr-tur \
     tesseract-ocr-ara \
     tesseract-ocr-fas \

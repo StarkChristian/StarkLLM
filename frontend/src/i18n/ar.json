@@ -1864,6 +1864,7 @@
   "StarkLLM answered:": "أجاب StarkLLM:",
   "You stopped this answer.": "لقد أوقفت هذه الإجابة.",
   "You stopped this answer before it began.": "لقد أوقفت هذه الإجابة قبل أن تبدأ.",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "توقفت هذه الإجابة لأن نموذج الذكاء الاصطناعي لم يكتب شيئًا لمدة ثلاث دقائق. يُرجى المحاولة مرة أخرى.",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "هذه الإجابة غير مكتملة: أُغلق StarkLLM أو انتهى الاتصال أثناء كتابتها.",
   "This answer is not complete: the AI model ended with an error.": "هذه الإجابة غير مكتملة: انتهى نموذج الذكاء الاصطناعي بخطأ.",
   "This answer is still being written.": "لا تزال هذه الإجابة قيد الكتابة.",
@@ -3111,5 +3112,18 @@
   "Smaller text": "نص أصغر",
   "Bigger text": "نص أكبر",
   "Normal size": "الحجم العادي",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "يحتفظ النص الفارسي والعربي والصيني والياباني بحروفه الخاصة."
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "يحتفظ النص الفارسي والعربي والصيني والياباني بحروفه الخاصة.",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "يسأل StarkLLM لأن هذه المحادثة قرأت نصًا من الخارج (الويب أو البريد أو المستندات أو نتيجة سير عمل). قد يخفي مثل هذا النص أوامر للمساعد.",
+  "New workflow: “{name}”": "سير عمل جديد: «{name}»",
+  "Steps in it: {types}": "الخطوات فيه: {types}",
+  "It can send data to: {hosts}": "يمكنه إرسال بيانات إلى: {hosts}",
+  "Text": "النص",
+  "Tables ({count})": "الجداول ({count})",
+  "All tables as Excel (XLSX)": "كل الجداول بصيغة Excel ‏(XLSX)",
+  "Table {number} · page {page}": "الجدول {number} · الصفحة {page}",
+  "Download as CSV": "تنزيل بصيغة CSV",
+  "Download as Excel (XLSX)": "تنزيل بصيغة Excel ‏(XLSX)",
+  "Showing the first {count} rows.": "تُعرض أول {count} صف.",
+  "E-mail": "بريد إلكتروني",
+  "Attachment of {name}": "مرفق من {name}"
 }

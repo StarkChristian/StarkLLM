@@ -1864,6 +1864,7 @@
   "StarkLLM answered:": "StarkLLM respondió:",
   "You stopped this answer.": "Ha detenido esta respuesta.",
   "You stopped this answer before it began.": "Ha detenido esta respuesta antes de que empezara.",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "Esta respuesta se detuvo porque el modelo de IA no escribió nada durante tres minutos. Inténtelo de nuevo.",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "Esta respuesta no está completa: StarkLLM se cerró, o la conexión terminó, mientras se escribía.",
   "This answer is not complete: the AI model ended with an error.": "Esta respuesta no está completa: el modelo de IA terminó con un error.",
   "This answer is still being written.": "Esta respuesta todavía se está escribiendo.",
@@ -3111,5 +3112,18 @@
   "Smaller text": "Texto más pequeño",
   "Bigger text": "Texto más grande",
   "Normal size": "Tamaño normal",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "El texto en persa, árabe, chino y japonés conserva sus propias letras."
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "El texto en persa, árabe, chino y japonés conserva sus propias letras.",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "StarkLLM pregunta porque este chat ha leído texto de fuera (web, correo, documentos o el resultado de un flujo de trabajo). Ese texto puede esconder órdenes para el asistente.",
+  "New workflow: “{name}”": "Nuevo flujo de trabajo: «{name}»",
+  "Steps in it: {types}": "Pasos que contiene: {types}",
+  "It can send data to: {hosts}": "Puede enviar datos a: {hosts}",
+  "Text": "Texto",
+  "Tables ({count})": "Tablas ({count})",
+  "All tables as Excel (XLSX)": "Todas las tablas como Excel (XLSX)",
+  "Table {number} · page {page}": "Tabla {number} · página {page}",
+  "Download as CSV": "Descargar como CSV",
+  "Download as Excel (XLSX)": "Descargar como Excel (XLSX)",
+  "Showing the first {count} rows.": "Se muestran las primeras {count} filas.",
+  "E-mail": "Correo electrónico",
+  "Attachment of {name}": "Adjunto de {name}"
 }

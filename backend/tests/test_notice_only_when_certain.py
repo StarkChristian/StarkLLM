@@ -425,3 +425,12 @@ def test_the_notes_for_the_model_do_not_hide_the_day(number, documents, question
     assert (day.last.isoformat() if day else "") == named
     prompt, behind = _both(question, noted)
     assert ("last day to give notice" in prompt) == bool(named) and ("Worked out by StarkLLM" in behind) == bool(named)
+
+
+def test_a_portuguese_contract_gives_its_day_and_a_doubt_gives_none():
+    text = ("Contrato de academia.\nO contrato termina em 31/03/2027.\n"
+            "O cancelamento deve ser feito com 1 mês de antecedência do fim do contrato.")
+    p = notice_end.last_day("Qual é o último dia para cancelar?", _doc(text), TODAY)
+    assert p and (p.n, p.unit, p.end, p.last) == (1, "months", date(2027, 3, 31), date(2027, 2, 28))
+    for doubt in ("Confirmamos o seu cancelamento.", "O contrato pode ser cancelado a qualquer momento."):
+        assert notice_end.last_day("Qual é o último dia para cancelar?", _doc(text + "\n" + doubt), TODAY) is None

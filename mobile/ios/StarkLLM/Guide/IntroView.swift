@@ -26,10 +26,10 @@ struct IntroView: View {
                         if height != .compact, !size.isAccessibilitySize {
                             Brand.lucy.resizable().scaledToFit().frame(width: 170, height: 170).padding(.bottom, 14).accessibilityHidden(true)
                         }
-                        Text(Self.pages[page].title).font(.title.bold())
+                        Text(Self.pages[page].title).appFont(.title, weight: .bold)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityFocused($titleFocused)
-                        Text(Self.pages[page].text).font(.title3).foregroundStyle(Brand.quiet)
+                        Text(Self.pages[page].text).appFont(.title3).foregroundStyle(Brand.quiet)
                     }
                     .multilineTextAlignment(.center)
                     .id(page)

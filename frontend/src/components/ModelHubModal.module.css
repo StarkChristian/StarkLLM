@@ -131,6 +131,19 @@
   font-weight: 600;
 }
 
+.countSpin {
+  display: block;
+  animation: countSpin 1s linear infinite;
+}
+
+@keyframes countSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countSpin { animation: none; }
+}
+
 .tabBtnActive .countBadge {
   background: var(--accent);
   color: var(--on-accent, #fff);
@@ -200,11 +213,13 @@
 }
 
 /* Category Filters */
+/* the chips wrap to a second line instead of running out of the window on the right (long names in Portuguese,
+   Russian, German) */
 .categoryBar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
-  overflow-x: auto;
   padding-bottom: 4px;
 }
 
@@ -271,6 +286,53 @@
   font-weight: 600;
   color: #ffffff;
   margin: 0;
+}
+
+.cardId {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* a model id inside the recommendation: leads to its card, looks like a link */
+.cardLink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.95em;
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cardLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* the card such a link pointed to, for a moment */
+.card.pointedCard,
+.card:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.card.pointedCard {
+  border-color: var(--accent-bright);
+  background: rgba(140, 20, 252, 0.14);
 }
 
 .tagline {
