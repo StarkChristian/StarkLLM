@@ -22,7 +22,7 @@ struct SideMenu: View {
             LazyVStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 10) {
                     Brand.logo.resizable().scaledToFit().frame(width: 30, height: 30).accessibilityHidden(true)
-                    Text(verbatim: "StarkLLM").font(.title3.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                    Text(verbatim: "StarkLLM").appFont(.title3, weight: .heavy).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 10)
                 if let pc { paired(pc) }
@@ -75,12 +75,12 @@ struct SideMenu: View {
                 Brand.lucyIcon(reachable: pc.reachable)
             } text: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: pc.pc.pcName).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
-                    Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                    Text(verbatim: pc.pc.pcName).appFont(.subheadline, weight: .semibold).foregroundStyle(Color.primary)
+                    Text(pc.connectionText).appFont(.footnote).foregroundStyle(Brand.quiet)
                 }
                 .multilineTextAlignment(.leading)
             } end: {
-                Image(systemName: "chevron.down").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                Image(systemName: "chevron.down").appFont(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(minHeight: 44)
@@ -90,7 +90,7 @@ struct SideMenu: View {
         .accessibilityIdentifier("menu_pcs")
         // the first thing in the menu that does something (owner, 14 December: it must be easy to find)
         Button { if let ws = pc.workspace { go(.chat(pc.newChat(in: ws))) } } label: {
-            Label("new_chat", systemImage: "square.and.pencil").font(.headline).foregroundStyle(.white)
+            Label("new_chat", systemImage: "square.and.pencil").appFont(.headline).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(theme.fill, in: .rect(cornerRadius: 14))
         }
@@ -100,7 +100,7 @@ struct SideMenu: View {
         .accessibilityIdentifier("menu_new_chat")
         .padding(.vertical, 8)
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).dynamicTypeSize(...DynamicTypeSize.accessibility1).accessibilityHidden(true)
+            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).textSizeLimit(...DynamicTypeSize.accessibility1).accessibilityHidden(true)
             TextField("search_chats", text: $query, prompt: Text(verbatim: ""))
                 .accessibilityLabel(Text("search_chats"))
                 // the system keeps the hint on one line: tiny with the largest text
@@ -122,7 +122,7 @@ struct SideMenu: View {
                     ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                 }
             } label: {
-                Label(L.workspaceName(workspace.name), systemImage: "folder").font(.footnote).lineLimit(size.isAccessibilitySize ? 2 : 1)
+                Label(L.workspaceName(workspace.name), systemImage: "folder").appFont(.footnote).lineLimit(size.isAccessibilitySize ? 2 : 1)
                     .padding(.horizontal, 12).frame(minHeight: 44)
             }
             .accessibilityLabel(Text("workspaces"))
@@ -135,14 +135,14 @@ struct SideMenu: View {
     @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
         if let all = pc.chats[workspace.id] {
             let groups = chatGroups(all, query: query, shown: L.chatTitle)
-            if groups.isEmpty { Text(all.isEmpty ? "no_chats" : "no_chat_found").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
+            if groups.isEmpty { Text(all.isEmpty ? "no_chats" : "no_chat_found").appFont(.footnote).foregroundStyle(Brand.quiet).padding(12) }
             ForEach(groups, id: \.day) { group in
-                Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
+                Text(LocalizedStringKey("chats_" + group.day.rawValue)).appFont(.footnote, weight: .semibold).foregroundStyle(Brand.quiet)
                     .padding(.horizontal, 12).padding(.top, 10)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(group.chats) { chat in
                     row(on: openChat == chat.id) { go(.chat(pc.open(chat, in: workspace))) } label: {
-                        Text(verbatim: title(chat)).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)
+                        Text(verbatim: title(chat)).appFont(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)
                     }
                     .contextMenu {
                         if pc.canSend { Button("delete_chat", systemImage: "trash", role: .destructive) { toDelete = chat } }
@@ -153,10 +153,10 @@ struct SideMenu: View {
                 }
             }
         } else if pc.busy {
-            Text("loading").font(.footnote).foregroundStyle(Brand.quiet).padding(12)
+            Text("loading").appFont(.footnote).foregroundStyle(Brand.quiet).padding(12)
         } else {
             // never "no chats", which the app cannot know before the PC has answered
-            Text("chats_unread").font(.footnote).foregroundStyle(Brand.quiet).padding(12).accessibilityIdentifier("chats_unread")
+            Text("chats_unread").appFont(.footnote).foregroundStyle(Brand.quiet).padding(12).accessibilityIdentifier("chats_unread")
         }
     }
 
@@ -183,11 +183,11 @@ struct SideMenu: View {
         let icon = icon()
         return row(on: on) { go(route) } label: {
             withIcon(spacing: 12) {
-                icon.foregroundStyle(theme.tint).frame(minWidth: 26).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                icon.foregroundStyle(theme.tint).frame(minWidth: 26).textSizeLimit(...DynamicTypeSize.accessibility1)
             } text: {
                 Text(name).multilineTextAlignment(.leading)
             } end: {
-                if let count, count > 0 { Text(count, format: .number).font(.footnote).foregroundStyle(Brand.quiet) }
+                if let count, count > 0 { Text(count, format: .number).appFont(.footnote).foregroundStyle(Brand.quiet) }
             }
         }
         .accessibilityElement(children: .combine)
