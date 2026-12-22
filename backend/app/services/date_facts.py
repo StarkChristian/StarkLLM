@@ -298,6 +298,25 @@ def calendar_of(question: str, passages: str) -> str:
     return "gregorian"
 
 
+MAX_UNTIL = 2
+
+
+def _until_letter_dates(day: date, question: str, passages: str, sums: List[str]) -> List[str]:
+    """"How many days until this deadline?" names no date of its own (at most the day it calls today): the days from
+    today to the next dates of the letter. Mac smoke test of 2.9.0-beta.1 (22 Dec 2026): only "22 December through the
+    last day of December: 10 days" was there, and the answer said 10 days instead of 24."""
+    from app.services import date_tool
+    if not date_tool.counts_days(question) or any(s.startswith(date_tool.BETWEEN) for s in sums):
+        return []
+    named = stated_today(question)
+    if [d for d in dates_in(question) if d != named]:
+        return []
+    ahead = sorted(d for d in dates_in(passages) if day < d and (d - day).days <= FAR)[:MAX_UNTIL]
+    code = date_tool.code_of(question)
+    return [date_tool.between_line(day, d, code, code == "fa", date_tool.counting(question),
+                                   bool(_WORKING.search(question)), today=True) for d in ahead]
+
+
 def section(today: date, question: str, passages: str = "") -> str:
     """The DATE FACTS block for the prompt, "" when the question needs none (no date and no period near it)."""
     cal = calendar_of(question, passages)
@@ -335,6 +354,7 @@ def section(today: date, question: str, passages: str = "") -> str:
     # the sums of the question the lines here leave out: working days, the days between two dates, a weekday plus
     # days, the length of a Solar Hijri month, a day in the other calendar (date_tool.py; test laptop, 21 Dec 2026)
     sums = date_tool.fact_lines(named or today, question) + date_tool.letter_lines(named or today, passages, question)
+    sums = _until_letter_dates(named or today, question, passages, sums) + sums
     # a question that counts the days between two dates gets that one count: "through the last day of the month: 14
     # days counting both" beside it was added up to a day too many (Topol, 22 Dec 2026)
     between = any(line.startswith(date_tool.BETWEEN) for line in sums)
