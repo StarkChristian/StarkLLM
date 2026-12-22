@@ -1374,8 +1374,7 @@ Never write a tool's result yourself: you know it only after the app sent it to 
 ..."). Do not write lines like "[FILE] ..." or "[DIR] ...", and do not say that your answer is based on a tool result,
 unless that result is in this chat. To know what is in a folder, call the tool.
 """
-    ct.mcp_section += date_tool.offer(ct)  # the date calculator, run by the engine itself (services/date_tool.py)
-    ct._tools_section = ct.mcp_section
+    ct._tools_section = ct.mcp_section = ct.mcp_section + date_tool.offer(ct)  # the date calculator (services/date_tool.py)
     if ct.tool_result_turn:
         _q_lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language)
         _q_in = f" ({_q_lang})" if _q_lang else ""
@@ -1670,9 +1669,6 @@ async def _call_prepare(ct):
             with arguments its schema does not allow (#569, it may call once more); None: to the approval card."""
         if not call_text:
             return None
-        dated = date_tool.answered(ct, call_text, _no_tools)  # a date sum: worked out here, the model answers from it
-        if dated:
-            return dated
         if ct._bad_args(call_text):  # not run; the model is told what is wrong
             return ct.messages + [{"role": "assistant", "content": call_text}, {"role": "system", "content": ct._bad_args(call_text)}]
         known = _known_files()
@@ -1682,7 +1678,7 @@ async def _call_prepare(ct):
         logger.info("Tool call for a file that is not in the workspace: refused, the model answers without it")
         return _no_tools(ct.messages) + [{"role": "assistant", "content": call_text},
                                       {"role": "system", "content": refused_calls.refused_note(missing)}]
-    ct._refused = _refused
+    ct._refused = date_tool.first(ct, _refused, lambda msgs: _no_tools(msgs))  # a date sum is worked out by the engine
     ct._bad_args = lambda text: tool_args.problem_note(refused_calls.parse_call(text), ct.active_tools)
 
     def _no_tools(msgs):

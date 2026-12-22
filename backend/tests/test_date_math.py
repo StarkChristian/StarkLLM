@@ -231,3 +231,59 @@ def test_letters_count_months_with_the_same_code():
     assert dates_service.plus_period(date(2027, 1, 31), 1, "months") == date(2027, 2, 28)
     assert dates_service.minus_period(date(2027, 3, 31), 1, "months") == date(2027, 2, 28)
     assert dates_service.plus_period(date(2026, 12, 18), 2, "weeks") == date(2027, 1, 1)
+
+
+# ---------------------------------------------------------------- working days a letter names
+
+@pytest.mark.parametrize("text, found", [
+    ("\u062f\u0647 \u0631\u0648\u0632 \u06a9\u0627\u0631\u06cc", [10]),                      # Persian "ten working days"
+    ("\u067e\u0627\u0646\u0632\u062f\u0647 \u0631\u0648\u0632 \u06a9\u0627\u0631\u06cc", [15]),
+    ("\u0661\u0665 \u064a\u0648\u0645 \u0639\u0645\u0644", [15]),                            # Arabic digits
+    ("\u062e\u0645\u0633\u0629 \u0623\u064a\u0627\u0645 \u0639\u0645\u0644", [5]),          # Arabic "five working days"
+    ("\u0639\u0634\u0631\u0629 \u0623\u064a\u0627\u0645 \u0639\u0645\u0644", [10]),
+    ("15 dias \u00fateis", [15]), ("quinze d\u00edas h\u00e1biles", [15]),
+    ("\u5341\u4e2a\u5de5\u4f5c\u65e5", [10]),
+])
+def test_working_periods_with_number_words(text, found):
+    assert date_tool.working_periods(text) == found
+
+
+def _letter(body, name="carta.txt"):
+    return f"[Document: {name} (Chunk 1)]\n{body}\n"
+
+
+def test_a_letter_counts_working_days_from_the_day_it_names():
+    # Portuguese: "you have 15 working days from 01/12/2026"
+    letter = _letter("Lisboa, 26/11/2026\n\nExmo. Senhor,\ntem 15 dias \u00fateis a partir de 01/12/2026 para responder.")
+    facts = date_facts.section(TODAY, "Until when do I have to answer the letter?", letter)
+    assert "carta.txt: 15 working days counted from the day the letter names" in facts
+    assert "within 15 working days of Tuesday, 1 December 2026 (2026-12-01)" in facts
+    assert "the last day is Tuesday, 22 December 2026 (2026-12-22)" in facts
+    assert "Saturday and Sunday are off; public holidays not counted" in facts
+    assert "Thursday, 26 November 2026" not in facts.split("carta.txt:")[1]  # not from the date of the letter
+
+
+def test_a_letter_without_such_a_day_counts_from_its_own_date():
+    letter = _letter("Rheinstadt, 01.12.2026\n\nSehr geehrter Herr Beispiel,\nbitte antworten Sie innerhalb von zehn Arbeitstagen.", "amt.txt")
+    facts = date_facts.section(TODAY, "Bis wann muss ich antworten?", letter)
+    assert "amt.txt: 10 working days counted from the date of the letter" in facts
+    assert "the last day is Tuesday, 15 December 2026 (2026-12-15) (Dienstag)" in facts and "public holidays not counted" in facts
+    # no date in the letter: nothing is counted, and not from today
+    bare = date_facts.section(TODAY, "Bis wann muss ich antworten?", _letter("Bitte antworten Sie innerhalb von zehn Arbeitstagen."))
+    assert "working days" not in bare
+
+
+def test_a_persian_letter_has_the_persian_weekend_also_for_an_english_question():
+    # "you have ten working days from 1405/09/10 to object" (10 Azar 1405 = Tuesday, 1 December 2026)
+    letter = _letter("\u0634\u0645\u0627 \u062f\u0647 \u0631\u0648\u0632 \u06a9\u0627\u0631\u06cc \u0627\u0632 \u062a\u0627\u0631\u06cc\u062e \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f1\u06f0 "
+                     "\u0628\u0631\u0627\u06cc \u0627\u0639\u062a\u0631\u0627\u0636 \u0641\u0631\u0635\u062a \u062f\u0627\u0631\u06cc\u062f \u0648 \u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u0631\u0633\u0645\u06cc \u0627\u0633\u062a.", "nameh.txt")
+    facts = date_facts.section(TODAY, "Until when can I object?", letter)
+    assert "within 10 working days of Tuesday, 1 December 2026" in facts
+    assert "the last day is Sunday, 13 December 2026 (2026-12-13)" in facts and "Friday is off; public holidays not counted" in facts
+
+
+def test_an_old_letter_and_a_question_without_letters_get_no_letter_line():
+    old = _letter("Rheinstadt, 01.12.2022\n\nBitte antworten Sie innerhalb von zehn Arbeitstagen.")
+    assert date_tool.letter_lines(TODAY, old, "Bis wann?") == []
+    assert date_tool.letter_lines(TODAY, "", "Bis wann?") == []
+    assert date_tool.letter_lines(TODAY, _letter("Rheinstadt, 01.12.2026\n\nZahlbar innerhalb von 14 Tagen."), "Bis wann?") == []

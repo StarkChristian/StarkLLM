@@ -321,7 +321,7 @@ def section(today: date, question: str, passages: str = "") -> str:
         lines += [solar_month(jy, jm) for jy, jm in months[:MAX_MONTHS]]
     # the sums of the question the lines above leave out: working days, the days between its two dates, a weekday plus
     # days, the length of a Solar Hijri month (date_tool.py; test laptop, 21 Dec 2026)
-    lines += date_tool.fact_lines(named or today, question)
+    lines += date_tool.fact_lines(named or today, question) + date_tool.letter_lines(named or today, passages, question)
     if not lines:
         return ""
     head = f"today is {say(today, cal)}"

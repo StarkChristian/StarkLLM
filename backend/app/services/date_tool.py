@@ -148,14 +148,16 @@ def plus_line(d: date, n: int, working: bool, code: Optional[str], solar: bool =
     return f"- {say(d, code, solar)} {'+' if n >= 0 else '-'} {abs(n)} days = {say(date_math.add_days(d, n), code, solar)}."
 
 
-def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False) -> str:
-    r = date_math.deadline(d, n, code, working)
+def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False, off: Optional[str] = None) -> str:
+    """off: the language whose weekend counts, when it is not the language of the answer (a letter in another one)."""
+    off = off or code
+    r = date_math.deadline(d, n, off, working)
     kind = "working days" if working else "days"
     line = (f"- within {n} {kind} of {say(d, code, solar)}: the last day is {say(r.last_day, code, solar)}, the day of "
             "receipt not counted" + ("." if r.counting_first == r.last_day else
                                      f" (counting it as day 1: {say(r.counting_first, code, solar)})."))
     if working:
-        return line + f" Working days: {weekend_words(code)}."
+        return line + f" Working days: {weekend_words(off)}."
     if r.on_weekend:
         line += (f" That last day is not a working day; the next working day is {say(r.next_working, code, solar)}: "
                  "whether the deadline moves to it is said by the letter, the contract or the law.")
@@ -273,25 +275,35 @@ def months_in(text: str) -> List[Tuple[int, int, str]]:
     return out
 
 
-_NUMBER = r"(?<![\w.,/])(?P<n>\d{1,3}|" + "|".join(sorted((re.escape(w) for w in date_facts._WORDS if len(w) > 2), key=len, reverse=True)) + ")"
-# "10 working days" in the ten languages (Persian and Arabic escaped)
+# the number words of the periods of letters: Latin languages (date_facts), Persian and Arabic (locale_data)
+_DATA_NUMBERS = {k: v for _, _, numbers in date_facts._DATA for k, v in numbers.items()}
+_DATA_WORDS = [locale_rules._frag(code, w) for code, data in locale_rules.DATA.items()
+               for w in sorted((data.get("notice_period") or {}).get("numbers") or {}, key=len, reverse=True)]
+_NUMBER = (r"(?<![\w.,/])(?P<n>\d{1,3}|" + "|".join(sorted((re.escape(w) for w in date_facts._WORDS if len(w) > 2), key=len, reverse=True))
+           + "".join(f"|{w}" for w in _DATA_WORDS) + "|" + date_facts._CJK_NUMBER + ")")
+# "10 working days" in the languages of the app and Portuguese (Persian and Arabic escaped)
 _WORKING_DAYS = re.compile(
     _NUMBER + r"(?:\s*\(\d{1,3}\))?[\s\-]*(?:"
     r"(?:working|business|work)[\s\-]+days?|(?:arbeits|werk|bank(?:arbeits)?)tage?n?|"
-    r"jours?\s+(?:ouvrables?|ouvr[ée]s?)|d[ií]as?\s+(?:h[aá]biles|laborables)|giorni\s+lavorativi|"
+    r"jours?\s+(?:ouvrables?|ouvr[ée]s?)|d[ií]as?\s+(?:h[aá]biles|laborables|[úu]teis)|giorni\s+lavorativi|"
     r"i[s\u015f]\s*g[\u00fcu]n[\u00fcu]?|\u4e2a?\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5|"
     "\u0631\u0648\u0632[\\s\u200c]*(?:\u06a9\u0627\u0631\u06cc|\u0627\u062f\u0627\u0631\u06cc)|"
     "(?:[\u0623\u0627]\u064a\u0627\u0645|\u064a\u0648\u0645\u0627?\u064b?)\\s+\u0639\u0645\u0644)", re.I)
 
 
+def working_spans(text: str) -> List[Tuple[int, int, int]]:
+    """(start, end, number) of every period of working days in a text with Latin digits (normalize_digits)."""
+    out = []
+    for m in _WORKING_DAYS.finditer(text or ""):
+        n = date_facts._number(m.group("n"), _DATA_NUMBERS)
+        if n and 0 < n <= 400:
+            out.append((m.start(), m.end(), n))
+    return out
+
+
 def working_periods(text: str) -> List[int]:
     """The periods of working days a text names, in order, without repeats: [10] for "within ten business days"."""
-    out = []
-    for m in _WORKING_DAYS.finditer(normalize_digits(text or "")):
-        n = date_facts._number(m.group("n"), {})
-        if n and 0 < n <= 400 and n not in out:
-            out.append(n)
-    return out
+    return list(dict.fromkeys(n for _, _, n in working_spans(normalize_digits(text or ""))))
 
 
 def _day_periods(text: str) -> List[int]:
@@ -331,12 +343,50 @@ def fact_lines(today: date, question: str) -> List[str]:
 
 # ---------------------------------------------------------------- the chat
 
+MAX_LETTER_LINES = 4
+NEAR_DATE = 90  # characters behind a period in which the letter names the day it runs from ("... a partir de 01/12/2026")
+_OWN_LINE = re.compile(r"^- .*\(\d{4}-\d\d-\d\d\).*$", re.M)
+
+
+def letter_lines(today: date, passages: str, question: str = "") -> List[str]:
+    """The periods of working days the passages of letters name ("15 dias \u00fateis a partir de 01/12/2026"), each with
+    its last day: counted from the date the letter names right behind the period, else from the date of the letter;
+    with the weekend of the letter's language, written for the language of the question. A letter without either date
+    gets no line: nothing is counted from today."""
+    if not passages or not _WORKING_DAYS.search(normalize_digits(passages)):
+        return []
+    from app.services import letter_periods
+    from app.services.dates_service import letter_date
+    code = code_of(question or "")
+    blocks = [(name, letter_periods._repair(normalize_digits(raw))) for name, raw in letter_periods._blocks(passages)]
+    written, lines = {}, []
+    for name, text in blocks:
+        if not written.get(name):
+            written[name] = letter_date(text)
+    for name, text in blocks:
+        spans = working_spans(text)
+        off = (code_of(text[:1500]) or code) if spans else None
+        for _, end, n in spans:
+            named = date_facts.dates_in(re.split(r"\n\s*\n", text[end:end + NEAR_DATE])[0])
+            start = named[0] if named else (date.fromisoformat(written[name]) if written.get(name) else None)
+            if not start or abs((start - today).days) > date_facts.FAR:
+                continue
+            where = (f"{name}: " if name else "") + f"{n} working days counted from the day the letter names" if named else \
+                (f"{name}: " if name else "") + f"{n} working days counted from the date of the letter (if the letter counts from the day it was received, the last day is later)"
+            lines.append(f"- {where}: " + deadline_line(start, n, True, code, code == "fa", off)[2:])
+    return list(dict.fromkeys(lines))[:MAX_LETTER_LINES]
+
+
 def quotable(ct) -> List[str]:
-    """The lines of fact_lines in this turn's prompt. They are sentences ("the last day is Friday, 1 January 2027"), and
-    an answer that says the same in the same words quotes a fact, not the instructions (answer_sanitizer.py)."""
-    question = getattr(ct, "_tool_question", "") or ct.req.message
-    prompt = getattr(ct, "system_prompt", "") or ""
-    return [line for line in fact_lines(date_facts.stated_today(question) or ct._today, question) if line in prompt]
+    """The lines of fact_lines and letter_lines in this turn's prompt (each names a day with its ISO form). They are
+    sentences ("the last day is Friday, 1 January 2027"), and an answer that says the same in the same words quotes a
+    fact, not the instructions (answer_sanitizer.py)."""
+    return [m.group(0) for m in _OWN_LINE.finditer(getattr(ct, "calendar_rule", "") or "")]
+
+
+def first(ct, refused, without_tools):
+    """The check of a held tool call (api/chat.py, _refused) with the calculator in front of it."""
+    return lambda call_text: (answered(ct, call_text, without_tools) if call_text else None) or refused(call_text)
 
 
 def offer(ct) -> str:
