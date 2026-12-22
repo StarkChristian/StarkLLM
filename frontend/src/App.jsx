@@ -77,7 +77,8 @@ import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
-import { t, tIn, language, calendar } from './i18n';
+import { t, tIn, language, calendar, LANGUAGES } from './i18n';
+import { syncKeptLanguage } from './utils/keptLanguage';
 import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
@@ -102,6 +103,8 @@ export default function App() {
   const [activeChatId, setActiveChatId] = useState(null);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
   useDraftKeeper({ token, username, workspaceId: activeWorkspace?.id, chatId: activeChatId }); // unsent text, per chat
+  // the chosen language is kept by the engine too: a page whose storage is empty (new address) gets it back
+  useEffect(() => { syncKeptLanguage(token, { codes: LANGUAGES.map((l) => l.code), current: language() }); }, [token]);
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const chatSearchQueryRef = useRef(chatSearchQuery);
   useEffect(() => {

@@ -9,6 +9,9 @@ Environment=HOST=127.0.0.1
 Environment=RELAY_DATA=%h/starkllm-relay/data
 ExecStart=%h/.nvm/versions/node/v24.18.1/bin/node %h/starkllm-relay/app/server.js
 Restart=always
+# room for the relay's own caps (10,000 connections), and a ceiling so it can never take the server's memory
+LimitNOFILE=32768
+MemoryMax=1536M
 RestartSec=3
 
 [Install]

@@ -424,5 +424,6 @@
   "StarkLLM backup failed": "StarkLLM 备份失败",
   "Downloading AI model {model} (about {size})...": "正在下载 AI 模型 {model}（约 {size}）...",
   "The download is about {size}.": "下载大小约为 {size}。",
+  "With the AI models for this PC, the first start downloads about {size} in all.": "加上适合这台电脑的 AI 模型，首次启动总共要下载约 {size}。",
   "StarkLLM tells you here": "StarkLLM 会在这里通知您"
 }

@@ -33,6 +33,7 @@ def names() -> list:
     found = {t[k] for t in tiers for k in ("text", "vision")}
     for t in tiers:
         found.update(t.get("text_also", []) + t.get("vision_also", []))
+        found.update(t.get("text_by_language", {}).values())
     hub = (ROOT / "backend/app/services/llm_service.py").read_text(encoding="utf-8")
     found.update(re.findall(r'"name": "([^"]+:[^"]+)"', hub))
     found.update(re.findall(r'^SMALL_MODEL = "([^"]+)"', hub, re.M))

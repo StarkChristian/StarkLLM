@@ -6,7 +6,7 @@ const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllo
 const fs = require('fs');
 const path = require('path');
 const { diagnose, buildErrorPage } = require('./diagnostics');
-const { startEngine, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
+const { startEngine, engineDir, readSavedModels, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
 const { localFetch, appRequest, createEngineGate, PAGE_MS } = require('./engine-trust');
 const { createLocalSession } = require('./local-session');
 const saveTitle = require('./save-title');
@@ -474,7 +474,7 @@ async function loadApp() {
 }
 
 async function showEngineProblem(result) {
-  const diagnosis = await diagnose({ ...result, logFile: userPaths().log });
+  const diagnosis = await diagnose({ ...result, firstDownload: result.ollama ? null : require('./first-download').firstDownloadHere({ saved: readSavedModels(), engineDir: engineDir() }), logFile: userPaths().log });
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(buildErrorPage(diagnosis)));
   // no engine or no Ollama: when a new version helps most (#574), so the update check does not wait a day for it
   if (updater && (!result.ok || !result.ollama)) updater.engineProblem().catch((e) => logLine(`update check: ${e.message}`));
