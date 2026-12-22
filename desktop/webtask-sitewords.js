@@ -34,10 +34,17 @@ const RISKY_WORDS = [
   ...require('./webtask-risky/fa.json'), ...require('./webtask-risky/ar.json'),
   // hi: all its words (buying, paying, booking, sending, deleting, signing up), as whole words like the others
   ...require('./webtask-risky/hi.json'),
+  // id: all its words too. "pesan" is also "message" and "daftar" also "list", so they stand in phrases there
+  ...require('./webtask-risky/id.json'),
 ];
 // Turkish adds endings to its words: these beginnings ask with any ending ("siparişi onayla", "ödemeyi tamamla").
 const RISKY_TR = /(?<![\p{L}\p{N}])(sipariş|ödeme|ödeyin|ödey|öde(?![\p{L}])|rezerv|satın ?al|onayl|gönder|yayınl|yayiml|abone|başvur|kaydol|kayıt ol|üye ol|bağış|havale|aktar|yatır|para çek|bakiye yükle|yenile|yükselt|kirala|imzala|hesap oluştur|iptal et|silin|silme|teklif ver|alışverişi tamamla|satin ?al)/u;
 const RISKY_TR_FOLDED = new RegExp(fold(RISKY_TR.source.replace(/\\p\{L\}/g, '@L').replace(/\\p\{N\}/g, '@N')).replace(/@l/g, '\\p{L}').replace(/@n/g, '\\p{N}'), 'u');
+// Indonesian: "Daftar" (sign up) and "Pesan" (order) as the whole label of a button; inside a longer label they are
+// "list" and "message" ("Daftar harga", "Pesan masuk") and do not ask.
+const RISKY_ID_ALONE = new Set(['daftar', 'pesan']);
+// "Kirim" (send) is looked for before the letters are folded: folded, the Turkish "Kırım" (Crimea) would be the same word
+const RISKY_ID_SEND = /(?<![\p{L}\p{N}])kirim(?:kan)?(?![\p{L}\p{N}])/iu;
 const RISKY = new RegExp(
   '(?<![\\p{L}\\p{N}])(' + RISKY_WORDS.map((w) => fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])',
   'iu'
@@ -65,7 +72,7 @@ function siteKind(host) {
 function isRisky(label) {
   if (/^apply (the )?filters?$/.test(fold(label))) return false; // "apply" alone is an application
   // a label that starts with "search" or "filter" has no exemption of its own: "Search and book" books
-  return RISKY.test(fold(label)) || RISKY_TR_FOLDED.test(fold(label)) || riskyWord(label);
+  return RISKY.test(fold(label)) || RISKY_TR_FOLDED.test(fold(label)) || riskyWord(label) || RISKY_ID_ALONE.has(fold(label).replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')) || RISKY_ID_SEND.test(String(label || '').normalize('NFKC'));
 }
 
 module.exports = { isRisky, siteKind };
