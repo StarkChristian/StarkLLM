@@ -7,11 +7,15 @@ export const UPLOAD_EXTENSIONS = ['pdf', 'txt', 'md', 'markdown', 'csv', 'docx',
 // Keep equal to RECORDING_EXTENSIONS in backend/app/services/recordings.py.
 export const RECORDING_EXTENSIONS = ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma', 'webm', 'mp4', 'mov', 'mkv'];
 
-export const UPLOAD_ACCEPT = [...UPLOAD_EXTENSIONS, ...RECORDING_EXTENSIONS].map((e) => '.' + e).join(',');
+// Saved e-mails: only for workspaces. The mail is a document, its attachments become documents of their own
+// (backend services/mail_files.py). Outlook's .msg is not read: Outlook can save a mail as .eml.
+export const MAIL_EXTENSIONS = ['eml'];
+
+export const UPLOAD_ACCEPT = [...UPLOAD_EXTENSIONS, ...MAIL_EXTENSIONS, ...RECORDING_EXTENSIONS].map((e) => '.' + e).join(',');
 
 export const isRecording = (name) => RECORDING_EXTENSIONS.includes(String(name || '').split('.').pop().toLowerCase());
 
 export function isUploadable(name) {
   const ext = String(name || '').includes('.') ? String(name).split('.').pop().toLowerCase() : '';
-  return UPLOAD_EXTENSIONS.includes(ext) || RECORDING_EXTENSIONS.includes(ext);
+  return UPLOAD_EXTENSIONS.includes(ext) || MAIL_EXTENSIONS.includes(ext) || RECORDING_EXTENSIONS.includes(ext);
 }
