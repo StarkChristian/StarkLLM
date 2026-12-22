@@ -199,17 +199,24 @@ private struct AppFont: ViewModifier {
     func body(content: Content) -> some View { content.font(font.font(style, weight: weight, size: size)) }
 }
 
-/// The app with the chosen text size and font: the device's text size moved by the percent, and body text in the font
-private struct TextLookModifier: ViewModifier {
-    @AppStorage(TextLook.sizeKey) private var percent = TextLook.defaultSize
-    @AppStorage(TextLook.fontKey) private var fontID = TextFont.system.rawValue
-    @Environment(\.dynamicTypeSize) private var device
+/// Body text in a bundled font around everything that sets no style of its own. With the system font nothing is set,
+/// so lists keep their own styles (their headers and footers are smaller).
+struct DefaultFont: ViewModifier {
+    @Environment(\.textFont) private var font
+    @Environment(\.dynamicTypeSize) private var size
 
     func body(content: Content) -> some View {
-        content
-            .appFont(.body)
-            .dynamicTypeSize(TextLook.dynamicTypeSize(device, percent: percent))
-            .environment(\.textFont, TextFont(rawValue: fontID) ?? .system)
+        if font == .system { content } else { content.font(font.font(.body, size: size)) }
+    }
+}
+
+/// The headers and footers of lists: the list makes them smaller, but not when a bundled font is set around them
+private struct NoteFont: ViewModifier {
+    @Environment(\.textFont) private var font
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        if font == .system { content } else { content.font(font.font(.footnote, size: size)) }
     }
 }
 
@@ -220,9 +227,10 @@ extension View {
     /// A limit of the text size, also for the chosen font (which has a fixed size once it is made): text inside that sets
     /// no style of its own is body text at the limited size.
     func textSizeLimit(_ range: PartialRangeThrough<DynamicTypeSize>) -> some View {
-        appFont(.body).dynamicTypeSize(range)
+        modifier(DefaultFont()).dynamicTypeSize(range)
     }
 
-    /// the text size and the font of Settings > Text; once, around the app's window
-    func textLook() -> some View { modifier(TextLookModifier()) }
+    /// the text of a list's header or footer in the chosen font
+    func noteFont() -> some View { modifier(NoteFont()) }
+
 }
