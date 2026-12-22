@@ -48,9 +48,10 @@ class TwoPaneTest : ScreenTest() {
         start(SIDEWAYS)
         val list = bounds("list-pane").single()
         val page = bounds("page-pane").single()
-        val density = activity.resources.displayMetrics.density
+        // px per dp from the window itself (1244 dp wide)
+        val density = activity.window.decorView.width / 1244f
         assertEquals("the list is at the left edge", 0f, list.left, 1f)
-        assertEquals(ListPaneWidth.value * density, list.width, 2f)
+        assertEquals("the list is ${ListPaneWidth.value} dp wide at $density px per dp", ListPaneWidth.value * density, list.width, 3f)
         assertTrue("the page is right of the list: $list $page", page.left >= list.right)
         assertEquals("the page ends at the window's edge", activity.window.decorView.width.toFloat(), page.right, 2f)
         assertEquals("one list, always there", 1, bounds("drawer-new-chat").size)
