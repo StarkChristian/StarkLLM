@@ -28,7 +28,7 @@ from app.services.refused_calls import TOOL_CALL
 
 logger = logging.getLogger(__name__)
 
-LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish")
+LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish", "Portuguese")
 LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong

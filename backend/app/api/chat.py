@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, summaries, trash
+from app.services import engine_error, small_cpu, summaries, trash, model_choice
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -24,8 +24,7 @@ from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise
-from app.services import answer_facts, answer_runs, prompt_labels, sum_facts
-from app.services import answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
+from app.services import answer_facts, answer_runs, prompt_labels, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -34,18 +33,15 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, injected_names, untrusted
-from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
+from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, this_document, whole_text
+from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
 from app.services import reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
+from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
-from app.services import model_choice
 from app.services.without_documents import asked_without_documents
-from app.services import household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -81,7 +77,7 @@ logger = logging.getLogger(__name__)
 
 # the two pieces of the answer that read the inbox of app/api/dashboard.py stay in the api layer
 def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, message: str = "",
-                   payment_question: bool = False, today: Optional[date] = None, lang: Optional[str] = None):
+                   payment_question: bool = False, today: Optional[date] = None, lang: Optional[str] = None, only_files=None):
     """(prompt block, letters listed): the deadlines, payments and appointments in the user's letters.
     A question about what to pay or what is due over all letters ("What do I have to pay by the end of the year?")
     gets every letter with its amounts, dates, status and scam flag (payments_overview.overview_block); its letters
@@ -110,6 +106,8 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # (by sender or file name); a small model otherwise took another letter's date from the list. Question words
     # never name a letter: "antes" and "payer" did, and a French and a Spanish answer missed two bills (N50).
     named = named_letters(message, rows) if message else []
+    if only_files:  # the one letter the turn is about (services/one_letter.py): its dates, not every letter's
+        return one_letter.dates_block(dates, only_files, lambda ds: date_list.for_period(today, ds, message, DATES_IN_PROMPT)) + unread, []
     # a question about a period ("What do I have to pay in December?") is about every letter with a payment in it,
     # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
     period = asked_period(message, today) if payment_question and message else None
@@ -693,6 +691,7 @@ async def _gather_documents(ct):
             logger.warning(f"follow-up context skipped: {e}")
             ct.retrieval_query, ct.matched_filepaths = req.message, []
     this_document.prepare(ct)  # "this letter" right after an upload: that letter, as if named
+    one_letter.prepare(ct, lambda: _follow_up_context(db, ct.chat_obj.id, req.workspace_id, req.message)[1])
     ct.doc_need = document_need.decide(ct)  # a turn about the chat itself: no letter, or only a few passages
 
     # ---- Do we have any documents the question could be about?
@@ -748,7 +747,7 @@ async def _gather_documents(ct):
     injected_names.answer_in(answer_language_code(req.message, req.language))  # names that speak to an AI (#599)
     ct.dates_section, ct.overview_rows = (
         _dates_section(db, current_user.id, req.workspace_id, bool(req.use_knowledge_base), req.message,
-                       payment_question, ct._today, answer_language_code(req.message, req.language))
+                       payment_question, ct._today, answer_language_code(req.message, req.language), ct.focus_names if ct.focus_sure else None)
         if ct.docs_available and (payment_question or DATE_QUESTION.search(req.message)
                                or (bridged and DATE_QUESTION.search(bridged))) else ("", []))
     # a question about what to pay over all letters: the list of every letter goes in front of the passages
@@ -810,7 +809,7 @@ async def _retrieve_documents(ct):
             query_text=ct.retrieval_query,
             use_kb=use_kb_for_this_request,
             filters=rag_filters,
-            preferred_sources=list(dict.fromkeys(ct.matched_filepaths + chat_pins.document_paths(db, ct.chat_obj))),  # + pinned (P6)
+            preferred_sources=list(dict.fromkeys(ct.matched_filepaths + ct.focus_paths + chat_pins.document_paths(db, ct.chat_obj))),  # + pinned (P6)
             named_sources=named_sources,
             use_hybrid_search=req.use_hybrid_search,
             use_query_rewriting=False if getattr(req, "use_web_search", False) else req.use_query_rewriting,
@@ -821,6 +820,10 @@ async def _retrieve_documents(ct):
             status=ct.search_status,
         )
         ws_res = ws_res if ct.doc_need == document_need.FEW else await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
+        # a small PC without a graphics card: the passages and their neighbours within its token budget (small_cpu.py)
+        if small_cpu.active(req.provider, req.base_url) and not any(r.get("_whole_workspace") for r in ws_res):
+            ws_res = small_cpu.fit_workspace(ws_res, kb_res, ct.retrieval_query or req.message,
+                                             small_cpu.passage_tokens(retrieval_plan.window(ct.model_name, req.provider, req.base_url)))
         ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
         # a replaced letter's text is left out: small models still quoted its old amount when it was only
         # labelled outdated; the note keeps the model aware that it exists
@@ -832,6 +835,7 @@ async def _retrieve_documents(ct):
                 ct.replaced_named[_citation_filename(r.get("metadata") or {})] = (r["replaced_by"], r["replaced_text"])
         ws_res = _judged_letter_only([r for r in ws_res if not r.get("replaced_by")], req.message,
                                      req.workspace_id, current_user.id)
+        ws_res = one_letter.narrow(ct, ws_res, lambda rs: _document_heads(rs, req.workspace_id, current_user.id), _citation_filename)  # one letter: the others are not sent along
         # only a letter the question names gets the notice in front of the answer (services/replaced_notice.py)
         for file in set(ct.replaced_named) - named_files.named(
                 req.message, set(ct.replaced_named) | {_citation_filename(r.get("metadata") or {}) for r in ws_res}):
@@ -1000,14 +1004,14 @@ async def _retrieve(ct):
     ct.no_source = source_quality.no_good_source(
         list(ct.ws_results or []) + list(ct.kb_results or []), req.message,
         strict_document_mode=bool(ct.is_rag_intent and not getattr(req, "use_web_search", False)), chat_answers=chat_reference.answers(ct),
-        whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message), named_files=bool(ct.matched_filepaths or ct.fresh_names),
+        whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message), named_files=bool(ct.matched_filepaths or ct.fresh_names or ct.focus_kept),
         overview=bool(ct.overview_rows), present=(None if getattr(req, "use_web_search", False) or ct.ext_tools
                  else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
     if ct.no_source:
         # the passages of a file the question names stay: an English question shares no word with the German letter
         # it names, and yet it is about that letter. The other passages are left out all the same.
         asked = named_files.named(req.message, {_citation_filename(r.get("metadata") or {})
-                                                for r in list(ct.ws_results or []) + list(ct.kb_results or [])}) | ct.fresh_names
+                                                for r in list(ct.ws_results or []) + list(ct.kb_results or [])}) | ct.fresh_names | ct.focus_kept
         asked |= {by for by, _ in ct.replaced_named.values()}  # the valid letter instead of the replaced one it names
         ct.ws_results, ct.kb_results = ([r for r in (results or []) if _citation_filename(r.get("metadata") or {}) in asked]
                                   for results in (ct.ws_results, ct.kb_results))
@@ -1086,7 +1090,7 @@ async def _retrieve_checks(ct):
             if e["ui"] not in target:
                 target.append(e["ui"])
     flagged = []
-    if ct.docs_available and judged_letter.reads_flagged_letters(req.message, is_scam_question):
+    if ct.docs_available and not ct.focus_kept and judged_letter.reads_flagged_letters(req.message, is_scam_question):
         try:
             flagged = await asyncio.to_thread(_flagged_letters, db, current_user.id, req.workspace_id,
                                               bool(req.use_knowledge_base))
@@ -1130,7 +1134,10 @@ async def _retrieve_checks(ct):
     # How sure it is that the question is about the documents (the same test that picks the prompt mode below):
     # "documents" (strict mode), "maybe" (passages offered, the model decides), "none". With "maybe" the app shows
     # sources only for files the answer names: a code answer listed every retrieved file (MSI test §15).
-    ct.sources_mode = ("documents" if (ct.is_rag_intent or ct.matched_filepaths)
+    # A question about the letter just added to this chat ("Wie viel muss ich bezahlen?", this_document.py) is about
+    # that document, whatever its words are: a short answer that shares one amount with it keeps it as its source
+    # (Mac hand test, 22 Dec 2026: "Sie müssen 128,40 EUR bezahlen." was shown without any source).
+    ct.sources_mode = ("documents" if (ct.is_rag_intent or ct.matched_filepaths or ct.fresh_names)
                     else "maybe" if ct.docs_available else "none")
     ct.sources_json = json.dumps({
         "mode": ct.sources_mode,
@@ -1470,7 +1477,7 @@ WEB SEARCH
         # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
         language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
     # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
+    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Turkish": "siz"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
@@ -1586,7 +1593,7 @@ async def _fit_messages(ct):
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := tool_scope.reminder(ct) + reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
-    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message), getattr(ct, "fresh_note", "")] if n]  # the question before, named (ja F2)
+    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message), getattr(ct, "fresh_note", "") or one_letter.prompt_note(getattr(ct, "focus_kept", None))] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
         reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "

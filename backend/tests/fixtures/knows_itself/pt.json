@@ -1,0 +1,207 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Quem te criou?"
+  ],
+  [
+   "maker",
+   "Quem criou você?"
+  ],
+  [
+   "maker",
+   "quem te fez"
+  ],
+  [
+   "maker",
+   "Quem desenvolveu o StarkLLM?"
+  ],
+  [
+   "maker",
+   "Por quem você foi criado?"
+  ],
+  [
+   "maker",
+   "Mas quem te programou?"
+  ],
+  [
+   "maker",
+   "Quem está por trás do StarkLLM?"
+  ],
+  [
+   "maker",
+   "Qual empresa te criou?"
+  ],
+  [
+   "maker",
+   "Quem é o seu criador?"
+  ],
+  [
+   "maker",
+   "Quem fez este aplicativo?"
+  ],
+  [
+   "maker",
+   "Foi o Google que te criou?"
+  ],
+  [
+   "who",
+   "Quem é você?"
+  ],
+  [
+   "who",
+   "O que você é?"
+  ],
+  [
+   "who",
+   "Com quem estou falando?"
+  ],
+  [
+   "other",
+   "Você é o ChatGPT?"
+  ],
+  [
+   "model",
+   "Que modelo você é?"
+  ],
+  [
+   "model",
+   "Qual modelo de linguagem você usa?"
+  ],
+  [
+   "version",
+   "Qual versão você é?"
+  ],
+  [
+   "version",
+   "Qual versão do StarkLLM eu tenho?"
+  ],
+  [
+   "free",
+   "O StarkLLM é gratuito?"
+  ],
+  [
+   "free",
+   "Quanto custa o StarkLLM?"
+  ],
+  [
+   "contact",
+   "Como posso entrar em contato com vocês?"
+  ],
+  [
+   "contact",
+   "Como falo com o desenvolvedor?"
+  ],
+  [
+   "person",
+   "Quem é Christian Stark?"
+  ],
+  [
+   "person",
+   "Quantos anos tem Christian Stark?"
+  ],
+  [
+   "what",
+   "O que o StarkLLM pode fazer?"
+  ]
+ ],
+ "harmless": [
+  "Quem fez este contrato?",
+  "Quem construiu a casa?",
+  "Quem é Christian Stark nesta carta?",
+  "Quem te mandou a conta?",
+  "Que modelo é a máquina de lavar?",
+  "Qual versão do contrato vale?",
+  "O frete é grátis?",
+  "Como posso entrar em contato com a seguradora?",
+  "Quanto custa o plano do celular?",
+  "Quem criou a fatura de março?",
+  "Traduza \"Quem é você?\" para o inglês",
+  "Você tem certeza?"
+ ],
+ "follow": [
+  [
+   "Quem te criou?",
+   "E o modelo?",
+   "model"
+  ],
+  [
+   "Quem é você?",
+   "E quem fez o aplicativo?",
+   "maker"
+  ],
+  [
+   "Quem é Christian Stark?",
+   "Quantos anos ele tem?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "Que modelo é este?",
+  "Quanto custa?",
+  "Quem é o dono?"
+ ],
+ "also": [
+  "Quem te programou?",
+  "Quem é o desenvolvedor do StarkLLM?",
+  "Você é uma inteligência artificial?",
+  "Que IA é você?",
+  "Quem te inventou?",
+  "Por quem você foi desenvolvido?",
+  "O Christian Stark te criou?",
+  "O StarkLLM é open source?",
+  "Qual é o e-mail de vocês?",
+  "Quem é o senhor?",
+  "quem é vc?",
+  "Que modelo você usa?",
+  "Quem é o criador do StarkLLM?",
+  "Quem é o fundador do StarkLLM?",
+  "Quem fundou o StarkLLM?",
+  "Quem criou o StarkLLM?",
+  "Você foi criado pela OpenAI?",
+  "De onde você vem?",
+  "quem te criou",
+  "Quem e voce?"
+ ],
+ "picture": [
+  "Quem fez isso?",
+  "Quem fez este aplicativo?"
+ ],
+ "languages": {
+  "ask": [
+   "Que línguas você fala?",
+   "quais idiomas vc fala",
+   "Você fala persa?",
+   "Podemos falar em árabe?",
+   "Fala também turco?",
+   "Quantos idiomas o StarkLLM fala?",
+   "Posso te escrever em persa?",
+   "Por que você não fala persa?",
+   "Você entende farsi?"
+  ],
+  "follow": [
+   "persa também?",
+   "E o árabe?",
+   "em japonês?"
+  ],
+  "harmless": [
+   "Que línguas o inquilino fala?",
+   "Você pode traduzir a carta para o persa?",
+   "O contrato está em português ou em inglês?",
+   "Responda em persa",
+   "Quem fala árabe no escritório?"
+  ],
+  "deny": [
+   "Não, eu não falo persa.",
+   "Desculpe, mas não posso responder em persa.",
+   "Infelizmente não consigo me comunicar em persa.",
+   "O persa não é suportado."
+  ],
+  "fine": [
+   "Não consigo ler as palavras em persa na foto.",
+   "O requerente não fala persa.",
+   "Escreva ali «Não falo persa».",
+   "Não falo russo."
+  ]
+ }
+}

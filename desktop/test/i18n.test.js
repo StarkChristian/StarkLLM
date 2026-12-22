@@ -50,7 +50,9 @@ test('every desktop text has a translation in every language, with the same plac
 test('a language is chosen from the saved choice, else from Windows, else English', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-lang-'));
   assert.equal(i18n.init(dir, 'de-DE'), 'de');
-  assert.equal(i18n.init(dir, 'pt-BR'), 'en');
+  assert.equal(i18n.init(dir, 'pt-BR'), 'pt');
+  assert.equal(i18n.init(dir, 'pt-PT'), 'pt');
+  assert.equal(i18n.init(dir, 'ru-RU'), 'en');
   assert.equal(i18n.init(dir, 'ja-JP'), 'ja');
   assert.equal(i18n.init(dir, 'ar-SA'), 'ar');
   assert.equal(i18n.init(dir, 'fa-IR'), 'fa');

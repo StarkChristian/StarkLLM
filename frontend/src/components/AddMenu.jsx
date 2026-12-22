@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useId } from 'react';
 import { Plus, Paperclip, ImagePlus, FileCode, Loader, Check } from 'lucide-react';
 import styles from './AddMenu.module.css';
 import { t } from '../i18n';
+import HintButton from './HoverHint';
 import { menuKeys } from '../utils/menuKeys';
 import { ADD_MENU_OPEN_DELAY, ADD_MENU_CLOSE_DELAY, menuButtonKey, addMenuItems, clickResult } from '../utils/addMenu';
 
@@ -100,21 +101,20 @@ export default function AddMenu({ onAddFile, onAddImage, onAddTemplate, uploadin
 
   return (
     <div className={styles.wrap} ref={wrapRef} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-      <button
+      <HintButton
         ref={buttonRef}
-        type="button"
         className={`${styles.plus} ${open ? styles.plusOpen : ''}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={buttonName}
-        title={open ? undefined : buttonName}
+        name={buttonName}
+        text={t('Opens the list of what you can add to your message.')}
         data-tour={tour}
         onClick={onButtonClick}
         onKeyDown={onButtonKeyDown}
       >
         {uploading ? <Loader size={22} className="spinner" /> : <Plus size={24} className={styles.plusIcon} aria-hidden="true" />}
-      </button>
+      </HintButton>
       {open && (
         <div className={styles.popup}>
           <div className={styles.panel}>

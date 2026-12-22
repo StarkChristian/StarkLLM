@@ -21,7 +21,7 @@ The tour shows you the most important places in eight short steps: chatting, add
 
 1. Read the step and look at the part of the window it points to.
 2. Press **Next** to go on, or **Back** to see the previous step again.
-3. Press **Skip** to close the tour for now.
+3. Press **Skip** to close the tour. It does not open by itself again; you can start it again in the Help centre.
 4. Press **Don't show again** if you do not want the tour to open by itself.
 
 You can watch the tour again at any time: open the Help centre and press **Start the tour again**.

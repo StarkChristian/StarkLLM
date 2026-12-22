@@ -22,7 +22,7 @@
     "builder-util-runtime": "9.7.1",
     "electron": "^45.8.2",
     "electron-builder": "26.18.1",
-    "js-yaml": "4.3.2"
+    "js-yaml": "5.6.0"
   },
   "build": {
     "appId": "com.starkllm.desktop",
@@ -104,7 +104,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "StarkLLM",
       "multiLanguageInstaller": true,
-      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
