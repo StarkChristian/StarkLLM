@@ -13,7 +13,7 @@ be wired together by hand.
 | 5. Studio | headings of generated documents in the language | optional: a block in `HEADINGS` in `backend/app/api/studio.py` |
 | 6. Desktop app | dialogs, tray menu, start screen and start-up problems of the Windows app | one file `desktop/locales/<code>.json` and the code in `LANGUAGES` in `desktop/i18n.js` |
 
-The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian, Portuguese, Russian, Hindi, Turkish,
+The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian, Portuguese, Russian, Hindi, Indonesian, Turkish,
 Arabic, Persian, Simplified Chinese and Japanese (Android: `values-ar`, `values-fa`, `values-zh-rCN`, `values-ja`).
 
 **Arabic, Persian, Chinese and Japanese** (option 14): the interface, the desktop dialogs and the Android app are
@@ -41,7 +41,7 @@ direction of its own paragraphs (`dir="auto"`, class `doc-text`). Letters in the
 rules of part 2 (data files in `backend/app/services/locale_data/`). Not done yet: the tax-pack export (its file names
 are ASCII, so it stays English) and the question words in `source_quality.py`.
 
-**Native-speaker review is wanted.** The Spanish, French, Italian, Portuguese, Russian, Hindi and Turkish interface texts were drafted by an AI
+**Native-speaker review is wanted.** The Spanish, French, Italian, Portuguese, Russian, Hindi, Indonesian and Turkish interface texts were drafted by an AI
 assistant and have not been read by native speakers. Wrong or stiff wording is a bug: please open a pull request that
 changes the value in `frontend/src/i18n/<code>.json`. The same holds for the Studio headings and the texts of the
 desktop dialogs (`desktop/i18n.js`). Parts 2 to 5 do not change the
@@ -59,7 +59,7 @@ the English text otherwise. So a missing translation shows English, never a key.
    into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
    connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
    `desktop/connections-core.js`.
-3. Use one form of address in every text, the polite one: German "Sie", French "vous", Spanish "usted", Italian "Lei", Portuguese "você" (mostly without the pronoun), Russian «вы» (lowercase), Hindi "aap",
+3. Use one form of address in every text, the polite one: German "Sie", French "vous", Spanish "usted", Italian "Lei", Portuguese "você" (mostly without the pronoun), Russian «вы» (lowercase), Hindi "aap", Indonesian "Anda" (capital A),
    Turkish "siz", Persian "shoma", Chinese "nin", Japanese desu/masu; Arabic speaks to one person. Short button texts
    may be bare verbs (Italian "Aggiungi", Turkish "Kaydet"), in Persian verbal nouns. Only what the user says to the
    assistant (the example questions) is familiar. The check knows the words that give the familiar form away
@@ -108,6 +108,12 @@ interface are decided once per language in `docs/glossary/<code>.md`.
 **Hindi** letters are read by `backend/app/services/locale_hi.py` (Devanagari digits, rupees with lakh and crore, the
 word behind the date: "15 जनवरी तक"). Devanagari is shared with Marathi and Nepali: the language check tells them
 apart only by a few frequent words, so a short text in Devanagari counts as Hindi.
+
+**Indonesian** letters are data like the Portuguese ones (`backend/app/services/locale_data/id.json`): tagihan listrik
+PLN, tagihan air PDAM, BPJS, pajak and PBB, surat tilang, sewa; amounts in rupiah ("Rp 1.500.000", "Rp 250.000,-",
+"1,5 juta"), a slash date beside "Rp" is day first. Indonesia has no IBAN, so the language names no home countries for
+accounts. Malay is close to Indonesian and is not told apart. The test is `backend/tests/test_letters_id.py` with the
+letters in `backend/tests/fixtures/letters_id/`.
 
 **Languages in another script** (Arabic, Persian, Chinese, Japanese) keep the same rules as data in
 `backend/app/services/locale_data/<code>.json`, because Arabic script may only stand in data and translation files
@@ -174,7 +180,7 @@ two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no 
 
 ## 3. Photos and scans (OCR languages)
 
-The program brings Tesseract with the thirteen languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
+The program brings Tesseract with the fourteen languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
 to four languages. A language that is not installed has a Download button: it fetches that one language file (a few MB,
 from the official `tessdata_fast` data of the Tesseract project; `OCR_PACK_URL` can point to a mirror) into
 `data/tessdata`. Only the language file is requested, nothing about the user or the documents is sent. The bundled
