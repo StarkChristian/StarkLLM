@@ -58,7 +58,9 @@ struct MarkdownView: View {
         case .quote(let text):
             HStack(spacing: 10) {
                 RoundedRectangle(cornerRadius: 1.5).fill(.secondary).frame(width: 3)
-                Self.inline(text, laid, runs: runs(laid, italic: true)).italic()
+                let quote = runs(laid, italic: true)
+                // the system font's italic; a bundled font is slanted in its runs (italic() would make it upright again)
+                Self.inline(text, laid, runs: quote).italic(quote.font == .system)
             }
             .fixedSize(horizontal: false, vertical: true)
         case .table(let header, let columns, let rows):
@@ -91,9 +93,14 @@ struct MarkdownView: View {
             if span.bold { intent.insert(.stronglyEmphasized) }
             if span.italic { intent.insert(.emphasized) }
             if span.code { intent.insert(.code) }
+            // a bundled font: bold from its weight axis, italic slanted (SwiftUI would leave both upright and regular).
+            // Then without the intents of bold and italic: with them SwiftUI makes the font again with the italic trait,
+            // which loses the slant of a font that has a weight axis (Inter, Atkinson, Literata).
+            if !span.code, let font = runs.font(bold: span.bold, italic: span.italic) {
+                piece.font = font
+                intent.subtract([.stronglyEmphasized, .emphasized])
+            }
             if !intent.isEmpty { piece.inlinePresentationIntent = intent }
-            // a bundled font: bold from its weight axis, italic slanted (SwiftUI would leave both upright and regular)
-            if !span.code, let font = runs.font(bold: span.bold, italic: span.italic) { piece.font = font }
             out += piece
         }
         if inner != nil { out += AttributedString(AnswerLayout.pdi) }

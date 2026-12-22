@@ -146,4 +146,40 @@ import Testing
         #expect(TextFont.book.used(in: .rightToLeft, language: "fa") == .book)
         #expect(TextFont.inter.used(in: .leftToRight, language: "ja") == .inter)
     }
+
+    /// How far the letters lean, drawn as the chat draws an italic run (MarkdownView.inline): the middle of the ink in
+    /// the top rows minus the middle in the bottom rows, in points. About 0 when upright.
+    private func lean(_ font: TextFont, italic: Bool) throws -> Double {
+        let text = MarkdownView.inline(italic ? "*lllll*" : "lllll", direction: .ltr, inner: nil,
+                                       runs: InlineRuns(font: font, size: .large))
+        let renderer = ImageRenderer(content: text.font(font.font(.body, size: .large)).foregroundStyle(.black).padding(4).background(.white)
+            .environment(\.textFont, font))
+        renderer.scale = 4
+        let image = try #require(renderer.cgImage)
+        let (w, h) = (image.width, image.height)
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let context = try #require(CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        // the rows with ink
+        var rows: [(Int, Double)] = []
+        for y in 0..<h {
+            var sum = 0.0, count = 0.0
+            for x in 0..<w where pixels[(y * w + x) * 4] < 128 { sum += Double(x); count += 1 }
+            if count > 0 { rows.append((y, sum / count)) }
+        }
+        try #require(rows.count > 8)
+        let third = rows.count / 3
+        let top = rows.prefix(third).map(\.1).reduce(0, +) / Double(third)
+        let bottom = rows.suffix(third).map(\.1).reduce(0, +) / Double(third)
+        return (top - bottom) / renderer.scale
+    }
+
+    /// italic in an answer leans, in every bundled font (the variable ones lost the slant on the way to SwiftUI)
+    @Test(arguments: TextFont.allCases.filter { $0 != .system })
+    func italicLeansInTheChat(font: TextFont) throws {
+        let upright = try lean(font, italic: false), italic = try lean(font, italic: true)
+        #expect(abs(upright) < 0.5, "\(font) upright: \(upright)")
+        #expect(abs(italic) > 1, "\(font) italic: \(italic)")
+    }
 }
