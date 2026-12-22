@@ -7,11 +7,16 @@ model, and the answer loaded the chat model again, which unloaded the embedding 
 has lost the prompt it had read (prompt_cache.py), so the whole chat was read again on the processor for every answer,
 and the first word did not come within the wait for it.
 
+The first answer to that is a window that fits: on such a PC a chat gets 8192 tokens, not 16384
+(context_budget.memory_window), which leaves room for the embedding model next to qwen3:4b-instruct. What follows here
+is the last resort for the PCs where even that is not enough (gemma3:4b with 8192 is about 4.7 GiB by itself).
+
 Nothing is guessed from sizes: Ollama is watched. When the chat model is loaded and the embedding model is not, the
-loaded models are read again after the embedding. Is the chat model gone and the embedding model there, the two do not
-fit together on this PC, and for REMEMBER_SECONDS a question in that state is searched by its words only (the search
-by words, the small search model and the pinned memories work without Ollama). The chat model stays loaded and reads
-only what is new. A PC that holds both models never gets there: its questions are embedded as before.
+loaded models are read again after the embedding. Is the chat model gone and the embedding model there, SEEN_TIMES
+questions in a row, the two do not fit together on this PC; a warning in the log says so, and for REMEMBER_SECONDS a
+question in that state is searched by its words only (the search by words, the small search model and the pinned
+memories work without Ollama). The chat model stays loaded and reads only what is new. A PC that holds both models
+never gets there: its questions are embedded as before.
 
 A question is always embedded when the embedding model is loaded already, or when the chat model is not loaded (it has
 to be loaded for the answer anyway). Reading documents is not touched: passages are always embedded.
@@ -26,7 +31,8 @@ logger = logging.getLogger(__name__)
 REMEMBER_SECONDS = 3600      # then one question finds out again: the user may have closed a big program
 LEAVING_SECONDS = 60         # a chat model Ollama unloads this soon by itself teaches nothing
 PS_TIMEOUT = (0.5, 2)       # connect, read: an Ollama that is not there costs a question half a second
-_seen: dict = {}             # (embedding model, chat model) -> when the one was seen to unload the other
+SEEN_TIMES = 2               # questions in a row that unloaded the chat model, before a question is not embedded
+_seen: dict = {}             # (embedding model, chat model) -> {"at": the last time the one unloaded the other, "times"}
 
 
 def _loaded(base_url: str) -> Optional[dict]:
@@ -72,20 +78,27 @@ def chat_model_at_risk(base_url: str, embedder: str, now: float = None) -> Optio
 
 def known(embedder: str, chat: str, now: float = None) -> bool:
     from app.services import model_window
-    at = _seen.get((model_window._name(embedder), chat))
-    return at is not None and (time.time() if now is None else now) - at < REMEMBER_SECONDS
+    seen = _seen.get((model_window._name(embedder), chat))
+    return bool(seen) and seen["times"] >= SEEN_TIMES and (time.time() if now is None else now) - seen["at"] < REMEMBER_SECONDS
 
 
 def learn(base_url: str, embedder: str, chat: str, now: float = None) -> bool:
-    """After an embedding: True, and remembered, when Ollama unloaded the chat model to load the embedding model."""
+    """After an embedding: True, and counted, when Ollama unloaded the chat model to load the embedding model."""
     from app.services import model_window
     embedder, loaded = model_window._name(embedder), _loaded(base_url)
     if loaded is None or chat in loaded or embedder not in loaded:
         _seen.pop((embedder, chat), None)
         return False
-    _seen[(embedder, chat)] = time.time() if now is None else now
-    logger.info(f"Ollama unloaded {chat} to load {embedder}: they do not fit together on this PC. While {chat} is "
-                f"loaded, questions are searched by their words.")
+    now = time.time() if now is None else now
+    before = _seen.get((embedder, chat)) or {}
+    times = before.get("times", 0) + 1 if now - before.get("at", 0) < REMEMBER_SECONDS else 1
+    _seen[(embedder, chat)] = {"at": now, "times": times}
+    if times == SEEN_TIMES:
+        logger.warning(f"Ollama unloaded {chat} to load {embedder} for {times} questions in a row: they do not fit "
+                       f"together in the memory of this PC. For the next hour, questions asked while {chat} is loaded "
+                       f"are searched by their words, not by meaning.")
+    else:
+        logger.info(f"Ollama unloaded {chat} to load {embedder} for this question.")
     return True
 
 

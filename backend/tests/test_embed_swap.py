@@ -1,7 +1,8 @@
 """A small PC (8 GB, no graphics card): Ollama holds one model at a time. A question about the documents loaded the
-embedding model, which unloaded the chat model, and the answer loaded the chat model again, for every question. Once
-that was seen, a question in a running chat is searched by its words and the chat model stays loaded. A PC that holds
-both models embeds every question as before."""
+embedding model, which unloaded the chat model, and the answer loaded the chat model again, for every question. As a
+last resort, once that was seen for two questions in a row, a question in a running chat is searched by its words and
+the chat model stays loaded; the log says so. A PC that holds both models embeds every question as before."""
+import logging
 import time
 import uuid
 
@@ -78,14 +79,27 @@ def ask(ollama, n):
     return vectors
 
 
-def test_a_small_pc_stops_swapping_the_models(pc):
+def test_a_small_pc_stops_swapping_the_models(pc, caplog):
     ollama = pc(room=1)
     ollama.use(CHAT)                                        # the chat is running: its model is loaded
-    vectors = ask(ollama, 6)
-    assert vectors[0] is not None                           # the first question finds out what this PC holds
-    assert vectors[1:] == [None] * 5                        # from then on: by words, the chat model stays
-    assert ollama.loads.count(CHAT) == 2, ollama.loads      # loaded for the chat, and once more after the first question
-    assert ollama.loads.count(EMBEDDER) == 1
+    with caplog.at_level(logging.WARNING):
+        vectors = ask(ollama, 7)
+    assert None not in vectors[:2]                          # two questions in a row show what this PC holds
+    assert vectors[2:] == [None] * 5                        # from then on: by words, the chat model stays
+    assert ollama.loads.count(CHAT) == 3, ollama.loads      # loaded for the chat, and again after these two questions
+    assert ollama.loads.count(EMBEDDER) == 2
+    assert caplog.text.count("do not fit together in the memory of this PC") == 1      # the last resort is logged, once
+
+
+def test_one_unloaded_chat_model_is_no_reason(pc):
+    ollama = pc(room=1)
+    ollama.use(CHAT)
+    ask(ollama, 1)                                          # once the chat model was unloaded ...
+    ollama.room = 3
+    ask(ollama, 1)                                          # ... the next question found room for both
+    ollama.room = 1
+    ollama.loaded[:] = [CHAT]
+    assert ask(ollama, 1) == [[0.1] * 8]                    # so this is the first of two again
 
 
 def test_a_pc_that_holds_both_embeds_every_question(pc):
@@ -109,7 +123,7 @@ def test_it_is_found_out_again_after_an_hour(pc):
     ollama.use(CHAT)
     ask(ollama, 2)
     key = (EMBEDDER, CHAT)
-    embed_swap._seen[key] -= embed_swap.REMEMBER_SECONDS + 1
+    embed_swap._seen[key]["at"] -= embed_swap.REMEMBER_SECONDS + 1
     ollama.room = 3                                         # the user closed a big program: both fit now
     assert all(v is not None for v in ask(ollama, 3))
     assert key not in embed_swap._seen
