@@ -98,7 +98,7 @@ struct ChatView: View {
             // between four buttons of a small iPhone the system cuts "Nouvelle conversation": on two lines it is whole
             if model.title.isEmpty {
                 ToolbarItem(placement: .principal) {
-                    Text("new_chat").font(.headline).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                    Text("new_chat").appFont(.headline).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
                         // the bar offers the height of one line only
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -219,19 +219,19 @@ struct AnswerView: View {
             if line.streaming && !line.text.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text(stopping ? "answer_stopping" : "answer_writing").font(.footnote).foregroundStyle(.secondary)
+                    Text(stopping ? "answer_stopping" : "answer_writing").appFont(.footnote).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
-            if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
-            if line.incomplete { Text("answer_incomplete").font(.footnote).foregroundStyle(.secondary) }
-            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
+            if line.stopped { Text("answer_stopped").appFont(.footnote).foregroundStyle(.secondary) }
+            if line.incomplete { Text("answer_incomplete").appFont(.footnote).foregroundStyle(.secondary) }
+            if line.failed { Text("answer_failed").appFont(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(line.sources.documents) { document in
                         Button { shownSource = ShownSource(id: document.id) } label: {
                             Label(Self.readable(document.name), systemImage: "doc.text")
-                                .font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.leading)
+                                .appFont(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.leading)
                                 .padding(.horizontal, 8).padding(.vertical, 5)
                                 .background(.themeCard, in: .rect(cornerRadius: 8))
                                 .frame(minHeight: 44).contentShape(.rect)
@@ -250,7 +250,7 @@ struct AnswerView: View {
                     UIPasteboard.general.string = line.text
                     copied = true
                 } label: {
-                    Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").font(.footnote)
+                    Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").appFont(.footnote)
                         .frame(minHeight: 44)
                 }
                 .tint(Brand.quiet)
@@ -299,7 +299,7 @@ struct AnswerView: View {
 struct PhotoCheckNote: View {
     var body: some View {
         Label { Text("photo_check") } icon: { Image(systemName: "photo").accessibilityHidden(true) }
-            .font(.footnote)
+            .appFont(.footnote)
             .foregroundStyle(Brand.quiet)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("photo_check")
@@ -316,7 +316,7 @@ private struct UnverifiedQuotes: View {
             ForEach(quotes, id: \.self) { Text(verbatim: Bidi.quoted($0)).italic() }
         }
         .accessibilityElement(children: .combine)
-        .font(.footnote)
+        .appFont(.footnote)
         .foregroundStyle(Brand.amber)
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -348,14 +348,14 @@ struct LanguageOffer: View {
         if let offer = dictation.offer {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .appFont(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // side by side while they fit, else one under the other, each read in full
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { buttons(offer) }
                     VStack(alignment: .leading, spacing: 8) { buttons(offer) }
                 }
-                .font(.footnote)
+                .appFont(.footnote)
                 .buttonStyle(.bordered)
                 .disabled(dictation.changing)
             }
@@ -411,7 +411,7 @@ struct InputBar: View {
             if dictation.state == .transcribing {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("transcribing").font(.footnote).foregroundStyle(Brand.quiet)
+                    Text("transcribing").appFont(.footnote).foregroundStyle(Brand.quiet)
                 }
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
@@ -505,7 +505,7 @@ private struct SearchSwitches: View {
     }
 
     private func one(_ name: LocalizedStringKey, image: String, id: String, on: Binding<Bool>) -> some View {
-        Toggle(isOn: on) { Label(name, systemImage: on.wrappedValue ? "checkmark" : image).font(.footnote).lineLimit(1) }
+        Toggle(isOn: on) { Label(name, systemImage: on.wrappedValue ? "checkmark" : image).appFont(.footnote).lineLimit(1) }
             .toggleStyle(.button)
             .buttonBorderShape(.capsule)
             .fixedSize()
@@ -581,9 +581,9 @@ struct NoticeCard: View {
                       close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                Label(text, systemImage: image).appFont(.footnote).fixedSize(horizontal: false, vertical: true)
                 if let again {
-                    Button { Task { await again() } } label: { Text("try_again").foregroundStyle(Color.primary) }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
+                    Button { Task { await again() } } label: { Text("try_again").foregroundStyle(Color.primary) }.appFont(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
                 }
             }
             Spacer(minLength: 0)
@@ -595,7 +595,7 @@ struct NoticeCard: View {
         }
         .padding(10)
         // it must not push the screen away, nor its own close button off it
-        .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
+        .textSizeLimit(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
     }
 }
 

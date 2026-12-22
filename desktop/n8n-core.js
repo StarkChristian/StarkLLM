@@ -769,7 +769,8 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
   // what a confirmation card shows about the workflow a call is for (activate, delete; restore_backup when it asks
   // after content of other sources): its name as n8n reads it now (or as the backup has it), and whether n8n still has
   // it. Reads only; nothing reaches the model.
-  async function target(name, args) {
+  // withNodes: also the workflow's nodes, for the card's list of node types and hosts (n8n.js keeps them from the card)
+  async function target(name, args, { withNodes = false } = {}) {
     const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
     if (name === 'restore_backup') {
       const b = backups.read(a.backupId);
@@ -783,7 +784,8 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     if (!checkId(id)) return { missing: true, given: cleanText(a.workflowId, 120), closest: NAME_RE.test(a.workflowId.trim()) ? await closest(a.workflowId.trim()) : [] };
     const d = await details(id);
     if (d.error) return { missing: true, archived: Boolean(d.archived), given: cleanText(a.workflowId, 120), closest: d.archived ? [] : await closest(a.workflowId) };
-    return { workflowId: id, name: cleanText(d.wf.name, 120), active: Boolean(d.wf.active) };
+    const out = { workflowId: id, name: cleanText(d.wf.name, 120), active: Boolean(d.wf.active) };
+    return withNodes ? { ...out, nodes: Array.isArray(d.wf.nodes) ? d.wf.nodes.slice(0, 200) : [] } : out;
   }
 
   return { run, target, closest };
