@@ -3126,6 +3126,8 @@
   "Showing the first {count} rows.": "تُعرض أول {count} صف.",
   "E-mail": "بريد إلكتروني",
   "Attachment of {name}": "مرفق من {name}",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "استغرقت الإجابة وقتًا طويلًا جدًا على هذا الحاسوب. يُرجى طرح سؤال أقصر أو أبسط، أو اختيار نموذج أسرع في مركز النماذج.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "استغرقت الإجابة وقتًا طويلًا جدًا على هذا الحاسوب وتوقفت هنا. الإجابة غير كاملة. يُرجى طرح سؤال أقصر أو أبسط، أو اختيار نموذج أسرع في مركز النماذج.",
   "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "عند تشغيله يبحث StarkLLM عن الإجابة في مستندات قاعدة المعرفة لديك.",
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "عند تشغيله يبحث StarkLLM عن الإجابة على الويب. يُرسَل سؤالك إلى خدمة البحث.",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "تكلّم بدل الكتابة. يكتب StarkLLM كلامك في مربع الرسالة.",

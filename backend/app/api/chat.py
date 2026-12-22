@@ -23,7 +23,7 @@ from app.services.payments_overview import (
 from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise
+from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import answer_facts, answer_runs, prompt_labels, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -32,13 +32,12 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
-from app.services import letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
+from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
-from app.services import reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
@@ -204,6 +203,7 @@ class SavePartialRequest(BaseModel):
     chat_id: int
     content: str
     question_id: Optional[int] = None  # X-Question-ID of the answer; without it, the newest question of the chat
+    reason: Optional[str] = Field(None, max_length=20)  # "slow": the page ended it as too slow (answer_runs.SLOW)
 
 
 class StopRequest(BaseModel):
@@ -465,7 +465,7 @@ def save_partial_message(
             # the same text with a note of the page behind it ("Response timed out")
             if saved.content == answer_runs.STOPPED_MARK or content.startswith(saved.content):
                 saved.content = content
-                saved.status = saved.status or answer_runs.STOPPED
+                saved.status = answer_runs.ended_as(req.reason, saved.status)
                 db.commit()
             return {"status": "saved", "message_id": saved.id}
 
@@ -474,7 +474,7 @@ def save_partial_message(
         role="assistant",
         content=content,
         question_id=question.id if question is not None else None,
-        status=answer_runs.STOPPED,
+        status=answer_runs.ended_as(req.reason),
         created_at=answer_runs.place_after(db, question) if question is not None else datetime.utcnow(),
     )
     db.add(ast_msg)
@@ -1381,7 +1381,7 @@ Never write a tool's result yourself: you know it only after the app sent it to 
 ..."). Do not write lines like "[FILE] ..." or "[DIR] ...", and do not say that your answer is based on a tool result,
 unless that result is in this chat. To know what is in a folder, call the tool.
 """
-    ct._tools_section = ct.mcp_section
+    ct._tools_section = ct.mcp_section = ct.mcp_section + date_tool.offer(ct)  # the date calculator (services/date_tool.py)
     if ct.tool_result_turn:
         _q_lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language)
         _q_in = f" ({_q_lang})" if _q_lang else ""
@@ -1555,7 +1555,7 @@ async def _fit_messages(ct):
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
     ct._instructions = instructions_only(ct.system_prompt, [ct.ws_block, ct.ws_context, ct.kb_context, ct.kb_section, ct.kb_file_list_section,
                                                       ct.ws_file_list, ct.kb_file_list, ct.web_section, ct.web_context, ct.memory_context,
-                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time])
+                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time] + date_tool.quotable(ct))
     # the fixed notes of StarkLLM about current information are instructions, not data, although they stand in
     # missing_section: an answer that copies one is caught like any echo of the instructions (rc2 N1: a summary of
     # real web results came back as the instruction itself)
@@ -1685,7 +1685,7 @@ async def _call_prepare(ct):
         logger.info("Tool call for a file that is not in the workspace: refused, the model answers without it")
         return _no_tools(ct.messages) + [{"role": "assistant", "content": call_text},
                                       {"role": "system", "content": refused_calls.refused_note(missing)}]
-    ct._refused = _refused
+    ct._refused = date_tool.first(ct, _refused, lambda msgs: _no_tools(msgs))  # a date sum is worked out by the engine
     ct._bad_args = lambda text: tool_args.problem_note(refused_calls.parse_call(text), ct.active_tools)
 
     def _no_tools(msgs):

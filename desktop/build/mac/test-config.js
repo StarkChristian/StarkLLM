@@ -12,6 +12,8 @@ delete release.electronFuses;
 
 module.exports = {
   ...release,
+  // the app is called "StarkLLM Dev": its own key in the Keychain, never the one of the installed StarkLLM (app-name.js)
+  extraMetadata: { ...build.extraMetadata, starkllmTestBuild: true },
   mac: { ...build.mac, target: [{ target: 'dir', arch: ['arm64'] }], identity: null, sign: null, hardenedRuntime: false },
   afterPack: async (context) => {
     await require('../check-package')(context);

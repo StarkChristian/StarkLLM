@@ -3126,6 +3126,8 @@
   "Showing the first {count} rows.": "Die ersten {count} Zeilen werden gezeigt.",
   "E-mail": "E-Mail",
   "Attachment of {name}": "Anhang von {name}",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "Die Antwort hat auf diesem Computer zu lange gedauert. Bitte stellen Sie eine kürzere oder einfachere Frage oder wählen Sie in der Modellverwaltung ein schnelleres Modell.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "Die Antwort hat auf diesem Computer zu lange gedauert und hört hier auf. Sie ist nicht vollständig. Bitte stellen Sie eine kürzere oder einfachere Frage oder wählen Sie in der Modellverwaltung ein schnelleres Modell.",
   "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "Wenn das an ist, sucht StarkLLM die Antwort in den Dokumenten Ihrer Wissensdatenbank.",
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Wenn das an ist, sucht StarkLLM die Antwort im Web. Ihre Frage geht an den Suchdienst.",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "Sprechen statt tippen. StarkLLM schreibt Ihre Worte in das Nachrichtenfeld.",
