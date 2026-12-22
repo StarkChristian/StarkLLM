@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.starkllm.app.R
 import com.starkllm.app.Screen
@@ -35,11 +36,18 @@ class TwoPaneTest : ScreenTest() {
 
     private fun start(device: String, then: (com.starkllm.app.AppViewModel) -> Unit = {}) {
         LinkStore(app).save(Link("Demo-PC", listOf("127.0.0.1"), 9, "f".repeat(43), "d", "t"))
-        show(device = device, fontScale = 1f) { a, vm -> StarkApp(vm, a, shared = null, onSharedDone = {}, focusAsk = 0, onExit = {}) }
+        show(device = device, fontScale = 1f) { a, vm ->
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.SideEffect { density = d.density }
+            StarkApp(vm, a, shared = null, onSharedDone = {}, focusAsk = 0, onExit = {})
+        }
         then(vm)
         compose.waitForIdle()
     }
 
+    private var density = 1f
+    /** the width of what is drawn, in px */
+    private fun window() = compose.onRoot().fetchSemanticsNode().boundsInRoot.width
     private fun bounds(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().map { it.boundsInRoot }
     private fun menuButtons() = compose.onAllNodes(hasContentDescription(activity.getString(R.string.menu))).fetchSemanticsNodes()
 
@@ -48,12 +56,10 @@ class TwoPaneTest : ScreenTest() {
         start(SIDEWAYS)
         val list = bounds("list-pane").single()
         val page = bounds("page-pane").single()
-        // px per dp from the window itself (1244 dp wide)
-        val density = activity.window.decorView.width / 1244f
         assertEquals("the list is at the left edge", 0f, list.left, 1f)
         assertEquals("the list is ${ListPaneWidth.value} dp wide at $density px per dp", ListPaneWidth.value * density, list.width, 3f)
         assertTrue("the page is right of the list: $list $page", page.left >= list.right)
-        assertEquals("the page ends at the window's edge", activity.window.decorView.width.toFloat(), page.right, 2f)
+        assertEquals("the page ends at the window's edge", window(), page.right, 2f)
         assertEquals("one list, always there", 1, bounds("drawer-new-chat").size)
         assertTrue("no menu button beside the list", menuButtons().isEmpty())
         screenshot("two-pane-home")
@@ -64,7 +70,7 @@ class TwoPaneTest : ScreenTest() {
         start(SIDEWAYS.replaceFirst("de-", "fa-ldrtl-"))
         val list = bounds("list-pane").single()
         val page = bounds("page-pane").single()
-        assertEquals("the list ends at the right edge", activity.window.decorView.width.toFloat(), list.right, 2f)
+        assertEquals("the list ends at the right edge", window(), list.right, 2f)
         assertTrue("the page is left of the list: $list $page", page.right <= list.left)
         assertEquals(0f, page.left, 1f)
         screenshot("two-pane-home-fa")
@@ -90,7 +96,7 @@ class TwoPaneTest : ScreenTest() {
         for (device in listOf(TabletTest.MATEPAD, FLIP5)) {
             start(device)
             assertTrue("$device: no list beside the page", bounds("list-pane").isEmpty())
-            assertEquals("$device: the page is the whole window", activity.window.decorView.width.toFloat(), bounds("page-pane").single().width, 2f)
+            assertEquals("$device: the page is the whole window", window(), bounds("page-pane").single().width, 2f)
             assertEquals("$device: the menu button", 1, menuButtons().size)
             close()
         }
