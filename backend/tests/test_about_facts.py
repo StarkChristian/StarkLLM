@@ -307,3 +307,8 @@ def test_lucy_answers_it_without_the_model_and_without_a_section_of_the_help(cli
     assert r.status_code == 200 and "hat Christian Stark entwickelt" in r.text and "Qwen (qwen3:8b)" in r.text
     r = c.post("/api/v1/help/answer", json={"question": "Where is the moon?", "language": "en"})
     assert r.text == "NO_ANSWER"
+
+
+def test_a_hindi_answer_is_parted_at_the_danda():
+    # "... \u0939\u0948\u0964 \u092e\u0948\u0902 ...": two sentences, so a wrong one is put right while the answer is still being written
+    assert [p[:5] for p in about_question.SENTENCE.split(WRONG["hi"])] == [WRONG["hi"][:5], "\u092e\u0948\u0902 Q"]
