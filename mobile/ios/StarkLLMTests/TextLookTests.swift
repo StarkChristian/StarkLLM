@@ -91,7 +91,7 @@ import Testing
     @Test(arguments: TextFont.allCases.filter { $0 != .system })
     func persianKeepsItsOwnLetters(font: TextFont) throws {
         let made = try #require(BundledFonts.font(font, points: 17, weight: 400))
-        #expect(!Self.families("سلام", made).contains(CTFontCopyFamilyName(made) as String))
+        #expect(!Self.families("\u{633}\u{644}\u{627}\u{645}", made).contains(CTFontCopyFamilyName(made) as String))
     }
 
     /// the families of the fonts a line of text is laid out in, as iOS draws it
