@@ -3,7 +3,8 @@
 // run by mcp.js (the same list as Settings › Local Tools), so every rule there applies: tools start off, each call asks.
 // Package downloads go through the network layer (netguard, feature "connection_install") and are refused while fully
 // offline.
-const { app, dialog, BrowserWindow, safeStorage } = require('electron');
+const { app, dialog, BrowserWindow } = require('electron');
+const keychain = require('./keychain-gate');
 const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -327,11 +328,14 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   isOffline = offline;
   log = logFn;
   paths = runtimes.runtimePaths({ resourcesPath, userData: app.getPath('userData') });
-  const sealOk = safeStorage && safeStorage.isEncryptionAvailable && safeStorage.isEncryptionAvailable();
+  // The key store is asked when a secret is saved or read, never here at the start (keychain-gate.js): a Mac may put
+  // a question about its Keychain on the screen, and need() waits for the answer or says in the user's language why not.
+  const gate = keychain.shared();
+  const sealOk = gate.asks || gate.available();
   secrets = createSecretStore({
     file: path.join(app.getPath('userData'), 'connections-secrets.json'),
-    seal: sealOk ? (t) => safeStorage.encryptString(t).toString('base64') : null,
-    unseal: sealOk ? (d) => safeStorage.decryptString(Buffer.from(d, 'base64')) : null,
+    seal: sealOk ? async (t) => { await gate.need(); return gate.sealText(t).toString('base64'); } : null,
+    unseal: sealOk ? async (d) => { await gate.need(30000, { again: false }); return gate.openText(Buffer.from(d, 'base64')); } : null,
   });
   const pickFolder = async (event) => {
     const win = event && event.sender ? BrowserWindow.fromWebContents(event.sender) : null;

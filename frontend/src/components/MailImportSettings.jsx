@@ -51,6 +51,7 @@ export default function MailImportSettings({ token }) {
   const headers = { Authorization: `Bearer ${token}` };
   const desktop = bridge();
   const [storeOk, setStoreOk] = useState(true);
+  const [storeNote, setStoreNote] = useState('');     // a Mac whose Keychain is closed: the desktop app says why, in the app language
   const [data, setData] = useState(null);           // { accounts, offline }
   const [history, setHistory] = useState([]);
   const [workspaces, setWorkspaces] = useState([]);
@@ -81,7 +82,9 @@ export default function MailImportSettings({ token }) {
     (async () => {
       if (desktop) {
         try {
-          setStoreOk(Boolean((await desktop.available())?.available));
+          const store = await desktop.available();
+          setStoreOk(Boolean(store?.available));
+          setStoreNote(String(store?.keyStoreNote || ''));
           await desktop.deliver();      // the engine may have restarted and forgotten the passwords
         } catch { /* shown by password_saved */ }
       }
@@ -137,15 +140,18 @@ export default function MailImportSettings({ token }) {
         const stored = await desktop.setPassword(body.id, form.password);
         if (!stored?.ok) {
           if (editing === null) await fetch(`/api/v1/mail/accounts/${body.id}`, { method: 'DELETE', headers });
-          throw new Error(stored?.error || 'failed');
+          const failed = new Error(stored?.error || 'failed');
+          // a Mac whose Keychain is closed: the desktop app says what to do, in the app language
+          if (failed.message.startsWith('keychain-') && stored.message) failed.shown = stored.message;
+          throw failed;
         }
       }
       setForm(null);
       toast.success(t('Saved'));
       load();
     } catch (err) {
-      setFormError(errorText(err.message));
-      toast.error(errorText(err.message));
+      setFormError(err.shown || errorText(err.message));
+      toast.error(err.shown || errorText(err.message));
     } finally {
       setBusy(false);
     }
@@ -200,7 +206,7 @@ export default function MailImportSettings({ token }) {
       </p>
       {data.offline && <p className={own.warn}><AlertTriangle size={14} /> {errorText('offline')}</p>}
       {!desktop && <p className={own.warn}>{t('E-mail accounts can only be added in the StarkLLM desktop app: the password is kept in the Windows key store there.')}</p>}
-      {desktop && !storeOk && <p className={own.warn}>{errorText('no-key-store')}</p>}
+      {desktop && !storeOk && <p className={own.warn}>{storeNote || errorText('no-key-store')}</p>}
 
       {data.accounts.length === 0 && !form && <p className={styles.hint}>{t('No e-mail account yet.')}</p>}
       <ul className={own.list}>
