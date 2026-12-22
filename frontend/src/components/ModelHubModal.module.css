@@ -273,6 +273,53 @@
   margin: 0;
 }
 
+.cardId {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* a model id inside the recommendation: leads to its card, looks like a link */
+.cardLink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.95em;
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cardLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* the card such a link pointed to, for a moment */
+.card.pointedCard,
+.card:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.card.pointedCard {
+  border-color: var(--accent-bright);
+  background: rgba(140, 20, 252, 0.14);
+}
+
 .tagline {
   font-size: 0.78rem;
   color: var(--accent-bright);
