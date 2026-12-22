@@ -12,9 +12,9 @@ from typing import List, Optional, Tuple
 
 from app.services.locale_rules import (
     CONTRACT_START, CURRENCY, CURRENCY_WORDS, ERAS, JALALI_LATIN_PATTERN, JALALI_MONTH_PATTERN, JALALI_MONTH_WORD,
-    JALALI_YEAR_WORD, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
+    JALALI_YEAR_WORD, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS, SCALE_WORDS,
     PERIOD_BEFORE, PERIOD_UNITS, SHORT_MONTH_PATTERN, SHORT_MONTH_PATTERN_EN, SHORT_MONTH_PATTERN_SAFE, THREE_DECIMALS, WB,
-    bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
+    bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number, not_zloty,
     normalize_digits, rule, type_patterns,
 )
 from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates
@@ -88,7 +88,7 @@ BY_DATE = compiled("by_date", WB + r"(?:{})\s*$")
 BY_DATE_AFTER = re.compile(rf"^\s*(?:{rule('by_date_after')}){_END}", re.IGNORECASE)
 _DAY_NAMES = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|lundi|"
               r"mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|"
-              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS + "|" + locale_hi.WEEKDAYS)
+              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS + "|" + locale_hi.WEEKDAYS + r"|(?:hari\s+)?(?:senin|selasa|rabu|kamis|jum['’]?at|sabtu|ahad|minggu(?=,))")
 # a weekday between the word of a deadline (or of a new day) and its date: "by Friday, ", "bis Freitag, den ", "avant le vendredi ",
 # "\u0642\u0628\u0644 \u064a\u0648\u0645 \u0627\u0644\u062c\u0645\u0639\u0629 ", "\u062a\u0627 \u062c\u0645\u0639\u0647 "; behind a date: "（金）", " Cuma"
 _WEEKDAY_BEFORE = re.compile(rf"(?:(?<!\w)(?:the )?(?:{_DAY_NAMES}),?\s+(?:den |dem |le |the )?|"
@@ -183,11 +183,11 @@ _MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_S
 # (with a half-space or a direction mark: "\u06f1\u06f2\u06f5\u066c\u06f0\u06f0\u06f0\u200c\u062a\u0648\u0645\u0627\u0646")
 _GAP = r"[\u200c\u200e\u200f]?[^\S\n]?[\u200c\u200e\u200f]?"
 # "€1.2m", "$5k", "EUR 1.5 million": right behind the number ("€5 m" and "£3.00/m³" are none)
-_SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden|" + "|".join(locale_hi.SCALES) + r")(?!\w)"
+_SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden|" + "|".join([*locale_hi.SCALES, *SCALE_WORDS]) + r")(?!\w)"
 _SCALES = {"m": 10**6, "mn": 10**6, "mio": 10**6, "million": 10**6, "millions": 10**6, "millionen": 10**6, "k": 1000,
-           "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9, **locale_hi.SCALES}
+           "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9, **locale_hi.SCALES, **SCALE_WORDS}
 _AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY}){_GAP}(?P<n1>{NUMBER})(?P<x1>{_MULTIPLIER}|{_SCALE})?)|"
-                             rf"(?:(?P<n2>(?<![\d.,/\u3001\uff0c\u060c\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])(?:{_MIXED})|{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
+                             rf"(?:(?P<n2>(?<![\d.,/\u3001\uff0c\u060c\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])(?:{_MIXED})|{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER}|(?:{'|'.join(SCALE_WORDS)})(?!\w))?{_GAP}(?P<c2>{CURRENCY}))",
                              re.IGNORECASE)
 
 # "Electricity October 2026 GBP 129.40", "Water Q3 2026 CHF 64.70", "Abschlag November 2026 EUR 58,10": the year of the
@@ -230,7 +230,7 @@ _WORDS_BEFORE = re.compile(rf"(?:{_PERSIAN_SCALE}|\u0635\u062f|\u062f\u0648[\u06
 def _doubtful(text: str, m) -> bool:
     """No amount: zeros only ("000"), a number in words that goes on in figures, parts that make no number."""
     number = m.group("n1") or m.group("n2")
-    if re.fullmatch(r"0{2,}", number) or _WORDS_BEFORE.search(text[max(0, m.start() - 24):m.start()]):
+    if re.fullmatch(r"0{2,}", number) or _WORDS_BEFORE.search(text[max(0, m.start() - 24):m.start()]) or not_zloty(text[max(0, m.start() - 24):m.start()], m.group("c1")):
         return True
     return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE}|{locale_hi.SCALE})", number, re.IGNORECASE) and mixed_number(number) is None)
 
@@ -699,7 +699,7 @@ def date_order_evidence(text: str) -> Optional[str]:
 
 
 # languages whose countries write the day first. English is written both ways; Chinese and Japanese write the year first.
-_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Portuguese", "Arabic", "Persian")
+_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Portuguese", "Indonesian", "Arabic", "Persian")
 _ENGLISH = re.compile(r"(?<!\w)(?:the|and|your|please|dear|you|is)(?!\w)", re.IGNORECASE)
 
 
@@ -709,7 +709,7 @@ def language_order(text: str) -> Optional[str]:
     if not text or re.search(r"(?<!R)\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
         return None
     from app.services.language_detect import language_of
-    return "dmy" if language_of(text) in _DAY_FIRST else None
+    return "dmy" if language_of(text) in _DAY_FIRST or re.search(r"\bRp\.? ?\d", text) else None  # rupiah: Indonesia writes the day first
 
 
 def ambiguous_readings(m, order_known: bool) -> Optional[dict]:

@@ -71,7 +71,7 @@ RETURNS = {
     "tr": r"[iİ]ade|değişim",
 }
 # a purchase, in the anchors of FROM (a period from the purchase is a shop's rule: no weekend moves it)
-PURCHASE = re.compile(r"purchase|kauf|achat|compra|acquist|satış|satın|购买|買上|買い上|購入|ख़?रीद|"
+PURCHASE = re.compile(r"purchase|kauf|achat|compra|acquist|satış|satın|购买|買上|買い上|購入|ख़?रीद|pembelian|"
                       "\u0627\u0644\u0634\u0631\u0627\u0621|\u062e\u0631\u06cc\u062f", re.IGNORECASE)
 NEAR_RETURN = 160
 # a scan: "3O days", "l4 giorni", "2O26", "dal1a data di acquist0", "次曰起" (#590): a token of figures with one or
