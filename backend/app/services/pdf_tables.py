@@ -111,3 +111,33 @@ def document_tables(path: str) -> List[Dict]:
             for rows in found[:MAX_TABLES - len(out)]:
                 out.append({"number": len(out) + 1, "page": n + 1, "rows": rows})
     return out
+
+
+def add_passages(page, page_num: int, file_path: str, prefix: str, basename: str,
+                 chunks: List[str], metadatas: List[Dict], ids: List[str]) -> int:
+    """The ruled tables of a PDF page once more, as passages with cell names (document_tables.passages), so answers
+    can cite cells (B3). Tables are numbered through the document (metadatas holds the earlier pages' passages). A
+    table that cannot be read never stops the reading of the document. Returns the number of passages added."""
+    from app.services import document_tables
+    before = len({m.get("table") for m in metadatas if m.get("type") == "table"})
+    try:
+        found = page_tables(page)[:max(0, MAX_TABLES - before)]
+    except Exception as e:
+        logger.info(f"RAG: tables of page {page_num + 1} not read ({e})")
+        return 0
+    added = 0
+    for k, rows in enumerate(found):
+        number = before + k + 1
+        for idx, text in enumerate(document_tables.passages({"number": number, "page": page_num + 1, "rows": rows})):
+            chunks.append(text)
+            metadatas.append({
+                "source": file_path,
+                "page": page_num,
+                "type": "table",
+                "table": number,
+                "locator": f"Page {page_num + 1}, table {number}",
+                "chunk": 10_000 + number * 100 + idx,
+            })
+            ids.append(f"{prefix}_{basename}_p{page_num}_t{number}_{idx}")
+            added += 1
+    return added

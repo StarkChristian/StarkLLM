@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
@@ -78,8 +79,10 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
     val answerRtl = Bidi.answerRtl(text, LocalLayoutDirection.current == LayoutDirection.Rtl)
     // every block takes the full width, so it is aligned by its own direction: a short German answer starts on the
     // left in the Persian interface too, with or without source chips under it
+    // parsed again only when the text changes, not on every recomposition of the screen around it
+    val blocks = remember(text) { parseMarkdown(text) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (block in parseMarkdown(text)) {
+        for (block in blocks) {
             val rtl = when (block) {
                 is Block.Heading -> Bidi.blockRtl(block.text, answerRtl)
                 is Block.Paragraph -> Bidi.blockRtl(block.text, answerRtl)

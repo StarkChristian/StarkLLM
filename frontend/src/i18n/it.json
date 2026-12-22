@@ -3122,5 +3122,7 @@
   "Table {number} · page {page}": "Tabella {number} · pagina {page}",
   "Download as CSV": "Scarica come CSV",
   "Download as Excel (XLSX)": "Scarica come Excel (XLSX)",
-  "Showing the first {count} rows.": "Sono mostrate le prime {count} righe."
+  "Showing the first {count} rows.": "Sono mostrate le prime {count} righe.",
+  "E-mail": "E-mail",
+  "Attachment of {name}": "Allegato di {name}"
 }

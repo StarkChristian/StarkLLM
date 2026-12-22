@@ -3122,5 +3122,7 @@
   "Table {number} · page {page}": "表 {number} · {page} ページ",
   "Download as CSV": "CSV でダウンロード",
   "Download as Excel (XLSX)": "Excel (XLSX) でダウンロード",
-  "Showing the first {count} rows.": "最初の {count} 行を表示しています。"
+  "Showing the first {count} rows.": "最初の {count} 行を表示しています。",
+  "E-mail": "メール",
+  "Attachment of {name}": "{name} の添付ファイル"
 }

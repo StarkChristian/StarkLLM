@@ -3122,5 +3122,7 @@
   "Table {number} · page {page}": "Tablo {number} · sayfa {page}",
   "Download as CSV": "CSV olarak indir",
   "Download as Excel (XLSX)": "Excel (XLSX) olarak indir",
-  "Showing the first {count} rows.": "İlk {count} satır gösteriliyor."
+  "Showing the first {count} rows.": "İlk {count} satır gösteriliyor.",
+  "E-mail": "E-posta",
+  "Attachment of {name}": "{name} e-postasının eki"
 }

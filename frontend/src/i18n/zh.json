@@ -3122,5 +3122,7 @@
   "Table {number} · page {page}": "表格 {number} · 第 {page} 页",
   "Download as CSV": "下载为 CSV",
   "Download as Excel (XLSX)": "下载为 Excel (XLSX)",
-  "Showing the first {count} rows.": "仅显示前 {count} 行。"
+  "Showing the first {count} rows.": "仅显示前 {count} 行。",
+  "E-mail": "电子邮件",
+  "Attachment of {name}": "{name} 的附件"
 }

@@ -366,18 +366,7 @@ class RAGService :
                         text =readable_text .cleaned (text )
 
                     if text and text.strip():
-                        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
-                            if chunk.strip():
-                                chunks.append(chunk.strip())
-                                metadatas.append({
-                                    "source": file_path,
-                                    "page": page_num,
-                                    "locator": f"Page {page_num + 1}",
-                                    "chunk": idx + 1
-                                })
-                                ids.append(f"{prefix}_{basename}_p{page_num}_c{idx}")
-                                pdf_chunks_created += 1
-                        pdf_chunks_created += self._add_pdf_tables(page, page_num, file_path, prefix, basename, chunks, metadatas, ids)
+                        pdf_chunks_created += self._add_pdf_text_page(text, page, page_num, file_path, prefix, basename, chunks, metadatas, ids)
                     else:
                         # a scan: OCR, or the vision model when OCR finds no readable text
                         try:
@@ -442,8 +431,7 @@ class RAGService :
                         })
                         ids.append(f"{prefix}_{basename}_t{idx}")
                     text = ""
-                file_chunks = self._semantic_chunk_text(text) if text else []
-                for idx, chunk in enumerate(file_chunks):
+                for idx, chunk in enumerate(self._semantic_chunk_text(text) if text else []):
                     if chunk.strip():
                         chunks.append(chunk.strip())
                         metadatas.append({
@@ -454,6 +442,9 @@ class RAGService :
                         })
                         ids.append(f"{prefix}_{basename}_c{idx}")
 
+            elif file_ext == ".eml":   # a saved e-mail
+                self._add_mail(read_path, file_path, prefix, basename, chunks, metadatas, ids)
+
             # ---------------------------------------------------------------- HTML
             elif file_ext == ".html":
                 with open(read_path, "r", encoding="utf-8-sig", errors="ignore") as f:
@@ -461,8 +452,7 @@ class RAGService :
                 extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
                 text = extractor.text_with_note()   # the user is told about hidden parts, like for a PDF
-                file_chunks = self._semantic_chunk_text(text)
-                for idx, chunk in enumerate(file_chunks):
+                for idx, chunk in enumerate(self._semantic_chunk_text(text)):
                     if chunk.strip():
                         chunks.append(chunk.strip())
                         metadatas.append({
@@ -710,34 +700,32 @@ class RAGService :
                 added +=1
         return added
 
-    def _add_pdf_tables (self ,page ,page_num :int ,file_path :str ,prefix :str ,basename :str ,
-                         chunks :List [str ],metadatas :List [Dict ],ids :List [str ])->int :
-        """The ruled tables of a PDF page once more, as passages with cell names (document_tables.passages), so answers
-        can cite cells (B3). Tables are numbered through the document (metadatas holds the earlier pages' passages). A
-        table that cannot be read never stops the reading of the document. Returns the number of passages added."""
-        from app.services import document_tables ,pdf_tables
-        before =len ({m .get ("table")for m in metadatas if m .get ("type")=="table"})
-        try :
-            found =pdf_tables .page_tables (page )[:max (0 ,pdf_tables .MAX_TABLES -before )]
-        except Exception as e :
-            logger .info (f"RAG: tables of page {page_num +1 } not read ({e })")
-            return 0
-        added =0
-        for k ,rows in enumerate (found ):
-            number =before +k +1
-            for idx ,text in enumerate (document_tables .passages ({"number":number ,"page":page_num +1 ,"rows":rows })):
-                chunks .append (text )
-                metadatas .append ({
-                    "source":file_path ,
-                    "page":page_num ,
-                    "type":"table",
-                    "table":number ,
-                    "locator":f"Page {page_num +1 }, table {number }",
-                    "chunk":10_000 +number *100 +idx ,
-                })
-                ids .append (f"{prefix }_{basename }_p{page_num }_t{number }_{idx }")
-                added +=1
-        return added
+    def _add_pdf_text_page(self, text: str, page, page_num: int, file_path: str, prefix: str, basename: str,
+                           chunks: List[str], metadatas: List[Dict], ids: List[str]) -> int:
+        """The passages of a PDF page that has text, and its ruled tables once more as passages with cell names
+        (pdf_tables.add_passages). Returns the number of passages added."""
+        from app.services import pdf_tables
+        added = 0
+        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
+            if chunk.strip():
+                chunks.append(chunk.strip())
+                metadatas.append({"source": file_path, "page": page_num, "locator": f"Page {page_num + 1}", "chunk": idx + 1})
+                ids.append(f"{prefix}_{basename}_p{page_num}_c{idx}")
+                added += 1
+        return added + pdf_tables.add_passages(page, page_num, file_path, prefix, basename, chunks, metadatas, ids)
+
+    def _add_mail(self, read_path: str, file_path: str, prefix: str, basename: str,
+                  chunks: List[str], metadatas: List[Dict], ids: List[str]) -> None:
+        """A saved e-mail (.eml): sender, recipients, date, subject and the text (an HTML mail without its hidden parts,
+        mail_files._body); its attachments are documents of their own (mail_files.py)."""
+        from app.services import mail_files
+        with open(read_path, "rb") as f:
+            text = mail_files.text(mail_files.read(f.read()))
+        for idx, chunk in enumerate(self._semantic_chunk_text(text)):
+            if chunk.strip():
+                chunks.append(chunk.strip())
+                metadatas.append({"source": file_path, "type": "mail", "chunk": idx + 1, "locator": f"Chunk {idx + 1}"})
+                ids.append(f"{prefix}_{basename}_c{idx}")
 
     def _embed_and_store (self ,collection ,chunks ,metadatas ,ids ,label :str ,rebuild :bool =False ):
         """Embed a list of chunks and put them in place of what the collection has of this document."""

@@ -3122,5 +3122,7 @@
   "Table {number} · page {page}": "الجدول {number} · الصفحة {page}",
   "Download as CSV": "تنزيل بصيغة CSV",
   "Download as Excel (XLSX)": "تنزيل بصيغة Excel ‏(XLSX)",
-  "Showing the first {count} rows.": "تُعرض أول {count} صف."
+  "Showing the first {count} rows.": "تُعرض أول {count} صف.",
+  "E-mail": "بريد إلكتروني",
+  "Attachment of {name}": "مرفق من {name}"
 }
