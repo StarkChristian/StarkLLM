@@ -441,7 +441,7 @@ function placeShield() {
   const at = page.view.getBounds();
   if (!shield || shield.webContents.isDestroyed()) {
     shieldState = 'trying';
-    shield = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+    shield = new WebContentsView({ webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
     const wc = shield.webContents;
     shield.setBackgroundColor('#00000000');
     wc.on('will-navigate', (event) => event.preventDefault());
@@ -737,7 +737,7 @@ function newTab(kind = 'user', url = '', { activate = true, afterActive = false,
     prepareLocalSession(local);
     writeLocalList(localList().map((e) => (e.origin === local ? { ...e, used: new Date().toISOString() } : e)));
   }
-  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+  const view = new WebContentsView({ webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
   views.set(tab.id, { view, failedUrl: '', local });
   win.contentView.addChildView(view);
   setupPage(view, tab.id);
@@ -1028,7 +1028,7 @@ function openWindow() {
     minHeight: 360,
     show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
     title: 'StarkLLM', autoHideMenuBar: true, ...titleBar.options(browser.HEIGHTS.tabs),
-    webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   win.webContents.loadFile(path.join(__dirname, 'webtask-bar.html')).catch(() => {});
   win.webContents.on('will-navigate', (event) => event.preventDefault()); // the bar never navigates anywhere
@@ -1136,7 +1136,7 @@ function openBackgroundWindow() {
     width: 1180,
     height: 860,
     show: false,
-    webPreferences: { partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   const wc = bgWin.webContents;
   guardPage(wc);

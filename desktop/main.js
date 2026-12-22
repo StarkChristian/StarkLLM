@@ -103,7 +103,7 @@ function openMainWindow() {
   mainWindow.focus();
 }
 
-// The menu bar of macOS (copy and paste need it); Windows has none.
+// The menu bar of macOS (copy and paste need it); Windows has none (devtools-lock.js removes Electron's default one).
 function refreshMacMenu() {
   if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate(macMenuTemplate({ openWindow: openMainWindow })));
 }
@@ -127,7 +127,7 @@ function showLongText(text, title) {
   return showText({ text, dir: app.getPath('userData'), makeWindow: () => {
     const modal = Boolean(mainWindow && !mainWindow.isDestroyed());
     const win = new BrowserWindow({ width: 900, height: 700, title, parent: modal ? mainWindow : undefined, modal,
-      autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, javascript: false, partition: 'starkllm-text' } });
+      autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), nodeIntegration: false, contextIsolation: true, sandbox: true, javascript: false, partition: 'starkllm-text' } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
     win.on('page-title-updated', (event) => event.preventDefault());
@@ -323,6 +323,7 @@ function initApp() {
       .then((sources) => (sources.length ? callback({ video: sources[0], audio: 'loopback' }) : callback({})))
       .catch((e) => { logLine(`meeting: no screen source for the sound of this PC (${e.message})`); callback({}); });
   });
+  require('./devtools-lock').lockDevTools({ app, Menu }); // installed app: no developer tools
   refreshMacMenu();
   createMainWindow();
   createTray();
@@ -351,7 +352,7 @@ function createMainWindow() {
     show: true,
     autoHideMenuBar: true,
     webPreferences: {
-      nodeIntegration: false,
+      devTools: require('./devtools-lock').devToolsAllowed(app), nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
       preload: path.join(__dirname, 'preload.js'),
