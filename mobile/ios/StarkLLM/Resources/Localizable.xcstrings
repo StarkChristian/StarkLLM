@@ -58,6 +58,12 @@
             "value": "Sobre"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О приложении"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -128,6 +134,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gratuito e de código aberto. O StarkLLM no seu PC lê seus documentos e responde."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатно и с открытым исходным кодом. StarkLLM на вашем компьютере читает ваши документы и отвечает."
           }
         },
         "tr": {
@@ -201,6 +213,12 @@
             "value": "Fazer backup agora"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать резервную копию"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -270,6 +288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O backup no PC foi concluído e testado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервная копия на компьютере создана и проверена."
           }
         },
         "tr": {
@@ -343,6 +367,12 @@
             "value": "O backup no PC não funcionou. Veja em Configurações > Backup no PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось создать резервную копию на компьютере. Посмотрите на компьютере: Настройки > Резервная копия."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -412,6 +442,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ficar totalmente offline"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти в режим «Полностью офлайн»"
           }
         },
         "tr": {
@@ -486,6 +522,12 @@
             "value": "O PC está ficando totalmente offline. Confira no PC; este dispositivo poderá acessá-lo de novo quando você reativar a conexão lá."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер переходит в режим «Полностью офлайн». Проверьте это на компьютере; это устройство снова сможет к нему подключиться, когда вы снова включите там соединение."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -556,6 +598,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM no PC passa então a recusar novas conexões e encerra a conexão com este dispositivo. Para usar o dispositivo de novo, reative a conexão no PC (Configurações > Privacidade e permissões)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После этого StarkLLM на компьютере отклоняет новые подключения и завершает подключение этого устройства. Чтобы снова пользоваться устройством, включите соединение на компьютере (Настройки > Конфиденциальность и разрешения)."
           }
         },
         "tr": {
@@ -630,6 +678,12 @@
             "value": "O PC não ficou offline. Tente de novo ou altere isso no PC (Configurações > Privacidade e permissões)."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не перешел в режим офлайн. Попробуйте еще раз или измените это на компьютере (Настройки > Конфиденциальность и разрешения)."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -701,6 +755,12 @@
             "value": "Ficar offline"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти в офлайн"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -770,6 +830,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ações no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действия на компьютере"
           }
         },
         "tr": {
@@ -844,6 +910,12 @@
             "value": "Para iniciar um backup ou deixar o StarkLLM offline a partir deste dispositivo, permita “gerenciar” para ele no PC em Configurações > Celular."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы запускать резервное копирование или переводить StarkLLM в офлайн с этого устройства, разрешите для него «управление» на компьютере: Настройки > Телефон."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -913,6 +985,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parear outro PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привязать еще один компьютер"
           }
         },
         "tr": {
@@ -986,6 +1064,12 @@
             "value": "Adicionar ao calendário"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить в календарь"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1055,6 +1139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modelo de IA no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель ИИ на компьютере"
           }
         },
         "tr": {
@@ -1128,6 +1218,12 @@
             "value": "A resposta foi interrompida."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответ оборвался."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1199,6 +1295,12 @@
             "value": "Esta resposta não está completa: o StarkLLM foi fechado, ou a conexão caiu, enquanto ela era escrita."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот ответ неполный: StarkLLM закрыли или соединение прервалось, пока ответ писался."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1268,6 +1370,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outra resposta ainda está chegando. Pergunte de novo daqui a pouco."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Еще приходит другой ответ. Спросите снова через минуту."
           }
         },
         "tr": {
@@ -1342,6 +1450,12 @@
             "value": "Interrompida"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановлено"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -1412,6 +1526,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interrompendo…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановка…"
           }
         },
         "tr": {
@@ -1486,6 +1606,12 @@
             "value": "O PC ainda está escrevendo esta resposta."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер еще пишет этот ответ."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -1555,6 +1681,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloqueio do aplicativo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокировка приложения"
           }
         },
         "tr": {
@@ -1629,6 +1761,12 @@
             "value": "Pedir Face ID, Touch ID ou o código quando o aplicativo abrir. O conteúdo fica oculto no alternador de aplicativos."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрашивать Face ID, Touch ID или код-пароль при открытии приложения. В переключателе приложений содержимое скрыто."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -1699,6 +1837,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Defina primeiro um código neste dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала задайте код-пароль на этом устройстве."
           }
         },
         "tr": {
@@ -1778,6 +1922,12 @@
             "value": "質問先"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивать в"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -1841,6 +1991,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить"
           }
         },
         "tr": {
@@ -1914,6 +2070,12 @@
             "value": "Câmera"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1983,6 +2145,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arquivos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы"
           }
         },
         "tr": {
@@ -2056,6 +2224,12 @@
             "value": "Vai para o espaço de trabalho “%1$@” no seu PC; o PC o lê, inclusive o texto em fotos."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попадет в рабочую область «%1$@» на вашем компьютере; компьютер прочитает это, в том числе текст на фото."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2125,6 +2299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fotos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
           }
         },
         "tr": {
@@ -2198,6 +2378,12 @@
             "value": "Backup automático"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматическая резервная копия"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2267,6 +2453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "o último falhou"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "последняя не удалась"
           }
         },
         "tr": {
@@ -2340,6 +2532,12 @@
             "value": "último: %1$@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "последняя: %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2409,6 +2607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "próximo: %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "следующая: %1$@"
           }
         },
         "tr": {
@@ -2482,6 +2686,12 @@
             "value": "Desativado"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выкл."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2551,6 +2761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ativado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкл."
           }
         },
         "tr": {
@@ -2625,6 +2841,12 @@
             "value" : "Texto maior"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст крупнее"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2695,6 +2917,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendário"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календарь"
           }
         },
         "tr": {
@@ -2769,6 +2997,12 @@
             "value": "Automático, pelo idioma"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматически, по языку"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -2839,6 +3073,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gregoriano"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Григорианский"
           }
         },
         "tr": {
@@ -2913,6 +3153,12 @@
             "value": "O calendário das datas que o StarkLLM escreve. Seu idioma e seus documentos continuam como estão."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календарь для дат, которые пишет StarkLLM. Ваш язык и ваши документы остаются как есть."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -2983,6 +3229,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Islâmico (Hégira)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исламский (хиджра)"
           }
         },
         "tr": {
@@ -3057,6 +3309,12 @@
             "value": "Hégira Solar (Irã, Afeganistão)"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Солнечная хиджра (Иран, Афганистан)"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -3126,6 +3384,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM usa a câmera só quando você toca: para ler o código QR do seu PC ou fotografar uma carta para o seu PC. Nada é gravado em segundo plano."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует камеру только по вашему нажатию: чтобы считать QR-код компьютера или сфотографировать письмо для компьютера. В фоновом режиме ничего не записывается."
           }
         },
         "tr": {
@@ -3199,6 +3463,12 @@
             "value": "Cancelar"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3268,6 +3538,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chats"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чаты"
           }
         },
         "tr": {
@@ -3341,6 +3617,12 @@
             "value": "Anteriores"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ранее"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3410,6 +3692,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fixados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрепленные"
           }
         },
         "tr": {
@@ -3483,6 +3771,12 @@
             "value": "Hoje"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3554,6 +3848,12 @@
             "value": "Seus chats aparecem aqui quando o PC responder."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши чаты появятся здесь, когда компьютер ответит."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3623,6 +3923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ontem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вчера"
           }
         },
         "tr": {
@@ -3697,6 +4003,12 @@
             "value": "Escolher uma imagem do código"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать изображение с кодом"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -3766,6 +4078,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fechar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
           }
         },
         "tr": {
@@ -3839,6 +4157,12 @@
             "value": "Confirme que é você"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите, что это вы"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3908,6 +4232,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM vai se conectar a este PC na sua rede doméstica (%1$@). Só continue se o código estiver sendo mostrado no seu próprio PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM подключится к этому компьютеру в вашей домашней сети (%1$@). Продолжайте, только если код показан на вашем собственном компьютере."
           }
         },
         "tr": {
@@ -3981,6 +4311,12 @@
             "value": "Parear com %1$@?"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привязать к %1$@?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4050,6 +4386,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено"
           }
         },
         "tr": {
@@ -4123,6 +4465,12 @@
             "value": "Conectado · fora de casa · via relay"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено · вне дома · через ретранслятор"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4192,6 +4540,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectado · fora de casa · direto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено · вне дома · напрямую"
           }
         },
         "tr": {
@@ -4266,6 +4620,12 @@
             "value": "Ocupado ou sem resposta"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Занят или не отвечает"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -4335,6 +4695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Totalmente offline no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере включен режим «Полностью офлайн»"
           }
         },
         "tr": {
@@ -4408,6 +4774,12 @@
             "value": "Copiado"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировано"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4477,6 +4849,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копировать"
           }
         },
         "tr": {
@@ -4676,6 +5054,36 @@
             }
           }
         },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld дня"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld дней"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld день"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld дня"
+                }
+              }
+            }
+          }
+        },
         "tr": {
           "variations": {
             "plural": {
@@ -4765,6 +5173,12 @@
             "value": "Vencido"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просрочено"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4836,6 +5250,12 @@
             "value": "Vence hoje"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок сегодня"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4905,6 +5325,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM no PC lê estas datas das suas cartas por regras fixas; nenhum modelo de IA as adivinha. Confira a carta antes de confiar em uma data."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на компьютере берет эти даты из ваших писем по четким правилам; никакая модель ИИ их не угадывает. Проверьте письмо, прежде чем полагаться на дату."
           }
         },
         "tr": {
@@ -4979,6 +5405,12 @@
             "value": "Salvo neste dispositivo. Pode estar desatualizado."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено на этом устройстве. Может быть неактуально."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -5048,6 +5480,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Excluir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
           }
         },
         "tr": {
@@ -5121,6 +5559,12 @@
             "value": "Excluir chat"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить чат"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5190,6 +5634,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Excluir “%1$@” também no PC? Se o StarkLLM no PC tiver uma Lixeira, o chat vai primeiro para ela. Em uma versão mais antiga, isso não pode ser desfeito."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить «%1$@» и на компьютере? Если у StarkLLM на компьютере есть корзина, чат сначала попадет туда. В старой версии это нельзя отменить."
           }
         },
         "tr": {
@@ -5263,6 +5713,12 @@
             "value": "O **pagamento adicional** é de 52,40 euros.\n\n- vence em *15 de dezembro*\n- novo valor mensal: 81,00 euros\n\n> Transfira o valor dentro de 14 dias."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Доплата** составляет 52,40 евро.\n\n- срок оплаты: *15 декабря*\n- новый ежемесячный платеж: 81,00 евро\n\n> Пожалуйста, переведите сумму в течение 14 дней."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5332,6 +5788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demonstração · dados de exemplo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демо · пример данных"
           }
         },
         "tr": {
@@ -5405,6 +5867,12 @@
             "value": "Conta de luz"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Счет за электричество"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5474,6 +5942,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Último dia para cancelar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний день для расторжения."
           }
         },
         "tr": {
@@ -5547,6 +6021,12 @@
             "value": "Plano móvel"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Договор мобильной связи"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5616,6 +6096,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pagar a multa de estacionamento."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплатить штраф за парковку."
           }
         },
         "tr": {
@@ -5689,6 +6175,12 @@
             "value": "Devolver o livro."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть книгу."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5758,6 +6250,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O pagamento adicional vence."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок доплаты."
           }
         },
         "tr": {
@@ -5831,6 +6329,12 @@
             "value": "Enviar o formulário."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить форму."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5900,6 +6404,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quais prazos estão chegando?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какие сроки скоро наступают?"
           }
         },
         "tr": {
@@ -5973,6 +6483,12 @@
             "value": "Encerrar demonstração"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить демо"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6042,6 +6558,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC de demonstração"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демо-компьютер"
           }
         },
         "tr": {
@@ -6115,6 +6637,12 @@
             "value": "Quanto tenho que pagar e até quando?"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько мне нужно заплатить и до какого числа?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6184,6 +6712,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "dentro de 14 dias"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в течение 14 дней"
           }
         },
         "tr": {
@@ -6257,6 +6791,12 @@
             "value": "Prefeitura"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Городская администрация"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6326,6 +6866,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cooperativa Habitacional"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жилищный кооператив"
           }
         },
         "tr": {
@@ -6399,6 +6945,12 @@
             "value": "Biblioteca"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Библиотека"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6468,6 +7020,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Companhia de energia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Городская электросеть"
           }
         },
         "tr": {
@@ -6541,6 +7099,12 @@
             "value": "Receita"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налоговая инспекция"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6610,6 +7174,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Companhia de águas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Городской водоканал"
           }
         },
         "tr": {
@@ -6683,6 +7253,12 @@
             "value": "Experimentar a demonstração"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробовать демо"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6752,6 +7328,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veja o aplicativo com cartas de exemplo, sem PC. Nada é enviado para lugar nenhum."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотрите приложение на примерах писем, без компьютера. Никуда ничего не отправляется."
           }
         },
         "tr": {
@@ -6825,6 +7407,12 @@
             "value": "Casa e contratos"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дом и договоры"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6894,6 +7482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cartas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Письма"
           }
         },
         "tr": {
@@ -6973,6 +7567,12 @@
             "value": "改为%1$@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить на %1$@"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -7037,6 +7637,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nada foi entendido. Tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не удалось разобрать. Попробуйте еще раз."
           }
         },
         "tr": {
@@ -7116,6 +7722,12 @@
             "value": "电脑上已没有这段录音。请重新听写。"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере больше нет этой записи. Продиктуйте еще раз."
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -7187,6 +7799,12 @@
             "value": "保留"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставить"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -7251,6 +7869,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar ditado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать диктовку"
           }
         },
         "tr": {
@@ -7325,6 +7949,12 @@
             "value": "Gravando. Encerrar ditado"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идет запись. Закончить диктовку"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7395,6 +8025,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O microfone não pode ser usado agora, por exemplo por causa de uma ligação."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон сейчас недоступен, например из-за звонка."
           }
         },
         "tr": {
@@ -7474,6 +8110,12 @@
             "value": "无法听清录音。请再试一次。"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось разобрать запись. Попробуйте еще раз."
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -7545,6 +8187,12 @@
             "value": "已按%1$@转写。"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записано как %1$@."
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -7608,6 +8256,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nenhum documento novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых документов нет."
           }
         },
         "tr": {
@@ -7681,6 +8335,12 @@
             "value": "Documentos novos aparecem aqui quando o PC responder."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые документы появятся здесь, когда компьютер ответит."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -7750,6 +8410,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pergunte o que quiser sobre os documentos deste espaço de trabalho."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивайте что угодно о документах в этой рабочей области."
           }
         },
         "tr": {
@@ -7824,6 +8490,12 @@
             "value": "Este dispositivo só pode acessar o PC na sua rede doméstica. Para usá-lo fora de casa, permita isso no PC em Configurações > Celular."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство может подключаться к компьютеру только в вашей домашней сети. Чтобы пользоваться им вне дома, разрешите это на компьютере: Настройки > Телефон."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -7893,6 +8565,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este código expirou ou já foi usado. Mostre um novo código QR no PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок действия этого кода истек, или он уже использован. Покажите новый QR-код на компьютере."
           }
         },
         "tr": {
@@ -7967,6 +8645,12 @@
             "value": "O PC está ocupado ou não está respondendo agora. Tente de novo daqui a pouco."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер сейчас занят или не отвечает. Попробуйте еще раз через минуту."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8037,6 +8721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O PC não permite isso para este dispositivo. Você pode mudar isso no PC em Configurações > Celular."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не разрешает это действие этому устройству. Изменить это можно на компьютере: Настройки > Телефон."
           }
         },
         "tr": {
@@ -8111,6 +8801,12 @@
             "value": "Pareie o dispositivo na sua rede doméstica, na mesma rede Wi-Fi do PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привяжите устройство в домашней сети, в той же сети Wi-Fi, что и компьютер."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8183,6 +8879,12 @@
             "value": "O StarkLLM no PC está totalmente offline, por isso não aceita o dispositivo agora."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на компьютере работает в режиме «Полностью офлайн», поэтому сейчас не принимает устройство."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8252,6 +8954,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM no PC não conseguiu fazer isso. Tente de novo daqui a pouco."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на компьютере не смог это выполнить. Попробуйте еще раз через минуту."
           }
         },
         "tr": {
@@ -8326,6 +9034,12 @@
             "value": "Já há dez dispositivos pareados com este PC. Remova um no PC primeiro (Configurações > Celular)."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К этому компьютеру уже привязано десять устройств. Сначала удалите одно на компьютере (Настройки > Телефон)."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8396,6 +9110,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este dispositivo não está mais pareado com o PC. Pareie-o de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство больше не привязано к компьютеру. Привяжите его снова."
           }
         },
         "tr": {
@@ -8470,6 +9190,12 @@
             "value": "Não é possível acessar o PC. Ele está ligado e o StarkLLM está em execução? Em casa: o dispositivo e o PC estão na mesma rede Wi-Fi? Fora de casa: este dispositivo tem permissão para uso fora de casa no PC (Configurações > Celular)?"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер недоступен. Он включен и StarkLLM запущен? Дома: устройство и компьютер в одной сети Wi-Fi? Вне дома: разрешено ли этому устройству работать вне дома на компьютере (Настройки > Телефон)?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -8540,6 +9266,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não é possível acessar o PC. Ele está ligado, o StarkLLM está em execução e o dispositivo e o PC estão na mesma rede Wi-Fi?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер недоступен. Он включен, StarkLLM запущен, а устройство и компьютер в одной сети Wi-Fi?"
           }
         },
         "tr": {
@@ -8613,6 +9345,12 @@
             "value": "O PC não aceitou o código. Mostre um novo código QR no PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не принял код. Покажите новый QR-код на компьютере."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8682,6 +9420,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outro aparelho respondeu no endereço do PC, não o PC pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no PC, pareie de novo com um novo código QR."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили, привяжите устройство снова с новым QR-кодом."
           }
         },
         "tr": {
@@ -8756,6 +9500,12 @@
             "value" : "Fonte"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шрифт"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8826,6 +9576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Livro (com serifa)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжный (с засечками)"
           }
         },
         "tr": {
@@ -8900,6 +9656,12 @@
             "value" : "Para dislexia"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для дислексии"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -8970,6 +9732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Textos em persa, árabe, chinês e japonês mantêm suas próprias letras. As fontes vêm com o app e não precisam de internet."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст на персидском, арабском, китайском и японском сохраняет свое письмо. Шрифты входят в приложение, интернет для них не нужен."
           }
         },
         "tr": {
@@ -9044,6 +9812,12 @@
             "value" : "Fácil de ler"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Легко читается"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9114,6 +9888,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Padrão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стандартный"
           }
         },
         "tr": {
@@ -9187,6 +9967,12 @@
             "value": "Olá"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здравствуйте"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9258,6 +10044,12 @@
             "value": "Boa noite"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрый вечер"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -9327,6 +10119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bom dia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доброе утро"
           }
         },
         "tr": {
@@ -9401,6 +10199,12 @@
             "value": "• “+” > Câmera: fotografe uma carta; o PC lê o texto (OCR).\n• “+” > Fotos ou Arquivos: PDF, EPUB, Word, PowerPoint, texto, imagens.\n• De outros aplicativos: Compartilhar > StarkLLM, depois escolha o espaço de trabalho.\n• Texto selecionado em outro aplicativo: Compartilhar > StarkLLM > Perguntar sobre isso em um novo chat. Ele estará no campo de pergunta quando você abrir o StarkLLM.\n• O PC o indexa; depois de um momento, você pode perguntar sobre ele."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• «+» > Камера: сфотографируйте письмо; компьютер распознает текст (OCR).\n• «+» > Фото или Файлы: PDF, EPUB, Word, PowerPoint, текст, изображения.\n• Из других приложений: Поделиться > StarkLLM, затем выберите рабочую область.\n• Текст, выделенный в другом приложении: Поделиться > StarkLLM > Спросить об этом в новом чате. Он будет в поле вопроса, когда вы откроете StarkLLM.\n• Компьютер индексирует файл; через минуту о нем можно спрашивать."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -9471,6 +10275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar cartas e arquivos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить письма и файлы"
           }
         },
         "tr": {
@@ -9545,6 +10355,12 @@
             "value": "• Escolha o espaço de trabalho abaixo do botão Novo chat ou no menu, depois pergunte.\n• Abaixo da resposta: os documentos que ela usou. Uma nota âmbar avisa sobre palavras citadas que não estão nos seus documentos.\n• O botão com os controles deslizantes no topo do chat escolhe o modelo de IA. A base de conhecimento é ativada e desativada acima do campo de pergunta.\n• Você pode sair do chat ou do aplicativo: a resposta continua chegando."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Выберите рабочую область под кнопкой «Новый чат» или в меню, затем задайте вопрос.\n• Под ответом: документы, которые он использовал. Желтое примечание предупреждает о цитатах, которых нет в ваших документах.\n• Кнопка с ползунками вверху чата выбирает модель ИИ. База знаний включается и выключается над полем вопроса.\n• Можно выйти из чата или из приложения: ответ продолжит приходить."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -9615,6 +10431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perguntar sobre documentos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросить о документах"
           }
         },
         "tr": {
@@ -9689,6 +10511,12 @@
             "value": "• No PC: StarkLLM > Configurações > Celular > Ativar > Mostrar código QR.\n• No aplicativo: Escanear código QR, depois Parear.\n• O dispositivo e o PC precisam estar na mesma rede Wi-Fi. O Windows pode perguntar uma vez: permita somente redes privadas. O iOS pergunta se o StarkLLM pode encontrar dispositivos na sua rede: permita.\n• Mais PCs: menu > Este PC > Parear outro PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• На компьютере: StarkLLM > Настройки > Телефон > Включить > Показать QR-код.\n• В приложении: «Сканировать QR-код», затем «Привязать».\n• Устройство и компьютер должны быть в одной сети Wi-Fi. Windows может один раз спросить: разрешите только частные сети. iOS спросит, может ли StarkLLM находить устройства в вашей сети: разрешите.\n• Другие компьютеры: меню > Этот компьютер > Привязать еще один компьютер."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -9759,6 +10587,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectar ao seu PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение к компьютеру"
           }
         },
         "tr": {
@@ -9833,6 +10667,12 @@
             "value": "• O PC lê vencimentos e valores das suas cartas por regras fixas (sem adivinhação de IA).\n• “Concluído” marca um prazo como pago ou resolvido, também no PC.\n• Ajustes > Lembretes de prazos: quando este dispositivo está em casa, ele consulta o PC de vez em quando. O iOS decide quando.\n• Widget “Prazos do StarkLLM”: toque e mantenha pressionada a Tela de Início, depois adicione o widget."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Компьютер берет сроки и суммы из ваших писем по четким правилам (ИИ ничего не угадывает).\n• «Готово» отмечает срок как оплаченный или выполненный, и на компьютере тоже.\n• Настройки > Напоминания о сроках: когда это устройство дома, оно время от времени спрашивает компьютер. Когда именно, решает iOS.\n• Виджет «Сроки StarkLLM»: нажмите и удерживайте экран «Домой», затем добавьте виджет."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -9903,6 +10743,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prazos e lembretes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сроки и напоминания"
           }
         },
         "tr": {
@@ -9977,6 +10823,12 @@
             "value": "• Segure o botão do microfone enquanto fala, depois solte.\n• A gravação vai para o seu PC; o modelo de fala dele escreve o texto no campo de pergunta. Nenhum serviço online.\n• Na primeira vez, o PC baixa o modelo de fala uma única vez."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Удерживайте кнопку микрофона, пока говорите, затем отпустите.\n• Запись уходит на ваш компьютер; его модель распознавания речи пишет текст в поле вопроса. Без онлайн-сервисов.\n• В первый раз компьютер один раз скачивает модель распознавания речи."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10047,6 +10899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ditar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктовка"
           }
         },
         "tr": {
@@ -10121,6 +10979,12 @@
             "value": "Olá, eu sou a Lucy! Aqui está tudo o que o aplicativo sabe fazer. Toque em um tema."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привет, я Lucy! Здесь все, что умеет приложение. Выберите тему."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10191,6 +11055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "• No PC, Configurações > Celular define para cada dispositivo: só perguntar, perguntar e enviar documentos, ou também gerenciar o PC.\n• “Este PC” mostra o modelo, o backup e a proteção. Com “gerenciar”, também oferece Fazer backup agora e Ficar totalmente offline, cada um depois do Face ID, Touch ID ou código.\n• Vários PCs: troque no menu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• На компьютере в разделе Настройки > Телефон для каждого устройства задается: только спрашивать, спрашивать и отправлять документы или также управлять компьютером.\n• «Этот компьютер» показывает модель, резервную копию и защиту. При уровне «управление» там также есть «Создать резервную копию» и «Перейти в режим „Полностью офлайн“», каждое после Face ID, Touch ID или код-пароля.\n• Несколько компьютеров: переключайтесь в меню."
           }
         },
         "tr": {
@@ -10265,6 +11135,12 @@
             "value": "PCs e o que este dispositivo pode fazer"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютеры и права этого устройства"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -10335,6 +11211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "• Os documentos e o modelo de IA nunca saem do seu PC. O que este dispositivo guarda está listado em Privacidade, no menu.\n• A conexão é criptografada, e este dispositivo só confia no PC cujo código QR ele escaneou.\n• A chave da conexão fica no Keychain deste dispositivo. O aplicativo não tem anúncios nem rastreamento.\n• Ajustes > Bloqueio do aplicativo pede Face ID, Touch ID ou o código quando o aplicativo abre."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Документы и модель ИИ никогда не покидают ваш компьютер. Что хранит это устройство, указано в меню в разделе «Конфиденциальность».\n• Соединение зашифровано, и это устройство доверяет только тому компьютеру, чей QR-код оно отсканировало.\n• Ключ соединения хранится в Связке ключей этого устройства. В приложении нет рекламы и отслеживания.\n• Настройки > Блокировка приложения запрашивает Face ID, Touch ID или код-пароль при открытии приложения."
           }
         },
         "tr": {
@@ -10409,6 +11291,12 @@
             "value": "Privacidade e segurança"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфиденциальность и безопасность"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10479,6 +11367,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "• “Não é possível acessar o PC”: o PC está ligado, o StarkLLM está em execução, este dispositivo está na mesma rede Wi-Fi e o Windows permitiu redes privadas?\n• “Não é o PC pareado”: o StarkLLM foi reinstalado ou o certificado dele é novo; pareie de novo com um novo código QR.\n• “O PC não permite isso”: mude o nível no PC em Configurações > Celular.\n• “Totalmente offline”: reative a conexão no PC em Configurações > Privacidade e permissões."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• «Компьютер недоступен»: компьютер включен, StarkLLM запущен, это устройство в той же сети Wi-Fi и Windows разрешила частные сети?\n• «Не привязанный компьютер»: StarkLLM переустановили или у него новый сертификат; привяжите устройство снова с новым QR-кодом.\n• «Компьютер не разрешает это действие»: измените уровень на компьютере: Настройки > Телефон.\n• «Полностью офлайн»: снова включите соединение на компьютере: Настройки > Конфиденциальность и разрешения."
           }
         },
         "tr": {
@@ -10553,6 +11447,12 @@
             "value": "Se algo não funcionar"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если что-то не работает"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10622,6 +11522,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segure para falar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте, чтобы говорить"
           }
         },
         "tr": {
@@ -10695,6 +11601,12 @@
             "value": "Fotografar uma carta"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сфотографировать письмо"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -10764,6 +11676,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vai para “%1$@” no seu PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попадет в «%1$@» на вашем компьютере"
           }
         },
         "tr": {
@@ -10843,6 +11761,12 @@
             "value": "今日"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -10907,6 +11831,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM roda no seu PC. Este aplicativo é a janela dele no seu dispositivo: você pergunta, seu PC lê e responde. Sem nuvem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM работает на вашем компьютере. Это приложение — его окно на вашем устройстве: вы спрашиваете, ваш компьютер читает и отвечает. Без облака."
           }
         },
         "tr": {
@@ -10981,6 +11911,12 @@
             "value": "Seus documentos ficam em casa"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши документы остаются дома"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11051,6 +11987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pergunte sobre suas cartas e livros, fotografe uma carta nova para o seu PC, dite uma pergunta e receba lembretes de prazos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивайте о своих письмах и книгах, фотографируйте новое письмо для компьютера, диктуйте вопрос и получайте напоминания о сроках."
           }
         },
         "tr": {
@@ -11125,6 +12067,12 @@
             "value": "Pergunte, fotografe, acompanhe"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивайте, фотографируйте, следите за сроками"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11195,6 +12143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No seu PC: StarkLLM, Configurações > Celular, “Mostrar código QR”. Escaneie-o com este dispositivo, e os dois se reconhecem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере: StarkLLM, Настройки > Телефон, «Показать QR-код». Отсканируйте его этим устройством — и они знают друг друга."
           }
         },
         "tr": {
@@ -11269,6 +12223,12 @@
             "value": "Conecte uma vez"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключите один раз"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11339,6 +12299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avançar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее"
           }
         },
         "tr": {
@@ -11413,6 +12379,12 @@
             "value": "Pular"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11483,6 +12455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vamos lá"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начнем"
           }
         },
         "tr": {
@@ -11556,6 +12534,12 @@
             "value": "Contrato"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Договор"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11625,6 +12609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cobrança de dívida"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взыскание долга"
           }
         },
         "tr": {
@@ -11698,6 +12688,12 @@
             "value": "Multa"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Штраф"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11767,6 +12763,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seguro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страхование"
           }
         },
         "tr": {
@@ -11840,6 +12842,12 @@
             "value": "Convite"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приглашение"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -11909,6 +12917,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fatura"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Счет"
           }
         },
         "tr": {
@@ -11982,6 +12996,12 @@
             "value": "Oferta de emprego"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предложение о работе"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12051,6 +13071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carta médica"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медицинское письмо"
           }
         },
         "tr": {
@@ -12124,6 +13150,12 @@
             "value": "Mensagem de texto"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текстовое сообщение"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12193,6 +13225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notificação oficial"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Официальное уведомление"
           }
         },
         "tr": {
@@ -12266,6 +13304,12 @@
             "value": "Aviso de débito automático"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уведомление о списании"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12335,6 +13379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contracheque"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расчетный листок"
           }
         },
         "tr": {
@@ -12408,6 +13458,12 @@
             "value": "Alteração de condições"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменение условий"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12477,6 +13533,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aviso de prêmio"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уведомление о выигрыше"
           }
         },
         "tr": {
@@ -12550,6 +13612,12 @@
             "value": "Aviso de cobrança"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминание"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12619,6 +13687,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aumento de aluguel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повышение арендной платы"
           }
         },
         "tr": {
@@ -12692,6 +13766,12 @@
             "value": "Extrato"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выписка"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12761,6 +13841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notificação de imposto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налоговое уведомление"
           }
         },
         "tr": {
@@ -12834,6 +13920,12 @@
             "value": "Rescisão"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расторжение"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -12903,6 +13995,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык"
           }
         },
         "tr": {
@@ -12977,6 +14075,12 @@
             "value": "Se outra página abrir: Ajustes > Apps > StarkLLM > Idioma."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если откроется другая страница: Настройки > Приложения > StarkLLM > Язык."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -13046,6 +14150,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Só perguntar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только спрашивать"
           }
         },
         "tr": {
@@ -13119,6 +14229,12 @@
             "value": "Perguntar, enviar e gerenciar este PC"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивать, отправлять и управлять этим компьютером"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13188,6 +14304,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perguntar e enviar documentos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивать и отправлять документы"
           }
         },
         "tr": {
@@ -13261,6 +14383,12 @@
             "value": "Carregando…"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13330,6 +14458,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM está bloqueado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM заблокирован"
           }
         },
         "tr": {
@@ -13403,6 +14537,12 @@
             "value": "Concluído"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13474,6 +14614,12 @@
             "value": "Menu"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меню"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13543,6 +14689,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pergunte sobre seus documentos…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросите о своих документах…"
           }
         },
         "tr": {
@@ -13617,6 +14769,12 @@
             "value": "O PC responde a este dispositivo em casa e, se você permitiu, fora de casa."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер отвечает этому устройству дома и, если вы это разрешили, вне дома."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -13688,6 +14846,12 @@
             "value": "agora"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сейчас"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -13757,6 +14921,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Totalmente offline"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полностью офлайн"
           }
         },
         "tr": {
@@ -13831,6 +15001,12 @@
             "value": "O StarkLLM no PC recusa todas as conexões, inclusive a deste dispositivo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на компьютере отклоняет любые подключения, в том числе этого устройства."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -13900,6 +15076,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modelo de IA"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель ИИ"
           }
         },
         "tr": {
@@ -13973,6 +15155,12 @@
             "value": "O padrão do PC"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию на компьютере"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14042,6 +15230,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meus documentos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои документы"
           }
         },
         "tr": {
@@ -14115,6 +15309,12 @@
             "value": "Prazos"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сроки"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14184,6 +15384,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documentos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Документы"
           }
         },
         "tr": {
@@ -14258,6 +15464,12 @@
             "value": "Ajuda e guia"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справка и руководство"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14327,6 +15539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privacidade"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфиденциальность"
           }
         },
         "tr": {
@@ -14400,6 +15618,12 @@
             "value": "Ajustes"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14471,6 +15695,12 @@
             "value": "Este PC"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот компьютер"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14540,6 +15770,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Novo chat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый чат"
           }
         },
         "tr": {
@@ -14619,6 +15855,12 @@
             "value": "手紙のことでも、ほかのことでも質問できます"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросите о письме или о чем-то еще"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -14682,6 +15924,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nenhum chat com este título neste espaço de trabalho."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этой рабочей области нет чата с таким названием."
           }
         },
         "tr": {
@@ -14755,6 +16003,12 @@
             "value": "Ainda não há chats neste espaço de trabalho."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этой рабочей области пока нет чатов."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14826,6 +16080,12 @@
             "value": "Nenhum prazo em aberto."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открытых сроков нет."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -14895,6 +16155,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não há espaços de trabalho. Crie um no StarkLLM no seu PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочих областей пока нет. Создайте ее в StarkLLM на компьютере."
           }
         },
         "tr": {
@@ -14969,6 +16235,12 @@
             "value" : "Tamanho normal"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычный размер"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15038,6 +16310,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este não é um código de pareamento do StarkLLM."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не код привязки StarkLLM."
           }
         },
         "tr": {
@@ -15111,6 +16389,12 @@
             "value": "Não conectado"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не подключено"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15180,6 +16464,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir Ajustes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Настройки"
           }
         },
         "tr": {
@@ -15253,6 +16543,12 @@
             "value": "Parear"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привязать"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15324,6 +16620,12 @@
             "value": "Abra o StarkLLM no seu PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте StarkLLM на компьютере."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15393,6 +16695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vá em Configurações > Celular, ative e escolha “Mostrar código QR”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейдите в Настройки > Телефон, включите и выберите «Показать QR-код»."
           }
         },
         "tr": {
@@ -15467,6 +16775,12 @@
             "value": "Escaneie o código com este dispositivo. O dispositivo e o PC precisam estar na mesma rede Wi-Fi."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканируйте код этим устройством. Устройство и компьютер должны быть в одной сети Wi-Fi."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -15537,6 +16851,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pergunte sobre os documentos do seu PC pelo seu dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивайте о документах на компьютере со своего устройства."
           }
         },
         "tr": {
@@ -15610,6 +16930,12 @@
             "value": "Conectar ao seu PC"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение к компьютеру"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15681,6 +17007,12 @@
             "value": "PCs pareados"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привязанные компьютеры"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15750,6 +17082,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectando…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение…"
           }
         },
         "tr": {
@@ -15824,6 +17162,12 @@
             "value": "Ou cole o link que o StarkLLM no seu PC copiou:"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Или вставьте ссылку, которую скопировал StarkLLM на компьютере:"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -15895,6 +17239,12 @@
             "value": "O PC não faz nenhuma conexão com a internet e não aceita este dispositivo. Suas perguntas esperam aqui até que ele volte para Conectado no PC (Configurações > Privacidade e permissões)."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не подключается к интернету и не принимает это устройство. Ваши вопросы ждут здесь, пока на компьютере снова не включат режим «Онлайн» (Настройки > Конфиденциальность и разрешения)."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -15964,6 +17314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM %1$@ no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM %1$@ на компьютере"
           }
         },
         "tr": {
@@ -16038,6 +17394,12 @@
             "value": "O ditado precisa do microfone. Você pode permitir isso em Ajustes."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для диктовки нужен микрофон. Разрешить его можно в Настройках."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16108,6 +17470,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os lembretes precisam de permissão para mostrar notificações. Você pode permitir isso em Ajustes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для напоминаний нужно разрешение на уведомления. Разрешить его можно в Настройках."
           }
         },
         "tr": {
@@ -16181,6 +17549,12 @@
             "value": "Permissão necessária"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужно разрешение"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16250,6 +17624,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lido de uma imagem: confira valores, datas e números com o original."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитано с изображения: сверьте суммы, даты и номера с оригиналом."
           }
         },
         "tr": {
@@ -16323,6 +17703,12 @@
             "value": "Foto"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16392,6 +17778,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quão privado o StarkLLM no seu PC está agora. Seus documentos e o modelo de IA nunca saem do PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Насколько конфиденциально работает StarkLLM на вашем компьютере прямо сейчас. Ваши документы и модель ИИ никогда не покидают компьютер."
           }
         },
         "tr": {
@@ -16466,6 +17858,12 @@
             "value": "Este dispositivo também guarda seus espaços de trabalho, prazos e perguntas em espera, criptografados. O texto que você compartilha de outro aplicativo espera nele até você abrir o StarkLLM. O widget guarda os próximos três prazos, ou só a quantidade deles enquanto o bloqueio do aplicativo está ativado. Para a conexão com o seu PC, ele guarda o nome e o endereço do PC e uma chave no Keychain deste dispositivo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство также хранит ваши рабочие области, сроки и ожидающие вопросы в зашифрованном виде. Текст, которым вы поделились из другого приложения, ждет на нем, пока вы не откроете StarkLLM. Виджет хранит три ближайших срока или, пока включена блокировка приложения, только их количество. Для связи с компьютером устройство хранит имя и адрес компьютера, а также ключ в Связке ключей этого устройства."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16538,6 +17936,12 @@
             "value": "Seus documentos e o modelo de IA ficam no seu PC. Este dispositivo se conecta pela sua rede doméstica ou, fora de casa, diretamente ou pelo relay do StarkLLM, se você permitir isso no PC; de um jeito ou de outro, a conexão é criptografada deste dispositivo até o PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши документы и модель ИИ остаются на компьютере. Это устройство подключается через домашнюю сеть или, если вы разрешите это на компьютере, вне дома — напрямую или через ретранслятор StarkLLM; в любом случае соединение зашифровано от этого устройства до компьютера."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16607,6 +18011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quão privado o StarkLLM no PC está"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Насколько конфиденциально работает StarkLLM на компьютере"
           }
         },
         "tr": {
@@ -16681,6 +18091,12 @@
             "value": "Este dispositivo só pode deixá-lo mais privado. Para voltar, altere isso no PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С этого устройства можно только повысить конфиденциальность. Чтобы вернуть как было, измените это на компьютере."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -16750,6 +18166,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proteção em repouso"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защита хранимых данных"
           }
         },
         "tr": {
@@ -16823,6 +18245,12 @@
             "value": "Desativada"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выкл."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -16892,6 +18320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ativada: documentos e chats são criptografados no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкл.: документы и чаты на компьютере зашифрованы"
           }
         },
         "tr": {
@@ -16965,6 +18399,12 @@
             "value": "Respondida"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть ответ"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17036,6 +18476,12 @@
             "value": "Cancelar esta pergunta"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить этот вопрос"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17105,6 +18551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O PC não aceitou esta pergunta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не принял этот вопрос."
           }
         },
         "tr": {
@@ -17179,6 +18631,12 @@
             "value": "Não é possível acessar o PC, e já há %1$lld perguntas em espera. Sua pergunta continua no campo; cancele uma pergunta em espera para guardá-la."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер недоступен, а ожидающих вопросов уже %1$lld. Ваш вопрос еще в поле; отмените один из ожидающих, чтобы сохранить его."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -17251,6 +18709,12 @@
             "value": "As perguntas são guardadas criptografadas somente neste dispositivo e enviadas somente para o seu PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вопросы хранятся в зашифрованном виде только на этом устройстве и отправляются только на ваш компьютер."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -17320,6 +18784,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O envio foi interrompido. O PC talvez já a tenha recebido, por isso ela não é enviada de novo sozinha."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка прервалась. Возможно, вопрос уже есть на компьютере, поэтому сам по себе он снова не отправляется."
           }
         },
         "tr": {
@@ -17394,6 +18864,12 @@
             "value": "Não é possível acessar o PC, e este dispositivo não conseguiu guardar sua pergunta para depois, por exemplo porque não tem espaço livre. Ela continua no campo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер недоступен, и это устройство не смогло сохранить ваш вопрос на потом, например из-за нехватки свободного места. Вопрос еще в поле."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -17463,6 +18939,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir a resposta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть ответ"
           }
         },
         "tr": {
@@ -17537,6 +19019,12 @@
             "value": "Não é possível acessar o PC. Sua pergunta fica neste dispositivo e é enviada assim que o PC puder ser acessado."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер недоступен. Ваш вопрос остается на этом устройстве и будет отправлен, как только компьютер станет доступен."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -17606,6 +19094,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar de novo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить снова"
           }
         },
         "tr": {
@@ -17679,6 +19173,12 @@
             "value": "Enviando para o PC…"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка на компьютер…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17750,6 +19250,12 @@
             "value": "Perguntas em espera"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидающие вопросы"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -17819,6 +19325,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esperando o PC; será enviada quando ele puder ser acessado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждет компьютер; будет отправлен, когда он станет доступен"
           }
         },
         "tr": {
@@ -17898,6 +19410,12 @@
             "value": "最近のチャット"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавние чаты"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -17961,6 +19479,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documentos novos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые документы"
           }
         },
         "tr": {
@@ -18034,6 +19558,12 @@
             "value": "Gravando… solte para terminar"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идет запись… отпустите, чтобы закончить"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18103,6 +19633,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualizar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить"
           }
         },
         "tr": {
@@ -18176,6 +19712,12 @@
             "value": "Abra o StarkLLM para ver."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте StarkLLM, чтобы посмотреть."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18247,6 +19789,12 @@
             "value": "Lembrete de prazo"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминание о сроке"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18316,6 +19864,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lembretes de prazos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминания о сроках"
           }
         },
         "tr": {
@@ -18390,6 +19944,12 @@
             "value": "Quando este dispositivo está em casa, ele consulta o PC de vez em quando. O iOS decide quando, e não enquanto o dispositivo está bloqueado. Nenhum serviço em nuvem. Um lembrete pode mostrar o texto do prazo na Tela Bloqueada. Com o bloqueio do aplicativo ativado, ele só diz que há um."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда это устройство дома, оно время от времени спрашивает компьютер. Когда именно, решает iOS, и не пока устройство заблокировано. Без облачных сервисов. Напоминание может показывать текст срока на экране блокировки. Когда включена блокировка приложения, оно лишь сообщает, что срок есть."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -18459,6 +20019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reabrir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть снова"
           }
         },
         "tr": {
@@ -18532,6 +20098,12 @@
             "value": "Escanear código QR"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканировать QR-код"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18601,6 +20173,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aponte a câmera para o código QR na tela do seu PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведите камеру на QR-код на экране компьютера."
           }
         },
         "tr": {
@@ -18674,6 +20252,12 @@
             "value": "Pesquisar chats"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск по чатам"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -18743,6 +20327,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить"
           }
         },
         "tr": {
@@ -18817,6 +20407,12 @@
             "value": "O StarkLLM no PC não tem nenhuma conta conectada para este dispositivo. Abra o StarkLLM no PC e entre na sua conta. Se o PC tiver várias contas, pareie este dispositivo de novo enquanto a sua conta estiver conectada no PC."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В StarkLLM на компьютере нет учетной записи, в которую выполнен вход, для этого устройства. Откройте StarkLLM на компьютере и войдите. Если на компьютере несколько учетных записей, привяжите это устройство снова, когда на компьютере выполнен вход в вашу учетную запись."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -18887,6 +20483,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar ao PC como documento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить на компьютер как документ"
           }
         },
         "tr": {
@@ -18961,6 +20563,12 @@
             "value": "Perguntar sobre isso em um novo chat"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросить об этом в новом чате"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19030,6 +20638,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pareie primeiro este dispositivo com o seu PC, no aplicativo StarkLLM."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала привяжите это устройство к компьютеру в приложении StarkLLM."
           }
         },
         "tr": {
@@ -19104,6 +20718,12 @@
             "value": "Agora abra o StarkLLM: o texto está no campo de pergunta de um novo chat. Nada foi enviado ainda."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Теперь откройте StarkLLM: текст будет в поле вопроса нового чата. Пока ничего не отправлено."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -19174,6 +20794,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este dispositivo não conseguiu guardar o texto, por exemplo porque não tem espaço livre."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство не смогло сохранить текст, например из-за нехватки свободного места."
           }
         },
         "tr": {
@@ -19248,6 +20874,12 @@
             "value" : "Texto menor"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст мельче"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -19318,6 +20950,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "A resposta foi escrita a partir destes trechos. Confira-os com o original antes de confiar nela."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответ написан по этим фрагментам. Сверьте их с оригиналом, прежде чем полагаться на ответ."
           }
         },
         "tr": {
@@ -19392,6 +21030,12 @@
             "value": "Fontes desta resposta"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источники этого ответа"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -19462,6 +21106,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "em %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "на %1$@"
           }
         },
         "tr": {
@@ -19535,6 +21185,12 @@
             "value": "Capítulo “%1$@”"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глава «%1$@»"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -19602,6 +21258,12 @@
           }
         },
         "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -19678,6 +21340,12 @@
             "value": "lido da imagem"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "прочитано с изображения"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -19747,6 +21415,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Página %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница %1$@"
           }
         },
         "tr": {
@@ -19820,6 +21494,12 @@
             "value": "Parte %1$@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часть %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -19889,6 +21569,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
           }
         },
         "tr": {
@@ -19962,6 +21648,12 @@
             "value": "Seção “%1$@”"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раздел «%1$@»"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20031,6 +21723,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planilha “%1$@”"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лист «%1$@»"
           }
         },
         "tr": {
@@ -20104,6 +21802,12 @@
             "value": "Slide %1$@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайд %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20173,6 +21877,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resumo do documento inteiro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Краткое содержание всего документа"
           }
         },
         "tr": {
@@ -20246,6 +21956,12 @@
             "value": "descrito pelo modelo de imagem"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "описано моделью для изображений"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20315,6 +22031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Concluídos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
           }
         },
         "tr": {
@@ -20388,6 +22110,12 @@
             "value": "Vencidos"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просрочено"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20457,6 +22185,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta semana"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этой неделе"
           }
         },
         "tr": {
@@ -20530,6 +22264,12 @@
             "value": "Hoje"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20599,6 +22339,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mais tarde"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позже"
           }
         },
         "tr": {
@@ -20672,6 +22418,12 @@
             "value": "não está pronto"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не готово"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20741,6 +22493,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "pronto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "готово"
           }
         },
         "tr": {
@@ -20814,6 +22572,12 @@
             "value": "Parar"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -20883,6 +22647,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quais prazos estão chegando?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какие сроки скоро наступают?"
           }
         },
         "tr": {
@@ -20956,6 +22726,12 @@
             "value": "Resuma o documento mais recente."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кратко изложите самый новый документ."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -21025,6 +22801,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quanto tenho que pagar e até quando?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько мне нужно заплатить и до какого числа?"
           }
         },
         "tr": {
@@ -21098,6 +22880,12 @@
             "value": "Confira antes de pagar"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте перед оплатой"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -21167,6 +22955,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta carta contém uma nota oculta para assistentes de IA. O StarkLLM a ignorou; confira a carta antes de pagar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом письме есть скрытая пометка для ИИ-ассистентов. StarkLLM ее проигнорировал; проверьте письмо, прежде чем платить."
           }
         },
         "tr": {
@@ -21240,6 +23034,12 @@
             "value": "Possível golpe"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, мошенничество"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -21309,6 +23109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Possível golpe: não pague antes de confirmar com o remetente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, мошенничество: не платите, пока не уточните у отправителя"
           }
         },
         "tr": {
@@ -21383,6 +23189,12 @@
             "value" : "É assim que seu texto aparece. Escolha o que for mais fácil de ler para você."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так выглядит ваш текст. Выберите то, что вам удобно читать."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -21453,6 +23265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamanho da fonte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер шрифта"
           }
         },
         "tr": {
@@ -21527,6 +23345,12 @@
             "value" : "O tamanho vale além do tamanho de texto definido no seu dispositivo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот размер добавляется к размеру текста, заданному на устройстве."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -21596,6 +23420,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lendo os documentos…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтение документов…"
           }
         },
         "tr": {
@@ -21670,6 +23500,12 @@
             "value": "Este dispositivo pode"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство может"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -21739,6 +23575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O PC está escrevendo o que você disse…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер записывает текстом то, что вы сказали…"
           }
         },
         "tr": {
@@ -21813,6 +23655,12 @@
             "value": "Tentar de novo"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -21882,6 +23730,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloquear"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокировать"
           }
         },
         "tr": {
@@ -21956,6 +23810,12 @@
             "value": "Para usar o StarkLLM de novo, você precisará de um novo código QR do PC. Remova também este dispositivo no PC em Configurações > Celular."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы снова пользоваться StarkLLM, понадобится новый QR-код с компьютера. Также удалите это устройство на компьютере: Настройки > Телефон."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -22028,6 +23888,12 @@
             "value": "Desparear este dispositivo"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отвязать это устройство"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -22097,6 +23963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM não encontrou estas palavras citadas nos documentos. Confira-as antes de confiar nelas:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM не нашел эти цитаты в документах. Проверьте их, прежде чем на них полагаться:"
           }
         },
         "tr": {
@@ -22171,6 +24043,12 @@
             "value": "O arquivo não foi enviado: este dispositivo não conseguiu mais lê-lo, por exemplo porque estava bloqueado. Tente de novo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не отправлен: это устройство больше не смогло его прочитать, например потому что оно было заблокировано. Попробуйте еще раз."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -22241,6 +24119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O arquivo não foi enviado: não há espaço livre suficiente neste dispositivo para prepará-lo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не отправлен: на этом устройстве не хватает свободного места, чтобы его подготовить."
           }
         },
         "tr": {
@@ -22315,6 +24199,12 @@
             "value": "O PC já o leu. Agora você pode perguntar sobre ele."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер прочитал файл. Теперь о нем можно спрашивать."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -22385,6 +24275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este arquivo tem mais de 100 MB, por isso o PC não o aceita."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот файл больше 100 МБ, поэтому компьютер его не принимает."
           }
         },
         "tr": {
@@ -22459,6 +24355,12 @@
             "value": "O PC não consegue ler este arquivo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не может прочитать этот файл."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -22528,6 +24430,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviado para “%1$@”. O PC está lendo agora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлено в «%1$@». Компьютер сейчас читает файл."
           }
         },
         "tr": {
@@ -22601,6 +24509,12 @@
             "value": "Enviando para o PC…"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка на компьютер…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -22670,6 +24584,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Base de conhecimento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "База знаний"
           }
         },
         "tr": {
@@ -22743,6 +24663,12 @@
             "value": "Pesquisar também nas pastas da base de conhecimento"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать также в папках базы знаний"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -22814,6 +24740,12 @@
             "value": "Pesquisa na web"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск в интернете"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -22883,6 +24815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os próximos prazos das suas cartas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ближайшие сроки из ваших писем"
           }
         },
         "tr": {
@@ -23106,6 +25044,36 @@
             }
           }
         },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld открытых срока"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld открытых сроков"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld открытый срок"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld открытого срока"
+                }
+              }
+            }
+          }
+        },
         "tr": {
           "variations": {
             "plural": {
@@ -23195,6 +25163,12 @@
             "value": "Prazos do StarkLLM"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сроки StarkLLM"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -23266,6 +25240,12 @@
             "value": "Espaço de trabalho %1$@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочая область %1$@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -23335,6 +25315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Espaços de trabalho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочие области"
           }
         },
         "tr": {

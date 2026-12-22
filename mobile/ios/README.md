@@ -102,6 +102,10 @@ list, else English, as before). Adding `pt` to that list ships it. A new key nee
 `scripts/check-catalogs.py` checks that every key is there in every language of the catalogs. Android has no
 Portuguese yet, so `scripts/import-android-strings.py` keeps the catalog's Portuguese texts as they are.
 
+Russian (`ru`, with the terms of the desktop's `frontend/src/i18n/ru.json` and the polite "вы"; the iPhone's own
+settings are «Настройки», as in iOS) is prepared the same way: in both catalogs, checked by `scripts/check-catalogs.py`,
+kept by `scripts/import-android-strings.py`, and not shipped until `ru` is added to `XCSTRINGS_LANGUAGES_TO_COMPILE`.
+
 ## Brand
 
 Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
