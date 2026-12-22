@@ -3112,5 +3112,9 @@
   "Smaller text": "Kleinere Schrift",
   "Bigger text": "Größere Schrift",
   "Normal size": "Normale Größe",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "Persischer, arabischer, chinesischer und japanischer Text behält seine eigenen Buchstaben."
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "Persischer, arabischer, chinesischer und japanischer Text behält seine eigenen Buchstaben.",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "StarkLLM fragt, weil dieser Chat Text von außen gelesen hat (Web, Mail, Dokumente oder das Ergebnis eines Workflows). In solchem Text können versteckte Befehle an den Assistenten stehen.",
+  "New workflow: “{name}”": "Neuer Workflow: „{name}“",
+  "Steps in it: {types}": "Schritte darin: {types}",
+  "It can send data to: {hosts}": "Er kann Daten senden an: {hosts}"
 }

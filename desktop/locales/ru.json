@@ -424,5 +424,6 @@
   "StarkLLM backup failed": "Не удалось сделать резервную копию StarkLLM",
   "Downloading AI model {model} (about {size})...": "Скачивается модель ИИ {model} (около {size})...",
   "The download is about {size}.": "Объем загрузки — около {size}.",
+  "With the AI models for this PC, the first start downloads about {size} in all.": "Вместе с моделями ИИ для этого компьютера при первом запуске всего загружается около {size}.",
   "StarkLLM tells you here": "Здесь StarkLLM сообщает вам о важном"
 }

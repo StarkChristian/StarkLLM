@@ -52,7 +52,7 @@ jobs:
       - name: OCR reads the app's languages in the image
         run: |
           langs=$(docker run --rm starkllm-backend:test tesseract --list-langs)
-          for l in eng deu fra spa ita tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
+          for l in eng deu fra spa ita por rus tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
 
       # pytest lists every test it finds in backend/tests; each must be in a part, and the parts must not overlap
       - name: Every test is in exactly one part

@@ -17,14 +17,14 @@ struct SourceSheet: View {
                 List {
                     ForEach(sources.documents) { document in
                         Section {
-                            Label(AnswerView.readable(document.name), systemImage: "doc.text").font(.headline)
+                            Label(AnswerView.readable(document.name), systemImage: "doc.text").appFont(.headline)
                                 .accessibilityAddTraits(.isHeader)
                                 .id(document.id)
                             ForEach(document.passages, id: \.self) { passage($0) }
                         } header: {
                             if document.id == sources.documents.first?.id, sources.hasPassages || sources.fromPicture {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    if sources.hasPassages { Text("sources_hint").font(.subheadline).foregroundStyle(Brand.quiet) }
+                                    if sources.hasPassages { Text("sources_hint").appFont(.subheadline).foregroundStyle(Brand.quiet) }
                                     if sources.fromPicture { PhotoCheckNote() }
                                 }
                                 .textCase(nil).padding(.bottom, 6)
@@ -49,7 +49,7 @@ struct SourceSheet: View {
     private func passage(_ text: String) -> some View {
         let dir = AnswerDirection.block(text, answer: appDirection == .rightToLeft ? .rtl : .ltr).direction
         return Text(verbatim: AnswerLayout.isolated(text, block: dir))
-            .font(.callout)
+            .appFont(.callout)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.layoutDirection, dir.layout)

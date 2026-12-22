@@ -44,7 +44,7 @@ struct PhotographLetter: View {
                 VStack(alignment: .leading) {
                     Text("home_photo").foregroundStyle(Color.primary)
                     if let ws = pc.workspace {
-                        Text(L.format("home_photo_hint", L.workspaceName(ws.name))).font(.footnote).foregroundStyle(Brand.quiet)
+                        Text(L.format("home_photo_hint", L.workspaceName(ws.name))).appFont(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             } icon: {
@@ -165,8 +165,8 @@ struct UploadCard: View {
         if let upload = pc.upload {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).font(.footnote.bold()).lineLimit(1) }
-                    Text(upload.text).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).appFont(.footnote, weight: .bold).lineLimit(1) }
+                    Text(upload.text).appFont(.footnote).fixedSize(horizontal: false, vertical: true)
                     switch upload.phase {
                     case .sending(let part): ProgressView(value: part)
                     case .reading: ProgressView().controlSize(.small)
