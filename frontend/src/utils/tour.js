@@ -2,8 +2,10 @@
 // No network, no cookies: only the browser's local storage, wrapped so a blocked storage never breaks a page.
 //
 //   pending  set when the first-start check completes; the tour opens at the next start of the main window until
-//            it is finished or "Don't show again" is chosen. "Skip" closes it for now (it comes back next start).
-//   off      "Don't show again": it never opens by itself again. Help > "Start the tour again" always works.
+//            it is finished, skipped or "Don't show again" is chosen. "Skip" (also Escape and the x) is an answer
+//            too: the tour does not come back when the window is closed and opened again or the app is restarted.
+//   off      "Don't show again": it never opens by itself again, also not after a later first-start check.
+//            Help > "Start the tour again" always works.
 //
 // A step points at an element with data-tour="<target>". When that element is not on the page (another page is
 // open, a narrow window, the browser without the desktop app), the step is shown in the middle without a spotlight.
@@ -40,6 +42,9 @@ export function tourDone({ never = false } = {}, storage) {
   write(PENDING_KEY, false, storage);
   if (never) write(OFF_KEY, true, storage);
 }
+
+/** The tour was closed by the user: 'done' (last step), 'skip' (Skip, Escape, the x) or 'never' ("Don't show again"). */
+export const tourClosed = (how, storage) => tourDone({ never: how === 'never' }, storage);
 
 /** The next step index: forward (+1) or back (-1), kept within the steps. */
 export const tourStep = (index, total, direction) => Math.min(total - 1, Math.max(0, index + direction));
