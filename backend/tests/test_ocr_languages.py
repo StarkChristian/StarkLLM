@@ -213,11 +213,11 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 # described it in English; its amount, 751,000, never reached the index)
 
 ROOT = Path(__file__).resolve().parents[2]
-UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "tr": "tur", "ar": "ara", "fa": "fas",
+UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "hi": "hin", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
-# Russian is pinned by the id git gives its file in that commit and by its size (the file list of the commit), until
+# Russian and Hindi are pinned by the id git gives their file in that commit and by its size (the file list of the commit), until
 # a build has printed its SHA-256
-GIT_PINNED = {"rus": ("b146cb2263acbc6383f8e92ea0ce759537687bb8", 3861738)}
+GIT_PINNED = {"rus": ("b146cb2263acbc6383f8e92ea0ce759537687bb8", 3861738), "hin": ("a8f0aaec09378115b12a2c6287c57695d082aea2", 1122751)}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 
 
@@ -355,6 +355,7 @@ def test_which_languages_a_script_is_read_with(folder):
     assert svc.script_languages("Japanese") == ["jpn", "eng"]
     assert svc.script_languages("Latin") == [] and svc.script_languages(None) == []
     assert svc.script_languages("Cyrillic") == ["rus", "eng"]  # a Cyrillic page is read with the Russian file that comes along
+    assert svc.script_languages("Devanagari") == ["hin", "eng"]  # and a Devanagari page with the Hindi file
     assert svc.script_languages("Greek") == []              # nothing of it installed: the vision model and the hint
     status["languages"] = ["ara", "fas", "eng"]
     assert svc.script_languages("Arabic") == []            # read with these anyway
