@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 REMEMBER_SECONDS = 3600      # then one question finds out again: the user may have closed a big program
 LEAVING_SECONDS = 60         # a chat model Ollama unloads this soon by itself teaches nothing
-PS_TIMEOUT = 2
+PS_TIMEOUT = (0.5, 2)       # connect, read: an Ollama that is not there costs a question half a second
 _seen: dict = {}             # (embedding model, chat model) -> when the one was seen to unload the other
 
 
