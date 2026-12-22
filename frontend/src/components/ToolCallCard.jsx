@@ -17,6 +17,19 @@ const N8N_CONFIRM = {
   activate_workflow: (t) => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
   delete_workflow: (t) => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
 };
+// why n8n asks before it builds or runs a workflow in this chat, and what the workflow does as far as the call and n8n
+// show it (desktop/n8n.js check, desktop/outside-data.js describe)
+function n8nOutsideLines(outside, t) {
+  if (!outside || typeof outside !== 'object') return [];
+  const lines = [t('StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.')];
+  if (outside.name) lines.push(t('New workflow: “{name}”', { name: String(outside.name) }));
+  const types = Array.isArray(outside.types) ? outside.types.map(String) : [];
+  const hosts = Array.isArray(outside.hosts) ? outside.hosts.map(String) : [];
+  if (types.length) lines.push(t('Steps in it: {types}', { types: list(types) }));
+  if (hosts.length) lines.push(t('It can send data to: {hosts}', { hosts: list(hosts) }));
+  return lines;
+}
+
 // which workflow the card asks about, as n8n has it now (desktop/n8n-core.js target; Topol, 12 Dec 2026: only an id)
 function n8nTargetLines(target, t) {
   if (!target || typeof target !== 'object') return [];
@@ -504,6 +517,9 @@ export default function ToolCallCard({
           )}
           {n8n && policy && policy.n8n && n8nTargetLines(policy.n8n.target, t).map((line) => (
             <div key={line} className={styles.argsLabelNote} dir="auto"><strong>{line}</strong></div>
+          ))}
+          {n8n && policy && policy.n8n && n8nOutsideLines(policy.n8n.outside, t).map((line, i) => (
+            <div key={line} className={i === 0 ? styles.argsError : styles.argsLabelNote} dir="auto">{i === 0 && <AlertTriangle size={13} />} {line}</div>
           ))}
           {tier === 'exec' && !n8n && (
             <div className={styles.argsError}>

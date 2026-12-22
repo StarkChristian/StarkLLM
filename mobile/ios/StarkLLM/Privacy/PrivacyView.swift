@@ -22,7 +22,7 @@ struct PrivacyView: View {
                     row(.connected, "connected", "mode_connected_hint_ios", now: now)
                     row(.offline, "mode_offline", "mode_offline_hint_ios", now: now)
                 } header: {
-                    Text("privacy_intro").font(.subheadline).foregroundStyle(Brand.quiet).textCase(nil).padding(.bottom, 6)
+                    Text("privacy_intro").appFont(.subheadline).foregroundStyle(Brand.quiet).textCase(nil).padding(.bottom, 6)
                 }
                 Section {
                     Label("privacy_switch_note_ios", systemImage: "lock.shield")
@@ -59,9 +59,9 @@ struct PrivacyView: View {
     private func row(_ mode: Mode, _ title: LocalizedStringKey, _ hint: LocalizedStringKey, now: Mode?) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline)
-                if mode == now { Text("mode_now").font(.footnote.weight(.semibold)).foregroundStyle(.tint) }
-                Text(hint).font(.footnote).foregroundStyle(Brand.quiet)
+                Text(title).appFont(.headline)
+                if mode == now { Text("mode_now").appFont(.footnote, weight: .semibold).foregroundStyle(.tint) }
+                Text(hint).appFont(.footnote).foregroundStyle(Brand.quiet)
             }
         } icon: {
             // not round marks: they would look as if a tap chose the mode

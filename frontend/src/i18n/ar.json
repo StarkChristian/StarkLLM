@@ -3111,5 +3111,9 @@
   "Smaller text": "نص أصغر",
   "Bigger text": "نص أكبر",
   "Normal size": "الحجم العادي",
-  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "يحتفظ النص الفارسي والعربي والصيني والياباني بحروفه الخاصة."
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "يحتفظ النص الفارسي والعربي والصيني والياباني بحروفه الخاصة.",
+  "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "يسأل StarkLLM لأن هذه المحادثة قرأت نصًا من الخارج (الويب أو البريد أو المستندات أو نتيجة سير عمل). قد يخفي مثل هذا النص أوامر للمساعد.",
+  "New workflow: “{name}”": "سير عمل جديد: «{name}»",
+  "Steps in it: {types}": "الخطوات فيه: {types}",
+  "It can send data to: {hosts}": "يمكنه إرسال بيانات إلى: {hosts}"
 }

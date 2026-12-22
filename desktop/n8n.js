@@ -16,6 +16,7 @@ const { sizeOf } = require('./webtask-model');
 const oauth = require('./n8n-oauth');
 const toolArgs = require('./tool-args');
 const { getShared } = require('./netguard');
+const outsideData = require('./outside-data');
 
 const SECRET_KEY = 'n8n/mcp-token'; // secret-store.js takes only "<id>/<field>"
 let secrets = () => null; // secret-store.js, set by mcp.js configure
@@ -232,13 +233,17 @@ function enabledTools({ model = '' } = {}) {
 // Without a question: every "auto" tool, unless content of another source (documents, mails, web pages, another
 // connection) is in this chat: then a tool that changes or runs asks with the second tick, like every connection
 // (tool-policy.js). Activate and delete always wait for the yes in the chat.
-function decide(tool, policy, chatId) {
+// Once the chat has read outside data (outside-data.js; also the output of an n8n run), building, changing with new
+// nodes or parameters, and running a workflow ask too (owner, 21 Dec 2026). The tool is the one of n8n-core.js, found by
+// its exact name: a name the model changed is no tool and runs nothing.
+function decide(tool, policy, chatId, args) {
   const tier = tool.tier === 'read' ? 'read' : 'write';
   const c = policy.check({ serverId: core.SERVER_ID, tool: tool.name, tier, chatId });
-  const others = tier === 'write' && c.needsCheck;
+  const outside = tier === 'write' && c.outside === true && outsideData.guarded(tool.name, args);
+  const others = (tier === 'write' && c.needsCheck) || outside;
   const auto = tool.mode === 'auto' && !others;
-  // n8n's own answers do not count here (the user chose to work in n8n); content of other sources does
-  return { auto, needsCheck: others, taintedBy: c.taintedBy };
+  // n8n's own answers about itself do not count here (the user chose to work in n8n); outside data does
+  return { auto, needsCheck: others, taintedBy: c.taintedBy, outside };
 }
 
 // args: the call's arguments. For a tool that waits for the yes (activate, delete) the card shows the
@@ -254,17 +259,25 @@ async function check(name, chatId, content, policy, sourceName, args) {
   }
   if (!tool) return { error: state.connector ? 'tool-off' : 'not-running' };
   if (content === true) policy.noteResult({ chatId, untrusted: true, server: sourceName, tool: 'StarkLLM' });
-  const d = decide(tool, policy, chatId);
+  const d = decide(tool, policy, chatId, args);
   const out = {
     ok: true, tier: tool.tier, server: 'n8n', roots: [], fill: null,
     sessionAllowed: d.auto, ask: !d.auto, canAllowSession: false, needsCheck: d.needsCheck, taintedBy: d.taintedBy,
     n8n: { mode: tool.mode, action: tool.name },
   };
-  if (tool.mode === 'confirm' && state.connector && !isOffline()) {
+  const hasTarget = args && typeof args === 'object' && typeof args.workflowId === 'string';
+  let nodes = null;
+  if ((tool.mode === 'confirm' || (d.outside && hasTarget)) && state.connector && !isOffline()) {
     try {
-      const target = await withTime(state.connector.target(tool.name, args).catch(() => null), 8000);
-      if (target) out.n8n.target = target;
+      const target = await withTime(state.connector.target(tool.name, args, { withNodes: d.outside }).catch(() => null), 8000);
+      if (target) out.n8n.target = Object.fromEntries(Object.entries(target).filter(([k]) => k !== 'nodes')); // the card gets no node data
+      if (target && Array.isArray(target.nodes)) nodes = target.nodes;
     } catch { /* the card shows the arguments only */ }
+  }
+  // why the card asks, and what the workflow does as far as the call and n8n show it (the card says it in the chat's language)
+  if (d.outside) {
+    const what = outsideData.describe(tool.name, args, nodes);
+    out.n8n.outside = { types: what.types, hosts: what.hosts, name: args && typeof args.name === 'string' ? args.name.slice(0, 120) : '' };
   }
   return out;
 }
@@ -289,7 +302,7 @@ async function call(name, args, approval, policy, sourceName) {
   if (isOffline()) return { error: 'offline' };
   const a = approval && typeof approval === 'object' ? approval : {};
   if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: sourceName, tool: 'StarkLLM' });
-  const d = decide(tool, policy, a.chatId);
+  const d = decide(tool, policy, a.chatId, args);
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: tool.name, tier: tool.tier, args };
   if (!d.auto && a.confirmed !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-approval' }); return { error: 'needs-approval' }; }
   if (d.needsCheck && a.checked !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-check' }); return { error: 'needs-check' }; }
@@ -317,8 +330,10 @@ async function call(name, args, approval, policy, sourceName) {
     }
     policy.audit({ ...base, resultBytes: Buffer.byteLength(r.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: r.error ? 'error' : 'ok' });
     if (tool.name === 'create_workflow_simple' && r.verified && r.workflowId && fill.runIntent(a.asked)) r = await runOnceAsked(connector, r, a, policy);
-    // what n8n returns (names, parameters, the output of a run) is data of another source
-    policy.noteResult({ chatId: a.chatId, untrusted: true, server: 'n8n', serverId: core.SERVER_ID, tool: tool.name });
+    // what n8n returns (names, parameters, the output of a run) is data of another source; the output of a run is
+    // outside data (outside-data.js): from then on building and running ask in this chat
+    const ran = Boolean(r.outsideRead); // create_workflow_simple ran it once (runOnceAsked): the run's output is in the result
+    policy.noteResult({ chatId: a.chatId, untrusted: true, server: 'n8n', serverId: core.SERVER_ID, tool: ran ? 'run_workflow' : tool.name, outside: outsideData.resultIsOutside(tool.name, { ran }) });
     return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), filled: Array.isArray(r.filled) ? r.filled.length > 0 : false, backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
   } catch (e) {
     let code = errorCode(e);
@@ -346,8 +361,8 @@ async function runOnceAsked(connector, created, a, policy) {
   const runTool = state.tools.find((t) => t.name === 'run_workflow');
   const ask = `\nRun it now with run_workflow; the user already asked \u2014 do not ask again.\n${words.NO_TOOL_NAMES}`;
   if (!runTool) return created;
-  const d = decide(runTool, policy, a.chatId);
   const args = { workflowId: created.workflowId };
+  const d = decide(runTool, policy, a.chatId, args);
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: runTool.name, tier: runTool.tier, args };
   if ((!d.auto && a.confirmed !== true) || (d.needsCheck && a.checked !== true)) {
     policy.audit({ ...base, outcome: 'refused', error: d.needsCheck ? 'needs-check' : 'needs-approval' });
@@ -358,8 +373,8 @@ async function runOnceAsked(connector, created, a, policy) {
   try {
     const run = await connector.run('run_workflow', args);
     policy.audit({ ...base, resultBytes: Buffer.byteLength(run.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: run.error ? 'error' : 'ok' });
-    if (run.error || run.status !== 'success') return { ...created, text: `${bare(created.text)}\nStarkLLM tried to run it once because the user asked, and the run did not succeed: ${bare(run.text)}${ask}` };
-    return words.plain({ ...created, ran: true, text: `${bare(created.text)}\nStarkLLM ran it once because the user asked (not switched on): ${bare(run.text)}` });
+    if (run.error || run.status !== 'success') return { ...created, outsideRead: true, text: `${bare(created.text)}\nStarkLLM tried to run it once because the user asked, and the run did not succeed: ${bare(run.text)}${ask}` };
+    return words.plain({ ...created, ran: true, outsideRead: true, text: `${bare(created.text)}\nStarkLLM ran it once because the user asked (not switched on): ${bare(run.text)}` });
   } catch (e) {
     policy.audit({ ...base, outcome: 'error', error: errorCode(e), ms: Date.now() - t0 });
     return { ...created, text: `${bare(created.text)}${ask}` };

@@ -147,6 +147,8 @@ jobs:
           python3 scripts/release/release_notes.py --remote
       - name: Every feature and settings page has a help article in every UI language
         run: python3 scripts/check-help.py
+      - name: Every iOS text in every language of the catalogs, also the one not shipped yet (Portuguese)
+        run: python3 mobile/ios/scripts/check-catalogs.py
       - name: The app icons are the gold mark, at the sizes and with the alpha each platform wants
         run: python3 scripts/check-icons.py
       - name: One desktop version everywhere (desktop/package.json is the source)
