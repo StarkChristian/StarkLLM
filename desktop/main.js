@@ -1,5 +1,5 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
-const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, Notification, desktopCapturer } = require('electron');
 // a separate test copy (--starkllm-profile=<folder>): all its files there, before anything reads userData (test-profile.js)
 require('./test-profile').applyProfile(app);
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
@@ -12,7 +12,9 @@ const { createLocalSession } = require('./local-session');
 const saveTitle = require('./save-title');
 const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
-const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
+const { DataKeyManager, DataKeyError, deliverKey, lockEngine } = require('./data-key');
+const { createKeychainStart, KeyStoreError, shared: sharedKeychain } = require('./keychain-start');
+const keychain = sharedKeychain({ log: (line) => logLine(line) }); // the key store of the computer: asked when needed, never at the start
 const { createUnlockFlow } = require('./unlock-flow');
 const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
@@ -279,8 +281,8 @@ function initApp() {
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
-  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
-  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key' });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine, keyStore: keychain });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key', keyStore: keychain });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -526,23 +528,13 @@ async function phoneSessionFor(token) {
   }
 }
 
-// Windows encryption for the phones' sessions; asked when used (before Electron is ready it says "not available")
-function phoneSealAvailable() {
-  try {
-    return Boolean(safeStorage && safeStorage.isEncryptionAvailable && safeStorage.isEncryptionAvailable())
-      && !(typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text');
-  } catch {
-    return false;
-  }
-}
-
 // Protection at rest (docs/encryption-design.md): the data key lives wrapped in the Windows key store, in the user's
 // profile next to the data folder. The engine gets it in memory after it started; it never writes it down.
 let dataKeys = null;
 let engineUnlocked = false;      // the key has been handed to the engine in this run of the app
 function keyManager() {
   if (!dataKeys) {
-    dataKeys = new DataKeyManager({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) });
+    dataKeys = new DataKeyManager({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: keychain.keyStore() });
   }
   return dataKeys;
 }
@@ -551,6 +543,7 @@ function keyManager() {
 async function unlockEngine(passphrase) {
   const keys = keyManager();
   if (!keys.status().hasKey) return { ok: true, skipped: true };
+  if (!keys.status().passphrase && keychain.problem()) return keychain.problem(); // a Mac whose Keychain is closed: the key is still there
   try {
     const key = keys.load(passphrase);
     const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
@@ -581,19 +574,20 @@ function registerProtectionHandlers() {
     try {
       return await fn(...args);
     } catch (e) {
-      return { error: e instanceof DataKeyError ? e.code : 'failed', message: e.message };
+      return { error: e instanceof DataKeyError || e instanceof KeyStoreError ? e.code : 'failed', message: e.message };
     }
   };
-  ipcMain.handle('protection:status', guard(() => keyManager().status()));
+  const stored = (fn) => guard(async (...args) => { await keychain.need(); return fn(...args); }); // needs the key store: a Mac may ask for its Keychain now
+  ipcMain.handle('protection:status', guard(() => keyStart.withNote(() => keyManager().status())));
   // keepOld: the user said that the recovery key of the earlier key is lost (its envelope is kept anyway)
-  ipcMain.handle('protection:create-key', guard(async (opts) => {
+  ipcMain.handle('protection:create-key', stored(async (opts) => {
     const { recoveryKey } = keyManager().create({ keepOld: Boolean(opts && opts.keepOld) });
     const unlocked = await unlockEngine();
     // the key is on this PC now, so its recovery key is shown also when the engine did not take it yet
     return unlocked.error ? { ...unlocked, recoveryKey } : { recoveryKey };
   }));
-  ipcMain.handle('protection:unlock', guard((passphrase) => unlockEngine(passphrase)));
-  ipcMain.handle('protection:recover', guard(async (recoveryKey) => recoverWith({
+  ipcMain.handle('protection:unlock', guard(async (passphrase) => { if (!keyManager().status().passphrase) await keychain.need(); keyStart.unlockedByHand(); return unlockEngine(passphrase); }));
+  ipcMain.handle('protection:recover', stored(async (recoveryKey) => recoverWith({
     keys: keyManager(), text: recoveryKey, unlockEngine,
     deliver: async (key) => {
       const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
@@ -610,16 +604,16 @@ function registerProtectionHandlers() {
     },
   })));
   // After a restore of a protected backup: the backup's key becomes this PC's key (the engine already has it).
-  ipcMain.handle('protection:store-key', guard((keyBase64) => {
+  ipcMain.handle('protection:store-key', stored((keyBase64) => {
     const key = Buffer.from(String(keyBase64 || ''), 'base64');
     return keyManager().install(key);
   }));
-  ipcMain.handle('protection:set-passphrase', guard(async (passphrase) => {
+  ipcMain.handle('protection:set-passphrase', stored(async (passphrase) => {
     const keys = keyManager();
     keys.enablePassphrase(passphrase, keys.load());
     return { ok: true };
   }));
-  ipcMain.handle('protection:remove-passphrase', guard((passphrase) => {
+  ipcMain.handle('protection:remove-passphrase', stored((passphrase) => {
     keyManager().disablePassphrase(passphrase);
     return { ok: true };
   }));
@@ -651,12 +645,12 @@ function registerUnlockHandlers() {
 let mailStore = null;
 let mailDelivered = false;
 function mailSecrets() {
-  if (!mailStore) mailStore = new MailSecrets({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) });
+  if (!mailStore) mailStore = new MailSecrets({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: keychain.keyStore() });
   return mailStore;
 }
 
 const serviceKey = (file, more) => once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine, ...more,
-  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage), file }) }));
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: keychain.keyStore(), file }) }));
 const cloudKey = serviceKey('cloud-keys.json');
 const searchKey = serviceKey('search-keys.json', { api: '/api/v1/search-key/internal', subject: 'the search service' }); // docs/search-key.md
 
@@ -683,9 +677,9 @@ function registerMailHandlers() {
       return { error: e.code || 'failed', message: e.message };
     }
   };
-  ipcMain.handle('mail:available', allowed(() => ({ available: mailSecrets().available() })));
+  ipcMain.handle('mail:available', allowed(() => keyStart.withNote(() => ({ available: mailSecrets().available() }))));
   ipcMain.handle('mail:set-password', allowed(async (id, password) => {
-    mailSecrets().set(id, password);
+    await keychain.need(); mailSecrets().set(id, password); // a Mac may ask for its Keychain now; without it nothing is saved
     // typed in just now: good for the server the account has now (a saved one is never sent to another server)
     const r = await deliverMailPasswords([Number(id)], { fresh: [Number(id)] });
     return r.ok ? { ok: true } : { error: 'engine-refused' };
@@ -750,7 +744,7 @@ function registerBackupHandlers() {
       return { error: e.code || 'failed', message: e.message };
     }
   };
-  ipcMain.handle('backup:status', guard(() => backupScheduler().status()));
+  ipcMain.handle('backup:status', guard(() => keyStart.withNote(() => backupScheduler().status())));
   ipcMain.handle('backup:choose-folder', guard(async () => {
     const r = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return { canceled: true };
@@ -764,6 +758,7 @@ function registerBackupHandlers() {
     const now = backupScheduler().status();
     if (folder !== undefined && folder !== now.folder && !chosen.has(folder)) return notDone();
     if (passphrase && now.hasPassphrase && (!questions || !(await questions.newBackupPassphrase({ folder: folder || now.folder })))) return notDone();
+    if (passphrase) await keychain.need();        // the passphrase goes to the key store, nowhere else
     return backupScheduler().configure({ folder, keep, intervalDays, passphrase });
   }));
   ipcMain.handle('backup:run-now', guard(() => backupScheduler().runNow()));
@@ -801,11 +796,11 @@ function phone() {
       // turns it on in Settings > Phone (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
-      seal: (text) => {
-        if (!phoneSealAvailable()) throw new Error('Windows encryption is not available');
-        return safeStorage.encryptString(text).toString('base64');
+      seal: (text) => { // the encryption of the computer for the phones' sessions; asked when used
+        if (!keychain.available()) throw new Error('the encryption of this computer is not available');
+        return keychain.sealText(text).toString('base64');
       },
-      unseal: (data) => safeStorage.decryptString(Buffer.from(data, 'base64')),
+      unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,
       version: app.getVersion(),
       onChange: () => {
@@ -838,6 +833,7 @@ function phone() {
 function registerPhoneLinkHandlers() {
   const allowed = (fn) => async (event, ...args) => {
     if (!fromAppPage(event)) return { error: 'not-allowed' };
+    keychain.ask().catch(() => {});               // a phone's session is sealed by the key store; nothing waits for it
     try {
       return await fn(...args);
     } catch (e) {
@@ -910,20 +906,25 @@ async function showApp() {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
       return;                                     // the passphrase page calls showApp() again once the key is handed over
     }
-    await unlockEngine();
+    // a Mac may be asking for its Keychain: the start waits a short while, then the app opens and takes the key later
+    if (!keyManager().status().hasKey || (await keyStart.keyAtStart())) await unlockEngine();
   }
   await local.obtain();
-  deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
-  for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;
   await mainWindow.webContents.executeJavaScript("document.body.classList.add('leaving')").catch(() => {});
   await wait(SPLASH_FADE_MS);
   if (!(await loadApp())) return;
-  startBackupSchedule();
-  phone().start().catch((e) => logLine(`phone link: ${e.message}`));
+  // the backup passphrase and the phones' sessions are sealed by the key store: after its answer (keychain-start.js)
+  keyStart.open(() => { startBackupSchedule(); phone().start().catch((e) => logLine(`phone link: ${e.message}`)); });
 }
+
+// The key store of the computer while the app starts (keychain-start.js): a Mac that asks for its Keychain holds nothing up
+const keyStart = createKeychainStart({ keychain, t, log: logLine, dataDir: () => app.getPath('userData'), status: (text) => setSplashStatus(text), unlock: () => unlockEngine(),
+  deliver: async () => { deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`)); for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`)); },
+  reload: () => { if (mainWindow && !mainWindow.isDestroyed() && sameOrigin(mainWindow.webContents.getURL(), APP_URL)) mainWindow.webContents.reload(); },
+});
 
 // "Install Ollama for me" on the what-is-missing page: download, check the signature, install, start again.
 async function installOllamaThenStart() {
