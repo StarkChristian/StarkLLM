@@ -4,7 +4,7 @@ import styles from './UncensoredPage.module.css';
 import UncensoredLock, { MiniLock } from './UncensoredLock';
 import { HealthLine } from './UncensoredSection';
 import { t } from '../i18n';
-import { day, list } from '../utils/locale';
+import { day, list, sizeOf } from '../utils/locale';
 import { noneOffered, offeredHere, testFacts, testDate } from '../utils/uncensored';
 
 // The page "Uncensored" inside the Model Hub window: a place of its own (charcoal, one copper accent, an open padlock
@@ -46,7 +46,7 @@ function Plate({ model, canManage, offline, busy, onInstall, onUse }) {
       </div>
       <div className={styles.model}><bdi dir="ltr">{model.name}</bdi></div>
       <div className={styles.meta}>
-        <span className={styles.badge}><HardDrive size={11} aria-hidden="true" /> {model.is_installed ? <bdi dir="ltr">{model.size}</bdi> : t('Download: {size}', { size: `\u2066${model.size}\u2069` })}</span>
+        <span className={styles.badge}><HardDrive size={11} aria-hidden="true" /> {model.is_installed ? <bdi dir="ltr">{sizeOf(model.size)}</bdi> : t('Download: {size}', { size: sizeOf(model.size) })}</span>
         <span className={styles.badge}>{t('Licence: {licence}', { licence: `\u2066${model.licence}\u2069` })}</span>
       </div>
       <p className={styles.maker}>{original ? t('Made by {maker}, based on a model of {original}', { maker: `\u2066${model.maker}\u2069`, original: `\u2066${original}\u2069` }) : model.maker}</p>

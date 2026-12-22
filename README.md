@@ -27,7 +27,7 @@ permissions lists every connection, and the "Fully offline" switch refuses all o
 - 🔒 **Protection at rest (optional)** for documents, chats and the search index, and an **encrypted backup** you can keep anywhere.
 - 🛡️ **Safe local tools (MCP host)** that run only after your click; text inside documents is treated as data, never as instructions.
 - 🎨 **23 themes**, among them some with drawn patterns, and **Lucy**, a helper robot you can switch off.
-- 🌐 **Languages:** the app speaks ten languages: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian and Italian; Arabic and Persian are laid out from right to left (a new language is one translation file, see [docs/adding-a-language.md](docs/adding-a-language.md)). Answers follow the language of your question.
+- 🌐 **Languages:** the app speaks eleven languages: English, Chinese, Spanish, Arabic, French, Portuguese, German, Japanese, Turkish, Persian and Italian; Arabic and Persian are laid out from right to left (a new language is one translation file, see [docs/adding-a-language.md](docs/adding-a-language.md)). Answers follow the language of your question.
 - ⚡ Runs on NVIDIA graphics cards and on integrated AMD Radeon / Intel Arc graphics; no Docker needed.
 
 What changed in each version: [RELEASE_NOTES.md](RELEASE_NOTES.md).
