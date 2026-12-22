@@ -167,7 +167,7 @@
   "StarkLLM is working here": "O StarkLLM está trabalhando aqui",
   "You have taken over": "Você assumiu o controle",
   "StarkLLM is fully offline: web pages are not opened.": "O StarkLLM está totalmente offline: as páginas da web não são abertas.",
-  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "Lucy by StarkLLM não abre páginas deste PC nem da sua rede doméstica (por exemplo, seu roteador).",
+  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "O Lucy by StarkLLM não abre páginas deste PC nem da sua rede doméstica (por exemplo, seu roteador).",
   "This page could not be opened.": "Não foi possível abrir esta página.",
   "Not opened": "Não aberta",
   "Downloading AI model {model}: {percent} % ({done} of {total})": "Baixando o modelo de IA {model}: {percent} % ({done} de {total})",
@@ -424,5 +424,6 @@
   "StarkLLM backup failed": "Falha no backup do StarkLLM",
   "Downloading AI model {model} (about {size})...": "Baixando o modelo de IA {model} (cerca de {size})...",
   "The download is about {size}.": "O download tem cerca de {size}.",
+  "With the AI models for this PC, the first start downloads about {size} in all.": "Com os modelos de IA para este PC, a primeira inicialização baixa cerca de {size} no total.",
   "StarkLLM tells you here": "O StarkLLM avisa você aqui"
 }

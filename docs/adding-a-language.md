@@ -99,6 +99,12 @@ All words are in `backend/app/services/locale_rules.py`, one fragment (a regular
 * `CURRENCY_WORDS`: what is written next to an amount and the ISO code it means.
 * `LANGUAGE_NAMES`: the English name of the language, used in prompts ("Write your answer in French").
 
+**Portuguese** has its fragments in `backend/app/services/locale_data/pt.json` too (`locale_rules.py` is at its size
+limit, so a new language goes into a data file). A data file in Latin script writes its own word limits (`\\b`) into its
+fragments, leaves out `script`, `org_name` and `address_line`, and leaves out words another language already has; its
+test is `backend/tests/test_letters_pt.py` with the letters in `backend/tests/fixtures/letters_pt/`. The words of the
+interface are decided once per language in `docs/glossary/<code>.md`.
+
 **Languages in another script** (Arabic, Persian, Chinese, Japanese) keep the same rules as data in
 `backend/app/services/locale_data/<code>.json`, because Arabic script may only stand in data and translation files
 (`scripts/check-languages.py` allows `locale_data/ar.json`, `locale_data/fa.json` and the kit fixtures in
@@ -159,7 +165,7 @@ day to give notice (1 March 2027) with `notice: {base, count, unit}`, labelled "
 with page and line. The words are `NOTICE_WORDS`, `PERIOD_BEFORE`, `PERIOD_UNITS` and `NUMBER_WORDS` in `locale_rules.py`. The
 start of a contract (`CONTRACT_START`) is not a deadline.
 
-Known limits: the currency symbol `$` means US dollars; a
+Known limits: the currency symbol `$` means US dollars (`R$` is the Brazilian real); a
 two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no rule yet.
 
 ## 3. Photos and scans (OCR languages)

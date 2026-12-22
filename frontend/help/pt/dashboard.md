@@ -18,7 +18,7 @@ O **Painel** é a primeira página que você vê. Ele mostra o que precisa da su
 
 **Todos os prazos** abre a lista de prazos na **Caixa de entrada**. Veja [Caixa de entrada e prazos](help:inbox-deadlines#deadlines).
 
-**Próximas datas** lista os prazos, pagamentos e compromissos que o StarkLLM encontrou nos seus documentos, com o valor, o nome do arquivo e a página. Clique em uma data para abrir o documento com a linha destacada. Uma data mostrada com "?" não está clara na carta, então confira-a você mesmo. **Adicionar ao calendário** salva todas as datas como um arquivo de calendário que você pode abrir no Outlook, no Google Agenda ou no celular. O arquivo é criado neste PC.
+**Próximas datas** lista os prazos, pagamentos e compromissos que o StarkLLM encontrou nos seus documentos, com o valor, o nome do arquivo e a página. Clique em uma data para abrir o documento com a linha destacada. Uma data mostrada com “?” não está clara na carta, então confira-a você mesmo. **Adicionar ao calendário** salva todas as datas como um arquivo de calendário que você pode abrir no Outlook, no Google Agenda ou no celular. O arquivo é criado neste PC.
 
 > **Observação:** As datas são copiadas palavra por palavra dos seus documentos. Confira a carta antes de agir com base em uma data.
 
@@ -33,7 +33,7 @@ Abaixo disso há três pequenos cartões sobre este PC:
 
 - **Hora do sistema**: o relógio.
 - **Status do sistema**: se o mecanismo do StarkLLM e seus modelos estão prontos.
-- **Indicadores de mercado ao vivo**: preços de ouro, petróleo, moedas e criptomoedas. Isso fica desativado por padrão. Quando você clica em **Ativar preços ao vivo**, o StarkLLM contata o CoinGecko e o Yahoo Finance para buscar os preços. Clique em **Desativar preços ao vivo** para parar.
+- **Indicadores de mercado ao vivo**: preços de ouro, petróleo, moedas e criptomoedas. Isso fica desativado por padrão. Quando você clica em **Ativar cotações em tempo real**, o StarkLLM contata o CoinGecko e o Yahoo Finance para buscar os preços. Clique em **Desativar cotações em tempo real** para parar.
 
 **Chats recentes** lista seus cinco últimos chats. Clique em um para continuá-lo ou clique em **Ver tudo** para abrir a página de chats.
 

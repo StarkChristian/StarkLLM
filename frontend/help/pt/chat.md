@@ -1,7 +1,7 @@
 ---
 title: Chat
-summary: Faça perguntas sobre suas cartas e documentos, use as opções da caixa de mensagem e faça perguntas paralelas.
-keywords: chat, perguntar, pergunta, resposta, mensagem, enviar, voz, microfone, imagem, fontes, exportar, resumir, comparar modelos, pesquisa na web, pergunta paralela, lembrar
+summary: Faça perguntas sobre suas cartas e documentos, use as opções da caixa de mensagem e faça perguntas à parte.
+keywords: chat, perguntar, pergunta, resposta, mensagem, enviar, voz, microfone, imagem, fontes, exportar, resumir, comparar modelos, pesquisa na web, pergunta à parte, lembrar
 ---
 
 Pergunte ao StarkLLM sobre seus documentos com suas próprias palavras. Cada chat pertence a um espaço de trabalho e usa os documentos dele.
@@ -23,7 +23,7 @@ Há um contrato entre seus documentos? Então você pode perguntar “Até quand
 
 Se uma resposta escrever um dia no calendário persa e no gregoriano e os dois não coincidirem, o StarkLLM omite a data gregoriana quando a persa aparece nas suas mensagens ou documentos. Ele nunca altera a data persa.
 
-Acima da conversa ficam **Perguntas paralelas**, **Resumir este chat** e **Exportar chat**. Aponte para um desses botões, ou chegue até ele com `Tab`, para ler o que ele faz. Para renomear, fixar, mover ou excluir um chat, aponte para ele na barra lateral.
+Acima da conversa ficam **Perguntas à parte**, **Resumir este chat** e **Exportar chat**. Aponte para um desses botões, ou chegue até ele com `Tab`, para ler o que ele faz. Para renomear, fixar, mover ou excluir um chat, aponte para ele na barra lateral.
 
 Abaixo da caixa de mensagem, uma linha sempre lembra que as respostas vêm de uma IA e podem conter erros.
 
@@ -53,7 +53,7 @@ O botão **+** na caixa de mensagem oferece **Adicionar um arquivo**, **Adiciona
 Dois pequenos interruptores na caixa de mensagem escolhem de onde vem a resposta:
 
 - **Base de conhecimento**: pesquisa também nas pastas da sua base de conhecimento. Quando está ativado, uma pequena engrenagem ao lado mostra quais pastas são pesquisadas e permite escolhê-las. Veja [Espaços de trabalho](help:workspaces#folders).
-- **Pesquisa na web**: sua pergunta é enviada ao DuckDuckGo (ou, se ele não responder, ao Startpage, ao Mojeek ou à Wikipédia). A pesquisa na web e as tarefas na web ficam desativadas enquanto o interruptor de privacidade estiver em **Offline** ou **Confidencial**. Veja [Interruptor de privacidade](help:privacy#levels). Usuários experientes podem usar [sua própria chave de um serviço de pesquisa](help:models#web-search-key).
+- **Pesquisa na web**: sua pergunta é enviada ao DuckDuckGo (ou, se ele não responder, ao Startpage, ao Mojeek ou à Wikipédia). A pesquisa na web e as tarefas na web ficam desativadas enquanto o modo de privacidade estiver em **Offline** ou **Confidencial**. Veja [Modo de privacidade](help:privacy#levels). Usuários experientes podem usar [sua própria chave de um serviço de pesquisa](help:models#web-search-key).
 
 Em **Modos**, o menu **+** também oferece formas de trabalhar. Um modo ativado aparece como uma etiqueta colorida na caixa de mensagem; o **x** dela o desativa:
 
@@ -64,7 +64,7 @@ Se um provedor de nuvem estiver escolhido nas Configurações, um aviso informa 
 
 ## Abrir ou ler uma página da web {#open-page}
 
-Escreva, por exemplo, "Abra starkllm.com" ou "O que diz starkllm.com?", também por voz ("stark l l m ponto com").
+Escreva, por exemplo, “Abra starkllm.com” ou “O que diz starkllm.com?”, também por voz (“stark l l m ponto com”).
 
 1. O chat mostra o endereço e o botão **Abrir starkllm.com**. Para uma pergunta sobre a página, há também **Ler starkllm.com e responder**.
 2. Nada é aberto, lido ou enviado antes do seu clique. No Windows, a página abre na janela de navegador do próprio StarkLLM; no Mac, no seu navegador habitual.
@@ -74,14 +74,14 @@ Se uma pesquisa na web não trouxer nada, **Pesquisar no navegador** abre a pesq
 
 O StarkLLM não oferece um endereço que esteja em uma carta que pareça golpe. Nos modos **Offline** e **Confidencial**, nenhuma página é aberta.
 
-## Perguntas paralelas {#side-question}
+## Perguntas à parte {#side-question}
 
-Uma pergunta paralela permite perguntar sobre um trecho sem alterar o chat.
+Uma pergunta à parte permite perguntar sobre um trecho sem alterar o chat.
 
 1. Selecione um texto em uma resposta ou em um documento aberto.
-2. Clique em **Perguntar sobre isto**, que aparece abaixo da seleção. Também é possível clicar no botão **Perguntas paralelas** acima do chat.
+2. Clique em **Perguntar sobre isto**, que aparece abaixo da seleção. Também é possível clicar no botão **Perguntas à parte** acima do chat.
 3. Digite uma pergunta curta e pressione `Enter`.
 
-Ela é respondida neste PC a partir do texto selecionado e do chat na tela; seus documentos não são pesquisados de novo. As perguntas paralelas ficam guardadas com o chat, e o StarkLLM fica sabendo delas na sua próxima mensagem. Pressione `Esc` para fechar o painel.
+Ela é respondida neste PC a partir do texto selecionado e do chat na tela; seus documentos não são pesquisados de novo. As perguntas à parte ficam guardadas com o chat, e o StarkLLM fica sabendo delas na sua próxima mensagem. Pressione `Esc` para fechar o painel.
 
 > **Observação:** As respostas são geradas por IA e podem conter erros. Confira detalhes importantes no documento original.

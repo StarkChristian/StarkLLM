@@ -58,7 +58,7 @@ _INVISIBLE = re.compile("[­᠎​-‏  ‪-‮⁠-⁤⁦-⁩﻿"
 # The app sends the result of a tool as the user's next message, starting with this line in the UI language
 # (ToolCallCard.jsx, "Result of the tool {tool}:"). It is tool output, not something the user said.
 _TOOL_RESULT = re.compile(
-    r"^\s*(?:Result of the tool|Ergebnis des Werkzeugs|Resultado de la herramienta|R[ée]sultat de l[’']outil|"
+    r"^\s*(?:Result of the tool|Ergebnis des Werkzeugs|Resultado de la herramienta|Resultado da ferramenta|R[ée]sultat de l[’']outil|"
     r"Risultato dello strumento|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:"
     # Arabic, Persian, Japanese, Chinese
     r"|^\s*(?:\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u0623\u062f\u0627\u0629|\u0646\u062a\u06cc\u062c\u0647[\u0654\u200c]?\u06cc? ?\u0627\u0628\u0632\u0627\u0631) [^\n]{1,120}:"

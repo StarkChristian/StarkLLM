@@ -15,7 +15,7 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
   translation, or an earlier message asked for answers in
   one and the user has not gone back since ("OK, back to English please", long chat L03). A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
 
-Rules only; the ten languages of the app and Russian (a Ukrainian or Bulgarian answer is not taken for Russian:
+Rules only; the twelve languages of the app (a Ukrainian or Bulgarian answer is not taken for Russian:
 language_detect.cyrillic_language). Text from documents never decides anything but "does not count".
 """
 import logging
@@ -30,7 +30,7 @@ from app.services.refused_calls import TOOL_CALL
 
 logger = logging.getLogger(__name__)
 
-LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish")
+LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish", "Portuguese")
 LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese", "Russian")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong

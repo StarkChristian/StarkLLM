@@ -4,11 +4,11 @@ summary: Mantenha documentos e chats separados em espaços de trabalho, organize
 keywords: espaço de trabalho, projeto, criar, novo espaço de trabalho, trocar, pasta, pasta de chats, mover chat, pastas da base de conhecimento, compartilhado, casa, família, convidar, membro, proprietário
 ---
 
-Um espaço de trabalho é uma área separada para um assunto, por exemplo "Casa", "Trabalho" ou "Saúde". Ele tem seus próprios documentos, chats e memória. As respostas em um espaço de trabalho usam só os documentos desse espaço de trabalho (e as pastas da base de conhecimento que você escolher para ele).
+Um espaço de trabalho é uma área separada para um assunto, por exemplo “Casa”, “Trabalho” ou “Saúde”. Ele tem seus próprios documentos, chats e memória. As respostas em um espaço de trabalho usam só os documentos desse espaço de trabalho (e as pastas da base de conhecimento que você escolher para ele).
 
 ## Criar e trocar de espaço de trabalho {#create}
 
-O StarkLLM começa com um espaço de trabalho chamado "Meus documentos". Para criar outro:
+O StarkLLM começa com um espaço de trabalho chamado “Meus documentos”. Para criar outro:
 
 1. Clique em **Chat** na barra lateral.
 2. Ao lado de **Espaço de trabalho**, clique no botão **+** (**Novo espaço de trabalho**).
@@ -46,7 +46,7 @@ Veja [Base de conhecimento](help:knowledge-base#kb) para adicionar pastas.
 Um espaço de trabalho compartilhado reúne as cartas de uma casa. Outras contas neste PC veem as cartas, a caixa de entrada, os prazos e os casos dele depois de aceitarem o seu convite. Seus chats continuam privados, assim como seus outros espaços de trabalho, memórias, lembretes e sua base de conhecimento.
 
 1. No chat, clique no ícone de pessoas (**Espaços de trabalho compartilhados**) ao lado de **Espaço de trabalho**, na barra lateral.
-2. Digite um nome, por exemplo "Nossa casa", e clique em **Criar espaço de trabalho compartilhado**.
+2. Digite um nome, por exemplo “Nossa casa”, e clique em **Criar espaço de trabalho compartilhado**.
 3. Abaixo do espaço de trabalho, digite o **Nome da conta** de outra conta neste PC e clique em **Convidar**.
 
 A pessoa convidada vê um número no ícone de pessoas. Ela abre **Espaços de trabalho compartilhados** e clica em **Aceitar** ou **Recusar**.

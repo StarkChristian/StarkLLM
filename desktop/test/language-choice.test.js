@@ -71,11 +71,29 @@ test('preload: setLanguage tells whether it is a choice', () => {
   assert.deepEqual(sent.filter((a) => a[0] === 'desktop:set-language'), [['desktop:set-language', 'de', false], ['desktop:set-language', 'en', true]]);
 });
 
-test('main.js: only a choice is saved to language.json', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  const start = src.indexOf("ipcMain.on('desktop:set-language'");
-  const handler = src.slice(start, src.indexOf('\n  });', start));
-  assert.match(handler, /chosen === true && [^\n]*i18n\.save\(/);
-  assert.doesNotMatch(handler.replace(/chosen === true && [^\n]*i18n\.save\(/, ''), /i18n\.save\(/);
-  assert.match(src, /ipcMain\.on\('desktop:saved-language'/);
+test('language-ipc.js: only a choice is saved to language.json, and only the app page may tell', () => {
+  const dir = tmp();
+  const on = {};
+  const seen = [];
+  let own = true;
+  i18n.setLanguage('en');
+  require('../language-ipc').register({ ipcMain: { on: (name, fn) => { on[name] = fn; } }, i18n, userData: () => dir,
+    fromAppPage: () => own, ownPage: () => own, changed: (what) => seen.push(what) });
+  on['desktop:set-language']({}, 'pt', false);          // found from Windows: the dialogs change, nothing is kept
+  assert.equal(i18n.language(), 'pt');
+  assert.equal(i18n.savedChoice(dir), null);
+  on['desktop:set-language']({}, 'pt', true);           // chosen: kept, and no second change of the dialogs
+  assert.equal(i18n.savedChoice(dir), 'pt');
+  assert.deepEqual(seen, ['language']);
+  const asked = {};
+  on['desktop:saved-language'](asked);
+  assert.equal(asked.returnValue, 'pt');
+  own = false;                                           // another page: nothing changes, nothing is told
+  on['desktop:set-language']({}, 'de', true);
+  on['desktop:saved-language'](asked);
+  assert.equal(i18n.language(), 'pt');
+  assert.equal(i18n.savedChoice(dir), 'pt');
+  assert.equal(asked.returnValue, null);
+  i18n.setLanguage('en');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8'), /require\('\.\/language-ipc'\)\.register\(/);
 });

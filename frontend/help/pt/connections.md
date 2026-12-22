@@ -1,16 +1,16 @@
 ---
 title: Conexões, ferramentas locais e outros aplicativos
 summary: Conecte o StarkLLM a aplicativos deste PC, adicione seus próprios servidores de ferramentas (MCP) e deixe outros programas usarem o StarkLLM com uma chave.
-keywords: conexões, aplicativos, apps, MCP, servidor de ferramentas, ferramentas, ferramentas locais, mcpb, pacote, instalar, Obsidian, Zotero, Blender, outros aplicativos, API, VS Code, Cursor, chave, integração, n8n
+keywords: conexões, aplicativos, aplicativos, MCP, servidor de ferramentas, ferramentas, ferramentas locais, mcpb, pacote, instalar, Obsidian, Zotero, Blender, outros aplicativos, API, VS Code, Cursor, chave, integração, n8n
 ---
 
-O StarkLLM pode trabalhar junto com outros programas neste PC. Há três páginas para isso em **Configurações** > **Apps e ferramentas**: **Conexões**, **Ferramentas locais** e **Outros apps**. As conexões e os servidores de ferramentas precisam do aplicativo para desktop e ficam parados enquanto o interruptor de privacidade estiver em Offline ou Confidencial.
+O StarkLLM pode trabalhar junto com outros programas neste PC. Há três páginas para isso em **Configurações** > **Aplicativos e ferramentas**: **Conexões**, **Ferramentas locais** e **Outros aplicativos**. As conexões e os servidores de ferramentas precisam do aplicativo para desktop e ficam parados enquanto o modo de privacidade estiver em Offline ou Confidencial.
 
 ## Conectar um aplicativo {#connections}
 
 **Conexões** lista conexões prontas para aplicativos populares. O StarkLLM instala sozinho o que for necessário.
 
-1. Abra **Configurações** > **Apps e ferramentas** > **Conexões**.
+1. Abra **Configurações** > **Aplicativos e ferramentas** > **Conexões**.
 2. Encontre o aplicativo e clique em **Instalar**. Leia **Antes de começar**: alguns aplicativos precisam primeiro de uma etapa do lado deles.
 3. Preencha o formulário, por exemplo escolha uma pasta com **Escolher pasta…**, e depois clique em **Instalar e conectar**.
 4. Após a instalação, todas as ferramentas da conexão ficam desativadas. Ative só as ferramentas que quiser.
@@ -23,7 +23,7 @@ Também é possível instalar uma conexão empacotada (um arquivo .mcpb) com **E
 
 ## Ferramentas locais {#local-tools}
 
-**Configurações** > **Apps e ferramentas** > **Ferramentas locais** é para servidores de ferramentas (MCP) que você mesmo adiciona.
+**Configurações** > **Aplicativos e ferramentas** > **Ferramentas locais** é para servidores de ferramentas (MCP) que você mesmo adiciona.
 
 - **A IA pode pedir ferramentas** permite que a IA solicite as ferramentas somente leitura do próprio StarkLLM, como listar os arquivos de um espaço de trabalho ou pesquisar na base de conhecimento. Cada chamada precisa da sua confirmação.
 - Em **Servidores de ferramentas (MCP) neste PC**, clique em **Adicionar um servidor de ferramentas**. Dê a ele um **Nome** e escolha **Um programa que o StarkLLM inicia** ou **Um servidor que já está em execução neste PC (endereço)**. Clique em **Adicionar e iniciar**.
@@ -32,19 +32,19 @@ Um servidor de ferramentas é um programa independente: ele é executado com as 
 
 ## Permitir que outros aplicativos usem o StarkLLM {#other-apps}
 
-**Configurações** > **Apps e ferramentas** > **Outros apps** permite que programas deste PC, como VS Code, Cursor, assistentes de IA compatíveis com MCP ou seus próprios scripts, pesquisem seus documentos e façam perguntas sobre eles. Eles não podem alterar nem excluir nada.
+**Configurações** > **Aplicativos e ferramentas** > **Outros aplicativos** permite que programas deste PC, como VS Code, Cursor, assistentes de IA compatíveis com MCP ou seus próprios scripts, pesquisem seus documentos e façam perguntas sobre eles. Eles não podem alterar nem excluir nada.
 
-1. Ative **Permitir outros apps**. Só o administrador pode alterar isso.
-2. Em **Chaves**, digite um nome como "VS Code" e clique em **Criar chave**. Copie a chave agora: o StarkLLM não consegue mostrá-la de novo.
+1. Ative **Permitir outros aplicativos**. Só o administrador pode alterar isso.
+2. Em **Chaves**, digite um nome como “VS Code” e clique em **Criar chave**. Copie a chave agora: o StarkLLM não consegue mostrá-la de novo.
 3. Em **Configurar um programa**, copie a configuração pronta para o seu programa.
 
 > **Observação:** O que um programa lê sai do StarkLLM. Um assistente na nuvem envia os trechos que lê para a empresa dele. Conecte só programas em que você confia.
 
-Para cortar o acesso de um programa, exclua a chave dele (**Excluir chave**) ou desative **Permitir outros apps**.
+Para cortar o acesso de um programa, exclua a chave dele (**Excluir chave**) ou desative **Permitir outros aplicativos**.
 
 ## Seu próprio n8n {#n8n}
 
-**Configurações** > **Apps e ferramentas** > **Ferramentas locais** > **Seu próprio n8n** conecta o StarkLLM ao seu próprio n8n por meio do acesso MCP do n8n. O assistente então trabalha no n8n por você, sem cliques na página do n8n.
+**Configurações** > **Aplicativos e ferramentas** > **Ferramentas locais** > **Seu próprio n8n** conecta o StarkLLM ao seu próprio n8n por meio do acesso MCP do n8n. O assistente então trabalha no n8n por você, sem cliques na página do n8n.
 
 1. No n8n, abra **Settings › AI › Instance level MCP** e clique em **Enable**. Em **Connect a client**, escolha o token de acesso (API key), não OAuth, e copie-o. O n8n o mostra uma única vez.
 2. Em cada workflow que o assistente pode ver, ative **Available in MCP** nas configurações do workflow. Os novos workflows que o assistente cria já vêm com isso ativado. Se o assistente não encontrar workflows, nenhum está disponível no MCP ainda; nada está com defeito.

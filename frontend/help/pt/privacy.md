@@ -1,10 +1,10 @@
 ---
-title: Interruptor de privacidade e rede
+title: Modo de privacidade e rede
 summary: Escolha Conectado, Offline ou Confidencial, veja o que cada modo bloqueia e confira cada conexão que o StarkLLM faz.
 keywords: privacidade, offline, totalmente offline, confidencial, conectado, internet, rede, conexões, telemetria, cookies, regras de sites, ferramentas locais, registro de rede, exportar
 ---
 
-O StarkLLM não faz nenhuma conexão com a internet a menos que você ative um recurso que precise dela. O interruptor de privacidade na barra superior permite cortar todas as conexões de uma vez, e **Configurações** > **Privacidade e permissões** mostra cada conexão que o aplicativo fez.
+O StarkLLM não faz nenhuma conexão com a internet a menos que você ative um recurso que precise dela. O modo de privacidade na barra superior permite cortar todas as conexões de uma vez, e **Configurações** > **Privacidade e permissões** mostra cada conexão que o aplicativo fez.
 
 ## Os três modos de privacidade {#levels}
 
@@ -28,7 +28,7 @@ Abra **Configurações** > **Privacidade e permissões**. Lá você encontra:
 
 - **Modo de privacidade**: o mesmo interruptor da barra superior, com uma breve explicação.
 - **O que cada modo bloqueia**: uma tabela que mostra, recurso por recurso, o que é **Permitido** e o que fica **Desativado** em cada modo.
-- No aplicativo para desktop, a seção do **Lucy by StarkLLM**, a janela de navegador usada nas tarefas na web: **Excluir os cookies e logins dele**, sua escolha para **Banners de cookies nas tarefas na web** (**Aceitar**, **Somente os necessários** ou ainda não decidido), as regras de sites que você definiu ("sempre permitido" ou "nunca", cada uma com **Remover**), **Ferramentas locais neste PC** e **Tarefas na web agendadas**. Veja [Tarefas na web](help:web-tasks).
+- No aplicativo para desktop, a seção do **Lucy by StarkLLM**, a janela de navegador usada nas tarefas na web: **Excluir os cookies e logins dele**, sua escolha para **Avisos de cookies nas tarefas na web** (**Aceitar**, **Somente os necessários** ou ainda não decidido), as regras de sites que você definiu (“sempre permitido” ou “nunca”, cada uma com **Remover**), **Ferramentas locais neste PC** e **Tarefas na web agendadas**. Veja [Tarefas na web](help:web-tasks).
 - **Conexões**: a lista de todas as conexões de saída do aplicativo e do mecanismo dele, com horário, destino, finalidade, tamanho e resultado.
 
 Acima da lista, você pode mostrar **Todas** as conexões, só as que **Saíram deste PC** ou só as que foram **Bloqueadas**. Desmarque **Ao vivo** para a lista parar de se atualizar, use **Atualizar** para atualizá-la manualmente, exporte-a como **CSV** ou **JSON**, ou apague-a com **Limpar lista**.

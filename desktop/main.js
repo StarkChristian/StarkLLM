@@ -158,28 +158,13 @@ function initApp() {
   applyOffline();
   updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
-  // The web UI tells the desktop app which language the user chose (Settings > Language), for dialogs and the tray menu
-  // Only a choice is saved (chosen: the page has the user's choice in its storage); a language the page found from
-  // Windows changes the dialogs but is not kept, so it can never later stand in for a choice (desktop:saved-language).
-  ipcMain.on('desktop:set-language', (event, code, chosen) => {
-    if (!fromAppPage(event) || !i18n.supported(code)) return;
-    if (chosen === true && i18n.savedChoice(app.getPath('userData')) !== i18n.supported(code)) i18n.save(app.getPath('userData'), code);
-    if (i18n.supported(code) === i18n.language()) return;
-    i18n.setLanguage(code);
-    if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop'));
-    refreshTrayMenu();
-    refreshMacMenu();
-    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
-  });
-  // ... and which calendar for dates (Settings > Language & Locale): the history of the browser window
-  ipcMain.on('desktop:set-calendar', (event, calendar) => {
-    if (!fromAppPage(event) || !i18n.setCalendar(calendar)) return;
-    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
-  });
-  // the language the user chose, for the page when its own storage lost it (preload.js)
-  ipcMain.on('desktop:saved-language', (event) => {
-    event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? i18n.savedChoice(app.getPath('userData')) : null;
-  });
+  // the page's language and calendar, for dialogs, the tray menu and the browser window (language-ipc.js)
+  require('./language-ipc').register({ ipcMain, i18n, userData: () => app.getPath('userData'), fromAppPage,
+    ownPage: (event) => Boolean(event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL)),
+    changed: (what) => {
+      if (what === 'language') { if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop')); refreshTrayMenu(); refreshMacMenu(); }
+      try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
+    } });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
     event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? local.token : null;

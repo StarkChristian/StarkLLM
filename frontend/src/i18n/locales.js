@@ -8,9 +8,12 @@ const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'yi']);
 
 const base = (tag) => String(tag || '').toLowerCase().split(/[-_]/)[0];
 
+// an interface text written in one variant of its language is named with it: "português (Brasil)", not "português"
+const VARIANTS = { pt: 'pt-BR' };
+
 function displayName(code, inLanguage) {
   try {
-    return new Intl.DisplayNames([inLanguage], { type: 'language' }).of(code) || code;
+    return new Intl.DisplayNames([inLanguage], { type: 'language' }).of(VARIANTS[code] || code) || code;
   } catch {
     return code;
   }

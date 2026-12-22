@@ -1,14 +1,14 @@
 ---
-title: Perguntar à Lucy e falar com o suporte
-summary: Pergunte à Lucy "Como faço…?" e receba a resposta desta ajuda no seu PC, ou envie uma pergunta ou uma sugestão para a equipe do StarkLLM.
+title: Pergunte à Lucy ou fale com o suporte
+summary: Pergunte à Lucy “Como faço…?” e receba a resposta desta ajuda no seu PC, ou envie uma pergunta ou uma sugestão para a equipe do StarkLLM.
 keywords: perguntar, Lucy, pergunta, como faço, suporte, contato, ajuda, sugestão, ideia, melhoria, feedback, opinião, e-mail, detalhes técnicos
 ---
 
 Quando você não souber como algo funciona, pergunte primeiro à Lucy. Ela responde com base nesta ajuda, neste PC. Se a ajuda não tiver a resposta, você pode enviar sua pergunta para a equipe de suporte do StarkLLM ou nos dizer como o StarkLLM poderia ser melhor.
 
-## Perguntar à Lucy {#ask-lucy}
+## Pergunte à Lucy {#ask-lucy}
 
-Abra a **Central de ajuda** com o botão **?** ou com `F1`. Enquanto nenhum artigo estiver aberto, digite sua pergunta em **Pergunte à Lucy**, por exemplo "Como faço um backup?", e clique em **Perguntar**.
+Abra a **Central de ajuda** com o botão **?** ou com `F1`. Enquanto nenhum artigo estiver aberto, digite sua pergunta em **Pergunte à Lucy**, por exemplo “Como faço um backup?”, e clique em **Perguntar**.
 
 - A Lucy procura as partes da ajuda que respondem à sua pergunta e as lista em **Da ajuda:**. Clique em uma delas para abrir o artigo naquele ponto.
 - Quando o seu modelo de IA roda neste PC, ela também escreve uma resposta curta com base nessas partes. Ela usa só a ajuda e o que o aplicativo sabe sobre si mesmo (por exemplo, quem o criou): quando a ajuda não responde à pergunta, ela mostra o próprio texto da ajuda.
@@ -33,6 +33,6 @@ Você pode enviar uma mensagem a cada 30 segundos.
 
 O formulário é a única parte da ajuda que envia algo, e só quando você clica em **Enviar**. A mensagem vai para o site do StarkLLM (www.starkllm.com), que a encaminha para a nossa caixa de correio de suporte. Nenhum documento, chat, arquivo ou configuração é enviado. Guardamos sua mensagem e seu endereço de e-mail por 90 dias e depois os excluímos.
 
-Nos modos **Offline** e **Confidencial**, o formulário não consegue enviar: ele avisa isso, e o mecanismo do StarkLLM também recusa a conexão. Para enviar uma mensagem, mude antes para **Conectado** na barra superior. Cada mensagem que você envia aparece em **Configurações** > **Privacidade e permissões** como uma conexão com www.starkllm.com; veja [Interruptor de privacidade e rede](help:privacy#settings).
+Nos modos **Offline** e **Confidencial**, o formulário não consegue enviar: ele avisa isso, e o mecanismo do StarkLLM também recusa a conexão. Para enviar uma mensagem, mude antes para **Conectado** na barra superior. Cada mensagem que você envia aparece em **Configurações** > **Privacidade e permissões** como uma conexão com www.starkllm.com; veja [Modo de privacidade e rede](help:privacy#settings).
 
 > **Observação:** Como todo site, o nosso vê o seu endereço de internet quando a mensagem chega. Ele o usa só para impedir o uso indevido do formulário e não o guarda junto com a sua mensagem.
