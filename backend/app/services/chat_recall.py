@@ -297,7 +297,9 @@ def find(db, user_id: int, workspace_id: int, question: str, current_chat_id: Op
     coll = _collection()
     from app.services.llm_service import llm_service, QUERY_EMBED_TIMEOUT
     from app.services.memory_service import memory_service, addresses_ai
-    vector = llm_service.generate_embeddings(memory_service.embedding_model, question, timeout=QUERY_EMBED_TIMEOUT)
+    vector = llm_service.embed_question(memory_service.embedding_model, question, timeout=QUERY_EMBED_TIMEOUT)
+    if vector is None:      # embed_swap.py: the chat model stays loaded; earlier chats are found by meaning only
+        return []
     hits = coll.query(query_embeddings=[vector], n_results=MAX_SNIPPETS * 4, include=["metadatas", "distances"],
                       where={"$and": [{"workspace_id": int(workspace_id)}, {"user_id": int(user_id)},
                                       {"chat_id": {"$in": list(chats)}}]}) or {}

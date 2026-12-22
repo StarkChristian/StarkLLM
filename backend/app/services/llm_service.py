@@ -4,7 +4,7 @@ import logging
 import re
 import threading
 import time
-from typing import Generator, List
+from typing import Generator, List, Optional
 from app.core.config import settings
 from app.core import netguard
 from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
@@ -604,7 +604,8 @@ class LLMService:
         embedding model and the chat model both fit on the graphics card, both stay loaded and nothing is swapped. When
         they do not fit, loading the embedding model pushes the chat model out whatever keep_alive says, and the chat
         model is loaded again for the answer either way; "keep_alive": 0 here would only add a load of the embedding
-        model to every question on the PCs where both fit."""
+        model to every question on the PCs where both fit. Where they do not fit, a question in a running chat is not
+        embedded at all (embed_question below, embed_swap.py)."""
         self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
         payload = {
@@ -620,6 +621,12 @@ class LLMService:
         except requests.exceptions.RequestException as e:
             logger.error(f"LLM Embeddings API Error: {e}")
             raise
+
+    def embed_question(self, model: str, text: str, timeout=None) -> Optional[List[float]]:
+        """The embedding of a question, or None: on a PC whose memory does not hold the embedding model next to the
+        loaded chat model, the question is searched by its words instead (embed_swap.py)."""
+        from app.services import embed_swap
+        return embed_swap.embed_question(self, model, text, timeout=timeout or QUERY_EMBED_TIMEOUT)
 
     def generate_embeddings_batch(self, model: str, prompts: List[str]) -> List[List[float]]:
         """Embeddings of many passages, EMBED_BATCH per request (N27: a whole book went to Ollama in one request; in

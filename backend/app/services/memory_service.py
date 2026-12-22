@@ -169,6 +169,15 @@ def still_true_due(meta: dict, created, now=None) -> bool:
     return _age_days(meta.get("valid_from") or created, now) is not None
 
 
+def _by_words(query: str, rest: List[dict]) -> List[dict]:
+    """The memories that share words with the question, best first, at most MAX_RELEVANT: the choice when the question
+    is not embedded (embed_swap.py)."""
+    from app.services import keyword_search, search_words
+    ranked = keyword_search.rank(sorted(set(search_words.tokens(str(query or "").lower()))),
+                                 [search_words.tokens(str(r["content"]).lower()) for r in rest])
+    return [rest[i] for _, i in ranked[:MAX_RELEVANT]]
+
+
 def _entry(id_: str, doc: str, meta: Optional[dict]) -> dict:
     meta = meta or {}
     chat_id = meta.get("chat_id")
@@ -542,7 +551,9 @@ The user's messages:
         pinned = [r for r in active if r["pinned"]]
         chosen = pinned[:MAX_PINNED]
         if len(pinned) < len(active):
-            query_embedding = llm_service.generate_embeddings(self.embedding_model, query, timeout=QUERY_EMBED_TIMEOUT)
+            query_embedding = llm_service.embed_question(self.embedding_model, query, timeout=QUERY_EMBED_TIMEOUT)
+            if query_embedding is None:     # embed_swap.py: the chat model stays loaded, the words choose
+                return chosen + _by_words(query, [r for r in active if not r["pinned"]])
             near = []
             for sc, stored, act in per_scope:
                 rest = [r for r in act if not r["pinned"]]

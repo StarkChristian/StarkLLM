@@ -984,12 +984,16 @@ class RAGService :
         if status is not None and status .get ("embedding_failed"):
             return []
         try :
-            embedding =llm_service .generate_embeddings (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
+            embedding =llm_service .embed_question (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
         except requests .exceptions .RequestException as e :
             if status is None :
                 raise
             status ["embedding_failed"]=True
             logger .warning (f"RAG: the question could not be embedded ({type (e ).__name__ }); searching by its words only")
+            return []
+        if embedding is None :# embed_swap.py: the chat model stays loaded, the words find the passages
+            if status is not None :
+                status ["words_only"]=True
             return []
         where_filter =self ._build_where_filter (filters )
         # the embeddings come back too: the cosine similarity of the best passage is one signal of "no good source"
@@ -1334,7 +1338,8 @@ class RAGService :
     status :Optional [dict ]=None ,
     )->Tuple [List [Dict ],List [Dict ]]:
         """
-        status (a dict) tells the caller what did not work: "embedding_failed" (searched by words only), "search_failed".
+        status (a dict) tells the caller what did not work: "embedding_failed" (searched by words only), "search_failed";
+        "words_only": searched by words on purpose (embed_swap.py), nothing failed.
         Query workspace + (optionally) KB collections with Query Rewriting,
         Hybrid Search (vector + keyword), deduplication, FlashRank re-ranking,
         Context Compression, and truncation.
@@ -1351,7 +1356,7 @@ class RAGService :
                 return self ._hybrid_query (collection ,q ,n_candidates ,flt ,preferred_sources ,named ,query_text ,status )
             found =self ._raw_query (collection ,q ,n_candidates ,flt ,status )
             # vector search only was chosen, but it did not work this time: better the words than nothing
-            return found if found or not status .get ("embedding_failed")else self ._keyword_query (collection ,q ,n_candidates ,flt )
+            return found if found or not (status .get ("embedding_failed")or status .get ("words_only"))else self ._keyword_query (collection ,q ,n_candidates ,flt )
 
         # Split filters: folder_id only makes sense on KB, not workspace
         kb_filters =filters .copy ()if filters else {}
