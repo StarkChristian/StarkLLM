@@ -1,7 +1,7 @@
 // StarkLLM's own connector for OBS Studio (docs/connections.md): a small MCP server over stdio that talks to OBS's
 // built-in obs-websocket (protocol v5) on this PC. Written for StarkLLM because it needs only a few, clearly limited
 // tools: no generic "send any request", no file access, no settings changes.
-// Started by the desktop app with the bundled Node (build/runtime); needs Node's WebSocket (Node 22+).
+// Started by the desktop app with Electron as Node (ELECTRON_RUN_AS_NODE); needs Node's WebSocket (Node 22+).
 // Environment: OBS_WEBSOCKET_PORT (default 4455), OBS_WEBSOCKET_PASSWORD (from Windows Credential Manager).
 const crypto = require('crypto');
 const readline = require('readline');
@@ -54,7 +54,7 @@ class Obs {
       ws.onclose = (ev) => fail(ev && ev.code === 4009 ? 'OBS refused the password (Tools › WebSocket Server Settings › Show Connect Info)' : 'the connection to OBS Studio ended');
       ws.onmessage = (ev) => {
         let msg;
-        try { msg = JSON.parse(String(ev.data)); } catch { return; }
+        try { msg = JSON.parse(String(ev.data)); } catch (e) { return; }
         if (msg.op === 0) {
           const d = { rpcVersion: 1, eventSubscriptions: 0 };
           const a = msg.d && msg.d.authentication;
@@ -88,7 +88,7 @@ class Obs {
     });
   }
 
-  close() { try { if (this.ws) this.ws.close(); } catch { /* closed */ } }
+  close() { try { if (this.ws) this.ws.close(); } catch (e) { /* closed */ } }
 }
 
 async function callTool(obs, name, args = {}) {
@@ -121,7 +121,7 @@ function serve({ input = process.stdin, output = process.stdout, obs = new Obs()
   const rl = readline.createInterface({ input });
   rl.on('line', async (line) => {
     let msg;
-    try { msg = JSON.parse(line); } catch { return; }
+    try { msg = JSON.parse(line); } catch (e) { return; }
     if (msg.id == null) return; // notifications
     try {
       if (msg.method === 'initialize') {

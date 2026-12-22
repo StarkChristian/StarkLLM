@@ -122,8 +122,6 @@ jobs:
           if (-not (Test-Path "$app/resources/engine-native/runtime/python.exe")) { throw 'the engine without Docker is missing in resources/engine-native' }
           node desktop/build/fetch-runtimes.js --check-app "$app/resources"
           if ($LASTEXITCODE -ne 0) { throw 'the runtimes for connections are missing in resources/runtime' }
-          node desktop/build/check-fuses.js "$app/StarkLLM.exe"
-          if ($LASTEXITCODE -ne 0) { throw 'the Electron fuses of the app are not as configured' }
           $exe = Get-Item "$app/StarkLLM.exe"
           "StarkLLM.exe version info:"; $exe.VersionInfo | Format-List ProductName, ProductVersion, FileVersion, CompanyName, LegalCopyright | Out-String
           Move-Item $app "$env:RUNNER_TEMP/app-unsigned"

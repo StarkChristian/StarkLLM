@@ -455,12 +455,8 @@ test('install commands use the bundled runtimes, pinned versions, StarkLLM\'s ow
   assert.deepEqual(runtimes.setupSteps(entry('blender'), p).map((s) => s.args.slice(-1)), [['install-addon']]);
   assert.equal(runtimes.setupSteps(entry('davinci-resolve'), p)[0].host, runtimes.HOSTS.pypi);
   assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.base, 'uv', 'b', 'git', 'mcp-server-git.exe'));
-  // StarkLLM's own connectors run with the bundled Node, never with the app's own program as Node
-  const b = runtimes.launchCommand(entry('obs'), p, { connectorsDir: 'C:\\StarkLLM\\resources\\app.asar\\connectors' });
-  assert.deepEqual(b, { command: p.node, args: [path.join('C:\\StarkLLM\\resources\\app.asar\\connectors', 'obs-mcp.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')] });
-  assert.deepEqual(runtimes.nodeCommand(p, { packaged: true, exists: () => true }), { command: p.node, env: {} });
-  assert.equal(runtimes.nodeCommand(p, { packaged: true, exists: () => false }), null, 'a release build without its Node does not fall back');
-  assert.deepEqual(runtimes.nodeCommand(p, { packaged: false, exists: () => false, electronPath: 'C:\\dev\\electron.exe' }), { command: 'C:\\dev\\electron.exe', env: { ELECTRON_RUN_AS_NODE: '1' } });
+  const b = runtimes.launchCommand(entry('obs'), p, { electronPath: 'C:\\StarkLLM\\StarkLLM.exe', connectorsDir: 'C:\\StarkLLM\\resources\\app.asar\\connectors' });
+  assert.deepEqual(b, { command: 'C:\\StarkLLM\\StarkLLM.exe', args: [path.join('C:\\StarkLLM\\resources\\app.asar\\connectors', 'obs-mcp.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')], env: { ELECTRON_RUN_AS_NODE: '1' } });
   // a package whose "bin" points outside its folder is refused
   const dir = tmp();
   const pkgDir = path.join(dir, 'node_modules', 'evil');
