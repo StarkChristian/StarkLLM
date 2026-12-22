@@ -13,7 +13,7 @@ be wired together by hand.
 | 5. Studio | headings of generated documents in the language | optional: a block in `HEADINGS` in `backend/app/api/studio.py` |
 | 6. Desktop app | dialogs, tray menu, start screen and start-up problems of the Windows app | one file `desktop/locales/<code>.json` and the code in `LANGUAGES` in `desktop/i18n.js` |
 
-The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian, Turkish,
+The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian, Portuguese, Turkish,
 Arabic, Persian, Simplified Chinese and Japanese (Android: `values-ar`, `values-fa`, `values-zh-rCN`, `values-ja`).
 
 **Arabic, Persian, Chinese and Japanese** (option 14): the interface, the desktop dialogs and the Android app are
@@ -41,7 +41,7 @@ direction of its own paragraphs (`dir="auto"`, class `doc-text`). Letters in the
 rules of part 2 (data files in `backend/app/services/locale_data/`). Not done yet: the tax-pack export (its file names
 are ASCII, so it stays English) and the question words in `source_quality.py`.
 
-**Native-speaker review is wanted.** The Spanish, French, Italian and Turkish interface texts were drafted by an AI
+**Native-speaker review is wanted.** The Spanish, French, Italian, Portuguese and Turkish interface texts were drafted by an AI
 assistant and have not been read by native speakers. Wrong or stiff wording is a bug: please open a pull request that
 changes the value in `frontend/src/i18n/<code>.json`. The same holds for the Studio headings and the texts of the
 desktop dialogs (`desktop/i18n.js`). Parts 2 to 5 do not change the
@@ -59,7 +59,7 @@ the English text otherwise. So a missing translation shows English, never a key.
    into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
    connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
    `desktop/connections-core.js`.
-3. Use one form of address in every text, the polite one: German "Sie", French "vous", Spanish "usted", Italian "Lei",
+3. Use one form of address in every text, the polite one: German "Sie", French "vous", Spanish "usted", Italian "Lei", Portuguese "você" (mostly without the pronoun),
    Turkish "siz", Persian "shoma", Chinese "nin", Japanese desu/masu; Arabic speaks to one person. Short button texts
    may be bare verbs (Italian "Aggiungi", Turkish "Kaydet"), in Persian verbal nouns. Only what the user says to the
    assistant (the example questions) is familiar. The check knows the words that give the familiar form away
@@ -98,6 +98,12 @@ All words are in `backend/app/services/locale_rules.py`, one fragment (a regular
   secrecy, announcements of a new bank account, and text that gives instructions to an AI.
 * `CURRENCY_WORDS`: what is written next to an amount and the ISO code it means.
 * `LANGUAGE_NAMES`: the English name of the language, used in prompts ("Write your answer in French").
+
+**Portuguese** has its fragments in `backend/app/services/locale_data/pt.json` too (`locale_rules.py` is at its size
+limit, so a new language goes into a data file). A data file in Latin script writes its own word limits (`\\b`) into its
+fragments, leaves out `script`, `org_name` and `address_line`, and leaves out words another language already has; its
+test is `backend/tests/test_letters_pt.py` with the letters in `backend/tests/fixtures/letters_pt/`. The words of the
+interface are decided once per language in `docs/glossary/<code>.md`.
 
 **Languages in another script** (Arabic, Persian, Chinese, Japanese) keep the same rules as data in
 `backend/app/services/locale_data/<code>.json`, because Arabic script may only stand in data and translation files
@@ -159,7 +165,7 @@ day to give notice (1 March 2027) with `notice: {base, count, unit}`, labelled "
 with page and line. The words are `NOTICE_WORDS`, `PERIOD_BEFORE`, `PERIOD_UNITS` and `NUMBER_WORDS` in `locale_rules.py`. The
 start of a contract (`CONTRACT_START`) is not a deadline.
 
-Known limits: the currency symbol `$` means US dollars; a
+Known limits: the currency symbol `$` means US dollars (`R$` is the Brazilian real); a
 two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no rule yet.
 
 ## 3. Photos and scans (OCR languages)

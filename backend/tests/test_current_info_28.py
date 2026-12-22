@@ -43,6 +43,10 @@ YES = [
     ("it", "Che tempo fa a Roma?"),
     ("it", "Qual è il prezzo dell'oro oggi?"),
     ("it", "Cosa è successo oggi nel mondo?"),
+    ("pt", "Quais são as notícias de hoje?"),
+    ("pt", "Como está o tempo em Lisboa?"),
+    ("pt", "Qual é a cotação do dólar hoje?"),
+    ("pt", "O que aconteceu hoje no mundo?"),
     ("tr", "Bugünün önemli haberleri neler?"),
     ("tr", "İstanbul'da hava durumu nasıl?"),
     ("tr", "Dolar kuru bugün ne kadar?"),
@@ -79,6 +83,7 @@ NO = [
     "Quoi de neuf dans cette lettre ?", "Quelles sont les nouvelles factures aujourd'hui ?",
     "¿Qué dice la última factura?", "¿Qué pasa si no pago hoy?", "¿Qué noticias hay en el último correo?",
     "Quali novità ci sono nella lettera?", "Cosa succede se non pago oggi?", "Cosa dice l'ultima fattura?",
+    "O que diz a última fatura?", "O que acontece se eu não pagar hoje?", "Que mensagens recebi hoje?",
     "Son faturada ne yazıyor?", "Bu son derece önemli mi?", "Bugün gelen mektupta ne haber var?",
     "这封信里有什么新内容？", "最新的发票说了什么？", "今天收到的邮件里有什么新闻？",
     "この手紙の最新情報は？", "最新の請求書には何と書いてありますか？",
@@ -145,8 +150,14 @@ def test_persian_notices_join_their_words_with_a_zero_width_non_joiner():
 
 
 def test_unknown_language_gets_english():
-    assert notice("off", "pt") == current_info.TEXTS["en"]["off"]
-    assert notice_language("Quais são as notícias de hoje?", "pt", None) == "en"
+    assert notice("off", "ko") == current_info.TEXTS["en"]["off"]
+    assert notice_language("오늘의 주요 뉴스는 무엇입니까?", "ko", None) == "en"
+
+
+def test_portuguese_gets_its_own_notice():
+    assert notice("off", "pt") == current_info.TEXTS["pt"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "Confidencial" in notice("offline", "pt", "confidential")
+    assert detect("Quais são as notícias de hoje?") == "pt"
 
 
 def test_the_notice_language_is_the_one_rule_of_the_chat():

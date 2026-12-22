@@ -1,0 +1,77 @@
+---
+title: Documentos
+summary: Adicione cartas, digitalizações, fotos e gravações a um espaço de trabalho, gerencie-os e grave uma reunião neste PC.
+keywords: documentos, enviar, upload, adicionar arquivo, carta, digitalização, foto, PDF, Word, gravação, áudio, reunião, transcrição, reindexar, saúde do documento, excluir, página da web, YouTube, nota
+---
+
+Documentos são as cartas, digitalizações, fotos e arquivos que o StarkLLM lê para você. Cada documento pertence a um espaço de trabalho. O StarkLLM o lê neste PC e depois pode responder a perguntas sobre ele.
+
+## Adicionar um documento {#add}
+
+Você pode adicionar arquivos de várias formas:
+
+- No **Painel**, clique em **Adicionar uma carta ou documento**.
+- No chat, clique em **+** e depois em **Adicionar um arquivo**.
+- Solte arquivos em qualquer lugar da janela do StarkLLM.
+- Em **Gerenciar documentos**, clique em **Enviar arquivos**.
+- Clique com o botão direito em um arquivo no Windows, escolha **Abrir com** e depois **StarkLLM**. Veja [Abrir com o StarkLLM](help:documents#open-with).
+
+Os arquivos vão para o espaço de trabalho aberto.
+
+O StarkLLM lê arquivos PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, texto, Markdown, CSV, HTML, JSON, XML e de log, além de imagens (PNG, JPEG, WebP, TIFF). Um arquivo pode ter até 100 MB.
+
+Gravações como MP3, M4A, WAV, OGG, FLAC, MP4, MOV ou WebM são transcritas neste PC, com os horários. Uma gravação pode ter até 500 MB e quatro horas de duração.
+
+Enquanto um arquivo está sendo lido, você pode continuar usando o chat.
+
+## Gerenciar seus documentos {#manage}
+
+No chat, abra a seção **Documentos** na barra lateral e clique em **Gerenciar documentos**. A janela **Documentos do espaço de trabalho** lista todos os documentos deste espaço de trabalho.
+
+- Digite em **Pesquisar documentos pelo nome...** ou use as abas (**Arquivos**, **Web**, **YouTube**, **GitHub**, **Notas**) para encontrar um documento.
+- Cada documento mostra seu estado, por exemplo **Indexado** (pronto), **Falhou** ou **Ausente**.
+- Selecione um documento para ver os detalhes e o texto que o StarkLLM leu.
+
+Para o documento selecionado, você pode:
+
+- **Abrir**: vê-lo página por página, pesquisar nele ou clicar em **Baixar arquivo original**.
+- **Saúde do documento**: ver o que o StarkLLM conseguiu ler e o que pode estar faltando.
+- **Reindexar**: ler o arquivo de novo e atualizar a pesquisa.
+- **Mover para a Lixeira** ou **Excluir definitivamente**: veja [Lixeira](help:documents#trash).
+
+Também é possível adicionar **+ URL da web**, **+ Vídeo do YouTube**, **+ Repositório do GitHub** e **+ Nova nota**. Os três primeiros precisam de internet, então só funcionam quando o modo de privacidade está em **Conectado**.
+
+## Abrir com o StarkLLM {#open-with}
+
+No aplicativo para desktop no Windows, você pode abrir um arquivo direto da pasta dele: clique com o botão direito, escolha **Abrir com** e depois **StarkLLM**. Isso funciona com PDF, Word (.docx), texto, Markdown e imagens de até 100 MB. O StarkLLM mostra o nome do arquivo e pergunta; antes disso, nada é lido nem adicionado.
+
+- **Adicionar e perguntar**: uma cópia vai para o espaço de trabalho que você escolher. Você a encontra lá de novo e nas respostas futuras.
+- **Só perguntar**: você pergunta sobre o arquivo nesta janela. Nem o arquivo nem as respostas são guardados, e ele é lido apenas neste PC. De um arquivo longo, o StarkLLM usa o início e as partes que se encaixam na sua pergunta; para pesquisar no arquivo inteiro, adicione-o.
+
+Copie primeiro para este PC um arquivo que esteja em outro computador ou em uma pasta compartilhada na rede.
+
+## Lixeira {#trash}
+
+Chats e documentos que você exclui vão primeiro para a Lixeira. Você pode excluir um documento em **Gerenciar documentos**, na linha dele na caixa de entrada ou na visualização dele, e um chat na barra lateral. Clique em **Desfazer** na hora se foi um engano.
+
+O botão **Lixeira** na parte de baixo da barra lateral mostra o que está lá e desde quando. O que está na Lixeira continua neste PC, mas o StarkLLM não o usa: nem em listas, pesquisas ou respostas, nem para prazos, nem no seu celular.
+
+- **Restaurar** traz de volta um chat ou documento com tudo o que você decidiu sobre ele.
+- **Excluir definitivamente** e **Esvaziar a Lixeira** removem o item deste PC. O StarkLLM pergunta antes; isso não pode ser desfeito. Backups feitos antes ainda podem contê-lo.
+- Nada é excluído da Lixeira automaticamente: só você a esvazia.
+
+Se você salvou fatos de um chat na memória de longo prazo, o StarkLLM pergunta antes de excluir o chat definitivamente: **Manter na memória** ou **Esquecer também**. Cada conta vê apenas a própria Lixeira. Um chat que você exclui no celular vai para a Lixeira do PC.
+
+## Gravar uma reunião {#meeting}
+
+1. Em **Gerenciar documentos**, clique em **Gravar uma reunião**.
+2. Escolha o **Espaço de trabalho do documento**.
+3. No aplicativo para desktop no Windows, você pode marcar **Gravar também o som deste PC (uma chamada online neste PC)**.
+4. Avise a todos que você está gravando e depois marque **Confirmo que todos nesta reunião concordaram em ser gravados.**
+5. Clique em **Iniciar gravação**. Use **Pausar** e **Continuar** conforme necessário e depois **Parar e transcrever**.
+
+A gravação é salva a cada 15 segundos. Se ela foi interrompida, a janela oferece **Transcrever** na próxima vez. A reunião transcrita aparece então como um documento no espaço de trabalho.
+
+Selecione a reunião em **Gerenciar documentos** e clique em **Resumir a reunião** para obter **Decisões**, **Pontos em aberto** e **Tarefas**. Confira cada tarefa e clique em **Adicionar à lista** para colocá-la na lista de prazos da caixa de entrada, ou em **Pular**. **Excluir áudio, manter texto** remove a gravação, mas mantém o texto.
+
+> **Observação:** Tudo fica neste PC: a gravação, o texto e o resumo.

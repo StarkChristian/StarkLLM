@@ -15,13 +15,13 @@ MIN_CHARS, ROW_WORDS = 60, 8
 
 LABELS = {
     "en": "The pasted text says:", "de": "Im eingefügten Text steht:", "fr": "Le texte collé dit :",
-    "es": "El texto pegado dice:", "it": "Il testo incollato dice:", "tr": "Yapıştırılan metinde yazıyor:",
+    "es": "El texto pegado dice:", "it": "Il testo incollato dice:", "pt": "O texto colado diz:", "tr": "Yapıştırılan metinde yazıyor:",
     "ar": "\u062c\u0627\u0621 \u0641\u064a \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0644\u0635\u0642:", "fa": "\u062f\u0631 \u0645\u062a\u0646 \u0686\u0633\u0628\u0627\u0646\u062f\u0647\u200c\u0634\u062f\u0647 \u0622\u0645\u062f\u0647 \u0627\u0633\u062a:",
     "zh": "粘贴的文本中写道：", "ja": "貼り付けた文章の内容：",
 }
 _ANNOUNCES = re.compile(
     rf"\b(?:{message_split._WORDS}|letter|contract|invoice|bill|offer|notice|statement|brief|schreiben|vertrag|rechnung|angebot|bescheid|lettre|contrat|facture|"
-    r"carta|contrato|factura|lettera|contratto|fattura|mektup|mektubu|sözleşme\w*|fatura\w*)\b|信|合同|账单|发票|手紙|契約|請求書|明細|お知らせ|\u0631\u0633\u0627\u0644\u0629|\u062e\u0637\u0627\u0628|\u0639\u0642\u062f|\u0641\u0627\u062a\u0648\u0631\u0629|\u0646\u0627\u0645\u0647|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0641\u0627\u06a9\u062a\u0648\u0631", re.IGNORECASE)
+    r"carta|contrato|factura|lettera|contratto|fattura|fatura|boleto|cobran[çc]a|mektup|mektubu|sözleşme\w*|fatura\w*)\b|信|合同|账单|发票|手紙|契約|請求書|明細|お知らせ|\u0631\u0633\u0627\u0644\u0629|\u062e\u0637\u0627\u0628|\u0639\u0642\u062f|\u0641\u0627\u062a\u0648\u0631\u0629|\u0646\u0627\u0645\u0647|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0641\u0627\u06a9\u062a\u0648\u0631", re.IGNORECASE)
 _ASKS = re.compile(r"[?？\u061f:：]\s*$")
 _WORD = re.compile(r"[^\W\d_]+")
 

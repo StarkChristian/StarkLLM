@@ -27,6 +27,7 @@ _WORDS = {
     "fr": r"automatisation\w*|automatiser|automatisez|flux de travail",  # not "automatisch" (de)
     "es": r"automatiza\w*|flujos? de trabajo",
     "it": r"automazion\w*|automatizz\w*|fluss[oi] di lavoro",
+    "pt": r"automa[çc][ãa]o|automa[çc][õo]es|automatiz\w*|fluxos? de trabalho",
     "tr": r"otomasyon\w*|otomatikle[şs]tir\w*|i[şs] ak[ıi][şs]\w*",
     "zh": r"自动化|工作流",
     "ja": r"自動化|ワークフロー",

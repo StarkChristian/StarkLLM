@@ -5,7 +5,7 @@ import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
 import { freshUploadIds } from './utils/freshUploads';
-import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, TIMEOUT_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
@@ -48,7 +48,7 @@ import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
 import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
-import { markTourPending, tourDue, tourDone } from './utils/tour';
+import { markTourPending, tourDue, tourDone, tourSkipped } from './utils/tour';
 import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -1294,7 +1294,7 @@ export default function App() {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         if (answers.all().length > 1) resetTimeout();
-        else answers.stop(answer, '*[Response timed out]*');
+        else answers.stop(answer, TIMEOUT_MARK);
       }, 180000);
     };
 
@@ -1769,6 +1769,7 @@ export default function App() {
     tourEndedForLucy();
     if (how === 'done') tourDone();
     if (how === 'never') tourDone({ never: true });
+    if (how === 'skip') tourSkipped();
   };
 
   // ── Not logged in ──
