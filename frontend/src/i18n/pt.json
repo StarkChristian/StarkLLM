@@ -3125,5 +3125,14 @@
   "Table {number} · page {page}": "Tabela {number} · página {page}",
   "Download as CSV": "Baixar como CSV",
   "Download as Excel (XLSX)": "Baixar como Excel (XLSX)",
-  "Showing the first {count} rows.": "Mostrando as primeiras {count} linhas."
+  "Showing the first {count} rows.": "Mostrando as primeiras {count} linhas.",
+  "Opens the list of what you can add to your message.": "Abre a lista do que você pode adicionar à sua mensagem.",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "Quando isto está ativado, o StarkLLM procura a resposta nos documentos da sua Base de Conhecimento.",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Quando isto está ativado, o StarkLLM pesquisa a resposta na web. Sua pergunta é enviada ao serviço de pesquisa.",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "Fale em vez de digitar. O StarkLLM escreve suas palavras na caixa de mensagem.",
+  "Stops the answer that is being written.": "Interrompe a resposta que está sendo escrita.",
+  "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
+  "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
+  "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
 }
