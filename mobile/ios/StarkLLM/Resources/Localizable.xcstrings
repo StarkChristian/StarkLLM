@@ -2835,10 +2835,10 @@
             "value": "文字を大きく"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto maior"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto maior"
           }
         },
         "ru": {
@@ -9494,10 +9494,10 @@
             "value": "フォント"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fonte"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte"
           }
         },
         "ru": {
@@ -9572,10 +9572,10 @@
             "value": "本（セリフ体）"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Livro (com serifa)"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livro (com serifa)"
           }
         },
         "ru": {
@@ -9650,10 +9650,10 @@
             "value": "ディスレクシア向け"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para dislexia"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para dislexia"
           }
         },
         "ru": {
@@ -9728,10 +9728,10 @@
             "value": "ペルシア語、アラビア語、中国語、日本語の文字はそれぞれの書体のままです。フォントはアプリに含まれていて、インターネットは不要です。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Textos em persa, árabe, chinês e japonês mantêm suas próprias letras. As fontes vêm com o app e não precisam de internet."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textos em persa, árabe, chinês e japonês mantêm suas próprias letras. As fontes vêm com o app e não precisam de internet."
           }
         },
         "ru": {
@@ -9806,10 +9806,10 @@
             "value": "読みやすい"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fácil de ler"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fácil de ler"
           }
         },
         "ru": {
@@ -9884,10 +9884,10 @@
             "value": "標準"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Padrão"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão"
           }
         },
         "ru": {
@@ -16229,10 +16229,10 @@
             "value": "標準のサイズ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamanho normal"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanho normal"
           }
         },
         "ru": {
@@ -20868,10 +20868,10 @@
             "value": "文字を小さく"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto menor"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto menor"
           }
         },
         "ru": {
@@ -23183,10 +23183,10 @@
             "value": "文字はこのように表示されます。読みやすいものを選んでください。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É assim que seu texto aparece. Escolha o que for mais fácil de ler para você."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É assim que seu texto aparece. Escolha o que for mais fácil de ler para você."
           }
         },
         "ru": {
@@ -23261,10 +23261,10 @@
             "value": "文字サイズ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamanho da fonte"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanho da fonte"
           }
         },
         "ru": {
@@ -23339,10 +23339,10 @@
             "value": "このサイズは、デバイスで設定した文字サイズを基準に調整されます。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O tamanho vale além do tamanho de texto definido no seu dispositivo."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tamanho vale além do tamanho de texto definido no seu dispositivo."
           }
         },
         "ru": {
