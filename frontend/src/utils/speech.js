@@ -44,6 +44,13 @@ const URDU = /[\u0679\u0688\u0691\u06ba\u06d2\u06be]/g;
 const CYRILLIC = /\p{Script=Cyrillic}/gu;
 const NOT_RUSSIAN = /[\u0400\u0402-\u040f\u0450\u0452-\u045f\u0460-\u052f]/g; // Cyrillic letters Russian does not use
 const RUSSIAN_ONLY = /[\u044b\u044d\u042b\u042d]/g;
+const DEVANAGARI = /\p{Script=Devanagari}/gu;
+const DEV_WORD = (list) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${list})(?![\\p{L}\\p{M}])`, 'gu');
+// hai, hain, ka, ki, ke, mein, aur, nahin, ko, se, yah, aap
+const HINDI_WORDS = DEV_WORD('\u0939\u0948|\u0939\u0948\u0902|\u0915\u093e|\u0915\u0940|\u0915\u0947|\u092e\u0947\u0902|\u0914\u0930|\u0928\u0939\u0940\u0902|\u0915\u094b|\u0938\u0947|\u092f\u0939|\u0906\u092a');
+// Marathi: aahe, aahet, aani, naahi, cha/chi/che, mala; Nepali: chha, chhan, ho, ra, laai, garnu, tapaain, bhayo
+const NOT_HINDI_WORDS = DEV_WORD('\u0906\u0939\u0947|\u0906\u0939\u0947\u0924|\u0906\u0923\u093f|\u0928\u093e\u0939\u0940|\u091a\u093e|\u091a\u0940|\u091a\u0947|\u092e\u0932\u093e|\u091b|\u091b\u0928\u094d|\u0939\u094b|\u0930|\u0932\u093e\u0908|\u0917\u0930\u094d\u0928\u0941|\u0924\u092a\u093e\u0908\u0902|\u092d\u092f\u094b');
+const MARATHI_LETTER = /\u0933/g; // lla: Marathi writes it, Hindi does not
 const KANA = /[\u3041-\u3096\u309d\u309e\u30a1-\u30fa\u31f0-\u31ff]/g;
 const HAN = /\p{Script=Han}/gu;
 const count = (text, re) => (text.match(re) || []).length;
@@ -65,6 +72,13 @@ function scriptLanguage(text) {
     // (Bulgarian), is another language and is not read with the Russian voice
     if (count(text, NOT_RUSSIAN) || (cyrillic >= 40 && !count(text, RUSSIAN_ONLY))) return UNKNOWN;
     return 'ru';
+  }
+  if (count(text, DEVANAGARI) > other / 2) {
+    // Hindi shares its script with Marathi, Nepali and Sanskrit. They are told apart only by a few frequent words and
+    // the Marathi letter lla: a short text without any of them counts as Hindi.
+    const hindi = count(text, HINDI_WORDS);
+    if (count(text, MARATHI_LETTER) || count(text, NOT_HINDI_WORDS) > hindi) return UNKNOWN;
+    return 'hi';
   }
   const arabic = count(text, ARABIC_LETTER);
   if (arabic <= other / 2) return UNKNOWN;
@@ -117,7 +131,7 @@ export function textLanguage(text, fallback = 'en') {
   return known / tokens.length >= 0.1 ? fallback : UNKNOWN;
 }
 
-const REGIONS = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', tr: 'tr-TR', pt: 'pt-PT', ru: 'ru-RU', nl: 'nl-NL', pl: 'pl-PL', fa: 'fa-IR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
+const REGIONS = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', tr: 'tr-TR', pt: 'pt-PT', ru: 'ru-RU', hi: 'hi-IN', nl: 'nl-NL', pl: 'pl-PL', fa: 'fa-IR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
 
 /** The language tag for the browser's speech (utterance.lang): the text's language, else the fallback. */
 export function speechLanguage(text, fallback = 'en') {

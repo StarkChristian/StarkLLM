@@ -92,7 +92,7 @@ test('one document is singular in every UI language (round 50: "1 are left out")
   assert.ok(dialog.includes("t('{count} documents go into the package, {left} is left out.'"));
   assert.ok(!dialog.includes('{left} are left out. Check the list'));
   // the package comes in Portuguese for a Portuguese UI (not in English)
-  assert.match(dialog, /\['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'tr', 'zh', 'ja', 'ar', 'fa'\]\.includes\(language\(\)\)/);
+  assert.match(dialog, /\['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'tr', 'zh', 'ja', 'ar', 'fa'\]\.includes\(language\(\)\)/);
   for (const code of ['de', 'es', 'fr', 'it', 'pt', 'tr']) {
     const dict = JSON.parse(fs.readFileSync(path.join(src, 'i18n', `${code}.json`), 'utf8'));
     for (const k of ['{count} document goes into the package, {left} is left out.', 'Saved. {count} document is in the package.']) {

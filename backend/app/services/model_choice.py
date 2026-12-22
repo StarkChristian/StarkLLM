@@ -124,6 +124,7 @@ TEXTS = {
     "it": "Il modello di IA {wanted} non è installato. Questa risposta è di {model}, il miglior modello installato per questo PC.",
     "pt": "O modelo de IA {wanted} não está instalado. Esta resposta é do {model}, o melhor modelo instalado para este PC.",
     "ru": "Модель ИИ {wanted} не установлена. Этот ответ написала {model} — лучшая из установленных моделей для этого компьютера.",
+    "hi": "AI मॉडल {wanted} इंस्टॉल नहीं है। यह जवाब {model} ने लिखा है, जो इस कंप्यूटर के लिए इंस्टॉल किए गए मॉडलों में सबसे अच्छा है।",
     "tr": "{wanted} yapay zekâ modeli kurulu değil. Bu yanıtı, bu bilgisayar için kurulu en iyi model olan {model} verdi.",
     "ar": "\u0646\u0645\u0648\u0630\u062c \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a {wanted} \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a. \u0647\u0630\u0647 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u0646 {model}\u060c \u0648\u0647\u0648 \u0623\u0641\u0636\u0644 \u0646\u0645\u0648\u0630\u062c \u0645\u062b\u0628\u0651\u062a \u0644\u0647\u0630\u0627 \u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631.",
     "fa": "\u0645\u062f\u0644 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc {wanted} \u0646\u0635\u0628 \u0646\u06cc\u0633\u062a. \u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u0627\u0632 {model} \u0627\u0633\u062a \u06a9\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0645\u062f\u0644 \u0646\u0635\u0628\u200c\u0634\u062f\u0647 \u0628\u0631\u0627\u06cc \u0627\u06cc\u0646 \u0631\u0627\u06cc\u0627\u0646\u0647 \u0627\u0633\u062a.",

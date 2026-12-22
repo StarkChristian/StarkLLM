@@ -28,7 +28,7 @@ test('both backup pages and the plain .zip say in every language why the search 
     assert.match(read(`frontend/src/components/${page}.jsx`), /eport\.index_left_out && <div>\{MESSAGES\.index_left_out\}/);
   }
   const files = fs.readdirSync(new URL('../src/i18n/', import.meta.url)).filter((f) => f.endsWith('.json'));
-  assert.equal(files.length, 11);
+  assert.equal(files.length, 12);
   for (const f of files) {
     const dict = JSON.parse(read(`frontend/src/i18n/${f}`));
     for (const x of texts) assert.ok(dict[x] && dict[x] !== x, `${f}: ${x}`);

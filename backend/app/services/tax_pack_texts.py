@@ -14,7 +14,7 @@ from typing import Dict
 
 from app.services import locale_rules
 
-LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa")
+LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa")
 CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
 
 CATEGORY_NAMES = {
@@ -25,6 +25,7 @@ CATEGORY_NAMES = {
     "it": {"tax": "Tasse", "insurance": "Assicurazioni", "housing": "Casa", "work": "Lavoro", "health": "Salute", "other": "Altro"},
     "pt": {"tax": "Impostos", "insurance": "Seguros", "housing": "Moradia", "work": "Trabalho", "health": "Saúde", "other": "Outros"},
     "ru": {"tax": "Налоги", "insurance": "Страхование", "housing": "Жилье", "work": "Работа", "health": "Здоровье", "other": "Прочее"},
+    "hi": {"tax": "कर", "insurance": "बीमा", "housing": "घर", "work": "नौकरी", "health": "स्वास्थ्य", "other": "अन्य"},
     "tr": {"tax": "Vergi", "insurance": "Sigorta", "housing": "Konut", "work": "Çalışma", "health": "Sağlık", "other": "Diğer"},
 }
 
@@ -77,6 +78,13 @@ KIND_NAMES = {
            "medical": "Медицинский документ", "price_change": "Изменение условий",
            "payment_notice": "Уведомление о списании", "notice": "Официальное уведомление", "insurance": "Страхование",
            "prize": "Уведомление о выигрыше", "message": "СМС", "receipt": "Чек", None: "Документ"},
+    "hi": {"debt_collection": "बकाया वसूली", "reminder": "भुगतान रिमाइंडर", "fine": "जुर्माना",
+           "tax_notice": "कर नोटिस", "payslip": "वेतन पर्ची", "rent_increase": "किराया वृद्धि",
+           "termination": "अनुबंध समाप्ति", "statement": "स्टेटमेंट",
+           "invoice": "बिल", "job_offer": "नौकरी का प्रस्ताव", "contract": "अनुबंध", "invitation": "निमंत्रण",
+           "medical": "मेडिकल दस्तावेज़", "price_change": "शर्तों में बदलाव",
+           "payment_notice": "ऑटो-डेबिट की सूचना", "notice": "सरकारी नोटिस", "insurance": "बीमा",
+           "prize": "इनाम की सूचना", "message": "SMS", "receipt": "रसीद", None: "दस्तावेज़"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
            "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
            "termination": "Fesih bildirimi",
@@ -237,6 +245,32 @@ TEXTS = {
                        "next_year": "vence em {due}: pertence ao pacote {next} (pagamento no próximo ano)"},
            "made": "Criado em {date}. {count} documentos.",
            "mixed": "Valores em moedas diferentes são somados separadamente."},
+    # Hindi: one form for every number, the number behind a colon
+    "hi": {"columns": ["तारीख़", "भेजने वाला", "प्रकार", "श्रेणी", "राशि", "मुद्रा", "अंतिम तारीख़", "स्थिति",
+                       "फ़ाइल का नाम", "पेज", "मूल फ़ाइल"],
+           "refund": "रिफ़ंड", "refunds": "रिफ़ंड (मिला हुआ पैसा)", "income": "वेतन (मिला हुआ पैसा)",
+           "same_bill": "वही बिल जो {file} में है, एक बार गिना गया", "possibly_same": "शायद वही बिल जो {file} में है",
+           "bill_note": "एक ही बिल के पत्र (बिल और उसका रिमाइंडर) सिर्फ़ एक बार जोड़े गए हैं। जो पत्र शायद एक ही बिल के हैं, वे सभी जोड़े गए हैं: कृपया उन्हें जाँच लें।",
+           "status": {"paid": "भुगतान हो गया", "done": "पूरा", "open": "बाक़ी", "": "चिह्नित नहीं"},
+           "package": "कर_दस्तावेज़_{year}", "overview": "सूची_{year}", "summary_file": "सारांश_{year}",
+           "sheet": "दस्तावेज़", "totals_sheet": "कुल",
+           "title": "टैक्स सलाहकार के लिए दस्तावेज़ {year}", "ai": "AI की मदद से",
+           "ai_note": "StarkLLM ने इसे इसी कंप्यूटर पर बनाया है। प्रकार, राशि और तारीख़ें दस्तावेज़ों से तय नियमों से पढ़ी गई हैं; "
+                      "श्रेणियाँ नियमों के एक सेट से आई हैं{model}, और एक्सपोर्ट से पहले सूची जाँची गई थी। "
+                      "कृपया हर राशि को मूल दस्तावेज़ से मिला लें।",
+           "model_note": ", कुछ दस्तावेज़ों के लिए लोकल AI मॉडल के सुझावों के साथ",
+           "totals": "श्रेणी के अनुसार कुल", "category": "श्रेणी", "count": "दस्तावेज़", "total": "कुल",
+           "no_amount": "बिना राशि के: {count}", "left_out": "शामिल नहीं",
+           "left_scam": "धोखाधड़ी के संकेत वाले: {count}", "left_duplicate": "डुप्लिकेट: {count}",
+           "left_user": "आपने हटाए: {count}", "left_missing": "फ़ाइलें जो पढ़ी नहीं जा सकीं: {count}",
+           "left_replaced": "नए पत्र से बदले गए: {count}", "left_not_financial": "पैसों से जुड़े नहीं: {count}",
+           "left_next_year": "अंतिम तारीख़ अगले साल ({next} के पैकेज में): {count}", "left_items": "शामिल न किए गए दस्तावेज़",
+           "reasons": {"scam": "धोखाधड़ी के संकेत", "duplicate": "वही पत्र जो एक और दस्तावेज़ में है",
+                       "replaced": "नए पत्र से बदला गया", "not_financial": "पैसों से जुड़ा नहीं",
+                       "user": "आपने हटाया", "missing": "फ़ाइल पढ़ी नहीं जा सकी",
+                       "next_year": "अंतिम तारीख़ {due}: {next} के पैकेज में आता है (भुगतान अगले साल)"},
+           "made": "{date} को बनाया गया। दस्तावेज़: {count}।",
+           "mixed": "अलग-अलग मुद्राओं की राशियाँ अलग-अलग जोड़ी जाती हैं।"},
     # Russian has several plural forms and the texts one form each: the number stands behind a colon
     "ru": {"columns": ["Дата", "Отправитель", "Тип", "Категория", "Сумма", "Валюта", "Срок оплаты", "Статус",
                        "Имя файла", "Страница", "Исходный файл"],
@@ -313,6 +347,7 @@ TEXTS_ONE = {
            "left_replaced": "{count} substituído por uma carta mais recente",
            "left_not_financial": "{count} não trata de dinheiro",
            "left_next_year": "{count} vence no próximo ano (no pacote {next})"},
+    "hi": {},  # one form for every number (TEXTS)
     "ru": {},  # one form for every number (TEXTS)
     "tr": {},
 }
@@ -323,9 +358,9 @@ LATIN = ("en", "de", "es", "fr", "it", "pt", "tr")
 COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "ru", "tr")
 # how a date is written in the overview (day.month.year, day/month/year, year/month/day; else ISO)
 DATE_FORMS = {"de": "{d}.{m}.{y}", "tr": "{d}.{m}.{y}", "es": "{d}/{m}/{y}", "fr": "{d}/{m}/{y}", "it": "{d}/{m}/{y}",
-              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
+              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "hi": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
 EXCEL_DATE_FORMS = {"de": "DD.MM.YYYY", "tr": "DD.MM.YYYY", "es": "DD/MM/YYYY", "fr": "DD/MM/YYYY", "it": "DD/MM/YYYY",
-                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
+                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "hi": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
 
 # the words of the categories, receipts and totals in the languages of other scripts and in Portuguese (tax_pack._RULES
 # has the others), in the accent-free lower case text tax_pack reads (locale_rules.strip_accents)
@@ -341,6 +376,16 @@ WORDS: Dict[str, Dict[str, str]] = {
                    r"\bimobiliaria\b|financiamento imobiliario",
         "receipt": r"\brecibo\b|comprovante de pagamento|comprovante de transferencia|cupom fiscal",
         "total": r"valor total|total a pagar|valor a pagar|valor liquido|\btotal geral\b",
+    },
+    # Hindi, written as it is read; _bare() below takes out what strip_accents takes out of the text (the virama and the dot)
+    "hi": {
+        "tax": "आयकर|इनकम टैक्स|टीडीएस|जीएसटी|संपत्ति कर|गृह कर|हाउस टैक्स|प्रॉपर्टी टैक्स|कर निर्धारण|टैक्स रिफ़ंड|फ़ॉर्म 16",
+        "work": "वेतन पर्ची|वेतन|सैलरी|नियोक्ता|नियुक्ति पत्र|भविष्य निधि",
+        "insurance": "बीमा|पॉलिसी|प्रीमियम",
+        "health": "अस्पताल|क्लिनिक|डॉक्टर|चिकित्स|दवाइ|फ़ार्मेसी|मेडिकल स्टोर|पैथोलॉजी|दंत",
+        "housing": "किराया|किराए|मकान मालिक|बिजली बिल|बिजली का बिल|पानी का बिल|गैस बिल|गैस का बिल|रखरखाव शुल्क|मेंटेनेंस|होम लोन|गृह ऋण",
+        "receipt": "रसीद|पावती|भुगतान की पुष्टि",
+        "total": "कुल राशि|कुल देय|देय राशि|कुल योग|कुल भुगतान|शुद्ध वेतन",
     },
     # Russian in the text tax_pack reads: strip_accents writes "и" for "й" and "е" for "ё", so the endings are \w
     "ru": {
@@ -565,6 +610,9 @@ _OWN = {
         }
     },
 }
+
+
+WORDS["hi"] = {k: v.replace("\u094d", "").replace("\u093c", "") for k, v in WORDS["hi"].items()}
 
 
 def _add(code: str, data: dict) -> None:

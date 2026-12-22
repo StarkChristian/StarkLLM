@@ -96,7 +96,7 @@ _MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "s
           "Portuguese": "seus documentos", "Russian": "\u0432\u0430\u0448\u0438 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b",
           "Turkish": "belgeleriniz", "Persian": "\u0633\u0646\u062f\u0647\u0627\u06cc \u0634\u0645\u0627",
           "Arabic": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643", "Chinese": "\u60a8\u7684\u6587\u6863",
-          "Japanese": "\u304a\u6301\u3061\u306e\u6587\u66f8"}
+          "Japanese": "\u304a\u6301\u3061\u306e\u6587\u66f8", "Hindi": "आपके दस्तावेज़"}
 
 
 def without_prompt_names(text: str, language: Optional[str] = None) -> str:

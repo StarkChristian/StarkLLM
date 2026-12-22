@@ -54,6 +54,12 @@ TEXTS = {
         UNREACHABLE: "Поиск в интернете в этот раз не сработал: поисковые сервисы не ответили.",
         NOTHING: "Поиск в интернете ничего не нашел по этому вопросу, поэтому уточнить ничего не удалось.",
     },
+    "hi": {
+        BLOCKED: ("इस बार वेब खोज से कोई नतीजा नहीं मिला: खोज सेवाओं ने यह पुष्टि माँगी कि सवाल कोई इंसान पूछ रहा है, "
+                  "और StarkLLM ऐसी जाँचों का जवाब नहीं देता।"),
+        UNREACHABLE: "इस बार वेब खोज नहीं चल पाई: खोज सेवाओं ने जवाब नहीं दिया।",
+        NOTHING: "वेब खोज को इस सवाल पर कुछ नहीं मिला, इसलिए कुछ भी जाँचा नहीं जा सका।",
+    },
     "tr": {
         BLOCKED: ("Web araması bu kez sonuç vermedi: arama hizmetleri soruyu bir insanın sorduğunu doğrulamak istedi "
                   "ve StarkLLM bu tür doğrulamaları yanıtlamaz."),

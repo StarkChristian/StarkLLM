@@ -20,7 +20,7 @@ MOJEEK = "<html><head><title>Captcha</title></head><body>JavaScript is required<
 EMPTY = "<html><head><title>captcha at Search</title></head><body><p>Nothing matches.</p></body></html>"
 CHECKS = {"duckduckgo": (202, DUCK), "startpage": (200, START), "mojeek": (200, MOJEEK)}
 QUESTION = "What is the capital of France?"
-LANGUAGES = {"en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa"}
+LANGUAGES = {"en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa"}
 
 
 @pytest.fixture(autouse=True)
@@ -113,6 +113,7 @@ def test_the_notice_has_ten_languages_and_is_taken_out_of_earlier_answers():
     assert web_failed_notice.text(BLOCKED, "xx") == web_failed_notice.text(BLOCKED, "en")
     assert web_failed_notice.text(NOTHING, "pt-BR").startswith("A pesquisa na web não encontrou nada")
     assert web_failed_notice.text(NOTHING, "ru-RU").startswith("Поиск в интернете ничего не нашел")
+    assert web_failed_notice.text(NOTHING, "hi-IN").startswith("वेब खोज को इस सवाल पर कुछ नहीं मिला")
 
 
 @pytest.fixture

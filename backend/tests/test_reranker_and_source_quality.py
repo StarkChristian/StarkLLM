@@ -277,3 +277,11 @@ def test_a_russian_question_about_my_own_letter_is_personal():
     assert re.search(source_quality._PERSONAL["ru"], "когда нужно платить за мою квартиру?")
     assert not re.search(source_quality._PERSONAL["ru"], "когда нужно платить налог на имущество?")
     assert re.search(source_quality._DOCUMENT_WORDS, "что написано в квитанции?")
+
+
+def test_a_hindi_question_about_my_own_letter_is_personal():
+    from app.services import source_quality
+    import re
+    assert re.search(source_quality._PERSONAL["hi"], "मेरा किराया कब देना है?")
+    assert not re.search(source_quality._PERSONAL["hi"], "संपत्ति कर कब देना होता है?")
+    assert re.search(source_quality._DOCUMENT_WORDS, "रसीद में क्या लिखा है?")

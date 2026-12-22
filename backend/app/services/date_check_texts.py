@@ -18,6 +18,8 @@ TEXTS = {
     # the Russian date ends in "г.": the line has no full stop of its own
     "ru": ("**Исправление:** по датам в ваших документах последний день срока уведомления о расторжении — {date}",
            "**Исправление:** если считать по календарю, последний день этого срока — {date}"),
+    "hi": ("**सुधार:** आपके दस्तावेज़ों की तारीख़ों के अनुसार नोटिस अवधि का आख़िरी दिन {date} है।",
+           "**सुधार:** कैलेंडर पर गिनने से इस अवधि का आख़िरी दिन {date} है।"),
     "tr": ("**Düzeltme:** Belgelerinizdeki tarihlere göre bildirim süresi {date} tarihinde sona erer.",
            "**Düzeltme:** Takvime göre sayıldığında bu süre {date} tarihinde sona erer."),
     "ar": ("**\u062a\u0635\u062d\u064a\u062d:** \u0648\u0641\u0642\u064b\u0627 \u0644\u0644\u062a\u0648\u0627\u0631\u064a\u062e "
@@ -48,6 +50,7 @@ LETTER_TEXTS = {
     "it": "**Nota:** contato sul calendario dalla data della lettera, questo termine scade {date}.",
     "pt": "**Observação:** contado no calendário a partir da data da carta, o último dia deste prazo é {date}.",
     "ru": "**Примечание:** если считать по календарю от даты письма, последний день этого срока — {date}",
+    "hi": "**ध्यान दें:** पत्र की तारीख़ से कैलेंडर पर गिनने से इस अवधि का आख़िरी दिन {date} है।",
     "tr": "**Not:** Mektubun tarihinden itibaren takvime göre sayıldığında bu süre {date} tarihinde sona erer.",
     "ar": "**\u0645\u0644\u0627\u062d\u0638\u0629:** \u0628\u0627\u0644\u0639\u062f\u0651 \u0639\u0644\u0649 \u0627\u0644\u062a\u0642\u0648\u064a\u0645 \u0645\u0646 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u062e\u0637\u0627\u0628\u060c \u062a\u0646\u062a\u0647\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629 \u0641\u064a {date}.",
     "fa": "**\u062a\u0648\u062c\u0647:** \u0628\u0627 \u0634\u0645\u0627\u0631\u0634 \u062f\u0631 \u062a\u0642\u0648\u06cc\u0645 \u0627\u0632 \u062a\u0627\u0631\u06cc\u062e \u0646\u0627\u0645\u0647\u060c \u0627\u06cc\u0646 \u0645\u0647\u0644\u062a \u062f\u0631 {date} \u0628\u0647 \u067e\u0627\u06cc\u0627\u0646 \u0645\u06cc\u200c\u0631\u0633\u062f.",

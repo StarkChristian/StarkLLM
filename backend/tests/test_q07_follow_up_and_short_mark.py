@@ -12,7 +12,7 @@ import pytest
 
 from app.services import scam_aside, scam_contacts
 
-LANGS = ["en", "de", "fr", "es", "it", "pt", "ru", "tr", "ar", "fa", "zh", "ja"]
+LANGS = ["en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "ar", "fa", "zh", "ja"]
 FAKE = "13_invoice_reminder.txt"
 FAKE_TEXT = "LUMENWERK ENERGIE\nIBAN: LT12 1000 0111 0100 1000\nJETZT FÄLLIG: 299,10 EUR\n"
 BILL_TEXT = "Nachzahlung 286,60 EUR per Lastschrift am 08.01.2027\n"

@@ -77,6 +77,12 @@ TEXTS = {
            "Номер счета (IBAN) в этом ответе не удалось надежно прочитать: в документе его в таком виде нет.",
            "Сумму в этом ответе не удалось надежно прочитать: в документе ее в таком виде нет.",
            "Перед оплатой сверьте эти данные с бумажным письмом."),
+    "hi": ("भुगतान से पहले जाँच लें:",
+           "इस जवाब का खाता नंबर (IBAN) ठीक से पढ़ा नहीं जा सका: यह मान्य IBAN नहीं है।",
+           "दस्तावेज़ का एक खाता नंबर स्कैन से ठीक से पढ़ा नहीं जा सका।",
+           "इस जवाब का खाता नंबर (IBAN) ठीक से पढ़ा नहीं जा सका: दस्तावेज़ में यह इस रूप में नहीं मिला।",
+           "इस जवाब की राशि ठीक से पढ़ी नहीं जा सकी: दस्तावेज़ में यह इस रूप में नहीं मिली।",
+           "भुगतान से पहले यह जानकारी काग़ज़ वाले पत्र से मिला लें।"),
     "tr": ("Ödemeden önce kontrol edin:",
            "Bu yanıttaki hesap numarası (IBAN) güvenilir şekilde okunamadı; geçerli bir IBAN değil.",
            "Belgedeki bir hesap numarası taramadan güvenilir şekilde okunamadı.",
@@ -132,18 +138,19 @@ def _iban_problems(answer: str, read: str) -> Set[str]:
 
 # ---- amounts --------------------------------------------------------------------------------------------------------
 _CURRENCY_BEFORE = re.compile(
-    r"(?:€|\$|£|¥|₺|₽|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|RUB)\.?)"
+    r"(?:€|\$|£|¥|₺|₽|₹|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|RUB|INR|Rs)\.?|रु\.?)"
     r"[ \u00a0]?$")
 _CURRENCY_AFTER = re.compile(
-    r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|₽|\ufdfc|円|元|"
-    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|RUB|руб(?:\.|лей|ля|ль)?|евро|доллар(?:ов|а)?|"
+    r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|₽|₹|\ufdfc|円|元|रुपय[ेा]|रुपए|रु\.?(?![\u0900-\u0963\u0971-\u097f])|"
+    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|INR|Rs\.?|[Rr]upees?|RUB|руб(?:\.|лей|ля|ль)?|евро|доллар(?:ов|а)?|"
     r"[Ee]uros?|[Dd]ollars?|[Pp]ounds?|[Ff]ranken|[Ff]rancs?|[Ll]ira|[Ll]iras|[Yy]en|[Yy]uan|"
     r"\u06cc\u0648\u0631\u0648|\u062a\u0648\u0645\u0627\u0646|\u0631\u06cc\u0627\u0644|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u064a\u0648\u0631\u0648|\u062f\u0648\u0644\u0627\u0631|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647|\u062f\u0631\u0647\u0645|\u0644\u064a\u0631\u0629)(?![A-Za-z]))")
 # a number: groups of three after spaces ("1 234,56"), or digits with . , ' and one / ("\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648" is 84.20)
 _NUMBER = re.compile(r"(?<![\d.,'/])(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?|\d(?:[\d.,'’/]*\d)?)(?![\d])")
 # "125 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646", "3万円", "2 Mio. Euro": the number times the word
-_SCALE_AFTER = re.compile(r"^[ \u00a0\u200c]?(\u0647\u0632\u0627\u0631|\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u064a\u0644\u064a\u0648\u0646|\u0623\u0644\u0641|\u0622\u0644\u0627\u0641|万|千|億|thousand|million|Mio\b|Tsd\b|Mrd\b)", re.IGNORECASE)
-_SCALE = {"\u0647\u0632\u0627\u0631": 1000, "\u0623\u0644\u0641": 1000, "\u0622\u0644\u0627\u0641": 1000, "千": 1000, "thousand": 1000, "tsd": 1000, "万": 10000,
+_SCALE_AFTER = re.compile(r"^[ \u00a0\u200c]?(\u0647\u0632\u0627\u0631|\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u064a\u0644\u064a\u0648\u0646|\u0623\u0644\u0641|\u0622\u0644\u0627\u0641|万|千|億|हज़ार|हजार|लाख|करोड़|lakhs?\b|crores?\b|thousand|million|Mio\b|Tsd\b|Mrd\b)", re.IGNORECASE)
+_SCALE = {"हज़ार": 1000, "हजार": 1000, "लाख": 100000, "lakh": 100000, "lakhs": 100000, "करोड़": 10000000, "crore": 10000000, "crores": 10000000,
+          "\u0647\u0632\u0627\u0631": 1000, "\u0623\u0644\u0641": 1000, "\u0622\u0644\u0627\u0641": 1000, "千": 1000, "thousand": 1000, "tsd": 1000, "万": 10000,
           "\u0645\u06cc\u0644\u06cc\u0648\u0646": 1000000, "\u0645\u064a\u0644\u064a\u0648\u0646": 1000000, "million": 1000000, "mio": 1000000, "億": 100000000, "mrd": 1000000000}
 _PERCENT = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)[ \u00a0]?%")
 
@@ -173,6 +180,8 @@ def _cents(token: str) -> Set[int]:
 
 def _grouped(text: str) -> bool:
     parts = re.split(r"[.,]", text)
+    if re.fullmatch(r"\d{1,2}(?:,\d{2})+,\d{3}", text):  # India: "1,25,000", thousands, then groups of two
+        return True
     return bool(parts[0]) and len(parts[0]) <= 3 and all(len(p) == 3 for p in parts[1:]) if len(parts) > 1 else bool(text)
 
 

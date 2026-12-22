@@ -665,3 +665,9 @@ def test_the_calendar_words_in_russian():
     from app.services.deadlines_service import LABELS
     assert set(LABELS["ru"]) == set(LABELS["en"]) and LABELS["ru"]["deadline"] == "Срок"
     assert LABELS["ru"]["source"].format(file="a.pdf", page=2) == "Источник: a.pdf, стр. 2"
+
+
+def test_the_calendar_words_in_hindi():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["hi"]) == set(LABELS["en"]) and LABELS["hi"]["deadline"] == "अंतिम तारीख़"
+    assert LABELS["hi"]["source"].format(file="a.pdf", page=2) == "स्रोत: a.pdf, पेज 2"

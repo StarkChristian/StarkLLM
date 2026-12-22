@@ -54,7 +54,7 @@ NATIVE_REMINDERS = {
     "Korean": "한국어로 답변해 주세요. 영어로 답변하지 마세요.",
     "Arabic": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
     "Ukrainian": "Дайте відповідь українською.",
-    "Hindi": "कृपया हिंदी में उत्तर दें।",
+    "Hindi": "कृपया हिन्दी में जवाब दें।",
     "Persian": ("\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc "
                 "\u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."),
 }
@@ -138,7 +138,7 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
 
 
 # the languages of the app's interface: the notices, warnings and tips of an answer exist in these
-APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it")
+APP_LANGUAGES = ("en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it")
 
 
 def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None,

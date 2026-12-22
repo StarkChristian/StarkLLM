@@ -38,6 +38,7 @@ _SHOW = {
     "it": ("mostrami|mostra|dammi|fammi|vedere|mandami"),
     "pt": ("mostre|mostra|mostrar|dê|mande|manda|envie|passe|passa|ver"),
     "ru": ("покажи|покажите|показать|дай|дайте|пришли|пришлите|отправь|отправьте|выведи|выведите|увидеть|посмотреть"),
+    "hi": ("दिखाओ|दिखाएँ|दिखाएं|दिखाइए|दिखा|दो|दें|दीजिए|दे|भेजो|भेजें|भेजिए|भेज|देखना|देखनी|देखूँ|देखूं"),
     "tr": ("göster|gösterir|ver|verir|gönder"),
     "zh": ("给我看看|给我看一下|给我看|发给我|给我|显示|看看"),
     "ja": ("見せてください|見せて|表示してください|表示して|出してください|ください"),
@@ -56,6 +57,7 @@ _WHOLE = {
     "it": ("intero|intera|completo|completa|tutto|tutta|attuale|com'è|così com'è"),
     "pt": ("inteiro|inteira|completo|completa|todo|toda|atual|como está|do jeito que está"),
     "ru": ("целиком|полностью|весь|всю|все|всё|полный|полную|полное|текущий|текущую|текущее|как она есть|как он есть|как оно есть|как есть|в нынешнем виде"),
+    "hi": ("पूरा|पूरी|पूरे|संपूर्ण|सारा|सारी|मौजूदा|वर्तमान|जैसा है|जैसी है|जैसा अभी है|जैसी अभी है|ज्यों का त्यों|अभी का|अभी की|अब तक का|अब तक की"),
     "tr": ("tamamını|tamamı|bütün|bütününü|tüm|tümünü|şu anki|son hali|son halini"),
     "zh": ("整篇|整个|全文|完整|全部"),
     "ja": ("全文|全体|全部|完成した"),
@@ -82,6 +84,7 @@ _TEXT = {
            "proposta|contrato|recurso|redação"),
     "ru": ("речь|письмо|текст|имейл|сообщение|рассказ|историю|история|статью|статья|стихотворение|стих|заявление|"
            "отчет|отчёт|предложение|договор|жалобу|жалоба|сочинение|резюме"),
+    "hi": ("भाषण|पत्र|चिट्ठी|टेक्स्ट|पाठ|ईमेल|मेल|संदेश|कहानी|लेख|कविता|आवेदन|रिपोर्ट|प्रस्ताव|अनुबंध|शिकायत|निबंध|रेज़्यूमे|रिज़्यूमे|बायोडाटा"),
     "tr": ("konuşma|konuşmayı|konuşmanın|konuşmamı|mektup|mektubu|mektubun|metin|metni|metnin|hikaye|"
            "hikayeyi|hikayenin|yazı|yazıyı|yazının|şiir|şiiri|şiirin|başvuru|başvuruyu|başvurunun|rapor|"
            "raporu|raporun|teklif|teklifi|teklifin"),
@@ -117,6 +120,8 @@ _FILL = {
            "palavra por palavra|obrigado|obrigada|ok"),
     "ru": ("пожалуйста|мне|нам|его|ее|её|мой|мою|мое|моё|наш|нашу|наше|сейчас|теперь|еще раз|ещё раз|снова|опять|раз|"
            "можешь|можете|вы|ты|слово в слово|спасибо|ок|хорошо|этот|эту|это"),
+    "hi": ("कृपया|मुझे|हमें|इसे|उसे|मेरा|मेरी|मेरे|हमारा|हमारी|अब|अभी|फिर से|दोबारा|एक बार|बार|क्या|आप|तुम|सकते हैं|सकते हो|हैं|है|हो|"
+           "शब्दशः|धन्यवाद|ठीक है|ठीक|ओके|यह|ये|वह|को|का|की|के|ज़रा|जरा|तो|भी"),
     "tr": ("lütfen|bana|bize|şimdi|bir|daha|haliyle|olduğu gibi|misin|kelimesi kelimesine|teşekkürler|tamam"),
     "zh": ("请|把|现在的样子|现在|我的|我们的|一下|再|一次|的|吧|原样|逐字"),
     "ja": ("今の|今|私の|もう一度|のまま|そのまま|を|の|は|で"),
@@ -142,6 +147,8 @@ _CHANGE = {
            r"mud\w*|troqu\w*|troca\w*|substitu\w*|encurt\w*|reescrev\w*|faça|faz|em vez"),
     "ru": (r"добав\w*|встав\w*|убер\w*|убра\w*|удал\w*|вычеркн\w*|измен\w*|помен\w*|замен\w*|сократ\w*|перепиш\w*|"
            r"переписа\w*|сдела\w*|вместо"),
+    "hi": (r"जोड़[\u0900-\u0963\u0971-\u097f]*|डाल[\u0900-\u0963\u0971-\u097f]*|हटा[\u0900-\u0963\u0971-\u097f]*|निकाल[\u0900-\u0963\u0971-\u097f]*|मिटा[\u0900-\u0963\u0971-\u097f]*|बदल[\u0900-\u0963\u0971-\u097f]*|"
+           r"छोट[ाेी]|बना[\u0900-\u0963\u0971-\u097f]*|बजाय|जगह"),
     "tr": (r"ekle\w*|koy\w*|çıkar\w*|sil|değiştir\w*|kısalt\w*|yap"),
     "zh": (r"加上|加入|添加|加一|去掉|删|改|换成|缩短"),
     "ja": (r"追加|入れて|加えて|削除|消して|変えて|直して|短くして"),
@@ -162,6 +169,7 @@ _WISH = {
     "it": ("voglio|vorrei|mi piacerebbe|deve|dovrebbe"),
     "pt": ("quero|queria|gostaria|deve|deveria|tem que|precisa"),
     "ru": ("я хочу|я хотел бы|я хотела бы|мне хотелось бы|хочу|хотел бы|хотела бы|хотелось бы|должно|должен|должна|нужно|надо"),
+    "hi": ("मैं चाहता हूँ|मैं चाहती हूँ|चाहता हूँ|चाहती हूँ|चाहता हूं|चाहती हूं|होना चाहिए|होनी चाहिए|चाहिए|ज़रूरी है|जरूरी है"),
     "tr": ("istiyorum|isterim|olsun|olmalı"),
     "zh": ("想要|希望|应该|要"),
     "ja": ("したい|ほしい|欲しい|してください|にして"),
@@ -179,6 +187,7 @@ NOTE = {
     "it": ("Non ancora in questo testo: {}. Vuole che lo inserisca?", "«»"),
     "pt": ("Ainda não está neste texto: {}. Quer que eu inclua?", "“”"),
     "ru": ("Этого в тексте пока нет: {}. Добавить?", "«»"),
+    "hi": ("यह अभी इस टेक्स्ट में नहीं है: {}। क्या इसे जोड़ दूँ?", "“”"),
     "tr": ("Henüz bu metinde yok: {}. Ekleyeyim mi?", "“”"),
     "zh": ("还没有写进这篇文字：{}。要我加进去吗？", "“”"),
     "ja": ("この文章にはまだ入っていません：{}。反映しましょうか？", "「」"),
@@ -194,6 +203,8 @@ def _bare(text) -> str:
 
 def _any(code: str, words: str):
     words = "|".join(sorted(_bare(words).split("|"), key=len, reverse=True))
+    if code == "hi":  # a vowel sign is no letter for \w: the edge of a Hindi word is the edge of its script
+        return re.compile(rf"(?<![\u0900-\u0963\u0971-\u097f])(?:{words})(?![\u0900-\u0963\u0971-\u097f])")
     return re.compile(words if code in CJK else rf"(?<!\w)(?:{words})(?!\w)", re.IGNORECASE)
 
 
@@ -279,7 +290,7 @@ def _corrections(rows: list, versions: list) -> list:
             old = [v for v in found if cv.find(v, stood)]
             new = [v for v in found if not cv.find(v, stood)]
             if len(old) == len(new) == 1 and old[0].kind == new[0].kind:
-                out.append((i, new[0], sentence.strip().rstrip(".\u3002\u06d4")))
+                out.append((i, new[0], sentence.strip().rstrip(".\u3002\u06d4\u0964")))
     return out
 
 
@@ -295,7 +306,7 @@ def _open_request(rows: list, i: int, stem: str) -> str:
     reply = str(rows[i + 1].content or "") if i + 1 < len(rows) and rows[i + 1].role == "assistant" else ""
     if len(said) > MAX_ASKED or _ASKS.search(said) or not (names or stem in _bare(reply).lower()):
         return None
-    return said.rstrip(".!\u3002\u06d4\uff01")
+    return said.rstrip(".!\u3002\u06d4\uff01\u0964")
 
 
 def look_up(rows: list, question: str, code: str) -> str:

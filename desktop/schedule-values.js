@@ -3,14 +3,15 @@
 // the alert compares what an answer says, not its sentences: amounts with a currency, dates, times, percentages and a
 // few words of status (sold out, cancelled, ...). Without any of those, plain numbers; without those either, the text.
 // Persian, Arabic and full-width digits, the Arabic decimal sign and decimal commas read like ASCII ("71,50" = "71.50").
-// The words in Arabic script are in schedule-words/ (fa.json, ar.json), like webtask-risky/.
-const WORDS = [require('./schedule-words/fa.json'), require('./schedule-words/ar.json')];
+// The words in Arabic script are in schedule-words/ (fa.json, ar.json), like webtask-risky/; so are the Hindi ones (hi.json).
+const WORDS = [require('./schedule-words/fa.json'), require('./schedule-words/ar.json'), require('./schedule-words/hi.json')];
 
 function asciiDigits(text) {
   return String(text || '')
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[\uff10-\uff19]/g, (d) => String(d.charCodeAt(0) - 0xff10))
+    .replace(/[\u0966-\u096f]/g, (d) => String(d.charCodeAt(0) - 0x0966)) // Devanagari
     .replace(/\u066b/g, '.') // Arabic decimal separator
     .replace(/\u066c/g, ',') // Arabic thousands separator
     .replace(/[\u066a\uff05]/g, '%')
@@ -38,7 +39,8 @@ function numberOf(raw) {
 
 const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fromData = (part, key) => WORDS.flatMap((w) => (w[part] && w[part][key]) || []);
-const NUM = String.raw`\d{1,3}(?:[ .,']\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?`;
+// first the Indian grouping (1,00,000 and 12,34,567.50: twos, then one group of three), which the other two would cut
+const NUM = String.raw`\d{1,2}(?:,\d{2})+,\d{3}(?!\d)(?:\.\d+)?|\d{1,3}(?:[ .,']\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?`;
 // currency signs and names -> one code, so "€71" and "71 EUR" are the same amount
 const CURRENCIES = [
   ['EUR', String.raw`€|\beur\b|\beuros?\b|欧元|ユーロ`],
@@ -52,6 +54,7 @@ const CURRENCIES = [
   ['IRR', String.raw`\brials?\b|\birr\b`],
   ['SAR', String.raw`\bsar\b`],
   ['AED', String.raw`\baed\b`],
+  ['INR', String.raw`₹|\binr\b|\brs\b\.?|\brupees?\b`],
 ].map(([code, re]) => [code, [re, ...fromData('currencies', code).map(escapeRe)].join('|')]);
 const CUR = CURRENCIES.map(([, re]) => re).join('|');
 const currencyOf = (word) => (CURRENCIES.find(([, re]) => new RegExp(`^(?:${re})$`, 'iu').test(word)) || [''])[0];

@@ -444,3 +444,13 @@ def test_a_russian_contract_gives_its_day_and_a_doubt_gives_none():
     assert p and (p.n, p.unit, p.end, p.last) == (1, "months", date(2027, 3, 31), date(2027, 2, 28))
     for doubt in ("Мы подтверждаем расторжение вашего договора.", "Договор можно расторгнуть в любое время."):
         assert notice_end.last_day("What is the last day to cancel?", _doc(text + "\n" + doubt), TODAY) is None
+
+
+def test_a_hindi_contract_gives_its_day_and_a_doubt_gives_none():
+    # the question in English: the rules of the question (notice_question) know no Hindi yet
+    text = ("जिम की सदस्यता का अनुबंध।\nअनुबंध 31 मार्च 2027 को समाप्त होता है।\n"
+            "अनुबंध की समाप्ति से कम से कम 1 महीने पहले नोटिस देकर अनुबंध रद्द किया जा सकता है।")
+    p = notice_end.last_day("What is the last day to cancel?", _doc(text), TODAY)
+    assert p and (p.n, p.unit, p.end, p.last) == (1, "months", date(2027, 3, 31), date(2027, 2, 28))
+    for doubt in ("हम आपके रद्दीकरण की पुष्टि करते हैं।", "अनुबंध किसी भी समय रद्द किया जा सकता है।"):
+        assert notice_end.last_day("What is the last day to cancel?", _doc(text + "\n" + doubt), TODAY) is None

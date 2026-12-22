@@ -73,7 +73,7 @@ def _json(resp) -> Dict:
 
 
 # The languages of the app that Brave's search_lang knows; another language is left out (the service then finds it itself).
-_BRAVE_LANGUAGES = {"en": "en", "de": "de", "es": "es", "fr": "fr", "it": "it", "pt": "pt-br", "ru": "ru", "tr": "tr", "zh": "zh-hans", "ja": "ja", "ar": "ar"}
+_BRAVE_LANGUAGES = {"en": "en", "de": "de", "es": "es", "fr": "fr", "it": "it", "pt": "pt-br", "ru": "ru", "hi": "hi", "tr": "tr", "zh": "zh-hans", "ja": "ja", "ar": "ar"}
 
 
 def _brave(query: str, language: str, key: str) -> List[Dict]:

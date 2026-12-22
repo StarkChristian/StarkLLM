@@ -48,6 +48,8 @@ _ES_DOC = r"(?:carta|documento|factura|aviso|correo|mensaje|archivo|contrato|rec
 _IT_DOC = r"(?:lettera|documento|fattura|bolletta|avviso|mail|e-?mail|messaggio|file|contratto|foglio)"
 _PT_DOC = r"(?:carta|documento|fatura|conta|boleto|aviso|notifica[cç][aã]o|cobran[cç]a|e-?mail|mensagem|arquivo|contrato|recibo|papel)"
 _RU_DOC = r"(?:\u043f\u0438\u0441\u044c\u043c\w+|\u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\w*|\u0441\u0447[\u0435\u0451]\u0442\w*|\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\w+|\u0438\u0437\u0432\u0435\u0449\u0435\u043d\u0438\w+|\u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\w+|\u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\w+|\u0444\u0430\u0439\u043b\w*|\u0441\u043a\u0430\u043d\w*|\u0444\u043e\u0442\u043e\w*|\u0434\u043e\u0433\u043e\u0432\u043e\u0440\w*|\u0431\u0443\u043c\u0430\u0433\w+|\u0441\u0442\u0440\u0430\u043d\u0438\u0446\w+)"
+_HI_DOC = r"(?:पत्र|चिट्ठी|दस्तावेज़?|बिल|इनवॉइस|चालान|नोटिस|संदेश|मैसेज|ई-?मेल|मेल|फ़?ाइल|स्कैन|फ़?ोटो|तस्वीर|पेज|अनुबंध|काग़?ज़?|रसीद|स्टेटमेंट|फ़?ॉर्म)"
+_HI_BEFORE, _HI_AFTER = "(?<![\u0900-\u0963\u0971-\u097f])", "(?![\u0900-\u0963\u0971-\u097f])"
 _TR_DOC = r"(?:mektu[pb]|belge|fatura|evrak|yaz[ıi]|e-?posta|dosya|s[öo]zle[şs]me|bildirim|tebligat|ka[ğg][ıi]t)\w*"
 _ZH_DOC = "(?:\u4fe1\u4ef6|\u4fe1|\u6587\u4ef6|\u8d26\u5355|\u5e33\u55ae|\u53d1\u7968|\u767c\u7968|\u901a\u77e5\u4e66|\u901a\u77e5|\u90ae\u4ef6|\u90f5\u4ef6|\u5408\u540c|\u5355\u5b50|\u55ae\u5b50)"
 _JA_DOC = "(?:\u624b\u7d19|\u66f8\u985e|\u8acb\u6c42\u66f8|\u901a\u77e5\u66f8|\u901a\u77e5|\u30e1\u30fc\u30eb|\u6587\u66f8|\u30d5\u30a1\u30a4\u30eb|\u5951\u7d04\u66f8|\u304a\u77e5\u3089\u305b|\u90f5\u4fbf)"
@@ -68,6 +70,7 @@ _THIS = re.compile(
     rf"\b(?:esta|este|essa|esse|aquela|aquele|nesta|neste|nessa|nesse|desta|deste|dessa|desse)\s+{_PT_DOC}\b|"
     rf"\b(?:\u044d\u0442(?:\u043e|\u043e\u0442|\u0430|\u0443|\u043e\u043c|\u043e\u0439|\u0438\u043c|\u043e\u0433\u043e|\u043e\u043c\u0443)|\u0442(?:\u043e|\u043e\u0442|\u0430|\u0443|\u043e\u043c|\u043e\u0439)|\u0434\u0430\u043d\u043d(?:\u043e\u0435|\u044b\u0439|\u0430\u044f|\u0443\u044e|\u043e\u043c|\u043e\u0439|\u043e\u0433\u043e))\s+{_RU_DOC}\b|"
     rf"\b(?:bu|[şs]u)\s+{_TR_DOC}|"
+    rf"{_HI_BEFORE}(?:यह|ये|इस|इसी|उस|वह|नय[ाे]|नई|नए)\s+{_HI_DOC}{_HI_AFTER}|"
     f"[\u8fd9\u9019\u90a3](?:\u5c01|\u4efd|\u5f20|\u5f35|\u4e2a|\u500b)?{_ZH_DOC}|"
     f"(?:\u3053\u306e|\u305d\u306e){_JA_DOC}|"
     f"{_NOT_AR_BEFORE}(?:\u0647\u0630\u0647|\u0647\u0630\u0627|\u062a\u0644\u0643|\u0630\u0644\u0643)\\s+{_AR_DOC}{_NOT_AR_AFTER}|"
@@ -84,6 +87,7 @@ _POINTS = re.compile(
     r"isso|isto|nisso|disso|nela|nele|"
     r"\u044d\u0442\u043e|\u044d\u0442\u043e\u0433\u043e|\u044d\u0442\u043e\u043c\u0443|\u044d\u0442\u0438\u043c|\u044d\u0442\u043e\u043c|\u043d[\u0435\u0451]\u043c|\u043d\u0435\u0433\u043e|\u043d\u0435\u0439|"
     r"bu|bunu|buna|bunun|bunda|onu|ona|[şs]unu)\b|"
+    rf"{_HI_BEFORE}(?:यह|ये|इसे|इसको|इसका|इसकी|इसके|इसमें|इससे|इस पर|वह|उसमें){_HI_AFTER}|"
     "\u5b83|\u8fd9\u662f|\u9019\u662f|\u3053\u308c|\u305d\u308c|"
     f"{_NOT_AR_BEFORE}(?:\u0647\u0630\u0627|\u0647\u0630\u0647|\u0630\u0644\u0643|\u062a\u0644\u0643|\u0639\u0644\u064a\u0647\u0627|\u0639\u0644\u064a\u0647|"
     f"\u0627\u06cc\u0646|\u0627\u06cc\u0646\u0648|\u0627\u0648\u0646|\u0622\u0646|\u0647\u0645\u06cc\u0646){_NOT_AR_AFTER}",
@@ -119,6 +123,11 @@ _OTHER = re.compile(
     r"\b(?:\u0432\u0441\u0435\u0445|\u0432\u0441\u0435\u043c|\u0432\u0441\u0435\s+(?:\u043f\u0438\u0441\u044c\u043c\u0430|\u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b|\u0441\u0447\u0435\u0442\u0430)|\u043c\u043e\u0438|\u043c\u043e\u0438\u0445|\u043d\u0430\u0448\u0438|\u043d\u0430\u0448\u0438\u0445|\u044d\u0442\u0438|\u044d\u0442\u0438\u0445|\u0434\u0440\u0443\u0433(?:\u0438\u0435|\u0438\u0445|\u043e\u0435|\u043e\u0439|\u043e\u0433\u043e)|\u043e\u0441\u0442\u0430\u043b\u044c\u043d\w+|\u043f\u0438\u0441\u044c\u043c\u0430|\u043f\u0438\u0441\u0435\u043c|"
     r"\u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b|\u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u043e\u0432|\u0441\u0447\u0435\u0442\u0430|\u0441\u0447\u0435\u0442\u043e\u0432|\u0441\u0440\u043e\u043a\u0438|\u0441\u0440\u043e\u043a\u043e\u0432|\u043f\u043b\u0430\u0442\u0435\u0436\u0438|\u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439|\u043d\u0430\u043b\u043e\u0433\w*|\u0430\u0440\u0435\u043d\u0434\w+|\u0441\u0442\u0440\u0430\u0445\u043e\u0432\u043a\w+|\u044d\u043b\u0435\u043a\u0442\u0440\u0438\u0447\u0435\u0441\u0442\u0432\w+|\u0431\u0430\u043d\u043a\w*|"
     r"\u0432\s+\u044d\u0442\u043e\u043c\s+\u043c\u0435\u0441\u044f\u0446\u0435)\b|"
+    # Hindi: all, other, earlier, both, which; the plural of a document word; a kind of letter; a time span
+    rf"{_HI_BEFORE}(?:सभी|सारे|सारी|सब|बाक़?ी|दूसर[ाेी]|अन्य|पिछल[ाेी]|पुरान[ाेी]|दोनों|कौन ?स[ाेी]|हर|मेरे|हमारे){_HI_AFTER}|"
+    r"(?:पत्रों|चिट्ठियाँ|चिट्ठियां|चिट्ठियों|दस्तावेज़?ों|बिलों|नोटिसों|फ़?ाइलें|फ़?ाइलों|तारीख़?ें|तारीख़?ों|भुगतानों)|"
+    rf"{_HI_BEFORE}(?:टैक्स|आयकर|किराय[ाे]|किराए|बीमा|बीमे|बिजली|गैस|पानी|फ़?ोन|इंटरनेट|बैंक|डॉक्टर|स्कूल|नौकरी|वेतन|सैलरी|पेंशन)|"
+    rf"{_HI_BEFORE}(?:इस|अगले|पिछले)\s+(?:महीने|माह|हफ़?्ते|सप्ताह|साल|वर्ष){_HI_AFTER}|"
     # Turkish
     r"\b(?:t[üu]m|b[üu]t[üu]n|hepsi\w*|di[ğg]er\w*|benim)\b|"
     r"\w*(?:mektup|belge|fatura|evrak|dosya|[öo]deme|tarih)\w*l[ae]r\w*|"
@@ -179,6 +188,13 @@ _ALLOWED = set((
     "\u043a\u043e\u0433\u0434\u0430 \u043a\u0430\u043a\u043e\u0433\u043e \u0447\u0438\u0441\u043b\u0430 \u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0435\u0435 \u043f\u043e\u0434\u043b\u0438\u043d\u043d\u043e\u0435 \u0438\u043b\u0438 \u043c\u043e\u0448\u0435\u043d\u043d\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043e\u0431\u043c\u0430\u043d \u043d\u0430\u043f\u0438\u0448\u0438 \u043d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u043e\u0442\u0432\u0435\u0442 \u043a\u0440\u0430\u0442\u043a\u0438\u0439 \u043a\u043e\u0440\u043e\u0442\u043a\u0438\u0439 \u043f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430 "
     "\u0441\u0434\u0435\u043b\u0430\u0442\u044c \u0434\u0435\u043b\u0430\u0442\u044c \u0435\u0441\u0442\u044c \u043a\u0442\u043e \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u043b \u043f\u0440\u0438\u0441\u043b\u0430\u043b \u0433\u043e\u0432\u043e\u0440\u0438\u0442\u0441\u044f \u043d\u0430\u043f\u0438\u0441\u0430\u043d\u043e \u043f\u0440\u043e\u0441\u0438\u0442 \u043f\u0440\u043e\u0441\u044f\u0442 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0442\u0440\u0435\u0431\u0443\u044e\u0442 \u0434\u043b\u044f \u0432 \u043d\u0430 \u043e \u043e\u0431 \u043f\u043e \u0441\u0440\u043e\u043a "
     "\u043e\u043f\u043b\u0430\u0442\u044b \u0437\u0430 \u043d\u0435 \u043b\u0438 \u044f \u043c\u044b \u0441 \u044d\u0442\u0438\u043c \u043d\u0435\u043c \u043e\u0437\u043d\u0430\u0447\u0430\u0435\u0442 \u0437\u043d\u0430\u0447\u0438\u0442 \u043e\u0442\u0432\u0435\u0442\u044c \u043e\u0442\u0432\u0435\u0442\u0438\u0442\u044c \u0441\u0447\u0435\u0442 \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0435 \u0442\u0443\u0442 \u0437\u0434\u0435\u0441\u044c \u0442\u0430\u043c \u0432\u043d\u0443\u0442\u0440\u0438 "
+    # Hindi
+    "यह ये इस इसे इसको इसका इसकी इसके इसमें इससे वह उसमें पत्र चिट्ठी दस्तावेज़ फ़ाइल स्कैन फ़ोटो मेल ईमेल संदेश मैसेज पेज क्या कितना कितनी कितने कब "
+    "कौन किसने कहाँ कहां क्यों कैसे मुझे मुझसे मुझको मैं हम हमें चाहता चाहते चाहती चाहिए है हैं था हो करना करनी होगा होगी पड़ेगा पड़ेगी देना देनी "
+    "देने चुकाना चुकानी भरना भरनी भुगतान तक और या असली नक़ली फ़र्ज़ी धोखाधड़ी धोखा सही जवाब उत्तर छोटा छोटी संक्षिप्त सा सी लिखें लिखिए लिखो "
+    "लिख दें दो दीजिए कृपया बताएं बताएँ बताइए बताओ बता समझाएँ समझाएं समझाइए समझा मतलब लिखा कहा गया भेजा भेजी से का की के को में पर लिए "
+    "अंतिम आख़िरी तारीख़ तिथि राशि रक़म एक नया नई नए अभी वाला वाली जोड़ा जोड़ी हुआ हुई करूँ करूं करें दूँ दूं नहीं तो बारे अंदर ज़रूरी कुछ कोई "
+    "भी ही न ना अब क्या-क्या इसपर कह रहा रही रहे जाना चाहिए "
     # Turkish
     "bu mektup benden ne istiyor kadar ödemem ödemeliyim ödemek gerekiyor ve zamana gerçek mi yoksa dolandırıcılık "
     "kısa cevap yaz lütfen bunu buna bunun onu ona belge kim gönderdi yapmam yapmalıyım içinde neler var son tarih "
@@ -238,7 +254,8 @@ def points_at_one(message: str) -> bool:
     if _CJK.search(text):
         # no words to check one by one: only "this letter", "it", or a question without an object, with no other subject
         return bool(this or _POINTS.search(rest) or _CJK_NO_OBJECT.search(rest))
-    words = re.findall(r"[^\W_]+", _fold(rest))
+    # a Hindi word with its vowel signs, which are no letters for \w
+    words = re.findall(r"(?:[^\W_][\u0900-\u0903\u093a-\u094f\u0962\u0963]*)+", _fold(rest))
     if len(words) > MAX_WORDS:
         return False
     allowed = _allowed()

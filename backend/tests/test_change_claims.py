@@ -13,7 +13,7 @@ from app.services import replaced_notice
 
 READ, WRITE = "ext__c1__read_text_file", "ext__c1__edit_file"
 TIERS = {READ: "read", "ext__c1__search_files": "read", WRITE: "write"}
-LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa"]
+LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa"]
 
 # the request, and answers that claim the change
 CLAIMED = {
@@ -33,6 +33,8 @@ CLAIMED = {
         "Apaguei a linha «Leite» de lista.txt.", "A linha foi removida com sucesso.", "Feito.", "A data foi alterada para 11 de março de 2027."]),
     "ru": ("Удали строку про молоко в list.txt.", ["Я обновил файл.",
         "Я удалил строку «Молоко» из list.txt.", "Строка успешно удалена.", "Готово.", "Дата изменена на 11 марта 2027 г."]),
+    "hi": ("list.txt में दूध वाली पंक्ति हटा दें।", ["मैंने फ़ाइल अपडेट कर दी है।",
+        "मैंने list.txt से “दूध” वाली पंक्ति हटा दी है।", "पंक्ति हटा दी गई है।", "हो गया।", "तारीख़ बदलकर 11 मार्च 2027 कर दी गई है।"]),
     "tr": ("liste.txt dosyasındaki süt satırını sil.", ["Başlangıç tarihini 11 Mart 2027 olarak güncelledim.", 
         "Süt satırını liste.txt dosyasından sildim.", "Satır başarıyla silindi.", "Tarih 11 Mart 2027 olarak değiştirildi."]),
     "zh": ("请删除 list.txt 里关于牛奶的那一行。", ["我把开始日期改成了2027年3月11日。", 
@@ -65,6 +67,8 @@ HONEST = {
            "A linha pode ser apagada."],
     "ru": ["Хотите, чтобы я удалил строку «Молоко»?", "Я еще ничего не удалил.", "Строка не была удалена.", "Если вы подтвердите, строка будет удалена.",
            "Строку можно удалить."],
+    "hi": ["क्या मैं “दूध” वाली पंक्ति हटा दूँ?", "मैंने अभी कुछ नहीं हटाया है।", "पंक्ति हटाई नहीं गई।", "अगर आप पुष्टि करें, तो पंक्ति हटा दी जाएगी।",
+           "पंक्ति हटाई जा सकती है।"],
     "tr": ["Süt satırını silmemi ister misiniz?", "Henüz hiçbir şey silinmedi.", "Onaylarsanız satırı sileceğim.", "Satır silinebilir.", "Satır silindi mi?"],
     "zh": ["需要我删除“牛奶”这一行吗？", "我还没有删除任何内容。", "如果您同意，我会删除这一行。", "无法删除该行。", "可以删除这一行。"],
     "ja": ["「牛乳」の行を削除しますか？", "まだ何も削除していません。", "その行は削除できませんでした。", "よろしければ、その行を削除します。", "削除しましたら、お知らせします。"],

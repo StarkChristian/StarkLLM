@@ -48,6 +48,9 @@ _NO_ANSWER = {
     "ru": ("На этот раз не получилось написать нормальный ответ.",
            "Нужная вам информация, скорее всего, находится в [{source}]: откройте источник ниже или задайте вопрос еще раз.",
            "Пожалуйста, задайте вопрос еще раз."),
+    "hi": ("इस बार ठीक जवाब नहीं लिखा जा सका।",
+           "आप जो जानकारी ढूँढ रहे हैं, वह शायद [{source}] में है: नीचे दिया गया स्रोत खोलें या सवाल फिर से पूछें।",
+           "कृपया सवाल फिर से पूछें।"),
     "tr": ("Bu sefer düzgün bir yanıt yazamadım.",
            "Sorduğunuz bilgi büyük olasılıkla [{source}] içinde: aşağıdaki kaynağı açın veya soruyu tekrar sorun.",
            "Lütfen soruyu tekrar sorun."),
@@ -92,7 +95,7 @@ _FAKE_START = re.compile(r"^[ \t>*\-•\d.)`]*\[(?:F(?:I(?:L(?:E\]?)?)?)?|D(?:I(
 FAKE_CLAIM = re.compile(
     r"result of the tool|tool(?:[ -]call)? result|ergebnis (?:des|vom) werkzeug\w*|werkzeugergebnis|"
     r"resultado de la herramienta|resultado da ferramenta|результат\w* (?:работы |вызова )?инструмент\w*|r[ée]sultat de l[’']outil|risultato dello strumento|arac[ıi]n sonucu|"
-    r"ツールの(?:実行)?結果|工具(?:调用)?的?结果|"
+    r"ツールの(?:実行)?結果|工具(?:调用)?的?结果|टूल(?: कॉल)? (?:का|के) (?:नतीजा|नतीजे|परिणाम)|"
     r"\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u0623\u062f\u0627\u0629|\u0646\u062a\u06cc\u062c\u0647(?:\u0654|\u200c\u06cc)? \u0627\u0628\u0632\u0627\u0631",
     re.I)
 
@@ -111,6 +114,8 @@ _NOT_RUN = {
           "da ferramenta aparecer, confirme-o e eu respondo com base no resultado real.",
     "ru": "Инструмент еще не запускался, поэтому показать его результат нельзя. Задайте вопрос еще раз; когда появится "
           "карточка инструмента, подтвердите ее, и ответ будет основан на настоящем результате.",
+    "hi": "टूल अभी चला नहीं है, इसलिए उसका नतीजा नहीं दिखाया जा सकता। कृपया सवाल फिर से पूछें; जब टूल का कार्ड दिखे, "
+          "तो उसकी पुष्टि करें, फिर जवाब असली नतीजे के आधार पर मिलेगा।",
     "tr": "Aracı henüz çalıştırmadım, bu yüzden sonucunu gösteremem. Lütfen soruyu tekrar sorun; araç kartı "
           "göründüğünde onaylayın, gerçek sonuca göre yanıt vereyim.",
     "ja": "まだツールを実行していないため、その結果を表示できません。もう一度質問してください。ツールのカードが表示されたら"

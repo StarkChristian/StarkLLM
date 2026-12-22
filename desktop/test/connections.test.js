@@ -30,7 +30,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-conn-'));
 test('the catalog is valid: pinned versions, every UI language, tiers, no 0.0.0.0', () => {
   assert.deepEqual(core.validateCatalog(catalog), []);
   // the ten UI languages (frontend/src/i18n): in Arabic, Persian, Chinese and Japanese the catalog was English (§53)
-  assert.deepEqual([...core.LANGS].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']);
+  assert.deepEqual([...core.LANGS].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']);
   assert.ok(catalog.entries.length >= 12);
   for (const e of catalog.entries) {
     for (const lang of core.LANGS) {

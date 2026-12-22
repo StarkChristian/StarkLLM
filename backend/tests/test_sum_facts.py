@@ -91,11 +91,12 @@ def test_in_the_whole_bank_a_total_is_right_or_not_given(lang):
     ("Quanto dá o aluguel e a van juntos?", "O aluguel é R$ 1.305,50.", "A van custa R$ 74.", "R$ 1.305,50 + R$ 74 = R$ 1.379,50", "pt"),
     ("Сколько вместе аренда и фургон?", "Аренда — 1\u00a0305,50 €.", "Фургон стоит 74 €.", "1\u00a0305,50 € + 74 € = 1\u00a0379,50 €", "ru"),
     ("Сколько стоят аренда и фургон вместе?", "Аренда составляет 13050 EUR.", "Фургон стоит 740 EUR.", "13050 EUR + 740 EUR = 13\u00a0790 EUR", "ru"),
+    ("किराया और गाड़ी मिलाकर कितना हुआ?", "किराया ₹95,000 है।", "गाड़ी का ख़र्च ₹7,400 है।", "₹95,000 + ₹7,400 = ₹1,02,400", "hi"),
     ("房租和面包车一共多少钱？", "房租是13,050元。", "面包车是740元。", "13,050元 + 740元 = 13,790元", "zh"),
     ("家賃とバンで、合わせていくらですか？", "家賃は130,500円です。", "バンは7,400円です。", "130,500円 + 7,400円 = 137,900円", "ja"),
     ("\u0627\u062c\u0627\u0631\u0647 \u0648 \u0648\u0627\u0646\u062a \u0631\u0648\u06cc \u0647\u0645 \u0686\u0642\u062f\u0631 \u0645\u06cc\u200c\u0634\u0648\u062f\u061f", "\u0627\u062c\u0627\u0631\u0647 \u06f1\u06f3\u066c\u06f0\u06f5\u06f0\u066c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646 \u0627\u0633\u062a.", "\u0648\u0627\u0646\u062a \u06f7\u06f4\u06f0\u066c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646 \u0627\u0633\u062a.", "\u06f1\u06f3\u066c\u06f0\u06f5\u06f0\u066c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646 + \u06f7\u06f4\u06f0\u066c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646 = \u06f1\u06f3\u066c\u06f7\u06f9\u06f0\u066c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646", "fa"),
     ("\u0643\u0645 \u0645\u062c\u0645\u0648\u0639 \u0627\u0644\u0625\u064a\u062c\u0627\u0631 \u0648\u0627\u0644\u0634\u0627\u062d\u0646\u0629\u061f", "\u0627\u0644\u0625\u064a\u062c\u0627\u0631 \u0664\u066c\u0663\u0665\u0660 \u062f\u0631\u0647\u0645.", "\u0627\u0644\u0634\u0627\u062d\u0646\u0629 \u0663\u0667\u0660 \u062f\u0631\u0647\u0645.", "\u0664\u066c\u0663\u0665\u0660 \u062f\u0631\u0647\u0645 + \u0663\u0667\u0660 \u062f\u0631\u0647\u0645 = \u0664\u066c\u0667\u0662\u0660 \u062f\u0631\u0647\u0645", "ar"),
-    ("How much are rent and van together?", "The rent is ₹1,20,000.", "The van costs ₹5,000.", "₹1,20,000 + ₹5,000 = ₹125,000", "en"),
+    ("How much are rent and van together?", "The rent is ₹1,20,000.", "The van costs ₹5,000.", "₹1,20,000 + ₹5,000 = ₹1,25,000", "en"),  # written with lakh groups, so is the total
 ])
 def test_number_formats(question, rent, van, want, language):
     assert total(question, rent, van, language=language) == want
@@ -164,9 +165,10 @@ def test_the_line_under_an_answer_that_does_not_show_it():
     for code in sum_facts.TEXTS:
         text = sum_facts.line(monthly, "", code)
         assert "StarkLLM" in text and "£895 + £215 = £1,110" in text and sum_facts.PER_MONTH[code] in text
-    assert set(sum_facts.TEXTS) == set(sum_facts.PER_MONTH) == set(sum_facts.PER_YEAR) and len(sum_facts.TEXTS) == 12
+    assert set(sum_facts.TEXTS) == set(sum_facts.PER_MONTH) == set(sum_facts.PER_YEAR) and len(sum_facts.TEXTS) == 13
     assert sum_facts.line(monthly, "", "pt").startswith("\n\n**Calculado pelo StarkLLM:**") and "por mês" in sum_facts.line(monthly, "", "pt")
     assert sum_facts.line(monthly, "", "ru").startswith("\n\n**Рассчитано StarkLLM:**") and "в месяц" in sum_facts.line(monthly, "", "ru")
+    assert sum_facts.line(monthly, "", "hi").startswith("\n\n**StarkLLM ने जोड़ा:**") and "हर महीने" in sum_facts.line(monthly, "", "hi")
 
 
 @pytest.mark.parametrize("stream", [False, True])
