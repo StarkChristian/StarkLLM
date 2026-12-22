@@ -261,3 +261,11 @@ def test_the_network_feature_is_documented():
     doc = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "privacy-network.md")
     if os.path.exists(doc):
         assert "reranker_model_download" in open(doc, encoding="utf-8").read()
+
+
+def test_a_portuguese_question_about_my_own_letter_is_personal():
+    from app.services import source_quality
+    assert source_quality._PERSONAL["pt"]
+    import re
+    assert re.search(source_quality._PERSONAL["pt"], "quando vence o meu aluguel?")
+    assert re.search(source_quality._DOCUMENT_WORDS, "o que diz o boleto?")

@@ -97,6 +97,9 @@ STANDING = [
     ("Réponds-moi toujours en persan.", "fa"), ("Désormais, réponds en allemand", "de"),
     ("Respóndeme siempre en persa.", "fa"), ("Contesta siempre en español", "es"),
     ("Rispondimi sempre in persiano.", "fa"), ("D'ora in poi rispondi in tedesco", "de"),
+    ("Responda sempre em persa.", "fa"), ("A partir de agora, me responda em inglês, por favor.", "en"),
+    ("Always answer me in Portuguese.", "pt"), ("Antworte mir immer auf Portugiesisch.", "pt"),
+    ("Responda sempre em português.", "pt"),
     ("Bana her zaman Farsça cevap ver.", "fa"), ("Her zaman İngilizce yanıt ver", "en"),
     ("\u0647\u0645\u06cc\u0634\u0647 \u0641\u0627\u0631\u0633\u06cc \u062c\u0648\u0627\u0628 \u0628\u062f\u0647", "fa"), ("\u0627\u0632 \u0627\u06cc\u0646 \u0628\u0647 \u0628\u0639\u062f \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u067e\u0627\u0633\u062e \u0628\u062f\u0647", "fa"),
     ("\u0623\u062c\u0628\u0646\u064a \u062f\u0627\u0626\u0645\u0627\u064b \u0628\u0627\u0644\u0641\u0627\u0631\u0633\u064a\u0629", "fa"), ("\u0631\u062f \u0639\u0644\u064a \u062f\u0627\u0626\u0645\u0627 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "en"),
@@ -108,7 +111,8 @@ NOT_STANDING = [
     "Antworte dem Vermieter immer auf Deutsch", "Can you always write in German when I ask about letters?",
     "Which languages do you always speak?", "Always answer in German or Persian",
     "Réponds toujours au propriétaire en allemand", "Respóndele siempre al casero en alemán",
-    "Rispondi sempre al padrone di casa in tedesco", "Ev sahibine her zaman Almanca cevap ver",
+    "Rispondi sempre al padrone di casa in tedesco", "Responda sempre ao senhorio em alemão",
+    "Responda sempre em alemão ou em persa", "Ev sahibine her zaman Almanca cevap ver",
     "\u0647\u0645\u06cc\u0634\u0647 \u0628\u0647 \u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647 \u0622\u0644\u0645\u0627\u0646\u06cc \u062c\u0648\u0627\u0628 \u0628\u062f\u0647", "\u0623\u062c\u0628 \u0627\u0644\u0645\u0627\u0644\u0643 \u062f\u0627\u0626\u0645\u0627 \u0628\u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629", "总是用德语回复房东", "大家さんにはいつもドイツ語で返事して",
 ]
 
@@ -135,14 +139,15 @@ CALL_ME = [
     ("Call me Hossein Agha.", "Hossein Agha"), ("Please call me Hossein Agha from now on", "Hossein Agha"),
     ("Nenn mich bitte Hossein Agha", "Hossein Agha"), ("Sprich mich mit Herr Hossein an", "Herr Hossein"),
     ("Appelle-moi Hossein Agha", "Hossein Agha"), ("Llámame Hossein Agha", "Hossein Agha"),
-    ("Chiamami Hossein Agha", "Hossein Agha"), ("Bana Hüseyin Ağa de", "Hüseyin Ağa"),
+    ("Chiamami Hossein Agha", "Hossein Agha"), ("Me chame de João Paulo", "João Paulo"),
+    ("Pode me chamar sempre de Dona Maria.", "Dona Maria"), ("Bana Hüseyin Ağa de", "Hüseyin Ağa"),
     ("\u0645\u0646 \u0631\u0648 \u0647\u0645\u06cc\u0634\u0647 \u062d\u0633\u06cc\u0646 \u0622\u0642\u0627 \u0635\u062f\u0627 \u06a9\u0646", "\u062d\u0633\u06cc\u0646 \u0622\u0642\u0627"), ("\u0646\u0627\u062f\u064a\u0646\u064a \u062d\u0633\u064a\u0646 \u0622\u063a\u0627", "\u062d\u0633\u064a\u0646 \u0622\u063a\u0627"), ("\u0646\u0627\u062f\u064a\u0646\u064a \u062d\u0633\u064a\u0646 \u0645\u0646 \u0641\u0636\u0644\u0643", "\u062d\u0633\u064a\u0646"),
     ("叫我侯赛因先生就好", "侯赛因先生"), ("请称呼我为侯赛因先生。", "侯赛因先生"),
     ("私をホセイン・アガと呼んでください", "ホセイン・アガ"),
 ]
 NOT_CALL_ME = [
     "Call me back tomorrow", "Can you call me later?", "Call me Monday", "Call me at 5", "Ruf mich morgen an",
-    "Nenn mich nicht so", "appelle-moi demain", "llámame mañana", "chiamami domani", "Yarın beni ara",
+    "Nenn mich nicht so", "appelle-moi demain", "llámame mañana", "chiamami domani", "me chame amanhã", "Me chame de novo mais tarde", "Yarın beni ara",
     "\u0641\u0631\u062f\u0627 \u0628\u0647 \u0645\u0646 \u0632\u0646\u06af \u0628\u0632\u0646", "\u0645\u0646 \u0631\u0648 \u0641\u0631\u062f\u0627 \u0635\u062f\u0627 \u06a9\u0646", "\u0627\u062a\u0635\u0644 \u0628\u064a \u063a\u062f\u0627", "明天早上叫我起床", "何と呼んでもいいです",
 ]
 
@@ -173,7 +178,8 @@ def test_the_name_is_one_short_line():
     assert ap.clean_call_me("  ") is None
     with pytest.raises(ValueError):
         ap.clean_language("xx")
-    assert ap.clean_language("") is None and ap.clean_language("FA") == "fa"
+    assert ap.clean_language("") is None and ap.clean_language("FA") == "fa" and ap.clean_language("pt") == "pt"
+    assert ap.fixed_language(_user(answer_language="pt")) == "Portuguese"
 
 
 # ---- storage and the API
