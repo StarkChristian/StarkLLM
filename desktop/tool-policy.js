@@ -23,7 +23,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
   if (taintFile) {
     try {
       for (const [chat, t] of JSON.parse(fs.readFileSync(taintFile, 'utf8')).chats) tainted.set(String(chat), t);
-    } catch (e) { /* no file yet */ }
+    } catch { /* no file yet */ }
   }
   function saveTaint() {
     if (!taintFile) return;
@@ -33,7 +33,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
       // a chat that has no number yet does not outlive a restart
       fs.writeFileSync(`${taintFile}.tmp`, JSON.stringify({ v: 1, chats: [...tainted].filter(([chat]) => chat !== 'default') }));
       fs.renameSync(`${taintFile}.tmp`, taintFile);
-    } catch (e) { /* remembered until StarkLLM closes */ }
+    } catch { /* remembered until StarkLLM closes */ }
   }
   const key = (serverId, tool, chatId) => `${chatKey(chatId)}|${serverId}/${tool}`;
   const chatKey = (chatId) => String(chatId || 'default').slice(0, 80);
@@ -51,6 +51,9 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
       // a tool that changes, runs, sends or deletes after untrusted content: the second tick
       needsCheck: (tier === 'exec' && Boolean(taint)) || (tier === 'write' && others),
       taintedBy: taint ? `${taint.server} / ${taint.tool}` : '',
+      // outside data was read into this chat (outside-data.js): content of another source, or what a connection
+      // returned that it marks as outside (n8n: the output of a run). n8n.js asks before building or running then.
+      outside: Boolean(taint) && (others || taint.outside === true),
     };
   }
 
@@ -70,15 +73,21 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
     return { ok: true, auto: false };
   }
 
-  function noteResult({ chatId, untrusted, server, serverId, tool }) {
+  // outside: the result is outside data even though it came from the same connection (outside-data.js); once set
+  // for a chat it stays
+  function noteResult({ chatId, untrusted, server, serverId, tool, outside = false }) {
     if (!untrusted) return;
     const chat = chatKey(chatId);
     const before = tainted.get(chat);
     const id = String(serverId || '');
     const mixed = Boolean(before) && (before.mixed === true || String(before.serverId || '') !== id);
-    if (before && before.mixed === mixed && before.server === String(server || '') && before.tool === String(tool || '')) return;
+    const out = outside === true || Boolean(before && before.outside === true);
+    // the card names the source of the outside data, not a later plain answer of the same connection
+    const keep = Boolean(before && before.outside === true) && outside !== true;
+    const src = keep ? { server: before.server, tool: before.tool, serverId: String(before.serverId || '') } : { server: String(server || ''), tool: String(tool || ''), serverId: id };
+    if (before && before.mixed === mixed && Boolean(before.outside) === out && before.server === src.server && before.tool === src.tool) return;
     tainted.delete(chat); // newest last
-    tainted.set(chat, { server: String(server || ''), ...(id ? { serverId: id } : {}), tool: String(tool || ''), time: now().toISOString(), ...(mixed ? { mixed } : {}) });
+    tainted.set(chat, { server: src.server, ...(src.serverId ? { serverId: src.serverId } : {}), tool: src.tool, time: now().toISOString(), ...(mixed ? { mixed } : {}), ...(out ? { outside: true } : {}) });
     saveTaint();
   }
 
@@ -92,15 +101,15 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
     try {
       for (const line of fs.readFileSync(auditFile, 'utf8').split('\n')) {
         if (!line.trim()) continue;
-        try { out.push(JSON.parse(line)); } catch (e) { /* half-written line */ }
+        try { out.push(JSON.parse(line)); } catch { /* half-written line */ }
       }
-    } catch (e) { /* no log yet */ }
+    } catch { /* no log yet */ }
     return out;
   }
 
   function audit({ server, serverId, tool, tier, args, resultBytes = 0, outcome = 'ok', error = '', ms = 0, auto = false }) {
     let argText = '';
-    try { argText = JSON.stringify(args === undefined ? {} : args); } catch (e) { argText = '[not serialisable]'; }
+    try { argText = JSON.stringify(args === undefined ? {} : args); } catch { argText = '[not serialisable]'; }
     if (argText.length > MAX_ARGS_CHARS) argText = `${argText.slice(0, MAX_ARGS_CHARS)}… (${argText.length} characters)`;
     const entry = {
       time: now().toISOString(), server: String(server || ''), serverId: String(serverId || ''), tool: String(tool || ''), tier: String(tier || ''),
@@ -118,7 +127,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
         const keep = readAll().slice(-maxKeep);
         fs.writeFileSync(auditFile, keep.map((e) => JSON.stringify(e)).join('\n') + '\n');
       }
-    } catch (e) { /* the log must never stop a call */ }
+    } catch { /* the log must never stop a call */ }
     return entry;
   }
 
