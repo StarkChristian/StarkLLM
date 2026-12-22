@@ -23,7 +23,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
   if (taintFile) {
     try {
       for (const [chat, t] of JSON.parse(fs.readFileSync(taintFile, 'utf8')).chats) tainted.set(String(chat), t);
-    } catch (e) { /* no file yet */ }
+    } catch { /* no file yet */ }
   }
   function saveTaint() {
     if (!taintFile) return;
@@ -33,7 +33,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
       // a chat that has no number yet does not outlive a restart
       fs.writeFileSync(`${taintFile}.tmp`, JSON.stringify({ v: 1, chats: [...tainted].filter(([chat]) => chat !== 'default') }));
       fs.renameSync(`${taintFile}.tmp`, taintFile);
-    } catch (e) { /* remembered until StarkLLM closes */ }
+    } catch { /* remembered until StarkLLM closes */ }
   }
   const key = (serverId, tool, chatId) => `${chatKey(chatId)}|${serverId}/${tool}`;
   const chatKey = (chatId) => String(chatId || 'default').slice(0, 80);
@@ -101,15 +101,15 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
     try {
       for (const line of fs.readFileSync(auditFile, 'utf8').split('\n')) {
         if (!line.trim()) continue;
-        try { out.push(JSON.parse(line)); } catch (e) { /* half-written line */ }
+        try { out.push(JSON.parse(line)); } catch { /* half-written line */ }
       }
-    } catch (e) { /* no log yet */ }
+    } catch { /* no log yet */ }
     return out;
   }
 
   function audit({ server, serverId, tool, tier, args, resultBytes = 0, outcome = 'ok', error = '', ms = 0, auto = false }) {
     let argText = '';
-    try { argText = JSON.stringify(args === undefined ? {} : args); } catch (e) { argText = '[not serialisable]'; }
+    try { argText = JSON.stringify(args === undefined ? {} : args); } catch { argText = '[not serialisable]'; }
     if (argText.length > MAX_ARGS_CHARS) argText = `${argText.slice(0, MAX_ARGS_CHARS)}… (${argText.length} characters)`;
     const entry = {
       time: now().toISOString(), server: String(server || ''), serverId: String(serverId || ''), tool: String(tool || ''), tier: String(tier || ''),
@@ -127,7 +127,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
         const keep = readAll().slice(-maxKeep);
         fs.writeFileSync(auditFile, keep.map((e) => JSON.stringify(e)).join('\n') + '\n');
       }
-    } catch (e) { /* the log must never stop a call */ }
+    } catch { /* the log must never stop a call */ }
     return entry;
   }
 
