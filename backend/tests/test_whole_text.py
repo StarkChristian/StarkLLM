@@ -13,6 +13,7 @@ ASKS = [
     ("fr", "Montre-moi tout le discours tel qu'il est maintenant."),
     ("es", "Muéstrame el discurso completo tal como está ahora."),
     ("it", "Mostrami tutto il discorso com’è adesso."),
+    ("pt", "Me mostra o discurso inteiro como está agora."),
     ("tr", "Bana konuşmanın tamamını göster."),
     ("zh", "把整篇演讲现在的样子给我看看。"),
     ("ja", "今のスピーチの全文を見せてください。"),
@@ -36,6 +37,8 @@ OTHERS = [
     "Montre-moi tout le discours en anglais.",
     "Muéstrame el discurso completo más corto.",
     "Mostrami tutto il discorso più breve.",
+    "Me mostra o discurso inteiro em inglês.",
+    "Mostre o discurso completo, mas mais curto.",
     "Bana konuşmanın tamamını İngilizce göster.",
     "把整篇演讲翻译成英文给我看看。",
     "把整篇演讲缩短给我看看。",
@@ -51,6 +54,7 @@ CORRECTIONS = [
     ("fr", "Ce n'était pas 31 ans mais 33 ans."),
     ("es", "No fueron 31 años, sino 33."),
     ("it", "Non erano 31 anni, ma 33."),
+    ("pt", "Não foram 31 anos, mas 33."),
     ("tr", "31 yıl değil, 33 yıl."),
     ("zh", "不是31年，是33年。"),
     ("ja", "31年ではなく、33年です。"),
@@ -63,6 +67,7 @@ WISHES = [
     ("fr", "discours", "Je voudrais l'histoire de la tente à la fin du discours."),
     ("es", "discurso", "Quiero la historia de la tienda al final del discurso."),
     ("it", "discorso", "Vorrei la storia della tenda alla fine del discorso."),
+    ("pt", "discurso", "Quero a história da barraca no fim do discurso."),
     ("tr", "konuşma", "Konuşmanın sonunda çadır hikâyesi olsun."),
     ("zh", "演讲", "我希望演讲以帐篷的故事结尾。"),
     ("ja", "スピーチ", "スピーチの最後はテントの話にしたい。"),
@@ -237,4 +242,5 @@ def test_in_the_chat(monkeypatch, stream):
 
 
 def test_the_note_speaks_to_the_user_politely():
+    assert "Quer que eu" in whole_text.NOTE["pt"][0]
     assert "Vuole che" in whole_text.NOTE["it"][0] and "Soll ich" in whole_text.NOTE["de"][0] and "Voulez-vous" in whole_text.NOTE["fr"][0]

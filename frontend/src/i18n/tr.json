@@ -1864,6 +1864,7 @@
   "StarkLLM answered:": "StarkLLM yanıtladı:",
   "You stopped this answer.": "Bu yanıtı durdurdunuz.",
   "You stopped this answer before it began.": "Bu yanıtı başlamadan durdurdunuz.",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "Yapay zekâ modeli üç dakika boyunca hiçbir şey yazmadığı için bu yanıt durdu. Lütfen yeniden deneyin.",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "Bu yanıt tamamlanmadı: yazılırken StarkLLM kapatıldı veya bağlantı sona erdi.",
   "This answer is not complete: the AI model ended with an error.": "Bu yanıt tamamlanmadı: yapay zekâ modeli bir hatayla sona erdi.",
   "This answer is still being written.": "Bu yanıt hâlâ yazılıyor.",
@@ -3116,6 +3117,13 @@
   "New workflow: “{name}”": "Yeni iş akışı: “{name}”",
   "Steps in it: {types}": "İçindeki adımlar: {types}",
   "It can send data to: {hosts}": "Şuraya veri gönderebilir: {hosts}",
+  "Text": "Metin",
+  "Tables ({count})": "Tablolar ({count})",
+  "All tables as Excel (XLSX)": "Tüm tablolar Excel (XLSX) olarak",
+  "Table {number} · page {page}": "Tablo {number} · sayfa {page}",
+  "Download as CSV": "CSV olarak indir",
+  "Download as Excel (XLSX)": "Excel (XLSX) olarak indir",
+  "Showing the first {count} rows.": "İlk {count} satır gösteriliyor.",
   "E-mail": "E-posta",
   "Attachment of {name}": "{name} e-postasının eki"
 }

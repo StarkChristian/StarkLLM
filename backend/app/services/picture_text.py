@@ -157,6 +157,8 @@ def group_pages(texts, metas, ids, key) -> Dict:
     own: Dict = {}
     for i, (text, meta) in enumerate(zip(texts or [], metas or [])):
         meta = meta or {}
+        if meta.get("type") == "table":
+            continue  # the cells of a PDF table once more (pdf_tables.py), already in the text of the page
         doc = key(meta)
         if doc is None:
             continue
