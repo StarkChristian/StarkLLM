@@ -23,6 +23,9 @@ POINTING = {
            "Escreva uma resposta curta para isso."],
     "ru": ["Что это письмо хочет от меня?", "Сколько мне нужно заплатить и до какого числа?", "Это настоящее или мошенничество?",
            "Напишите на это короткий ответ."],
+    "id": ["Surat ini mau apa dari saya?", "Berapa yang harus saya bayar dan sampai kapan?", "Ini asli atau penipuan?",
+           "Tolong tuliskan balasan singkat untuk surat ini.", "Ini maksudnya apa ya?", "Kapan jatuh temponya?",
+           "Gimana nih, harus bayar berapa?", "Dokumen yang baru itu isinya apa?"],
     "hi": ["यह पत्र मुझसे क्या चाहता है?", "मुझे कितना भुगतान करना है और कब तक?", "यह असली है या धोखाधड़ी?",
            "इसका एक छोटा जवाब लिख दें।"],
     "tr": ["Bu mektup benden ne istiyor?", "Ne kadar ödemem gerekiyor ve ne zamana kadar?", "Bu gerçek mi yoksa dolandırıcılık mı?"],
@@ -46,6 +49,8 @@ OTHER = {
     "it": ["E la bolletta della luce?", "Riassumi tutte le mie lettere"],
     "pt": ["E a conta de luz?", "O que dizem todas as minhas cartas?"],
     "ru": ["А счет за электричество?", "Что написано во всех моих письмах?"],
+    "id": ["Bagaimana dengan tagihan listrik?", "Apa isi semua surat saya?", "Surat pajak saya bilang apa?", "Berapa yang harus saya bayar bulan ini?",
+           "Apa ibu kota Prancis?"],
     "hi": ["और बिजली का बिल?", "मेरे सभी पत्रों में क्या लिखा है?"],
     "tr": ["Peki elektrik faturası?", "Tüm mektuplarımı özetle"],
     "zh": ["电费账单呢？", "总结我所有的信"],
@@ -68,7 +73,7 @@ def test_a_question_about_another_document_or_all_of_them_is_not(question):
 
 
 def test_every_language_has_both_kinds_of_case():
-    assert set(POINTING) == set(OTHER) == {"en", "de", "zh", "ar", "fa", "es", "fr", "it", "pt", "ru", "hi", "tr", "ja"}
+    assert set(POINTING) == set(OTHER) == {"en", "de", "zh", "ar", "fa", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "ja"}
 
 
 def test_the_note_names_one_document_or_says_that_two_are_open():

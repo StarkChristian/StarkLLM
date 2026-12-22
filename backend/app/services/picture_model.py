@@ -147,6 +147,9 @@ TEXTS = {
     "hi": ("ध्यान दें: इमेज मॉडल {model} फ़ोटो का वर्णन कर सकता है, लेकिन लिखा हुआ टेक्स्ट लगभग नहीं पढ़ पाता। इस जवाब "
            "में दिए गए नामों, तारीख़ों और राशियों पर भरोसा न करें। पत्र पढ़ने के लिए “मॉडल हब” में {better} इंस्टॉल करें; "
            "StarkLLM इस कंप्यूटर के लिए यही मॉडल सुझाता है।"),
+    "id": ("Mohon perhatikan: model gambar {model} dapat mendeskripsikan foto, tetapi hampir tidak dapat membaca tulisan. "
+           "Jangan mengandalkan nama, tanggal, atau jumlah dalam jawaban ini. Agar surat dapat dibaca, instal {better} "
+           "di Pusat Model; StarkLLM merekomendasikannya untuk PC ini."),
     "tr": ("Lütfen dikkat: {model} görsel modeli bir fotoğrafı anlatabilir, ancak yazıyı neredeyse hiç okuyamaz. Bu "
            "yanıttaki adlara, tarihlere ve tutarlara güvenmeyin. Mektupların okunması için lütfen Model Hub'dan "
            "{better} modelini kurun; StarkLLM bu bilgisayar için onu öneriyor."),

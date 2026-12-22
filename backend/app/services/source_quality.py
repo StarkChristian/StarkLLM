@@ -62,6 +62,14 @@ _PERSONAL = {
     "ru": r"\b(мо[йяеёию]|моего|моей|моему|мо[её]м|моим|моими|моих|наш|наша|наше|наши|нашу|нашего|нашей|нашему|нашем|нашим|нашими|наших|"
           r"у меня|у нас)\b",
     "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(मेर[ाेी]|हमार[ाेी])(?![\u0900-\u0963\u0971-\u097f])",
+    # the owner stands after its thing ("sewa saya", "tagihan listrik kami", "kontrakku"); "saya" in front of a verb is
+    # "I" ("bagaimana cara saya membuat roti?"). Only for Indonesian text (about_documents): "-ku" ends words elsewhere.
+    "id": r"\b(?!(?:apakah|apa|kapan|siapa|berapa|bagaimana|gimana|mengapa|kenapa|mana|dimana|bisakah|bolehkah|haruskah|dapatkah|perlukah|"
+          r"bisa|boleh|harus|dapat|perlu|yang|agar|supaya|kalau|jika|bila|lalu|dan|atau|maka|tolong|mohon|cara|karena|sebab|tapi|tetapi|"
+          r"bahwa|apabila|ketika|saat|waktu|setelah|sebelum|sudah|belum|tidak|akan)\b)[a-z]{3,} (?:saya|aku|kami|kita|gue|gua)\b"
+          r"(?! (?:me[mn]?[a-z]{3,}|ber[a-z]{3,}|mau|ingin|(?:bisa|dapat|boleh|perlu|akan|sedang|sudah|belum|tidak|harus|wajib) (?!di)))"
+          r"|\b(?:milik|punya) ?(?:saya|aku|ku|kami|kita|gue|gua)\b"
+          r"|\b(?!(?:buku|suku|saku|laku|kaku|paku|baku|beku|siku|kuku|berlaku|perilaku|pelaku|bangku|tungku|maluku|membeku|terpaku)\b)[a-z]{3,}ku\b",
     # benim/bizim, or a noun with a first-person possessive ending: faturam, evim, primim, pasaportumun, iznim
     "tr": r"\b(benim|bizim)\b|\b\w{3,}(?:ım|im|um|üm|m)(?:ın|in|un|ün|ı|i|u|ü)?\b",
     # 2.7: questions in other scripts about the user's letters (scenario test §49). Chinese and Japanese have no
@@ -79,13 +87,17 @@ _DOCUMENT_WORDS = (
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
     r"arquivo|arquivos|boleto|apólice|apolice|holerite|contracheque|extrato|"
     r"документ\w*|файл\w*|письм\w+|сч[её]т\w*|квитанци\w+|договор\w*|полис\w*|выписк\w+|справк\w+|"
-    r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro)\b"
+    r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro|"
+    # Indonesian; not bare "polis" (Turkish: police), not "surat asmak" (Turkish: to sulk)
+    r"dokumen|berkas|surat(?!\s+asm)|tagihan|faktur|kontrak|polis asuransi|slip gaji|rekening koran|ku[iw]tansi|struk)\b"
     r"|(\u0631\u0633\u0627\u0644\u0629|\u0627\u0644\u0631\u0633\u0627\u0644\u0629|\u0641\u0627\u062a\u0648\u0631\u0629|\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629|\u0639\u0642\u062f|\u0648\u062b\u064a\u0642\u0629|\u0645\u0633\u062a\u0646\u062f|\u062e\u0637\u0627\u0628|\u0646\u0627\u0645\u0647|\u0642\u0628\u0636|\u0633\u0646\u062f|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0628\u06cc\u0645\u0647|\u0645\u0627\u0644\u06cc\u0627\u062a"
     r"|信|账单|帳單|文件|合同|发票|發票|保险|保險|請求書|書類|手紙|契約|保険)"
     r"|(rechnung|vertrag|bescheid|schreiben|abrechnung|versicherungsschein|police\b)"
     r"|(?<![\u0900-\u0963\u0971-\u097f])(दस्तावेज़?|फ़?ाइल|पत्र|चिट्ठी|बिल(?![\u0900-\u0963\u0971-\u097f])|इनवॉइस|चालान|अनुबंध|एग्रीमेंट|पॉलिसी|वेतन पर्ची|सैलरी स्लिप|स्टेटमेंट|रसीद|नोटिस)"
 )
 _TURKISH = re.compile(r"[ışğ]|\b(mı|mi|mu|mü|ne|kaç|nasıl|hangi|nerede|neden)\b")
+_INDONESIAN = re.compile(r"\b(apakah|apa|kapan|berapa|bagaimana|gimana|siapa|mengapa|kenapa|di ?mana|yang|saya|aku|kami|tidak|nggak|gak|"
+                         r"sudah|udah|belum|harus|bisa|untuk|dengan|ini|itu)\b")
 _QUESTION = re.compile(
     r"[?？\u061f]|^\s*(what|when|where|who|which|how|why|is|are|do|does|did|can|could|should|"
     r"was|wann|wo|wer|wie|welche\w*|warum|ist|sind|muss|kann|darf|habe|hat|"
@@ -94,7 +106,8 @@ _QUESTION = re.compile(
     r"che|cosa|quando|dove|chi|come|quant\w*|qual\w*|perché|"
     r"o que|onde|quem|como|quais|por que|devo|posso|preciso|"
     r"что|когда|где|кто|как(?:ой|ая|ое|ие|ую|ого)?|сколько|почему|зачем|нужно ли|можно ли|должен ли|должна ли|"
-    r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden)\b"
+    r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden|"
+    r"apa|apakah|kapan|di ?mana|siapa|bagaimana|gimana|berapa|mengapa|kenapa|haruskah|bisakah|bolehkah|perlukah|adakah)\b"
     r"|(?<![\u0900-\u0963\u0971-\u097f])(?:क्या|कब|कहाँ|कहां|कौन|कैसे|कितन[ाेी]|क्यों|किस|किसे|किसको)(?![\u0900-\u0963\u0971-\u097f])",  # Hindi: the question word stands anywhere
     re.IGNORECASE,
 )
@@ -183,7 +196,8 @@ def about_documents(message: str, strict_document_mode: bool) -> bool:
         return True
     # the Turkish endings would also match English words ("system"): only for Turkish text
     turkish = bool(_TURKISH.search(text))
-    return any(re.search(p, text) for lang, p in _PERSONAL.items() if lang != "tr" or turkish)
+    indonesian = not turkish and bool(_INDONESIAN.search(text))
+    return any(re.search(p, text) for lang, p in _PERSONAL.items() if (lang != "tr" or turkish) and (lang != "id" or indonesian))
 
 
 # ---- 2.8: the subject of the question is in no document (absent_topic) -----------------------------------------------

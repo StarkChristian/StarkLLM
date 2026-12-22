@@ -411,7 +411,7 @@
    [18, "Kuncinya disimpan di penyimpanan kunci Windows akun Anda", "Kuncinya tetap berada di Mac ini, dikunci dengan Rantai Kunci akun Anda"],
    [23, "jika Anda menginstal ulang Windows atau pindah ke PC baru", "jika Anda menghapus Mac ini atau pindah ke Mac baru"],
    [34, "akun Windows Anda yang sedang terbuka", "akun Anda yang sedang terbuka di Mac ini"],
-   [36, "**Enkripsi drive Windows (disarankan juga)**: aktifkan BitLocker atau Enkripsi perangkat di Pengaturan Windows.", "**FileVault, enkripsi disk macOS (disarankan juga)**: aktifkan FileVault di Pengaturan Sistem > Privasi & Keamanan."],
+   [36, "**Enkripsi drive Windows (juga disarankan)**: aktifkan BitLocker atau Enkripsi perangkat di Pengaturan Windows.", "**FileVault, enkripsi disk macOS (juga disarankan)**: aktifkan FileVault di Pengaturan Sistem > Privasi & Keamanan."],
    [40, "Buka kunci dengan penyimpanan kunci Windows", "Buka kunci dengan Rantai Kunci"],
    [40, "akun Windows baru", "di akun pengguna baru"],
    [42, "akun Windows Anda", "akun Anda di Mac ini"]

@@ -17,6 +17,8 @@ ASKS = [
     ("ru", "Покажи мне всю речь целиком, как она есть сейчас."),
     ("hi", "मुझे पूरा भाषण दिखाओ, जैसा अभी है।"),
     ("hi", "कृपया पूरा पत्र फिर से भेजें।"),
+    ("id", "Tolong tunjukkan seluruh pidato seperti sekarang."),
+    ("id", "Bisa kirimkan lagi pidatonya yang lengkap?"),
     ("tr", "Bana konuşmanın tamamını göster."),
     ("zh", "把整篇演讲现在的样子给我看看。"),
     ("ja", "今のスピーチの全文を見せてください。"),
@@ -65,6 +67,7 @@ CORRECTIONS = [
     ("pt", "Não foram 31 anos, mas 33."),
     ("ru", "Не 31 год, а 33."),
     ("hi", "31 साल नहीं, 33 साल।"),
+    ("id", "Bukan 31 tahun, tapi 33 tahun."),
     ("tr", "31 yıl değil, 33 yıl."),
     ("zh", "不是31年，是33年。"),
     ("ja", "31年ではなく、33年です。"),
@@ -80,6 +83,7 @@ WISHES = [
     ("pt", "discurso", "Quero a história da barraca no fim do discurso."),
     ("ru", "текст", "Я хочу историю про палатку в конце текста."),
     ("hi", "भाषण", "मैं चाहता हूँ कि भाषण के आख़िर में तंबू वाली कहानी हो।"),
+    ("id", "pidato", "Saya ingin cerita tenda ada di akhir pidato."),
     ("tr", "konuşma", "Konuşmanın sonunda çadır hikâyesi olsun."),
     ("zh", "演讲", "我希望演讲以帐篷的故事结尾。"),
     ("ja", "スピーチ", "スピーチの最後はテントの話にしたい。"),
@@ -257,4 +261,5 @@ def test_the_note_speaks_to_the_user_politely():
     assert "Quer que eu" in whole_text.NOTE["pt"][0]
     assert "Добавить?" in whole_text.NOTE["ru"][0] and whole_text.NOTE["ru"][1] == "«»"
     assert "क्या इसे जोड़ दूँ?" in whole_text.NOTE["hi"][0] and whole_text.NOTE["hi"][1] == "“”"
+    assert "Perlu saya tambahkan?" in whole_text.NOTE["id"][0] and whole_text.NOTE["id"][1] == "“”"
     assert "Vuole che" in whole_text.NOTE["it"][0] and "Soll ich" in whole_text.NOTE["de"][0] and "Voulez-vous" in whole_text.NOTE["fr"][0]

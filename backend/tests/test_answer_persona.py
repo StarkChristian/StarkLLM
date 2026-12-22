@@ -104,6 +104,8 @@ STANDING = [
     ("Always answer me in Russian.", "ru"), ("Antworte mir immer auf Russisch.", "ru"), ("Отвечай всегда на персидском.", "fa"),
     ("हमेशा हिन्दी में जवाब दो।", "hi"), ("अब से मुझे अंग्रेज़ी में जवाब दें, कृपया।", "en"), ("जवाब हमेशा फ़ारसी में दें", "fa"),
     ("Always answer me in Hindi.", "hi"), ("Antworte mir immer auf Hindi.", "hi"),
+    ("Selalu jawab dalam bahasa Indonesia.", "id"), ("Mulai sekarang tolong jawab saya dalam bahasa Inggris.", "en"),
+    ("Jawab selalu pakai bahasa Persia", "fa"), ("Always answer me in Indonesian.", "id"), ("Antworte mir immer auf Indonesisch.", "id"),
     ("Bana her zaman Farsça cevap ver.", "fa"), ("Her zaman İngilizce yanıt ver", "en"),
     ("\u0647\u0645\u06cc\u0634\u0647 \u0641\u0627\u0631\u0633\u06cc \u062c\u0648\u0627\u0628 \u0628\u062f\u0647", "fa"), ("\u0627\u0632 \u0627\u06cc\u0646 \u0628\u0647 \u0628\u0639\u062f \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u067e\u0627\u0633\u062e \u0628\u062f\u0647", "fa"),
     ("\u0623\u062c\u0628\u0646\u064a \u062f\u0627\u0626\u0645\u0627\u064b \u0628\u0627\u0644\u0641\u0627\u0631\u0633\u064a\u0629", "fa"), ("\u0631\u062f \u0639\u0644\u064a \u062f\u0627\u0626\u0645\u0627 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "en"),
@@ -119,6 +121,8 @@ NOT_STANDING = [
     "Responda sempre em alemão ou em persa", "Ev sahibine her zaman Almanca cevap ver",
     "Всегда отвечай арендодателю по-немецки", "Всегда отвечай по-немецки или по-персидски",
     "मकान मालिक को हमेशा जर्मन में जवाब दो", "हमेशा जर्मन या फ़ारसी में जवाब दो",
+    "Selalu jawab pemilik rumah dalam bahasa Jerman", "Selalu jawab dalam bahasa Jerman atau bahasa Persia",
+    "Kalau saya menulis dalam bahasa Inggris, selalu jawab dalam bahasa Inggris",
     "\u0647\u0645\u06cc\u0634\u0647 \u0628\u0647 \u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647 \u0622\u0644\u0645\u0627\u0646\u06cc \u062c\u0648\u0627\u0628 \u0628\u062f\u0647", "\u0623\u062c\u0628 \u0627\u0644\u0645\u0627\u0644\u0643 \u062f\u0627\u0626\u0645\u0627 \u0628\u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629", "总是用德语回复房东", "大家さんにはいつもドイツ語で返事して",
 ]
 
@@ -149,6 +153,7 @@ CALL_ME = [
     ("Pode me chamar sempre de Dona Maria.", "Dona Maria"), ("Bana Hüseyin Ağa de", "Hüseyin Ağa"),
     ("Называйте меня Иван Петрович", "Иван Петрович"), ("Зови меня всегда Анна.", "Анна"),
     ("मुझे राहुल जी कहिए", "राहुल जी"), ("आप मुझे प्रिया कहकर बुला सकते हैं।", "प्रिया"),
+    ("Panggil saya Pak Budi", "Pak Budi"), ("Tolong panggil aku Sari saja.", "Sari"), ("Anda bisa memanggil saya Budi Santoso.", "Budi Santoso"),
     ("\u0645\u0646 \u0631\u0648 \u0647\u0645\u06cc\u0634\u0647 \u062d\u0633\u06cc\u0646 \u0622\u0642\u0627 \u0635\u062f\u0627 \u06a9\u0646", "\u062d\u0633\u06cc\u0646 \u0622\u0642\u0627"), ("\u0646\u0627\u062f\u064a\u0646\u064a \u062d\u0633\u064a\u0646 \u0622\u063a\u0627", "\u062d\u0633\u064a\u0646 \u0622\u063a\u0627"), ("\u0646\u0627\u062f\u064a\u0646\u064a \u062d\u0633\u064a\u0646 \u0645\u0646 \u0641\u0636\u0644\u0643", "\u062d\u0633\u064a\u0646"),
     ("叫我侯赛因先生就好", "侯赛因先生"), ("请称呼我为侯赛因先生。", "侯赛因先生"),
     ("私をホセイン・アガと呼んでください", "ホセイン・アガ"),
@@ -158,6 +163,7 @@ NOT_CALL_ME = [
     "Nenn mich nicht so", "appelle-moi demain", "llámame mañana", "chiamami domani", "me chame amanhã", "Me chame de novo mais tarde", "Yarın beni ara",
     "Позвони мне завтра", "Зови меня завтра", "Не называй меня так",
     "मुझे कल फ़ोन करो", "मुझे कल बुलाओ", "मुझे ऐसा मत कहो",
+    "Panggil saya besok", "Panggil saya Senin pagi", "Jangan panggil saya Bapak", "Telepon saya nanti",
     "\u0641\u0631\u062f\u0627 \u0628\u0647 \u0645\u0646 \u0632\u0646\u06af \u0628\u0632\u0646", "\u0645\u0646 \u0631\u0648 \u0641\u0631\u062f\u0627 \u0635\u062f\u0627 \u06a9\u0646", "\u0627\u062a\u0635\u0644 \u0628\u064a \u063a\u062f\u0627", "明天早上叫我起床", "何と呼んでもいいです",
 ]
 
@@ -192,6 +198,7 @@ def test_the_name_is_one_short_line():
     assert ap.fixed_language(_user(answer_language="pt")) == "Portuguese"
     assert ap.clean_language("RU") == "ru" and ap.fixed_language(_user(answer_language="ru")) == "Russian"
     assert ap.clean_language("HI") == "hi" and ap.fixed_language(_user(answer_language="hi")) == "Hindi"
+    assert ap.clean_language("ID") == "id" and ap.fixed_language(_user(answer_language="id")) == "Indonesian"
 
 
 # ---- storage and the API
