@@ -115,7 +115,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -215,9 +217,13 @@ internal fun InputBar(
         ) {
             // chat page F (owner, 14 Dec 2026, as on the PC): the field on top; under it +, the two switches and the microphone or Send
             Column(Modifier.padding(start = 4.dp, end = 6.dp, bottom = 4.dp)) {
+                // text put into the field from outside (shared text, dictation, a question that came back): the cursor is
+                // at its end, not before it (tablet test, 22 Dec 2026); the user's own typing keeps its cursor
+                var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+                val shown = fieldFor(value, field).also { if (it !== field) field = it }
                 TextField(
-                    value = value,
-                    onValueChange = onChange,
+                    value = shown,
+                    onValueChange = { field = it; if (it.text != value) onChange(it.text) },
                     placeholder = {
                         Text(stringResource(if (recording) R.string.recording else R.string.message_hint), style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (recording) MaterialTheme.colorScheme.error else Color.Unspecified)
@@ -481,6 +487,10 @@ private fun BoxSwitch(on: Boolean, name: String, short: String, narrow: Boolean,
             modifier = Modifier.padding(start = 6.dp).let { m -> if (narrow) m.semantics { contentDescription = name } else m })
     }
 }
+
+/** The field for [value]: as it is while the user types; with the cursor at the end when the text was put in from outside */
+internal fun fieldFor(value: String, field: TextFieldValue): TextFieldValue =
+    if (field.text == value) field else TextFieldValue(value, TextRange(value.length))
 
 /** a text for the question field, before what is in it already */
 internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"

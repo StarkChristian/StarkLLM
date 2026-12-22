@@ -205,6 +205,10 @@ class StatesTest : ScreenTest() {
             s.onActivity { a -> model(a).sharedText("Die Miete steigt im Januar.") }
             settle { inField("Die Miete steigt im Januar.") }
             assertTrue("what was typed is still there", inField("Was heisst das?"))
+            // the cursor is at the end of what came in, not before it
+            val node = field().single { it.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text.contains("Die Miete") }
+            val length = node.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text.length
+            assertEquals(androidx.compose.ui.text.TextRange(length), node.config[androidx.compose.ui.semantics.SemanticsProperties.TextSelectionRange])
             s.onActivity { a -> assertNull(model(a).state.value.draft) }
         }
     }
@@ -247,6 +251,27 @@ class StatesTest : ScreenTest() {
                 assertEquals(Screen.Pair, model(a).state.value.screen)
             }
         }
+    }
+
+    @Test
+    fun t10h_theCursorIsAtTheEndOfTextFromOutsideAndStaysWhereTheUserTypes() {
+        val typing = androidx.compose.ui.text.input.TextFieldValue("Was ist offen?", androidx.compose.ui.text.TextRange(3))
+        assertTrue(com.starkllm.app.ui.fieldFor("Was ist offen?", typing) === typing)
+        val shared = com.starkllm.app.ui.fieldFor("Die Miete steigt.\nWas ist offen?", typing)
+        assertEquals(androidx.compose.ui.text.TextRange(shared.text.length), shared.selection)
+        assertEquals(androidx.compose.ui.text.TextRange(0), com.starkllm.app.ui.fieldFor("", typing).selection)
+    }
+
+    /** The rows of the languages were 36 dp high: every choice in the settings is at least 48 dp, a finger's height */
+    @Test
+    fun t10i_theLanguagesAndCalendarsAreHighEnoughForAFinger() {
+        show(fontScale = 1.0f) { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
+        val density = activity.window.decorView.width / 339f     // FLIP5 is 339 dp wide
+        val rows = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a language or a calendar") { n ->
+            n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }.orEmpty().let { it.startsWith("language-") && it != "language-picker" || it.startsWith("calendar-") }
+        }).fetchSemanticsNodes()
+        assertTrue("rows: ${rows.size}", rows.size >= 13)
+        for (row in rows) assertTrue("${row.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]}: ${row.size.height / density} dp", row.size.height >= 48 * density - 1)
     }
 
     /** The drawer's search was still filled in when the drawer was opened the next time */
