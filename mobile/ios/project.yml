@@ -88,6 +88,7 @@ targets:
       - path: StarkLLMWidget
       - path: Shared
       - path: StarkLLM/Theme.swift
+      - path: StarkLLM/TextLook.swift
       - path: StarkLLM/AppTheme.swift
       - path: StarkLLM/Deadlines/Dates.swift
       - path: StarkLLM/Resources/Localizable.xcstrings
@@ -126,6 +127,7 @@ targets:
       - path: Shared
       - path: StarkLLM/Share
       - path: StarkLLM/Theme.swift
+      - path: StarkLLM/TextLook.swift
       - path: StarkLLM/AppTheme.swift
       - path: StarkLLM/L.swift
       - path: StarkLLM/Deadlines/Dates.swift

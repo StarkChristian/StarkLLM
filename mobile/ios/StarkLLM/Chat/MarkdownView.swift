@@ -28,7 +28,7 @@ struct MarkdownView: View {
     private func view(of laid: LaidOutBlock) -> some View {
         switch laid.block {
         case .heading(let level, let text):
-            Self.inline(text, laid).font(level <= 2 ? .headline : .subheadline.bold()).padding(.top, 4)
+            Self.inline(text, laid).appFont(level <= 2 ? .headline : .subheadline, weight: level <= 2 ? nil : .bold).padding(.top, 4)
                 .accessibilityAddTraits(.isHeader)
         case .paragraph(let text):
             Self.inline(text, laid)
