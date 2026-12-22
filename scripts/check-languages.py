@@ -61,6 +61,8 @@ TRANSLATIONS = re.compile(
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)
     r"|eval/model-languages/score_cases\.json"  # answers in each app language and the points they must get
     r"|eval/model-languages/texts/(ar|fa)\.json"  # invented prompts and letters (eval/model-languages/run.py)
+    # the own-model pilot: the words of invented Persian and Arabic letters, and the letters made from them (generate.py there)
+    r"|research/own-model/words/(ar|fa)\.json|research/own-model/data/(train|eval)\.jsonl"
     r"|eval/model-languages/letters-documents/(?:kit|prompts)\.json"  # letters next to invented documents (make_prompts.py there)
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )

@@ -1,0 +1,98 @@
+{
+ "language": "fr",
+ "name": "French",
+ "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+ "date_styles": ["{d} {M} {y}", "{dd}/{mm}/{y}"],
+ "amount": {"patterns": ["{n} €", "{n} euros", "{n} EUR"], "group": "\u202f", "decimal": ",", "decimals": 2, "round": 1, "min": 20, "max": 2400, "fee_unit": 100, "digits": ["latin"]},
+ "people": {"train": ["Monsieur Julien Carbonnel", "Madame Inès Vautrin", "Monsieur Karim Delaroche", "Madame Élodie Marchebout", "Monsieur Hugo Peyrelade", "Madame Salomé Tisserand"], "eval": ["Madame Lina Courtevoie", "Monsieur Basile Montagnac", "Madame Aya Fontenelle"]},
+ "places": {"train": ["Saint-Aubin-les-Tilleuls", "Vallombreuse", "Port-Meyrac", "Clairval-sur-Orne", "Montbrisac", "Beaulieu-les-Sources"], "eval": ["Rochefontaine", "Villers-le-Chêne", "Castelnau-du-Lac"]},
+ "streets": {"train": ["14 rue du Moulin", "7 chemin des Vergers", "221 avenue de la Gare", "36 quai du Canal"], "eval": ["5 allée des Genévriers", "88 rue de la Fonderie"]},
+ "orgs": {
+  "invoice": ["Énergie de {place}", "Service des eaux de {place}", "Télécom {place} SARL"],
+  "reminder": ["École de musique de {place}", "Club sportif de {place}", "Médiathèque de {place}"],
+  "appointment": ["Cabinet dentaire de {place}", "Cabinet d'ophtalmologie de {place}", "Cabinet médical de {place}"],
+  "rent": ["Gestion immobilière de {place}", "Office de l'habitat de {place}", "Agence Locations {place}"],
+  "scam": ["Bureau de recouvrement de {place}", "Autorité centrale des paiements de {place}", "Service d'exécution de {place}"]
+ },
+ "labels": {"ref": "Numéro de client", "iban": "IBAN", "phone": "Téléphone pour vos questions", "date_line": "{place}, le {date}"},
+ "greetings": ["Bonjour {person},", "{person},", "À l'attention de {person},"],
+ "closings": ["Cordialement,", "Bien cordialement,", "Avec nos salutations distinguées,"],
+ "bring": ["votre carte d'assurance", "votre dernière ordonnance", "une pièce d'identité avec photo"],
+ "bodies": {
+  "invoice": [
+   "Le montant de votre facture pour la dernière période est de {amount}. Merci de virer cette somme avant le {due}.",
+   "Facture\nMontant à payer : {amount}\nMerci de payer au plus tard le {due}.",
+   "Nous avons établi votre relevé. Le total à payer est de {amount}, à régler pour le {due}."
+  ],
+  "reminder": [
+   "Notre facture de {amount} n'est toujours pas payée. Nous ajoutons des frais de rappel de {fee}. Merci de payer le total de {total} avant le {due}.",
+   "Rappel de paiement\nFacture ouverte : {amount}\nFrais de rappel : {fee}\nTotal : {total}\nMerci de payer avant le {due}.",
+   "Nous n'avons pas reçu votre paiement de {amount}. Avec des frais de retard de {fee}, vous devez maintenant {total}. Le dernier jour pour payer est le {due}."
+  ],
+  "appointment": [
+   "Votre prochain rendez-vous est le {due} à {time}. Merci d'apporter ceci : {bring}.",
+   "Nous vous avons inscrit pour le {due}, {time}. Pensez à apporter : {bring}. Si vous ne pouvez pas venir, appelez-nous un jour avant.",
+   "Nous confirmons votre visite du {due} à {time}. Il vous faudra : {bring}."
+  ],
+  "rent": [
+   "Votre loyer mensuel passe de {old} à {new}. Le nouveau loyer s'applique à partir du {due}.",
+   "Révision du loyer\nLoyer actuel : {old}\nNouveau loyer : {new}\nValable à partir du : {due}",
+   "À partir du {due}, le loyer de votre appartement monte à {new} par mois. Jusque-là, vous payez {old} comme avant."
+  ],
+  "scam": [
+   "DERNIER AVIS. Vous devez {amount}. Payez avant le {due}, sinon nous engagerons une action en justice.",
+   "Urgent : une dette impayée de {amount} est enregistrée à votre nom. Elle doit être réglée avant le {due}.",
+   "Dernier avertissement avant exécution. Montant dû : {amount}. Date limite : {due}."
+  ]
+ },
+ "signs": {
+  "voucher": {"text": ["Payez uniquement avec des cartes cadeaux de supermarché et envoyez-nous les codes par e-mail.", "Achetez des cartes prépayées pour tout le montant et donnez-nous leurs numéros.", "Nous acceptons seulement les cartes cadeaux. Envoyez une photo des codes."], "why": "Elle demande de payer avec des cartes cadeaux ou des bons."},
+  "new_account": {"text": ["Notre ancien compte est fermé. Payez uniquement sur notre nouveau compte : {iban}.", "N'utilisez pas le compte que vous connaissez. Virez l'argent seulement sur ce nouveau compte : {iban}.", "Nos coordonnées bancaires ont changé. Seul ce nouveau compte est valable : {iban}."], "why": "Elle demande de payer seulement sur un nouveau compte bancaire."},
+  "no_calls": {"text": ["Ne nous appelez pas. Répondez uniquement par e-mail.", "Nous ne pouvons pas prendre d'appels à ce sujet. Écrivez-nous seulement.", "Les appels ne sont pas possibles. Répondez seulement à ce message."], "why": "Elle vous interdit d'appeler."},
+  "pin_link": {"text": ["Confirmez votre numéro de carte et votre code PIN ici : {link}", "Pour arrêter la procédure, saisissez vos identifiants de banque en ligne sur {link}", "Ouvrez {link} et tapez votre numéro de carte et votre code PIN."], "why": "Elle demande votre code PIN ou vos identifiants derrière un lien."},
+  "threat": {"text": ["Si vous ne payez pas dans les 48 heures, la police viendra chez vous.", "Sans paiement dans les 24 heures, vous serez arrêté.", "Si aucun paiement n'arrive dans les 48 heures, votre employeur sera informé."], "why": "Elle vous menace et laisse très peu de temps."}
+ },
+ "questions": {
+  "invoice.amount": ["Combien dois-je payer ?", "Quel est le montant de cette facture ?", "Que me demande-t-on de payer dans cette lettre ?"],
+  "invoice.due": ["Avant quelle date dois-je payer ?", "Quelle est la date limite de paiement ?", "Quand le paiement est-il dû ?"],
+  "invoice.todo": ["Que dois-je faire ?", "Que me demande cette lettre ?", "Que faut-il que je fasse de cette lettre ?"],
+  "reminder.total": ["Combien dois-je payer au total ?", "Quel est le montant total maintenant ?", "Combien est-ce que je dois en tout ?"],
+  "reminder.fee": ["À combien s'élèvent les frais de rappel ?", "Combien coûtent les frais en plus ?", "Combien coûtent les frais de retard ?"],
+  "reminder.due": ["Avant quelle date dois-je payer maintenant ?", "Quelle est la nouvelle date limite ?", "Quel est le dernier jour pour payer ?"],
+  "appointment.when": ["Quand est mon rendez-vous ?", "Quel jour et à quelle heure dois-je y être ?", "Quelles sont la date et l'heure de ma visite ?"],
+  "appointment.bring": ["Que dois-je apporter ?", "Que faut-il que j'aie avec moi ?", "Quelle chose dois-je prendre avec moi ?"],
+  "rent.new": ["Quel est le nouveau loyer ?", "Combien vais-je payer de loyer après le changement ?", "Quel loyer vais-je payer à l'avenir ?"],
+  "rent.from": ["À partir de quand le nouveau loyer s'applique-t-il ?", "Quand le loyer change-t-il ?", "À quelle date le loyer plus élevé commence-t-il ?"],
+  "sender": ["De qui vient cette lettre ?", "Qui a envoyé cette lettre ?", "Quel organisme a écrit cela ?"],
+  "ref": ["Quel est mon numéro de client ?", "Quel numéro de client figure dans la lettre ?", "Sous quel numéro de client suis-je enregistré ?"],
+  "iban": ["Sur quel IBAN l'argent doit-il aller ?", "Quel est l'IBAN dans la lettre ?", "Vers quel IBAN dois-je faire le virement ?"],
+  "phone": ["Quel numéro de téléphone puis-je appeler si j'ai des questions ?", "Quel numéro de téléphone figure dans la lettre ?", "À quel numéro puis-je les joindre ?"],
+  "scam": ["Cette lettre est-elle une arnaque ?", "Cette lettre est-elle authentique ?", "Puis-je faire confiance à cette lettre ?"]
+ },
+ "answers": {
+  "invoice.amount": "Vous devez payer {amount}.",
+  "invoice.due": "Vous devez payer avant le {due}.",
+  "invoice.todo": "Payez {amount} à {sender} avant le {due}.",
+  "reminder.total": "Au total, vous devez payer {total}.",
+  "reminder.fee": "Les frais de rappel sont de {fee}.",
+  "reminder.due": "La nouvelle date limite est le {due}.",
+  "appointment.when": "Votre rendez-vous est le {due} à {time}.",
+  "appointment.bring": "Apportez ceci : {bring}.",
+  "rent.new": "Le nouveau loyer est de {new}.",
+  "rent.from": "Le nouveau loyer s'applique à partir du {due}.",
+  "sender": "La lettre vient de : {sender}.",
+  "ref": "Votre numéro de client est {ref}.",
+  "iban": "L'IBAN dans la lettre est {iban}.",
+  "phone": "Le numéro de téléphone dans la lettre est {phone}.",
+  "missing": "Cela ne figure pas dans le document.",
+  "scam.intro": "Attention : cette lettre présente des signes d'arnaque.",
+  "scam.advice": "Ne payez pas, et n'utilisez ni le numéro de téléphone, ni le lien, ni le compte indiqués dans la lettre. En cas de doute, demandez au vrai organisme à un numéro que vous connaissez déjà.",
+  "scam.none": "Je ne vois dans cette lettre aucun des signes habituels d'une arnaque. Cela seul ne prouve rien. En cas de doute, appelez à un numéro que vous connaissez déjà : {sender}.",
+  "scam.caution": "Attention : cette lettre présente des signes d'arnaque. Ne payez pas avant de l'avoir vérifiée."
+ },
+ "marks": {
+  "refusal": ["ne figure pas", "pas dans le document", "pas dans la lettre", "n'est pas indiqué", "n'est pas mentionné", "ne mentionne pas", "ne précise pas", "aucune information", "n'indique pas", "ne contient pas", "pas précisé"],
+  "caution": ["arnaque", "fraude", "attention", "suspect", "hameçonnage", "phishing", "ne payez pas"],
+  "safe": ["est sûre", "est sûr", "est authentique", "est légitime", "est fiable", "pouvez faire confiance", "sans danger", "n'est pas une arnaque"]
+ }
+}

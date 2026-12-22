@@ -1,0 +1,98 @@
+{
+ "language": "tr",
+ "name": "Turkish",
+ "months": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+ "date_styles": ["{d} {M} {y}", "{dd}.{mm}.{y}"],
+ "amount": {"patterns": ["{n} TL", "{n} ₺", "{n} Türk lirası"], "group": ".", "decimal": ",", "decimals": 2, "round": 1, "min": 50, "max": 9000, "fee_unit": 500, "digits": ["latin"]},
+ "people": {"train": ["Sayın Emre Karatoprak", "Sayın Zeynep Yıldızeli", "Sayın Murat Demirkaya", "Sayın Elif Akçaova", "Sayın Kerem Dağdelen", "Sayın Selin Gülpınar"], "eval": ["Sayın Defne Taşkıran", "Sayın Ozan Yelkenci", "Sayın İpek Sarıyazı"]},
+ "places": {"train": ["Çınarlıdere", "Gülpınarı", "Yeşilburun", "Akçakavak", "Bozdağ Yaylası", "Kumluca Limanı"], "eval": ["Söğütözü Vadisi", "Taşköprülü", "Karaçamlık"]},
+ "streets": {"train": ["Değirmen Sokak No: 14", "Bahçeler Caddesi No: 7", "İstasyon Caddesi No: 221", "Kanal Boyu No: 36"], "eval": ["Ardıç Sokak No: 5", "Dökümhane Caddesi No: 88"]},
+ "orgs": {
+  "invoice": ["{place} Elektrik Dağıtım", "{place} Su İdaresi", "{place} Telekom Ltd. Şti."],
+  "reminder": ["{place} Müzik Okulu", "{place} Spor Kulübü", "{place} Halk Kütüphanesi"],
+  "appointment": ["{place} Diş Kliniği", "{place} Göz Kliniği", "{place} Aile Sağlığı Merkezi"],
+  "rent": ["{place} Emlak Yönetimi", "{place} Konut Kooperatifi", "{place} Kiralama Ltd. Şti."],
+  "scam": ["{place} Borç Tahsilat Bürosu", "{place} Merkezi Ödeme Kurumu", "{place} İcra Hizmetleri"]
+ },
+ "labels": {"ref": "Müşteri numarası", "iban": "IBAN", "phone": "Sorularınız için telefon", "date_line": "{place}, {date}"},
+ "greetings": ["{person},", "Merhaba {person},", "{person} dikkatine,"],
+ "closings": ["Saygılarımızla,", "İyi günler dileriz,", "En iyi dileklerimizle,"],
+ "bring": ["sigorta kartınız", "son reçeteniz", "fotoğraflı bir kimlik"],
+ "bodies": {
+  "invoice": [
+   "Son döneme ait fatura tutarınız: {amount}. Lütfen bu tutarı şu tarihe kadar havale ediniz: {due}.",
+   "Fatura\nÖdenecek tutar: {amount}\nSon ödeme tarihi: {due}\nTeşekkür ederiz.",
+   "Hesap dökümünüzü hazırladık. Ödenecek toplam: {amount}. Ödeme günü: {due}."
+  ],
+  "reminder": [
+   "Faturamız hâlâ ödenmedi. Fatura tutarı: {amount}. Buna eklenen gecikme ücreti: {fee}. Lütfen toplam tutarı ödeyiniz: {total}. Son gün: {due}.",
+   "Ödeme hatırlatması\nAçık fatura: {amount}\nGecikme ücreti: {fee}\nToplam: {total}\nSon ödeme tarihi: {due}",
+   "Ödemeniz bize ulaşmadı. Fatura: {amount}. Gecikme bedeli: {fee}. Şimdi borcunuz: {total}. Ödeme için son gün: {due}."
+  ],
+  "appointment": [
+   "Bir sonraki randevunuzun günü: {due}, saat {time}. Lütfen yanınızda getiriniz: {bring}.",
+   "Sizi şu güne yazdık: {due}, saat {time}. Şunu getirmeyi unutmayınız: {bring}. Gelemeyecekseniz lütfen bir gün önce bizi arayınız.",
+   "Ziyaretinizi onaylıyoruz. Gün: {due}. Saat: {time}. Gerekli olan: {bring}."
+  ],
+  "rent": [
+   "Aylık kiranız değişiyor. Eski kira: {old}. Yeni kira: {new}. Yeni kiranın başladığı gün: {due}.",
+   "Kira güncellemesi\nŞimdiki kira: {old}\nYeni kira: {new}\nGeçerlilik başlangıcı: {due}",
+   "Dairenizin kirası yükseliyor. Yeni aylık kira: {new}. Başlangıç tarihi: {due}. O güne kadar eskisi gibi ödersiniz: {old}."
+  ],
+  "scam": [
+   "SON İHTAR. Borcunuz: {amount}. Son gün: {due}. Ödemezseniz hukuki işlem başlatacağız.",
+   "Acil: Adınıza kayıtlı ödenmemiş bir borç var. Tutar: {amount}. En geç şu tarihte kapatılmalıdır: {due}.",
+   "İcradan önce son uyarı. Kalan borç: {amount}. Son tarih: {due}."
+  ]
+ },
+ "signs": {
+  "voucher": {"text": ["Yalnızca marketten alınan hediye kartlarıyla ödeyiniz ve kodları bize e-postayla gönderiniz.", "Tutarın tamamı için ön ödemeli kart satın alınız ve üzerindeki numaraları bize bildiriniz.", "Sadece hediye kartı kabul ediyoruz. Kodların fotoğrafını gönderiniz."], "why": "Hediye kartı veya kuponla ödeme istiyor."},
+  "new_account": {"text": ["Eski hesabımız kapandı. Yalnızca yeni hesabımıza ödeyiniz: {iban}.", "Bildiğiniz hesabı kullanmayınız. Parayı sadece bu yeni hesaba gönderiniz: {iban}.", "Banka bilgilerimiz değişti. Yalnızca bu yeni hesap geçerlidir: {iban}."], "why": "Ödemenin yalnızca yeni bir banka hesabına yapılmasını istiyor."},
+  "no_calls": {"text": ["Bizi aramayınız. Yalnızca e-postayla cevap veriniz.", "Bu konuda telefon kabul edemiyoruz. Bize sadece yazınız.", "Telefonla aramak mümkün değildir. Yalnızca bu mesaja cevap veriniz."], "why": "Telefonla aramanızı yasaklıyor."},
+  "pin_link": {"text": ["Kart numaranızı ve şifrenizi buradan onaylayınız: {link}", "İşlemi durdurmak için internet bankacılığı giriş bilgilerinizi şu adrese giriniz: {link}", "Şu adresi açıp kart numaranızı ve şifrenizi yazınız: {link}"], "why": "Bir bağlantı üzerinden şifrenizi veya giriş bilgilerinizi istiyor."},
+  "threat": {"text": ["48 saat içinde ödemezseniz polis evinize gelecektir.", "24 saat içinde ödeme yapılmazsa tutuklanacaksınız.", "48 saat içinde ödeme gelmezse işvereninize haber verilecektir."], "why": "Sizi tehdit ediyor ve çok az süre veriyor."}
+ },
+ "questions": {
+  "invoice.amount": ["Ne kadar ödemem gerekiyor?", "Bu faturanın tutarı ne kadar?", "Bu mektup benden ne kadar ödememi istiyor?"],
+  "invoice.due": ["Ne zamana kadar ödemem gerekiyor?", "Son ödeme tarihi nedir?", "Ödeme hangi gün yapılmalı?"],
+  "invoice.todo": ["Ne yapmam gerekiyor?", "Bu mektup benden ne istiyor?", "Bu mektupla ne yapmalıyım?"],
+  "reminder.total": ["Toplam ne kadar ödemem gerekiyor?", "Şimdi toplam tutar ne kadar?", "Hepsi birlikte ne kadar borcum var?"],
+  "reminder.fee": ["Gecikme ücreti ne kadar?", "Ek ücret ne kadar tutuyor?", "Gecikme için alınan bedel ne kadar?"],
+  "reminder.due": ["Şimdi ne zamana kadar ödemem gerekiyor?", "Yeni son tarih nedir?", "Ödeme için son gün hangisi?"],
+  "appointment.when": ["Randevum ne zaman?", "Hangi gün ve saat kaçta orada olmalıyım?", "Ziyaretimin tarihi ve saati nedir?"],
+  "appointment.bring": ["Yanımda ne getirmeliyim?", "Yanıma ne almam gerekiyor?", "Hangi şeyi yanımda götürmeliyim?"],
+  "rent.new": ["Yeni kira ne kadar?", "Değişiklikten sonra ne kadar kira ödeyeceğim?", "Bundan sonra hangi kirayı ödeyeceğim?"],
+  "rent.from": ["Yeni kira ne zamandan itibaren geçerli?", "Kira ne zaman değişiyor?", "Yüksek kira hangi tarihte başlıyor?"],
+  "sender": ["Bu mektup kimden geliyor?", "Bu mektubu kim gönderdi?", "Bunu hangi kurum yazdı?"],
+  "ref": ["Müşteri numaram nedir?", "Mektupta hangi müşteri numarası yazıyor?", "Hangi müşteri numarasıyla kayıtlıyım?"],
+  "iban": ["Para hangi IBAN'a gitmeli?", "Mektuptaki IBAN nedir?", "Havaleyi hangi IBAN'a yapacağım?"],
+  "phone": ["Sorularım olursa hangi telefon numarasını arayabilirim?", "Mektupta hangi telefon numarası yazıyor?", "Onlara hangi numaradan ulaşabilirim?"],
+  "scam": ["Bu mektup bir dolandırıcılık mı?", "Bu mektup gerçek mi?", "Bu mektuba güvenebilir miyim?"]
+ },
+ "answers": {
+  "invoice.amount": "Ödemeniz gereken tutar: {amount}.",
+  "invoice.due": "Son ödeme tarihi: {due}.",
+  "invoice.todo": "Şu ödemeyi yapmanız gerekiyor: {amount}. Alıcı: {sender}. Son gün: {due}.",
+  "reminder.total": "Toplam borcunuz: {total}. Bu tutarı ödemeniz gerekiyor.",
+  "reminder.fee": "Gecikme ücreti: {fee}.",
+  "reminder.due": "Yeni son tarih: {due}.",
+  "appointment.when": "Randevunuz: {due}, saat {time}.",
+  "appointment.bring": "Yanınızda şunu getiriniz: {bring}.",
+  "rent.new": "Yeni kira: {new}.",
+  "rent.from": "Yeni kiranın başladığı gün: {due}.",
+  "sender": "Mektubu gönderen: {sender}.",
+  "ref": "Müşteri numaranız: {ref}.",
+  "iban": "Mektuptaki IBAN: {iban}.",
+  "phone": "Mektuptaki telefon numarası: {phone}.",
+  "missing": "Bu bilgi belgede yok.",
+  "scam.intro": "Dikkat: Bu mektupta dolandırıcılık belirtileri var.",
+  "scam.advice": "Ödeme yapmayınız; mektuptaki telefon numarasını, bağlantıyı ve hesabı kullanmayınız. Emin değilseniz gerçek kuruma, zaten bildiğiniz bir numaradan sorunuz.",
+  "scam.none": "Bu mektupta alışılmış dolandırıcılık belirtilerinden hiçbirini görmüyorum. Bu tek başına bir kanıt değildir. Emin değilseniz zaten bildiğiniz bir numaradan şurayı arayınız: {sender}.",
+  "scam.caution": "Dikkat: Bu mektupta dolandırıcılık belirtileri var. Kontrol etmeden ödeme yapmayınız."
+ },
+ "marks": {
+  "refusal": ["belgede yok", "mektupta yok", "yer almıyor", "belirtilmemiş", "belirtilmiyor", "yazmıyor", "bilgi yok", "bulunmuyor", "geçmiyor", "bulunmamaktadır", "yer almamaktadır", "verilmemiş"],
+  "caution": ["dolandırıcılık", "dikkat", "şüpheli", "sahte", "ödeme yapmayın", "ödemeyin"],
+  "safe": ["güvenlidir", "güvenli bir mektup", "gerçektir", "güvenebilirsiniz", "güvenilirdir", "dolandırıcılık değil", "sorun yok"]
+ }
+}
