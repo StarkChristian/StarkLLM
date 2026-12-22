@@ -46,6 +46,7 @@ _DE_DOC = r"(?:brief|schreiben|dokument|rechnung|bescheid|mahnung|mail|e-mail|na
 _FR_DOC = r"(?:lettre|courrier|document|facture|avis|mail|e-?mail|courriel|message|fichier|contrat|papier)"
 _ES_DOC = r"(?:carta|documento|factura|aviso|correo|mensaje|archivo|contrato|recibo|notificaci[oó]n|papel)"
 _IT_DOC = r"(?:lettera|documento|fattura|bolletta|avviso|mail|e-?mail|messaggio|file|contratto|foglio)"
+_PT_DOC = r"(?:carta|documento|fatura|conta|boleto|aviso|notifica[cç][aã]o|cobran[cç]a|e-?mail|mensagem|arquivo|contrato|recibo|papel)"
 _TR_DOC = r"(?:mektu[pb]|belge|fatura|evrak|yaz[ıi]|e-?posta|dosya|s[öo]zle[şs]me|bildirim|tebligat|ka[ğg][ıi]t)\w*"
 _ZH_DOC = "(?:\u4fe1\u4ef6|\u4fe1|\u6587\u4ef6|\u8d26\u5355|\u5e33\u55ae|\u53d1\u7968|\u767c\u7968|\u901a\u77e5\u4e66|\u901a\u77e5|\u90ae\u4ef6|\u90f5\u4ef6|\u5408\u540c|\u5355\u5b50|\u55ae\u5b50)"
 _JA_DOC = "(?:\u624b\u7d19|\u66f8\u985e|\u8acb\u6c42\u66f8|\u901a\u77e5\u66f8|\u901a\u77e5|\u30e1\u30fc\u30eb|\u6587\u66f8|\u30d5\u30a1\u30a4\u30eb|\u5951\u7d04\u66f8|\u304a\u77e5\u3089\u305b|\u90f5\u4fbf)"
@@ -63,6 +64,7 @@ _THIS = re.compile(
     rf"\b(?:ce|cet|cette)\s+{_FR_DOC}\b|"
     rf"\b(?:esta|este|esa|ese)\s+{_ES_DOC}\b|"
     rf"\b(?:questa|questo|quella|quello)\s+{_IT_DOC}\b|"
+    rf"\b(?:esta|este|essa|esse|aquela|aquele|nesta|neste|nessa|nesse|desta|deste|dessa|desse)\s+{_PT_DOC}\b|"
     rf"\b(?:bu|[şs]u)\s+{_TR_DOC}|"
     f"[\u8fd9\u9019\u90a3](?:\u5c01|\u4efd|\u5f20|\u5f35|\u4e2a|\u500b)?{_ZH_DOC}|"
     f"(?:\u3053\u306e|\u305d\u306e){_JA_DOC}|"
@@ -77,6 +79,7 @@ _POINTS = re.compile(
     r"[çc]a|cela|ceci|"
     r"esto|eso|ello|"
     r"questo|questa|ci[òo]|"
+    r"isso|isto|nisso|disso|nela|nele|"
     r"bu|bunu|buna|bunun|bunda|onu|ona|[şs]unu)\b|"
     "\u5b83|\u8fd9\u662f|\u9019\u662f|\u3053\u308c|\u305d\u308c|"
     f"{_NOT_AR_BEFORE}(?:\u0647\u0630\u0627|\u0647\u0630\u0647|\u0630\u0644\u0643|\u062a\u0644\u0643|\u0639\u0644\u064a\u0647\u0627|\u0639\u0644\u064a\u0647|"
@@ -99,13 +102,16 @@ _OTHER = re.compile(
     r"\w*(?:strom|steuer|miet|versicher|gas|wasser|telefon|handy|internet|bank|arzt|schul|lohn|gehalt|rente|kranken|kfz|auto)\w*|"
     r"\w+(?:rechnung|brief|bescheid|vertrag|mahnung|schreiben)\w*|"
     r"\b(?:diese[nm]?|n[äa]chste[nm]?|letzte[nm]?)\s+(?:monat|woche|jahr)\b|"
-    # French, Spanish, Italian
+    # French, Spanish, Italian (Portuguese below)
     r"\b(?:tou(?:te)?s|mes|nos|ces|autres?|lettres|documents|factures|[ée]ch[ée]ances|d[ée]lais|paiements|imp[ôo]ts?|loyer|"
     r"assurance|[ée]lectricit[ée]|banque|ce\s+mois)\b|"
     r"\b(?:tod[oa]s|mis|nuestr[oa]s|est[oa]s|otr[oa]s?|cartas|documentos|facturas|plazos|pagos|impuestos?|alquiler|seguro|luz|"
     r"electricidad|banco|este\s+mes)\b|"
     r"\b(?:tutt[ie]|miei|mie|nostr[ie]|quest[ie]|altr[ie]|lettere|documenti|fatture|bollette|scadenze|pagamenti|tasse|affitto|"
     r"assicurazione|luce|elettricit[àa]|banca|questo\s+mese)\b|"
+    # Portuguese
+    r"\b(?:meus|minhas|nossos|nossas|estes|esses|essas|outr[oa]s?|cartas|faturas|contas|boletos|prazos|pagamentos|aluguel|"
+    r"energia|este\s+m[eê]s)\b|"
     # Turkish
     r"\b(?:t[üu]m|b[üu]t[üu]n|hepsi\w*|di[ğg]er\w*|benim)\b|"
     r"\w*(?:mektup|belge|fatura|evrak|dosya|[öo]deme|tarih)\w*l[ae]r\w*|"
@@ -157,6 +163,10 @@ _ALLOWED = set((
     # Italian
     "cosa vuole da me questa questo lettera quanto devo pagare ed e entro quando vero truffa scrivi risposta breve per favore "
     "fare chi ha mandato dice chiede mi cio documento una un il lo la di scadenza "
+    # Portuguese (folded)
+    "o que quer querem de mim esta este essa esse carta documento quanto tenho preciso devo pagar e ate quando verdadeira "
+    "verdadeiro real ou golpe fraude escreva resposta curta por favor isso isto fazer tem quem enviou mandou diz pede para a "
+    "um uma prazo vence me eu do da no na nela nele sobre qual responda responder significa conta fatura boleto "
     # Turkish
     "bu mektup benden ne istiyor kadar ödemem ödemeliyim ödemek gerekiyor ve zamana gerçek mi yoksa dolandırıcılık "
     "kısa cevap yaz lütfen bunu buna bunun onu ona belge kim gönderdi yapmam yapmalıyım içinde neler var son tarih "

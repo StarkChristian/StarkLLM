@@ -697,14 +697,14 @@ def date_order_evidence(text: str) -> Optional[str]:
 
 
 # languages whose countries write the day first. English is written both ways; Chinese and Japanese write the year first.
-_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Arabic", "Persian")
+_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Portuguese", "Arabic", "Persian")
 _ENGLISH = re.compile(r"(?<!\w)(?:the|and|your|please|dear|you|is)(?!\w)", re.IGNORECASE)
 
 
 def language_order(text: str) -> Optional[str]:
     """"dmy" when the letter is written in a language that writes the day first and names no dollar (a Spanish letter from the
     US or a French one from Canada may put the month first), else None: both readings are shown and the user chooses."""
-    if not text or re.search(r"\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
+    if not text or re.search(r"(?<!R)\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
         return None
     from app.services.language_detect import language_of
     return "dmy" if language_of(text) in _DAY_FIRST else None

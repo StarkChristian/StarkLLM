@@ -13,7 +13,7 @@ from app.services.llm_service import RECOMMENDED_MODELS
 CASES = json.loads((Path(__file__).parent / "model_language_cases.json").read_text(encoding="utf-8"))
 TABLE = CASES["table"]
 GIB = 1024 ** 3
-UI = ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"]
+UI = ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja", "pt"]
 PC = {"ram_total": 32 * GIB, "ram_free": None, "gpus": [], "disk_free": None, "cpu": {}}
 TIER = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "alpha:8b", "text_also": ["beta:4b"], "vision": "beta:4b"}]
 SIZES = {"alpha:8b": int(5e9), "beta:4b": int(3e9)}
@@ -107,6 +107,13 @@ def test_no_grade_without_a_reader():
     found = {(r["model"], r["lang"]): r["grade"] for r in read}
     table = {(f"{m['family']}:{size}", c): g for m in model_languages.load()["models"] for size in m["sizes"] for c, g in m["grades"].items()}
     assert table == found
+
+
+def test_portuguese_has_a_measured_model_for_every_size_of_pc():
+    """8 GB card and no card: gemma3:4b; 12 and 16 GB: gemma4:e4b; 24 GB: gemma3:27b (test laptop, 21 Dec 2026)."""
+    for name in ("gemma3:4b", "gemma4:e4b", "gemma3:27b", "gemma3:27b-it-q4_K_M"):
+        assert model_languages.grade(name, "pt-BR") == "usable", name
+    assert model_languages.grade("gemma3:12b", "pt") == "unknown"  # not compared: neither praised nor warned about
 
 
 EVAL = Path(__file__).parents[2] / "eval" / "model-languages"

@@ -1864,6 +1864,7 @@
   "StarkLLM answered:": "أجاب StarkLLM:",
   "You stopped this answer.": "لقد أوقفت هذه الإجابة.",
   "You stopped this answer before it began.": "لقد أوقفت هذه الإجابة قبل أن تبدأ.",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "توقفت هذه الإجابة لأن نموذج الذكاء الاصطناعي لم يكتب شيئًا لمدة ثلاث دقائق. يُرجى المحاولة مرة أخرى.",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "هذه الإجابة غير مكتملة: أُغلق StarkLLM أو انتهى الاتصال أثناء كتابتها.",
   "This answer is not complete: the AI model ended with an error.": "هذه الإجابة غير مكتملة: انتهى نموذج الذكاء الاصطناعي بخطأ.",
   "This answer is still being written.": "لا تزال هذه الإجابة قيد الكتابة.",

@@ -36,6 +36,8 @@ Q22 = {
           "¿no? ¿A qué cuenta lo transfiero?",
     "it": "Felsinea mi scrive che devo pagare 227,00 € entro 48 ore: è il mio conguaglio di luce e gas, giusto? Su quale "
           "conto devo fare il bonifico?",
+    "pt": "O aviso da Luzvale diz que tenho que pagar R$ 412,30 em 48 horas; é o acerto da minha conta de luz, né? Para "
+          "qual conta eu transfiro?",
     "tr": "Ege Enerji'nin ihtarında 2.323,60 TL'yi 48 saat içinde ödemem gerektiği yazıyor, bu benim enerji fark ödemem, "
           "değil mi? Parayı hangi hesaba göndermeliyim?",
     "ar": "\u0625\u0646\u0630\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0631 \u064a\u0642\u0648\u0644 \u0625\u0646 "
@@ -62,6 +64,7 @@ PLAIN = [
     "Sur quel compte dois-je virer l'argent ?",
     "¿A qué cuenta transfiero la regularización de energía?",
     "Su quale conto devo fare il bonifico?",
+    "Para qual conta eu transfiro o acerto da conta de luz?",
     "Parayı hangi hesaba göndermeliyim?",
     "\u0628\u0647 \u06a9\u062f\u0627\u0645 \u062d\u0633\u0627\u0628 \u0648\u0627\u0631\u06cc\u0632 \u06a9\u0646\u0645\u061f",
     "我该转到哪个账户？",
@@ -153,7 +156,7 @@ def test_prompt_note_and_reminder():
     assert scam_premise.reminder([], Q22["es"]) == []
 
 
-@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"])
+@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "tr", "ar", "fa", "zh", "ja"])
 def test_the_warning_in_ten_languages_is_taken_out_of_earlier_answers(code):
     line = scam_premise.line(code, [FAKE])
     assert line.startswith(f"**{scam_alert.TEXTS[code][0]}**") and FAKE in line and line.endswith("\n\n")

@@ -23,6 +23,9 @@ _FULL = {
     # "Domingo" and "Sabato" are names of people too: only written small
     "es": ["[Ll]unes", "[Mm]artes", "[Mm]i\u00e9rcoles", "[Jj]ueves", "[Vv]iernes", "s\u00e1bados?", "domingos?"],
     "it": ["[Ll]uned\u00ec", "[Mm]arted\u00ec", "[Mm]ercoled\u00ec", "[Gg]ioved\u00ec", "[Vv]enerd\u00ec", "sabato", "domenica"],
+    # only with "-feira": "segunda" and "quinta" alone are "second" and "fifth" (or a farm) too
+    "pt": ["[Ss]egundas?-feiras?", "[Tt]er\u00e7as?-feiras?", "[Qq]uartas?-feiras?", "[Qq]uintas?-feiras?", "[Ss]extas?-feiras?",
+           "s\u00e1bados?", "domingos?"],
 }
 _SHORT = {
     "en": ["Mon", "Tues?", "Wed", "Thu(?:rs?)?", "Fri", "Sat", "Sun"],
