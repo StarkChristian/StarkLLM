@@ -330,7 +330,7 @@ private fun InfoRow(icon: ImageVector, title: String, value: String) {
 // ---- settings of the phone
 
 @Composable
-internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit) {
+internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val canLock = remember {
         BiometricManager.from(context).canAuthenticate(
@@ -346,7 +346,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
     }
     if (notifyDenied) PermissionDialog(stringResource(R.string.permission_notifications)) { notifyDenied = false }
     val lockTitle = stringResource(R.string.app_lock)
-    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onBack = onBack, onMenu = openDrawer.takeIf { onBack == null }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.appearance), start = 4.dp)
             ThemePicker(state.theme, vm::setTheme)

@@ -157,6 +157,17 @@ class DatesTest {
         assertTrue(de, de.contains("1405") && de.endsWith("(29.11.2026)\u2069"))
     }
 
+    /** Tablet test, 22 Dec 2026: the calendar sample in German said "D\u00e9i" for the tenth month */
+    @Test
+    fun `the tenth Solar Hijri month is Dey in the languages with Latin letters`() {
+        val de = Dates.show(LocalDate.of(2026, 12, 22), Locale.GERMANY, CalendarChoice.PERSIAN)
+        assertTrue(de, de.contains("Dey") && !de.contains("D\u00e9i") && de.contains("1405"))
+        for (tag in listOf("en", "es", "fr", "it", "tr")) {
+            val text = Dates.show(LocalDate.of(2026, 12, 22), Locale.forLanguageTag(tag), CalendarChoice.PERSIAN)
+            assertTrue("$tag: $text", text.contains("dey", ignoreCase = true))
+        }
+    }
+
     @Test
     fun `Islamic dates are those of Umm al-Qura`() {
         // 16 June 2026 is 1 Muharram 1448

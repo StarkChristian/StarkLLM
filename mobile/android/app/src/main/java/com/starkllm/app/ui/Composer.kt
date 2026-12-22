@@ -481,3 +481,10 @@ private fun BoxSwitch(on: Boolean, name: String, short: String, narrow: Boolean,
             modifier = Modifier.padding(start = 6.dp).let { m -> if (narrow) m.semantics { contentDescription = name } else m })
     }
 }
+
+/** a text for the question field, before what is in it already */
+internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"
+
+/** Does this chat's field get the draft? The chat it is meant for; one meant for no chat goes to the new chat that is open */
+internal fun takesDraft(screen: Screen.Chat, open: Boolean, draftFor: Long?): Boolean =
+    draftFor == screen.nonce || draftFor == null && screen.chatId == null && open

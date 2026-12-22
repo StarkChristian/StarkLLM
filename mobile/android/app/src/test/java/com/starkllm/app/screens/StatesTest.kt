@@ -140,6 +140,129 @@ class StatesTest : ScreenTest() {
         }
     }
 
+    // ---- tablet test, 22 Dec 2026
+
+    /**
+     * Android ended the app in the background (a new activity and a new model from the saved state): the new chat is
+     * open again with what was typed. The app came back on Today and the question was gone.
+     */
+    @Test
+    fun t09b_whatWasTypedIsBackAfterAndroidEndedTheApp() {
+        paired()
+        val kept = Bundle()
+        val first = Robolectric.buildActivity(MainActivity::class.java).setup()
+        model(first.get()).let { vm ->
+            val field = com.starkllm.app.AppViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            (field.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<com.starkllm.app.UiState>).let { f -> f.value = f.value.copy(workspaces = listOf(Workspace(1, "Briefe"))) }
+            vm.startNewChat()
+        }
+        settle { field().isNotEmpty() }
+        compose.onNode(question()).performTextInput("Was ist offen?")
+        compose.waitForIdle()
+        first.pause().stop().saveInstanceState(kept).destroy()
+        val second = Robolectric.buildActivity(MainActivity::class.java).setup(kept)
+        try {
+            assertTrue("the chat is open again: ${model(second.get()).state.value.screen}", model(second.get()).state.value.screen is Screen.Chat)
+            settle { inField("Was ist offen?") }
+        } finally {
+            second.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun t09c_theOpenScreenIsTakenOnceAndOnlyForThePcInUse() {
+        paired()
+        val link = LinkStore(app).current()!!
+        val chat = Screen.Chat(Workspace(1, "Briefe"), null, "", Screen.Home, nonce = 5, kept = listOf("a"))
+        val saved = com.starkllm.app.ScreenRestore.save(chat, link.id)
+        val vm = com.starkllm.app.AppViewModel(app)
+        vm.restoreScreen(saved)
+        assertEquals(chat, vm.state.value.screen)
+        // the activity only turned: the model is there already and keeps its screen
+        vm.go(Screen.Settings)
+        vm.restoreScreen(saved)
+        assertEquals(Screen.Settings, vm.state.value.screen)
+        for (screen in listOf(Screen.Deadlines, Screen.Documents, Screen.Chats(Workspace(2, "Buch")), chat.copy(chatId = 7, title = "Miete", from = Screen.Chats(Workspace(1, "Briefe"))))) {
+            assertEquals(screen, com.starkllm.app.ScreenRestore().take(com.starkllm.app.ScreenRestore.save(screen, link.id), link.id))
+        }
+        // nothing kept, not readable, another PC, not paired
+        assertNull(com.starkllm.app.ScreenRestore().take(null, link.id))
+        assertNull(com.starkllm.app.ScreenRestore().take("{", link.id))
+        assertNull(com.starkllm.app.ScreenRestore().take(com.starkllm.app.ScreenRestore.save(chat, "another"), link.id))
+        assertNull(com.starkllm.app.ScreenRestore().take(saved, null))
+    }
+
+    /** Text shared while a new chat was open was lost, and what was typed there too */
+    @Test
+    fun t10c_sharedTextComesIntoTheNewChatThatIsOpenBelowWhatIsTyped() {
+        paired()
+        launch().use { s ->
+            withWorkspaces(s)
+            s.onActivity { a -> model(a).startNewChat() }
+            settle { field().isNotEmpty() }
+            compose.onNode(question()).performTextInput("Was heisst das?")
+            s.onActivity { a -> model(a).sharedText("Die Miete steigt im Januar.") }
+            settle { inField("Die Miete steigt im Januar.") }
+            assertTrue("what was typed is still there", inField("Was heisst das?"))
+            s.onActivity { a -> assertNull(model(a).state.value.draft) }
+        }
+    }
+
+    @Test
+    fun t10d_aChatThatIsNotOpenLeavesTheSharedTextAlone() {
+        val new = Demo.chat.copy(chatId = null, nonce = 3)
+        assertTrue(com.starkllm.app.ui.takesDraft(new, open = true, draftFor = null))
+        assertFalse("fading out", com.starkllm.app.ui.takesDraft(new, open = false, draftFor = null))
+        assertFalse("a chat with answers", com.starkllm.app.ui.takesDraft(Demo.chat, open = true, draftFor = null))
+        // a question that could not be kept goes back to its own chat
+        assertTrue(com.starkllm.app.ui.takesDraft(Demo.chat, open = true, draftFor = Demo.chat.nonce))
+        assertFalse(com.starkllm.app.ui.takesDraft(new, open = true, draftFor = Demo.chat.nonce))
+    }
+
+    /** "Not a pairing code" was still on Today after the pairing page was left */
+    @Test
+    fun t10e_theNoticeOfThePairingPageStaysThere() {
+        paired()
+        val vm = com.starkllm.app.AppViewModel(app)
+        vm.addPc()
+        vm.scanned("hello")
+        assertNotNull(vm.state.value.notice)
+        assertTrue(vm.back())
+        assertEquals(Screen.Home, vm.state.value.screen)
+        assertNull(vm.state.value.notice)
+    }
+
+    /** Not paired yet: the settings (the language above all) can be opened from the pairing page, Back returns to it */
+    @Test
+    fun t10f_theSettingsOpenBeforePairing() {
+        launch().use { s ->
+            s.onActivity { a -> model(a).introDone() }
+            settle { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("pair-settings")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(androidx.compose.ui.test.hasTestTag("pair-settings")).performClick()
+            settle { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("language-picker")).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue("no menu without a PC", compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(app.getString(R.string.menu))).fetchSemanticsNodes().isEmpty())
+            s.onActivity { a ->
+                assertTrue(model(a).back())
+                assertEquals(Screen.Pair, model(a).state.value.screen)
+            }
+        }
+    }
+
+    /** The drawer's search was still filled in when the drawer was opened the next time */
+    @Test
+    fun t10g_theDrawersSearchIsEmptyAgainAfterClosing() {
+        val open = androidx.compose.runtime.mutableStateOf(true)
+        show(fontScale = 1.0f) { _, vm -> com.starkllm.app.ui.Drawer(Demo.state(), vm, open = open.value) {} }
+        fun typed() = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+        compose.onNode(hasSetTextAction()).performTextInput("Steuer")
+        compose.waitForIdle()
+        assertEquals("Steuer", typed())
+        open.value = false
+        compose.waitForIdle()
+        assertEquals("", typed())
+    }
+
     private fun share(uri: Uri?, text: String? = null, type: String = "application/pdf") = Intent(Intent.ACTION_SEND).apply {
         this.type = type
         if (uri != null) putExtra(Intent.EXTRA_STREAM, uri)

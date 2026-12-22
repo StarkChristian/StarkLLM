@@ -226,7 +226,7 @@
     <string name="intro_start">C\'est parti</string>
     <string name="intro_skip">Passer</string>
     <string name="help_connect_title">Se connecter au PC</string>
-    <string name="help_connect">• Sur le PC : StarkLLM &gt; Paramètres &gt; Téléphone &gt; Activer &gt; Afficher le code QR.\n• Dans l\'app : Scanner le code QR, puis Associer.\n• Le téléphone et le PC doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés.\n• Autres PC : menu &gt; votre PC &gt; Associer un autre PC.</string>
+    <string name="help_connect">• Sur le PC : StarkLLM &gt; Paramètres &gt; Téléphone &gt; Activer &gt; Afficher le code QR.\n• Dans l\'app : Scanner le code QR, puis Associer.\n• Le téléphone et le PC doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés.\n• Autres PC : menu &gt; Ce PC &gt; Associer un autre PC.</string>
     <string name="help_ask_title">Interroger les documents</string>
     <string name="help_ask">• Choisissez l\'espace de travail avec l\'étiquette dossier au-dessus du champ, puis posez la question.\n• Sous la réponse : les documents utilisés. Une note ambre signale les mots cités absents de vos documents.\n• « + » choisit le modèle d\'IA et la base de connaissances.\n• Vous pouvez quitter la conversation ou l\'app : la réponse continue d\'arriver.</string>
     <string name="help_add_title">Envoyer courriers et fichiers</string>
