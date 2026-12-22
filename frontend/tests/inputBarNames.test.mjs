@@ -7,9 +7,10 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const FILES = ['../src/components/InputBar.jsx', '../src/components/AddMenu.jsx', '../src/components/ModeChips.jsx'];
 
-function buttons(src) {
+// tag 'HintButton': the buttons that explain themselves (components/HoverHint.jsx); their name= is the aria-label
+function buttons(src, tag = 'button') {
   const out = [];
-  const re = /<button\b([\s\S]*?)>([\s\S]*?)<\/button>/g;
+  const re = new RegExp(`<${tag}\\b([\\s\\S]*?[^=])>([\\s\\S]*?)<\\/${tag}>`, 'g');
   let m;
   while ((m = re.exec(src))) out.push({ attrs: m[1], body: m[2] });
   return out;
@@ -28,7 +29,8 @@ test('every button has an aria-label or visible translated text', () => {
 
 test('send, microphone, attach and stop buttons carry a translated aria-label', () => {
   const bar = read(FILES[0]);
-  for (const k of ['Send message', 'Stop generating', 'Record voice message']) assert.ok(bar.includes(`aria-label={t('${k}')}`) || bar.includes(`aria-label={isRecording ? t('Stop recording') : t('${k}')}`), k);
+  for (const k of ['Send message', 'Stop generating', 'Record voice message']) assert.ok(bar.includes(`name={t('${k}')}`) || bar.includes(`name={isRecording ? t('Stop recording') : t('${k}')}`), k);
+  for (const b of buttons(bar, 'HintButton')) assert.match(b.attrs, /\bname=\{/, 'a hint button without a name');
   assert.ok(read(FILES[1]).includes("aria-label={buttonName}"));
   // the × of each mode chip says what it turns off
   const chips = read(FILES[2]);
@@ -37,7 +39,7 @@ test('send, microphone, attach and stop buttons carry a translated aria-label', 
 
 test('the two source switches say on or off with role="switch" and aria-checked; their words never change', () => {
   const bar = read(FILES[0]);
-  const toggles = buttons(bar).filter((b) => /onClick=\{(onToggleKb|onToggleWebSearch)\}/.test(b.attrs));
+  const toggles = buttons(bar, 'HintButton').filter((b) => /onClick=\{(onToggleKb|onToggleWebSearch)\}/.test(b.attrs));
   assert.equal(toggles.length, 2); // knowledge base, web search
   for (const b of toggles) {
     assert.match(b.attrs, /role="switch"/);
@@ -49,7 +51,7 @@ test('the two source switches say on or off with role="switch" and aria-checked;
 
 test('every aria-label text is translated in all nine other languages', () => {
   const keys = new Set();
-  for (const f of FILES) for (const m of read(f).matchAll(/aria-label=\{[^}]*?\}/g)) for (const k of m[0].matchAll(/t\('([^']+)'\)/g)) keys.add(k[1]);
+  for (const f of FILES) for (const m of read(f).matchAll(/(?:aria-label|\bname)=\{[^}]*?\}/g)) for (const k of m[0].matchAll(/t\('([^']+)'\)/g)) keys.add(k[1]);
   for (const m of read(FILES[2]).matchAll(/off\(t\('([^']+)'\)/g)) keys.add(m[1]); // the × of the mode chips
   for (const m of read(FILES[1]).matchAll(/buttonName = [^;]*/g)) for (const k of m[0].matchAll(/t\('([^']+)'\)/g)) keys.add(k[1]);
   assert.ok(keys.size >= 8);

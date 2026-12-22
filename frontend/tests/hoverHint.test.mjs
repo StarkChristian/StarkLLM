@@ -44,7 +44,29 @@ test('the icon buttons of the chat and of the sidebar footer explain themselves,
   assert.match(read('components/ChatMemory.jsx'), /<HintButton beside className=\{`\$\{styles\.meter\}/);
   assert.match(read('components/ChatDots.jsx'), /<HintButton beside data-question-list/);
   const self = read('components/HoverHint.jsx');
+  // a button that had its own onPointerEnter or onFocus keeps it (the record button looks for the speech model)
+  assert.match(self, /if \(onPointerEnter\) onPointerEnter\(e\);/);
+  assert.match(self, /if \(onFocus\) onFocus\(e\);/);
   assert.match(self, /role="tooltip"/);
   assert.match(self, /aria-describedby=\{anchor && text \? id : undefined\}/);
   assert.doesNotMatch(self, /title=/);
+});
+
+test('the buttons of the message box explain themselves: the two switches, the gear, record, stop and send', () => {
+  const bar = read('components/InputBar.jsx');
+  const row = bar.slice(bar.indexOf('<div className={styles.boxRow}>'), bar.indexOf('what a mode or a source that is on does'));
+  assert.equal(row.split('<HintButton').length - 1, 7);
+  assert.doesNotMatch(row, /<button\b/);
+  // one text of the browser is left: a switched-off button gets no pointer events, so it says why it is off
+  assert.deepEqual(row.match(/\btitle=\{[^}]*\}/g), ['title={offline ? webOff.reason : undefined}']);
+  const sentences = [...row.matchAll(/ text=\{(?:isRecording \? undefined : )?t\('([^']+)'\)\}/g)].map((m) => m[1]);
+  assert.equal(sentences.length, 5, 'both switches, record, stop and send say in one sentence what they do');
+  assert.match(row, /name=\{t\('Configure Workspace Knowledge Base filters'\)\}\s+text=\{kbScope\.text\}/);
+  assert.match(row, /onPointerEnter=\{lookForModel\} onFocus=\{lookForModel\} onClick=\{toggleRecording\}/);
+  for (const lang of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {
+    const cat = JSON.parse(read(`i18n/${lang}.json`));
+    for (const k of sentences) assert.ok(cat[k] && cat[k] !== k, `${lang}: ${k}`);
+    // the sentence about web search says that the question leaves the PC, in every language
+    assert.ok(cat[sentences.find((k) => k.includes('search service'))].split(/[.。]/).filter((x) => x.trim()).length >= 2, lang);
+  }
 });

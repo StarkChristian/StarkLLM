@@ -3124,5 +3124,10 @@
   "Download as Excel (XLSX)": "Descargar como Excel (XLSX)",
   "Showing the first {count} rows.": "Se muestran las primeras {count} filas.",
   "E-mail": "Correo electrónico",
-  "Attachment of {name}": "Adjunto de {name}"
+  "Attachment of {name}": "Adjunto de {name}",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "Si está activado, StarkLLM busca la respuesta en los documentos de su base de conocimiento.",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Si está activado, StarkLLM busca la respuesta en la web. Su pregunta se envía al servicio de búsqueda.",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "Hable en lugar de escribir. StarkLLM escribe sus palabras en el cuadro de mensaje.",
+  "Sends your message. The Enter key does the same.": "Envía su mensaje. La tecla Intro hace lo mismo.",
+  "Stops the answer that is being written.": "Detiene la respuesta que se está escribiendo."
 }

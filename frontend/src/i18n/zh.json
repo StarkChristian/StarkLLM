@@ -3124,5 +3124,10 @@
   "Download as Excel (XLSX)": "下载为 Excel (XLSX)",
   "Showing the first {count} rows.": "仅显示前 {count} 行。",
   "E-mail": "电子邮件",
-  "Attachment of {name}": "{name} 的附件"
+  "Attachment of {name}": "{name} 的附件",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "打开后，StarkLLM 会在您知识库的文档中查找答案。",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "打开后，StarkLLM 会在网上查找答案。您的问题会发送给搜索服务。",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "用说话代替打字。StarkLLM 会把您说的话写进消息框。",
+  "Sends your message. The Enter key does the same.": "发送您的消息。按 Enter 键也一样。",
+  "Stops the answer that is being written.": "停止正在写的回答。"
 }
