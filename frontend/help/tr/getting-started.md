@@ -21,7 +21,7 @@ Tur, en önemli yerleri sekiz kısa adımda gösterir: sohbet, belge ekleme, ça
 
 1. Adımı okuyun ve pencerenin işaret ettiği bölümüne bakın.
 2. Devam etmek için **İleri** düğmesine, önceki adımı yeniden görmek için **Geri** düğmesine basın.
-3. Turu şimdilik kapatmak için **Atla** düğmesine basın.
+3. Turu kapatmak için **Atla** düğmesine basın. Tur bundan sonra kendiliğinden açılmaz; Yardım merkezinden yeniden başlatabilirsiniz.
 4. Turun kendiliğinden açılmasını istemiyorsanız **Bir daha gösterme** düğmesine basın.
 
 Turu istediğiniz zaman yeniden izleyebilirsiniz: Yardım merkezini açın ve **Turu yeniden başlat** düğmesine basın.

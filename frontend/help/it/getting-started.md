@@ -21,7 +21,7 @@ La visita guidata Le mostra i punti più importanti in otto brevi passaggi: la c
 
 1. Legga il passaggio e guardi la parte della finestra a cui si riferisce.
 2. Prema **Avanti** per proseguire oppure **Indietro** per rivedere il passaggio precedente.
-3. Prema **Salta** per chiudere la visita guidata per ora.
+3. Prema **Salta** per chiudere la visita guidata. Dopo non si apre più da sola; può riavviarla nel centro assistenza.
 4. Prema **Non mostrare più** se non vuole che la visita guidata si apra da sola.
 
 Può rivedere la visita guidata in qualsiasi momento: apra il centro assistenza e prema **Riavvia la visita guidata**.
