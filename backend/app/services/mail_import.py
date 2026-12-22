@@ -20,28 +20,23 @@ The rules (docs/mail-import.md), each one covered by backend/tests/test_mail_imp
 import email
 import json
 import logging
-import os
 import re
 import threading
 from datetime import date, datetime, timedelta, timezone
 from email import policy
-from email.utils import parseaddr, parsedate_to_datetime
-from typing import Dict, Iterator, List, Optional, Tuple
+from email.utils import parseaddr
+from typing import Dict, List, Optional, Tuple
 
 from app.core import netguard
+# the parts of a mail, shared with saved mails (mail_parts.py); imported here under their old names
+from app.services.mail_parts import (  # noqa: F401
+    ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES, MIME_EXTENSIONS, _header_date, _leaves, _looks_right, attachments,
+    clean_text, safe_filename)
 from app.services import untrusted
 
 logger = logging.getLogger(__name__)
 
-# what is imported: PDF, pictures and Word, the same types the upload accepts for them
-ATTACHMENT_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".docx"}
-MIME_EXTENSIONS = {
-    "application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg", "image/jpg": ".jpg", "image/webp": ".webp",
-    "image/tiff": ".tif",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
-}
 MAX_MAIL_BYTES = 60 * 1024 * 1024       # a bigger mail is listed as skipped instead of being downloaded
-MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024  # the upload limit
 MAX_MAILS_PER_RUN = 200                 # per folder and check; the next check goes on where this one stopped
 DEFAULT_INTERVAL = 15
 MIN_INTERVAL = 5
@@ -117,15 +112,6 @@ def clean_list(values, limit: int = 50, length: int = 200) -> List[str]:
     return out[:limit]
 
 
-def clean_text(value: Optional[str], limit: int = 300) -> str:
-    """Untrusted header text for showing: invisible and control characters removed, one line, shortened."""
-    if not value:
-        return ""
-    text, _ = untrusted.strip_invisible(str(value))
-    text = re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", text)
-    return re.sub(r"\s+", " ", text).strip()[:limit]
-
-
 def _imap_date(d: date) -> str:
     return f"{d.day:02d}-{_MONTHS[d.month - 1]}-{d.year}"   # not strftime: the month name must not follow the locale
 
@@ -162,16 +148,6 @@ def _size(meta: bytes) -> int:
     return int(m.group(1)) if m else 0
 
 
-def _header_date(value) -> Optional[datetime]:
-    try:
-        d = parsedate_to_datetime(str(value))
-    except (TypeError, ValueError, IndexError):
-        return None
-    if d is None:
-        return None
-    return d.astimezone(timezone.utc).replace(tzinfo=None) if d.tzinfo else d
-
-
 def passes_filter(sender: str, subject: str, senders: List[str], subjects: List[str]) -> bool:
     """No filter: every mail. Otherwise a mail passes when its sender is one of the allowed senders (a full address,
     or a domain written as "@example.org" or "example.org") or its subject contains one of the allowed words."""
@@ -191,72 +167,6 @@ def passes_filter(sender: str, subject: str, senders: List[str], subjects: List[
                 return True
     low = (subject or "").lower()
     return any(w.strip() and w.strip().lower() in low for w in subjects)
-
-
-def safe_filename(name: Optional[str], ext: str, when: Optional[datetime]) -> str:
-    base = clean_text(name or "", 150)
-    base = base.replace("\\", "/").split("/")[-1].strip(" .")
-    base = re.sub(r'[<>:"|?*]', "_", base)
-    if not base:
-        base = f"mail-attachment-{(when or datetime.utcnow()).strftime('%Y-%m-%d')}{ext}"
-    if not base.lower().endswith(ext) and os.path.splitext(base)[1].lower() not in ATTACHMENT_EXTENSIONS:
-        base += ext
-    return base[:160]
-
-
-def _leaves(part, in_related: bool = False):
-    if part.is_multipart():
-        related = in_related or part.get_content_subtype() == "related"
-        for sub in part.iter_parts():
-            yield from _leaves(sub, related)
-    else:
-        yield part, in_related
-
-
-def attachments(msg) -> Iterator[Tuple[str, str, bytes]]:
-    """(file name, extension, bytes) of every PDF, picture and Word file of a mail. The text of the mail, pictures that
-    belong to the text (with a Content-ID in the HTML of the mail, or inline: logos, signatures) and other types are
-    left out."""
-    for part, in_related in _leaves(msg):
-        disposition = part.get_content_disposition()
-        try:
-            name = part.get_filename()
-        except Exception:
-            name = None
-        ctype = (part.get_content_type() or "").lower()
-        ext = os.path.splitext(name or "")[1].lower()
-        if ext not in ATTACHMENT_EXTENSIONS:
-            ext = MIME_EXTENSIONS.get(ctype, "") if not name or ext in ("", ".bin") else ""
-        if ext not in ATTACHMENT_EXTENSIONS:
-            continue
-        if ext not in (".pdf", ".docx") and part.get("Content-ID") and (in_related or disposition != "attachment"):
-            continue              # a picture inside the text of the mail (logo, signature)
-        if disposition != "attachment" and not name and ext not in (".pdf", ".docx"):
-            continue              # a picture without a name is part of the text of the mail
-        try:
-            payload = part.get_payload(decode=True)
-        except Exception:
-            payload = None
-        if not payload:
-            continue
-        yield name or "", ext, payload
-
-
-def _looks_right(ext: str, data: bytes) -> bool:
-    head = data[:1024]
-    if ext == ".pdf":
-        return b"%PDF" in head
-    if ext == ".docx":
-        return head.startswith(b"PK")
-    if ext == ".png":
-        return head.startswith(b"\x89PNG")
-    if ext in (".jpg", ".jpeg"):
-        return head.startswith(b"\xff\xd8")
-    if ext in (".tif", ".tiff"):
-        return head[:4] in (b"II*\x00", b"MM\x00*")
-    if ext == ".webp":
-        return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
-    return False
 
 
 class ReadOnlyMailbox:

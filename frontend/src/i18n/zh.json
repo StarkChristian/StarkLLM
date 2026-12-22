@@ -3116,5 +3116,7 @@
   "StarkLLM asks because this chat has read text from outside (web, mail, documents or the result of a workflow). Such text can hide orders for the assistant.": "StarkLLM 之所以询问，是因为此聊天读取了外部文本（网页、邮件、文档或工作流的结果）。这类文本可能藏有给助手的指令。",
   "New workflow: “{name}”": "新工作流：“{name}”",
   "Steps in it: {types}": "其中的步骤：{types}",
-  "It can send data to: {hosts}": "它可以把数据发送到：{hosts}"
+  "It can send data to: {hosts}": "它可以把数据发送到：{hosts}",
+  "E-mail": "电子邮件",
+  "Attachment of {name}": "{name} 的附件"
 }
