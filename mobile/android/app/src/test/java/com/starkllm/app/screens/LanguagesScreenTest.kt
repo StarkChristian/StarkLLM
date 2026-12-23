@@ -125,7 +125,8 @@ class LanguagesScreenTest : ScreenTest() {
             assertTranslated(tag)
             assertEquals("pt", activity.resources.configuration.locales[0].language)
             assertDirection(rtl = false)
-            assertDates("pt")
+            // each country writes its dates its own way (Portugal: 20/11/2026, Brazil: 20 de nov. de 2026)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
         }
         screenshot("home-pt")
     }
