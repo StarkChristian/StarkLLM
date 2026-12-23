@@ -217,10 +217,11 @@ function initApp() {
     return { ok: r.ok, status: r.status, detail: r.detail };
   });
   // with Docker a folder is a path inside the container: it is typed, and the page adds it itself
+  ipcMain.handle('app:wanted-settings', (event) => { if (!fromApp(event)) return ''; const section = wantedSettings; wantedSettings = ''; return section; });
   ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
   ipcMain.handle('watch:add', async (event, session, f) => {
     const folder = String((f && f.folder_path) || '');
-    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: t('This can only be done in the StarkLLM window on this PC.') };
     const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
       folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
     }, { authorization: `Bearer ${String(session || '')}` });
@@ -411,6 +412,7 @@ function createMainWindow() {
       forgetFailedUpdate();
       retryConnection();
     } else if (what === 'continue') showApp(); // not only the page: the data key and the session of "local" belong to it
+    else if (what === 'settings') { wantedSettings = 'model'; showApp(); } // "Settings" of that page: the app opens at the settings of the AI model (the page asks once: 'app:wanted-settings')
   };
   contents.on('will-navigate', navigate);
   contents.on('will-redirect', (event, url, _inPage, isMainFrame) => { if (isMainFrame) navigate(event, url); });
@@ -548,7 +550,7 @@ async function unlockEngine(passphrase) {
     if (!r.ok) {
       logLine(`protection: the engine refused the key (${r.error || r.status})`);
       if (r.error === 'engine-not-ours') return { error: r.error, message: notOurs(new URL(apiUrl()).port) };
-      return { error: 'engine-refused', message: r.detail || `The engine refused the key (${r.status}).` };
+      return { error: 'engine-refused', message: r.detail || t('The engine refused the key ({status}).', { status: r.status }) };
     }
     logLine('protection: engine unlocked');
     engineUnlocked = true;
@@ -693,6 +695,7 @@ function registerMailHandlers() {
   }));
 }
 
+let wantedSettings = ''; // the settings page the app opens at once (asked for on the start-problem page)
 let quitLocked = false;
 function lockEngineOnQuit() {
   app.on('before-quit', (event) => {

@@ -606,7 +606,7 @@ async function ensureOllama(status, progress, warnings) {
       log(`pulled ${name}`);
     } catch (e) {
       log(`pull ${name} failed: ${e.message}`);
-      warnings.push(`The AI model ${name} could not be downloaded (${e.message}). Run "ollama pull ${name}" in a terminal.`);
+      warnings.push(t('The AI model {name} could not be downloaded ({error}). Run "ollama pull {name}" in a terminal.', { name, error: e.message }));
     }
   }
   return true;

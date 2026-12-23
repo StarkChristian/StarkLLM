@@ -2,3 +2,8 @@
   display: flex; align-items: center; gap: 8px; padding: 6px 14px; flex-shrink: 0;
   background: var(--bg-active); border-bottom: 1px solid var(--accent); color: var(--text-primary); font-size: 0.82rem;
 }
+.banner > span { flex: 1; min-width: 0; }
+.settings {
+  flex-shrink: 0; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--text-primary); font: inherit; cursor: pointer;
+}
+.settings:hover { background: var(--bg-hover, var(--bg-active)); }
