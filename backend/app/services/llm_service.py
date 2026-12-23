@@ -400,8 +400,10 @@ class LLMService:
         base_url: str = None,
         on_status=None,
         once=None,
+        keep_alive=None,
     ):
-        """once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        """keep_alive: Ollama's time to keep the model loaded after this request (summaries.py: through the rests of a
+        long document); None: Ollama's own. once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
         from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
@@ -428,6 +430,8 @@ class LLMService:
             # Ollama ignores this for models without a thinking mode.
             "think": settings.OLLAMA_THINK,
         }
+        if keep_alive is not None:
+            payload["keep_alive"] = keep_alive
         options = dict(options or {})
         if "num_ctx" not in options:
             options["num_ctx"] = request_window(model, messages, options.get("num_predict"))
