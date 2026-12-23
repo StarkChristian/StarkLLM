@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Mic, Pause, Play, Square, Loader, AlertTriangle, Trash2, FileText, MonitorSpeaker } from 'lucide-react';
+import { engineError } from '../utils/engineTexts';
 import { t, locale } from '../i18n';
 import { withShownNames } from '../utils/givenNames';
 import { useEscape } from '../utils/useEscape';
@@ -108,7 +109,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ workspace_id: Number(target), consent: true, system_audio: systemOn, mime: mimeType || 'audio/webm' }),
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || String(res.status));
+      if (!res.ok) throw new Error(engineError(await res.json().catch(() => ({})), String(res.status)));
       sid = (await res.json()).id;
     } catch (e) {
       streams.forEach((s) => s.getTracks().forEach((tr) => tr.stop()));
@@ -154,7 +155,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
       method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: meetingTitle(t('Meeting')) }),
     });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || String(res.status));
+    if (!res.ok) throw new Error(engineError(await res.json().catch(() => ({})), String(res.status)));
     return res.json();
   };
 

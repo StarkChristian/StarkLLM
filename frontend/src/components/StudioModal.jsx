@@ -6,6 +6,7 @@ import {
   Eye, EyeOff 
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
+import { engineError } from '../utils/engineTexts';
 import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
 import { speechLanguage, pageVoice, listVoices } from '../utils/speech';
@@ -100,7 +101,7 @@ export default function StudioModal({
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || t('Failed to synthesize studio overview'));
+        throw new Error(engineError(errData, t('Failed to synthesize studio overview')));
       }
 
       const data = await res.json();

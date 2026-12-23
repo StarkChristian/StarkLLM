@@ -4,11 +4,12 @@
 // A file counts as translated once it imports t from the i18n module.
 // Also (§53, scripts/i18n-gaps.mjs): English written into a component without t(), a key of the network layers without
 // a name on the privacy page, and a connection of the catalog without a text in one of the UI languages.
+// Also: an English sentence the engine raises without a code (UserError), and a code the page has no sentence for.
 // Also (scripts/i18n-address.mjs): a text of the web or desktop app that addresses the user in another form than the rest.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hardCodedEnglish, featureKeys, unnamedFeatures, unlocalizedCatalog } from './i18n-gaps.mjs';
+import { hardCodedEnglish, featureKeys, unnamedFeatures, unlocalizedCatalog, plainEngineErrors, engineErrorCodes, knownEngineCodes } from './i18n-gaps.mjs';
 import { wrongAddress } from './i18n-address.mjs';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
@@ -73,8 +74,30 @@ const catalogGaps = catalogText ? unlocalizedCatalog(JSON.parse(catalogText), ['
 for (const g of catalogGaps) console.log(`connections catalog without this language: ${g}`);
 console.log(`${hardCoded.length} English texts without t(), ${keys.length ? unnamed.length : 'not checked:'} unnamed network features, ${catalogText ? catalogGaps.length : 'not checked:'} catalog texts without a language`);
 
+// errors of the engine: a sentence the user can see has a code, and every code has its sentence on the page
+const engineDir = path.join(ROOT, 'backend', 'app');
+const engineProblems = [];
+if (fs.existsSync(engineDir)) {
+  const allowed = new Set(JSON.parse(fs.readFileSync(path.join(SRC, '..', 'scripts', 'engine-errors-without-code.json'), 'utf8')).sentences);
+  const known = new Set(knownEngineCodes(fs.readFileSync(path.join(SRC, 'utils', 'engineTexts.js'), 'utf8')));
+  const walkPy = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) walkPy(full);
+      else if (e.name.endsWith('.py')) {
+        const py = fs.readFileSync(full, 'utf8'), rel = path.relative(ROOT, full);
+        for (const e2 of plainEngineErrors(py)) if (!allowed.has(e2.text)) engineProblems.push(`error of the engine without a code (raise UserError("code", ...) and add the code to src/utils/engineTexts.js; only when the user cannot see it: scripts/engine-errors-without-code.json): ${rel}:${e2.line}: ${e2.text}`);
+        for (const c of engineErrorCodes(py)) if (!known.has(c)) engineProblems.push(`code of the engine without a sentence in src/utils/engineTexts.js: ${rel}: ${c}`);
+      }
+    }
+  };
+  walkPy(engineDir);
+}
+for (const e of engineProblems) console.log(e);
+console.log(`${fs.existsSync(engineDir) ? engineProblems.length : 'not checked:'} errors of the engine without a code or a sentence`);
+
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
-let failed = shadowed.length > 0 || hardCoded.length > 0 || unnamed.length > 0 || catalogGaps.length > 0;
+let failed = shadowed.length > 0 || hardCoded.length > 0 || unnamed.length > 0 || catalogGaps.length > 0 || engineProblems.length > 0;
 for (const [code, dict] of dictionaries) {
   const missing = [...used].filter(([k]) => !(k in dict));
   const unused = Object.keys(dict).filter((k) => !used.has(k));

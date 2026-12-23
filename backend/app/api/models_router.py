@@ -9,6 +9,7 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -176,5 +177,5 @@ def delete_model(model_name: str):
     """Delete an installed model from Ollama."""
     success = llm_service.delete_model(model_name)
     if not success:
-        raise HTTPException(status_code=500, detail=f"Failed to delete model {model_name}")
+        raise UserError("model_delete_failed", status_code=500, detail=f"Failed to delete model {model_name}", params={"model": f'{model_name}'})
     return {"status": "success", "message": f"Model {model_name} deleted successfully"}

@@ -2,6 +2,7 @@ import json
 import logging
 from typing import Dict, Any, Optional, List
 from fastapi import APIRouter, Depends, HTTPException, status
+from app.core.user_error import UserError
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -58,7 +59,7 @@ def update_mcp_config(
     if not is_admin(current_user, db):
         raise HTTPException(status_code=403, detail="Only the administrator of this PC may change the local tools.")
     if req.servers is not None and len(json.dumps(req.servers)) > 64 * 1024:
-        raise HTTPException(status_code=413, detail="The list of servers is too long.")
+        raise UserError("servers_too_many", status_code=413, detail="The list of servers is too long.")
     try:
         updated = mcp_service.update_config(req.dict(exclude_unset=True))
         return {"status": "success", "config": updated}
@@ -85,7 +86,7 @@ def create_pending_tool_call(
     """
     cfg = mcp_service.get_config()
     if not cfg.get("enabled", True):
-        raise HTTPException(status_code=400, detail="Local tools host is disabled in settings.")
+        raise UserError("local_tools_off", status_code=400, detail="Local tools host is disabled in settings.")
 
     tool_name = req.tool_name.strip()
     if not mcp_service.is_tool_enabled(tool_name):
@@ -157,7 +158,7 @@ def execute_mcp_tool(
 
     cfg = mcp_service.get_config()
     if not cfg.get("enabled", True):
-        raise HTTPException(status_code=400, detail="Local tools host is disabled in settings.")
+        raise UserError("local_tools_off", status_code=400, detail="Local tools host is disabled in settings.")
 
     tool_name = pending.get("tool_name", "").strip()
     if not mcp_service.is_tool_enabled(tool_name):

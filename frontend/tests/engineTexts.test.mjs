@@ -43,7 +43,21 @@ test('these are the texts of the engine, and every one has its translations', ()
 });
 
 test('the places that show such a text use it', () => {
-  for (const [file, call] of [['utils/indexingError.js', 'engineText(text)'], ['components/BackupRestoreSettings.jsx', 'engineText(data.detail)'], ['components/EncryptedBackupSettings.jsx', 'engineText('], ['components/DocumentManager.jsx', 'engineText(err.detail)'],
-    ['components/Settings.jsx', 'engineText(err.detail)'], ['components/LoginSignup.jsx', 'engineText(accountError('], ['App.jsx', 'engineText(refused.detail)']]) assert.ok(read(`frontend/src/${file}`).includes(call), file);
+  for (const [file, call] of [['utils/indexingError.js', 'engineText(text)'], ['components/BackupRestoreSettings.jsx', 'engineError(data, '], ['components/EncryptedBackupSettings.jsx', 'engineText('], ['components/DocumentManager.jsx', 'engineError(err, '],
+    ['components/Settings.jsx', 'engineError(err, '], ['components/LoginSignup.jsx', 'engineText(accountError('], ['App.jsx', 'engineText(refused.detail)']]) assert.ok(read(`frontend/src/${file}`).includes(call), file);
   assert.match(read('frontend/src/components/EncryptedBackupSettings.jsx'), /\n {2}migration: t\(/);
+});
+
+test('an error of the engine with a code is shown by its code, with its values; without one, as before', async () => {
+  const { engineError } = await load();
+  assert.equal(engineError({ detail: 'Uploaded file is empty (0 bytes).', code: 'upload_empty', params: {} }), '<The file is empty (0 bytes).>');
+  assert.equal(engineError({ detail: 'File too large (61.2 MB). Maximum allowed size is 50 MB.', code: 'file_too_large', params: { size: '61.2', max: '50' } }, 'x'),
+    '<The file is too large (61.2 MB). The largest allowed size is 50 MB.>');
+  // the reason is a sentence the page knows: only that one
+  assert.equal(engineError({ detail: 'Could not fetch URL: The page redirects too often.', code: 'url_fetch_failed', params: { error: 'The page redirects too often.' } }), '<The page redirects too often.>');
+  assert.equal(engineError({ detail: 'Could not fetch URL: timed out', code: 'url_fetch_failed', params: { error: 'timed out' } }), '<The page could not be fetched: timed out>');
+  // an unknown code (a newer engine), no code, no text
+  assert.equal(engineError({ detail: 'Something new', code: 'not_known_here' }, 'fallback'), 'Something new');
+  assert.equal(engineError({ detail: 'The picture is too large.' }, 'fallback'), '<The picture is too large.>');
+  for (const body of [null, undefined, {}, { detail: { code: 'scam' } }, { detail: '' }]) assert.equal(engineError(body, 'fallback'), 'fallback');
 });

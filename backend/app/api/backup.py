@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from app.core.user_error import UserError
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -76,7 +77,7 @@ def download(token: str, background: BackgroundTasks, filename: Optional[str] = 
         raise HTTPException(status_code=404, detail="No such backup.")
     path = os.path.join(_backup_dir(), token + backups.EXTENSION)
     if not os.path.exists(path):
-        raise HTTPException(status_code=404, detail="The backup is no longer here. Make a new one.")
+        raise UserError("backup_gone", status_code=404, detail="The backup is no longer here. Make a new one.")
     if not keep:
         background.add_task(lambda: os.path.exists(path) and os.remove(path))
     name = re.sub(r"[^A-Za-z0-9._-]", "_", filename or "starkllm" + backups.EXTENSION)

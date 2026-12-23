@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { shownChatTitle } from '../utils/givenNames';
+import { engineError } from '../utils/engineTexts';
 import { t } from '../i18n';
 
 export function useChatSummary({ getHeaders, handleLogout, chats, activeChatId }) {
@@ -29,7 +30,7 @@ export function useChatSummary({ getHeaders, handleLogout, chats, activeChatId }
       if (res.status === 401) { handleLogout(); return; }
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || `Server error ${res.status}`);
+        throw new Error(engineError(err, `Server error ${res.status}`));
       }
       const data = await res.json();
       setSummaryText(data.summary || '');

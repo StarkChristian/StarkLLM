@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Lock, Unlock, ShieldCheck, ShieldAlert, Loader, CheckCircle, Copy } from 'lucide-react';
 import styles from './Settings.module.css';
 import { SettingRow, Experts } from './SettingsParts';
+import { engineError } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { needsRecoveryKey, showsUnlock } from '../utils/protectionKey';
 import { day } from '../utils/locale';
@@ -62,7 +63,7 @@ export default function ProtectionSettings({ token }) {
   const call = useCallback(async (path, options = {}) => {
     const res = await fetch(`/api/v1/system/protection${path}`, { headers, ...options });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(typeof body.detail === 'string' ? engineText(body.detail) : t('Something went wrong.'));
+    if (!res.ok) throw new Error(engineError(body, t('Something went wrong.')));
     return body;
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 

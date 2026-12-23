@@ -1,5 +1,6 @@
 """The interface language the user chose, kept by the engine (core/ui_language.py) for the page to find again."""
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
@@ -23,5 +24,5 @@ def put_ui_language(body: Choice, current_user: models.User = Depends(get_curren
     if not ui_language.clean(body.language):
         raise HTTPException(status_code=422, detail="Not a language code.")
     if not ui_language.save(body.language):
-        raise HTTPException(status_code=500, detail="The language could not be saved.")
+        raise UserError("language_not_saved", status_code=500, detail="The language could not be saved.")
     return {"language": body.language}

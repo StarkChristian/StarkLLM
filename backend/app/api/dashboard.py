@@ -5,6 +5,7 @@ Returns all summary statistics in a single request to avoid N+1 frontend queries
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from app.core.user_error import UserError
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
@@ -108,7 +109,7 @@ async def get_market_prices(symbol: str, consent: int = 0, current_user: models.
     This is the only dashboard call that leaves the PC, so it only runs after the user switched live prices on
     in the widget (the widget then sends consent=1). Without consent nothing is requested from the internet."""
     if consent != 1:
-        raise HTTPException(status_code=403, detail="Live market prices are off. Turn them on in the dashboard widget to allow this external request.")
+        raise UserError("market_off", status_code=403, detail="Live market prices are off. Turn them on in the dashboard widget to allow this external request.")
     if symbol not in ["GC=F", "BZ=F"]:
         raise HTTPException(status_code=400, detail="Invalid symbol")
 
@@ -118,7 +119,7 @@ async def get_market_prices(symbol: str, consent: int = 0, current_user: models.
     except netguard.OfflineBlocked as e:
         raise HTTPException(status_code=403, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch market data: {str(e)}")
+        raise UserError("market_failed", status_code=502, detail=f"Failed to fetch market data: {str(e)}", params={"error": f'{str(e)}'})
 
 
 @router.get("/crypto-prices")
@@ -126,7 +127,7 @@ async def get_crypto_prices(ids: str, consent: int = 0, current_user: models.Use
     """CoinGecko prices for the dashboard widget, fetched by the engine so that the request is recorded in the network
     activity list and refused in fully offline mode (the browser used to ask CoinGecko directly)."""
     if consent != 1:
-        raise HTTPException(status_code=403, detail="Live market prices are off. Turn them on in the dashboard widget to allow this external request.")
+        raise UserError("market_off", status_code=403, detail="Live market prices are off. Turn them on in the dashboard widget to allow this external request.")
     wanted = [i for i in ids.split(",") if re.fullmatch(r"[a-z0-9-]{1,40}", i)]
     if not wanted or len(wanted) > 30:
         raise HTTPException(status_code=400, detail="Invalid ids")
@@ -136,7 +137,7 @@ async def get_crypto_prices(ids: str, consent: int = 0, current_user: models.Use
     except netguard.OfflineBlocked as e:
         raise HTTPException(status_code=403, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch market data: {str(e)}")
+        raise UserError("market_failed", status_code=502, detail=f"Failed to fetch market data: {str(e)}", params={"error": f'{str(e)}'})
 
 
 import time as _time
@@ -442,7 +443,7 @@ def index_state(items) -> dict:
 def _readable_or_503(index: dict):
     """A calendar file without the dates of some documents would look complete."""
     if index["state"] != "ok":
-        raise HTTPException(status_code=503, detail="The search index could not be read, so dates are missing. "
+        raise UserError("dates_index_unreadable", status_code=503, detail="The search index could not be read, so dates are missing. "
                             "Close StarkLLM and open it again.")
 
 
@@ -1024,7 +1025,7 @@ def set_deadline_reminders(
     from app.services.deadlines_service import MAX_REMINDER_DAYS, MAX_REMINDERS, clean_offsets
     offsets = clean_offsets(body.days_before)
     if offsets is None:
-        raise HTTPException(status_code=422, detail=f"Reminders: up to {MAX_REMINDERS}, each 0 to {MAX_REMINDER_DAYS} days before")
+        raise UserError("reminders_limit", status_code=422, detail=f"Reminders: up to {MAX_REMINDERS}, each 0 to {MAX_REMINDER_DAYS} days before", params={"max": f'{MAX_REMINDERS}', "days": f'{MAX_REMINDER_DAYS}'})
     own, group = _group(db, current_user.id, body.key)
     kept = {}
     for row in _group_rows(db, models.DeadlineReminder, models.DeadlineReminder.user_id == current_user.id, group):

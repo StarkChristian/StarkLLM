@@ -9,6 +9,7 @@ import time
 from typing import Optional
 from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from app.core.user_error import UserError
 from fastapi.responses import FileResponse
 from fastapi.background import BackgroundTasks
 from app.api.auth import get_current_user
@@ -55,10 +56,10 @@ def _validate_backup_db(path: str) -> None:
         finally:
             con.close()
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid backup file: starkllm.db is not a valid database ({e}).")
+        raise UserError("backup_bad_database", status_code=400, detail=f"Invalid backup file: starkllm.db is not a valid database ({e}).", params={"error": f'{e}'})
     for needed in ("users", "workspaces"):
         if needed not in tables:
-            raise HTTPException(status_code=400, detail=f"Invalid backup file: table '{needed}' missing.")
+            raise UserError("backup_table_missing", status_code=400, detail=f"Invalid backup file: table '{needed}' missing.", params={"table": f'{needed}'})
 
 # Identify the root data directory.
 # Since CHROMA_PERSIST_DIRECTORY is usually "data/chroma", its parent is "data".
@@ -136,7 +137,7 @@ def backup_system(current_user: models.User = Depends(require_admin)):
     Creates a zip archive of the local data directory and returns it as a download.
     """
     if protection.enabled:
-        raise HTTPException(status_code=409, detail="Protection is on: a plain .zip backup would not contain the key and "
+        raise UserError("backup_needs_encrypted", status_code=409, detail="Protection is on: a plain .zip backup would not contain the key and "
                             "could not be restored. Use the encrypted backup (Settings > Backup & Restore).")
     if not os.path.exists(DATA_DIR):
         raise HTTPException(status_code=404, detail="Data directory not found.")
@@ -167,7 +168,7 @@ def backup_system(current_user: models.User = Depends(require_admin)):
         # Clean up immediately if it failed before returning
         if 'temp_dir' in locals():
             shutil.rmtree(temp_dir, ignore_errors=True)
-        raise HTTPException(status_code=500, detail=f"Failed to create backup: {str(e)}")
+        raise UserError("backup_failed", status_code=500, detail=f"Failed to create backup: {str(e)}", params={"error": f'{str(e)}'})
 
 @router.post("/restore")
 async def restore_system(
@@ -179,9 +180,9 @@ async def restore_system(
     NOTE: On Windows, file locks on sqlite/chroma files may prevent overwrite.
     """
     if protection.enabled:
-        raise HTTPException(status_code=409, detail="Protection is on: restore an encrypted backup (.starkbackup) instead.")
+        raise UserError("restore_needs_encrypted", status_code=409, detail="Protection is on: restore an encrypted backup (.starkbackup) instead.")
     if not file.filename.endswith('.zip'):
-        raise HTTPException(status_code=400, detail="Must upload a .zip backup file.")
+        raise UserError("backup_needs_zip", status_code=400, detail="Must upload a .zip backup file.")
         
     temp_dir = tempfile.mkdtemp()
     zip_path = os.path.join(temp_dir, "uploaded_backup.zip")
@@ -196,12 +197,12 @@ async def restore_system(
         try:
             zf = zipfile.ZipFile(zip_path, 'r')
         except zipfile.BadZipFile:
-            raise HTTPException(status_code=400, detail="Invalid backup file: not a valid zip archive.")
+            raise UserError("backup_not_zip", status_code=400, detail="Invalid backup file: not a valid zip archive.")
         with zf as zip_ref:
             root = os.path.realpath(extract_dir)
             for member in zip_ref.namelist():                       # zip-slip guard
                 if not os.path.realpath(os.path.join(root, member)).startswith(root + os.sep):
-                    raise HTTPException(status_code=400, detail="Invalid backup file: unsafe path in archive.")
+                    raise UserError("backup_unsafe", status_code=400, detail="Invalid backup file: unsafe path in archive.")
             zip_ref.extractall(extract_dir)
             
         # Basic validation: check if starkllm.db exists in the extracted root
@@ -211,7 +212,7 @@ async def restore_system(
             if len(nested_dirs) == 1 and os.path.exists(os.path.join(extract_dir, nested_dirs[0], "starkllm.db")):
                 extract_dir = os.path.join(extract_dir, nested_dirs[0])
             else:
-                raise HTTPException(status_code=400, detail="Invalid backup file: starkllm.db not found.")
+                raise UserError("backup_no_database", status_code=400, detail="Invalid backup file: starkllm.db not found.")
         
         _validate_backup_db(os.path.join(extract_dir, "starkllm.db"))
 
@@ -237,7 +238,7 @@ async def restore_system(
             ensure_schema(engine)
         except PermissionError:
             # This is extremely common on Windows for active SQLite / ChromaDB files
-            raise HTTPException(
+            raise UserError("backup_files_locked", 
                 status_code=409, 
                 detail="Permission Denied: The server is actively locking the database files. "
                        "Please stop the StarkLLM backend server, manually extract this ZIP file into "
@@ -255,7 +256,7 @@ async def restore_system(
         raise
     except Exception as e:
         logger.error(f"Restore failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Restore failed: {str(e)}")
+        raise UserError("restore_failed", status_code=500, detail=f"Restore failed: {str(e)}", params={"error": f'{str(e)}'})
     finally:
         # Cleanup temporary files
         try:
@@ -369,7 +370,7 @@ def execute_code(
     if (req.language or "python").lower().strip() not in ("python", "py", "python3"):
         raise HTTPException(status_code=400, detail="Only Python is supported.")
     if len(req.code) > 20000:
-        raise HTTPException(status_code=413, detail="Code is too long (limit 20000 characters).")
+        raise UserError("code_too_long", status_code=413, detail="Code is too long (limit 20000 characters).")
 
     reason = check_code(req.code)
     if reason:

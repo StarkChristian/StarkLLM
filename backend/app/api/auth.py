@@ -10,6 +10,7 @@ import threading
 import unicodedata
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from app.core.user_error import UserError
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -267,7 +268,7 @@ def _desktop_session(db: Session, again: bool = False):
             raise ProtectionLocked("StarkLLM is locked: the key for your protected data has not been unlocked.")
         local = db.query(User).filter(User.username == LOCAL_USERNAME).first()
         if local is None or password_state(local) != 0:
-            raise HTTPException(status_code=409, detail="This account has a password; sign in.")
+            raise UserError("account_has_password", status_code=409, detail="This account has a password; sign in.")
     users = db.query(User).limit(2).all()
     if not users:
         hashed = get_password_hash(secrets.token_urlsafe(32))
@@ -312,9 +313,9 @@ def _register(user_in: UserCreate, db: Session):
     if not may_be_new(name):
         raise HTTPException(status_code=400, detail=INVISIBLE_NAME)
     if wanted == LOCAL_USERNAME:
-        raise HTTPException(status_code=400, detail="This username is reserved")
+        raise UserError("username_reserved", status_code=400, detail="This username is reserved")
     if any(name_key(other) == wanted for (other,) in db.query(User.username).all()):
-        raise HTTPException(status_code=400, detail="Username already registered")
+        raise UserError("username_taken", status_code=400, detail="Username already registered")
 
     new_user = User(username=name, name_key=wanted, hashed_password=get_password_hash(user_in.password), own_password=1)
     db.add(new_user)
@@ -322,7 +323,7 @@ def _register(user_in: UserCreate, db: Session):
         db.commit()
     except IntegrityError:   # another process created it at the same moment (index ux_users_name_key)
         db.rollback()
-        raise HTTPException(status_code=400, detail="Username already registered")
+        raise UserError("username_taken", status_code=400, detail="Username already registered")
     db.refresh(new_user)
 
     # MIGRATION: If this is the FIRST user, assign all orphaned workspaces to them
@@ -371,7 +372,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         raise HTTPException(status_code=429, detail=f"Too many wrong passwords. Please wait {wait} seconds.", headers={"Retry-After": str(wait)})
     if not user or not verify_password(form_data.password, user.hashed_password):
         _wrong_password(tries)
-        raise HTTPException(
+        raise UserError("wrong_login", 
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
@@ -483,7 +484,7 @@ def change_password(
     if netguard.is_phone_request():
         raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this PC.")
     if not _no_password_yet(current_user) and not verify_password(req.current_password, current_user.hashed_password):
-        raise HTTPException(status_code=403, detail="The current password is not correct.")
+        raise UserError("wrong_current_password", status_code=403, detail="The current password is not correct.")
     current_user.hashed_password = get_password_hash(req.new_password)
     current_user.own_password = 1
     db.commit()

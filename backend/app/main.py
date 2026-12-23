@@ -219,6 +219,7 @@ async def phone_requests(request: Request, call_next):
     return await call_next(request)
 
 
+from app.core.user_error import error_body
 from app.core.body_limit import BodyLimit
 
 app.add_middleware(BodyLimit)                # last added: it runs first
@@ -249,7 +250,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         extra_headers["Access-Control-Allow-Credentials"] = "true"
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": exc.detail},
+        content=error_body(exc),
         headers=extra_headers,
     )
 

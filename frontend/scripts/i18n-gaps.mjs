@@ -73,3 +73,36 @@ export function unlocalizedCatalog(catalog, languages) {
   walk(catalog, '');
   return out;
 }
+
+// Errors of the engine (backend/app): a sentence the user can see is raised as UserError("code", ...), and the page has
+// the sentence of that code in every language (src/utils/engineTexts.js). A plain HTTPException with an English
+// sentence is allowed only when it stands in scripts/engine-errors-without-code.json (not seen in normal use, or
+// translated by its sentence in engineTexts.js, the older way). A single lower-case word ("busy") is a code already.
+const RAISED = /\b(HTTPException|UserError)\(/g;
+
+/** The English sentences an engine file raises as a plain HTTPException: [{ line, text }] (text up to the first value). */
+export function plainEngineErrors(pySource) {
+  const found = [];
+  const starts = [...pySource.matchAll(RAISED)];
+  starts.forEach((m, i) => {
+    if (m[1] !== 'HTTPException') return;
+    const call = pySource.slice(m.index, Math.min(i + 1 < starts.length ? starts[i + 1].index : pySource.length, m.index + 700));
+    const d = call.match(/(?:\bdetail\s*=\s*|^HTTPException\(\s*[\w.]+\s*,\s*)f?(["'])((?:\\.|(?!\1).)*)\1/s);
+    if (!d) return;
+    const text = d[2].replace(/\\(["'])/g, '$1').split('{')[0].trim();
+    if (!text || /^[a-z_]+$/.test(text)) return;
+    found.push({ line: pySource.slice(0, m.index).split('\n').length, text });
+  });
+  return found;
+}
+
+/** The codes an engine file raises with UserError("code", ...). */
+export function engineErrorCodes(pySource) {
+  return [...pySource.matchAll(/\bUserError\(\s*["']([a-z0-9_]+)["']/g)].map((m) => m[1]);
+}
+
+/** The codes the page has a sentence for (the CODED list of src/utils/engineTexts.js). */
+export function knownEngineCodes(engineTextsSource) {
+  const list = engineTextsSource.split('const CODED = {')[1]?.split('\n};')[0] || '';
+  return [...list.matchAll(/^ {2}([a-z0-9_]+): /gm)].map((m) => m[1]);
+}

@@ -9,7 +9,8 @@ import logging
 from datetime import date
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
+from app.core.user_error import UserError
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -159,13 +160,13 @@ def export(body: ExportIn, db: Session = Depends(get_db), current_user: models.U
     more) every file in the ZIP is encrypted with AES-256; the file names stay readable."""
     password = body.password or None
     if password is not None and len(password) < MIN_PASSWORD:
-        raise HTTPException(status_code=422, detail=f"The password needs at least {MIN_PASSWORD} characters.")
+        raise UserError("tax_password_short", status_code=422, detail=f"The password needs at least {MIN_PASSWORD} characters.", params={"n": f'{MIN_PASSWORD}'})
     rows, _, _, _ = _rows(db, current_user.id, body)
     rows = tax_pack.apply_overrides(rows, [o.model_dump() for o in body.overrides], body.lang)
     if not any(r["included"] for r in rows):
-        raise HTTPException(status_code=422, detail="No document is chosen for the package.")
+        raise UserError("tax_no_document", status_code=422, detail="No document is chosen for the package.")
     if _size(db, current_user.id, rows) > MAX_EXPORT_BYTES:
-        raise HTTPException(status_code=413, detail="The documents are larger than 500 MB together. Choose fewer workspaces.")
+        raise UserError("tax_too_large", status_code=413, detail="The documents are larger than 500 MB together. Choose fewer workspaces.")
     archive, info = tax_pack.build_package(rows, _reader(db, current_user.id), body.lang, body.year,
                                            date.today().isoformat(), password)
     from urllib.parse import quote

@@ -32,7 +32,7 @@ export function useVoicePackages(token) {
     try {
       const res = await fetch(`/api/v1/voice/packages/${path}`, { method, headers });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : String(res.status));
+      if (!res.ok) throw new Error(engineError(body, String(res.status)));
       setState(body);
     } catch (err) {
       setFailure(err.message);

@@ -1,6 +1,7 @@
 """Reading aloud: the voice package of each language (services/voice_packages.py). Everyone may look; the voices are
 shared by every account of this PC, so the PC owner fetches and removes them, as with the other optional parts."""
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 
 from app.api.auth import get_current_user
 from app.api.system import admin_only, is_admin
@@ -25,7 +26,7 @@ def packages(current_user: models.User = Depends(get_current_user), db=Depends(g
 @router.post("/{language}/install")
 def install(language: str, current_user: models.User = Depends(require_owner)):
     if netguard.is_offline():
-        raise HTTPException(status_code=409, detail="Fully offline mode is on, so the voice cannot be fetched now.")
+        raise UserError("offline_voice", status_code=409, detail="Fully offline mode is on, so the voice cannot be fetched now.")
     try:
         voice_packages.start_download(language)
     except LookupError as e:

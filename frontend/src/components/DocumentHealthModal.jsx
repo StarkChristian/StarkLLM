@@ -5,6 +5,7 @@ import { useEscape } from '../utils/useEscape';
 import { pageList } from '../utils/documentHealth';
 import { hardScanText, readByModelText, ReadingHint } from './PictureNote';
 import { joinList } from '../i18n/locales.js';
+import { engineError } from '../utils/engineTexts';
 import { t, locale } from '../i18n';
 import { indexingError } from '../utils/indexingError';
 
@@ -66,7 +67,7 @@ export default function DocumentHealthModal({ workspaceId, documentId, token, on
           headers: { Authorization: `Bearer ${token}` },
         });
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.detail || String(res.status));
+        if (!res.ok) throw new Error(engineError(body, String(res.status)));
         if (alive) setData(body);
       } catch (e) {
         if (alive) setError(e.message);

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, Loader, ListChecks, Check, SkipForward, AlertTriangle, Sparkles } from 'lucide-react';
+import { engineError } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { sourceLabel } from '../utils/meeting';
@@ -83,7 +84,7 @@ export default function MeetingSummary({ token, meeting, filename, onClose }) {
     setError('');
     try {
       const res = await fetch(`/api/v1/meetings/${meeting.id}/summary`, { method: 'POST', headers });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || String(res.status));
+      if (!res.ok) throw new Error(engineError(await res.json().catch(() => ({})), String(res.status)));
       setSummary((await res.json()).summary);
     } catch (e) {
       setError(t('The meeting could not be summarized: {error}', { error: e.message }));
@@ -102,7 +103,7 @@ export default function MeetingSummary({ token, meeting, filename, onClose }) {
       method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
     if (!res.ok) {
-      setError(t('The task could not be added: {error}', { error: (await res.json().catch(() => ({}))).detail || res.status }));
+      setError(t('The task could not be added: {error}', { error: engineError(await res.json().catch(() => ({})), res.status) }));
       return;
     }
     const { task: updated } = await res.json();

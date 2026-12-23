@@ -4,6 +4,7 @@ import os
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -84,7 +85,7 @@ def add_folder(body: FolderIn, db: Session = Depends(get_db), current_user: mode
     wanted = watch_service.normalized(path)
     for other in db.query(models.WatchedFolder).filter(models.WatchedFolder.user_id == current_user.id).all():
         if other.folder_path and watch_service.normalized(other.folder_path) == wanted:
-            raise HTTPException(status_code=409, detail="This folder is watched already.")
+            raise UserError("folder_watched", status_code=409, detail="This folder is watched already.")
     folder = models.WatchedFolder(user_id=current_user.id, workspace_id=body.workspace_id, folder_path=path,
                                   move_imported=1 if body.move_imported else 0, is_active=1)
     db.add(folder)

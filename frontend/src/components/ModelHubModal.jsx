@@ -18,7 +18,7 @@ import ModelFitBadge from './ModelFitBadge';
 import ModelLanguageNote from './ModelLanguageNote';
 import WebTaskFitBadge from './WebTaskFitBadge';
 import { webTaskBridge } from '../utils/webTask';
-import { engineText } from '../utils/engineTexts';
+import { engineError } from '../utils/engineTexts';
 import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
 import { UI_LOCALE, bytes, count, sizeOf } from '../utils/locale';
@@ -208,7 +208,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
       if (!response.ok) {
         const refused = response.status === 403 ? await response.json().catch(() => null) : null;
-        throw new Error((refused && engineText(refused.detail)) || `Failed to initiate pull: ${response.statusText}`);
+        throw new Error((refused && engineError(refused)) || `Failed to initiate pull: ${response.statusText}`);
       }
 
       // throws when Ollama reports an error, and when the download ends without Ollama's final "success"
@@ -268,7 +268,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
         await loadData();
       } else {
         const err = await res.json();
-        toast.error(t('Delete failed: {error}', { error: engineText(err.detail) || t('Unknown error') }));
+        toast.error(t('Delete failed: {error}', { error: engineError(err, t('Unknown error')) }));
       }
     } catch (err) {
       console.error('Delete failed:', err);
