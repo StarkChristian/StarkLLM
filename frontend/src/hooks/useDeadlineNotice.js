@@ -7,6 +7,6 @@ export function useDeadlineNotice(app) {
   useEffect(() => { latest.current = app; });
   useEffect(() => {
     const bridge = deadlineBridge();
-    return bridge ? bridge.onOpen(() => openDeadlines(latest.current)) : undefined;
+    return bridge ? bridge.onOpen((place) => openDeadlines(latest.current, place)) : undefined;
   }, []);
 }

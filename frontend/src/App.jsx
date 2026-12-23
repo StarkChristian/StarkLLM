@@ -1520,7 +1520,6 @@ export default function App() {
     }
   };
   useAnswerNotice({ workspaces, activeChatId, show: setActiveView, go: handleNavigateFromSearch });
-  useDeadlineNotice({ show: setActiveView, again: () => setInboxKey((k) => k + 1) });
 
   // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
   const messagesRef = useRef(messages);
@@ -1747,6 +1746,7 @@ export default function App() {
     setActiveView('chat');
     setChatSearchQuery('');
   };
+  useDeadlineNotice({ show: setActiveView, again: () => setInboxKey((k) => k + 1), select: handleSelectWorkspace, workspaces, activeWorkspaceId: activeWorkspace?.id ?? null });
 
   // A new user starts in a workspace "My documents" instead of a page that asks to create one.
   const autoWorkspaceRef = useRef(false);

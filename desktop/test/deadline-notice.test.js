@@ -54,6 +54,15 @@ test('once for "soon" and once on the day, never twice a day, and past deadlines
   assert.deepEqual(pick([D('b', 0)], '2027-01-10', r.sent).due, []);
 });
 
+test('a click goes to the workspace of the most urgent deadline of the notice; the knowledge base has none', () => {
+  assert.equal(pick([D('a', 3, { workspace_id: 2 }), D('b', 0, { workspace_id: 5 }), D('c', 1, { workspace_id: 7 })], '2027-01-10', {}).workspaceId, 5);
+  assert.equal(pick([D('a', 2, { workspace_id: 2 }), D('b', 2, { workspace_id: 5 })], '2027-01-10', {}).workspaceId, 2);
+  assert.equal(pick([D('a', 0, { scope: 'kb', workspace_id: null }), D('b', 3, { workspace_id: 5 })], '2027-01-10', {}).workspaceId, null);
+  // a deadline told about already does not decide the place
+  const before = pick([D('a', 0, { workspace_id: 2 })], '2027-01-10', {}).sent;
+  assert.equal(pick([D('a', 0, { workspace_id: 2 }), D('b', 3, { workspace_id: 5 })], '2027-01-10', before).workspaceId, 5);
+});
+
 test('the words name how many and when, never the letter, the sender or the amount', () => {
   i18n.setLanguage('en');
   assert.deepEqual(words([0]), { title: 'A deadline is today', body: 'Click here to see your deadlines.' });
@@ -67,7 +76,7 @@ test('the words name how many and when, never the letter, the sender or the amou
 
 test('a check asks the engine, shows one notice, keeps the marks in a file; a click opens the list of deadlines', async () => {
   const p = parts();
-  p.answer({ today: '2027-01-10', deadlines: [D('a', 3), D('b', 1)] });
+  p.answer({ today: '2027-01-10', deadlines: [D('a', 3, { workspace_id: 4 }), D('b', 1, { workspace_id: 9 })] });
   const notice = createDeadlineNotice(p);
   assert.equal(await notice.tick(), 2);
   assert.deepEqual(p.asked, [['http://127.0.0.1:8000/api/v1/dashboard/deadlines', 'Bearer tok']]);
@@ -77,7 +86,7 @@ test('a check asks the engine, shows one notice, keeps the marks in a file; a cl
   assert.equal(await createDeadlineNotice(p).tick(), 0);         // a restart of the app on the same day: no second notice
   p.shown[0].click();
   assert.equal(p.opened(), 1);
-  assert.deepEqual(p.sent, [['deadlines:open']]);
+  assert.deepEqual(p.sent, [['deadlines:open', { workspaceId: 9 }]]);   // the workspace of the most urgent deadline
 });
 
 test('switched off: no check and no notice; on again: the notice comes', async () => {

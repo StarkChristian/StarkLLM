@@ -12,11 +12,13 @@ const { t } = require('./i18n');
 const SOON_DAYS = 3;
 const FILE = 'deadline-notices.json';
 
-// The deadlines that need a notice now, and the marks to keep. sent: { key: { due, soon, today } } (dates of the notices)
+// The deadlines that need a notice now (days left of each), the marks to keep (sent: { key: { due, soon, today } }, the dates
+// of the notices) and the workspace of the most urgent one, where a click on the notice goes (null: knowledge base or none)
 function pick(deadlines, today, sent = {}) {
   const marks = {};
   for (const [key, m] of Object.entries(sent || {})) if (m && typeof m.due === 'string' && m.due >= today) marks[key] = m; // past ones are forgotten
   const due = [];
+  let urgent = null;
   for (const d of Array.isArray(deadlines) ? deadlines : []) {
     if (!d || d.done || d.incoming || typeof d.key !== 'string' || !Number.isInteger(d.days)) continue;
     if (d.days < 0 || d.days > SOON_DAYS) continue;
@@ -25,8 +27,10 @@ function pick(deadlines, today, sent = {}) {
     if (mark[stage] || mark.soon === today || mark.today === today) continue;   // told already, or told today
     marks[d.key] = { ...mark, [stage]: today };
     due.push(d.days);
+    if (!urgent || d.days < urgent.days) urgent = d;
   }
-  return { due, sent: marks };
+  const ws = urgent && Number(urgent.workspace_id);
+  return { due, sent: marks, workspaceId: Number.isSafeInteger(ws) && ws > 0 ? ws : null };
 }
 
 // The words of the notice: only how many and when, never what
@@ -50,7 +54,7 @@ function createDeadlineNotice({ Notification, dir, getApi, fetchImpl = fetch, ge
       log(`deadline notices: ${e.message}`);
     }
   };
-  const show = (days) => {
+  const show = (days, workspaceId) => {
     if (!Notification.isSupported()) return false;
     try {
       if (notice) notice.close();
@@ -59,7 +63,7 @@ function createDeadlineNotice({ Notification, dir, getApi, fetchImpl = fetch, ge
         notice = null;
         openWindow();
         const win = getWindow();
-        if (win && !win.isDestroyed()) win.webContents.send('deadlines:open');
+        if (win && !win.isDestroyed()) win.webContents.send('deadlines:open', { workspaceId });
       });
       notice.show();
       return true;
@@ -86,8 +90,8 @@ function createDeadlineNotice({ Notification, dir, getApi, fetchImpl = fetch, ge
       if (!res.ok) return 0;
       const data = await res.json();
       if (!data || typeof data.today !== 'string') return 0;
-      const { due, sent } = pick(data.deadlines, data.today, state.sent);
-      if (due.length && !show(due)) return 0;  // not shown: try again at the next check
+      const { due, sent, workspaceId } = pick(data.deadlines, data.today, state.sent);
+      if (due.length && !show(due, workspaceId)) return 0;  // not shown: try again at the next check
       if (due.length || JSON.stringify(sent) !== JSON.stringify(state.sent || {})) save({ ...state, sent });
       return due.length;
     },

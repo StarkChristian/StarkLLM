@@ -236,7 +236,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     get: () => ipcRenderer.invoke('deadline-notice:get'),
     set: (on) => ipcRenderer.invoke('deadline-notice:set', on === true),
     onOpen: (cb) => {
-      const handler = () => cb();
+      const handler = (_event, place) => cb({ workspaceId: Number(place && place.workspaceId) || null });
       ipcRenderer.on('deadlines:open', handler);
       return () => ipcRenderer.removeListener('deadlines:open', handler);
     },
