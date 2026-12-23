@@ -226,7 +226,7 @@
     <string name="intro_start">Los geht\'s</string>
     <string name="intro_skip">Überspringen</string>
     <string name="help_connect_title">Mit dem PC verbinden</string>
-    <string name="help_connect">• Auf dem PC: StarkLLM &gt; Einstellungen &gt; Telefon &gt; Einschalten &gt; QR-Code anzeigen.\n• In der App: QR-Code scannen, dann Koppeln.\n• Telefon und PC müssen im selben WLAN sein. Windows fragt eventuell einmal: nur private Netzwerke erlauben.\n• Weitere PCs: Menü &gt; Ihr PC &gt; Weiteren PC koppeln.</string>
+    <string name="help_connect">• Auf dem PC: StarkLLM &gt; Einstellungen &gt; Telefon &gt; Einschalten &gt; QR-Code anzeigen.\n• In der App: QR-Code scannen, dann Koppeln.\n• Telefon und PC müssen im selben WLAN sein. Windows fragt eventuell einmal: nur private Netzwerke erlauben.\n• Weitere PCs: Menü &gt; Dieser PC &gt; Weiteren PC koppeln.</string>
     <string name="help_ask_title">Fragen zu Dokumenten</string>
     <string name="help_ask">• Wählen Sie den Arbeitsbereich mit dem Ordner-Chip über dem Fragefeld, dann fragen Sie.\n• Unter der Antwort: die Dokumente, die sie genutzt hat. Ein gelber Hinweis warnt vor zitierten Worten, die nicht in Ihren Dokumenten stehen.\n• „+“ wählt das KI-Modell und die Wissensdatenbank.\n• Sie dürfen den Chat oder die App verlassen: Die Antwort kommt trotzdem.</string>
     <string name="help_add_title">Briefe und Dateien senden</string>
@@ -339,5 +339,6 @@
     <string name="no_chat_found">Kein Chat mit diesem Titel in diesem Arbeitsbereich.</string>
     <string name="answer_stopping">Wird angehalten…</string>
     <string name="share_ask">In einem neuen Chat dazu fragen</string>
+    <string name="share_waits">Gemerkt. Ein neuer Chat mit diesem Text öffnet sich, sobald der PC antwortet.</string>
     <string name="share_as_document">Als Dokument an den PC senden</string>
 </resources>

@@ -226,7 +226,7 @@
     <string name="intro_start">始めましょう</string>
     <string name="intro_skip">スキップ</string>
     <string name="help_connect_title">PC に接続</string>
-    <string name="help_connect">• PC で: StarkLLM &gt; 設定 &gt; スマートフォン &gt; オンにする &gt; QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• スマートフォンと PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。\n• 他の PC: メニュー &gt; あなたの PC &gt; 別の PC とペアリング。</string>
+    <string name="help_connect">• PC で: StarkLLM &gt; 設定 &gt; スマートフォン &gt; オンにする &gt; QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• スマートフォンと PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。\n• 他の PC: メニュー &gt; この PC &gt; 別の PC とペアリング。</string>
     <string name="help_ask_title">ドキュメントについて質問</string>
     <string name="help_ask">• 質問欄の上にあるフォルダーのチップでワークスペースを選んでから質問します。\n• 回答の下には、使われたドキュメントが表示されます。オレンジ色の注意書きは、ドキュメントにない引用語句を警告します。\n• 「+」で AI モデルとナレッジベースを選べます。\n• チャットやアプリを離れても、回答は届き続けます。</string>
     <string name="help_add_title">手紙やファイルを送る</string>
@@ -337,5 +337,6 @@
     <string name="no_chat_found">このワークスペースには、このタイトルのチャットはありません。</string>
     <string name="answer_stopping">停止しています…</string>
     <string name="share_ask">新しいチャットでこれについて質問</string>
+    <string name="share_waits">保存しました。PC が応答すると、このテキストを入れた新しいチャットが開きます。</string>
     <string name="share_as_document">文書として PC に送信</string>
 </resources>

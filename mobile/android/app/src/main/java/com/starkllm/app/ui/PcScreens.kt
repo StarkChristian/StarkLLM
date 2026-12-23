@@ -330,7 +330,7 @@ private fun InfoRow(icon: ImageVector, title: String, value: String) {
 // ---- settings of the phone
 
 @Composable
-internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit) {
+internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val canLock = remember {
         BiometricManager.from(context).canAuthenticate(
@@ -346,7 +346,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
     }
     if (notifyDenied) PermissionDialog(stringResource(R.string.permission_notifications)) { notifyDenied = false }
     val lockTitle = stringResource(R.string.app_lock)
-    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onBack = onBack, onMenu = openDrawer.takeIf { onBack == null }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.appearance), start = 4.dp)
             ThemePicker(state.theme, vm::setTheme)
@@ -416,6 +416,7 @@ private fun LanguagePicker(activity: FragmentActivity) {
             (listOf("") + AppLanguage.TAGS).forEach { tag ->
                 Row(Modifier.fillMaxWidth().testTag("language-${tag.ifEmpty { "system" }}")
                     .selectable(selected = tag == selected, role = Role.RadioButton, onClick = { if (tag != selected) AppLanguage.set(activity, tag) })
+                    .heightIn(min = 48.dp)      // a finger's height (the rows were 36 dp; tablet test, 22 Dec 2026)
                     .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = tag == selected, onClick = null)
                     Text(if (tag.isEmpty()) stringResource(R.string.language_system) else AppLanguage.NAMES.getValue(tag),
@@ -443,6 +444,7 @@ private fun CalendarPicker(selected: CalendarChoice, onSelect: (CalendarChoice) 
             CalendarChoice.entries.forEach { choice ->
                 Row(Modifier.fillMaxWidth().testTag("calendar-${choice.id}")
                     .selectable(selected = choice == selected, role = Role.RadioButton, onClick = { onSelect(choice) })
+                    .heightIn(min = 48.dp)
                     .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = choice == selected, onClick = null)
                     Column(Modifier.padding(start = 12.dp)) {

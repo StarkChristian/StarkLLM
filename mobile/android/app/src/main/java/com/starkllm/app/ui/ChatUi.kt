@@ -221,9 +221,6 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     }
 }
 
-/** a text for the question field, before what is in it already */
-internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"
-
 /** "Photograph a letter": the camera app takes the photo (no camera code in StarkLLM for it), the PC reads it */
 @Composable
 internal fun PhotoLetterButton(state: UiState) {
@@ -597,10 +594,12 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     // from Home the field may not be laid out yet in the first frame (tablet, 2 of 5 tries): wait for it, then the keyboard
     LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) repeat(10) { withFrameNanos {}; if (runCatching { focus.requestFocus() }.isSuccess) { keyboard?.show(); return@LaunchedEffect } } }
     // a question of this chat that could not be kept for later
-    LaunchedEffect(state.draft) {
+    val open = (state.screen as? Screen.Chat)?.nonce == screen.nonce
+    LaunchedEffect(state.draft, open) {
         val back = state.draft
-        // or text shared from another app (meant for no chat in particular): a new chat takes it (Today has no field)
-        if (back != null && (state.draftFor == screen.nonce || state.draftFor == null && screen.chatId == null)) {
+        // or text shared from another app (meant for no chat in particular): a new chat takes it (Today has no field).
+        // Only the chat that is open: one that is fading out took the shared text with it (tablet test, 22 Dec 2026)
+        if (back != null && takesDraft(screen, open, state.draftFor)) {
             input = withDraft(back, input)
             vm.draftTaken()
         }

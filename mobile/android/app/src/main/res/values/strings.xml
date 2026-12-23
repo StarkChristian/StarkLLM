@@ -197,8 +197,8 @@
     <string name="theme_rose">Rose Dusk</string>
     <string name="theme_mist">Mist</string>
     <string name="theme_doodle_plus">Doodle</string>
-    <string name="theme_warm_light">Warm paper</string>
-    <string name="theme_warm_dark">Warm brown</string>
+    <string name="theme_warm_light">Warm Paper</string>
+    <string name="theme_warm_dark">Warm Brown</string>
     <string name="theme_system">Automatic</string>
     <string name="calendar">Calendar</string>
     <string name="calendar_auto">Automatic, by language</string>
@@ -227,7 +227,7 @@
     <string name="intro_start">Let\'s go</string>
     <string name="intro_skip">Skip</string>
     <string name="help_connect_title">Connect to your PC</string>
-    <string name="help_connect">• On the PC: StarkLLM &gt; Settings &gt; Phone &gt; Turn on &gt; Show QR code.\n• In the app: Scan QR code, then Pair.\n• Phone and PC must be on the same Wi-Fi. Windows may ask once: allow private networks only.\n• More PCs: menu &gt; your PC &gt; Pair another PC.</string>
+    <string name="help_connect">• On the PC: StarkLLM &gt; Settings &gt; Phone &gt; Turn on &gt; Show QR code.\n• In the app: Scan QR code, then Pair.\n• Phone and PC must be on the same Wi-Fi. Windows may ask once: allow private networks only.\n• More PCs: menu &gt; This PC &gt; Pair another PC.</string>
     <string name="help_ask_title">Ask about documents</string>
     <string name="help_ask">• Choose the workspace with the folder chip above the question field, then ask.\n• Under the answer: the documents it used. An amber note warns about quoted words that are not in your documents.\n• \"+\" chooses the AI model and the knowledge base.\n• You may leave the chat or the app: the answer keeps coming in.</string>
     <string name="help_add_title">Send letters and files</string>
@@ -340,5 +340,6 @@
     <string name="no_chat_found">No chat with this title in this workspace.</string>
     <string name="answer_stopping">Stopping…</string>
     <string name="share_ask">Ask about it in a new chat</string>
+    <string name="share_waits">Kept. A new chat with this text opens when the PC answers.</string>
     <string name="share_as_document">Send to the PC as a document</string>
 </resources>

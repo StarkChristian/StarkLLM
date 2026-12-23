@@ -3125,5 +3125,16 @@
   "Download as Excel (XLSX)": "تنزيل بصيغة Excel ‏(XLSX)",
   "Showing the first {count} rows.": "تُعرض أول {count} صف.",
   "E-mail": "بريد إلكتروني",
-  "Attachment of {name}": "مرفق من {name}"
+  "Attachment of {name}": "مرفق من {name}",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "استغرقت الإجابة وقتًا طويلًا جدًا على هذا الحاسوب. يُرجى طرح سؤال أقصر أو أبسط، أو اختيار نموذج أسرع في مركز النماذج.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "استغرقت الإجابة وقتًا طويلًا جدًا على هذا الحاسوب وتوقفت هنا. الإجابة غير كاملة. يُرجى طرح سؤال أقصر أو أبسط، أو اختيار نموذج أسرع في مركز النماذج.",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "عند تشغيله يبحث StarkLLM عن الإجابة في مستندات قاعدة المعرفة لديك.",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "عند تشغيله يبحث StarkLLM عن الإجابة على الويب. يُرسَل سؤالك إلى خدمة البحث.",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "تكلّم بدل الكتابة. يكتب StarkLLM كلامك في مربع الرسالة.",
+  "Sends your message. The Enter key does the same.": "يرسل رسالتك. مفتاح Enter يفعل الشيء نفسه.",
+  "Stops the answer that is being written.": "يوقف الإجابة التي تُكتب الآن.",
+  "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
+  "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
+  "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
 }

@@ -186,7 +186,11 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
 }
 
 // Only the app's own page may ask. An answer never holds the key, an error never its text.
-function register(ipcMain, { fromApp, cloudKey, log = () => {}, channel = 'cloud-key' }) {
+// keyStore: the door to the key store (keychain-gate.js). A Mac may ask for its Keychain: a status waits a moment for
+// the answer; saving asks again after a no, and without the key store the key stays in memory until the app ends.
+function register(ipcMain, { fromApp, cloudKey, log = () => {}, channel = 'cloud-key', keyStore = null }) {
+  const settled = async () => { if (keyStore) await keyStore.settle(1500); };
+  const wanted = async () => { if (keyStore) await keyStore.need().catch(() => {}); };
   const handle = (name, fn) => ipcMain.handle(`${channel}:${name}`, async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -197,10 +201,10 @@ function register(ipcMain, { fromApp, cloudKey, log = () => {}, channel = 'cloud
       return { error };
     }
   });
-  handle('status', (session) => cloudKey().status(session));
-  handle('save', (session, key, address) => cloudKey().save(session, key, address));
+  handle('status', async (session) => { await settled(); return cloudKey().status(session); });
+  handle('save', async (session, key, address) => { await wanted(); return cloudKey().save(session, key, address); });
   handle('remove', (session) => cloudKey().remove(session));
-  handle('deliver', (session) => cloudKey().deliver(session));
+  handle('deliver', async (session) => { await settled(); return cloudKey().deliver(session); });
   handle('signed-out', (session) => cloudKey().signedOut(session));
 }
 

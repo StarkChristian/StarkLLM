@@ -27,6 +27,7 @@ import com.starkllm.app.data.LinkStore
 import com.starkllm.app.data.RECENT_OVERDUE_DAYS
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.openDeadlines
+import com.starkllm.app.ui.AppLanguage
 import com.starkllm.app.widget.DeadlinesWidget
 import java.util.concurrent.TimeUnit
 
@@ -55,7 +56,8 @@ object Reminders {
     fun channel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.channel_deadlines), NotificationManager.IMPORTANCE_DEFAULT)
+            // in the app's language (below Android 13 the system's context has the phone's)
+            NotificationChannel(CHANNEL, AppLanguage.wrap(context).getString(R.string.channel_deadlines), NotificationManager.IMPORTANCE_DEFAULT)
         )
     }
 }
@@ -80,11 +82,13 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             Intent(applicationContext, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_DEADLINES),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        // the texts in the app's language, not the phone's (Android 12, tablet test 22 Dec 2026)
+        val words = AppLanguage.wrap(applicationContext)
         // on the lock screen only "a deadline reminder": sender, amount and text are seen after unlocking the phone
         val redacted = NotificationCompat.Builder(applicationContext, Reminders.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_starkllm)
-            .setContentTitle(applicationContext.getString(R.string.reminder_public_title))
-            .setContentText(applicationContext.getString(R.string.reminder_public_text))
+            .setContentTitle(words.getString(R.string.reminder_public_title))
+            .setContentText(words.getString(R.string.reminder_public_text))
             .build()
         val now = System.currentTimeMillis()
         val shown = runCatching { applicationContext.getSystemService(NotificationManager::class.java).activeNotifications.map { it.id }.toSet() }
@@ -93,10 +97,10 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val fresh = top.filter { !prefs.alreadyReminded(it.key, deadlines.today) }.map { it.key }.toSet()
         for ((d, place) in postingOrder(toPost(top, fresh, shown))) {
             val whenText = when (d.state) {
-                "overdue" -> applicationContext.getString(R.string.deadline_overdue)
-                "today" -> applicationContext.getString(R.string.deadline_today)
-                else -> com.starkllm.app.ui.Words.digits(applicationContext.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days),
-                    applicationContext.resources.configuration.locales[0])
+                "overdue" -> words.getString(R.string.deadline_overdue)
+                "today" -> words.getString(R.string.deadline_today)
+                else -> com.starkllm.app.ui.Words.digits(words.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days),
+                    words.resources.configuration.locales[0])
             }.replaceFirstChar { it.uppercase() }       // "In 4 Tagen: ..." at the start of the title
             val title = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
             val n = NotificationCompat.Builder(applicationContext, Reminders.CHANNEL)

@@ -3125,5 +3125,16 @@
   "Download as Excel (XLSX)": "Scarica come Excel (XLSX)",
   "Showing the first {count} rows.": "Sono mostrate le prime {count} righe.",
   "E-mail": "E-mail",
-  "Attachment of {name}": "Allegato di {name}"
+  "Attachment of {name}": "Allegato di {name}",
+  "The answer took too long on this computer. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "La risposta ha richiesto troppo tempo su questo computer. Faccia una domanda più breve o più semplice, oppure scelga un modello più veloce nell'hub dei modelli.",
+  "The answer took too long on this computer and stops here. It is not complete. Please ask a shorter or simpler question, or choose a faster model in the Model Hub.": "La risposta ha richiesto troppo tempo su questo computer e si ferma qui. Non è completa. Faccia una domanda più breve o più semplice, oppure scelga un modello più veloce nell'hub dei modelli.",
+  "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "Quando è attivo, StarkLLM cerca la risposta nei documenti della Sua base di conoscenza.",
+  "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Quando è attivo, StarkLLM cerca la risposta sul web. La Sua domanda viene inviata al servizio di ricerca.",
+  "Speak instead of typing. StarkLLM writes your words into the message box.": "Parli invece di scrivere. StarkLLM scrive le Sue parole nella casella del messaggio.",
+  "Sends your message. The Enter key does the same.": "Invia il Suo messaggio. Il tasto Invio fa lo stesso.",
+  "Stops the answer that is being written.": "Ferma la risposta che viene scritta in questo momento.",
+  "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
+  "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
+  "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
 }

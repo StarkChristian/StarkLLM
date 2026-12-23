@@ -1,5 +1,5 @@
 """The sources line lists the documents an answer used, not every retrieved passage (N36)."""
-from app.services.answer_sources import used_labels
+from app.services.answer_sources import used_labels, _amounts
 
 INVOICE = {"ui": "en-invoice.pdf (Page 1)", "file": "en-invoice.pdf",
            "passages": ["Example Energy Ltd. Invoice INV-2026-118. Total amount due: GBP 148.90 by 12 December 2026."]}
@@ -159,3 +159,22 @@ def test_an_answer_that_found_nothing_never_gets_a_guessed_source():
         assert _saved("documents", refusal)["ws"] == [], refusal
     # the answers of the tablet round are no refusals
     assert best_guess(ASKED, LETTERS) and best_guess(WHY, LETTERS)
+
+
+BILL = {"ui": "rechnung.png (Image (OCR))", "file": "rechnung.png",
+        "passages": ["Stadtwerke Musterstadt. Rechnung Nr. 4711 vom 02.12.2026. Für die Lieferung von Strom und Wasser im "
+                     "November berechnen wir Ihnen folgenden Betrag: Rechnungsbetrag: 128,40 EUR. Zahlbar bis zum 03.01.2027"]}
+
+
+def test_a_short_answer_that_gives_only_the_amount_lists_its_letter():
+    # 2.9 hand test on the Mac: "Wie viel muss ich bezahlen?" -> the right sum, and no source under it
+    assert used_labels("Sie müssen 128,40 EUR bezahlen.", [BILL]) == ["rechnung.png (Image (OCR))"]
+    assert used_labels("You have to pay GBP 148.90.", ALL) == ["en-invoice.pdf (Page 1)"]
+
+
+def test_a_date_a_count_or_the_users_own_sum_is_not_an_amount():
+    assert _amounts("bis zum 03.01. zahlen") == set()  # a day and a month
+    assert _amounts("12 Säcke zu je 40 l, Nr. 4711") == set()
+    assert _amounts("1.234,56 EUR und 12.50 USD") == {"123456", "1250"}
+    assert used_labels("Bis zum 03.01. sind es 12 Tage.", [BILL]) == []
+    assert used_labels("Sie müssen 128,40 EUR bezahlen.", [BILL], told="Ich habe 128,40 EUR überwiesen.") == []
