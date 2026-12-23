@@ -75,7 +75,6 @@ def main():
                 facts = ex["facts"]
                 texts = HAND_Q[lang]
                 keys = ["sender", "amount", "deadline", "iban", None]
-                kind = ex["kind"]
                 for n, (q, key) in enumerate(zip(texts, keys), 1):
                     entry = {"id": f"{lid}-Q{n}", "followup_of": None, "kind": ["ocr", "handwriting"], "weakness": ["ocr", "handwriting"],
                              "question": q, "question_lang": lang, "answer_lang": lang, "expected_sources": [f"<any picture of {lid}>"]}
