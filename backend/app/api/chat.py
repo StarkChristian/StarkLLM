@@ -24,7 +24,7 @@ from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import answer_facts, answer_runs, prompt_labels, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
+from app.services import answer_facts, answer_runs, answer_values, prompt_labels, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -1736,9 +1736,9 @@ async def _call_prepare(ct):
                  if ct._passages.strip() else None)
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
-    # payment data (services/payment_check.py)
-    ct._after_notes = empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
-        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
+    # payment data (services/payment_check.py); last, values not in the text read (services/answer_values.py, idea A)
+    ct._after_notes = answer_values.after_notes(ct, _pay_code, empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
+        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
 
 
 async def _call_streamed(ct):
