@@ -28,7 +28,7 @@
 - **You need:** a Mac with Apple silicon (M1 or newer), macOS 15 or newer, 8 GB of memory (16 GB or more is better), 15 GB of free space, and [Ollama](https://ollama.com), which runs the AI models. Intel Macs are not supported.
 - **Install:** open the .dmg file and drag StarkLLM to Applications. The app is signed and checked by Apple.
 - **The Keychain.** The app opens without waiting when macOS asks about the Keychain. If you say no, StarkLLM tells you that it cannot open or save passwords and keys until you allow it.
-- **Not on the Mac yet:** web tasks in StarkLLM's own browser window, the terminal, running code in the chat, connections that start a program, recording the sound of the Mac in a meeting, and installing updates by itself. StarkLLM tells you about a new version and opens the download page.
+- **Not on the Mac yet:** web tasks in StarkLLM's own browser window, the terminal, connections that start a program, recording the sound of the Mac in a meeting, and installing updates by itself. StarkLLM tells you about a new version and opens the download page.
 
 Answers depend on the AI model and can still be wrong: please check an important date or amount against the letter.
 

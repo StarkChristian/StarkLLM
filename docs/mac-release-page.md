@@ -17,9 +17,9 @@ Nothing here is published yet; the owner decides about the text and the day. Put
 > **Install:** open `StarkLLM-vX.Y.Z-mac-arm64.dmg` and drag StarkLLM to Applications. The app is signed by
 > Christian Stark (BNZAX6P33N) and notarized by Apple.
 >
-> **Not on the Mac yet:** web tasks in StarkLLM's own browser window, the terminal, running code in the chat,
-> connections that start a program, recording the sound of the Mac in a meeting, and installing updates by itself.
-> StarkLLM tells you about a new version and opens the download page.
+> **Not on the Mac yet:** web tasks in StarkLLM's own browser window, the terminal, connections that start a program,
+> recording the sound of the Mac in a meeting, and installing updates by itself. StarkLLM tells you about a new version
+> and opens the download page.
 >
 > **Check the download** (optional): in the Terminal
 > `shasum -a 256 ~/Downloads/StarkLLM-vX.Y.Z-mac-arm64.dmg`
