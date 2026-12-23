@@ -128,7 +128,7 @@ SUBJECTS = {
     "deferral": {"de": "Antrag auf Stundung oder Ratenzahlung", "en": "Request for more time to pay",
                  "fr": "Demande de délai de paiement", "es": "Solicitud de aplazamiento de pago",
                  "it": "Richiesta di dilazione di pagamento",
-                 "pt": "Solicitação de prorrogação ou parcelamento do pagamento", "ru": "Просьба об отсрочке или рассрочке платежа", "tr": "Ödeme erteleme talebi", "hi": "भुगतान के लिए और समय या किस्तों का अनुरोध"},
+                 "pt": "Solicitação de prorrogação ou parcelamento do pagamento", "ru": "Просьба об отсрочке или рассрочке платежа", "tr": "Ödeme erteleme talebi", "hi": "भुगतान के लिए और समय या क़िस्तों का अनुरोध"},
     "correction": {"de": "Bitte um Berichtigung der Rechnung", "en": "Request to correct the invoice",
                    "fr": "Demande de rectification de facture", "es": "Solicitud de rectificación de factura",
                    "it": "Richiesta di rettifica della fattura", "pt": "Solicitação de correção da fatura", "ru": "Просьба исправить счет", "tr": "Fatura düzeltme talebi", "hi": "बिल सुधारने का अनुरोध"},

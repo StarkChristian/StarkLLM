@@ -22,7 +22,7 @@ BODIES = {
               "Прошу письменно подтвердить расторжение и дату окончания договора.",
         # Hindi: no verb in the first person, whose ending would name the writer a man or a woman
         "hi": "कृपया ऊपर बताए गए अनुबंध को जल्द से जल्द संभव तारीख़ से समाप्त करें। यह पत्र अनुबंध समाप्त करने की मेरी सूचना है।\n\n"
-              "कृपया अनुबंध की समाप्ति और उसकी अंतिम तारीख़ की लिखित पुष्टि भेजें।",
+              "कृपया अनुबंध की समाप्ति और समाप्ति की तारीख़ की लिखित पुष्टि भेजें।",
         "tr": "Yukarıda belirtilen sözleşmemi mümkün olan en erken tarih itibarıyla feshettiğimi bildiririm.\n\n"
               "Fesih işleminin ve sözleşmenin sona erdiği tarihin tarafıma yazılı olarak onaylanmasını rica ederim.",
     },
@@ -83,7 +83,7 @@ BODIES = {
               "платежом.\n\nПоэтому прошу разрешить мне оплату до [дата] или ежемесячными платежами по [сумма].\n\n"
               "Причина: [Укажите здесь причину.]\n\nПрошу письменно подтвердить договоренность.",
         "hi": "{of_date}{noun} के संदर्भ में: फ़िलहाल मेरे लिए बकाया राशि{amount} एक साथ चुकाना संभव नहीं है।\n\n"
-              "इसलिए अनुरोध है कि मुझे [तारीख़] तक भुगतान करने या [राशि] की मासिक किस्तों में भुगतान करने की अनुमति दें।\n\n"
+              "इसलिए अनुरोध है कि मुझे [तारीख़] तक भुगतान करने या [राशि] की मासिक क़िस्तों में भुगतान करने की अनुमति दें।\n\n"
               "कारण: [कृपया अपना कारण यहाँ लिखें।]\n\nकृपया इस व्यवस्था की लिखित पुष्टि भेजें।",
         "tr": "{of_date}{noun_dat} ilişkin olarak{amount} borcu şu anda tek seferde ödeyemiyorum.\n\n"
               "Bu nedenle ödemenin [tarih] tarihine kadar ertelenmesini veya aylık [tutar] taksitlerle ödenmesini "

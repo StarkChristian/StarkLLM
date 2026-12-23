@@ -25,7 +25,7 @@ CATEGORY_NAMES = {
     "it": {"tax": "Tasse", "insurance": "Assicurazioni", "housing": "Casa", "work": "Lavoro", "health": "Salute", "other": "Altro"},
     "pt": {"tax": "Impostos", "insurance": "Seguros", "housing": "Moradia", "work": "Trabalho", "health": "Saúde", "other": "Outros"},
     "ru": {"tax": "Налоги", "insurance": "Страхование", "housing": "Жилье", "work": "Работа", "health": "Здоровье", "other": "Прочее"},
-    "hi": {"tax": "कर", "insurance": "बीमा", "housing": "घर", "work": "नौकरी", "health": "स्वास्थ्य", "other": "अन्य"},
+    "hi": {"tax": "टैक्स", "insurance": "बीमा", "housing": "घर और किराया", "work": "नौकरी", "health": "सेहत", "other": "अन्य"},
     "tr": {"tax": "Vergi", "insurance": "Sigorta", "housing": "Konut", "work": "Çalışma", "health": "Sağlık", "other": "Diğer"},
 }
 
@@ -78,11 +78,11 @@ KIND_NAMES = {
            "medical": "Медицинский документ", "price_change": "Изменение условий",
            "payment_notice": "Уведомление о списании", "notice": "Официальное уведомление", "insurance": "Страхование",
            "prize": "Уведомление о выигрыше", "message": "СМС", "receipt": "Чек", None: "Документ"},
-    "hi": {"debt_collection": "बकाया वसूली", "reminder": "भुगतान रिमाइंडर", "fine": "जुर्माना",
-           "tax_notice": "कर नोटिस", "payslip": "वेतन पर्ची", "rent_increase": "किराया वृद्धि",
+    "hi": {"debt_collection": "बकाया वसूली", "reminder": "भुगतान का रिमाइंडर", "fine": "जुर्माना",
+           "tax_notice": "टैक्स नोटिस", "payslip": "वेतन पर्ची", "rent_increase": "किराये में बढ़ोतरी",
            "termination": "अनुबंध समाप्ति", "statement": "स्टेटमेंट",
            "invoice": "बिल", "job_offer": "नौकरी का प्रस्ताव", "contract": "अनुबंध", "invitation": "निमंत्रण",
-           "medical": "मेडिकल दस्तावेज़", "price_change": "शर्तों में बदलाव",
+           "medical": "मेडिकल पत्र", "price_change": "शर्तों में बदलाव",
            "payment_notice": "ऑटो-डेबिट की सूचना", "notice": "सरकारी नोटिस", "insurance": "बीमा",
            "prize": "इनाम की सूचना", "message": "SMS", "receipt": "रसीद", None: "दस्तावेज़"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
@@ -252,7 +252,7 @@ TEXTS = {
            "same_bill": "वही बिल जो {file} में है, एक बार गिना गया", "possibly_same": "शायद वही बिल जो {file} में है",
            "bill_note": "एक ही बिल के पत्र (बिल और उसका रिमाइंडर) सिर्फ़ एक बार जोड़े गए हैं। जो पत्र शायद एक ही बिल के हैं, वे सभी जोड़े गए हैं: कृपया उन्हें जाँच लें।",
            "status": {"paid": "भुगतान हो गया", "done": "पूरा", "open": "बाक़ी", "": "चिह्नित नहीं"},
-           "package": "कर_दस्तावेज़_{year}", "overview": "सूची_{year}", "summary_file": "सारांश_{year}",
+           "package": "टैक्स_दस्तावेज़_{year}", "overview": "सूची_{year}", "summary_file": "सारांश_{year}",
            "sheet": "दस्तावेज़", "totals_sheet": "कुल",
            "title": "टैक्स सलाहकार के लिए दस्तावेज़ {year}", "ai": "AI की मदद से",
            "ai_note": "StarkLLM ने इसे इसी कंप्यूटर पर बनाया है। प्रकार, राशि और तारीख़ें दस्तावेज़ों से तय नियमों से पढ़ी गई हैं; "
