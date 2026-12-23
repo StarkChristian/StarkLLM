@@ -33,6 +33,8 @@ Nothing here is published yet; the owner decides about the text and the day. Put
 | `SHA256SUMS` | one file for the whole release: the lines for Windows and the line for the dmg. `install.sh` stops when the file has no line for the dmg |
 
 The value for the dmg is in the summary of the run of `desktop-release-mac.yml` and in `SHA256SUMS-mac` of its artifact.
+`release-sign.js` writes `SHA256SUMS` with the Windows lines only; `node desktop/build/join-sums.js <SHA256SUMS>
+<SHA256SUMS-mac>` adds the dmg line before the upload (docs/signing-on-owner-pc.md).
 The zip and `latest-mac.yml` are for the in-app update, which is off (`docs/mac-update-design.md`): not uploaded.
 
 ## Before it goes out
