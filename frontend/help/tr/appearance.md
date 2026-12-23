@@ -11,7 +11,8 @@ StarkLLM'in nasıl göründüğünü ve hangi dili konuştuğunu değiştirebili
 **Ayarlar** > **Görünüm ve dil** bölümünü açın.
 
 - **Renk teması**: koyu ve açık temalar küçük resimler olarak; adın yanındaki düğme diğerlerini de gösterir. Birine tıklayın, tema hemen uygulanır. Bazı temaların arka planında küçük çizimler vardır. **Yüksek Karşıtlık Koyu** ve **Yüksek Karşıtlık Açık** güçlü karşıtlık ve kalın odak çerçeveleri kullanır; metni okumakta zorlanıyorsanız işinize yarar.
-- **Yazı Tipi Boyutu**: **Küçük**, **Orta** veya **Büyük**. Hemen uygulanır.
+- **Yazı Tipi Boyutu**: kaydırıcı %85 ile %200 arasındadır. **A−** ve **A+** yazıyı bir adım küçültür veya büyütür, **Normal boyut** %100'e döndürür. `Ctrl` + `+`, `Ctrl` + `-` ve `Ctrl` + `0` tuşları uygulamanın her yerinde aynı işi yapar (Mac'te `Cmd`). Seçiminiz yeniden başlattıktan sonra da kalır.
+- **Yazı tipi**: **Standart**, **Bilgisayarın yazı tipi**, **Kolay okunur** (Atkinson Hyperlegible), **Kitap (tırnaklı)** (Literata) veya **Disleksi için** (OpenDyslexic). Yazı tipleri uygulamayla gelir, internet gerekmez. Farsça, Arapça, Çince ve Japonca metinler kendi harflerini korur.
 - **Yardımcı robot Lucy'yi göster**: Lucy ilk adımları açıklar ve boş sayfalarda belirir. Onu gizlemek için anahtarı kapatın.
 
 Temayı Ayarlar'ı açmadan da değiştirebilirsiniz: kenar çubuğunun altındaki **Renk Teması** seçeneğini seçin ve listeden bir tema belirleyin.
@@ -20,7 +21,7 @@ Yeni bir kurulum **Karalama Gece** temasıyla başlar.
 
 ## Dil ve takvim {#language}
 
-**Ayarlar** > **Görünüm ve dil** > **Diller** bölümünü açın.
+**Ayarlar** > **Görünüm ve dil** > **Diller** bölümünü açın. Burada uygulamanın kendi dili seçilir; kâğıt mektuplarınızın dilleri [Fotoğrafları ve taramaları okuma](help:letters-in#ocr) bölümündedir.
 
 Listeden dilinizi seçin. Diller, konuşan kişi sayısına göre en çoktan en aza doğru sıralanmıştır. Her satır dilin kendi adını ve geçerli dilinizdeki adını gösterir. Dili değiştirdiğinizde sayfa yeniden yüklenir.
 

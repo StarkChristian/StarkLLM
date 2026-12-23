@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import always_thinks, endless_answer, ollama_first_token
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -55,128 +55,8 @@ logger = logging.getLogger(__name__)
 
 # The Model Hub list. "size" is the download (the size on disk); the model picker judges from it whether a model fits
 # the PC (services/model_fit.py). The models of core/model_tiers.json (one per hardware tier) must be listed here.
-RECOMMENDED_MODELS = [
-    {
-        "name": "qwen3:4b-instruct",
-        "title": "Qwen 3 (4B)",
-        "tagline": "Small and fast, good answers on every PC",
-        "category": "General / Fast",
-        "size": "2.5 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "8 GB",
-        "description": "Alibaba's compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages."
-    },
-    {
-        "name": "qwen3:8b",
-        "title": "Qwen 3 (8B)",
-        "tagline": "Balanced quality and speed",
-        "category": "General / RAG",
-        "size": "5.2 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "16 GB",
-        "description": "The medium Qwen 3 model: careful answers from documents, for a graphics card with 12 GB or more."
-    },
-    {
-        "name": "qwen3:14b",
-        "title": "Qwen 3 (14B)",
-        "tagline": "Careful answers for a large graphics card",
-        "category": "General / RAG",
-        "size": "9.3 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "32 GB",
-        "description": "The large Qwen 3 model: the most careful answers of the list, for a graphics card with 16 to 24 GB."
-    },
-    {
-        "name": "gemma3:4b",
-        "title": "Gemma 3 (4B)",
-        "tagline": "Reads images, small and fast",
-        "category": "Vision",
-        "size": "3.3 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "8 GB",
-        "description": "Google's small Gemma 3 model: answers questions about photos, scans and screenshots."
-    },
-    {
-        "name": "qwen2.5vl:7b",
-        "title": "Qwen 2.5 VL (7B)",
-        "tagline": "Reads images and documents precisely",
-        "category": "Vision",
-        "size": "6.0 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "16 GB",
-        "description": "A Qwen image model that reads text in photos and scans well, for a graphics card with 12 GB or more."
-    },
-    {
-        "name": "gemma3:12b",
-        "title": "Gemma 3 (12B)",
-        "tagline": "Reads images, for a large graphics card",
-        "category": "Vision",
-        "size": "8.1 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "32 GB",
-        "description": "The larger Gemma 3 model: more careful answers about photos and scans, for a graphics card with 16 GB or more."
-    },
-    {
-        "name": "llama3.2:3b",
-        "title": "Llama 3.2 (3B)",
-        "tagline": "Ultra-fast & lightweight — suitable for all systems",
-        "category": "General / Fast",
-        "size": "2.0 GB",
-        "min_ram": "4 GB",
-        "recommended_ram": "8 GB",
-        "description": "Meta's compact model for fast chat, email drafting, and lightweight local document analysis."
-    },
-    {
-        "name": "deepseek-r1:8b",
-        "title": "DeepSeek R1 (8B)",
-        "tagline": "Advanced reasoning & step-by-step problem solving",
-        "category": "Reasoning / Math",
-        "size": "4.9 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Open-weight reasoning powerhouse, exceptional for mathematics, complex logic, and analytical tasks."
-    },
-    {
-        "name": "qwen2.5-coder:7b",
-        "title": "Qwen 2.5 Coder (7B)",
-        "tagline": "Professional coding, debugging & synthesis",
-        "category": "Coding",
-        "size": "4.7 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Top-tier local model for software engineering with deep support for Python, JavaScript, Go, Rust, and more."
-    },
-    {
-        "name": "mistral:7b",
-        "title": "Mistral (7B)",
-        "tagline": "Stable, precise & ideal for RAG and documents",
-        "category": "General / RAG",
-        "size": "4.1 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Popular Mistral model with deep comprehension of extended contexts and knowledge base integration."
-    },
-    {
-        "name": "phi3.5:3.8b",
-        "title": "Phi 3.5 Mini (3.8B)",
-        "tagline": "Compact efficiency from Microsoft",
-        "category": "Compact",
-        "size": "2.2 GB",
-        "min_ram": "4 GB",
-        "recommended_ram": "8 GB",
-        "description": "Dense Microsoft model delivering exceptional reasoning, writing, and fast inference."
-    },
-    {
-        "name": "nomic-embed-text:latest",
-        "title": "Nomic Embed Text",
-        "tagline": "High-precision vector embedding engine",
-        "category": "Embedding",
-        "size": "274 MB",
-        "min_ram": "2 GB",
-        "recommended_ram": "4 GB",
-        "description": "Official high-accuracy model for semantic chunk embeddings and knowledge base vector indexing."
-    }
-]
+RECOMMENDED_MODELS = model_list.recommended()  # the list is core/model_list.json
+UNCENSORED_MODELS = model_list.uncensored()
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
 SMALL_MODEL = "qwen3:4b-instruct"
@@ -234,6 +114,12 @@ _LOCKED_FILE = re.compile(r"document closed or encrypted|password[- ]protected|i
 
 def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     """The model finished without writing any answer text. Never store or show that as an answer."""
+    error = _empty_answer_error(model, thought)
+    error.thought = thought
+    return error
+
+
+def _empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     if thought:
         return LLMBackendError(
             f"Model '{model}' used its whole token limit for thinking and wrote no answer. Raise the token limit "
@@ -364,8 +250,10 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
             + ", then try again.",
             "out_of_memory", 503,
         )
-    where = f" (HTTP {status})" if status else ""
-    return LLMBackendError(f"Ollama could not answer with model '{model}'{where}" + (f": {detail}" if detail else "") + ".", "server_error", 502)
+    # the engine's own words (a template error, a stack trace) are for the engine log, not for the chat (engine_error.py)
+    logger.error(f"Ollama could not answer with model '{model}'" + (f" (HTTP {status})" if status else "") + f": {detail}")
+    return LLMBackendError(f"Model '{model}' stopped with an error and gave no answer. Try again, or choose another "
+                           f"model. The details are in the engine log.", "server_error", 502)
 
 
 def _transport_error(model: str, e: requests.exceptions.RequestException,
@@ -451,7 +339,7 @@ class LLMService:
         """Return curated list of recommended models with installation status."""
         installed = set(self.get_available_models())
         catalog = []
-        for item in RECOMMENDED_MODELS:
+        for item in model_list.all_models():  # the uncensored ones too: they carry "uncensored": true
             is_installed = any(same_model(item["name"], m) for m in installed)
             catalog.append({
                 **item,
@@ -468,10 +356,13 @@ class LLMService:
                 response.raise_for_status()
                 for line in response.iter_lines():
                     if line:
-                        yield line.decode("utf-8") + "\n"
+                        yield ollama_version.mark_too_old(line.decode("utf-8")) + "\n"
         except requests.exceptions.RequestException as e:
             logger.error(f"Error streaming pull for model {model_name}: {e}")
-            yield json.dumps({"error": str(e)}) + "\n"
+            # Ollama answers 412 "requires a newer version" when it is too old for the model: the app says it in its own words
+            body = getattr(getattr(e, "response", None), "text", "") or ""
+            too_old = getattr(getattr(e, "response", None), "status_code", None) == 412 or ollama_version.is_too_old_message(body)
+            yield json.dumps({"error": str(e), **({"code": ollama_version.TOO_OLD} if too_old else {})}) + "\n"
 
     def pull_model(self, model_name: str, timeout: int = 3600) -> None:
         """Download a model and wait until it is installed. Raises RuntimeError when the pull fails."""
@@ -508,16 +399,21 @@ class LLMService:
         api_key: str = None,
         base_url: str = None,
         on_status=None,
+        once=None,
     ):
-        """on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        """once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
         from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
             if stream:
-                return strip_role_marker_stream(self._stream_openai_compatible(target_base, api_key, model, messages, options))
-            else:
+                return strip_role_marker_stream(self._stream_openai_again(once, target_base, api_key, model, messages, options))
+            try:
                 return self._generate_openai_compatible(target_base, api_key, model, messages, options)
+            except LLMBackendError as e:
+                if once is None or e.kind != "empty_answer":
+                    raise
+                return self._generate_openai_compatible(target_base, api_key, model, once.messages(), options)
 
         # Default: Local Ollama
         try:
@@ -538,10 +434,10 @@ class LLMService:
         payload = always_thinks.without_thought(dict(payload, options=options))
 
         if stream:
-            return strip_role_marker_stream(self._stream_response(url, payload, on_status))
+            return strip_role_marker_stream(self._stream_response(url, payload, on_status, once))
         else:
             # also streamed, and put together here: a limit on the whole answer would cut a long one (ollama_first_token)
-            return ollama_first_token.whole(url, dict(payload, stream=True))
+            return ollama_first_token.whole(url, dict(payload, stream=True), once)
 
     def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
         """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
@@ -552,7 +448,7 @@ class LLMService:
         if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
             raise CloudRefused(f"'{model}' does not run on this PC.")
         size = request_window(model, messages, ANSWER_TOKENS)
-        payload = ollama_payload(model, messages, schema, size, stream=True)
+        payload = one_system.for_model(ollama_payload(model, messages, schema, size, stream=True))
         until = time.monotonic() + timeout
         out = []
         try:
@@ -580,6 +476,15 @@ class LLMService:
             raise TimeoutError("the model took too long") from e
         return "".join(out)
 
+    def _stream_openai_again(self, once, base_url, api_key, model, messages, options):
+        """The stream of an online or LM Studio model; after a tool an answer without a word is asked for once more."""
+        try:
+            yield from self._stream_openai_compatible(base_url, api_key, model, messages, options)
+        except LLMBackendError as e:
+            if once is None or e.kind != "empty_answer":
+                raise
+            yield from self._stream_openai_compatible(base_url, api_key, model, once.messages(), options)
+
     def _stream_openai_compatible(
         self,
         base_url: str,
@@ -600,6 +505,7 @@ class LLMService:
             "messages": messages,
             "stream": True
         }
+        payload = one_system.for_model(payload)  # several system messages at the start as one
         if options:
             if "temperature" in options: payload["temperature"] = options["temperature"]
             if "top_p" in options: payload["top_p"] = options["top_p"]
@@ -629,6 +535,7 @@ class LLMService:
                                     if content:
                                         wrote = wrote or bool(content.strip())
                                         yield content
+                                    thought = thought or (choices[0].get("finish_reason") == "length" and not wrote)
                             except Exception:
                                 pass
                             why = watch.why(piece) if piece else None
@@ -661,6 +568,7 @@ class LLMService:
             "messages": messages,
             "stream": False
         }
+        payload = one_system.for_model(payload)
         if options:
             if "temperature" in options: payload["temperature"] = options["temperature"]
             if "top_p" in options: payload["top_p"] = options["top_p"]
@@ -672,7 +580,8 @@ class LLMService:
             data = response.json()
             content = strip_role_marker(data["choices"][0]["message"]["content"])
             if not (content or "").strip():
-                raise empty_answer_error(model, bool(data["choices"][0]["message"].get("reasoning_content")))
+                raise empty_answer_error(model, bool(data["choices"][0]["message"].get("reasoning_content"))
+                                         or data["choices"][0].get("finish_reason") == "length")
             return {"message": {"content": content}}
         except LLMBackendError:
             raise
@@ -680,9 +589,9 @@ class LLMService:
             logger.error(f"OpenAI-Compatible API Error: {e}")
             raise _openai_compatible_error(e) from e
 
-    def _stream_response(self, url: str, payload: dict, on_status=None) -> Generator[str, None, None]:
+    def _stream_response(self, url: str, payload: dict, on_status=None, once=None) -> Generator[str, None, None]:
         # the watch of the first word, one more try for an answer that was only thinking (ollama_first_token.py)
-        return ollama_first_token.stream(url, payload, on_status)
+        return ollama_first_token.stream(url, payload, on_status, once=once)
 
     @staticmethod
     def _check_embedding_model(model: str) -> None:
@@ -717,11 +626,19 @@ class LLMService:
         the MSI test of 17 Nov 2026 it answered 400 twice and every passage of the book was then embedded alone)."""
         self._check_embedding_model(model)
         out: List[List[float]] = []
+        embed_job.note_model(model)
         for i in range(0, len(prompts), EMBED_BATCH):
-            last = i + EMBED_BATCH >= len(prompts)
+            # inside a reading job (embed_job.py) the model stays loaded until the job ends; else after the last group
+            last = i + EMBED_BATCH >= len(prompts) and not embed_job.active()
             out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH],
                                          BULK_EMBED_KEEP_ALIVE if last else None))
         return out
+
+    def release_embedding_model(self, model: str) -> None:
+        """Ollama unloads the embedding model now (the end of a reading job). One tiny request with "keep_alive": 0."""
+        response = netguard.post(f"{self.base_url}/api/embed", feature="ollama",
+                                 json={"model": model, "input": ["."], "keep_alive": BULK_EMBED_KEEP_ALIVE}, timeout=(5, 60))
+        response.raise_for_status()
 
     def _embed_group(self, model: str, group: List[str], keep_alive=None) -> List[List[float]]:
         """keep_alive: sent with the request when not None (BULK_EMBED_KEEP_ALIVE with the last group of a batch)."""

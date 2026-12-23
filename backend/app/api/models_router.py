@@ -19,7 +19,7 @@ from app.api.system import is_admin
 from app.db import models as db_models
 from app.db.session import get_db
 from app.services.llm_service import llm_service, RECOMMENDED_MODELS
-from app.services import model_choice, model_fit, model_languages
+from app.services import model_choice, model_fit, model_languages, model_list, ollama_version
 
 # Every route here lists, downloads or deletes models on the PC's Ollama, so a logged-in user is required.
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -49,6 +49,8 @@ def models_admin(current_user: db_models.User = Depends(get_current_user), db=De
 
 class PullModelRequest(BaseModel):
     model_name: str
+    # the user pressed "I have read this" before an uncensored model (the app asks once more; the engine insists on it)
+    acknowledged_uncensored: bool = False
 
 
 @router.get("/models")
@@ -83,13 +85,21 @@ def get_model_catalog(language: Optional[str] = None):
     catalog = llm_service.get_recommended_catalog()
     hw = model_fit.detect_hardware()
     rec = model_fit.recommendation(hw, _catalog_sizes(), language=language)
+    pc_class = model_list.gpu_class(hw)
+    have = ollama_version.installed() if any(i.get("min_ollama") for i in catalog) else ""
     for item in catalog:
         item["size_bytes"] = model_fit.parse_size(item.get("size"))
         item["fit"] = model_fit.assess(item["size_bytes"], hw, installed=bool(item.get("is_installed")))
-        item["language_grade"] = model_languages.grade(item["name"], language, part="pictures" if item["category"] == "Vision" else "grades")
+        item["language_grade"] = model_languages.grade(item["name"], language, part="pictures" if item["category"] == "Vision" and item["name"] != rec["text"]["name"] else "grades")
         item["recommended"] = ("text" if item["name"] == rec["text"]["name"]
                                else "vision" if item["name"] == rec["vision"]["name"] else None)
-    return {"catalog": catalog, "recommendation": rec}
+        if item.get("uncensored"):
+            item["recommended"] = None  # never called recommended, whatever the tiers say
+            item["fits_this_pc"] = item.get("gpu_class") == pc_class
+            item["offered"] = model_list.offered(item["name"], pc_class)
+        # an Ollama that is too old cannot load the model: the app shows "needs Ollama ... or newer" and no install button
+        item["needs_ollama"] = item["min_ollama"] if item.get("min_ollama") and ollama_version.older(have, item["min_ollama"]) else None
+    return {"catalog": catalog, "recommendation": rec, "gpu_class": pc_class, "ollama_version": have or None}
 
 
 @router.get("/models/hardware")
@@ -120,14 +130,41 @@ def get_model_language(model: str, language: str):
     rec = model_fit.recommendation(hw, _catalog_sizes(), language=language)["text"]
     if rec["grade"] in ("good", "usable") and rec["fit"] != "no":
         return better(rec["name"], False, rec["size_bytes"])
-    if rec.get("for_chat"):
-        return better(rec["for_chat"]["name"], False, rec["for_chat"]["size_bytes"])
     return {"grade": grade, "better": None}
+
+
+@router.get("/models/tools")
+def get_tool_model(model: str):
+    """For a chat model that cannot use tools (web tasks, project folders and connections need them): the model of this PC
+    that can, an installed one first, else the usual one for this hardware (never downloaded by itself). tool_model is
+    null when the chosen model has tools or nothing is known about it."""
+    if model_languages.tools(model) is not False:
+        return {"tool_model": None}
+    hw = model_fit.detect_hardware()
+    able = [m for m in llm_service.get_detailed_models() if isinstance(m, dict) and model_languages.tools(m.get("name") or "")
+            and model_fit.assess(m.get("size") or 0, hw, installed=True)["fit"] != "no"]
+    here = model_choice.best_chat_model(able, hw)
+    if here:
+        return {"tool_model": {"name": here, "installed": True, "size_bytes": 0}}
+    usual = model_fit.recommendation(hw, _catalog_sizes())["text"]
+    if usual["fit"] == "no" or not model_languages.tools(usual["name"]):
+        return {"tool_model": None}
+    return {"tool_model": {"name": usual["name"], "installed": False, "size_bytes": usual["size_bytes"]}}
 
 
 @router.post("/models/pull", dependencies=[Depends(models_admin)])
 def pull_model(req: PullModelRequest):
     """Stream model download progress from Ollama."""
+    if model_list.is_uncensored(req.model_name) and not req.acknowledged_uncensored:
+        raise HTTPException(status_code=400, detail={"code": "uncensored_not_acknowledged",
+                                                     "message": "This model needs a confirmation before it is installed."})
+    if model_list.is_uncensored(req.model_name) and not model_list.offered(
+            req.model_name, model_list.gpu_class(model_fit.detect_hardware())):
+        raise HTTPException(status_code=400, detail={"code": "uncensored_needs_card",
+                                                     "message": "This model is only offered to PCs with at least 8 GB of graphics memory."})
+    too_old = ollama_version.refusal(req.model_name)
+    if too_old:  # nothing is downloaded: the line says which Ollama is needed
+        return StreamingResponse(iter([too_old]), media_type="application/x-ndjson")
     return StreamingResponse(
         llm_service.pull_model_stream(req.model_name),
         media_type="application/x-ndjson"

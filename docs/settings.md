@@ -41,7 +41,10 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_PYCACHE` | (none) | Folder for Python's bytecode cache of the engine without Docker (set by the desktop app). |
 | `STARKLLM_STOP_FILE` | (none) | A file the desktop app writes to end the engine without Docker between two writes to the search index. |
 | `STARKLLM_TZ` | the PC's time zone | Time zone of "today" and "overdue" (set by the desktop app). |
+| `STARKLLM_COMPUTER` | (none) | `Mac`: the engine's own texts say "Mac" instead of "PC" (set by the desktop app on a Mac). |
+| `STARKLLM_OFF_HERE` | (none) | Features that are off on this computer, comma-separated (desktop/platform-features.js); the app names them as not there yet when asked about itself. Set by the desktop app on a Mac. |
 | `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
+| `STARKLLM_OLLAMA_START` | `on` | `off`: the engine never starts Ollama again when a chat answer cannot reach it (it does so only for the local Ollama it runs itself). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
 | `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with the installer or the Docker image. The engine never downloads it; without it, search works without re-ranking. When you run the engine from the source, put it into `backend/data/models` once: `cd backend && python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"`. |
@@ -59,6 +62,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
+| `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |

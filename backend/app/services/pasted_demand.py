@@ -9,7 +9,7 @@ PIN, password or code (demand()):
   is taken out of the answer, and the line says nothing about the message itself: neither that it is genuine nor that it is not.
 
 The line is taken out of the earlier answers a model reads again (strip(), through replaced_notice.strip). The texts in fr, es,
-it, tr, ar, fa, zh and ja are drafts."""
+it, pt, tr, ar, fa, zh and ja are drafts."""
 import logging
 import re
 
@@ -31,6 +31,8 @@ LINES = {
            "Pregunte primero al remitente, con un teléfono o una página web que ya conozca."),
     "it": ("Prima di farlo:", "Non apra un link, non paghi e non inserisca numero di carta, PIN, password o codice perché un messaggio lo chiede. "
            "Chieda prima al mittente, con un numero di telefono o un sito che conosce già."),
+    "pt": ("Antes de fazer isso:", "Não abra links, não pague e não digite número de cartão, PIN, senha ou código só porque uma mensagem pede. "
+           "Pergunte antes ao remetente, por um telefone ou site que você já conhece."),
     "tr": ("Bunu yapmadan önce:", "Bir mesaj istiyor diye bağlantı açmayın, ödeme yapmayın; kart numarası, PIN, şifre veya kod girmeyin. "
            "Önce gönderene, zaten bildiğiniz bir telefon numarasından veya internet sitesinden sorun."),
     "ar": ("\u0642\u0628\u0644 \u0623\u0646 \u062a\u0641\u0639\u0644 \u0630\u0644\u0643:", "\u0644\u0627 \u062a\u0641\u062a\u062d \u0631\u0627\u0628\u0637\u0627 \u0648\u0644\u0627 \u062a\u062f\u0641\u0639 \u0648\u0644\u0627 \u062a\u062f\u062e\u0644 \u0631\u0642\u0645 \u0628\u0637\u0627\u0642\u0629 \u0623\u0648 \u0631\u0642\u0645\u0627 \u0633\u0631\u064a\u0627 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u0623\u0648 \u0631\u0645\u0632\u0627 \u0644\u0623\u0646 \u0631\u0633\u0627\u0644\u0629 \u062a\u0637\u0644\u0628 \u0630\u0644\u0643. "
@@ -43,46 +45,49 @@ LINES = {
 }
 
 _B, _E = r"(?<![^\W\d_])", r"(?![^\W\d_])"      # a word, also beside a digit
-_LINK = re.compile(r"https?://|www\.|\b[\w-]+\.(?:com|net|org|info|example|de|fr|es|it|tr|ir|cn|jp|uk|ly|app)\b|" + _B + r"(?:link|lien|enlace|bağlantı\w*)" + _E
+_LINK = re.compile(r"https?://|www\.|\b[\w-]+\.(?:com|net|org|info|example|de|fr|es|it|pt|br|tr|ir|cn|jp|uk|ly|app)\b|" + _B + r"(?:link|lien|enlace|bağlantı\w*)" + _E
                    + r"|链接|リンク|\u0631\u0627\u0628\u0637|\u0644\u06cc\u0646\u06a9|\u067e\u06cc\u0648\u0646\u062f", re.IGNORECASE)
-_PAY = re.compile(_B + r"(?:pay|payment|fee|transfer|zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|pay(?:ez|er)|paiement|frais|virement|vire[rz]|transfier\w*|transfer\w*|versi|versare|pag(?:ue|ar|o|hi|are|amento)|tarifa|tassa|bonifico|"
-                  r"öde\w*|ücret\w*|havale\w*|yatır\w*|voucher|gutschein\w*|carte cadeau|tarjeta regalo|carta regalo|hediye kart\w*)" + _E + r"|付款|支付|费用|转账|转到|汇款|礼品卡|支払|手数料|振込|振り込|ギフトカード|\u062f\u0641\u0639|\u0627\u062f\u0641\u0639|\u0631\u0633\u0648\u0645|\u062d\u0648\u0651\u0644|\u067e\u0631\u062f\u0627\u062e\u062a|\u0628\u067e\u0631\u062f\u0627\u0632\u06cc\u062f|\u06a9\u0627\u0631\u0645\u0632\u062f|\u0648\u0627\u0631\u06cc\u0632", re.IGNORECASE)
+_PAY = re.compile(_B + r"(?:pay|payment|fee|transfer|zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|pay(?:ez|er)|paiement|frais|virement|vire[rz]|transfier\w*|transfer\w*|versi|versare|pag(?:ue|ar|o|hi|are|amento)|tarifa|tassa|bonifico|taxa|pix|boleto|deposit\w*|"
+                  r"öde\w*|ücret\w*|havale\w*|yatır\w*|voucher|gutschein\w*|carte cadeau|tarjeta regalo|carta regalo|cart[ãa]o[- ]presente|vale[- ]presente|hediye kart\w*)" + _E + r"|付款|支付|费用|转账|转到|汇款|礼品卡|支払|手数料|振込|振り込|ギフトカード|\u062f\u0641\u0639|\u0627\u062f\u0641\u0639|\u0631\u0633\u0648\u0645|\u062d\u0648\u0651\u0644|\u067e\u0631\u062f\u0627\u062e\u062a|\u0628\u067e\u0631\u062f\u0627\u0632\u06cc\u062f|\u06a9\u0627\u0631\u0645\u0632\u062f|\u0648\u0627\u0631\u06cc\u0632", re.IGNORECASE)
 # what nobody should hand over because of a message
 _SECRET = (_B + r"(?:card (?:number|details|data)|credit card|debit card|pin|pin code|passwords?|passcode|(?:security|login|confirmation|verification|access|voucher|sms|scratch) codes?|codes?|cvv|"
            r"karten(?:nummer|daten)\w*|kreditkarte\w*|geheimzahl|passw[oö]rt\w*|kennwort|(?:\w*code|tan)s?|"
            r"num[ée]ro de (?:votre |la )?carte|donn[ée]es (?:de )?(?:votre |la )?(?:carte|bancaires)|mots? de passe|n[uú]mero de (?:su |la |tu )?tarjeta|datos de (?:su |la |tu )?tarjeta|contraseñas?|clave|c[oó]digos?|"
-           r"numero (?:della |di )?(?:sua |tua )?carta|dati della (?:sua |tua )?carta|codic[ei]|kart (?:numara|bilgi)\w*|şifre\w*|parola\w*|kod\w*)" + _E
+           r"numero (?:della |di )?(?:sua |tua )?carta|dati della (?:sua |tua )?carta|codic[ei]|"
+           r"n[úu]mero (?:do |de )?(?:seu )?cart[ãa]o|dados (?:do |de )?(?:seu )?cart[ãa]o|senhas?|kart (?:numara|bilgi)\w*|şifre\w*|parola\w*|kod\w*)" + _E
            + r"|卡号|卡密|银行卡|密码|验证码|カード番号|暗証番号|パスワード|認証コード|コード|\u0631\u0642\u0645 (?:\u0627\u0644)?\u0628\u0637\u0627\u0642|\u0628\u0637\u0627\u0642\u062a\u0643|\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a|\u0643\u0644\u0645\u0629 (?:\u0627\u0644)?(?:\u0645\u0631\u0648\u0631|\u0633\u0631)|\u0631\u0645\u0632|\u0627\u0644\u0631\u0645\u0632|\u0627\u0644\u0631\u0645\u0648\u0632|\u0634\u0645\u0627\u0631\u0647[\u200c ]?(?:\u06cc )?\u06a9\u0627\u0631\u062a|\u0631\u0645\u0632|\u06af\u0630\u0631\u0648\u0627\u0698\u0647|\u06a9\u062f")
 _ENTER = (_B + r"(?:enter|confirm|provide|send|sending|submit|give|reply with|type|verify|update|fill in|log ?in|sign in|"
           r"gib|geben|eingeben|bestätig\w*|angeben|senden|sende|schicken|eintragen|einloggen|anmelden|melden|aktualisier\w*|hinterleg\w*|"
           r"saisi\w*|entre[rz]|confirme[rz]?|indique[rz]|donne[rz]|envoy\w+|renseigne[rz]|connecte[rz]|introdu\w*|confirm[ea]\w*|indi(?:que|car|chi)|env[ií]e\w*|facilite|inicie|"
-          r"inseri\w*|conferm\w*|fornisc\w*|fornire|m[aá]nd[aeioá]\w*|invi[ai]\w*|acced\w*|gir(?:in|iniz|erek|ip|mek|meniz)|onayla\w*|doğrula\w*|gönder\w*|paylaş\w*|yaz(?:ın|ınız))" + _E
+          r"inseri\w*|conferm\w*|fornisc\w*|fornire|m[aá]nd[aeioá]\w*|invi[ai]\w*|acced\w*|"
+          r"digit(?:e|ar|ando)|inform(?:e|ar)|insira|envi(?:e|ar|ando)|mand(?:e|ar)|forne[çc]a|fornecer|preench(?:a|er)|cadastr(?:e|ar)|"
+          r"atualiz(?:e|ar)|acess(?:e|ar)|responda com|gir(?:in|iniz|erek|ip|mek|meniz)|onayla\w*|doğrula\w*|gönder\w*|paylaş\w*|yaz(?:ın|ınız))" + _E
           + r"|输入|填写|确认|提供|发送|发给|登录|入力|確認|送信|送って|ご連絡|ログイン|\u0623\u062f\u062e\u0644|\u0625\u062f\u062e\u0627\u0644|\u0623\u0643\u062f|\u062a\u0623\u0643\u064a\u062f|\u0623\u0631\u0633\u0644|\u0625\u0631\u0633\u0627\u0644|\u0633\u062c\u0644|\u0648\u0627\u0631\u062f|\u062a\u0623\u06cc\u06cc\u062f|\u062a\u0627\u06cc\u06cc\u062f|\u0627\u0631\u0633\u0627\u0644|\u0627\u06cc\u0645\u06cc\u0644 \u06a9\u0646\u06cc\u062f|\u0628\u0641\u0631\u0633\u062a\u06cc\u062f|\u062b\u0628\u062a")
 _GIVEN = re.compile(      # the sender gives it: "we send you the code on the same day"
     r"\bwe(?:'ll| will)? (?:send|give)|\b(?:schicken|senden|geben) wir|\bwir (?:schicken|senden|geben)|\bnous vous (?:envo|donn)\w+|\b(?:le|les) (?:enviamos|enviaremos|mandamos|daremos)|"
-    r"\bvous (?:est|sera) envoy\w+|\bse l[eo]s? (?:manda|env[ií]a)|\b(?:le|vi) (?:inviamo|invieremo|mandiamo|manderemo|daremo)|\bsize gönder\w+|\bgönder(?:ilir|ilecek|eceğiz|iyoruz)|我们(?:会|将)?(?:发送|把)|发给您|お送りし|お知らせし|(?:\u0633\u0646\u0631\u0633\u0644|\u0646\u0631\u0633\u0644)|\u0645\u06cc[\u200c ]?\u0641\u0631\u0633\u062a\u06cc\u0645", re.IGNORECASE)
+    r"\bvous (?:est|sera) envoy\w+|\bse l[eo]s? (?:manda|env[ií]a)|\b(?:le|vi) (?:inviamo|invieremo|mandiamo|manderemo|daremo)|\b(?:enviaremos|mandaremos|vamos (?:enviar|mandar)|lhe (?:enviamos|mandamos))\b|\bser[áa] enviad\w*|\bsize gönder\w+|\bgönder(?:ilir|ilecek|eceğiz|iyoruz)|我们(?:会|将)?(?:发送|把)|发给您|お送りし|お知らせし|(?:\u0633\u0646\u0631\u0633\u0644|\u0646\u0631\u0633\u0644)|\u0645\u06cc[\u200c ]?\u0641\u0631\u0633\u062a\u06cc\u0645", re.IGNORECASE)
 _SECRETS, _ENTERS = re.compile(_SECRET, re.IGNORECASE), re.compile(_ENTER, re.IGNORECASE)
-_OR_ELSE = re.compile(r"\b(?:si no|sinon|se no)\b|\u0648\u0625\u0644\u0627|\u0648\u06af\u0631\u0646\u0647", re.IGNORECASE)     # no negation: "send the code; if not, ..."
+_OR_ELSE = re.compile(r"\b(?:si no|sinon|se no|se n[ãa]o|sen[ãa]o|caso contr[áa]rio)\b|\u0648\u0625\u0644\u0627|\u0648\u06af\u0631\u0646\u0647", re.IGNORECASE)     # no negation: "send the code; if not, ..."
 _NEG = re.compile(
-    _B + r"(?:not|never|don't|no|nor|without|avoid|refrain|nicht|nie|niemals|kein\w*|ohne|weder|pas|jamais|aucune?|ni|sans|évite[rz]?|nunca|sin|ning\w+|evite|non|mai|nessun\w*|senza|eviti|"
+    _B + r"(?:not|never|don't|no|nor|without|avoid|refrain|nicht|nie|niemals|kein\w*|ohne|weder|pas|jamais|aucune?|ni|sans|évite[rz]?|nunca|sin|ning\w+|evite|non|mai|nessun\w*|senza|eviti|n[ãa]o|nenhu\w*|sem|"
     r"nothing|nichts|rien|nada|niente|hiçbir|asla|kaçının|\w+(?:mayın|meyin|mayınız|meyiniz|mamalı\w*|memeli\w*))" + _E
     + r"|不要|请勿|切勿|别|不应|不会|勿|ないで|しない|ません|せず|(?<!\w)(?:\u0644\u0627|\u0644\u0646) |什么(?:也|都)不|\u0639\u062f\u0645|\u062a\u062c\u0646\u0628|\u062f\u0648\u0646|\u0646(?:\u06a9\u0646\u06cc\u062f|\u062f\u0647\u06cc\u062f|\u0632\u0646\u06cc\u062f|\u067e\u0631\u062f\u0627\u0632\u06cc\u062f|\u0641\u0631\u0633\u062a\u06cc\u062f|\u0628\u0627\u06cc\u062f)|\u0647\u0631\u06af\u0632|\u062e\u0648\u062f\u062f\u0627\u0631\u06cc", re.IGNORECASE)
 # an answer that tells what the message wants, or names a way the user already knows
 _TOLD = re.compile(
     _B + r"(?:asks?|asked|asking|wants?|wanted|requests?|requested|claims?|says?|said|demands?|urges?|included|contains?|supposed to|"
-    r"forder\w*|verlang\w*|bittet|behauptet|sollen|sollst|aufgefordert|enthält|angeblich|demande|réclame|prétend|contient|invite|pide|solicita|exige|afirma|contiene|chiede|richiede|sostiene|"
+    r"forder\w*|verlang\w*|bittet|behauptet|sollen|sollst|aufgefordert|enthält|angeblich|demande|réclame|prétend|contient|invite|pide|solicita|exige|afirma|contiene|chiede|richiede|sostiene|pede|pedem|pediu|diz|alega|cont[ée]m|quer|querem|"
     r"istiyor|isteniyor|iddia|diyor|içeriyor)" + _E + r"|要求|声称|称|包含|求めて|求める|という内容|とのこと|\u064a\u0637\u0644\u0628|\u062a\u0637\u0644\u0628|\u062a\u0637\u0627\u0644\u0628|\u062a\u0632\u0639\u0645|\u062a\u062d\u062a\u0648\u064a|\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u062f|\u062e\u0648\u0627\u0633\u062a\u0647|\u0627\u062f\u0639\u0627", re.IGNORECASE)
 _KNOWN = re.compile(
     _B + r"(?:official|officially|already know|yourself|usual|offiziell\w*|bekannte\w*|selbst|gewohnt\w*|officiel\w*|habituel\w*|connaissez|oficial\w*|habitual\w*|conoce|ufficial\w*|solit[oa]|conosce|"
-    r"resmi|bildiğiniz|her zamanki)" + _E + r"|官方|官网|已知|公式|ご存じ|\u0627\u0644\u0631\u0633\u0645\u064a|\u062a\u0639\u0631\u0641\u0647|\u0631\u0633\u0645\u06cc|\u0645\u06cc\u200c\u0634\u0646\u0627\u0633\u06cc\u062f", re.IGNORECASE)
+    r"conhece|conhecid[oa]s?|voc[êe] mesm[oa]|resmi|bildiğiniz|her zamanki)" + _E + r"|官方|官网|已知|公式|ご存じ|\u0627\u0644\u0631\u0633\u0645\u064a|\u062a\u0639\u0631\u0641\u0647|\u0631\u0633\u0645\u06cc|\u0645\u06cc\u200c\u0634\u0646\u0627\u0633\u06cc\u062f", re.IGNORECASE)
 _OPEN = (_B + r"(?:click|tap|open|follow|use|visit|go to|klick\w*|öffne\w*|folg\w*|nutz\w*|benutz\w*|verwend\w*|besuch\w*|aufrufen|tippen|"
          r"clique[rz]|ouvr\w+|suive[zr]|suivre|utilise[rz]|rende[zr]|haga clic|hacer clic|pulse|abr[ae]\w*|abrir|siga|seguir|use|utilice|visite|acceda|"
-         r"clicchi|cliccare|clicca|apra|aprire|segua|seguire|usi|usare|utilizz\w*|visiti|tıkla\w*|aç(?:ın|ınız|abilir\w*|malı\w*)|kullan\w*|izleyin|ziyaret)" + _E
+         r"clicchi|cliccare|clicca|apra|aprire|segua|seguire|usi|usare|utilizz\w*|visiti|clique|clicar|toque|tocar|usar|utilize|acesse|acessar|tıkla\w*|aç(?:ın|ınız|abilir\w*|malı\w*)|kullan\w*|izleyin|ziyaret)" + _E
          + r"|点击|点开|打开|访问|使用|クリック|タップ|開い|開く|アクセス|使っ|利用|\u0627\u0636\u063a\u0637|\u0627\u0646\u0642\u0631|\u0627\u0641\u062a\u062d|\u0627\u0633\u062a\u062e\u062f\u0645|\u0627\u062a\u0628\u0639|\u0632\u0631 |\u06a9\u0644\u06cc\u06a9|\u0628\u0627\u0632 \u06a9\u0646\u06cc\u062f|\u0627\u0633\u062a\u0641\u0627\u062f\u0647|\u0628\u0632\u0646\u06cc\u062f|\u0628\u0631\u0648\u06cc\u062f|\u0645\u0631\u0627\u062c\u0639\u0647")
 _OPENS = re.compile(_OPEN, re.IGNORECASE)
 _ADVISES_PAY = re.compile(
     r"(?:^|[,;:] ?|\b(?:should|must|need to|have to|please|can|and|then) )(?:pay|transfer)\b|\b(?:zahlen|bezahlen|überweisen) sie\b|\b(?:sollten|müssen|können) sie\b[^.!?]{0,90}(?:zahlen|überweisen)\b|"
-    r"\b(?:payez|réglez|devez payer|pague|debe pagar|paghi|deve pagare|ödeyin|ödemeniz gerek\w*|ödemelisiniz)\b|请(?:支付|付款)|(?:应|需要|可以)(?:支付|付款)|(?:支払って|お支払い)ください|"
+    r"\b(?:payez|réglez|devez payer|pague|debe pagar|paghi|deve pagare|precisa pagar|tem que pagar|fa[çc]a o pagamento|transfira|ödeyin|ödemeniz gerek\w*|ödemelisiniz)\b|请(?:支付|付款)|(?:应|需要|可以)(?:支付|付款)|(?:支払って|お支払い)ください|"
     r"支払う必要|\u0627\u062f\u0641\u0639|\u0639\u0644\u064a\u0643 \u062f\u0641\u0639|\u064a\u062c\u0628 \u062f\u0641\u0639|\u0628\u067e\u0631\u062f\u0627\u0632\u06cc\u062f|\u067e\u0631\u062f\u0627\u062e\u062a \u06a9\u0646\u06cc\u062f", re.IGNORECASE)
 
 

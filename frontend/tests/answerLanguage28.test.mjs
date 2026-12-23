@@ -16,7 +16,7 @@ import { isolate, FSI, PDI } from '../src/utils/bidi.js';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
-const CODES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
+const CODES = ['en', 'zh', 'es', 'ar', 'fr', 'pt', 'de', 'ja', 'tr', 'fa', 'it'];
 const dict = (code) => JSON.parse(read(`i18n/${code}.json`));
 
 test('the notices follow the language kept with the answer, else the interface language', () => {
@@ -104,5 +104,14 @@ test('times and dates of one locale have the same digits: Western for "ar", Arab
     const day = at.toLocaleDateString(tag, { timeZone: 'UTC' });
     assert.equal(digits(time), kind, `${tag} ${time}`);
     assert.equal(digits(day), kind, `${tag} ${day}`);
+  }
+});
+
+test('a Portuguese answer keeps its notices in Portuguese (film test 21 Dec: "Documents: … · Part 1" in English)', () => {
+  assert.equal(noticeLanguage('pt', CODES, 'en'), 'pt');
+  assert.equal(noticeLanguage('pt-BR', CODES, 'en'), 'pt');
+  const pt = dict('pt');
+  for (const key of ['Documents', 'Part {part}', 'Photo', 'read from the image', 'Read from a picture: please check amounts, dates and numbers against the original.']) {
+    assert.ok(pt[key] && pt[key] !== key, key);
   }
 });

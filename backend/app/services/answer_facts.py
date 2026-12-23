@@ -26,7 +26,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, month_covered, notice_end, pay_amount, sum_facts, world_time
+from app.services import date_check, date_facts, month_covered, notice_end, notice_question, pay_amount, sum_facts, world_time
 
 MAX_DATES = 4
 
@@ -38,6 +38,7 @@ DAYS_UNTIL = re.compile("|".join([
     r"combien de jours\b[^?.!]*?\b(?:avant|jusqu)|dans combien de jours",
     r"cu[a\u00e1]ntos d[i\u00ed]as\b[^?.!]*?\b(?:faltan|quedan|hasta|para que)|dentro de cu[a\u00e1]ntos d[i\u00ed]as",
     r"quanti giorni\b[^?.!]*?\b(?:mancano|restano|fino|prima)|(?:tra|fra) quanti giorni",
+    r"quantos dias\b[^?.!]*?\b(?:faltam|restam|at[\u00e9e]|para)|(?:daqui a|dentro de|em) quantos dias",
     r"ka[c\u00e7] g[u\u00fc]n (?:kald[\u0131i]|sonra|var)",
     "\u0643\u0645 \u064a\u0648\u0645(?:\u0627|\u064b\u0627)?[^\u061f?]*?(?:\u0628\u0642\u064a|\u0645\u062a\u0628\u0642|\u062d\u062a\u0649|\u0628\u0627\u0642)",
     "\u0686\u0646\u062f \u0631\u0648\u0632[^\u061f?]*?(?:\u0645\u0627\u0646\u062f\u0647|\u0628\u0627\u0642\u06cc|\u062a\u0627|\u062f\u06cc\u06af\u0631)",
@@ -48,18 +49,14 @@ DAYS_UNTIL = re.compile("|".join([
 
 def last_day(prompt: str, question: str, cal: str) -> str:
     """The reminder with the last day the question asks for, or ""."""
-    if notice_end.writes(question):  # a day ordered here ended up in the letter (notice_end.py)
+    if notice_question.writes(question):  # a day ordered here ended up in the letter
         return ""
     found = date_check.letter_expected(prompt, question)
     if found:
         right, other = found
     else:
-        got = date_check.expected(prompt, question) if notice_end.asks_for_a_day(question) else None
+        got = date_check.expected(prompt, question) if notice_question.asks_for_a_day(question) else None
         right, other = (got[0], None) if got else (None, None)
-        if got and got[1] == "last" and f"That day {notice_end.PASSED}" in prompt:
-            return (f"The last day the question asks for, worked out by StarkLLM: {date_facts.say(right, cal)}. It "
-                    f"{notice_end.PASSED}: name this exact date, say first that it is too late for this end of the contract, and "
-                    "then what the document says happens without a notice. Never name a later day as the last one.")
     if not right:
         return ""
     also = (f" Where the end falls on a weekend and the letter or the law moves it to the next working day, that is "
@@ -75,6 +72,7 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
     left until a date; or ""."""
     if not DAYS_UNTIL.search(question or ""):
         return ""
+    today = date_facts.stated_today(question) or today  # "Today is 18 December. How many days until ...?"
     ahead = [d for d in date_facts.dates_in(question) + date_facts.dates_in(passages)
              if 0 < (d - today).days <= date_facts.FAR]
     ahead = list(dict.fromkeys(ahead))[:MAX_DATES]
@@ -119,7 +117,8 @@ def reminder(prompt: str, question: str, passages: str, today: Optional[date], s
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
-        return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal),
+        return [r for r in (last_day(prompt or "", question, cal) or notice_end.reminder(question, passages or "", today, cal, prompt or ""),
+                            days_until(question, passages or "", today, cal),
                             return_window(question, passages or "", today, cal),
                             pay_amount.reminder(question, passages or "", skip),
                             month_covered.reminder(question, passages or "", today, cal)) if r]

@@ -7,12 +7,15 @@ all (a program, an archive, unknown bytes) is refused with a reason the app show
     extension_of(path, ".txt")   -> ".pdf"      how to read the file; raises NotADocument
 """
 import contextlib
+import logging
 import os
 import shutil
 import tempfile
 import unicodedata
 import zipfile
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 HEAD = 4096
 OFFICE = {"word/document.xml": ".docx", "xl/workbook.xml": ".xlsx", "ppt/presentation.xml": ".pptx"}
@@ -175,3 +178,32 @@ def readable_as(path: str, ext: str, temp_dir: str):
         yield copy, real
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def as_what_it_is(file_path: str, ext: str):
+    """(path, extension) of a saved copy (an upload, maybe protected): a file that is not what its name says gets the
+    extension of what it is, so it is read and shown as that. One that is no document keeps its name and fails with
+    the reason when it is read."""
+    from app.services import vault
+    ext = (ext or "").lower().lstrip(".")
+    try:
+        with vault.plain_path(file_path) as readable:
+            real = extension_of(readable, "." + ext).lstrip(".")
+    except (NotADocument, OSError):
+        return file_path, ext
+    if real == ext:
+        return file_path, ext
+    new_path = os.path.splitext(file_path)[0] + "." + real
+    if os.path.exists(new_path):
+        new_path = file_path + "." + real
+    os.rename(file_path, new_path)
+    logger.info(f"A file named .{ext} is a .{real} and is read as that")
+    return new_path, real
+
+
+def stored_misread(path: str) -> bool:
+    """An older version read this saved copy (maybe protected) as something else than it is (a PDF named .txt): what is
+    in the search is not its content, so it does not stand for the file."""
+    from app.services import vault
+    with vault.plain_path(path) as readable:
+        return misnamed(readable)

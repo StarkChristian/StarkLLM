@@ -37,4 +37,35 @@ When an answer used a memory, a **Memory** line appears under it. Point at it to
 - **Export memory (JSON)** saves all memories of this workspace as a file.
 - **Delete all memory** removes all memories and suggestions of this workspace. You are asked to confirm, and this cannot be undone.
 
+### What the list shows
+
+A sentence at the top says what memory is. Pinned memories come first, then the others. Under each memory you see why it is there (for example "You chose “Remember this” on an answer in ..."), how many answers used it and when the last one did. **Open the chat** takes you to the chat it came from.
+
+## Switch memory on or off {#memory-switches}
+
+Each workspace has two switches. You find them at the top of the memory and in **Settings > Instructions for this workspace**. They apply to you only, also in a shared workspace.
+
+- **Use memory** (on unless you turn it off): your saved memories go with your questions. When it is off, none of them is used, from the next question on. The list stays, and you can turn it on again.
+- **Look into earlier chats** (off unless you turn it on): see below.
+
+## Look into earlier chats {#earlier-chats}
+
+When this is on, StarkLLM searches your own earlier chats in the same workspace for your question, for example "What did we say about the landlord last time?". It adds up to three short passages to the answer and shows each chat under it, for example "From the chat “Landlord letter”, 3 Nov 2026". Click it to open that chat.
+
+- Only your own chats of this workspace are searched: not other workspaces, not the chats of other people in a shared workspace, not chats in the trash, and not the chat you are in.
+- Nothing is saved to memory by this. Passages of older chats can be out of date, so check what matters.
+- A chat or message you delete is not searched any more.
+- If you ask about an earlier chat while this is off, StarkLLM offers once to turn it on.
+- When you turn it off, StarkLLM stops at once and asks whether to delete the search index of your earlier chats. Your chats stay.
+
+## Things you could keep, and facts for all workspaces {#keep-and-global}
+
+When you leave a chat or pause for a while, a small card in the corner may say that StarkLLM noticed something you could keep. It comes from your own messages only, never from answers, documents or web pages, and nothing is saved until you click. For each thing you can press **Keep**, **Not this**, or **Never suggest this kind** (similar suggestions then stop; you can allow them again at the bottom of the memory). The card comes at most once per chat, never when **Use memory** is off, and not at all when there is nothing to keep. If you close it, the suggestions wait under **Suggestions**.
+
+If something is close to a memory you already have, for example a new address, the card asks "Replace “…” with “…”?". Press **Replace**, **Keep both** or **No**. A replaced memory is not deleted: it moves to **Earlier** with its dates, is not used in answers, and you can bring it back with **Restore** or delete it.
+
+Press the globe on a memory to use it in **all my workspaces**, for example your name, your language or your address. You can keep up to 8 such facts. They count inside the same limits as other memories, they follow the **Use memory** switch of each workspace, and other people in your household never see them.
+
+When a memory has not been used in an answer for half a year, the memory shows **Still true?** with **Yes, still true**, **Change it** and **Delete**. Nothing is ever deleted by itself.
+
 > **Note:** Memory is stored on this PC. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).

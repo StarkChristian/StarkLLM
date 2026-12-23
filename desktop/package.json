@@ -1,7 +1,7 @@
 {
   "name": "starkllm-desktop",
   "productName": "StarkLLM",
-  "version": "2.8.3",
+  "version": "2.8.5",
   "description": "StarkLLM Standalone Native Desktop Application",
   "main": "main.js",
   "author": "Christian Stark",
@@ -20,9 +20,9 @@
   },
   "devDependencies": {
     "builder-util-runtime": "9.7.1",
-    "electron": "^45.3.3",
+    "electron": "^45.8.2",
     "electron-builder": "26.18.1",
-    "js-yaml": "4.3.2"
+    "js-yaml": "5.6.0"
   },
   "build": {
     "appId": "com.starkllm.desktop",
@@ -35,6 +35,15 @@
       "!tools{,/**}"
     ],
     "afterPack": "./build/check-package.js",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": true
+    },
     "directories": {
       "output": "dist"
     },
@@ -95,7 +104,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "StarkLLM",
       "multiLanguageInstaller": true,
-      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
@@ -170,7 +179,7 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "6.8.10",
+    "electron-updater": "6.8.11",
     "qrcode-generator": "2.0.4"
   }
 }

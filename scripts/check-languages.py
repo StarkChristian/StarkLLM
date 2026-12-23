@@ -17,6 +17,8 @@ TRANSLATIONS = re.compile(
     r"^(frontend/src/i18n/(ar|fa)\.json"
     r"|frontend/help/(ar|fa)/[\w-]+\.md"  # the in-app help in Arabic and Persian (scripts/check-help.py)
     r"|desktop/locales/(ar|fa)\.json"
+    # what a Mac shows instead of texts about Windows: every language in one file
+    r"|frontend/src/i18n/mac/texts\.json|frontend/help/mac\.json|desktop/locales-mac\.json"
     r"|desktop/unlock\.html"
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
     r"|desktop/schedule-words/(ar|fa)\.json"  # currency names and status words of scheduled answers (schedule-values.js)
@@ -45,6 +47,7 @@ TRANSLATIONS = re.compile(
     # the scam test bank: invented Arabic and Persian scams and look-alikes (scripts/measure-scam-bank.py)
     r"|backend/tests/fixtures/scam_bank/(ar|fa|ar_tune|holdout\d?(_ar)?)\.json"
     r"|backend/tests/test_deadlines\.py"
+    r"|backend/tests/test_intent_in_my\.py"  # letters and document questions in every app language
     r"|backend/tests/fixtures/context_fa/[\w-]+\.json"  # Persian questions and passages of the context tests (#559-#563)
     r"|backend/tests/fixtures/objection_deadline/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's tax notices (#589)
     r"|backend/tests/fixtures/return_window/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's receipts (#590)
@@ -52,11 +55,13 @@ TRANSLATIONS = re.compile(
     r"|backend/tests/fixtures/net_pay/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's payslips (#571)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
+    r"|eval/memory/cases/(ar|fa)\.json"  # the memory cases in each app language (eval/memory/bank.py)
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)
     r"|backend/tools/voice_samples/((ar|fa)\.txt|fa_nine\.json)"  # the paragraph each voice reads (backend/tools/measure_voices.py)
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)
     r"|eval/model-languages/score_cases\.json"  # answers in each app language and the points they must get
     r"|eval/model-languages/texts/(ar|fa)\.json"  # invented prompts and letters (eval/model-languages/run.py)
+    r"|eval/model-languages/letters-documents/(?:kit|prompts)\.json"  # letters next to invented documents (make_prompts.py there)
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )
 

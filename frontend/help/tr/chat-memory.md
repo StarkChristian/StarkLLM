@@ -15,7 +15,11 @@ Kenar çubuğunda yapay zekâ modelinin altındaki küçük çubuk, son yanıtta
 Bellek dolduğunda StarkLLM, yapay zekâ için sohbetin eski kısmının kısa bir özetini yazar: uymasını istedikleriniz, verdiğiniz bilgiler, hedefler, kararlar, belgeler ve açık sorular. Mesajlarınız sohbette kalır; yalnızca yapay zekânın okudukları değişir. Sohbetteki bir çizgi özetin nerede bittiğini gösterir.
 
 - Bunu kendiniz yapmak için bir yanıtın altında **Buraya kadar her şeyi özetle** seçeneğini seçin.
-- Özet penceresinde özeti okuyup düzeltebilir, geri alabilir veya **Bu özetle yeni bir sohbet başlat** seçeneğiyle devam edebilirsiniz.
+- Özet penceresinde özeti okuyup düzeltebilir, **Özeti geri al** ile geri alabilir veya **Bu özetle yeni bir sohbet başlat** seçeneğini seçebilirsiniz.
+
+StarkLLM özetteki sayıları ve tarihleri mesajlarınızla karşılaştırır. Bir sayıdan sonraki "(?)", o sayının mesajlarda bulunamadığı anlamına gelir: lütfen kontrol edin. Sohbetteki bir mesaj dolandırıcılığa benziyorsa özet bunu **Uyarılar** altında tutar. Yine de bir özette bir şey eksik kalabilir; bu yüzden önemli olanı sabitleyin.
+
+Uzun bir sohbette bir konuşma veya mektup üzerinde mi çalışıyorsunuz? “Bana konuşmanın tamamını şu anki haliyle göster” yazın. StarkLLM o zaman en yeni sürümü sohbette durduğu gibi, kelimesi kelimesine gösterir; yapay zekâ onu yeniden yazmaz. İstediğiniz ama henüz eklenmemiş değişiklikler altında belirtilir. Bu, sohbette metnin en az iki sürümü varsa, çalışma alanında belge yoksa ve başka bir şey sormuyorsanız çalışır. Aksi halde yapay zekâ yanıt verir ve metin farklı olabilir: önceki sürümle karşılaştırın.
 
 ## Kalması gerekeni sabitleyin {#pins}
 
@@ -23,9 +27,8 @@ Bazı şeylerin yapay zekâya kelimesi kelimesine ulaşması gerekir; örneğin 
 
 ## Sohbet ayarları {#settings}
 
-**Ayarlar › Yanıtlar ve yapay zekâ modeli** altında şunları seçersiniz:
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** sayfasını açın. Orada **Uzun sohbetleri otomatik özetle** ile StarkLLM'in bunu kendiliğinden yapıp yapmayacağını seçersiniz. Diğer seçenekler **Uzmanlar için** bölümündedir:
 
-- uzun sohbetlerin otomatik olarak özetlenip özetlenmeyeceği;
-- belleğin hangi doluluk düzeyinde (varsayılan %75);
-- en yeni turlardan (bir soru ve yanıtı) kaçının her zaman kelimesi kelimesine kalacağı (varsayılan 3);
-- mevcut modelin bağlam boyutu. StarkLLM, bu bilgisayarın izin verdiğinin üzerine asla çıkmaz. Daha büyük değer, yapay zekânın bir seferde daha fazla okuması demektir; ancak daha fazla bellek gerekir ve yanıtlar yavaşlar.
+- **Uzun sohbet ne zaman özetlenir**: belleğin ne kadar dolması gerektiği (varsayılan %75).
+- **Kelimesi kelimesine tutulan en yeni sorular**: bu sayıda soru, yanıtlarıyla birlikte hiçbir zaman özetlenmez (varsayılan 3).
+- **Yapay zekânın bir seferde okuduğu miktar**: mevcut modelin bağlam boyutu. StarkLLM, bu bilgisayarın izin verdiğinin üzerine asla çıkmaz. Daha büyük değer, yapay zekânın bir seferde daha fazla okuması demektir; ancak daha fazla bellek gerekir ve yanıtlar yavaşlar.

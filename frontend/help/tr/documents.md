@@ -14,7 +14,7 @@ Dosyaları birkaç yolla ekleyebilirsiniz:
 - Sohbette **+** düğmesine, ardından **Dosya ekleyin** seçeneğine basın.
 - Dosyaları StarkLLM penceresinin herhangi bir yerine bırakın.
 - **Belgeleri Yönet** içinde **Dosya yükle** düğmesine basın.
-- Windows'ta bir dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. StarkLLM dosyayı eklesin mi yoksa yalnızca soruları mı yanıtlasın diye sorar.
+- Windows'ta bir dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. Bkz. [StarkLLM ile açma](help:documents#open-with).
 
 Dosyalar açık olan çalışma alanına eklenir.
 
@@ -40,6 +40,15 @@ Seçili belge için şunları yapabilirsiniz:
 - **Çöp kutusuna taşı** veya **Kalıcı olarak sil**: bkz. [Çöp kutusu](help:documents#trash).
 
 Ayrıca **+ Web URL**, **+ YouTube Videosu**, **+ GitHub Deposu** ve **+ Yeni Not** ekleyebilirsiniz. İlk üçü internet gerektirir; bu yüzden yalnızca gizlilik anahtarı **Bağlı** konumdayken çalışır.
+
+## StarkLLM ile açma {#open-with}
+
+Windows'taki masaüstü uygulamasında bir dosyayı doğrudan klasöründen açabilirsiniz: dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. Bu, 100 MB'a kadar PDF, Word (.docx), metin, Markdown ve görsellerle çalışır. StarkLLM dosyanın adını gösterir ve ne yapacağını sorar; bundan önce hiçbir şey okunmaz veya eklenmez.
+
+- **Ekle ve sor**: bir kopya seçtiğiniz çalışma alanına gider. Onu daha sonra orada ve yanıtlarda yeniden bulursunuz.
+- **Yalnızca sor**: dosya hakkında bu pencerede soru sorarsınız. Ne dosya ne de yanıtlar saklanır ve dosya yalnızca bu bilgisayarda okunur. StarkLLM uzun bir dosyanın başını ve sorunuza uyan kısımlarını kullanır; tamamında arama yapmak için dosyayı ekleyin.
+
+Başka bir bilgisayardaki veya ağ paylaşımındaki dosyayı önce bu bilgisayara kopyalayın.
 
 ## Çöp kutusu {#trash}
 

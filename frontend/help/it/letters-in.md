@@ -8,15 +8,19 @@ StarkLLM può leggere le lettere che fotografa o scansiona e può raccogliere da
 
 ## Lettura di foto e scansioni {#ocr}
 
-Apra **Lettura di foto e scansioni**. StarkLLM legge foto e scansioni su questo PC. L'inglese e il tedesco sono inclusi nel programma.
+Apra **Lettura di foto e scansioni**. StarkLLM legge foto e scansioni su questo PC. Dieci lingue sono incluse nel programma: inglese, cinese, spagnolo, arabo, francese, tedesco, giapponese, turco, persiano e italiano. Finché Lei non sceglie, sono spuntati l'inglese, il tedesco e la lingua dell'app.
 
-1. Per un'altra lingua, scelga **Scarica** accanto ad essa. Solo questo download usa Internet e non viene inviato nulla su di Lei o sui Suoi documenti.
-2. Spunti le lingue delle Sue lettere. La pagina mostra quante possono essere attive contemporaneamente; più lingue rendono la lettura più lenta.
+1. Spunti le lingue delle Sue lettere, al massimo quattro insieme. Più lingue rendono la lettura più lenta e meno sicura.
+2. Se una lingua non è installata, scelga prima **Scarica** accanto ad essa. Solo questo download usa Internet e non viene inviato nulla su di Lei o sui Suoi documenti.
 3. Scelga **Salva lingue**.
 
-Un documento già letto viene riletto solo dopo **Reindicizza**. Se una lettera sembra essere in una lingua non attiva, il documento mostra un pulsante come **Scarica spagnolo** o **Attiva spagnolo**.
+Un documento già letto viene riletto solo dopo **Reindicizza**. Se una lettera sembra essere in una lingua non attiva, il documento mostra un pulsante come **Attiva spagnolo** o **Scarica polacco**.
+
+Si legge meglio una foto nitida, dritta e con buona luce. Le lettere in arabo e in persiano vengono lette in modo meno affidabile di quelle in inglese e in tedesco: confronti nomi, importi e date con la lettera.
 
 Se il testo non può essere riconosciuto, l'immagine viene letta da un modello di IA e StarkLLM non ne ricava date, importi né scadenze.
+
+Quando le cifre di una risposta possono provenire da una foto o da una scansione, sotto la prima risposta al riguardo e nella finestra delle fonti compare una riga: «Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale.» Lo faccia per tutto ciò che conta: un numero letto male ha lo stesso aspetto di uno giusto.
 
 > **Nota:** Solo l'amministratore di questo StarkLLM (il suo primo account) può aggiungere lingue o scegliere quali vengono lette.
 

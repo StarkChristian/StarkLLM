@@ -146,6 +146,11 @@ def weekdays(text: str, whole: bool = False) -> set:
     return out
 
 
+def weekday_words(text: str) -> List[str]:
+    """The names of weekdays that stand in the text, as they are in the rules."""
+    return [name for name, _ in _DAYS if name in (text or "").lower().replace("\u200c", " ")] if weekdays(text) else []
+
+
 def _numbers(text: str) -> set:
     return {v.key for v in cv.values(text) if v.kind not in ("date", "time")}
 

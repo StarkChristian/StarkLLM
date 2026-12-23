@@ -23,7 +23,7 @@ script, it is kept with the passages ("picture_script"), and reading_hint() says
 import re
 from typing import Dict, Iterable, List, Optional
 
-from app.services import ocr_languages
+from app.services import ocr_languages, ocr_numbers
 
 VISION_TYPES = frozenset({"vision_fallback", "image_description"})
 # knowledge-base passages written before they got a type are known by their id ("kb_doc_7_ab12cd34_p0_vis")
@@ -157,6 +157,8 @@ def group_pages(texts, metas, ids, key) -> Dict:
     own: Dict = {}
     for i, (text, meta) in enumerate(zip(texts or [], metas or [])):
         meta = meta or {}
+        if meta.get("type") == "table":
+            continue  # the cells of a PDF table once more (pdf_tables.py), already in the text of the page
         doc = key(meta)
         if doc is None:
             continue
@@ -164,7 +166,7 @@ def group_pages(texts, metas, ids, key) -> Dict:
         parts = own.setdefault(doc, ({}, {}, []))
         model = read_by_model(meta, (ids or [])[i] if i < len(ids or []) else "")
         parts[1 if model else 0].setdefault(_page(meta), []).append(entry)
-        if model or meta.get("picture_script"):
+        if model or meta.get("picture_script") or meta.get("type") == "ocr":
             parts[2].append(meta)
 
     def join(pages):
@@ -177,16 +179,43 @@ def group_pages(texts, metas, ids, key) -> Dict:
     return out
 
 
+def hard_scan(metas: Iterable[Dict]) -> bool:
+    """True for a scan that was hard to read: the mean word confidence of its OCR passages is below the limit under which
+    a number is read unsurely (ocr_numbers.UNSURE), or numbers in it were marked unsure. A text PDF has no OCR passages
+    and a vision model's text has no confidence, so neither counts. Dates and amounts of such a scan may be missing."""
+    ocr = [m or {} for m in metas or [] if (m or {}).get("type") == "ocr"]
+    sure = [float(m["ocr_confidence"]) for m in ocr if isinstance(m.get("ocr_confidence"), (int, float))]
+    return bool(sure and sum(sure) / len(sure) < ocr_numbers.UNSURE) or any(ocr_numbers.of_meta(m) for m in ocr)
+
+
+def list_notes(documents: List[Dict]) -> Dict:
+    """What the list of deadlines says about its letters (inbox documents): "read_by_model": letters only a vision model has
+    read, whose dates are not in the list; "hard_scan": letters scanned badly, whose dates may be missing or wrong."""
+    notes = {"read_by_model": [d["filename"] for d in documents if d.get("model_letter") and d["status"] == "new" and not d["replaced"]],
+             "hard_scan": [d["filename"] for d in documents if d.get("hard_scan") and d["facts"].get("letter")
+                           and not (d["replaced"] or d["suspicious"])]}
+    return {k: v for k, v in notes.items() if v}
+
+
 def describe(pages: Dict) -> Dict:
-    """What the app shows about a document's pictures: {"read_by_model": {"pages", "all"}, "reading_hint": {...}}, each
-    only when there is something to say."""
+    """What the app shows about a document's pictures: {"read_by_model": {"pages", "all"}, "reading_hint": {...},
+    "hard_scan": True (a scan that was hard to read), "picture_model": {"name", "better"}}, each only when there is something to say. picture_model: the model that reads
+    pictures here hardly reads writing (picture_model.py)."""
     out: Dict = {}
     model = getattr(pages, "model", None)
     if model:
         out["read_by_model"] = {"pages": sorted(model), "all": not any((t or "").strip() for t in pages.values())}
-    hint = reading_hint(getattr(pages, "metas", None) or [])
+        from app.core.config import settings
+        from app.services import picture_model
+        weak = picture_model.weak_here(settings.DEFAULT_VISION_MODEL)
+        if weak:
+            out["picture_model"] = weak
+    metas = getattr(pages, "metas", None) or []
+    hint = reading_hint(metas)
     if hint:
         out["reading_hint"] = hint
+    if hard_scan(metas):
+        out["hard_scan"] = True
     return out
 
 

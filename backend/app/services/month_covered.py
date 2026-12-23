@@ -22,11 +22,12 @@ from app.services.locale_rules import normalize_digits
 
 MIN_DAYS, MAX_DAYS = 5, 400  # a period of a statement: a week, a month, a quarter, a year
 
-# money paid, spent or received, in the ten languages
+# money paid, spent or received, in the eleven languages
 _MONEY = re.compile(
     r"\bpa(?:y|id)\w*|\bspen[dt]\w*|\bcost|\breceiv|\bearn|zahl|\u00fcberw[ie]|ausgegeben|ausgab|gekostet|verdien|bekomm|abgebucht|"
     r"\bpay\w*|\br[e\u00e9]gl\w*|d[e\u00e9]pens|vers[e\u00e9]|co[u\u00fb]t|touch[e\u00e9]|re[c\u00e7]u|d[e\u00e9]bit|"
     r"\bpag\w*|\bgast\w*|cobr|abon|ingres|\bspes\w*|\bspend\w*|\bvers\w*|costat|ricevut|addebit|"
+    r"\bpaguei|\bgastei|\brecebi|\bdebitad|\bdescontad|\bcust\w*|"
     r"\u00f6de|harca|yat[\u0131i]r|\u00e7ekil|kazan|"
     "\u062f\u0641\u0639|\u0633\u062f\u062f|\u0623\u0646\u0641\u0642|\u0635\u0631\u0641|\u0627\u0633\u062a\u0644\u0645|\u067e\u0631\u062f\u0627\u062e\u062a|\u062e\u0631\u062c|\u0647\u0632\u06cc\u0646\u0647|\u062f\u0631\u06cc\u0627\u0641\u062a|\u062f\u0627\u062f\u0645|"
     "\u4ea4\u4e86|\u4ed8|\u82b1\u4e86|\u652f|\u6536\u5230|\u7f34|\u6263|\u6255|\u4f7f\u3063|\u53d7\u3051\u53d6|\u5f15\u304d\u843d\u3068", re.IGNORECASE)
@@ -36,9 +37,10 @@ _YEAR = re.compile(r"(?<!\d)(1[34]\d\d|20\d\d)(?!\d)")
 
 def _names() -> List[Tuple[re.Pattern, int, str]]:
     """(pattern, month, calendar) of every month name; an ending may follow in Turkish ("Ekim'de", "ekimde")."""
-    from app.services import date_check, reply_letters
+    from app.services import date_check, locale_rules, reply_letters
     out = []
-    lists = [(reply_letters.MONTHS[c], "", "gregorian") for c in ("en", "fr", "es", "it")]
+    lists = [(reply_letters.MONTHS[c], "", "gregorian") for c in ("en", "fr", "es", "it", "pt")]
+    lists.append(([locale_rules.strip_accents(n) for n in reply_letters.MONTHS["pt"]], "", "gregorian"))  # "marco"
     lists += [(date_check._DE_MONTHS, "s?", "gregorian"), (date_check._TR_MONTHS, r"(?:['\u2019]?[dt][ea](?:n|ki)?)?", "gregorian")]
     lists += [(reply_letters.REPLY[c]["months"], "", "gregorian") for c in ("ar", "fa")]
     lists.append((date_facts.PERSIAN_MONTHS, "", "solar"))

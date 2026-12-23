@@ -204,6 +204,9 @@ def delete_document_for_good(db, ws, doc, user_id: int) -> None:
                 db.commit()
             raise TrashProblem({"code": "file_in_use", "message": "The file is open in another program, so it was not "
                                 "deleted. It is in the trash. Close the file there and try again."})
+        # the attachments of a saved mail stay as documents of their own (services/mail_files.py)
+        db.query(models.Document).filter(models.Document.parent_id == doc.id).update(
+            {models.Document.parent_id: None}, synchronize_session=False)
         db.delete(doc)
         db.commit()
     text_cache.forget_all()
@@ -258,6 +261,8 @@ def delete_chat_for_good(db, ws, chat, forget_memories: bool = False) -> None:
                 raise TrashProblem(answer(IndexBusy() if is_locked(e) else IndexDamaged()))
             # as before the trash: a chat can be deleted while the index cannot be changed
             logger.warning("The memory suggestions of a deleted chat could not be removed: %s", e)
+        from app.services import chat_recall
+        chat_recall.forget_chat(chat.id)            # "Look into earlier chats" never finds it again
         db.query(models.Message).filter(models.Message.chat_id == chat.id).delete()
         db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat.id).delete()
         db.delete(chat)

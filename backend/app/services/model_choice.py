@@ -15,8 +15,8 @@ import re
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from app.core import netguard
-from app.services import model_fit, model_languages
+from app.core import netguard, this_computer
+from app.services import model_fit, model_languages, model_list
 
 GIB = 1024 ** 3
 POOR_IN_LANGUAGE = 2000  # more than the graphics card counts (1000); the same number in desktop/models.js
@@ -25,7 +25,6 @@ _RULES = json.loads((Path(__file__).resolve().parent.parent / "core" / "model_ra
 _RANK = [(re.compile(pattern), score) for pattern, score in _RULES["text_rank"]]
 _VISION_ONLY = re.compile(_RULES["vision_only"], re.I)
 _EMBEDDING = re.compile(r"embed|bge-|bert", re.I)
-_MODIFIED = re.compile(r"abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned", re.I)
 _SEES = re.compile(r"vl\b|-vl", re.I)
 
 
@@ -40,22 +39,27 @@ def installed_name(wanted: str, names: List[str]) -> Optional[str]:
     return next((n for n in names if _norm(n) == _norm(wanted)), None)
 
 
-def _details(m: dict) -> dict:
+def details(m: dict) -> dict:
     d = m.get("details")
     return d if isinstance(d, dict) else {}
+
+
+def is_modified(name: str) -> bool:
+    """A community copy whose safety training was removed: never chosen by the app itself."""
+    return model_list.is_uncensored(name)
 
 
 def _can_chat(m: dict) -> bool:
     name = m["name"]
     capabilities = m.get("capabilities") or []
-    return not (netguard.is_cloud_model(name) or _MODIFIED.search(name) or _VISION_ONLY.search(name)
-                or _EMBEDDING.search(f"{name} {_details(m).get('family') or ''}")
+    return not (netguard.is_cloud_model(name) or is_modified(name) or _VISION_ONLY.search(name)
+                or _EMBEDDING.search(f"{name} {details(m).get('family') or ''}")
                 or (capabilities and ("completion" not in capabilities or "embedding" in capabilities)))
 
 
-def _params_b(m: dict) -> float:
+def params_b(m: dict) -> float:
     """Billions of parameters from Ollama's "14.8B" / "751.63M"; without it, estimated from the file size."""
-    found = re.match(r"([0-9.]+)\s*([KMBT])?", str(_details(m).get("parameter_size") or "").strip(), re.I)
+    found = re.match(r"([0-9.]+)\s*([KMBT])?", str(details(m).get("parameter_size") or "").strip(), re.I)
     try:
         return float(found.group(1)) * {"K": 1e-6, "M": 1e-3, "B": 1, "T": 1e3}[(found.group(2) or "B").upper()]
     except (AttributeError, ValueError):
@@ -72,21 +76,30 @@ def _memory(hw: dict) -> Tuple[int, int]:
     return ram, int(card["vram_total"]) if card else 0
 
 
+def on_card(size: int, hw: dict) -> bool:
+    """A model of this size fits the graphics card (or the part of the memory the graphics may use)."""
+    vram = _memory(hw)[1]
+    return vram >= 4 * GIB and size <= vram * 0.9
+
+
+def fits_memory(size: int, hw: dict) -> bool:
+    return size <= (_memory(hw)[0] or 8 * GIB) * 0.5
+
+
 def best_chat_model(installed: List[dict], hw: dict, language: Optional[str] = None) -> Optional[str]:
     """The best installed chat model for this computer (and the user's language), or None. installed: the models of
     Ollama's /api/tags."""
-    ram, vram = _memory(hw)
     ranked = []
     for m in installed or []:
         if not isinstance(m, dict) or not m.get("name") or not _can_chat(m):
             continue
         size = m.get("size") or 0
-        on_card = vram >= 4 * GIB and size <= vram * 0.9
-        fits = on_card or size <= (ram or 8 * GIB) * 0.5
-        key = f"{m['name']} {_details(m).get('family') or ''}".lower()
-        params = _params_b(m)
+        card = on_card(size, hw)
+        fits = card or fits_memory(size, hw)
+        key = f"{m['name']} {details(m).get('family') or ''}".lower()
+        params = params_b(m)
         score = (next((s for pattern, s in _RANK if pattern.search(key)), 10) * 10 + min(params, 40) * 3
-                 + (1000 if on_card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
+                 + (1000 if card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
                  - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0))
         # too large for this computer: after all others, the smallest of them first
         ranked.append(((1, score) if fits else (0, -size), m["name"]))
@@ -109,6 +122,7 @@ TEXTS = {
     "fr": "Le modèle d'IA {wanted} n'est pas installé. Cette réponse vient de {model}, le meilleur modèle installé pour ce PC.",
     "es": "El modelo de IA {wanted} no está instalado. Esta respuesta es de {model}, el mejor modelo instalado para este PC.",
     "it": "Il modello di IA {wanted} non è installato. Questa risposta è di {model}, il miglior modello installato per questo PC.",
+    "pt": "O modelo de IA {wanted} não está instalado. Esta resposta é do {model}, o melhor modelo instalado para este PC.",
     "tr": "{wanted} yapay zekâ modeli kurulu değil. Bu yanıtı, bu bilgisayar için kurulu en iyi model olan {model} verdi.",
     "ar": "\u0646\u0645\u0648\u0630\u062c \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a {wanted} \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a. \u0647\u0630\u0647 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u0646 {model}\u060c \u0648\u0647\u0648 \u0623\u0641\u0636\u0644 \u0646\u0645\u0648\u0630\u062c \u0645\u062b\u0628\u0651\u062a \u0644\u0647\u0630\u0627 \u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631.",
     "fa": "\u0645\u062f\u0644 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc {wanted} \u0646\u0635\u0628 \u0646\u06cc\u0633\u062a. \u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u0627\u0632 {model} \u0627\u0633\u062a \u06a9\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0645\u062f\u0644 \u0646\u0635\u0628\u200c\u0634\u062f\u0647 \u0628\u0631\u0627\u06cc \u0627\u06cc\u0646 \u0631\u0627\u06cc\u0627\u0646\u0647 \u0627\u0633\u062a.",
@@ -124,10 +138,10 @@ def notice(wanted: str, model: str, language: Optional[str]) -> str:
     code = code if code in TEXTS else "en"
     if code in ("ar", "fa"):  # a model name keeps its direction inside the sentence
         wanted, model = f"{_LRI}{wanted}{_PDI}", f"{_LRI}{model}{_PDI}"
-    return TEXTS[code].format(wanted=wanted, model=model) + "\n\n"
+    return this_computer.named(TEXTS[code]).format(wanted=wanted, model=model) + "\n\n"
 
 
-_NOTICE = re.compile(r"\A(?:" + "|".join(re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", re.escape(t)) for t in TEXTS.values())
+_NOTICE = re.compile(r"\A(?:" + "|".join(re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", this_computer.either(re.escape(t))) for t in TEXTS.values())
                      + r")\s*(?:\n+|\Z)")
 
 

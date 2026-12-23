@@ -3,7 +3,6 @@ const path = require('path');
 const { execFile } = require('child_process');
 const { onThisPc } = require('./local-address');
 const { findProgram } = require('./programs');
-const { featureOn } = require('./platform-features');
 
 const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false }) + '/api/tags';
 const HEALTH_URL = `http://127.0.0.1:${process.env.STARKLLM_API_PORT || 8000}/health`;
@@ -111,7 +110,9 @@ function buildRows(d) {
     rows.push({
       ok: false,
       title: t('Ollama is not installed'),
-      detail: t('StarkLLM runs its AI models with Ollama (free). It can download the official installer from ollama.com (about 2 GB), check its signature and install it for you; no administrator rights are needed.'),
+      detail: t('StarkLLM runs its AI models with Ollama (free). It can download the official installer from ollama.com (about 2 GB), check its signature and install it for you; no administrator rights are needed.')
+        // the one figure before anything is downloaded: Ollama and the models chosen for this PC (first-download.js)
+        + (d.engine && d.engine.firstDownload ? ' ' + t('With the AI models for this PC, the first start downloads about {size} in all.', { size: d.engine.firstDownload }) : ''),
       action: { href: 'starkllm-install-ollama:', label: t('Install Ollama for me') },
       link: { href: LINKS.ollama, label: t('or download it yourself') }
     });
@@ -167,8 +168,7 @@ function heading(d) {
   return t('StarkLLM is running, but an AI model is missing');
 }
 
-// platform: where updates are off (platform-features.js), the page has no "Check for updates"
-function buildErrorPage(d, { platform = process.platform } = {}) {
+function buildErrorPage(d) {
   const rows = buildRows(d)
     .map((r) => {
       const code = r.code ? '<pre>' + r.code.map(esc).join('\n') + '</pre>' : '';
@@ -218,7 +218,7 @@ function buildErrorPage(d, { platform = process.platform } = {}) {
   <div class="actions">
     <a class="btn" href="starkllm-retry:">${esc(t('Retry'))}</a>
     ${d.engine.ok ? '<a class="link" href="starkllm-continue:">' + esc(t('Open StarkLLM anyway')) + '</a>' : ''}
-    ${!featureOn('appUpdates', platform) ? '' : '<a class="link" href="starkllm-update:">' + esc(t('Check for updates')) + '</a>'}
+    <a class="link" href="starkllm-update:">${esc(t('Check for updates'))}</a>
     <a class="link" href="${LINKS.guide}" target="_blank">${esc(t('Setup guide'))}</a>
   </div>
 </div>

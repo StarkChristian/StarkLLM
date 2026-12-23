@@ -21,13 +21,17 @@ export default function VoiceOffer({ offer, token, onClose, onReady }) {
     if (percent != null) waiting.current = true;
     else if (waiting.current && pack?.installed) { waiting.current = false; onReady(''); }
   }, [percent, pack?.installed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // under a long answer the note would open below the edge of the window, and the button seems to do nothing
+  const box = useRef(null);
+  const known = Boolean(state);
+  useEffect(() => { box.current?.scrollIntoView({ block: 'nearest' }); }, [known]);
   if (!state) return null;
 
   const name = { language: isolate(languageName(offer.language, language())) };
   const size = pack && megabytes(pack.size, UI_LOCALE);
   const error = failure || (pack?.download.state === 'failed' && pack.download.error);
   return (
-    <div className={styles.box} role="status">
+    <div ref={box} className={styles.box} role="status">
       <div className={styles.text}>
         {offer.language === UNKNOWN && <p>{t('StarkLLM does not know the language of this text, so it does not read it aloud.')}</p>}
         {offer.language !== UNKNOWN && pack && <p>{t('There is no voice for {language} on this PC yet.', name)}</p>}

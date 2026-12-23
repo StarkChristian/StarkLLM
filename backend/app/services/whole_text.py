@@ -29,12 +29,14 @@ CJK = ("zh", "ja")
 _WORD = re.compile(r"[^\W\d_]+")
 _ASKS = re.compile(r"[?\uff1f\u061f]")
 _WIDE = re.compile("[\u3040-\u30ff\u4e00-\u9fff]")
+_MARKS = re.compile("[\u0640\u064b-\u0655\u0670]")      # the short vowel signs of Arabic and the stretched line: people write them or not
 _SHOW = {
     "en": ("show|give|send"),
     "de": ("zeig|zeige|zeigen|gib|geben|schick|schicke"),
     "fr": ("montre|montrez|montrer|donne|donnez|affiche|affichez|envoie"),
     "es": ("muéstrame|muestra|enséñame|dame|envíame|mándame"),
     "it": ("mostrami|mostra|dammi|fammi|vedere|mandami"),
+    "pt": ("mostre|mostra|mostrar|dê|mande|manda|envie|passe|passa|ver"),
     "tr": ("göster|gösterir|ver|verir|gönder"),
     "zh": ("给我看看|给我看一下|给我看|发给我|给我|显示|看看"),
     "ja": ("見せてください|見せて|表示してください|表示して|出してください|ください"),
@@ -51,6 +53,7 @@ _WHOLE = {
            "telle qu'elle est"),
     "es": ("completo|completa|entero|entera|todo|toda|actual|tal como está|tal y como está"),
     "it": ("intero|intera|completo|completa|tutto|tutta|attuale|com'è|così com'è"),
+    "pt": ("inteiro|inteira|completo|completa|todo|toda|atual|como está|do jeito que está"),
     "tr": ("tamamını|tamamı|bütün|bütününü|tüm|tümünü|şu anki|son hali|son halini"),
     "zh": ("整篇|整个|全文|完整|全部"),
     "ja": ("全文|全体|全部|完成した"),
@@ -73,6 +76,8 @@ _TEXT = {
     "es": ("discurso|carta|texto|correo|historia|artículo|poema|solicitud|informe|oferta|contrato|recurso"),
     "it": ("discorso|lettera|testo|e-mail|email|mail|storia|articolo|poesia|candidatura|relazione|offerta|"
            "contratto|ricorso"),
+    "pt": ("discurso|carta|texto|e-mail|email|mensagem|história|artigo|poema|poesia|candidatura|relatório|"
+           "proposta|contrato|recurso|redação"),
     "tr": ("konuşma|konuşmayı|konuşmanın|konuşmamı|mektup|mektubu|mektubun|metin|metni|metnin|hikaye|"
            "hikayeyi|hikayenin|yazı|yazıyı|yazının|şiir|şiiri|şiirin|başvuru|başvuruyu|başvurunun|rapor|"
            "raporu|raporun|teklif|teklifi|teklifin"),
@@ -104,6 +109,8 @@ _FILL = {
            "gracias|ok"),
     "it": ("per favore|mi|ci|il|lo|la|l'|mio|mia|nostro|nostra|adesso|ora|ancora|una|volta|puoi|"
            "parola per parola|grazie|ok"),
+    "pt": ("por favor|me|nos|o|a|meu|minha|nosso|nossa|agora|de novo|novamente|mais|uma|vez|pode|você|"
+           "palavra por palavra|obrigado|obrigada|ok"),
     "tr": ("lütfen|bana|bize|şimdi|bir|daha|haliyle|olduğu gibi|misin|kelimesi kelimesine|teşekkürler|tamam"),
     "zh": ("请|把|现在的样子|现在|我的|我们的|一下|再|一次|的|吧|原样|逐字"),
     "ja": ("今の|今|私の|もう一度|のまま|そのまま|を|の|は|で"),
@@ -125,11 +132,13 @@ _CHANGE = {
     "es": (r"añad\w*|agreg\w*|pon\w*|quit\w*|elimin\w*|cambi\w*|reemplaz\w*|sustitu\w*|acort\w*|haz\w*"),
     "it": (r"aggiung\w*|inseri\w*|metti\w*|togli\w*|elimin\w*|cambi\w*|sostitu\w*|accorci\w*|rendi\w*|"
            r"modific\w*"),
+    "pt": (r"adicion\w*|acrescent\w*|coloqu\w*|coloca\w*|insir\w*|tire|tira|tirar|remov\w*|exclu\w*|apag\w*|"
+           r"mud\w*|troqu\w*|troca\w*|substitu\w*|encurt\w*|reescrev\w*|faça|faz|em vez"),
     "tr": (r"ekle\w*|koy\w*|çıkar\w*|sil|değiştir\w*|kısalt\w*|yap"),
     "zh": (r"加上|加入|添加|加一|去掉|删|改|换成|缩短"),
     "ja": (r"追加|入れて|加えて|削除|消して|変えて|直して|短くして"),
     "ar": ("\u0623\u0636\u0641|\u0623\u0636\u064a\u0641\\w*|\u0636\u0639|\u0627\u062d\u0630\u0641|"
-           "\u0623\u0632\u0644|\u063a\u064a[\u0651]?\u0631\\w*|\u0627\u0633\u062a\u0628\u062f\u0644|"
+           "\u0623\u0632\u0644|\u063a\u064a\u0631\\w*|\u0627\u0633\u062a\u0628\u062f\u0644|"
            "\u0627\u062e\u062a\u0635\u0631|\u0627\u062c\u0639\u0644\\w*"),
     "fa": ("\u0627\u0636\u0627\u0641\u0647|\u0628\u06af\u0630\u0627\u0631|\u0628\u0630\u0627\u0631|"
            "\u062d\u0630\u0641|\u0628\u0631\u062f\u0627\u0631|\u0639\u0648\u0636\\w*|"
@@ -143,6 +152,7 @@ _WISH = {
     "fr": ("je veux|je voudrais|j'aimerais|doit|devrait"),
     "es": ("quiero|quisiera|me gustaría|debe|debería"),
     "it": ("voglio|vorrei|mi piacerebbe|deve|dovrebbe"),
+    "pt": ("quero|queria|gostaria|deve|deveria|tem que|precisa"),
     "tr": ("istiyorum|isterim|olsun|olmalı"),
     "zh": ("想要|希望|应该|要"),
     "ja": ("したい|ほしい|欲しい|してください|にして"),
@@ -157,7 +167,8 @@ NOTE = {
     "de": ("Noch nicht in diesem Text: {}. Soll ich es einarbeiten?", "„“"),
     "fr": ("Pas encore dans ce texte : {}. Voulez-vous que je l'intègre ?", "«»"),
     "es": ("Todavía no está en este texto: {}. ¿Lo incluyo?", "«»"),
-    "it": ("Non ancora in questo testo: {}. Vuoi che lo inserisca?", "«»"),
+    "it": ("Non ancora in questo testo: {}. Vuole che lo inserisca?", "«»"),
+    "pt": ("Ainda não está neste texto: {}. Quer que eu inclua?", "“”"),
     "tr": ("Henüz bu metinde yok: {}. Ekleyeyim mi?", "“”"),
     "zh": ("还没有写进这篇文字：{}。要我加进去吗？", "“”"),
     "ja": ("この文章にはまだ入っていません：{}。反映しましょうか？", "「」"),
@@ -166,8 +177,13 @@ NOTE = {
 }
 
 
+def _bare(text) -> str:
+    """For comparing only: without the short vowel signs, which stand before or after the alif, or not at all."""
+    return _MARKS.sub("", str(text or ""))
+
+
 def _any(code: str, words: str):
-    words = "|".join(sorted(words.split("|"), key=len, reverse=True))
+    words = "|".join(sorted(_bare(words).split("|"), key=len, reverse=True))
     return re.compile(words if code in CJK else rf"(?<!\w)(?:{words})(?!\w)", re.IGNORECASE)
 
 
@@ -179,7 +195,7 @@ _WISHES = [_any(code, words) for code, words in _WISH.items()]
 
 def asked(question: str) -> tuple:
     """(language, kind of text) when the question is only the request to see the whole text as it is, else ()."""
-    q = " ".join(str(question or "").replace("\u2019", "'").split())
+    q = " ".join(_bare(question).replace("\u2019", "'").split())
     if not q or len(q) > MAX_ASKED:
         return ()
     for code, (show, whole, text, known) in _ASKED.items():
@@ -229,7 +245,7 @@ def _stem(kind: str) -> str:
 def newest(rows: list, kind: str):
     """(index of the newest full version, the indexes of all versions) of the one text of this kind, or None."""
     stem = _stem(kind)
-    chains = [c for c in _chains(rows) if any(stem in str(r.content or "").lower() for i, _, _ in c for r in rows[max(0, i - 1):i + 1])]
+    chains = [c for c in _chains(rows) if any(stem in _bare(r.content).lower() for i, _, _ in c for r in rows[max(0, i - 1):i + 1])]
     if len(chains) != 1:
         return None
     best = chains[0]
@@ -261,12 +277,13 @@ def _open_request(rows: list, i: int, stem: str) -> str:
     """The message of the user when it asks to change the text ("add a sentence about her dog"), None when it may be about
     something else, "" when it asks for no change."""
     said = " ".join(str(rows[i].content or "").split())
-    change = any(rx.search(said) for rx in _CHANGES)
-    names = stem in said.lower()
-    if not change and not (names and any(rx.search(said) for rx in _WISHES) and not _ASKS.search(said)):
+    bare = _bare(said)
+    change = any(rx.search(bare) for rx in _CHANGES)
+    names = stem in bare.lower()
+    if not change and not (names and any(rx.search(bare) for rx in _WISHES) and not _ASKS.search(said)):
         return ""
     reply = str(rows[i + 1].content or "") if i + 1 < len(rows) and rows[i + 1].role == "assistant" else ""
-    if len(said) > MAX_ASKED or _ASKS.search(said) or not (names or stem in reply.lower()):
+    if len(said) > MAX_ASKED or _ASKS.search(said) or not (names or stem in _bare(reply).lower()):
         return None
     return said.rstrip(".!\u3002\u06d4\uff01")
 

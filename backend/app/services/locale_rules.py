@@ -281,13 +281,13 @@ SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
            "oct": 10, "nov": 11, "dic": 12},
     "it": {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "sett": 9, "ott": 10,
            "nov": 11, "dic": 12},
-    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
-           "ara": 12},
+    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11, "ara": 12},
+    "pt": {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12},
 }
 SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
                 for spelling in (name, strip_accents(name))}
 # short names that are words of their own: never read in a date without a year
-_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett"}
+_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett", "out", "mai"}
 
 
 def _longest_first(names) -> str:
@@ -493,7 +493,7 @@ RULES: Dict[str, Dict[str, str]] = {
     "appointment": {
         "de": r"termin\w*|einladung|eingeladen|kommen sie|erscheinen|vorsprache|vorstellungsgespräch|sprechstunde",
         "en": r"appointment|interview|meeting|please come|attend|(?:is|are) booked|booked (?:in )?for|scheduled for",
-        "fr": rf"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
+        "fr": r"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
         "es": r"cita|citación|entrevista|reunión|comparecer|presentarse|consulta",
         "it": r"appuntamento|convocazione|colloquio|visita|presentarsi|udienza",
         "tr": r"randevu\w*|görüşme\w*|davet\w*|mülakat|duruşma\w*|muayene",
@@ -876,7 +876,7 @@ NOTICE_WORDS = {
     "fr": r"pr[ée]avis|r[ée]sili\w*",
     "es": r"preaviso|rescind\w*|rescis\w*|cancelar|cancelaci[oó]n|dar de baja|baja del",
     "it": r"disdett\w*|recesso|preavviso|recedere",
-    "tr": r"fesih\w*|ihbar\w*|iptal\w*|bildirim\w*",
+    "tr": r"fesih\w*|fesh(?:ed|et|in|i\b)\w*|ihbar\w*|iptal\w*|bildirim\w*",
 }
 # between the period and the date: "30 days BEFORE 31 March", "3 Monate VOR dem Vertragsende am 31.03.", "antes del"
 PERIOD_BEFORE = {

@@ -19,7 +19,13 @@ Sous une réponse, **Documents** ou **Base de connaissances** indique les fichie
 
 Les dates et les jours de la semaine d'une réponse sont vérifiés : si le modèle d'IA indique une date limite ou un jour de la semaine erroné, StarkLLM ajoute une ligne avec la bonne valeur. Lorsque vous demandez si vous devez payer un courrier ou un SMS collé qui présente des signes d'arnaque, la réponse commence par l'avertissement et ne reprend pas le numéro de compte ni le bénéficiaire qui y figurent.
 
+Un contrat se trouve parmi vos documents ? Vous pouvez alors demander : « Jusqu'à quand puis-je résilier ? » Si le contrat exige un préavis avant sa fin, StarkLLM compte à rebours à partir de la date de fin écrite dans le contrat, et non à partir d'aujourd'hui. Si le contrat n'indique pas de date de fin claire, StarkLLM ne calcule aucun jour : veuillez alors consulter vous-même le contrat.
+
+Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien et que les deux ne correspondent pas, StarkLLM omet la date grégorienne lorsque la date persane figure dans vos messages ou vos documents. Il ne modifie jamais la date persane.
+
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+
+Sous la zone de message, une ligne rappelle toujours que les réponses viennent d'une IA et peuvent contenir des erreurs.
 
 À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
 
@@ -27,10 +33,18 @@ Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cett
 
 La première fois, StarkLLM télécharge un modèle vocal, une seule fois (environ 150 Mo), et affiche la progression. Ensuite, vos paroles restent sur ce PC et Internet n'est plus nécessaire. Le modèle démarre pendant que vous parlez encore.
 
-- Avant la première dictée, StarkLLM vous demande une seule fois quelles langues vous parlez. Les langues de l'application, de cet ordinateur avec ses claviers et de vos derniers chats sont déjà cochées ; un clic suffit. Vous pouvez modifier ce choix dans **Paramètres** > **Apparence et langue** > **Langues**, sous **Langues que je parle**. S'il y en a plusieurs, des boutons proposent après chaque dictée le même enregistrement dans les autres.
+- Avant la première dictée, StarkLLM vous demande une seule fois quelles langues vous parlez. Les langues de l'application, de cet ordinateur avec ses claviers et de vos dernières conversations sont déjà cochées ; un clic suffit. Vous pouvez modifier ce choix dans **Paramètres** > **Apparence et langue** > **Langues**, sous **Langues que je parle**. S'il y en a plusieurs, des boutons proposent après chaque dictée le même enregistrement dans les autres.
 - Les noms de l'espace de travail ouvert et de ses documents aident à bien écrire les noms. Ils restent sur ce PC.
 - Sur un PC assez rapide, StarkLLM peut proposer un modèle vocal plus grand qui fait moins d'erreurs. Il n'est téléchargé que si vous acceptez ; sa taille est indiquée. Vous pouvez aussi choisir le modèle dans ces mêmes paramètres.
 - Persan et arabe : le modèle vocal standard fait beaucoup d'erreurs dans ces langues. StarkLLM le dit avant la première dictée et en propose un meilleur. Sur un PC puissant, c'est le grand modèle : il fait le moins d'erreurs, mais la transcription prend plus de temps. Avec le modèle moyen, il reste beaucoup d'erreurs en persan.
+
+## Retrouver quelque chose dans une conversation {#find}
+
+Appuyez sur `Ctrl+F` et écrivez un mot dans **Rechercher dans cette conversation**. La recherche porte sur vos questions et sur les réponses ; les flèches mènent au **Résultat suivant** et au **Résultat précédent**, et `Esc` ferme la recherche.
+
+Si vous êtes remonté dans la conversation, **Aller au plus récent** vous ramène à la fin.
+
+Inutile d'attendre une longue réponse : dans l'application de bureau, une courte notification de votre ordinateur vous prévient quand une réponse qui a pris plus de 10 secondes est prête et que StarkLLM n'est pas au premier plan. Elle ne montre ni votre question ni la réponse. Vous pouvez la désactiver avec **Me prévenir quand une réponse est prête** dans **Paramètres** > **Réponses et modèle d'IA**.
 
 ## Options pour votre question {#options}
 
@@ -52,7 +66,7 @@ Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel se
 
 Écrivez par exemple « Ouvre starkllm.com » ou « Que dit starkllm.com ? », aussi à la voix (« stark l l m point com »).
 
-1. Le chat affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
+1. La conversation affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
 2. Rien n'est ouvert, lu ou envoyé avant votre clic. Sous Windows, la page s'ouvre dans la fenêtre de navigateur de StarkLLM ; sur un Mac, dans votre navigateur habituel.
 3. Quand la page est ouverte dans la fenêtre de StarkLLM, **Utiliser cette page pour la réponse** répond à votre question à partir de ce que montre la fenêtre.
 

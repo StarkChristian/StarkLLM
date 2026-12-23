@@ -61,6 +61,7 @@ LOCAL_WEEKDAYS = {
     "French": "lundi mardi mercredi jeudi vendredi samedi dimanche",
     "Spanish": "lunes martes mi\u00e9rcoles jueves viernes s\u00e1bado domingo",
     "Italian": "luned\u00ec marted\u00ec mercoled\u00ec gioved\u00ec venerd\u00ec sabato domenica",
+    "Portuguese": "segunda-feira ter\u00e7a-feira quarta-feira quinta-feira sexta-feira s\u00e1bado domingo",
     "Turkish": "Pazartesi Sal\u0131 \u00c7ar\u015famba Per\u015fembe Cuma Cumartesi Pazar",
     "Chinese": "\u661f\u671f\u4e00 \u661f\u671f\u4e8c \u661f\u671f\u4e09 \u661f\u671f\u56db \u661f\u671f\u4e94 "
                "\u661f\u671f\u516d \u661f\u671f\u65e5",
@@ -172,9 +173,14 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
     question (texts[0]). For a Persian question SOLAR_RULE and one line per day (_solar_line); for German,
     French, Spanish, Italian, Turkish, Chinese, Japanese and Arabic LOCAL_RULE and "Gregorian = weekday"; "" for English
-    and a question whose language is unclear."""
+    and a question whose language is unclear, and when a text in another language alone is asked for ("write a letter in
+    German")."""
     from app.services.language_detect import language_of
+    from app.services.language_wish import asked_languages
     question = texts[0] if texts else ""
+    wished = asked_languages(question or "")
+    if wished and language_of(question or "") not in wished:
+        return ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
     names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
     if not names and language_of(question or "") == "English" and _asks_weekday(question):

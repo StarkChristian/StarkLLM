@@ -15,10 +15,9 @@ export default function LanguageQuestion({ question, onAnswer }) {
     .map((c) => [c, languageLabel(c, ui)]).sort((a, b) => a[1].localeCompare(b[1], ui));
   const toggle = (code) => setTicked((now) => (now.includes(code) ? now.filter((c) => c !== code) : [...now, code]));
   return (
-    <div className={styles.imageChip} role="group" aria-labelledby="dictation-question">
-      <Languages size={14} aria-hidden="true" />
-      <span><strong id="dictation-question">{t('Which languages do you speak?')}</strong>{' '}
-        {t('Dictation then recognises which one it is. You can change this later in the settings, under "Languages I speak".')}</span>
+    <div className={styles.languageQuestion} role="group" aria-labelledby="dictation-question">
+      <strong id="dictation-question" className={styles.languageTitle}><Languages size={18} aria-hidden="true" /> {t('Which languages do you speak?')}</strong>
+      <p>{t('Dictation then recognises which one it is. You can change this later in the settings, under "Languages I speak".')}</p>
       <div className={styles.languageChoices}>
         {shown.map((code) => (
           <label key={code}>
@@ -33,8 +32,10 @@ export default function LanguageQuestion({ question, onAnswer }) {
           </select>
         )}
       </div>
-      <button type="button" className={styles.dictationChoice} disabled={!ticked.length} onClick={() => onAnswer(ticked)}>{t('Save and dictate')}</button>
-      <button type="button" className={styles.dictationChoice} onClick={() => onAnswer(null)}>{t('Skip')}</button>
+      <div className={styles.languageAnswers}>
+        <button type="button" className={styles.languageSave} disabled={!ticked.length} onClick={() => onAnswer(ticked)}>{t('Save and dictate')}</button>
+        <button type="button" onClick={() => onAnswer(null)}>{t('Skip')}</button>
+      </div>
     </div>
   );
 }

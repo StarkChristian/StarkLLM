@@ -25,6 +25,16 @@ Chaque téléphone associé figure sous **Téléphones associés**. Sous **Ce t�
 
 **Retirer** déconnecte immédiatement un téléphone. Il ne peut plus joindre StarkLLM tant que vous ne l'avez pas associé à nouveau.
 
+### Envoyer une photo ou un document
+
+Le téléphone envoie un document ou une photo à ce PC, et le PC le lit. L'application vous dit comment cela s'est passé :
+
+- Quand le PC l'a lu : « Le PC l'a lu. Vous pouvez maintenant poser des questions à ce sujet. »
+- Quand le PC ne peut pas le lire : « Le PC ne peut pas lire ce fichier. » Ce message reste affiché jusqu'à ce que vous le fermiez, car aucune question ne trouvera ce document.
+- Un fichier de plus de 100 Mo n'est pas envoyé. L'application le dit tout de suite : « Ce fichier dépasse 100 Mo ; le PC ne l'accepte pas. »
+
+Les photos sont lues sur le PC, dans les langues réglées sous [Lecture des photos et des scans](help:letters-in#ocr). Quand les chiffres d'une réponse peuvent venir d'une photo ou d'un scan, l'application affiche une ligne sous la première réponse à ce sujet et sur la page de ses sources : « Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original. »
+
 ### Hors de chez vous
 
 Lorsque la liaison avec le téléphone est activée, vous pouvez aussi activer **Téléphones hors de chez vous**. Cochez ensuite **Aussi hors de chez vous (directement ou via le relais)** pour chaque téléphone autorisé à l'utiliser. Le téléphone joint alors ce PC depuis d'autres réseaux : directement lorsque les réseaux le permettent, sinon via le relais StarkLLM. La connexion reste chiffrée du téléphone jusqu'à ce PC ; le relais ne transmet que des données chiffrées et ne voit jamais ni question, ni réponse, ni document.

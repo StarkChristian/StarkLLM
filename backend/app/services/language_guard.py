@@ -28,7 +28,7 @@ from app.services.refused_calls import TOOL_CALL
 
 logger = logging.getLogger(__name__)
 
-LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish")
+LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish", "Portuguese")
 LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong
@@ -299,6 +299,7 @@ def for_turn(ct) -> Check:
     earlier: List[str] = [m["content"] for m in ct.messages[:-1] if m.get("role") == "user" and isinstance(m.get("content"), str)]
     question = ct._tool_question or ct.req.message
     earlier = [t for t in earlier if not t.startswith(question)]  # the question itself, with the reminders behind it
-    language = expected(ct._lang, question, ct._wished,
-                        (ct.ws.system_prompt, ct.custom_instructions_section, ct.memory_context), earlier)
+    # a fixed answer language (answer_persona.py) is the user's own choice: their texts naming others do not stop the check
+    own = () if getattr(ct, "_fixed_lang", None) else (ct.ws.system_prompt, ct.custom_instructions_section, ct.memory_context)
+    language = expected(ct._lang, question, ct._wished, own, earlier)
     return Check(language, question, ct._passages, bool(ct.active_tools), answers_before(ct.messages[:-1]) if language else ())

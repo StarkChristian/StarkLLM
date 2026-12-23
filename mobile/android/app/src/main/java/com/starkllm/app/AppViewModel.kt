@@ -3,8 +3,6 @@ package com.starkllm.app
 import android.app.Application
 import android.net.ConnectivityManager
 import android.net.Network
-import android.os.Build
-import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,7 +28,7 @@ import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.newRequestId
-import com.starkllm.app.data.onDay
+import com.starkllm.app.data.phoneToday
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
@@ -70,6 +68,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var api: StarkApi? = null
     private var answer: Job? = null
     private var asked: Asked? = null
+    private val restore = ScreenRestore()
     /** what runs for the PC in use; ended when another PC is used or it is unpaired, so that nothing late of it arrives */
     private var ofThisPc: Job = SupervisorJob(viewModelScope.coroutineContext[Job])
     private fun launchForPc(block: suspend CoroutineScope.() -> Unit): Job = viewModelScope.launch(ofThisPc, block = block)
@@ -125,10 +124,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }, calendar = { _state.value.calendar })
     }
 
-    private fun deviceName(): String =
-        Settings.Global.getString(getApplication<Application>().contentResolver, "device_name")?.takeIf { it.isNotBlank() }
-            ?: listOf(Build.MANUFACTURER.replaceFirstChar { it.uppercase() }, Build.MODEL).joinToString(" ")
-
     /** again: what "Try again" does, for a read the PC was too busy for */
     private fun failed(e: Exception, again: (() -> Unit)? = null) {
         android.util.Log.w("StarkLLM", "request failed", e)   // only the phone's own log (logcat); no network
@@ -149,8 +144,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
         if ((e as? ApiException)?.problem == Problem.NO_ANSWER) throw e
+        if (keepsForLater(e)) noHello(e)      // the PC cannot be reached: not "Connected" any more
         null
     }
+    fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
     private fun noHello(e: Exception) {
@@ -242,7 +239,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(busy = true, notice = null) }
             try {
                 val earlier = store.all().firstOrNull { it.fingerprint == info.fingerprint }
-                val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(), earlier)
+                val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(getApplication()), earlier)
                 val link = Link(r.pcName.ifBlank { info.pcName }, info.addresses, info.port, info.fingerprint, r.deviceId, r.token, info.relayUrl, info.relayId)
                 store.save(link)
                 switchTo(link)
@@ -273,8 +270,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun addPc() = _state.update { it.copy(screen = Screen.Pair, scanned = null, notice = null) }
 
-    fun switchPc(id: String) {
-        val link = store.all().firstOrNull { it.id == id } ?: return
+    fun switchPc(id: String) {   // the PC in use already: only Today (a switch to itself forgot its chosen workspace and its kept deadlines)
+        val link = store.all().firstOrNull { it.id == id }?.takeIf { id != _state.value.link?.id } ?: return go(Screen.Home)
         store.select(id)
         switchTo(link)
     }
@@ -326,8 +323,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val count = optional { a.inboxCount() }
         val deadlines = optional { a.deadlines() }
         // counted for today on this phone, as the Today header (#668)
-        _state.update { it.copy(home = home ?: it.home, inboxCount = count ?: it.inboxCount, deadlines = deadlines?.deadlines?.let { d -> onDay(d) } ?: it.deadlines,
-            deadlinesKept = it.deadlinesKept && deadlines == null) }
+        _state.update { it.withDashboard(home, count, deadlines?.deadlines) }
         if (deadlines != null) {
             prefs.cachedDeadlines = openDeadlines(deadlines.deadlines)
             DeadlinesWidget.update(getApplication())
@@ -733,8 +729,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(info = Info(R.string.share_not_paired)) }
             return
         }
-        go(Screen.Home)
-        _state.update { it.copy(draft = text.take(SharedFiles.MAX_TEXT), draftFor = null) }
+        if ((_state.value.screen as? Screen.Chat)?.chatId != null || _state.value.screen !is Screen.Chat) go(Screen.Home)   // an open new chat takes it itself
+        _state.update { it.copy(draft = text.take(SharedFiles.MAX_TEXT), draftFor = null, info = if (it.newChatPlace == null && it.screen !is Screen.Chat) Info(R.string.share_waits) else it.info) }
     }
 
     fun draftTaken() = _state.update { it.copy(draft = null, draftFor = null) }
@@ -832,6 +828,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (on) Reminders.schedule(getApplication()) else Reminders.cancel(getApplication())
     }
 
+    /** After the end of the process the screen that was open is open again (ScreenRestore.kt); a new model takes it once */
+    fun restoreScreen(saved: String?) = restore.take(saved, _state.value.link?.id)?.let { s ->
+        if (s is Screen.Chat) { _state.update { it.copy(screen = s, lines = emptyList()) }; s.chatId?.let(::readChat) } else if (s is Screen.Chats) openWorkspace(s.workspace) else go(s)
+    }
+
     // ---- back
 
     /** false: nothing to go back to (the system closes the app) */
@@ -850,10 +851,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             is Screen.Chats -> _state.update { it.copy(screen = Screen.Workspaces) }
             Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide, Screen.Documents, Screen.Privacy ->
-                _state.update { it.copy(screen = Screen.Home) }
+                _state.update { it.copy(screen = if (it.link == null) Screen.Pair else Screen.Home) }   // Settings before pairing
             Screen.Pair -> when {
                 s.scanned != null -> cancelPairing()
-                s.link != null -> _state.update { it.copy(screen = Screen.Home) }
+                s.link != null -> _state.update { it.copy(screen = Screen.Home, notice = null) }   // "not a pairing code" stays on the pairing page
                 else -> return false
             }
             Screen.Home -> return false

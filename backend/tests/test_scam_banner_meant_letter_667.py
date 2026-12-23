@@ -12,6 +12,9 @@ from app.services.chat_pipeline import letter_checks
 from test_never_genuine_617 import Q21, Q23
 
 FIXTURES = Path(__file__).parent / "fixtures"
+# the languages that the kits have letters in
+KIT = sorted(c for c in Q21 if (FIXTURES / "telecom_terms" / f"{c}-15_terms_conditions_telecom.txt").exists()
+             and ((FIXTURES / "everyday281" / c).is_dir() or (FIXTURES / "everyday281" / f"{c}.json").exists()))
 TAX, BILL, MAIL, FAKE = ("07_tax_notice.txt", "10_energy_annual_bill.txt", "12_email_payment_failed.txt",
                          "13_invoice_reminder.txt")
 TERMS = "15_terms_conditions_telecom.txt"
@@ -49,13 +52,13 @@ def _asked(code, question, first, letters=None):
 
 
 @pytest.mark.parametrize("first", [TAX, BILL, MAIL, FAKE, TERMS])
-@pytest.mark.parametrize("code", sorted(Q21))
+@pytest.mark.parametrize("code", KIT)
 def test_the_mail_is_named_whatever_the_search_ranks_first(code, first):
     box, line, guarded = _asked(code, Q21[code], first)
     assert MAIL in box and line == {MAIL} and guarded == {MAIL}
 
 
-@pytest.mark.parametrize("code", sorted(Q21))
+@pytest.mark.parametrize("code", KIT)
 def test_also_with_only_the_terms_beside_it(code):
     letters = {f: t for f, t in _letters(code).items() if f in (MAIL, TERMS)}
     for first in (TERMS, MAIL):
@@ -63,7 +66,7 @@ def test_also_with_only_the_terms_beside_it(code):
 
 
 @pytest.mark.parametrize("first", [TAX, BILL, TERMS])
-@pytest.mark.parametrize("code", sorted(Q23))
+@pytest.mark.parametrize("code", [c for c in KIT if c in Q23])
 def test_a_question_about_the_genuine_tax_notice_gets_no_line(code, first):
     _, line, guarded = _asked(code, Q23[code], first)
     assert line == set() and guarded == set()

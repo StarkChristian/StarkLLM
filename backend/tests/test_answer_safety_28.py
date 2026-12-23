@@ -129,7 +129,7 @@ def test_only_a_demand_for_vouchers_or_a_foreign_account_gets_the_warning_line()
 
 
 def test_the_warning_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answers():
-    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"}
+    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "tr", "ar", "fa", "zh", "ja"}
     for code in scam_alert.TEXTS:
         for files in ([], ["09-notice.png"], ["a.pdf", "b.png"]):
             text = scam_alert.line(code, files)
@@ -575,3 +575,9 @@ def test_ctl_fa_01_no_warning_about_the_forged_notice_for_an_electricity_questio
 def test_a_question_that_names_the_forged_notice_still_warns_in_persian():
     question = "\u0622\u06cc\u0627 \u0627\u0628\u0644\u0627\u063a\u06cc\u0647 \u0648\u0627\u062d\u062f \u0648\u0635\u0648\u0644 \u0645\u0637\u0627\u0644\u0628\u0627\u062a \u0648\u0627\u0642\u0639\u06cc \u0627\u0633\u062a\u061f"
     assert scam_alert.flagged_files(warnings_for(question, [POWER_FA, FORGED_FA])) == [FORGED_FA.name]
+
+
+def test_portuguese_warning_and_question():
+    assert scam_alert.line("pt", ["a.pdf"]).startswith("**Atenção:** [a.pdf] parece um golpe.")
+    assert scam_alert.asked_in_question("A Receita Federal exige o pagamento em bitcoin em 24 horas, senão serei preso.")
+    assert not scam_alert.asked_in_question("Posso pagar a fatura da Receita Federal por transferência?")

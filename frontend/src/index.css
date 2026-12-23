@@ -85,7 +85,7 @@
   --transition-slow:   all 0.4s ease;
 
   /* --- Sidebar --- */
-  --sidebar-width: 290px;
+  --sidebar-width: clamp(290px, 18.125rem, 32vw);   /* grows with big text, never past a third of the window */
 
   /* --- Compat alias (used in ChatArea) --- */
   --accent-color: var(--accent);
@@ -1055,8 +1055,8 @@ table tr:hover td {
 /* runs of the other direction inside a block: Latin terms, file names, addresses, quotations, links */
 .bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 .bidi-text :is(a, bdi)[dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
-/* a short file name, term or address is not broken at its hyphens */
-.bidi-text .keep-together { white-space: nowrap; }
+.bidi-text .keep-together { white-space: nowrap; } /* a short file name, term or address is not broken at its hyphens */
+.bidi-text .keep-whole { display: inline-block; max-width: 100%; overflow-wrap: anywhere; text-align: start; vertical-align: bottom; } /* a long file name: whole on the next line, broken only when wider than the answer */
 /* code is left to right in every answer, whatever the direction of the answer or of the page; Arabic or Persian
    text inside it is isolated (bdi dir="rtl", above), so the code keeps the order it was written in */
 .bidi-text :is(pre, code, kbd, samp, .code-block-wrapper) { direction: ltr; unicode-bidi: isolate; }

@@ -21,65 +21,19 @@ Then a line is written after the answer by rule, in the language of the answer: 
 documents the notice period ends on Saturday, 13 February 2027." The model's text is never changed; today, the date of
 the document, the start date and the dates of other letters are never looked at. Like payment_check.py the line is
 plain text of the answer (shown, saved and exported) and taken out of the earlier answers a model reads again (strip,
-through replaced_notice.strip). The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes
+through replaced_notice.strip). The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic script in escapes
 (docs/RULES.md, R2).
 """
 import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import date_facts
+from app.services import date_facts, holiday_dates
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
+from app.services.date_check_texts import LETTER_TEXTS, TEXTS  # the correction lines, per language
 from app.services.locale_rules import normalize_digits
 
 NEAR = 92  # days: a wrong count of a period of months lands within this of the right day
-
-# (the notice period of the documents, a period of the question)
-TEXTS = {
-    "en": ("**Correction:** by the dates in your documents, the notice period ends on {date}.",
-           "**Correction:** counted on the calendar, this period ends on {date}."),
-    "de": ("**Korrektur:** Nach den Daten in Ihren Dokumenten endet die Kündigungsfrist am {date}.",
-           "**Korrektur:** Nach dem Kalender gezählt endet diese Frist am {date}."),
-    "fr": ("**Correction :** d'après les dates de vos documents, le préavis prend fin le {date}.",
-           "**Correction :** compté sur le calendrier, ce délai prend fin le {date}."),
-    "es": ("**Corrección:** según las fechas de sus documentos, el plazo de preaviso termina el {date}.",
-           "**Corrección:** contado en el calendario, este plazo termina el {date}."),
-    "it": ("**Correzione:** in base alle date dei suoi documenti, il periodo di preavviso termina {date}.",
-           "**Correzione:** contato sul calendario, questo periodo termina {date}."),
-    "tr": ("**Düzeltme:** Belgelerinizdeki tarihlere göre bildirim süresi {date} tarihinde sona erer.",
-           "**Düzeltme:** Takvime göre sayıldığında bu süre {date} tarihinde sona erer."),
-    "ar": ("**\u062a\u0635\u062d\u064a\u062d:** \u0648\u0641\u0642\u064b\u0627 \u0644\u0644\u062a\u0648\u0627\u0631\u064a\u062e "
-           "\u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0641\u064a \u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643\u060c "
-           "\u062a\u0646\u062a\u0647\u064a \u0645\u062f\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0641\u064a {date}.",
-           "**\u062a\u0635\u062d\u064a\u062d:** \u0628\u0627\u0644\u0639\u062f\u0651 \u0639\u0644\u0649 "
-           "\u0627\u0644\u062a\u0642\u0648\u064a\u0645\u060c \u062a\u0646\u062a\u0647\u064a \u0647\u0630\u0647 "
-           "\u0627\u0644\u0645\u062f\u0629 \u0641\u064a {date}."),
-    "fa": ("**\u0627\u0635\u0644\u0627\u062d:** \u0628\u0631 \u0627\u0633\u0627\u0633 \u062a\u0627\u0631\u06cc\u062e‌"
-           "\u0647\u0627\u06cc \u0627\u0633\u0646\u0627\u062f \u0634\u0645\u0627\u060c \u0645\u0647\u0644\u062a "
-           "\u067e\u06cc\u0634‌\u0622\u06af\u0647\u06cc \u062f\u0631 {date} \u0628\u0647 \u067e\u0627\u06cc\u0627\u0646 "
-           "\u0645\u06cc‌\u0631\u0633\u062f.",
-           "**\u0627\u0635\u0644\u0627\u062d:** \u0628\u0627 \u0634\u0645\u0627\u0631\u0634 \u062f\u0631 \u062a\u0642\u0648\u06cc\u0645\u060c "
-           "\u0627\u06cc\u0646 \u0645\u0647\u0644\u062a \u062f\u0631 {date} \u0628\u0647 \u067e\u0627\u06cc\u0627\u0646 "
-           "\u0645\u06cc‌\u0631\u0633\u062f."),
-    "zh": ("**更正：**根据您文件中的日期，通知期于{date}结束。",
-           "**更正：**按日历计算，该期限于{date}结束。"),
-    "ja": ("**訂正：**文書の日付によると、解約予告期間は{date}に終了します。",
-           "**訂正：**暦どおりに数えると、この期間は{date}に終了します。"),
-}
-
-# a period counted from the letter's date (letter_periods.py, #589) when the answer names no end day for it
-LETTER_TEXTS = {
-    "en": "**Note:** counted on the calendar from the date of the letter, this period ends on {date}.",
-    "de": "**Hinweis:** Ab dem Datum des Schreibens nach dem Kalender gezählt, endet diese Frist am {date}.",
-    "fr": "**Remarque :** compté sur le calendrier à partir de la date de la lettre, ce délai prend fin le {date}.",
-    "es": "**Nota:** contado en el calendario desde la fecha de la carta, este plazo termina el {date}.",
-    "it": "**Nota:** contato sul calendario dalla data della lettera, questo termine scade {date}.",
-    "tr": "**Not:** Mektubun tarihinden itibaren takvime göre sayıldığında bu süre {date} tarihinde sona erer.",
-    "ar": "**\u0645\u0644\u0627\u062d\u0638\u0629:** \u0628\u0627\u0644\u0639\u062f\u0651 \u0639\u0644\u0649 \u0627\u0644\u062a\u0642\u0648\u064a\u0645 \u0645\u0646 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u062e\u0637\u0627\u0628\u060c \u062a\u0646\u062a\u0647\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629 \u0641\u064a {date}.",
-    "fa": "**\u062a\u0648\u062c\u0647:** \u0628\u0627 \u0634\u0645\u0627\u0631\u0634 \u062f\u0631 \u062a\u0642\u0648\u06cc\u0645 \u0627\u0632 \u062a\u0627\u0631\u06cc\u062e \u0646\u0627\u0645\u0647\u060c \u0627\u06cc\u0646 \u0645\u0647\u0644\u062a \u062f\u0631 {date} \u0628\u0647 \u067e\u0627\u06cc\u0627\u0646 \u0645\u06cc\u200c\u0631\u0633\u062f.",
-    "zh": "**提示：**按日历从信函日期起计算，该期限于{date}结束。",
-    "ja": "**注記：**書面の日付から暦どおりに数えると、この期間は{date}に終了します。",
-}
 
 _EN_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _EN_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -89,8 +43,6 @@ _PLAIN = re.compile(rf"(?:{'|'.join(_EN_DAYS)}), (\d{{1,2}}) ({'|'.join(_EN_MONT
 # one line of the DATE FACTS with a period end: "- [notice period of the documents: ]X + 2 months = Y (…)."
 _ROW = re.compile(r"^- (?P<notice>notice period of the documents: )?.*? \+ (?P<n>\d{1,3}) (?P<unit>days|weeks|months) = "
                   r"(?P<rest>.*)$", re.MULTILINE)
-# a notice counted back from the end of the contract (notice_end.fact): "- last day to give notice ([file]): X, that is ..."
-_LAST_ROW = re.compile(r"^- last day to give notice[^\n]*?: (?P<rest>[^\n]*?), that is ", re.MULTILINE)
 _HEAD = "DATE FACTS (worked out by StarkLLM"
 _SENTENCE_END = re.compile(r"[.!?\n。！？\u061f]")
 _DE_MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
@@ -98,6 +50,8 @@ _TR_MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim 
 _FA_DIGITS = str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
 _LANGUAGE_NAMES = {"de": "German", "fr": "French", "es": "Spanish", "it": "Italian", "tr": "Turkish", "zh": "Chinese",
                    "ja": "Japanese", "ar": "Arabic"}
+# Portuguese weekdays (weekday_calendar.LOCAL_WEEKDAYS has none): the names of the corrections, and read beside a date
+PT_WEEKDAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 
 
 def _code(language: Optional[str]) -> str:
@@ -125,24 +79,15 @@ def _block(prompt: str) -> str:
 
 
 def expected(prompt: str, question: str) -> Optional[Tuple[date, str]]:
-    """(the one result date of the DATE FACTS for this question, "notice", "last" or "period"), or None when the prompt
-    has no DATE FACTS, no result for the question, more than one, or a period in days (two ways of counting). "last": the
-    last day to give notice, counted back from the end of the contract, for a question until when. None for a letter to be
-    written, and for "until when" when the notice runs from any day."""
-    from app.services import notice_end
-    if notice_end.writes(question):
+    """(the one result date of the DATE FACTS for this question, "notice" or "period"), or None when the prompt has
+    no DATE FACTS, no result for the question, more than one, or a period in days (two ways of counting); None for a
+    letter to be written."""
+    from app.services import notice_question
+    if notice_question.writes(question):
         return None
-    block = _block(prompt)
-    until = notice_end.asks_last_day(question)
-    if "\n- last day to give notice" in block:
-        days = {_plain_date(m.group("rest")) for m in _LAST_ROW.finditer(block)}
-        alone = "\n- notice period of the documents: " not in block and block.count("\n- last day to give notice") == 1
-        return (days.pop(), "last") if until and alone and len(days) == 1 and None not in days else None
     rows = [(bool(m.group("notice")), int(m.group("n")), m.group("unit"), _plain_date(m.group("rest")))
-            for m in _ROW.finditer(block)]
+            for m in _ROW.finditer(_block(prompt))]
     notice = [r for r in rows if r[0]]
-    if notice and until:
-        return None
     if notice:
         chosen, kind = notice, "notice"
     else:
@@ -206,6 +151,7 @@ def _dated(text: str) -> List[Tuple[int, int, date, bool]]:
             d = _parse(m, order)
             if d:
                 out.append((m.start(), m.end(), d, p is hijri_dates.WORD_DATE))
+    out += [(s, e, d, False) for s, e, d in date_facts.pt_dates(text)]  # "15 de janeiro de 2027"
     return sorted(out, key=lambda x: x[0])
 
 
@@ -261,6 +207,8 @@ def say(d: date, language: Optional[str]) -> str:
         return f"{weekday}, {reply_letters.format_date(d.isoformat(), 'es')}"
     if code == "it":
         return f"{weekday} {reply_letters.format_date(d.isoformat(), 'it')}"
+    if code == "pt":
+        return f"{PT_WEEKDAYS[d.weekday()]}, {reply_letters.format_date(d.isoformat(), 'pt')}"
     if code in ("zh", "ja"):
         return f"{reply_letters.format_date(d.isoformat(), code)}（{weekday}）"
     if code == "ar":
@@ -282,6 +230,7 @@ def line(language: Optional[str], right: date, kind: str = "notice") -> str:
 _NOTE_IN_ANSWER = re.compile(r"\(=\s*(?:%s),\s+(\d{1,2})\s+(%s)\s+(\d{4})\s*\)" % (
     "|".join(_EN_DAYS), "|".join(_EN_MONTHS)))
 _NAME_CODES = {"english": "en", "german": "de", "french": "fr", "spanish": "es", "italian": "it", "turkish": "tr",
+               "portuguese": "pt",
                "arabic": "ar", "persian": "fa", "chinese": "zh", "japanese": "ja"}
 
 
@@ -321,6 +270,7 @@ WEEKDAY_TEXTS = {
     "fr": "**Correction :** le {date} est un {weekday}.",
     "es": "**Corrección:** el {date} es {weekday}.",
     "it": "**Correzione:** il {date} è {weekday}.",
+    "pt": "**Correção:** {date} é {weekday}.",
     "tr": "**Düzeltme:** {date} bir {weekday} günüdür.",
     "ar": "**\u062a\u0635\u062d\u064a\u062d:** {date} \u064a\u0648\u0627\u0641\u0642 \u064a\u0648\u0645 {weekday}.",
     "fa": "**\u0627\u0635\u0644\u0627\u062d:** {date} \u0631\u0648\u0632 {weekday} \u0627\u0633\u062a.",
@@ -341,11 +291,11 @@ def _weekday_names():
     names = {}
     for i, n in enumerate(_EN_DAYS):
         names[n.lower()] = i
-    for words in weekday_calendar.LOCAL_WEEKDAYS.values():
+    for words in [*weekday_calendar.LOCAL_WEEKDAYS.values(), " ".join(PT_WEEKDAYS)]:
         for i, n in enumerate(words.split()):
             names[n.lower()] = i
     extra = {"sonnabend": 5, "miercoles": 2, "sabado": 5, "lunedi": 0, "martedi": 1, "mercoledi": 2, "giovedi": 3,
-             "venerdi": 4, "sali": 1, "carsamba": 2, "persembe": 3,
+             "venerdi": 4, "sali": 1, "carsamba": 2, "persembe": 3, "terca-feira": 1,
              "\u0627\u0644\u0625\u062b\u0646\u064a\u0646": 0, "\u0627\u0644\u0627\u0631\u0628\u0639\u0627\u0621": 2, "\u0627\u0644\u0627\u062d\u062f": 6}
     names.update(extra)
     for i, c in enumerate(_CJK_DAYS[:6]):
@@ -393,7 +343,7 @@ def _weekday_index(word: str) -> Optional[int]:
 
 # between a weekday and the date behind it: "Wednesday, 13 January", "Freitag, den 25.12.", "le vendredi 25",
 # "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"; the Arabic "\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645" (that is on the day; Topol, 13 Dec 2026: "\u064a\u0648\u0645 **\u0627\u0644\u0623\u062d\u062f**\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645 **21 \u064a\u0646\u0627\u064a\u0631 2027**")
-_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+|(?:\u0648\u0630\u0644\u0643\s+)?\u064a\u0648\u0645\s+)?",
+_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo|dia)\s+|(?:\u0648\u0630\u0644\u0643\s+)?\u064a\u0648\u0645\s+)?",
                          re.IGNORECASE)
 # between a date and the weekday behind it: "25.12.2026 (Montag)", "January 21 falls on a Tuesday", "13 Şubat 2027
 # Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"; also a relative clause that links the date to its weekday
@@ -403,8 +353,9 @@ _GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+|(?:
 # Chinese also with a subject between (MSI, everyday kit, 13 Dec 2026: "**2027年1月12日** で、その日は **木曜日** です",
 # "令和9年1月21日で、これは**土曜日**です"): "で、その日は", "で、これは", "、この日は", "で、", "，这天是", "，那天是",
 # "这是", "，当天为"; the Turkish "tarihinde, haftanın" before "<weekday> günü" (MSI, 13 Dec 2026: "12 Ocak 2027
-# tarihinde, haftanın Perşembe günü")
-_GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
+# tarihinde, haftanın Perşembe günü"); the Persian "a" ("is a Wednesday"; a bold "a" + Saturday is not Sunday), "equal to"
+# and a bracket with the same day in the other calendar (MSI, 20 Dec 2026: "20 Ordibehesht 1406 (10 May 2027) is a ...")
+_GAP_AFTER = re.compile(r"\s*(?:[)\uff09]\s*(?=(?:is|falls|was|ist|fällt|est|tombe|es|cae|è|cade|é|cai|\u06cc\u06a9|\u0631\u0648\u0632|\u0645\u0637\u0627\u0628\u0642|\u0628\u0631\u0627\u0628\u0631|\u0645\u0635\u0627\u062f\u0641|\u06cc\u0639\u0646\u06cc|\u064a\u0648\u0627\u0641\u0642|\u0647\u0648)\b))?(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"tarih(?:inde|i)\s*,?\s*(?:haftanın\s+)?(?=\w+\s+günü)|"
                         r"(?:(?:which|that)\s+)?(?:falls on|is on|is|was|will be|will fall on)\s+(?:a\s+)?|a\s+|"
                         r"(?:(?:welcher|welches|der|das)\s+)?(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|"
@@ -412,10 +363,13 @@ _GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"(?:qui\s+)?(?:est|tombe)\s+(?:un\s+)?|soit\s+(?:un\s+)?|"
                         r"(?:que\s+)?(?:es|cae)\s+(?:(?:un|en)\s+)?|"
                         r"(?:che\s+)?(?:è|cade)\s+(?:(?:un|di)\s+)?|cioè\s+(?:(?:un|di)\s+)?|"
+                        r"(?:que\s+)?(?:é|cai)\s+(?:(?:em|n?uma?)\s+)?(?:uma?\s+)?|ou\s+seja\s+(?:uma?\s+)?|"
                         r"(?:(?:这|那)一?天|当天|这|那|此日|该日)?\s*(?:是|为)|即|也就是|"
                         r"(?:で\s*[、，,]?\s*)?(?:(?:その日|この日|当日|同日|これ|それ)\s*[はが]|は)|で\s*[、，,]|"
                         r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
-                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?\s*", re.IGNORECASE)
+                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+|"
+                        r"(?:\u0645\u0637\u0627\u0628\u0642|\u0628\u0631\u0627\u0628\u0631|\u0645\u0635\u0627\u062f\u0641)\s+(?:\u0627\u0633\u062a\s+)?(?:\u0628\u0627\s+)?(?:\u0631\u0648\u0632\s+)?|"
+                        r"\u06cc\u06a9(?:\s+(?=(?:\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c|\u062c\u0645\u0639\u0647))|\s{2,}(?=\u0634\u0646\u0628\u0647)))?\s*", re.IGNORECASE)
 # Markdown emphasis around a date or a weekday ("**21 January 2027**", "__Monday__", "*Montag*"): read as blanks of the
 # same length, so the places of the dates stay those of the answer (a "_" inside a word stays)
 _EMPHASIS = re.compile(r"\*+|(?<![^\W_])_+|_+(?![^\W_])")
@@ -432,13 +386,14 @@ _MONTH_WORDS = {}
 
 def _month_words():
     from app.services import reply_letters
-    lists = [reply_letters.MONTHS[c] for c in ("en", "fr", "es", "it")] + [_DE_MONTHS, _TR_MONTHS]
+    lists = [reply_letters.MONTHS[c] for c in ("en", "fr", "es", "it", "pt")] + [_DE_MONTHS, _TR_MONTHS]
     lists.append(reply_letters.REPLY["ar"]["months"])
     for months in lists:
         for i, n in enumerate(months):
             _MONTH_WORDS[n.lower()] = i + 1
+    _MONTH_WORDS.update({k: v for k, v in reply_letters.PT_MONTHS.items() if k not in _MONTH_WORDS})  # "marco"
     names = "|".join(re.escape(n) for n in sorted(_MONTH_WORDS, key=len, reverse=True))
-    return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th)?\s+(?:de\s+)?(?P<m1>{names})|"
+    return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th|º)?\s+(?:de\s+)?(?P<m1>{names})|"
                       rf"(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?)(?![\w])(?!,?\s*(?:de\s+)?\d)|"
                       r"(?<![年\d])(?P<m3>\d{1,2})月(?P<d3>\d{1,2})[日号]", re.IGNORECASE)
 
@@ -471,6 +426,7 @@ def _all_dates(text: str, today: date) -> List[Tuple[int, int, List[date], bool]
         days = _near_year(month, day, today) if month and day else []
         if days:
             found.append((m.start(), m.end(), days, False))
+    found += holiday_dates.find(text)  # "Weihnachten 2026": the named day with its year
     found.sort(key=lambda x: (x[0], -(x[1] - x[0])))
     out = []
     for f in found:
@@ -492,6 +448,7 @@ _BACK_REFERENCE = re.compile(
     r"\b(?:(?:esta|esa)\s+fecha|(?:este|ese)\s+día)\s+(?:cae|es|será)\s+(?:en\s+)?(?:un\s+)?|"
     # MSI kit (15 Dec 2026): it, tr, ar, fa, zh, ja too; fa Q15 "\u0627\u06cc\u0646 \u0631\u0648\u0632 \u06cc\u06a9\u200c\u0634\u0646\u0628\u0647 \u0627\u0633\u062a" for a Tuesday, uncorrected
     r"\b(?:(?:questa|quella)\s+data|(?:questo|quel)\s+giorno)\s+(?:cade|è|sarà)\s+(?:di\s+)?(?:un\s+)?|"
+    r"\b(?:(?:esta|essa)\s+data|(?:este|esse)\s+dia)\s+(?:cai|é|será|caiu)\s+(?:em\s+|n)?(?:uma?\s+)?|"
     r"\b(?:bu|o)\s+(?:tarih|gün)(?:\s+bir)?\s+|"
     "\\b(?:\u0647\u0630\u0627|\u0630\u0644\u0643)\\s+(?:\u0627\u0644\u064a\u0648\u0645|\u0627\u0644\u062a\u0627\u0631\u064a\u062e)\\s+"
     "(?:(?:\u0647\u0648|\u064a\u0648\u0627\u0641\u0642|\u064a\u0635\u0627\u062f\u0641)\\s+)?|"
@@ -522,7 +479,7 @@ def _said_next(text: str, s: int, e: int, found) -> Optional[Tuple[int, int, int
 # Thursday, and no correction, since the weekday stood two sentences before its date)
 WEEKDAY_ASKED = re.compile(
     r"day\s+of\s+the\s+week|\bweekday|wochentag|jour\s+de\s+la\s+semaine|d[ií]a\s+de\s+la\s+semana|"
-    r"giorno\s+della\s+settimana|haftan[ıi]n\s+hangi\s+g[üu]n|"
+    r"giorno\s+della\s+settimana|dia\s+da\s+semana|haftan[ıi]n\s+hangi\s+g[üu]n|"
     "\u0623\u064a\u0627\u0645\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
     "\u064a\u0648\u0645\\s+\u0645\u0646\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
     "\u0631\u0648\u0632(?:\u06cc)?\\s+(?:\u0627\u0632\\s+)?\u0647\u0641\u062a\u0647|"
@@ -533,6 +490,9 @@ WEEKDAY_ASKED = re.compile(
 def _asked_alone(text: str, found) -> Optional[Tuple[int, int, int]]:
     """For a question for a weekday: the weekday said when the answer names one weekday only, and all its dates are one
     and the same day: that weekday is the one of that day, wherever it stands. (weekday, start, end of its first)"""
+    from app.services import relative_days
+    if relative_days.find(text):
+        return None            # "I know that today is Sunday, but for 10 May 2027 ...": the weekday of another day
     words = [m for m in _WEEKDAY.finditer(text) if _weekday_index(m.group(0)) is not None]
     days = {f[2][0] for f in found}
     if len({_weekday_index(m.group(0)) for m in words}) != 1 or len(days) != 1 or any(f[3] for f in found):
@@ -578,6 +538,9 @@ def wrong_weekday_words(answer: str, today: date, question: str = ""):
     text = _unmarked(text)
     out = []
     found = _all_dates(text, today)
+    if not found and WEEKDAY_ASKED.search(question or ""):
+        return _asked_holiday(text, question, today)
+    named_days = {(h[0], h[1]) for h in holiday_dates.find(text)}
     said_by = [_said_beside(text, f, found) for f in found]
     if all(said is None for said in said_by) and WEEKDAY_ASKED.search(question or ""):
         said_by = [_asked_alone(text, found)] + [None] * (len(found) - 1) if found else []
@@ -593,9 +556,24 @@ def wrong_weekday_words(answer: str, today: date, question: str = ""):
         if any(d.weekday() == said for d in possible):
             continue
         written = original[s:e].strip()
+        if (s, e) in named_days:  # "Der Weihnachten 2026 ist ein ..." reads wrong: the day is quoted as its date
+            written = f"{right.day}.{right.month}.{right.year}"
         if all(o[:2] != (written, right.weekday()) for o in out):
             out.append((written, right.weekday(), (ws, we)))
     return out
+
+
+def _asked_holiday(text: str, question: str, today: date):
+    """"Which weekday is Weihnachten 2026?" - "Donnerstag.": the answer names no date, the question a named day (holiday_dates).
+    The day is quoted as day.month.year; the answer's one weekday is checked."""
+    held = [h for h in _all_dates(normalize_digits(question), today) if h in holiday_dates.find(normalize_digits(question))]
+    if len({h[2][0] for h in held}) != 1:
+        return []
+    said = _asked_alone(text, held)
+    right = held[0][2][0]
+    if said is None or said[0] == right.weekday():
+        return []
+    return [(f"{right.day}.{right.month}.{right.year}", right.weekday(), (said[1], said[2]))]
 
 
 def weekday_name(i: int, language: Optional[str]) -> str:
@@ -603,6 +581,8 @@ def weekday_name(i: int, language: Optional[str]) -> str:
     code = _code(language)
     if code == "fa":
         return weekday_calendar._persian_weekdays()[i]
+    if code == "pt":
+        return PT_WEEKDAYS[i]
     names = weekday_calendar.LOCAL_WEEKDAYS.get(_LANGUAGE_NAMES.get(code, ""), "").split()
     return names[i] if len(names) == 7 else _EN_DAYS[i]
 
@@ -639,6 +619,7 @@ MISSING_TEXTS = {
     "fr": "**Correction :** le {date} n'existe pas ; {month} compte {days} jours.",
     "es": "**Corrección:** el {date} no existe; {month} tiene {days} días.",
     "it": "**Correzione:** il {date} non esiste; {month} ha {days} giorni.",
+    "pt": "**Correção:** {date} não existe; {month} tem {days} dias.",
     "tr": "**Düzeltme:** {date} diye bir tarih yoktur; {month} {days} gün çeker.",
     "ar": "**\u062a\u0635\u062d\u064a\u062d:** \u0644\u0627 \u064a\u0648\u062c\u062f \u062a\u0627\u0631\u064a\u062e "
            "{date}\u061b \u0639\u062f\u062f \u0623\u064a\u0627\u0645 \u0634\u0647\u0631 {month} {days} \u064a\u0648\u0645\u064b\u0627.",
@@ -657,7 +638,7 @@ def _written_dates():
     if _YEARLESS is None:
         _YEARLESS = _month_words()
     names = "|".join(re.escape(n) for n in sorted(_MONTH_WORDS, key=len, reverse=True))
-    return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th)?\s+(?:de\s+)?(?P<m1>{names})"
+    return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th|º)?\s+(?:de\s+)?(?P<m1>{names})"
                       rf"(?:,?\s+(?:de\s+)?(?P<y1>\d{{4}}))?|(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?"
                       rf"(?:,?\s+(?P<y2>\d{{4}}))?)(?![\w])(?!,?\s*\d)|"
                       r"(?<!\d)(?:(?P<y3>\d{4})年)?(?P<m3>\d{1,2})月(?P<d3>\d{1,2})[日号]", re.IGNORECASE)
@@ -722,7 +703,7 @@ def check(answer: str, prompt: str, question: str, read: str, today: date, langu
     out = ""
     try:
         found = expected(prompt, question)
-        if found and found[1] != "last" and wrong_date(answer, found[0], read, today, question):
+        if found and wrong_date(answer, found[0], read, today, question):
             out = line(language, found[0], found[1])
         out = out or letter_line(answer, prompt, question, read, today, language)
     except Exception:  # a check of its own may never cost the answer

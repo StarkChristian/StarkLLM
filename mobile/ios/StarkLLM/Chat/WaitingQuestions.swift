@@ -37,7 +37,7 @@ struct WaitingSection: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: a.question).lineLimit(2).foregroundStyle(Color.primary)
-                                (Text(a.state) + Text(verbatim: " · ") + Text("queue_open")).font(.footnote)
+                                (Text(a.state) + Text(verbatim: " · ") + Text("queue_open")).appFont(.footnote)
                             }
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,7 +71,7 @@ struct WaitingRow: View {
         layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: question.text).lines(3)
-                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Brand.quiet)
+                Text(verbatim: status).appFont(.footnote).foregroundStyle(question.failed ? Brand.red : Brand.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

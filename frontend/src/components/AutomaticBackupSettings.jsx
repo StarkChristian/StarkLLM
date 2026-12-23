@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, CheckCircle, AlertTriangle, Loader, FolderOpen, Cloud } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t, locale } from '../i18n';
+import { allowNotices } from '../utils/answerReady';
 
 // Settings > Backup > Automatic backup. The desktop app makes the backups (it can reach the user's folders, the engine may
 // not): one encrypted file per week into the chosen folder, tested twice, the oldest copies replaced.
@@ -23,6 +24,9 @@ const MESSAGES = {
   'no-passphrase': t('The backup passphrase is not available on this PC. Enter it again in Settings.'),
   'engine-not-ready': t('StarkLLM is not ready yet. The backup will be tried again later.'),
   busy: t('Documents are still being processed. The backup will be tried again later.'),
+  index_busy: t('The search index is in use right now. The backup will be tried again later.'),
+  index_not_whole: t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'),
+  index_left_out: t('The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.'),
   'copy-failed': t('The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.'),
   'copy-not-tested': t('The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.'),
@@ -64,6 +68,7 @@ export default function AutomaticBackupSettings() {
   const save = () => run('save', async () => {
     if (pass && pass !== pass2) throw new Error(t('The two passphrases are not the same.'));
     fail(await api.configure({ folder, keep, passphrase: pass || undefined }));
+    allowNotices(); // a failed backup is told with a notice: a Mac asks for its permission now, not at the first failure
     setPass(''); setPass2('');
   });
   const now = () => run('now', async () => {
@@ -95,6 +100,7 @@ export default function AutomaticBackupSettings() {
               <div>
                 {t('Last backup: {time}, tested.', { time: when(status.lastSuccess) })}
                 {status.lastReport && <div className={styles.hint}>{t('{documents} documents, {rows} database rows. File: {file}', { documents: status.lastReport.documents, rows: status.lastReport.rows, file: status.lastFile })}</div>}
+                {status.lastReport && status.lastReport.index_left_out && <div>{MESSAGES.index_left_out}</div>}
               </div>
             </div>
           )}
@@ -135,7 +141,7 @@ export default function AutomaticBackupSettings() {
         <div className={styles.hint}>
           {t('The passphrase is kept locked in the Windows key store of your account, so StarkLLM can make backups without asking. Write it down as well: after reinstalling Windows or on another PC you need it to open the backups.')}
         </div>
-        {status && !status.keyStoreAvailable && <div style={note(false)}>{MESSAGES['no-key-store']}</div>}
+        {status && !status.keyStoreAvailable && <div style={note(false)}>{status.keyStoreNote || MESSAGES['no-key-store']}</div>}
         <button className="btn-primary" disabled={busy === 'save' || !folder || (!status?.hasPassphrase && pass.length < 12)} onClick={save} style={{ width: 'fit-content' }}>
           {busy === 'save' ? <Loader size={16} className="spinner" /> : null} {status && status.enabled ? t('Save') : t('Turn on automatic backup')}
         </button>

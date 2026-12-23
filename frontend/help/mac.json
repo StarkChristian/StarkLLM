@@ -1,0 +1,552 @@
+{
+ "en": {
+  "about": [
+   [19, null, "3. If a new version is available, StarkLLM tells you and offers **Open download page**. Installing an update by itself is not on the Mac yet."],
+   [20, null, "4. Quit StarkLLM, open the downloaded file and drag StarkLLM to the Applications folder."],
+   [22, null, "Your chats and documents stay."],
+   [24, "There are no updates for the Mac version yet. On Windows you can also check from the StarkLLM icon in the taskbar tray: ", "You can also check from the StarkLLM icon in the menu bar: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "The key is kept in the Windows key store of your account", "The key stays on this Mac, locked with the Keychain of your account"],
+   [23, "if you reinstall Windows or move to a new PC", "if you erase this Mac or move to a new one"],
+   [34, "your open Windows account", "your open account on this Mac"],
+   [36, "**Windows drive encryption (recommended as well)**: turn on BitLocker or Device encryption in Windows Settings.", "**FileVault, the disk encryption of macOS (recommended as well)**: turn on FileVault in System Settings > Privacy & Security."],
+   [40, "Unlock with the Windows key store", "Unlock with the Keychain"],
+   [40, "a new Windows account", "in a new user account"],
+   [42, "your Windows account", "your account on this Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "your Windows settings", "your macOS settings"]
+  ],
+  "backup": [
+   [29, "The passphrase is kept locked in the Windows key store of your account", "The passphrase is kept on this Mac, locked with the Keychain of your account"],
+   [29, "after reinstalling Windows or on another PC", "after erasing this Mac or on another one"]
+  ],
+  "chat": [
+   [60, null, "- **Web task** and **Terminal**: not on the Mac yet."]
+  ],
+  "connections": [
+   [11, "", " Not on the Mac yet: connections that install or start a program, and packaged connections (.mcpb files). Connections to an address work."],
+   [18, "Passwords and keys are kept in Windows Credential Manager.", "Passwords and keys stay on this Mac, encrypted; the key for them is in the Keychain."],
+   [20, null, ""],
+   [29, "", " On the Mac, only the second one works so far."],
+   [58, "The token is kept in Windows Credential Manager.", "The token stays on this Mac, encrypted; the key for it is in the Keychain."]
+  ],
+  "documents": [
+   [17, null, "- Drag a file from the Finder into the window of StarkLLM."],
+   [46, null, "Opening a letter with **Open with** in the Finder is not on the Mac yet. Drag the file into the window of StarkLLM instead."],
+   [69, null, "3. Recording the sound of the Mac itself (an online call) is not on the Mac yet: only the microphone is recorded."]
+  ],
+  "letters-in": [
+   [40, "which keeps the password in the Windows key store", "which keeps the password on this Mac, locked with the Keychain"]
+  ],
+  "phone": [
+   [13, "If Windows asks whether StarkLLM may be reached on networks, allow it for private networks (your home) only.", "macOS may ask whether StarkLLM may accept incoming connections or find devices on the local network. Allow it, so that your phone can reach this Mac."]
+  ],
+  "privacy": [
+   [23, "the tray menu", "the menu of StarkLLM in the menu bar"]
+  ]
+ },
+ "de": {
+  "about": [
+   [19, null, "3. Gibt es eine neue Version, sagt StarkLLM es Ihnen und bietet **Download-Seite öffnen** an. Updates selbst zu installieren, gibt es auf dem Mac noch nicht."],
+   [20, null, "4. Beenden Sie StarkLLM, öffnen Sie die geladene Datei und ziehen Sie StarkLLM in den Ordner „Programme“."],
+   [22, null, "Ihre Chats und Dokumente bleiben erhalten."],
+   [24, "Für die Mac-Version gibt es noch keine Updates. Unter Windows können Sie auch über das StarkLLM-Symbol im Infobereich der Taskleiste suchen: ", "Sie können auch über das StarkLLM-Symbol in der Menüleiste suchen: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "Der Schlüssel liegt im Windows-Schlüsselspeicher Ihres Kontos", "Der Schlüssel bleibt auf diesem Mac, verschlossen mit dem Schlüsselbund Ihres Kontos"],
+   [23, "wenn Sie Windows neu installieren oder auf einen neuen PC umziehen", "wenn Sie diesen Mac löschen oder auf einen neuen umziehen"],
+   [34, "Ihr geöffnetes Windows-Konto benutzt", "Ihr geöffnetes Konto auf diesem Mac benutzt"],
+   [36, "**Windows-Laufwerksverschlüsselung (zusätzlich empfohlen)**: Schalten Sie in den Windows-Einstellungen BitLocker oder die Geräteverschlüsselung ein.", "**FileVault, die Festplattenverschlüsselung von macOS (zusätzlich empfohlen)**: Schalten Sie FileVault in den Systemeinstellungen > Datenschutz & Sicherheit ein."],
+   [40, "Mit dem Windows-Schlüsselspeicher entsperren", "Mit dem Schlüsselbund entsperren"],
+   [40, "in einem neuen Windows-Konto", "in einem neuen Benutzerkonto"],
+   [42, "Ihr Windows-Konto", "Ihr Konto auf diesem Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "Ihren Windows-Einstellungen", "Ihren macOS-Einstellungen"]
+  ],
+  "backup": [
+   [29, "Die Passphrase wird verschlossen im Windows-Schlüsselspeicher Ihres Kontos aufbewahrt", "Die Passphrase wird auf diesem Mac aufbewahrt, verschlossen mit dem Schlüsselbund Ihres Kontos"],
+   [29, "Nach einer Neuinstallation von Windows oder auf einem anderen PC", "Nach dem Löschen dieses Macs oder auf einem anderen"]
+  ],
+  "chat": [
+   [60, null, "- **Web-Aufgabe** und **Terminal**: auf dem Mac noch nicht verfügbar."]
+  ],
+  "connections": [
+   [11, "", " Auf dem Mac noch nicht verfügbar: Verbindungen, die ein Programm installieren oder starten, und gepackte Verbindungen (.mcpb-Dateien). Verbindungen zu einer Adresse funktionieren."],
+   [18, "Passwörter und Schlüssel werden in der Windows-Anmeldeinformationsverwaltung aufbewahrt.", "Passwörter und Schlüssel bleiben verschlüsselt auf diesem Mac; der Schlüssel dafür liegt im Schlüsselbund."],
+   [20, null, ""],
+   [29, "", " Auf dem Mac geht bisher nur das zweite."],
+   [58, "Das Token liegt in der Windows-Anmeldeinformationsverwaltung.", "Das Token bleibt verschlüsselt auf diesem Mac; der Schlüssel dafür liegt im Schlüsselbund."]
+  ],
+  "documents": [
+   [17, null, "- Ziehen Sie eine Datei aus dem Finder in das Fenster von StarkLLM."],
+   [46, null, "Einen Brief im Finder über **Öffnen mit** zu öffnen, gibt es auf dem Mac noch nicht. Ziehen Sie die Datei stattdessen in das Fenster von StarkLLM."],
+   [69, null, "3. Den Ton des Macs selbst (ein Online-Gespräch) aufzunehmen, gibt es auf dem Mac noch nicht: Nur das Mikrofon wird aufgenommen."]
+  ],
+  "letters-in": [
+   [40, "die das Passwort im Windows-Schlüsselspeicher aufbewahrt", "die das Passwort auf diesem Mac aufbewahrt, verschlossen mit dem Schlüsselbund"]
+  ],
+  "phone": [
+   [13, "Fragt Windows, ob StarkLLM in Netzwerken erreichbar sein darf, erlauben Sie es nur für private Netzwerke (Ihr Zuhause).", "macOS fragt eventuell, ob StarkLLM eingehende Verbindungen annehmen oder Geräte im lokalen Netzwerk finden darf. Erlauben Sie es, damit Ihr Handy diesen Mac erreicht."]
+  ],
+  "privacy": [
+   [23, "das Menü im Infobereich der Taskleiste", "das Menü von StarkLLM in der Menüleiste"]
+  ]
+ },
+ "fr": {
+  "about": [
+   [19, null, "3. Si une nouvelle version est disponible, StarkLLM vous le dit et propose **Ouvrir la page de téléchargement**. L'installation automatique des mises à jour n'existe pas encore sur Mac."],
+   [20, null, "4. Quittez StarkLLM, ouvrez le fichier téléchargé et faites glisser StarkLLM dans le dossier Applications."],
+   [22, null, "Vos conversations et vos documents sont conservés."],
+   [24, "Il n'y a pas encore de mises à jour pour la version Mac. Sous Windows, vous pouvez aussi lancer la recherche depuis l'icône StarkLLM dans la zone de notification de la barre des tâches : ", "Vous pouvez aussi lancer la recherche depuis l'icône StarkLLM dans la barre des menus : "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "La clé est conservée dans le magasin de clés Windows de votre compte", "La clé reste sur ce Mac, verrouillée par le Trousseau de votre compte"],
+   [23, "si vous réinstallez Windows ou passez à un nouveau PC", "si vous effacez ce Mac ou passez à un nouveau"],
+   [34, "votre session Windows ouverte", "votre session ouverte sur ce Mac"],
+   [36, "**Chiffrement du lecteur Windows (également recommandé)** : activez BitLocker ou le chiffrement de l'appareil dans les paramètres de Windows.", "**FileVault, le chiffrement du disque de macOS (également recommandé)** : activez FileVault dans Réglages Système > Confidentialité et sécurité."],
+   [40, "Déverrouiller avec le magasin de clés Windows", "Déverrouiller avec le Trousseau"],
+   [40, "un nouveau compte Windows", "un nouveau compte utilisateur"],
+   [42, "votre compte Windows", "votre compte sur ce Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "vos paramètres Windows", "vos réglages macOS"]
+  ],
+  "backup": [
+   [29, "La phrase secrète est conservée verrouillée dans le magasin de clés Windows de votre compte", "La phrase secrète est conservée sur ce Mac, verrouillée par le Trousseau de votre compte"],
+   [29, "après une réinstallation de Windows ou sur un autre PC", "après l'effacement de ce Mac ou sur un autre"]
+  ],
+  "chat": [
+   [60, null, "- **Tâche web** et **Terminal** : pas encore disponibles sur Mac."]
+  ],
+  "connections": [
+   [11, "", " Pas encore disponibles sur Mac : les connexions qui installent ou démarrent un programme et les connexions en paquet (fichiers .mcpb). Les connexions à une adresse fonctionnent."],
+   [18, "Les mots de passe et les clés sont conservés dans le Gestionnaire d'identification de Windows.", "Les mots de passe et les clés restent chiffrés sur ce Mac ; leur clé se trouve dans le Trousseau."],
+   [20, null, ""],
+   [29, "", " Sur Mac, seule la seconde possibilité fonctionne pour l'instant."],
+   [58, "Le jeton est conservé dans le Gestionnaire d'identification de Windows.", "Le jeton reste chiffré sur ce Mac ; sa clé se trouve dans le Trousseau."]
+  ],
+  "documents": [
+   [17, null, "- Faites glisser un fichier du Finder dans la fenêtre de StarkLLM."],
+   [46, null, "Ouvrir un courrier avec **Ouvrir avec** dans le Finder n'est pas encore possible sur Mac. Faites plutôt glisser le fichier dans la fenêtre de StarkLLM."],
+   [69, null, "3. Enregistrer le son du Mac lui-même (un appel en ligne) n'est pas encore possible : seul le microphone est enregistré."]
+  ],
+  "letters-in": [
+   [40, "qui conserve le mot de passe dans le magasin de clés Windows", "qui conserve le mot de passe sur ce Mac, verrouillé par le Trousseau"]
+  ],
+  "phone": [
+   [13, "Si Windows demande si StarkLLM peut être joint sur les réseaux, autorisez-le uniquement pour les réseaux privés (votre domicile).", "macOS peut demander si StarkLLM peut accepter les connexions entrantes ou rechercher des appareils sur le réseau local. Autorisez-le pour que votre téléphone puisse joindre ce Mac."]
+  ],
+  "privacy": [
+   [23, "le menu de la zone de notification", "le menu de StarkLLM dans la barre des menus"]
+  ]
+ },
+ "es": {
+  "about": [
+   [19, null, "3. Si hay una versión nueva, StarkLLM se lo dice y ofrece **Abrir la página de descarga**. La instalación automática de actualizaciones aún no está disponible en el Mac."],
+   [20, null, "4. Cierre StarkLLM, abra el archivo descargado y arrastre StarkLLM a la carpeta Aplicaciones."],
+   [22, null, "Sus conversaciones y documentos se conservan."],
+   [24, "Para la versión de Mac todavía no hay actualizaciones. En Windows también puede buscarlas desde el icono de StarkLLM en la bandeja de la barra de tareas: ", "También puede buscarlas desde el icono de StarkLLM en la barra de menús: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "La clave se guarda en el almacén de claves de Windows de su cuenta", "La clave permanece en este Mac, bloqueada con el Llavero de su cuenta"],
+   [23, "si reinstala Windows o se cambia a un PC nuevo", "si borra este Mac o se cambia a uno nuevo"],
+   [34, "su cuenta de Windows abierta", "su cuenta abierta en este Mac"],
+   [36, "**Cifrado de unidad de Windows (también recomendado)**: active BitLocker o el Cifrado de dispositivo en la Configuración de Windows.", "**FileVault, el cifrado de disco de macOS (también recomendado)**: active FileVault en Ajustes del Sistema > Privacidad y seguridad."],
+   [40, "Desbloquear con el almacén de claves de Windows", "Desbloquear con el Llavero"],
+   [40, "una cuenta de Windows nueva", "una cuenta de usuario nueva"],
+   [42, "su cuenta de Windows", "su cuenta en este Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "la configuración de Windows", "los ajustes de macOS"]
+  ],
+  "backup": [
+   [29, "La frase de contraseña se guarda bloqueada en el almacén de claves de Windows de su cuenta", "La frase de contraseña se guarda en este Mac, bloqueada con el Llavero de su cuenta"],
+   [29, "después de reinstalar Windows o en otro PC", "después de borrar este Mac o en otro"]
+  ],
+  "chat": [
+   [60, null, "- **Tarea web** y **Terminal**: aún no disponibles en el Mac."]
+  ],
+  "connections": [
+   [11, "", " Aún no disponibles en el Mac: las conexiones que instalan o inician un programa y las conexiones empaquetadas (archivos .mcpb). Las conexiones a una dirección funcionan."],
+   [18, "Las contraseñas y claves se guardan en el Administrador de credenciales de Windows.", "Las contraseñas y claves permanecen cifradas en este Mac; su clave está en el Llavero."],
+   [20, null, ""],
+   [29, "", " En el Mac, por ahora solo funciona la segunda opción."],
+   [58, "El token se guarda en el Administrador de credenciales de Windows.", "El token permanece cifrado en este Mac; su clave está en el Llavero."]
+  ],
+  "documents": [
+   [17, null, "- Arrastre un archivo desde el Finder a la ventana de StarkLLM."],
+   [46, null, "Abrir una carta con **Abrir con** en el Finder aún no es posible en el Mac. En su lugar, arrastre el archivo a la ventana de StarkLLM."],
+   [69, null, "3. Grabar el sonido del propio Mac (una llamada en línea) aún no es posible: solo se graba el micrófono."]
+  ],
+  "letters-in": [
+   [40, "que guarda la contraseña en el almacén de claves de Windows", "que guarda la contraseña en este Mac, bloqueada con el Llavero"]
+  ],
+  "phone": [
+   [13, "Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).", "macOS puede preguntar si StarkLLM puede aceptar conexiones entrantes o buscar dispositivos en la red local. Permítalo para que su teléfono pueda llegar a este Mac."]
+  ],
+  "privacy": [
+   [23, "el menú de la bandeja del sistema", "el menú de StarkLLM en la barra de menús"]
+  ]
+ },
+ "it": {
+  "about": [
+   [19, null, "3. Se è disponibile una nuova versione, StarkLLM glielo dice e propone **Apri pagina di download**. L'installazione automatica degli aggiornamenti non è ancora disponibile sul Mac."],
+   [20, null, "4. Esca da StarkLLM, apra il file scaricato e trascini StarkLLM nella cartella Applicazioni."],
+   [22, null, "Le Sue chat e i Suoi documenti restano."],
+   [24, "Per la versione Mac non ci sono ancora aggiornamenti. Su Windows può verificare anche dall'icona di StarkLLM nell'area di notifica della barra delle applicazioni: ", "Può verificare anche dall'icona di StarkLLM nella barra dei menu: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "La chiave è conservata nell'archivio chiavi di Windows del Suo account", "La chiave resta su questo Mac, bloccata con il Portachiavi del Suo account"],
+   [23, "se reinstalla Windows o passa a un nuovo PC", "se inizializza questo Mac o passa a uno nuovo"],
+   [34, "il Suo account Windows aperto", "il Suo account aperto su questo Mac"],
+   [36, "**Crittografia delle unità di Windows (consigliata anche questa)**: attivi BitLocker o la crittografia del dispositivo nelle Impostazioni di Windows.", "**FileVault, la crittografia del disco di macOS (consigliata anche questa)**: attivi FileVault in Impostazioni di Sistema > Privacy e sicurezza."],
+   [40, "Sblocca con l'archivio chiavi di Windows", "Sblocca con il Portachiavi"],
+   [40, "un nuovo account Windows", "un nuovo account utente"],
+   [42, "il Suo account Windows", "il Suo account su questo Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "le impostazioni di Windows", "le impostazioni di macOS"]
+  ],
+  "backup": [
+   [29, "La passphrase viene conservata, protetta, nell'archivio chiavi di Windows del Suo account", "La passphrase viene conservata su questo Mac, bloccata con il Portachiavi del Suo account"],
+   [29, "dopo una reinstallazione di Windows o su un altro PC", "dopo aver inizializzato questo Mac o su un altro"]
+  ],
+  "chat": [
+   [60, null, "- **Attività web** e **Terminale**: non ancora disponibili sul Mac."]
+  ],
+  "connections": [
+   [11, "", " Non ancora disponibili sul Mac: le connessioni che installano o avviano un programma e le connessioni in pacchetto (file .mcpb). Le connessioni a un indirizzo funzionano."],
+   [18, "Password e chiavi sono conservate in Gestione credenziali di Windows.", "Password e chiavi restano cifrate su questo Mac; la loro chiave è nel Portachiavi."],
+   [20, null, ""],
+   [29, "", " Sul Mac per ora funziona solo la seconda possibilità."],
+   [58, "Il token è conservato in Gestione credenziali di Windows.", "Il token resta cifrato su questo Mac; la sua chiave è nel Portachiavi."]
+  ],
+  "documents": [
+   [17, null, "- Trascini un file dal Finder nella finestra di StarkLLM."],
+   [46, null, "Aprire una lettera con **Apri con** nel Finder non è ancora possibile sul Mac. Trascini invece il file nella finestra di StarkLLM."],
+   [69, null, "3. Registrare l'audio del Mac stesso (una chiamata online) non è ancora possibile: viene registrato solo il microfono."]
+  ],
+  "letters-in": [
+   [40, "che conserva la password nell'archivio chiavi di Windows", "che conserva la password su questo Mac, bloccata con il Portachiavi"]
+  ],
+  "phone": [
+   [13, "Se Windows chiede se StarkLLM può essere raggiunto in rete, lo consenta solo per le reti private (la Sua casa).", "macOS potrebbe chiedere se StarkLLM può accettare connessioni in entrata o trovare dispositivi nella rete locale. Lo consenta, così il Suo telefono può raggiungere questo Mac."]
+  ],
+  "privacy": [
+   [23, "il menu nell'area di notifica", "il menu di StarkLLM nella barra dei menu"]
+  ]
+ },
+ "pt": {
+  "about": [
+   [19, null, "3. Se houver uma nova versão disponível, o StarkLLM avisa você e oferece **Abrir página de download**. A instalação automática de atualizações ainda não está disponível no Mac."],
+   [20, null, "4. Feche o StarkLLM, abra o arquivo baixado e arraste o StarkLLM para a pasta Aplicativos."],
+   [22, null, "Seus chats e documentos são mantidos."],
+   [24, "Ainda não há atualizações para a versão para Mac. No Windows, também é possível verificar pelo ícone do StarkLLM na bandeja da barra de tarefas: ", "Também é possível verificar pelo ícone do StarkLLM na barra de menus: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "A chave fica guardada no repositório de chaves do Windows da sua conta", "A chave fica neste Mac, trancada com o Porta-Chaves da sua conta"],
+   [23, "se você reinstalar o Windows ou mudar para um PC novo", "se você apagar este Mac ou mudar para um novo"],
+   [34, "sua conta do Windows aberta", "sua conta aberta neste Mac"],
+   [36, "**Criptografia de unidade do Windows (também recomendada)**: ative o BitLocker ou a Criptografia do dispositivo nas Configurações do Windows.", "**FileVault, a criptografia de disco do macOS (também recomendada)**: ative o FileVault em Ajustes do Sistema > Privacidade e Segurança."],
+   [40, "Destrancar com o repositório de chaves do Windows", "Destrancar com o Porta-Chaves"],
+   [40, "uma nova conta do Windows", "uma nova conta de usuário"],
+   [42, "sua conta do Windows", "sua conta neste Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "suas configurações do Windows", "suas configurações do macOS"]
+  ],
+  "backup": [
+   [29, "A frase secreta fica trancada no repositório de chaves do Windows da sua conta", "A frase secreta fica neste Mac, trancada com o Porta-Chaves da sua conta"],
+   [29, "depois de reinstalar o Windows ou em outro PC", "depois de apagar este Mac ou em outro"]
+  ],
+  "chat": [
+   [60, null, "- **Tarefa na web** e **Terminal**: ainda não disponíveis no Mac."]
+  ],
+  "connections": [
+   [11, "", " Ainda não disponíveis no Mac: conexões que instalam ou iniciam um programa e conexões empacotadas (arquivos .mcpb). As conexões a um endereço funcionam."],
+   [18, "Senhas e chaves ficam guardadas no Gerenciador de Credenciais do Windows.", "Senhas e chaves ficam neste Mac, criptografadas; a chave delas fica no Porta-Chaves."],
+   [20, null, ""],
+   [29, "", " No Mac, por enquanto só a segunda opção funciona."],
+   [58, "O token fica guardado no Gerenciador de Credenciais do Windows.", "O token fica neste Mac, criptografado; a chave dele fica no Porta-Chaves."]
+  ],
+  "documents": [
+   [17, null, "- Arraste um arquivo do Finder para a janela do StarkLLM."],
+   [46, null, "Abrir uma carta com **Abrir com** no Finder ainda não é possível no Mac. Em vez disso, arraste o arquivo para a janela do StarkLLM."],
+   [69, null, "3. Gravar o som do próprio Mac (uma chamada online) ainda não é possível: só o microfone é gravado."]
+  ],
+  "letters-in": [
+   [40, "que guarda a senha no repositório de chaves do Windows", "que guarda a senha neste Mac, protegida pelo Keychain do macOS"]
+  ],
+  "phone": [
+   [13, "Se o Windows perguntar se o StarkLLM pode ser acessado pela rede, permita somente para redes privadas (a da sua casa).", "O macOS pode perguntar se o StarkLLM pode aceitar conexões de entrada ou encontrar dispositivos na rede local. Permita, para que o seu celular possa acessar este Mac."]
+  ],
+  "privacy": [
+   [23, "o menu da área de notificação", "o menu do StarkLLM na barra de menus"]
+  ]
+ },
+ "tr": {
+  "about": [
+   [19, null, "3. Yeni bir sürüm varsa StarkLLM bunu size bildirir ve **İndirme sayfasını aç** seçeneğini sunar. Güncellemeyi kendiliğinden kurma özelliği Mac'te henüz yok."],
+   [20, null, "4. StarkLLM'den çıkın, indirilen dosyayı açın ve StarkLLM'i Uygulamalar klasörüne sürükleyin."],
+   [22, null, "Sohbetleriniz ve belgeleriniz korunur."],
+   [24, "Mac sürümü için henüz güncelleme yoktur. Windows'ta görev çubuğunun bildirim alanındaki StarkLLM simgesinden de denetleyebilirsiniz: ", "Menü çubuğundaki StarkLLM simgesinden de denetleyebilirsiniz: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "Anahtar, hesabınızın Windows anahtar deposunda saklanır", "Anahtar bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak kalır"],
+   [23, "Windows'u yeniden kurarsanız veya yeni bir bilgisayara geçerseniz", "Bu Mac'i silerseniz veya yeni bir Mac'e geçerseniz"],
+   [34, "açık Windows hesabınızı kullanan", "bu Mac'te açık olan hesabınızı kullanan"],
+   [36, "**Windows sürücü şifrelemesi (ayrıca önerilir)**: Windows Ayarları'nda BitLocker'ı veya Cihaz şifrelemesini açın.", "**FileVault, macOS'in disk şifrelemesi (ayrıca önerilir)**: Sistem Ayarları > Gizlilik ve Güvenlik bölümünde FileVault'u açın."],
+   [40, "Windows anahtar deposuyla kilidi aç", "Anahtar Zinciri ile kilidi aç"],
+   [40, "Yeni bir bilgisayarda veya yeni bir Windows hesabında", "Yeni bir Mac'te veya yeni bir kullanıcı hesabında"],
+   [42, "ve Windows hesabınız olmadan", "ve bu Mac'teki hesabınız olmadan"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "Windows ayarlarınızı", "macOS ayarlarınızı"]
+  ],
+  "backup": [
+   [29, "Parola, hesabınızın Windows anahtar deposunda kilitli olarak saklanır", "Parola bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak saklanır"],
+   [29, "Windows'u yeniden kurduktan sonra veya başka bir bilgisayarda", "bu Mac'i sildikten sonra veya başka bir Mac'te"]
+  ],
+  "chat": [
+   [60, null, "- **Web görevi** ve **Terminal**: Mac'te henüz yok."]
+  ],
+  "connections": [
+   [11, "", " Mac'te henüz yok: bir program kuran veya başlatan bağlantılar ve paketlenmiş bağlantılar (.mcpb dosyaları). Bir adrese yapılan bağlantılar çalışır."],
+   [18, "Şifreler ve anahtarlar Windows Kimlik Bilgileri Yöneticisi'nde saklanır.", "Şifreler ve anahtarlar bu Mac'te şifreli olarak kalır; bunların anahtarı Anahtar Zinciri'ndedir."],
+   [20, null, ""],
+   [29, "", " Mac'te şimdilik yalnızca ikincisi çalışır."],
+   [58, "Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.", "Belirteç bu Mac'te şifreli olarak kalır; anahtarı Anahtar Zinciri'ndedir."]
+  ],
+  "documents": [
+   [17, null, "- Finder'dan bir dosyayı StarkLLM penceresine sürükleyin."],
+   [46, null, "Finder'da **Birlikte Aç** ile mektup açmak Mac'te henüz yok. Bunun yerine dosyayı StarkLLM penceresine sürükleyin."],
+   [69, null, "3. Mac'in kendi sesini (çevrimiçi bir görüşme) kaydetmek henüz mümkün değil: yalnızca mikrofon kaydedilir."]
+  ],
+  "letters-in": [
+   [40, "uygulama şifreyi Windows anahtar deposunda saklar", "uygulama şifreyi bu Mac'te, Anahtar Zinciri ile kilitli olarak saklar"]
+  ],
+  "phone": [
+   [13, "Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.", "macOS, StarkLLM'in gelen bağlantıları kabul edip edemeyeceğini veya yerel ağdaki aygıtları bulup bulamayacağını sorabilir. Telefonunuzun bu Mac'e ulaşabilmesi için izin verin."]
+  ],
+  "privacy": [
+   [23, "bildirim alanı menüsü", "menü çubuğundaki StarkLLM menüsü"]
+  ]
+ },
+ "ar": {
+  "about": [
+   [19, null, "3. إذا توفّر إصدار جديد، يخبرك StarkLLM بذلك ويعرض **فتح صفحة التنزيل**. أما تثبيت التحديثات تلقائيًا فغير متاح على الـ Mac حتى الآن."],
+   [20, null, "4. أنهِ StarkLLM، وافتح الملف الذي نزّلته، واسحب StarkLLM إلى مجلد التطبيقات."],
+   [22, null, "تبقى محادثاتك ومستنداتك كما هي."],
+   [24, "لا توجد تحديثات لإصدار Mac حتى الآن. وعلى Windows يمكنك التحقق أيضًا من أيقونة StarkLLM في علبة النظام بشريط المهام: ", "يمكنك التحقق أيضًا من أيقونة StarkLLM في شريط القوائم: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "ويُحفظ المفتاح في مخزن مفاتيح Windows الخاص بحسابك", "ويبقى المفتاح على هذا الـ Mac مقفلًا بسلسلة المفاتيح لحسابك"],
+   [23, "إذا أعدت تثبيت Windows أو انتقلت إلى كمبيوتر جديد", "إذا محوت هذا الـ Mac أو انتقلت إلى جهاز جديد"],
+   [34, "حساب Windows المفتوح الخاص بك", "حسابك المفتوح على هذا الـ Mac"],
+   [36, "**تشفير محرك الأقراص في Windows (يوصى به أيضًا)**: شغّل BitLocker أو تشفير الجهاز من إعدادات Windows.", "**FileVault، تشفير القرص في macOS (يوصى به أيضًا)**: شغّل FileVault من إعدادات النظام > الخصوصية والأمان."],
+   [40, "إلغاء القفل باستخدام مخزن مفاتيح Windows", "إلغاء القفل باستخدام سلسلة المفاتيح"],
+   [40, "وعلى كمبيوتر جديد أو حساب Windows جديد", "وعلى جهاز Mac جديد أو حساب مستخدم جديد"],
+   [42, "حساب Windows الخاص بك", "حسابك على هذا الـ Mac"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "إعدادات Windows", "إعدادات macOS"]
+  ],
+  "backup": [
+   [29, "تُحفظ عبارة المرور مقفلة في مخزن مفاتيح Windows الخاص بحسابك", "تُحفظ عبارة المرور على هذا الـ Mac مقفلة بسلسلة المفاتيح لحسابك"],
+   [29, "فبعد إعادة تثبيت Windows أو على كمبيوتر آخر", "فبعد محو هذا الـ Mac أو على جهاز آخر"]
+  ],
+  "chat": [
+   [60, null, "- **مهمة ويب** و**الطرفية**: غير متاحين على الـ Mac حتى الآن."]
+  ],
+  "connections": [
+   [11, "", " غير متاح على الـ Mac حتى الآن: الاتصالات التي تثبّت برنامجًا أو تشغّله، والاتصالات المحزومة (ملفات ‎.mcpb). أما الاتصالات بعنوان فتعمل."],
+   [18, "وتُحفظ كلمات المرور والمفاتيح في «إدارة بيانات الاعتماد» في Windows.", "وتبقى كلمات المرور والمفاتيح مشفّرة على هذا الـ Mac، ومفتاحها في سلسلة المفاتيح."],
+   [20, null, ""],
+   [29, "", " على الـ Mac يعمل الخيار الثاني فقط حتى الآن."],
+   [58, "يُحفظ الرمز في إدارة بيانات الاعتماد في Windows.", "يبقى الرمز مشفّرًا على هذا الـ Mac، ومفتاحه في سلسلة المفاتيح."]
+  ],
+  "documents": [
+   [17, null, "- اسحب ملفًا من Finder إلى نافذة StarkLLM."],
+   [46, null, "فتح خطاب عبر **فتح باستخدام** في Finder غير متاح على الـ Mac حتى الآن. اسحب الملف إلى نافذة StarkLLM بدلًا من ذلك."],
+   [69, null, "3. تسجيل صوت الـ Mac نفسه (مكالمة عبر الإنترنت) غير متاح حتى الآن: يُسجَّل الميكروفون فقط."]
+  ],
+  "letters-in": [
+   [40, "الذي يحفظ كلمة المرور في مخزن مفاتيح Windows", "الذي يحفظ كلمة المرور على هذا الـ Mac مقفلة بسلسلة المفاتيح"]
+  ],
+  "phone": [
+   [13, "وإذا سألك Windows هل يمكن الوصول إلى StarkLLM عبر الشبكات، فاسمح بذلك للشبكات الخاصة (منزلك) فقط.", "قد يسأل macOS عما إذا كان يُسمح لـ StarkLLM بقبول الاتصالات الواردة أو بالعثور على الأجهزة في الشبكة المحلية. اسمح بذلك ليتمكن هاتفك من الوصول إلى هذا الـ Mac."]
+  ],
+  "privacy": [
+   [23, "قائمة علبة النظام", "قائمة StarkLLM في شريط القوائم"]
+  ]
+ },
+ "fa": {
+  "about": [
+   [19, null, "3. اگر نسخهٔ جدیدی باشد، StarkLLM به شما خبر می‌دهد و **باز کردن صفحهٔ دانلود** را پیشنهاد می‌کند. نصب خودکار به‌روزرسانی هنوز روی مک نیست."],
+   [20, null, "4. از StarkLLM خارج شوید، فایل دانلودشده را باز کنید و StarkLLM را به پوشهٔ Applications بکشید."],
+   [22, null, "گفتگوها و اسناد شما باقی می‌مانند."],
+   [24, "برای نسخهٔ مک هنوز به‌روزرسانی وجود ندارد. در Windows می‌توانید از نماد StarkLLM در ناحیهٔ اعلان نوار وظیفه هم بررسی کنید: ", "می‌توانید از نماد StarkLLM در نوار منو هم بررسی کنید: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "کلید در انبار کلید Windows حساب شما نگه داشته می‌شود", "کلید روی همین مک می‌ماند و با Keychain حساب شما قفل می‌شود"],
+   [23, "اگر Windows را دوباره نصب کنید یا به رایانه‌ای جدید بروید", "اگر این مک را پاک کنید یا به مک جدیدی بروید"],
+   [34, "حساب Windows باز شما استفاده", "حساب باز شما روی این مک استفاده"],
+   [36, "**رمزگذاری درایو Windows (این هم توصیه می‌شود)**: BitLocker یا Device encryption را در تنظیمات Windows روشن کنید.", "**FileVault، رمزگذاری دیسک macOS (این هم توصیه می‌شود)**: در تنظیمات سیستم مک، FileVault را در Privacy & Security روشن کنید."],
+   [40, "باز کردن قفل با انبار کلید Windows", "باز کردن قفل با Keychain"],
+   [40, "روی رایانه‌ای جدید یا در حساب Windows جدید", "روی مک جدید یا در حساب کاربری جدید"],
+   [42, "حساب Windows شما", "حساب شما روی این مک"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "تنظیمات Windows", "تنظیمات macOS"]
+  ],
+  "backup": [
+   [29, "عبارت عبور به‌صورت قفل‌شده در انبار کلید Windows حساب شما نگه داشته می‌شود", "عبارت عبور روی همین مک و قفل‌شده با Keychain حساب شما نگه داشته می‌شود"],
+   [29, "پس از نصب دوبارهٔ Windows یا روی رایانه‌ای دیگر", "پس از پاک کردن این مک یا روی مک دیگری"]
+  ],
+  "chat": [
+   [60, null, "- **کار وب** و **ترمینال**: هنوز روی مک نیستند."]
+  ],
+  "connections": [
+   [11, "", " هنوز روی مک نیست: اتصال‌هایی که برنامه‌ای را نصب یا اجرا می‌کنند و اتصال‌های بسته‌بندی‌شده (فایل‌های ‎.mcpb). اتصال به یک نشانی کار می‌کند."],
+   [18, "رمزهای عبور و کلیدها در Windows Credential Manager نگه داشته می‌شوند.", "رمزهای عبور و کلیدها رمزگذاری‌شده روی همین مک می‌مانند و کلید آن‌ها در Keychain است."],
+   [20, null, ""],
+   [29, "", " روی مک فعلاً فقط گزینهٔ دوم کار می‌کند."],
+   [58, "توکن در Credential Manager ویندوز نگه داشته می‌شود.", "توکن رمزگذاری‌شده روی همین مک می‌ماند و کلید آن در Keychain است."]
+  ],
+  "documents": [
+   [17, null, "- فایلی را از Finder به پنجرهٔ StarkLLM بکشید."],
+   [46, null, "باز کردن نامه با **Open With** در Finder هنوز روی مک نیست. به جای آن فایل را به پنجرهٔ StarkLLM بکشید."],
+   [69, null, "3. ضبط صدای خود مک (تماس آنلاین) هنوز ممکن نیست: فقط میکروفون ضبط می‌شود."]
+  ],
+  "letters-in": [
+   [40, "که رمز عبور را در انبار کلید Windows نگه می‌دارد", "که رمز عبور را روی همین مک و قفل‌شده با Keychain نگه می‌دارد"]
+  ],
+  "phone": [
+   [13, "اگر Windows پرسید که آیا StarkLLM از طریق شبکه‌ها در دسترس باشد، فقط برای شبکه‌های خصوصی (خانهٔ شما) اجازه دهید.", "ممکن است macOS بپرسد که آیا StarkLLM اجازه دارد اتصال‌های ورودی را بپذیرد یا دستگاه‌های شبکهٔ محلی را پیدا کند. اجازه دهید تا تلفن شما بتواند به این مک وصل شود."]
+  ],
+  "privacy": [
+   [23, "منوی ناحیهٔ اعلان", "منوی StarkLLM در نوار منو"]
+  ]
+ },
+ "zh": {
+  "about": [
+   [19, null, "3. 如果有新版本，StarkLLM 会告诉您，并提供**打开下载页面**。自动安装更新功能在 Mac 上暂时还没有。"],
+   [20, null, "4. 退出 StarkLLM，打开下载的文件，然后将 StarkLLM 拖到“应用程序”文件夹。"],
+   [22, null, "您的对话和文档会保留。"],
+   [24, "Mac 版暂时还没有更新功能。在 Windows 上，您也可以通过任务栏通知区域中的 StarkLLM 图标检查更新：", "您也可以通过菜单栏中的 StarkLLM 图标检查更新："],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "密钥保存在您账户的 Windows 密钥存储中", "密钥留在这台 Mac 上，由您账户的钥匙串锁定"],
+   [23, "如果您重装 Windows 或换到新电脑", "如果您抹掉这台 Mac 或换到新 Mac"],
+   [34, "您已登录的 Windows 账户", "您在这台 Mac 上已登录的账户"],
+   [36, "**Windows 驱动器加密（同样推荐）**：在 Windows 设置中开启 BitLocker 或设备加密。", "**FileVault，macOS 的磁盘加密（同样推荐）**：在“系统设置 > 隐私与安全性”中开启 FileVault。"],
+   [40, "使用 Windows 密钥存储解锁", "使用钥匙串解锁"],
+   [40, "在新电脑或新的 Windows 账户上", "在新 Mac 或新用户账户上"],
+   [42, "您的 Windows 账户", "您在这台 Mac 上的账户"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "Windows", "macOS"]
+  ],
+  "backup": [
+   [29, "密码短语以锁定方式保存在您账户的 Windows 密钥存储中", "密码短语保存在这台 Mac 上，由您账户的钥匙串锁定"],
+   [29, "重装 Windows 后或在其他电脑上", "抹掉这台 Mac 后或在其他 Mac 上"]
+  ],
+  "chat": [
+   [60, null, "- **网页任务**和**终端**：在 Mac 上暂时还没有。"]
+  ],
+  "connections": [
+   [11, "", "Mac 上暂时还没有：会安装或启动程序的连接，以及打包的连接（.mcpb 文件）。连接到某个地址可以使用。"],
+   [18, "密码和密钥保存在 Windows 凭据管理器中。", "密码和密钥加密保存在这台 Mac 上，用于解密的密钥位于钥匙串中。"],
+   [20, null, ""],
+   [29, "", "在 Mac 上，目前只有第二种方式可用。"],
+   [58, "令牌保存在 Windows 凭据管理器中。", "令牌加密保存在这台 Mac 上，其密钥位于钥匙串中。"]
+  ],
+  "documents": [
+   [17, null, "- 将文件从“访达”拖到 StarkLLM 窗口中。"],
+   [46, null, "在“访达”中用“**打开方式**”打开信件的功能在 Mac 上暂时还没有。请改为将文件拖到 StarkLLM 窗口中。"],
+   [69, null, "3. 暂时还不能录制 Mac 本身的声音（在线通话）：只录制麦克风。"]
+  ],
+  "letters-in": [
+   [40, "桌面应用会把密码保存在 Windows 密钥存储中", "桌面应用会把密码保存在这台 Mac 上，并用钥匙串锁定"]
+  ],
+  "phone": [
+   [13, "如果 Windows 询问是否允许在网络上访问 StarkLLM，请只允许专用网络（您的家庭网络）。", "macOS 可能会询问是否允许 StarkLLM 接受传入连接或查找本地网络上的设备。请允许，这样您的手机才能连接到这台 Mac。"]
+  ],
+  "privacy": [
+   [23, "任务栏通知区域菜单", "菜单栏中的 StarkLLM 菜单"]
+  ]
+ },
+ "ja": {
+  "about": [
+   [19, null, "3. 新しいバージョンがあると、StarkLLM がお知らせし、「**ダウンロードページを開く**」を表示します。更新の自動インストールは、Mac ではまだ使えません。"],
+   [20, null, "4. StarkLLM を終了し、ダウンロードしたファイルを開いて、StarkLLM を「アプリケーション」フォルダにドラッグします。"],
+   [22, null, "チャットとドキュメントはそのまま残ります。"],
+   [24, "Mac 版の更新はまだありません。Windows では、タスクバーの通知領域にある StarkLLM のアイコンからも確認できます: ", "メニューバーの StarkLLM のアイコンからも確認できます: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "鍵はあなたのアカウントの Windows キーストアに保管されるので", "鍵はあなたのアカウントのキーチェーンでロックされてこの Mac に残るので"],
+   [23, "Windows を再インストールしたときや新しい PC に移ったときに", "この Mac を消去したときや新しい Mac に移ったときに"],
+   [34, "ログインしたままの Windows アカウントを", "この Mac でログインしたままのアカウントを"],
+   [36, "**Windows のドライブ暗号化 (併用をおすすめします)**: Windows の設定で BitLocker またはデバイスの暗号化をオンにしてください。", "**FileVault、macOS のディスク暗号化 (併用をおすすめします)**: 「システム設定 > プライバシーとセキュリティ」で FileVault をオンにしてください。"],
+   [40, "Windows キーストアでロック解除", "キーチェーンでロック解除"],
+   [40, "新しい Windows アカウント", "新しいユーザアカウント"],
+   [42, "あなたの Windows アカウント", "この Mac のあなたのアカウント"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "Windows", "macOS"]
+  ],
+  "backup": [
+   [29, "パスフレーズはあなたのアカウントの Windows キーストアにロックして保管されるので", "パスフレーズはあなたのアカウントのキーチェーンでロックしてこの Mac に保管されるので"],
+   [29, "Windows を再インストールした後や別の PC では", "この Mac を消去した後や別の Mac では"]
+  ],
+  "chat": [
+   [60, null, "- **Web タスク** と **ターミナル**: Mac ではまだ使えません。"]
+  ],
+  "connections": [
+   [11, "", " Mac ではまだ使えないもの: プログラムをインストールまたは起動する接続と、パッケージ化された接続 (.mcpb ファイル)。アドレスへの接続は使えます。"],
+   [18, "パスワードとキーは Windows 資格情報マネージャーに保管されます。", "パスワードとキーは暗号化されてこの Mac に残り、それを開くキーはキーチェーンにあります。"],
+   [20, null, ""],
+   [29, "", "Mac では、今のところ 2 つ目だけが使えます。"],
+   [58, "トークンは Windows の資格情報マネージャーに保管されます。", "トークンは暗号化されてこの Mac に残り、そのキーはキーチェーンにあります。"]
+  ],
+  "documents": [
+   [17, null, "- Finder から StarkLLM のウインドウにファイルをドラッグします。"],
+   [46, null, "Finder の「**このアプリケーションで開く**」で手紙を開くことは、Mac ではまだできません。代わりに、ファイルを StarkLLM のウインドウにドラッグしてください。"],
+   [69, null, "3. Mac 本体の音 (オンライン通話) の録音はまだできません。録音されるのはマイクだけです。"]
+  ],
+  "letters-in": [
+   [40, "パスワードは Windows キーストアに保管されます", "パスワードはキーチェーンでロックしてこの Mac に保管されます"]
+  ],
+  "phone": [
+   [13, "StarkLLM がネットワークから接続されてもよいかを Windows が尋ねてきたら、プライベート ネットワーク (自宅) だけを許可してください。", "macOS が、StarkLLM に外部からの接続を受け入れることやローカルネットワーク上のデバイスを検索することを許可するか尋ねる場合があります。電話からこの Mac に接続できるように、許可してください。"]
+  ],
+  "privacy": [
+   [23, "通知領域のメニュー", "メニューバーの StarkLLM メニュー"]
+  ]
+ }
+}

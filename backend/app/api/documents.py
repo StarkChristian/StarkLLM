@@ -17,7 +17,8 @@ from app.services.llm_service import describe_indexing_error
 from app.core.config import settings
 from app.core import netguard
 import requests
-from app.services import vault
+from app.services import file_kind, vault
+from app.services import read_progress
 from app.core.protection import ProtectionLocked, protection
 from app.services import label_search
 from app.services import household
@@ -163,8 +164,9 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # Run the synchronous rag_service call
         more = {"rebuild": True} if rebuild else {}
         # read to its end: from here on only the embedding is cut off when StarkLLM is closed, which may happen often
-        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
-                                 on_read=lambda: _note_resume(doc_id, 0), **more)
+        with read_progress.track(doc_id):  # the page being read is shown in the document list
+            rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
+                                     on_read=lambda: _note_resume(doc_id, 0), **more)
         if not _document_exists(doc_id):
             # deleted while it was being indexed (Delete is no longer disabled then): no vectors may stay behind
             try:
@@ -235,34 +237,6 @@ def _sha256(path: str) -> str:
     return _HASHES[path][2]
 
 
-def _as_what_it_is(file_path: str, ext: str):
-    """(path, extension) of a saved copy: a file that is not what its name says gets the extension of what it is, so it
-    is read and shown as that (file_kind.py). One that is no document keeps its name and fails with the reason."""
-    from app.services import file_kind
-    ext = (ext or "").lower().lstrip(".")
-    try:
-        with vault.plain_path(file_path) as readable:
-            real = file_kind.extension_of(readable, "." + ext).lstrip(".")
-    except (file_kind.NotADocument, OSError):
-        return file_path, ext
-    if real == ext:
-        return file_path, ext
-    new_path = os.path.splitext(file_path)[0] + "." + real
-    if os.path.exists(new_path):
-        new_path = file_path + "." + real
-    os.rename(file_path, new_path)
-    logger.info(f"A file named .{ext} is a .{real} and is read as that")
-    return new_path, real
-
-
-def _misread(doc) -> bool:
-    """An older version read this document as something else than it is (a PDF named .txt): what is in the search is not
-    its content, so it does not stand for the file."""
-    from app.services import file_kind
-    with vault.plain_path(doc.filepath) as readable:
-        return file_kind.misnamed(readable)
-
-
 def _same_document(db, workspace_id: int, path: str, size: int):
     """A document of the workspace with exactly the same bytes (not a failed or misread one), or None. Only files of the
     same size are hashed, so this stays quick with many documents."""
@@ -274,7 +248,7 @@ def _same_document(db, workspace_id: int, path: str, size: int):
             if not doc.filepath or doc.filepath == path or vault.size(doc.filepath) != size:
                 continue
             digest = digest or _sha256(path)
-            if _sha256(doc.filepath) == digest and not _misread(doc):
+            if _sha256(doc.filepath) == digest and not file_kind.stored_misread(doc.filepath):
                 return doc
         except OSError:
             continue
@@ -290,18 +264,19 @@ def _adding_to(workspace_id: int):
         return _ADD_LOCKS.setdefault(workspace_id, threading.Lock())
 
 
-def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
+def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int,
+                       parent_id: Optional[int] = None):
     """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
     copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
     at once was stored several times."""
-    file_path, ext = _as_what_it_is(file_path, ext)
+    file_path, ext = file_kind.as_what_it_is(file_path, ext)
     with _adding_to(workspace_id):
         same = _same_document(db, workspace_id, file_path, size)
         if same is not None:
             os.remove(file_path)
             return same, True
         doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display_name, filepath=file_path,
-                              file_type=ext, status=DocStatus.UPLOADING)
+                              file_type=ext, status=DocStatus.UPLOADING, parent_id=parent_id)
         db.add(doc)
         db.commit()
     db.refresh(doc)
@@ -323,6 +298,11 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
 
     # Kick off background indexing thread (does not block the HTTP response)
     _start_indexing(db, doc, workspace_id, user_id, doc.filepath)
+    from app.services import mail_files
+    if mail_files.is_mail(doc.filepath):   # by the saved copy: a file that is no mail is read as what it is
+        # a saved mail: its attachments become documents of their own, linked to it (read one after the other)
+        netguard.start_thread(mail_files.store_attachments, doc.id, workspace_id, user_id, doc.filepath,
+                              store_document_bytes)
     return doc, False
 
 
@@ -345,11 +325,12 @@ def add_file_from_disk(db, workspace_id: int, user_id: int, source_path: str, di
     return _register_saved_file(db, workspace_id, user_id, file_path, display_name, ext, vault.size(file_path))
 
 
-def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, data: bytes):
+def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, data: bytes, parent_id: Optional[int] = None):
     """The upload pipeline for a file that does not come from the browser (Letters from e-mail, docs/mail-import.md):
     stored protected while protection is on, a document of the workspace with the same bytes is kept instead
     (duplicate), otherwise a new document is read like an upload (text, OCR, facts, the checks for scams and for notes
-    to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate)."""
+    to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate).
+    parent_id: the attachment of a saved mail (services/mail_files.py) is linked to the mail's document."""
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     display = os.path.basename((filename or "").replace("\\", "/")) or "attachment"
     ext = (display.rsplit(".", 1)[-1] if "." in display else "").lower()
@@ -361,8 +342,12 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
         if os.path.exists(file_path):
             os.remove(file_path)
         raise
-    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path),
+                                        parent_id=parent_id)
     if duplicate:
+        if parent_id and doc.parent_id is None and doc.id != parent_id:
+            doc.parent_id = parent_id   # already there: linked to the mail too, unless it is another mail's
+            db.commit()
         return doc, True
     _index_document_background(doc.id, workspace_id, user_id, doc.filepath)
     return doc, False
@@ -387,6 +372,8 @@ def upload_document(
 
     # Validate file extension
     ALLOWED_EXTENSIONS = {'pdf', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'md', 'markdown', 'csv', 'docx', 'xlsx', 'epub', 'pptx', 'html', 'json', 'xml', 'log'}
+    # saved e-mails: the mail is a document, its attachments become documents of their own (services/mail_files.py)
+    ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {'eml'}
     # recordings (meetings, voice memos): written down with times by the speech model on this PC (R3)
     from app.services.recordings import RECORDING_EXTENSIONS, MAX_BYTES as RECORDING_MAX_BYTES
     ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {e.lstrip('.') for e in RECORDING_EXTENSIONS}
@@ -1076,6 +1063,7 @@ def get_documents(
     ).order_by(models.Document.created_at.desc()).all()
 
     added = household.names(db, [d.added_by for d in docs]) if ws.shared else {}
+    names = {d.id: d.filename for d in docs}   # "Attachment of <mail>"
     result = []
     for d in docs:
         exists = os.path.exists(d.filepath) if d.filepath else False
@@ -1100,7 +1088,10 @@ def get_documents(
             "status": effective_status,
             "error_message": d.error_message,
             "summary_status": d.summary_status,
+            "reading_page": read_progress.of(d.id) if d.status in read_progress.IN_PROGRESS else None,  # [page, pages in all]
             "added_by": added.get(d.added_by),   # shared workspace: who added it
+            "parent_id": d.parent_id if d.parent_id in names else None,
+            "parent_name": names.get(d.parent_id) if d.parent_id else None,
         })
 
     return result
@@ -1133,7 +1124,8 @@ def get_document_status(
     if not exists and doc.status == DocStatus.INDEXED:
         effective_status = "missing"
 
-    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message}
+    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message,
+            "reading_page": read_progress.of(doc.id) if doc.status in read_progress.IN_PROGRESS else None}
 
 
 @router.get("/{workspace_id}/preview/{document_id}")

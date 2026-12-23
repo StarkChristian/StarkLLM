@@ -82,16 +82,18 @@ test('the dialog opens on the year that has the letters (round 50: 2025 was show
 });
 
 test('one document is singular in every UI language (round 50: "1 are left out")', () => {
-  for (const lang of ['en', 'de', 'es', 'fr', 'it', 'tr']) {
+  for (const lang of ['en', 'de', 'es', 'fr', 'it', 'pt', 'tr']) {
     assert.equal(isSingular(2, lang), false, lang);
   }
-  for (const lang of ['en', 'de', 'es', 'fr', 'it']) assert.equal(isSingular(1, lang), true, lang);
+  for (const lang of ['en', 'de', 'es', 'fr', 'it', 'pt']) assert.equal(isSingular(1, lang), true, lang);
   assert.equal(isSingular(0, 'en'), false);
   assert.equal(isSingular(0, 'fr'), true);                          // "0 document est exclu"
   const dialog = fs.readFileSync(path.join(src, 'components', 'TaxPackDialog.jsx'), 'utf8');
   assert.ok(dialog.includes("t('{count} documents go into the package, {left} is left out.'"));
   assert.ok(!dialog.includes('{left} are left out. Check the list'));
-  for (const code of ['de', 'es', 'fr', 'it', 'tr']) {
+  // the package comes in Portuguese for a Portuguese UI (not in English)
+  assert.match(dialog, /\['en', 'de', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'ja', 'ar', 'fa'\]\.includes\(language\(\)\)/);
+  for (const code of ['de', 'es', 'fr', 'it', 'pt', 'tr']) {
     const dict = JSON.parse(fs.readFileSync(path.join(src, 'i18n', `${code}.json`), 'utf8'));
     for (const k of ['{count} document goes into the package, {left} is left out.', 'Saved. {count} document is in the package.']) {
       assert.ok(dict[k], `${code}: ${k}`);

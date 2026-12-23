@@ -339,7 +339,16 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   card asks, after content of other sources, it shows the backup's name and whether the workflow was deleted). When a tool gets a workflow n8n does not know, its result names the three
   closest workflow names (by name or id; only for something that can be a name or an id). As for every connection, once content of another
   source (documents, mails, web pages, another connection) is in the chat, a tool that changes or runs asks again with
-  the second tick; n8n's own answers do not count for this. Every call is in the call log, marked `auto` when it ran
+  the second tick; n8n's own answers about itself do not count for this. **Outside data** (owner's decision, 21 Dec
+  2026; one definition in `desktop/outside-data.js`): once the chat has read text that neither the user nor StarkLLM
+  wrote (documents, mails, attachments, web pages, web search, web tasks, pictures, the result of another connection,
+  and the output of an n8n run: `get_execution`, `run_workflow`, `test_workflow`, `show_workflow_result`), the chat is
+  marked (per chat, kept across turns and restarts) and `create_workflow`, `create_workflow_simple`, `run_workflow`,
+  `test_workflow`, `activate_workflow` and an `update_workflow` that adds or sets more than names, notes, tags or
+  positions ask with the yes and the tick. The card says why it asks and shows the workflow, its node types and the
+  addresses it can reach, as far as the call and n8n show them. The mark comes from where a text came from, never from
+  what it says. In n8n's editor (web task) running and switching on are always clicks the user is asked about, and
+  only StarkLLM's own templates are pasted. Every call is in the call log, marked `auto` when it ran
   without a question. The privacy switch (Offline, Confidential) turns the connection off.
 - **Backups:** before `update_workflow`, `delete_workflow` and `restore_backup`, the workflow as n8n returns it is
   written to `<profile>/n8n-backups/<workflow id>/<time>-<action>.json` (importable in n8n); the last 20 of each

@@ -18,21 +18,28 @@ import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
+import KeepRuleOffer from './KeepRuleOffer';
+import { RecallChips, RecallOffer } from './RecallChips';
+import { splitMemorySources } from '../utils/memory';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
-import { answerEnd, messageKey } from '../utils/chatTurn';
+import { answerEnd, messageKey, withTimeoutEnd } from '../utils/chatTurn';
+import { tookTooLong } from '../utils/slowAnswer';
 import HintButton from './HoverHint';
 import { TOOL_RESULT_HEADINGS, lastAskedOf, malformedOf, toolResultAt, toolRunsOf } from '../utils/toolTurns';
 import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
+import { chatHasOutsideData } from '../utils/outsideData';
 import WebServiceNote from './WebServiceNote';
 import SourceChipText from './SourceChipText';
+import PhotoCheckNote from './PhotoCheckNote';
+import { photoCheckRows } from '../utils/photoCheck';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
@@ -48,7 +55,10 @@ import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
+import MemoryCard from './MemoryCard';
+import { useMemoryCard } from '../hooks/useMemoryCard';
 
 // The text of a source chip under an answer: label, file names and places, each isolated, in the language and
 // direction of the answer (components/SourceChipText.js)
@@ -61,6 +71,7 @@ function SourceChip({ label, labels, lang }) {
 const answerEndText = (ended, lang) => ({
   stopped: tIn(lang, 'You stopped this answer.'),
   'stopped-before': tIn(lang, 'You stopped this answer before it began.'),
+  timeout: tIn(lang, 'This answer stopped because the AI model wrote nothing for three minutes. Please try again.'),
   incomplete: tIn(lang, 'This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
   error: tIn(lang, 'This answer is not complete: the AI model ended with an error.'),
   generating: tIn(lang, 'This answer is still being written.'),
@@ -116,6 +127,8 @@ function waitingFor(msg, t) {
   if (msg.streamStatus === 'model_loading') return t('The model is loading…');
   // the older messages are summarised first, when they would leave what the model reads (long chats)
   if (msg.streamStatus === 'summarizing') return t('Summarizing… This takes about as long as an answer.');
+  // Ollama stopped while the app was open: the engine starts it once and asks again (backend ollama_restart.py)
+  if (msg.streamStatus === 'ollama_starting') return t('Starting Ollama (the local AI runtime)…');
   return null;
 }
 
@@ -178,13 +191,15 @@ function isFresh(msg) {
 }
 
 // documents, mails or web pages were read for an answer of this chat
-const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
+// documents, mails, web pages, web tasks or pictures were read into this chat (utils/outsideData.js)
+const hasContent = chatHasOutsideData;
 
 // One message. It is drawn again only when one of its props changed, so hand on nothing that is new with every drawing of
 // the chat: no object or function made on the spot (useSteady), no state of another message.
 const ChatMessageRenderer = React.memo(({
-  msg,
+  msg: given,
   i,
+  photoCheck,
   editing,
   editText,
   setEditText,
@@ -207,11 +222,13 @@ const ChatMessageRenderer = React.memo(({
   onInspectSources,
   webTaskActions,
   siteActions,
+  onOpenModelHub,
   isGenerating,
   onExportAnswer,
   onKeepCompared,
   onRemember,
   onOpenMemory,
+  onOpenChat,
   onSummariseUpTo,
   pinned,
   onPin,
@@ -223,10 +240,12 @@ const ChatMessageRenderer = React.memo(({
   malformed = 0,
   asked = ''
 }) => {
+  const msg = withTimeoutEnd(given); // a timed-out answer: its own note, not "You stopped this answer"
   const [exportOpen, setExportOpen] = useState(false);
   // the answer of a web task is text of the web and never a tool call
   const contentSegments = msg.role === 'assistant' && !msg.webTask && !(msg.sources && msg.sources.web_task) ? parseContentWithToolCalls(msg.content) : null;
   const [localFeedback, setLocalFeedback] = useState(msg.feedback || null);
+  const mem = splitMemorySources(msg.memorySources);     // saved facts, quoted earlier chats, the offer to look into them
 
   const handleFeedback = useCallback(async (value) => {
     if (!msg.id || !token) return;
@@ -246,6 +265,8 @@ const ChatMessageRenderer = React.memo(({
 
   const shown = citedSources(msg);
   const ended = answerEnd(msg);
+  // no text of the answer at all: the note stands in its place
+  const endOnly = ended === 'stopped-before' || (ended === 'timeout' && !msg.content.trim());
   // The notices, warnings and tips of an answer follow the language of the answer (kept with it by the engine), not
   // of the interface; the bubble has its direction set explicitly (the direction of its words, else of that language),
   // never the browser's first-letter rule: a paragraph that began with a Latin file name became left to right.
@@ -291,7 +312,7 @@ const ChatMessageRenderer = React.memo(({
             </div>
           ) : msg.webTask && msg.content === '' ? (
             <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />
-          ) : ended === 'stopped-before' ? (
+          ) : endOnly ? (
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img"
@@ -370,19 +391,20 @@ const ChatMessageRenderer = React.memo(({
                 </div>
               )}
 
-              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.webService || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
+              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.webService || msg.cloudHost || mem.memories.length > 0 || mem.chats.length > 0) && (
                 <div className={styles.sourcesContainer}>
-                  {msg.memorySources && msg.memorySources.length > 0 && (
+                  {mem.memories.length > 0 && (
                     <button
                       type="button"
                       className={`${styles.sourceGroup} ${styles.memorySource}`}
-                      title={`${t('Memories this answer used. Click to see and change them.')}\n${msg.memorySources.map((m) => `• ${m.text}`).join('\n')}`}
+                      title={`${t('Memories this answer used. Click to see and change them.')}\n${mem.memories.map((m) => `• ${m.text}`).join('\n')}`}
                       onClick={() => onOpenMemory && onOpenMemory()}
                     >
                       <BrainCircuit size={11} className={styles.sourceIcon} />
-                      <span>{t('Memory')}: {msg.memorySources.map((m) => (m.text.length > 60 ? `${m.text.slice(0, 60)}…` : m.text)).join(' | ')}</span>
+                      <span>{t('Memory')}: {mem.memories.map((m) => (m.text.length > 60 ? `${m.text.slice(0, 60)}…` : m.text)).join(' | ')}</span>
                     </button>
                   )}
+                  <RecallChips chats={mem.chats} onOpenChat={onOpenChat} />
                   {msg.cloudHost && (
                     <div className={styles.sourceGroup} title={t('This answer was generated by a cloud model provider, not on this PC')}>
                       <Cloud size={11} className={styles.sourceIcon} />
@@ -441,12 +463,14 @@ const ChatMessageRenderer = React.memo(({
                   <WebServiceNote own={msg.webService} lang={lang} styles={styles} />
                 </div>
               )}
+              {msg.role === 'assistant' && mem.offer && <RecallOffer workspaceId={workspaceId} token={token} />}
             </>
           )
         ) : (
           msg.content
         )}
 
+        {photoCheck && <PhotoCheckNote lang={lang} numbers={msg.photoUnsure} />}
         {msg.role === 'assistant' && msg.unverifiedQuotes?.length > 0 && (
           <div className={styles.chatErrorBox} lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
             <AlertTriangle size={14} className={styles.chatErrorIcon} />
@@ -471,7 +495,9 @@ const ChatMessageRenderer = React.memo(({
           </div>
         )}
 
-        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
+        {ended && !endOnly && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
+        {/* the answer took too long on this computer: a faster model is one click away (utils/slowAnswer.js) */}
+        {onOpenModelHub && !isGenerating && tookTooLong(msg) && <button type="button" className={styles.chatRetryBtn} onClick={onOpenModelHub}>{t('Open StarkLLM Model Hub')}</button>}
 
         {msg.isError && (
           <div className={styles.chatErrorBox}>
@@ -571,6 +597,12 @@ const ChatMessageRenderer = React.memo(({
                     <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf'); }}>{t('PDF (.pdf)')}</button>
+                      {letterInAnswer(msg.content) && (
+                        <>
+                          <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx', true); }}>{t('Only the letter, Word (.docx)')}</button>
+                          <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf', true); }}>{t('Only the letter, PDF (.pdf)')}</button>
+                        </>
+                      )}
                     </span>
                   )}
                 </span>
@@ -637,6 +669,7 @@ export default function ChatArea({
   webTaskActions,
   siteActions,
   onOpenMemory,
+  onOpenModelHub,
   onOpenChat,
   isGenerating = false
 }) {
@@ -644,6 +677,8 @@ export default function ChatArea({
   // the AI's memory of a long chat: meter, divider where the summary ends, the summary dialog (ChatMemory.jsx)
   const memory = useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, workspaceId });
   const dividerAt = dividerAfter(messages, memory.ctx);
+  // memory step 3: when the user leaves this chat or pauses, a small card offers what StarkLLM noticed (MemoryCard.jsx)
+  const memoryCard = useMemoryCard({ token, workspaceId, chatId, messageCount: messages.length });
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
   const wasGenerating = useRef(isGenerating);
@@ -832,7 +867,7 @@ export default function ChatArea({
 
   // what the messages can do, as functions that stay the same: a new word draws the growing answer, not the whole chat
   const steady = useSteady({
-    onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
+    onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, onOpenModelHub, onOpenChat, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
     summariseUpTo: memory.summariseUpTo, setPin: memory.setPin, inspect: (source, labels) => setInspectingSource({ msg: source, labels }),
   });
   const taskActions = useSteady(webTaskActions);
@@ -843,6 +878,7 @@ export default function ChatArea({
   useEffect(() => { if (isWelcomeState) setFinding(false); }, [isWelcomeState]); // a new chat: the bar would come back with its first question and take the keyboard
   const notices = isWelcomeState ? messages : [];
 
+  const photoRows = photoCheckRows(messages);
   return (
     <div className={styles.container}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
@@ -926,6 +962,7 @@ export default function ChatArea({
             <ChatMessageRenderer
               msg={msg}
               i={i}
+              photoCheck={photoRows.has(i)}
               editing={editingIndex === i}
               editText={editingIndex === i ? editText : ''}
               setEditText={setEditText}
@@ -948,11 +985,13 @@ export default function ChatArea({
               onInspectSources={steady.inspect}
               webTaskActions={taskActions}
               siteActions={siteActions}
+              onOpenModelHub={onOpenModelHub ? steady.onOpenModelHub : null}
               isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}
               onExportAnswer={steady.onExportAnswer}
               onKeepCompared={steady.onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}
               onOpenMemory={steady.onOpenMemory}
+              onOpenChat={onOpenChat ? steady.onOpenChat : null}
               chatId={chatId}
               isLatest={i === messages.length - 1}
               chatContent={chatContent}
@@ -964,6 +1003,8 @@ export default function ChatArea({
               pinned={Boolean(msg.id) && isPinned(memory.ctx, msg.id)}
               onPin={msg.id && !isGenerating ? steady.setPin : null}
             />
+            {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'
+              && <KeepRuleOffer token={token} question={messages[i - 1].content} />}
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </div>
           ))}
@@ -1007,6 +1048,7 @@ export default function ChatArea({
           token={token}
         />
       )}
+      {memoryCard.card && <MemoryCard card={memoryCard.card} token={token} onDrop={memoryCard.drop} onClose={memoryCard.close} />}
     </div>
   );
 }

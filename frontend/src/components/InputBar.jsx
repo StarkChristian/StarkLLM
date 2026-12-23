@@ -5,6 +5,8 @@ import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
 import DictationNotes from './DictationNotes';
+import HintButton from './HoverHint';
+import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
@@ -272,6 +274,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
       <DictationNotes {...dictationNotes} />
+      <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
           useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
@@ -342,74 +345,75 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             tour={webTaskAvailable ? 'web-tasks' : undefined}
           />
           {/* the two sources of the answer: small switches whose words never change, the knob shows on or off */}
-          <button
+          {/* every button of the box explains itself when pointed at, reached with Tab or pressed long (HoverHint.jsx) */}
+          <HintButton
             id="kb-toggle-btn"
-            type="button"
             role="switch"
             aria-checked={Boolean(useKb)}
             className={styles.switch}
             onClick={onToggleKb}
-            title={t('Search the Knowledge Base folders for the answer')}
+            name={t('Knowledge Base')}
+            text={t('When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.')}
           >
             <Database size={15} aria-hidden="true" className={styles.switchIcon} />
             <span className={styles.track} aria-hidden="true"><span className={styles.knob} /></span>
             <span className={styles.switchLabel}>{t('Knowledge Base')}</span>
-          </button>
+          </HintButton>
           {useKb && (
-            <button
-              type="button"
+            <HintButton
               className={`${styles.kbGear} ${kbScope.none ? styles.kbGearWarn : ''}`}
               onClick={onOpenKbSettings}
-              aria-label={t('Configure Workspace Knowledge Base filters')}
-              title={`${t('Configure Workspace Knowledge Base filters')}\n${kbScope.text}`}
+              name={t('Configure Workspace Knowledge Base filters')}
+              text={kbScope.text}
             >
               <Settings size={15} aria-hidden="true" />
               {kbScope.none && <span className={styles.kbGearText}>{kbScope.text}</span>}
-            </button>
+            </HintButton>
           )}
-          <button
-            type="button"
+          {/* switched off (fully offline) a button gets no pointer events: the browser's own text says why */}
+          <HintButton
             role="switch"
             aria-checked={Boolean(useWebSearch)}
             className={styles.switch}
             onClick={onToggleWebSearch}
             disabled={offline}
             aria-description={webOff.reason || undefined}
-            title={offline ? webOff.reason : t('Search the web for the answer')}
+            title={offline ? webOff.reason : undefined}
+            name={t('Web Search')}
+            text={t('When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.')}
           >
             <Globe size={15} aria-hidden="true" className={styles.switchIcon} />
             <span className={styles.track} aria-hidden="true"><span className={styles.knob} /></span>
             <span className={styles.switchLabel}>{t('Web Search')}</span>
-          </button>
+          </HintButton>
           <span className={styles.grow} />
           <div className={styles.actions}>
             {(isRecording || isTranscribing) && (
-              <button type="button" className={styles.iconBtn} onClick={cancelRecording} title={t('Cancel recording')} aria-label={t('Cancel recording')}>
+              <HintButton className={styles.iconBtn} onClick={cancelRecording} name={t('Cancel recording')}>
                 <X size={20} />
-              </button>
+              </HintButton>
             )}
             {/* while recording, the button says "Stop" in words (2.5.0 acceptance test: a tester recorded 35 s before
                 finding how to end it) */}
-            <button
-              type="button"
+            <HintButton
               className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
               onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
               disabled={isTranscribing}
-              title={isRecording ? t('Stop recording') : t('Record voice message')}
-              aria-label={isRecording ? t('Stop recording') : t('Record voice message')}
+              name={isRecording ? t('Stop recording') : t('Record voice message')}
+              text={isRecording ? undefined : t('Speak instead of typing. StarkLLM writes your words into the message box.')}
             >
               {isRecording ? (
                 <><Square size={18} color="red" fill="red" /><span className={styles.recordingStopLabel}>{t('Stop')}</span></>
               ) : <Mic size={22} />}
-            </button>
+            </HintButton>
             {isGenerating ? (
-              <button className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} title={t('Stop generating')} aria-label={t('Stop generating')}>
+              <HintButton className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} name={t('Stop generating')} text={t('Stops the answer that is being written.')}>
                 <Square size={18} />
-              </button>
+              </HintButton>
             ) : (
-              <button className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} title={t('Send message')} aria-label={t('Send message')}>
+              <HintButton className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} name={t('Send message')} text={t('Sends your message. The Enter key does the same.')}>
                 <Send size={20} />
-              </button>
+              </HintButton>
             )}
           </div>
         </div>

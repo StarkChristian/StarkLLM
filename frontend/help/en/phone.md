@@ -25,6 +25,16 @@ Each paired phone is listed under **Paired phones**. Under **This phone may:** c
 
 **Remove** disconnects a phone at once. It can no longer reach StarkLLM until you pair it again.
 
+### Sending a photo or a document
+
+The phone sends a document or photo to this PC, and the PC reads it. The app tells you how it went:
+
+- When the PC has read it: “The PC has read it. You can ask about it now.”
+- When the PC cannot read it: “The PC cannot read this file.” This stays on the screen until you close it, because no question will find that document.
+- A file larger than 100 MB is not sent. The app says so at once: “This file is larger than 100 MB, so the PC does not take it.”
+
+Photos are read on the PC, in the languages set under [Reading photos and scans](help:letters-in#ocr). When the figures of an answer may come from a photo or scan, the app shows a line under the first answer about it and on the page with its sources: “Read from a picture: please check amounts, dates and numbers against the original.”
+
 ### Away from home
 
 When the phone link is on, you can also turn on **Phones away from home**. Then tick **Also away from home (directly or through the relay)** for each phone that may use it. The phone then reaches this PC from other networks: directly where the networks allow it, otherwise through the StarkLLM relay. The connection stays encrypted from the phone to this PC; the relay passes on only encrypted data and never sees a question, an answer or a document.

@@ -73,6 +73,9 @@ def test_en_p3_thirty_days_from_the_notice():
 def test_fa_p1_and_p3_solar_months_and_periods():
     question = "\u0627\u0645\u0631\u0648\u0632 \u0633\u0647\u200c\u0634\u0646\u0628\u0647 \u06f1\u06f7 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5 \u0627\u0633\u062a. \u0645\u0644\u06a9 \u0631\u0627 \u062f\u0631 \u06f1\u06f5 \u0622\u0628\u0627\u0646 \u06f1\u06f4\u06f0\u06f5 \u062a\u062d\u0648\u06cc\u0644 \u06af\u0631\u0641\u062a\u0645."
     out = date_facts.section(TODAY, question, "\u0627\u062e\u0637\u0627\u0631 \u06a9\u062a\u0628\u06cc \u0634\u0635\u062a \u0631\u0648\u0632 \u0642\u0628\u0644")
+    # "written notice, sixty days before": a notice period is never counted on from today (notice_end.py, 20 Dec 2026)
+    assert " + 60 days = " not in out
+    out = date_facts.section(TODAY, question, "\u0638\u0631\u0641 \u0634\u0635\u062a \u0631\u0648\u0632")
     # 60 days from 17 Azar, the day itself not counted: Saturday 17 Bahman 1405
     assert "+ 60 days = 17 \u0628\u0647\u0645\u0646 1405 (= Saturday, 6 February 2027)" in out
     # 15 Aban through the end of Aban: 16 days counting both, Aban has 30 days

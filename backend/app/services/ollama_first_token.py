@@ -27,8 +27,14 @@ Topol, 19 December 2026 (long chats, qwen3:14b): an answer that was not asked fo
 for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer
 (an answer that repeats itself, or runs past the window, is ended by endless_answer.py).
 - before the first word: first_word_limit(), twice; the page shows that the engine still waits;
-- between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs);
+- between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs). A piece of
+  a thought counts as a piece. The page has its own wait for a word and never sees a thought: every
+  settings.MODEL_LOADING_NOTICE_SECONDS of thinking it gets on_status(THINKING), so that it goes on waiting;
 - an answer nobody reads while it is written (a summary, minutes, stream=false) is streamed too: whole().
+
+Small PC (8 GB, no graphics card), December 2026: answers that took too long were lost, see slow_answer.py. A model
+that falls silent after it wrote something ends its answer, cut and with a note; the wait for the first word follows
+the speed at which this computer read its last prompts.
 """
 import itertools
 import json
@@ -41,7 +47,7 @@ import requests
 
 from app.core import netguard
 from app.core.config import settings
-from app.services import always_thinks, endless_answer
+from app.services import always_thinks, endless_answer, one_system, slow_answer
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +58,9 @@ ANSWER_NOW = ("Answer now, directly, in the language of the user's question. Do 
 # small JSON object between two ASCII record separators, which a model never writes. The page takes them out of the
 # answer text (frontend utils/streamStatus.js); they are never saved with the answer.
 MODEL_LOADING = "model_loading"
+# the model thinks and the thought is not shown: the page gets no word, but must know that the model works. Its own
+# wait for a word (180 s without a piece, frontend App.jsx) would else end an answer that is still being thought out
+THINKING = "thinking"
 STATUS_MARK = "\x1e"
 
 
@@ -78,8 +87,11 @@ def once_more(payload: dict) -> Optional[dict]:
     return dict(payload, options=options)
 
 
-def ask_again(payload: dict, thought: bool) -> Optional[dict]:
-    """The second request after an answer without a word of text, or None."""
+def ask_again(payload: dict, thought: bool, once=None) -> Optional[dict]:
+    """The second request after an answer without a word of text, or None. once (empty_answer.Once): the messages of the
+    second request after a tool, which offer no tools."""
+    if once is not None:
+        payload = always_thinks.without_thought(dict(payload, messages=once.messages()))
     again = without_thinking(payload) if thought else once_more(payload)
     if again:
         logger.warning(f"Model '{payload.get('model')}' " + ("wrote only thinking and no answer; asked once more without thinking"
@@ -107,11 +119,14 @@ USUAL_PROMPT_TOKENS, READ_TOKENS_PER_SECOND, LONGEST_FIRST_WORD = 2000, 20, 600
 
 
 def first_word_limit(payload: dict) -> float:
-    """Seconds to wait for the first word: settings.FIRST_TOKEN_TIMEOUT_SECONDS, more for a long prompt."""
+    """Seconds to wait for the first word: settings.FIRST_TOKEN_TIMEOUT_SECONDS, more for a long prompt, and more on
+    a computer that was measured to read slowly (slow_answer.note_read)."""
     from app.services import context_budget
     limit = max(0.01, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS))
-    longer = context_budget.estimate_messages((payload or {}).get("messages")) - USUAL_PROMPT_TOKENS
-    return max(limit, min(limit + longer / READ_TOKENS_PER_SECOND, LONGEST_FIRST_WORD))
+    tokens = context_budget.estimate_messages((payload or {}).get("messages"))
+    needed = max(limit + (tokens - USUAL_PROMPT_TOKENS) / READ_TOKENS_PER_SECOND,
+                 slow_answer.read_seconds((payload or {}).get("model"), tokens))
+    return max(limit, min(needed, LONGEST_FIRST_WORD))
 
 
 def stream_socket_timeout(payload: dict = None) -> float:
@@ -126,25 +141,27 @@ class NoFirstWord(Exception):
 
 def no_first_word_error(model: str, seconds: float):
     from app.services.llm_service import LLMBackendError
-    return LLMBackendError(
+    e = LLMBackendError(
         f"Model '{model}' did not start to answer within {int(seconds)} seconds, also on a second try. It may still be "
         f"loading, or it does not fit in the memory of this computer next to the other models. Try again in a moment, "
         f"or choose a smaller model.", "timeout", 504)
+    e.slow = True  # the chat says it in its own language (slow_answer.note)
+    return e
 
 
-def whole(url: str, payload: dict) -> dict:
+def whole(url: str, payload: dict, once=None) -> dict:
     """The answer in one piece, in the form Ollama gives without a stream: its last line with the whole text."""
     from app.services import llm_service as L
     before = getattr(L._stream_stats, "value", None)  # the speed of an answer on the page is not this one's
     last: dict = {}
     try:
-        text = L.strip_role_marker("".join(stream(url, payload, last=last)))
+        text = L.strip_role_marker("".join(stream(url, payload, last=last, once=once)))
     finally:
         L._stream_stats.value = before
     return dict(last, message=dict(last.get("message") or {"role": "assistant"}, content=text))
 
 
-def stream(url: str, payload: dict, on_status=None, last: dict = None):
+def stream(url: str, payload: dict, on_status=None, last: dict = None, once=None):
     """The answer of Ollama, piece by piece (llm_service.LLMService._stream_response). A request that got no word
     within the hard limit and an answer that was only thinking are asked again once, before anything of the answer
     was shown. last: gets Ollama's last line (its counts and done_reason)."""
@@ -164,16 +181,22 @@ def stream(url: str, payload: dict, on_status=None, last: dict = None):
                 continue
             if wrote:
                 return
-            again = None if asked_again else ask_again(payload, thought)
+            again = None if asked_again else ask_again(payload, thought, once)
             if again:
                 asked_again, payload = True, again
                 continue
             raise L.empty_answer_error(model, thought)
     except L.LLMBackendError as e:
         logger.error(f"LLM Streaming API Error ({e.kind}): {e}")
+        if getattr(e, "slow", False) and on_status is not None:
+            _tell(on_status, slow_answer.TOO_SLOW)
         raise
     except requests.exceptions.RequestException as e:
         logger.error(f"LLM Streaming API Error: {e}")
+        if slow_answer.silence(e):
+            if on_status is not None:
+                _tell(on_status, slow_answer.TOO_SLOW)
+            raise slow_answer.error(model, stream_socket_timeout(payload)) from e
         friendly = L._transport_error(model, e, stream_socket_timeout(payload))
         if friendly:
             raise friendly from e
@@ -192,7 +215,9 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
         wrote, thought = False, False
         watch = endless_answer.Watch(payload)
         L._stream_stats.value = None
-        for line in (itertools.chain((first,), lines) if first is not None else ()):
+        told = time.monotonic()
+        lines = slow_answer.Lines(itertools.chain((first,), lines) if first is not None else ())
+        for line in lines:
             if line:
                 data = json.loads(line)
                 if data.get("error"):
@@ -200,6 +225,7 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                     raise L.explain_ollama_error(payload.get("model"), str(data["error"])[:300])
                 if data.get("done"):
                     L.note_call(payload, data)
+                    slow_answer.note_read(payload.get("model"), data.get("prompt_eval_count"), data.get("prompt_eval_duration"))
                 if data.get("done") and last is not None:
                     last.clear()
                     last.update(data)
@@ -217,10 +243,16 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                     L._stream_stats.value = dict(stats, cut=True)
                 message = data.get("message") or {}
                 # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
-                thought = thought or bool(message.get("thinking"))
+                # some models think without saying so: the limit is reached, and there is no text
+                thought = thought or bool(message.get("thinking")) or (data.get("done_reason") == "length" and not wrote)
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]
+                    told = time.monotonic()
+                elif message.get("thinking") and on_status is not None and \
+                        time.monotonic() - told >= max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS)):
+                    told = time.monotonic()
+                    _tell(on_status, THINKING)
                 why = None if data.get("done") else watch.why(message.get("content") or message.get("thinking") or "")
                 if why:  # leaving closes the connection, and Ollama stops writing
                     if wrote:
@@ -228,12 +260,42 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                         if last is not None:
                             last.update(done=True, done_reason="length", endless=why)
                     break
+        if lines.silent:
+            seconds = stream_socket_timeout(payload)
+            if not wrote:
+                raise slow_answer.error(payload.get("model"), seconds)
+            # what it wrote stays, with the note that it is not whole (endless_answer.note)
+            logger.warning(f"Model '{payload.get('model')}' wrote nothing more for {seconds:g} s: the answer ends here, cut")
+            L._stream_stats.value = {"tokens": 0, "seconds": 0.0, "cut": True, "endless": slow_answer.SLOW}
+            if last is not None:
+                last.update(done=True, done_reason="length", endless=slow_answer.SLOW)
+            if on_status is not None:
+                _tell(on_status, slow_answer.TOO_SLOW)
         return wrote, thought
+
+
+def _tell(on_status, status: str) -> None:
+    try:
+        on_status(status)
+    except Exception as e:  # a note for the page must never end the answer
+        logger.warning(f"status note not sent: {e}")
 
 
 def first_line(url: str, payload: dict, on_status=None):
     """(response, the iterator of its lines, its first line or None), watched until Ollama sends something. The
-    connection is also given to whoever listened in this thread (answer_runs: Stop)."""
+    connection is also given to whoever listened in this thread (answer_runs: Stop). The messages go as the model takes
+    them: a model that refuses a system message after the first one is asked once more with one (one_system.py)."""
+    sent = one_system.for_model(payload)
+    response, lines, first = _first_line(url, sent, on_status)
+    if response.status_code >= 400 and response.status_code != 404:
+        from app.services.llm_service import _ollama_error_text
+        if one_system.learn(sent, _ollama_error_text(response)):
+            response.close()
+            return _first_line(url, one_system.for_model(payload), on_status)
+    return response, lines, first
+
+
+def _first_line(url: str, payload: dict, on_status=None):
     notice = max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS))
     limit = first_word_limit(payload)
     outer = getattr(netguard._opened, "listener", None)
@@ -270,10 +332,7 @@ def first_line(url: str, payload: dict, on_status=None):
                 pass
             raise NoFirstWord()
         if on_status is not None:
-            try:
-                on_status(MODEL_LOADING)
-            except Exception as e:  # a note for the page must never end the answer
-                logger.warning(f"status note not sent: {e}")
+            _tell(on_status, MODEL_LOADING)
     if "error" in got:
         raise got["error"]
     return got["response"], got.get("lines", iter(())), got.get("first")
