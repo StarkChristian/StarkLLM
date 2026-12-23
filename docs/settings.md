@@ -64,6 +64,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
+| `STARKLLM_PHOTO_COACH` | `on` | `off`: no quick look at a photo of a letter before it is read (too dark, blurred, too small ...). |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |
 | `STARKLLM_WATCH_FOLDERS` | `on` | `off`: watched folders are not looked at. |
