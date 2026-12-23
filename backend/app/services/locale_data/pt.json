@@ -45,7 +45,7 @@
     "bill_stays_due": "(?<!\\w)(?:pagamento parcial|plano de pagamentos?|parcelamento|pagamento em presta[çc][õo]es|(?:fatura|boleto|valor|montante)\\b[^.]{0,60}?\\b(?:continua|permanece|mant[ée]m-se)\\b[^.]{0,30}?(?:em aberto|devid[ao]|v[áa]lid[ao]|inalterad[ao]))(?!\\w)",
     "customer_number_label": "(?<!\\w)(?:n\\.?\\s?[º°]\\.?\\s*(?:d[eo]\\s*)?cliente|n[úu]mero d[eo] cliente|c[óo]digo d[eo] cliente|n\\.?\\s?[º°]\\.?\\s*(?:d[eo]\\s*)?contrato|n[úu]mero d[eo] contrato|unidade consumidora|n[úu]mero da instala[çc][ãa]o)(?!\\w)",
     "period_label": "(?<!\\w)(?:per[íi]odo(?: de (?:fatura[çc][ãa]o|consumo|refer[êe]ncia|apura[çc][ãa]o))?|data d[ae] leitura|leitura|m[êe]s de refer[êe]ncia)(?!\\w)",
-    "scam_question": "(?<!\\w)(?:golpes?|fraude\\w*|fraudulent\\w*|fals[oa]s?|falsificad\\w+|burla|vigarice)(?!\\w)"
+    "scam_question": "(?<!\\w)(?:golpes?|fraude\\w*|fraudulent\\w*|fals[oa]s?|falsificad\\w+|burla|vigarice|phishing)(?!\\w)"
   },
   "types": {
     "debt_collection": "cobran[çc]a de d[íi]vidas?|empresa de cobran[çc]a|escrit[óo]rio de cobran[çc]a|recupera[çc][ãa]o de cr[ée]dito",
