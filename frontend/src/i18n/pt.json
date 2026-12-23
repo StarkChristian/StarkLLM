@@ -3136,5 +3136,10 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "This chat is getting long. A new chat that starts with a summary of it often answers better.": "Este chat está ficando longo. Um novo chat que começa com um resumo dele costuma responder melhor.",
+  "Start a new chat with a summary": "Iniciar um novo chat com um resumo",
+  "This chat continues “{title}”. The AI starts with its summary.": "Este chat continua “{title}”. A IA começa com o resumo dele.",
+  "This chat starts with the summary of an earlier chat.": "Este chat começa com o resumo de um chat anterior.",
+  "Open the earlier chat": "Abrir o chat anterior"
 }

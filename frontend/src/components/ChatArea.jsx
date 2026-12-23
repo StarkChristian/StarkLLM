@@ -16,6 +16,7 @@ import ChatDots from './ChatDots';
 import ChatFind from './ChatFind';
 import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
+import { LongChatOffer, ContinuedNote } from './LongChatHint';
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
 import KeepRuleOffer from './KeepRuleOffer';
@@ -882,6 +883,7 @@ export default function ChatArea({
   return (
     <div className={styles.container}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
+      {isWelcomeState && <ContinuedNote memory={memory} onOpenChat={onOpenChat} />}
       {isWelcomeState ? (
         <StartPage notices={notices} newestDocument={newestDocument} onSelectStarter={onSelectStarter} onUpload={onUpload} />
       ) : (
@@ -957,6 +959,7 @@ export default function ChatArea({
             aria-label={t('Conversation')}
             tabIndex={0}
           >
+          <ContinuedNote memory={memory} onOpenChat={onOpenChat} />
           {messages.map((msg, i) => (
             <div key={messageKey(msg, i)} className={styles.messageAnchor} data-message-key={messageKey(msg, i)}>
             <ChatMessageRenderer
@@ -1008,6 +1011,7 @@ export default function ChatArea({
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </div>
           ))}
+          <LongChatOffer memory={memory} chatId={chatId} isGenerating={isGenerating} />
         </div>
         <ChatDots key={chatId ?? 'new'} messages={messages} headings={TOOL_RESULT_HEADINGS} pinned={memory.ctx && memory.ctx.pins} box={follow.box} goTo={follow.goTo}
           isGenerating={isGenerating} buttons={buttons} />

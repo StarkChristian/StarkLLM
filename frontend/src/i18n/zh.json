@@ -3136,5 +3136,10 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "This chat is getting long. A new chat that starts with a summary of it often answers better.": "这个对话越来越长了。用它的摘要开始一个新对话，回答通常会更好。",
+  "Start a new chat with a summary": "用摘要开始新对话",
+  "This chat continues “{title}”. The AI starts with its summary.": "这个对话接续“{title}”。AI 从它的摘要开始。",
+  "This chat starts with the summary of an earlier chat.": "这个对话从之前一个对话的摘要开始。",
+  "Open the earlier chat": "打开之前的对话"
 }

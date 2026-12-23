@@ -91,6 +91,7 @@ class Chat(Base):
     summary_prev = Column(ProtectedText("chats.summary_prev", locked_value=None), nullable=True)  # before the last change
     summary_prev_upto = Column(Integer, nullable=True)
     summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
+    continued_from = Column(Integer, nullable=True)   # a chat started from the summary of this chat (api/chat_context.py)
     pins = Column(String, nullable=True)   # {"messages": [ids], "documents": [ids]} the user pinned (services/chat_pins.py)
     trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
 

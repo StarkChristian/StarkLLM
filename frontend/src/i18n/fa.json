@@ -3136,5 +3136,10 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "This chat is getting long. A new chat that starts with a summary of it often answers better.": "این گفتگو طولانی شده است. گفتگوی تازه‌ای که با خلاصهٔ آن شروع شود، اغلب بهتر پاسخ می‌دهد.",
+  "Start a new chat with a summary": "شروع گفتگوی تازه با یک خلاصه",
+  "This chat continues “{title}”. The AI starts with its summary.": "این گفتگو ادامه‌ی «{title}» است. هوش مصنوعی با خلاصهٔ آن شروع می‌کند.",
+  "This chat starts with the summary of an earlier chat.": "این گفتگو با خلاصهٔ یک گفتگوی قبلی شروع می‌شود.",
+  "Open the earlier chat": "باز کردن گفتگوی قبلی"
 }

@@ -3136,5 +3136,10 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "This chat is getting long. A new chat that starts with a summary of it often answers better.": "Bu sohbet uzuyor. Bunun özetiyle başlayan yeni bir sohbet çoğu zaman daha iyi yanıt verir.",
+  "Start a new chat with a summary": "Özetle yeni bir sohbet başlat",
+  "This chat continues “{title}”. The AI starts with its summary.": "Bu sohbet “{title}” sohbetinin devamı. Yapay zekâ onun özetiyle başlıyor.",
+  "This chat starts with the summary of an earlier chat.": "Bu sohbet, önceki bir sohbetin özetiyle başlıyor.",
+  "Open the earlier chat": "Önceki sohbeti aç"
 }
