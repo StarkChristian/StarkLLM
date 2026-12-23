@@ -3136,5 +3136,20 @@
   "Opens the list of what you can add to your message.": "Abre la lista de lo que puede añadir a su mensaje.",
   "Your next message is a normal question again.": "Su próximo mensaje vuelve a ser una pregunta normal.",
   "The next answer comes from one model only.": "La próxima respuesta viene de un solo modelo.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta."
+  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta.",
+  "Translate": "Traducir",
+  "Translation": "Traducción",
+  "Translate again": "Traducir de nuevo",
+  "Copy translation": "Copiar la traducción",
+  "Original": "Original",
+  "Translation ({language})": "Traducción ({language})",
+  "Machine translation in simple words. The original counts.": "Traducción automática con palabras sencillas. Vale el original.",
+  "Translating: {done} of {total} parts": "Traduciendo: {done} de {total} partes",
+  "Stopped. {done} of {total} parts are translated.": "Detenido. {done} de {total} partes están traducidas.",
+  "This part could not be translated.": "Esta parte no se pudo traducir.",
+  "Please check in the original: {values}": "Compruébelo en el original: {values}",
+  "Translation is turned off.": "La traducción está desactivada.",
+  "Translation needs a model that runs on this PC.": "Para traducir hace falta un modelo que funcione en este PC.",
+  "There is no text to translate.": "No hay texto para traducir.",
+  "The translation stopped.": "La traducción se detuvo."
 }

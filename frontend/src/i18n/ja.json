@@ -3136,5 +3136,20 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Translate": "翻訳",
+  "Translation": "翻訳",
+  "Translate again": "もう一度翻訳",
+  "Copy translation": "翻訳をコピー",
+  "Original": "原文",
+  "Translation ({language})": "翻訳（{language}）",
+  "Machine translation in simple words. The original counts.": "やさしい言葉による機械翻訳です。原文が正式なものです。",
+  "Translating: {done} of {total} parts": "翻訳中：{total} 個中 {done} 個",
+  "Stopped. {done} of {total} parts are translated.": "停止しました。{total} 個中 {done} 個を翻訳しました。",
+  "This part could not be translated.": "この部分は翻訳できませんでした。",
+  "Please check in the original: {values}": "原文で確認してください：{values}",
+  "Translation is turned off.": "翻訳はオフになっています。",
+  "Translation needs a model that runs on this PC.": "翻訳には、この PC で動くモデルが必要です。",
+  "There is no text to translate.": "翻訳する文章がありません。",
+  "The translation stopped.": "翻訳が止まりました。"
 }

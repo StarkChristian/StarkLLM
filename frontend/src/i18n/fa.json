@@ -3136,5 +3136,20 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "Translate": "ترجمه",
+  "Translation": "ترجمه",
+  "Translate again": "ترجمه دوباره",
+  "Copy translation": "کپی ترجمه",
+  "Original": "متن اصلی",
+  "Translation ({language})": "ترجمه ({language})",
+  "Machine translation in simple words. The original counts.": "ترجمه ماشینی با کلمات ساده. متن اصلی معتبر است.",
+  "Translating: {done} of {total} parts": "در حال ترجمه: {done} از {total} بخش",
+  "Stopped. {done} of {total} parts are translated.": "متوقف شد. {done} از {total} بخش ترجمه شده است.",
+  "This part could not be translated.": "این بخش ترجمه نشد.",
+  "Please check in the original: {values}": "لطفاً در متن اصلی بررسی کنید: {values}",
+  "Translation is turned off.": "ترجمه خاموش است.",
+  "Translation needs a model that runs on this PC.": "برای ترجمه، مدلی لازم است که روی این رایانه اجرا شود.",
+  "There is no text to translate.": "متنی برای ترجمه نیست.",
+  "The translation stopped.": "ترجمه متوقف شد."
 }

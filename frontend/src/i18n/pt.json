@@ -3136,5 +3136,20 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Translate": "Traduzir",
+  "Translation": "Tradução",
+  "Translate again": "Traduzir de novo",
+  "Copy translation": "Copiar a tradução",
+  "Original": "Original",
+  "Translation ({language})": "Tradução ({language})",
+  "Machine translation in simple words. The original counts.": "Tradução automática em palavras simples. Vale o original.",
+  "Translating: {done} of {total} parts": "Traduzindo: {done} de {total} partes",
+  "Stopped. {done} of {total} parts are translated.": "Parado. {done} de {total} partes estão traduzidas.",
+  "This part could not be translated.": "Esta parte não pôde ser traduzida.",
+  "Please check in the original: {values}": "Confira no original: {values}",
+  "Translation is turned off.": "A tradução está desligada.",
+  "Translation needs a model that runs on this PC.": "Para traduzir é preciso um modelo que funcione neste PC.",
+  "There is no text to translate.": "Não há texto para traduzir.",
+  "The translation stopped.": "A tradução parou."
 }

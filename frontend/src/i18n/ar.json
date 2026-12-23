@@ -3136,5 +3136,20 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Translate": "ترجمة",
+  "Translation": "الترجمة",
+  "Translate again": "ترجمة من جديد",
+  "Copy translation": "نسخ الترجمة",
+  "Original": "النص الأصلي",
+  "Translation ({language})": "الترجمة ({language})",
+  "Machine translation in simple words. The original counts.": "ترجمة آلية بكلمات بسيطة. النص الأصلي هو المعتمد.",
+  "Translating: {done} of {total} parts": "جارٍ الترجمة: {done} من {total} أجزاء",
+  "Stopped. {done} of {total} parts are translated.": "تم الإيقاف. تُرجم {done} من {total} أجزاء.",
+  "This part could not be translated.": "تعذّرت ترجمة هذا الجزء.",
+  "Please check in the original: {values}": "يُرجى التحقق في النص الأصلي: {values}",
+  "Translation is turned off.": "الترجمة متوقفة.",
+  "Translation needs a model that runs on this PC.": "تحتاج الترجمة إلى نموذج يعمل على هذا الكمبيوتر.",
+  "There is no text to translate.": "لا يوجد نص للترجمة.",
+  "The translation stopped.": "توقفت الترجمة."
 }

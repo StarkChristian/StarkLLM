@@ -3136,5 +3136,20 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Translate": "翻译",
+  "Translation": "译文",
+  "Translate again": "重新翻译",
+  "Copy translation": "复制译文",
+  "Original": "原文",
+  "Translation ({language})": "译文（{language}）",
+  "Machine translation in simple words. The original counts.": "用简单的话做的机器翻译。以原文为准。",
+  "Translating: {done} of {total} parts": "正在翻译：第 {done} 部分，共 {total} 部分",
+  "Stopped. {done} of {total} parts are translated.": "已停止。{total} 部分中已翻译 {done} 部分。",
+  "This part could not be translated.": "这一部分无法翻译。",
+  "Please check in the original: {values}": "请对照原文核对：{values}",
+  "Translation is turned off.": "翻译功能已关闭。",
+  "Translation needs a model that runs on this PC.": "翻译需要一个在这台电脑上运行的模型。",
+  "There is no text to translate.": "没有可翻译的文字。",
+  "The translation stopped.": "翻译中断了。"
 }

@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DocumentViewerModal.module.css';
-import { FileText, Download, Search, ChevronLeft, ChevronRight, Trash2, Table2 } from 'lucide-react';
+import { FileText, Download, Search, ChevronLeft, ChevronRight, Trash2, Table2, Languages } from 'lucide-react';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { answerLineRange, passageRange } from '../utils/sourceLine';
 import DialogBox from './DialogBox';
+import TranslateView from './TranslateView';
 import { inputDirection } from '../utils/bidi';
 import { moveToTrash, useTrashChanged } from '../utils/trash';
 import { downloadFile } from '../utils/download';
@@ -31,12 +32,15 @@ export default function DocumentViewerModal({
   // the ruled tables of a PDF (backend services/document_tables.py): a preview with cell names, export as CSV/XLSX
   const [tables, setTables] = useState([]);
   const [showTables, setShowTables] = useState(false);
+  // the whole document translated, side by side (components/TranslateView.jsx)
+  const [showTranslate, setShowTranslate] = useState(false);
   useEscape(onClose, isOpen);
   useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document' && id === docData?.id) onClose(); });
 
   useEffect(() => {
     setTables([]);
     setShowTables(false);
+    setShowTranslate(false);
     if (!docData?.id || String(docData.file_type || '').toLowerCase().replace('.', '') !== 'pdf') return undefined;
     let alive = true;
     fetch(`/api/v1/documents/${workspaceId}/documents/${docData.id}/tables`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
@@ -248,14 +252,26 @@ export default function DocumentViewerModal({
               type="button"
               className={`${styles.tableToggle} ${showTables ? styles.tableToggleOn : ''}`}
               aria-pressed={showTables}
-              onClick={() => setShowTables((v) => !v)}
+              onClick={() => { setShowTables((v) => !v); setShowTranslate(false); }}
             >
               <Table2 size={14} aria-hidden="true" />
               {showTables ? t('Text') : t('Tables ({count})', { count: tables.length })}
             </button>
           )}
 
-          {totalPages > 1 && !showTables && (
+          {docData?.full_text?.trim() && (
+            <button
+              type="button"
+              className={`${styles.tableToggle} ${showTranslate ? styles.tableToggleOn : ''}`}
+              aria-pressed={showTranslate}
+              onClick={() => { setShowTranslate((v) => !v); setShowTables(false); }}
+            >
+              <Languages size={14} aria-hidden="true" />
+              {showTranslate ? t('Text') : t('Translate')}
+            </button>
+          )}
+
+          {totalPages > 1 && !showTables && !showTranslate && (
             <div className={styles.pagination}>
               <button
                 className={styles.pageBtn}
@@ -288,6 +304,8 @@ export default function DocumentViewerModal({
             <div role="alert" style={{ color: '#ef4444', textAlign: 'center', padding: '2rem' }}>
               {error}
             </div>
+          ) : showTranslate ? (
+            <TranslateView text={docData.full_text} title={shownName} token={token} />
           ) : showTables ? (
             <div className={styles.tables}>
               {tables.length > 1 && (
