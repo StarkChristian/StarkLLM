@@ -23,7 +23,7 @@ Una nuova installazione parte con il tema **Scarabocchi notturni**.
 
 Apra **Impostazioni** > **Aspetto e lingua** > **Lingue**. Qui si tratta dell'app stessa; le lingue delle Sue lettere su carta sono in [Lettura di foto e scansioni](help:letters-in#ocr).
 
-Scelga la Sua lingua dall'elenco. Le lingue sono ordinate in base al numero di persone che le parlano, a partire dalla più diffusa. Ogni voce mostra il nome della lingua nella lingua stessa e nella Sua lingua attuale. Quando la cambia, la pagina si ricarica.
+Scelga la Sua lingua dall'elenco. Le lingue sono ordinate in base al numero di persone che le parlano, a partire dalla più diffusa. Ogni voce mostra il nome della lingua nella lingua stessa e nella Sua lingua attuale. Quando la cambia, la pagina si ricarica. Il portoghese è nuovo nella versione 2.9.0.
 
 Se non sceglie mai una lingua, StarkLLM usa la lingua di Windows, se dispone di una traduzione, altrimenti l'inglese. L'arabo e il persiano sono visualizzati da destra a sinistra.
 

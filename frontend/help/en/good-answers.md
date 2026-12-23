@@ -10,6 +10,7 @@ StarkLLM works with an AI model on your own PC. A few habits help it a lot.
 
 - **One topic, one chat.** For another letter or another matter, choose **New Chat**. What was said earlier in a chat goes along with every question and can mix things up.
 - **Say which letter you mean.** "What does the letter from the electricity company of 3 May want from me?" is better than "What does it want?", above all when the workspace holds many documents.
+- **"This letter" means one letter.** A question about "this letter", for example the one you just added with **+**, is answered from that letter alone, not from the other letters in the workspace.
 - **Ask one thing at a time.** First "By when must I pay?", then "How much?".
 - **Use the right workspace.** A chat uses the documents of its own workspace. See [Workspaces](help:workspaces#create).
 

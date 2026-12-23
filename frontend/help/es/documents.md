@@ -20,6 +20,8 @@ Los archivos se añaden al espacio de trabajo abierto.
 
 StarkLLM lee archivos PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, de texto, Markdown, CSV, HTML, JSON, XML y de registro (log), además de imágenes (PNG, JPEG, WebP, TIFF). Un archivo puede tener hasta 100 MB.
 
+Un correo guardado (archivo .eml) se puede añadir como cualquier otro archivo. Sus adjuntos también se leen y aparecen como documentos propios.
+
 Las grabaciones como MP3, M4A, WAV, OGG, FLAC, MP4, MOV o WebM se transcriben en este PC, con marcas de tiempo. Una grabación puede tener hasta 500 MB y cuatro horas de duración.
 
 Mientras se lee un archivo, puede seguir conversando.
@@ -40,6 +42,18 @@ Con el documento seleccionado puede:
 - **Mover a la papelera** o **Eliminar para siempre**: vea [Papelera](help:documents#trash).
 
 También puede añadir **+ URL web**, **+ Video de YouTube**, **+ Repositorio de GitHub** y **+ Nueva nota**. Los tres primeros necesitan internet, así que solo funcionan cuando el interruptor de privacidad está en **Conectado**.
+
+## Tablas en un PDF {#tables}
+
+Si un PDF tiene una tabla con líneas, StarkLLM puede mostrarla como tabla y guardarla como archivo.
+
+1. En **Gestionar documentos**, seleccione el PDF y pulse **Abrir**.
+2. Pulse **Tablas** en la parte superior. El número que aparece al lado indica cuántas tablas se encontraron. **Texto** vuelve a mostrar la página.
+3. Las columnas tienen letras y las filas números, como en una hoja de cálculo. **Descargar como CSV** o **Descargar como Excel (XLSX)** guarda una tabla; **Todas las tablas como Excel (XLSX)** las guarda todas en un solo archivo.
+
+Una respuesta sobre un valor de una tabla indica su celda, por ejemplo «Tabla 1, B2»: columna B, fila 2. Así puede encontrar el valor en la tabla y comprobarlo.
+
+Para un PDF que añadió antes de la versión 2.9.0, pulse una vez **Reindexar** para que las respuestas puedan indicar las celdas. Una tabla sin líneas se lee como texto sin formato.
 
 ## Abrir con StarkLLM {#open-with}
 

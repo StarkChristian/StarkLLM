@@ -12,6 +12,8 @@ Apra l'Hub dei modelli con il pulsante **Modello IA** in basso nella barra later
 
 In alto, l'hub mostra **Questo PC** (memoria, scheda grafica, spazio libero su disco) e quale modello StarkLLM consiglia per esso, e perché. Può anche indicare un modello **Per domande sulle immagini**.
 
+Su un PC con poca memoria, il modello consigliato dipende anche dalla Sua lingua, perché alcuni modelli piccoli scrivono certe lingue meglio di altre.
+
 L'hub ha due schede:
 
 - **Modelli consigliati**: modelli che può scaricare. Li filtri per categoria (per esempio **Programmazione**, **Immagini** o **Compatti**). Ogni scheda mostra la dimensione del download e se il modello è adatto a questo PC: **Adatto**, **Al limite (più lento)** o **Non adatto**, con il motivo in una riga. I migliori riportano **Consigliato per questo PC**.
