@@ -3136,5 +3136,9 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Temporary chat": "Chat temporário",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Este chat não é salvo e nada dele é lembrado. Desaparece ao ser fechado.",
+  "Turn on for a chat that is not saved and disappears when you close it.": "Ativar para um chat que não é salvo e desaparece ao ser fechado.",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat temporário: não é salvo nem lembrado. Desaparece ao ser fechado."
 }

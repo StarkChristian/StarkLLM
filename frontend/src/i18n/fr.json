@@ -3136,5 +3136,9 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "Temporary chat": "Conversation temporaire",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Cette conversation n'est pas enregistrée et rien n'en est mémorisé. Elle disparaît à sa fermeture.",
+  "Turn on for a chat that is not saved and disappears when you close it.": "Activer pour une conversation qui n'est pas enregistrée et disparaît à sa fermeture.",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Conversation temporaire : ni enregistrée, ni mémorisée. Elle disparaît à sa fermeture."
 }

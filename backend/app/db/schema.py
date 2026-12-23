@@ -58,6 +58,7 @@ ADDED_COLUMNS = (
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
+    ("chats", "temporary", "INTEGER"),   # 2.10: a chat kept only while it is open (services/temporary_chat.py)
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

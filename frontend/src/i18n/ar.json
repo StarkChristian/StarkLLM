@@ -3136,5 +3136,9 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Temporary chat": "محادثة مؤقتة",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "لا تُحفظ هذه المحادثة ولا يُتذكَّر شيء منها. تختفي عند إغلاقها.",
+  "Turn on for a chat that is not saved and disappears when you close it.": "شغّله لمحادثة لا تُحفظ وتختفي عند إغلاقها.",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "محادثة مؤقتة: لا تُحفظ ولا تُتذكَّر. تختفي عند إغلاقها."
 }

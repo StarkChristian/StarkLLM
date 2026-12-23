@@ -56,6 +56,7 @@ import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { useDraftKeeper } from './hooks/useDraft';
+import { useTemporaryChat } from './hooks/useTemporaryChat';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
 import { chatExportActions } from './utils/chatExportActions';
@@ -759,6 +760,11 @@ export default function App() {
       console.error('Error creating chat:', err);
     }
   };
+
+  // a temporary chat (hooks/useTemporaryChat.js): the switch of the start page; leaving the chat removes it for good
+  const temporary = useTemporaryChat({ token, getHeaders, workspaceId: activeWorkspace?.id, activeChatId, onUnauthorized: sessionEnded,
+    onListChanged: () => { if (activeWorkspace) refreshChatList(activeWorkspace.id); },
+    onOpened: (chat) => { leaveChat(); activeChatIdRef.current = chat.id; setActiveChatId(chat.id); setImageFollowUp(null); setMessages([]); } });
 
   // a chat or a document went into the trash, was deleted for good, or came back (components/Trash.jsx)
   const openBeforeTrash = useRef(null);
@@ -1915,6 +1921,7 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
+              temporary={temporary}
               onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}

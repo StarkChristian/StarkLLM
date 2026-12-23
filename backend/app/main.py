@@ -393,6 +393,13 @@ def on_startup():
         from app.services import mail_import
         mail_import.start()
 
+    try:  # a temporary chat lives only while it is open: one left by a hard close goes now (services/temporary_chat.py)
+        from app.db.session import SessionLocal
+        from app.services import temporary_chat
+        with SessionLocal() as _db:
+            temporary_chat.wipe_leftovers(_db)
+    except Exception as e:
+        logger.warning(f"Could not remove temporary chats of an earlier run: {type(e).__name__}")
     from app.services import trash
     trash.start()   # sorts out what an interrupted deletion or an older version left; it empties nothing
 

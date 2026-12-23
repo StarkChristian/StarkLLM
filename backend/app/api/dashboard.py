@@ -20,7 +20,7 @@ import logging
 import re
 import requests
 from app.core.protection import protection
-from app.services import household, picture_text
+from app.services import household, picture_text, temporary_chat
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ def get_dashboard_stats(
     chat_count = (
         db.query(func.count(models.Chat.id))
         .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-        .filter(household.chat_visible(user_id))
+        .filter(household.chat_visible(user_id), temporary_chat.listed())
         .scalar()
     )
 
@@ -62,7 +62,7 @@ def get_dashboard_stats(
         db.query(func.count(models.Message.id))
         .join(models.Chat, models.Message.chat_id == models.Chat.id)
         .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-        .filter(household.chat_visible(user_id))
+        .filter(household.chat_visible(user_id), temporary_chat.listed())
         .scalar()
     )
 

@@ -3136,5 +3136,9 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Temporary chat": "Geçici sohbet",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Bu sohbet kaydedilmez ve hiçbir şeyi hatırlanmaz. Kapatıldığında kaybolur.",
+  "Turn on for a chat that is not saved and disappears when you close it.": "Kaydedilmeyen ve kapatıldığında kaybolan bir sohbet için açın.",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Geçici sohbet: kaydedilmez, hatırlanmaz. Kapatıldığında kaybolur."
 }

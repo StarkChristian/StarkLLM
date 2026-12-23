@@ -93,6 +93,7 @@ class Chat(Base):
     summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
     pins = Column(String, nullable=True)   # {"messages": [ids], "documents": [ids]} the user pinned (services/chat_pins.py)
     trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
+    temporary = Column(Integer, nullable=True)   # 1: kept only while it is open, in no list (services/temporary_chat.py)
 
     workspace = relationship("Workspace", back_populates="chats")
     folder = relationship("ChatFolder", back_populates="chats")

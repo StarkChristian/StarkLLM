@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_stay, model_window
+from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_stay, model_window, temporary_chat
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -167,6 +167,8 @@ def new_chat_from_summary(chat_id: int, req: NewChatRequest, db: Session = Depen
                           current_user: models.User = Depends(get_current_user)):
     """A new, empty chat in the same workspace that starts with this chat's summary (the old chat stays as it is)."""
     chat = get_chat_or_404(db, chat_id, current_user.id)
+    if temporary_chat.is_temporary(chat):   # what a temporary chat says is kept nowhere, also not in a new chat
+        raise HTTPException(status_code=409, detail="A temporary chat is not continued in a new chat.")
     state = chat_compaction.state(db, chat)
     if not state["summary"]:
         raise HTTPException(status_code=409, detail="This chat has no summary.")
