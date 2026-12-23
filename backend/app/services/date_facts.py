@@ -38,7 +38,7 @@ _TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|се�
                     "\u0627\u0644\u064a\u0648\u0645|\u0627\u0645\u0631\u0648\u0632", re.IGNORECASE)
 # a word that makes the date behind "today" the other end of a span ("from today until 1 February", "between today and
 # ..."), not the day the question calls today (Topol, 22 Dec 2026: the end of the span was taken for today)
-_SPAN = re.compile(r"(?<!\w)(?:until|till|to|through|thru|and|bis|und|y|hasta|jusqu\w*|et|fino|e|at[\u00e9e]|ve|ile)(?!\w)|"
+_SPAN = re.compile(r"(?<!\w)(?:until|till|to|through|thru|and|bis|und|y|hasta|jusqu\w*|et|fino|e|at[\u00e9e]|ve|ile|до|по|и)(?!\w)|"
                    "\u304b\u3089|\u307e\u3067|\u5230|\u81f3|\u548c|\u4e0e|\u8207|"
                    "(?<![\u0621-\u06d3])(?:\u062a\u0627|\u0648|\u0625\u0644\u0649|\u0627\u0644\u0649|\u062d\u062a\u0649)(?![\u0621-\u06d3])",
                    re.IGNORECASE)
