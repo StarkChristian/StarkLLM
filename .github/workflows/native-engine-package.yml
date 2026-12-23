@@ -153,8 +153,15 @@ jobs:
         shell: pwsh
         run: |
           # the same model the Docker image ships (backend/Dockerfile); serve_native.py points the engine at models\
-          & "$env:PKG\runtime\python.exe" -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir=r'$env:PKG\models')"
-          if ($LASTEXITCODE -ne 0) { throw "the reranker model could not be fetched ($LASTEXITCODE)" }
+          # the model host sometimes answers 504 for a few minutes: try up to 5 times
+          $ok = $false
+          foreach ($try in 1..5) {
+            & "$env:PKG\runtime\python.exe" -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir=r'$env:PKG\models')"
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            Write-Host "reranker fetch attempt $try failed, waiting"
+            Start-Sleep -Seconds (30 * $try)
+          }
+          if (-not $ok) { throw "the reranker model could not be fetched after 5 attempts" }
           if (-not (Test-Path "$env:PKG\models\ms-marco-TinyBERT-L-2-v2")) { throw 'the reranker model is missing' }
           Get-ChildItem "$env:PKG\models" -File -Filter *.zip | Remove-Item -Force
           "models: $([math]::Round(((Get-ChildItem "$env:PKG\models" -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)) MB"
