@@ -141,7 +141,7 @@ export default function AutomaticBackupSettings() {
         <div className={styles.hint}>
           {t('The passphrase is kept locked in the Windows key store of your account, so StarkLLM can make backups without asking. Write it down as well: after reinstalling Windows or on another PC you need it to open the backups.')}
         </div>
-        {status && !status.keyStoreAvailable && <div style={note(false)}>{MESSAGES['no-key-store']}</div>}
+        {status && !status.keyStoreAvailable && <div style={note(false)}>{status.keyStoreNote || MESSAGES['no-key-store']}</div>}
         <button className="btn-primary" disabled={busy === 'save' || !folder || (!status?.hasPassphrase && pass.length < 12)} onClick={save} style={{ width: 'fit-content' }}>
           {busy === 'save' ? <Loader size={16} className="spinner" /> : null} {status && status.enabled ? t('Save') : t('Turn on automatic backup')}
         </button>

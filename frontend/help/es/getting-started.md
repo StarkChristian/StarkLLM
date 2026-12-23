@@ -21,7 +21,7 @@ La visita le muestra los lugares más importantes en ocho pasos breves: conversa
 
 1. Lea el paso y mire la parte de la ventana que señala.
 2. Pulse **Siguiente** para continuar, o **Atrás** para volver a ver el paso anterior.
-3. Pulse **Omitir** para cerrar la visita por ahora.
+3. Pulse **Omitir** para cerrar la visita. Después ya no se abre sola; puede volver a iniciarla en el Centro de ayuda.
 4. Pulse **No volver a mostrar** si no quiere que la visita se abra sola.
 
 Puede volver a ver la visita en cualquier momento: abra el Centro de ayuda y pulse **Volver a iniciar la visita guiada**.

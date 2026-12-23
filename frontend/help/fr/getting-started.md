@@ -21,7 +21,7 @@ La visite vous montre les endroits les plus importants en huit courtes étapes :
 
 1. Lisez l'étape et regardez la partie de la fenêtre qu'elle désigne.
 2. Appuyez sur **Suivant** pour continuer, ou sur **Retour** pour revoir l'étape précédente.
-3. Appuyez sur **Passer** pour fermer la visite pour l'instant.
+3. Appuyez sur **Passer** pour fermer la visite. Elle ne s'ouvre plus d'elle-même ensuite ; vous pouvez la relancer dans le Centre d'aide.
 4. Appuyez sur **Ne plus afficher** si vous ne voulez pas que la visite s'ouvre d'elle-même.
 
 Vous pouvez revoir la visite à tout moment : ouvrez le Centre d'aide et appuyez sur **Relancer la visite**.

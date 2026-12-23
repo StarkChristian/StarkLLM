@@ -20,6 +20,7 @@ import com.starkllm.app.MainActivity
 import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Deadline
+import com.starkllm.app.ui.AppLanguage
 import com.starkllm.app.ui.Dates
 
 /**
@@ -98,7 +99,10 @@ class DeadlinesWidget : AppWidgetProvider() {
             return n.coerceAtLeast(1)
         }
 
-        internal fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        internal fun render(system: Context, manager: AppWidgetManager, ids: IntArray) {
+            // the app's language, not the phone's: below Android 13 a widget has the system's context, and the home
+            // screen fills the layout's own words in the phone's language (Android 12, tablet test 22 Dec 2026)
+            val context = AppLanguage.wrap(system)
             val prefs = AppPrefs(context)
             val all = prefs.cachedDeadlines
             val empty = if (all.isEmpty() && !prefs.deadlinesKept) R.string.widget_unread else R.string.no_deadlines
@@ -115,6 +119,8 @@ class DeadlinesWidget : AppWidgetProvider() {
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.widget_deadlines)
                 views.setOnClickPendingIntent(R.id.widget_root, open)
+                views.setTextViewText(R.id.widget_title, context.getString(R.string.nav_deadlines))
+                views.setInt(R.id.widget_root, "setLayoutDirection", if (AppLanguage.rtl(context)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
                 views.setTextViewText(R.id.widget_empty, context.getString(empty))
                 views.setViewVisibility(R.id.widget_empty, if (lines.isEmpty()) View.VISIBLE else View.GONE)
                 val size = sizeOf(context, manager.getAppWidgetOptions(id))

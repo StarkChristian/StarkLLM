@@ -14,7 +14,9 @@ def test_the_estimate_knows_scripts_and_digits():
     assert cb.estimate_tokens("この手紙は何ですか") == 9
     assert cb.estimate_tokens("이 편지는 무엇입니까") >= 8
     assert cb.estimate_tokens("1234567890") == 10                  # digits: one each (Qwen)
-    assert cb.estimate_tokens("\u0628" * 25) == 14                      # Arabic and Persian: chars / 1.8
+    assert cb.estimate_tokens("\u0628" * 24) == 20                      # Arabic and Persian: chars / 1.2
+    assert cb.estimate_tokens("\u0915" * 30) == 40                      # Devanagari: chars / 0.75
+    assert cb.estimate_tokens("\u200c" * 7) == 7                        # a half-space is a token of its own
     assert cb.estimate_tokens("\u0414" * 25) == 10                      # Cyrillic and other scripts: chars / 2.5
     assert cb.estimate_tokens("Привет мир!") >= 4
     # German letter with amounts: more tokens than chars/3.5 because of the digits

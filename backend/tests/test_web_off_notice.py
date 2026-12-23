@@ -68,9 +68,12 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(chat_module, "DDGS", NoWeb)
     real_external = netguard.external
 
-    def external(*a, **k):
-        calls["network"] += 1
-        return real_external(*a, **k)
+    def external(feature, *a, **k):
+        # only this request's search counts: a speech model download or another test's background work may use the
+        # network layer at the same moment (it failed now and then on CI with {"network": 1})
+        if feature == "web_search":
+            calls["network"] += 1
+        return real_external(feature, *a, **k)
     monkeypatch.setattr(netguard, "external", external)
     monkeypatch.setattr(chat_module, "wikipedia_search", lambda *a, **k: calls.__setitem__("web", calls["web"] + 1) or [])
     seen = []

@@ -38,7 +38,9 @@ DAYS_UNTIL = re.compile("|".join([
     r"combien de jours\b[^?.!]*?\b(?:avant|jusqu)|dans combien de jours",
     r"cu[a\u00e1]ntos d[i\u00ed]as\b[^?.!]*?\b(?:faltan|quedan|hasta|para que)|dentro de cu[a\u00e1]ntos d[i\u00ed]as",
     r"quanti giorni\b[^?.!]*?\b(?:mancano|restano|fino|prima)|(?:tra|fra) quanti giorni",
+    r"quantos dias\b[^?.!]*?\b(?:faltam|restam|at[\u00e9e]|para)|(?:daqui a|dentro de|em) quantos dias",
     r"ka[c\u00e7] g[u\u00fc]n (?:kald[\u0131i]|sonra|var)",
+    r"сколько (?:\w+ )?дней\b[^?.!]*?\bдо\b|через сколько дней",
     "\u0643\u0645 \u064a\u0648\u0645(?:\u0627|\u064b\u0627)?[^\u061f?]*?(?:\u0628\u0642\u064a|\u0645\u062a\u0628\u0642|\u062d\u062a\u0649|\u0628\u0627\u0642)",
     "\u0686\u0646\u062f \u0631\u0648\u0632[^\u061f?]*?(?:\u0645\u0627\u0646\u062f\u0647|\u0628\u0627\u0642\u06cc|\u062a\u0627|\u062f\u06cc\u06af\u0631)",
     "\u8fd8\u6709(?:\u591a\u5c11|\u51e0)\u5929|(?:\u591a\u5c11|\u51e0)\u5929(?:\u540e|\u4ee5\u540e|\u4e4b\u540e)|\u8ddd\u79bb[^\uff1f?]*?(?:\u591a\u5c11|\u51e0)\u5929",
@@ -71,6 +73,7 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
     left until a date; or ""."""
     if not DAYS_UNTIL.search(question or ""):
         return ""
+    today = date_facts.stated_today(question) or today  # "Today is 18 December. How many days until ...?"
     ahead = [d for d in date_facts.dates_in(question) + date_facts.dates_in(passages)
              if 0 < (d - today).days <= date_facts.FAR]
     ahead = list(dict.fromkeys(ahead))[:MAX_DATES]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Every text of the iOS string catalogs is there in every language of the catalogs, with the placeholders and plural
-forms of the English text. A language that is prepared but not shipped yet (Portuguese, see XCSTRINGS_LANGUAGES_TO_COMPILE
+forms of the English text. A language that is prepared but not shipped yet (Portuguese and Russian, see XCSTRINGS_LANGUAGES_TO_COMPILE
 in project.yml) is checked too, so a new key cannot be forgotten in it.
 
     python3 mobile/ios/scripts/check-catalogs.py      (exit 1 and the places when something is missing)
