@@ -466,10 +466,11 @@ def update_generation_settings(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    current_user.default_model = req.default_model
-    current_user.temperature = req.temperature
-    current_user.top_p = req.top_p
-    current_user.max_tokens = req.max_tokens
+    """Saves the values the request names; a value it leaves out stays as it is (the Model Hub sends only the model,
+    Settings sends all four). A value sent as null is cleared."""
+    for field in ("default_model", "temperature", "top_p", "max_tokens"):
+        if field in req.model_fields_set:
+            setattr(current_user, field, getattr(req, field))
     db.commit()
     db.refresh(current_user)
     return current_user
