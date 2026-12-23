@@ -10,6 +10,7 @@ StarkLLM lavora con un modello di IA sul Suo PC. Poche abitudini lo aiutano molt
 
 - **Un argomento, una chat.** Per un'altra lettera o un'altra questione scelga **Nuova chat**. Ciò che è già stato detto in una chat accompagna ogni domanda e può creare confusione.
 - **Dica quale lettera intende.** «Che cosa vuole da me la lettera della società elettrica del 3 maggio?» è meglio di «Che cosa vuole?», soprattutto se lo spazio di lavoro contiene molti documenti.
+- **«Questa lettera» è una sola lettera.** A una domanda su «questa lettera», per esempio quella appena aggiunta con **+**, StarkLLM risponde solo con quella lettera, non con le altre lettere dello spazio di lavoro.
 - **Chieda una cosa alla volta.** Prima «Entro quando devo pagare?», poi «Quanto?».
 - **Usi lo spazio di lavoro giusto.** Una chat usa i documenti del proprio spazio di lavoro. Veda [Spazi di lavoro](help:workspaces#create).
 

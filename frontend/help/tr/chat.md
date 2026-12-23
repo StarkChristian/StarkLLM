@@ -13,6 +13,8 @@ StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışm
 3. Yazmak yerine konuşmak için mikrofona (**Sesli mesaj kaydet**) basın, konuşun ve ardından **Durdur** düğmesine basın. Söyledikleriniz bu bilgisayarda yazıya dökülerek kutuya eklenir.
 4. Bir yanıt yazılırken onu sonlandırmak için **Oluşturmayı durdur** düğmesine basın.
 
+Bir yanıt bu bilgisayarda çok uzun sürerse kaybolmaz: o ana kadar yazılanlar kalır ve StarkLLM bilgisayarın çok yavaş kaldığını sizin dilinizde söyler. O zaman daha kısa veya daha basit bir soru sorun ya da **StarkLLM Model Merkezi'ni Aç** düğmesine basıp daha hızlı bir model seçin.
+
 Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandığı dosyaları gösterir. İlgili bölümleri görmek ve sayfayı açmak için buna tıklayın. Bir mesajın altındaki düğmelerle şunları yapabilirsiniz: **Panoya kopyala**, **Mesajı düzenle**, **Yanıtı yeniden oluştur**, **Bunu hatırla**, **Sesi oynat** veya **Bu yanıtı Word veya PDF olarak kaydet**.
 
 **Sesi oynat** yanıtı yazıldığı dilde okur. Bu bilgisayarda o dil için ses yoksa StarkLLM bunu yanıtın altında söyler ve varsa sesi boyutuyla birlikte önerir. Tüm sesler **Ayarlar** > **Görünüm ve dil** > **Diller** altındadır; sesleri oradan kaldırabilirsiniz.
@@ -23,7 +25,11 @@ Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar
 
 Bir yanıt aynı günü hem İran takvimine hem de miladi takvime göre yazıyor ve ikisi birbirini tutmuyorsa, İran takvimindeki tarih mesajlarınızda veya belgelerinizde geçiyorsa StarkLLM miladi tarihi çıkarır. İran takvimindeki tarihi hiçbir zaman değiştirmez.
 
+StarkLLM tarihleri kendisi hesaplar, bu işi yapay zekâ modeline bırakmaz: iki tarih arasındaki günler, bir tarihe kalan günler, "teslim alındıktan sonraki 14 gün içinde" gibi bir süre, iş günleri ve Fars takvimindeki tarihler. Resmî tatilleri bilmez, bu yüzden onlar iş günü sayılır. Önemli bir tarihi lütfen mektuptan denetleyin.
+
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bu düğmelerden birinin ne yaptığını okumak için işaretçiyi üzerine getirin veya `Tab` ile ona gidin. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+
+Mesaj kutusundaki düğmeler de kendilerini açıklar: işaretçiyi birinin üzerine getirin, `Tab` ile ona gidin veya dokunmatik ekranda üzerine uzun basın; kısa bir metin ne yaptığını söyler.
 
 Mesaj kutusunun altındaki bir satır, yanıtların yapay zekâdan geldiğini ve hata içerebileceğini her zaman hatırlatır.
 

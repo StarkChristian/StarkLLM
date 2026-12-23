@@ -13,6 +13,8 @@ Pergunte ao StarkLLM sobre seus documentos com suas próprias palavras. Cada cha
 3. Para falar em vez de digitar, clique no microfone (**Gravar mensagem de voz**), fale e depois clique em **Parar**. Suas palavras são escritas na caixa, neste PC.
 4. Enquanto uma resposta está sendo escrita, clique em **Parar geração** para interrompê-la.
 
+Se uma resposta demorar demais neste PC, ela não se perde: o que já foi escrito fica, e o StarkLLM diz no seu idioma que o computador foi lento demais. Faça então uma pergunta mais curta ou mais simples, ou clique em **Abrir a Central de modelos do StarkLLM** e escolha um modelo mais rápido.
+
 Abaixo de uma resposta, **Documentos** ou **Base de conhecimento** indica os arquivos que ela usou. Clique ali para ver os trechos e abrir a página. Use os botões abaixo de uma mensagem para **Copiar para a área de transferência**, **Editar mensagem**, **Gerar resposta novamente**, **Lembrar isto**, **Reproduzir áudio** ou **Salvar esta resposta como Word ou PDF**.
 
 **Reproduzir áudio** lê a resposta no idioma em que ela foi escrita. Se este PC não tiver uma voz para esse idioma, o StarkLLM avisa abaixo da resposta e, se houver uma, oferece-a com o tamanho. Todas as vozes ficam em **Configurações** > **Aparência e idioma** > **Idiomas**; ali também é possível removê-las.
@@ -23,7 +25,11 @@ Há um contrato entre seus documentos? Então você pode perguntar “Até quand
 
 Se uma resposta escrever um dia no calendário persa e no gregoriano e os dois não coincidirem, o StarkLLM omite a data gregoriana quando a persa aparece nas suas mensagens ou documentos. Ele nunca altera a data persa.
 
+O StarkLLM calcula as datas ele mesmo e não deixa isso para o modelo de IA: os dias entre duas datas, os dias que faltam até uma data, um prazo como “em até 14 dias após o recebimento”, os dias úteis e as datas do calendário persa. Ele não conhece os feriados, por isso eles contam como dias úteis. Confira uma data importante na carta.
+
 Acima da conversa ficam **Perguntas à parte**, **Resumir este chat** e **Exportar chat**. Aponte para um desses botões, ou chegue até ele com `Tab`, para ler o que ele faz. Para renomear, fixar, mover ou excluir um chat, aponte para ele na barra lateral.
+
+Os botões da caixa de mensagem também se explicam: aponte para um deles, chegue até ele com `Tab` ou, em uma tela sensível ao toque, mantenha o dedo sobre ele, e um texto curto diz o que ele faz.
 
 Abaixo da caixa de mensagem, uma linha sempre lembra que as respostas vêm de uma IA e podem conter erros.
 

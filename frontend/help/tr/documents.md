@@ -20,6 +20,8 @@ Dosyalar açık olan çalışma alanına eklenir.
 
 StarkLLM şunları okur: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, düz metin, Markdown, CSV, HTML, JSON, XML ve günlük dosyaları ile görseller (PNG, JPEG, WebP, TIFF). Bir dosya en fazla 100 MB olabilir.
 
+Kaydedilmiş bir e-posta (.eml dosyası) diğer dosyalar gibi eklenebilir. Ekleri de okunur ve ayrı belgeler olarak görünür.
+
 MP3, M4A, WAV, OGG, FLAC, MP4, MOV veya WebM gibi kayıtlar bu bilgisayarda zaman bilgisiyle birlikte yazıya dökülür. Bir kayıt en fazla 500 MB ve dört saat uzunluğunda olabilir.
 
 Bir dosya okunurken sohbete devam edebilirsiniz.
@@ -40,6 +42,18 @@ Seçili belge için şunları yapabilirsiniz:
 - **Çöp kutusuna taşı** veya **Kalıcı olarak sil**: bkz. [Çöp kutusu](help:documents#trash).
 
 Ayrıca **+ Web URL**, **+ YouTube Videosu**, **+ GitHub Deposu** ve **+ Yeni Not** ekleyebilirsiniz. İlk üçü internet gerektirir; bu yüzden yalnızca gizlilik anahtarı **Bağlı** konumdayken çalışır.
+
+## PDF'deki tablolar {#tables}
+
+Bir PDF'de çizgili bir tablo varsa StarkLLM onu tablo olarak gösterebilir ve dosya olarak kaydedebilir.
+
+1. **Belgeleri Yönet** penceresinde PDF'yi seçin ve **Aç** düğmesine basın.
+2. Üstteki **Tablolar** düğmesine basın. Yanındaki sayı kaç tablo bulunduğunu gösterir. **Metin** sayfayı yeniden gösterir.
+3. Bir hesap tablosundaki gibi sütunların harfleri, satırların numaraları vardır. **CSV olarak indir** veya **Excel (XLSX) olarak indir** tek bir tabloyu kaydeder; **Tüm tablolar Excel (XLSX) olarak** hepsini tek dosyada kaydeder.
+
+Tablodaki bir değerle ilgili yanıt, hücresini belirtir; örneğin "Tablo 1, B2": B sütunu, 2. satır. Böylece değeri tabloda bulup denetleyebilirsiniz.
+
+2.9.0 sürümünden önce eklediğiniz bir PDF için bir kez **Yeniden dizinle** düğmesine basın; böylece yanıtlar hücreleri belirtebilir. Çizgisiz bir tablo düz metin olarak okunur.
 
 ## StarkLLM ile açma {#open-with}
 

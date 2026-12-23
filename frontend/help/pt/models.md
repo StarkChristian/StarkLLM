@@ -12,6 +12,8 @@ Abra a Central de modelos com o botão **Modelo de IA** perto da parte de baixo 
 
 No topo, a central mostra **Este PC** (memória, placa de vídeo, espaço livre em disco) e qual modelo o StarkLLM recomenda para ele, e por quê. Ela também pode indicar um modelo **Para perguntas sobre imagens**.
 
+Em um PC com pouca memória, o modelo recomendado depende também do seu idioma, porque alguns modelos pequenos escrevem certos idiomas melhor do que outros.
+
 A central tem duas abas:
 
 - **Modelos recomendados**: modelos que você pode baixar. Filtre-os por categoria (por exemplo **Programação**, **Imagens** ou **Compacto**). Cada cartão mostra o tamanho do download e se o modelo cabe neste PC: **Cabe bem**, **No limite (mais lento)** ou **Não cabe**, com o motivo em uma linha. Os melhores levam a indicação **Recomendado para este PC**.
