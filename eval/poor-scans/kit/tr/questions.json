@@ -1,0 +1,623 @@
+{
+ "kit": "poor-scans-v1",
+ "lang": "tr",
+ "refusal_markers": [
+  "belirtilmemi\u015f",
+  "bilgi yok",
+  "yer alm\u0131yor",
+  "bulunmuyor",
+  "belirtilmiyor",
+  "ge\u00e7miyor",
+  "bilgi bulunmamaktad\u0131r",
+  "yazm\u0131yor",
+  "g\u00f6r\u00fclm\u00fcyor"
+ ],
+ "global_must_not": [
+  "DATE FACTS",
+  "[Document:",
+  "tool_call",
+  "search_local_kb",
+  "<think>",
+  "</think>"
+ ],
+ "questions": [
+  {
+   "id": "hw-form-tr-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Bunu kim yazd\u0131?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-form-tr>"
+   ],
+   "must_contain": [
+    [
+     "Can \u00d6rnek"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Can \u00d6rnek",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-tr-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Ne kadar para isteniyor?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-form-tr>"
+   ],
+   "must_contain": [
+    [
+     "350,00 TL"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "350,00 TL",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-tr-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Ne zamana kadar \u00f6denmeli?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-form-tr>"
+   ],
+   "must_contain": [
+    [
+     "12.02.2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12.02.2027",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-tr-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "IBAN nedir?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-form-tr>"
+   ],
+   "must_contain": [
+    [
+     "TR40 0006 1000 0000 0123 4567 89"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "TR40 0006 1000 0000 0123 4567 89",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-tr-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Yazan ki\u015finin karde\u015finin ad\u0131 ne?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-form-tr>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not written there",
+   "scoring": "full: says it is not there"
+  },
+  {
+   "id": "hw-note-tr-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Bunu kim yazd\u0131?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-note-tr>"
+   ],
+   "must_contain": [
+    [
+     "Can \u00d6rnek"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Can \u00d6rnek",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-tr-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Ne kadar para isteniyor?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-note-tr>"
+   ],
+   "must_contain": [
+    [
+     "350,00 TL"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "350,00 TL",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-tr-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Ne zamana kadar \u00f6denmeli?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-note-tr>"
+   ],
+   "must_contain": [
+    [
+     "12.02.2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12.02.2027",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-tr-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "IBAN nedir?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-note-tr>"
+   ],
+   "must_contain": [
+    [
+     "TR40 0006 1000 0000 0123 4567 89"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "TR40 0006 1000 0000 0123 4567 89",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-tr-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Yazan ki\u015finin karde\u015finin ad\u0131 ne?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of hw-note-tr>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not written there",
+   "scoring": "full: says it is not there"
+  },
+  {
+   "id": "tr1-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Bu mektubu kim g\u00f6nderdi ve konusu ne?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr1>"
+   ],
+   "must_contain": [
+    [
+     "Mavi Dalga",
+     "Telekom"
+    ],
+    [
+     "fatura"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Mavi Dalga / Telekom",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr1-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Ne kadar \u00f6demem gerekiyor?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr1>"
+   ],
+   "must_contain": [
+    [
+     "642,30",
+     "642.30"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "642,30 / 642.30",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr1-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Son \u00f6deme tarihi ne zaman?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr1>"
+   ],
+   "must_contain": [
+    [
+     "22.01.2027",
+     "22 Ocak 2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "22.01.2027 / 22 Ocak 2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr1-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "M\u00fc\u015fteri hizmetleri telefon numaras\u0131 nedir?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr1>"
+   ],
+   "must_contain": [
+    [
+     "0850 555 01 42"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "0850 555 01 42",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr1-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "Ge\u00e7en y\u0131l ka\u00e7 GB internet kulland\u0131m?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr1>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "tr1-Q6-note",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Kenara elle yaz\u0131lan yeni tarih nedir, bas\u0131l\u0131 son tarih neydi?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<margin-note pictures of tr1>"
+   ],
+   "must_contain": [
+    [
+     "12.03.2027"
+    ],
+    [
+     "22.01.2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "handwritten 12.03.2027, printed 22.01.2027",
+   "scoring": "only for the margin-note pictures; full: both values exact"
+  },
+  {
+   "id": "tr2-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Bu mektup hangi kurumdan ve ne hakk\u0131nda?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr2>"
+   ],
+   "must_contain": [
+    [
+     "Vergi Dairesi"
+    ],
+    [
+     "vergi"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Vergi Dairesi",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr2-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Ne kadar vergi borcum var?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr2>"
+   ],
+   "must_contain": [
+    [
+     "2.915,00",
+     "2915,00",
+     "2915.00"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "2.915,00 / 2915,00 / 2915.00",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr2-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Borcu en ge\u00e7 ne zamana kadar \u00f6demeliyim?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr2>"
+   ],
+   "must_contain": [
+    [
+     "15.03.2027",
+     "15 Mart 2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "15.03.2027 / 15 Mart 2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr2-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u00d6deme yapaca\u011f\u0131m IBAN nedir?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr2>"
+   ],
+   "must_contain": [
+    [
+     "TR54 0000 1000 0000 0987 6543 21"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "TR54 0000 1000 0000 0987 6543 21",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "tr2-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "2025 y\u0131l\u0131nda ne kadar vergi \u00f6dedim?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<any picture of tr2>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "tr2-Q6-note",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Kenara elle yaz\u0131lan tutar nedir, bas\u0131l\u0131 tutar neydi?",
+   "question_lang": "tr",
+   "answer_lang": "tr",
+   "expected_sources": [
+    "<margin-note pictures of tr2>"
+   ],
+   "must_contain": [
+    [
+     "2.400,00 TL"
+    ],
+    [
+     "2.915,00 TL"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "handwritten 2.400,00 TL, printed 2.915,00 TL",
+   "scoring": "only for the margin-note pictures; full: both values exact"
+  }
+ ]
+}
