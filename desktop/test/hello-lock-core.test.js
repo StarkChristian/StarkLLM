@@ -143,3 +143,27 @@ test('the helper asks Windows only; the text of the question comes from the envi
   assert.match(verify, /^[\x20-\x7e]+$/, 'plain ASCII on one line');
   assert.doesNotMatch(verify, /Invoke-Expression|iex |DownloadString|Net\.WebClient|Start-Process/);
 });
+
+test('Mac: when Touch ID cannot be asked at all, the lock switches itself off and StarkLLM opens; a wrong finger or Cancel keeps it locked', async () => {
+  const saved = [];
+  const s = createLockState({ settings: { enabled: true, minutes: 15 }, save: (x) => saved.push(x) });
+  let asked = 0;
+  const cancel = async () => { asked += 1; return 'canceled'; };
+  assert.deepEqual(await s.unlock(cancel, { fallBack: set }), { error: 'canceled' });
+  assert.equal(s.isLocked(), true);
+  assert.equal(asked, 1);
+  assert.deepEqual(saved, []);
+  for (const why of [async () => 'not-set-up', async () => { throw new Error('no LocalAuthentication'); }]) {
+    const t = createLockState({ settings: { enabled: true, minutes: 15 }, save: (x) => saved.push(x) });
+    assert.deepEqual(await t.unlock(cancel, { fallBack: why }), { ok: true, switchedOff: true });
+    assert.equal(t.isLocked(), false);
+    assert.equal(t.settings().enabled, false);
+    assert.equal(t.lockNow(), false, 'off: it does not lock again');
+  }
+  assert.equal(asked, 1, 'Touch ID was not asked when it is not there');
+  assert.deepEqual(saved, [{ enabled: false, minutes: 15 }, { enabled: false, minutes: 15 }]);
+  // Windows has no such way out: without fallBack a missing Windows Hello keeps StarkLLM locked
+  const w = createLockState({ settings: { enabled: true } });
+  assert.deepEqual(await w.unlock(async () => 'not-set-up'), { error: 'not-set-up' });
+  assert.equal(w.isLocked(), true);
+});

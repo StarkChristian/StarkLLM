@@ -1,6 +1,6 @@
 // The app lock with Windows Hello (Touch ID on a Mac): the rules, without Electron, so the tests can load them.
-// Off by default. When on, StarkLLM is locked at the start and after the user was away for the chosen minutes (no use of the
-// PC, the window minimised or closed to the tray, the PC locked or asleep). While it is locked, the window shows only the
+// Off by default. When on, StarkLLM is locked at the start, at once when the PC is locked or goes to sleep, and after the
+// chosen minutes without use of the PC or with the window minimised or closed to the tray. While it is locked, the window shows only the
 // lock page and phones are refused. StarkLLM keeps no PIN, password or fingerprint: Windows (or macOS) checks the person and
 // only says yes or no.
 
@@ -94,8 +94,22 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
       return idle || gone ? lock() : false;
     },
     lockNow: lock,
-    async unlock(verify) {
+    // fallBack (Mac): a check whether Touch ID can be asked at all. When it cannot (no finger enrolled, no Touch ID
+    // keyboard), the lock switches itself off and StarkLLM opens: there is never a dead end. A wrong finger or "Cancel"
+    // is not that: StarkLLM stays locked.
+    async unlock(verify, { fallBack = null } = {}) {
       if (!locked) return { ok: true };
+      if (fallBack && !asking) {
+        let a = 'failed';
+        try { a = await fallBack(); } catch { /* treated as not available */ }
+        if (a !== 'available') {
+          s = { ...s, enabled: false };
+          save({ ...s });
+          locked = false;
+          awaySince = null;
+          return { ok: true, switchedOff: true };
+        }
+      }
       const r = await ask(verify);
       if (r !== 'ok') return { error: r };
       locked = false;

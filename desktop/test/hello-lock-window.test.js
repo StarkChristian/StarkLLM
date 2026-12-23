@@ -20,7 +20,7 @@ function fakeWindow() {
   return win;
 }
 
-function fakes(t, { settings, verify = async () => 'ok', available = async () => 'available' } = {}) {
+function fakes(t, { settings, verify = async () => 'ok', available = async () => 'available', kind = 'windows' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hello-lock-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   if (settings) fs.writeFileSync(path.join(dir, 'app-lock.json'), JSON.stringify(settings));
@@ -41,11 +41,15 @@ function fakes(t, { settings, verify = async () => 'ok', available = async () =>
   const powerMonitor = Object.assign(new EventEmitter(), { idle: 0, getSystemIdleTime() { return this.idle; } });
   let win = fakeWindow();
   const calls = { verify: 0 };
-  const lock = { kind: 'windows', available, verify: async () => { calls.verify += 1; return verify(); } };
+  const lock = { kind, available, verify: async () => { calls.verify += 1; return verify(); } };
   const appPage = { sender: win.webContents };
-  const linked = helloLock.register({ ipcMain, app, fromApp: (e) => e === appPage, getWindow: () => win, electron: { WebContentsView, powerMonitor }, lock });
+  const others = [];
+  const notices = [];
+  const BrowserWindow = { getAllWindows: () => [win, ...others] };
+  const dialog = { showMessageBox: async (_w, o) => { notices.push(o.message); return { response: 0 }; } };
+  const linked = helloLock.register({ ipcMain, app, fromApp: (e) => e === appPage, getWindow: () => win, electron: { WebContentsView, powerMonitor, BrowserWindow, dialog }, lock });
   app.emit('browser-window-created', {}, win);
-  const f = { dir, handlers, win, views, powerMonitor, calls, appPage, linked, ready: () => new Promise((r) => setImmediate(r)) };
+  const f = { dir, handlers, win, views, powerMonitor, calls, appPage, linked, others, notices, app, ready: () => new Promise((r) => setImmediate(r)) };
   // the window closed to the tray and opened again from it: a new window
   f.reopen = () => { win.destroyed = true; win.emit('closed'); win = fakeWindow(); f.win = win; appPage.sender = win.webContents; app.emit('browser-window-created', {}, win); };
   return f;
@@ -159,4 +163,70 @@ test('a window opened again from the tray soon: the time away ends, StarkLLM doe
   f.reopen();   // and once more, now locked: the new window is covered at once
   f.linked.lockNow();
   assert.equal(f.win.children.length, 1);
+});
+
+test('the PC is locked or goes to sleep: StarkLLM locks at once, without waiting for the minutes', async (t) => {
+  for (const ev of ['lock-screen', 'suspend']) {
+    const f = fakes(t, { settings: { enabled: true, minutes: 60 } });
+    await f.ready();
+    await f.handlers['hello-lock:unlock']({ sender: f.win.children[0].webContents });
+    assert.equal(helloLock.isLocked(), false);
+    f.powerMonitor.emit(ev);
+    assert.equal(helloLock.isLocked(), true, ev);
+    assert.equal(f.win.children.length, 1, ev);
+  }
+});
+
+test('the built-in browser windows are hidden while locked and come back after; a hidden scheduled task stays hidden', async (t) => {
+  const f = fakes(t, { settings: { enabled: true, minutes: 5 } });
+  const other = (visible) => Object.assign(new EventEmitter(), { visible, destroyed: false, isDestroyed() { return this.destroyed; }, isVisible() { return this.visible; },
+    hide() { this.visible = false; }, showInactive() { this.visible = true; } });
+  const browser = other(true);
+  const scheduled = other(false);
+  f.others.push(browser, scheduled);
+  await f.ready();
+  assert.equal(browser.visible, false);
+  // a window that opens while locked is hidden as well
+  const late = other(false);
+  f.others.push(late);
+  f.app.emit('browser-window-created', {}, late);
+  await f.ready();
+  late.visible = true;
+  late.emit('show');
+  assert.equal(late.visible, false);
+  await f.handlers['hello-lock:unlock']({ sender: f.win.children[0].webContents });
+  assert.equal(browser.visible, true);
+  assert.equal(late.visible, true);
+  assert.equal(scheduled.visible, false);
+});
+
+test('Mac: Touch ID not available when unlocking: the lock switches itself off, the app opens and says so; Cancel keeps it locked', async (t) => {
+  let there = 'available';
+  const f = fakes(t, { settings: { enabled: true, minutes: 5 }, kind: 'mac', verify: async () => 'canceled', available: async () => there });
+  await f.ready();
+  const page = { sender: f.win.children[0].webContents };
+  assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { error: 'canceled' });
+  assert.equal(helloLock.isLocked(), true);
+  assert.deepEqual(f.notices, []);
+  there = 'not-set-up';
+  assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { ok: true, switchedOff: true });
+  assert.equal(helloLock.isLocked(), false);
+  assert.equal(f.win.children.length, 0);
+  assert.deepEqual(f.notices, ['Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.dir, 'app-lock.json'), 'utf8')), { enabled: false, minutes: 5 });
+  assert.equal(f.calls.verify, 1, 'Touch ID was asked only while it was there');
+});
+
+test('Mac: no Touch ID means "not set up"; Electron answers yes or no', async () => {
+  let can = false;
+  let prompts = 0;
+  const prefs = { canPromptTouchID: () => can, promptTouchID: async () => { prompts += 1; if (prompts > 1) throw new Error('cancel'); } };
+  const mac = helloLock.platformLock('darwin', prefs);
+  assert.equal(mac.kind, 'mac');
+  assert.equal(await mac.available(), 'not-set-up');
+  can = true;
+  assert.equal(await mac.available(), 'available');
+  assert.equal(await mac.verify(), 'ok');
+  assert.equal(await mac.verify(), 'canceled');
+  assert.equal(helloLock.platformLock('linux').kind, 'none');
 });

@@ -442,5 +442,6 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello روی این رایانه راه‌اندازی نشده است. آن را در تنظیمات Windows > حساب‌ها > گزینه‌های ورود راه‌اندازی کنید.",
   "Busy. Try again in a moment.": "مشغول است. کمی بعد دوباره امتحان کنید.",
   "Too many tries. Try again later.": "تلاش‌ها بیش از حد بود. بعداً دوباره امتحان کنید.",
-  "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است."
+  "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID در دسترس نیست، برای همین قفل خاموش شد. حساب Mac شما همچنان از داده‌هایتان محافظت می‌کند."
 }

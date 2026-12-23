@@ -442,5 +442,6 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "この PC では Windows Hello が設定されていません。Windows の設定 > アカウント > サインイン オプションで設定してください。",
   "Busy. Try again in a moment.": "処理中です。少ししてからもう一度お試しください。",
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
-  "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。"
+  "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID を使えないため、ロックをオフにしました。データは引き続き Mac のアカウントで保護されています。"
 }

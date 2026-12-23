@@ -1,6 +1,7 @@
 // The app lock with Windows Hello (Touch ID on a Mac) in the window: the rules are in hello-lock-core.js.
 // While StarkLLM is locked, a lock page lies over the whole window (the app keeps running under it, nothing is lost), the
-// keys do not reach the app, its title stays "StarkLLM", and phones are refused (phonelink.js asks isLocked()).
+// keys do not reach the app, its title stays "StarkLLM", other windows (the built-in browser) are hidden, and phones are
+// refused (phonelink.js asks isLocked()). On a Mac without a usable Touch ID the lock switches itself off when asked.
 // Settings > Protection turns it on (off by default). StarkLLM stores no PIN or password: Windows Hello or Touch ID only
 // says yes or no.
 //
@@ -62,7 +63,7 @@ function pageTexts(kind) {
 }
 
 function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron = require('electron'), lock = platformLock(process.platform, electron.systemPreferences) }) {
-  const { WebContentsView, powerMonitor } = electron;
+  const { WebContentsView, powerMonitor, BrowserWindow, dialog } = electron;
   const file = path.join(app.getPath('userData'), 'app-lock.json');
   let saved = {};
   try {
@@ -120,6 +121,8 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
     } else if (!state.isLocked() && cover) {
       refreshOff();
     }
+    if (state.isLocked()) hideOthers();
+    else showOthers();
   }
   function refreshOff() {
     const { win, view } = cover;
@@ -156,10 +159,33 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
     refresh();
   }
 
-  // a new main window (also after it was closed to the tray) is covered before its page shows anything
-  app.on('browser-window-created', (_e, win) => setImmediate(() => { if (usable(win) && win === getWindow()) attach(win); }));
+  // the other windows (the built-in browser, a text window) are hidden while locked and shown again after; windows that
+  // were hidden already (a scheduled web task) stay as they are
+  const hidden = new Set();
+  function hideOthers() {
+    if (!state.isLocked() || !BrowserWindow) return;
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (w === getWindow() || !usable(w) || !w.isVisible()) continue;
+      hidden.add(w);
+      w.hide();
+    }
+  }
+  function showOthers() {
+    for (const w of hidden) if (usable(w)) w.showInactive();
+    hidden.clear();
+  }
+
+  // a new main window (also after it was closed to the tray) is covered before its page shows anything; another window
+  // that shows itself while locked is hidden until StarkLLM is unlocked
+  app.on('browser-window-created', (_e, win) => setImmediate(() => {
+    if (!usable(win)) return;
+    if (win === getWindow()) { attach(win); return; }
+    win.on('show', () => { if (state.isLocked() && win !== getWindow()) { hidden.add(win); win.hide(); } });
+    hideOthers();
+  }));
   if (powerMonitor) {
-    for (const ev of ['lock-screen', 'suspend']) powerMonitor.on(ev, () => state.away());
+    // the PC is locked or goes to sleep: StarkLLM locks at once
+    for (const ev of ['lock-screen', 'suspend']) powerMonitor.on(ev, () => { if (state.lockNow()) lockedNow(); });
     for (const ev of ['unlock-screen', 'resume']) powerMonitor.on(ev, returned);
   }
   const timer = setInterval(() => {
@@ -169,13 +195,23 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   }, TICK_MS);
   if (timer.unref) timer.unref();
 
+  function tellSwitchedOff() {
+    const win = getWindow();
+    const message = t('Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.');
+    if (!dialog) return;
+    const shown = usable(win) ? dialog.showMessageBox(win, { type: 'info', message, buttons: ['OK'] }) : dialog.showMessageBox({ type: 'info', message, buttons: ['OK'] });
+    Promise.resolve(shown).catch(() => {});
+  }
+
   const fromLockPage = (event) => Boolean(cover && event.sender === cover.view.webContents);
   ipcMain.handle('hello-lock:texts', (event) => (fromLockPage(event) ? { lang: language(), dir: direction(), ...pageTexts(lock.kind) } : null));
   ipcMain.handle('hello-lock:unlock', async (event) => {
     if (!fromLockPage(event)) return { error: 'not-allowed' };
-    const r = await state.unlock(lock.verify);
-    log(`app lock: ${r.ok ? 'unlocked' : `not unlocked (${r.error})`}`);
+    availableWas = null;
+    const r = await state.unlock(lock.verify, lock.kind === 'mac' ? { fallBack: available } : {});
+    log(`app lock: ${r.switchedOff ? 'Touch ID not available, the lock switched itself off' : r.ok ? 'unlocked' : `not unlocked (${r.error})`}`);
     refresh();
+    if (r.switchedOff) tellSwitchedOff();
     return r;
   });
 

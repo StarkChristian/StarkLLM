@@ -442,5 +442,6 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello bu bilgisayarda kurulu değil. Windows Ayarlar > Hesaplar > Oturum açma seçenekleri bölümünden kurun.",
   "Busy. Try again in a moment.": "Meşgul. Birazdan yeniden deneyin.",
   "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
-  "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış."
+  "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID kullanılamıyor, bu yüzden kilit kapatıldı. Mac hesabınız verilerinizi korumaya devam ediyor."
 }

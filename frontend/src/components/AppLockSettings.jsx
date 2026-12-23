@@ -50,7 +50,7 @@ export default function AppLockSettings() {
       </SettingRow>
       {state.enabled && (
         <SettingRow id="app-lock-minutes" name={t('Lock again after')}
-          hint={t('Counts while the PC is not used, the window is minimised or closed, or the PC is locked.')}>
+          hint={t('Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.')}>
           <Segments choices={minutes} value={state.minutes} label={t('Lock again after')} disabled={busy}
             onChange={(m) => change(() => bridge().setMinutes(m))} />
         </SettingRow>

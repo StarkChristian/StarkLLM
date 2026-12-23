@@ -442,5 +442,6 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello ist auf diesem PC nicht eingerichtet. Richten Sie es in den Windows-Einstellungen unter Konten > Anmeldeoptionen ein.",
   "Busy. Try again in a moment.": "Gerade belegt. Versuchen Sie es gleich noch einmal.",
   "Too many tries. Try again later.": "Zu viele Versuche. Versuchen Sie es später noch einmal.",
-  "The lock is turned off on this PC by your organisation.": "Die Sperre ist auf diesem PC von Ihrer Organisation abgeschaltet."
+  "The lock is turned off on this PC by your organisation.": "Die Sperre ist auf diesem PC von Ihrer Organisation abgeschaltet.",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID ist nicht verfügbar, deshalb wurde die Sperre abgeschaltet. Ihr Mac-Benutzerkonto schützt Ihre Daten weiterhin."
 }

@@ -3146,7 +3146,7 @@
   "15 minutes": "15 dakika",
   "1 hour": "1 saat",
   "Lock again after": "Yeniden kilitleme süresi",
-  "Counts while the PC is not used, the window is minimised or closed, or the PC is locked.": "Bilgisayar kullanılmadığında, pencere simge durumuna küçültüldüğünde veya kapatıldığında ya da bilgisayar kilitlendiğinde sayılır.",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Bilgisayar kullanılmadığında veya pencere simge durumuna küçültüldüğünde ya da kapatıldığında sayılır. Bilgisayar kilitlendiğinde veya uyku moduna geçtiğinde StarkLLM hemen kilitlenir.",
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello bu bilgisayarda kurulu değil. Windows Ayarlar > Hesaplar > Oturum açma seçenekleri bölümünden kurun, sonra bunu açın.",
   "Windows Hello did not confirm. Nothing was changed.": "Windows Hello onaylamadı. Hiçbir şey değiştirilmedi.",
   "Busy. Try again in a moment.": "Meşgul. Birazdan yeniden deneyin.",

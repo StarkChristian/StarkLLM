@@ -3146,7 +3146,7 @@
   "15 minutes": "15 Minuten",
   "1 hour": "1 Stunde",
   "Lock again after": "Wieder sperren nach",
-  "Counts while the PC is not used, the window is minimised or closed, or the PC is locked.": "Zählt, solange der PC nicht benutzt wird, das Fenster minimiert oder geschlossen ist oder der PC gesperrt ist.",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Zählt, solange der PC nicht benutzt wird oder das Fenster minimiert oder geschlossen ist. Wird der PC gesperrt oder geht er in den Ruhezustand, sperrt sich StarkLLM sofort.",
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello ist auf diesem PC nicht eingerichtet. Richten Sie es in den Windows-Einstellungen unter Konten > Anmeldeoptionen ein und schalten Sie dies dann ein.",
   "Windows Hello did not confirm. Nothing was changed.": "Windows Hello hat nicht bestätigt. Es wurde nichts geändert.",
   "Busy. Try again in a moment.": "Gerade belegt. Versuchen Sie es gleich noch einmal.",
