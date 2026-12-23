@@ -46,6 +46,7 @@ from app.core import crypto, index_repair, index_space
 from app.core.config import settings
 from app.core.protection import ProtectionState, protection as default_protection
 from app.services import backup_report, backup_without_index, vault
+from app.services.backup_report import collection_counts as _collection_counts, secure_counts as _secure_counts
 
 logger = logging.getLogger(__name__)
 
@@ -199,19 +200,6 @@ def _not_part_of_the_store(rel: str) -> bool:
     return name.endswith("-journal") or name.startswith(("etilqs_", ".deleted-text-"))
 
 
-def _collection_counts(chroma_client) -> dict:
-    if chroma_client is None:
-        return {}
-    return {getattr(c, "name", c): chroma_client.get_collection(getattr(c, "name", c)).count()
-            for c in chroma_client.list_collections()}
-
-
-def _secure_counts(secure_client) -> dict:
-    if secure_client is None:
-        return {}
-    return {n: secure_client.get_collection(n).count() for n in secure_client.store.list_names()}
-
-
 def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_client=None, state: ProtectionState = None,
                   app_version: str = "", kdf: Optional[dict] = None, busy_check: Optional[Callable[[], int]] = None,
                   secure_client=None) -> dict:
@@ -260,8 +248,9 @@ def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_cl
                 for full, rel in index_space.files_for_a_copy(_walk(paths.chroma), paths.chroma, scratch):
                     if _not_part_of_the_store(rel):
                         continue
-                    if rel == "chroma.sqlite3":
-                        full = index_space.snapshot(full, os.path.join(scratch, rel))
+                    if rel == "chroma.sqlite3":           # the counts as the copy has them: a workspace may be opened meanwhile
+                        full = index_space.snapshot(full, os.path.join(scratch, rel), inside=lambda: manifest.__setitem__(
+                            "collections", _collection_counts(chroma_client)))
                     add(full, "chroma/" + rel)
             if paths.secure_index and os.path.isdir(paths.secure_index):
                 for full, rel in _walk(paths.secure_index):
@@ -269,7 +258,10 @@ def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_cl
                         continue
                     if rel == "index.db":
                         snap = os.path.join(scratch, "index.db")
-                        _sqlite_snapshot(full, snap)             # a consistent copy of the encrypted file, still encrypted
+                        with backup_report.secure_writes_held(secure_client):     # the counts as the copy has them (a new workspace)
+                            _sqlite_snapshot(full, snap)         # a consistent copy of the encrypted file, still encrypted
+                            if secure_client is not None:
+                                manifest["secure_collections"] = _secure_counts(secure_client)
                         add(snap, "secure/" + rel)
                     else:
                         add(full, "secure/" + rel)
