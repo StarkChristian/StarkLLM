@@ -3142,7 +3142,7 @@
   "glossary, my translations, word list, terms, translate a word": "واژه‌نامه، ترجمه‌های من، فهرست واژه‌ها، اصطلاح‌ها، ترجمهٔ یک واژه",
   "Saved in My words. You can change it in Settings > Answers and AI model.": "در «واژه‌های من» ذخیره شد. می‌توانید آن را در تنظیمات > پاسخ‌ها و مدل هوش مصنوعی تغییر دهید.",
   "Save in My words?": "در «واژه‌های من» ذخیره شود؟",
-  "Yes, save": "بله، ذخیره کن",
+  "Yes, save": "بله، ذخیره شود",
   "Your words could not be loaded.": "واژه‌های شما بارگیری نشد.",
   "This could not be deleted. Please try again.": "حذف نشد. لطفاً دوباره امتحان کنید.",
   "This file has no words StarkLLM can read.": "این فایل هیچ واژه‌ای ندارد که StarkLLM بتواند بخواند.",

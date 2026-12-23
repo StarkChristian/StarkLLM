@@ -28,6 +28,16 @@ Die Anweisungen gelten für alle neuen Nachrichten in diesem Arbeitsbereich. Ihr
 
 Ist kein Arbeitsbereich aktiv, bittet die Seite Sie, zuerst zu einem zu wechseln.
 
+## Meine Wörter {#glossary}
+
+Ihre eigenen Übersetzungen von Wörtern in Ihren Briefen, zum Beispiel „Nebenkosten“ = „service charges“. StarkLLM nutzt sie, wenn so ein Wort in Ihrer Frage oder im Dokument steht, auch beim Übersetzen.
+
+**Einstellungen** > **Antworten und KI-Modell** > **Meine Wörter**: **Wort im Brief**, **Ihre Übersetzung**, **Hinzufügen**. **Aus Datei laden** / **Als Datei speichern**.
+
+Sie können es auch im Chat sagen: „Übersetze Nebenkosten immer mit service charges“. StarkLLM fragt dann, bevor es speichert.
+
+Nur auf diesem PC gespeichert und verschlüsselt, wenn der Schutz eingeschaltet ist (Einstellungen, Schutz).
+
 ## Vorlagen {#templates}
 
 Eine Vorlage ist ein Text, den Sie oft verwenden und gespeichert haben, damit Sie ihn mit zwei Klicks einfügen können.

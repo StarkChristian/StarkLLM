@@ -28,6 +28,16 @@ Las instrucciones se aplican a todos los mensajes nuevos de este espacio de trab
 
 Si no hay ningún espacio de trabajo activo, la página le pide que primero cambie a uno.
 
+## Mis palabras {#glossary}
+
+Sus propias traducciones de palabras de sus cartas, por ejemplo «Nebenkosten» = «gastos de comunidad». StarkLLM las usa cuando esa palabra aparece en su pregunta o en el documento, también al traducir.
+
+**Ajustes** > **Respuestas y modelo de IA** > **Mis palabras**: **Palabra de la carta**, **Su traducción**, **Añadir**. **Cargar desde archivo** / **Guardar como archivo**.
+
+También puede decirlo en el chat: «Traduce siempre Nebenkosten como gastos de comunidad». StarkLLM pregunta antes de guardar.
+
+Se guarda solo en este PC y se cifra cuando la protección está activada (Ajustes, Protección).
+
 ## Plantillas de prompts {#templates}
 
 Una plantilla de prompt es un texto que usa a menudo, guardado para poder insertarlo con dos clics.

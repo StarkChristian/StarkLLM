@@ -28,6 +28,16 @@ Talimatlar bu çalışma alanındaki tüm yeni mesajlar için geçerlidir. Özel
 
 Etkin bir çalışma alanı yoksa sayfa önce bir çalışma alanına geçmenizi ister.
 
+## Kelimelerim {#glossary}
+
+Mektuplarınızdaki kelimelerin kendi çevirileriniz, örneğin “Nebenkosten” = “yan giderler”. StarkLLM, böyle bir kelime sorunuzda ya da belgede geçtiğinde, çeviri yaparken de bunları kullanır.
+
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Kelimelerim**: **Mektuptaki kelime**, **Sizin çeviriniz**, **Ekle**. **Dosyadan yükle** / **Dosya olarak kaydet**.
+
+Bunu sohbette de söyleyebilirsiniz: “Nebenkosten'i her zaman yan giderler olarak çevir”. StarkLLM kaydetmeden önce sorar.
+
+Yalnızca bu bilgisayarda saklanır ve koruma açıkken şifrelenir (Ayarlar, Koruma).
+
 ## İstem şablonları {#templates}
 
 İstem şablonu, sık kullandığınız ve iki tıklamayla ekleyebilmek için kaydettiğiniz bir metindir.
