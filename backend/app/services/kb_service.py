@@ -570,6 +570,8 @@ class KBService:
                 ids.append(f"{id_base}_ocr_{idx}")
         return count
 
+    # one reading job (embed_job.job) whoever calls it: without, "Re-index" loaded the embedding model for every page
+    @embed_job.job
     def index_document(self, db: Session, document_id: int, rebuild: bool = False) -> bool:
         """
         Extracts content from a file according to its type, chunks the content,
@@ -903,7 +905,7 @@ class KBService:
             successful_ids = []
             for doc in pending_docs:
                 logger.info(f"KB: Indexing pending document ID {doc.id} ({doc.file_name})")
-                success = embed_job.run(self.index_document, db, doc.id)
+                success = self.index_document(db, doc.id)
                 if success:
                     successful_ids.append(doc.id)
                 elif doc.status == KBDocStatus.PENDING or doc.error_message in _failed_for_now():

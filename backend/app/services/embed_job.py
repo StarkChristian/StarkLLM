@@ -7,6 +7,7 @@ document were loading). Inside `reading()` the batches carry no keep_alive; when
 chat model longer than the job. If the unload cannot be sent, Ollama's own idle time (5 minutes) lets it go.
 """
 import contextlib
+import functools
 import logging
 import threading
 
@@ -43,6 +44,15 @@ def reading():
                     llm_service.release_embedding_model(model)
                 except Exception as e:                        # never hides the result or the error of the job
                     logger.warning("The embedding model %s could not be released: %s", model, e)
+
+
+def job(fn):
+    """A function that is one reading job whoever calls it (kb_service.index_document)."""
+    @functools.wraps(fn)
+    def reading_job(*args, **kwargs):
+        with reading():
+            return fn(*args, **kwargs)
+    return reading_job
 
 
 def run(fn, *args, **kwargs):
