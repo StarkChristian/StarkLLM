@@ -1593,7 +1593,7 @@ async def _fit_messages(ct):
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := tool_scope.reminder(ct) + reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
-    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message), getattr(ct, "fresh_note", "") or one_letter.prompt_note(getattr(ct, "focus_kept", None))] if n] + answer_templates.for_chat(ct)  # the question before, named (ja F2)
+    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message), getattr(ct, "fresh_note", "") or one_letter.prompt_note(getattr(ct, "focus_kept", None))] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
         reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -1632,7 +1632,7 @@ async def _fit_messages(ct):
 
     # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
     ct._known_results = answer_guard.known_tool_results(ct.messages)
-    ct.messages = chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj)
+    ct.messages = answer_templates.added(ct, chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj))  # idea J, only where it fits
 
     # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.

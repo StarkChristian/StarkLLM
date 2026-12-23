@@ -13,7 +13,9 @@ language of the answer (simple words):
 It is a guide, not a form: a point the passages do not answer is left out, never made up. The kinds are found with
 the tests the app already has (whole_question, scam_premise, the scam_question rule, notice_question, pasted_details,
 pay_amount)
-and one more for "what does this letter want / what do I have to do". Off with STARKLLM_ANSWER_TEMPLATES=off.
+and one more for "what does this letter want / what do I have to do". The guide is put at the end of the last words
+before the answer after the prompt was fitted to the window, and only when it fits: it never takes the place of a
+passage. Off with STARKLLM_ANSWER_TEMPLATES=off.
 """
 import os
 import re
@@ -21,9 +23,8 @@ from typing import List, Optional
 
 KINDS = ("scam", "summary", "what_to_do", "deadline", "amount")
 
-FRAME = ("ANSWER SHAPE for this question (a guide, not a fixed form): give these points in this order, each one short, "
-         "in plain words, in the language of the answer. Leave out a point the passages do not answer; never make one up. "
-         "Take dates, days left and amounts only from the passages and the facts the app gave you.")
+# short on purpose: the guide is part of the reminder, which stands twice in the prompt and takes room from the passages
+FRAME = "ANSWER SHAPE (a guide; skip a point the letters do not answer, invent nothing):"
 SCAM_FRAME = " Never call the message safe or genuine."
 
 # the point names, per language and kind
@@ -181,21 +182,56 @@ def kinds(question: str) -> List[str]:
     return out
 
 
-def shape(kind_list: List[str], code: Optional[str]) -> str:
-    """The guide for these kinds in the language code ("" for none)."""
+def points(kind_list: List[str], code: Optional[str]) -> List[str]:
+    """The points of the answer for these kinds in the language code. A deadline and an amount together: the amount,
+    the date, the days left and how to pay (four points, not eight)."""
     lang = SHAPES.get((code or "en").lower().split("-")[0], SHAPES["en"])
-    parts = []
-    for k in kind_list:
-        lines = lang.get(k)
-        if lines:
-            parts.append("\n".join(f"{i}. {line}" for i, line in enumerate(lines, 1)))
-    if not parts:
+    if "deadline" in kind_list and "amount" in kind_list:
+        return [lang["amount"][0], lang["deadline"][0], lang["deadline"][1], lang["amount"][3]]
+    return [p for k in kind_list for p in lang.get(k, [])]
+
+
+def shape(kind_list: List[str], code: Optional[str]) -> str:
+    """The guide for these kinds in the language code, one line ("" for none)."""
+    found = points(kind_list, code)
+    if not found:
         return ""
-    return FRAME + (SCAM_FRAME if "scam" in kind_list else "") + "\n" + "\n\n".join(parts)
+    return FRAME + (SCAM_FRAME if "scam" in kind_list else "") + " " + " ".join(f"{i}) {p}." for i, p in enumerate(found, 1))
+
+
+def _room(ct, messages: list, extra: int) -> bool:
+    """Is there room for extra tokens in the fitted prompt, with the room for the answer and the margin that
+    context_budget.fit_chat_messages keeps? The guide never takes the place of a passage."""
+    from app.services import context_budget as cb
+    req, options = ct.req, getattr(ct, "options", None) or {}
+    window = options.get("num_ctx") or cb.window_for(ct.model_name, getattr(req, "provider", None) or "ollama",
+                                                      getattr(req, "base_url", None))
+    window = int(int(window) / cb.correction(ct.model_name, messages))
+    limit = window - cb.answer_tokens(options.get("num_predict")) - cb.safety_margin(window)
+    return cb.estimate_messages(messages) + extra <= limit
+
+
+def added(ct, messages: list) -> list:
+    """The fitted prompt with the guide at the end of the last words before the answer (the trailing system message),
+    when the question has a kind and the prompt has room for it; else the prompt unchanged. Never raises."""
+    try:
+        guide = for_chat(ct)
+        if not guide or not messages:
+            return messages
+        from app.services.context_budget import estimate_tokens
+        text = guide[0]
+        if not _room(ct, messages, estimate_tokens(text) + 8):
+            return messages
+        last = messages[-1]
+        if last.get("role") == "system" and isinstance(last.get("content"), str):
+            return messages[:-1] + [dict(last, content=f"{last['content']} {text}")]
+        return list(messages) + [{"role": "system", "content": text}]
+    except Exception:
+        return messages
 
 
 def for_chat(ct) -> List[str]:
-    """The guide as a line of the reminder of this turn, or [] (no letters read, tools first, a letter to write, off).
+    """The guide of this turn as a list of one line, or [] (no letters read, tools first, a letter to write, off).
     Never raises."""
     try:
         if not enabled() or getattr(ct, "tools_first", False):

@@ -182,3 +182,4 @@ def test_the_amount_question_gets_its_answer_shape(env, monkeypatch, switch, sho
     ask("How much do I have to pay for the Brightwave bill?")
     last = calls[0][-1]["content"]
     assert ("ANSWER SHAPE" in last and "Amount (as written in the letter, with currency)" in last) == shown
+    assert "ANSWER SHAPE" not in calls[0][-2]["content"]  # not in the question: it stands once

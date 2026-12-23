@@ -45,7 +45,7 @@ def test_every_kind_has_its_points_in_eleven_languages(code):
         assert len(at.SHAPES[code][kind]) == len(at.SHAPES["en"][kind])
         assert all(p.strip() for p in at.SHAPES[code][kind])
     text = at.shape(["deadline", "amount"], code)
-    assert text.startswith(at.FRAME) and at.SHAPES[code]["amount"][0] in text and "1. " in text
+    assert text.startswith(at.FRAME) and at.SHAPES[code]["amount"][0] in text and "1) " in text
 
 
 def test_the_scam_guide_never_lets_the_model_call_a_message_safe():
@@ -82,3 +82,25 @@ def test_the_guide_is_in_the_language_of_the_question():
 def test_the_switch(monkeypatch):
     monkeypatch.setenv("STARKLLM_ANSWER_TEMPLATES", "off")
     assert at.for_chat(_turn("How much is the electricity bill?")) == []
+
+
+def _fitted_turn(window):
+    turn = _turn("How much is the electricity bill?")
+    turn.model_name, turn.options = "m", {"num_ctx": window}
+    turn.req.provider, turn.req.base_url = "ollama", None
+    return turn
+
+
+def test_the_guide_goes_at_the_end_of_the_last_words_when_it_fits():
+    msgs = [{"role": "system", "content": "S"}, {"role": "user", "content": "Q"},
+            {"role": "system", "content": "Write your answer in English."}]
+    out = at.added(_fitted_turn(32768), msgs)
+    assert out[-1]["content"].startswith("Write your answer in English. " + at.FRAME)
+    assert out[:-1] == msgs[:-1] and msgs[-1]["content"] == "Write your answer in English."  # a copy, not changed
+
+
+def test_the_guide_never_takes_the_place_of_a_passage():
+    # a prompt that already fills the window: the guide is left out, nothing else changes
+    msgs = [{"role": "system", "content": "word " * 9000}, {"role": "user", "content": "Q"},
+            {"role": "system", "content": "Write your answer in English."}]
+    assert at.added(_fitted_turn(4096), msgs) == msgs
