@@ -471,18 +471,19 @@ def months_in(text: str) -> List[Tuple[int, int, str]]:
     return out
 
 
-# the number words of the periods of letters: Latin languages (date_facts), Persian and Arabic (locale_data)
+# the number words of the periods of letters: Latin languages (date_facts), Persian and Arabic (locale_data); the short
+# Latin words ("a", "un") stay out, the short Hindi ones ("दो", "दस") come in
 _DATA_NUMBERS = {k: v for _, _, numbers in date_facts._DATA for k, v in numbers.items()}
 _DATA_WORDS = [locale_rules._frag(code, w) for code, data in locale_rules.DATA.items()
                for w in sorted((data.get("notice_period") or {}).get("numbers") or {}, key=len, reverse=True)]
-_NUMBER = (r"(?<![\w.,/])(?P<n>\d{1,3}|" + "|".join(sorted((re.escape(w) for w in date_facts._WORDS if len(w) > 2), key=len, reverse=True))
+_NUMBER = (r"(?<![\w.,/])(?P<n>\d{1,3}|" + "|".join(sorted((re.escape(w) for w in date_facts._WORDS if len(w) > 2 or not w.isascii()), key=len, reverse=True))
            + "".join(f"|{w}" for w in _DATA_WORDS) + "|" + date_facts._CJK_NUMBER + ")")
 # "10 working days" in the languages of the app (Persian and Arabic escaped)
 _WORKING_DAYS = re.compile(
     _NUMBER + r"(?:\s*\(\d{1,3}\))?[\s\-]*(?:"
     r"(?:working|business|work)[\s\-]+days?|(?:arbeits|werk|bank(?:arbeits)?)tage?n?|"
     r"jours?\s+(?:ouvrables?|ouvr[ée]s?)|d[ií]as?\s+(?:h[aá]biles|laborables|[úu]teis)|giorni\s+lavorativi|"
-    r"(?:рабоч|банковск)\w+\s+(?:дн\w+|день)|(?:कार्य|कामकाजी|वर्किंग)[\s\-]*(?:दिनों|दिन|दिवसों|दिवस)|"
+    r"(?:рабоч|банковск)\w+\s+(?:дн\w+|день)|(?:कार्य|कामकाजी|वर्किंग)[\s\-]*(?:दिनों|दिन|दिवसों|दिवस|डेज़|डेज|डे)|"
     r"i[s\u015f]\s*g[\u00fcu]n[\u00fcu]?|\u4e2a?\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5|"
     "\u0631\u0648\u0632[\\s\u200c]*(?:\u06a9\u0627\u0631\u06cc|\u0627\u062f\u0627\u0631\u06cc)|"
     "(?:[\u0623\u0627]\u064a\u0627\u0645|\u064a\u0648\u0645\u0627?\u064b?)\\s+\u0639\u0645\u0644)", re.I)

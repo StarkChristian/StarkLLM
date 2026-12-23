@@ -25,7 +25,7 @@ import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import date_math, devanagari, locale_rules, reply_letters, solar_hijri
+from app.services import date_math, devanagari, locale_hi, locale_rules, reply_letters, solar_hijri
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.locale_rules import gregorian_to_jalali, jalali_month_length, jalali_to_gregorian, normalize_digits
 
@@ -58,7 +58,6 @@ _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "it": "un due tre quattro cinque sei sette otto nove dieci undici dodici quattordici quindici venti trenta sessanta novanta",
     "pt": "um dois três quatro cinco seis sete oito nove dez onze doze catorze quinze vinte trinta sessenta noventa",
     "ru": "один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать четырнадцать пятнадцать двадцать тридцать шестьдесят девяносто",
-    "hi": "एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह चौदह पंद्रह बीस तीस साठ नब्बे",
     "tr": "bir iki üç dört beş altı yedi sekiz dokuz on onbir oniki ondört onbeş yirmi otuz altmış doksan",
 }
 _VALUES = list(range(1, 13)) + [14, 15, 20, 30, 60, 90]
@@ -70,7 +69,7 @@ _WORDS.update({"одного": 1, "одной": 1, "одна": 1, "одну": 1,
                "четырёх": 4, "пяти": 5, "шести": 6, "семи": 7, "восьми": 8, "девяти": 9, "десяти": 10, "одиннадцати": 11,
                "двенадцати": 12, "четырнадцати": 14, "пятнадцати": 15, "двадцати": 20, "тридцати": 30,
                "шестидесяти": 60, "девяноста": 90})
-_WORDS.update({"पांच": 5, "छः": 6, "छ": 6, "पन्द्रह": 15})  # Hindi: other spellings
+_WORDS.update(locale_hi.NUMBER_WORDS)  # Hindi: 1 to 31, 45, 60, 90 and their other spellings
 
 
 def _latin_rule():
