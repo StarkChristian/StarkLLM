@@ -66,6 +66,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |
+| `STARKLLM_WHAT_TO_BRING` | `on` | `off`: no "what to bring" list for appointment letters. |
 | `STARKLLM_WATCH_FOLDERS` | `on` | `off`: watched folders are not looked at. |
 | `STARKLLM_WATCH_INTERVAL_SECONDS` | `5` | How often watched folders are looked at. |
 | `STARKLLM_WATCH_STABLE_SECONDS` | `4` | How long a new file must keep its size before it is imported. |
