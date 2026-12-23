@@ -837,14 +837,14 @@ RULES: Dict[str, Dict[str, str]] = {
         "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
     },
     # a question whether letters are scams ("Which of these letters is a scam?"): the chat then checks every letter of
-    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh)
+    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh; phishing: #570)
     "scam_question": {
-        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake",
-        "en": r"scams?|scammers?|fraud\w*|fake",
-        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?",
-        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?",
-        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi",
-        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte",
+        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake|phishing\w*",
+        "en": r"scams?|scammers?|fraud\w*|fake|phishing",
+        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?|phishing|hameçonnage",
+        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?|phishing",
+        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi|phishing",
+        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte|phishing|oltalama\w*",
     },
 }
 for _code, _d in DATA.items():
