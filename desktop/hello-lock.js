@@ -143,7 +143,7 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   }
 
   function attach(win) {
-    win.on('resize', fit);
+    for (const ev of ['resize', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) win.on(ev, fit);
     for (const ev of ['minimize', 'hide', 'closed']) win.on(ev, () => state.away());
     for (const ev of ['restore', 'show']) win.on(ev, returned);
     win.on('focus', () => {
@@ -152,6 +152,7 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
     });
     win.on('page-title-updated', (e) => { if (state.isLocked()) e.preventDefault(); });
     win.webContents.on('before-input-event', (e) => { if (state.isLocked()) e.preventDefault(); });
+    returned();   // a window opened again from the tray: the time away ends here (or StarkLLM locks now)
     refresh();
   }
 

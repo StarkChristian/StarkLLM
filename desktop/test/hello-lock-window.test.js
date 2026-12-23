@@ -9,6 +9,17 @@ const path = require('path');
 const { EventEmitter } = require('events');
 const helloLock = require('../hello-lock');
 
+function fakeWindow() {
+  const win = Object.assign(new EventEmitter(), {
+    children: [], title: '', destroyed: false, focused: true, visible: true, minimized: false,
+    isDestroyed() { return this.destroyed; }, isFocused() { return this.focused; }, isVisible() { return this.visible; }, isMinimized() { return this.minimized; },
+    getContentBounds: () => ({ x: 5, y: 5, width: 800, height: 600 }), setTitle(x) { this.title = x; },
+  });
+  win.contentView = { addChildView: (v) => win.children.push(v), removeChildView: (v) => { win.children = win.children.filter((c) => c !== v); } };
+  win.webContents = Object.assign(new EventEmitter(), { focus() {} });
+  return win;
+}
+
 function fakes(t, { settings, verify = async () => 'ok', available = async () => 'available' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hello-lock-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -28,19 +39,16 @@ function fakes(t, { settings, verify = async () => 'ok', available = async () =>
     setBounds(b) { this.bounds = b; }
   }
   const powerMonitor = Object.assign(new EventEmitter(), { idle: 0, getSystemIdleTime() { return this.idle; } });
-  const win = Object.assign(new EventEmitter(), {
-    children: [], title: '', destroyed: false, focused: true, visible: true, minimized: false,
-    isDestroyed() { return this.destroyed; }, isFocused() { return this.focused; }, isVisible() { return this.visible; }, isMinimized() { return this.minimized; },
-    getContentBounds: () => ({ x: 5, y: 5, width: 800, height: 600 }), setTitle(x) { this.title = x; },
-  });
-  win.contentView = { addChildView: (v) => win.children.push(v), removeChildView: (v) => { win.children = win.children.filter((c) => c !== v); } };
-  win.webContents = Object.assign(new EventEmitter(), { focus() {} });
+  let win = fakeWindow();
   const calls = { verify: 0 };
   const lock = { kind: 'windows', available, verify: async () => { calls.verify += 1; return verify(); } };
   const appPage = { sender: win.webContents };
   const linked = helloLock.register({ ipcMain, app, fromApp: (e) => e === appPage, getWindow: () => win, electron: { WebContentsView, powerMonitor }, lock });
   app.emit('browser-window-created', {}, win);
-  return { dir, handlers, win, views, powerMonitor, calls, appPage, linked, ready: () => new Promise((r) => setImmediate(r)) };
+  const f = { dir, handlers, win, views, powerMonitor, calls, appPage, linked, ready: () => new Promise((r) => setImmediate(r)) };
+  // the window closed to the tray and opened again from it: a new window
+  f.reopen = () => { win.destroyed = true; win.emit('closed'); win = fakeWindow(); f.win = win; appPage.sender = win.webContents; app.emit('browser-window-created', {}, win); };
+  return f;
 }
 
 test('off: no lock page, keys reach the app, phones are not refused', async (t) => {
@@ -131,6 +139,24 @@ test('turned on after a yes; saved, and not locked at once', async (t) => {
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.dir, 'app-lock.json'), 'utf8')), { enabled: true, minutes: 5 });
   assert.equal(f.win.children.length, 0);
   assert.equal((await f.handlers['app-lock:set-minutes'](f.appPage, 15)).minutes, 15);
+  f.linked.lockNow();
+  assert.equal(f.win.children.length, 1);
+});
+
+test('a window opened again from the tray soon: the time away ends, StarkLLM does not lock later while it is used', async (t) => {
+  const f = fakes(t, { settings: { enabled: true, minutes: 1 } });
+  await f.ready();
+  await f.handlers['hello-lock:unlock']({ sender: f.win.children[0].webContents });
+  f.reopen();
+  await f.ready();
+  assert.equal(f.win.children.length, 0);
+  const realNow = Date.now;
+  t.after(() => { Date.now = realNow; });
+  const start = realNow();
+  Date.now = () => start + 5 * 60 * 1000;
+  f.win.emit('focus');
+  assert.equal(helloLock.isLocked(), false);
+  f.reopen();   // and once more, now locked: the new window is covered at once
   f.linked.lockNow();
   assert.equal(f.win.children.length, 1);
 });
