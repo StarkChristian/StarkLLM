@@ -84,8 +84,8 @@ def addresses_ai(text: str) -> bool:
 
 
 # A suggestion never holds a secret: a password, a PIN, an access, lock or door code, a TAN or a card's security code.
-# The user may still save one on purpose ("Remember this"); a suggestion is one click from being kept for good, and a
-# small model does not always follow the rule in the extractor's prompt, so this is checked here too.
+# A suggestion is one click from being kept for good, and a small model does not always follow the rule in the
+# extractor's prompt, so this is checked here too. "Remember this" refuses such text as well (check_text, secret_text.py).
 SECRET_WORDS = re.compile(
     r"pass\s*words?|pass\s*codes?|pass\s*phrases?|\bpins?\b|\bpin[- ]?(code|number|nummer)|\btan[- ]?(nummer|number|code)s?\b|\botp\b|\bcvv\b|\bcvc\b"
     r"|\b(lock|door|access|alarm|safe|security|entry|gate|garage|unlock|login|one[- ]time|verification|bank|phone|"

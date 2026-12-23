@@ -1,5 +1,6 @@
-// A message that holds a password, a PIN, a one-time code (TAN), a card number or a bank account number (IBAN): the
-// message box asks before it is sent (components/InputBar.jsx). The same rules as the engine's
+// A message that holds a password, a PIN, a one-time code (TAN) or a card number: the message box asks before it is
+// sent (components/InputBar.jsx). An IBAN is no secret (people ask about the one printed on a bill): it is found
+// (secretNumber) but does not stop the message; only the engine keeps it out of memory. The same rules as the engine's
 // backend/app/services/secret_text.py; both are tested with backend/tests/fixtures/secret_texts.json.
 // Numbers by their check digits; codes and passwords only right after a word for them. A year, a date, an amount, a
 // postcode or a phone number is not a secret: fewer false alarms count more than a miss.
@@ -78,11 +79,10 @@ function strong(token, afterColon) {
   return afterColon && t.length >= 6;
 }
 
-// 'card', 'account', 'code', 'password' or '' (nothing secret)
+// 'card', 'code', 'password' or '' (nothing the message box asks about; an IBAN alone is '')
 export function secretKind(text) {
   if (!text) return '';
-  const found = secretNumber(text);
-  if (found) return found;
+  if (secretNumber(text) === 'card') return 'card';
   const s = DIGITS(text);
   for (const m of s.matchAll(CODE)) if (!YEAR.test(m[1].replace(/\D/g, ''))) return 'code';
   if (CARD_CODE.test(s)) return 'code';
