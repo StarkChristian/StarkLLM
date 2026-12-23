@@ -1,0 +1,92 @@
+{
+ "id": "de.bgb.withdrawal",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "withdrawal",
+ "needs": null,
+ "draft": "withdrawal",
+ "sources": [
+  {
+   "cite": "§ 355 Abs. 1, 2 BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__355.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 356 Abs. 2 BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__356.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 193 BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__193.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "Verbraucherzentrale",
+   "url": "https://www.verbraucherzentrale.de/beratung"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "Withdraw from an online or phone contract (Widerruf)",
+   "do": "Send a clear message that you withdraw, for example the draft below. No reason is needed. Sending it in time is enough. Keep proof that you sent it.",
+   "why": "For things you bought, the 14 days start when they arrive. For services the right can end early: check the information on withdrawal (Widerrufsbelehrung) you got."
+  },
+  "de": {
+   "title": "Widerruf eines Online- oder Telefonvertrags",
+   "do": "Erklären Sie klar, dass Sie widerrufen, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, ihn rechtzeitig abzusenden. Bewahren Sie einen Nachweis auf.",
+   "why": "Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben."
+  },
+  "es": {
+   "title": "Desistir de un contrato por internet o teléfono (Widerruf)",
+   "do": "Envíe un mensaje claro de que desiste, por ejemplo el borrador de abajo. No hace falta dar motivo. Basta con enviarlo a tiempo. Guarde una prueba del envío.",
+   "why": "Para productos comprados, los 14 días empiezan cuando llegan. Para servicios el derecho puede terminar antes: lea la información sobre el desistimiento (Widerrufsbelehrung) que recibió."
+  },
+  "fr": {
+   "title": "Se rétracter d'un contrat en ligne ou par téléphone (Widerruf)",
+   "do": "Envoyez un message clair de rétractation, par exemple le brouillon ci-dessous. Aucun motif n'est nécessaire. Il suffit de l'envoyer à temps. Gardez une preuve de l'envoi.",
+   "why": "Pour des achats, les 14 jours commencent à leur arrivée. Pour des services, le droit peut prendre fin plus tôt : lisez l'information sur la rétractation (Widerrufsbelehrung) reçue."
+  },
+  "it": {
+   "title": "Recedere da un contratto online o telefonico (Widerruf)",
+   "do": "Invii un messaggio chiaro di recesso, per esempio la bozza qui sotto. Non serve un motivo. Basta inviarlo in tempo. Conservi una prova dell'invio.",
+   "why": "Per gli acquisti, i 14 giorni iniziano quando la merce arriva. Per i servizi il diritto può finire prima: legga l'informativa sul recesso (Widerrufsbelehrung) ricevuta."
+  },
+  "pt": {
+   "title": "Desistir de um contrato online ou por telefone (Widerruf)",
+   "do": "Envie uma mensagem clara de que desiste, por exemplo o rascunho abaixo. Não é preciso motivo. Basta enviá-la a tempo. Guarde uma prova do envio.",
+   "why": "Para produtos comprados, os 14 dias começam quando chegam. Para serviços o direito pode acabar antes: leia a informação sobre a desistência (Widerrufsbelehrung) que recebeu."
+  },
+  "tr": {
+   "title": "İnternet veya telefon sözleşmesinden cayma (Widerruf)",
+   "do": "Caydığınızı açıkça bildirin, örneğin aşağıdaki taslakla. Gerekçe gerekmez. Zamanında göndermek yeterlidir. Gönderdiğinize dair kanıt saklayın.",
+   "why": "Satın alınan ürünlerde 14 gün, ürünler geldiğinde başlar. Hizmetlerde hak daha erken bitebilir: aldığınız cayma bilgilendirmesini (Widerrufsbelehrung) okuyun."
+  },
+  "zh": {
+   "title": "撤回网上或电话签订的合同（Widerruf）",
+   "do": "明确表示您要撤回，例如寄出下面的草稿。不需要说明理由。按时寄出即可。请保留寄出的证明。",
+   "why": "购买商品时，14 天从收到商品时开始。服务类合同的撤回权可能提前结束：请阅读您收到的撤回说明（Widerrufsbelehrung）。"
+  },
+  "ja": {
+   "title": "オンラインや電話の契約を撤回する（Widerruf）",
+   "do": "撤回することをはっきり伝えてください。たとえば下の下書きを使えます。理由は不要です。期限内に送れば十分です。送った証拠を保管してください。",
+   "why": "購入した商品の場合、14日は商品が届いた日から始まります。サービスの場合は権利が早く終わることがあります。受け取った撤回の説明（Widerrufsbelehrung）を読んでください。"
+  },
+  "ar": {
+   "title": "الانسحاب من عقد عبر الإنترنت أو الهاتف (Widerruf)",
+   "do": "أرسل رسالة واضحة بأنك تنسحب، مثل المسودة أدناه. لا حاجة إلى سبب. يكفي إرسالها في الوقت المحدد. احتفظ بإثبات الإرسال.",
+   "why": "للبضائع المشتراة تبدأ الأيام الـ14 عند وصولها. في الخدمات قد ينتهي الحق مبكرًا: اقرأ معلومات الانسحاب (Widerrufsbelehrung) التي تلقيتها."
+  },
+  "fa": {
+   "title": "انصراف از قرارداد آنلاین یا تلفنی (Widerruf)",
+   "do": "به‌روشنی اعلام کنید که انصراف می‌دهید، مثلاً با پیش‌نویس پایین. دلیل لازم نیست. فرستادن به‌موقع کافی است. مدرکی از ارسال نگه دارید.",
+   "why": "برای کالای خریداری‌شده، ۱۴ روز از زمان رسیدن کالا شروع می‌شود. برای خدمات ممکن است این حق زودتر تمام شود: توضیحات انصراف (Widerrufsbelehrung) را که گرفته‌اید بخوانید."
+  }
+ },
+ "text_hash": "sha256:e7e4c0a13563286c6de152b9c4213bb97bb3ff49d57390eaefc5b4e4bf566604"
+}

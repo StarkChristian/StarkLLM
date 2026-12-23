@@ -1,0 +1,85 @@
+{
+ "id": "de.sgb2.renewal",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "benefit_renewal",
+ "needs": "period_end",
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 37 Abs. 1, 2 SGB II",
+   "url": "https://www.gesetze-im-internet.de/sgb_2/__37.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 41 Abs. 3 SGB II",
+   "url": "https://www.gesetze-im-internet.de/sgb_2/__41.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": {
+  "name": "Jobcenter digital",
+  "url": "https://www.jobcenter.digital"
+ },
+ "refer_to": [],
+ "texts": {
+  "en": {
+   "title": "Apply again for Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Send the application for the next period to your Jobcenter, online at jobcenter.digital or on paper.",
+   "why": "Bürgergeld is only paid on application, not for time before it. The approval period is usually one year, often six months."
+  },
+  "de": {
+   "title": "Bürgergeld weiter beantragen (Weiterbewilligungsantrag)",
+   "do": "Senden Sie den Antrag für den nächsten Zeitraum an Ihr Jobcenter, online über jobcenter.digital oder auf Papier.",
+   "why": "Bürgergeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, oft sechs Monate."
+  },
+  "es": {
+   "title": "Volver a solicitar el Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Envíe la solicitud del próximo periodo a su Jobcenter, por internet en jobcenter.digital o en papel.",
+   "why": "El Bürgergeld solo se paga si lo solicita, y no por el tiempo anterior. El periodo aprobado suele ser de un año, a menudo de seis meses."
+  },
+  "fr": {
+   "title": "Redemander le Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Envoyez la demande pour la période suivante à votre Jobcenter, en ligne sur jobcenter.digital ou sur papier.",
+   "why": "Le Bürgergeld n'est versé que sur demande, et pas pour la période d'avant. La période accordée dure en général un an, souvent six mois."
+  },
+  "it": {
+   "title": "Richiedere di nuovo il Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Invii la domanda per il periodo successivo al suo Jobcenter, online su jobcenter.digital o su carta.",
+   "why": "Il Bürgergeld si paga solo su domanda e non per il tempo precedente. Il periodo approvato di solito è un anno, spesso sei mesi."
+  },
+  "pt": {
+   "title": "Pedir de novo o Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Envie o pedido para o período seguinte ao seu Jobcenter, online em jobcenter.digital ou em papel.",
+   "why": "O Bürgergeld só é pago a pedido e não pelo tempo anterior. O período aprovado é normalmente de um ano, muitas vezes de seis meses."
+  },
+  "tr": {
+   "title": "Bürgergeld için yeniden başvurun (Weiterbewilligungsantrag)",
+   "do": "Bir sonraki dönem için başvurunuzu Jobcenter'a gönderin: internetten jobcenter.digital üzerinden ya da kâğıtla.",
+   "why": "Bürgergeld yalnızca başvuru üzerine ödenir, önceki süre için ödenmez. Onay dönemi genellikle bir yıl, çoğu zaman altı aydır."
+  },
+  "zh": {
+   "title": "继续申请公民补助金（Weiterbewilligungsantrag）",
+   "do": "请把下一期的申请交给您的 Jobcenter，可在 jobcenter.digital 网上提交或用纸质表格。",
+   "why": "公民补助金只在申请后支付，不补发申请之前的时间。批准期通常为一年，常见的也有六个月。"
+  },
+  "ja": {
+   "title": "市民手当を継続申請する（Weiterbewilligungsantrag）",
+   "do": "次の期間の申請を Jobcenter に出してください。jobcenter.digital でオンライン、または紙でできます。",
+   "why": "市民手当は申請した場合にだけ支払われ、申請前の期間は支払われません。支給期間は通常1年、6か月のことも多いです。"
+  },
+  "ar": {
+   "title": "طلب تجديد Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "أرسل طلب الفترة التالية إلى الـ Jobcenter، عبر الإنترنت على jobcenter.digital أو ورقيًا.",
+   "why": "لا يُدفع Bürgergeld إلا بناءً على طلب، ولا يُدفع عن الفترة السابقة له. فترة الموافقة عادة سنة، وغالبًا ستة أشهر."
+  },
+  "fa": {
+   "title": "درخواست دوباره برای Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "درخواست دورهٔ بعد را به Jobcenter خود بفرستید، آنلاین از طریق jobcenter.digital یا کاغذی.",
+   "why": "Bürgergeld فقط با درخواست پرداخت می‌شود و برای زمان پیش از آن پرداخت نمی‌شود. دورهٔ تأیید معمولاً یک سال و اغلب شش ماه است."
+  }
+ },
+ "text_hash": "sha256:849995a9a690e7f960945983cb19a40c3de93dacae8f97cc0950ca5212ba3882"
+}
