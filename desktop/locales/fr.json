@@ -444,5 +444,5 @@
   "Too many tries. Try again later.": "Trop d'essais. Réessayez plus tard.",
   "The lock is turned off on this PC by your organisation.": "Votre organisation a désactivé le verrouillage sur ce PC.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID n'est pas disponible, le verrouillage a donc été désactivé. Votre compte Mac protège toujours vos données.",
-  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "Touch ID est bloqué après trop d'essais. Verrouillez l'écran de votre Mac (Ctrl+Cmd+Q), déverrouillez-le avec le mot de passe du Mac, puis réessayez."
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID est bloqué après trop d'essais. Verrouillez l'écran de votre Mac (Ctrl+Cmd+Q) et déverrouillez-le avec le mot de passe du Mac, ou rebranchez le clavier avec Touch ID, puis réessayez."
 }

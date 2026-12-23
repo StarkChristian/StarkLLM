@@ -444,5 +444,5 @@
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
   "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID を使えないため、ロックをオフにしました。データは引き続き Mac のアカウントで保護されています。",
-  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "試行回数が多すぎたため Touch ID は使えなくなっています。Mac の画面をロックし (Ctrl+Cmd+Q)、Mac のパスワードでロックを解除してから、もう一度お試しください。"
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "試行回数が多すぎたため Touch ID は使えなくなっています。Mac の画面をロックし (Ctrl+Cmd+Q)、Mac のパスワードでロックを解除するか、Touch ID 付きキーボードを接続し直してから、もう一度お試しください。"
 }

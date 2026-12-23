@@ -75,7 +75,7 @@ function pageTexts(kind) {
       'too-many': t('Too many tries. Try again later.'),
       blocked: t('The lock is turned off on this PC by your organisation.'),
       failed: t('Not unlocked. Try again.'),
-      'locked-out': t('Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.'),
+      'locked-out': t('Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.'),
     },
   };
 }

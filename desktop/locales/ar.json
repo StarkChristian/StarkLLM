@@ -444,5 +444,5 @@
   "Too many tries. Try again later.": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
   "The lock is turned off on this PC by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID غير متاح، لذلك أُوقف القفل. ما زال حسابك على Mac يحمي بياناتك.",
-  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "تم حظر Touch ID بعد محاولات كثيرة جدًا. اقفل شاشة Mac (Ctrl+Cmd+Q) وافتحها بكلمة سر Mac، ثم حاول مرة أخرى."
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "تم حظر Touch ID بعد محاولات كثيرة جدًا. اقفل شاشة Mac (Ctrl+Cmd+Q) وافتحها بكلمة سر Mac، أو أعد توصيل لوحة المفاتيح التي فيها Touch ID، ثم حاول مرة أخرى."
 }

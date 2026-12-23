@@ -210,7 +210,7 @@ test('Mac: Touch ID truly absent when unlocking: the lock switches itself off, t
   there = 'locked-out';
   assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { error: 'locked-out' });
   assert.equal(helloLock.isLocked(), true);
-  assert.match((await f.handlers['hello-lock:texts'](page)).errors['locked-out'], /Ctrl\+Cmd\+Q/);
+  assert.match((await f.handlers['hello-lock:texts'](page)).errors['locked-out'], /Ctrl\+Cmd\+Q.*reconnect the keyboard with Touch ID/);
   assert.deepEqual(f.notices, []);
   there = 'absent';
   assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { ok: true, switchedOff: true });
