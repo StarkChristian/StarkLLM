@@ -45,7 +45,7 @@ _NO_ANSWER = {
     "pt": ("Desta vez não consegui escrever uma resposta adequada.",
            "A informação que você procura provavelmente está em [{source}]: abra a fonte abaixo ou pergunte de novo.",
            "Por favor, pergunte de novo."),
-    "ru": ("На этот раз не получилось написать нормальный ответ.",
+    "ru": ("На этот раз не получилось написать подходящий ответ.",
            "Нужная вам информация, скорее всего, находится в [{source}]: откройте источник ниже или задайте вопрос еще раз.",
            "Пожалуйста, задайте вопрос еще раз."),
     "tr": ("Bu sefer düzgün bir yanıt yazamadım.",

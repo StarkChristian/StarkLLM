@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 
 from app.services import dates_service as ds, document_checks, facts_service, language_detect, language_guard, letter_periods
-from app.services import locale_rules, notice_question as nq
+from app.services import answer_facts, locale_rules, notice_question as nq, this_document
 
 TODAY = date(2027, 1, 12)
 BILL = ("ООО «Энергосбыт»\nул. Ленина, д. 5, г. Тверь\n\nСчёт на оплату № 2027-118 от 12.01.2027\nЛицевой счёт: 4400123456\n"
@@ -108,6 +108,37 @@ def test_russian_questions_about_the_end_a_letter_to_write_and_the_earliest_day(
     assert not nq.writes("До какого числа нужно написать уведомление?")
     assert nq.asks_for_a_day("До какого числа я могу расторгнуть договор?")
     assert nq.from_today("Какая ближайшая дата окончания, если я расторгну сейчас?")
+
+
+def test_a_russian_notice_period_in_words():
+    # "одну" (accusative): "за одну неделю до 31 марта" is a week back, not 31 March itself
+    assert found("Расторгнуть договор можно не менее чем за одну неделю до 31 марта 2027 г.") == [("2027-03-24", "deadline", None)]
+
+
+# ---- questions of the user ------------------------------------------------------------------------------------------
+
+def test_russian_questions_about_a_scam_and_a_divorce_is_none():
+    scam = locale_rules.compiled("scam_question")
+    for question in ("Это развод?", "Это развод или нет?", "Это афера?", "Какое из писем — лохотрон?", "Меня разводят?",
+                     "Это фишинг?", "Это мошенники?"):
+        assert scam.search(question), question
+    # "развод" alone is a divorce
+    for question in ("Сколько стоит развод?", "Как подать на развод?", "Документы для развода"):
+        assert not scam.search(question), question
+
+
+def test_a_russian_question_about_the_one_letter_and_about_several():
+    for question in ("Что хотят от меня из письма?", "Какая сумма счета?", "До какого числа нужно оплатить?",
+                     "О чем это письмо?", "Объясни это письмо", "Что в письме?"):
+        assert this_document.points_at_one(question) and not this_document.names_other(question), question
+    for question in ("Что в письмах?", "Какие у меня счета?", "Все счета оплачены?", "Сравни письма от банка"):
+        assert this_document.names_other(question), question
+
+
+def test_a_russian_question_about_returning_a_purchase():
+    for question in ("Можно ли ещё вернуть ноутбук?", "Какой срок возврата?", "Можно обменять куртку?"):
+        assert answer_facts.RETURN_ASKED.search(question), question
+    assert not answer_facts.RETURN_ASKED.search("Сколько стоит доставка?")
 
 
 # ---- the language of an answer (language_guard) ---------------------------------------------------------------------

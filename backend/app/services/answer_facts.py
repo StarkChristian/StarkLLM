@@ -89,6 +89,7 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
 RETURN_ASKED = re.compile("|".join([
     r"\breturn|\brefund|take\s+(?:it\s+|them\s+)?back|zur[\u00fcu]ck(?:geben|bringen|gegeben)|umtausch|r[\u00fcu]ckgabe",
     r"rapporter|retourner|\brendre\b|rembours|devolver|devoluci[o\u00f3]n|restituire|\breso\b|\brendere\b|\biade",
+    r"\bвернуть\b|\bверну\b|\bвозврат\w*|\bобменять\b|\bсдать\s+обратно",
     "\u0625\u0631\u062c\u0627\u0639|\u0627\u0633\u062a\u0631\u062c\u0627\u0639|\u0627\u0633\u062a\u0631\u062f\u0627\u062f",
     "\u067e\u0633 \u0628\u062f|\u067e\u0633 \u062f\u0627\u062f|\u0645\u0631\u062c\u0648\u0639",
     "\u9000\u56de|\u9000\u8d27|\u9000\u6362|\u9000\u6b3e|\u8fd4\u54c1|\u8fd4\u5374|\u8fd4\u91d1",
