@@ -66,6 +66,7 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
+import { streamPace } from './utils/streamPace';
 import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
 import { sizeText } from './utils/modelFit';
@@ -1291,6 +1292,7 @@ export default function App() {
 
     // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
     let timeoutId = null;
+    let shown = null; // the words on the page (streamPace)
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
@@ -1382,6 +1384,8 @@ export default function App() {
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
       let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
+      // the newest text at most every 50 ms, not with every word (utils/streamPace.js); nothing after Stop
+      shown = streamPace((fields) => { if (!answer.stopped) setMessages(prev => patchTurn(prev, answer.turnId, fields)); });
 
       while (true) {
         const { done, value } = await reader.read();
@@ -1404,8 +1408,9 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
+        shown.push({ ...answer.fields, content: fullText, streamStatus });
       }
+      shown.flush();
       if (answer.stopped) return;
 
       if (!fullText.trim()) {
@@ -1444,6 +1449,7 @@ export default function App() {
       }
 
     } catch (err) {
+      if (shown) shown.flush(); // the last words before the error (a cut answer keeps them)
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
@@ -1462,6 +1468,7 @@ export default function App() {
       }
     } finally {
       clearTimeout(timeoutId);
+      if (shown) shown.cancel();
       answers.end(answer);
     }
   };
