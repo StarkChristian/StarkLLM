@@ -33,7 +33,7 @@ Dalla versione 2.9.0 esiste StarkLLM per Mac. È la prima versione per Mac.
 - **Che cosa serve**: un Mac con chip Apple (M1 o successivo), macOS 15 o successivo, 8 GB di memoria (meglio 16 GB o più), 15 GB di spazio libero e Ollama, che esegue i modelli di IA. I Mac con Intel non sono supportati.
 - **Installazione**: apra il file .dmg e trascini StarkLLM nella cartella Applicazioni.
 - **Il portachiavi**: macOS può chiedere se StarkLLM può usare la sua chiave nel portachiavi («StarkLLM Safe Storage»). StarkLLM si apre senza aspettare la Sua risposta. Finché non sceglie «Consenti», non può aprire né salvare password e chiavi, e glielo dice.
-- **Non ancora disponibile sul Mac**: le attività web nella finestra del browser di StarkLLM, il terminale, l'esecuzione di codice nella chat, le connessioni che avviano un programma, la registrazione dell'audio del Mac stesso in una riunione e l'installazione automatica degli aggiornamenti. StarkLLM La avvisa di una nuova versione e propone di aprire la pagina di download.
+- **Non ancora disponibile sul Mac**: le attività web nella finestra del browser di StarkLLM, il terminale, le connessioni che avviano un programma, la registrazione dell'audio del Mac stesso in una riunione e l'installazione automatica degli aggiornamenti. StarkLLM La avvisa di una nuova versione e propone di aprire la pagina di download.
 
 ## Trovare aiuto {#help}
 

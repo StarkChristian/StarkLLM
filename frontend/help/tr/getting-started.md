@@ -33,7 +33,7 @@ Turu istediğiniz zaman yeniden izleyebilirsiniz: Yardım merkezini açın ve **
 - **Gerekenler**: Apple çipli bir Mac (M1 veya daha yeni), macOS 15 veya daha yeni, 8 GB bellek (16 GB veya daha fazlası daha iyidir), 15 GB boş alan ve yapay zekâ modellerini çalıştıran Ollama. Intel işlemcili Mac'ler desteklenmez.
 - **Kurulum**: .dmg dosyasını açın ve StarkLLM'i Uygulamalar klasörüne sürükleyin.
 - **Anahtar Zinciri**: macOS, StarkLLM'in Anahtar Zinciri'ndeki anahtarını ("StarkLLM Safe Storage") kullanıp kullanamayacağını sorabilir. StarkLLM yanıtınızı beklemeden açılır. Siz "İzin Ver"i seçene kadar parolaları ve anahtarları açamaz ve kaydedemez; bunu size söyler.
-- **Mac'te henüz yok**: StarkLLM'in kendi tarayıcı penceresindeki web görevleri, terminal, sohbette kod çalıştırma, bir program başlatan bağlantılar, bir toplantıda Mac'in kendi sesini kaydetme ve güncellemeleri kendiliğinden kurma. StarkLLM yeni bir sürümü size bildirir ve indirme sayfasını açmayı önerir.
+- **Mac'te henüz yok**: StarkLLM'in kendi tarayıcı penceresindeki web görevleri, terminal, bir program başlatan bağlantılar, bir toplantıda Mac'in kendi sesini kaydetme ve güncellemeleri kendiliğinden kurma. StarkLLM yeni bir sürümü size bildirir ve indirme sayfasını açmayı önerir.
 
 ## Yardım alma {#help}
 

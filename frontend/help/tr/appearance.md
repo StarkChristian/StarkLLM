@@ -23,7 +23,7 @@ Yeni bir kurulum **Karalama Gece** temasıyla başlar.
 
 **Ayarlar** > **Görünüm ve dil** > **Diller** bölümünü açın. Burada uygulamanın kendi dili seçilir; kâğıt mektuplarınızın dilleri [Fotoğrafları ve taramaları okuma](help:letters-in#ocr) bölümündedir.
 
-Listeden dilinizi seçin. Diller, konuşan kişi sayısına göre en çoktan en aza doğru sıralanmıştır. Her satır dilin kendi adını ve geçerli dilinizdeki adını gösterir. Dili değiştirdiğinizde sayfa yeniden yüklenir. Portekizce 2.9.0 sürümüyle geldi.
+Listeden dilinizi seçin. Diller, konuşan kişi sayısına göre en çoktan en aza doğru sıralanmıştır. Her satır dilin kendi adını ve geçerli dilinizdeki adını gösterir. Dili değiştirdiğinizde sayfa yeniden yüklenir. Portekizce 2.9.0 sürümünde eklendi.
 
 Hiç dil seçmezseniz StarkLLM, çevirisi varsa Windows'un dilini, yoksa İngilizceyi kullanır. Arapça ve Farsça sağdan sola gösterilir.
 

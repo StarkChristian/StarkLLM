@@ -45,11 +45,11 @@ Ayrıca **+ Web URL**, **+ YouTube Videosu**, **+ GitHub Deposu** ve **+ Yeni No
 
 ## PDF'deki tablolar {#tables}
 
-Bir PDF'de çizgili bir tablo varsa StarkLLM onu tablo olarak gösterebilir ve dosya olarak kaydedebilir.
+Bir PDF'de çizgileri olan bir tablo varsa StarkLLM onu tablo olarak gösterebilir ve dosya olarak kaydedebilir.
 
 1. **Belgeleri Yönet** penceresinde PDF'yi seçin ve **Aç** düğmesine basın.
 2. Üstteki **Tablolar** düğmesine basın. Yanındaki sayı kaç tablo bulunduğunu gösterir. **Metin** sayfayı yeniden gösterir.
-3. Bir hesap tablosundaki gibi sütunların harfleri, satırların numaraları vardır. **CSV olarak indir** veya **Excel (XLSX) olarak indir** tek bir tabloyu kaydeder; **Tüm tablolar Excel (XLSX) olarak** hepsini tek dosyada kaydeder.
+3. Bir hesap tablosunda olduğu gibi sütunların harfleri, satırların da numaraları vardır. **CSV olarak indir** veya **Excel (XLSX) olarak indir** tek bir tabloyu kaydeder; **Tüm tablolar Excel (XLSX) olarak** hepsini tek dosyada kaydeder.
 
 Tablodaki bir değerle ilgili yanıt, hücresini belirtir; örneğin "Tablo 1, B2": B sütunu, 2. satır. Böylece değeri tabloda bulup denetleyebilirsiniz.
 
