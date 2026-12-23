@@ -30,6 +30,13 @@
 - **The Keychain.** The app opens without waiting when macOS asks about the Keychain. If you say no, StarkLLM tells you that it cannot open or save passwords and keys until you allow it.
 - **Not on the Mac yet:** web tasks in StarkLLM's own browser window, the terminal, connections that start a program, recording the sound of the Mac in a meeting, and installing updates by itself. StarkLLM tells you about a new version and opens the download page.
 
+### The Android app
+
+- **Tablets.** In a wide window the list of chats and the open chat are side by side. In Persian and Arabic the list is on the right.
+- **Language.** Changing the language changes the whole app at once. The language can be chosen before the phone is paired with the PC.
+- **What you typed stays** when you turn the tablet, and when Android closed the app in the background.
+- **A new chat page and start page.** The app says honestly whether the PC can be reached, and it opens without it too.
+
 Answers depend on the AI model and can still be wrong: please check an important date or amount against the letter.
 
 Your documents, chats and search index stay as they are.
