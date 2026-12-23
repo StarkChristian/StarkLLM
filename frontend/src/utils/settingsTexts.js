@@ -34,6 +34,7 @@ export const SETTING_TEXT = {
   'workspace-instructions': [t('Instructions for this workspace'), t('role, only this workspace'), 'system prompt'],
   'long-chats': [t('Summarize long chats automatically'), t('conversation memory, summary, forgets')],
   'answer-notice': [t('Tell me when an answer is ready'), t('notification, message, finished, done')],
+  'deadline-notice': [t('Tell me about deadlines'), t('deadline, reminder, notification, due date, letter')],
   provider: [t('AI provider'), t('online AI, cloud, address, key, where the AI runs'), 'API key Base URL Model ID OpenAI DeepSeek OpenRouter Groq LM Studio'],
   'search-key': [t('Web search with your own key'), t('web search, search service, own key, internet'), 'API key Brave Search Mojeek'],
   temperature: [t('Creativity'), t('creative, exact, random'), 'temperature'],

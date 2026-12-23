@@ -3136,5 +3136,8 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Tell me about deadlines": "Son tarihleri bana hatırlat",
+  "deadline, reminder, notification, due date, letter": "son tarih, hatırlatma, bildirim, vade, mektup",
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "Mektuplarınızdaki bir son tarihten 3 gün önce ve o gün bilgisayarınızdan kısa bir bildirim. Mektubu veya tutarı asla göstermez."
 }

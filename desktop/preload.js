@@ -231,6 +231,16 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('answer:open', handler);
     },
   },
+  // Deadline notices (deadline-notice.js): the switch in Settings, and a click on a notice opens the list of deadlines
+  deadlineNotices: {
+    get: () => ipcRenderer.invoke('deadline-notice:get'),
+    set: (on) => ipcRenderer.invoke('deadline-notice:set', on === true),
+    onOpen: (cb) => {
+      const handler = () => cb();
+      ipcRenderer.on('deadlines:open', handler);
+      return () => ipcRenderer.removeListener('deadlines:open', handler);
+    },
+  },
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
   // question for the user and the answer come as events; the page answers questions with reply().
   webTask: {

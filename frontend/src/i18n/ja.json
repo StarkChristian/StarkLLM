@@ -3136,5 +3136,8 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Tell me about deadlines": "期限を知らせる",
+  "deadline, reminder, notification, due date, letter": "期限, リマインダー, 通知, 締め切り, 手紙",
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "手紙の期限の3日前と当日に、コンピューターに短い通知が出ます。手紙の内容や金額は表示されません。"
 }

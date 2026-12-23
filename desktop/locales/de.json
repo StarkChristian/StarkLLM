@@ -428,5 +428,10 @@
   "StarkLLM tells you here": "StarkLLM meldet sich hier",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS fragt, ob StarkLLM seinen Schlüssel im Schlüsselbund („StarkLLM Safe Storage“) benutzen darf. Bitte beantworten Sie diese Frage und versuchen Sie es dann noch einmal. Bis dahin kann StarkLLM keine Passwörter und Schlüssel öffnen oder speichern.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM durfte seinen Schlüssel im macOS-Schlüsselbund („StarkLLM Safe Storage“) nicht benutzen und kann deshalb keine Passwörter und Schlüssel öffnen oder speichern. Es wurde nichts gespeichert. Versuchen Sie es noch einmal oder schließen Sie StarkLLM und öffnen Sie es wieder, und wählen Sie „Erlauben“, wenn macOS fragt.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS fragt nach dem Schlüsselbund. Sie können jetzt oder später antworten."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS fragt nach dem Schlüsselbund. Sie können jetzt oder später antworten.",
+  "{count} deadlines in the next 3 days": "{count} Fristen in den nächsten 3 Tagen",
+  "A deadline is today": "Heute endet eine Frist",
+  "A deadline is tomorrow": "Morgen endet eine Frist",
+  "A deadline is in {days} days": "In {days} Tagen endet eine Frist",
+  "Click here to see your deadlines.": "Klicken Sie hier, um Ihre Fristen zu sehen."
 }

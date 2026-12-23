@@ -428,5 +428,10 @@
   "StarkLLM tells you here": "StarkLLM 会在这里通知您",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS 正在询问是否允许 StarkLLM 使用它在钥匙串中的密钥（“StarkLLM Safe Storage”）。请回答这个问题，然后再试一次。在此之前，StarkLLM 无法打开或保存密码和密钥。",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM 没有获准使用它在 macOS 钥匙串中的密钥（“StarkLLM Safe Storage”），所以无法打开或保存密码和密钥。没有保存任何内容。请再试一次，或者关闭 StarkLLM 后重新打开，并在 macOS 询问时选择“允许”。",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS 正在询问钥匙串。您可以现在回答，也可以稍后回答。"
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS 正在询问钥匙串。您可以现在回答，也可以稍后回答。",
+  "{count} deadlines in the next 3 days": "未来 3 天内有 {count} 个截止日期",
+  "A deadline is today": "今天有一个截止日期",
+  "A deadline is tomorrow": "明天有一个截止日期",
+  "A deadline is in {days} days": "{days} 天后有一个截止日期",
+  "Click here to see your deadlines.": "点击此处查看您的截止日期。"
 }
