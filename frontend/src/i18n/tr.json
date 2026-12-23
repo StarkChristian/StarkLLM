@@ -3136,5 +3136,10 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "This looks like a password, PIN or code": "Bu bir şifre, PIN veya kod gibi görünüyor",
+  "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM'in sohbette buna ihtiyacı yok: Buraya gönderdiğiniz şey yapay zekâ modeline gider ve sohbetle birlikte kaydedilir. Bir web sitesi isterse, yalnızca web sitesinin penceresine yazın.",
+  "Send anyway": "Yine de gönder",
+  "Change the message": "Mesajı değiştir",
+  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "Bu metin bir şifre, PIN, kod, kart numarası veya hesap numarası gibi görünüyor. Belleğe kaydedilmez."
 }

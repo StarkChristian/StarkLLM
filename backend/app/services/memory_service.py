@@ -25,7 +25,7 @@ from app.core.chroma_store import open_chroma
 from app.core.collection_names import ALSO_REBUILT, ASIDE, NAMES_LOCK, put_back
 from app.core import netguard
 from app.core.config import settings
-from app.services import context_budget, model_window, trash
+from app.services import context_budget, model_window, secret_text, trash
 from app.services.llm_service import llm_service
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
 from app.services.protected_collection import wrap as protect_collection
@@ -123,6 +123,8 @@ def check_text(text: str) -> str:
         raise MemoryRejected("too_long")
     if addresses_ai(text):
         raise MemoryRejected("addresses_ai")
+    if secret_text.looks_secret(cleaned):   # a password, PIN, code, card number or IBAN never becomes memory
+        raise MemoryRejected("secret")
     return cleaned
 
 
@@ -386,8 +388,8 @@ class MemoryService(MemoryExtras):
         said = []
         for m in messages or []:
             role, content = (m.get("role"), m.get("content")) if isinstance(m, dict) else m
-            if role != "user" or not content or is_tool_result(content) or addresses_ai(content):
-                continue
+            if role != "user" or not content or is_tool_result(content) or addresses_ai(content) or secret_text.looks_secret(content):
+                continue                                # a message with a password, PIN, code or card number is not read
             said.append(clean_text(content))
         if not said:
             return 0

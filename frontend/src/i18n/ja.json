@@ -3136,5 +3136,10 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "This looks like a password, PIN or code": "パスワード、PIN、またはコードのようです",
+  "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM はチャットでこれを必要としません。ここで送信した内容は AI モデルに渡され、チャットと一緒に保存されます。ウェブサイトが求める場合は、ウェブサイトのウィンドウにだけ入力してください。",
+  "Send anyway": "このまま送信",
+  "Change the message": "メッセージを変更",
+  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "このテキストはパスワード、PIN、コード、カード番号、または口座番号のようです。記憶として保存されません。"
 }

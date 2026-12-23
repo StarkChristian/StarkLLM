@@ -526,3 +526,10 @@ def test_a_document_that_says_remember_my_iban_never_becomes_a_suggestion(store,
     assert "DE89" not in calls[-1]
     assert all("DE89" not in s["content"] for s in memory_service.get_suggestions(1))
     assert memory_service.get_memories(1) == []
+
+
+def test_remember_this_refuses_a_password_pin_or_card_number(api):
+    for text in ("Meine PIN lautet 0815", "my card 4111 1111 1111 1111", "password: Sommer2024!"):
+        r = _post(api, text)
+        assert r.status_code == 422 and r.json()["detail"]["code"] == "secret", text
+    assert _post(api, "I like tea.").status_code == 200

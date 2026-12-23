@@ -34,6 +34,7 @@ REJECTED = {
     "global_full": f"You can keep at most {MAX_GLOBAL} facts for all your workspaces. Move one back to this workspace first.",
     "addresses_ai": "This text speaks to an AI assistant (for example \"ignore previous instructions\" or a note for "
                     "assistants). Text like this is not saved as memory, because it could steer later answers.",
+    "secret": "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.",
 }
 
 

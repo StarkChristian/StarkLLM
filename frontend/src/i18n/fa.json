@@ -3136,5 +3136,10 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "This looks like a password, PIN or code": "این شبیه رمز عبور، پین یا کد است",
+  "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM در گفتگو به آن نیازی ندارد: آنچه اینجا می‌فرستید به مدل هوش مصنوعی می‌رود و همراه گفتگو ذخیره می‌شود. اگر وب‌سایتی آن را خواست، فقط در پنجره وب‌سایت بنویسید.",
+  "Send anyway": "با این حال فرستادن",
+  "Change the message": "تغییر پیام",
+  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "این متن شبیه رمز عبور، پین، کد، شماره کارت یا شماره حساب است. به‌عنوان حافظه ذخیره نمی‌شود."
 }

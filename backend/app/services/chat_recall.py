@@ -25,7 +25,7 @@ from datetime import datetime
 from typing import List, Optional, Tuple
 
 from app.db import models
-from app.services import context_budget, household, untrusted
+from app.services import context_budget, household, secret_text, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +155,8 @@ def _chats(db, user_id: int, workspace_id: int) -> dict:
 def _usable(role: str, text: str) -> bool:
     """A message that may be indexed and quoted: the user's own words or an answer; not a tool result."""
     from app.services.memory_service import is_tool_result
-    return role in ("user", "assistant") and bool(str(text or "").strip()) and not is_tool_result(text)
+    return (role in ("user", "assistant") and bool(str(text or "").strip()) and not is_tool_result(text)
+            and not (role == "user" and secret_text.looks_secret(text)))   # the user's PIN, code or card number: never quoted again
 
 
 def sync(user_id: int, workspace_id: int, limit: int = MAX_PER_SYNC) -> int:

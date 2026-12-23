@@ -3136,5 +3136,10 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "This looks like a password, PIN or code": "Isto parece uma senha, um PIN ou um código",
+  "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "O StarkLLM não precisa disso no chat: o que você envia aqui vai para o modelo de IA e é salvo com o chat. Se um site pedir, digite apenas na janela do site.",
+  "Send anyway": "Enviar mesmo assim",
+  "Change the message": "Alterar a mensagem",
+  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "Este texto parece uma senha, um PIN, um código, um número de cartão ou um número de conta. Não é salvo na memória."
 }
