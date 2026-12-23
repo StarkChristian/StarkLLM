@@ -3136,5 +3136,18 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "From my documents": "自分のドキュメントから",
+  "Attach a letter that is already in your documents to your next question": "すでにドキュメントにある手紙を次の質問に添付します",
+  "Attach from my documents": "自分のドキュメントから添付",
+  "Only for your next question. You can pick up to {count}.": "次の質問だけに使います。{count} 件まで選べます。",
+  "Search by name, sender or date": "名前、差出人、日付で検索",
+  "Added {date}": "{date} に追加",
+  "No document fits this search.": "この検索に合うドキュメントはありません。",
+  "No read documents in this workspace yet.": "このワークスペースには、読み込み済みのドキュメントがまだありません。",
+  "{count} picked": "{count} 件選択",
+  "Attach ({count})": "添付 ({count})",
+  "Attach the existing one to this question": "既存のものをこの質問に添付",
+  "Do not attach {name}": "{name} を添付しない",
+  "{name} is attached to your next question.": "{name} を次の質問に添付しました。"
 }

@@ -17,8 +17,9 @@ export function menuButtonKey(key) {
 // the items of the menu, in this order (the image item only where questions about images are possible); then, after
 // the heading "Modes" ('|'), the ways of working that change what Send does: web task and terminal only with the
 // desktop bridge (not on the Mac yet), the terminal only when it is turned on in Settings (utils/terminalSetting.js)
-export function addMenuItems({ image = false, templates = true, webTask = false, compare = false, terminal = false } = {}) {
+export function addMenuItems({ docs = false, image = false, templates = true, webTask = false, compare = false, terminal = false } = {}) {
   const items = ['file'];
+  if (docs) items.push('docs'); // "From my documents": a letter already in the workspace (components/DocPicker.jsx)
   if (image) items.push('image');
   if (templates) items.push('template');
   const modes = [webTask && 'webtask', compare && 'compare', terminal && 'terminal'].filter(Boolean);

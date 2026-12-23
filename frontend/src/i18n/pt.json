@@ -3136,5 +3136,18 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "From my documents": "Dos meus documentos",
+  "Attach a letter that is already in your documents to your next question": "Anexar à sua próxima pergunta uma carta que já está nos seus documentos",
+  "Attach from my documents": "Anexar dos meus documentos",
+  "Only for your next question. You can pick up to {count}.": "Só para a sua próxima pergunta. Pode escolher até {count}.",
+  "Search by name, sender or date": "Pesquisar por nome, remetente ou data",
+  "Added {date}": "Adicionado em {date}",
+  "No document fits this search.": "Nenhum documento corresponde a esta pesquisa.",
+  "No read documents in this workspace yet.": "Ainda não há documentos lidos neste espaço de trabalho.",
+  "{count} picked": "{count} escolhidos",
+  "Attach ({count})": "Anexar ({count})",
+  "Attach the existing one to this question": "Anexar a esta pergunta o que já existe",
+  "Do not attach {name}": "Não anexar {name}",
+  "{name} is attached to your next question.": "{name} está anexado à sua próxima pergunta."
 }

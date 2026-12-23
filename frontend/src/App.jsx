@@ -5,6 +5,8 @@ import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
 import { freshUploadIds } from './utils/freshUploads';
+import { pickedDocIds, sentPick } from './utils/docPicker';
+import DocPicker from './components/DocPicker';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
@@ -233,6 +235,7 @@ export default function App() {
   // Document Manager modal state
   const [showDocManager, setShowDocManager] = useState(false);
   const [showMemoryManager, setShowMemoryManager] = useState(false);
+  const [showDocPicker, setShowDocPicker] = useState(false); // "+" > "From my documents" (components/DocPicker.jsx)
   const [showKbModal, setShowKbModal] = useState(false);
   const [showModelHub, setShowModelHub] = useState(false);
   const [showStudio, setShowStudio] = useState(false);
@@ -1286,7 +1289,8 @@ export default function App() {
     answer.workspaceId = activeWorkspace.id;
     answer.asked = { text, workspaceId: activeWorkspace.id, chatId: activeChatId };
     const freshIds = freshUploadIds(messagesRef.current); // "this letter" = the letter just added (utils/freshUploads.js)
-    setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
+    const pickedIds = pickedDocIds(messagesRef.current); // and the letters attached from the documents (utils/docPicker.js)
+    setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)).map(sentPick), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
 
     // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
@@ -1328,7 +1332,7 @@ export default function App() {
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text, fresh_document_ids: freshIds,
+            message: text, fresh_document_ids: freshIds, attached_document_ids: pickedIds,
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,
@@ -1582,6 +1586,23 @@ export default function App() {
 
   const { handleExportChat, handleExportAnswer } = chatExportActions({ messages, chats, activeChatId, getHeaders, toast });
 
+  // "+" > "From my documents" (components/DocPicker.jsx, utils/docPicker.js): letters already in the workspace go with
+  // the next question like an upload; each gets a line in the chat, which "Remove" takes away before the question
+  const attachedLine = (doc) => ({ content: t('{name} is attached to your next question.', { name: isolate(doc.filename) }), pickedDocId: doc.id, pickedName: doc.filename });
+  const attachPicked = (docs) => {
+    setShowDocPicker(false);
+    setImageFollowUp(null); // the next question is about these letters, not about the image of the last answer
+    const already = pickedDocIds(messagesRef.current);
+    const lines = (docs || []).filter((d) => d && Number.isInteger(d.id) && !already.includes(d.id))
+      .map((d) => ({ role: 'system', turnId: newTurnId(), ...attachedLine(d) }));
+    if (lines.length) setMessages(prev => [...prev, ...lines]);
+  };
+  const attachActions = {
+    // the button leaves its line; the letter gets a line of its own at the end (the line may be older than the last answer)
+    onAttachExisting: (doc) => { setMessages(prev => prev.map(m => (m.attachExisting && m.attachExisting.id === doc.id ? { ...m, attachExisting: null } : m))); attachPicked([doc]); },
+    onRemovePicked: (id) => setMessages(prev => prev.filter(m => !(m.pickedDocId === id && !m.pickedSent))),
+  };
+
   const handleFileUpload = async (file) => {
     if (!activeWorkspace) { toast.warning(t('Please create or select a workspace before uploading files.')); return; }
     // a new document or recording: the next question is about it, not about the image of the last answer (MSI 42 C)
@@ -1642,7 +1663,9 @@ export default function App() {
 
     // the same file is already there (B4): say so, keep the one that is there
     if (newDoc.duplicate) {
-      setLine({ content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) });
+      // ... and offer to attach the one that is there to this question (DocPicker.jsx, AttachLine)
+      setLine({ content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }),
+        attachExisting: Number.isInteger(newDoc.id) ? { id: newDoc.id, filename: newDoc.filename } : null });
       return newDoc;
     }
 
@@ -1919,6 +1942,7 @@ export default function App() {
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
+              attachActions={attachActions}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}
               token={token}
               siteActions={sites.actions}
@@ -1955,6 +1979,7 @@ export default function App() {
               onSetComparePicking={setComparePicking}
               onSendMessage={handleSendMessage} 
               onFileUpload={handleFileUpload}
+              onPickDocuments={activeWorkspace ? () => setShowDocPicker(true) : undefined}
               useKb={useKb}
               onToggleKb={() => setUseKb(!useKb)}
               useWebSearch={useWebSearch && !offline}
@@ -2031,6 +2056,11 @@ export default function App() {
           token={token}
           offline={offline}
         />
+      )}
+
+      {showDocPicker && activeWorkspace && (
+        <DocPicker documents={workspaceDocs} workspaceId={activeWorkspace.id} getHeaders={getHeaders}
+          onAttach={attachPicked} onClose={() => setShowDocPicker(false)} />
       )}
 
       {/* Memory Manager Modal */}

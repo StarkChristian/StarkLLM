@@ -3136,5 +3136,18 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "From my documents": "Belgelerimden",
+  "Attach a letter that is already in your documents to your next question": "Belgelerinizde zaten olan bir mektubu bir sonraki sorunuza ekleyin",
+  "Attach from my documents": "Belgelerimden ekle",
+  "Only for your next question. You can pick up to {count}.": "Yalnızca bir sonraki sorunuz için. En fazla {count} tane seçebilirsiniz.",
+  "Search by name, sender or date": "Ad, gönderen veya tarihe göre arayın",
+  "Added {date}": "Eklenme: {date}",
+  "No document fits this search.": "Bu aramaya uyan belge yok.",
+  "No read documents in this workspace yet.": "Bu çalışma alanında henüz okunmuş belge yok.",
+  "{count} picked": "{count} seçildi",
+  "Attach ({count})": "Ekle ({count})",
+  "Attach the existing one to this question": "Mevcut olanı bu soruya ekle",
+  "Do not attach {name}": "{name} eklenmesin",
+  "{name} is attached to your next question.": "{name} bir sonraki sorunuza eklendi."
 }

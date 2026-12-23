@@ -3136,5 +3136,18 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "From my documents": "از اسناد من",
+  "Attach a letter that is already in your documents to your next question": "نامه‌ای را که از قبل در اسناد شما هست به سؤال بعدی‌تان پیوست کنید",
+  "Attach from my documents": "پیوست از اسناد من",
+  "Only for your next question. You can pick up to {count}.": "فقط برای سؤال بعدی شما. می‌توانید تا {count} مورد انتخاب کنید.",
+  "Search by name, sender or date": "جستجو با نام، فرستنده یا تاریخ",
+  "Added {date}": "افزوده‌شده در {date}",
+  "No document fits this search.": "هیچ سندی با این جستجو جور نیست.",
+  "No read documents in this workspace yet.": "هنوز هیچ سند خوانده‌شده‌ای در این فضای کاری نیست.",
+  "{count} picked": "{count} مورد انتخاب شد",
+  "Attach ({count})": "پیوست ({count})",
+  "Attach the existing one to this question": "پیوست کردن همان سند موجود به این سؤال",
+  "Do not attach {name}": "{name} پیوست نشود",
+  "{name} is attached to your next question.": "{name} به سؤال بعدی شما پیوست شد."
 }

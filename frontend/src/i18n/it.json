@@ -3136,5 +3136,18 @@
   "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
-  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
+  "From my documents": "Dai miei documenti",
+  "Attach a letter that is already in your documents to your next question": "Allegare alla Sua prossima domanda una lettera che è già tra i Suoi documenti",
+  "Attach from my documents": "Allega dai miei documenti",
+  "Only for your next question. You can pick up to {count}.": "Solo per la Sua prossima domanda. Può sceglierne fino a {count}.",
+  "Search by name, sender or date": "Cerca per nome, mittente o data",
+  "Added {date}": "Aggiunto il {date}",
+  "No document fits this search.": "Nessun documento corrisponde a questa ricerca.",
+  "No read documents in this workspace yet.": "In quest'area di lavoro nessun documento è ancora stato letto.",
+  "{count} picked": "{count} scelti",
+  "Attach ({count})": "Allega ({count})",
+  "Attach the existing one to this question": "Allega a questa domanda quello già presente",
+  "Do not attach {name}": "Non allegare {name}",
+  "{name} is attached to your next question.": "{name} è allegato alla Sua prossima domanda."
 }

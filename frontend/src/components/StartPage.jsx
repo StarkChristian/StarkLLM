@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import BrandMark from './BrandMark';
+import { AttachLine } from './DocPicker';
 import styles from './ChatArea.module.css';
 import { t } from '../i18n';
 import { starterPrompts } from './starterPrompts';
@@ -9,7 +10,7 @@ import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 // is, the AI notice in a quiet box and four starters, two by two. It stays until the first question: upload notes
 // ("… is ready") are shown on it, above the starters, so "What does this letter want from me?" is one click away
 // after adding a letter. A later layout choice (Settings › Appearance) can place the message box here.
-export default function StartPage({ notices = [], newestDocument, onSelectStarter, onUpload }) {
+export default function StartPage({ notices = [], attachActions = null, newestDocument, onSelectStarter, onUpload }) {
   const starterFileRef = useRef(null);
   return (
     <div className={styles.welcomeContainer}>
@@ -24,7 +25,7 @@ export default function StartPage({ notices = [], newestDocument, onSelectStarte
       </p>
 
       {notices.map((m, i) => (
-        <p key={i} className={styles.welcomeNotice} role="status">{m.content}</p>
+        <p key={i} className={styles.welcomeNotice} role="status"><AttachLine msg={m} actions={attachActions} /></p>
       ))}
 
       <div className={styles.suggestionsGrid}>
