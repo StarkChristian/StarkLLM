@@ -139,8 +139,8 @@ export function gregorianDay(iso, locale, options = { day: 'numeric', month: 'lo
  * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("\u06F5 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631",
  * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
  * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
- * file names, IDs, reference numbers, code, and sentences quoted word for word from a letter. An amount the app lists
- * by itself (a deadline's, a letter's) is formatted from its value (formatLetterAmount) and follows this rule too.
+ * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter (an amount the app lists
+ * gets only the separators of the locale, its digits stay Latin: formatLetterAmount).
  * Product names and versions are names, not numbers the app counts, and stay as written in every language (§54):
  * "Zotero 7", "Qwen 3", "Local REST API (5.6 or newer)", "Apache License 2.0", "IPv6", "14B"; so do technical
  * identifiers (port 993, 0.0.0.0, #000000). Sizes, percentages, ranges and speeds are the app's own numbers: in
@@ -216,8 +216,8 @@ export function letterAmountValue(written, code) {
 /**
  * An amount the backend read from a letter ("1,800 CNY" from a Chinese letter, "4.200 TRY" from a Turkish one) in the
  * locale: "1.800 CNY" and "4.200 TRY" in German, "1,800 CNY" and "4,200 TRY" in English (23 Dec: one list mixed both
- * ways). Grouping, decimal sign and digits of the locale (the digit rule above), cents only when the letter writes
- * them, the currency code kept after a no-break space. Text that is not "number CODE", or a number that cannot be read,
+ * ways). Grouping and decimal sign of the locale, Latin digits in every language (text from a letter, the digit rule
+ * above), cents only when the letter writes them, the currency code kept after a no-break space. Text that is not "number CODE", or a number that cannot be read,
  * is shown as written. The sentence the amount stands in is still quoted word for word.
  */
 export function formatLetterAmount(text, locale) {
@@ -230,7 +230,7 @@ export function formatLetterAmount(text, locale) {
   const three = THREE_DECIMALS.has(code);
   const digits = !Number.isInteger(value) ? (three ? 3 : 2) : (!three && /[.,]\d{2}$/.test(number) ? 2 : 0);
   try {
-    return `${new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}\u00A0${code}`;
+    return `${new Intl.NumberFormat(locale, { numberingSystem: 'latn', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}\u00A0${code}`;
   } catch {
     return raw;
   }

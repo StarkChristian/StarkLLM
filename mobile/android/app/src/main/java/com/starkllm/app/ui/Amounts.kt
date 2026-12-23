@@ -55,9 +55,10 @@ object Amounts {
     }
 
     /**
-     * "1,800 CNY" in [locale]: grouping and decimal sign of the language, its digits (Words.digits: Persian ones in
-     * Persian), cents only when the letter writes them, the currency code kept. null when the text is not "number CODE"
-     * or the number cannot be read: then it is shown as written.
+     * "1,800 CNY" in [locale]: grouping and decimal sign of the language, cents only when the letter writes them, the
+     * currency code kept. The digits stay Latin in every language, Persian and Arabic too: an amount is text from a
+     * letter (Words.digits), only its separators follow the app. null when the text is not "number CODE" or the number
+     * cannot be read: then it is shown as written.
      */
     fun format(text: String, locale: Locale): String? {
         val t = text.trim()
@@ -73,11 +74,19 @@ object Amounts {
             !three && CENTS.containsMatchIn(number) -> 2 // "100,00 EUR" keeps its cents
             else -> 0
         }
-        val nf = NumberFormat.getNumberInstance(locale).apply {
+        val latn = runCatching { Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build() }.getOrDefault(locale)
+        val nf = NumberFormat.getNumberInstance(latn).apply {
             minimumFractionDigits = fraction
             maximumFractionDigits = fraction
             isGroupingUsed = true
         }
-        return Words.digits(nf.format(v), locale) + "\u00A0" + code
+        return latin(nf.format(v)) + "\u00A0" + code
+    }
+
+    /** Persian (U+06F0..) and Eastern Arabic (U+0660..) digits as Latin ones, where a platform ignores "nu-latn" */
+    private fun latin(text: String): String = buildString(text.length) {
+        text.forEach { c ->
+            append(when (c) { in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0'); in '\u0660'..'\u0669' -> '0' + (c - '\u0660'); else -> c })
+        }
     }
 }

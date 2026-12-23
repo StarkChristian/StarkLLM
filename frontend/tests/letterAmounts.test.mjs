@@ -32,11 +32,13 @@ test('three decimal currencies keep their rule; an unclear one stays as written'
   assert.equal(formatLetterAmount('12,500 KWD', 'en-GB'), '12,500 KWD');
 });
 
-test('in Persian the amount has Persian digits and keeps its currency code', () => {
-  const shown = formatLetterAmount('1,800 CNY', fa);
-  assert.doesNotMatch(shown, /[0-9]/);
-  assert.equal(shown.replace(/[^\u06F0-\u06F9]/g, ''), '\u06F1\u06F8\u06F0\u06F0');
-  assert.ok(shown.endsWith(`${NB}CNY`), shown);
+test('in Persian and Arabic the amount keeps Latin digits, as text from a letter', () => {
+  for (const loc of [fa, localeFor('ar', [])]) {
+    const shown = formatLetterAmount('1,800 CNY', loc);
+    assert.doesNotMatch(shown, /[\u06F0-\u06F9\u0660-\u0669]/);
+    assert.equal(shown.replace(/[^0-9]/g, ''), '1800');
+    assert.ok(shown.endsWith(`${NB}CNY`), shown);
+  }
 });
 
 test('text that is no number with a currency code is shown as written', () => {

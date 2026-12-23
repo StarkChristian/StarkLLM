@@ -39,11 +39,13 @@ class AmountsTest {
     }
 
     @Test
-    fun `in Persian the amount has Persian digits and keeps its currency code`() {
-        val fa = Words.amount("1,800 CNY", Locale.forLanguageTag("fa"))
-        assertTrue(fa, fa.none { it in '0'..'9' })
-        assertEquals("\u06F1\u06F8\u06F0\u06F0", fa.filter { it in '\u06F0'..'\u06F9' })
-        assertTrue(fa, fa.endsWith("${nb}CNY"))
+    fun `in Persian and Arabic the amount keeps Latin digits, as text from a letter`() {
+        for (tag in listOf("fa", "ar")) {
+            val shown = Words.amount("1,800 CNY", Locale.forLanguageTag(tag))
+            assertTrue(shown, shown.none { it in '\u06F0'..'\u06F9' || it in '\u0660'..'\u0669' })
+            assertEquals(shown, "1800", shown.filter { it in '0'..'9' })
+            assertTrue(shown, shown.endsWith("${nb}CNY"))
+        }
     }
 
     @Test
