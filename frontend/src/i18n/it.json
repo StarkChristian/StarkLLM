@@ -3117,6 +3117,13 @@
   "New workflow: “{name}”": "Nuovo workflow: «{name}»",
   "Steps in it: {types}": "Passi contenuti: {types}",
   "It can send data to: {hosts}": "Può inviare dati a: {hosts}",
+  "Text": "Testo",
+  "Tables ({count})": "Tabelle ({count})",
+  "All tables as Excel (XLSX)": "Tutte le tabelle come Excel (XLSX)",
+  "Table {number} · page {page}": "Tabella {number} · pagina {page}",
+  "Download as CSV": "Scarica come CSV",
+  "Download as Excel (XLSX)": "Scarica come Excel (XLSX)",
+  "Showing the first {count} rows.": "Sono mostrate le prime {count} righe.",
   "E-mail": "E-mail",
   "Attachment of {name}": "Allegato di {name}"
 }

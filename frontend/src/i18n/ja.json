@@ -3117,6 +3117,13 @@
   "New workflow: “{name}”": "新しいワークフロー：「{name}」",
   "Steps in it: {types}": "含まれる手順：{types}",
   "It can send data to: {hosts}": "データの送信先：{hosts}",
+  "Text": "テキスト",
+  "Tables ({count})": "表 ({count})",
+  "All tables as Excel (XLSX)": "すべての表を Excel (XLSX) で",
+  "Table {number} · page {page}": "表 {number} · {page} ページ",
+  "Download as CSV": "CSV でダウンロード",
+  "Download as Excel (XLSX)": "Excel (XLSX) でダウンロード",
+  "Showing the first {count} rows.": "最初の {count} 行を表示しています。",
   "E-mail": "メール",
   "Attachment of {name}": "{name} の添付ファイル"
 }

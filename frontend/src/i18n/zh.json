@@ -3117,6 +3117,13 @@
   "New workflow: “{name}”": "新工作流：“{name}”",
   "Steps in it: {types}": "其中的步骤：{types}",
   "It can send data to: {hosts}": "它可以把数据发送到：{hosts}",
+  "Text": "文本",
+  "Tables ({count})": "表格 ({count})",
+  "All tables as Excel (XLSX)": "所有表格导出为 Excel (XLSX)",
+  "Table {number} · page {page}": "表格 {number} · 第 {page} 页",
+  "Download as CSV": "下载为 CSV",
+  "Download as Excel (XLSX)": "下载为 Excel (XLSX)",
+  "Showing the first {count} rows.": "仅显示前 {count} 行。",
   "E-mail": "电子邮件",
   "Attachment of {name}": "{name} 的附件"
 }
