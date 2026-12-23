@@ -443,5 +443,6 @@
   "Busy. Try again in a moment.": "Ocupado. Inténtelo de nuevo en un momento.",
   "Too many tries. Try again later.": "Demasiados intentos. Inténtelo más tarde.",
   "The lock is turned off on this PC by your organisation.": "Su organización ha desactivado el bloqueo en este PC.",
-  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID no está disponible, por eso se ha desactivado el bloqueo. Su cuenta del Mac sigue protegiendo sus datos."
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID no está disponible, por eso se ha desactivado el bloqueo. Su cuenta del Mac sigue protegiendo sus datos.",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "Touch ID está bloqueado tras demasiados intentos. Bloquee la pantalla del Mac (Ctrl+Cmd+Q), desbloquéela con la contraseña del Mac y vuelva a intentarlo."
 }

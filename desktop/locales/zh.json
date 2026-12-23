@@ -443,5 +443,6 @@
   "Busy. Try again in a moment.": "正忙。请稍后再试。",
   "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
   "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
-  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "触控 ID 不可用，所以锁定已关闭。您的 Mac 帐户仍在保护您的数据。"
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "触控 ID 不可用，所以锁定已关闭。您的 Mac 帐户仍在保护您的数据。",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "尝试次数过多，触控 ID 已被停用。请锁定 Mac 屏幕（Ctrl+Cmd+Q），用 Mac 密码解锁，然后再试。"
 }

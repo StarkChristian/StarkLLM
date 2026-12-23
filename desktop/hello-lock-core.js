@@ -10,7 +10,11 @@ const DEFAULT_MINUTES = 5;
 function normalSettings(s) {
   const o = s && typeof s === 'object' ? s : {};
   const minutes = Number(o.minutes);
-  return { enabled: o.enabled === true, minutes: MINUTES.includes(minutes) ? minutes : DEFAULT_MINUTES };
+  const out = { enabled: o.enabled === true, minutes: MINUTES.includes(minutes) ? minutes : DEFAULT_MINUTES };
+  // Mac: Touch ID was there when the lock was turned on (then only a removal of every finger, which needs the Mac
+  // password, switches the lock off by itself)
+  if (out.enabled && o.touchIdAtEnable === true) out.touchIdAtEnable = true;
+  return out;
 }
 
 // The answers of Windows (UserConsentVerifierAvailability / UserConsentVerificationResult) and of macOS, in our words:
@@ -94,21 +98,23 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
       return idle || gone ? lock() : false;
     },
     lockNow: lock,
-    // fallBack (Mac): a check whether Touch ID can be asked at all. When it cannot (no finger enrolled, no Touch ID
-    // keyboard), the lock switches itself off and StarkLLM opens: there is never a dead end. A wrong finger or "Cancel"
-    // is not that: StarkLLM stays locked.
-    async unlock(verify, { fallBack = null } = {}) {
+    // reach (Mac): can Touch ID be asked? 'available'; 'absent' (truly not there: no finger enrolled, or no Touch ID at
+    // all on a Mac where it was not there when the lock was turned on): the lock switches itself off and StarkLLM opens,
+    // so there is never a dead end; anything else ('locked-out', or an error): StarkLLM stays locked. Too many wrong
+    // fingers never switch the lock off: macOS allows Touch ID again after the Mac is unlocked with its password.
+    async unlock(verify, { reach = null } = {}) {
       if (!locked) return { ok: true };
-      if (fallBack && !asking) {
-        let a = 'failed';
-        try { a = await fallBack(); } catch { /* treated as not available */ }
-        if (a !== 'available') {
-          s = { ...s, enabled: false };
+      if (reach && !asking) {
+        let a = 'locked-out';
+        try { a = await reach({ ...s }); } catch { /* not known: stays locked */ }
+        if (a === 'absent') {
+          s = { enabled: false, minutes: s.minutes };
           save({ ...s });
           locked = false;
           awaySince = null;
           return { ok: true, switchedOff: true };
         }
+        if (a !== 'available') return { error: 'locked-out' };
       }
       const r = await ask(verify);
       if (r !== 'ok') return { error: r };
@@ -117,7 +123,7 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
       return { ok: true };
     },
     // turning the lock on or off needs a yes of Windows Hello; while locked nothing changes from the page
-    async setEnabled(on, { available, verify }) {
+    async setEnabled(on, { available, verify, touchId = false }) {
       if (locked) return { error: 'locked' };
       const want = Boolean(on);
       if (want === s.enabled) return { ok: true, settings: { ...s } };
@@ -127,7 +133,7 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
       }
       const r = await ask(verify);
       if (r !== 'ok') return { error: r };
-      s = { ...s, enabled: want };
+      s = want ? { ...s, enabled: true, ...(touchId ? { touchIdAtEnable: true } : {}) } : { enabled: false, minutes: s.minutes };
       save({ ...s });
       return { ok: true, settings: { ...s } };
     },

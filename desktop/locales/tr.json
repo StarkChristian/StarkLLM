@@ -443,5 +443,6 @@
   "Busy. Try again in a moment.": "Meşgul. Birazdan yeniden deneyin.",
   "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
   "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
-  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID kullanılamıyor, bu yüzden kilit kapatıldı. Mac hesabınız verilerinizi korumaya devam ediyor."
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID kullanılamıyor, bu yüzden kilit kapatıldı. Mac hesabınız verilerinizi korumaya devam ediyor.",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "Touch ID çok fazla denemeden sonra engellendi. Mac ekranınızı kilitleyin (Ctrl+Cmd+Q), Mac parolanızla kilidini açın, sonra yeniden deneyin."
 }

@@ -1,7 +1,7 @@
 // The app lock with Windows Hello (Touch ID on a Mac) in the window: the rules are in hello-lock-core.js.
 // While StarkLLM is locked, a lock page lies over the whole window (the app keeps running under it, nothing is lost), the
 // keys do not reach the app, its title stays "StarkLLM", other windows (the built-in browser) are hidden, and phones are
-// refused (phonelink.js asks isLocked()). On a Mac without a usable Touch ID the lock switches itself off when asked.
+// refused (phonelink.js asks isLocked()). On a Mac where Touch ID is truly absent the lock switches itself off when asked.
 // Settings > Protection turns it on (off by default). StarkLLM stores no PIN or password: Windows Hello or Touch ID only
 // says yes or no.
 //
@@ -32,12 +32,29 @@ function runHello(mode, message) {
 }
 
 // how this system checks the person: windows (Windows Hello), mac (Touch ID) or none
-function platformLock(platform, systemPreferences) {
+// Mac: how many fingers are enrolled for this user (bioutil of macOS); null when it cannot be told
+function fingersFrom(stdout) {
+  const m = String(stdout || '').match(/(\d+)\s+biometric template/i);
+  return m ? Number(m[1]) : null;
+}
+function enrolledFingers() {
+  return new Promise((resolve) => {
+    execFile('/usr/bin/bioutil', ['-c'], { timeout: 5000 }, (_err, stdout) => resolve(fingersFrom(stdout)));
+  });
+}
+
+function platformLock(platform, systemPreferences, fingers = enrolledFingers) {
   if (platform === 'win32') return { kind: 'windows', available: () => runHello('check'), verify: () => runHello('verify', t('Unlock StarkLLM')) };
   if (platform === 'darwin' && systemPreferences && typeof systemPreferences.promptTouchID === 'function') {
     return {
       kind: 'mac',
       available: async () => (systemPreferences.canPromptTouchID() ? 'available' : 'not-set-up'),
+      // at unlock: canPromptTouchID is also false after too many wrong fingers, so it alone never switches the lock off
+      reach: async (settings) => {
+        if (systemPreferences.canPromptTouchID()) return 'available';
+        if (!settings.touchIdAtEnable) return 'absent';
+        return (await fingers()) === 0 ? 'absent' : 'locked-out';
+      },
       verify: () => systemPreferences.promptTouchID(t('unlock StarkLLM')).then(() => 'ok', () => 'canceled'),
     };
   }
@@ -58,6 +75,7 @@ function pageTexts(kind) {
       'too-many': t('Too many tries. Try again later.'),
       blocked: t('The lock is turned off on this PC by your organisation.'),
       failed: t('Not unlocked. Try again.'),
+      'locked-out': t('Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.'),
     },
   };
 }
@@ -208,7 +226,7 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   ipcMain.handle('hello-lock:unlock', async (event) => {
     if (!fromLockPage(event)) return { error: 'not-allowed' };
     availableWas = null;
-    const r = await state.unlock(lock.verify, lock.kind === 'mac' ? { fallBack: available } : {});
+    const r = await state.unlock(lock.verify, lock.reach ? { reach: lock.reach } : {});
     log(`app lock: ${r.switchedOff ? 'Touch ID not available, the lock switched itself off' : r.ok ? 'unlocked' : `not unlocked (${r.error})`}`);
     refresh();
     if (r.switchedOff) tellSwitchedOff();
@@ -220,7 +238,7 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   ipcMain.handle('app-lock:set-enabled', async (event, on) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     availableWas = null;
-    const r = await state.setEnabled(on, { available, verify: lock.verify });
+    const r = await state.setEnabled(on, { available, verify: lock.verify, touchId: lock.kind === 'mac' });
     if (r.ok) log(`app lock: ${state.settings().enabled ? 'on' : 'off'}`);
     return r.ok ? { ok: true, ...(await status()) } : r;
   });
@@ -232,4 +250,4 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   return { isLocked, lockNow: () => { if (state.lockNow()) lockedNow(); } };
 }
 
-module.exports = { register, isLocked, platformLock, pageTexts };
+module.exports = { register, isLocked, platformLock, pageTexts, fingersFrom };

@@ -443,5 +443,6 @@
   "Busy. Try again in a moment.": "مشغول است. کمی بعد دوباره امتحان کنید.",
   "Too many tries. Try again later.": "تلاش‌ها بیش از حد بود. بعداً دوباره امتحان کنید.",
   "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
-  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID در دسترس نیست، برای همین قفل خاموش شد. حساب Mac شما همچنان از داده‌هایتان محافظت می‌کند."
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID در دسترس نیست، برای همین قفل خاموش شد. حساب Mac شما همچنان از داده‌هایتان محافظت می‌کند.",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, then try again.": "Touch ID پس از تلاش‌های بیش از حد مسدود شده است. صفحهٔ Mac را قفل کنید (Ctrl+Cmd+Q) و با گذرواژهٔ Mac باز کنید، سپس دوباره امتحان کنید."
 }

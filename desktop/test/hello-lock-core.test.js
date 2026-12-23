@@ -144,26 +144,43 @@ test('the helper asks Windows only; the text of the question comes from the envi
   assert.doesNotMatch(verify, /Invoke-Expression|iex |DownloadString|Net\.WebClient|Start-Process/);
 });
 
-test('Mac: when Touch ID cannot be asked at all, the lock switches itself off and StarkLLM opens; a wrong finger or Cancel keeps it locked', async () => {
+test('Mac: only a Touch ID that is truly absent switches the lock off; blocked after wrong fingers, or not known, stays locked', async () => {
   const saved = [];
-  const s = createLockState({ settings: { enabled: true, minutes: 15 }, save: (x) => saved.push(x) });
   let asked = 0;
   const cancel = async () => { asked += 1; return 'canceled'; };
-  assert.deepEqual(await s.unlock(cancel, { fallBack: set }), { error: 'canceled' });
-  assert.equal(s.isLocked(), true);
+  const fresh = () => createLockState({ settings: { enabled: true, minutes: 15, touchIdAtEnable: true }, save: (x) => saved.push(x) });
+  const s = fresh();
+  assert.deepEqual(s.settings(), { enabled: true, minutes: 15, touchIdAtEnable: true });
+  assert.deepEqual(await s.unlock(cancel, { reach: async () => 'available' }), { error: 'canceled' });
+  assert.equal(asked, 1);
+  // too many wrong fingers (or anything not known): locked, Touch ID not asked, nothing saved
+  for (const reach of [async () => 'locked-out', async () => 'something', async () => { throw new Error('bioutil missing'); }]) {
+    assert.deepEqual(await s.unlock(cancel, { reach }), { error: 'locked-out' });
+    assert.equal(s.isLocked(), true);
+  }
   assert.equal(asked, 1);
   assert.deepEqual(saved, []);
-  for (const why of [async () => 'not-set-up', async () => { throw new Error('no LocalAuthentication'); }]) {
-    const t = createLockState({ settings: { enabled: true, minutes: 15 }, save: (x) => saved.push(x) });
-    assert.deepEqual(await t.unlock(cancel, { fallBack: why }), { ok: true, switchedOff: true });
-    assert.equal(t.isLocked(), false);
-    assert.equal(t.settings().enabled, false);
-    assert.equal(t.lockNow(), false, 'off: it does not lock again');
-  }
-  assert.equal(asked, 1, 'Touch ID was not asked when it is not there');
-  assert.deepEqual(saved, [{ enabled: false, minutes: 15 }, { enabled: false, minutes: 15 }]);
-  // Windows has no such way out: without fallBack a missing Windows Hello keeps StarkLLM locked
+  // truly absent: the lock switches itself off, StarkLLM opens
+  let seen;
+  const t = fresh();
+  assert.deepEqual(await t.unlock(cancel, { reach: async (x) => { seen = x; return 'absent'; } }), { ok: true, switchedOff: true });
+  assert.equal(seen.touchIdAtEnable, true, 'the check knows whether Touch ID was there when the lock was turned on');
+  assert.equal(t.isLocked(), false);
+  assert.deepEqual(t.settings(), { enabled: false, minutes: 15 });
+  assert.equal(t.lockNow(), false, 'off: it does not lock again');
+  assert.deepEqual(saved, [{ enabled: false, minutes: 15 }]);
+  // Windows has no such way out: without reach a missing Windows Hello keeps StarkLLM locked
   const w = createLockState({ settings: { enabled: true } });
   assert.deepEqual(await w.unlock(async () => 'not-set-up'), { error: 'not-set-up' });
   assert.equal(w.isLocked(), true);
+});
+
+test('Mac: turning the lock on keeps that Touch ID was there; turning it off forgets it', async () => {
+  const saved = [];
+  const s = createLockState({ settings: {}, save: (x) => saved.push(x) });
+  await s.setEnabled(true, { available: set, verify: yes, touchId: true });
+  await s.setEnabled(false, { available: set, verify: yes });
+  assert.deepEqual(saved, [{ enabled: true, minutes: 5, touchIdAtEnable: true }, { enabled: false, minutes: 5 }]);
+  assert.deepEqual(normalSettings({ enabled: false, touchIdAtEnable: true }), { enabled: false, minutes: 5 });
+  assert.deepEqual(normalSettings({ enabled: true, touchIdAtEnable: 'yes' }), { enabled: true, minutes: 5 });
 });

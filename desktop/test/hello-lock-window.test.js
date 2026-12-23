@@ -49,7 +49,7 @@ function fakes(t, { settings, verify = async () => 'ok', available = async () =>
   const dialog = { showMessageBox: async (_w, o) => { notices.push(o.message); return { response: 0 }; } };
   const linked = helloLock.register({ ipcMain, app, fromApp: (e) => e === appPage, getWindow: () => win, electron: { WebContentsView, powerMonitor, BrowserWindow, dialog }, lock });
   app.emit('browser-window-created', {}, win);
-  const f = { dir, handlers, win, views, powerMonitor, calls, appPage, linked, others, notices, app, ready: () => new Promise((r) => setImmediate(r)) };
+  const f = { dir, handlers, win, views, powerMonitor, calls, appPage, linked, others, notices, app, lock, ready: () => new Promise((r) => setImmediate(r)) };
   // the window closed to the tray and opened again from it: a new window
   f.reopen = () => { win.destroyed = true; win.emit('closed'); win = fakeWindow(); f.win = win; appPage.sender = win.webContents; app.emit('browser-window-created', {}, win); };
   return f;
@@ -200,15 +200,19 @@ test('the built-in browser windows are hidden while locked and come back after; 
   assert.equal(scheduled.visible, false);
 });
 
-test('Mac: Touch ID not available when unlocking: the lock switches itself off, the app opens and says so; Cancel keeps it locked', async (t) => {
+test('Mac: Touch ID truly absent when unlocking: the lock switches itself off, the app opens and says so; blocked or Cancel keeps it locked', async (t) => {
   let there = 'available';
-  const f = fakes(t, { settings: { enabled: true, minutes: 5 }, kind: 'mac', verify: async () => 'canceled', available: async () => there });
+  const f = fakes(t, { settings: { enabled: true, minutes: 5, touchIdAtEnable: true }, kind: 'mac', verify: async () => 'canceled', available: async () => there });
+  f.lock.reach = async () => there;
   await f.ready();
   const page = { sender: f.win.children[0].webContents };
   assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { error: 'canceled' });
+  there = 'locked-out';
+  assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { error: 'locked-out' });
   assert.equal(helloLock.isLocked(), true);
+  assert.match((await f.handlers['hello-lock:texts'](page)).errors['locked-out'], /Ctrl\+Cmd\+Q/);
   assert.deepEqual(f.notices, []);
-  there = 'not-set-up';
+  there = 'absent';
   assert.deepEqual(await f.handlers['hello-lock:unlock'](page), { ok: true, switchedOff: true });
   assert.equal(helloLock.isLocked(), false);
   assert.equal(f.win.children.length, 0);
@@ -217,16 +221,40 @@ test('Mac: Touch ID not available when unlocking: the lock switches itself off, 
   assert.equal(f.calls.verify, 1, 'Touch ID was asked only while it was there');
 });
 
-test('Mac: no Touch ID means "not set up"; Electron answers yes or no', async () => {
+test('Mac: turning the lock on keeps that Touch ID was there', async (t) => {
+  const f = fakes(t, { kind: 'mac' });
+  await f.ready();
+  assert.equal((await f.handlers['app-lock:set-enabled'](f.appPage, true)).ok, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.dir, 'app-lock.json'), 'utf8')), { enabled: true, minutes: 5, touchIdAtEnable: true });
+});
+
+test('Mac: canPromptTouchID alone never switches the lock off; only no enrolled finger does, or no Touch ID when the lock was turned on', async () => {
   let can = false;
   let prompts = 0;
+  let fingers = 2;
   const prefs = { canPromptTouchID: () => can, promptTouchID: async () => { prompts += 1; if (prompts > 1) throw new Error('cancel'); } };
-  const mac = helloLock.platformLock('darwin', prefs);
+  const mac = helloLock.platformLock('darwin', prefs, async () => fingers);
   assert.equal(mac.kind, 'mac');
   assert.equal(await mac.available(), 'not-set-up');
+  // Touch ID was there when the lock was turned on, prompts are refused now: blocked after wrong fingers
+  assert.equal(await mac.reach({ touchIdAtEnable: true }), 'locked-out');
+  fingers = null;   // bioutil cannot tell (the Touch ID keyboard unplugged, or no answer)
+  assert.equal(await mac.reach({ touchIdAtEnable: true }), 'locked-out');
+  fingers = 0;      // every finger removed (needs the Mac password)
+  assert.equal(await mac.reach({ touchIdAtEnable: true }), 'absent');
+  assert.equal(await mac.reach({}), 'absent', 'no Touch ID when the lock was turned on');
   can = true;
   assert.equal(await mac.available(), 'available');
+  assert.equal(await mac.reach({ touchIdAtEnable: true }), 'available');
   assert.equal(await mac.verify(), 'ok');
   assert.equal(await mac.verify(), 'canceled');
   assert.equal(helloLock.platformLock('linux').kind, 'none');
+  assert.equal(helloLock.platformLock('win32').reach, undefined, 'Windows never switches itself off');
+});
+
+test('Mac: the number of enrolled fingers from bioutil; anything else is not known', () => {
+  assert.equal(helloLock.fingersFrom('User 501:\t2 biometric template(s)\n'), 2);
+  assert.equal(helloLock.fingersFrom('User 501: 0 biometric templates'), 0);
+  assert.equal(helloLock.fingersFrom('Biometric hardware not available'), null);
+  assert.equal(helloLock.fingersFrom(''), null);
 });
