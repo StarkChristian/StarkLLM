@@ -428,5 +428,19 @@
   "StarkLLM tells you here": "StarkLLM La avvisa qui",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS chiede se StarkLLM può usare la sua chiave nel portachiavi («StarkLLM Safe Storage»). Risponda a questa domanda e riprovi. Fino ad allora StarkLLM non può aprire né salvare password e chiavi.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM non ha avuto il permesso di usare la sua chiave nel portachiavi di macOS («StarkLLM Safe Storage»), quindi non può aprire né salvare password e chiavi. Non è stato salvato nulla. Riprovi, oppure chiuda StarkLLM e lo apra di nuovo, e scelga «Consenti» quando macOS lo chiede.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS chiede del portachiavi. Può rispondere ora o più tardi."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS chiede del portachiavi. Può rispondere ora o più tardi.",
+  "Unlock StarkLLM": "Sblocca StarkLLM",
+  "unlock StarkLLM": "sbloccare StarkLLM",
+  "StarkLLM is locked": "StarkLLM è bloccato",
+  "Your chats and documents stay hidden until you unlock.": "Chat e documenti restano nascosti fino allo sblocco.",
+  "Unlock with Touch ID": "Sblocca con Touch ID",
+  "Unlock with Windows Hello": "Sblocca con Windows Hello",
+  "Waiting for Touch ID...": "In attesa di Touch ID...",
+  "Waiting for Windows Hello...": "In attesa di Windows Hello...",
+  "Not unlocked. Try again.": "Non sbloccato. Riprovi.",
+  "Touch ID is not set up on this Mac.": "Touch ID non è configurato su questo Mac.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello non è configurato su questo PC. Lo configuri in Impostazioni di Windows > Account > Opzioni di accesso.",
+  "Busy. Try again in a moment.": "Occupato. Riprovi tra un momento.",
+  "Too many tries. Try again later.": "Troppi tentativi. Riprovi più tardi.",
+  "The lock is turned off on this PC by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo PC."
 }

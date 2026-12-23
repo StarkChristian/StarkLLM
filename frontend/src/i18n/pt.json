@@ -3136,5 +3136,22 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Lock StarkLLM with Windows Hello": "Bloquear o StarkLLM com o Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "bloquear, rosto, impressão digital, PIN, ausente, ocultar conversas",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "O StarkLLM pede o Windows Hello ao iniciar e depois que você se ausentou. Até lá, suas conversas ficam ocultas e seu celular não pode usar o StarkLLM. O StarkLLM nunca guarda seu PIN.",
+  "Windows Hello opens now. Confirm it to continue.": "O Windows Hello abre agora. Confirme para continuar.",
+  "1 minute": "1 minuto",
+  "5 minutes": "5 minutos",
+  "15 minutes": "15 minutos",
+  "1 hour": "1 hora",
+  "Lock again after": "Bloquear de novo depois de",
+  "Counts while the PC is not used, the window is minimised or closed, or the PC is locked.": "Conta enquanto o PC não é usado, a janela está minimizada ou fechada, ou o PC está bloqueado.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "O Windows Hello não está configurado neste PC. Configure-o em Configurações do Windows > Contas > Opções de entrada e depois ative esta opção.",
+  "Windows Hello did not confirm. Nothing was changed.": "O Windows Hello não confirmou. Nada foi alterado.",
+  "Busy. Try again in a moment.": "Ocupado. Tente de novo em instantes.",
+  "Too many tries. Try again later.": "Tentativas demais. Tente de novo mais tarde.",
+  "The lock is turned off on this PC by your organisation.": "Sua organização desativou o bloqueio neste PC.",
+  "Unlock StarkLLM first.": "Desbloqueie o StarkLLM primeiro.",
+  "Something went wrong. Nothing was changed.": "Algo deu errado. Nada foi alterado."
 }

@@ -428,5 +428,19 @@
   "StarkLLM tells you here": "StarkLLM le avisa aquí",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS pregunta si StarkLLM puede usar su clave del llavero («StarkLLM Safe Storage»). Responda a esa pregunta y vuelva a intentarlo. Hasta entonces StarkLLM no puede abrir ni guardar contraseñas y claves.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM no recibió permiso para usar su clave del llavero de macOS («StarkLLM Safe Storage»), por eso no puede abrir ni guardar contraseñas y claves. No se guardó nada. Vuelva a intentarlo, o cierre StarkLLM y ábralo de nuevo, y elija «Permitir» cuando macOS pregunte.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS pregunta por el llavero. Puede responder ahora o más tarde."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS pregunta por el llavero. Puede responder ahora o más tarde.",
+  "Unlock StarkLLM": "Desbloquear StarkLLM",
+  "unlock StarkLLM": "desbloquear StarkLLM",
+  "StarkLLM is locked": "StarkLLM está bloqueado",
+  "Your chats and documents stay hidden until you unlock.": "Los chats y documentos permanecen ocultos hasta que se desbloquee.",
+  "Unlock with Touch ID": "Desbloquear con Touch ID",
+  "Unlock with Windows Hello": "Desbloquear con Windows Hello",
+  "Waiting for Touch ID...": "Esperando a Touch ID...",
+  "Waiting for Windows Hello...": "Esperando a Windows Hello...",
+  "Not unlocked. Try again.": "No se ha desbloqueado. Inténtelo de nuevo.",
+  "Touch ID is not set up on this Mac.": "Touch ID no está configurado en este Mac.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello no está configurado en este PC. Configúrelo en Configuración de Windows > Cuentas > Opciones de inicio de sesión.",
+  "Busy. Try again in a moment.": "Ocupado. Inténtelo de nuevo en un momento.",
+  "Too many tries. Try again later.": "Demasiados intentos. Inténtelo más tarde.",
+  "The lock is turned off on this PC by your organisation.": "Su organización ha desactivado el bloqueo en este PC."
 }
