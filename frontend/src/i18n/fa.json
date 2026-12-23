@@ -3136,5 +3136,11 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "What to bring": "چه چیزهایی همراه ببرید",
+  "The letter asks for:": "نامه این‌ها را خواسته است:",
+  "The letter does not say what to bring.": "نامه نمی‌گوید چه چیزی همراه ببرید.",
+  "General hints, not from the letter:": "راهنمایی‌های کلی، نه از نامه:",
+  "An ID card or passport": "کارت شناسایی یا گذرنامه",
+  "This letter": "همین نامه"
 }

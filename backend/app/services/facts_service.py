@@ -15,7 +15,7 @@ from app.services.dates_service import (
     letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
-from app.services import locale_rules
+from app.services import locale_rules, what_to_bring
 
 # Kinds of documents, most specific first: a "Mahnung" from an "Inkassobüro" is debt collection, a
 # "Kündigungsbestätigung" is a confirmation and not a contract, a "Beitragsrechnung" of an insurer is an invoice.
@@ -552,6 +552,8 @@ def document_facts(pages: Dict[int, str], filename: Optional[str] = None, added=
     if not facts["letter"]:
         facts["sender"] = None
     facts["case"] = case_key(facts)
+    # an appointment letter: what to bring, from the letter itself plus marked general hints (services/what_to_bring.py)
+    facts["bring"] = what_to_bring.checklist(pages, facts)
     return facts
 
 

@@ -15,6 +15,7 @@ import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
 import { accountLabel } from '../utils/accounts';
 import PictureNote from './PictureNote';
+import BringList from './BringList';
 import AmbiguousDate, { ChosenDate } from './AmbiguousDate';
 import { LucyHelper } from './Lucy';
 import styles from './Inbox.module.css';
@@ -268,6 +269,9 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
               </li>
             ))}
           </ul>
+        )}
+        {f.bring && !doc.suspicious && !doc.replaced && (
+          <BringList letterKey={key} bring={f.bring} onOpen={(item) => open(doc, { page: item.page, text: item.text })} />
         )}
       </li>
     );

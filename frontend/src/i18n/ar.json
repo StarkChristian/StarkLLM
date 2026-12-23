@@ -3136,5 +3136,11 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "What to bring": "ما يجب إحضاره",
+  "The letter asks for:": "تطلب الرسالة:",
+  "The letter does not say what to bring.": "لا تذكر الرسالة ما يجب إحضاره.",
+  "General hints, not from the letter:": "نصائح عامة، ليست من الرسالة:",
+  "An ID card or passport": "بطاقة هوية أو جواز سفر",
+  "This letter": "هذه الرسالة"
 }

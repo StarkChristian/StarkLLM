@@ -3136,5 +3136,11 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "What to bring": "需要携带的物品",
+  "The letter asks for:": "信中要求：",
+  "The letter does not say what to bring.": "信中没有说明需要携带什么。",
+  "General hints, not from the letter:": "一般提示，并非来自信件：",
+  "An ID card or passport": "身份证或护照",
+  "This letter": "这封信"
 }
