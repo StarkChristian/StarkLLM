@@ -139,7 +139,8 @@ export function gregorianDay(iso, locale, options = { day: 'numeric', month: 'lo
  * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("\u06F5 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631",
  * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
  * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
- * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter.
+ * file names, IDs, reference numbers, code, and sentences quoted word for word from a letter. An amount the app lists
+ * by itself (a deadline's, a letter's) is formatted from its value (formatLetterAmount) and follows this rule too.
  * Product names and versions are names, not numbers the app counts, and stay as written in every language (§54):
  * "Zotero 7", "Qwen 3", "Local REST API (5.6 or newer)", "Apache License 2.0", "IPv6", "14B"; so do technical
  * identifiers (port 993, 0.0.0.0, #000000). Sizes, percentages, ranges and speeds are the app's own numbers: in
@@ -171,6 +172,67 @@ export function formatMoney(value, currency, locale, decimals = 2) {
     return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
   } catch {
     return `${Number(value).toFixed(decimals)} ${currency}`;
+  }
+}
+
+// Currencies with three decimals: "12.500 KWD" is twelve and a half (backend locale_rules.THREE_DECIMALS)
+const THREE_DECIMALS = new Set(['KWD', 'BHD', 'OMR', 'JOD', 'TND', 'LYD']);
+const GAPS = /[\s\u00A0\u202F'\u2019]/g;
+const DASH_CENTS = /[.,][-\u2013\u2014]+$/;
+const PLAIN = /^\d+(?:\.\d+)?$/;
+
+function threeDecimals(written) {
+  let s = written.trim().replace(DASH_CENTS, '').replace(GAPS, '');
+  const seps = s.replace(/[^.,]/g, '');
+  if (new Set(seps).size === 2) {
+    const decimal = seps[seps.length - 1];
+    s = s.split(decimal === '.' ? ',' : '.').join('').replace(decimal, '.');
+  } else if (seps.length > 1) {
+    s = s.replace(/[.,]/g, '');
+  } else if (seps) {
+    const [whole, part] = s.split(/[.,]/);
+    if (part.length === 3 && seps === ',' && whole.length <= 3 && /[1-9]/.test(whole)) return null;
+    s = `${whole}.${part}`;
+  }
+  return PLAIN.test(s) ? Number(s) : null;
+}
+
+/** The value of an amount as a letter writes it ("1.234,56", "1,234.56", "1 234,56", "1'234.50", "412,-") with the
+ *  backend's own rule (dates_service.parse_number), so the app shows the value the backend counts with; null: unreadable. */
+export function letterAmountValue(written, code) {
+  if (THREE_DECIMALS.has(code)) return threeDecimals(written);
+  let s = String(written ?? '').trim().replace(DASH_CENTS, ',00').replace(GAPS, '');
+  if (s.includes(',') && s.includes('.')) {
+    const decimal = s.lastIndexOf(',') > s.lastIndexOf('.') ? ',' : '.';
+    s = s.split(decimal === '.' ? ',' : '.').join('').replace(decimal, '.');
+  } else if (s.includes(',') || s.includes('.')) {
+    const parts = s.split(s.includes(',') ? ',' : '.');
+    // 1.234 / 1,234,567: thousands; 12,5 / 84,90: decimals
+    s = parts.length > 2 || (parts[parts.length - 1].length === 3 && !['0', '00'].includes(parts[0])) ? parts.join('') : parts.join('.');
+  }
+  return PLAIN.test(s) ? Number(s) : null;
+}
+
+/**
+ * An amount the backend read from a letter ("1,800 CNY" from a Chinese letter, "4.200 TRY" from a Turkish one) in the
+ * locale: "1.800 CNY" and "4.200 TRY" in German, "1,800 CNY" and "4,200 TRY" in English (23 Dec: one list mixed both
+ * ways). Grouping, decimal sign and digits of the locale (the digit rule above), cents only when the letter writes
+ * them, the currency code kept after a no-break space. Text that is not "number CODE", or a number that cannot be read,
+ * is shown as written. The sentence the amount stands in is still quoted word for word.
+ */
+export function formatLetterAmount(text, locale) {
+  const raw = String(text ?? '').trim();
+  const m = raw.match(/^([0-9][0-9.,\s\u00A0\u202F'\u2019]*?(?:[.,][-\u2013\u2014]+)?)[\s\u00A0\u202F]+([A-Z]{3})$/);
+  if (!m) return raw;
+  const [, number, code] = m;
+  const value = letterAmountValue(number, code);
+  if (value == null) return raw;
+  const three = THREE_DECIMALS.has(code);
+  const digits = !Number.isInteger(value) ? (three ? 3 : 2) : (!three && /[.,]\d{2}$/.test(number) ? 2 : 0);
+  try {
+    return `${new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}\u00A0${code}`;
+  } catch {
+    return raw;
   }
 }
 

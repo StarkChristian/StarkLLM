@@ -4,7 +4,7 @@ import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
 import { HardScanList, NotInThisList } from './PictureNote';
 import { indexUnreadable } from '../utils/indexState';
-import { UI_LOCALE, count, gregorian } from '../utils/locale';
+import { UI_LOCALE, count, gregorian, letterAmount } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { savedFileName } from '../utils/givenNames';
@@ -171,7 +171,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
                 {d.done
                   ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: isolate(d.done_by) }) : t('Done')}</span>
                   : <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>}
-                {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
+                {d.amount && <strong><bdi>{letterAmount(d.amount)}</bdi></strong>}
                 {d.reminder_active && <span className={styles.bell} title={t('Reminder is on')}><BellRing size={13} /> {t('Reminder due')}</span>}
               </div>
               <div className={styles.who}><bdi>{d.title || d.sender || d.filename}</bdi></div>
@@ -267,7 +267,7 @@ export function DueReminders({ token, onOpen, onShowAll }) {
               <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}</span>
               <strong title={gregorian(d.date)}>{fmtDate(d.date, { day: 'numeric', month: 'short' })}</strong>
               <span>{kindLabel(d)}: <bdi>{d.title || d.sender || d.filename}</bdi></span>
-              {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
+              {d.amount && <strong><bdi>{letterAmount(d.amount)}</bdi></strong>}
             </button>
             <button className={styles.gotIt} onClick={() => markDone(d)} title={t('Mark this deadline done; the letter stays in the inbox')}>
               <Check size={14} /> {t('Done')}

@@ -3,7 +3,7 @@ import BrandMark from './BrandMark';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE, gregorian } from '../utils/locale';
+import { UI_LOCALE, gregorian, letterAmount } from '../utils/locale';
 import styles from './Dashboard.module.css';
 import DateTimeWidget from './DateTimeWidget';
 import MarketPricesWidget from './MarketPricesWidget';
@@ -264,7 +264,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
                           {d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
                         </span>
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
-                        {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
+                        {d.amount && <strong><bdi>{letterAmount(d.amount)}</bdi></strong>}
                       </span>
                       <span className={styles.dateText} dir="auto">{d.text}</span>
                       <span className={styles.dateSource}><bdi>{d.filename}</bdi> · {t('Page {page}', { page: d.page })}</span>
