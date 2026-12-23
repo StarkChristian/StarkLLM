@@ -19,6 +19,7 @@ import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButto
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
 import KeepRuleOffer from './KeepRuleOffer';
+import GlossaryOffer from './GlossaryOffer';
 import { RecallChips, RecallOffer } from './RecallChips';
 import { splitMemorySources } from '../utils/memory';
 import MarkdownIt from 'markdown-it';
@@ -1005,6 +1006,8 @@ export default function ChatArea({
             />
             {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'
               && <KeepRuleOffer token={token} question={messages[i - 1].content} />}
+            {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'
+              && <GlossaryOffer token={token} question={messages[i - 1].content} />}
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </div>
           ))}

@@ -176,6 +176,7 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
         <Row id="panel-instructions" label={t('About you and how to answer')} hint={t('Answer language, how StarkLLM calls you, and what it should know about you')} state={me && personaSummary(me, t, language())} onOpen={() => onOpen('instructions')} />
         <Row id="panel-workspace-prompt" label={nameOf('workspace-instructions')} state={hasWsText !== null && stateOf(hasWsText)} onOpen={() => onOpen('workspace-prompt')}
           hint={activeWorkspace ? t('Only for the workspace you are in: {name}', { name: isolate(activeWorkspace.name) }) : t('Only for the workspace you are in')} />
+        <Row id="panel-glossary" label={nameOf('glossary')} hint={t('Your own translations of words')} onOpen={() => onOpen('glossary')} />
       </Card>
       {prefs && (
         <Card title={t('Long chats')} help={<HelpButton topic="chat-memory#settings" />}>

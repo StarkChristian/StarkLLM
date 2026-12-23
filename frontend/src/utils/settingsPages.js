@@ -8,7 +8,7 @@
 export const SETTINGS_PAGES = [
   { id: 'overview', panels: [] },
   { id: 'look', here: ['ui'], panels: ['language', 'shortcuts'] },
-  { id: 'answers', here: ['model', 'chat'], panels: ['instructions', 'workspace-prompt'] },
+  { id: 'answers', here: ['model', 'chat'], panels: ['instructions', 'workspace-prompt', 'glossary'] },
   { id: 'documents', panels: ['ocr', 'kb', 'watch', 'mail', 'letters', 'rag'] },
   { id: 'privacy', panels: ['privacy'] },
   { id: 'safety', panels: ['protection', 'system'] },

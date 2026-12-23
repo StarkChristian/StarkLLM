@@ -23,7 +23,8 @@ test('every old page id leads to its page', () => {
     shortcuts: 'look', protection: 'safety', system: 'safety', about: 'about',
   });
   // and the register says the same for every single setting
-  for (const s of SETTINGS) assert.equal(at[s.old], s.page, s.id);
+  // (a panel that came later, such as My words, by its own id)
+  for (const s of SETTINGS) assert.equal(at[s.old] ?? placeOf(pagesHere([...OLD, s.old]), s.old).page, s.page, s.id);
   // a page that shows its settings itself opens without a panel
   assert.deepEqual(placeOf(pages, 'model'), { page: 'answers', panel: null });
   assert.deepEqual(placeOf(pages, 'instructions'), { page: 'answers', panel: 'instructions' });

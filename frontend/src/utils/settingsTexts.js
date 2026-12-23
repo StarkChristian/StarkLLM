@@ -32,6 +32,7 @@ export const SETTING_TEXT = {
   'about-you': [t('About you'), t('about me, who I am, my job, my name')],
   instructions: [t('How StarkLLM should answer'), t('tone, style, short answers, polite, how to answer'), 'prompt'],
   'workspace-instructions': [t('Instructions for this workspace'), t('role, only this workspace'), 'system prompt'],
+  glossary: [t('My words'), t('glossary, my translations, word list, terms, translate a word')],
   'long-chats': [t('Summarize long chats automatically'), t('conversation memory, summary, forgets')],
   'answer-notice': [t('Tell me when an answer is ready'), t('notification, message, finished, done')],
   provider: [t('AI provider'), t('online AI, cloud, address, key, where the AI runs'), 'API key Base URL Model ID OpenAI DeepSeek OpenRouter Groq LM Studio'],
