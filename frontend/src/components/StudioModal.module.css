@@ -432,3 +432,12 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+/* Light themes (Daylight, Doodle, Flowers): the header, tabs and empty page were drawn for a dark background (white and #a1a1aa text) (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-scheme="light"]) .header,
+:global([data-scheme="light"]) .tabBar { background: var(--bg-tertiary); }
+:global([data-scheme="light"]) .title { color: var(--text-primary); }
+:global([data-scheme="light"]) .tabBtn,
+:global([data-scheme="light"]) .emptyState { color: var(--text-secondary); }
+:global([data-scheme="light"]) .tabBtn:hover { color: var(--text-primary); background: var(--bg-hover); }
+:global([data-scheme="light"]) .activeTab { color: var(--accent-bright); }

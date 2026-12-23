@@ -3,43 +3,29 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX
+  Globe, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff, Mail, Paperclip
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentHealthModal from './DocumentHealthModal';
+import PictureNote from './PictureNote';
+import AddReadingLanguage from './AddReadingLanguage';
 import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
-import { serverDate } from '../utils/time';
-import { UI_LOCALE, bytes } from '../utils/locale';
+import { bytes } from '../utils/locale';
+import { formatRelativeDate, formatDateFull } from '../utils/documentDates';
+import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
-import { indexingError } from '../utils/indexingError';
+import HelpButton from './HelpButton';
+import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
-import { LetterStatusBadge, LetterStatusEditor, statusLabel } from './LetterStatus';
-import { STATUS_FILTERS, matchesStatus } from '../utils/letterStatus';
-
-/* --- Formatting Helpers --- */
-
-function formatRelativeDate(isoString) {
-  if (!isoString) return t('Unknown');
-  const date = serverDate(isoString);
-  const now = new Date();
-  const diffHours = (now - date) / (1000 * 60 * 60);
-  
-  if (diffHours < 24) return t('Today');
-  if (diffHours < 48) return t('Yesterday');
-  return t('{count} days ago', { count: Math.floor(diffHours / 24) });
-}
-
-function formatDateFull(isoString) {
-  if (!isoString) return t('Unknown');
-  return serverDate(isoString).toLocaleString(UI_LOCALE, { 
-    dateStyle: 'medium', timeStyle: 'short' 
-  });
-}
+import { inputDirection } from '../utils/bidi';
+import { deleteForGood, moveToTrash, useTrashChanged } from '../utils/trash';
+import { LetterStatusBadge, LetterStatusEditor, LetterStatusFilter } from './LetterStatus';
+import { matchesStatus, withMark } from '../utils/letterStatus';
 
 /* --- Status Badge --- */
 const STATUS_CONFIG = {
@@ -109,10 +95,11 @@ export default function DocumentManager({
   onClose, 
   workspaceId, 
   documents, 
-  onDeleteDocument,
   onUpload,
   onDocumentsChanged,
-  token 
+  onOpenSettings = null,
+  token,
+  offline = false // the privacy switch is not on Connected: nothing is read from the internet
 }) {
   const toast = useToast();
   const fileInputRef = useRef(null);
@@ -121,9 +108,9 @@ export default function DocumentManager({
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [previewText, setPreviewText] = useState("");
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const [picture, setPicture] = useState(null); // { id, read_by_model, reading_hint } of the selected document
   
   // State for actions
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [reindexingIds, setReindexingIds] = useState(new Set());
   const [reindexSuccessIds, setReindexSuccessIds] = useState(new Set());
 
@@ -146,7 +133,7 @@ export default function DocumentManager({
     try {
       const res = await fetch(`/api/v1/meetings?workspace_id=${workspaceId}`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setMeetingsByDoc(Object.fromEntries(((await res.json()).meetings || []).map((m) => [m.document_id, m])));
-    } catch (_) { /* no meeting buttons */ }
+    } catch { /* no meeting buttons */ }
   };
   useEffect(() => { if (isOpen) loadMeetings(); }, [isOpen, workspaceId, documents]);
   const deleteAudio = async (meeting) => {
@@ -289,7 +276,6 @@ export default function DocumentManager({
     if (!isOpen) {
       setSelectedDoc(null);
       setPreviewText("");
-      setDeleteConfirmId(null);
       setActiveConnector(null);
       setWebUrl('');
       setYoutubeUrl('');
@@ -299,9 +285,11 @@ export default function DocumentManager({
     }
   }, [isOpen]);
 
+  const itemOf = (doc) => ({ kind: 'document', id: doc.id, name: doc.filename, workspaceId });
+  useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document') setSelectedDoc((doc) => (doc?.id === id ? null : doc)); });
+
   // When selected doc changes, fetch preview and reset action states
   useEffect(() => {
-    setDeleteConfirmId(null);
     if (selectedDoc) {
       // Only fetch preview if doc is fully indexed
       if (selectedDoc.status === 'indexed') {
@@ -330,7 +318,19 @@ export default function DocumentManager({
     }
   }, [documents]);
 
+  // pages an AI model read, and the language that is missing for a picture (engine: services/picture_text.py)
+  const fetchPicture = async (docId) => {
+    setPicture(null);
+    try {
+      const res = await fetch(`/api/v1/documents/${workspaceId}/documents/${docId}/facts`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) setPicture(await res.json());
+    } catch { /* the preview says what is wrong */ }
+  };
+
   const fetchPreview = async (docId) => {
+    fetchPicture(docId);
     setLoadingPreview(true);
     setPreviewText("");
     try {
@@ -340,22 +340,10 @@ export default function DocumentManager({
       if (!res.ok) throw new Error('Failed to load preview');
       const data = await res.json();
       setPreviewText(data.preview || t('No text preview available.'));
-    } catch (err) {
+    } catch {
       setPreviewText(t('Error loading preview.'));
     } finally {
       setLoadingPreview(false);
-    }
-  };
-
-  const handleDeleteClick = async (docId) => {
-    if (deleteConfirmId === docId) {
-      await onDeleteDocument(docId);
-      setDeleteConfirmId(null);
-    } else {
-      setDeleteConfirmId(docId);
-      setTimeout(() => {
-        setDeleteConfirmId(curr => curr === docId ? null : curr);
-      }, 3000);
     }
   };
 
@@ -383,6 +371,8 @@ export default function DocumentManager({
   if (!isOpen) return null;
 
   const isInProgress = (doc) => IN_PROGRESS_STATUSES.includes(doc.status);
+  // the page a long scan is read at (backend services/read_progress.py): [page, pages in all]
+  const readingPage = (doc) => (Array.isArray(doc.reading_page) ? ` (${t('Page {page} of {total}', { page: doc.reading_page[0], total: doc.reading_page[1] })})` : '');
   // layered summaries of large documents (backend services/summaries.py): "queued" or "<done>/<total>"
   const summaryProgress = (s) => {
     if (s === 'queued') return t('Summary waiting');
@@ -434,7 +424,7 @@ export default function DocumentManager({
                     const files = [...(e.target.files || [])];
                     e.target.value = '';
                     for (const f of files) {
-                      try { await onUpload(f); } catch (_) { /* the chat shows the error */ }
+                      try { await onUpload(f); } catch { /* the chat shows the error */ }
                     }
                   }}
                 />
@@ -460,6 +450,8 @@ export default function DocumentManager({
                 color: activeConnector === 'web' ? '#fff' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'web' ? null : 'web')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <Globe size={13} />
               <span>{activeConnector === 'web' ? t('Close Web') : t('+ Web URL')}</span>
@@ -478,6 +470,8 @@ export default function DocumentManager({
                 borderColor: activeConnector === 'youtube' ? '#ef4444' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'youtube' ? null : 'youtube')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <Video size={13} />
               <span>{activeConnector === 'youtube' ? t('Close YouTube') : t('+ YouTube Video')}</span>
@@ -496,6 +490,8 @@ export default function DocumentManager({
                 borderColor: activeConnector === 'github' ? '#10b981' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'github' ? null : 'github')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <GitBranch size={13} />
               <span>{activeConnector === 'github' ? t('Close GitHub') : t('+ GitHub Repo')}</span>
@@ -519,13 +515,21 @@ export default function DocumentManager({
               <span>{activeConnector === 'note' ? t('Close Note') : t('+ New Note')}</span>
             </button>
           </div>
+          <HelpButton topic="documents#manage" label={t('Manage Documents')} className={styles.closeBtn} size={18} />
           <button className={styles.closeBtn} onClick={onClose} title={t('Close')}>
             <X size={20} />
           </button>
         </div>
 
+        {offline && (
+          <p id="connectors-offline" className={styles.offlineNote}>
+            <WifiOff size={14} aria-hidden="true" />
+            <span>{t('Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.')}</span>
+          </p>
+        )}
+
         {/* ── Ingest Web URL Form ── */}
-        {activeConnector === 'web' && (
+        {activeConnector === 'web' && !offline && (
           <form onSubmit={handleIngestUrl} style={{
             padding: '12px 24px',
             background: 'rgba(140, 20, 252, 0.08)',
@@ -558,7 +562,7 @@ export default function DocumentManager({
         )}
 
         {/* ── Ingest YouTube Video Form ── */}
-        {activeConnector === 'youtube' && (
+        {activeConnector === 'youtube' && !offline && (
           <form onSubmit={handleIngestYoutube} style={{
             padding: '12px 24px',
             background: 'rgba(239, 68, 68, 0.08)',
@@ -599,7 +603,7 @@ export default function DocumentManager({
         )}
 
         {/* ── Ingest GitHub Repo Form ── */}
-        {activeConnector === 'github' && (
+        {activeConnector === 'github' && !offline && (
           <form onSubmit={handleIngestGithub} style={{
             padding: '12px 24px',
             background: 'rgba(16, 185, 129, 0.08)',
@@ -711,10 +715,11 @@ export default function DocumentManager({
                   type="text"
                   placeholder={t('Search documents by name...')}
                   value={searchQuery}
+                  dir={inputDirection(searchQuery)}
                   onChange={e => setSearchQuery(e.target.value)}
                   style={{
                     width: '100%',
-                    paddingBlock: '6px', paddingInlineStart: '30px', paddingInlineEnd: '10px',
+                    paddingBlock: '6px', paddingInline: '30px', // both sides: the search icon and the clear button, also when a typed text has the other direction (dir)
                     background: 'var(--bg-primary)',
                     border: '1px solid var(--border-color)',
                     borderRadius: '6px',
@@ -769,20 +774,7 @@ export default function DocumentManager({
                   </button>
                 ))}
               </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                {t('Letter status')}
-                <select
-                  value={statusFilter}
-                  onChange={e => setStatusFilter(e.target.value)}
-                  style={{ fontSize: '0.72rem', padding: '2px 4px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
-                >
-                  {STATUS_FILTERS.map(f => (
-                    <option key={f} value={f}>
-                      {f === 'any' ? t('All') : f === 'none' ? t('No status') : f === 'due' ? t('With a due date') : statusLabel(f)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <LetterStatusFilter value={statusFilter} onChange={setStatusFilter} />
             </div>
 
             {filteredDocuments.length === 0 ? (
@@ -800,7 +792,9 @@ export default function DocumentManager({
                     onClick={() => setSelectedDoc(doc)}
                   >
                     <div className={styles.docItemIconWrap}>
-                      <FileText size={18} className={styles.docItemIcon} />
+                      {doc.file_type === 'eml'
+                        ? <Mail size={18} className={styles.docItemIcon} aria-label={t('E-mail')} />
+                        : <FileText size={18} className={styles.docItemIcon} />}
                       <div style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2 }}>
                         <StatusDot status={doc.status} />
                       </div>
@@ -811,12 +805,20 @@ export default function DocumentManager({
                         <span>{bytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
                         <span>{formatRelativeDate(doc.created_at)}</span>
+                        {doc.parent_name && ( // an attachment of a saved mail (backend services/mail_files.py)
+                          <>
+                            <span className={styles.metaDot}>•</span>
+                            <span className={styles.docParent} title={doc.parent_name} dir="auto">
+                              <Paperclip size={11} aria-hidden="true" /> {t('Attachment of {name}', { name: doc.parent_name })}
+                            </span>
+                          </>
+                        )}
                         <LetterStatusBadge doc={doc} />
                         {isInProgress(doc) && (
                           <>
                             <span className={styles.metaDot}>•</span>
                             <span style={{ color: '#f59e0b', fontSize: '0.7rem' }}>
-                              {STATUS_CONFIG[doc.status]?.label ?? doc.status}…
+                              {STATUS_CONFIG[doc.status]?.label ?? doc.status}…{readingPage(doc)}
                             </span>
                           </>
                         )}
@@ -894,12 +896,12 @@ export default function DocumentManager({
                       </button>
                     )}
 
-                    <button 
-                      className={`${styles.actionBtnDanger} ${deleteConfirmId === selectedDoc.id ? styles.confirmDanger : ''}`}
-                      onClick={() => handleDeleteClick(selectedDoc.id)}
-                    >
-                      <Trash2 size={14} /> 
-                      {deleteConfirmId === selectedDoc.id ? t('Confirm Delete?') : t('Delete')}
+                    <button className={styles.actionBtnSecondary} onClick={() => moveToTrash(itemOf(selectedDoc))}>
+                      <Trash2 size={14} />
+                      {t('Move to the trash')}
+                    </button>
+                    <button className={styles.actionBtnDanger} onClick={() => deleteForGood(itemOf(selectedDoc))}>
+                      {t('Delete for good')}
                     </button>
                   </div>
                 </div>
@@ -916,6 +918,15 @@ export default function DocumentManager({
                     marginBottom: 12,
                   }}>
                     <strong>{t('Indexing error:')}</strong> {indexingError(selectedDoc.error_message)}
+                    {missingLanguages(selectedDoc.error_message) && (
+                      <AddReadingLanguage hint={missingLanguages(selectedDoc.error_message)} token={token} onAdded={() => handleReindex(selectedDoc.id)} />
+                    )}
+                  </div>
+                )}
+
+                {pagesLeftOut(selectedDoc) && (
+                  <div role="note" style={{ padding: '10px 14px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '8px', fontSize: '0.8rem', color: 'var(--text-primary)', marginBottom: 12 }}>
+                    {pagesLeftOut(selectedDoc)}
                   </div>
                 )}
 
@@ -934,21 +945,14 @@ export default function DocumentManager({
                     gap: 8,
                   }}>
                     <Loader size={13} style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />
-                    {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…
+                    {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…{readingPage(selectedDoc)}
                     {' '}{t('The preview and answers from this document are available once indexing is complete.')}
                   </div>
                 )}
 
                 {/* Letter status: replied, waiting, paid, and a due date (owner 29 Nov) */}
                 {!isInProgress(selectedDoc) && (
-                  <LetterStatusEditor
-                    doc={selectedDoc}
-                    token={token}
-                    onSaved={(mark) => {
-                      setSelectedDoc((d) => (d && d.id === mark.document_id ? { ...d, letter_status: mark.status, due_date: mark.due_date } : d));
-                      onDocumentsChanged?.();
-                    }}
-                  />
+                  <LetterStatusEditor doc={selectedDoc} token={token} onSaved={(mark) => { setSelectedDoc(withMark(mark)); onDocumentsChanged?.(); }} />
                 )}
 
                 {/* Metadata Grid */}
@@ -975,6 +979,10 @@ export default function DocumentManager({
                     </div>
                   </div>
                 </div>
+
+                {selectedDoc.status === 'indexed' && picture?.id === selectedDoc.id && (
+                  <PictureNote doc={picture} token={token} onOpenSettings={onOpenSettings} />
+                )}
 
                 {/* Text Preview Card */}
                 {selectedDoc.status === 'indexed' && (

@@ -33,5 +33,5 @@ test('a web-task chat is named after its task', () => {
   assert.ok(isUntitledChat('New Chat') && isUntitledChat('') && isUntitledChat('Untitled Chat'));
   assert.ok(!isUntitledChat('Öffnungszeiten'));
   assert.equal(chatTitleOf('  Suche   die Öffnungszeiten\n des Bürgerservice in Aachen und sag mir, wann am Samstag offen ist  '),
-    'Suche die Öffnungszeiten des Bürgerservice in Aach');
+    'Suche die Öffnungszeiten des Bürgerservice in\u2026');
 });

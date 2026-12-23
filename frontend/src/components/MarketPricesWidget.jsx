@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { TrendingUp, TrendingDown, RefreshCw, Layers, Settings2, X, Check } from 'lucide-react';
+import { TrendingUp, TrendingDown, RefreshCw, Layers, Settings2, Check } from 'lucide-react';
 import styles from './MarketPricesWidget.module.css';
 import { UI_LOCALE, formatUsd } from '../utils/locale';
 import { t } from '../i18n';
@@ -64,7 +64,7 @@ const ALL_ASSETS = {
     id: 'spx',
     name: 'S&P 500',
     symbol: 'SPX',
-    category: t('Index'),
+    category: t('Stock index'),
     decimals: 2,
     fetchType: 'yahoo',
     yahooSymbol: '^GSPC',
@@ -81,7 +81,7 @@ function loadLast() {
   try {
     const saved = JSON.parse(localStorage.getItem(LAST_KEY) || '{}');
     return saved && typeof saved === 'object' ? saved : {};
-  } catch (_) {
+  } catch {
     return {};
   }
 }
@@ -97,7 +97,7 @@ function loadSelected() {
       const valid = parsed.filter((k) => ALL_ASSETS[k]);
       return valid.length > 0 ? valid : DEFAULT_SELECTED;
     }
-  } catch (_) {}
+  } catch {}
   return DEFAULT_SELECTED;
 }
 
@@ -115,10 +115,10 @@ export default function MarketPricesWidget({ token }) {
   // StarkLLM is local-first: this widget talks to CoinGecko (directly) and Yahoo Finance (via the backend),
   // so it stays off until the user switches it on.
   const [consent, setConsent] = useState(() => {
-    try { return localStorage.getItem(CONSENT_KEY) === 'yes'; } catch (_) { return false; }
+    try { return localStorage.getItem(CONSENT_KEY) === 'yes'; } catch { return false; }
   });
   const setLiveConsent = (on) => {
-    try { localStorage.setItem(CONSENT_KEY, on ? 'yes' : 'no'); } catch (_) { /* private mode */ }
+    try { localStorage.setItem(CONSENT_KEY, on ? 'yes' : 'no'); } catch { /* private mode */ }
     setConsent(on);
     if (!on) { setFailed([]); setShowConfig(false); }
   };
@@ -176,7 +176,7 @@ export default function MarketPricesWidget({ token }) {
           const d = geckoData?.[a.coingeckoId];
           if (d && typeof d.usd === 'number') fresh[a.id] = { price: d.usd, change: d.usd_24h_change || 0 };
         });
-      } catch (_) { /* shown as not available below */ }
+      } catch { /* shown as not available below */ }
     }
 
     // Yahoo one by one (rate limit of the free API)
@@ -184,7 +184,7 @@ export default function MarketPricesWidget({ token }) {
       try {
         const q = await fetchYahooQuote(a.yahooSymbol);
         if (q && q.price) fresh[a.id] = { price: q.price, change: q.change };
-      } catch (_) { /* shown as not available below */ }
+      } catch { /* shown as not available below */ }
     }
 
     const now = Date.now();
@@ -194,7 +194,7 @@ export default function MarketPricesWidget({ token }) {
       setPrices((prev) => {
         const next = { ...prev };
         loaded.forEach((id) => { next[id] = { ...fresh[id], at: now }; });
-        try { localStorage.setItem(LAST_KEY, JSON.stringify(next)); } catch (_) { /* private mode */ }
+        try { localStorage.setItem(LAST_KEY, JSON.stringify(next)); } catch { /* private mode */ }
         return next;
       });
       setLastUpdated(new Date(now));

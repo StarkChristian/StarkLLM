@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#F014121E" />
-    <corners android:radius="20dp" />
-    <stroke android:width="1dp" android:color="#FF2A2838" />
-</shape>
+<!-- Design B (violet glass) on the home screen and the cover screen: night navy, a violet glow from the top corner and
+     a violet hairline. A widget cannot blur, so the glow is a radial gradient (works on every Android). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#F20A0D14" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.92"
+                android:centerY="0.0"
+                android:gradientRadius="80%p"
+                android:startColor="#668C14FC"
+                android:endColor="#008C14FC" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <corners android:radius="22dp" />
+            <stroke android:width="1dp" android:color="#598C14FC" />
+        </shape>
+    </item>
+</layer-list>

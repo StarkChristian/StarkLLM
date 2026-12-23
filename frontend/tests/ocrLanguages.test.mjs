@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ocrLanguageName, TESSERACT_LANGUAGES, ocrFailure, ocrFailureDetail } from '../src/utils/ocrLanguages.js';
+import { ocrLanguageName, TESSERACT_LANGUAGES, ocrFailure, ocrFailureDetail, languagesWith } from '../src/utils/ocrLanguages.js';
 
 test('a Tesseract code is named by the browser in the UI language', () => {
   assert.equal(ocrLanguageName('nld', 'de'), 'Niederländisch');
@@ -47,4 +47,17 @@ test('the page shows a failure next to its button and tells other accounts befor
   assert.match(src, /lang\.code === failure\?\.key && <p [^>]*role="alert"/);
   assert.match(src, /failure\?\.key === 'save' && <p [^>]*role="alert"/);
   assert.match(src, /can_manage !== false/);
+});
+
+test('a language added from the hint joins the others while there is room', () => {
+  assert.deepEqual(languagesWith(['eng', 'deu'], 'fas', 4), ['eng', 'deu', 'fas']);
+  assert.deepEqual(languagesWith(['eng', 'fas'], 'fas', 4), ['eng', 'fas']);
+  assert.equal(languagesWith(['eng', 'deu', 'fra', 'spa'], 'fas', 4), null);
+});
+
+test('the hint downloads only on a click and shows why it failed', () => {
+  const src = fs.readFileSync(new URL('../src/components/AddReadingLanguage.jsx', import.meta.url), 'utf8');
+  assert.match(src, /onClick=\{\(\) => add\(code\)\}/);
+  assert.doesNotMatch(src, /useEffect/);
+  assert.match(src, /role="alert"/);
 });

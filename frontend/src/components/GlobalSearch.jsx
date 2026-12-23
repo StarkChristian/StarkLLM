@@ -7,8 +7,10 @@ import {
 } from 'lucide-react';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
-import { isolate } from '../utils/bidi';
+import { isolate, inputDirection } from '../utils/bidi';
+import { searchEverything, shownChatTitle } from '../utils/givenNames';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import DialogBox from './DialogBox';
 
 function useDebounce(value, delay) {
@@ -154,12 +156,11 @@ export default function GlobalSearch({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(
-          `/api/v1/search/global?q=${encodeURIComponent(debouncedQuery.trim())}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!res.ok) throw new Error(`Search failed (${res.status})`);
-        const data = await res.json();
+        const data = await searchEverything(debouncedQuery.trim(), t, async (q) => {
+          const res = await fetch(`/api/v1/search/global?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${token}` } });
+          if (!res.ok) throw new Error(`Search failed (${res.status})`);
+          return res.json();
+        }, workspaces);
         if (isSubscribed) {
           setResults(data);
           setSelectedIndex(0);
@@ -208,7 +209,7 @@ export default function GlobalSearch({
           list.push({
             id: `chat-${c.id}`,
             _type: 'chat_quick',
-            title: c.title || t('Untitled Chat'),
+            title: shownChatTitle(c.title, t),
             icon: MessageCircle,
             badge: t('Recent'),
             chat: c
@@ -301,6 +302,7 @@ export default function GlobalSearch({
             className={styles.input}
             placeholder={t('Type a command or search chats, docs, code...')}
             value={query}
+            dir={inputDirection(query)}
             onChange={e => setQuery(e.target.value)}
             aria-label={t('Command palette and global search')}
             spellCheck={false}
@@ -311,6 +313,7 @@ export default function GlobalSearch({
               <X size={14} />
             </button>
           )}
+          <HelpButton topic="search#search" label={t('Search everything…')} />
           <button className={styles.closeKbd} onClick={onClose} title={t('Close (Esc)')}>
             <kbd>{t('Esc')}</kbd>
           </button>
@@ -415,7 +418,7 @@ export default function GlobalSearch({
                       <MessageCircle size={15} />
                     </div>
                     <div className={styles.resultBody}>
-                      <span className={styles.resultTitle}>{c.title || t('Untitled Conversation')}</span>
+                      <span className={styles.resultTitle}>{shownChatTitle(c.title, t)}</span>
                       {c.updated_at && (
                         <span className={styles.resultMeta}>
                           {serverDate(c.updated_at).toLocaleDateString(UI_LOCALE)}
@@ -569,7 +572,7 @@ export default function GlobalSearch({
           </div>
           {query.trim() && totalResultsCount > 0 && (
             <span className={styles.footerCount}>
-              {totalResultsCount} result{totalResultsCount !== 1 ? 's' : ''} found
+              {totalResultsCount === 1 ? t('1 result found') : t('{count} results found', { count: totalResultsCount })}
             </span>
           )}
         </div>

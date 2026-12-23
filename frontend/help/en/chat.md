@@ -1,0 +1,87 @@
+---
+title: Chat
+summary: Ask questions about your letters and documents, use the options in the message box, and ask side questions.
+keywords: chat, ask, question, answer, message, send, voice, microphone, image, sources, export, summarize, compare models, web search, side question, remember
+---
+
+Ask StarkLLM about your documents in your own words. Each chat belongs to a workspace and uses its documents.
+
+## Ask a question {#ask}
+
+1. Click **Chat** in the sidebar. A new chat shows suggestions such as **What does this letter want from me?**. Click one, or type your own question.
+2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` or `Ctrl+Enter` starts a new line.
+3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this PC.
+4. While an answer is being written, press **Stop generating** to end it.
+
+Under an answer, **Documents** or **Knowledge base** names the files it used. Click it to see the passages and open the page. Use the buttons under a message to **Copy to clipboard**, **Edit message**, **Regenerate response**, **Remember this**, **Play audio** or **Save this answer as Word or PDF**.
+
+**Play audio** reads the answer in the language it is written in. If this PC has no voice for that language, StarkLLM says so under the answer and, if there is one, offers it with its size. All voices are under **Settings** > **Look and language** > **Languages**; there you can also remove them.
+
+Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
+
+Is a contract among your documents? Then you can ask “Until when can I cancel?”. If the contract asks for notice a certain time before it ends, StarkLLM counts back from the end date in the contract, not from today. If the contract gives no clear end date, StarkLLM does not work out a day: please look at the contract yourself.
+
+If an answer writes a day in the Persian and in the Gregorian calendar and the two do not match, StarkLLM leaves out the Gregorian date when the Persian one stands in your messages or documents. It never changes the Persian date.
+
+Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
+
+Under the message box a line always reminds you that answers come from an AI and can contain mistakes.
+
+From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
+
+## Dictate {#dictation}
+
+The first time, StarkLLM fetches a speech model once (about 150 MB) and shows how far it is. After that your words stay on this PC and no internet is needed. The model starts while you are still speaking.
+
+- Before your first dictation StarkLLM asks once which languages you speak. The languages of the app, of this computer with its keyboards and of your recent chats are already ticked; one click is enough. You can change this in **Settings** > **Look and language** > **Languages** under **Languages I speak**. With several languages, buttons after each dictation offer the same recording in the others.
+- The names of your open workspace and its documents help it to write names correctly. They stay on this PC.
+- On a fast enough PC, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
+- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong PC that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
+
+## Find something in a chat {#find}
+
+Press `Ctrl+F` and type a word in **Find in this chat**. It searches your questions and the answers; the arrows lead to the **Next match** and the **Previous match**, and `Esc` closes the search.
+
+When you have scrolled up, **To the newest** brings you back to the end.
+
+You do not have to wait for a long answer: in the desktop app, a short notice of your computer tells you when an answer that took longer than 10 seconds is ready and StarkLLM is not in front. It shows neither your question nor the answer. You can turn it off with **Tell me when an answer is ready** in **Settings** > **Answers and AI model**.
+
+## Options for your question {#options}
+
+The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.
+
+Two small switches in the message box choose where the answer comes from:
+
+- **Knowledge Base**: also search the folders of your knowledge base. When it is on, a small gear next to it shows which folders are searched and lets you choose them. See [Workspaces](help:workspaces#folders).
+- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels). Experienced users can use [their own key of a search service](help:models#web-search-key).
+
+Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
+
+- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. See [Web tasks](help:web-tasks#start).
+- **Compare models**: ask a second model on this PC the same question. You then choose **Keep the first answer** or **Keep the second answer**.
+
+If a cloud provider is chosen in Settings, a notice says which service receives your question.
+
+## Open or read a web page {#open-page}
+
+Write for example "Open starkllm.com" or "What does starkllm.com say?", also by voice ("stark l l m dot com").
+
+1. The chat shows the address and the button **Open starkllm.com**. For a question about the page there is also **Read starkllm.com and answer**.
+2. Nothing is opened, read or sent before you click. On Windows the page opens in StarkLLM's own browser window, on a Mac in your usual browser.
+3. When the page is open in StarkLLM's own window, **Use this page for the answer** answers your question from what the window shows.
+
+If a web search brings nothing, **Search in the browser** opens the search with your question. If the search service asks whether you are a human, you answer that there.
+
+StarkLLM does not offer an address that is in a letter that looks like a scam. In **Offline** and **Confidential** mode no page is opened.
+
+## Side questions {#side-question}
+
+A side question lets you ask about one passage without changing the chat.
+
+1. Select some text in an answer or in an open document.
+2. Press **Ask about this**, which appears under the selection. You can also press the **Side questions** button above the chat.
+3. Type a short question and press `Enter`.
+
+It is answered on this PC from the selected text and the chat on screen; your documents are not searched again. Side questions are kept with the chat, and StarkLLM learns of them with your next message. Press `Esc` to close the panel.
+
+> **Note:** Answers are generated by AI and can contain mistakes. Check important details in the original document.

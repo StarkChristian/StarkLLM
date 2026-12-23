@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- A page that renders like the workflow list of n8n 3.5 (desktop/test/webtask-n8n-page.test.js). Written by hand after
+     the page as Chromium showed it on 8 Dec 2026: the same structure, roles and names, shorter class names, no code or
+     styles of n8n. The workflow card is a <div> that the app opens with its own script: no link, no button. -->
+<html lang="en">
+<head><title>Overview - n8n</title></head>
+<body>
+<main id="content"><div class="app-grid">
+  <aside id="sidebar"><div id="side-menu">
+    <button type="button" aria-label="Add new item" aria-haspopup="menu" aria-live="polite"><div><svg></svg></div></button>
+    <button type="button" aria-label="Open command palette" aria-live="polite"><div><svg></svg></div></button>
+    <a href="/home" role="menuitem" aria-label="Overview"><div><svg></svg></div><div></div></a>
+    <a href="/insights" role="menuitem" aria-label="Insights"><div><svg></svg></div><div></div></a>
+  </div></aside>
+  <main id="content"><div>
+    <div><h2 title="Overview" data-test-id="project-name">Overview</h2><span>All the workflows, credentials and data tables you have access to</span></div>
+    <div data-test-id="add-resource-buttons"><button type="button" aria-live="polite" value="workflow"><div><span>Create workflow</span></div></button></div>
+    <ul data-test-id="insights-summary-tabs">
+      <li><a href="/insights/total"><strong><span> Prod. executions</span></strong><span><em>0</em></span></a></li>
+      <li><a href="/insights/timeSaved"><strong><span> Time saved</span></strong><span><em>--</em></span></a></li>
+    </ul>
+    <div role="tablist"><a href="/home/workflows" role="tab" aria-selected="true"><span>Workflows</span></a><a href="/home/credentials" role="tab" aria-selected="false"><span>Credentials</span></a></div>
+    <div><input type="text" placeholder="Search" autocomplete="off" value=""></div>
+    <div data-test-id="resources-list-wrapper"><div data-test-id="paginated-list">
+      <div data-test-id="resources-list-item-workflow" data-resourcename="daily news to Telegram" style="cursor: pointer">
+        <div data-test-id="card-content"><div><h2 data-test-id="workflow-card-name">daily news to Telegram </h2></div>
+          <div><span>Last updated <span title="8 December, 2026 @ 20:35">just now</span></span><span>|</span><span>Created 8 December</span></div></div>
+        <div data-test-id="card-append"><a href="/projects/p1/workflows"><span>Personal</span></a>
+          <button type="button" aria-haspopup="menu" role="button" aria-live="polite"><div><svg></svg></div></button></div>
+      </div>
+    </div></div>
+    <div data-test-id="pagination-total">Total 1</div>
+  </div></main>
+</div></main>
+</body>
+</html>

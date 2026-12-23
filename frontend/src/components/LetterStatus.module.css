@@ -66,3 +66,20 @@
 .error {
   color: var(--danger);
 }
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.filter select {
+  font-size: 0.72rem;
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}

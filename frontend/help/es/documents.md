@@ -1,0 +1,77 @@
+---
+title: Documentos
+summary: Añada cartas, escaneos, fotos y grabaciones a un espacio de trabajo, gestiónelos y grabe una reunión en este PC.
+keywords: documentos, subir, añadir archivo, carta, escaneo, foto, PDF, Word, grabación, audio, reunión, transcripción, reindexar, estado del documento, eliminar, página web, YouTube, nota
+---
+
+Los documentos son las cartas, escaneos, fotos y archivos que StarkLLM lee por usted. Cada documento pertenece a un espacio de trabajo. StarkLLM lo lee en este PC y después puede responder preguntas sobre él.
+
+## Añadir un documento {#add}
+
+Puede añadir archivos de varias formas:
+
+- En el **Panel**, pulse **Añadir una carta o un documento**.
+- En la conversación, pulse **+** y luego **Añadir un archivo**.
+- Suelte archivos en cualquier parte de la ventana de StarkLLM.
+- En **Gestionar documentos**, pulse **Subir archivos**.
+- En Windows, haga clic con el botón derecho en un archivo y elija **Abrir con** y luego **StarkLLM**. Vea [Abrir con StarkLLM](help:documents#open-with).
+
+Los archivos se añaden al espacio de trabajo abierto.
+
+StarkLLM lee archivos PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, de texto, Markdown, CSV, HTML, JSON, XML y de registro (log), además de imágenes (PNG, JPEG, WebP, TIFF). Un archivo puede tener hasta 100 MB.
+
+Las grabaciones como MP3, M4A, WAV, OGG, FLAC, MP4, MOV o WebM se transcriben en este PC, con marcas de tiempo. Una grabación puede tener hasta 500 MB y cuatro horas de duración.
+
+Mientras se lee un archivo, puede seguir conversando.
+
+## Gestionar sus documentos {#manage}
+
+En la conversación, abra la sección **Documentos** de la barra lateral y pulse **Gestionar documentos**. La ventana **Documentos del espacio de trabajo** muestra todos los documentos de este espacio de trabajo.
+
+- Escriba en **Buscar documentos por nombre...** o use las pestañas (**Archivos**, **Web**, **YouTube**, **GitHub**, **Notas**) para encontrar un documento.
+- Cada documento muestra su estado, por ejemplo **Indexado** (listo), **Fallido** o **Falta**.
+- Seleccione un documento para ver sus detalles y el texto que ha leído StarkLLM.
+
+Con el documento seleccionado puede:
+
+- **Abrir**: verlo página a página, buscar en él o pulsar **Descargar archivo original**.
+- **Estado del documento**: ver qué ha podido leer StarkLLM y qué puede faltar.
+- **Reindexar**: volver a leer el archivo y actualizar la búsqueda.
+- **Mover a la papelera** o **Eliminar para siempre**: vea [Papelera](help:documents#trash).
+
+También puede añadir **+ URL web**, **+ Video de YouTube**, **+ Repositorio de GitHub** y **+ Nueva nota**. Los tres primeros necesitan internet, así que solo funcionan cuando el interruptor de privacidad está en **Conectado**.
+
+## Abrir con StarkLLM {#open-with}
+
+En la aplicación de escritorio para Windows puede abrir un archivo directamente desde su carpeta: haga clic en él con el botón derecho, elija **Abrir con** y luego **StarkLLM**. Funciona con PDF, Word (.docx), texto, Markdown e imágenes de hasta 100 MB. StarkLLM muestra el nombre del archivo y pregunta qué hacer; antes no se lee ni se añade nada.
+
+- **Añadir y preguntar**: una copia va al espacio de trabajo que usted elija. La encontrará allí y en respuestas posteriores.
+- **Solo preguntar**: pregunta sobre el archivo en esta ventana. No se guardan ni el archivo ni las respuestas, y se lee solo en este PC. De un archivo largo, StarkLLM usa el principio y las partes que encajan con su pregunta; para buscar en todo el archivo, añádalo.
+
+Copie primero a este PC un archivo que esté en otro ordenador o en la red.
+
+## Papelera {#trash}
+
+Las conversaciones y los documentos que elimina van primero a la papelera. Puede eliminar un documento en **Gestionar documentos**, en su fila de la bandeja de entrada o en su vista previa, y una conversación en la barra lateral. Si fue un error, pulse enseguida **Deshacer**.
+
+El botón **Papelera**, abajo en la barra lateral, muestra lo que hay y desde cuándo. Lo que está en la papelera sigue en este PC, pero StarkLLM no lo usa: ni en listas, búsquedas o respuestas, ni para los plazos, ni en su teléfono.
+
+- **Restaurar** devuelve una conversación o un documento con todo lo que usted decidió sobre él.
+- **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este PC. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
+- Nada se elimina de la papelera por sí solo: solo usted la vacía.
+
+Si guardó datos de una conversación en la memoria a largo plazo, StarkLLM pregunta antes de eliminarla para siempre: **Conservarlos en la memoria** u **Olvidarlos también**. Cada cuenta ve solo su propia papelera. Una conversación que elimina en el teléfono va a la papelera del PC.
+
+## Grabar una reunión {#meeting}
+
+1. En **Gestionar documentos**, pulse **Grabar una reunión**.
+2. Elija el **Espacio de trabajo para el documento**.
+3. En la aplicación de escritorio para Windows puede marcar **Grabar también el sonido de este PC (una llamada en línea en este PC)**.
+4. Avise a todos de que está grabando y marque **Confirmo que todos los participantes de esta reunión han aceptado ser grabados.**
+5. Pulse **Iniciar grabación**. Use **Pausar** y **Continuar** cuando lo necesite, y al final **Detener y transcribir**.
+
+La grabación se guarda cada 15 segundos. Si se interrumpió, la ventana le ofrece **Transcribir** la próxima vez. La reunión transcrita aparece entonces como documento en el espacio de trabajo.
+
+Seleccione la reunión en **Gestionar documentos** y pulse **Resumir la reunión** para obtener **Decisiones**, **Puntos abiertos** y **Tareas**. Revise cada tarea y pulse **Añadir a la lista** para incluirla en la lista de plazos de la bandeja de entrada, u **Omitir**. **Eliminar audio, conservar texto** borra la grabación pero conserva el texto.
+
+> **Nota:** Todo se queda en este PC: la grabación, el texto y el resumen.

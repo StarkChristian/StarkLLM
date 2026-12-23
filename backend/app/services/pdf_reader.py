@@ -25,6 +25,8 @@ from typing import Dict, Iterator, List, Optional, Tuple
 import pypdfium2 as pdfium
 import pypdfium2.raw as c
 
+from app.services.pdf_grids import around as _around, grids as _grids, tables as _tables
+
 # ---- limits for files that come from strangers (a page that is beyond one is left out, and the document says so)
 MAX_PAGES = 20_000
 MAX_SCANNED = 3_000            # pages of one file that are turned into pictures and read
@@ -33,7 +35,6 @@ MAX_CHARS = 400_000            # characters of a page
 MAX_SEGMENTS = 400_000         # parts of the paths of a page
 MAX_ACTUAL_TEXT = 2_000        # bytes of what an object says it stands for
 MAX_SPACES = 200               # spaces put into one gap
-MAX_CROSSINGS = 6_000          # of lines, when tables are looked for
 MAX_FILLS = 2_000              # filled areas looked at behind white text
 MAX_OUTLINE = 10_000
 MAX_PICTURE = 178_956_970      # pixels of one picture on a page (ocr_service.py has the same for picture files)
@@ -376,6 +377,10 @@ class Page:
                    if not ch["c"].isspace() for x0, y0, x1, y1 in [ch["bbox"]]]
         return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in tables for x, y in middles)
 
+    def table_grids(self) -> List[Dict]:
+        """The ruled tables of the page: bbox, column lines (x, left to right), row lines (y, top to bottom)."""
+        return _grids([e for s in self.shapes() for e in s["edges"]])
+
 
 # ----------------------------------------------------------------------------------------------------- text lines
 
@@ -700,10 +705,6 @@ def _line(chars: List[Dict]) -> Dict:
     return {"bbox": _around([s["bbox"] for s in spans]), "spans": spans}
 
 
-def _around(boxes):
-    return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
-
-
 # ----------------------------------------------------------------------------------------------------- drawings
 
 def _times(m, n):
@@ -762,73 +763,3 @@ def _shape(obj, m) -> Dict:
     box = (min(p[0] for p in points), min(p[1] for p in points), max(p[0] for p in points), max(p[1] for p in points))
     seen = (fill and fill[3] > 0) or stroke.value
     return {"bbox": box, "fill": fill, "edges": edges if seen else []}
-
-
-_SNAP = 3.0       # lines this close to each other are one line
-_MIN_EDGE = 3.0   # shorter strokes are no table lines
-
-
-def _merge(segments: List[Tuple[float, float, float]]) -> List[Tuple[float, float, float]]:
-    """Segments (place, from, to) on one axis: nearly the same place becomes one, touching ones are joined."""
-    groups: List[List[Tuple[float, float, float]]] = []
-    for s in sorted(segments):
-        if groups and s[0] - groups[-1][-1][0] <= _SNAP:
-            groups[-1].append(s)
-        else:
-            groups.append([s])
-    out = []
-    for group in groups:
-        place = sum(s[0] for s in group) / len(group)
-        joined: List[List[float]] = []
-        for _, a, b in sorted(group, key=lambda s: s[1]):
-            if joined and a <= joined[-1][1] + _SNAP:
-                joined[-1][1] = max(joined[-1][1], b)
-            else:
-                joined.append([a, b])
-        out += [(place, a, b) for a, b in joined if b - a >= _MIN_EDGE]
-    return out
-
-
-def _tables(edges) -> List[Tuple[float, float, float, float]]:
-    """The boxes of the grids that horizontal and vertical lines form: at least two cells in at least two columns."""
-    across, upright = [], []
-    for (x0, y0), (x1, y1) in edges:
-        if abs(y1 - y0) < 1 and abs(x1 - x0) >= 1:
-            across.append(((y0 + y1) / 2, min(x0, x1), max(x0, x1)))
-        elif abs(x1 - x0) < 1 and abs(y1 - y0) >= 1:
-            upright.append(((x0 + x1) / 2, min(y0, y1), max(y0, y1)))
-    across, upright = _merge(across), _merge(upright)
-    if len(across) < 2 or len(upright) < 3 or len(across) * len(upright) > 250_000:
-        return []
-    corners: Dict[Tuple[int, int], bool] = {}
-    for i, (y, x0, x1) in enumerate(across):
-        for j, (x, y0, y1) in enumerate(upright):
-            if x0 - _SNAP <= x <= x1 + _SNAP and y0 - _SNAP <= y <= y1 + _SNAP:
-                corners[(i, j)] = True
-    if len(corners) > MAX_CROSSINGS:
-        return []
-    cells = []
-    for i, j in corners:
-        # the smallest rectangle up and to the right whose four corners are crossings of the same lines
-        rights = [k for k in range(len(upright)) if upright[k][0] > upright[j][0] + _SNAP and (i, k) in corners]
-        ups = [k for k in range(len(across)) if across[k][0] > across[i][0] + _SNAP and (k, j) in corners]
-        rights.sort(key=lambda k: upright[k][0])
-        ups.sort(key=lambda k: across[k][0])
-        found = next(((u, r) for u in ups for r in rights if (u, r) in corners), None)
-        if found:
-            u, r = found
-            cells.append((upright[j][0], across[i][0], upright[r][0], across[u][0]))
-    tables = []
-    left = list(dict.fromkeys(cells))
-    while left:
-        group, todo = [], [left.pop()]
-        while todo:
-            cell = todo.pop()
-            group.append(cell)
-            mine = {(cell[a], cell[b]) for a in (0, 2) for b in (1, 3)}
-            near = [o for o in left if any((o[a], o[b]) in mine for a in (0, 2) for b in (1, 3))]
-            left = [o for o in left if o not in near]
-            todo += near
-        if len(group) > 1 and len({cell[0] for cell in group}) > 1:
-            tables.append(_around(group))
-    return tables

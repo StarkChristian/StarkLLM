@@ -57,8 +57,9 @@ test('the buttons of the start-problem page work on that page only', () => {
   assert.equal(nav('starkllm-retry:', problem), 'retry');
   assert.equal(nav('starkllm-continue:', problem), 'continue');
   assert.equal(nav('starkllm-install-ollama:', problem), 'install-ollama');
+  assert.equal(nav('starkllm-update:', problem), 'update');
   assert.equal(nav('starkllm-retry:', 'file:///C:/app/splash.html?x'), 'retry');
   for (const current of [`${APP}/`, 'https://example.com/', 'file:///C:/other/page.html', '', 'data:text/plain,x']) {
-    for (const u of ['starkllm-retry:', 'starkllm-continue:', 'starkllm-install-ollama:go']) assert.equal(nav(u, current), 'deny', `${u} from ${current}`);
+    for (const u of ['starkllm-retry:', 'starkllm-continue:', 'starkllm-install-ollama:go', 'starkllm-update:']) assert.equal(nav(u, current), 'deny', `${u} from ${current}`);
   }
 });

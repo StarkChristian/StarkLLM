@@ -11,6 +11,8 @@
 //  * it runs only while StarkLLM runs and is online, one task at a time, never while the user's own task runs;
 //  * a run that was missed (the PC was off) runs once at the next start, not once per missed day.
 
+const { valuesOf, differenceOf, numberOf, asciiDigits, changeText } = require('./schedule-values');
+
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_SCHEDULES = 20;
 
@@ -64,13 +66,24 @@ function dueSchedules(schedules, now) {
 }
 
 // Did the answer change since the last run? Numbers, words and order count; spaces, case and punctuation do not.
+// (The text is compared only when neither answer has a number: schedule-values.js.)
 function normalize(answer) {
   return String(answer || '').toLowerCase().replace(/[\s.,;:!?"'„“”«»()[\]{}*_`-]+/g, ' ').trim();
 }
 
+// What changed between two answers: { before: [...], after: [...] } with the values as written (both empty when only
+// the text changed), or null when nothing changed
+function changeOf(previous, current) {
+  if (previous == null || previous === '') return null; // the first run is not a change
+  const p = valuesOf(previous);
+  const c = valuesOf(current);
+  if (p.values.length || c.values.length) return differenceOf(p.values, c.values);
+  if (p.numbers.length || c.numbers.length) return differenceOf(p.numbers, c.numbers);
+  return normalize(previous) !== normalize(current) ? { before: [], after: [] } : null;
+}
+
 function changed(previous, current) {
-  if (previous == null || previous === '') return false; // the first run is not a change
-  return normalize(previous) !== normalize(current);
+  return changeOf(previous, current) !== null;
 }
 
 // Every question of a scheduled task: "no". The task goes on without it or ends and says what was missing.
@@ -104,7 +117,8 @@ function makeSchedule({ task, rule, model, language, workspaceId, signedIn }, no
 
 // The result of a run kept with the schedule: the last answer, whether it changed, and the last ten runs
 function recordRun(schedule, { status, answer, url }, now = Date.now()) {
-  const isChange = status === 'done' && changed(schedule.lastAnswer, answer);
+  const change = status === 'done' ? changeOf(schedule.lastAnswer, answer) : null;
+  const isChange = change !== null;
   const runs = [{ at: now, status, answer: String(answer || '').slice(0, 4000), url: String(url || ''), changed: isChange }, ...(schedule.runs || [])].slice(0, 10);
   return {
     ...schedule,
@@ -114,7 +128,8 @@ function recordRun(schedule, { status, answer, url }, now = Date.now()) {
     changedAt: isChange ? now : schedule.changedAt,
     runs,
     isChange,
+    change, // { before, after }: the values that changed, for the notification (not kept with the schedule)
   };
 }
 
-module.exports = { parseTime, cleanRule, nextRun, dueSchedules, changed, normalize, lookingOnlyAsk, makeSchedule, recordRun, MAX_SCHEDULES, DAY };
+module.exports = { parseTime, cleanRule, nextRun, dueSchedules, changed, changeOf, valuesOf, numberOf, asciiDigits, changeText, normalize, lookingOnlyAsk, makeSchedule, recordRun, MAX_SCHEDULES, DAY };

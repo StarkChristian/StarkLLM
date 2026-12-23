@@ -2,6 +2,8 @@ package com.starkllm.app.data
 
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
+import java.net.InetAddress
+import java.net.Socket
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.CertificateException
@@ -9,6 +11,7 @@ import java.security.cert.X509Certificate
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 
 /**
@@ -38,11 +41,17 @@ object Pinning {
         override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
     }
 
-    fun client(pin: String, base: OkHttpClient = OkHttpClient()): OkHttpClient {
+    /** [handshakeMs]: the longest silence of the PC during the TLS handshake (the read timeout below would be minutes) */
+    fun client(pin: String, base: OkHttpClient = OkHttpClient(), handshakeMs: Long = READ_SILENCE_MS): OkHttpClient {
         val trust = PinnedTrustManager(pin)
         val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), SecureRandom()) }
         return base.newBuilder()
-            .sslSocketFactory(tls.socketFactory, trust)
+            .sslSocketFactory(HandshakeLimit(tls.socketFactory, handshakeMs.toInt()), trust)
+            // runs once the connection stands and the pinned certificate was seen: the paired PC is at the other end
+            .addNetworkInterceptor { chain ->
+                chain.request().tag(Reached::class.java)?.pc = true
+                chain.proceed(chain.request())
+            }
             // the certificate names no address (the PC's address can change): the pin is the identity check
             .hostnameVerifier { _, session -> matches(session.peerCertificates.firstOrNull() as? X509Certificate, pin) }
             .connectTimeout(4, TimeUnit.SECONDS)
@@ -55,4 +64,26 @@ object Pinning {
             .connectionPool(ConnectionPool(4, 20, TimeUnit.SECONDS))
             .build()
     }
+}
+
+/** the longest silence of the PC between two pieces of the answer to a read, and during the TLS handshake */
+const val READ_SILENCE_MS = 30_000L
+
+/** Tag of a request: whether it got as far as the paired PC (its certificate was seen) */
+internal class Reached { @Volatile var pc = false }
+
+/** Limits the silence during the TLS handshake; OkHttp sets its own read timeout on the socket for each request after it */
+private class HandshakeLimit(private val to: SSLSocketFactory, private val ms: Int) : SSLSocketFactory() {
+    private fun limited(s: Socket) = s.also { it.soTimeout = ms }
+
+    override fun getDefaultCipherSuites(): Array<String> = to.defaultCipherSuites
+    override fun getSupportedCipherSuites(): Array<String> = to.supportedCipherSuites
+    override fun createSocket(): Socket = limited(to.createSocket())
+    override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket = limited(to.createSocket(s, host, port, autoClose))
+    override fun createSocket(host: String?, port: Int): Socket = limited(to.createSocket(host, port))
+    override fun createSocket(host: String?, port: Int, localHost: InetAddress?, localPort: Int): Socket =
+        limited(to.createSocket(host, port, localHost, localPort))
+    override fun createSocket(host: InetAddress?, port: Int): Socket = limited(to.createSocket(host, port))
+    override fun createSocket(address: InetAddress?, port: Int, localAddress: InetAddress?, localPort: Int): Socket =
+        limited(to.createSocket(address, port, localAddress, localPort))
 }

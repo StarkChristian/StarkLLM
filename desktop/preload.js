@@ -8,14 +8,25 @@ const localToken = () => ipcRenderer.sendSync('desktop:local-token') || null;
 try {
   const t = localToken();
   if (t && !window.localStorage.getItem('token')) window.localStorage.setItem('token', t);
-} catch (e) {
+} catch {
   // the web UI shows its login instead
 }
 
+// The language the user chose is kept by the page (local storage) and by the desktop app (userData/language.json).
+// When the page's copy is gone, the desktop's is put back before the page starts, so the page never falls back to the
+// language of Windows over a choice (frontend/src/i18n/index.js reads 'starkllm_language').
+try {
+  const saved = ipcRenderer.sendSync('desktop:saved-language');
+  if (saved && !window.localStorage.getItem('starkllm_language')) window.localStorage.setItem('starkllm_language', String(saved));
+} catch {
+  // the page picks its language itself
+}
+
 contextBridge.exposeInMainWorld('starkllmDesktop', {
+  onMac: process.platform === 'darwin',  // the texts say "Mac" instead of "PC" (frontend/src/i18n/thisComputer.js)
   // the interface language the user chose: dialogs and the tray menu of the desktop app follow it
   setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
-  setLanguage: (code) => ipcRenderer.send('desktop:set-language', String(code || '')),
+  setLanguage: (code, chosen) => ipcRenderer.send('desktop:set-language', String(code || ''), chosen === true),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   // a chat or an answer as PDF: printed by the desktop app, saved where the user chooses (docs/roadmap-2026-12.md, R1)
   exportPdf: (html, name) => ipcRenderer.invoke('export:pdf', String(html || ''), String(name || '')),
@@ -33,10 +44,12 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     start: (id) => ipcRenderer.invoke('mcp:start', String(id || '')),
     stop: (id) => ipcRenderer.invoke('mcp:stop', String(id || '')),
     setTool: (id, tool, on) => ipcRenderer.invoke('mcp:set-tool', String(id || ''), String(tool || ''), Boolean(on)),
-    enabledTools: () => ipcRenderer.invoke('mcp:enabled-tools'),
-    // approval: { confirmed, checked, chatId } from the tool card (tool-policy.js decides what is enough)
+    enabledTools: (opts) => ipcRenderer.invoke('mcp:enabled-tools', opts && typeof opts === 'object' ? { model: String(opts.model || '') } : {}),
+    // approval: { confirmed, checked, chatId, content, asked } from the tool card (tool-policy.js decides what is enough)
     call: (name, args, approval) => ipcRenderer.invoke('mcp:call', String(name || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, {
       confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''), content: Boolean(approval && approval.content),
+      // the user's latest message: an n8n create fills what the call left out from it (desktop/n8n-fill.js)
+      asked: String((approval && approval.asked) || '').slice(0, 2000),
     }),
     check: (name, chatId, args, content) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : null, content === true),
     allowSession: (name, chatId) => ipcRenderer.invoke('mcp:allow-session', String(name || ''), String(chatId || '')),
@@ -44,12 +57,39 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     stopAll: () => ipcRenderer.invoke('mcp:stop-all'),
     audit: (limit) => ipcRenderer.invoke('mcp:audit', Number(limit) || 200),
   },
+  // the user's own n8n through its MCP server (Settings › Local Tools; docs/connections.md, "n8n")
+  n8n: {
+    get: () => ipcRenderer.invoke('n8n:get'),
+    save: (c) => ipcRenderer.invoke('n8n:save', {
+      url: String((c && c.url) || ''), token: String((c && c.token) || ''), auth: c && c.auth === 'token' ? 'token' : '',
+      hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    // sign in with OAuth: n8n's own page opens in the browser (desktop/n8n-oauth.js)
+    discover: (c) => ipcRenderer.invoke('n8n:discover', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    signIn: (c) => ipcRenderer.invoke('n8n:signin', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    cancelSignIn: () => ipcRenderer.invoke('n8n:signin-cancel'),
+    connect: () => ipcRenderer.invoke('n8n:connect'),
+    disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
+    openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
+    // is n8n there? ("Reconnect" and the panel's opening; desktop/n8n.js health)
+    health: () => ipcRenderer.invoke('n8n:health'),
+    // a step in the chat could not reach n8n: open the page of n8n the user needs (n8n, its MCP settings, the sign-in)
+    openPage: (code) => ipcRenderer.invoke('n8n:open-page', String(code || '')),
+    // the backups per workflow, and restoring one after the yes in the panel's dialog
+    backups: () => ipcRenderer.invoke('n8n:backups'),
+    restore: (backupId) => ipcRenderer.invoke('n8n:restore', String(backupId || '')),
+  },
   // Settings › Connections (docs/connections.md): the catalog, installation, .mcpb bundles
   connections: {
     catalog: (lang) => ipcRenderer.invoke('connections:catalog', String(lang || 'en')),
     pickFolder: () => ipcRenderer.invoke('connections:pick-folder'),
     install: (id, values, opts) => ipcRenderer.invoke('connections:install', String(id || ''), JSON.parse(JSON.stringify(values || {})), { acknowledged: Boolean(opts && opts.acknowledged), lang: String((opts && opts.lang) || 'en') }),
     uninstall: (serverId) => ipcRenderer.invoke('connections:uninstall', String(serverId || '')),
+    giveFolder: (serverId) => ipcRenderer.invoke('connections:give-folder', String(serverId || '')),
     chooseBundle: () => ipcRenderer.invoke('connections:choose-bundle'),
     // a dropped file: its path comes from Electron (webUtils), never from the page
     previewDroppedBundle: (file) => ipcRenderer.invoke('connections:preview-bundle', webUtils.getPathForFile(file)),
@@ -65,6 +105,18 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       const handler = () => cb();
       ipcRenderer.on('connections:open-mcpb', handler);
       return () => ipcRenderer.removeListener('connections:open-mcpb', handler);
+    },
+  },
+  // files opened with StarkLLM in Explorer (open-with.js): the page sees a name and a token, never a path; the content
+  // only after the user chose what to do with the file
+  openWith: {
+    files: () => ipcRenderer.invoke('open-with:files'),
+    read: (token) => ipcRenderer.invoke('open-with:read', String(token || '')),
+    dismiss: (token) => ipcRenderer.invoke('open-with:dismiss', String(token || '')),
+    onFile: (cb) => {
+      const handler = () => cb();
+      ipcRenderer.on('open-with:file', handler);
+      return () => ipcRenderer.removeListener('open-with:file', handler);
     },
   },
   openKnowledgeFolder: () => ipcRenderer.invoke('kb:open-folder'),
@@ -99,6 +151,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,
+  // after a restored backup: a new session of the account "local" for the one the engine refused ({ token } or { error })
+  renewSession: (refused) => ipcRenderer.invoke('desktop:renew-session', String(refused || '')),
   // Settings > Protection: the key is created, wrapped and handed to the engine by the desktop app; the page only
   // gets the recovery key (once, to show it) and answers.
   // Settings > Letters from e-mail: the password goes to the Windows key store of the desktop app (mail-secrets.js) and
@@ -109,12 +163,31 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     forgetPassword: (id) => ipcRenderer.invoke('mail:forget-password', Number(id) || 0),
     deliver: () => ipcRenderer.invoke('mail:deliver'),
   },
+  // Settings > Model, an online AI service: its key goes to the key store of the computer (cloud-key.js) and from there to
+  // the engine's memory; the page learns that one is saved and for which address, never the key
+  cloudKey: {
+    status: (session) => ipcRenderer.invoke('cloud-key:status', String(session || '')),
+    save: (session, key, address) => ipcRenderer.invoke('cloud-key:save', String(session || ''), String(key || ''), String(address || '')),
+    remove: (session) => ipcRenderer.invoke('cloud-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('cloud-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('cloud-key:signed-out', String(session || '')),
+  },
+  // the user's own key of a search service (docs/search-key.md): the same, with the name of the service as its address
+  searchKey: {
+    status: (session) => ipcRenderer.invoke('search-key:status', String(session || '')),
+    save: (session, key, service) => ipcRenderer.invoke('search-key:save', String(session || ''), String(key || ''), String(service || '')),
+    remove: (session) => ipcRenderer.invoke('search-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('search-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('search-key:signed-out', String(session || '')),
+  },
   // Settings > Backup: automatic weekly backup into a folder the user chooses (backup-schedule.js)
   backup: {
     status: () => ipcRenderer.invoke('backup:status'),
     chooseFolder: () => ipcRenderer.invoke('backup:choose-folder'),
     configure: (settings) => ipcRenderer.invoke('backup:configure', settings),
     runNow: () => ipcRenderer.invoke('backup:run-now'),
+    // a backup made by hand: the app asks where and writes it ({ ok, name } or { canceled } or { error, message })
+    save: ({ id, filename, token } = {}) => ipcRenderer.invoke('backup:save', { id: String(id || ''), filename: String(filename || ''), token: String(token || '') }),
     disable: () => ipcRenderer.invoke('backup:disable'),
   },
   // Settings > Phone: the phone link (phonelink.js). The page gets the QR code as squares to draw; the device tokens
@@ -138,6 +211,24 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       const handler = () => cb();
       ipcRenderer.on('phone:changed', handler);
       return () => ipcRenderer.removeListener('phone:changed', handler);
+    },
+  },
+  // Ctrl/Cmd + Plus, Minus, 0 (text-size.js): one step of the text size of Settings > Look (1, -1, 0 = normal)
+  textSize: {
+    onStep: (cb) => {
+      const handler = (_event, dir) => cb(dir);
+      ipcRenderer.on('text-size:step', handler);
+      return () => ipcRenderer.removeListener('text-size:step', handler);
+    },
+  },
+  // "Your answer is ready" (answer-notice.js): the page names the chat, a click on the notice opens it
+  answers: {
+    allow: () => ipcRenderer.send('answer:allow'), // the user wants notices: macOS asks for its permission now
+    ready: (place) => ipcRenderer.send('answer:ready', { workspaceId: Number(place && place.workspaceId) || 0, chatId: Number(place && place.chatId) || 0 }),
+    onOpen: (cb) => {
+      const handler = (_event, place) => cb(place);
+      ipcRenderer.on('answer:open', handler);
+      return () => ipcRenderer.removeListener('answer:open', handler);
     },
   },
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
@@ -183,7 +274,10 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     // the text of the page the window shows, to save it to the workspace
     pageText: () => ipcRenderer.invoke('webtask:page'),
     showWindow: () => ipcRenderer.invoke('webtask:show'),
-    openBrowser: () => ipcRenderer.invoke('webtask:open-browser'),
+    // the user's own browser window; url: the page whose button the user clicked in the chat
+    openBrowser: (url) => ipcRenderer.invoke('webtask:open-browser', typeof url === 'string' ? url.slice(0, 2000) : ''),
+    // the colours of the chosen theme for the browser window (checked in webtask-titlebar.js)
+    theme: (colours) => ipcRenderer.invoke('webtask:theme', colours && typeof colours === 'object' ? { ...colours } : null),
     // scheduled web tasks (docs/roadmap-2026-12.md, R5): looking only, run by the desktop app
     schedules: {
       list: () => ipcRenderer.invoke('webtask:schedules'),
@@ -211,7 +305,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   },
   protection: {
     status: () => ipcRenderer.invoke('protection:status'),
-    createKey: () => ipcRenderer.invoke('protection:create-key'),
+    createKey: (opts) => ipcRenderer.invoke('protection:create-key', { keepOld: Boolean(opts && opts.keepOld === true) }),
     unlock: (passphrase) => ipcRenderer.invoke('protection:unlock', passphrase),
     recover: (recoveryKey) => ipcRenderer.invoke('protection:recover', recoveryKey),
     storeKey: (keyBase64) => ipcRenderer.invoke('protection:store-key', keyBase64),
@@ -222,7 +316,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
 });
 
 // The start-up passphrase page (unlock.html) is a local file, not the app: it gets its own two calls and nothing else.
-if (window.location.protocol === 'file:' && /unlock\.html$/.test(window.location.pathname)) {
+if (window.location.protocol === 'file:' && window.location.pathname.endsWith('unlock.html')) {
   contextBridge.exposeInMainWorld('starkllmUnlock', {
     submit: (passphrase) => ipcRenderer.invoke('unlock:submit', passphrase),
     recover: (recoveryKey) => ipcRenderer.invoke('unlock:recover', recoveryKey),

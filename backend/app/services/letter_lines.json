@@ -1,0 +1,297 @@
+{
+ "about": "Four lines for the model when the user asks for a letter or a mail (letter_lines.py): who writes to whom, how it opens and ends, nothing invented. \"asks\" finds the request, \"friends\" one to friends or family, which gets no lines; \"open\" finds the recipient's title and name (<N>: one to three words with a capital, <1>: one), \"name\" the user's own name, \"named\" a hint that it is given; \"facts_documents\" stands instead of \"facts\" when passages of documents are in the prompt; \"landlord\": the words for them in a request, and the line of a lease that names them, for the opening; \"self\": words that make the user the other side, and the line of a document that names the user, for the end; \"moving\": a day of moving out, and the sentence that asks for it. The lines in fr, es, it, tr, ar, fa, zh and ja are drafts.",
+ "English": {
+  "asks": [
+   "\\b(?:write|draft|compose)\\s+(?:me\\s+|us\\s+)?(?:an?|my)\\s+(?:(?!of\\b|about\\b)[\\w-]+\\s+){0,3}(?:letter|e-?mail|mail)\\b"
+  ],
+  "friends": "\\b(?:to|for)\\s+(?:my|our|an?)\\s+(?:(?!of\\b)\\w+\\s+){0,2}(?:friends?|mother|mom|mum|father|dad|parents|sister|brother|son|daughter|wife|husband|partner|girlfriend|boyfriend|grand\\w+|aunt|uncle|cousin|family)\\b(?!['’]s?\\b)",
+  "who": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.",
+  "facts": "Write no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.",
+  "open": [
+   [
+    "\\b(?:to|write|email|e-mail)\\s+(?:(?!(?:about|that|regarding|because|from|saying|concerning)\\b)[\\w'’-]+,?\\s+){0,6}?(Mr|Mrs|Ms|Miss|Mx|Dr)\\b\\.?\\s+<N>",
+    "Dear \\1 \\2"
+   ]
+  ],
+  "greet": "Begin with \"{greeting}\".",
+  "polite": "Begin with a polite salutation to the recipient, such as \"Dear Sir or Madam\".",
+  "end": "End with \"Kind regards\" and {name}.",
+  "own": "the user's name",
+  "blank": "[your name]",
+  "name": "\\bmy name(?:['’]s| is)\\s+<N>",
+  "named": "\\b(?:names?|sign(?:ed)?|signature)\\b"
+ },
+ "German": {
+  "asks": [
+   "\\b(?:schreib\\w*|verfass\\w*|formulier\\w*|entwirf|entwerf\\w*|erstell\\w*)\\s+(?:(?:mir|uns|bitte|sie)\\s+){0,3}(?:einen?|eine|ein)\\s+(?:(?!von\\b|zu\\b|aus\\b|über\\b)[\\w-]+\\s+){0,3}(?:\\w*brief|e-?mail|mail|\\w*schreiben)\\b",
+   "\\b(?:einen?|eine|ein)\\s+(?:(?!von\\b|zu\\b|aus\\b|über\\b)[\\w-]+\\s+){0,3}(?:\\w*brief|e-?mail|mail|\\w*schreiben)\\b[^.?!]{0,80}\\b(?:schreiben|verfassen|formulieren|entwerfen)\\b"
+  ],
+  "friends": "\\b(?:an|für)\\s+(?:mein|unser|ein)\\w*\\s+(?:(?!von\\b)\\w+\\s+){0,2}(?:freund(?:in|e|innen|es)?|mutter|mama|vater|papa|eltern|schwester|bruder|sohn|tochter|frau|mann|partner(?:in)?|oma|opa|groß\\w+|tante|onkel|cousine?|familie)\\b|\\b(?:meine[mr]|unsere[mr]|einer|einem)\\s+(?:\\w+\\s+){0,1}(?:freund(?:in)?|mutter|vater|schwester|bruder|sohn|tochter|frau|mann|oma|opa|tante|onkel)\\s+(?:\\w+\\s+){0,1}(?:einen?|eine)\\b",
+  "who": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.",
+  "facts": "Schreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.",
+  "open": [
+   [
+    "\\b(?:an|für|schreib\\w*)\\s+(?:(?!(?:dass|über|wegen|weil|von|zu)\\b)[\\w'’-]+,?\\s+){0,6}?Herrn?\\s+((?:(?:Dr|Prof)\\.\\s+)*)<N>",
+    "Sehr geehrter Herr \\1\\2"
+   ],
+   [
+    "\\b(?:an|für|schreib\\w*)\\s+(?:(?!(?:dass|über|wegen|weil|von|zu)\\b)[\\w'’-]+,?\\s+){0,6}?Frau\\s+((?:(?:Dr|Prof)\\.\\s+)*)<N>",
+    "Sehr geehrte Frau \\1\\2"
+   ]
+  ],
+  "greet": "Beginne mit „{greeting}“.",
+  "polite": "Beginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.",
+  "end": "Schließe mit „Mit freundlichen Grüßen“ und {name}.",
+  "own": "dem Namen des Nutzers",
+  "blank": "[Ihr Name]",
+  "name": "\\b(?:ich heiße|mein name ist)\\s+<N>",
+  "named": "\\b(?:namens?|heiße|unterschr\\w*|unterzeichn\\w*)\\b"
+ },
+ "Spanish": {
+  "asks": [
+   "\\b(?:escr[ií]b\\w*|redact\\w*)\\s+(?:por\\s+favor,?\\s+)?(?:una?|mi)\\s+(?:(?!de\\b|sobre\\b)\\w+\\s+){0,3}(?:carta|correo|e-?mail)\\b"
+  ],
+  "friends": "\\b(?:a|para)\\s+(?:mis?|nuestr\\w+|una?)\\s+(?:(?!de\\b)\\w+\\s+){0,2}(?:amig[oa]s?|madre|mamá|padre|papá|padres|hermano|hermana|hij[oa]s?|esposa|marido|mujer|pareja|novi[oa]|abuel[oa]s?|tí[oa]|prim[oa]|familia)\\b",
+  "who": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.",
+  "facts": "No escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.",
+  "open": [
+   [
+    "\\b(?:al?|para)\\s+(?:(?!(?:que|sobre|porque|de parte)\\b)[\\w'’-]+,?\\s+){0,6}?(?:señor|sr\\.?)\\s+<N>",
+    "Estimado señor \\1"
+   ],
+   [
+    "\\b(?:al?|para)\\s+(?:(?!(?:que|sobre|porque|de parte)\\b)[\\w'’-]+,?\\s+){0,6}?(?:señora|sra\\.?)\\s+<N>",
+    "Estimada señora \\1"
+   ]
+  ],
+  "greet": "Empieza con «{greeting}».",
+  "polite": "Empieza con un saludo cortés al destinatario, por ejemplo «Estimados señores».",
+  "end": "Termina con «Atentamente» y {name}.",
+  "own": "el nombre del usuario",
+  "blank": "[su nombre]",
+  "name": "\\b(?:me llamo|mi nombre es)\\s+<N>",
+  "named": "\\b(?:nombre|llamo|firm\\w*)\\b"
+ },
+ "French": {
+  "asks": [
+   "\\b(?:[ée]cri\\w*|r[ée]dig\\w*)(?:-moi)?\\s+(?:une?|ma)\\s+(?:(?!de\\b|sur\\b)\\w+\\s+){0,3}(?:lettre|courrier|courriel|e-?mail|mail)\\b"
+  ],
+  "friends": "(?:^|\\s)(?:à|pour)\\s+(?:mon|ma|mes|notre|nos|une?)\\s+(?:\\w+\\s+){0,2}(?:amie?s?|copains?|copines?|mère|maman|père|papa|parents|sœur|soeur|frère|fils|fille|femme|mari|compagne|compagnon|grand\\S+|tante|oncle|cousine?|famille)\\b",
+  "who": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.",
+  "facts": "N’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.",
+  "open": [
+   [
+    "(?:\\b(?:à|aux?|pour)|\\bécri\\w*)\\s+(?:(?!(?:que|sur|parce|concernant|propos)\\b)[\\w'’-]+,?\\s+){0,6}?(?:monsieur|m\\.)\\s+<N>",
+    "Monsieur \\1"
+   ],
+   [
+    "(?:\\b(?:à|aux?|pour)|\\bécri\\w*)\\s+(?:(?!(?:que|sur|parce|concernant|propos)\\b)[\\w'’-]+,?\\s+){0,6}?(?:madame|mme\\.?)\\s+<N>",
+    "Madame \\1"
+   ]
+  ],
+  "greet": "Commence par « {greeting} ».",
+  "polite": "Commence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».",
+  "end": "Termine par « Cordialement » et {name}.",
+  "own": "le nom de l’utilisateur",
+  "blank": "[votre nom]",
+  "name": "\\b(?:je m['’]appelle|mon nom est)\\s+<N>",
+  "named": "\\b(?:noms?|appelle|sign\\w*)\\b"
+ },
+ "Italian": {
+  "asks": [
+   "\\b(?:scriv\\w*|redig\\w*)\\s+(?:una?\\s+|un['’]\\s?|la\\s+mia\\s+)(?:(?!di\\b|su\\b)\\w+\\s+){0,3}(?:lettera|e-?mail|mail)\\b"
+  ],
+  "friends": "\\b(?:a|al|alla|ai|alle|per)\\s+(?:(?:il|la|i|le)\\s+)?(?:mi[oae]i?|miei|nostr\\w+|un['’]?|una)\\s*(?:(?!di\\b)\\w+\\s+){0,2}(?:amic\\w+|madre|mamma|padre|papà|genitori|sorella|fratello|figli[oa]|moglie|marito|compagn[oa]|fidanzat[oa]|nonn[oa]|zi[oa]|cugin[oa]|famiglia)\\b",
+  "who": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.",
+  "facts": "Non scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.",
+  "open": [
+   [
+    "\\b(?:a(?:l|llo|lla|i|gli|lle|ll['’]\\w+)?|per)\\s+(?:(?!(?:che|su|sul|perché|riguardo)\\b)[\\w'’-]+,?\\s+){0,6}?(?:signor|sig\\.)\\s+<N>",
+    "Gentile signor \\1"
+   ],
+   [
+    "\\b(?:a(?:l|llo|lla|i|gli|lle|ll['’]\\w+)?|per)\\s+(?:(?!(?:che|su|sul|perché|riguardo)\\b)[\\w'’-]+,?\\s+){0,6}?(?:signora|sig\\.ra)\\s+<N>",
+    "Gentile signora \\1"
+   ]
+  ],
+  "greet": "Comincia con «{greeting}».",
+  "polite": "Comincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».",
+  "end": "Chiudi con «Cordiali saluti» e {name}.",
+  "own": "il nome dell’utente",
+  "blank": "[il suo nome]",
+  "name": "\\b(?:mi chiamo|il mio nome è)\\s+<N>",
+  "named": "\\b(?:nome|chiamo|firm\\w*)\\b"
+ },
+ "Turkish": {
+  "asks": [
+   "(?<!\\bbu )\\b(?:mektup|e-?posta|mail|dilekçe)\\w*\\s+(?:\\w+\\s+){0,3}(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b",
+   "(?<!hakkında )(?<!üzerine )(?<!dair )\\b(?:resm[iî]|kibar|nazik)(?:\\s+(?:ve|bir|kısa|resm[iî]|kibar|nazik)){0,4}\\s+yazı\\s+(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b"
+  ],
+  "friends": "\\b(?:arkadaşım(?:a|lara)?|arkadaşlarıma|dostuma?|anneme|babama|aileme|ablama|abime|ağabeyime|kardeşime|oğluma|kızıma|eşime|karıma|kocama|sevgilime|nişanlıma|büyükanneme|anneanneme|babaanneme|dedeme|teyzeme|halama|amcama|dayıma|kuzenime)\\b",
+  "who": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.",
+  "facts": "Kullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
+  "facts_documents": "Kullanıcının mesajında veya yukarıdaki belgelerde yazmayan hiçbir tarih, sayı veya isim yazma. Bu mektubun konusu olan belgeden alıcının adını, sözleşme, üye veya abone numarasını, tutarı ve tarihi mektuba yaz; öbür belgelerden hiçbir şey alma. “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
+  "open": [
+   [
+    "<1>\\s+(Bey|Hanım)['’]?(?:[ea]|y[ea])\\b",
+    "Sayın \\1 \\2"
+   ]
+  ],
+  "landlord": [
+   "\\bev\\s*sahi[bp]\\w*|\\bkiraya\\s+veren\\w*",
+   [
+    [
+     "^\\s*kiraya\\s+veren\\s*:\\s*(\\w+(?:\\s+\\w+){1,2})(?=[ \\t]*(?:[,.;(]|$))",
+     "Sayın \\1"
+    ]
+   ]
+  ],
+  "self": ["\\bkiracı(?:m|ya|lar)\\w*|\\bmüşteri\\w*|\\bçalışan\\w*|\\büyeler\\w*|\\babonele\\w*", "(?:^|[.;]\\s+)\\s*(?:kiracı|üye|abone|müşteri|çalışan|sigortalı)\\s*:\\s*(\\w+(?:\\s+\\w+){1,2})(?=[ \\t]*(?:[,.;(]|$))"], "moving": ["\\b(?:taşın|tahliye|boşalt)\\w*[^.\\n]{0,50}\\d|\\d[^.\\n]{0,50}\\b(?:taşın|tahliye|boşalt)\\w*", " Evden çıkış gününü de mektuba yaz."],
+  "greet": "“{greeting}” ile başla.",
+  "polite": "Alıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.",
+  "end": "“Saygılarımla” ve {name} ile bitir.",
+  "own": "kullanıcının adı",
+  "blank": "[Adınız]",
+  "name": "\\b(?:adım|ismim|benim adım)\\s+<N>",
+  "named": "\\b(?:adım\\w*|ismim\\w*|imza\\w*)\\b"
+ },
+ "Arabic": {
+  "asks": [
+   "(?:اكتب|أكتب|صغ|حرر)\\w*\\s+(?:لي\\s+)?(?:رسالة|خطابًا|خطابا|إيميل\\w*|بريد\\w*)"
+  ],
+  "friends": "(?:(?:إلى|الى)\\s+|\\bل)(?:صديق(?:ي|تي|اتي)|أصدقائي|أمي|امي|والدتي|أبي|ابي|والدي|أختي|اختي|أخي|اخي|ابني|ابنتي|زوجي|زوجتي|خطيبي|خطيبتي|جدي|جدتي|عمي|عمتي|خالي|خالتي|عائلتي|أهلي)\\b",
+  "who": "هذه الرسالة يكتبها المستخدم نفسه: بصيغة المتكلم، إلى المرسَل إليه الذي ذكره، وليس إلى المستخدم.",
+  "facts": "لا تكتب أي تاريخ أو رقم أو اسم لم يذكره المستخدم؛ واترك «غدًا» و«الاثنين» كما هما. اطلب ما يريده المستخدم بالضبط.",
+  "open": [
+   [
+    "(?:(?:إلى|الى)\\s+(?:(?!(?:أن|بأن|عن|حول)\\b)\\w+\\s+){0,5}?ال|\\bلل)سيد\\s+(\\w+(?:\\s+\\w+)?)(?=\\s*[:،,.])",
+    "السيد \\1 المحترم"
+   ],
+   [
+    "(?:(?:إلى|الى)\\s+(?:(?!(?:أن|بأن|عن|حول)\\b)\\w+\\s+){0,5}?ال|\\bلل)سيدة\\s+(\\w+(?:\\s+\\w+)?)(?=\\s*[:،,.])",
+    "السيدة \\1 المحترمة"
+   ]
+  ],
+  "greet": "ابدأ بـ«{greeting}». لا تكتب عبارات دينية.",
+  "polite": "ابدأ بتحية مهذبة للمرسَل إليه، مثل «السادة المحترمون». لا تكتب عبارات دينية.",
+  "end": "اختم بـ«مع خالص التحية» و{name}.",
+  "own": "اسم المستخدم",
+  "blank": "[اسمك]",
+  "name": "\\b(?:اسمي|أنا اسمي)\\s+(\\w+(?:\\s+\\w+)?)(?=\\s*(?:[.،,]|$))",
+  "named": "\\b(?:اسمي|باسمي|توقيع\\w*)\\b"
+ },
+ "Persian": {
+  "asks": [
+   "(?:یک|یه)\\s+(?:نامه|ایمیل)\\S*(?:\\s+\\S+){0,16}?\\s+(?:بنویس|تنظیم)",
+   "(?<!این )(?:نامه|ایمیل)[\\u200c ]?(?:ا)?ی(?:\\s+\\S+){0,16}?\\s+(?:بنویس|تنظیم)"
+  ],
+  "friends": "(?:به|برای)\\s+(?:(?:یک|یکی از)\\s+)?(?:دوست(?:م|ان[‌ ]?م|انم| من| صمیمی\\S*| قدیمی\\S*)|رفیق\\S*|مادرم|مامانم|پدرم|بابام|خواهرم|برادرم|همسرم|شوهرم|زنم|نامزدم|مادربزرگم|پدربزرگم|خاله\\S*|عمه\\S*|عمویم|عموم|دایی\\S*|خانواده[‌ ]?ام)|به\\s+(?:پسرم|دخترم)(?=\\s)",
+  "who": "این نامه را خود کاربر می‌نویسد، به زبان اول شخص، خطاب به گیرنده‌ای که کاربر گفته است، نه خطاب به خود کاربر.",
+  "facts": "هیچ تاریخ، عدد یا نامی ننویس که کاربر نگفته است؛ «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
+  "facts_documents": "هیچ تاریخ، عدد یا نامی ننویس که نه در پیام کاربر آمده است و نه در متن اسناد بالا. از سندی که این نامه دربارهٔ آن است، نام گیرنده، شمارهٔ قرارداد یا عضویت یا اشتراک، مبلغ و تاریخ را در نامه بنویس؛ از اسناد دیگر چیزی نیاور. هر عدد و هر تاریخ را یک بار بنویس: با رقم فارسی، و تاریخ را همان‌طور که در سند آمده است، بدون پرانتز. «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
+  "open": [
+   [
+    "\\b(?:به|برای)\\s+(?:(?!(?:که|درباره|از)\\b)[\\w‌]+\\s+){0,6}?آقای\\s+((?:دکتر\\s+|مهندس\\s+)?[\\w‌]+(?:\\s+[\\w‌]+)??)(?=\\s*[:،,]|\\s+(?:بنویس|تنظیم|یک|یه|نامه|ایمیل|پیام))",
+    "جناب آقای \\1"
+   ],
+   [
+    "\\b(?:به|برای)\\s+(?:(?!(?:که|درباره|از)\\b)[\\w‌]+\\s+){0,6}?خانم\\s+((?:دکتر\\s+|مهندس\\s+)?[\\w‌]+(?:\\s+[\\w‌]+)??)(?=\\s*[:،,]|\\s+(?:بنویس|تنظیم|یک|یه|نامه|ایمیل|پیام))",
+    "سرکار خانم \\1"
+   ]
+  ],
+  "landlord": [
+   "موجر|صاحب[‌ ]?خانه",
+   [
+    [
+     "^\\s*موجر\\s*:\\s*آقای\\s+([\\w‌]+(?:\\s+[\\w‌]+){0,2})(?=[ \\t]*(?:[،,.؛(]|$))",
+     "جناب آقای \\1"
+    ],
+    [
+     "^\\s*موجر\\s*:\\s*خانم\\s+([\\w‌]+(?:\\s+[\\w‌]+){0,2})(?=[ \\t]*(?:[،,.؛(]|$))",
+     "سرکار خانم \\1"
+    ]
+   ]
+  ],
+  "self": ["مستأجر|مشتری|کارمند|کارکنان|اعضا", "(?:^|[.؛]\\s+)\\s*(?:مستأجر|عضو|مشترک|مشتری|کارمند|بیمه‌شده)\\s*:\\s*(?:آقای\\s+|خانم\\s+)?([\\w‌]+(?:\\s+[\\w‌]+){1,2})(?=[ \\t]*(?:[،,.؛(]|$))"], "moving": ["(?:تخلیه|اسباب[‌ ]?کشی|تحویل خانه)[^.\\n]{0,50}\\d|\\d[^.\\n]{0,50}(?:تخلیه|اسباب[‌ ]?کشی|تحویل خانه)", " روز تخلیهٔ خانه را هم در نامه بنویس."],
+  "greet": "با «{greeting}» آغاز کن. عبارت مذهبی ننویس.",
+  "polite": "با سلامی کوتاه و مؤدبانه به گیرنده آغاز کن، مانند «با سلام». عبارت مذهبی ننویس.",
+  "end": "با «با احترام» و {name} تمام کن.",
+  "own": "نام کاربر",
+  "blank": "[نام شما]",
+  "name": "\\b(?:نام من|اسم من|نامم|اسمم)\\s+([\\w‌]+(?:\\s+[\\w‌]+){0,2}?)\\s+(?:است|هست|می[‌ ]?باشد)\\b",
+  "named": "\\b(?:نام من|اسم من|نامم|اسمم|امضا\\w*)\\b",
+  "months": [
+   "فروردین",
+   "اردیبهشت",
+   "خرداد",
+   "تیر",
+   "مرداد",
+   "شهریور",
+   "مهر",
+   "آبان",
+   "آذر",
+   "دی",
+   "بهمن",
+   "اسفند"
+  ],
+  "weekdays": [
+   "دوشنبه",
+   "سه‌شنبه",
+   "چهارشنبه",
+   "پنجشنبه",
+   "جمعه",
+   "شنبه",
+   "یکشنبه"
+  ]
+ },
+ "Chinese": {
+  "asks": [
+   "(?:写|起草)[^。？！这那]{0,25}封[^，。：:]{0,8}(?:信|邮件)"
+  ],
+  "friends": "(?:给|写给|向)(?:我|我们)?(?:的)?(?:一[个位])?(?:好|老)?(?:朋友|闺蜜|妈妈|母亲|爸爸|父亲|父母|姐姐|妹妹|哥哥|弟弟|儿子|女儿|妻子|老婆|丈夫|老公|女朋友|男朋友|奶奶|爷爷|外婆|外公|阿姨|叔叔|家人)(?!的)",
+  "who": "这封信由用户本人来写：用第一人称，写给用户所说的收信人，而不是写给用户。",
+  "facts": "不要写用户没有提到的日期、数字或姓名；“明天”“星期一”照原样写。用户想要什么，就请求什么。",
+  "open": [
+   [
+    "(?:给|向|致)[^，。：:,.]{0,14}?((?:欧阳|司马|上官|诸葛|[王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈姚卢姜崔钟谭陆汪范石廖贾夏韦付方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严武戴莫孔向汤])(?:(?!的|老师)[\\u4e00-\\u9fff]){0,2}?(?:先生|女士|小姐|老师|经理|医生|教授))",
+    "尊敬的\\1"
+   ]
+  ],
+  "greet": "用“{greeting}”开头。",
+  "polite": "开头先礼貌地称呼收信人，例如“您好”。",
+  "end": "最后写“此致敬礼”和{name}。",
+  "own": "用户的姓名",
+  "blank": "[您的姓名]",
+  "name": "(?:我叫|我的名字是|我的姓名是)([\\u4e00-\\u9fff·]{2,4})(?=\\s*(?:[，。,.；;]|$))",
+  "named": "名字|姓名|我叫|署名|落款",
+  "child": [
+   "我(?:的|家)?(儿子|女儿|孩子)",
+   "信里写“我\\1”，不写“您的\\1”。"
+  ]
+ },
+ "Japanese": {
+  "asks": [
+   "(?<!この)(?<!その)(?:手紙|メール)(?:を|の文面を|の下書きを)[^。]{0,10}(?:書い|書き|作成し|作って)"
+  ],
+  "friends": "(?:友人|友達|友だち|親友|母|お母さん|父|お父さん|両親|祖母|祖父|おばあちゃん|おじいちゃん|兄|弟|姉|妹|娘|息子|妻|夫|彼女|彼氏|家族)(?:の[^\\s。、]{1,8}(?:さん|ちゃん|くん|君))?(?:に|へ|宛)",
+  "who": "この手紙は利用者本人が書くものです。利用者に宛ててではなく、利用者が挙げた相手に宛てて、書き手の立場で書いてください。",
+  "facts": "利用者が挙げていない日付、数字、名前は書かないでください。「明日」「月曜日」はそのまま書いてください。利用者が望むことだけを、そのとおりにお願いしてください。",
+  "open": [
+   [
+    "(?:^|[の、。])(?!大家|医者|課長|部長|社長|店長|校長|担任|管理人|業者|皆|先生|隣)([\\u4e00-\\u9fff々ァ-ヶー]{1,6}?)(?:さん|様|さま)(?=に|へ|宛|あて)",
+    "\\1様"
+   ],
+   [
+    "(?:^|[の、。])(?!担任|校長|担当|主治医)([\\u4e00-\\u9fff々ァ-ヶー]{1,6}?先生)(?=に|へ|宛|あて)",
+    "\\1"
+   ]
+  ],
+  "greet": "「{greeting}」で始めてください。",
+  "polite": "相手への丁寧な呼びかけで始めてください。例：「ご担当者様」。",
+  "end": "「よろしくお願いいたします。」と{name}で終えてください。",
+  "own": "利用者の名前",
+  "blank": "［お名前］",
+  "name": "(?:私の名前は|私は)([^\\s、。]{2,8}?)(?:といいます|と申します)|私の名前は([^\\s、。]{2,8}?)です",
+  "named": "名前|と申します|といいます|差出人|署名"
+ }
+}

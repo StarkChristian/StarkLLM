@@ -22,9 +22,12 @@ import androidx.work.WorkerParameters
 import com.starkllm.app.MainActivity
 import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
+import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.LinkStore
+import com.starkllm.app.data.RECENT_OVERDUE_DAYS
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.openDeadlines
+import com.starkllm.app.ui.AppLanguage
 import com.starkllm.app.widget.DeadlinesWidget
 import java.util.concurrent.TimeUnit
 
@@ -53,7 +56,8 @@ object Reminders {
     fun channel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.channel_deadlines), NotificationManager.IMPORTANCE_DEFAULT)
+            // in the app's language (below Android 13 the system's context has the phone's)
+            NotificationChannel(CHANNEL, AppLanguage.wrap(context).getString(R.string.channel_deadlines), NotificationManager.IMPORTANCE_DEFAULT)
         )
     }
 }
@@ -61,9 +65,12 @@ object Reminders {
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val prefs = AppPrefs(applicationContext)
+        DeadlinesWidget.update(applicationContext)      // counted again for today, also when the PC cannot be reached
         val link = LinkStore(applicationContext).current() ?: return Result.success()
         val deadlines = runCatching { StarkApi(link).deadlines() }.getOrNull() ?: return Result.success()   // not at home
         val open = openDeadlines(deadlines.deadlines)
+        // another PC is used now, or this one was unpaired while it was asked
+        if (LinkStore(applicationContext).current()?.id != link.id) return Result.success()
         prefs.cachedDeadlines = open
         DeadlinesWidget.update(applicationContext)
         if (!prefs.reminders) return Result.success()
@@ -75,18 +82,25 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             Intent(applicationContext, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_DEADLINES),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        // the texts in the app's language, not the phone's (Android 12, tablet test 22 Dec 2026)
+        val words = AppLanguage.wrap(applicationContext)
         // on the lock screen only "a deadline reminder": sender, amount and text are seen after unlocking the phone
         val redacted = NotificationCompat.Builder(applicationContext, Reminders.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_starkllm)
-            .setContentTitle(applicationContext.getString(R.string.reminder_public_title))
-            .setContentText(applicationContext.getString(R.string.reminder_public_text))
+            .setContentTitle(words.getString(R.string.reminder_public_title))
+            .setContentText(words.getString(R.string.reminder_public_text))
             .build()
-        for (d in open.filter { it.state in setOf("overdue", "today", "soon") }.take(5)) {
-            if (prefs.alreadyReminded(d.key, deadlines.today)) continue
+        val now = System.currentTimeMillis()
+        val shown = runCatching { applicationContext.getSystemService(NotificationManager::class.java).activeNotifications.map { it.id }.toSet() }
+            .getOrDefault(emptySet())
+        val top = toRemind(open).take(5)
+        val fresh = top.filter { !prefs.alreadyReminded(it.key, deadlines.today) }.map { it.key }.toSet()
+        for ((d, place) in postingOrder(toPost(top, fresh, shown))) {
             val whenText = when (d.state) {
-                "overdue" -> applicationContext.getString(R.string.deadline_overdue)
-                "today" -> applicationContext.getString(R.string.deadline_today)
-                else -> applicationContext.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days)
+                "overdue" -> words.getString(R.string.deadline_overdue)
+                "today" -> words.getString(R.string.deadline_today)
+                else -> com.starkllm.app.ui.Words.digits(words.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days),
+                    words.resources.configuration.locales[0])
             }.replaceFirstChar { it.uppercase() }       // "In 4 Tagen: ..." at the start of the title
             val title = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
             val n = NotificationCompat.Builder(applicationContext, Reminders.CHANNEL)
@@ -95,6 +109,9 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .setContentText(d.text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(d.text))
                 .setContentIntent(open_)
+                .setWhen(now - place * 1000L)        // the most pressing has the latest time: on top of the shade
+                .setSortKey(place.toString().padStart(2, '0')) // and first when Android bundles the reminders (sort keys go up)
+                .setSilent(d.key !in fresh)          // put back in its place: no second sound
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(redacted)
@@ -105,3 +122,30 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         return Result.success()
     }
 }
+
+/**
+ * What a reminder is shown for, most pressing first: due today, then the next days, then what became overdue in the
+ * last two weeks (newest first). Older overdue items stay on the deadlines page but get no new notification
+ * (tablet round, 14 Dec 2026: five old overdue lines from February to November hid the invoice due today).
+ */
+internal fun toRemind(open: List<Deadline>): List<Deadline> = openDeadlines(open).filter {
+    it.state == "today" || it.state == "soon" || (it.state == "overdue" && kotlin.math.abs(it.days) <= RECENT_OVERDUE_DAYS)
+}
+
+/**
+ * The reminders to post now, most pressing first, in the one order of the home card (PRESSING_FIRST): the new ones of
+ * today and, when there is a new one, the earlier ones still in the shade again, so the whole shade follows that order.
+ * Posted alone, a new reminder got the newest time and went on top of the earlier ones (tablet round 15 Dec 2026).
+ * Reminders the user swiped away are not brought back.
+ */
+internal fun toPost(top: List<Deadline>, fresh: Set<String>, shownIds: Set<Int>): List<Deadline> =
+    if (fresh.isEmpty()) emptyList() else top.filter { it.key in fresh || it.key.hashCode() in shownIds }
+
+/**
+ * The shade shows the newest notification on top, so the reminders are posted least pressing first, each a second
+ * apart: what is due today is posted last and gets the latest time (#573, tablet round 14 Dec 2026: posted first, the
+ * invoice due today was the last line in the shade). Returns (deadline, place) in posting order; place 0 is the most
+ * pressing.
+ */
+internal fun postingOrder(pressingFirst: List<Deadline>): List<Pair<Deadline, Int>> =
+    pressingFirst.withIndex().reversed().map { (i, d) -> d to i }

@@ -10,12 +10,15 @@ const http = require('http');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { probe } = require('./diagnostics');
-const { t, format } = require('./i18n');
+const { t, format, language } = require('./i18n');
 const { getShared, FEATURES: NET_FEATURES } = require('./netguard');
 const { chooseModels } = require('./models');
+const { chooseWithoutOllama } = require('./model-start');
 const integratedGpu = require('./igpu');
 const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
+const { languagesFile, loadLanguages } = require('./model-languages');
+const { whyThisModel } = require('./model-why');
 const { createPullProgress, createModelProgress, createSpeedMeter, durationParts, throttle, formatBytes } = require('./progress');
 const native = require('./native-engine');
 const ollamaMac = require('./ollama-mac');
@@ -23,6 +26,7 @@ const { onThisPc } = require('./local-address');
 const { system32, findProgram } = require('./programs');
 const { createEngineTrust } = require('./engine-trust');
 const { ollamaEnv } = require('./ollama-env');
+const { startWithRetry } = require('./native-start');
 
 const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false });
 const TEXT_MODEL = process.env.DEFAULT_TEXT_MODEL || 'qwen2.5:7b';
@@ -50,7 +54,7 @@ function userPaths() {
   const p = {
     log: path.join(base, 'engine.log'),
     data: path.join(base, 'data'),
-    kb: path.join(app.getPath('documents'), 'StarkLLM Knowledge Base'),
+    kb: require('./test-profile').kbDir(path.join(app.getPath('documents'), 'StarkLLM Knowledge Base')), // a test copy: never the user's
     secret: path.join(base, 'secret.key')
   };
   fs.mkdirSync(p.data, { recursive: true });
@@ -61,7 +65,7 @@ function userPaths() {
 function log(line) {
   try {
     fs.appendFileSync(userPaths().log, `[${new Date().toISOString()}] ${line}\n`);
-  } catch (e) {
+  } catch {
     // logging must never stop the start
   }
 }
@@ -71,7 +75,7 @@ function secretKey(file) {
   try {
     const k = fs.readFileSync(file, 'utf8').trim();
     if (k.length >= 32) return k;
-  } catch (e) {
+  } catch {
     // first start
   }
   const k = crypto.randomBytes(32).toString('hex');
@@ -170,7 +174,7 @@ async function engineHealth() {
   if (!r.ok) return null;
   try {
     return JSON.parse(r.body);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -203,10 +207,10 @@ async function waitFor(check, timeoutMs, intervalMs = 2000) {
   return false;
 }
 
-function launchDetached(file, env = process.env) {
+function launchDetached(file, env = process.env, args = []) {
   try {
     if (!fs.existsSync(file)) return false;
-    spawn(file, [], { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
+    spawn(file, args, { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
     return true;
   } catch (e) {
     log(`could not launch ${file}: ${e.message}`);
@@ -296,7 +300,7 @@ async function ollamaModels() {
   if (!r.ok) return null;
   try {
     return (JSON.parse(r.body).models || []).map((m) => m.name);
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -306,7 +310,7 @@ function postJson(url, body, timeoutMs = 8000) {
     const req = http.request(onThisPc(url, { ipv6: false }), { method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: timeoutMs }, (res) => {
       let buf = '';
       res.on('data', (c) => { if (buf.length < 1e6) buf += c; });
-      res.on('end', () => { try { resolve(JSON.parse(buf)); } catch (e) { resolve(null); } });
+      res.on('end', () => { try { resolve(JSON.parse(buf)); } catch { resolve(null); } });
     });
     req.on('timeout', () => req.destroy());
     req.on('error', () => resolve(null));
@@ -321,7 +325,7 @@ async function ollamaDetails() {
   let models = [];
   try {
     models = JSON.parse(r.body).models || [];
-  } catch (e) {
+  } catch {
     return [];
   }
   return Promise.all(models.map(async (m) => {
@@ -359,16 +363,6 @@ function duration(seconds) {
   return t('{h} h {m} min', d.values);
 }
 
-// The one sentence that explains the model chosen at the first start, by hardware tier (model_tiers.json).
-function whyThisModel(tier, model, hw) {
-  const card = modelTiers.graphicsCard(hw);
-  if (tier.kind === 'unified') return t('StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: `${Math.round(hw.ram_total / 1024 ** 3)} GB` });
-  const vram = card ? `${Math.round(card.vram_total / 1024 ** 3)} GB` : ''; // video memory as the card is sold: 12 GB
-  if (tier.kind === 'gpu' && tier.gpu_gb >= 20) return t('StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
-  if (tier.kind === 'gpu') return t('StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
-  return t('StarkLLM chose {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.', { model });
-}
-
 // Ollama's own log (the per-user install writes it to %LOCALAPPDATA%\Ollama\server.log): the last 512 KB
 function ollamaServerLog() {
   const file = path.join(LOCAL_APP_DATA, 'Ollama', 'server.log');
@@ -380,7 +374,7 @@ function ollamaServerLog() {
     fs.readSync(fd, buf, 0, len, size - len);
     fs.closeSync(fd);
     return buf.toString('utf8');
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -391,7 +385,7 @@ async function ollamaLoadedCount() {
   if (!r.ok) return 1;
   try {
     return (JSON.parse(r.body).models || []).length;
-  } catch (e) {
+  } catch {
     return 1;
   }
 }
@@ -417,7 +411,7 @@ async function restartOllama() {
 function hasIndex(dataDir) {
   try {
     return fs.readdirSync(path.join(dataDir, 'chroma'), { withFileTypes: true }).some((e) => e.isDirectory());
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -426,7 +420,7 @@ const modelsFile = () => path.join(app.getPath('userData'), 'models.json');
 function readSavedModels() {
   try {
     return JSON.parse(fs.readFileSync(modelsFile(), 'utf8'));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -458,13 +452,13 @@ function pullModel(name, onStatus) {
   } catch (e) {
     return Promise.reject(e);
   }
-  return pullModelNow(name, onStatus).then(
+  return pullModelNow(name, onStatus, announced.signal).then(
     (r) => { announced.finish({ status: 200 }); return r; },
     (e) => { announced.fail(e); throw e; }
   );
 }
 
-function pullModelNow(name, onStatus) {
+function pullModelNow(name, onStatus, signal) {
   const progress = createModelProgress();
   const speed = createSpeedMeter();
   const show = throttle((text, f) => onStatus(text, f), 250);
@@ -481,7 +475,7 @@ function pullModelNow(name, onStatus) {
           let msg;
           try {
             msg = JSON.parse(line);
-          } catch (e) {
+          } catch {
             continue;
           }
           if (msg.error) failed = msg.error;
@@ -501,7 +495,7 @@ function pullModelNow(name, onStatus) {
       let ended = false;
       res.on('end', () => {
         ended = true;
-        failed || res.statusCode >= 400 ? reject(new Error(failed || `HTTP ${res.statusCode}`)) : resolve();
+        if (failed || res.statusCode >= 400) reject(new Error(failed || `HTTP ${res.statusCode}`)); else resolve();
       });
       // A dropped connection ends the response without 'end'; without this the start would wait forever.
       res.on('close', () => {
@@ -510,6 +504,8 @@ function pullModelNow(name, onStatus) {
       res.on('error', () => {});
     });
     req.on('error', reject);
+    // the switch closed: Ollama stops its download when nobody waits for it any more
+    if (signal) signal.addEventListener('abort', () => { reject(signal.reason); req.destroy(); }, { once: true });
     // No data for 2 minutes: treat the download as stalled (it is resumed on the next attempt).
     req.setTimeout(120000, () => req.destroy(new Error('no progress for 2 minutes')));
     req.end(JSON.stringify({ name, stream: true }));
@@ -540,14 +536,16 @@ async function pullWithRetry(name, onStatus, { pull = pullModel, wait = sleep, d
 async function ensureOllama(status, progress, warnings) {
   status('Checking Ollama (the local AI runtime)...');
   let models = await ollamaModels();
-  if (models === null && ((IS_WIN && launchDetached(OLLAMA_APP, ollamaEnv({ offline: getShared().isOffline() }))) || (IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })))) {
-    status('Starting Ollama...');
-    await waitFor(async () => (models = await ollamaModels()) !== null, 45000);
-  }
+  if (models === null && IS_WIN) { // the app first, then its server itself when the app brings none up (fresh installs)
+    await require('./ollama-start').startOllamaWin({ appFile: OLLAMA_APP, isUp: async () => (models = await ollamaModels()) !== null, waitFor, status, log, launch: (file, args) => launchDetached(file, ollamaEnv({ offline: getShared().isOffline() }), args) });
+  } else if (models === null && IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })) { status('Starting Ollama...'); await waitFor(async () => (models = await ollamaModels()) !== null, 45000); }
   if (models === null) {
     log('Ollama not reachable');
-    const saved = readSavedModels();
-    if (saved) useModels(saved);
+    try {
+      useModels(readSavedModels() || chooseWithoutOllama({ machine: await hardware(null), engineDir: engineDir(), language: language(), existingIndex: hasIndex(userPaths().data) }));
+    } catch (e) {
+      log('models: could not choose for this PC without Ollama: ' + e.message);
+    }
     return false;
   }
   // integrated graphics (AMD Radeon, Intel Arc/Iris) that Ollama leaves out: turned on once (igpu.js)
@@ -574,8 +572,10 @@ async function ensureOllama(status, progress, warnings) {
   const machine = await hardware(gpu.used);
   const hw = hardwareInfo.forModelChoice(machine);
   // one recommended chat and image model per hardware tier (model_tiers.json), for a PC without a suitable model
-  const tier = modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir())));
-  const choice = chooseModels({ installed, hw, saved: readSavedModels(), existingIndex: hasIndex(userPaths().data), recommended: tier });
+  // ... and a model that is good enough in the user's language, when the tier has one
+  const languages = loadLanguages(languagesFile(engineDir()));
+  const tier = modelTiers.forLanguage(modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir()))), language(), languages);
+  const choice = chooseModels({ installed, hw, saved: readSavedModels(), existingIndex: hasIndex(userPaths().data), recommended: tier, language: language(), languages });
   log(`models: ${installed.length} installed; RAM ${size(hw.ramBytes)}, video memory ${hw.vramBytes ? size(hw.vramBytes) : 'unknown'}${gpu.used ? ` (integrated graphics: ${gpu.used.name})` : ''}; hardware tier ${tier ? `${tier.id} (${tier.text}, images ${tier.vision})` : 'unknown (model_tiers.json not found)'}`);
   choice.notes.forEach((n) => log('models: ' + n));
   // the first start on this PC: the recommended model is preselected and explained in one sentence on the start
@@ -594,11 +594,13 @@ async function ensureOllama(status, progress, warnings) {
     if (hasModel(models, name)) continue;
     if (getShared().isOffline()) {
       log(`pull ${name} skipped: the app is fully offline`);
-      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy to download it.', { model: name }));
+      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
       continue;
     }
-    if (why && name === choice.text) status(why);
-    else status('Downloading AI model {model}...', { model: name });
+    // the size is named before the download begins, with the model really chosen
+    const big = modelTiers.sizeOf(modelTiers.tiersFile(engineDir()), name);
+    if (why && name === choice.text) status(big ? `${why} ${t('The download is about {size}.', { size: big })}` : why);
+    else status(big ? 'Downloading AI model {model} (about {size})...' : 'Downloading AI model {model}...', { model: name, size: big });
     try {
       await pullWithRetry(name, progress);
       log(`pulled ${name}`);
@@ -661,7 +663,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   } catch (e) {
     log('engine package: ' + e.message);
     if (e && e.code === 'STARKLLM_OFFLINE') {
-      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.') };
+      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.') };
     }
     if (e && e.code === 'STARKLLM_ENGINE_MISSING') {
       return { ok: false, native: true, stage: 'engine', detail: t('The engine files of this installation are missing or incomplete. Please install StarkLLM again over it. Your chats and documents stay as they are.') };
@@ -680,46 +682,45 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     pycache: path.join(native.engineBase(), 'pycache')
   });
   const logFile = path.join(app.getPath('userData'), 'engine-native.log');
-  // the working directory is the folder that holds data\ (paths.data), the same folder the Docker engine mounts
-  const child = native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile });
-  let exited = null;
-  child.on('exit', (code) => { exited = code; });
+  // The first start after an update: the update's installer may still be copying the engine files (2.7.2 -> 2.8.0 test:
+  // "No module named 'sqlalchemy'", Retry worked). Python starts only when the package is complete; if it does not
+  // become complete, the engine is started anyway and its own error says what is missing.
+  const ready = await native.waitForPackage(dir, { log, onWait: () => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...') });
+  if (!ready.ok) log('starting the engine anyway');
+  const readLog = () => {
+    try { return native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch { return []; } // no log yet
+  };
   // what answers as this very engine but certainly has another key is not it: told at once (a second look, so a program
   // that is just ending does not count)
-  let otherKey = 0;
-  const answers = async () => {
-    if (exited !== null || !(await isStarkLLM(appUrl)) || !engineIsCurrent(await engineHealth(), build)) return false;
+  const answers = async (run) => {
+    if (run.exited !== null || !(await isStarkLLM(appUrl)) || !engineIsCurrent(await engineHealth(), build)) return false;
     if (await ours(appUrl)) return true;
-    otherKey = (await trust.reason(apiUrl())) ? otherKey + 1 : 0;
+    run.otherKey = (await trust.reason(apiUrl())) ? run.otherKey + 1 : 0;
     return false;
   };
-  const slow = setTimeout(() => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...'), 30000);
-  let timedOut = false;
-  if (!(await waitFor(async () => exited !== null || (await answers()) || otherKey > 1, NATIVE_ANSWER_MS))) {
-    timedOut = exited === null;
-    native.stopNative();
-  }
-  clearTimeout(slow);
-  if (otherKey > 1) {
+  // at most two starts (native-start.js); the working directory holds data\ (paths.data), as the Docker engine mounts it
+  const run = await startWithRetry({ native, dir, answers, waitFor, readLog, status, log, answerMs: NATIVE_ANSWER_MS,
+    start: () => native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile }),
+    slowText: 'Starting the StarkLLM engine. The first start after an install or update can take a few minutes...' });
+  if (run.otherKey > 1) {
     native.stopNative();
     log(`what answers at port ${port} has another key`);
     return { ok: false, native: true, stage: 'engine', detail: notOurs(port) };
   }
-  if (exited !== null || !(await answers())) {
-    let lines = [];
-    try { lines = native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { /* no log yet */ }
+  if (run.exited !== null || !(await answers(run))) {
+    const lines = readLog();
     const blocked = native.blockedFile(lines);
     let detail;
     if (blocked && IS_MAC) {
       detail = t('macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.', { file: blocked, log: logFile });
     } else if (blocked) {
       detail = t('Windows blocked a program file of the StarkLLM engine ({file}). Smart App Control or another application control rule on this PC does not allow it. Please report this on the StarkLLM page on GitHub; a newer version of StarkLLM fixes it. The details are in {log}.', { file: blocked, log: logFile });
-    } else if (timedOut) {
+    } else if (run.timedOut) {
       detail = t('The StarkLLM engine did not answer within {minutes} minutes. Its log is in {log}.', { minutes: Math.round(NATIVE_ANSWER_MS / 60000), log: logFile });
     } else {
       detail = t('The StarkLLM engine did not start. Its log is in {log}.', { log: logFile });
     }
-    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : timedOut ? 'no answer in time' : `exit code ${exited}`}`);
+    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : run.timedOut ? 'no answer in time' : `exit code ${run.exited}`}`);
     return { ok: false, native: true, stage: 'engine', detail, log: lines.slice(-12) };
   }
   status('Ready.');
@@ -741,7 +742,7 @@ function rollbackFile() {
 function readRollback(file = rollbackFile()) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -787,7 +788,7 @@ function localTimeZone() {
 async function containersOf(docker, compose, { runCmd = run } = {}) {
   const same = (x) => {
     let f = path.resolve(String(x).trim());
-    try { f = fs.realpathSync.native(f); } catch (e) { /* not there (any more) */ }
+    try { f = fs.realpathSync.native(f); } catch { /* not there (any more) */ }
     return IS_WIN ? f.toLowerCase() : f;
   };
   const want = same(compose);
@@ -944,7 +945,7 @@ async function startEngine(appUrl, onStatus) {
     up = await noBuildUp();
     if (up.code !== 0) {
       up.lines.slice(-8).forEach((l) => log('compose (offline): ' + l));
-      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
+      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
     }
   } else if (usePrebuilt()) {
     const images = engineImages(app.getVersion());
@@ -1074,4 +1075,4 @@ function offlineUpArgs(project, composeFile) {
   return ['compose', '-p', project, '-f', composeFile, 'up', '-d', '--no-build', '--pull', 'never'];
 }
 
-module.exports = { trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };
+module.exports = { engineDir, readSavedModels, trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };

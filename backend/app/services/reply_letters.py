@@ -7,7 +7,8 @@ What comes from where:
   deadlines are the letter's facts (facts_service): fixed rules, every value is text on a page of the letter;
 * the user's name and address come from the letter profile in Settings (models.LetterProfile, protected at rest);
 * the layout (address blocks, date, subject, salutation, closing) is fixed here per language and country: German
-  DIN 5008, French "Objet :", Spanish "Asunto:", Italian "Oggetto:", Turkish "Konu:", English "Re:";
+  DIN 5008, French "Objet :", Spanish "Asunto:", Italian "Oggetto:", Portuguese (Brazil) "Assunto:", Turkish "Konu:",
+  English "Re:";
 * only the body paragraphs are written by the local model. Every sentence of it is checked: a sentence with a date,
   a time limit or a number that is not in the letter or the profile is removed, so no deadline is ever invented.
   Without a model (or when too little of its text passes the check) a fixed body of the same kind is used.
@@ -16,15 +17,19 @@ Deadlines are never made up: the draft view lists the deadlines printed in the l
 page. A letter without one gets "Please check the deadline". Nothing is ever sent: there is no mail, fax or post.
 A letter with signs of a scam gets no reply letter at all (the caller refuses it).
 """
+import itertools
 import re
 from datetime import date
 from typing import Dict, List, Optional
 
 from app.services import locale_rules
 from app.services.facts_service import amount_change
+from app.services.reply_letter_bodies import BODIES  # the bodies of the letters, per kind and language
 
 KINDS = ("cancel", "objection", "deferral", "correction", "sepa_revoke", "refuse_consent")
-LANGS = ("de", "en", "fr", "es", "it", "tr")
+LANGS = ("de", "en", "fr", "es", "it", "pt", "tr", "fa", "ar", "zh", "ja")
+# the words of these are in locale_data/<code>.json ("reply_letters"): a letter in them got an English draft (S18)
+DATA_LANGS = ("fa", "ar", "zh", "ja")
 
 # ---------------------------------------------------------------------------------------------------------------
 # Words of the layout, per language
@@ -38,7 +43,20 @@ MONTHS = {
            "noviembre", "diciembre"],
     "it": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
            "novembre", "dicembre"],
+    "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+           "novembro", "dezembro"],
 }
+# Portuguese is no language letters are read in (locale_rules.MONTH_NAMES has no Portuguese months): the checks of
+# answers and of the model's letter body know its month names from here, also without accents ("marco")
+PT_MONTHS = {spelling: i + 1 for i, name in enumerate(MONTHS["pt"])
+             for spelling in (name, locale_rules.strip_accents(name))}
+PT_MONTH_PATTERN = "|".join(sorted(PT_MONTHS, key=len, reverse=True))
+
+
+def month_number(name: str) -> Optional[int]:
+    """locale_rules.month_number, and the Portuguese months."""
+    return locale_rules.month_number(name) or PT_MONTHS.get(locale_rules.strip_accents(name.lower().rstrip(".")))
+
 
 LAYOUT = {
     # subject: the word before the subject line ("" in DIN 5008: the subject stands without "Betreff")
@@ -53,6 +71,9 @@ LAYOUT = {
            "recipient_prefix": ""},
     "it": {"subject": "Oggetto: ", "salutation": "Gentili Signori,", "closing": "Distinti saluti", "gap": 1,
            "recipient_prefix": "Spett.le "},
+    # the formal Brazilian letter
+    "pt": {"subject": "Assunto: ", "salutation": "Prezados Senhores,", "closing": "Atenciosamente,", "gap": 1,
+           "recipient_prefix": ""},
     "tr": {"subject": "Konu: ", "salutation": "Sayın Yetkili,", "closing": "Saygılarımla,", "gap": 1,
            "recipient_prefix": ""},
 }
@@ -60,47 +81,50 @@ US_LAYOUT = {**LAYOUT["en"], "salutation": "Dear Sir or Madam:", "closing": "Sin
 
 REFERENCE_WORDS = {
     "customer_number": {"de": "Kundennummer", "en": "Customer number", "fr": "Numéro de client",
-                        "es": "Número de cliente", "it": "Numero cliente", "tr": "Müşteri numarası"},
+                        "es": "Número de cliente", "it": "Numero cliente", "pt": "Número do cliente", "tr": "Müşteri numarası"},
     "invoice_number": {"de": "Rechnungsnummer", "en": "Invoice number", "fr": "Numéro de facture",
-                       "es": "Número de factura", "it": "Numero fattura", "tr": "Fatura numarası"},
+                       "es": "Número de factura", "it": "Numero fattura", "pt": "Número da fatura", "tr": "Fatura numarası"},
     "contract_number": {"de": "Vertragsnummer", "en": "Contract number", "fr": "Numéro de contrat",
-                        "es": "Número de contrato", "it": "Numero contratto", "tr": "Sözleşme numarası"},
+                        "es": "Número de contrato", "it": "Numero contratto", "pt": "Número do contrato", "tr": "Sözleşme numarası"},
     "policy_number": {"de": "Versicherungsnummer", "en": "Policy number", "fr": "Numéro de police",
-                      "es": "Número de póliza", "it": "Numero di polizza", "tr": "Poliçe numarası"},
+                      "es": "Número de póliza", "it": "Numero di polizza", "pt": "Número da apólice", "tr": "Poliçe numarası"},
     "tax_number": {"de": "Steuernummer", "en": "Tax number", "fr": "Numéro fiscal", "es": "Número fiscal",
-                   "it": "Codice fiscale", "tr": "Vergi numarası"},
+                   "it": "Codice fiscale", "pt": "Número de identificação fiscal", "tr": "Vergi numarası"},
     "file_number": {"de": "Aktenzeichen", "en": "File number", "fr": "Numéro de dossier",
-                    "es": "Número de expediente", "it": "Numero di pratica", "tr": "Dosya numarası"},
+                    "es": "Número de expediente", "it": "Numero di pratica", "pt": "Número do processo", "tr": "Dosya numarası"},
     "member_number": {"de": "Mitgliedsnummer", "en": "Membership number", "fr": "Numéro d'adhérent",
-                      "es": "Número de socio", "it": "Numero di socio", "tr": "Üye numarası"},
+                      "es": "Número de socio", "it": "Numero di socio", "pt": "Número de associado", "tr": "Üye numarası"},
     "employee_number": {"de": "Personalnummer", "en": "Employee number", "fr": "Matricule",
-                        "es": "Número de empleado", "it": "Numero di matricola", "tr": "Sicil numarası"},
+                        "es": "Número de empleado", "it": "Numero di matricola", "pt": "Matrícula", "tr": "Sicil numarası"},
     "mandate_reference": {"de": "Mandatsreferenz", "en": "Mandate reference", "fr": "Référence du mandat",
-                          "es": "Referencia del mandato", "it": "Riferimento del mandato", "tr": "Talimat referansı"},
-    "reference": {"de": "Zeichen", "en": "Reference", "fr": "Référence", "es": "Referencia", "it": "Riferimento",
+                          "es": "Referencia del mandato", "it": "Riferimento del mandato", "pt": "Referência do mandato", "tr": "Talimat referansı"},
+    "reference": {"de": "Zeichen", "en": "Reference", "fr": "Référence", "es": "Referencia", "it": "Riferimento", "pt": "Referência",
                   "tr": "Referans"},
 }
 
 SUBJECTS = {
     "cancel": {"de": "Kündigung", "en": "Cancellation", "fr": "Résiliation", "es": "Solicitud de baja",
-               "it": "Disdetta", "tr": "Fesih bildirimi"},
+               "it": "Disdetta", "pt": "Cancelamento do contrato", "tr": "Fesih bildirimi"},
     "objection": {"de": "Widerspruch", "en": "Objection", "fr": "Contestation", "es": "Reclamación",
-                  "it": "Contestazione", "tr": "İtiraz"},
+                  "it": "Contestazione", "pt": "Contestação", "tr": "İtiraz"},
     "deferral": {"de": "Antrag auf Stundung oder Ratenzahlung", "en": "Request for more time to pay",
                  "fr": "Demande de délai de paiement", "es": "Solicitud de aplazamiento de pago",
-                 "it": "Richiesta di dilazione di pagamento", "tr": "Ödeme erteleme talebi"},
+                 "it": "Richiesta di dilazione di pagamento",
+                 "pt": "Solicitação de prorrogação ou parcelamento do pagamento", "tr": "Ödeme erteleme talebi"},
     "correction": {"de": "Bitte um Berichtigung der Rechnung", "en": "Request to correct the invoice",
                    "fr": "Demande de rectification de facture", "es": "Solicitud de rectificación de factura",
-                   "it": "Richiesta di rettifica della fattura", "tr": "Fatura düzeltme talebi"},
+                   "it": "Richiesta di rettifica della fattura", "pt": "Solicitação de correção da fatura", "tr": "Fatura düzeltme talebi"},
     "sepa_revoke": {"de": "Widerruf des SEPA-Lastschriftmandats", "en": "Revocation of the SEPA direct debit mandate",
                     "fr": "Révocation du mandat de prélèvement SEPA",
                     "es": "Revocación de la orden de domiciliación SEPA",
-                    "it": "Revoca del mandato di addebito diretto SEPA", "tr": "SEPA otomatik ödeme talimatının iptali"},
+                    "it": "Revoca del mandato di addebito diretto SEPA",
+                    "pt": "Revogação da autorização de débito direto SEPA", "tr": "SEPA otomatik ödeme talimatının iptali"},
     # a rent increase asks for the tenant's consent (German § 558 BGB "Zustimmung"): the answer refuses it
     "refuse_consent": {"de": "Verweigerung der Zustimmung zur Mieterhöhung",
                        "en": "Refusal of consent to the rent increase", "fr": "Refus de l'augmentation de loyer",
                        "es": "No conformidad con el aumento del alquiler",
-                       "it": "Mancato consenso all'aumento del canone", "tr": "Kira artışına onay verilmemesi"},
+                       "it": "Mancato consenso all'aumento del canone",
+                       "pt": "Recusa do reajuste do aluguel", "tr": "Kira artışına onay verilmemesi"},
 }
 # German: "Einspruch" against a tax assessment or a fine, "Widerspruch" against anything else
 EINSPRUCH_TYPES = ("tax_notice", "fine")
@@ -110,129 +134,13 @@ BILL_TYPES = ("invoice", "reminder", "debt_collection", "statement", "payment_no
 # what the letter is, as the reply names it ("your notice", "Ihre Rechnung"); German in the accusative and dative
 NOUNS = {
     "notice": {"de": ("Ihren Bescheid", "Ihrem Bescheid"), "en": "your notice", "fr": "votre avis",
-               "es": "su resolución", "it": "il Vostro avviso", "tr": "tebligatınız"},
+               "es": "su resolución", "it": "il Vostro avviso", "pt": "sua notificação", "tr": "tebligatınız"},
     "bill": {"de": ("Ihre Rechnung", "Ihrer Rechnung"), "en": "your invoice", "fr": "votre facture",
-             "es": "su factura", "it": "la Vostra fattura", "tr": "faturanız"},
+             "es": "su factura", "it": "la Vostra fattura", "pt": "sua fatura", "tr": "faturanız"},
     "letter": {"de": ("Ihr Schreiben", "Ihrem Schreiben"), "en": "your letter", "fr": "votre courrier",
-               "es": "su escrito", "it": "la Vostra comunicazione", "tr": "yazınız"},
+               "es": "su escrito", "it": "la Vostra comunicazione", "pt": "sua carta", "tr": "yazınız"},
 }
 
-# the bracketed parts are for the user to fill in
-BODIES = {
-    "cancel": {
-        "de": "hiermit kündige ich den oben genannten Vertrag fristgerecht zum nächstmöglichen Zeitpunkt.\n\n"
-              "Bitte bestätigen Sie mir die Kündigung und das Datum, zu dem der Vertrag endet, schriftlich.",
-        "en": "I hereby give notice to cancel the contract referred to above at the earliest possible date.\n\n"
-              "Please confirm the cancellation and the date on which the contract ends in writing.",
-        "fr": "Par la présente, je vous informe de ma décision de résilier le contrat mentionné en objet à la "
-              "première date possible.\n\nJe vous remercie de bien vouloir me confirmer par écrit cette résiliation "
-              "ainsi que la date de fin du contrat.",
-        "es": "Por medio de la presente les comunico mi decisión de dar de baja el contrato arriba indicado en la "
-              "fecha más próxima posible.\n\nLes ruego que me confirmen por escrito la baja y la fecha en que "
-              "finaliza el contrato.",
-        "it": "con la presente comunico la disdetta del contratto sopra indicato alla prima data utile.\n\n"
-              "Vi prego di confermarmi per iscritto la disdetta e la data di cessazione del contratto.",
-        "tr": "Yukarıda belirtilen sözleşmemi mümkün olan en erken tarih itibarıyla feshettiğimi bildiririm.\n\n"
-              "Fesih işleminin ve sözleşmenin sona erdiği tarihin tarafıma yazılı olarak onaylanmasını rica ederim.",
-    },
-    "objection": {
-        "de": "gegen {noun_acc}{of_date}{amount} lege ich hiermit {objection_word} ein.\n\n"
-              "Begründung: [Bitte tragen Sie hier Ihre Gründe ein.]\n\n"
-              "Bitte bestätigen Sie mir den Eingang dieses Schreibens.",
-        "en": "I hereby object to {noun}{of_date}{amount}.\n\n"
-              "My reasons: [Please enter your reasons here.]\n\n"
-              "Please confirm that you have received this letter.",
-        "fr": "Par la présente, je conteste {noun}{of_date}{amount}.\n\n"
-              "Motifs : [Veuillez indiquer ici vos motifs.]\n\n"
-              "Je vous remercie de bien vouloir m'accuser réception de ce courrier.",
-        "es": "Por medio de la presente presento reclamación contra {noun}{of_date}{amount}.\n\n"
-              "Motivos: [Indique aquí sus motivos.]\n\n"
-              "Les ruego que me confirmen la recepción de este escrito.",
-        "it": "con la presente contesto formalmente {noun}{of_date}{amount}.\n\n"
-              "Motivi: [Indichi qui i Suoi motivi.]\n\n"
-              "Vi prego di confermarmi il ricevimento della presente.",
-        "tr": "{of_date}{amount}{noun_dat} itiraz ediyorum.\n\n"
-              "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
-              "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
-    },
-    "deferral": {
-        "de": "zu {noun_dat}{of_date}: Den geforderten Betrag{amount} kann ich derzeit nicht in einer Summe zahlen.\n\n"
-              "Ich bitte Sie daher um eine Stundung bis zum [Datum] oder um eine Ratenzahlung in monatlichen Raten "
-              "von je [Betrag].\n\nGrund: [Bitte tragen Sie hier Ihren Grund ein.]\n\n"
-              "Bitte bestätigen Sie mir die Vereinbarung schriftlich.",
-        "en": "With reference to {noun}{of_date}: I am currently unable to pay the amount due{amount} in one sum.\n\n"
-              "I therefore ask you to allow me to pay by [date], or in monthly instalments of [amount].\n\n"
-              "Reason: [Please enter your reason here.]\n\nPlease confirm the arrangement in writing.",
-        "fr": "Suite à {noun}{of_date}, je ne suis actuellement pas en mesure de régler en une seule fois la somme "
-              "due{amount}.\n\nJe vous demande donc de m'accorder un délai de paiement jusqu'au [date] ou un "
-              "échelonnement en mensualités de [montant].\n\nMotif : [Veuillez indiquer ici votre motif.]\n\n"
-              "Je vous remercie de bien vouloir me confirmer cet accord par écrit.",
-        "es": "En relación con {noun}{of_date}, actualmente no me es posible abonar en un solo pago el importe "
-              "adeudado{amount}.\n\nPor ello les solicito un aplazamiento del pago hasta el [fecha] o el pago en "
-              "cuotas mensuales de [importe].\n\nMotivo: [Indique aquí su motivo.]\n\n"
-              "Les ruego que me confirmen el acuerdo por escrito.",
-        "it": "in riferimento {noun_rif}{of_date}, al momento non sono in grado di pagare in un'unica soluzione "
-              "l'importo dovuto{amount}.\n\nVi chiedo pertanto una dilazione del pagamento fino al [data] oppure un "
-              "pagamento in rate mensili di [importo].\n\nMotivo: [Indichi qui il Suo motivo.]\n\n"
-              "Vi prego di confermarmi l'accordo per iscritto.",
-        "tr": "{of_date}{noun_dat} ilişkin olarak{amount} borcu şu anda tek seferde ödeyemiyorum.\n\n"
-              "Bu nedenle ödemenin [tarih] tarihine kadar ertelenmesini veya aylık [tutar] taksitlerle ödenmesini "
-              "rica ediyorum.\n\nGerekçe: [Lütfen gerekçenizi buraya yazınız.]\n\n"
-              "Varılan anlaşmayı yazılı olarak onaylamanızı rica ederim.",
-    },
-    "correction": {
-        "de": "in {bill_dat}{of_date}{amount} ist mir ein Fehler aufgefallen: [Bitte beschreiben Sie hier, was nicht "
-              "stimmt.]\n\nBitte prüfen Sie die Rechnung und senden Sie mir eine berichtigte Rechnung zu.",
-        "en": "I have found an error in {bill}{of_date}{amount}: [Please describe here what is wrong.]\n\n"
-              "Please check the invoice and send me a corrected invoice.",
-        "fr": "J'ai constaté une erreur dans {bill}{of_date}{amount} : [Veuillez décrire ici ce qui est inexact.]\n\n"
-              "Je vous remercie de bien vouloir vérifier cette facture et de m'adresser une facture rectifiée.",
-        "es": "He detectado un error en {bill}{of_date}{amount}: [Describa aquí lo que no es correcto.]\n\n"
-              "Les ruego que revisen la factura y me envíen una factura rectificada.",
-        "it": "ho riscontrato un errore nella Vostra fattura{of_date}{amount}: [Descriva qui che cosa non è corretto.]\n\n"
-              "Vi prego di verificare la fattura e di inviarmi una fattura rettificata.",
-        "tr": "{of_date}{amount}faturanızda bir hata tespit ettim: [Lütfen neyin yanlış olduğunu buraya "
-              "yazınız.]\n\nFaturayı kontrol ederek tarafıma düzeltilmiş bir fatura göndermenizi rica ederim.",
-    },
-    "refuse_consent": {
-        "de": "zu {noun_dat}{of_date}{amount}: Der verlangten Mieterhöhung stimme ich nicht zu.\n\n"
-              "Begründung: [Bitte tragen Sie hier Ihre Gründe ein.]\n\n"
-              "Bitte bestätigen Sie mir den Eingang dieses Schreibens.",
-        "en": "With reference to {noun}{of_date}{amount}: I do not consent to the rent increase you have asked for.\n\n"
-              "My reasons: [Please enter your reasons here.]\n\n"
-              "Please confirm that you have received this letter.",
-        "fr": "Suite à {noun}{of_date}{amount}, je vous informe que je n'accepte pas l'augmentation de loyer "
-              "demandée.\n\nMotifs : [Veuillez indiquer ici vos motifs.]\n\n"
-              "Je vous remercie de bien vouloir m'accuser réception de ce courrier.",
-        "es": "En relación con {noun}{of_date}{amount}, les comunico que no doy mi conformidad al aumento del alquiler "
-              "solicitado.\n\nMotivos: [Indique aquí sus motivos.]\n\n"
-              "Les ruego que me confirmen la recepción de este escrito.",
-        "it": "in riferimento {noun_rif}{of_date}{amount}, comunico che non presto il mio consenso all'aumento del "
-              "canone richiesto.\n\nMotivi: [Indichi qui i Suoi motivi.]\n\n"
-              "Vi prego di confermarmi il ricevimento della presente.",
-        "tr": "{of_date}{amount}{noun_dat} ilişkin olarak talep edilen kira artışını kabul etmiyorum.\n\n"
-              "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
-              "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
-    },
-    "sepa_revoke": {
-        "de": "hiermit widerrufe ich das Ihnen erteilte SEPA-Lastschriftmandat{mandate} mit sofortiger Wirkung.\n\n"
-              "Bitte ziehen Sie keine Beträge mehr von meinem Konto ein und bestätigen Sie mir den Widerruf "
-              "schriftlich.",
-        "en": "I hereby revoke the SEPA direct debit mandate{mandate} that I gave you, with immediate effect.\n\n"
-              "Please do not collect any further amounts from my account, and confirm the revocation in writing.",
-        "fr": "Par la présente, je révoque avec effet immédiat le mandat de prélèvement SEPA{mandate} que je vous "
-              "avais accordé.\n\nJe vous remercie de ne plus effectuer de prélèvement sur mon compte et de me "
-              "confirmer cette révocation par écrit.",
-        "es": "Por medio de la presente revoco con efecto inmediato la orden de domiciliación SEPA{mandate} que les "
-              "había otorgado.\n\nLes ruego que no realicen más cargos en mi cuenta y que me confirmen la revocación "
-              "por escrito.",
-        "it": "con la presente revoco con effetto immediato il mandato di addebito diretto SEPA{mandate} a Voi "
-              "conferito.\n\nVi prego di non effettuare più addebiti sul mio conto e di confermarmi la revoca per "
-              "iscritto.",
-        "tr": "Tarafınıza vermiş olduğum SEPA otomatik ödeme talimatını{mandate} derhal geçerli olmak üzere iptal "
-              "ediyorum.\n\nHesabımdan başka tahsilat yapmamanızı ve iptali yazılı olarak onaylamanızı rica ederim.",
-    },
-}
 
 # the user's own details, when the profile is not filled in yet
 PROFILE_PLACEHOLDERS = {
@@ -241,11 +149,13 @@ PROFILE_PLACEHOLDERS = {
     "fr": ("[Vos nom et prénom]", "[Adresse]", "[Code postal et ville]"),
     "es": ("[Su nombre]", "[Dirección]", "[Código postal y ciudad]"),
     "it": ("[Nome e cognome]", "[Indirizzo]", "[CAP e città]"),
+    "pt": ("[Seu nome]", "[Endereço]", "[CEP e cidade]"),
     "tr": ("[Adınız soyadınız]", "[Adres]", "[Posta kodu ve şehir]"),
 }
 RECIPIENT_PLACEHOLDER = {"de": "[Anschrift des Empfängers]", "en": "[Address of the recipient]",
                          "fr": "[Adresse du destinataire]", "es": "[Dirección del destinatario]",
-                         "it": "[Indirizzo del destinatario]", "tr": "[Alıcının adresi]"}
+                         "it": "[Indirizzo del destinatario]", "pt": "[Endereço do destinatário]",
+                         "tr": "[Alıcının adresi]"}
 
 # Careful mode: a letter with a note to AI assistants or with hidden text (but no signs of a scam) is answered, with
 # a caution, without bank details, mandate reference or creditor ID, and with every prefilled fact marked to check.
@@ -263,6 +173,8 @@ CAUTION = {
               "números de referencia con datos que ya conozca antes de enviar esta respuesta.",
         "it": "Questa lettera contiene una nota rivolta agli assistenti IA. Verifichi l'indirizzo del destinatario e i "
               "numeri di riferimento con dati che conosce già prima di inviare questa risposta.",
+        "pt": "Esta carta contém uma nota dirigida a assistentes de IA. Confira o endereço do destinatário e os "
+              "números de referência com dados que já conhece antes de enviar esta resposta.",
         "tr": "Bu mektupta yapay zeka asistanlarına yönelik bir not var. Bu yanıtı göndermeden önce alıcının adresini "
               "ve referans numaralarını zaten bildiğiniz bilgilerle karşılaştırın.",
     },
@@ -277,6 +189,8 @@ CAUTION = {
               "con datos que ya conozca antes de enviar esta respuesta.",
         "it": "Questa lettera contiene testo nascosto. Verifichi l'indirizzo del destinatario e i numeri di "
               "riferimento con dati che conosce già prima di inviare questa risposta.",
+        "pt": "Esta carta contém texto oculto. Confira o endereço do destinatário e os números de referência com "
+              "dados que já conhece antes de enviar esta resposta.",
         "tr": "Bu mektupta gizli metin var. Bu yanıtı göndermeden önce alıcının adresini ve referans numaralarını "
               "zaten bildiğiniz bilgilerle karşılaştırın.",
     },
@@ -292,6 +206,8 @@ SEPA_HINT = {
           "sus propios documentos, por ejemplo su extracto bancario.",
     "it": "Il codice identificativo del creditore e il riferimento del mandato non sono stati ripresi dalla lettera: "
           "li completi con i Suoi documenti, ad esempio l'estratto conto.",
+    "pt": "O identificador do credor e a referência do mandato não foram copiados da carta: preencha-os com base nos "
+          "seus próprios documentos, por exemplo o extrato bancário.",
     "tr": "Alacaklı kimlik numarası ve talimat referansı mektuptan alınmadı: Bunları kendi belgelerinizden, örneğin "
           "hesap özetinizden doldurun.",
 }
@@ -301,19 +217,37 @@ SEPA_PLACEHOLDERS = {
     "fr": " portant la référence [référence du mandat] (identifiant créancier SEPA : [identifiant créancier])",
     "es": " con la referencia [referencia del mandato] (identificador del acreedor: [identificador del acreedor])",
     "it": " con riferimento [riferimento del mandato] (codice identificativo del creditore: [codice creditore])",
+    "pt": " com a referência [referência do mandato] (identificador do credor: [identificador do credor])",
     "tr": " ([talimat referansı] referanslı, alacaklı kimlik numarası: [alacaklı kimlik numarası])",
 }
 CHECK_LABEL = {"de": "Bitte prüfen", "en": "Please check", "fr": "À vérifier", "es": "Compruebe, por favor",
-               "it": "Da verificare", "tr": "Lütfen kontrol edin"}
+               "it": "Da verificare", "pt": "Confira, por favor", "tr": "Lütfen kontrol edin"}
 # the change a rent increase or a change of prices announces, in the objection and the refusal of consent
 CHANGE_PART = {"de": " (Erhöhung von {old} auf {new})", "en": " (an increase from {old} to {new})",
                "fr": " (augmentation de {old} à {new})", "es": " (aumento de {old} a {new})",
-               "it": " (aumento da {old} a {new})", "tr": "{old} tutarından {new} tutarına artış öngören "}
+               "it": " (aumento da {old} a {new})", "pt": " (aumento de {old} para {new})", "tr": "{old} tutarından {new} tutarına artış öngören "}
 # the visible note on an exported letter (EU AI Act, Article 50), in the letter's language
 AI_NOTE = {"de": "Mit KI-Unterstützung erstellt (StarkLLM)", "en": "Created with AI assistance (StarkLLM)",
            "fr": "Créé avec l'aide de l'IA (StarkLLM)", "es": "Creado con ayuda de IA (StarkLLM)",
-           "it": "Creato con l'assistenza dell'IA (StarkLLM)", "tr": "Yapay zekâ desteğiyle oluşturuldu (StarkLLM)"}
-AMOUNT_WORD = {"de": "Betrag", "en": "Amount", "fr": "Montant", "es": "Importe", "it": "Importo", "tr": "Tutar"}
+           "it": "Creato con l'assistenza dell'IA (StarkLLM)", "pt": "Criado com a ajuda de IA (StarkLLM)",
+           "tr": "Yapay zekâ desteğiyle oluşturuldu (StarkLLM)"}
+AMOUNT_WORD = {"de": "Betrag", "en": "Amount", "fr": "Montant", "es": "Importe", "it": "Importo", "pt": "Valor",
+               "tr": "Tutar"}
+
+# seven digits and more, with spaces or hyphens, also Arabic and Persian digits
+_PHONE_LINE = re.compile(r"(?:[0-9\u0660-\u0669\u06f0-\u06f9][ -]?){7,}")
+REPLY = {code: locale_rules.DATA[code]["reply_letters"] for code in DATA_LANGS}
+for _code, _d in REPLY.items():
+    LAYOUT[_code] = _d["layout"]
+    for _target, _key in ((REFERENCE_WORDS, "references"), (SUBJECTS, "subjects"), (NOUNS, "nouns"), (BODIES, "bodies")):
+        for _name, _text in _d[_key].items():
+            _target[_name][_code] = _text
+    PROFILE_PLACEHOLDERS[_code] = tuple(_d["profile"])
+    for _target, _key in ((RECIPIENT_PLACEHOLDER, "recipient"), (CAUTION["ai"], "caution_ai"), (CAUTION["hidden"], "caution_hidden"),
+                          (SEPA_HINT, "sepa_hint"), (SEPA_PLACEHOLDERS, "sepa_placeholder"), (CHECK_LABEL, "check"),
+                          (CHANGE_PART, "change"), (AI_NOTE, "ai_note"), (AMOUNT_WORD, "amount_word")):
+        _target[_code] = _d[_key]
+_FA_DIGITS = str.maketrans("0123456789", "".join(chr(0x06f0 + k) for k in range(10)))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -332,6 +266,16 @@ def format_date(iso: str, lang: str, us: bool = False) -> str:
         return f"{d.day} de {MONTHS['es'][d.month - 1]} de {d.year}"
     if lang == "it":
         return f"{d.day} {MONTHS['it'][d.month - 1]} {d.year}"
+    if lang == "pt":  # "1º de março de 2027", "15 de dezembro de 2026"
+        return f"{'1º' if d.day == 1 else d.day} de {MONTHS['pt'][d.month - 1]} de {d.year}"
+    if lang in ("zh", "ja"):
+        return f"{d.year}\u5e74{d.month}\u6708{d.day}\u65e5"
+    if lang == "ar":
+        return f"{d.day} {REPLY['ar']['months'][d.month - 1]} {d.year}"
+    if lang == "fa":  # the Solar Hijri date, with the Gregorian one: the letter may name either
+        year, month, day = locale_rules.gregorian_to_jalali(d)
+        return (f"{day} {locale_rules.DATA['fa']['jalali_month_names'][month - 1]} {year} "
+                f"({d.day} {REPLY['fa']['months'][d.month - 1]} {d.year})").translate(_FA_DIGITS)
     return d.isoformat()
 
 
@@ -341,8 +285,8 @@ def date_line(today: str, lang: str, city: str, us: bool = False) -> str:
         return when
     if lang == "fr":
         return f"{city}, le {when}"
-    if lang == "en":
-        return when  # English letters carry no place before the date
+    if lang in ("en", *DATA_LANGS):
+        return when  # these letters carry no place before the date
     return f"{city}, {when}"
 
 
@@ -352,12 +296,14 @@ def date_line(today: str, lang: str, city: str, us: bool = False) -> str:
 _POSTCODE_LINE = re.compile(r"^(?:[A-Z]{1,2}-)?\d{4,5}\s+\S|^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*[A-Z]{2}\s+\d{5}|"
                             r"\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}$", re.I)
 _STREET = re.compile(r"\d|\b(str\.|straße|strasse|weg|platz|allee|gasse|rue|avenue|boulevard|calle|avenida|plaza|via|"
-                     r"viale|piazza|corso|cadde|caddesi|sokak|sk\.|mahalle|street|road|lane|po box|postfach|bp|cs)\b", re.I)
+                     r"viale|piazza|corso|cadde|caddesi|sokak|sk\.|mahalle|street|road|lane|po box|postfach|bp|cs|rua|praça|praca|"
+                     r"travessa|alameda|rodovia|estrada|caixa postal)\b", re.I)
 _US_ZIP = re.compile(r"\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b")
 # not part of an address: a phone, fax, mail or web line, and a slogan of the letterhead ("seit 1987", "since 1987")
 _CONTACT = re.compile(r"\b(?:tel|telefon|telephone|phone|fon|fax|mobil\w*|mobile|handy|e-?mail|mail|web|www|internet|"
-                      r"kundenservice|customer service|service client|t[ée]l[ée]phone|t[ée]l|tel[ée]fono|cep|gsm)\b|@|"
-                      r"https?://|\bwww\.|\.(?:example|com|de|fr|es|it|tr|ch|at|org|net|eu|co\.uk)\b", re.I)
+                      r"kundenservice|customer service|service client|t[ée]l[ée]phone|t[ée]l|tel[ée]fono|telefone|celular|whatsapp|"
+                      r"atendimento|cep|gsm)\b|@|"
+                      r"https?://|\bwww\.|\.(?:example|com|de|fr|es|it|tr|ch|at|org|net|eu|co\.uk|br|pt)\b", re.I)
 _SLOGAN = re.compile(r"\b(?:seit|since|est\.?|established|founded|gegründet|depuis|desde|dal|dall['’]|fondat[ao](?: nel)?)"
                      r"\s+(?:dem\s+jahr\s+|in\s+|le\s+|el\s+|año\s+)?\d{4}\b|\d{4}\S*\s+(?:yılından\s+)?beri\b|"
                      r"\bkuruluş\b", re.I)
@@ -429,7 +375,7 @@ def sender_address(pages: Dict[int, str], sender: Optional[Dict]) -> List[str]:
 
 
 _LEGAL_FORM = re.compile(r"\b(?:gmbh|ag|kg|ohg|e\.\s?v\.|ug|ltd|plc|llp|inc|llc|corp|sarl|sas|sa|s\.a\.|s\.l\.|sl|"
-                         r"s\.r\.l\.|srl|s\.p\.a\.|spa|a\.ş\.|ltd\. ?şti\.?)(?=\W|$)", re.I)
+                         r"s\.r\.l\.|srl|s\.p\.a\.|spa|a\.ş\.|ltd\. ?şti\.?|ltda\.?|eireli|lda\.?)(?=\W|$)", re.I)
 
 
 def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[str]:
@@ -452,16 +398,19 @@ def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[st
     return short
 
 
-def letter_language(pages: Dict[int, str], fallback: str = "en") -> str:
-    """The language of the letter, by its common words; the UI language when that is unclear."""
-    from app.api.chat import language_of
+def language_read(pages: Dict[int, str]) -> Optional[str]:
+    """The language the letter is written in, by its letters and common words; None when it is unclear or not one of
+    the ten."""
+    from app.services.language_detect import language_of
     text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))[:6000]
     name = language_of(text)
-    for code in LANGS:
-        if locale_rules.language_name(code) == name:
-            return code
+    return next((code for code in LANGS if locale_rules.language_name(code) == name), None)
+
+
+def letter_language(pages: Dict[int, str], fallback: str = "en") -> str:
+    """The language of the letter; the UI language when that is unclear (the dialog says so, and the user can choose)."""
     fb = (fallback or "en").lower()[:2]
-    return fb if fb in LANGS else "en"
+    return language_read(pages) or (fb if fb in LANGS else "en")
 
 
 def is_us_letter(lines: List[str], facts: Dict) -> bool:
@@ -522,7 +471,8 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     when = format_date(letter_date, lang, us) if letter_date else ""
 
     of_date = ({"de": f" vom {when}", "en": f" dated {when}", "fr": f" du {when}", "es": f" de fecha {when}",
-                "it": f" del {when}", "tr": f"{when} tarihli "}[lang] if when else "")
+                "it": f" del {when}", "pt": f" datada de {when}", "tr": f"{when} tarihli ",
+                **{c: d["of_date"].format(when=when) for c, d in REPLY.items()}}[lang] if when else "")
     change = amount_change(facts)
     if kind in ("objection", "refuse_consent") and change:  # "(Erhöhung von 738,00 EUR auf 820,00 EUR)"
         amount_part = CHANGE_PART[lang].format(old=change["old"]["value"], new=change["new"]["value"])
@@ -530,12 +480,14 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
         amount_part = ""  # without the old and new amount, no amount: the first one found can be the old rent
     elif kind == "deferral":  # "the amount due of 96.00 EUR"
         amount_part = {"de": f" von {amount_text}", "en": f" of {amount_text}", "fr": f" de {amount_text}",
-                       "es": f" de {amount_text}", "it": f" di {amount_text}",
-                       "tr": f" {amount_text} tutarındaki"}[lang] if amount_text else ""
+                       "es": f" de {amount_text}", "it": f" di {amount_text}", "pt": f" de {amount_text}",
+                       "tr": f" {amount_text} tutarındaki",
+                       **{c: d["amount_deferral"].format(amount=amount_text) for c, d in REPLY.items()}}[lang] if amount_text else ""
     else:  # "your invoice for 96.00 EUR"
         amount_part = {"de": f" über {amount_text}", "en": f" for {amount_text}",
                        "fr": f" d'un montant de {amount_text}", "es": f" por un importe de {amount_text}",
-                       "it": f" dell'importo di {amount_text}", "tr": f"{amount_text} tutarındaki "}[lang] if amount_text else ""
+                       "it": f" dell'importo di {amount_text}", "pt": f" no valor de {amount_text}", "tr": f"{amount_text} tutarındaki ",
+                       **{c: d["amount"].format(amount=amount_text) for c, d in REPLY.items()}}[lang] if amount_text else ""
     noun = NOUNS[noun_kind][lang]
     values = {"of_date": of_date, "amount": amount_part, "noun": noun, "bill": NOUNS["bill"][lang], "noun_dat": noun,
               "noun_acc": noun, "bill_dat": "", "noun_rif": "", "objection_word": "Widerspruch", "mandate": ""}
@@ -552,7 +504,8 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     elif mandate:
         values["mandate"] = {"de": f" mit der Mandatsreferenz {mandate}", "en": f" with the reference {mandate}",
                              "fr": f" portant la référence {mandate}", "es": f" con la referencia {mandate}",
-                             "it": f" con riferimento {mandate}", "tr": f" ({mandate} referanslı)"}[lang]
+                             "it": f" con riferimento {mandate}", "pt": f" com a referência {mandate}", "tr": f" ({mandate} referanslı)",
+                             **{c: d["mandate"].format(mandate=mandate) for c, d in REPLY.items()}}[lang]
     body = BODIES[kind][lang]
     body = body.format(**{k: values[k] for k in re.findall(r"\{(\w+)\}", body)})
     # after "Sehr geehrte Damen und Herren," and "Gentili Signori," the body starts in lower case
@@ -564,14 +517,15 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
 
 _PERIOD_UNITS = (r"tage?n?|werktage?n?|kalendertage?n?|wochen?|monate?n?|jahre?n?|stunden?|days?|working days|weeks?|"
                  r"months?|years?|hours?|jours?|semaines?|mois|ans?|heures?|d[ií]as?|semanas?|mes(?:es)?|años?|horas?|"
-                 r"giorni|settimane?|mes[ei]|anni|ore|gün|hafta|ay|yıl|saat")
+                 r"giorni|settimane?|mes[ei]|anni|ore|gün|hafta|ay|yıl|saat|m[eê]s|anos?|dias? [úu]teis")
 _NUMBER_WORDS = (r"ein(?:e[nm]?)?|zwei|drei|vier|fünf|sechs|sieben|acht|zehn|vierzehn|dreißig|one|two|three|four|five|"
                  r"six|seven|ten|fourteen|thirty|un|une|deux|trois|quatre|cinq|huit|quinze|trente|uno?|una|dos|tres|"
-                 r"cuatro|cinco|quince|treinta|due|tre|quattro|cinque|quindici|trenta|bir|iki|üç|dört|beş|on|otuz")
+                 r"cuatro|cinco|quince|treinta|due|tre|quattro|cinque|quindici|trenta|bir|iki|üç|dört|beş|on|otuz|"
+                 r"um|uma|dois|duas|três|quatro|dez|quinze|trinta|sessenta|noventa")
 PERIOD = re.compile(rf"(?<![\w-])(?:\d+|{_NUMBER_WORDS})[\s-]*(?:{_PERIOD_UNITS})(?![\w])", re.IGNORECASE)
-_MONTH_ALT = locale_rules.MONTH_PATTERN
+_MONTH_ALT = f"{locale_rules.MONTH_PATTERN}|{PT_MONTH_PATTERN}"
 DATE_LIKE = re.compile(rf"\b\d{{1,2}}[./-]\d{{1,2}}[./-]\d{{2,4}}\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b|"
-                       rf"\b\d{{1,2}}(?:\.|er)?\s*(?:de\s+)?(?:{_MONTH_ALT})\b|\b(?:{_MONTH_ALT})\s+\d{{1,2}}\b",
+                       rf"\b\d{{1,2}}(?:\.|er|º)?\s*(?:de\s+)?(?:{_MONTH_ALT})\b|\b(?:{_MONTH_ALT})\s+\d{{1,2}}\b",
                        re.IGNORECASE)
 NUMBER = re.compile(r"\d[\d.,'/\- ]*\d|\d")
 
@@ -606,7 +560,6 @@ def _sentence_ok(sentence: str, letter_text: str, allowed: List[str], allowed_da
     for m in PERIOD.finditer(sentence):
         if m.group(0).lower() not in plain_letter:
             return False
-    month_number = locale_rules.month_number
     for m in DATE_LIKE.finditer(sentence):
         text = m.group(0)
         digits = _digits(text)
@@ -632,7 +585,7 @@ def _sentence_ok(sentence: str, letter_text: str, allowed: List[str], allowed_da
 
 
 def _sentences(paragraph: str) -> List[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀÂÇÎÔŞİĞÜÖ¿¡\[])", paragraph.strip()) if s.strip()]
+    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀÂÇÎÔŞİĞÜÖÁÍÓÚÊÕ¿¡\[])", paragraph.strip()) if s.strip()]
 
 
 def check_body(body: str, lang: str, letter_text: str, allowed: List[str], allowed_dates: List[str],
@@ -646,7 +599,7 @@ def check_body(body: str, lang: str, letter_text: str, allowed: List[str], allow
         lines = [l for l in para.splitlines() if l.strip()]
         lines = [l for l in lines if l.strip().lower().rstrip(",:") not in drop_lines
                  and not (profile_name and l.strip() == profile_name)
-                 and not re.match(r"^\s*(betreff|subject|re|objet|asunto|oggetto|konu)\s*:", l, re.I)]
+                 and not re.match(r"^\s*(betreff|subject|re|objet|asunto|oggetto|assunto|konu)\s*:", l, re.I)]
         if not lines:
             continue
         kept = []
@@ -754,7 +707,8 @@ def subject_line(kind: str, lang: str, facts: Dict, us: bool = False) -> str:
         when = format_date(facts["date"]["value"], lang, us)
         subject += {"de": f" – Ihr Schreiben vom {when}", "en": f" – your letter dated {when}",
                     "fr": f" – votre courrier du {when}", "es": f" – su escrito de fecha {when}",
-                    "it": f" – Vostra comunicazione del {when}", "tr": f" – {when} tarihli yazınız"}[lang]
+                    "it": f" – Vostra comunicazione del {when}", "pt": f" – sua carta de {when}", "tr": f" – {when} tarihli yazınız",
+                    **{c: d["subject_date"].format(when=when) for c, d in REPLY.items()}}[lang]
     return subject
 
 
@@ -762,7 +716,7 @@ def reference_lines(facts: Dict, lang: str) -> List[str]:
     out = []
     for r in facts.get("references", [])[:4]:
         word = REFERENCE_WORDS.get(r.get("kind"), REFERENCE_WORDS["reference"])[lang]
-        out.append(f"{word}{' : ' if lang == 'fr' else ': '}{r['value']}")
+        out.append(f"{word}{' : ' if lang == 'fr' else chr(0xff1a) if lang in ('zh', 'ja') else ': '}{r['value']}")
     return out
 
 
@@ -771,7 +725,7 @@ def compose(kind: str, lang: str, facts: Dict, recipient: List[str], profile: Di
     """The letter as plain text, laid out the way the country writes it."""
     layout = US_LAYOUT if (lang == "en" and us) else LAYOUT[lang]
     own = profile_lines(profile, lang)
-    to = [layout["recipient_prefix"] + recipient[0]] + recipient[1:] if recipient else [RECIPIENT_PLACEHOLDER[lang]]
+    to = [layout["recipient_prefix"] + recipient[0] + layout.get("recipient_suffix", "")] + recipient[1:] if recipient else [RECIPIENT_PLACEHOLDER[lang]]
     when = date_line(today, lang, (profile or {}).get("city", ""), us)
     subject = layout["subject"] + subject_line(kind, lang, facts, us)
     refs = reference_lines(facts, lang)
@@ -784,9 +738,13 @@ def compose(kind: str, lang: str, facts: Dict, recipient: List[str], profile: Di
         blocks += ["\n".join(own), when, "\n".join(to), "\n".join([subject] + refs)]
     elif lang == "tr":
         blocks += [when, "\n".join(own), "\n".join(to), "\n".join([subject] + refs)]
+    elif lang in REPLY:
+        parts = {"own": "\n".join(own), "to": "\n".join(to), "when": when}
+        blocks += [parts[k] for k in REPLY[lang]["order"]] + ["\n".join([subject] + refs)]
     else:  # French, Spanish, Italian: own address, recipient, place and date, the subject with its word
         blocks += ["\n".join(own), "\n".join(to), when, "\n".join([subject] + refs)]
-    blocks += [layout["salutation"], body.strip(), layout["closing"] + "\n" * layout["gap"] + "\n" + own[0]]
+    blocks += [layout["salutation"], body.strip(), layout["closing"] + "\n" * layout["gap"] + "\n" + own[0]
+               + (f"\n{when}" if lang in REPLY and REPLY[lang].get("date_last") else "")]
     return "\n\n".join(b for b in blocks if b) + "\n"
 
 
@@ -832,14 +790,20 @@ def draft(kind: str, facts: Dict, pages: Dict[int, str], profile: Dict, today: s
     if careful:
         facts = careful_facts(facts)
     lang = language if language in LANGS else letter_language(pages, ui_language)
+    language_from = "choice" if language in LANGS else "letter" if language_read(pages) else "interface"
     name = recipient_name(pages, facts.get("sender"))
     address = sender_address(pages, facts.get("sender"))
+    if lang in DATA_LANGS or letter_language(pages, "en") in DATA_LANGS:
+        # behind the telephone line of these letterheads stands the address of the user: never as the recipient's
+        address = list(itertools.takewhile(lambda line: line.startswith("\u3012") or not _PHONE_LINE.search(line), address))
     recipient = [name] + address if name else []
     us = lang == "en" and is_us_letter(address, facts)
     template = template_body(kind, lang, facts, us, careful)
     letter_text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))
     body, source, used_model = template, "template", None
-    chosen = None if careful else local_model(model)
+    # the check of the model's sentences (check_body) reads dates, time limits and numbers of the other languages only:
+    # in these the fixed body is used
+    chosen = None if careful or lang in DATA_LANGS else local_model(model)
     if chosen and generate:
         written = model_body(kind, lang, facts, template, letter_text, profile, chosen, generate)
         if written:
@@ -849,7 +813,7 @@ def draft(kind: str, facts: Dict, pages: Dict[int, str], profile: Dict, today: s
     amount = _main_amount(facts)
     p = profile or {}
     return {
-        "kind": kind, "language": lang, "us": us, "text": text, "subject": subject_line(kind, lang, facts, us),
+        "kind": kind, "language": lang, "language_from": language_from, "us": us, "text": text, "subject": subject_line(kind, lang, facts, us),
         "body_source": source, "model": used_model,
         "recipient": {"lines": recipient, "page": (facts.get("sender") or {}).get("page"),
                       "text": (facts.get("sender") or {}).get("text"), "check": careful},

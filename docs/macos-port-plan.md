@@ -111,7 +111,7 @@ trusts Apple-issued "Developer ID Application" certificates, so Certum cannot si
 | uv / Node for connections | `desktop/build/fetch-runtimes.js:4,18-39,109` | `uv-x86_64-pc-windows-msvc.zip`, `node-v24.22.3-win-x64.zip`, keep lists with `.exe` | add `uv-aarch64-apple-darwin.tar.gz` and `node-v24.22.3-darwin-arm64.tar.gz` with their SHA-256; `runtimes.js:16-25` already has non-Windows paths (`node/bin/node`, `lib/node_modules/npm`). Both binaries must be **re-signed with our Developer ID + hardened runtime** for notarization |
 | Tesseract OCR | `native-engine-package.yml:24-27,137-189` (UB Mannheim Windows build, objdump-selected DLLs); `serve_native.py:19-28` (`tesseract\tesseract.exe`) | Windows binary | see 2.4: build Tesseract + Leptonica for arm64 in CI with relocatable dylibs (`@loader_path`), bundle `tessdata` (deu, eng, osd; others downloaded by `ocr_languages.py` as today) |
 | whisper / ffmpeg | `backend/app/services/recordings.py:38-52`, `voice_service.py:72-86` | none: `faster-whisper` (CTranslate2) + PyAV wheels exist for macOS arm64 and PyAV brings its own FFmpeg libraries | works on CPU (int8). CTranslate2 has no Metal backend; Metal needs a different engine (2.5) |
-| Read-aloud | `piper-tts==1.8.0` (`backend/requirements.txt`) | none known | verify the macOS arm64 wheel of piper-tts and its onnxruntime in the package build |
+| Read-aloud | `piper-tts==1.9.1` (`backend/requirements.txt`) | none known | verify the macOS arm64 wheel of piper-tts and its onnxruntime in the package build |
 | Other wheels | `chromadb`, `pypdfium2`, `cryptography`, `argon2-cffi`, `flashrank`, `pandas` | none | all publish macOS arm64 wheels; the package build must fail on any sdist build (`--only-binary=:all:`) |
 | NPU wheels | not on main; PR #195 / branch `feat30/npu` (Windows ML, `windowsml` wheel, `docs/npu.md`) | Windows ML / Qualcomm/Intel/AMD NPUs | not ported. Apple's Neural Engine is reachable only through Core ML; out of scope for P0-P4 (see open questions). The model picker must not offer the NPU panel on mac |
 
@@ -309,7 +309,17 @@ StarkLLM is distributed outside the Mac App Store, so it is **not sandboxed**. C
   cannot check it for malicious software"). **We will not publish unsigned Mac builds and will never tell users to
   bypass Gatekeeper** (no "right-click → Open", no `xattr -d com.apple.quarantine`, no `spctl --master-disable`).
 
+In place (2.9 prep): `package.json` `build.mac` signs a release with `build/mac/sign.js` (electron-builder's
+`mac.sign`; the Developer ID comes from `CSC_LINK`), hardened runtime, the release entitlements, a dmg and a zip, the
+icon `assets/icon.icns`; `notarize` is `false` until the secrets below exist. `build/check-signed-mac.js` checks every
+program file and bundle (one signer, Team ID, hardened runtime, secure timestamp, no test entitlements; with
+`--notarized` the stapled ticket and Gatekeeper). `signing-dry-run-mac.yml` proves signer, check and dmg with a
+self-signed certificate on the runner. Still to do once the account exists: turn on notarization, sign and notarize the
+dmg itself, a release workflow, `latest-mac.yml` and updates on the Mac.
+
 ### 3.4 What the owner must do (only he can)
+
+The step-by-step version, with the workflow that uses them: `docs/mac-release-secrets.md`.
 
 1. Use (or create) an Apple Account with two-factor authentication.
 2. Enrol in the **Apple Developer Program** as an individual (developer.apple.com/programs/enroll, 99 USD/year),

@@ -1,5 +1,29 @@
-"""A key of its own for the tests: with the published example key the engine takes no session that names no password, and
+"""Shared by all backend tests.
+
+A key of its own for the tests: with the published example key the engine takes no session that names no password, and
 app_auth answers nothing. Tests about that key set it themselves."""
 import os
+import sys
+
+import pytest
 
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
+# the tests run as on a PC with a graphics card, also on a small test machine (services/small_cpu.py)
+os.environ.setdefault("STARKLLM_SMALL_CPU", "0")
+
+
+@pytest.fixture(autouse=True)
+def _the_docker_engines_code_runner(monkeypatch):
+    """The code runner is the Docker engine's (Linux) and always off on macOS (test_code_runner.py tests that rule with
+    the platform set to darwin). Run on a Mac, the tests of the runner itself test it as the Docker engine has it."""
+    system = sys.modules.get("app.api.system")
+    if sys.platform == "darwin" and system is not None:
+        monkeypatch.setattr(system, "RUNNER_PLATFORM", "linux")
+
+
+@pytest.fixture(autouse=True)
+def _no_model_always_thinks(monkeypatch):
+    """The tests have no Ollama to ask for a model's template (test_always_thinks.py gives the real ones)."""
+    from app.services import always_thinks
+    monkeypatch.setattr(always_thinks, "_seen", {})
+    monkeypatch.setattr(always_thinks, "template_of", lambda model: "")

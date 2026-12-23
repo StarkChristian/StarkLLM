@@ -30,7 +30,6 @@ Speed: every call is timed. The number of candidates is cut so that reranking st
 even for MIN_CANDIDATES it is skipped (and measured again every PROBE_EVERY questions), so a slow PC answers as fast as
 before.
 """
-import hashlib
 import logging
 import math
 import os
@@ -39,7 +38,7 @@ import threading
 import time
 from typing import Callable, Dict, List, Optional
 
-from app.core import netguard
+from app.core import pinned_download
 
 logger = logging.getLogger(__name__)
 
@@ -86,30 +85,7 @@ _job: Dict = {"state": "idle", "done": 0, "total": DOWNLOAD_BYTES, "error": ""}
 
 
 def _fetch(url: str, dest: str, expected: Dict, progress: Callable[[int], None]) -> None:
-    """One file, streamed into dest.part, checked against its size and SHA-256, then moved into place."""
-    resp = netguard.request("GET", url, feature="reranker_model_download", stream=True, timeout=60,
-                            headers={"User-Agent": "StarkLLM-reranker"})
-    part = dest + ".part"
-    try:
-        resp.raise_for_status()
-        digest, n = hashlib.sha256(), 0
-        with open(part, "wb") as f:
-            for chunk in resp.iter_content(1024 * 1024):
-                if not chunk:
-                    continue
-                n += len(chunk)
-                if n > expected["size"]:
-                    raise RuntimeError("the download is larger than the model file")
-                digest.update(chunk)
-                f.write(chunk)
-                progress(len(chunk))
-        if n != expected["size"] or digest.hexdigest() != expected["sha256"]:
-            raise RuntimeError("the downloaded file does not match the expected model (size or checksum)")
-        os.replace(part, dest)
-    finally:
-        resp.close()
-        if os.path.exists(part):
-            os.remove(part)
+    pinned_download.fetch(url, dest, expected, progress, "reranker_model_download", "StarkLLM-reranker")
 
 
 def download(fetch: Optional[Callable] = None) -> None:
@@ -127,7 +103,7 @@ def download(fetch: Optional[Callable] = None) -> None:
         os.makedirs(folder, exist_ok=True)
         for f in FILES:
             dest = os.path.join(folder, f["name"])
-            if os.path.isfile(dest) and os.path.getsize(dest) == f["size"] and _sha256(dest) == f["sha256"]:
+            if pinned_download.is_here(dest, f):
                 progress(f["size"])
                 continue
             fetch(URL.format(path=f["path"]), dest, f, progress)
@@ -171,14 +147,6 @@ def remove() -> None:
         shutil.rmtree(folder, ignore_errors=True)
     with _lock:
         _job.update(state="idle", done=0, error="")
-
-
-def _sha256(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(block)
-    return h.hexdigest()
 
 
 # ---------------------------------------------------------------------------------------------------------------

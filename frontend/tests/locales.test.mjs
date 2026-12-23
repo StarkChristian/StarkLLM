@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar, CALENDARS, calendarLocale } from '../src/i18n/locales.js';
 
 const flat = (s) => s.replace(/[  ]/g, ' ');
-const I18N = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'i18n');
+const I18N = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n');
 const FILES = fs.readdirSync(I18N).filter((f) => /^[a-z]{2,3}(-[A-Za-z]+)?\.json$/.test(f)).map((f) => f.replace('.json', ''));
 
 test('English is first (most speakers) and the other languages are named by the browser, in English and in themselves', () => {
@@ -19,7 +20,7 @@ test('English is first (most speakers) and the other languages are named by the 
 
 test('the languages are offered by their total number of speakers, largest first (owner, 2 Dec 2026)', () => {
   const codes = (list) => languageList(list).map((l) => l.code);
-  assert.deepEqual(codes(FILES), ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it']);
+  assert.deepEqual(codes(FILES), ['en', 'zh', 'es', 'ar', 'fr', 'pt', 'de', 'ja', 'tr', 'fa', 'it']);
   assert.deepEqual(codes(['it', 'fa', 'de', 'zh']), ['en', 'zh', 'de', 'fa', 'it'], 'whatever the order of the files');
   // a language without a figure yet comes after the others, by its English name
   assert.deepEqual(codes(['sv', 'it', 'nl']), ['en', 'it', 'nl', 'sv']);
@@ -84,6 +85,8 @@ test('money is written with the separators of the locale and the symbol of its c
 test('a language can be named in the interface language (Settings > Language, second line)', () => {
   assert.equal(languageName('fr', 'de'), 'Französisch');
   assert.equal(languageName('de', 'de'), 'Deutsch');
+  assert.equal(languageName('pt', 'pt'), 'português (Brasil)'); // the texts are Brazilian Portuguese, and the name says so
+  assert.match(languageName('pt', 'en'), /Brazil/);
   assert.equal(languageName('de', 'en'), 'German');
 });
 
@@ -192,7 +195,7 @@ test('a deadline from a letter shows the letter\'s Gregorian date next to the So
 
 test('dates of the UI go through the locale of the UI language, so the Persian calendar reaches every date', () => {
   // the components format dates with UI_LOCALE (utils/locale.js): deadlines, inbox, dashboard, chat, tax preview
-  const src = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'components');
+  const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'components');
   for (const name of ['Deadlines.jsx', 'Inbox.jsx', 'Dashboard.jsx', 'TaxPackDialog.jsx', 'ChatArea.jsx', 'Sidebar.jsx']) {
     const code = fs.readFileSync(path.join(src, name), 'utf8');
     assert.match(code, /UI_LOCALE/, name);

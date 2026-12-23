@@ -37,3 +37,6 @@ export function matchesStatus(doc, filter) {
   if (filter === 'due') return isOpen(doc);
   return doc.letter_status === filter;
 }
+
+// The selected document after a mark was saved (the answer of PUT /letters/status/...): setSelectedDoc(withMark(mark))
+export const withMark = (mark) => (d) => (d && d.id === mark.document_id ? { ...d, letter_status: mark.status, due_date: mark.due_date } : d);

@@ -1,0 +1,57 @@
+/* beside the column of the chat buttons, over the top of the conversation */
+.bar {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 76px;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 92px);
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.input {
+  flex: 1 1 220px;
+  min-width: 60px;
+  width: 220px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.count { min-width: 72px; padding-inline: 4px; text-align: center; font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.button:hover:not(:disabled) { background: var(--bg-hover); }
+.button:disabled { color: var(--text-muted); cursor: default; }
+
+@media (max-width: 620px) {
+  .bar { inset-inline: 8px; max-width: none; }
+  .count { min-width: 0; }
+}
+
+/* the hits (CSS highlights, set by ChatFind.jsx): dark on yellow, the one shown now on orange, in every theme */
+::highlight(chat-find) { background-color: #ffe066; color: #1a1a1a; }
+::highlight(chat-find-now) { background-color: #ff9f1c; color: #1a1a1a; }

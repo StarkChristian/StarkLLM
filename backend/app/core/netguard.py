@@ -34,6 +34,7 @@ from typing import Dict, Iterator, List, Optional
 from urllib.parse import urljoin, urlparse
 
 import requests
+import urllib3.connection
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,7 @@ FEATURES: Dict[str, str] = {
     "model_download": "Download of an AI model by the local Ollama",
     "ollama_cloud_model": "A cloud model of Ollama (it runs on Ollama's servers, not on this PC)",
     "web_search": "Web search the user switched on for a question",
+    "web_search_key": "Web search with the user's own key of a search service",
     "web_import": "Import of a web page the user entered",
     "youtube_import": "Import of a YouTube transcript the user entered",
     "github_import": "Import of a GitHub repository the user entered",
@@ -56,7 +58,9 @@ FEATURES: Dict[str, str] = {
     "speech_model_download": "One-time download of the speech recognition model",
     "ocr_language_pack": "Download of one OCR language file the user asked for in Settings",
     "reranker_model_download": "One-time download of the search reranker model the user asked for in Settings",
+    "voice_download": "Download of one voice for reading aloud the user asked for",
     "mail_import": "Check of the e-mail account the user added for letters (attachments only, read-only)",
+    "support_request": "Question or suggestion the user sent to StarkLLM support from the help",
     "unattributed": "A connection that did not go through StarkLLM's network layer",
 }
 
@@ -68,7 +72,15 @@ class OfflineBlocked(requests.exceptions.ConnectionError):
     def __init__(self, host: str, feature: str = ""):
         self.host = host
         self.feature = feature
-        super().__init__(f"Fully offline mode is on: the connection to {host or 'the internet'} was blocked.")
+        super().__init__(f"Fully offline mode is on: the connection to {host or 'the internet'} was {self.what}.")
+
+    what = "blocked"
+
+
+class OfflineEnded(OfflineBlocked):
+    """The switch closed while this transfer was running: it was ended, what came of it is not complete."""
+
+    what = "ended"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -165,6 +177,8 @@ def set_offline(value: bool, set_by: Optional[int] = None) -> bool:
         if not value:
             state["confidential"] = False   # on keeps a confidential engine confidential; off is "connected"
         _save_state()
+    if value:
+        transfers.end_all()
     return is_offline()
 
 
@@ -195,15 +209,18 @@ def set_level(value: str, set_by: Optional[int] = None) -> str:
         state["offline"] = value != "connected"
         state["confidential"] = value == "confidential"
         _save_state()
+    if value != "connected":
+        transfers.end_all()
     return level()
 
 
 def reset_for_tests() -> None:
     global _state, _local_counts
     with _lock:
-        _state = None
-        _local_counts = {}
+        _state, _local_counts = None, {}
         _names.clear()
+        transfers.forget_for_tests()
+        _models_elsewhere.clear()
         _this_pc_cache.update(ips=set(), at=0.0)
         _models.update(at=0.0, base="", hosts={})
 
@@ -387,40 +404,6 @@ def _in_flight(feature: str, host: str):
     return token
 
 
-def _count_stream(resp, entry: Dict) -> None:
-    """A streamed answer (chat, model download) is counted while it is read; the finished entry replaces the first."""
-    if not isinstance(resp, requests.Response) or not entry.get("id"):
-        return
-    total = {"n": 0}
-
-    def finish():
-        if entry.get("bytes_in") != total["n"]:
-            entry["bytes_in"] = total["n"]
-            _append(entry)
-
-    def wrap(name):
-        orig = getattr(resp, name, None)
-        if orig is None:
-            return
-
-        def counted(*a, **k):
-            try:
-                for chunk in orig(*a, **k):
-                    total["n"] += len(chunk)
-                    yield chunk
-            finally:
-                finish()
-        setattr(resp, name, counted)
-
-    wrap("iter_lines")
-    wrap("iter_content")
-
-    def note(n):
-        total["n"] = n
-        finish()
-    resp.note_bytes = note   # for a reader of the raw answer (fetch)
-
-
 def request(method: str, url: str, *, feature: str, purpose: str = "", via: str = "", **kw):
     """requests.<method>(url, **kw) with the recording and the offline rule. ``via`` names a destination that a local
     service contacts for us (the local Ollama pulling a model from its registry)."""
@@ -428,20 +411,26 @@ def request(method: str, url: str, *, feature: str, purpose: str = "", via: str 
     shown = via or host  # where the data really goes
     if via:
         port = None
+    running = transfers.Transfer(_runs_at(feature, url, kw) or shown, feature)
     if is_offline() and classify(shown) != "this_pc":
         record(feature, shown, purpose=purpose, scheme=scheme, port=port, method=method, outcome="blocked", bytes_out=0,
                error="offline mode")
         raise OfflineBlocked(shown, feature)
-    token = _in_flight(feature, shown)
+    running.check()
+    token = _in_flight(feature, running.host)
     started = record(feature, shown, purpose=purpose, scheme=scheme, port=port, method=method, bytes_out=_body_size(kw),
                      bytes_in=None, via="local Ollama" if via else "")
     try:
         fn = getattr(requests, method.lower(), None) or (lambda u, **k: requests.request(method, u, **k))
         resp = fn(url, **kw)
+        if running.ended():
+            resp.close()
+            running.check()
     except Exception as e:
         if started.get("id"):
-            started.update(outcome="error", error=f"{type(e).__name__}: {e}"[:200])
+            started.update(running.outcome(e))
             _append(started)
+        running.check(e)
         raise
     finally:
         _ctx.reset(token)
@@ -455,14 +444,58 @@ def request(method: str, url: str, *, feature: str, purpose: str = "", via: str 
                 record(feature, nh.lower(), purpose=(purpose or FEATURES.get(feature, "")) + " (redirect)",
                        scheme=urlparse(nxt).scheme, method="GET", bytes_in=None)
         if kw.get("stream"):
-            _count_stream(resp, started)
+            transfers.count_stream(resp, started, running)
         else:
             try:
                 started["bytes_in"] = int(resp.headers.get("Content-Length") or len(resp.content))
             except Exception:
                 started["bytes_in"] = None
         _append(started)
+    elif kw.get("stream"):
+        transfers.count_stream(resp, started, running)
     return resp
+
+
+_opened = threading.local()
+
+
+@contextlib.contextmanager
+def connections_to(listener) -> Iterator[None]:
+    """Every connection this thread opens through requests is given to listener(socket), so that whoever waits for the
+    answer can end it with end_connection (services/answer_runs.py: Stop)."""
+    before = getattr(_opened, "listener", None)
+    _opened.listener = listener
+    try:
+        yield
+    finally:
+        _opened.listener = before
+
+
+def end_connection(sock) -> None:
+    """Wakes a thread that waits for data on this connection, and tells the other side that nobody reads any more."""
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except (OSError, AttributeError):
+        pass
+
+
+def _report_opened(cls) -> None:
+    original = cls.connect
+    if getattr(original, "_reports", False):
+        return
+
+    def connect(self, *a, **k):
+        result = original(self, *a, **k)
+        listener = getattr(_opened, "listener", None)
+        if listener is not None and getattr(self, "sock", None) is not None:
+            listener(self.sock)
+        return result
+    connect._reports = True
+    cls.connect = connect
+
+
+_report_opened(urllib3.connection.HTTPConnection)
+_report_opened(urllib3.connection.HTTPSConnection)
 
 
 def get(url, *, feature, purpose="", via="", **kw):
@@ -542,7 +575,7 @@ def fetch(url: str, *, feature: str, purpose: str = "", headers: Optional[Dict] 
                     continue
                 resp.raise_for_status()
                 data = bytearray()
-                for block in _blocks(resp):
+                for block in transfers.blocks(resp):
                     data += block
                     if len(data) > max_bytes:
                         raise FetchLimit(f"The page is larger than {max_bytes // (1024 * 1024)} MB.")
@@ -559,29 +592,12 @@ def fetch(url: str, *, feature: str, purpose: str = "", headers: Optional[Dict] 
         stop.set()   # the reading thread ends with its next bytes
 
 
-def _blocks(resp) -> Iterator[bytes]:
-    """The body as it arrives (what is there, not whole blocks), so the time limit is seen between small pieces. The
-    recorded number of bytes follows (see _count_stream), like for iter_content."""
-    raw = getattr(resp, "raw", None)
-    if not hasattr(raw, "read1"):
-        yield from resp.iter_content(65536)
-        return
-    total = 0
-    try:
-        while True:
-            block = raw.read1(65536, decode_content=True)
-            if not block:
-                return
-            total += len(block)
-            yield block
-    finally:
-        getattr(resp, "note_bytes", lambda n: None)(total)
-
-
 @contextlib.contextmanager
 def external(feature: str, host: str, *, purpose: str = "", scheme: str = "https", port: int = 443) -> Iterator[Dict]:
     """For a library that makes its own connection (web search, YouTube transcripts, model downloads): refuses while
-    offline, otherwise records the connection (its size is not known) and lets the library run."""
+    offline, otherwise records the connection (its size is not known) and lets the library run. When the switch closes
+    meanwhile its connections are shut, and whatever it makes of that is OfflineEnded here."""
+    running = transfers.Transfer(host, feature)
     if is_offline() and classify(host) != "this_pc":
         record(feature, host, purpose=purpose, scheme=scheme, port=port, outcome="blocked", error="offline mode")
         raise OfflineBlocked(host, feature)
@@ -589,10 +605,12 @@ def external(feature: str, host: str, *, purpose: str = "", scheme: str = "https
     token = _in_flight(feature, host)
     try:
         yield entry
+        running.check()
     except Exception as e:
         if entry.get("id"):
-            entry.update(outcome="error", error=f"{type(e).__name__}: {e}"[:200])
+            entry.update(running.outcome(e))
             _append(entry)
+        running.check(e)
         raise
     finally:
         _ctx.reset(token)
@@ -615,6 +633,7 @@ class ModelHostUnknown(requests.exceptions.ConnectionError):
 # the request comes from a paired phone (main.py, phone_requests)
 _phone: contextvars.ContextVar = contextvars.ContextVar("starkllm_phone_request", default=False)
 _models: Dict = {"at": 0.0, "base": "", "hosts": {}}   # what Ollama says about its models, for a minute
+_models_elsewhere: Dict[str, str] = {}   # model -> the computer it runs on, from its last check_model
 MODELS_SECONDS = 60.0
 
 
@@ -694,11 +713,22 @@ def model_host(name: str, ask_now: bool = False) -> str:
         raise ModelHostUnknown(f"Ollama did not say where the model '{name}' runs ({type(e).__name__}).") from e
 
 
+def _runs_at(feature: str, url: str, kw: Dict) -> str:
+    """The computer that answers a question to the local Ollama when that is not this PC (a cloud model, see
+    check_model): the answer comes from the internet, so it ends with the switch."""
+    if feature != "ollama" or urlparse(url).path not in ("/api/chat", "/api/generate", "/api/embed", "/api/embeddings"):
+        return ""
+    body = kw.get("json")
+    return _models_elsewhere.get(_model_key(str(body.get("model") or "")), "") if isinstance(body, dict) else ""
+
+
 def check_model(name: str) -> None:
     """Called before a model is used: a cloud model is a connection to the internet and obeys the offline switch."""
     host = model_host(name)
     if not host:
+        _models_elsewhere.pop(_model_key(name), None)
         return
+    _models_elsewhere[_model_key(name)] = host
     if is_phone_request():
         record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="question from a paired phone")
         raise CloudModelOnPhone(host, "ollama_cloud_model")
@@ -734,6 +764,7 @@ def imap(host: str, port: int, *, security: str, feature: str = "mail_import", p
     if security not in IMAP_SECURITY:
         raise PlainTextRefused("Only encrypted connections (IMAPS or STARTTLS) are allowed.")
     scheme = "imaps" if security == "ssl" else "imap+starttls"
+    running = transfers.Transfer(host, feature)
     if is_offline() and classify(host) != "this_pc":
         record(feature, host, purpose=purpose, scheme=scheme, port=port, outcome="blocked", error="offline mode")
         raise OfflineBlocked(host, feature)
@@ -752,8 +783,9 @@ def imap(host: str, port: int, *, security: str, feature: str = "mail_import", p
         yield conn
     except Exception as e:
         if entry.get("id"):
-            entry.update(outcome="error", error=f"{type(e).__name__}: {e}"[:200])
+            entry.update(running.outcome(e))
             _append(entry)
+        running.check(e)
         raise
     finally:
         if conn is not None:
@@ -784,7 +816,12 @@ def _guard_address(sock, address) -> None:
 
 def _guarded_connect(self, address):
     _guard_address(self, address)
-    return _real_connect(self, address)
+    result = _real_connect(self, address)
+    target = (_ctx.get() or ("", ""))[1]
+    if transfers.remember(self, address, target) and is_offline():   # the switch closed while it was connecting
+        self.close()
+        raise OfflineEnded(target or str(address[0]))
+    return result
 
 
 def _guarded_connect_ex(self, address):
@@ -792,7 +829,9 @@ def _guarded_connect_ex(self, address):
         _guard_address(self, address)
     except OfflineBlocked:
         return 111  # ECONNREFUSED: what connect_ex reports instead of raising
-    return _real_connect_ex(self, address)
+    result = _real_connect_ex(self, address)
+    transfers.remember(self, address, (_ctx.get() or ("", ""))[1])
+    return result
 
 
 def _guarded_getaddrinfo(host, *args, **kwargs):
@@ -844,3 +883,6 @@ def uninstall() -> None:
     for n, real in _real_byname.items():
         setattr(socket, n, real)
     _installed = False
+
+
+from app.core import transfers  # noqa: E402  (last: it uses this module)

@@ -198,7 +198,8 @@ def test_the_chat_hands_the_model_the_conversion(monkeypatch):
     result = passage(later, "a.pdf", "1_a.pdf_p1_c3")
     written = chat._solar_letter_dates([result], [], 1, 1)
     assert written == {"a.pdf": "2026-11-18"} and "1_a.pdf_p0_c0" in asked[0]
-    assert chat._passage_text(result, written) == later + " (= Thursday, 10 December 2026)"
+    # the Persian digits also carry their Latin form (services/digit_notes.py)
+    assert chat._passage_text(result, written) == f"{UNTIL} {fa(19)} (19) {AZAR} (= Thursday, 10 December 2026)"
     # nothing is looked up for other documents, and their text is what it was
     german = passage("Bitte zahlen Sie bis zum 15.12.2026.", "b.pdf", "1_b.pdf_p0_c0")
     assert chat._solar_letter_dates([german, passage(letter, "c.pdf", "1_c.pdf_c0")], [], 1, 1) == {} and len(asked) == 1

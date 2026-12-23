@@ -1,0 +1,11 @@
+/* the buttons for a web page in the chat; every colour comes from the theme (Paper, Doodle Night, ...) */
+.box { margin-top: 10px; }
+.note { margin: 0 0 8px; color: var(--text-primary, inherit); }
+.address { margin: 0 0 8px; font-size: 0.85em; color: var(--text-secondary, inherit); overflow-wrap: anywhere; }
+.small { margin: 6px 0 0; font-size: 0.8em; color: var(--text-secondary, inherit); }
+.problem { margin: 8px 0 0; color: var(--text-primary, inherit); border-inline-start: 3px solid var(--accent, #8c14fc); padding-inline-start: 8px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.buttons button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border-color, #888); background: transparent; color: var(--text-primary, inherit); font: inherit; font-size: 0.92em; text-align: start; overflow-wrap: anywhere; }
+.buttons button.primary { background: var(--accent, #8c14fc); border-color: var(--accent, #8c14fc); color: var(--on-accent, #fff); font-weight: 600; }
+.buttons button:disabled { opacity: 0.6; cursor: default; }
+.buttons button:focus-visible { outline: 2px solid var(--accent, #8c14fc); outline-offset: 2px; }

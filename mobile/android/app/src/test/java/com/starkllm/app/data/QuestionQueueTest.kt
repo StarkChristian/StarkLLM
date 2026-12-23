@@ -26,7 +26,7 @@ class QuestionQueueTest {
 
     private var stored: String? = null
     private val box = FakeBox()
-    private val queue = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
+    private val queue = QuestionQueue(read = { stored }, write = { stored = it; true }, box = box)
 
     private fun q(id: String, pc: String = "pc1", chat: Int? = null) = QuestionQueue.run {
         QueuedQuestion(id, pc, workspaceId = 1, workspaceName = "Briefe", chatId = chat, text = "Frage $id")
@@ -86,7 +86,7 @@ class QuestionQueueTest {
         }
         assertTrue(queue.forPc("pc1").first { it.id == "a" }.sending)
         // the next start
-        val next = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
+        val next = QuestionQueue(read = { stored }, write = { stored = it; true }, box = box)
         next.failInterrupted()
         val a = next.forPc("pc1").first { it.id == "a" }
         assertTrue(a.failed && a.interrupted && !a.sending)
@@ -142,8 +142,8 @@ class QuestionQueueTest {
 
     @Test
     fun atMostTwentyWait() {
-        repeat(QuestionQueue.MAX) { assertTrue(queue.add(q("$it"))) }
-        assertFalse(queue.add(q("one more")))
+        repeat(QuestionQueue.MAX) { assertEquals(QuestionQueue.Added.KEPT, queue.add(q("$it"))) }
+        assertEquals(QuestionQueue.Added.FULL, queue.add(q("one more")))
         assertEquals(QuestionQueue.MAX, queue.all().size)
     }
 
@@ -152,5 +152,52 @@ class QuestionQueueTest {
         queue.add(q("a"))
         box.destroy()
         assertEquals(emptyList<QueuedQuestion>(), queue.all())
+    }
+
+    @Test
+    fun aQuestionThatCannotBeWrittenIsNotKept() {
+        var full = false
+        // as Android's preferences: the value is in memory although it could not be stored
+        val q2 = QuestionQueue(read = { stored }, write = { stored = it; !full }, box = box)
+        assertEquals(QuestionQueue.Added.KEPT, q2.add(q("a")))
+        full = true
+        assertEquals(QuestionQueue.Added.NOT_WRITTEN, q2.add(q("b")))
+        assertEquals("it must not look kept", listOf("a"), q2.all().map { it.id })
+    }
+
+    @Test
+    fun aKeyThatFailsIsNotACrash() {
+        val broken = object : Box by box {
+            override fun seal(plain: String): Pair<String, String> = throw IllegalStateException("keystore")
+        }
+        assertEquals(QuestionQueue.Added.NOT_WRITTEN, QuestionQueue(read = { stored }, write = { stored = it; true }, box = broken).add(q("a")))
+        assertNull(stored)
+    }
+
+    @Test
+    fun theQuestionsOfOneNewChatGetItsFirstNumber() {
+        queue.add(q("a").copy(newChat = 5))
+        queue.add(q("b").copy(newChat = 5))
+        queue.add(q("other").copy(newChat = 6))
+        queue.add(q("old"))
+        queue.add(q("known", chat = 3).copy(newChat = 5))
+        queue.markFailed("b")
+        assertTrue(queue.named(5, 42))
+        assertFalse("the first number stays", queue.named(5, 43))
+        assertEquals(mapOf("a" to 42, "b" to 42, "other" to null, "old" to null, "known" to 3), queue.all().associate { it.id to it.chatId })
+        // one that comes into the queue only now, from the same open chat
+        queue.add(q("late").copy(newChat = 5))
+        assertEquals(42, queue.all().last().chatId)
+    }
+
+    @Test
+    fun aQuestionStoredByAnEarlierVersionIsStillRead() {
+        val old = """[{"id":"a","pcId":"pc1","workspaceId":1,"workspaceName":"Briefe","text":"Frage a","askedAt":5}]"""
+        val (sealed, iv) = box.seal(old)
+        stored = """{"c":"$sealed","iv":"$iv"}"""
+        val a = queue.toSend("pc1").single()
+        assertEquals("Frage a", a.text)
+        assertNull(a.newChat)
+        assertNull(a.chatId)
     }
 }

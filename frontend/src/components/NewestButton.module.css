@@ -1,0 +1,30 @@
+/* over the last lines of the conversation, in the middle; only the button itself takes clicks */
+.place {
+  position: absolute;
+  bottom: 12px;
+  inset-inline: 0;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: calc(100% - 32px);
+  padding: 6px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.button:hover { border-color: var(--accent-color); background: var(--bg-tertiary); }

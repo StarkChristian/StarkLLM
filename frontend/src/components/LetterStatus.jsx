@@ -5,13 +5,29 @@ import React, { useState } from 'react';
 import styles from './LetterStatus.module.css';
 import { t } from '../i18n';
 import { day } from '../utils/locale';
-import { LETTER_STATUSES, dueState } from '../utils/letterStatus';
+import { LETTER_STATUSES, STATUS_FILTERS, dueState } from '../utils/letterStatus';
 
 export function statusLabel(status) {
   if (status === 'replied') return t('Replied');
   if (status === 'waiting') return t('Waiting');
   if (status === 'paid') return t('Paid');
   return t('No status');
+}
+
+// The filter of the documents list: all, one status, no status, or an open due date
+export function LetterStatusFilter({ value, onChange }) {
+  return (
+    <label className={styles.filter}>
+      {t('Letter status')}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {STATUS_FILTERS.map((f) => (
+          <option key={f} value={f}>
+            {f === 'any' ? t('All') : f === 'none' ? t('No status') : f === 'due' ? t('With a due date') : statusLabel(f)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 export function LetterStatusBadge({ doc }) {

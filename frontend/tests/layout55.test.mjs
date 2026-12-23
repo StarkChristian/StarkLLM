@@ -27,26 +27,26 @@ test('the start page scrolls in its own area and never grows over the message bo
   assert.equal(w.margin, undefined, 'margin: auto made it grow to its content');
 });
 
-test('the switches above the message box wrap and lie above anything that scrolls', () => {
-  const t = rule('InputBar.module.css', 'toolbar');
-  assert.equal(t['flex-wrap'], 'wrap');
-  assert.equal(t['min-width'], '0');
-  assert.equal(t.position, 'relative');
-  assert.ok(Number(t['z-index']) >= 1);
-  const chip = rule('InputBar.module.css', 'kbToggle');
+test('the row of the box (+, switches, microphone, Send) wraps instead of leaving the window (chat page F, #575)', () => {
+  const r = rule('InputBar.module.css', 'boxRow');
+  assert.equal(r['flex-wrap'], 'wrap');
+  assert.equal(r['min-width'], '0');
+  const sw = rule('InputBar.module.css', 'switch');
+  assert.equal(sw['max-width'], '100%');
+  const chip = rule('InputBar.module.css', 'modeChip');
   assert.equal(chip['max-width'], '100%');
 });
 
-test('the hints go below the switches at full width', () => {
+test('the hints go below the box at full width', () => {
   const n = rule('InputBar.module.css', 'onlineNote');
-  assert.equal(n.order, '1');
-  assert.match(n.flex, /100%$/);
+  assert.equal(n.width, '100%');
+  assert.equal(n['min-width'], '0');
 });
 
-test('the Compare picker is one unit that stays inside the row', () => {
+test('the Compare picker is one unit that stays inside the box', () => {
   const p = rule('InputBar.module.css', 'comparePicker');
   assert.equal(p['max-width'], '100%');
-  const jsx = fs.readFileSync(path.join(comp, 'InputBar.jsx'), 'utf8');
-  assert.match(jsx, /className=\{styles\.comparePicker\}/);
-  assert.match(jsx, /<span className=\{styles\.chipText\}>\{t\('Terminal ON: \{folder\}'/);
+  const jsx = fs.readFileSync(path.join(comp, 'ModeChips.jsx'), 'utf8');
+  assert.match(jsx, /styles\.comparePicker/);
+  assert.match(jsx, /<span className=\{styles\.chipText\}>\{t\('Terminal'\)\} · <bdi>/);
 });

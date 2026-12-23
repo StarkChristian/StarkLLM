@@ -1,0 +1,181 @@
+{
+ "aliases": {},
+ "words": {
+  "you": "(?:seni|sizi)",
+  "app": "(?:starkllm\\w*|bu (?:uygulama|yazilim|program|asistan|chat ?bot|bot|yapay zeka|arac|sohbet robotu)\\w*)",
+  "made": "(?:yapti|yapmis|yaratti|yaratmis|gelistirdi|gelistirmis|programladi|programlamis|olusturdu|tasarladi|uretti|icat etti|kodladi|yazdi|egitti|kurdu|yapan|gelistiren|yaratan|yapiyor)",
+  "who": "(?:kim(?:ler)?|hangi (?:sirket|firma|kisi|ekip|gelistirici))",
+  "maker": "(?:kurucu|yapimci|gelistirici|yaratici|yaratici|programci|sahib|uretici|tasarimci|mucid|patron|baba|yazar)\\w*",
+  "model": "(?:(?:dil|yapay zeka|ai|llm) ?)?(?:model|llm|yapay zeka)\\w*"
+ },
+ "to_you": "\\b(?:sen\\w*|siz\\w*|\\w+s[iu]n(?:iz|uz)?|\\w+(?:in|un)iz)\\b",
+ "patterns": {
+  "maker": [
+   "(?:sen |siz )?(?:kimin|hangi sirketin) (?:urunusun|eserisin|yapimisin)(?:uz)?",
+   "(?:<you>|<app>) (?:aslinda )?<who> <made>",
+   "<who> <made> (?:<you>|<app>)",
+   "(?:<you>|<app>) (?:<made>) (?:kisi |sirket )?<who>",
+   "(?:senin|sizin|<app>|arkanda|arkanizda)(?: arkasinda)? ?(?:kim|kimler|hangi sirket)(?: var| duruyor)",
+   "(?:senin|sizin|<app>) <maker> <who>(?:dir)?",
+   "(?:yapimci|gelistirici|yaratici|programci|sahib|uretici)i?n(?:iz)? <who>(?:dir)?",
+   "(?:sen |siz |<app> )?kim tarafindan (?:yapildin|yapildiniz|yapildi|gelistirildin|gelistirildi|gelistirildiniz|yaratildin|yaratildi|olusturuldun|olusturuldu|programlandin)",
+   "(?:<you>|<app>) <co> (?:mi|mu) <made>",
+   "<co> (?:mi|mu) (?:<you> )?<made>(?: <you>)?",
+   "nereden geliyorsun(?:uz)?"
+  ],
+  "who": [
+   "(?:sen |siz )?(?:kimsin|kimsiniz|nesin|nesiniz)(?: sen| siz)?",
+   "(?:sen|siz) kim",
+   "kiminle (?:konusuyorum|yazisiyorum|gorusuyorum)",
+   "kendini tanit(?:ir misin)?",
+   "(?:adin|adiniz|ismin) ne(?:dir)?",
+   "<app> ne(?:dir)?",
+   "(?:sen |siz )?(?:bir )?(?:yapay zeka|bot|robot|insan|makine) (?:misin|misiniz|mi)(?:sin)?(?: yoksa .{2,20})?",
+   "kendinden bahset"
+  ],
+  "other": [
+   "(?:sen |siz |bu |<app> )?<bot> (?:misin|misiniz|musun|mi|mu|musunuz)"
+  ],
+  "model": [
+   "(?:sen |siz )?hangi yapay zekas[iu]n(?:iz)?",
+   "(?:sen |siz |<app> )?(?:hangi|ne) <model> (?:kullaniyorsun|kullaniyorsunuz|kullaniyor|calisiyorsun|calisiyorsunuz|ile calisiyorsun|uzerinde calisiyorsun)(?: (?:kullaniyorsun|kullaniyorsunuz|kullaniyor|calisiyor|calisiyorsun|uzerinde|ile|var|<app>|burada|sin|yazıyor))*",
+   "hangi modelsin(?:iz)?",
+   "dil modelini kim <made>",
+   "modelin (?:ne|hangisi)"
+  ],
+  "version": [
+   "<app> ?(?:hangi|kacinci|ne) (?:surum|versiyon)\\w*(?: (?:kullaniyorum|var|yuklu|bu|calisiyor))*",
+   "(?:sen |siz )?hangi (?:surum|versiyon)s[iu]n(?:iz|uz)?",
+   "<app> (?:surum|versiyon)\\w*(?: (?:ne|nedir|kac))?",
+   "(?:surumun|versiyonun) (?:ne|nedir|kac)"
+  ],
+  "free": [
+   "<app> (?:gercekten |tamamen )?(?:ucretsiz|bedava|acik kaynakli|acik kaynak|parali|ucretli) ?(?:mi|mu|midir)?(?: .{0,20})?",
+   "(?:ucretsiz|bedava|parali) (?:misin|misiniz)",
+   "<app> (?:kac para|ne kadar|kaca|fiyati ne|fiyati nedir|kac lira)",
+   "<app> icin (?:para )?odemem (?:gerekiyor|gerekir|lazim) mi",
+   "<app> (?:hangi )?lisans\\w*(?: (?:ne|nedir|altinda))?"
+  ],
+  "contact": [
+   "(?:size|sana|sizinle|seninle|<app>|<maker>|destek ekibine|ekibe)(?: ile| ekibine)? nasil (?:ulasabilirim|ulasirim|ulasabiliriz|iletisime gecebilirim|iletisim kurabilirim|yazabilirim|iletisime gecerim)",
+   "(?:e ?posta|mail|email)(?: adresin(?:iz)?| adresi)? ne(?:dir)?",
+   "web siten(?:iz)? (?:ne|nedir|var mi)"
+  ],
+  "person": [
+   "christian stark (?:kim|kimdir|kimmis)",
+   "kim(?:dir)? (?:bu )?christian stark",
+   "christian stark (?:kac yasinda|nerede (?:yasiyor|oturuyor|dogdu|calisiyor)|evli mi|ne is yapiyor|ne zaman dogdu|nereli)",
+   "(?:bana )?christian stark hakkinda(?: (?:bilgi ver|ne biliyorsun|ne biliyorsunuz|anlat))?"
+  ],
+  "what": [
+   "(?:sen |siz |<app> )?(?:neler|ne) (?:yapabilirsin|yapabilirsiniz|yapabilir|yapabiliyorsun|yapiyor|yapar)",
+   "<app> ne ise yarar"
+  ],
+  "languages": [
+   "(?:sen |siz |<app> )?(?:hangi|kac|ne) (?:baska |farkli )?(?:dil|dili|dilleri|dilde|dillerde|diller) (?:konusuyorsun|konusuyorsunuz|konusabiliyorsun|konusabiliyorsunuz|konusabilirsin|konusabilirsiniz|konusuyor|biliyorsun|biliyorsunuz|biliyor|anliyorsun|anliyorsunuz|destekliyor|destekliyorsun|destekliyorsunuz|yazabiliyorsun|yazabilirsin|konusursun)",
+   "(?:sen |siz |<app> )?(?:sadece |yalnizca )?<lang>(?:(?: ve| veya| ya da)? <lang>)*(?: de| da| mi)? (?:konusuyor|konusabiliyor|konusabilir|biliyor|anliyor|anlayabiliyor|destekliyor|yazabiliyor|yazabilir) ?(?:mu|mi)?(?:sun|sunuz|sin|siniz)?",
+   "(?:seninle |sizinle )?<lang>(?: de| da)? (?:konusabilir|konusalim|yazisabilir|sohbet edebilir|devam edebilir|yazabilir) ?(?:mi)?(?:yiz|yim)?",
+   "(?:sana |size )<lang>(?: de| da)? (?:yazabilir|yazsam olur) ?(?:mi)?(?:yim|yiz)?",
+   "(?:baska|birden fazla) dil(?:ler)? (?:biliyor|konusuyor|konusabiliyor) (?:musun|musunuz)",
+   "(?:cok dilli misin|cok dilli misiniz|<app> cok dilli mi)",
+   "(?:neden|niye|nicin) <lang> (?:konusmuyorsun|konusamiyorsun|bilmiyorsun|konusmuyorsunuz|konusamiyorsunuz)",
+   "(?:sen |siz )?(?:benimle |bizimle )<lang>(?: de| da)? (?:konusabilir|yazisabilir|sohbet edebilir|chat yapabilir) ?(?:mi)?(?:sin|siniz)"
+  ]
+ },
+ "follow": {
+  "glue": "(?:kim|kimler|ne|nedir|hangi|hangisi|kac|bu|bunun|senin|onu|onun|yapti|gelistirdi|yaratti|mi|mu|midir|nasil|var|altinda|arkasinda|sirket|kendisi|dil)",
+  "model": "(?:model(?:i|in|ini)?|llm)",
+  "maker": "(?:uygulama(?:yi|nin)?|program(?:i|in)?|yazilim(?:i|in)?|gelistirici(?:si)?|yapimci(?:si)?|starkllm\\w*)",
+  "version": "(?:surum|versiyon)(?:u|un|unuz)?",
+  "free": "(?:ucretsiz|bedava|lisans(?:i)?|fiyat(?:i)?|para|acik kaynak(?:li)?)",
+  "contact": "(?:iletisim|e ?posta|mail|web sitesi|ulasirim|ulasabilirim)",
+  "person": "(?:(?:o|bu kisi|kendisi) )?(?:kac yasinda|nerede (?:yasiyor|oturuyor|dogdu|calisiyor)|evli mi|kim o|ne is yapiyor|ne zaman dogdu|nereli|cocugu var mi)",
+  "languages": "(?:(?:ya|ve|peki|bir de) )*<lang>(?:(?: ve| veya)? <lang>)*(?: (?:de|da|mi|olur|mu|ayrica|nasil))*|(?:baska|diger) ?(?:dil|diller|dilleri)?(?: (?:var|yok))?(?: mi| mu)?|(?:sadece|yalnizca) (?:bunlar|bu diller)(?: mi)?"
+ },
+ "lead": "(?:selam|merhaba|hey|tamam|peki|ya|ve|ama|lutfen|soylesene|soyle|bana soyle|soyler misin|soyler misiniz|bana soyler misin|acaba|merak ediyorum|bu arada|simdi|lucy|bir soru|soru|gunaydin|iyi aksamlar|pardon|aslinda|yani|de|cok merak ettim)",
+ "tail": "(?:aslinda|gercekten|tam olarak|lutfen|simdi|burada|peki|acaba|tesekkurler|ki|ya|yahu|bugun|de|da|soyler misin|soyle)",
+ "check": {
+  "model": "\\b(?:model|llm)\\w*",
+  "app": "\\b(?:uygulama|program|yazilim)\\w*",
+  "me": "\\b(?:ben|beni|benim (?:gelistiricim|yaraticim))\\b|(?:gelistirildim|yaratildim|olusturuldum|egitildim|yapildim)\\b",
+  "uses": "\\b(?:tabanli|dayan\\w*|kullaniyor\\w*|calisiyor\\w*|degil\\w*)\\b",
+  "yes": "^(?:evet|dogru|aynen)\\b"
+ },
+ "texts": {
+  "model_known": "Buradaki yanıtları bir dil modeli (LLM) yazar: {model}; bu modeli {maker} geliştirdi.",
+  "model_based": "Buradaki yanıtları bir dil modeli (LLM) yazar: {model}; bu modeli {maker}, {base} temelinde geliştirdi.",
+  "model_unknown": "Buradaki yanıtları {model} adlı bir dil modeli (LLM) yazar; uygulama onu kimin geliştirdiğini bilmiyor.",
+  "model_online": "Buradaki yanıtları, ayarlarda seçilen sağlayıcı {provider} üzerinden çevrimiçi model {model} yazar.",
+  "app": "Onu kullanan StarkLLM uygulamasını ise Christian Stark yaptı.",
+  "more": "StarkLLM ücretsiz ve açık kaynaklıdır, kendi bilgisayarınızda çalışır.",
+  "who": "Burası StarkLLM: mektuplarınız ve belgeleriniz için özel bir asistan.",
+  "not_that": "Hayır, bu {name} değil.",
+  "what": "StarkLLM, mektuplarınız ve belgeleriniz için özel bir asistandır: PDF'leri, Word dosyalarını, fotoğrafları ve taramaları okur, bunlarla ilgili soruları yanıtlar, son tarihleri ve tutarları listeler.",
+  "version": "StarkLLM {version} sürümünü kullanıyorsunuz. Güncellemeleri Ayarlar > Güncellemeler ve hakkında bölümünde denetleyebilirsiniz.",
+  "free": "Evet, StarkLLM ücretsizdir ve Apache License 2.0 ile açık kaynaklıdır. Kodu GitHub'dadır.",
+  "contact": "StarkLLM'ye info@starkllm.com adresinden yazabilirsiniz. Web sitesi https://starkllm.com; posta adresi uygulamada Ayarlar > Güncellemeler ve hakkında bölümündedir.",
+  "person": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yaptı. Uygulama bu kişi hakkında başka bir şey bilmiyor; sorularınızı info@starkllm.com adresine gönderebilirsiniz.",
+  "person_docs": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yapan kişinin adıdır.",
+  "languages": "Uygulama on bir dilde kullanılabilir: {langs}. Bana bunların her birinde yazabilirsiniz; hangi dilde yazarsanız o dilde yanıt veririm. Yanıtların ne kadar iyi olduğu dil modeline ({model}) bağlıdır: her model her dilde aynı derecede iyi yazmaz.",
+  "language_one": "Evet, bana şu dilde yazabilirsiniz: {lang}. Aynı dilde yanıt veririm. Bunun ne kadar iyi olacağı dil modeline ({model}) bağlıdır.",
+  "language_go_on": "Sonraki mesajınızı {lang} yazın, öyle devam edelim.",
+  "language_other": "Uygulamanın kendisi on bir dilde kullanılabilir: {langs}. Sorduğunuz dil bunların arasında değil. Yine de bana o dilde yazabilirsiniz: yanıtın ne kadar iyi olduğu dil modeline ({model}) bağlıdır."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "ingilizce\\w*",
+    "name": "İngilizce"
+   },
+   "zh": {
+    "find": "cince\\w*|mandarin\\w*",
+    "name": "Çince"
+   },
+   "es": {
+    "find": "ispanyolca\\w*",
+    "name": "İspanyolca"
+   },
+   "ar": {
+    "find": "arapca\\w*",
+    "name": "Arapça"
+   },
+   "fr": {
+    "find": "fransizca\\w*",
+    "name": "Fransızca"
+   },
+   "pt": {
+    "find": "portekizce\\w*",
+    "name": "Portekizce"
+   },
+   "de": {
+    "find": "almanca\\w*",
+    "name": "Almanca"
+   },
+   "ja": {
+    "find": "japonca\\w*",
+    "name": "Japonca"
+   },
+   "tr": {
+    "find": "turkce\\w*",
+    "name": "Türkçe"
+   },
+   "fa": {
+    "find": "farsca\\w*|persce\\w*|acemce\\w*",
+    "name": "Farsça"
+   },
+   "it": {
+    "find": "italyanca\\w*",
+    "name": "İtalyanca"
+   }
+  },
+  "others": "rusca|hintce|felemenkce|hollandaca|lehce|ukraynaca|korece|kurtce|urduca|bengalce|vietnamca|isvecce|yunanca|rumence|cekce|macarca|ibranice|endonezce|sirpca|hirvatca|arnavutca|danca|norvecce|fince|bulgarca|tayca|pestuca|latince|azerice",
+  "lead": "(?:hayir|evet|uzgunum|maalesef|ne yazik ki|ama|ancak|ozur dilerim|bir (?:yapay zeka|dil modeli)(?: olarak)?|merhaba|su anda|su an|ben|kusura bakmayin)",
+  "deny": [
+   "(?:sizinle |seninle )?<lang> (?:dilini |dilinde |olarak )?(?:sohbet edemiyorum|sohbet edemem|yazisamiyorum|yazisamam|konusamiyorum|konusmuyorum|konusamam|bilmiyorum|yazamiyorum|yazamam|yanit veremiyorum|yanit veremem|cevap veremiyorum|cevap veremem|anlamiyorum|iletisim kuramiyorum|iletisim kuramam|desteklemiyorum|desteklenmiyor)",
+   "<lang> (?:desteklenen|bildigim|konustugum) diller(?:im)? arasinda (?:degil|yok)"
+  ],
+  "stop": ".*",
+  "only": "(?:sadece|yalnizca) <lang> (?:konusabiliyorum|konusuyorum|biliyorum|yanit verebiliyorum|yanit verebilirim|konusabilirim|anliyorum).*",
+  "no": "\\w*(?:miyor|muyor|amam|emem|medig|madig)\\w*|\\b(?:degil|yok)\\b"
+ }
+}

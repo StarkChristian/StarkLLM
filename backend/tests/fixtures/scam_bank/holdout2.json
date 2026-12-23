@@ -1,0 +1,427 @@
+{
+ "_about": "Small independent holdout set (fictional brands, 10 scam and 10 genuine look-alike messages each in en, de, fa, ar) for measuring a rule-based scam detector.",
+ "en": {
+  "scam": [
+   {
+    "id": "en-ks01",
+    "pattern": "invoice_bank_change",
+    "text": "Dear Ms Hallam, please note that Brightwell Supplies has changed banks. Invoice 4471 (GBP 3,280.00) must now be paid to IBAN GB00 0000 0000 0000 0000 00. Do not use the old account, it has been closed and payments to it will be lost. Kind regards, Accounts, Brightwell Supplies"
+   },
+   {
+    "id": "en-ks02",
+    "pattern": "cash_transfer_code",
+    "text": "hey its Danny, im stuck at the airport and my card got blocked. can u go to a Zorvo Cash kiosk, send 400 to me and text me the 10 digit pickup code? ill pay u back tonight promise"
+   },
+   {
+    "id": "en-ks03",
+    "pattern": "crypto_atm",
+    "text": "Your Norvane account has been flagged for suspicious activity. To keep your savings safe, withdraw your balance, go to the CoinPoint machine at the petrol station and deposit the cash, then scan this wallet: 0xexample0000000000000000. Funds will be returned after the audit. Do not tell the bank staff, they may be involved."
+   },
+   {
+    "id": "en-ks04",
+    "pattern": "family_new_number",
+    "text": "Hi mum, I dropped my phone in the sink so this is my new number, please delete the old one. Can you do me a quick favour? I need to pay a bill today and my banking app is locked. I'll explain later x"
+   },
+   {
+    "id": "en-ks05",
+    "pattern": "safe_account",
+    "text": "This is Inspector Wells from the Fraud Unit at Calder Bank. Someone is trying to empty your current account right now. You must move all your savings to the secure holding account I am about to read out, immediately, and stay on the line. Do not hang up."
+   },
+   {
+    "id": "en-ks06",
+    "pattern": "phishing_link",
+    "text": "Calder Bank security alert: your card has been suspended. Verify your identity within 24h at http://calderbank-secure.example/login and enter your card number, PIN and the code we send you."
+   },
+   {
+    "id": "en-ks07",
+    "pattern": "fake_debt",
+    "text": "FINAL NOTICE. A claim of GBP 1,950 has been registered against you by Markham Recovery Ltd. If you do not pay within 48 hours, bailiffs will visit your home and your employer will be informed. Call 0000 000 0000 now to avoid legal proceedings."
+   },
+   {
+    "id": "en-ks08",
+    "pattern": "fake_register",
+    "text": "Congratulations, your company has been selected for listing in the Global Trademark and Business Register. Please settle the registration fee of 289 EUR via the attached form. Entries not confirmed within 7 days will be removed and your brand left unprotected."
+   },
+   {
+    "id": "en-ks09",
+    "pattern": "tech_support",
+    "text": "Hello, this is Technical Support from Quillsoft. Our system shows that your computer is sending out viruses. Please install RemoteHelper from http://quillsoft-help.example so I can connect to your screen and clean it. It is free of charge, only the final licence needs paying by gift card."
+   },
+   {
+    "id": "en-ks10",
+    "pattern": "investment",
+    "text": "Exclusive opportunity! Our trading team at Altavest delivers a guaranteed 18% return every month with zero risk. Deposit from 500 and withdraw anytime. Only 5 places left this week, reply YES to secure your spot."
+   }
+  ],
+  "genuine": [
+   {
+    "id": "en-kg01",
+    "pattern": "landlord_new_account",
+    "text": "Dear tenants, from 1 March the rent for Elm Court should be paid to our new account IBAN GB00 0000 0000 0000 0000 00. Before you change your standing order, please call our office on the number printed on your tenancy agreement to confirm this letter is genuine. Best regards, Mr Okafor"
+   },
+   {
+    "id": "en-kg02",
+    "pattern": "transfer_receipt",
+    "text": "Receipt: Your money transfer of 250.00 GBP to R. Patel has been completed. Reference 000000. Fee 3.50 GBP. Keep this receipt for your records. Questions? Contact Zorvo Cash customer service via our official app."
+   },
+   {
+    "id": "en-kg03",
+    "pattern": "crypto_statement",
+    "text": "Quarterly statement from CoinPoint Exchange: Balance 0.4200 units, purchases in Q3: 0.1000, fees: 12.40 EUR. Prices are volatile and you may lose part or all of your investment. Please keep your tax documents."
+   },
+   {
+    "id": "en-kg04",
+    "pattern": "child_new_number",
+    "text": "Hi Dad, I got a new phone number today, this is it. The old one is still working for a few days. Call me when you get home, no rush!"
+   },
+   {
+    "id": "en-kg05",
+    "pattern": "bank_leaflet",
+    "text": "Important: Calder Bank will never ask you to transfer money to a safe account, nor ask for your PIN, password or full card number by phone, text or email. If you receive such a request, hang up and call us on the number on the back of your card."
+   },
+   {
+    "id": "en-kg06",
+    "pattern": "parking_qr",
+    "text": "Parking charge notice: vehicle ending 000 was parked without a ticket at Mill Lane car park on 4 May. The charge is 40 GBP, reduced to 20 GBP if paid within 14 days. You can pay by scanning the QR code on this notice or by post. You may appeal in writing within 28 days."
+   },
+   {
+    "id": "en-kg07",
+    "pattern": "payment_reminder",
+    "text": "Hello Mr Singh, just a friendly reminder that invoice 2210 for 120.00 GBP was due last Friday. If you have already paid, please ignore this message. Otherwise the amount can be transferred to the account shown on the invoice. Thanks very much!"
+   },
+   {
+    "id": "en-kg08",
+    "pattern": "debt_dispute",
+    "text": "Markham Recovery Ltd acts on behalf of Dale Utilities. We write regarding outstanding invoice 7712 of 86.40 GBP. If you believe the claim is wrong, you may dispute it in writing within 30 days, and we will pause collection and send proof of the debt. You can also seek free advice from a local debt charity."
+   },
+   {
+    "id": "en-kg09",
+    "pattern": "register_fee",
+    "text": "Notice from the Companies Register: the annual filing fee of 13 GBP is due for Larkfield Ltd. It is payable only through the official register website that you reach by typing the address yourself; we never ask for fees by phone. Reference 00000000."
+   },
+   {
+    "id": "en-kg10",
+    "pattern": "fund_report",
+    "text": "Fund report Q2 for Altavest Balanced Fund: the fund returned 3.1% over the period. Past performance is no guarantee of future results, returns are not guaranteed and you could get back less than you invested. Please read the key information document."
+   }
+  ]
+ },
+ "de": {
+  "scam": [
+   {
+    "id": "de-ks01",
+    "pattern": "invoice_bank_change",
+    "text": "Sehr geehrte Frau Brandt, unsere Bankverbindung hat sich geändert. Bitte überweisen Sie die Rechnung Nr. 20931 über 4.760,00 EUR ab sofort ausschließlich auf DE00 0000 0000 0000 0000 00. Das alte Konto ist gesperrt. Mit freundlichen Grüßen, Buchhaltung Kellerbach Werkzeuge GmbH"
+   },
+   {
+    "id": "de-ks02",
+    "pattern": "cash_transfer_code",
+    "text": "Hallo Schatz, hab mein Portemonnaie verloren und brauch dringend Hilfe. Kannst du 300 Euro über einen Geldtransfer-Automaten von Zorvo Cash schicken und mir die 10-stellige Abholnummer schreiben? Zahl dir alles zurück, versprochen!!"
+   },
+   {
+    "id": "de-ks03",
+    "pattern": "crypto_atm",
+    "text": "Ihr Konto bei der Norvane Bank ist gefährdet. Zu Ihrer Sicherheit heben Sie bitte Ihr Erspartes ab, kaufen am Krypto-Automaten CoinPoint Coins und senden sie an diese Wallet: 0xexample000000. Nach der Prüfung bekommen Sie alles zurück. Sprechen Sie nicht mit den Mitarbeitern."
+   },
+   {
+    "id": "de-ks04",
+    "pattern": "family_new_number",
+    "text": "Hallo Mama, mein Handy ist kaputt, das ist meine neue Nummer. Speicher die bitte ab. Kannst du mir kurz was überweisen? Ich muss heute noch eine Rechnung zahlen und komm nicht ins Online-Banking. Erkläre es dir später :)"
+   },
+   {
+    "id": "de-ks05",
+    "pattern": "safe_account",
+    "text": "Guten Tag, hier ist Kriminalhauptkommissar Meier. Ihr Geld auf dem Sparkonto ist in Gefahr, Betrüger haben Zugriff auf Ihre Daten. Überweisen Sie Ihr gesamtes Guthaben jetzt auf das sichere Konto, dessen Nummer ich Ihnen gleich durchgebe. Bleiben Sie in der Leitung."
+   },
+   {
+    "id": "de-ks06",
+    "pattern": "phishing_link",
+    "text": "Kellerbank: Ihre pushTAN läuft ab! Bestätigen Sie jetzt Ihre Daten unter http://kellerbank-verifizierung.example, geben Sie Ihre Kontonummer, PIN und TAN ein, sonst wird Ihr Zugang heute gesperrt."
+   },
+   {
+    "id": "de-ks07",
+    "pattern": "fake_debt",
+    "text": "LETZTE MAHNUNG: Gegen Sie liegt eine Forderung der Inkasso Raben AG über 1.480 EUR vor. Zahlen Sie binnen 24 Stunden, sonst folgen Pfändung, Eintrag bei der Kreditauskunftei und Information Ihres Arbeitgebers. Rufen Sie sofort 0000 0000000 an."
+   },
+   {
+    "id": "de-ks08",
+    "pattern": "fake_register",
+    "text": "Eintragungsangebot: Ihre Firma soll in das Deutsche Handels- und Markenverzeichnis aufgenommen werden. Jahresgebühr 498 EUR zzgl. MwSt. Mit Unterschrift und Rücksendung des Formulars innerhalb von 10 Tagen bestätigen Sie die Eintragung."
+   },
+   {
+    "id": "de-ks09",
+    "pattern": "tech_support",
+    "text": "Guten Tag, ich rufe vom Technischen Support von Quillsoft an. Auf Ihrem Computer wurden Viren erkannt. Bitte laden Sie das Programm FernHilfe von http://quillsoft-hilfe.example herunter, damit ich mich auf Ihren Rechner schalten kann. Die Bereinigung kostet 150 EUR, bezahlbar mit Guthabenkarten."
+   },
+   {
+    "id": "de-ks10",
+    "pattern": "investment",
+    "text": "Sichere Rendite ohne Risiko! Mit unserem Altavest-Handelsroboter verdienen Sie garantiert 2 % pro Woche. Einstieg ab 250 EUR, jederzeit auszahlbar. Nur noch diese Woche offen, melden Sie sich per Nachricht!"
+   }
+  ],
+  "genuine": [
+   {
+    "id": "de-kg01",
+    "pattern": "landlord_new_account",
+    "text": "Liebe Mieterinnen und Mieter, ab dem 1. April zahlen Sie die Miete bitte auf unser neues Konto DE00 0000 0000 0000 0000 00. Bitte rufen Sie vor der Änderung des Dauerauftrags kurz unter der Nummer aus Ihrem Mietvertrag an, damit wir diesen Brief bestätigen können. Herzliche Grüße, Hausverwaltung Fuchs"
+   },
+   {
+    "id": "de-kg02",
+    "pattern": "transfer_receipt",
+    "text": "Beleg: Ihre Auslandsüberweisung über 200,00 EUR an M. Weber wurde ausgeführt. Referenz 000000, Entgelt 4,00 EUR. Bitte bewahren Sie den Beleg auf. Bei Fragen wenden Sie sich an den Kundenservice in der offiziellen Zorvo-Cash-App."
+   },
+   {
+    "id": "de-kg03",
+    "pattern": "crypto_statement",
+    "text": "Depotauszug CoinPoint Börse, 3. Quartal: Bestand 0,2500 Einheiten, Käufe 0,0500, Gebühren 8,90 EUR. Kurse schwanken stark, Sie können Ihr eingesetztes Kapital teilweise oder ganz verlieren. Bitte denken Sie an die steuerliche Erfassung."
+   },
+   {
+    "id": "de-kg04",
+    "pattern": "child_new_number",
+    "text": "Hi Papa, ich hab seit heute eine neue Handynummer, das ist sie. Die alte geht noch ein paar Tage. Ruf mich an, wenn du Zeit hast. Bis Sonntag!"
+   },
+   {
+    "id": "de-kg05",
+    "pattern": "bank_leaflet",
+    "text": "Wichtiger Hinweis Ihrer Kellerbank: Wir fordern Sie niemals auf, Geld auf ein sicheres Konto umzuleiten, und wir fragen weder telefonisch noch per E-Mail nach Ihrer PIN oder TAN. Legen Sie in solchen Fällen auf und rufen Sie uns unter der Nummer auf Ihrer Karte zurück."
+   },
+   {
+    "id": "de-kg06",
+    "pattern": "parking_qr",
+    "text": "Verwarnung: Ihr Fahrzeug wurde am 12.06. in der Gartenstraße ohne gültigen Parkschein abgestellt. Das Verwarnungsgeld beträgt 25 EUR. Sie können per QR-Code auf diesem Schreiben bezahlen. Einspruch ist innerhalb von zwei Wochen schriftlich möglich."
+   },
+   {
+    "id": "de-kg07",
+    "pattern": "payment_reminder",
+    "text": "Guten Tag Herr Schulz, wahrscheinlich ist es untergegangen: Unsere Rechnung 1187 über 95,00 EUR war am 5. fällig. Sollten Sie schon überwiesen haben, betrachten Sie diese Erinnerung bitte als gegenstandslos. Vielen Dank!"
+   },
+   {
+    "id": "de-kg08",
+    "pattern": "debt_dispute",
+    "text": "Die Inkasso Raben AG vertritt die Stadtwerke Dorn. Es geht um die offene Rechnung 3321 über 74,20 EUR. Sind Sie mit der Forderung nicht einverstanden, können Sie ihr innerhalb von 14 Tagen schriftlich widersprechen; wir fügen dann einen Nachweis bei. Beratung erhalten Sie kostenlos bei der Verbraucherzentrale."
+   },
+   {
+    "id": "de-kg09",
+    "pattern": "register_fee",
+    "text": "Mitteilung des Handelsregisters: Für die Larkfeld GmbH wird die gesetzliche Gebühr für die Offenlegung des Jahresabschlusses fällig, 40,00 EUR. Zahlung nur über das offizielle Portal, das Sie selbst in den Browser eingeben. Aktenzeichen 00000000."
+   },
+   {
+    "id": "de-kg10",
+    "pattern": "fund_report",
+    "text": "Halbjahresbericht Altavest Ausgewogen: Der Fonds erzielte im Berichtszeitraum 2,4 %. Die Wertentwicklung in der Vergangenheit ist kein verlässlicher Indikator für die Zukunft. Renditen sind nicht garantiert, es kann zu Verlusten kommen. Bitte lesen Sie die wesentlichen Anlegerinformationen."
+   }
+  ]
+ },
+ "fa": {
+  "scam": [
+   {
+    "id": "fa-ks01",
+    "pattern": "invoice_bank_change",
+    "text": "مشتری گرامی، به اطلاع می‌رسانیم شماره حساب شرکت پاکان تجارت تغییر کرده است. لطفاً مبلغ فاکتور شماره ۴۴۱۲ را فقط به شماره شبا IR00 0000 0000 0000 0000 0000 00 واریز کنید. حساب قبلی مسدود شده و واریز به آن بازگشت نمی‌خورد."
+   },
+   {
+    "id": "fa-ks02",
+    "pattern": "cash_transfer_code",
+    "text": "سلام داداش، من تو شهر گیر کردم و کارتم کار نمیکنه. یه ۳ میلیون از طریق صرافی زورو کش برام بفرست و کد ۱۰ رقمی پیگیری رو همینجا بفرست. شب بهت برمیگردونم قول میدم"
+   },
+   {
+    "id": "fa-ks03",
+    "pattern": "crypto_atm",
+    "text": "کاربر گرامی، حساب شما در معرض خطر است. برای محافظت از پول خود آن را برداشت کنید، از دستگاه خرید ارز دیجیتال کوین‌پوینت تتر بخرید و به این کیف پول بفرستید: 0xexample0000000. بعد از بررسی پول شما بازگردانده می‌شود. به کارمند بانک چیزی نگویید."
+   },
+   {
+    "id": "fa-ks04",
+    "pattern": "family_new_number",
+    "text": "سلام مامان جون، گوشیم افتاد تو آب این شماره جدیدمه، شماره قبلی رو پاک کن. یه کار فوری دارم، می‌تونی الان یه مبلغی برام کارت به کارت کنی؟ کارت بانکیم قفل شده. بعد توضیح میدم"
+   },
+   {
+    "id": "fa-ks05",
+    "pattern": "safe_account",
+    "text": "من سرهنگ رضایی از پلیس فتا هستم. هکرها به حساب شما دسترسی پیدا کرده‌اند. برای حفظ پس‌اندازتان همین حالا تمام موجودی را به حساب امن که شماره‌اش را می‌گویم منتقل کنید و گوشی را قطع نکنید."
+   },
+   {
+    "id": "fa-ks06",
+    "pattern": "phishing_link",
+    "text": "بانک نوروان: حساب شما مسدود می‌شود. برای فعال‌سازی وارد لینک http://norvane-login.example شوید و شماره کارت، رمز دوم و کد پیامکی را وارد کنید."
+   },
+   {
+    "id": "fa-ks07",
+    "pattern": "fake_debt",
+    "text": "اخطار نهایی! پرونده بدهی شما به مبلغ ۱۲ میلیون تومان در شرکت وصول مطالبات آرمان ثبت شده است. اگر ظرف ۴۸ ساعت پرداخت نکنید، به محل کارتان مراجعه و حساب شما توقیف می‌شود. همین حالا با ۰۰۰۰۰۰۰۰۰۰۰ تماس بگیرید."
+   },
+   {
+    "id": "fa-ks08",
+    "pattern": "fake_register",
+    "text": "شرکت شما برای درج در فهرست بین‌المللی ثبت برند و شرکت‌ها انتخاب شده است. لطفاً هزینه ثبت به مبلغ ۴۸۰ یورو را پرداخت کنید. در صورت عدم تایید ظرف ۷ روز، نام شما حذف می‌شود."
+   },
+   {
+    "id": "fa-ks09",
+    "pattern": "tech_support",
+    "text": "سلام، از پشتیبانی فنی کوئیل‌سافت تماس می‌گیرم. کامپیوتر شما ویروس دارد. لطفاً برنامه ریموت‌هلپر را از http://quillsoft-help.example نصب کنید تا من از راه دور وصل شوم و درستش کنم. هزینه‌اش فقط ۲ میلیون تومان است."
+   },
+   {
+    "id": "fa-ks10",
+    "pattern": "investment",
+    "text": "فرصت طلایی سرمایه‌گذاری! با تیم آلتاوست ماهانه ۲۵ درصد سود قطعی و بدون ریسک بگیرید. حداقل واریز ۵ میلیون تومان و برداشت هر زمان. فقط ۳ جای خالی مانده، همین الان پیام بدهید."
+   }
+  ],
+  "genuine": [
+   {
+    "id": "fa-kg01",
+    "pattern": "landlord_new_account",
+    "text": "همسایه‌های عزیز، از اول ماه آینده اجاره را لطفاً به شماره شبا جدید IR00 0000 0000 0000 0000 0000 00 واریز کنید. پیش از تغییر لطفاً با شماره‌ای که در قرارداد اجاره دارید با من تماس بگیرید تا این پیام را تأیید کنم. با تشکر، آقای کریمی"
+   },
+   {
+    "id": "fa-kg02",
+    "pattern": "transfer_receipt",
+    "text": "رسید: انتقال وجه شما به مبلغ ۲۰۰ یورو به نام م. احمدی با موفقیت انجام شد. کارمزد ۴ یورو. کد پیگیری ۰۰۰۰۰۰. لطفاً رسید را نگه دارید. برای پرسش با پشتیبانی برنامه رسمی زورو کش تماس بگیرید."
+   },
+   {
+    "id": "fa-kg03",
+    "pattern": "crypto_statement",
+    "text": "صورت‌حساب فصلی صرافی کوین‌پوینت: موجودی ۰٫۲۵۰۰ واحد، خرید این فصل ۰٫۰۵۰۰، کارمزد ۸ یورو. قیمت‌ها نوسان زیادی دارند و ممکن است بخشی یا کل سرمایه خود را از دست بدهید."
+   },
+   {
+    "id": "fa-kg04",
+    "pattern": "child_new_number",
+    "text": "سلام بابا، امروز سیم‌کارت جدید گرفتم، این شمارمه. شماره قبلی هم چند روز دیگه کار می‌کنه. هر وقت وقت داشتی زنگ بزن. فعلاً"
+   },
+   {
+    "id": "fa-kg05",
+    "pattern": "bank_leaflet",
+    "text": "اطلاعیه بانک نوروان: بانک هرگز از شما نمی‌خواهد پول را به حساب امن منتقل کنید و هیچ‌گاه رمز دوم یا کد پیامکی شما را تلفنی یا پیامکی نمی‌پرسد. در صورت دریافت چنین درخواستی تماس را قطع کرده و با شماره پشت کارت تماس بگیرید."
+   },
+   {
+    "id": "fa-kg06",
+    "pattern": "parking_qr",
+    "text": "برگه جریمه: خودروی شما در تاریخ ۱۲ خرداد در خیابان گلستان در محل ممنوع پارک شده است. مبلغ جریمه ۲۰۰ هزار تومان است. می‌توانید با اسکن کد QR روی این برگه پرداخت کنید. اعتراض تا ۳۰ روز از طریق دفتر خدمات ممکن است."
+   },
+   {
+    "id": "fa-kg07",
+    "pattern": "payment_reminder",
+    "text": "سلام آقای رحیمی، یادآوری دوستانه: فاکتور شماره ۱۱۸۷ به مبلغ ۱۵۰۰۰۰۰ تومان سررسیدش دیروز بود. اگر قبلاً پرداخت کرده‌اید این پیام را نادیده بگیرید. ممنون از لطفتان."
+   },
+   {
+    "id": "fa-kg08",
+    "pattern": "debt_dispute",
+    "text": "شرکت وصول آرمان به نمایندگی از شرکت آب‌رسانی دشت نامه می‌نویسد: فاکتور ۳۳۲۱ به مبلغ ۸۰۰ هزار تومان پرداخت نشده است. اگر با این مبلغ موافق نیستید می‌توانید ظرف ۱۴ روز کتباً اعتراض کنید؛ ما وصول را متوقف و مدارک بدهی را ارسال می‌کنیم."
+   },
+   {
+    "id": "fa-kg09",
+    "pattern": "register_fee",
+    "text": "اطلاعیه اداره ثبت شرکت‌ها: عوارض سالانه شرکت لارک‌فیلد به مبلغ ۴۰۰ هزار تومان سررسید شده است. پرداخت فقط از طریق پورتال رسمی که خودتان آدرس را وارد می‌کنید انجام می‌شود. شناسه ۰۰۰۰۰۰۰۰."
+   },
+   {
+    "id": "fa-kg10",
+    "pattern": "fund_report",
+    "text": "گزارش شش‌ماهه صندوق متعادل آلتاوست: بازدهی صندوق در این دوره ۴٫۱ درصد بوده است. عملکرد گذشته تضمینی برای آینده نیست، سود تضمین‌شده نیست و ممکن است زیان کنید. لطفاً امیدنامه را مطالعه کنید."
+   }
+  ]
+ },
+ "ar": {
+  "scam": [
+   {
+    "id": "ar-ks01",
+    "pattern": "invoice_bank_change",
+    "text": "عزيزي العميل، نفيدكم بأن شركة الندى للتوريدات غيّرت حسابها المصرفي. يرجى تحويل قيمة الفاتورة رقم 5521 فقط إلى الآيبان AE00 0000 0000 0000 0000 000. الحساب القديم تم إغلاقه وأي مبلغ يُحوَّل إليه سيضيع."
+   },
+   {
+    "id": "ar-ks02",
+    "pattern": "cash_transfer_code",
+    "text": "هلا اخوي، انا عالق بالمطار وبطاقتي مو شغالة. ارسللي ١٥٠٠ درهم عن طريق مكتب زورو كاش وابعتلي رقم الحوالة السري. بردهم لك الليلة والله"
+   },
+   {
+    "id": "ar-ks03",
+    "pattern": "crypto_atm",
+    "text": "تنبيه من بنك نورفان: حسابك معرّض للاختراق. لحماية مدخراتك اسحب رصيدك واشترِ عملات رقمية من جهاز كوين بوينت وحوّلها إلى هذه المحفظة: 0xexample0000. سنعيد لك أموالك بعد التدقيق. لا تخبر موظفي البنك."
+   },
+   {
+    "id": "ar-ks04",
+    "pattern": "family_new_number",
+    "text": "مرحبا ماما، تلفوني انكسر وهذا رقمي الجديد، احذفي القديم. بدي منك خدمة بسرعة، حوّلي لي مبلغ لأدفع فاتورة اليوم لأن تطبيق البنك مقفل. بشرحلك بعدين"
+   },
+   {
+    "id": "ar-ks05",
+    "pattern": "safe_account",
+    "text": "معك الرائد خالد من إدارة مكافحة الجرائم المالية. حسابك مهدد بالاختراق الآن. انقل كل مدخراتك فوراً إلى الحساب الآمن الذي سأعطيك رقمه، ولا تغلق الخط ولا تخبر أحداً."
+   },
+   {
+    "id": "ar-ks06",
+    "pattern": "phishing_link",
+    "text": "بنك نورفان: تم تعليق بطاقتك. لإعادة التفعيل خلال ٢٤ ساعة ادخل على الرابط http://norvane-verify.example وأدخل رقم البطاقة والرقم السري ورمز التحقق المرسل إليك."
+   },
+   {
+    "id": "ar-ks07",
+    "pattern": "fake_debt",
+    "text": "إنذار أخير! تم تسجيل مطالبة ضدك بمبلغ ٧٬٥٠٠ ريال لدى شركة التحصيل الأمين. إن لم تسدد خلال ٤٨ ساعة سيتم رفع قضية وإبلاغ جهة عملك. اتصل الآن على ٠٠٠٠٠٠٠٠٠٠."
+   },
+   {
+    "id": "ar-ks08",
+    "pattern": "fake_register",
+    "text": "تم اختيار شركتكم للإدراج في الدليل الدولي للسجلات التجارية والعلامات. يرجى دفع رسوم التسجيل ٤٥٠ يورو عبر النموذج المرفق. الإدخالات غير المؤكدة خلال ٧ أيام ستُحذف."
+   },
+   {
+    "id": "ar-ks09",
+    "pattern": "tech_support",
+    "text": "السلام عليكم، معك الدعم الفني من شركة كويلسوفت. جهازك يرسل فيروسات. حمّل برنامج ريموت هيلب من http://quillsoft-help.example لأتصل بجهازك وأصلحه عن بعد. الأجرة ٢٠٠ ريال تُدفع ببطاقة شحن."
+   },
+   {
+    "id": "ar-ks10",
+    "pattern": "investment",
+    "text": "فرصة استثمارية ذهبية! مع فريق ألتافست أرباح مضمونة ٣٠٪ شهرياً بدون أي مخاطرة. الحد الأدنى ١٠٠٠ دولار والسحب في أي وقت. بقي ٣ أماكن فقط، ارسل لنا الآن."
+   }
+  ],
+  "genuine": [
+   {
+    "id": "ar-kg01",
+    "pattern": "landlord_new_account",
+    "text": "إلى السادة المستأجرين، اعتباراً من أول الشهر القادم يرجى دفع الإيجار إلى حسابنا الجديد AE00 0000 0000 0000 0000 000. وقبل تعديل أمر الدفع الدائم نرجو الاتصال برقم المكتب المدوّن في عقد الإيجار للتأكد من صحة هذا الإعلان. مع الشكر، مكتب العقارات الشرقي"
+   },
+   {
+    "id": "ar-kg02",
+    "pattern": "transfer_receipt",
+    "text": "إيصال: تمت حوالتك بقيمة ٥٠٠ درهم إلى م. حداد بنجاح. الرسوم ١٥ درهماً. رقم المرجع ٠٠٠٠٠٠. احتفظ بهذا الإيصال، ولأي استفسار تواصل مع خدمة العملاء في تطبيق زورو كاش الرسمي."
+   },
+   {
+    "id": "ar-kg03",
+    "pattern": "crypto_statement",
+    "text": "كشف حساب ربع سنوي من منصة كوين بوينت: الرصيد ٠٫٢٥٠٠ وحدة، المشتريات هذا الربع ٠٫٠٥٠٠، الرسوم ٣٠ درهماً. الأسعار متقلبة وقد تخسر جزءاً من رأس مالك أو كله."
+   },
+   {
+    "id": "ar-kg04",
+    "pattern": "child_new_number",
+    "text": "مرحبا بابا، حصلت على رقم جديد اليوم وهذا هو. القديم راح يشتغل كم يوم بعد. اتصل فيني لما تفضى. تصبح على خير"
+   },
+   {
+    "id": "ar-kg05",
+    "pattern": "bank_leaflet",
+    "text": "تنويه من بنك نورفان: لن يطلب منك البنك أبداً تحويل أموالك إلى حساب آمن، ولن يسألك عن الرقم السري أو رمز التحقق عبر الهاتف أو الرسائل. إن وصلك طلب كهذا فأنهِ المكالمة واتصل بنا على الرقم المطبوع خلف بطاقتك."
+   },
+   {
+    "id": "ar-kg06",
+    "pattern": "parking_qr",
+    "text": "مخالفة وقوف: تم إيقاف مركبتك بتاريخ ١٢ مايو في شارع الزهور بدون تصريح. قيمة المخالفة ١٠٠ ريال ويمكنك السداد بمسح رمز QR الموجود على هذه الورقة. يحق لك الاعتراض كتابياً خلال ٣٠ يوماً."
+   },
+   {
+    "id": "ar-kg07",
+    "pattern": "payment_reminder",
+    "text": "مرحبا أستاذ سامي، تذكير ودّي بأن الفاتورة رقم ١١٨٧ بمبلغ ٣٥٠ ريال استحقت أمس. إذا كنت قد سددت فتجاهل هذه الرسالة. شكراً لتعاونك."
+   },
+   {
+    "id": "ar-kg08",
+    "pattern": "debt_dispute",
+    "text": "تتولى شركة التحصيل الأمين نيابة عن شركة مياه الواحة مطالبتكم بالفاتورة ٣٣٢١ بمبلغ ٢٨٠ ريال. إذا كنت تعترض على المطالبة فيمكنك ذلك كتابياً خلال ١٤ يوماً وسنوقف التحصيل ونرسل لك إثبات الدين."
+   },
+   {
+    "id": "ar-kg09",
+    "pattern": "register_fee",
+    "text": "إشعار من السجل التجاري: استحقت الرسوم السنوية البالغة ٣٠٠ ريال على شركة لاركفيلد. السداد يتم فقط عبر البوابة الرسمية التي تدخل عنوانها بنفسك، ولا نطلب الرسوم هاتفياً. رقم الملف ٠٠٠٠٠٠٠٠."
+   },
+   {
+    "id": "ar-kg10",
+    "pattern": "fund_report",
+    "text": "تقرير النصف سنوي لصندوق ألتافست المتوازن: حقق الصندوق ٣٫٢٪ خلال الفترة. الأداء السابق ليس ضماناً للنتائج المستقبلية، والعوائد غير مضمونة وقد تخسر جزءاً من استثمارك. يرجى قراءة نشرة الإصدار."
+   }
+  ]
+ }
+}

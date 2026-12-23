@@ -2,7 +2,7 @@
 // gives the focus back to the button that opened it (the element with aria-expanded next to the menu).
 export function menuKeys(e, close) {
   const menu = e.currentTarget;
-  const items = [...menu.querySelectorAll('[role="menuitem"], [role="menuitemradio"]')].filter((el) => !el.disabled);
+  const items = [...menu.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]')].filter((el) => !el.disabled);
   const at = items.indexOf(document.activeElement);
   let next = null;
   if (e.key === 'ArrowDown') next = items[(at + 1) % items.length];

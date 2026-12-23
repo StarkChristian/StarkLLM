@@ -18,8 +18,8 @@ import androidx.compose.ui.graphics.Color
 // The dark tile of the StarkLLM mark (launcher icon), the same in every theme
 internal val Night = Color(0xFF0A0D14)  // the app navy, as behind the mark F in the launcher icon
 
-/** Amber of the "check this quotation" note, as on the PC */
-val Amber = Color(0xFFB45309)
+/** Amber of the "check this quotation" note and of "due this week" on the light themes: the PC's, a little darker (4.5:1) */
+val Amber = Color(0xFF92400E)
 /** the same amber, lighter, for "due this week" on the dark themes' cards (Amber itself is too dark there) */
 val AmberOnDark = Color(0xFFFBBF24)
 val AmberBackground = Color(0x14F59E0B)
@@ -51,7 +51,7 @@ fun dampedFontScale(system: Float): Float = if (system > 1f) 1f + (system - 1f) 
 fun dampedDensity(current: Float, stable: Float): Float = if (stable > 0f && current > stable) stable + (current - stable) / 2f else current
 
 @Composable
-fun StarkTheme(themeId: String = SYSTEM_THEME, content: @Composable () -> Unit) {
+fun StarkTheme(themeId: String = DEFAULT_THEME, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val theme = themeFor(themeId, isSystemInDarkTheme())
     CompositionLocalProvider(

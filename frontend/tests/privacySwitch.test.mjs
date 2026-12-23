@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { LEVELS, isLoosening, morePrivate, BLOCKS, installClipboardGuard } from '../src/utils/privacyLevel.js';
 import { setLevel, readLevel, onLevelChange, OfflineSwitchError } from '../src/utils/privacy.js';
 
-const SRC = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(SRC, ...p), 'utf8');
 
 function setup({ engine = 'connected', refuse = false, bridge = null } = {}) {
@@ -150,7 +151,7 @@ test('the table of Settings names every row, and matches the levels', () => {
 
 test('the switch is in the top bar of every page, and the features follow the level', () => {
   const app = read('App.jsx');
-  assert.match(app, /<PrivacyBar token=\{token\} level=\{privacyLevel\} \/>/);
+  assert.match(app, /<PrivacyBar token=\{token\} level=\{privacyLevel\}( helpTopic=\{pageHelp\} helpLabel=\{pageHelpLabel\})? \/>/); // 2.8.1: with the page's help
   assert.ok(app.indexOf('<PrivacyBar') < app.indexOf("activeView === 'dashboard' && ("), 'above every view');
   assert.match(app, /const offline = privacyLevel !== 'connected';/);
   assert.match(app, /installClipboardGuard\(/);

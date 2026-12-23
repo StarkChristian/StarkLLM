@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Small-size app icon for StarkLLM: a flat, thick trefoil knot (the mark F).
 
+Since 2.8 the Windows icon and the tray pictures are the gold mark, made by scripts/gold_icon.py: running this
+script writes the violet files again. It is kept for logo-f-small.svg and favicon.ico.
+
 The shaded 3D knot (desktop/assets/logo-f.svg) turns to mush below ~48 px.
 This script draws a flat variant made for small sizes and rebuilds:
 

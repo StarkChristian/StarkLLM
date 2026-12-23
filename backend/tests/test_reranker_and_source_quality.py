@@ -252,7 +252,7 @@ def test_the_chat_leaves_weak_passages_out_and_tells_the_model():
     assert "source_quality.no_good_source(" in src and "missing_section += NO_GOOD_SOURCE_NOTE" in src
     assert "do not guess" in chat.NO_GOOD_SOURCE_NOTE
     # the notice goes to the app, not into the safety checks of the prompt (document_checks.note would fail on it)
-    assert '_safety_section([w for w in warnings if w.get("kind") != "no_good_source"])' in src
+    assert '_safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])' in src
     assert chat._safety_section([]) == ""
 
 
@@ -261,3 +261,11 @@ def test_the_network_feature_is_documented():
     doc = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "privacy-network.md")
     if os.path.exists(doc):
         assert "reranker_model_download" in open(doc, encoding="utf-8").read()
+
+
+def test_a_portuguese_question_about_my_own_letter_is_personal():
+    from app.services import source_quality
+    assert source_quality._PERSONAL["pt"]
+    import re
+    assert re.search(source_quality._PERSONAL["pt"], "quando vence o meu aluguel?")
+    assert re.search(source_quality._DOCUMENT_WORDS, "o que diz o boleto?")

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
@@ -50,8 +51,15 @@ abstract class ScreenTest {
     lateinit var activity: ScreensTestActivity
     lateinit var vm: AppViewModel
 
+    /** the demo data is of 28 Nov 2026: its deadlines are counted from that day */
+    @org.junit.Before
+    fun demoDay() {
+        com.starkllm.app.data.phoneClock = java.time.Clock.fixed(java.time.Instant.parse("2026-11-28T10:00:00Z"), java.time.ZoneOffset.UTC)
+    }
+
     @After
     fun close() {
+        com.starkllm.app.data.phoneClock = java.time.Clock.systemDefaultZone()
         scenario?.close()
     }
 
@@ -88,6 +96,13 @@ abstract class ScreenTest {
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** with a dialog or a sheet open there are several windows: a picture of one */
+    fun screenshotOfWindow(name: String, window: Int) {
+        val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
+        val bitmap = compose.onAllNodes(isRoot())[window].captureToImage().asAndroidBitmap()
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     /** TalkBack: everything that can be tapped says what it is (a text or a description), or is a text field */
     fun assertEveryTapTargetIsLabelled() {
         val nodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes()
@@ -109,7 +124,7 @@ abstract class ScreenTest {
             val r = results.firstOrNull() ?: return@mapNotNull null
             // cut: more lines than allowed, ended with "…", or a line wider than the text's box. (didOverflowWidth does
             // not tell under Robolectric: its paragraphs report the whole width they were offered.)
-            val cut = r.multiParagraph.didExceedMaxLines || (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) > r.size.width + 1 }
+            val cut = r.multiParagraph.didExceedMaxLines || r.size.height + 1 < r.multiParagraph.height || (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) - r.getLineLeft(it) > r.size.width + 1 }
             if (!cut) return@mapNotNull null
             val tag = generateSequence(n) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.TestTag) }
             "${tag ?: "-"}: ${r.layoutInput.text}"

@@ -20,7 +20,7 @@ import logging
 import re
 import requests
 from app.core.protection import protection
-from app.services import household
+from app.services import household, picture_text
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -93,7 +93,6 @@ def get_dashboard_stats(
         "kb_documents": kb_doc_count or 0,
     }
 
-from fastapi import HTTPException
 
 
 def _fetch_market_json(feature: str, url: str, headers: dict = None) -> dict:
@@ -172,6 +171,7 @@ async def get_system_status(
     This endpoint is NOT auth-gated for health data but IS token-gated to prevent abuse.
     """
     from app.core.config import settings as app_settings
+    from app.services.rag_service import rag_service
 
     result = {
         "backend": {"status": "online", "latency_ms": 0, "error": None},
@@ -187,6 +187,7 @@ async def get_system_status(
             "error": None
         },
         "available_models": [],
+        "small_search_model": rag_service.ranker is not None,      # small_reranker.py; without it search still works
         # protection at rest: locked = the key has not reached the engine, protected data cannot be read
         "protection": {"enabled": protection.enabled, "locked": protection.locked},
     }
@@ -252,7 +253,6 @@ async def get_system_status(
     return result
 
 
-
 # ---------------------------------------------------------------- the document home (overview page)
 
 CALENDAR_LANG = "^(" + "|".join(LABELS) + ")$"  # every UI language: fa, ar, zh and ja got 422 (A14)
@@ -265,40 +265,21 @@ HOME_DATES = 20
 def _pages_by_document(collection):
     """All indexed text of a collection, joined per document and page: ({source: {page: text}}, {document_id: {...}})."""
     got = collection.get(include=["documents", "metadatas"])
-    parts_source, parts_id = {}, {}
-    for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-        meta = meta or {}
-        try:
-            page = int(meta["page"]) + 1 if meta.get("page") is not None else 1
-        except (TypeError, ValueError):
-            page = 1
-        entry = (meta.get("chunk") or meta.get("chunk_index") or 0, text or "")
-        if meta.get("source"):
-            parts_source.setdefault(meta["source"], {}).setdefault(page, []).append(entry)
-        if meta.get("document_id") is not None:
-            parts_id.setdefault(meta["document_id"], {}).setdefault(page, []).append(entry)
-
-    def join(parts):
-        return {doc: {p: "\n\n".join(t for _, t in sorted(items, key=lambda x: x[0])) for p, items in pages.items()}
-                for doc, pages in parts.items()}
-    return join(parts_source), join(parts_id)
+    rows = (got.get("documents"), got.get("metadatas"), got.get("ids"))
+    return (picture_text.group_pages(*rows, key=lambda m: m.get("source") or None),
+            picture_text.group_pages(*rows, key=lambda m: m.get("document_id")))
 
 
-def _pages_by_where(collection, where: dict) -> dict:
-    """Indexed text of one document, joined per page (1-based)."""
-    try:
-        got = collection.get(where=where, include=["documents", "metadatas"])
-    except Exception:
-        return {}
-    parts = {}
-    for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-        meta = meta or {}
-        try:
-            page = int(meta["page"]) + 1 if meta.get("page") is not None else 1
-        except (TypeError, ValueError):
-            page = 1
-        parts.setdefault(page, []).append((meta.get("chunk") or meta.get("chunk_index") or 0, text or ""))
-    return {p: "\n\n".join(t for _, t in sorted(items, key=lambda x: x[0])) for p, items in parts.items()}
+def _mark_model_read(item: dict, pages: dict) -> None:
+    """A document with pages a vision model described: the note the app shows (read_by_model, reading_hint), whether the
+    description looks like a letter (it then waits in the inbox to be read by the user) and its warnings."""
+    from app.services.facts_service import document_facts_cached
+    item.update(picture_text.describe(pages))
+    model = getattr(pages, "model", None)
+    if model:
+        read = document_facts_cached(model, item["filename"], item.get("day"))
+        item["model_letter"] = bool(read.get("letter"))
+        item["model_warnings"] = read.get("warnings") or []
 
 
 def mark_incoming(dates: list, pages: dict) -> list:
@@ -403,7 +384,7 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         items.append({"scope": "ws", "id": doc.id, "workspace_id": ws.id, "workspace": ws.name, "filename": doc.filename,
                       "file_type": doc.file_type, "added": doc.created_at.isoformat() if doc.created_at else None,
                       "day": day_of(doc.created_at),
-                      "shared": bool(ws.shared), "added_by_id": doc.added_by,
+                      "shared": bool(ws.shared), "added_by_id": doc.added_by, "can_delete": household.may_delete_document(db, ws, doc, user_id),
                       "_where": ("ws", ws.id, {"source": doc.filepath})})
     for doc in kb_docs:
         added = doc.indexed_at or doc.created_at
@@ -440,8 +421,9 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         by_source, by_doc_id = read or ({}, {})
         field, value = next(iter(where.items()))
         pages = (by_doc_id if field == "document_id" else by_source).get(value, {})
-        if waits and not pages:
+        if waits and not pages and not getattr(pages, "model", None):
             continue  # nothing of it is in the index
+        _mark_model_read(item, pages)
         kept.append(item)
         pages_of.append(pages)
     return kept, pages_of
@@ -450,8 +432,11 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
 def index_state(items) -> dict:
     """Whether the dates of these documents could be read: {"state": "ok" | "unreadable", "documents": how many not}.
     "unreadable": the vector store is damaged or cannot be opened. The lists then say so instead of "nothing due"."""
+    from app.core import index_repair
+    from app.core.config import settings
     missing = sum(1 for i in items if i.get("unreadable"))
-    return {"state": "unreadable" if missing else "ok", "documents": missing}
+    repaired = index_repair.state(settings.CHROMA_PERSIST_DIRECTORY)
+    return {"state": "unreadable" if missing else "ok", "documents": missing, **({"repaired": repaired} if repaired else {})}
 
 
 def _readable_or_503(index: dict):
@@ -538,6 +523,11 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
                 item["void_amount"] = letter_amount(old)
             except Exception:
                 pass
+            continue
+        if "scam_signs" in item.get("model_warnings", []):
+            # what a model read from a picture: a warning like any other, without an amount or a date (picture_text.py)
+            item["suspicious"], item["is_letter"] = True, True
+            item["first_page"] = min(pages.model)
             continue
         if is_long_document(pages):
             continue  # a book, manual or report (N30/N31: four books made the home page take 9 s, and got scam badges)
@@ -654,12 +644,15 @@ def document_inbox(db, user_id: int) -> dict:
         review = reviews.get((item["scope"], item["id"]))
         # only real signs of a scam make a letter "suspicious"; a note to AI assistants or hidden text alone is ignored
         # and the letter stays a normal bill with its date, shown with a calm "check before paying" (2.6.1)
-        warned = set(facts.get("warnings") or [])
+        warned = set(facts.get("warnings") or []) | set(item.get("model_warnings") or [])
+        facts = {**facts, "warnings": sorted(warned)}
+        # a letter only a vision model has read has no facts, but it waits among the new letters with its note
+        is_letter = bool(facts.get("letter") or item.get("model_letter"))
         suspicious = "scam_signs" in warned
         ai_note = not suspicious and bool(warned & {"ai_instructions", "hidden_text"})
-        _IS_LETTER[(user_id, item["scope"], item["id"])] = bool(facts.get("letter"))
+        _IS_LETTER[(user_id, item["scope"], item["id"])] = is_letter
         # a note, manual, spreadsheet or photo is listed under all documents, but not among the new letters
-        status = review.status if review else ("new" if facts.get("letter") and (item["added"] or "") >= recent else "done")
+        status = review.status if review else ("new" if is_letter and (item["added"] or "") >= recent else "done")
         docs.append({**item, "facts": facts, "status": status, "title": review.title if review else None,
                      "case": (review.case_key if review and review.case_key else facts.get("case")),
                      "replaced": is_replaced, "suspicious": suspicious, "ai_note": ai_note,
@@ -951,7 +944,9 @@ def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb:
                 for f in doc["facts"].get("dates", []) if f.get("incoming")}
     for d in deadlines:  # money the user gets is no payment to make
         d["incoming"] = (d["scope"], d["document_id"], d["date"], d["kind"], d.get("text"), d.get("amount")) in incoming
-    return inbox["today"], add_done(deadlines, done, who), index_state(inbox["documents"])
+    index = index_state(inbox["documents"])
+    index.update(picture_text.list_notes(inbox["documents"]))  # the letters whose dates are missing or doubtful in this list
+    return inbox["today"], add_done(deadlines, done, who), index
 
 
 @router.get("/deadlines")

@@ -103,8 +103,20 @@ test('Enter outside a search asks; a no types nothing and holds; without Enter n
   assert.deepEqual([plain.did, plain.asked.length], [['type 1 hi'], 0]);
   const search = await run([{ i: 1, role: 'textbox', label: 'x', search: true }], [enter]);
   assert.deepEqual([search.did, search.asked.length], [['type 1 hi ENTER'], 0]);
-  const label = await run([{ i: 1, role: 'textbox', label: 'Search' }], [enter]);
-  assert.equal(label.asked.length, 1, 'a label alone does not make a search');
+  // a field named for a search or a place ("Where to?" on a flight search, MSI test 16 Dec 2026) asks nothing for its
+  // Enter; what that Enter would change in the background is held as for any click (effectLevel 'all')
+  for (const field of [{ label: 'Search' }, { label: 'Where to?', role: 'combobox' }, { label: 'Wohin?' }]) {
+    const levels = [];
+    const f = fake([{ i: 1, role: 'textbox', ...field }], [enter]);
+    f.browser.type = async (i, t, e, acts) => { levels.push(acts.effectLevel, typeof acts.effect); f.did.push(`type ${i} ${t}${e ? ' ENTER' : ''}`); };
+    const asked = [];
+    await runTask({ task: 't', browser: f.browser, llm: f.llm, ask: async (q) => { asked.push(q); return { ok: false }; } });
+    assert.deepEqual([f.did, asked.length, levels], [['type 1 hi ENTER'], 0, ['all', 'function']], field.label);
+  }
+  // not in a form sent by POST, not for data about the user
+  for (const field of [{ label: 'Search', post: true }, { label: 'Where to? (your address)', personal: true }, { label: 'Write a message', role: 'combobox', post: true }]) {
+    assert.equal((await run([{ i: 1, role: 'textbox', ...field }], [enter])).asked.length, 1, field.label);
+  }
 });
 
 test('the field is looked at again before typing: no longer a search, so it asks', async () => {

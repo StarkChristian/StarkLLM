@@ -212,19 +212,41 @@ print(c.get("/api/v1/auth/me", headers=h).json()["profile_context"], [w["name"] 
     assert "old session 401" in out and "my private profile ['Letters'] text of a document" in out
 
 
-def test_docker_first_start_with_the_example_key(tmp_path):
-    assert "without proof 403" in _fresh(tmp_path, FIRST, SECRET_KEY=EXAMPLE)
+def test_docker_first_start_with_the_example_key_in_development(tmp_path):
+    dev = {"SECRET_KEY": EXAMPLE, "STARKLLM_ENV": "development"}
+    assert "without proof 403" in _fresh(tmp_path, FIRST, **dev)
     cli = "import io, sys; sys.stdin = io.StringIO('secret123\\n'); from app.create_account import main; raise SystemExit(main(['x', 'anna']))"
-    assert "Account created: anna" in _fresh(tmp_path, cli, SECRET_KEY=EXAMPLE)
+    assert "Account created: anna" in _fresh(tmp_path, cli, **dev)
     again = "import io, sys; sys.stdin = io.StringIO('short\\n'); from app.create_account import main; assert main(['x', 'bob']) == 1; sys.stdin = io.StringIO('secret123\\n'); assert main(['x', 'Anna']) == 1"
-    _fresh(tmp_path, again, SECRET_KEY=EXAMPLE)
+    _fresh(tmp_path, again, **dev)
+    assert not (tmp_path / "data" / "engine-secret.key").exists()
+
+
+def test_docker_first_start_with_the_example_key_makes_a_key_of_its_own(tmp_path):
+    # #576: outside development the example key is never used; the engine starts with a key of its own, as with one set
+    out = _fresh(tmp_path, FIRST, SECRET_KEY=EXAMPLE)
+    assert [x for x in out.splitlines() if x[:3] in ("wit", "own", "app")] == ["without proof 403", "own session 200", "app 200", "own session after 200"]
+    import re
+    key = (tmp_path / "data" / "engine-secret.key").read_text(encoding="utf-8")
+    assert re.fullmatch(r"[0-9a-f]{64}", key)
+    # the next start and a command in the same container use the same key: a session of before still counts
+    token = _fresh(tmp_path, "from app.api import auth; from app.db.session import SessionLocal; from app.db import models\n"
+                   "print(auth.session_token(SessionLocal().query(models.User).first()))", SECRET_KEY=EXAMPLE).strip().splitlines()[-1]
+    me = ("from fastapi.testclient import TestClient; from app.main import app; from app.core import config\n"
+          f"print(TestClient(app).get('/api/v1/auth/me', headers={{'Authorization': 'Bearer {token}'}}).status_code, config.SECRET_KEY_SOURCE)")
+    assert "200 stored" in _fresh(tmp_path, me, SECRET_KEY="dev_secret_key_please_change_in_production")
+    assert (tmp_path / "data" / "engine-secret.key").read_text(encoding="utf-8") == key
+    # a key set in .env is used as it is, and the stored one is left alone
+    assert "401 set" in _fresh(tmp_path, me, SECRET_KEY="f" * 64)
 
 
 def test_serve_native_says_that_there_is_no_container():
     import os
     src = open(os.path.join(os.path.dirname(__file__), "..", "serve_native.py"), encoding="utf-8").read()
     assert 'os.environ["STARKLLM_NATIVE_ENGINE"] = "1"' in src
-    assert src.index("STARKLLM_NATIVE_ENGINE") < src.index("uvicorn.run")
+    # the server is started as uvicorn.Server (not uvicorn.run), so that the desktop app can end it between two writes
+    # to the search index (watch_stop_file)
+    assert src.index("STARKLLM_NATIVE_ENGINE") < src.index("uvicorn.Server(") < src.index("server.run()")
 
 
 def test_a_folder_is_watched_only_when_the_desktop_app_asks(db, native, tmp_path):

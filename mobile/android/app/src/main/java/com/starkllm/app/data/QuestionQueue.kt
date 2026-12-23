@@ -20,6 +20,7 @@ data class QueuedQuestion(
     val text: String,
     val model: String? = null,
     val useKnowledgeBase: Boolean = false,
+    val useWebSearch: Boolean = false,
     val language: String? = null,
     val askedAt: Long = 0,
     /**
@@ -36,6 +37,11 @@ data class QueuedQuestion(
      * finishes the answer on its own; the app shows it when the PC can be reached again.
      */
     val sent: Boolean = false,
+    /**
+     * asked in a new chat that had no number yet: the mark of that open chat (Screen.Chat.nonce). Its questions go into
+     * one chat: the first number the PC names is written into all of them ([QuestionQueue.named]).
+     */
+    val newChat: Long? = null,
 )
 
 @Serializable
@@ -44,10 +50,13 @@ private data class SealedQueue(val c: String, val iv: String)
 /** The waiting questions, oldest first; at most [MAX]. Storage and encryption are given, so a test can run it on the JVM. */
 class QuestionQueue(
     private val read: () -> String?,
-    private val write: (String?) -> Unit,
+    /** false: it could not be written (no free space) */
+    private val write: (String?) -> Boolean,
     private val box: Box,
 ) {
     private val list = ListSerializer(QueuedQuestion.serializer())
+    /** the new chats (their marks) that got their number since the app started; marks are random, one is never used twice */
+    private val numbers = mutableMapOf<Long, Int>()
 
     fun all(): List<QueuedQuestion> {
         val raw = read() ?: return emptyList()
@@ -65,22 +74,51 @@ class QuestionQueue(
     /** the questions of this PC that went out while the connection broke: their answers are fetched, never asked again */
     fun sentTo(pcId: String): List<QueuedQuestion> = forPc(pcId).filter { it.sent }
 
-    /** false: the queue is full */
-    fun add(q: QueuedQuestion): Boolean {
+    /** whether a question was kept, and why not */
+    enum class Added { KEPT, FULL, NOT_WRITTEN }
+
+    @Synchronized
+    fun add(question: QueuedQuestion): Added {
+        // the chat may have got its number while this question was tried
+        val q = if (question.chatId != null) question else question.copy(chatId = question.newChat?.let { numbers[it] })
         val now = all()
-        if (now.size >= MAX) return false
-        save(now + q)
+        if (now.size >= MAX) return Added.FULL
+        val before = read()
+        val kept = runCatching { save(now + q) }.getOrDefault(false)
+        if (kept) return Added.KEPT
+        // Android's preferences hold a value they could not store until the app ends: it must not look kept
+        runCatching { write(before) }
+        return Added.NOT_WRITTEN
+    }
+
+    /**
+     * The PC named the chat of a question that was asked in the new chat with this mark: its other questions go there too,
+     * also the failed ones (sent again by hand). The first number stays. True: this was the first.
+     */
+    @Synchronized
+    fun named(mark: Long, chatId: Int): Boolean {
+        if (mark in numbers) return false
+        numbers[mark] = chatId
+        val now = all()
+        if (now.any { it.newChat == mark && it.chatId == null }) save(now.map { if (it.newChat == mark && it.chatId == null) it.copy(chatId = chatId) else it })
         return true
     }
 
-    fun remove(id: String) = save(all().filter { it.id != id })
+    @Synchronized
+    fun remove(id: String): Boolean = save(all().filter { it.id != id })
 
+    @Synchronized
     fun markFailed(id: String) = save(all().map { if (it.id == id) it.copy(failed = true) else it })
+
+    /** it went out, but the PC does not have it, or it is not known: the user may send it again by hand */
+    @Synchronized
+    fun markInterrupted(id: String) = save(all().map { if (it.id == id) it.copy(sending = false, sent = false, failed = true, interrupted = true) else it })
 
     /**
      * On the app's start: a question still marked as being sent was being sent when the app ended. It may have reached
      * the PC, so it is never sent again on its own: it is failed, and the user may send it again by hand.
      */
+    @Synchronized
     fun failInterrupted() {
         val now = all()
         if (now.none { it.sending }) return
@@ -88,6 +126,7 @@ class QuestionQueue(
     }
 
     /** "Send again" (by hand) on a failed question: it goes back into the automatic queue, once */
+    @Synchronized
     fun sendAgain(id: String) =
         save(all().map { if (it.id == id && it.failed) it.copy(failed = false, interrupted = false, sending = false) else it })
 
@@ -112,18 +151,18 @@ class QuestionQueue(
     /** how one try of [send] ended */
     enum class Outcome { ANSWERED, NOT_SENT, INTERRUPTED, REFUSED }
 
+    // the PC names a chat on the thread that reads its answer, while the user may cancel or ask: one change at a time
+    @Synchronized
     private fun update(id: String, change: (QueuedQuestion) -> QueuedQuestion) = save(all().map { if (it.id == id) change(it) else it })
 
     /** the PC was unpaired: its questions are dropped */
+    @Synchronized
     fun removePc(pcId: String) = save(all().filter { it.pcId != pcId })
 
-    private fun save(items: List<QueuedQuestion>) {
-        if (items.isEmpty()) {
-            write(null)
-            return
-        }
+    private fun save(items: List<QueuedQuestion>): Boolean {
+        if (items.isEmpty()) return write(null)
         val (c, iv) = box.seal(json.encodeToString(list, items))
-        write(json.encodeToString(SealedQueue.serializer(), SealedQueue(c, iv)))
+        return write(json.encodeToString(SealedQueue.serializer(), SealedQueue(c, iv)))
     }
 
     companion object {

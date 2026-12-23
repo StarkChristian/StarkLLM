@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { matchesStatus, dueState, isOpen, isoDay, STATUS_FILTERS } from '../src/utils/letterStatus.js';
+import { matchesStatus, dueState, isOpen, isoDay, STATUS_FILTERS, withMark } from '../src/utils/letterStatus.js';
 
 const docs = [
   { id: 1, letter_status: 'paid', due_date: '2026-12-01' },
@@ -42,6 +42,25 @@ test('the documents list shows the badge in the user\'s calendar and has the fil
   const src = readFileSync(new URL('../src/components/DocumentManager.jsx', import.meta.url), 'utf8');
   assert.match(src, /matchesStatus\(doc, statusFilter\)/);
   assert.match(src, /<LetterStatusBadge /);
+  assert.match(src, /<LetterStatusFilter value=\{statusFilter\}/);
+  assert.match(src, /<LetterStatusEditor doc=\{selectedDoc\}/);
   const badge = readFileSync(new URL('../src/components/LetterStatus.jsx', import.meta.url), 'utf8');
   assert.match(badge, /import \{ day \} from '\.\.\/utils\/locale'/);   // Solar Hijri for Persian, the user's calendar
+});
+
+test('every text of the letter status is in all eleven languages', () => {
+  const src = readFileSync(new URL('../src/components/LetterStatus.jsx', import.meta.url), 'utf8');
+  const keys = [...src.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]);
+  assert.ok(keys.includes('Paid') && keys.includes('With a due date'));
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa', 'pt']) {
+    const words = JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    for (const k of keys) assert.ok(words[k], `${lang}: ${k}`);
+  }
+});
+
+test('the selected document takes the saved mark, other documents stay', () => {
+  const mark = { document_id: 7, status: 'paid', due_date: '2026-12-24' };
+  assert.deepEqual(withMark(mark)({ id: 7, filename: 'a.pdf' }), { id: 7, filename: 'a.pdf', letter_status: 'paid', due_date: '2026-12-24' });
+  assert.deepEqual(withMark(mark)({ id: 8 }), { id: 8 });
+  assert.equal(withMark(mark)(null), null);
 });

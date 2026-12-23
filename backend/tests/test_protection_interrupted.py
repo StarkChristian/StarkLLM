@@ -1,6 +1,7 @@
 """Switching protection on, cut off at the worst moment (simulated), and the rollback when the database is damaged."""
 import os
 import sqlite3
+import threading
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -144,6 +145,76 @@ def test_a_failed_enable_gives_the_copy_its_name_before_the_rollback(env, monkey
     assert names(env) == [NAME] and passages(env) == EXPECTED
     assert env.client.get_collection(NAME).get(ids=["i1"])["documents"] == ["text 1"]
 
+
+
+# --- someone opens the collection by name while it is exchanged (Windows end-to-end test, 12 Dec 2026) -------------
+#
+# The summaries worker read the note that had just been indexed while protection at rest was being turned on. Opening a
+# collection by name makes it when it is not there, so between the delete of the original and the rename of the copy it
+# made a new, empty one, the rename failed ("UNIQUE constraint failed: collections.name") and the rollback left the
+# passages in the copy, under a name no search looks at.
+
+def open_by_name_after_delete(env, monkeypatch, opener):
+    real = env.client.delete_collection
+    seen = []
+
+    def delete(name):
+        real(name)
+        if name == NAME and not seen:                                # once: in the exchange, not in the rollback
+            seen.append(name)
+            opener()
+    monkeypatch.setattr(env.client, "delete_collection", delete)
+
+
+def test_a_collection_opened_while_it_is_exchanged_waits_for_the_exchange(env, monkeypatch):
+    from app.core.collection_names import NAMES_LOCK
+    from app.services.rag_service import RAGService
+    assert RAGService._names_lock is NAMES_LOCK                    # what the engine opens collections with
+    fill(env)
+    opened, threads = [], []
+
+    def open_like_the_engine():
+        with NAMES_LOCK:
+            opened.append(env.client.get_or_create_collection(NAME).id)
+
+    def opener():
+        t = threading.Thread(target=open_like_the_engine)
+        t.start()
+        t.join(0.5)
+        threads.append(t)
+    open_by_name_after_delete(env, monkeypatch, opener)
+    mig.run(env.targets, "enable")
+    for t in threads:
+        t.join()
+    assert protection.enabled and protection.state()["migration"]["state"] == "done"
+    assert names(env) == [NAME] and passages(env) == EXPECTED
+    assert opened == [env.client.get_collection(NAME).id]           # it got the protected copy, not a new, empty one
+
+
+def test_a_rollback_after_the_name_was_taken_meanwhile_keeps_every_passage_findable(env, monkeypatch):
+    fill(env)
+    # an opener that does not take the lock (as every one did before): the rename fails and the migration rolls back
+    open_by_name_after_delete(env, monkeypatch, lambda: env.client.get_or_create_collection(NAME))
+    with pytest.raises(mig.MigrationError, match="UNIQUE constraint"):
+        mig.run(env.targets, "enable")
+    migration = protection.state()["migration"]
+    assert not protection.enabled and migration["state"] == "rolled_back" and not migration.get("vector_swaps")
+    assert names(env) == [NAME] and passages(env) == EXPECTED
+    raw = env.client.get_collection(NAME).get(include=["documents"])["documents"]
+    assert not any(crypto.is_token(d) for d in raw)                 # plain again, as before the attempt
+    assert env.client.get_collection(NAME).query(query_embeddings=[[0.4, 1.0]], n_results=1)["ids"] == [["i4"]]
+
+
+def test_a_rollback_keeps_what_was_written_into_the_new_collection_too(env, monkeypatch):
+    fill(env)
+
+    def opener():
+        new = wrap(env.client.get_or_create_collection(NAME))
+        new.add(ids=["n1"], documents=["written meanwhile"], metadatas=[{"source": "b"}], embeddings=[[0.5, 0.5]])
+    open_by_name_after_delete(env, monkeypatch, opener)
+    with pytest.raises(mig.MigrationError):
+        mig.run(env.targets, "enable")
+    assert names(env) == [NAME] and passages(env) == {**EXPECTED, "n1": "written meanwhile"}
 
 # --- the database copy from before the migration ---------------------------------------------------------------
 

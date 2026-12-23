@@ -9,7 +9,7 @@ from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
 from app.api.system import is_admin
-from app.services import household
+from app.services import date_tool, household, tool_args
 from app.services.mcp_service import mcp_service, TOOL_SCHEMAS
 
 router = APIRouter()
@@ -170,9 +170,19 @@ def execute_mcp_tool(
     args = req.arguments if req.arguments is not None else pending.get("original_arguments", {})
     workspace_id = pending.get("workspace_id")
 
+    # the arguments must match the tool's input schema, or the tool does not run (#569)
+    wrong = tool_args.problem_note({"name": tool_name, "arguments": args}, TOOL_SCHEMAS + [date_tool.SCHEMA])
+    if wrong or not isinstance(args, dict):
+        logger.info(f"Execution Gate: '{tool_name}' not run, its arguments do not match the tool's schema")
+        return {"success": False, "tool_name": tool_name, "error": wrong or "The arguments must be a JSON object."}
+
     logger.info(f"Execution Gate: Authorized execution of '{tool_name}' for user {current_user.id} (call_id: {req.call_id})")
 
     try:
+        if tool_name == date_tool.NAME:
+            # a call the engine did not work out itself (it stood behind other text): the same sum, from the card
+            from datetime import date
+            return {"success": True, "tool_name": tool_name, "result": {"text": date_tool.run(args, date.today())}}
         if tool_name == "list_workspace_files":
             raw_ws_id = args.get("workspace_id") or workspace_id
             resolved_ws_id = None

@@ -16,7 +16,7 @@ UYGULAMA NELER YAPAR
 • Kilit, temalar, diller: Parmak iziyle uygulama kilidi, 13 tema ve StarkLLM’in altı dili: İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca ve Türkçe.
 
 BELGELERINIZ BILGISAYARINIZDA KALIR
-• Belgeler, arama dizini ve yapay zekâ modeli bilgisayarda kalır. Telefon yalnızca gösterdiğini (sohbet listesi, açık sohbet, yaklaşan son tarihler) ve kendi ayarlarını saklar.
+• Belgeler, arama dizini ve yapay zekâ modeli bilgisayarda kalır. Telefon ayrıca çalışma alanlarını, son tarihleri ve bekleyen soruları şifreli olarak, ayrıca eşleştirilmiş bilgisayarları ve kendi ayarlarını saklar.
 • Hesap yok, bulut yok, anlık bildirim hizmeti yok, analiz yok.
 • Telefondan sorulan bir soru asla internete çıkmaz: web araması da bulut modeli de yok.
 

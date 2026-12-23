@@ -1,7 +1,7 @@
 """Each account sees its own data, and a question stays on this PC when it must (2.7.1): the API keys of other programs,
 the look-up of a document by name, cloud models under another name, saved mail passwords, texts in the log."""
+import json
 import logging
-import time
 import uuid
 
 import pytest
@@ -108,6 +108,15 @@ class Answer:
 
     def json(self):
         return self._data
+
+    def iter_lines(self):
+        yield json.dumps(dict(self._data, done=True)).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
 
     def raise_for_status(self):
         pass

@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
-const LANGS = ['en', 'de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
+const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
 const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
@@ -47,7 +47,7 @@ function checkUrl(url, { allowLan = false } = {}) {
   let u;
   try {
     u = new URL(String(url || ''));
-  } catch (e) {
+  } catch {
     return 'invalid-url';
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'invalid-url';
@@ -85,7 +85,7 @@ function validateCatalog(cat) {
   const err = (id, msg) => errors.push(`${id}: ${msg}`);
   if (!cat || !Array.isArray(cat.entries)) return ['catalog: no entries'];
   const texts = cat.texts || {};
-  for (const [k, v] of Object.entries(texts)) if (!isLocalized(v, {})) err(`texts.${k}`, 'needs en, de, es, fr, it, tr');
+  for (const [k, v] of Object.entries(texts)) if (!isLocalized(v, {})) err(`texts.${k}`, 'needs en, de, es, fr, it, pt, tr');
   const ids = new Set();
   for (const e of cat.entries) {
     const id = (e && e.id) || '?';
@@ -208,6 +208,8 @@ function applyForm(entry, values = {}, { chosen = () => false } = {}) {
     if (f.kind === 'folder') {
       // the command shell expands %VAR% and !VAR!; a folder with them is refused (mcp-client.js says why)
       if (!ABSOLUTE.test(s) || /[%!"<>|]/.test(s) || !chosen(s)) { errors.push({ field: f.id, error: 'folder' }); continue; }
+      // handed over as a list: a comma or semicolon would split the path; network folders are refused by the server itself
+      if (f.plain && (/[,;]/.test(s) || /^[\\/]{2}/.test(s))) { errors.push({ field: f.id, error: 'folder-plain' }); continue; }
     }
     if (f.kind === 'number') {
       const n = Number(s);
@@ -243,7 +245,6 @@ function applyForm(entry, values = {}, { chosen = () => false } = {}) {
 // ── risk tiers ──
 const glob = (pattern) => new RegExp(`^${String(pattern).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
 const matches = (list, name) => (list || []).some((p) => glob(p).test(name));
-const RANK = { read: 0, write: 1, exec: 2 };
 
 // "blocked" (can never be turned on), "read", "write" or "exec" (exec, send or delete)
 // An exact name wins; among patterns the most dangerous tier wins; else the entry's default.
@@ -373,6 +374,16 @@ function fillToolArgs(parameters, args, roots) {
   return { args: out, filled, missing };
 }
 
+// Excel and Word refuse every change without "confirm": true. StarkLLM asks the user in a dialog before each call of such a
+// tool ("exec"), and the dialog shows this argument: their yes is the confirmation. Only when the model left it out, and only
+// for a tool of the catalog; an explicit false stays.
+function confirmArg(parameters, args, { tier, rules }) {
+  const prop = parameters && parameters.properties && parameters.properties.confirm;
+  const given = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+  if (!rules || tier !== 'exec' || !prop || prop.type !== 'boolean' || given.confirm !== undefined) return args;
+  return { ...given, confirm: true };
+}
+
 // the result the model gets instead of a run: what is missing and what it may use, so it can call again
 function missingArgsText(tool, missing, roots) {
   const list = (roots || []).length ? ` The folders this tool may read: ${roots.join('; ')}.` : '';
@@ -385,5 +396,5 @@ module.exports = {
   LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
   tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, onPlatform, startsProgram, glob,
-  rootsOf, fillToolArgs, missingArgsText, PATH_ARGS,
+  rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,
 };
