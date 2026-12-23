@@ -26,8 +26,11 @@ MAX_DAYS = 36600  # a hundred years: more is a typing slip, and a loop over work
 _ISO = re.compile(r"\s*(\d{3,4})[-/.](\d{1,2})[-/.](\d{1,2})\s*$")
 
 
-def weekend(locale: Optional[str]) -> Tuple[int, ...]:
-    """The weekdays off (Monday = 0) for a language code like "fa", "ar-EG" or "de"."""
+def weekend(locale) -> Tuple[int, ...]:
+    """The weekdays off (Monday = 0) for a language code like "fa", "ar-EG" or "de"; a tuple of weekdays is the weekend
+    itself (one the question names: "only Fridays are off")."""
+    if isinstance(locale, tuple):
+        return locale
     return WEEKENDS.get(str(locale or "").lower().replace("_", "-").split("-")[0], USUAL_WEEKEND)
 
 
