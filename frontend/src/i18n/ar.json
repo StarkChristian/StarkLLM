@@ -3136,5 +3136,21 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Go back or start a new chat from here": "الرجوع أو بدء محادثة جديدة من هنا",
+  "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "يحذف هذا السؤال وكل ما بعده. يعود السؤال إلى مربع الرسالة لكي تغيّره. يمكنك التراجع عن ذلك.",
+  "Removes everything after this answer. You can undo this.": "يحذف كل ما بعد هذه الإجابة. يمكنك التراجع عن ذلك.",
+  "Rewind to here": "الرجوع إلى هنا",
+  "Starts a new chat with the messages up to here. This chat stays as it is.": "يبدأ محادثة جديدة بالرسائل حتى هنا. تبقى هذه المحادثة كما هي.",
+  "New chat from here": "محادثة جديدة من هنا",
+  "Some messages were removed here. They are in the trash.": "حُذفت بعض الرسائل هنا. هي في سلة المهملات.",
+  "Bring them back": "استرجاعها",
+  "The chat has gone on since. The removed messages are in the trash.": "استمرت المحادثة منذ ذلك الحين. الرسائل المحذوفة في سلة المهملات.",
+  "The removed messages are no longer in the trash.": "الرسائل المحذوفة لم تعد في سلة المهملات.",
+  "This did not work. Please try again in a moment.": "لم ينجح ذلك. حاول مرة أخرى بعد قليل.",
+  "The removed messages are back.": "عادت الرسائل المحذوفة.",
+  "{title} (removed part)": "{title} (الجزء المحذوف)",
+  "Gone back to this point. The removed messages are in the trash.": "تم الرجوع إلى هذه النقطة. الرسائل المحذوفة في سلة المهملات.",
+  "{title} (copy)": "{title} (نسخة)",
+  "A new chat starts from here. The old chat stays as it was.": "تبدأ محادثة جديدة من هنا. تبقى المحادثة القديمة كما كانت."
 }

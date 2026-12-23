@@ -58,6 +58,7 @@ import { useInstalledModel } from './hooks/useInstalledModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
+import { useChatRewind } from './hooks/useChatRewind';
 import { chatExportActions } from './utils/chatExportActions';
 import { useSiteOffers } from './hooks/useSiteOffers';
 import { searchProblem } from './utils/openSite';
@@ -1554,6 +1555,11 @@ export default function App() {
     }
   };
 
+  // "Rewind to here" / "New chat from here" under a message; the removed messages wait in the trash (hooks/useChatRewind.js)
+  const openChat = (id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); };
+  const branch = useChatRewind({ getHeaders, messagesRef, setMessages, activeChatIdRef, workspaceId: activeWorkspace?.id, titleOf: (id) => (chats.find((c) => c.id === id) || {}).title || '',
+    stopAnswer, settle: () => answers.settled(place()), loadChat, openChat, toast, sessionEnded: () => sessionEnded() });
+
   const handleRegenerateMessage = async (index) => {
     if (index <= 0) return;
     const userMsgIndex = index - 1;
@@ -1915,7 +1921,8 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
-              onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
+              onOpenChat={openChat}
+              onRewind={activeChatId ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
