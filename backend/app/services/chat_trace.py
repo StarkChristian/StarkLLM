@@ -74,7 +74,9 @@ def _parts(ct) -> dict:
 
 def finish(ct, answer: str = "", engine: dict = None) -> None:
     """Writes the trace of this answer (when tracing is on). engine: what the engine said ({"prompt_tokens", "tokens",
-    "seconds"}). Never raises: a trace must never cost the answer."""
+    "seconds"}). Never raises: a trace must never cost the answer. The line of the answer checks is logged always."""
+    from app.services import guard_registry
+    guards = guard_registry.finish(ct)   # which checks ran and changed: names and counts, no text
     trace = getattr(ct, "trace", None)
     if trace is None or trace.get("_done"):
         return
@@ -91,6 +93,8 @@ def finish(ct, answer: str = "", engine: dict = None) -> None:
                   "stages_ms": trace["stages"], "total_ms": round((time.perf_counter() - trace["_t0"]) * 1000, 1),
                   "answer_chars": len(answer or ""), "engine": engine}
         record.update(_parts(ct))
+        if guards:
+            record["guards"] = guards
         user_id = getattr(getattr(ct, "current_user", None), "id", None)
         if user_id is not None:
             write(user_id, record)

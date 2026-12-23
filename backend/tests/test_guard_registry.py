@@ -15,6 +15,7 @@ def fresh(monkeypatch):
     monkeypatch.setattr(gr, "_forced", set())
     monkeypatch.setattr(gr, "_warned", set())
     monkeypatch.delenv(gr.ENV, raising=False)
+    monkeypatch.setenv(gr.EVAL_ENV, "1")
     return gr
 
 
@@ -167,3 +168,27 @@ def test_gates(fresh, monkeypatch):
 
 def test_nothing_ran_no_line(fresh):
     assert gr.finish(SimpleNamespace()) is None
+
+
+@pytest.mark.parametrize("why", ["no eval flag", "no source tree"])
+def test_outside_an_eval_build_the_switches_do_nothing(fresh, monkeypatch, caplog, tmp_path, why):
+    """A package for users: STARKLLM_GUARDS_OFF and switched_off() are ignored, with one warning."""
+    if why == "no eval flag":
+        monkeypatch.delenv(gr.EVAL_ENV)
+    else:
+        monkeypatch.setattr(gr, "SOURCE_MARK", tmp_path / "tests" / "conftest.py")
+    gr.register("a", 10, "", text=lambda ct, t: t + "a")
+    gr.register("b", 20, "", text=lambda ct, t: t + "b", gate=True)
+    assert not gr.eval_build()
+    monkeypatch.setenv(gr.ENV, "all")
+    with caplog.at_level(logging.WARNING, logger=gr.__name__):
+        assert gr.text(SimpleNamespace(), "") == "ab" and gr.gate(SimpleNamespace(), "b")
+        assert gr.text(SimpleNamespace(), "") == "ab" and gr.off() == frozenset()
+    assert caplog.text.count("only in an eval build") == 1
+    monkeypatch.delenv(gr.ENV)
+    with gr.switched_off("a"):
+        assert gr.text(SimpleNamespace(), "") == "ab"
+
+
+def test_the_source_tree_mark_is_the_tests_folder():
+    assert gr.SOURCE_MARK.parts[-2:] == ("tests", "conftest.py") and gr.SOURCE_MARK.parent.parent.joinpath("app").is_dir()

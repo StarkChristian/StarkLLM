@@ -60,6 +60,8 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
+| `STARKLLM_EVAL_BUILD` | (none) | `1`: an eval or test build, run from the source tree (pytest and the eval harness set it). Only then does `STARKLLM_GUARDS_OFF` work. Never in a package for users. |
+| `STARKLLM_GUARDS_OFF` | (none) | Eval builds only: answer checks turned off, comma separated, or `all` (services/answer_checks.py lists them). Checks against scams and made-up tool results always run. Elsewhere it is ignored with a warning. |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |

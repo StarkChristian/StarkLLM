@@ -16,9 +16,12 @@ Stages
   gate    a check that lives in its own place (a second try, a stage of its own) and asks gate(ct, name) whether it
           may run; fired(ct, name) when it also changes the answer whenever it runs.
 
-Switches: a check is off when its name stands in STARKLLM_GUARDS_OFF (comma or space separated, "all" for every one),
-or inside switched_off() in an eval that runs the services in its own process. Nobody sets it in the app: every check
-runs, in the same order as before. Checks that protect the user from harm are registered locked: no switch reaches
+Switches (owner, 23 Dec 2026: only in a separate test build for measuring, never in the public app): a check is off when
+its name stands in STARKLLM_GUARDS_OFF (comma or space separated, "all" for every one), or inside switched_off() in an
+eval that runs the services in its own process, and ONLY in an eval build: STARKLLM_EVAL_BUILD=1 (set by the tests'
+conftest.py and the eval harness) AND the backend runs from the source tree (backend/tests/conftest.py beside app/).
+The packages for users (Docker image, Windows and macOS engine) carry backend/app only, so there the switches are
+ignored, with one warning line when one is set: every check runs, in the same order as before. Checks that protect the user from harm are registered locked: no switch reaches
 them, so an eval measures them only as they are.
 
 Per answer, one log line (and, when the local chat trace is on, a "guards" field of the trace) says which checks ran,
@@ -29,12 +32,15 @@ import logging
 import os
 import re
 import threading
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Callable, Dict, FrozenSet, Iterator, List, Optional
 
 logger = logging.getLogger(__name__)
 
 ENV = "STARKLLM_GUARDS_OFF"
+EVAL_ENV = "STARKLLM_EVAL_BUILD"
+SOURCE_MARK = Path(__file__).resolve().parents[2] / "tests" / "conftest.py"   # only in the source tree, never packaged
 ALL = "all"
 STAGES = ("stream", "text", "after", "gate")
 _NAME = re.compile(r"[a-z][a-z0-9_]*")
@@ -105,10 +111,28 @@ def _from_env() -> FrozenSet[str]:
     return frozenset(names & switchable())
 
 
+def eval_build() -> bool:
+    """An eval or test build: the switches work. Never in a package for users (it has no backend/tests)."""
+    try:
+        return os.environ.get(EVAL_ENV, "").strip() == "1" and SOURCE_MARK.is_file()
+    except Exception:   # pragma: no cover
+        return False
+
+
+def _ignored(what: str) -> None:
+    if what not in _warned:
+        _warned.add(what)
+        logger.warning(f"{what}: answer checks can be switched off only in an eval build; every check runs")
+
+
 def off() -> FrozenSet[str]:
-    """The checks that are off now."""
+    """The checks that are off now (none outside an eval build)."""
     with _lock:
         forced = set(_forced)
+    if not eval_build():
+        if os.environ.get(ENV, "").strip() or forced:
+            _ignored(ENV if os.environ.get(ENV, "").strip() else "switched_off()")
+        return frozenset()
     return _from_env() | (frozenset(forced) & switchable())
 
 
