@@ -3136,5 +3136,13 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Check the photo": "Fotoğrafı kontrol edin",
+  "Use anyway": "Yine de kullan",
+  "Choose another": "Başka birini seç",
+  "The photo is too dark. Please take it again in more light.": "Fotoğraf çok karanlık. Lütfen daha fazla ışıkta yeniden çekin.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "Fotoğraf çok aydınlık, yazı soluk. Lütfen flaş ve güçlü ışık olmadan yeniden çekin.",
+  "The photo is blurry. Please hold the phone still and take it again.": "Fotoğraf bulanık. Lütfen telefonu sabit tutup yeniden çekin.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "Fotoğraf çok küçük, bazı kelimeler okunamayabilir. Lütfen daha büyük bir fotoğraf kullanın veya daha yakından çekin.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "Sayfa fotoğrafta çok eğri. Lütfen telefonu sayfanın tam üstünde düz tutun."
 }

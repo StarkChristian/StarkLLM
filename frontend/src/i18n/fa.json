@@ -3136,5 +3136,13 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "Check the photo": "عکس را بررسی کنید",
+  "Use anyway": "همین را استفاده کنید",
+  "Choose another": "عکس دیگری انتخاب کنید",
+  "The photo is too dark. Please take it again in more light.": "عکس خیلی تاریک است. لطفاً آن را در نور بیشتر دوباره بگیرید.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "عکس خیلی روشن است و نوشته‌ها کم‌رنگ‌اند. لطفاً آن را بدون فلاش و نور شدید دوباره بگیرید.",
+  "The photo is blurry. Please hold the phone still and take it again.": "عکس تار است. لطفاً گوشی را ثابت نگه دارید و دوباره عکس بگیرید.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً عکس بزرگ‌تری بفرستید یا از نزدیک‌تر عکس بگیرید.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "صفحه در عکس خیلی کج است. لطفاً گوشی را صاف بالای صفحه نگه دارید."
 }

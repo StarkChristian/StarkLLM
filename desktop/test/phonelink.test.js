@@ -453,6 +453,10 @@ test('the allow-list', () => {
   assert.ok(isAllowed('POST', '/api/v1/chat/'));
   assert.ok(isAllowed('POST', '/api/v1/chat'));
   assert.ok(isAllowed('POST', '/api/v1/documents/12/upload'));
+  // the quick look at a photo of a letter before it is sent (backend services/photo_quality.py): a small copy, at the level of sending
+  assert.strictEqual(neededLevel('POST', '/api/v1/photo-quality/check'), 'work');
+  assert.strictEqual(bodyLimit('/api/v1/photo-quality/check'), 1024 * 1024);
+  assert.ok(!isAllowed('GET', '/api/v1/photo-quality/check') && !isAllowed('POST', '/api/v1/photo-quality/check/x'));
   assert.ok(isAllowed('GET', '/api/v1/dashboard/deadlines'));
   assert.ok(!isAllowed('GET', '/api/v1/chat/'));
   assert.ok(!isAllowed('POST', '/api/v1/documents/12/ingest-url'));     // makes the engine go online

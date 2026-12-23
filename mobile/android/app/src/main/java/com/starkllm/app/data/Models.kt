@@ -233,6 +233,10 @@ data class ActionResult(val ok: Boolean = false, val action: String = "")
 @Serializable
 data class DoneRequest(val key: String, val done: Boolean)
 
+/** What the PC saw in a photo before it is sent (StarkApi.photoProblems) */
+@Serializable
+data class PhotoLook(val problems: List<String> = emptyList())
+
 @Serializable
 data class UploadResult(val id: Int = 0, val filename: String = "", val status: String = "") {
     /** null while the PC is still reading the document, else whether it could */

@@ -339,4 +339,12 @@
     <string name="share_ask">在新对话中就此提问</string>
     <string name="share_waits">已保留。电脑响应后，将打开带有这段文字的新对话。</string>
     <string name="share_as_document">作为文档发送到电脑</string>
+    <string name="photo_check_title">请检查照片</string>
+    <string name="photo_use_anyway">仍然使用</string>
+    <string name="photo_take_again">重新拍摄</string>
+    <string name="photo_dark">照片太暗了。请在更亮的地方重新拍摄。</string>
+    <string name="photo_bright">照片太亮，文字很淡。请不要用闪光灯或强光，重新拍摄。</string>
+    <string name="photo_blurry">照片模糊。请拿稳相机，重新拍摄。</string>
+    <string name="photo_small">照片太小，有些字可能看不清。请靠近一些拍摄。</string>
+    <string name="photo_tilted">照片里的页面太歪了。请把相机平稳地放在页面正上方拍摄。</string>
 </resources>

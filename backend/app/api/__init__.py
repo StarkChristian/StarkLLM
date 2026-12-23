@@ -4,7 +4,7 @@ from app.api import (
     workspaces, documents, document_tables, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, mail, household, engine_proof,
-    side_questions, help, chat_context, trash, file_questions, web_pages, voice_packages, ui_language,
+    side_questions, help, chat_context, trash, file_questions, web_pages, voice_packages, ui_language, photo_quality,
 )
 
 api_router = APIRouter()
@@ -47,3 +47,4 @@ api_router.include_router(help.router, prefix="/help", tags=["help"])
 api_router.include_router(trash.router, prefix="/trash", tags=["trash"])
 api_router.include_router(web_pages.router, prefix="/web-pages", tags=["web pages"])
 api_router.include_router(engine_proof.router, prefix="/engine", tags=["engine"])
+api_router.include_router(photo_quality.router, prefix="/photo-quality", tags=["documents"])

@@ -342,4 +342,12 @@
     <string name="share_ask">Chiedi informazioni in una nuova chat</string>
     <string name="share_waits">Conservato. Una nuova chat con questo testo si aprirà quando il PC risponderà.</string>
     <string name="share_as_document">Invia al PC come documento</string>
+    <string name="photo_check_title">Controlli la foto</string>
+    <string name="photo_use_anyway">Usa comunque</string>
+    <string name="photo_take_again">Rifai la foto</string>
+    <string name="photo_dark">La foto è troppo scura. La rifaccia con più luce.</string>
+    <string name="photo_bright">La foto è troppo chiara e il testo è pallido. La rifaccia senza flash e senza luce forte.</string>
+    <string name="photo_blurry">La foto è sfocata. Tenga ferma la fotocamera e la rifaccia.</string>
+    <string name="photo_small">La foto è molto piccola e alcune parole potrebbero non leggersi. Si avvicini di più.</string>
+    <string name="photo_tilted">La pagina è molto storta nella foto. Tenga la fotocamera dritta sopra la pagina.</string>
 </resources>

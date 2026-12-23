@@ -3136,5 +3136,13 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Check the photo": "请检查照片",
+  "Use anyway": "仍然使用",
+  "Choose another": "选择其他照片",
+  "The photo is too dark. Please take it again in more light.": "照片太暗了。请在更亮的地方重新拍摄。",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "照片太亮，文字很淡。请不要用闪光灯或强光，重新拍摄。",
+  "The photo is blurry. Please hold the phone still and take it again.": "照片模糊。请拿稳手机，重新拍摄。",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "照片太小，有些字可能看不清。请使用更大的照片，或靠近一些拍摄。",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "照片里的页面太歪了。请把手机平稳地放在页面正上方拍摄。"
 }

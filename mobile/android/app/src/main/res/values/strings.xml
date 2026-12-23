@@ -342,4 +342,12 @@
     <string name="share_ask">Ask about it in a new chat</string>
     <string name="share_waits">Kept. A new chat with this text opens when the PC answers.</string>
     <string name="share_as_document">Send to the PC as a document</string>
+    <string name="photo_check_title">Check the photo</string>
+    <string name="photo_use_anyway">Use anyway</string>
+    <string name="photo_take_again">Take again</string>
+    <string name="photo_dark">The photo is too dark. Please take it again in more light.</string>
+    <string name="photo_bright">The photo is too bright and the text is pale. Please take it again without flash or strong light.</string>
+    <string name="photo_blurry">The photo is blurry. Please hold the camera still and take it again.</string>
+    <string name="photo_small">The photo is very small, so some words may not be readable. Please take it closer.</string>
+    <string name="photo_tilted">The page is very crooked in the photo. Please hold the camera straight above the page.</string>
 </resources>

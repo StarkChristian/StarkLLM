@@ -339,4 +339,12 @@
     <string name="share_ask">新しいチャットでこれについて質問</string>
     <string name="share_waits">保存しました。PC が応答すると、このテキストを入れた新しいチャットが開きます。</string>
     <string name="share_as_document">文書として PC に送信</string>
+    <string name="photo_check_title">写真を確認してください</string>
+    <string name="photo_use_anyway">このまま使う</string>
+    <string name="photo_take_again">撮り直す</string>
+    <string name="photo_dark">写真が暗すぎます。もっと明るい場所で撮り直してください。</string>
+    <string name="photo_bright">写真が明るすぎて、文字が薄くなっています。フラッシュや強い光を使わずに撮り直してください。</string>
+    <string name="photo_blurry">写真がぼやけています。カメラを動かさずに撮り直してください。</string>
+    <string name="photo_small">写真が小さすぎて、読めない文字があるかもしれません。もっと近づいて撮ってください。</string>
+    <string name="photo_tilted">写真のページが大きく傾いています。カメラをページの真上でまっすぐに持ってください。</string>
 </resources>

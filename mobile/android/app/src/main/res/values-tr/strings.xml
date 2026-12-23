@@ -342,4 +342,12 @@
     <string name="share_ask">Yeni bir sohbette bununla ilgili soru sor</string>
     <string name="share_waits">Saklandı. Bilgisayar yanıt verince bu metinle yeni bir sohbet açılır.</string>
     <string name="share_as_document">Bilgisayara belge olarak gönder</string>
+    <string name="photo_check_title">Fotoğrafı kontrol edin</string>
+    <string name="photo_use_anyway">Yine de kullan</string>
+    <string name="photo_take_again">Yeniden çek</string>
+    <string name="photo_dark">Fotoğraf çok karanlık. Lütfen daha fazla ışıkta yeniden çekin.</string>
+    <string name="photo_bright">Fotoğraf çok aydınlık, yazı soluk. Lütfen flaş ve güçlü ışık olmadan yeniden çekin.</string>
+    <string name="photo_blurry">Fotoğraf bulanık. Lütfen kamerayı sabit tutup yeniden çekin.</string>
+    <string name="photo_small">Fotoğraf çok küçük, bazı kelimeler okunamayabilir. Lütfen daha yakından çekin.</string>
+    <string name="photo_tilted">Sayfa fotoğrafta çok eğri. Lütfen kamerayı sayfanın tam üstünde düz tutun.</string>
 </resources>
