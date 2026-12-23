@@ -1,0 +1,45 @@
+{
+  "_about": [
+    "Which installed chat model is the best one, higher is better; the first match of the name and the Ollama family wins.",
+    "Newer minor versions of a family come first (qwen3.8 above qwen3.5, an unknown qwen3.x above plain qwen3); qwen4 is not listed on purpose (it mixes languages), gemma4 keeps its place.",
+    "Read by the engine (backend/app/services/model_choice.py). desktop/models.js holds the same tables (TEXT_RANK,",
+    "VISION_RANK, VISION_ONLY, HARDLY_READS); desktop/test/models.test.js fails when they differ.",
+    "vision_rank: which installed model reads pictures of letters best (backend/app/services/picture_model.py). Measured with",
+    "122 drawn pictures of letters (20 Dec 2026, share of the facts right in handwriting / in hard print): qwen4:35b 96/92,",
+    "qwen3.8:27b 97/86, gemma4:26b 96/84, inkling-2-mini:26b 96/82, gemma4:e4b 93/82, gemma4:12b 80/66, llava 0/0.",
+    "gemma3:12b and qwen2.5vl:7b: 73 and 69 of 84 facts in 24 other photos. All others are not measured and stand lower.",
+    "hardly_reads: read none of the 122. Such a model is used only when no other one that sees pictures is installed."
+  ],
+  "text_rank": [
+    ["qwen3\\.8|qwen38", 95],
+    ["qwen3\\.5|qwen35", 90],
+    ["qwen3\\.[0-9]", 85],
+    ["qwen3(?![.0-9]|-?embed)", 80],
+    ["gemma4", 78],
+    ["gemma3", 70],
+    ["llama3\\.3|llama4", 68],
+    ["mistral-small|mistral-nemo|ministral", 62],
+    ["llama3\\.[12]|llama3(?!\\.)", 60],
+    ["phi4", 58],
+    ["qwen2\\.5", 55],
+    ["mistral", 50],
+    ["deepseek-r1", 50]
+  ],
+  "vision_rank": [
+    ["qwen4", 95],
+    ["qwen3\\.[5-9]|qwen35", 90],
+    ["gemma4:(?:26|31)b", 86],
+    ["inkling-2", 84],
+    ["gemma3:(?:12|27)b", 80],
+    ["gemma4:12b", 72],
+    ["gemma4", 76],
+    ["qwen3-?vl", 70],
+    ["qwen2\\.5-?vl", 68],
+    ["gemma3", 60],
+    ["minicpm-v", 55],
+    ["llama3\\.2-vision|llama4|mistral-small", 50],
+    ["llava", 1]
+  ],
+  "hardly_reads": "llava",
+  "vision_only": "llava|moondream|minicpm-v|vision|clip|ocr"
+}

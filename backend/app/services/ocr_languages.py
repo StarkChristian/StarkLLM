@@ -1,9 +1,12 @@
 """Which languages the OCR (Tesseract) reads, chosen by the user, and extra language packs.
 
-The program brings English and German. A user in another country can pick other languages in Settings and, when a
-pack is not installed, ask for it: only then it is downloaded (one file of a few MB, from the official Tesseract
-language data, nothing about the user or the documents is sent) into the data folder. The bundled English and German
-data are never changed: reading with a downloaded pack uses a folder that also holds links to the bundled files.
+The engine packages for Windows and macOS (and the Docker image) bring the reading files of the eleven languages of the
+app's interface (BUNDLED): a letter in one of them is read without a download. Pages in the Arabic and the Chinese and
+Japanese scripts are read with their installed languages even when they are not chosen (ocr_service.script_languages).
+A user can pick other languages in Settings and, when a pack is not installed, ask for it: only then it is downloaded
+(one file of a few MB, from the official Tesseract language data, nothing about the user or the documents is sent)
+into the data folder. The bundled data are never changed: reading with a downloaded pack uses a folder that also holds
+links to the bundled files.
 
     languages the user wants -> data/ocr_settings.json    (else OCR_LANGUAGES of the environment, "eng+deu")
     downloaded packs         -> data/tessdata/<code>.traineddata and data/tessdata/installed.json
@@ -47,7 +50,10 @@ CATALOG: Dict[str, str] = {
     "lav": "Latvian", "lit": "Lithuanian", "msa": "Malay", "nor": "Norwegian", "pol": "Polish", "ron": "Romanian",
     "srp": "Serbian", "slk": "Slovak", "slv": "Slovenian", "swe": "Swedish", "ukr": "Ukrainian",
 }
-BUNDLED = ("eng", "deu")  # delivered with the program; osd (page orientation) comes with them
+# delivered with the program, the languages of the app's interface (frontend/src/i18n/locales.js); osd (page orientation)
+# comes with them. Where Tesseract's folder has a file, it counts as installed and is not offered for download
+# (native-engine-package.yml, packaging/macos/build-tesseract.sh, backend/Dockerfile).
+BUNDLED = ("eng", "deu", "fra", "spa", "ita", "por", "tur", "ara", "fas", "chi_sim", "jpn")
 MAX_PACK_BYTES = 80 * 1024 * 1024
 MIN_PACK_BYTES = 50 * 1024
 MAX_LANGUAGES = 4  # more languages at once make reading slow and less sure
@@ -98,12 +104,55 @@ def clean(languages) -> List[str]:
     return out
 
 
+# The reading language of each language of the app; all of them come with the program (BUNDLED).
+OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
+          "zh": "chi_sim", "ja": "jpn"}
+
+
 def configured() -> List[str]:
-    """The languages to read with: the user's choice, else the environment's OCR_LANGUAGES, else English and German."""
-    saved = clean(_read_json(_settings_file(), {}).get("languages", []))
+    """The languages to read with: the user's choice, else the environment's OCR_LANGUAGES, else English and German with
+    the language of the app before them. German stays for everybody: without it a German bill loses its umlauts, and many
+    who use the app in another language get German letters."""
+    stored = _read_json(_settings_file(), {})
+    saved = clean(stored.get("languages", []))
     if saved:
         return saved[:MAX_LANGUAGES]
-    return clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
+    standard = clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
+    own = OF_APP.get(stored.get("app_language") or "")
+    if os.getenv("OCR_LANGUAGES") or not own or own in standard:  # the environment's list is a choice too
+        return standard
+    return [own] + standard[:MAX_LANGUAGES - 1]
+
+
+def follow_app(language: str) -> bool:
+    """Keeps the language of the app for configured(), only while the user has chosen no reading languages. True when
+    the reading languages are others now."""
+    code = (language or "").strip().lower().split("-")[0]
+    stored = _read_json(_settings_file(), {})
+    if code not in OF_APP or clean(stored.get("languages", [])) or stored.get("app_language") == code:
+        return False
+    before = configured()
+    _write_json(_settings_file(), {**stored, "app_language": code})
+    return configured() != before
+
+
+# Languages that share a script and are read together: a Persian page read with the Arabic data alone loses the
+# Persian letters (pe, che, zhe, gaf) and digits, a Chinese page read with the Japanese data alone many simplified
+# characters, and the other way round. When the user chose one of a pair, the other is read along with it, if its data
+# is here (bundled with the engine; never downloaded for it).
+PARTNERS = {"ara": "fas", "fas": "ara", "jpn": "chi_sim", "chi_sim": "jpn"}
+
+
+def with_partners(languages: List[str], installed) -> List[str]:
+    """The chosen languages, each followed by its partner (PARTNERS) when that is installed and not chosen; at most
+    MAX_LANGUAGES, the chosen ones first."""
+    installed = set(installed or ())
+    out = list(languages or [])
+    for code in list(out):
+        partner = PARTNERS.get(code)
+        if partner and partner in installed and partner not in out and len(out) < MAX_LANGUAGES:
+            out.insert(out.index(code) + 1, partner)
+    return out
 
 
 def save(languages) -> List[str]:
@@ -192,7 +241,7 @@ def install(code: str, fetcher: Optional[Callable[[str], bytes]] = None) -> str:
 
 
 def remove(code: str) -> None:
-    """Delete a downloaded pack (never the bundled English and German data)."""
+    """Delete a downloaded pack (never the bundled data)."""
     if code not in downloaded():
         raise ValueError("Only language packs that were downloaded can be removed.")
     path = os.path.join(data_dir(), code + ".traineddata")
@@ -201,4 +250,4 @@ def remove(code: str) -> None:
     _write_json(_manifest_file(), [c for c in downloaded() if c != code])
     left = [c for c in configured() if c != code]
     if left != configured():
-        save(left or list(BUNDLED))
+        save(left or ["eng", "deu"])

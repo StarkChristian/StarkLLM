@@ -1,0 +1,156 @@
+/* "Ask Lucy" (HelpAsk.jsx) and the support / suggestion form (SupportForm.jsx) of the help centre: theme tokens only
+   (every theme), logical properties only (right to left in Arabic and Persian). */
+
+/* Ask Lucy, in the empty pane of the help centre */
+.ask {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: start;
+  color: var(--text-primary);
+}
+.askTitle { margin: 0 0 4px; font-size: 1.1rem; }
+.askNote { margin: 0 0 12px; color: var(--text-secondary); font-size: 0.88rem; }
+.askForm { display: flex; gap: 8px; }
+.askForm button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.askInput {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.answer {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+}
+.answerFigure { flex: none; }
+.answerBody { flex: 1; min-width: 0; line-height: calc(1.55 * var(--lh-scale, 1)); }
+.answerBody p { margin: 0 0 0.6em; }
+.answerLead { font-weight: 600; }
+.answerText ul, .answerText ol { padding-inline-start: 1.4em; margin: 0 0 0.6em; }
+.answerText blockquote { margin: 0 0 0.6em; padding: 6px 10px; border-inline-start: 3px solid var(--accent); background: var(--bg-tertiary); }
+.answerText a { color: var(--text-accent); text-decoration: underline; }
+.answerButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.answerButtons button { display: inline-flex; align-items: center; gap: 6px; }
+.writing { color: var(--text-secondary); font-size: 0.85rem; font-style: italic; }
+.sourcesLabel { margin-top: 0.8em !important; color: var(--text-secondary); font-size: 0.85rem; }
+.sources { list-style: none; margin: 0 0 0.6em; padding: 0; }
+.sourceLink, .inlineLink {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--text-accent);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+  text-decoration: underline;
+}
+.sourceLink { display: inline-flex; align-items: center; gap: 6px; }
+.notWhat { color: var(--text-secondary); font-size: 0.88rem; }
+
+/* the form: a dialog above the help centre */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.box {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(620px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--border-color);
+}
+.title { margin: 0; font-size: 1.05rem; flex: 1; }
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.iconBtn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.form { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; overflow-y: auto; }
+.label { font-weight: 600; font-size: 0.9rem; margin: 8px 0 2px; }
+.kinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.kinds label { display: flex; align-items: center; gap: 8px; }
+.textarea, .input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+}
+.textarea { resize: vertical; min-height: 96px; }
+.hint { margin: 0; color: var(--text-secondary); font-size: 0.82rem; }
+.check { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
+.details {
+  margin: 0;
+  padding: 6px 10px;
+  padding-inline-start: 1.6em;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+.details span { color: var(--text-secondary); }
+.details span::after { content: ':'; }
+.preview { margin-top: 8px; }
+.payload {
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  text-align: left;
+}
+.problem { margin: 4px 0 0; color: var(--error-text); font-size: 0.88rem; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.actions button { display: inline-flex; align-items: center; gap: 6px; }
+
+.blocked, .done { display: flex; gap: 12px; padding: 16px; align-items: flex-start; line-height: 1.5; }
+.blocked p, .done p { margin: 0 0 8px; }
+.blockedLead { font-weight: 600; }
+.blocked svg { color: var(--text-secondary); flex: none; }
+.done svg { color: var(--success); flex: none; }

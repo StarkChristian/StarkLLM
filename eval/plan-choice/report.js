@@ -88,7 +88,7 @@ if (require.main === module) {
   const out = path.resolve(process.argv[2] || path.join(__dirname, 'results'));
   const rows = fs.readFileSync(path.join(out, 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((x) => JSON.parse(x));
   let info = null;
-  try { info = JSON.parse(fs.readFileSync(path.join(out, 'setup.json'), 'utf8')); } catch (e) { /* none */ }
+  try { info = JSON.parse(fs.readFileSync(path.join(out, 'setup.json'), 'utf8')); } catch { /* none */ }
   writeReport(out, rows, info);
   console.log(path.join(out, 'summary.md'));
 }

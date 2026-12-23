@@ -70,16 +70,21 @@ col.add(ids=["1", "2"], documents=["Rechnung Stadtwerke", "invoice"], embeddings
 assert col.count() == 2
 r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
 assert r["ids"][0] == ["1"], r
-from piper import PiperVoice
+from piper_tts import PiperVoice
 import pypdfium2, faster_whisper, av, pandas, numpy
+# the time zones of "what time is it in Tehran" (backend/app/services/world_time.py), from the package and not from macOS
+import tzdata, zoneinfo
+from datetime import datetime, timedelta
+zoneinfo.reset_tzpath([])
+assert datetime(2026, 7, 1, tzinfo=zoneinfo.ZoneInfo("Asia/Tehran")).utcoffset() == timedelta(hours=3, minutes=30)
 print("ok")
 PY
 
 echo "== voice: Piper speaks German, Whisper reads it back"
 "${CLEAN[@]}" "${RUN[@]}" -m app.services.voice_service
 
-echo "== one more OCR language, the way Settings adds it"
-"${CLEAN[@]}" "${TESS[@]}" "${RUN[@]}" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('fra'); o.save(['eng', 'deu', 'fra']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'fra'}, st"
+echo "== one more OCR language, the way Settings adds it (Portuguese: the app's own languages are bundled)"
+"${CLEAN[@]}" "${TESS[@]}" "${RUN[@]}" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('nld'); o.save(['eng', 'deu', 'nld']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'nld'}, st; assert set(st['installed']) >= {'fra', 'spa', 'ita', 'por', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'}, st"
 [ -e "$ROOT/home/data/tessdata/deu.traineddata" ] || { echo "the bundled German data is not next to the downloaded pack" >&2; exit 1; }
 
 echo "== nothing was written into the package (it would break the signature of the app)"

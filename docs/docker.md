@@ -6,16 +6,18 @@ menu, or a run from the source code).
 ## Key
 
 `SECRET_KEY` signs the sessions and is how the desktop app and its engine know each other. The desktop app makes a random
-key for its installation. A run from the source code without a key uses the example key of `docker-compose.yml`, which is
-published; the login page, Settings › Account and the engine's log say so. Set your own in `.env` before you keep personal
-documents in it:
+key for its installation. A run from the source code without a key does not use the example key of `docker-compose.yml`,
+which is published: on its first start the engine makes a random key of its own and keeps it in `data/engine-secret.key`
+(since 2.8.2; an engine that ran with the example key before does the same on the update, and everyone signs in once
+more). Only with `STARKLLM_ENV=development` is the example key used; the login page, Settings › Account and the engine's
+log then say so. To choose the key yourself, set it in `.env` (all settings: [settings.md](settings.md)):
 
     python -c "import secrets; print(secrets.token_hex(32))"
 
 To change it, put `SECRET_KEY=...` into the file `.env` next to `docker-compose.yml` and run `docker compose up -d`. A new
 key ends all sessions and the pairings of phones. Documents, chats and passwords stay as they are: nothing that is stored
-is encrypted with this key (protection at rest has a data key of its own). With an example key (also the one of the former
-`.env.example`) the desktop app does not use the engine, and the first account needs the command below.
+is encrypted with this key (protection at rest has a data key of its own). With an example key (development only; also the
+one of the former `.env.example`) the desktop app does not use the engine, and the first account needs the command below.
 
 ## Accounts
 

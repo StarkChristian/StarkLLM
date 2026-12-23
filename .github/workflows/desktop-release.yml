@@ -54,9 +54,9 @@ jobs:
           echo "Releases are built from main only (this run: ${{ github.ref }})."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -81,7 +81,7 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
           "StarkLLM $v"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: starkllm-engine-win-x64
           path: ${{ runner.temp }}/engine-package
@@ -122,6 +122,8 @@ jobs:
           if (-not (Test-Path "$app/resources/engine-native/runtime/python.exe")) { throw 'the engine without Docker is missing in resources/engine-native' }
           node desktop/build/fetch-runtimes.js --check-app "$app/resources"
           if ($LASTEXITCODE -ne 0) { throw 'the runtimes for connections are missing in resources/runtime' }
+          node desktop/build/check-fuses.js "$app/StarkLLM.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'the Electron fuses of the app are not as configured' }
           $exe = Get-Item "$app/StarkLLM.exe"
           "StarkLLM.exe version info:"; $exe.VersionInfo | Format-List ProductName, ProductVersion, FileVersion, CompanyName, LegalCopyright | Out-String
           Move-Item $app "$env:RUNNER_TEMP/app-unsigned"
@@ -129,7 +131,7 @@ jobs:
 
       - name: Upload the app folder for signing
         id: app-unsigned
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-unsigned
           path: ${{ runner.temp }}/app-unsigned/
@@ -137,7 +139,7 @@ jobs:
 
       - name: 2. Sign StarkLLM.exe (SignPath, waits for approval)
         if: inputs.sign
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
@@ -176,7 +178,7 @@ jobs:
 
       - name: Upload the installer for signing
         id: setup-unsigned
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: desktop/dist/StarkLLM-v${{ steps.version.outputs.version }}-Setup.exe
           archive: false
@@ -184,7 +186,7 @@ jobs:
 
       - name: 4. Sign the installer (SignPath, waits for approval)
         if: inputs.sign
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
@@ -254,7 +256,7 @@ jobs:
           "## StarkLLM ${{ steps.version.outputs.version }}`n``````n$sums`n``````" >> $env:GITHUB_STEP_SUMMARY
           Get-Content desktop/dist/latest.yml
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: starkllm-windows-release
           path: |

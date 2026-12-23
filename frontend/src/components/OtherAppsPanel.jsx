@@ -1,6 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Plug, KeyRound, Trash2, Copy, Check, ShieldCheck, AlertTriangle } from 'lucide-react';
+import ConfirmDialog from './ConfirmDialog';
 import styles from './OtherAppsPanel.module.css';
+import parts from './SettingsParts.module.css';
+import { Experts } from './SettingsParts';
 import { t, locale } from '../i18n';
 
 // Settings > Other apps: programs on this PC (VS Code, Cursor, Claude Desktop, scripts) can use StarkLLM through the
@@ -20,7 +23,7 @@ function CopyBox({ label, value }) {
     <div className={styles.copyBox}>
       {label && <span className={styles.copyLabel}>{label}</span>}
       <div className={styles.copyRow}>
-        <pre className={styles.code}>{value}</pre>
+        <pre className={styles.code} tabIndex={0}>{value}</pre>
         <button type="button" className={styles.iconBtn} onClick={copy} title={t('Copy')}>
           {copied ? <Check size={14} /> : <Copy size={14} />}
         </button>
@@ -34,6 +37,7 @@ export default function OtherAppsPanel({ token }) {
   const [name, setName] = useState('');
   const [newKey, setNewKey] = useState(null);
   const [error, setError] = useState('');
+  const [removing, setRemoving] = useState(null); // the key the user is asked about
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const origin = window.location.origin;
   const key = newKey ? newKey.key : 'YOUR-KEY';
@@ -61,6 +65,7 @@ export default function OtherAppsPanel({ token }) {
   };
 
   const remove = async (id) => {
+    setRemoving(null);
     await fetch(`/api/v1/connections/keys/${id}`, { method: 'DELETE', headers });
     if (newKey && newKey.id === id) setNewKey(null);
     load();
@@ -74,7 +79,17 @@ export default function OtherAppsPanel({ token }) {
   const python = `from openai import OpenAI\n\nclient = OpenAI(base_url="${origin}/v1", api_key="${key}")\nanswer = client.chat.completions.create(\n    model="starkllm-rag",  # answers from your documents; "starkllm-default" = the model alone\n    messages=[{"role": "user", "content": "Welche Fristen habe ich diesen Monat?"}],\n)\nprint(answer.choices[0].message.content)`;
 
   return (
+    <>
     <div className={styles.panel}>
+      {removing && (
+        <ConfirmDialog
+          title={t('Delete the key “{name}”?', { name: removing.name })}
+          message={t('Programs that use this key can no longer connect. This cannot be undone; you can create a new key at any time.')}
+          confirmLabel={t('Delete key')}
+          onConfirm={() => remove(removing.id)}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
       <div className={styles.header}>
         <Plug size={18} />
         <h2>{t('Other apps')}</h2>
@@ -128,14 +143,20 @@ export default function OtherAppsPanel({ token }) {
                     <strong>{k.name}</strong> <code>{k.prefix}</code>
                     <span className={styles.muted}>{t('Last used: {when}', { when: when(k.last_used) })}</span>
                   </div>
-                  <button type="button" className={styles.iconBtn} onClick={() => remove(k.id)} title={t('Delete key')}>
+                  <button type="button" className={styles.iconBtn} onClick={() => setRemoving(k)} title={t('Delete key')}>
                     <Trash2 size={14} />
                   </button>
                 </li>
               ))}
             </ul>
           )}
-
+        </>
+      )}
+    </div>
+    {/* a key was just made: the set-up below has it filled in, so it opens by itself */}
+    {state && (
+      <Experts what={t('Addresses, and the set-up of VS Code, Cursor, Claude Desktop and Python')} open={Boolean(newKey)}>
+        <div className={parts.wide} data-setting="app-addresses">
           <h3 className={styles.sub}>{t('Addresses')}</h3>
           <div className={styles.grid}>
             <CopyBox label={t('MCP server')} value={`${origin}/mcp`} />
@@ -151,8 +172,9 @@ export default function OtherAppsPanel({ token }) {
           <CopyBox label={t('Cursor: ~/.cursor/mcp.json')} value={cursor} />
           <CopyBox label={t('Claude Desktop: claude_desktop_config.json (needs Node.js)')} value={claude} />
           <CopyBox label={t('Python (openai package)')} value={python} />
-        </>
-      )}
-    </div>
+        </div>
+      </Experts>
+    )}
+    </>
   );
 }

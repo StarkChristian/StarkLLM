@@ -11,6 +11,13 @@ export const TESSERACT_LANGUAGES = {
   kor: 'ko', chi_sim: 'zh-Hans', chi_tra: 'zh-Hant',
 };
 
+/** The reading languages with one more; null when there is no room for it (the engine reads up to max at once). */
+export function languagesWith(wanted, code, max) {
+  const now = wanted || [];
+  if (now.includes(code)) return now;
+  return now.length < (max || 4) ? [...now, code] : null;
+}
+
 /** Why a click on this page did not work, as a word the page has a text for: 'admin' (another account than the
  * administrator), 'offline', 'no_ocr', 'not_installed', 'download', 'unreachable' (no answer at all) or 'other'. */
 export function ocrFailure(status, detail, install) {

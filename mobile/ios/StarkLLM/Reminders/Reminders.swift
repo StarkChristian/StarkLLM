@@ -16,6 +16,7 @@ protocol Notifier: Sendable {
     func ask() async -> Bool
     func allowed() async -> Bool
     func show(_ reminder: Reminder) async
+    func remove(_ ids: [String])
     func clear()
 }
 
@@ -39,6 +40,8 @@ final class Reminders {
     private let cancel: () -> Void
     /// the deadlines that were read: the widget
     var onDeadlines: (([Deadline]) -> Void)?
+    /// the clock of this phone (a test sets another)
+    var now: () -> Date = { Date() }
     /// whether the app lock is on: then a notification shows no contents
     var locked: () -> Bool = { false }
 
@@ -56,9 +59,7 @@ final class Reminders {
 
     static func live(store: LinkStore) -> Reminders {
         let reminders = Reminders(read: {
-            #if DEBUG
             if DemoChatService.isOn { return try? await DemoChatService().deadlines() }
-            #endif
             // locked: neither the list of PCs nor the token can be read
             guard let pc = store.current, let link = store.homeLink(to: pc) else { return nil }
             return await within(seconds: 20) { try? await link.deadlines() }
@@ -99,9 +100,11 @@ final class Reminders {
     func check() async {
         guard isOn, let deadlines = await read(), isOn else { return }
         onDeadlines?(deadlines.deadlines)
+        settle(deadlines.deadlines)
         guard await notifier.allowed() else { return }
         var reminded = (prefs.dictionary(forKey: Self.remindedKey) as? [String: String] ?? [:]).filter { $0.value == deadlines.today }
-        for d in Self.due(deadlines, reminded: reminded) {
+        // the newest notification is on top: the most pressing one comes last (#573)
+        for d in Self.due(deadlines, reminded: reminded, now: now()).reversed() {
             guard isOn else { return }
             await notifier.show(Self.reminder(d, locked: locked()))
             reminded[d.key] = deadlines.today
@@ -112,22 +115,30 @@ final class Reminders {
     /// the app lock was switched on: reminders that are there with their contents go
     func hideShown() { notifier.clear() }
 
+    /// a deadline was done, or is gone on the PC: its reminder does not stay among the notifications
+    func settle(_ now: [Deadline]) {
+        let open = Set(now.filter { !$0.done }.map(\.key))
+        let settled = (prefs.dictionary(forKey: Self.remindedKey) ?? [:]).keys.filter { !open.contains($0) }
+        if !settled.isEmpty { notifier.remove(settled.sorted()) }
+    }
+
     /// the PC was unpaired, or the reminders were switched off
     func forget() {
         prefs.removeObject(forKey: Self.remindedKey)
         notifier.clear()
     }
 
-    /// overdue, today and this week, as the PC says; not those shown today already
-    static func due(_ all: Deadlines, reminded: [String: String]) -> [Deadline] {
-        openDeadlines(all.deadlines).filter { ["overdue", "today", "soon"].contains($0.state) }.prefix(most)
+    /// today, this week and overdue for at most two weeks, counted on this phone from their dates, most pressing first; not
+    /// those shown today already
+    static func due(_ all: Deadlines, reminded: [String: String], now: Date = Date()) -> [Deadline] {
+        openDeadlines(all.deadlines, now: now).filter(\.isPressing).prefix(most)
             .filter { reminded[$0.key] != all.today }
     }
 
     static func reminder(_ d: Deadline, locked: Bool) -> Reminder {
         if locked { return Reminder(id: d.key, title: String(localized: "reminder_public_title"), body: String(localized: "reminder_public_text")) }
         let when = d.relativeText
-        return Reminder(id: d.key, title: L.line("\(when.prefix(1).uppercased() + when.dropFirst()): \(d.eventTitle)"), body: d.text)
+        return Reminder(id: d.key, title: L.line("\(when.prefix(1).uppercased() + when.dropFirst()): \(d.shownTitle)"), body: d.text)
     }
 
     nonisolated static func submit() {
@@ -173,6 +184,10 @@ struct SystemNotifier: Notifier {
         content.body = reminder.body
         content.categoryIdentifier = Self.category
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "deadline:" + reminder.id, content: content, trigger: nil))
+    }
+
+    func remove(_ ids: [String]) {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids.map { "deadline:" + $0 })
     }
 
     func clear() {

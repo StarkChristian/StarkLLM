@@ -1,0 +1,39 @@
+name: Connections start (Windows)
+
+# Installs and starts every Python connection of the catalog with the app's own code and the bundled, signed Python
+# (desktop/tools/connections-start.js). Needs the network: run by hand, and when this code changes.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - desktop/runtimes.js
+      - desktop/mcp-client.js
+      - desktop/connections.js
+      - desktop/build/fetch-runtimes.js
+      - desktop/connections/catalog.json
+      - desktop/tools/connections-start.js
+      - .github/workflows/connections-start.yml
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ids: ['git excel word', 'blender gimp comfyui', 'zotero windows davinci-resolve']
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: node build/fetch-runtimes.js
+      - name: Install and start
+        shell: bash
+        env:
+          IDS: ${{ matrix.ids }}
+        run: node tools/connections-start.js $IDS

@@ -1,0 +1,32 @@
+LOGISTICA PADANA S.R.L. - CEDOLINO PAGA (BUSTA PAGA)
+Via del Commercio Associato 00, 40127 Bologna - P.IVA 00000000000
+
+Dipendente: Bellini Chiara               Matricola: 00417
+Codice fiscale: XXXXXX00X00X000X (esempio)
+Qualifica: impiegata - 4° livello CCNL Terziario    Data assunzione: 01/03/2026
+Periodo di paga: NOVEMBRE 2026           Data pagamento: 27/11/2026
+
+COMPETENZE                                   Ore/gg     Importo
+Retribuzione mensile                                   2.100,00
+Straordinario 15%  (ore x 14,37500)           8,00      115,00
+TOTALE COMPETENZE (LORDO)                              2.215,00
+
+TRATTENUTE
+Contributi INPS c/dipendente 9,19%                       203,56
+Imponibile IRPEF                                       2.011,44
+IRPEF lorda                                              462,63
+Detrazioni lavoro dipendente                            -158,40
+IRPEF netta                                              304,23
+Addizionale regionale (rata mensile)                      28,10
+Addizionale comunale (rata mensile)                        9,80
+TOTALE TRATTENUTE                                        545,69
+
+NETTO IN BUSTA                                         1.669,31
+
+Accredito su IBAN IT60 X054 2811 1010 0000 0123 456 (IBAN di esempio)
+
+Progressivi anno 2026 (da marzo)
+Imponibile previdenziale: 19.015,00   Imponibile IRPEF: 17.267,52   IRPEF netta: 2.545,91
+
+Ferie anno 2026 (giorni): spettanti 22,00 - godute 14,00 - residue 8,00
+Permessi ROL (ore): residui 20,00

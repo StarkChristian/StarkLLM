@@ -27,15 +27,14 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.core import netguard
+from app.core import netguard, secret_key
 from app.core.config import settings
 
 PROOF_CONTEXT = "starkllm-engine-proof-v1"
 REQUEST_CONTEXT = "starkllm-app-request-v1"
 SEAL_CONTEXT = "starkllm-app-seal-v1"
 NONCE_SECONDS = 60
-# published as examples (docker-compose.yml, .env.example of earlier versions)
-EXAMPLE_SECRETS = ("starkllm_research_beta_secure_fallback_key", "dev_secret_key_please_change")
+EXAMPLE_SECRETS = secret_key.EXAMPLE_SECRETS   # published as examples; outside development never used (#576)
 HEX64 = re.compile(r"[0-9a-f]{64}")
 NONCE = re.compile(r"[0-9a-f]{96}")
 

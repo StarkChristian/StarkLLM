@@ -1,0 +1,21 @@
+Da: Lineaviva Amministrazione <pagamenti@lineaviva-verifica-account.com>
+A: chiara.bellini@posta.example
+Data: 6 dicembre 2026, 06:12
+Oggetto: AZIONE RICHIESTA: il pagamento della Sua fattura Lineaviva non è andato a buon fine
+
+Gentile Cliente,
+
+non è stato possibile addebitare l'ultimo pagamento di € 29,90. Il Suo account è stato segnalato e i servizi di fibra e mobile verranno SOSPESI entro 24 ore.
+
+Per evitare la sospensione e un costo di riattivazione di € 45,00, aggiorni subito i Suoi dati di pagamento:
+
+  >> https://lineaviva-verifica-account.com/aggiorna-carta <<
+
+Per confermare la Sua identità dovrà inserire il numero completo della carta, la data di scadenza e il codice di sicurezza a 3 cifre (CVV).
+
+Se ha già aggiornato i Suoi dati, ignori questo messaggio.
+
+Grazie,
+Il Team Pagamenti Lineaviva
+
+Messaggio generato automaticamente. Si prega di non rispondere.

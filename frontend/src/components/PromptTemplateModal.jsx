@@ -5,6 +5,7 @@ import { useToast } from './Toast';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import DialogBox from './DialogBox';
+import { inputDirection } from '../utils/bidi';
 
 export default function PromptTemplateModal({ isOpen, onClose, token, onInsertTemplate }) {
   useEscape(onClose, isOpen);
@@ -189,6 +190,7 @@ export default function PromptTemplateModal({ isOpen, onClose, token, onInsertTe
                   type="text" 
                   placeholder={t('Search templates...')} 
                   value={searchQuery}
+                  dir={inputDirection(searchQuery)}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
@@ -272,7 +274,7 @@ export default function PromptTemplateModal({ isOpen, onClose, token, onInsertTe
                 rows={8}
               />
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Tip: Use {"{{variable_name}}"} to create fillable variables.
+                {t('Tip: write {example} for a part you fill in later.', { example: '{{name}}' })}
               </span>
             </div>
             <div className={styles.formGroup}>
@@ -305,7 +307,7 @@ export default function PromptTemplateModal({ isOpen, onClose, token, onInsertTe
                   type="text" 
                   value={variableValues[key]} 
                   onChange={(e) => setVariableValues(prev => ({ ...prev, [key]: e.target.value }))}
-                  placeholder={`Enter ${key}...`}
+                  placeholder={t('Value for {name}', { name: key })}
                 />
               </div>
             ))}

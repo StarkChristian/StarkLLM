@@ -21,7 +21,6 @@ import re
 import shutil
 import stat
 import subprocess
-import sys
 import tempfile
 import textwrap
 import unittest
@@ -148,7 +147,7 @@ FAKE_TOOLS = {
     "curl": FAKE_CURL,
     "uname": '#!/bin/sh\ncase "$1" in -s) echo Darwin ;; -m) echo "${FAKE_ARCH:-arm64}" ;; *) echo Darwin ;; esac\n',
     "sysctl": "#!/bin/sh\necho 0\n",
-    "sw_vers": "#!/bin/sh\necho 14.5\n",
+    "sw_vers": "#!/bin/sh\necho \"${FAKE_MACOS:-15.5}\"\n",
     "pgrep": "#!/bin/sh\nexit 1\n",
     "hdiutil": textwrap.dedent('''\
         #!/bin/sh
@@ -162,7 +161,7 @@ FAKE_TOOLS = {
         #!/bin/sh
         case "$1" in
           --verify) [ "${FAKE_CODESIGN:-ok}" = ok ] ;;
-          -dv) printf 'Executable=x\\nAuthority=Developer ID Application: %s (ABCDE12345)\\nAuthority=Developer ID Certification Authority\\nTeamIdentifier=ABCDE12345\\n' "${FAKE_SIGNER:-Christian Stark}" >&2 ;;
+          -dv) printf 'Executable=x\\nAuthority=Developer ID Application: %s (%s)\\nAuthority=Developer ID Certification Authority\\nTeamIdentifier=%s\\n' "${FAKE_SIGNER:-Christian Stark}" "${FAKE_TEAM:-BNZAX6P33N}" "${FAKE_TEAM:-BNZAX6P33N}" >&2 ;;
         esac
         '''),
     "spctl": textwrap.dedent('''\
@@ -303,6 +302,26 @@ class ShFlow(unittest.TestCase):
         r = self.run_sh("--no-run", FAKE_ARCH="x86_64")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("mac-universal.dmg", r.stdout)
+
+    def test_intel_is_told_that_the_app_needs_apple_silicon(self):
+        self.release()
+        r = self.run_sh(FAKE_ARCH="x86_64")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("needs Apple silicon", r.stderr)
+        self.assertNotIn("coming soon", r.stdout)
+
+    def test_older_macos_is_refused(self):
+        self.release()
+        r = self.run_sh(FAKE_MACOS="14.7")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("needs macOS 15 or newer", r.stderr)
+        self.assertFalse(self.installed())
+
+    def test_another_team_is_refused(self):
+        self.release()
+        r = self.run_sh(FAKE_TEAM="ABCDE12345")
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse(self.installed())
 
     def test_version_option(self):
         self.release(file=f"release-v{self.VER}.json")

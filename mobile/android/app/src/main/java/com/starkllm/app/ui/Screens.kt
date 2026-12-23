@@ -1,5 +1,11 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.Notice
+import androidx.compose.ui.text.style.TextDirection
+import com.starkllm.app.data.SharedFiles
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
@@ -9,6 +15,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -16,7 +23,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +44,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
@@ -70,6 +81,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +89,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.annotation.StringRes
@@ -85,39 +102,76 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.Shared
 import com.starkllm.app.UiState
+import com.starkllm.app.Reach
+import com.starkllm.app.online
+import com.starkllm.app.reach
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.Route
 import com.starkllm.app.data.route
 import kotlinx.coroutines.launch
 
-internal val CardShape = RoundedCornerShape(14.dp)
+internal val CardShape = GlassShape
+
+/** The widest a screen's content gets, in dp: 680 is a comfortable line of text and a card of a sensible size */
+internal val MaxContentWidth = 680.dp
+
+/**
+ * On a tablet or an unfolded foldable the content is as wide as a phone's at most, centred, with the theme's background
+ * at both sides (before, buttons were 2300 px wide and the right half of the screen was empty). A phone is narrower than
+ * [MaxContentWidth], so nothing changes for it.
+ */
+@Composable
+internal fun CappedWidth(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize()) { content() }
+    }
+}
+
+/** The drawer opened from a chat: the chat's field is left, so the keyboard does not cover the lower half of the drawer */
+@Composable
+internal fun LeaveFieldWhen(open: Boolean) {
+    val focus = LocalFocusManager.current
+    LaunchedEffect(open) { if (open) focus.clearFocus() }
+}
 
 @Composable
 fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSharedDone: () -> Unit, focusAsk: Int, onExit: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    // a wide window: the list (the drawer's content) beside the page (TwoPane.kt); not while a PC is being paired
+    val twoPane = isWideWindow() && state.link != null && state.screen != Screen.Pair
+    // the window got wide or narrow (the tablet was turned, the pairing page opened): the drawer is closed
+    LaunchedEffect(twoPane) { drawer.snapTo(DrawerValue.Closed) }
     BackHandler {
         if (drawer.isOpen) scope.launch { drawer.close() } else if (!vm.back()) onExit()
     }
-    val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-    val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide)
+    val focus = LocalFocusManager.current
+    val openDrawer: () -> Unit = { focus.clearFocus(); scope.launch { drawer.open() } }
+    LeaveFieldWhen(drawer.isOpen)   // opened with a swipe
+    val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide,
+        Screen.Documents, Screen.Privacy)
     if (!state.introSeen && state.link == null) {
-        IntroScreen(onDone = vm::introDone)
+        CappedWidth { IntroScreen(onDone = vm::introDone) }
         return
     }
     val takePhoto = rememberPhotoCamera(vm)
     val posture = rememberPosture(activity)
-    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture) {
+    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture, LocalNavigate provides vm::go, LocalTwoPane provides twoPane) {
         Box(Modifier.fillMaxSize()) {
             // the theme's background (and pattern) behind every screen, as on the PC
             ThemeBackground(LocalStarkTheme.current)
+            TwoPane(twoPane, list = { Drawer(state, vm) {} }) {
             ModalNavigationDrawer(
                 drawerState = drawer,
-                gesturesEnabled = topLevel && state.link != null,
+                // also in a chat (chat page F: the menu button there opens it, Back returns to Today)
+                gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null && !twoPane,
                 drawerContent = {
-                    if (state.link != null) Drawer(state, vm) { scope.launch { drawer.close() } }
+                    // beside the list the drawer is empty but as wide as ever: one without a width counted as open, and lay
+                    // over the page as soon as it had its content again (pairing page, tablet turned upright; retest 22 Dec)
+                    if (twoPane || state.link == null) Spacer(Modifier.width(ListPaneWidth).fillMaxHeight())
+                    else Drawer(state, vm, open = !(drawer.isClosed && drawer.targetValue == DrawerValue.Closed)) { scope.launch { drawer.close() } }
                 },
             ) {
                 AnimatedContent(
@@ -132,124 +186,70 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                     transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
                     label = "screens",
                 ) { screen ->
+                  CappedWidth {
                     when (screen) {
                         Screen.Pair -> PairScreen(state, vm)
                         Screen.Home -> HomeScreen(state, vm, activity, openDrawer, focusAsk)
                         Screen.Workspaces -> WorkspacesScreen(state, vm, openDrawer)
                         is Screen.Chats -> ChatsScreen(state, vm, screen)
-                        is Screen.Chat -> ChatScreen(state, vm, (state.screen as? Screen.Chat)?.takeIf { it.nonce == screen.nonce } ?: screen, activity)
+                        is Screen.Chat -> ChatScreen(state, vm, (state.screen as? Screen.Chat)?.takeIf { it.nonce == screen.nonce } ?: screen, activity, openDrawer)
                         Screen.Deadlines -> DeadlinesScreen(state, vm, openDrawer)
                         Screen.ThisPc -> ThisPcScreen(state, vm, activity, openDrawer)
-                        Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer)
+                        // before pairing there is no menu: Back returns to the pairing page
+                        Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer, onBack = if (state.link == null) ({ vm.back(); Unit }) else null)
                         Screen.Guide -> GuideScreen(openDrawer)
+                        Screen.Documents -> DocumentsScreen(state, vm, openDrawer)
+                        Screen.Privacy -> PrivacyScreen(state, vm, activity, openDrawer)
                     }
+                  }
                 }
+            }
             }
         }
     }
+    // a page inside a screen (Sources.kt) has its own Back; an open drawer, opened later, goes first
+    if (drawer.isOpen) BackHandler { scope.launch { drawer.close() } }
     if (shared != null) SharedDialog(state, vm, shared, onSharedDone)
     state.info?.let { info ->
+        // a short message at the top of the screen (a system toast sat at the bottom, on top of the button it was about)
+        val text = stringResource(info.text, workspaceName(info.arg))
         LaunchedEffect(info) {
-            android.widget.Toast.makeText(activity, activity.getString(info.text, info.arg), android.widget.Toast.LENGTH_LONG).show()
+            delay(INFO_SHOWN_MS)
             vm.dismissInfo()
         }
+        CappedWidth { InfoBanner(text, onDismiss = vm::dismissInfo) }
     }
 }
 
-// ---- the drawer
-
+/** A short message at the top of the screen, read out by TalkBack when it appears */
 @Composable
-private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
-    var pcs by remember { mutableStateOf(false) }
-    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.background, modifier = Modifier.padding(end = 56.dp)) {
-        LazyColumn {
-            item {
-                Row(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Mark(32.dp)
-                    Text("StarkLLM", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 12.dp))
-                }
-                Surface(
-                    onClick = { pcs = !pcs },
-                    shape = CardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
-                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(StarkIcons.Computer, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                            Text(state.link?.pcName.orEmpty(), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            StatusLine(state)
-                        }
-                        Icon(if (pcs) StarkIcons.ExpandLess else StarkIcons.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (pcs) {
-                    state.links.forEach { l ->
-                        NavigationDrawerItem(
-                            label = { Text(l.pcName, style = MaterialTheme.typography.bodyMedium) },
-                            icon = { if (l.id == state.link?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) else Spacer(Modifier.size(18.dp)) },
-                            selected = false,
-                            onClick = { pcs = false; close(); vm.switchPc(l.id) },
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                        )
-                    }
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.add_pc), style = MaterialTheme.typography.bodyMedium) },
-                        icon = { Icon(Icons.Filled.Add, null, Modifier.size(18.dp)) },
-                        selected = false,
-                        onClick = { pcs = false; close(); vm.addPc() },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                DrawerItem(Icons.Filled.Home, stringResource(R.string.nav_home), state.screen == Screen.Home) { close(); vm.go(Screen.Home) }
-                DrawerItem(StarkIcons.Folder, stringResource(R.string.workspaces), state.screen == Screen.Workspaces) { close(); vm.go(Screen.Workspaces) }
-                DrawerItem(Icons.Filled.DateRange, stringResource(R.string.nav_deadlines), state.screen == Screen.Deadlines) { close(); vm.go(Screen.Deadlines) }
-                DrawerItem(StarkIcons.Computer, stringResource(R.string.nav_this_pc), state.screen == Screen.ThisPc) { close(); vm.go(Screen.ThisPc) }
-                DrawerItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), state.screen == Screen.Settings) { close(); vm.go(Screen.Settings) }
-                DrawerItem(StarkIcons.Help, stringResource(R.string.nav_guide), state.screen == Screen.Guide) { close(); vm.go(Screen.Guide) }
-                if (state.recent.isNotEmpty()) {
-                    HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
-                    SectionLabel(stringResource(R.string.recent))
-                }
+internal fun InfoBanner(text: String, onDismiss: () -> Unit) {
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.TopCenter) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            shadowElevation = 6.dp,
+            modifier = Modifier.testTag("info-banner").semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            Row(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(18.dp)) }
             }
-            items(state.recent, key = { "${it.workspace.id}-${it.chat.id}" }) { r ->
-                NavigationDrawerItem(
-                    label = {
-                        Column {
-                            Text(r.chat.title.ifBlank { stringResource(R.string.new_chat) }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(r.workspace.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                        }
-                    },
-                    selected = false,
-                    onClick = { close(); vm.openChat(r.workspace, r.chat) },
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
-            }
-            item { Spacer(Modifier.height(24.dp)) }
         }
     }
 }
 
-@Composable
-private fun DrawerItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
-    NavigationDrawerItem(
-        label = { Text(label, style = MaterialTheme.typography.bodyLarge) },
-        icon = { Icon(icon, null, Modifier.size(20.dp)) },
-        selected = selected,
-        onClick = onClick,
-        colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent),
-        modifier = Modifier.padding(horizontal = 12.dp),
-    )
-}
+private const val INFO_SHOWN_MS = 5_000L
+
+// ---- the drawer: ui/Drawer.kt
 
 @Composable
 internal fun StatusLine(state: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val ok = state.hello != null && !state.silent
-        Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (ok) Connected else MaterialTheme.colorScheme.outline))
+        Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (state.online) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            stringResource(if (state.silent) R.string.connection_busy else if (ok) connectedText(state.hello) else R.string.not_connected),
+            stringResource(reachText(state.reach, state.hello) ?: R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -289,35 +289,52 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.NO_ANSWER, Problem.NOT_READY -> R.string.error_no_answer
         Problem.FILE_UNREADABLE -> R.string.share_refused
         Problem.NO_SPACE -> R.string.upload_no_space
+        Problem.TOO_LARGE -> R.string.upload_too_large
         Problem.SERVER, null -> R.string.error_server
     }
 )
 
 @Composable
-internal fun NoticeCard(state: UiState, vm: AppViewModel) {
+private fun noticeText(notice: Notice): String = when {
+    notice.notACode -> stringResource(R.string.not_a_starkllm_code)
+    notice.text != null -> stringResource(notice.text, notice.arg)
+    else -> problemText(notice.problem)
+}
+
+/** A notice appears without a touch: TalkBack says it (infos are toasts, which TalkBack reads on its own) */
+@Composable
+internal fun SayNotice(state: UiState) {
     val notice = state.notice ?: return
-    val text = when {
-        notice.notACode -> stringResource(R.string.not_a_starkllm_code)
-        notice.text != null -> stringResource(notice.text, notice.arg)
-        else -> problemText(notice.problem)
-    }
-    // it appears without a touch: TalkBack says it (infos are toasts, which TalkBack reads on its own)
+    val text = noticeText(notice)
     val view = LocalView.current
     @Suppress("DEPRECATION")        // a live region is announced when its text changes, not when it appears
     LaunchedEffect(notice) { view.announceForAccessibility(text) }
+}
+
+/** [whole]: in a list that scrolls itself, so the notice does not; [say]: false where the screen calls [SayNotice] */
+@Composable
+internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        whole: Boolean = false, say: Boolean = true) {
+    val notice = state.notice ?: return
+    if (say) SayNotice(state)
+    val text = noticeText(notice)
     val compact = isCompactHeight()
     Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.92f),
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+        shape = GlassShape,
+        modifier = Modifier.fillMaxWidth().then(modifier),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
-            // in a low window (a phone held sideways) a long notice scrolls and leaves room for the screen
-            Column(Modifier.weight(1f).let { m -> if (compact) m.heightIn(max = 88.dp).verticalScroll(rememberScrollState()) else m }
+            // a long notice scrolls and leaves room for the screen: in a low window (a phone held sideways) all of it, else
+            // its text (large text: it filled the whole screen)
+            Column(Modifier.weight(1f).let { m -> if (compact && !whole) m.heightIn(max = 88.dp).verticalScroll(rememberScrollState()) else m }
                 .padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium)
+                val third = (LocalConfiguration.current.screenHeightDp / 3).dp
+                Text(text, style = MaterialTheme.typography.bodyMedium,
+                    modifier = if (compact || whole) Modifier else Modifier.heightIn(max = third).verticalScroll(rememberScrollState()))
                 notice.again?.let { again ->
                     TextButton(onClick = { vm.dismissNotice(); again() }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.try_again), color = MaterialTheme.colorScheme.onErrorContainer)
@@ -343,7 +360,7 @@ internal fun Bar(
     TopAppBar(
         title = {
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (dot) Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(Connected))
@@ -355,7 +372,7 @@ internal fun Bar(
         navigationIcon = {
             when {
                 onBack != null -> IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                onMenu != null -> IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
+                onMenu != null && !LocalTwoPane.current -> IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
             }
         },
         actions = { actions() },
@@ -376,21 +393,24 @@ internal fun SectionLabel(text: String, start: Dp = 20.dp) {
 
 /** A row of a list: icon on a tinted tile, text, and an end slot */
 @Composable
-internal fun ListCard(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit, end: @Composable () -> Unit) {
+internal fun ListCard(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit,
+                      modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), end: @Composable () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        color = glassFill(), border = glassBorder(),
+        modifier = Modifier.fillMaxWidth().then(modifier),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer)
+                    .border(1.dp, brand().copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // a workspace name or a hint may be long and the phone's text large: it wraps, it is not cut after a line or two
+                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             end()
         }
@@ -403,29 +423,42 @@ internal fun EmptyHint(text: String) {
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 }
 
-// ---- a file shared from another app
+// ---- a file or a passage of text shared from another app
 
 @Composable
 private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDone: () -> Unit) {
     val context = LocalContext.current
     val workspaces = state.workspaces.orEmpty()
+    var asDocument by remember(shared) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_title), style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 val fallback = stringResource(R.string.document_fallback)
-                val name = remember(shared, fallback) { nameOf(context, shared.uri) ?: fallback }
-                Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val name = remember(shared, fallback) {
+                    if (shared.text != null) SharedFiles.nameOfText(shared.text, fallback) else shared.uri?.let { nameOf(context, it) } ?: fallback
+                }
+                Text(if (shared.text != null && !asDocument) shared.text else name, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 when {
                     state.link == null -> Text(stringResource(R.string.share_not_paired), style = MaterialTheme.typography.bodyMedium)
+                    // a passage of text: to ask about it, or to keep it on the PC
+                    shared.text != null && !asDocument -> {
+                        TextButton(onClick = { vm.sharedText(shared.text); onDone() }) { Text(stringResource(R.string.share_ask)) }
+                        TextButton(onClick = { asDocument = true }) { Text(stringResource(R.string.share_as_document)) }
+                    }
                     !state.canSend -> Text(problemText(Problem.NOT_ALLOWED), style = MaterialTheme.typography.bodyMedium)
+                    // the PC was not asked yet, or is not there
+                    state.workspaces == null -> Text(if (state.busy || state.notice == null) stringResource(R.string.loading) else problemText(state.notice.problem),
+                        style = MaterialTheme.typography.bodyMedium)
                     workspaces.isEmpty() -> Text(stringResource(R.string.no_workspaces), style = MaterialTheme.typography.bodyMedium)
                     else -> workspaces.forEach { ws ->
                         TextButton(onClick = {
-                            vm.upload(ws, name, UriBody(context, shared.uri, shared.mime))
+                            val body = shared.text?.toRequestBody("text/plain; charset=utf-8".toMediaType()) ?: shared.uri?.let { UriBody(context, it, shared.mime) }
+                            if (body != null) vm.upload(ws, name, body)
                             onDone()
-                        }) { Text(ws.name) }
+                        }) { Text(workspaceName(ws.name)) }
                     }
                 }
             }
@@ -435,7 +468,10 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
     )
 }
 
-/** A screen on the theme's background (ThemeBackground under the whole app shows through) */
+/**
+ * A screen on the theme's background (ThemeBackground under the whole app shows through). The floating pill of design B
+ * is gone (chat page F, 14 Dec 2026): the drawer is the one way between the places.
+ */
 @Composable
 internal fun StarkScaffold(
     topBar: @Composable () -> Unit = {},
@@ -447,6 +483,24 @@ internal fun StarkScaffold(
     // transparent, so the theme's pattern shows; the text colour must then be given (it would be black)
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
+
+/** The top bar's line under the title: the PC's name and whether it can be reached ("Topol · Not reachable"; #645, #668) */
+@Composable
+internal fun pcSubtitle(state: UiState): String? =
+    listOfNotNull(state.link?.pcName?.let { bidi(it) }, reachText(state.reach, state.hello)?.let { stringResource(it) }).joinToString(" · ").ifEmpty { null }
+
+/**
+ * What the top bar and the drawer say about the PC (#645): "Connecting…" while a hello is on its way, "Connected" (and
+ * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
+ */
+@StringRes
+internal fun reachText(reach: Reach, hello: Hello?): Int? = when (reach) {
+    Reach.NONE -> null
+    Reach.CHECKING -> R.string.pc_checking
+    Reach.CONNECTED -> connectedText(hello)
+    Reach.BUSY -> R.string.connection_busy
+    Reach.UNREACHABLE -> R.string.pc_unreachable
+}
 
 /** "Connected", "Connected · away · direct" or "Connected · away · via relay": the way the last answer came */
 @StringRes

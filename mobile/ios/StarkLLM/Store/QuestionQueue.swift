@@ -12,14 +12,22 @@ struct QueuedQuestion: Codable, Equatable, Identifiable, Sendable {
     var workspaceName = ""
     /// the chat it was asked in; nil: a new chat
     var chatID: Int?
+    /// the new chat of this app it was asked in: the questions of one new chat become one chat on the PC. Optional: a
+    /// question that an earlier version stored has none.
+    var newChat: String?
     var text: String
     var model: String?
     var useKnowledgeBase = false
+    /// Optional: a question that an earlier version stored has none
+    var useWebSearch: Bool?
     var language: String?
     var askedAt = Date()
     /// the PC refused it (the workspace is gone, the phone may no longer ask), or it is not known whether the PC got it:
     /// not tried again
     var failed = false
+    /// failed because it went out, or the app ended while it was being sent: the PC may have it already. Optional: a
+    /// question that an earlier version stored has none.
+    var interrupted: Bool?
     /// set while it is being sent. Found set at the start of the app: the app ended meanwhile, so the PC may have it.
     var sending = false
 }
@@ -37,7 +45,7 @@ final class QuestionQueue: @unchecked Sendable {
         file = directory.appendingPathComponent("waiting-questions.sealed")
         self.keys = keys
         // what was being sent when the app ended may have arrived: it is never sent a second time
-        lock.withLock { change { $0.sending ? $0.mutated { $0.sending = false; $0.failed = true } : $0 } }
+        lock.withLock { change { $0.sending ? $0.mutated { $0.sending = false; $0.failed = true; $0.interrupted = true } : $0 } }
     }
 
     static func live() -> QuestionQueue {
@@ -55,15 +63,28 @@ final class QuestionQueue: @unchecked Sendable {
         }
     }
 
+    /// nothing more is kept; false while it cannot be read
+    var isFull: Bool { lock.withLock { ((try? read()) ?? []).count >= Self.max } }
+
     func remove(_ id: String) { lock.withLock { change { $0.id == id ? nil : $0 } } }
 
-    func markFailed(_ id: String) {
-        lock.withLock { change { $0.id == id ? $0.mutated { $0.failed = true; $0.sending = false } : $0 } }
+    func markFailed(_ id: String, interrupted: Bool = false) {
+        lock.withLock { change { $0.id == id ? $0.mutated { $0.failed = true; $0.sending = false; $0.interrupted = interrupted } : $0 } }
+    }
+
+    /// "Send again" on a failed question, by the user's hand only: it waits again, once
+    func sendAgain(_ id: String) {
+        lock.withLock { change { $0.id == id && $0.failed ? $0.mutated { $0.failed = false; $0.sending = false; $0.interrupted = nil } : $0 } }
     }
 
     /// false: it could not be written down, so the question must not be sent now
     func setSending(_ id: String, _ sending: Bool) -> Bool {
         lock.withLock { change { $0.id == id ? $0.mutated { $0.sending = sending } : $0 } }
+    }
+
+    /// The PC made a chat of this new chat: its other questions go into that chat too
+    func join(_ newChat: String, to chatID: Int) {
+        lock.withLock { change { $0.newChat == newChat && $0.chatID == nil ? $0.mutated { $0.chatID = chatID } : $0 } }
     }
 
     /// the PC was unpaired: its questions are dropped
@@ -81,7 +102,7 @@ final class QuestionQueue: @unchecked Sendable {
     func recoverInterrupted(except current: String?) {
         lock.withLock {
             guard let all = try? read(), all.contains(where: { $0.sending && $0.id != current }) else { return }
-            change { $0.sending && $0.id != current ? $0.mutated { $0.sending = false; $0.failed = true } : $0 }
+            change { $0.sending && $0.id != current ? $0.mutated { $0.sending = false; $0.failed = true; $0.interrupted = true } : $0 }
         }
     }
 

@@ -10,7 +10,7 @@
 #   less install.sh
 #   sh install.sh --no-run
 #
-# STATUS: the Mac version of StarkLLM is being built. Until a release carries a Mac file, this script only says so.
+# STATUS: StarkLLM for Mac starts with 2.9.0 (Apple silicon). For a release without a Mac file, this script says so.
 #
 # What it does: asks the GitHub API (no token) for the latest stable release of StarkChristian/StarkLLM (or --version),
 # picks the file for this Mac (Apple silicon: arm64, Intel: x64; a universal file is used when there is no own one),
@@ -35,8 +35,8 @@ set -eu
 REPO="StarkChristian/StarkLLM"
 DOWNLOAD_PREFIX="https://github.com/$REPO/releases/download/"
 SIGNER_NAME="Christian Stark"   # in the "Developer ID Application: <name> (<team id>)" authority
-TEAM_ID=""                      # fill in once the Apple Developer account exists; then the team id is checked too
-MIN_MACOS=12
+TEAM_ID="BNZAX6P33N"            # the team in the signature is checked too
+MIN_MACOS=15    # minimumSystemVersion in desktop/package.json
 UA="StarkLLM-install-script"
 T=$(printf '\t')
 
@@ -181,6 +181,9 @@ main() {
                    "StarkLLM-v$ver-mac-$arch.zip" "StarkLLM-v$ver-mac-universal.zip"; do
     if grep -q "^asset$T$candidate$T" "$TMP/release.tsv"; then name=$candidate; break; fi
   done
+  if [ -z "$name" ] && [ "$arch" != arm64 ] && grep -q "^asset${T}StarkLLM-v$ver-mac-arm64\." "$TMP/release.tsv"; then
+    fail "StarkLLM for Mac needs Apple silicon (M1 or newer); this Mac has an Intel processor."
+  fi
   if [ -z "$name" ]; then
     printf '\n%s\n' "The Mac version of StarkLLM is coming soon. Release v$ver has no Mac file yet."
     printf '%s\n' "News and the Windows version: https://starkllm.com/download"

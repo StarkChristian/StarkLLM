@@ -97,8 +97,8 @@ struct QueueTests {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
-        await until { !chat.isAnswering }
-        #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.closes)
+        await until { !chat.isAnswering && !chat.settling }
+        #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.waits, "the new chat stays open and shows its question (#572)")
         #expect(pc.waiting.map(\.text) == ["How much?"] && pc.info == String(localized: "queue_saved_ios") && pc.notice == nil)
         service.mode = .answer
         await until { pc.waiting.isEmpty && !pc.answered.isEmpty }
@@ -107,6 +107,132 @@ struct QueueTests {
         #expect(queue.forPC("f").isEmpty && pc.queueSending == nil)
     }
 
+    /// as on Android (#572): the new chat becomes the chat its waiting question was asked in, and shows the answer
+    @Test func theNewChatStaysAndShowsTheAnswer() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue)
+        let chat = pc.newChat(in: letters), other = pc.newChat(in: letters)
+        pc.shownChat = chat
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && chat.waits }
+        #expect(chat.chatID == nil && pc.waiting.contains(where: chat.shows) && !other.waits, "only in the chat it was asked in")
+        service.mode = .answer
+        await until { chat.lines.count == 2 }
+        #expect(chat.chatID == 42 && chat.title == "Bill" && chat.lines.last?.text == "52 euros" && !chat.waits && chat.kept.isEmpty)
+        #expect(other.chatID == nil && other.lines.isEmpty)
+    }
+
+    /// two questions asked in one new chat while the PC is off: one chat on the PC, and the second waits for its number
+    @Test func twoQuestionsOfOneNewChatBecomeOneChat() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue)
+        let chat = pc.newChat(in: letters), other = pc.newChat(in: letters)
+        for (c, text) in [(chat, "How much?"), (chat, "Until when?"), (other, "Who wrote?")] {
+            c.input = text
+            c.send()
+            await until { !c.isAnswering && pc.waiting.last?.text == text }
+        }
+        #expect(pc.waiting.allSatisfy { $0.chatID == nil })
+        let before = service.asked.count
+        service.mode = .answer
+        await until { pc.waiting.isEmpty }
+        let sent = service.asked.dropFirst(before)
+        #expect(sent.map(\.message) == ["How much?", "Until when?", "Who wrote?"])
+        #expect(sent.map(\.chatID) == [nil, 42, nil], "another new chat stays its own")
+    }
+
+    /// the first one cannot be sent: the second makes the chat, and "Send again" puts the first into it
+    @Test func aFailedFirstQuestionJoinsTheChatOfTheSecond() {
+        let queue = queue
+        var a = q("a"), b = q("b"), c = q("c")
+        (a.newChat, b.newChat, c.newChat) = ("one", "one", "two")
+        _ = [a, b, c].map(queue.add)
+        queue.markFailed("a")
+        queue.join("one", to: 7)
+        queue.join("one", to: 8)
+        #expect(queue.forPC("f").map(\.chatID) == [7, 7, nil], "the first number stays")
+    }
+
+    /// the PC is back and a question is asked in the new chat before the waiting one was sent
+    @Test func aWaitingQuestionGoesIntoTheChatThatWasMadeMeanwhile() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue, every: .seconds(60))
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && chat.waits }
+        service.mode = .answer
+        chat.input = "Until when?"
+        chat.send()
+        await until { !chat.isAnswering && chat.chatID == 42 }
+        #expect(pc.waiting.map(\.chatID) == [42] && chat.waits)
+    }
+
+    @Test func aCancelledQuestionLeavesTheNewChatEmpty() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue, every: .seconds(60))
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && chat.waits }
+        pc.cancelWaiting(pc.waiting[0].id)
+        #expect(!chat.waits && chat.lines.isEmpty && chat.chatID == nil)
+    }
+
+    /// M08: the app ends while a question waits; after the next start it is shown again and sent once
+    @Test func aWaitingQuestionOutlivesARestartAndIsSentOnce() async {
+        let before = FakeChat()
+        before.mode = .unreachable
+        let first = model(before, queue)
+        let chat = first.newChat(in: letters)
+        chat.input = "Is my rent paid?"
+        chat.send()
+        await until { first.waiting.count == 1 }
+        first.retire()
+        // a new start of the app: a new queue on the same file, a new model of the same PC, the PC reachable again
+        let after = FakeChat()
+        after.mode = .unreachable
+        let again = queue
+        let second = model(after, again)
+        await until { second.waiting.map(\.text) == ["Is my rent paid?"] }
+        after.mode = .answer
+        await until { second.waiting.isEmpty && !second.answered.isEmpty }
+        #expect(second.answered.map(\.question) == ["Is my rent paid?"])
+        #expect(after.asked.filter { $0.message == "Is my rent paid?" }.count == 1, "sent once")
+        #expect(before.asked.allSatisfy { $0.message == "Is my rent paid?" } && again.forPC("f").isEmpty)
+    }
+
+    @Test func aQuestionThatIsNotKeptSaysWhyAndStaysInTheField() async {
+        let service = FakeChat(), keys = MemoryQueueKey()
+        service.mode = .unreachable
+        let full = QuestionQueue(directory: dir(), keys: keys)
+        for i in 0..<QuestionQueue.max { _ = full.add(q("\(i)", pc: "other")) }
+        for (queue, why) in [(full, L.format("queue_full_ios", QuestionQueue.max)),
+                             (unwritable(), String(localized: "queue_not_kept_ios"))] {
+            let pc = model(service, queue)
+            let chat = pc.newChat(in: letters)
+            chat.input = "How much?"
+            chat.send()
+            await until { !chat.isAnswering && !chat.settling }
+            #expect(pc.notice == why && chat.input == "How much?" && chat.lines.isEmpty && pc.waiting.isEmpty && !chat.waits)
+        }
+        #expect(L.format("queue_full_ios", QuestionQueue.max).contains(QuestionQueue.max.formatted(.number.grouping(.never))))
+    }
+
+    /// its folder is a file, so nothing can be written
+    private func unwritable() -> QuestionQueue {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? Data().write(to: file)
+        return QuestionQueue(directory: file, keys: MemoryQueueKey())
+    }
+
+    private func dir() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
+
     @Test func aQuestionThatWentOutDoesNotWait() async {
         let service = FakeChat()
         service.mode = .sentThenLost
@@ -114,7 +240,7 @@ struct QueueTests {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(pc.waiting.isEmpty && chat.lines.last?.failed == true && chat.lines.first?.text == "How much?")
     }
 
@@ -142,6 +268,76 @@ struct QueueTests {
         _ = queue.add(q("b"))
         await pc.sendWaiting()
         #expect(pc.waiting.map(\.id) == ["a"] && pc.answered.map(\.id) == ["b"])
+    }
+
+    @Test func whatPassesKeepsAQuestionWaiting() async {
+        // the PC starts (the phone link is there before its engine), nobody is signed in there, another Wi-Fi
+        for passes in [Problem.notReady, .notSignedIn, .wrongPC, .pcOffline] {
+            let service = FakeChat(), queue = QuestionQueue(directory: dir(), keys: MemoryQueueKey())
+            service.askFails = passes
+            _ = queue.add(q("a"))
+            let pc = model(service, queue)
+            await pc.sendWaiting()
+            #expect(pc.waiting.first?.failed == false && pc.notice == nil, "\(passes)")
+            service.askFails = nil
+            await until { pc.waiting.isEmpty && pc.answered.map(\.id) == ["a"] }
+            pc.retire()
+        }
+    }
+
+    @Test func whileNobodyIsSignedInThePcIsAskedQuietly() async {
+        let service = FakeChat(), queue = queue
+        service.signedIn = false
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.refresh()
+        pc.notice = nil      // closed by the user
+        let before = service.calls.count
+        await until { service.calls.count > before + 2 }
+        #expect(pc.notice == nil && service.asked.isEmpty && pc.waiting.first?.failed == false)
+        service.signedIn = true
+        await until { pc.waiting.isEmpty && pc.workspaces != nil }
+    }
+
+    @Test func sendAgainIsByHandAndOnce() async {
+        let service = FakeChat(), queue = queue
+        service.mode = .sentThenLost
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.sendWaiting()
+        #expect(pc.waiting.first?.failed == true && pc.waiting.first?.interrupted == true)
+        service.mode = .answer
+        try? await Task.sleep(for: .milliseconds(120))
+        #expect(service.asked.count == 1, "never by itself")
+        pc.sendAgain("a")
+        await until { pc.waiting.isEmpty }
+        #expect(service.asked.count == 2 && pc.answered.map(\.id) == ["a"])
+    }
+
+    @Test func aRefusedQuestionSaysSo() async {
+        let service = FakeChat(), queue = queue
+        service.askFails = .notAllowed
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.sendWaiting()
+        #expect(pc.waiting.first?.interrupted == false)
+    }
+
+    @Test func aQuestionOfAnEarlierVersionIsStillRead() throws {
+        let old = #"[{"id":"a","pcID":"f","workspaceID":1,"workspaceName":"","text":"T","useKnowledgeBase":false,"askedAt":0,"failed":true,"sending":false}]"#
+        let items = try JSONDecoder().decode([QueuedQuestion].self, from: Data(old.utf8))
+        #expect(items.first?.failed == true && items.first?.interrupted == nil)
+    }
+
+    @Test func aLateNotPairedOfAPcThatIsNotUsedAnyMoreDoesNothing() async {
+        var unpaired = 0
+        let service = FakeChat()
+        service.helloFails = .unpaired
+        let pc = PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
+                         prefs: UserDefaults(suiteName: UUID().uuidString)!, queue: queue) { unpaired += 1 }
+        pc.retire()
+        await pc.refresh()
+        #expect(unpaired == 0)
     }
 
     @Test func aCutOffAnswerCountsAsArrived() async {

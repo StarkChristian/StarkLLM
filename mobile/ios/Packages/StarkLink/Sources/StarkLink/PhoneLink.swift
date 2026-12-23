@@ -7,7 +7,9 @@ import StarkCore
 
 /// StarkLLM on the paired PC, through its phone link (`desktop/phonelink.js`). Tries the ways in `routeOrder`: the PC's
 /// home addresses (the one that answered last first), the direct way, the relay; always over the pinned TLS.
-/// (Android: `StarkApi.kt`. Each request opens its own connection; the PC closes idle ones after 30 s anyway.)
+/// (Android: `StarkApi.kt`. Each request opens its own connection; the PC closes idle ones after 30 s anyway. The one
+/// exception is the direct UDP way, whose connection costs a round trip through the relay and a few probes: it is kept
+/// for the next request while it is idle, as Android's connection pool does.)
 public actor PhoneLink {
     public let addresses: [String]
     public let port: Int
@@ -20,8 +22,21 @@ public actor PhoneLink {
     private let group: EventLoopGroup
     private let tls: NIOSSLContext
     private var current: Way?
+    /// the last way that worked was away from home (the direct way or the relay); the app keeps it between starts.
+    /// Then a home address gets one try of 1.5 s instead of two of 4 s.
+    private var lastAway: Bool
     private var lastHomeTry = Date.distantPast
-    private var direct: DirectTransport?
+    private var direct: (any Transport)?
+    /// look for a direct way after answers through the relay (the app: yes; tests choose)
+    private let tryDirect: Bool
+    private var udpConfig: UDPConfig = .internet
+    private var directBusy = false
+    private var directTriedAt = Date.distantPast
+    /// idle connections of the direct UDP way
+    private let kept = KeptConnections()
+    /// connections the direct UDP way opened (tests: one is used again)
+    private(set) var udpConnects = 0
+    static let directRetry: TimeInterval = 120
     /// called when an address of the home network answered: it goes first next time
     private let onAddressWorked: @Sendable (String) -> Void
     /// called when the way to the PC changes (home, direct, relay), for the top bar
@@ -31,7 +46,9 @@ public actor PhoneLink {
                 relayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
                 moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
-                onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }) throws {
+                onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }, tryDirect: Bool = false,
+                startAway: Bool = false) throws {
+        self.lastAway = startAway
         self.addresses = addresses
         self.port = port
         self.fingerprint = fingerprint
@@ -46,7 +63,13 @@ public actor PhoneLink {
         self.tls = try PinnedTLS.context()
         self.onAddressWorked = onAddressWorked
         self.onRouteChanged = onRouteChanged
+        self.tryDirect = tryDirect
     }
+
+    /// the longest silence of the PC while it answers a read (ResponseHandler); tests make it short
+    var readTimeout: TimeAmount = .seconds(30)
+
+    func setReadTimeout(_ time: TimeAmount) { readTimeout = time }
 
     /// the way the last answer came
     public var route: Route {
@@ -59,9 +82,28 @@ public actor PhoneLink {
 
     /// The phone's network changed (Wi-Fi <-> mobile data): the direct way is found again, the home addresses come first.
     public func networkChanged() {
-        direct = nil
+        dropDirect()
+        directTriedAt = .distantPast
         lastHomeTry = .distantPast
+    }
+
+    /// The app is on the screen again: the direct way is found again (the routers may have forgotten its path). The home
+    /// addresses are not put first: away from home they would only time out; after a minute they are tried again anyway.
+    public func cameBack() {
+        dropDirect()
+        directTriedAt = .distantPast
+    }
+
+    /// The app left the screen: iOS suspends it soon and the routers forget the UDP path, so the direct way is dropped
+    /// now; it is found again after the next answer through the relay.
+    public func leftForeground() {
+        dropDirect()
+    }
+
+    private func dropDirect() {
+        direct = nil
         if current == .direct { current = nil }
+        kept.setOpen(false)
     }
 
     /// A direct way the PC offered and that answered (found by the app through the relay); nil drops it.
@@ -86,9 +128,11 @@ public actor PhoneLink {
                                homeAgain: homeAgain)
         var last: Error?
         var otherDevice = false
+        var silent = false
         for way in order {
             guard let transport = transport(for: way) else { continue }
-            let tries = request.method == .GET ? 2 : 1    // a read once more on the same way; never a question
+            // a read once more on the same way; never a question. Away last time: a home address gets one short try
+            let tries = request.method == .GET && !(way.isHome && lastAway) ? 2 : 1
             for _ in 0..<tries {
                 let outcome = PinOutcome()
                 do {
@@ -96,7 +140,7 @@ public actor PhoneLink {
                     if response.status == 403, way == .direct || way == .relay {
                         let body = try await response.collect(limit: 4096)
                         if Problem.refusesWay(status: 403, body: body) {
-                            if way == .direct { direct = nil }
+                            if way == .direct { dropDirect() }
                             last = APIError(.awayOff, String(decoding: body.prefix(200), as: UTF8.self))
                             break
                         }
@@ -105,6 +149,7 @@ public actor PhoneLink {
                                                    channel: response.channel)
                     }
                     arrived(way)
+                    if way == .relay { maybeGoDirect() }
                     return response
                 } catch {
                     if Task.isCancelled { throw CancellationError() }
@@ -113,8 +158,16 @@ public actor PhoneLink {
                         otherDevice = true
                         break
                     }
+                    if case LinkError.fileUnreadable = error { throw error }
+                    // the PC is there and took the request: another way would meet the same PC. A read is asked once more.
+                    if outcome.wasSilent {
+                        if request.method != .GET || silent { throw APIError(.noAnswer, sent: request.method != .GET) }
+                        silent = true
+                        last = error
+                        continue
+                    }
                     last = error
-                    if way == .direct { direct = nil }
+                    if way == .direct { dropDirect() }
                     // the request went out, then the connection broke: the PC may be working on it already. Only a
                     // read is asked again; a question is never sent twice (plan, section 2.4)
                     if outcome.wasSent, request.method != .GET { throw unreachable(error, sent: true) }
@@ -124,6 +177,79 @@ public actor PhoneLink {
         }
         if otherDevice { throw APIError(.wrongPC) }
         throw unreachable(last)
+    }
+
+    // MARK: the direct way
+
+    // after an answer through the relay: ask the PC for a direct way, in the background (the answer is not delayed);
+    // again after two minutes or a network change
+    private func maybeGoDirect() {
+        guard tryDirect, relayURL != nil, direct == nil, !directBusy,
+              Date().timeIntervalSince(directTriedAt) > Self.directRetry else { return }
+        directBusy = true
+        directTriedAt = Date()
+        Task { await goDirect() }
+    }
+
+    /// Asks the PC (through the relay) for its direct ways and tries them: the router port, then UDP through NAT. The
+    /// first whose hello says "direct" is used from now on. A PC that says `direct-off` (the relay's switch, or the
+    /// user's) offers none, and the relay stays the way.
+    func goDirect() async {
+        defer { directBusy = false }
+        guard let offer = await relayOffer(),
+              let id = Base64URL.decode(offer.keyID), let secret = Base64URL.decode(offer.key) else { return }
+        let key = DirectKey(id: Array(id), secret: Array(secret),
+                            expiresAt: Date().addingTimeInterval(TimeInterval(max(offer.expiresIn - 60, 0))))
+        var ways: [any Transport] = []
+        if let m = offer.mapped, Direct.isAllowed(Direct.literal(m.host)), (1...65535).contains(m.port) {
+            ways.append(DirectTransport(host: m.host, port: m.port, key: key))
+        }
+        if offer.udp {
+            // the hello's connection is kept for the requests after it
+            kept.setOpen(true)
+            let config = udpConfig
+            ways.append(UDPTransport(key: key, config: config) { [weak self] session, keyID, mine in
+                guard let self else { throw LinkError.closed }
+                return try await self.udpSignal(session: session, keyID: keyID, mine: mine)
+            })
+        }
+        for way in ways {
+            guard direct == nil else { return }
+            do {
+                let response = try await exchange(LinkRequest(.GET, "/phone/v1/hello"), transport: way, way: .direct,
+                                                  outcome: PinOutcome())
+                let body = try await response.collect(limit: 64 << 10)
+                guard response.isSuccess, (try? JSONDecoder().decode(Hello.self, from: body))?.route == .direct else { continue }
+                direct = way
+                arrived(.direct)
+                if !(way is UDPTransport) { kept.setOpen(false) }
+                return
+            } catch {
+                continue
+            }
+        }
+        if direct == nil { kept.setOpen(false) }
+    }
+
+    private func relayOffer() async -> DirectOffer? {
+        guard let relay = transport(for: .relay),
+              let request = try? LinkRequest.json(.POST, "/phone/v1/direct/offer", [String: String]()),
+              let response = try? await exchange(request, transport: relay, way: .relay, outcome: PinOutcome()),
+              let body = try? await response.collect(limit: 64 << 10), response.isSuccess else { return nil }
+        return try? JSONDecoder().decode(DirectOffer.self, from: body)
+    }
+
+    // the UDP way: tells the PC (through the relay) a session, the key id and this phone's public address and port; the
+    // PC answers its own and starts probing
+    private func udpSignal(session: [UInt8], keyID: [UInt8], mine: [DirectAddress]) async throws -> [DirectAddress] {
+        guard let relay = transport(for: .relay) else { throw LinkError.directRefused("no relay") }
+        let body = UdpRequest(keyID: Base64URL.encode(Data(keyID)), session: session.map { String(format: "%02x", $0) }.joined(),
+                              candidates: mine)
+        let response = try await exchange(try LinkRequest.json(.POST, "/phone/v1/direct/udp", body), transport: relay,
+                                          way: .relay, outcome: PinOutcome())
+        let data = try await response.collect(limit: 64 << 10)
+        guard response.isSuccess else { throw LinkError.directRefused("udp \(response.status)") }
+        return try JSONDecoder().decode(UdpAnswer.self, from: data).candidates
     }
 
     private func unreachable(_ error: Error?, sent: Bool = false) -> APIError {
@@ -139,6 +265,7 @@ public actor PhoneLink {
     }
 
     private func arrived(_ way: Way) {
+        if case .home = way { lastAway = false } else { lastAway = true }
         if current == way { return }
         let before = route
         current = way
@@ -147,22 +274,43 @@ public actor PhoneLink {
     }
 
     private func exchange(_ request: LinkRequest, transport: Transport, way: Way, outcome: PinOutcome) async throws -> LinkResponse {
+        // away from home last time: the PC at home answers a connect within a few ms; away, the home address only times
+        // out, and with 4 s twice the app waited 8 s at every start
         let timeout: TimeAmount = switch way {
-        case .home: .seconds(4)
+        case .home: lastAway ? .milliseconds(1500) : .seconds(4)
         case .direct: .seconds(9)
         case .relay: .seconds(20)
         }
-        let channel = try await transport.connect(group: group, timeout: timeout)
+        let keeps = transport is UDPTransport
+        let reused = keeps ? kept.take() : nil
+        if keeps && reused == nil { udpConnects += 1 }
+        let channel: Channel
+        if let reused {
+            channel = reused
+        } else {
+            channel = try await transport.connect(group: group, timeout: timeout)
+        }
+        // a kept connection showed the pinned certificate when it was opened
+        if reused != nil { outcome.verified() }
         let headPromise = channel.eventLoop.makePromise(of: HTTPResponseHead.self)
         let (body, continuation) = AsyncThrowingStream<Data, Error>.makeStream()
         let pin = fingerprint
         let tls = self.tls
+        var onIdle: (@Sendable (Channel) -> Void)?
+        if keeps {
+            let kept = kept
+            onIdle = { channel in kept.put(channel) }
+        }
+        let handler = ResponseHandler(head: headPromise, continuation: continuation, reads: request.method == .GET,
+                                      readTimeout: readTimeout, outcome: outcome, onIdle: onIdle)
         do {
             try await channel.eventLoop.submit {
                 let sync = channel.pipeline.syncOperations
-                try sync.addHandler(PinnedTLS.handler(context: tls, pin: pin, outcome: outcome))
-                try sync.addHTTPClientHandlers()
-                try sync.addHandler(ResponseHandler(head: headPromise, continuation: continuation))
+                if reused == nil {
+                    try sync.addHandler(PinnedTLS.handler(context: tls, pin: pin, outcome: outcome))
+                    try sync.addHTTPClientHandlers()
+                }
+                try sync.addHandler(handler)
             }.get()
             var head = HTTPRequestHead(version: .http1_1, method: request.method, uri: request.path)
             head.headers.add(name: "Host", value: hostHeader(way))
@@ -173,19 +321,19 @@ public actor PhoneLink {
             head.headers.add(name: "Content-Length", value: String(try request.contentLength()))
             let requestHead = head
             try await withTaskCancellationHandler {
-                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult)
+                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult) {
+                    channel.eventLoop.execute { handler.touch() }
+                }
             } onCancel: {
                 channel.close(promise: nil)
             }
             outcome.sent()
-            // a large model can take a while before the first word of an answer
-            let timer = channel.eventLoop.scheduleTask(in: .minutes(5)) { channel.close(promise: nil) }
+            channel.eventLoop.execute { handler.touch() }
             let responseHead = try await withTaskCancellationHandler {
                 try await headPromise.futureResult.get()
             } onCancel: {
                 channel.close(promise: nil)
             }
-            timer.cancel()
             return LinkResponse(status: Int(responseHead.status.code), headers: responseHead.headers, body: body, channel: channel)
         } catch {
             channel.close(promise: nil)
@@ -196,7 +344,7 @@ public actor PhoneLink {
     /// Writes the request; a file goes piece by piece, each when the connection took the one before (so the relay's
     /// limit on waiting bytes is kept and the progress is real).
     private func write(_ request: LinkRequest, head: HTTPRequestHead, to channel: Channel,
-                       answered: EventLoopFuture<HTTPResponseHead>) async throws {
+                       answered: EventLoopFuture<HTTPResponseHead>, went: () -> Void) async throws {
         func part(_ data: Data) -> HTTPClientRequestPart { .body(.byteBuffer(channel.allocator.buffer(bytes: data))) }
         channel.write(HTTPClientRequestPart.head(head), promise: nil)
         if let data = request.body, !data.isEmpty { channel.write(part(data), promise: nil) }
@@ -204,14 +352,18 @@ public actor PhoneLink {
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
             return
         }
-        let handle = try FileHandle(forReadingFrom: file)
+        guard let handle = try? FileHandle(forReadingFrom: file) else { throw LinkError.fileUnreadable }
         defer { try? handle.close() }
         let total = max(1, try request.contentLength() - (request.body?.count ?? 0) - (request.tail?.count ?? 0))
         var sent = 0
         do {
-            while let data = try handle.read(upToCount: LinkRequest.piece), !data.isEmpty {
+            while true {
+                let next: Data?
+                do { next = try handle.read(upToCount: LinkRequest.piece) } catch { throw LinkError.fileUnreadable }
+                guard let data = next, !data.isEmpty else { break }
                 try Task.checkCancellation()
                 try await channel.writeAndFlush(part(data)).get()
+                went()
                 sent += data.count
                 request.onProgress?(min(1, Double(sent) / Double(total)))
             }
@@ -219,6 +371,7 @@ public actor PhoneLink {
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
         } catch {
             if Task.isCancelled { throw CancellationError() }
+            if case LinkError.fileUnreadable = error { throw error }
             // the PC may refuse before it read everything (too large, not allowed): its answer says why
             channel.eventLoop.scheduleTask(in: .seconds(2)) { channel.close(promise: nil) }
             guard (try? await answered.get()) != nil else { throw error }
@@ -237,8 +390,15 @@ public actor PhoneLink {
 
     /// the body of a success, else the problem the PC named
     public func checked(_ request: LinkRequest) async throws -> Data {
-        let response = try await send(request)
-        let body = try await response.collect()
+        var (response, body) = (try await send(request), Data())
+        do {
+            body = try await response.collect()
+        } catch LinkError.noAnswer {
+            // silent in the middle of the answer; a read is asked once more
+            guard request.method == .GET else { throw APIError(.noAnswer, sent: true) }
+            response = try await send(request)
+            do { body = try await response.collect() } catch LinkError.noAnswer { throw APIError(.noAnswer) }
+        }
         guard response.isSuccess else {
             throw APIError(Problem.of(status: response.status, body: body),
                            "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")
@@ -268,8 +428,8 @@ public actor PhoneLink {
 
     /// Stops the answer that is being written in a chat; the PC saves what there is (closing the connection does not
     /// stop it: docs/phone-answer-api.md). Safe to repeat.
-    public func stopAnswer(chatID: Int) async throws {
-        _ = try await checked(LinkRequest(.POST, "/api/v1/chat/session/\(chatID)/stop"))
+    public func stopAnswer(requestID: String) async throws {
+        _ = try await checked(.json(.POST, "/api/v1/chat/stop", StopRequest(requestID: requestID)))
     }
 
     public func deleteChat(chatID: Int) async throws {
@@ -290,11 +450,14 @@ public actor PhoneLink {
     }
 
     /// Dictation: the recording is turned into text by the speech model on the PC, not by an online service
-    /// The PC chooses among the user's languages (`languages=auto`); `uiLanguage` is the app's language, for a user
-    /// who named none (docs/dictation-languages.md).
-    public func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    /// The PC chooses among the user's languages (`languages=auto`); `uiLanguage` is the app's language and
+    /// `phoneLanguages` those set on the phone ("fa,de"), both for a user who named none (docs/dictation-languages.md).
+    /// A PC from before ignores the fields it does not know.
+    public func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?,
+                           phoneLanguages: String) async throws -> Transcription {
+        let hints = [("ui_language", uiLanguage ?? ""), ("phone_languages", phoneLanguages)].filter { !$0.1.isEmpty }
         let data = try await checked(.multipart("/api/v1/voice/transcribe", file: audio, fileName: fileName, mimeType: mimeType,
-                                                fields: [("languages", "auto")] + (uiLanguage.map { [("ui_language", $0)] } ?? [])))
+                                                fields: [("languages", "auto")] + hints))
         return Self.trimmed(try JSONDecoder().decode(Transcription.self, from: data))
     }
 
@@ -335,6 +498,8 @@ public actor PhoneLink {
     public func deadlines() async throws -> Deadlines { try await get("/api/v1/dashboard/deadlines") }
 
     public func home() async throws -> Home { try await get("/api/v1/dashboard/home") }
+
+    public func inboxCount() async throws -> Int { try await get("/api/v1/dashboard/inbox/count", as: InboxCount.self).newCount }
 
     public func setDeadlineDone(key: String, done: Bool) async throws {
         _ = try await checked(.json(.PUT, "/api/v1/dashboard/deadlines/done", DoneRequest(key: key, done: done)))
@@ -385,10 +550,64 @@ extension PhoneLink {
     /// tests only: a direct way to this machine, which `useDirect` refuses (only public addresses)
     func setDirectForTesting(_ transport: DirectTransport) { direct = transport }
 
+    /// tests only: the UDP way against a STUN stand-in and a PC on this machine
+    func setUDPForTesting(_ config: UDPConfig) { udpConfig = config }
+
+    /// tests only: idle connections of the direct UDP way
+    var keptCount: Int { kept.count }
+
     /// tests only: the relay of relay/server.js on this machine (ws://, no TLS to the relay; the pinned TLS inside is
     /// the same), which the pairing code's checks refuse
     func setRelayForTesting(url: String, id: String) {
         relayURL = Relay.phoneURL(relayURL: url, id: id)
         relayPlainForTesting = true
     }
+}
+
+/// The idle connections of the direct UDP way. A response hands its connection back on the event loop, before its body
+/// ends, so the next request finds it; a connection idle longer than the PC keeps it (30 s) is not used again.
+final class KeptConnections: @unchecked Sendable {
+    static let keptFor: TimeInterval = 25
+    static let atMost = 4
+    private let lock = NSLock()
+    private var items: [(channel: Channel, since: Date)] = []
+    private var open = false
+
+    func setOpen(_ on: Bool) {
+        let closing: [Channel] = lock.withLock {
+            open = on
+            if on { return [] }
+            defer { items = [] }
+            return items.map(\.channel)
+        }
+        for c in closing { c.close(promise: nil) }
+    }
+
+    func put(_ channel: Channel) {
+        let taken = lock.withLock {
+            guard open, channel.isActive, items.count < Self.atMost else { return false }
+            items.append((channel, Date()))
+            return true
+        }
+        if !taken { channel.close(promise: nil) }
+    }
+
+    func take() -> Channel? {
+        var stale: [Channel] = []
+        let found: Channel? = lock.withLock {
+            while let k = items.popLast() {
+                if k.channel.isActive && Date().timeIntervalSince(k.since) < Self.keptFor { return k.channel }
+                stale.append(k.channel)
+            }
+            return nil
+        }
+        for c in stale { c.close(promise: nil) }
+        return found
+    }
+
+    var count: Int { lock.withLock { items.count } }
+}
+
+extension Way {
+    var isHome: Bool { if case .home = self { true } else { false } }
 }

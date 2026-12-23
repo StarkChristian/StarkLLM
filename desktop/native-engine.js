@@ -14,8 +14,9 @@ const { spawn, execFile, execFileSync } = require('child_process');
 const { download, powershell } = require('./ollama-install');
 const { formatBytes } = require('./progress');
 const { getShared } = require('./netguard');
-const { system32 } = require('./programs');
+const { system32, APP_CONTROL } = require('./programs');
 const { t } = require('./i18n');
+const { OFF } = require('./platform-features');
 
 const OFFICIAL = 'https://github.com/StarkChristian/StarkLLM/releases/download';
 // for tests and runs from source; an installed app takes its engine from the official place only (ensurePackage)
@@ -62,14 +63,14 @@ function readEngineChoice(settingsFile) {
   try {
     const v = JSON.parse(fs.readFileSync(settingsFile, 'utf8')).engine;
     return v === 'docker' || v === 'native' ? v : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
 
 function writeEngineChoice(settingsFile, choice) {
   let s = {};
-  try { s = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch (e) { /* new file */ }
+  try { s = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch { /* new file */ }
   s.engine = choice === 'docker' ? 'docker' : 'native';
   fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
   fs.writeFileSync(settingsFile, JSON.stringify(s, null, 2));
@@ -83,6 +84,78 @@ function bundledPackage(resourcesPath, platform = process.platform) {
   if (!resourcesPath) return null;
   const dir = path.join(resourcesPath, 'engine-native');
   return fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir, platform)) ? dir : null;
+}
+
+// The folder with the engine's Python packages.
+function sitePackages(dir, platform = process.platform) {
+  if (platform !== 'darwin') return path.join(dir, 'runtime', 'Lib', 'site-packages');
+  let version = 'python3.11';
+  try {
+    version = fs.readdirSync(path.join(dir, 'runtime', 'lib')).find((n) => /^python3\.\d+$/.test(n)) || version;
+  } catch { /* not there (yet) */ }
+  return path.join(dir, 'runtime', 'lib', version, 'site-packages');
+}
+
+// What the engine loads before it answers for the first time (serve_native.py: database, migrations, web server).
+// Used when the package has no list of its own (engine-files.json, written by native-engine-package.yml since 2.8.1).
+const CORE_PACKAGES = ['sqlalchemy', 'alembic', 'fastapi', 'starlette', 'pydantic', 'pydantic_core', 'uvicorn'];
+
+// The parts of the engine package that are not there (relative paths, "/" as separator); [] when it is complete.
+// Found in the update test 2.7.2 -> 2.8.0 (Windows, 8 Dec 2026): the first start after the update ended with
+// "No module named 'sqlalchemy'", and Retry worked a moment later. The in-app update runs the installer silently (no
+// window): it first moves the old files away, then copies thousands of new ones into resources\engine-native. The app
+// was started by hand while that copy still ran. bundledPackage only looks for engine.json and python.exe, which are
+// there early; an engine started before the last files are in place finds only part of its packages.
+function missingParts(dir, platform = process.platform) {
+  let wanted = null;
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(dir, 'engine-files.json'), 'utf8').replace(/^﻿/, ''));
+    if (list && Array.isArray(list.required) && list.required.every((p) => typeof p === 'string')) wanted = list.required;
+  } catch { /* an older package (or not copied yet): the core list below */ }
+  if (!wanted) {
+    const sp = path.relative(dir, sitePackages(dir, platform)).split(path.sep).join('/');
+    wanted = [...CORE_PACKAGES.map((p) => `${sp}/${p}`), 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini'];
+  }
+  // only places inside the package count
+  return wanted.filter((p) => {
+    const rel = p.split(/[\\/]/).filter((s) => s && s !== '.');
+    return rel.length > 0 && !rel.includes('..') && !/:/.test(p) && !fs.existsSync(path.join(dir, ...rel));
+  });
+}
+
+/**
+ * Waits until the engine package is complete (missingParts is empty). Returns { ok: true } at once for a complete
+ * package. Otherwise it looks again every few seconds while files keep arriving, and gives up when nothing arrived
+ * for `stillMs` or after `maxMs`: { ok: false, missing }. onWait(missing) is called once, when the wait begins.
+ */
+async function waitForPackage(dir, { platform = process.platform, onWait = () => {}, log = () => {}, pauseMs = 2000, stillMs = 60000, maxMs = 5 * 60000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = Date.now } = {}) {
+  let missing = missingParts(dir, platform);
+  if (!missing.length) return { ok: true, missing };
+  log(`the engine files are not complete yet (${missing.length} missing, e.g. ${missing.slice(0, 3).join(', ')}); waiting for them`);
+  onWait(missing);
+  const start = now();
+  let changed = start;
+  while (now() - start < maxMs && now() - changed < stillMs) {
+    await sleep(pauseMs);
+    const next = missingParts(dir, platform);
+    if (!next.length) {
+      log(`the engine files are complete after ${Math.round((now() - start) / 1000)} s`);
+      return { ok: true, missing: next };
+    }
+    if (next.length !== missing.length) changed = now();
+    missing = next;
+  }
+  log(`the engine files are still not complete (${missing.length} missing, e.g. ${missing.slice(0, 3).join(', ')})`);
+  return { ok: false, missing };
+}
+
+// The Python module the engine did not find at its last start ("ModuleNotFoundError: No module named 'x'"), or null.
+function missingModule(lines) {
+  for (const l of [].concat(lines || [])) {
+    const m = /ModuleNotFoundError: No module named '([^']+)'/.exec(String(l));
+    if (m) return m[1];
+  }
+  return null;
 }
 
 // An installed app whose own engine files are missing. It downloads an engine only when its build says which one: the
@@ -100,7 +173,7 @@ function expectedPackage(resourcesPath, name) {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(resourcesPath, 'engine-package.json'), 'utf8'));
     return p && p.name === name && /^[0-9a-f]{64}$/.test(p.sha256) ? p.sha256 : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -108,7 +181,7 @@ function expectedPackage(resourcesPath, name) {
 function packageVersion(dir) {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, 'engine.json'), 'utf8')).version || null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -126,9 +199,9 @@ function parseSha256(text) {
   return m ? m[1].toLowerCase() : null;
 }
 
-function readText(url, deps, onHop) {
+function readText(url, deps, onHop, signal) {
   const tmp = path.join(deps.tmpdir(), `starkllm-${process.pid}-${Date.now()}.sha256`);
-  return deps.download(url, tmp, undefined, 5, onHop).then(() => {
+  return deps.download(url, tmp, undefined, 5, onHop, signal).then(() => {
     const text = fs.readFileSync(tmp, 'utf8');
     fs.rmSync(tmp, { force: true });
     return text;
@@ -180,7 +253,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     const onHop = (next) => {
       try {
         guard.begin('engine_download', next, purpose + ' (redirect)').finish({});
-      } catch (e) {
+      } catch {
         // the switch was turned on during the download: the next start refuses; this callback must not throw
       }
     };
@@ -188,7 +261,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     if (!expected) {
       const sum = guard.begin('engine_download', url + '.sha256', purpose);
       try {
-        expected = parseSha256(await readText(url + '.sha256', d, onHop));
+        expected = parseSha256(await readText(url + '.sha256', d, onHop, sum.signal));
         sum.finish({ status: 200 });
       } catch (e) {
         sum.fail(e);
@@ -201,7 +274,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     try {
       const got = await d.download(url, zip, (done, total) => {
         if (total) onStatus(t('Downloading the StarkLLM engine: {percent} % ({done} of {total})', { percent: Math.floor((done / total) * 100), done: formatBytes(done), total: formatBytes(total) }), done / total);
-      }, 5, onHop);
+      }, 5, onHop, dl.signal);
       dl.finish({ status: 200, bytesIn: (got && got.bytes) || null });
     } catch (e) {
       dl.fail(e);
@@ -238,7 +311,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
 // and unfinished downloads are removed; the folder also holds the Python cache (pycache), which stays.
 function removeDownloadedPackages(baseDir, log = () => {}) {
   let entries = [];
-  try { entries = fs.readdirSync(baseDir, { withFileTypes: true }); } catch (e) { return; }
+  try { entries = fs.readdirSync(baseDir, { withFileTypes: true }); } catch { return; }
   for (const e of entries) {
     const p = path.join(baseDir, e.name);
     const isVersion = e.isDirectory() && /^\d+\.\d+\.\d+/.test(e.name);
@@ -268,6 +341,8 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
   if (platform === 'darwin') {
     base = Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('PYTHON')));
     if (pycache) extra.PYTHONPYCACHEPREFIX = pycache;
+    extra.STARKLLM_OFF_HERE = (OFF[platform] || []).join(','); // what the app says about itself (about_facts.py)
+    extra.STARKLLM_COMPUTER = 'Mac'; // the word in the engine's own texts (backend/app/core/this_computer.py)
     Object.assign(extra, { PYTHONNOUSERSITE: '1', PYTHONSAFEPATH: '1', PYTHONUTF8: '1' });
   }
   return {
@@ -298,6 +373,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
 }
 
 let engineProcess = null;
+let engineStopFile = null;
 
 // Every start writes this line first, so the log shows when each run began (and an old error is not read as new).
 const START_MARKER = '--- engine start ';
@@ -320,10 +396,12 @@ function pythonArgs(platform = process.platform) {
 // Starts serve_native.py from the package; the engine's output goes to engine-native.log in the user folder.
 function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, platform = process.platform }) {
   const out = fs.openSync(logFile, 'a');
-  try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch (e) { /* log not writable */ }
+  try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch { /* log not writable */ }
+  // Windows has no signal that asks a program to end: the engine ends when this file appears (serve_native.py)
+  engineStopFile = platform === 'win32' ? path.join(path.dirname(logFile), 'engine-stop') : null;
   const child = spawnImpl(pythonPath(dir, platform), [...pythonArgs(platform), path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
     cwd: userDir,
-    env,
+    env: engineStopFile ? { ...env, STARKLLM_STOP_FILE: engineStopFile } : env,
     windowsHide: true,
     stdio: ['ignore', out, out],
     ...(platform === 'darwin' ? { detached: true } : {}) // its own process group: stopped as a whole (stopNative)
@@ -331,7 +409,7 @@ function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, plat
   engineProcess = child;
   child.on('exit', () => {
     if (engineProcess === child) engineProcess = null;
-    try { fs.closeSync(out); } catch (e) { /* already closed */ }
+    try { fs.closeSync(out); } catch { /* already closed */ }
   });
   return child;
 }
@@ -344,19 +422,35 @@ function stopNative() {
   engineProcess = null;
   if (!child || child.exitCode !== null) return;
   if (process.platform === 'win32') {
+    askToStop(child.pid, engineStopFile);
     try {
       execFileSync(system32('taskkill'), ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 15000, stdio: 'ignore' });
-    } catch (e) {
+    } catch {
       // already gone, or taskkill timed out: nothing more to do here
     }
   } else if (process.platform === 'darwin') stopGroup(child.pid);
   else child.kill();
 }
 
+// Windows: asks the engine to end and waits for it (at most 5 s; usually less than one). taskkill alone ended it in the
+// middle of saving the search index, which can damage it. What is left after that (OCR, read-aloud) is ended by force.
+function askToStop(pid, file, { alive = isAlive, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 50 } = {}) {
+  if (!file) return false;
+  try { fs.writeFileSync(file, ''); } catch { return false; }
+  let left = tries;
+  while (left > 0 && alive(pid)) { pause(100); left--; }
+  try { fs.rmSync(file, { force: true }); } catch { /* the next engine removes it */ }
+  return left > 0;
+}
+
+function isAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
 // macOS: ends the engine and the programs it started (OCR, read-aloud), and waits for it like taskkill on Windows: an
 // engine that still answers while the app starts again would be taken for the running one. Asked first, forced after 3 s.
 function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 20 } = {}) {
-  const send = (signal) => { try { kill(-pid, signal); return true; } catch (e) { return false; } };
+  const send = (signal) => { try { kill(-pid, signal); return true; } catch { return false; } };
   if (!send('SIGTERM')) return;
   for (let i = 0; i < tries; i++) {
     const s = state(pid);
@@ -370,7 +464,7 @@ function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms
 function processState(pid) {
   try {
     return String(execFileSync('/bin/ps', ['-o', 'stat=', '-p', String(pid)], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] })).trim();
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -389,7 +483,7 @@ async function leftEngine(port, engineDirs, { ps = powershell } = {}) {
   let out = '';
   try {
     out = String(await ps(LISTENER_SCRIPT, { STARKLLM_PORT: String(Number(port)) })).trim();
-  } catch (e) {
+  } catch {
     return null;
   }
   const m = /^(\d+)\|(.+)$/.exec(out);
@@ -412,7 +506,7 @@ function leftEngineMac(port, engineDirs, { exec = execFileSync, uid = process.ge
     const file = path.posix.resolve(m[2]);
     const ours = engineDirs.filter(Boolean).map((d) => path.posix.resolve(d) + '/').some((d) => file.startsWith(d) && /^([^/]+\/)?runtime\//.test(file.slice(d.length)));
     return ours ? { pid, file } : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -437,7 +531,6 @@ async function stopLeftEngine(port, engineDirs, { platform = process.platform, p
 //   ImportError: DLL load failed while importing _ext: An Application Control policy has blocked this file.
 // in the language of Windows. Returns the blocked package and module ("ctranslate2 / _ext"), or null.
 // macOS says so from the dynamic linker: a library with a broken or foreign signature, or one the system policy refuses.
-const APP_CONTROL = /Anwendungssteuerungsrichtlinie|Application Control policy|application control|WinError 4551|code signature (invalid|in <|not valid)|library load (denied|disallowed) by system policy/i;
 function blockedFile(lines) {
   const text = [].concat(lines || []);
   const hit = text.findIndex((l) => APP_CONTROL.test(l));
@@ -451,4 +544,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };
+module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };

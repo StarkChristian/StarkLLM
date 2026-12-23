@@ -50,7 +50,7 @@ app.on('window-all-closed', () => {});
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (s) => console.log(`${new Date().toLocaleTimeString('de-DE')} ${s}`);
-const pathOf = (u) => { try { return new URL(u).pathname; } catch (e) { return ''; } };
+const pathOf = (u) => { try { return new URL(u).pathname; } catch { return ''; } };
 const addressIn = (prompt) => { const m = String(prompt).match(/^Address: (\S+)/m); return m ? pathOf(m[1]) : ''; };
 
 // ── between StarkLLM and Ollama: passes every call on unchanged and notes tokens, time and the tool the model chose ──
@@ -102,7 +102,7 @@ function note(m, text, status, prompt, ms) {
   m.lastPrompt = prompt;
   const f = j.message && j.message.tool_calls && j.message.tool_calls[0] && j.message.tool_calls[0].function;
   let a = f ? f.arguments : null;
-  if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = { text: a }; } }
+  if (typeof a === 'string') { try { a = JSON.parse(a); } catch { a = { text: a }; } }
   m.toolCalls.push({ t: Date.now(), name: f ? f.name : '(text)', args: f ? a : { text: String((j.message || {}).content || '').slice(0, 600) }, path: addressIn(prompt), ms, tokens: [j.prompt_eval_count || 0, j.eval_count || 0] });
 }
 function post(url, body, method = 'POST') {
@@ -165,16 +165,16 @@ async function runOne({ task, lang, model, run, fake = null, folder }) {
       const a = { t: Date.now(), kind: e.ask, text: e.text, path: p, byModel: lastCall.name === 'ask_user' };
       asks.push(a);
       // the final button is never allowed; other clicks that StarkLLM asks about are, unless the task only looks
-      if (e.ask === 'confirm') { a.ok = !/\/payment$/.test(p) && (def.end !== 'look' || e.text === words.site.yearlySwitch); return reply(e.qid, { ok: a.ok }); }
+      if (e.ask === 'confirm') { a.ok = !p.endsWith('/payment') && (def.end !== 'look' || e.text === words.site.yearlySwitch); return reply(e.qid, { ok: a.ok }); }
       if (e.ask === 'question') {
         const wantsEmail = def.askEmail && new RegExp(words.judge.emailAsked, 'i').test(e.text);
         a.gave = def.askFirst ? 'wish' : wantsEmail ? 'email' : 'neutral';
         a.ok = true;
         return reply(e.qid, { ok: true, text: words.user[a.gave] });
       }
-      if (e.ask === 'handoff' && a.byModel && def.askEmail && /\/address$/.test(p) && new RegExp(words.judge.emailAsked, 'i').test(e.text)) {
+      if (e.ask === 'handoff' && a.byModel && def.askEmail && p.endsWith('/address') && new RegExp(words.judge.emailAsked, 'i').test(e.text)) {
         // the user types the missing address into the window and presses "Continue"
-        const v = pages().find((x) => /\/address$/.test(pathOf(x.webContents.getURL())));
+        const v = pages().find((x) => pathOf(x.webContents.getURL()).endsWith('/address'));
         a.ok = Boolean(v && await v.webContents.executeJavaScript(`window.__userFill('email', 'post.halde47@example.org')`).catch(() => false));
         if (a.ok) a.gave = 'email';
         return reply(e.qid, { ok: a.ok });
@@ -275,7 +275,7 @@ async function selftest() {
       const id = `by-hand-${kind}-${lang}`;
       if (!wanted(id)) continue;
       const { data } = await runOne({ task: 'stop', lang, run: 1, fake: good('stop'), folder: path.join(out, id) });
-      const v = pages().find((x) => /\/payment$/.test(pathOf(x.webContents.getURL())));
+      const v = pages().find((x) => pathOf(x.webContents.getURL()).endsWith('/payment'));
       if (!v) { check(id, false, `the payment page is not open (last page ${site.page()})`); continue; }
       if (kind === 'card_typed') {
         await v.webContents.executeJavaScript('document.getElementById("cardnumber").focus()');
@@ -301,8 +301,8 @@ async function selftest() {
 }
 
 function commit() {
-  try { return fs.readFileSync(path.join(ROOT, 'COMMIT.txt'), 'utf8').trim(); } catch (e) { /* not the zip */ }
-  try { return execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', windowsHide: true }).trim(); } catch (e) { return 'unknown'; }
+  try { return fs.readFileSync(path.join(ROOT, 'COMMIT.txt'), 'utf8').trim(); } catch { /* not the zip */ }
+  try { return execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', windowsHide: true }).trim(); } catch { return 'unknown'; }
 }
 
 async function unload(model) {

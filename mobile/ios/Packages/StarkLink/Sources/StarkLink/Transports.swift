@@ -152,7 +152,10 @@ struct RelayTransport: Transport {
                         upgraders: [upgrader],
                         completionHandler: { _ in }
                     )
-                    try channel.pipeline.syncOperations.addHTTPClientHandlers(withClientUpgrade: config)
+                    // "ready" can come in the same packet as the answer to the upgrade: those bytes go on to the
+                    // WebSocket handlers (by default the HTTP decoder drops them, and the phone waits for "ready" in vain)
+                    try channel.pipeline.syncOperations.addHTTPClientHandlers(leftOverBytesStrategy: .forwardBytes,
+                                                                              withClientUpgrade: config)
                     try channel.pipeline.syncOperations.addHandler(UpgradeRequest(host: host, path: path, failed: upgraded),
                                                                    name: UpgradeRequest.name)
                 }

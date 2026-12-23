@@ -1,0 +1,77 @@
+---
+title: Dokumente
+summary: Fügen Sie Briefe, Scans, Fotos und Aufnahmen zu einem Arbeitsbereich hinzu, verwalten Sie sie und nehmen Sie eine Besprechung auf diesem PC auf.
+keywords: Dokumente, hochladen, Datei hinzufügen, Brief, Scan, Foto, PDF, Word, Aufnahme, Audio, Besprechung, Meeting, Protokoll, Transkript, neu indexieren, Dokumentzustand, löschen, Webseite, YouTube, Notiz
+---
+
+Dokumente sind die Briefe, Scans, Fotos und Dateien, die StarkLLM für Sie liest. Jedes Dokument gehört zu einem Arbeitsbereich. StarkLLM liest es auf diesem PC und kann danach Fragen dazu beantworten.
+
+## Ein Dokument hinzufügen {#add}
+
+Sie können Dateien auf mehreren Wegen hinzufügen:
+
+- Drücken Sie in der **Übersicht** auf **Brief oder Dokument hinzufügen**.
+- Drücken Sie im Chat auf **+** und dann auf **Datei hinzufügen**.
+- Ziehen Sie Dateien an eine beliebige Stelle des StarkLLM-Fensters.
+- Drücken Sie in **Dokumente verwalten** auf **Dateien hochladen**.
+- Klicken Sie in Windows mit der rechten Maustaste auf eine Datei und wählen Sie **Öffnen mit** und dann **StarkLLM**. Siehe [Mit StarkLLM öffnen](help:documents#open-with).
+
+Die Dateien kommen in den geöffneten Arbeitsbereich.
+
+StarkLLM liest PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, Text, Markdown, CSV, HTML, JSON, XML und Logdateien sowie Bilder (PNG, JPEG, WebP, TIFF). Eine Datei darf bis zu 100 MB groß sein.
+
+Aufnahmen wie MP3, M4A, WAV, OGG, FLAC, MP4, MOV oder WebM werden auf diesem PC mit Zeitangaben als Text festgehalten. Eine Aufnahme darf bis zu 500 MB groß und vier Stunden lang sein.
+
+Während eine Datei gelesen wird, können Sie weiterchatten.
+
+## Ihre Dokumente verwalten {#manage}
+
+Öffnen Sie im Chat in der Seitenleiste den Abschnitt **Dokumente** und drücken Sie auf **Dokumente verwalten**. Das Fenster **Dokumente des Arbeitsbereichs** listet jedes Dokument dieses Arbeitsbereichs auf.
+
+- Tippen Sie in **Dokumente nach Namen suchen…** oder nutzen Sie die Reiter (**Dateien**, **Web**, **YouTube**, **GitHub**, **Notizen**), um ein Dokument zu finden.
+- Jedes Dokument zeigt seinen Zustand, zum Beispiel **Indexiert** (bereit), **Fehlgeschlagen** oder **Fehlt**.
+- Wählen Sie ein Dokument aus, um seine Details und den Text zu sehen, den StarkLLM gelesen hat.
+
+Für das ausgewählte Dokument können Sie:
+
+- **Öffnen**: es Seite für Seite ansehen, darin suchen oder auf **Originaldatei herunterladen** drücken.
+- **Dokumentzustand**: sehen, was StarkLLM lesen konnte und was möglicherweise fehlt.
+- **Neu indexieren**: die Datei erneut lesen und die Suche aktualisieren.
+- **In den Papierkorb** oder **Endgültig löschen**: siehe [Papierkorb](help:documents#trash).
+
+Sie können auch **+ Webseite**, **+ YouTube-Video**, **+ GitHub-Repository** und **+ Neue Notiz** hinzufügen. Die ersten drei brauchen das Internet und funktionieren daher nur, wenn der Datenschutz-Schalter auf **Verbunden** steht.
+
+## Mit StarkLLM öffnen {#open-with}
+
+In der Desktop-App unter Windows können Sie eine Datei direkt aus ihrem Ordner öffnen: Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Öffnen mit** und dann **StarkLLM**. Das geht mit PDF, Word (.docx), Text, Markdown und Bildern bis 100 MB. StarkLLM zeigt den Namen der Datei und fragt; vorher wird nichts gelesen oder hinzugefügt.
+
+- **Hinzufügen und fragen**: Eine Kopie kommt in den Arbeitsbereich, den Sie wählen. Sie finden sie dort und in späteren Antworten wieder.
+- **Nur fragen**: Sie fragen in diesem Fenster nach der Datei. Weder die Datei noch die Antworten werden aufbewahrt, und gelesen wird sie nur auf diesem PC. Von einer langen Datei benutzt StarkLLM den Anfang und die Teile, die zu Ihrer Frage passen; um alles zu durchsuchen, fügen Sie sie hinzu.
+
+Eine Datei von einem anderen Computer oder aus dem Netzwerk kopieren Sie bitte zuerst auf diesen PC.
+
+## Papierkorb {#trash}
+
+Gelöschte Chats und Dokumente kommen zuerst in den Papierkorb. Ein Dokument löschen Sie in **Dokumente verwalten**, in seiner Zeile im Posteingang oder in seiner Vorschau, einen Chat in der Seitenleiste. War es ein Versehen, drücken Sie gleich auf **Rückgängig**.
+
+Der Knopf **Papierkorb** unten in der Seitenleiste zeigt, was dort liegt und seit wann. Was im Papierkorb liegt, ist noch auf diesem PC, aber StarkLLM benutzt es nicht: nicht in Listen, Suche oder Antworten, nicht für Fristen und nicht auf Ihrem Handy.
+
+- **Wiederherstellen** bringt einen Chat oder ein Dokument zurück, mit allem, was Sie dazu festgelegt haben.
+- **Endgültig löschen** und **Papierkorb leeren** entfernen es von diesem PC. StarkLLM fragt vorher; das kann nicht rückgängig gemacht werden. Frühere Sicherungen können es noch enthalten.
+- Aus dem Papierkorb wird nichts von selbst gelöscht: Nur Sie leeren ihn.
+
+Haben Sie aus einem Chat etwas im Langzeitgedächtnis gespeichert, fragt StarkLLM, bevor es den Chat endgültig löscht: **Im Gedächtnis behalten** oder **Auch vergessen**. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem PC.
+
+## Eine Besprechung aufnehmen {#meeting}
+
+1. Drücken Sie in **Dokumente verwalten** auf **Besprechung aufnehmen**.
+2. Wählen Sie den **Arbeitsbereich für das Dokument**.
+3. In der Desktop-App unter Windows können Sie das Häkchen bei **Auch den Ton dieses PCs aufnehmen (ein Online-Gespräch auf diesem PC)** setzen.
+4. Sagen Sie allen, dass Sie aufnehmen, und setzen Sie dann das Häkchen bei **Ich bestätige, dass alle Teilnehmenden dieser Besprechung der Aufnahme zugestimmt haben.**
+5. Drücken Sie auf **Aufnahme starten**. Nutzen Sie bei Bedarf **Pausieren** und **Weiter**, dann **Beenden und als Text festhalten**.
+
+Die Aufnahme wird alle 15 Sekunden gespeichert. Wurde sie unterbrochen, bietet das Fenster beim nächsten Mal **Als Text festhalten** an. Die schriftliche Besprechung erscheint dann als Dokument im Arbeitsbereich.
+
+Wählen Sie die Besprechung in **Dokumente verwalten** aus und drücken Sie auf **Besprechung zusammenfassen**, um **Entscheidungen**, **Offene Punkte** und **Aufgaben** zu erhalten. Prüfen Sie jede Aufgabe und drücken Sie auf **In die Liste aufnehmen**, um sie in die Fristenliste des Posteingangs zu übernehmen, oder auf **Überspringen**. **Aufnahme löschen, Text behalten** entfernt die Aufnahme, behält aber den Text.
+
+> **Hinweis:** Alles bleibt auf diesem PC: die Aufnahme, der Text und die Zusammenfassung.

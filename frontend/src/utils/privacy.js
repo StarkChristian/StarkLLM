@@ -33,6 +33,11 @@ async function engineSet(token, enabled) {
   return res.json();
 }
 
+// the features whose running transfers the last change of the switch ended (desktop app; PrivacyPanel, featureLabel)
+let stopped = [];
+export const lastStopped = () => stopped;
+const keepStopped = (r) => { stopped = r && Array.isArray(r.stopped) ? r.stopped : []; };
+
 function announce(offline) {
   window.dispatchEvent(new CustomEvent(OFFLINE_EVENT, { detail: offline }));
 }
@@ -63,6 +68,7 @@ export async function setOffline(token, enabled) {
   const d = desktop();
   if (d && d.setOffline) {
     const r = await d.setOffline(enabled);
+    keepStopped(r);
     if (!r || r.error) throw new OfflineSwitchError('failed', (r && r.error) || 'no answer from the desktop app');
     if (!('engineError' in r)) {
       // an older desktop app (2.1.0 and before) sets only itself: the engine is told by the account, as before
@@ -200,6 +206,7 @@ export async function setLevel(token, level) {
   const d = desktop();
   if (d && d.setPrivacyLevel) {
     const r = await d.setPrivacyLevel(level);
+    keepStopped(r);
     if (!r || r.error) throw new OfflineSwitchError('failed', (r && r.error) || 'no answer from the desktop app');
     const now = levelOf(r) || level;
     announceLevel(now);

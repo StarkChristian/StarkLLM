@@ -16,7 +16,7 @@ WHAT THE APP DOES
 • App lock, themes, languages: App lock with your fingerprint, 13 themes, and the six languages of StarkLLM: English, German, Spanish, French, Italian and Turkish.
 
 YOUR DOCUMENTS STAY ON YOUR PC
-• Documents, the search index and the AI model stay on the PC. The phone keeps only what it shows (the chat list, the open chat, the next deadlines) and its settings.
+• Documents, the search index and the AI model stay on the PC. The phone also keeps your workspaces, deadlines and waiting questions, encrypted, as well as the paired PCs and its settings.
 • No account, no cloud, no push service, no analytics.
 • A question from the phone never goes online: no web search and no cloud models.
 

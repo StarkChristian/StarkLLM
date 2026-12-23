@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { runTask, TOOLS } = require('../webtask-core');
-const { PAGE_SCRIPT } = require('../webtask-page');
+const { PAGE_SCRIPT, pageCall } = require('../webtask-page');
 
 function arg(name, dflt) {
   const i = process.argv.indexOf('--' + name);
@@ -40,31 +40,34 @@ async function main() {
     await page.evaluate(PAGE_SCRIPT);
     if (shots) await page.screenshot({ path: path.join(shots, `step-${String(++shot).padStart(2, '0')}.png`) });
   };
+  // the reader and the call in one run, so a page that navigated meanwhile still has it (pageCall)
+  const call = (expression) => page.evaluate(pageCall(expression));
   const browser = {
     hasPage: () => opened,
     async open(url) { await page.goto(url, { timeout: 30000, waitUntil: 'domcontentloaded' }); opened = true; await ready(); },
-    async snapshot() { await page.evaluate(PAGE_SCRIPT); return page.evaluate(() => window.__starkllm.snapshot()); },
+    async snapshot() { return call('window.__starkllm.snapshot()'); },
     async click(i) {
-      const r = await page.evaluate((n) => window.__starkllm.rect(n), i);
+      const r = await call(`window.__starkllm.rect(${Number(i)})`);
       if (!r) throw new Error('the element is gone');
       await page.mouse.click(r.x, r.y);
       await ready();
       return r;
     },
-    async focusInfo(i) { await page.evaluate(PAGE_SCRIPT); return page.evaluate((n) => window.__starkllm.focusField(n), i); },
-    async type(i, text, enter) {
-      const info = await page.evaluate((n) => window.__starkllm.focusField(n), i);
+    async focusInfo(i) { return call(`window.__starkllm.focusField(${Number(i)})`); },
+    async type(i, text, enter, acts = {}) {
+      const info = await call(`window.__starkllm.focusField(${Number(i)})`);
       if (!info) throw new Error('the field is gone');
-      await page.keyboard.press('Control+A').catch(() => {});
-      await page.keyboard.insertText(text);
+      // a date or time field: its value in its own format (webtask-core.js gives it)
+      if (acts.fill) await call(`window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(text)})`);
+      else { await page.keyboard.press('Control+A').catch(() => {}); await page.keyboard.insertText(text); }
       if (enter) await page.keyboard.press('Enter');
       await ready();
       return info;
     },
-    async select(i, option) { const v = await page.evaluate(([n, o]) => window.__starkllm.choose(n, o), [i, option]); await ready(); return v; },
-    async scroll(dir) { await page.evaluate((d) => window.__starkllm.scrollPage(d), dir); await ready(); },
+    async select(i, option) { const v = await call(`window.__starkllm.choose(${Number(i)}, ${JSON.stringify(String(option))})`); await ready(); return v; },
+    async scroll(dir) { await call(`window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await ready(); },
     async back() { await page.goBack({ timeout: 20000 }).catch(() => {}); await ready(); },
-    async read() { await page.evaluate(PAGE_SCRIPT); return page.evaluate(() => window.__starkllm.read()); },
+    async read() { return call('window.__starkllm.read()'); },
     async leave() { await page.goBack({ timeout: 10000 }).catch(() => page.goto('about:blank')); await ready(); },
   };
 

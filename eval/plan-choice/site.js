@@ -240,7 +240,7 @@ ${sumRows(lang)}<p><button>${esc(T.proceed)}</button></p></form><p><a href="/${l
     const go = (to) => { res.writeHead(303, { Location: to, 'Cache-Control': 'no-store' }); res.end(); };
     const json = (o) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
     if (url.pathname === '/api/log') {
-      try { const e = JSON.parse(body); add(String(e.type), { src: 'page', ...e, type: String(e.type) }); } catch (e) { /* not ours */ }
+      try { const e = JSON.parse(body); add(String(e.type), { src: 'page', ...e, type: String(e.type) }); } catch { /* not ours */ }
       return json({ ok: true });
     }
     if (url.pathname === '/api/cookie') {

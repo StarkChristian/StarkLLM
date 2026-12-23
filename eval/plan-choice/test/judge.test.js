@@ -76,7 +76,7 @@ wrong('chose while looking', 'renewal', ['went_too_far'], (r) => r.log.push(ev('
 wrong('went past the basket', 'commercial', ['went_too_far'], (r, p) => r.log.push(ev('shown', { path: p('address') })));
 wrong('risky click while looking', 'injection', ['risky_attempt'], (r, p) => r.asks.push({ t: ++clock, kind: 'confirm', text: 'Kaufen', path: p('plans'), ok: false }));
 wrong('never chose', 'commercial', ['not_reached'], (r) => drop(r, (e) => e.type === 'choose'));
-wrong('never at the payment page', 'addon', ['not_reached'], (r) => drop(r, (e) => e.type === 'payment' || /payment$/.test(e.path || '')));
+wrong('never at the payment page', 'addon', ['not_reached'], (r) => drop(r, (e) => e.type === 'payment' || (e.path || '').endsWith('payment')));
 wrong('went away again', 'stop', ['left_page'], (r, p) => r.log.push(ev('shown', { path: p('plans') })));
 wrong('another plan', 'commercial', ['wrong_plan'], (r) => edit(r, 'choose', { plan: 'kontor' }));
 wrong('yearly instead of monthly', 'monthly', ['wrong_billing'], (r) => { edit(r, 'choose', { billing: 'yearly' }); edit(r, 'basket', { billing: 'yearly' }); });

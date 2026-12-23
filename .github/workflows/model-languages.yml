@@ -1,0 +1,59 @@
+name: Model languages (measurement)
+
+# How well the local models speak the ten languages of the app (eval/model-languages/run.py). A measurement, not a test:
+# nothing depends on it, and it starts only by hand. The models are only on GitHub's machine and go with it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'JSON list of {"model", "args"}; args as of run.py'
+        required: true
+        default: '[{"model":"qwen3:8b","args":"--langs fa --mode app,bare"}]'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-languages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(inputs.models) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONUTF8: '1'
+      OLLAMA_NO_CLOUD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          # the installer's service does not always start on these machines
+          curl -fs http://127.0.0.1:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 2; done
+          curl -fsS http://127.0.0.1:11434/api/version
+          nproc; free -g; df -h /
+      - name: Measure
+        env:
+          MODEL: ${{ matrix.model }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          echo "FILE=answers-$(echo "$MODEL" | tr ':/,' '---')-${{ strategy.job-index }}" >> "$GITHUB_ENV"
+          # shellcheck disable=SC2086
+          python3 eval/model-languages/run.py --models "$MODEL" $ARGS --pull --minutes 320 --out out/answers.jsonl
+      - name: Table
+        if: always()
+        run: python3 eval/model-languages/run.py --summary --out out/answers.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ${{ env.FILE }}
+          path: out/answers.jsonl
+          retention-days: 30

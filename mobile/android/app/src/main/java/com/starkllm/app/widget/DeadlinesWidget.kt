@@ -20,19 +20,29 @@ import com.starkllm.app.MainActivity
 import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Deadline
+import com.starkllm.app.ui.AppLanguage
 import com.starkllm.app.ui.Dates
 
 /**
  * Home-screen widget: the next three open deadlines, from what the app last read from the PC (no network here). With
  * the app lock on it shows only how many are open: sender, amount and text would be readable without unlocking the app.
+ * With nothing read yet, or kept deadlines that can no longer be read, it asks to open the app (never "none are open").
+ * After a restart Android runs the app, this widget and the reminders only once the phone was unlocked; until then a
+ * launcher that shows the widget has only its layout, with the same words.
  */
 class DeadlinesWidget : AppWidgetProvider() {
+    /** a new day (or a changed clock or time zone): the days left are counted again, also when the app is not running */
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action in CLOCK_ACTIONS) update(context) else super.onReceive(context, intent)
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context, manager, ids)
 
     // made larger or smaller: more or fewer deadlines fit
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = render(context, manager, intArrayOf(id))
 
     companion object {
+        private val CLOCK_ACTIONS = setOf(Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
         private val ROWS = listOf(R.id.widget_row1, R.id.widget_row2, R.id.widget_row3)
 
         fun update(context: Context) {
@@ -46,7 +56,8 @@ class DeadlinesWidget : AppWidgetProvider() {
 
         fun line(context: Context, d: Deadline): String {
             val date = Dates.deadline(d.date, context.resources.configuration.locales[0], AppPrefs(context).calendar)
-            val what = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
+            // sender and amount as isolates: a German sender and "12,00 EUR" keep their order in a Persian line
+            val what = com.starkllm.app.ui.Words.parts(listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount), context.resources.configuration.locales[0])
             val mark = if (d.state == "overdue" || d.state == "today") "● " else ""
             return "$mark$date  $what"
         }
@@ -88,11 +99,15 @@ class DeadlinesWidget : AppWidgetProvider() {
             return n.coerceAtLeast(1)
         }
 
-        internal fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        internal fun render(system: Context, manager: AppWidgetManager, ids: IntArray) {
+            // the app's language, not the phone's: below Android 13 a widget has the system's context, and the home
+            // screen fills the layout's own words in the phone's language (Android 12, tablet test 22 Dec 2026)
+            val context = AppLanguage.wrap(system)
             val prefs = AppPrefs(context)
             val all = prefs.cachedDeadlines
+            val empty = if (all.isEmpty() && !prefs.deadlinesKept) R.string.widget_unread else R.string.no_deadlines
             val lines = if (prefs.appLock) {
-                if (all.isEmpty()) emptyList() else listOf(context.resources.getQuantityString(R.plurals.widget_locked, all.size, all.size))
+                if (all.isEmpty()) emptyList() else listOf(com.starkllm.app.ui.Words.digits(context.resources.getQuantityString(R.plurals.widget_locked, all.size, all.size), context.resources.configuration.locales[0]))
             } else {
                 all.take(3).map { line(context, it) }
             }
@@ -104,6 +119,9 @@ class DeadlinesWidget : AppWidgetProvider() {
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.widget_deadlines)
                 views.setOnClickPendingIntent(R.id.widget_root, open)
+                views.setTextViewText(R.id.widget_title, context.getString(R.string.nav_deadlines))
+                views.setInt(R.id.widget_root, "setLayoutDirection", if (AppLanguage.rtl(context)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
+                views.setTextViewText(R.id.widget_empty, context.getString(empty))
                 views.setViewVisibility(R.id.widget_empty, if (lines.isEmpty()) View.VISIBLE else View.GONE)
                 val size = sizeOf(context, manager.getAppWidgetOptions(id))
                 val shown = lines.take(rowsThatFit(context, lines, size.first, size.second))

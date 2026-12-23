@@ -35,6 +35,29 @@ backend/app/voices-CC0-1.0.txt; model cards: backend/app/*.MODEL_CARD):
   https://github.com/thorstenMueller/Thorsten-Voice
 - Open Home Foundation, "Open Home Foundation Voice", datasets of Home Assistant
   Voice Contributors, https://github.com/OHF-Voice/voice-datasets
+
+More voices are fetched only when the user asks for them, from the same
+collection (revision c6f97394e50f7b497d4c739188a49a0f1b532767; Turkish:
+https://huggingface.co/ozgurguler/piper-tr-antalia-medium), each with its
+model card (docs/reading-aloud.md). Those under the Creative Commons Attribution
+4.0 licence (https://creativecommons.org/licenses/by/4.0/):
+- French: SIWIS French Speech Synthesis Database, Junichi Yamagishi,
+  Pierre-Edouard Honnet, Philip Garner, Alexandros Lazaridis, University of
+  Edinburgh, https://datashare.ed.ac.uk/handle/10283/2353
+- Arabic: ClArTTS, Mohamed bin Zayed University of Artificial Intelligence,
+  https://www.clartts.com/
+- Turkish: Antalia (Patientdesk.ai), Antalia Turkish single-speaker scripted
+  speech, https://huggingface.co/datasets/cloud0day3/antalia-voice-corpus;
+  voice made by "ozgurguler" on Hugging Face from LJ Speech (public domain). Changes by
+  its maker: resampled, texts written out, clips left out. The speaker asks
+  that the voice is not used to pass for a real person.
+- Persian (prepared, not offered yet): Powered by tiny-ava (Mehdi Allahyari /
+  OncillaAI), https://huggingface.co/mehdi-hf/tiny-ava, unchanged; recordings
+  Mana-TTS (CC0), https://huggingface.co/datasets/MahtaFetrat/Mana-TTS. The
+  sounds of the letters: persian-g2p-tiny, Mehdi Allahyari, MIT,
+  https://huggingface.co/mehdi-hf/persian-g2p-tiny
+- French, Italian and Chinese were trained on from a voice made of Hi-Fi TTS,
+  NVIDIA, https://www.openslr.org/109/
 - base voice nl_BE-rdh: https://github.com/r-dh/dutch-vl-tts
 
 The iPhone app (mobile/ios) includes, through Swift Package Manager

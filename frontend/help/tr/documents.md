@@ -1,0 +1,77 @@
+---
+title: Belgeler
+summary: Bir çalışma alanına mektup, tarama, fotoğraf ve kayıt ekleyin, bunları yönetin ve bu bilgisayarda bir toplantı kaydedin.
+keywords: belgeler, yükle, dosya ekle, mektup, tarama, fotoğraf, PDF, Word, kayıt, ses, toplantı, döküm, transkript, yeniden dizinle, belge durumu, sil, web sayfası, YouTube, not
+---
+
+Belgeler, StarkLLM'in sizin için okuduğu mektuplar, taramalar, fotoğraflar ve dosyalardır. Her belge bir çalışma alanına aittir. StarkLLM belgeyi bu bilgisayarda okur ve ardından onunla ilgili soruları yanıtlayabilir.
+
+## Belge ekleyin {#add}
+
+Dosyaları birkaç yolla ekleyebilirsiniz:
+
+- **Gösterge Paneli**'nde **Mektup veya belge ekle** düğmesine basın.
+- Sohbette **+** düğmesine, ardından **Dosya ekleyin** seçeneğine basın.
+- Dosyaları StarkLLM penceresinin herhangi bir yerine bırakın.
+- **Belgeleri Yönet** içinde **Dosya yükle** düğmesine basın.
+- Windows'ta bir dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. Bkz. [StarkLLM ile açma](help:documents#open-with).
+
+Dosyalar açık olan çalışma alanına eklenir.
+
+StarkLLM şunları okur: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, düz metin, Markdown, CSV, HTML, JSON, XML ve günlük dosyaları ile görseller (PNG, JPEG, WebP, TIFF). Bir dosya en fazla 100 MB olabilir.
+
+MP3, M4A, WAV, OGG, FLAC, MP4, MOV veya WebM gibi kayıtlar bu bilgisayarda zaman bilgisiyle birlikte yazıya dökülür. Bir kayıt en fazla 500 MB ve dört saat uzunluğunda olabilir.
+
+Bir dosya okunurken sohbete devam edebilirsiniz.
+
+## Belgelerinizi yönetin {#manage}
+
+Sohbette kenar çubuğundaki **Belgeler** bölümünü açın ve **Belgeleri Yönet** düğmesine basın. **Çalışma Alanı Belgeleri** penceresi bu çalışma alanının tüm belgelerini listeler.
+
+- Bir belgeyi bulmak için **Belgeleri ada göre ara...** alanına yazın veya sekmeleri (**Dosyalar**, **Web**, **YouTube**, **GitHub**, **Notlar**) kullanın.
+- Her belge durumunu gösterir; örneğin **Dizinlendi** (hazır), **Başarısız** veya **Eksik**.
+- Ayrıntılarını ve StarkLLM'in okuduğu metni görmek için bir belge seçin.
+
+Seçili belge için şunları yapabilirsiniz:
+
+- **Aç**: belgeyi sayfa sayfa görüntüleyin, içinde arayın veya **Özgün dosyayı indir** düğmesine basın.
+- **Belge durumu**: StarkLLM'in neyi okuyabildiğini ve nelerin eksik olabileceğini görün.
+- **Yeniden dizinle**: dosyayı yeniden okuyun ve aramayı güncelleyin.
+- **Çöp kutusuna taşı** veya **Kalıcı olarak sil**: bkz. [Çöp kutusu](help:documents#trash).
+
+Ayrıca **+ Web URL**, **+ YouTube Videosu**, **+ GitHub Deposu** ve **+ Yeni Not** ekleyebilirsiniz. İlk üçü internet gerektirir; bu yüzden yalnızca gizlilik anahtarı **Bağlı** konumdayken çalışır.
+
+## StarkLLM ile açma {#open-with}
+
+Windows'taki masaüstü uygulamasında bir dosyayı doğrudan klasöründen açabilirsiniz: dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. Bu, 100 MB'a kadar PDF, Word (.docx), metin, Markdown ve görsellerle çalışır. StarkLLM dosyanın adını gösterir ve ne yapacağını sorar; bundan önce hiçbir şey okunmaz veya eklenmez.
+
+- **Ekle ve sor**: bir kopya seçtiğiniz çalışma alanına gider. Onu daha sonra orada ve yanıtlarda yeniden bulursunuz.
+- **Yalnızca sor**: dosya hakkında bu pencerede soru sorarsınız. Ne dosya ne de yanıtlar saklanır ve dosya yalnızca bu bilgisayarda okunur. StarkLLM uzun bir dosyanın başını ve sorunuza uyan kısımlarını kullanır; tamamında arama yapmak için dosyayı ekleyin.
+
+Başka bir bilgisayardaki veya ağ paylaşımındaki dosyayı önce bu bilgisayara kopyalayın.
+
+## Çöp kutusu {#trash}
+
+Sildiğiniz sohbetler ve belgeler önce çöp kutusuna gider. Bir belgeyi **Belgeleri Yönet** içinde, gelen kutusundaki satırında veya önizlemesinde, bir sohbeti ise kenar çubuğunda silebilirsiniz. Yanlışlıkla olduysa hemen **Geri al** düğmesine basın.
+
+Kenar çubuğunun altındaki **Çöp kutusu** düğmesi, orada ne olduğunu ve ne zamandan beri olduğunu gösterir. Çöp kutusundakiler hâlâ bu bilgisayardadır, ama StarkLLM onları kullanmaz: listelerde, aramada, yanıtlarda, son tarihlerde ve telefonunuzda yer almazlar.
+
+- **Geri yükle**, sohbeti veya belgeyi onunla ilgili tüm kararlarınızla birlikte geri getirir.
+- **Kalıcı olarak sil** ve **Çöp kutusunu boşalt** onu bu bilgisayardan kaldırır. StarkLLM önce sorar; bu geri alınamaz. Daha önce aldığınız yedeklerde hâlâ bulunabilir.
+- Çöp kutusundan hiçbir şey kendiliğinden silinmez: onu yalnızca siz boşaltırsınız.
+
+Bir sohbetten uzun süreli belleğe bilgi kaydettiyseniz StarkLLM sohbeti kalıcı olarak silmeden önce sorar: **Bellekte kalsınlar** veya **Onlar da unutulsun**. Her hesap yalnızca kendi çöp kutusunu görür. Telefonda sildiğiniz sohbet bilgisayardaki çöp kutusuna gider.
+
+## Toplantı kaydedin {#meeting}
+
+1. **Belgeleri Yönet** içinde **Toplantı kaydet** düğmesine basın.
+2. **Belge için çalışma alanı** seçin.
+3. Windows'taki masaüstü uygulamasında **Bu bilgisayarın sesini de kaydet (bu bilgisayardaki çevrimiçi bir görüşme)** kutusunu işaretleyebilirsiniz.
+4. Herkese kayıt yaptığınızı söyleyin, ardından **Bu toplantıdaki herkesin kaydedilmeyi kabul ettiğini onaylıyorum.** kutusunu işaretleyin.
+5. **Kaydı başlat** düğmesine basın. Gerektiğinde **Duraklat** ve **Devam** düğmelerini kullanın, ardından **Durdur ve metne dök** düğmesine basın.
+
+Kayıt her 15 saniyede bir kaydedilir. Kayıt yarıda kesildiyse pencere bir sonraki sefer **Metne dök** seçeneğini sunar. Yazıya dökülen toplantı daha sonra çalışma alanında bir belge olarak görünür.
+
+**Belgeleri Yönet** içinde toplantıyı seçin ve **Kararlar**, **Açık konular** ve **Görevler** almak için **Toplantıyı özetle** düğmesine basın. Her görevi kontrol edin ve onu gelen kutusunun son tarih listesine koymak için **Listeye ekle** düğmesine ya da **Atla** düğmesine basın. **Sesi sil, metni koru** kaydı siler ancak metni korur.
+
+> **Not:** Kayıt, metin ve özet; her şey bu bilgisayarda kalır.

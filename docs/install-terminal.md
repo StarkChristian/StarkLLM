@@ -4,7 +4,7 @@
 |---|---|---|
 | Windows 10/11 (x64) | `irm https://starkllm.com/install.ps1 \| iex` (PowerShell) | works |
 | Windows, winget | `winget install StarkChristian.StarkLLM` | manifests ready in `packaging/winget`, not submitted yet |
-| macOS (Apple silicon, Intel) | `curl -fsSL https://starkllm.com/install.sh \| sh` | prepared; says "coming soon" until a release has a Mac file |
+| macOS 15 or newer (Apple silicon) | `curl -fsSL https://starkllm.com/install.sh \| sh` | prepared; says "coming soon" until a release has a Mac file |
 | macOS, Homebrew | `brew install --cask starkchristian/tap/starkllm` | draft in `packaging/homebrew`, tap not created |
 
 The scripts live in `scripts/install/` (source of truth) and are copied to the website repository as `public/install.ps1`

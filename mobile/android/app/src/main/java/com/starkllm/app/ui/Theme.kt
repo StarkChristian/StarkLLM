@@ -51,7 +51,7 @@ fun dampedFontScale(system: Float): Float = if (system > 1f) 1f + (system - 1f) 
 fun dampedDensity(current: Float, stable: Float): Float = if (stable > 0f && current > stable) stable + (current - stable) / 2f else current
 
 @Composable
-fun StarkTheme(themeId: String = SYSTEM_THEME, content: @Composable () -> Unit) {
+fun StarkTheme(themeId: String = DEFAULT_THEME, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val theme = themeFor(themeId, isSystemInDarkTheme())
     CompositionLocalProvider(

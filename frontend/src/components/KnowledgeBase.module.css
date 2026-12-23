@@ -934,3 +934,5 @@
   text-align: inherit;
   cursor: pointer;
 }
+/* the "?" of a dialog, beside its close button (2.8.1) */
+.helpCorner { position: absolute; top: 10px; inset-inline-end: 48px; }

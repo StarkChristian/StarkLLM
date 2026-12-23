@@ -5,20 +5,20 @@ import logging
 import threading
 import time
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
-from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db, SessionLocal
 from app.db import models
 from app.db.models import DocStatus
 import re
-from typing import Optional, List
+from typing import Optional
 from pydantic import BaseModel
 from app.services.rag_service import rag_service, HTMLTextExtractor
 from app.services.llm_service import describe_indexing_error
 from app.core.config import settings
 from app.core import netguard
 import requests
-from app.services import vault
+from app.services import file_kind, vault
+from app.services import read_progress
 from app.core.protection import ProtectionLocked, protection
 from app.services import label_search
 from app.services import household
@@ -164,8 +164,9 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # Run the synchronous rag_service call
         more = {"rebuild": True} if rebuild else {}
         # read to its end: from here on only the embedding is cut off when StarkLLM is closed, which may happen often
-        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
-                                 on_read=lambda: _note_resume(doc_id, 0), **more)
+        with read_progress.track(doc_id):  # the page being read is shown in the document list
+            rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
+                                     on_read=lambda: _note_resume(doc_id, 0), **more)
         if not _document_exists(doc_id):
             # deleted while it was being indexed (Delete is no longer disabled then): no vectors may stay behind
             try:
@@ -174,7 +175,7 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
                 logger.warning(f"Could not remove vectors of deleted document {doc_id}: {e}")
             return
 
-        _set_doc_status(doc_id, DocStatus.INDEXED)
+        _set_doc_status(doc_id, DocStatus.INDEXED, error_message=_pages_left_out(workspace_id, user_id, file_path))
         logger.info(f"Document {doc_id} indexed successfully.")
         if os.environ.get("STARKLLM_SUMMARIES", "on") != "off":
             from app.services import summaries
@@ -185,6 +186,18 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # The file stays on disk: the document entry still points to it, "Re-index" needs it after the cause is
         # fixed, and deleting the entry removes the file. (Deleting it here made every re-index of a failed
         # document answer "Original file is missing from disk".)
+
+
+def _pages_left_out(workspace_id: int, user_id: int, file_path: str) -> Optional[str]:
+    """A document is ready, but some of its pages gave no readable text (readable_text.py): which ones."""
+    try:
+        metas = rag_service.get_or_create_collection(workspace_id, user_id).get(
+            where={"source": file_path}, limit=1, include=["metadatas"]).get("metadatas") or []
+        pages = (metas[0] or {}).get("unreadable_pages") if metas else None
+    except Exception as e:
+        logger.warning(f"could not look for pages that were left out: {e}")
+        return None
+    return f"Pages could not be read and were left out: {pages.replace(',', ', ')}" if isinstance(pages, str) and pages else None
 
 
 def _disk_name(prefix: str, display: str) -> str:
@@ -225,8 +238,8 @@ def _sha256(path: str) -> str:
 
 
 def _same_document(db, workspace_id: int, path: str, size: int):
-    """A document of the workspace with exactly the same bytes (not a failed one), or None. Only files of the same size
-    are hashed, so this stays quick with many documents."""
+    """A document of the workspace with exactly the same bytes (not a failed or misread one), or None. Only files of the
+    same size are hashed, so this stays quick with many documents."""
     candidates = (db.query(models.Document)
                   .filter(models.Document.workspace_id == workspace_id, models.Document.status != DocStatus.FAILED).all())
     digest = None
@@ -235,7 +248,7 @@ def _same_document(db, workspace_id: int, path: str, size: int):
             if not doc.filepath or doc.filepath == path or vault.size(doc.filepath) != size:
                 continue
             digest = digest or _sha256(path)
-            if _sha256(doc.filepath) == digest:
+            if _sha256(doc.filepath) == digest and not file_kind.stored_misread(doc.filepath):
                 return doc
         except OSError:
             continue
@@ -251,17 +264,19 @@ def _adding_to(workspace_id: int):
         return _ADD_LOCKS.setdefault(workspace_id, threading.Lock())
 
 
-def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
+def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int,
+                       parent_id: Optional[int] = None):
     """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
     copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
     at once was stored several times."""
+    file_path, ext = file_kind.as_what_it_is(file_path, ext)
     with _adding_to(workspace_id):
         same = _same_document(db, workspace_id, file_path, size)
         if same is not None:
             os.remove(file_path)
             return same, True
         doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display_name, filepath=file_path,
-                              file_type=ext, status=DocStatus.UPLOADING)
+                              file_type=ext, status=DocStatus.UPLOADING, parent_id=parent_id)
         db.add(doc)
         db.commit()
     db.refresh(doc)
@@ -282,7 +297,12 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
         return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
-    _start_indexing(db, doc, workspace_id, user_id, file_path)
+    _start_indexing(db, doc, workspace_id, user_id, doc.filepath)
+    from app.services import mail_files
+    if mail_files.is_mail(doc.filepath):   # by the saved copy: a file that is no mail is read as what it is
+        # a saved mail: its attachments become documents of their own, linked to it (read one after the other)
+        netguard.start_thread(mail_files.store_attachments, doc.id, workspace_id, user_id, doc.filepath,
+                              store_document_bytes)
     return doc, False
 
 
@@ -305,11 +325,12 @@ def add_file_from_disk(db, workspace_id: int, user_id: int, source_path: str, di
     return _register_saved_file(db, workspace_id, user_id, file_path, display_name, ext, vault.size(file_path))
 
 
-def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, data: bytes):
+def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, data: bytes, parent_id: Optional[int] = None):
     """The upload pipeline for a file that does not come from the browser (Letters from e-mail, docs/mail-import.md):
     stored protected while protection is on, a document of the workspace with the same bytes is kept instead
     (duplicate), otherwise a new document is read like an upload (text, OCR, facts, the checks for scams and for notes
-    to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate)."""
+    to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate).
+    parent_id: the attachment of a saved mail (services/mail_files.py) is linked to the mail's document."""
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     display = os.path.basename((filename or "").replace("\\", "/")) or "attachment"
     ext = (display.rsplit(".", 1)[-1] if "." in display else "").lower()
@@ -321,10 +342,14 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
         if os.path.exists(file_path):
             os.remove(file_path)
         raise
-    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path),
+                                        parent_id=parent_id)
     if duplicate:
+        if parent_id and doc.parent_id is None and doc.id != parent_id:
+            doc.parent_id = parent_id   # already there: linked to the mail too, unless it is another mail's
+            db.commit()
         return doc, True
-    _index_document_background(doc.id, workspace_id, user_id, file_path)
+    _index_document_background(doc.id, workspace_id, user_id, doc.filepath)
     return doc, False
 
 
@@ -347,6 +372,8 @@ def upload_document(
 
     # Validate file extension
     ALLOWED_EXTENSIONS = {'pdf', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'md', 'markdown', 'csv', 'docx', 'xlsx', 'epub', 'pptx', 'html', 'json', 'xml', 'log'}
+    # saved e-mails: the mail is a document, its attachments become documents of their own (services/mail_files.py)
+    ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {'eml'}
     # recordings (meetings, voice memos): written down with times by the speech model on this PC (R3)
     from app.services.recordings import RECORDING_EXTENSIONS, MAX_BYTES as RECORDING_MAX_BYTES
     ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {e.lstrip('.') for e in RECORDING_EXTENSIONS}
@@ -623,7 +650,6 @@ def ingest_youtube(
     if not video_id:
         raise HTTPException(status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
 
-    import json
 
     # Fetch title & author via YouTube oEmbed
     video_title = f"YouTube Video {video_id}"
@@ -778,7 +804,6 @@ def ingest_github(
             detail="Invalid GitHub repository. Format: https://github.com/owner/repo or owner/repo"
         )
 
-    import json
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Agent/1.0",
@@ -1038,6 +1063,7 @@ def get_documents(
     ).order_by(models.Document.created_at.desc()).all()
 
     added = household.names(db, [d.added_by for d in docs]) if ws.shared else {}
+    names = {d.id: d.filename for d in docs}   # "Attachment of <mail>"
     result = []
     for d in docs:
         exists = os.path.exists(d.filepath) if d.filepath else False
@@ -1062,7 +1088,10 @@ def get_documents(
             "status": effective_status,
             "error_message": d.error_message,
             "summary_status": d.summary_status,
+            "reading_page": read_progress.of(d.id) if d.status in read_progress.IN_PROGRESS else None,  # [page, pages in all]
             "added_by": added.get(d.added_by),   # shared workspace: who added it
+            "parent_id": d.parent_id if d.parent_id in names else None,
+            "parent_name": names.get(d.parent_id) if d.parent_id else None,
         })
 
     return result
@@ -1095,7 +1124,8 @@ def get_document_status(
     if not exists and doc.status == DocStatus.INDEXED:
         effective_status = "missing"
 
-    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message}
+    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message,
+            "reading_page": read_progress.of(doc.id) if doc.status in read_progress.IN_PROGRESS else None}
 
 
 @router.get("/{workspace_id}/preview/{document_id}")
@@ -1174,10 +1204,11 @@ def reindex_document(
 async def delete_document(
     workspace_id: int,
     document_id: int,
+    forever: bool = False,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
-    """Delete a document from DB and remove its vectors from ChromaDB."""
+    """Put a document into the trash; with forever=true delete it for good."""
     ws = db.query(models.Workspace).filter(
         models.Workspace.id == workspace_id,
         household.ws_visible(current_user.id)
@@ -1194,37 +1225,31 @@ async def delete_document(
     if not household.may_delete_document(db, ws, doc, current_user.id):
         raise HTTPException(status_code=403, detail="In a shared workspace only the owner and the person who added a document can delete it.")
 
-    # The search index first: while its text is there, the record and the file stay (they are what would delete it). The
-    # error was logged and forgotten, and the deleted letter could still be found.
-    from app.core.index_retry import IndexBusy, IndexDamaged, answer, is_locked, retry_locked
-    path = doc.filepath
-
-    def forget_text():
-        retry_locked(lambda: rag_service.get_or_create_collection(workspace_id, current_user.id).delete(where={"source": path}))
+    from app.services import trash
+    for_good = forever and not netguard.is_phone_request()   # a phone never deletes for good (services/trash.py)
+    name = doc.filename
     try:
-        if path:
-            await asyncio.to_thread(forget_text)
-    except ProtectionLocked:
-        raise
-    except Exception as e:
-        logger.error(f"Could not remove the text of document {document_id} from the search index, it was not deleted: {e}")
-        raise HTTPException(status_code=503, detail=answer(IndexBusy() if is_locked(e) else IndexDamaged()))
+        if for_good:
+            await asyncio.to_thread(trash.delete_document_for_good, db, ws, doc, current_user.id)
+        else:
+            await asyncio.to_thread(trash.move_document, db, ws, doc, current_user.id)
+    except trash.TrashProblem as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    if for_good and ws.shared:
+        household.log(db, ws.id, current_user.id, "document_deleted", detail=name)
+        db.commit()
+    return {"status": "deleted", "document_id": document_id, "in_trash": not for_good}
 
-    # Remove file from disk
-    try:
-        if doc.filepath:
-            from app.services import summaries
-            summaries.remove(doc.filepath)
-        if doc.filepath and os.path.exists(doc.filepath):
-            os.remove(doc.filepath)
-    except Exception as e:
-        logger.warning(f"Could not remove file {doc.filepath} from disk: {e}")
 
-    if ws.shared:
-        household.log(db, ws.id, current_user.id, "document_deleted", detail=doc.filename)
-    db.delete(doc)
-    db.commit()
-    return {"status": "deleted", "document_id": document_id}
+def read_restored(db, doc, ws, user_id: int):
+    """A document that came back from the trash without its passages: read again, like one that was cut off."""
+    if doc.filepath and os.path.exists(doc.filepath):
+        _start_indexing(db, doc, ws.id, user_id, doc.filepath)
+        return
+    from app.services import meetings
+    if not meetings.resume(doc.id):
+        _set_doc_status(doc.id, DocStatus.FAILED, error_message="Indexing was interrupted and the file is no longer "
+                        "on this PC. Delete this entry and upload the file again.")
 
 
 @router.get("/{workspace_id}/documents/{document_id}/file")
@@ -1277,22 +1302,17 @@ PICTURE_FILE_TYPES = {"png", "jpg", "jpeg", "webp"}  # shown by the viewer; TIFF
 
 
 def _indexed_pages(workspace_id: int, user_id: int, filepath: str) -> dict:
-    """The indexed text of one document, joined per page (1-based); files without pages are page 1."""
+    """The indexed text of one document, joined per page (1-based); files without pages are page 1. What a vision model
+    wrote about a picture is kept apart (picture_text.Pages.model)."""
+    from app.services import picture_text
     try:
         got = rag_service.get_or_create_collection(workspace_id, user_id).get(
             where={"source": filepath}, include=["documents", "metadatas"])
     except Exception as e:
         logger.warning(f"Could not read the indexed text of {filepath}: {e}")
-        return {}
-    parts = {}
-    for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-        meta = meta or {}
-        try:
-            page = int(meta["page"]) + 1 if meta.get("page") is not None else 1
-        except (TypeError, ValueError):
-            page = 1
-        parts.setdefault(page, []).append((meta.get("chunk") or meta.get("chunk_index") or 0, text or ""))
-    return {page: "\n\n".join(t for _, t in sorted(items, key=lambda x: x[0])) for page, items in parts.items()}
+        return picture_text.Pages()
+    grouped = picture_text.group_pages(got.get("documents"), got.get("metadatas"), got.get("ids"), key=lambda m: filepath)
+    return grouped.get(filepath, picture_text.Pages())  # not "or": a document that only a model read has no own pages
 
 
 @router.get("/{workspace_id}/documents/{document_id}/facts")
@@ -1313,8 +1333,10 @@ def get_document_facts(
         models.Document.id == document_id, models.Document.workspace_id == workspace_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
+    from app.services import picture_text
+    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath)
     return {"id": doc.id, "filename": doc.filename,
-            "facts": document_facts_cached(_indexed_pages(workspace_id, current_user.id, doc.filepath), doc.filename, doc.created_at)}
+            "facts": document_facts_cached(pages, doc.filename, doc.created_at), **picture_text.describe(pages)}
 
 
 @router.get("/{workspace_id}/documents/{document_id}/health")
@@ -1327,7 +1349,7 @@ async def get_document_health(
     """Document health (2.7): what StarkLLM could read from the document (the first part of the text, passages, pages,
     OCR and its languages) and what may be missing (empty pages, little text, password, tracked changes, flattened
     tables, a reading error). From the indexed passages and the file itself; see services/document_health.py."""
-    from app.services import document_health
+    from app.services import document_health, picture_text
     ws = db.query(models.Workspace).filter(
         models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
@@ -1353,7 +1375,8 @@ async def get_document_health(
         effective = "missing" if not exists and status == DocStatus.INDEXED else status
         info = document_health.inspect_file(filepath, file_type) if exists else {}
         return effective, document_health.health(status=effective, error_message=error, file_type=file_type,
-                                                 passages=passages, file_info=info)
+                                                 passages=passages, file_info=info,
+                                                 hint=picture_text.reading_hint([m or {} for _, m in passages]))
 
     effective, result = await asyncio.to_thread(collect)
     return {"id": doc.id, "filename": doc.filename, "file_type": file_type, "status": effective, **result}
@@ -1386,7 +1409,9 @@ def get_document_content(
 
     ext = (doc.file_type or "").lower().strip(".")
     # Photos, scans, Word and Excel files: the text StarkLLM indexed (OCR included), page by page
-    indexed = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    from app.services import picture_text
+    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    indexed = {**own_words.model, **own_words}
     pages = []
 
     if ext == "pdf":
@@ -1419,10 +1444,12 @@ def get_document_content(
         "id": doc.id,
         "filename": doc.filename,
         "file_type": doc.file_type,
+        "can_delete": household.may_delete_document(db, ws, doc, current_user.id),
         "page_count": len(pages),
         "pages": pages,
         "full_text": full_text,
         "is_image": ext in PICTURE_FILE_TYPES,
+        **picture_text.describe(own_words),  # the pages a model described, and the language that is missing
         "is_recording": f".{ext}" in _recording_extensions(),
     }
 

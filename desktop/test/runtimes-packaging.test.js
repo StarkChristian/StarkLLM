@@ -33,8 +33,10 @@ test('--check-app names what is missing and passes on a complete app', () => {
       'runtime/uv/uv.exe',
       'runtime/node/node.exe',
       'runtime/node/node_modules/npm/bin/npm-cli.js',
+      'runtime/python3.12/python.exe',
+      'runtime/python3.14/python.exe',
     ]);
-    for (const f of ['runtime/uv/uv.exe', 'runtime/node/node.exe', 'runtime/node/node_modules/npm/bin/npm-cli.js']) {
+    for (const f of ['runtime/uv/uv.exe', 'runtime/node/node.exe', 'runtime/node/node_modules/npm/bin/npm-cli.js', 'runtime/python3.12/python.exe', 'runtime/python3.14/python.exe']) {
       fs.mkdirSync(path.dirname(path.join(res, f)), { recursive: true });
       fs.writeFileSync(path.join(res, f), '');
     }
@@ -55,7 +57,7 @@ test('the signature check knows the bundled runtimes', () => {
 test('the Mac gets the same versions, pinned, where the app looks for them', () => {
   assert.strictEqual(runtimesFor('win32'), RUNTIMES);
   assert.strictEqual(runtimesFor('darwin'), MAC_RUNTIMES);
-  assert.deepStrictEqual(MAC_RUNTIMES.map((r) => [r.name, r.version]), RUNTIMES.map((r) => [r.name, r.version]));
+  assert.deepStrictEqual(MAC_RUNTIMES.map((r) => [r.name, r.version]), RUNTIMES.filter((r) => !r.name.startsWith('python')).map((r) => [r.name, r.version]));
   for (const r of MAC_RUNTIMES) {
     assert.match(r.sha256, /^[0-9a-f]{64}$/);
     assert.match(r.url, /^https:\/\/(github\.com\/astral-sh\/uv\/|nodejs\.org\/dist\/).*(aarch64-apple-darwin|darwin-arm64)\.tar\.gz$/);
@@ -87,4 +89,13 @@ test('the Mac build is for tests only: no release workflow builds or uploads it'
   }
   const release = fs.readFileSync(path.join(dir, 'desktop-release.yml'), 'utf8');
   assert.doesNotMatch(release, /--mac|desktop-mac|engine-package-mac/);
+});
+
+test('the catalog asks only for Pythons the Windows installer brings', () => {
+  const { runtimePaths } = require('../runtimes');
+  const p = runtimePaths({ resourcesPath: 'C:\\r', userData: 'C:\\u', platform: 'win32' });
+  const bundled = RUNTIMES.filter((r) => r.name.startsWith('python')).map((r) => r.name.slice(6));
+  assert.deepStrictEqual(Object.keys(p.python), bundled);
+  const text = fs.readFileSync(path.join(root, 'desktop', 'connections', 'catalog.json'), 'utf8');
+  for (const m of text.matchAll(/"python": "([\d.]+)"/g)) assert.ok(bundled.includes(m[1]), m[1]);
 });

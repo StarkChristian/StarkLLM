@@ -25,12 +25,13 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** A drawn background of some themes, as on the PC (frontend/src/index.css) */
-enum class Pattern { DOODLE, FLOWERS, MATRIX, STARS }
+/** A drawn background of some themes, as on the PC (frontend/src/index.css); DOTS: the fine dots of the warm colours */
+enum class Pattern { DOODLE, FLOWERS, MATRIX, STARS, DOTS }
 
 /**
  * The themes of StarkLLM on the PC (frontend/src/utils/themes.js): the same ids, names and colours, so the phone looks
- * like the PC it belongs to. "system" follows the phone's dark or light mode with Midnight Indigo / Daylight Minimal.
+ * like the PC it belongs to. The default is Doodle Night (DEFAULT_THEME); "system", which a user can pick, follows the
+ * phone's dark or light mode with Doodle Night / Paper, the PC's defaults.
  */
 data class AppTheme(
     val id: String,
@@ -41,13 +42,28 @@ data class AppTheme(
     val gradient: List<Color>,
     val light: Boolean = false,
     val pattern: Pattern? = null,
+    /** the text and the quiet labels, where a theme sets its own (the warm colours); null: the common ones */
+    val ink: Color? = null,
+    val quiet: Color? = null,
 )
 
-val THEMES = listOf(
+/**
+ * The phone's own colours (owner, 14 Dec 2026, chat page F on the phone; design/mobile-chat/COLORS.md): light = the
+ * Paper colours with F's violet, dark = D1, an almost neutral warm brown instead of black. They are what "Automatic"
+ * shows and the default; every text pair reaches WCAG AA. They are not PC themes, so they come before the PC's list.
+ */
+val WARM_THEMES = listOf(
+    AppTheme("warm-light", Color(0xFFF4EFE4), Color(0xFFFFFDF8), Color(0xFF7A10E0), Color(0xFF6A0DC4), listOf(Color(0xFF7A10E0), Color(0xFF6A0DC4)),
+        light = true, pattern = Pattern.DOTS, ink = Color(0xFF22201B), quiet = Color(0xFF6F6858)),
+    AppTheme("warm-dark", Color(0xFF1C1814), Color(0xFF26211B), Color(0xFF7C12E6), Color(0xFFC9A8FF), listOf(Color(0xFF7C12E6), Color(0xFF6A0DC4)),
+        pattern = Pattern.DOTS, ink = Color(0xFFF3EDE4), quiet = Color(0xFFAB9F8F)),
+)
+
+/** The themes of the PC, in the PC's order (themeIds.js THEME_IDS) */
+val PC_THEMES = listOf(
     AppTheme("dark", Color(0xFF05070A), Color(0xFF121622), Color(0xFF8C14FC), Color(0xFFB78CFF), listOf(Color(0xFF8C14FC), Color(0xFF6A0DC4))),
     AppTheme("pink", Color(0xFF0A040B), Color(0xFF220F28), Color(0xFFF43F5E), Color(0xFFFB7185), listOf(Color(0xFFEC4899), Color(0xFFF43F5E))),
     AppTheme("black", Color(0xFF000000), Color(0xFF101010), Color(0xFF0284C7), Color(0xFF38BDF8), listOf(Color(0xFF0284C7), Color(0xFF38BDF8))),
-    AppTheme("glass", Color(0xFF070B16), Color(0xFF162036), Color(0xFF8B5CF6), Color(0xFFA78BFA), listOf(Color(0xFFA855F7), Color(0xFF38BDF8))),
     AppTheme("emerald", Color(0xFF030C08), Color(0xFF0D281E), Color(0xFF10B981), Color(0xFF34D399), listOf(Color(0xFF10B981), Color(0xFF06B6D4))),
     AppTheme("amber", Color(0xFF0B0602), Color(0xFF26190B), Color(0xFFF59E0B), Color(0xFFFBBF24), listOf(Color(0xFFF59E0B), Color(0xFFEA580C))),
     AppTheme("nord", Color(0xFF060F18), Color(0xFF152C43), Color(0xFF0891B2), Color(0xFF22D3EE), listOf(Color(0xFF06B6D4), Color(0xFF3B82F6))),
@@ -57,20 +73,52 @@ val THEMES = listOf(
     AppTheme("flowers", Color(0xFFFDF2F6), Color(0xFFFFFFFF), Color(0xFFDB2777), Color(0xFFEC4899), listOf(Color(0xFFEC4899), Color(0xFFF59E0B)), light = true, pattern = Pattern.FLOWERS),
     AppTheme("matrix", Color(0xFF000A03), Color(0xFF02140A), Color(0xFF16A34A), Color(0xFF22C55E), listOf(Color(0xFF16A34A), Color(0xFF4ADE80)), pattern = Pattern.MATRIX),
     AppTheme("stars", Color(0xFF0A0F24), Color(0xFF161E44), Color(0xFFF59E0B), Color(0xFFFBBF24), listOf(Color(0xFF6366F1), Color(0xFFF59E0B)), pattern = Pattern.STARS),
+    // the ten added on the PC in 2.8 (frontend/src/utils/themesExtra.js), in the same order
+    AppTheme("midnight", Color(0xFF0B0E14), Color(0xFF161B26), Color(0xFF7C4DFF), Color(0xFFB9A2FF), listOf(Color(0xFF7C4DFF), Color(0xFF5B3FD9))),
+    AppTheme("oled", Color(0xFF000000), Color(0xFF0F0F10), Color(0xFF38BDF8), Color(0xFF7DD3FC), listOf(Color(0xFF38BDF8), Color(0xFF0EA5E9))),
+    AppTheme("ember", Color(0xFF110C09), Color(0xFF211913), Color(0xFFF97316), Color(0xFFFDBA74), listOf(Color(0xFFFB923C), Color(0xFFEA580C))),
+    AppTheme("fjord", Color(0xFF0C141C), Color(0xFF182532), Color(0xFF22D3EE), Color(0xFF67E8F9), listOf(Color(0xFF22D3EE), Color(0xFF06B6D4))),
+    AppTheme("forest", Color(0xFF0A110E), Color(0xFF15211B), Color(0xFF34D399), Color(0xFF6EE7B7), listOf(Color(0xFF34D399), Color(0xFF10B981))),
+    AppTheme("paper", Color(0xFFF4EFE6), Color(0xFFFFFDF9), Color(0xFF245F8C), Color(0xFF1F5180), listOf(Color(0xFF2A6797), Color(0xFF1F5180)), light = true),
+    AppTheme("contrast-dark", Color(0xFF000000), Color(0xFF0A0A0A), Color(0xFFFFD400), Color(0xFFFFE14D), listOf(Color(0xFFFFD400), Color(0xFFFFD400))),
+    AppTheme("contrast-light", Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFF0033CC), Color(0xFF0033CC), listOf(Color(0xFF0033CC), Color(0xFF0033CC)), light = true),
+    AppTheme("rose", Color(0xFF120A10), Color(0xFF22151F), Color(0xFFF472B6), Color(0xFFF9A8D4), listOf(Color(0xFFF472B6), Color(0xFFEC4899))),
+    AppTheme("mist", Color(0xFFEEF2F5), Color(0xFFFFFFFF), Color(0xFF0F766E), Color(0xFF0D5F58), listOf(Color(0xFF0F766E), Color(0xFF0B5A53)), light = true),
+    AppTheme("doodle-plus", Color(0xFFF1E9DF), Color(0xFFFFFDF9), Color(0xFF0F766E), Color(0xFF0D5F58), listOf(Color(0xFF0F766E), Color(0xFF0D5F58)), light = true, pattern = Pattern.DOODLE),
 )
+
+/** Every theme the phone offers: its warm colours, then the PC's */
+val THEMES = WARM_THEMES + PC_THEMES
 
 const val SYSTEM_THEME = "system"
 
+/**
+ * The theme of everyone who never chose one: "Automatic", the warm colours following the phone's dark or light mode
+ * (owner, 14 Dec 2026: light = Paper colours, dark = D1 brown). 2.8.1 had Doodle Night on all devices, up to 2.8.0 it
+ * was "system". A theme someone picked stays (AppPrefs.theme).
+ */
+const val DEFAULT_THEME = "system"
+
+/** "system" follows the phone: the warm brown when dark, the warm Paper colours when light */
+const val SYSTEM_DARK = "warm-dark"
+const val SYSTEM_LIGHT = "warm-light"
+
+/** Themes the PC removed move to their replacement, as on the PC (themeIds.js): Liquid Glass became Midnight in 2.8 */
+fun migrateTheme(id: String): String = when (id) {
+    "glass" -> "midnight"
+    else -> id
+}
+
 fun themeFor(id: String, systemDark: Boolean): AppTheme =
-    THEMES.firstOrNull { it.id == id } ?: THEMES.first { it.id == if (systemDark) "dark" else "light" }
+    THEMES.firstOrNull { it.id == migrateTheme(id) } ?: THEMES.first { it.id == if (systemDark) SYSTEM_DARK else SYSTEM_LIGHT }
 
 /** The theme in use, for the parts Material's colours do not cover (gradients, the pattern) */
-val LocalStarkTheme = staticCompositionLocalOf { THEMES.first() }
+val LocalStarkTheme = staticCompositionLocalOf { PC_THEMES.first() }
 
 /** Material colours from a StarkLLM theme */
 fun colorSchemeOf(t: AppTheme): ColorScheme {
-    val onBg = if (t.light) Color(0xFF15131F) else Color(0xFFE9E7F2)
-    val muted = if (t.light) Color(0xFF5B5970) else Color(0xFFB9B6CB)
+    val onBg = t.ink ?: if (t.light) Color(0xFF15131F) else Color(0xFFE9E7F2)
+    val muted = t.quiet ?: if (t.light) Color(0xFF5B5970) else Color(0xFFB9B6CB)
     val raise = { amount: Float -> lerp(t.card, if (t.light) Color(0xFF000000) else Color(0xFFFFFFFF), amount) }
     val primary = if (t.light) t.accent else t.bright
     val container = if (t.light) lerp(t.accent, Color.White, 0.84f) else lerp(t.accent, t.bg, 0.55f)
@@ -112,14 +160,12 @@ fun ThemeBackground(t: AppTheme, modifier: Modifier = Modifier.fillMaxSize()) {
             Pattern.MATRIX -> matrix(seed, t)
             Pattern.DOODLE -> doodles(seed, t)
             Pattern.FLOWERS -> flowers(seed)
-            null -> if (!t.light) glow(t)
+            Pattern.DOTS -> dots(t)
+            null -> Unit
         }
+        // design B: the brand's violet aura over every theme (ui/Glass.kt)
+        aura(t)
     }
-}
-
-// a soft light of the accent colour in a corner, as on the PC's dark themes
-private fun DrawScope.glow(t: AppTheme) {
-    drawRect(Brush.radialGradient(listOf(t.accent.copy(alpha = 0.10f), Color.Transparent), center = Offset(size.width, 0f), radius = size.maxDimension * 0.75f))
 }
 
 private fun DrawScope.stars(seed: Int) {
@@ -194,6 +240,22 @@ private fun DrawScope.doodles(seed: Int, t: AppTheme) {
         }
         y += cell * 0.86f
         row++
+    }
+}
+
+/** The fine dots of the warm colours (design/mobile-chat/shared/f-colors.css: 1 px dots, 22 px apart) */
+private fun DrawScope.dots(t: AppTheme) {
+    val ink = if (t.light) Color(0xFF786046).copy(alpha = 0.16f) else Color(0xFFECC896).copy(alpha = 0.10f)
+    val step = 22.dp.toPx()
+    val r = 1.dp.toPx()
+    var y = step / 2
+    while (y < size.height) {
+        var x = step / 2
+        while (x < size.width) {
+            drawCircle(ink, r, Offset(x, y))
+            x += step
+        }
+        y += step
     }
 }
 

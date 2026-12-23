@@ -3,7 +3,7 @@ and report.md. What it asks and how it scores: README.md in this folder.
 
     python eval/kit/run.py --model qwen3:14b --kit C:\\StarkLLM-test\\kit-261 --cuad C:\\StarkLLM-test\\cuad\\CUAD_v1.json
 
-  suites (--suites, default all): unanswerable (40 + 8 controls), complex (tables and scans), cuad (30 contracts x 5
+  suites (--suites, default all): unanswerable (40 + 8 controls), complex (cells of tables), cuad (30 contracts x 5
   clause types), webtasks (the ten tasks of eval/plan-choice, --runs times each; needs desktop/node_modules)
   --limit N        only the first N questions of each document suite (a smoke test)
   --own-engine     (default) start the installed engine package (--engine-dir, default resources\\engine-native of
@@ -124,7 +124,7 @@ def suite_documents(api, args, log, wss):
     if out["complex"]:
         rows = out["complex"]
         res["complex"] = {"summary": {"questions": len(rows), "right": sum(r["outcome"] == "right" for r in rows), "source_ok": sum(r["source_ok"] for r in rows),
-                                      "by_kind": {k: {"right": sum(r["outcome"] == "right" for r in rows if r["kind"] == k), "of": sum(r["kind"] == k for r in rows)} for k in ("table", "scan")},
+                                      "by_kind": {k: {"right": sum(r["outcome"] == "right" for r in rows if r["kind"] == k), "of": sum(r["kind"] == k for r in rows)} for k in sorted({r["kind"] for r in rows})},
                                       **timing(rows)}, "rows": rows}
     return res
 
@@ -206,9 +206,9 @@ def markdown(rep):
         L += ["", f"Controls (plain questions, so that refusing everything does not score): right {c['right']}, refused {c['refusal']}, wrong {c['wrong']}.", ""]
     if "complex" in s:
         c = s["complex"]["summary"]
-        L += ["## Complex documents (tables, scans)", "", f"Right {pct(c['right'], c['questions'])}; right source cited {c['source_ok']}. "
-              f"Tables {c['by_kind']['table']['right']}/{c['by_kind']['table']['of']}, scans {c['by_kind']['scan']['right']}/{c['by_kind']['scan']['of']}. "
-              f"Median {c.get('median_s')} s, p95 {c.get('p95_s')} s.", ""]
+        L += ["## Complex documents (tables)", "", f"Right {pct(c['right'], c['questions'])}; right source cited {c['source_ok']}. "
+              + "".join(f"{k} {v['right']}/{v['of']}. " for k, v in c['by_kind'].items())
+              + f"Median {c.get('median_s')} s, p95 {c.get('p95_s')} s.", ""]
     if "cuad" in s and "summary" in s["cuad"]:
         c = s["cuad"]["summary"]
         L += ["## CUAD contract clauses", "", f"{c['questions']} questions over {c['contracts']} contracts. Clause present ({c['present']['n']}): contract cited "

@@ -26,6 +26,23 @@ struct CalendarTests {
         #expect(text.contains("\u{06F2}\u{06F0}\u{06F2}\u{06F6}") && !text.contains("\u{06F1}\u{06F4}\u{06F0}\u{06F5}"))
     }
 
+    /// a Persian iPhone in Germany counts with 0-9: its dates too, or both kinds of digits are mixed
+    @Test func theDigitsOfADateAreThoseOfTheOtherNumbers() {
+        for (id, latin) in [("fa_DE@numbers=latn", true), ("fa_IR", false), ("fa_DE", false), ("fa_IR@numbers=latn", true)] {
+            let locale = Locale(identifier: id)
+            for calendar in [CalendarChoice.auto, .islamic, .gregory] {
+                let text = Dates.show("2026-12-03", locale: locale, calendar: calendar)
+                #expect(text.unicodeScalars.contains { ("0"..."9").contains($0) } == latin, "\(id) \(calendar) \(text)")
+            }
+            #expect(L.number("12", locale: locale) == (latin ? "12" : "\u{6F1}\u{6F2}"))
+        }
+    }
+
+    @Test func aDateIsNotBrokenInTwo() {
+        #expect(Dates.lines("12 Azar 1405 \u{2066}(03.12.2026)\u{2069}") == ["12 Azar 1405", "\u{2066}(03.12.2026)\u{2069}"])
+        #expect(Dates.lines("03.12.2026") == ["03.12.2026"] && !Dates.breaks("03.12.2026") && Dates.breaks("3 dic 2026"))
+    }
+
     @Test func otherLanguagesCanHaveTheOtherCalendars() {
         let solar = Dates.deadline("2026-11-29", locale: de, calendar: .persian)
         #expect(solar.contains("1405") && solar.hasSuffix(" \u{2066}(29.11.2026)\u{2069}"))

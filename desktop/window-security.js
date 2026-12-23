@@ -50,10 +50,10 @@ function isAppPage(url, appUrl) {
 }
 
 // What a link or a script in the window may do (will-navigate, will-redirect). current: the page that is shown.
-// 'allow'; 'browser' (a web link: the user's browser opens it); 'retry', 'continue', 'install-ollama' (the buttons of the
+// 'allow'; 'browser' (a web link: the user's browser opens it); 'retry', 'continue', 'install-ollama', 'update' (the buttons of the
 // app's own start-problem page, which only the main process can show: a page of the app or a document cannot use them);
 // 'deny' for everything else.
-const OWN_ACTIONS = { 'starkllm-retry:': 'retry', 'starkllm-continue:': 'continue', 'starkllm-install-ollama:': 'install-ollama' };
+const OWN_ACTIONS = { 'starkllm-retry:': 'retry', 'starkllm-continue:': 'continue', 'starkllm-install-ollama:': 'install-ollama', 'starkllm-update:': 'update' };
 function navigation(url, { current, appUrl, ownPages = [] }) {
   const own = String(current || '').startsWith('data:text/html;charset=utf-8,') || ownPages.includes(String(current || '').split(/[?#]/)[0]);
   const action = Object.keys(OWN_ACTIONS).find((scheme) => String(url).startsWith(scheme));
