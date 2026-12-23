@@ -60,6 +60,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
+| `STARKLLM_SECRET_GUARD` | `on` | `off`: the engine no longer keeps passwords, PINs, codes, card and account numbers out of memory and of "Look into earlier chats". |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
