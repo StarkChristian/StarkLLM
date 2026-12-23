@@ -65,7 +65,6 @@ WEEKDAYS = weekday_calendar.WEEKDAYS
 EXAMPLE_DAY = date(2026, 12, 18)  # the day of the examples above, in both calendars (1405-09-27)
 _LATIN_SOLAR = "Farvardin Ordibehesht Khordad Tir Mordad Shahrivar Mehr Aban Azar Dey Bahman Esfand".split()
 _CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
-_WEEKEND_WORDS = {(4,): "Friday is off", (4, 5): "Friday and Saturday are off", (5, 6): "Saturday and Sunday are off"}
 _SOLAR_YEAR = r"(?<!\d)(1[34]\d\d)(?!\d)"
 
 
@@ -135,27 +134,57 @@ def say(d: date, code: Optional[str] = None, solar: bool = False) -> str:
     return plain + (f" ({local[d.weekday()]})" if len(local) == 7 else "")
 
 
-def weekend_words(code: Optional[str]) -> str:
-    return f"{_WEEKEND_WORDS[date_math.weekend(code)]}; {HOLIDAYS}"
+def weekend_words(code) -> str:
+    """"Friday is off; public holidays not counted". code: a language code, or the weekend the question names (a tuple)."""
+    days = [WEEKDAYS[n] for n in date_math.weekend(code)]
+    said = (" and ".join([", ".join(days[:-1]), days[-1]]) if len(days) > 1 else days[0]) if days else "no day"
+    return f"{said} {'is' if len(days) == 1 else 'are'} off{', as the question says' if isinstance(code, tuple) else ''}; {HOLIDAYS}"
+
+
+# the weekend a question names itself ("only Fridays are off", "\u0641\u0642\u0637 \u062c\u0645\u0639\u0647\u200c\u0647\u0627 \u062a\u0639\u0637\u06cc\u0644 \u0627\u0633\u062a"): its sentence holds a weekday and one of
+# these words (Topol, 23 Dec 2026: such a question got the weekend of its language, whatever it said)
+_OFF_WORDS = re.compile(
+    r"\boff\b|\bclosed\b|holiday|weekend|day of rest|rest day|non[\s\-]?working|\bfrei\b|arbeitsfrei|geschlossen|ruhetag|"
+    r"wochenende|ferm[\u00e9e]|ch[\u00f4o]m[\u00e9e]|\brepos\b|cong[\u00e9e]|week-end|\blibres?\b|cerrad|descanso|festiv|"
+    r"no laborable|fin de semana|chius|riposo|\bliber[oi]\b|fine settimana|non lavorativ|folga|fechad|feriado|fim de semana|"
+    r"tatil|kapal[\u0131i]|hafta sonu|\u4f11|\u653e\u5047|\u5468\u672b|\u9031\u672b|"
+    "\u0639\u0637\u0644\u0629|\u0625\u062c\u0627\u0632\u0629|\u0639\u0637\u0644|\u062a\u0639\u0637\u064a\u0644|\u0645\u063a\u0644\u0642|"
+    "\u062a\u0639\u0637\u06cc\u0644|\u0628\u0633\u062a\u0647|\u0622\u062e\u0631[\\s\u200c]+\u0647\u0641\u062a\u0647", re.I)
+_SENTENCE = re.compile("[.!?;\n\u061f\u061b\u3002\uff01\uff1f\uff1b]")
+
+
+def asked_weekend(question: str) -> Optional[Tuple[int, ...]]:
+    """The weekdays off a question names itself (Monday = 0), None when it names none."""
+    days = set()
+    for sentence in _SENTENCE.split(question or ""):
+        if _OFF_WORDS.search(sentence):
+            days.update(weekdays_in(sentence))
+    return tuple(sorted(days)) if days and len(days) < 7 else None
 
 
 # ---------------------------------------------------------------- the sums, one line each
 
-def plus_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False) -> str:
+def plus_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False, off=None) -> str:
+    """off: the weekend, when it is not the one of the language of the answer (date_math.weekend)."""
+    off = off or code
     if working:
-        end = date_math.add_working_days(d, n, code)
+        end = date_math.add_working_days(d, n, off)
         return (f"- {say(d, code, solar)} {'+' if n >= 0 else '-'} {abs(n)} working days = {say(end, code, solar)} "
-                f"({weekend_words(code)}; the day itself is not counted).")
+                f"({weekend_words(off)}; the day itself is not counted).")
     return f"- {say(d, code, solar)} {'+' if n >= 0 else '-'} {abs(n)} days = {say(date_math.add_days(d, n), code, solar)}."
 
 
-def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False, off: Optional[str] = None) -> str:
-    """off: the language whose weekend counts, when it is not the language of the answer (a letter in another one)."""
+def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False, off=None,
+                  start: Optional[bool] = None) -> str:
+    """off: the language whose weekend counts, when it is not the language of the answer (a letter in another one), or
+    the weekend itself (a tuple: the one the question names). start: False when the question says the day itself is
+    not counted (start_counted); then the other way of counting is left out."""
     off = off or code
     r = date_math.deadline(d, n, off, working)
     kind = "working days" if working else "days"
     line = (f"- within {n} {kind} of {say(d, code, solar)}: the last day is {say(r.last_day, code, solar)}, the day of "
             "receipt not counted" + ("." if r.counting_first == r.last_day else
+                                     ", as the question asks." if start is False else
                                      f" (counting it as day 1: {say(r.counting_first, code, solar)})."))
     if working:
         return line + f" Working days: {weekend_words(off)}."
@@ -190,18 +219,41 @@ def counting(question: str) -> Optional[str]:
     return BOTH_DAYS if _BOTH_DAYS.search(q) else None
 
 
+# "do not count the day of the letter" (\u0631\u0648\u0632 \u0646\u0627\u0645\u0647 \u0631\u0627 \u062d\u0633\u0627\u0628 \u0646\u06a9\u0646): a sentence with a day, counting and not, and not about the last day
+_DAY_WORD = re.compile(r"\bday|\btag|\bjour|\bd[i\u00ed]a|\bgiorn|\bg[\u00fcu]n|\u5929|\u65e5|\u0631\u0648\u0632|\u064a\u0648\u0645", re.I)
+_COUNT_WORD = re.compile(r"count|z[\u00e4a]hl|compt|cont[aei]|\bsay(?:ma|[\u0131i]l|[\u0131i]n)|hesap|\u7b97|\u6570|\u542b|"
+                         "\u062d\u0633\u0627\u0628|\u0627\u062d\u062a\u0633\u0627\u0628|\u064a\u062d\u0633\u0628|\u062a\u062d\u0633\u0628", re.I)
+_LAST_WORD = re.compile(r"\blast\b|\bletzte|derni|[\u00fau]ltim|\bson\b|\u6700\u540e|\u6700\u5f8c|\u672b\u65e5|"
+                        "\u0622\u062e\u0631|\u0627\u0644\u0623\u062e\u064a\u0631|\u0627\u0644\u0627\u062e\u064a\u0631", re.I)
+_CLAUSE = re.compile("[.!?;,()\n\u060c\u061f\u061b\u3001\u3002\uff08\uff09\uff0c\uff1f]")
+
+
+def start_counted(question: str) -> Optional[bool]:
+    """False when the question says the day a period runs from is not counted ("do not count the day of the letter",
+    "first day not counted"); None when it does not say."""
+    q = normalize_digits(question or "")
+    if counting(q) == ONE_DAY:
+        return False
+    for clause in _CLAUSE.split(q):
+        if _DAY_WORD.search(clause) and _COUNT_WORD.search(clause) and _NOT_COUNTED.search(clause) \
+                and not _LAST_WORD.search(clause):
+            return False
+    return None
+
+
 BETWEEN = "- from "  # how a line with the days between two dates begins (date_facts.section)
 
 
 def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how: Optional[str] = None,
-                 working: bool = True, today: bool = False) -> str:
+                 working: bool = True, today: bool = False, off=None) -> str:
     """ONE number, the one the question asks for (how: counting()), with its way of counting right beside it. A question
     that does not say how to count gets the days as people count them, the first day not counted ("from 1 to 3 March" is
     2 days), says so, and holds no second number: with "Only if someone asks to count the first day AND the last day:
     N+1" behind it the answer was that bigger number (Topol, 22 Dec 2026: the count a day too many in German and Persian).
     working: the working days too. today: the first day is today."""
     n = abs(date_math.days_between(a, b))
-    w = date_math.working_days_between(a, b, code)
+    off = off or code  # the weekend: of the language, or the one the question names
+    w = date_math.working_days_between(a, b, off)
     line = f"{BETWEEN}{'today, ' if today else ''}{say(a, code, solar)} to {say(b, code, solar)}: "
     if how == BOTH_DAYS:
         line += (f"{n + 1} days, the first day and the last day both counted, as the question asks "
@@ -214,7 +266,7 @@ def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how
     if date_math.days_between(a, b) < 0:
         line += " (the second date is the earlier one)"
     if working:
-        line += f"; working days after the first date up to the second: {abs(w)} ({weekend_words(code)})"
+        line += f"; working days after the first date up to the second: {abs(w)} ({weekend_words(off)})"
     return line + "."
 
 
@@ -425,6 +477,7 @@ def run(arguments: dict, today: date, code: Optional[str] = None, question: str 
     except ValueError:
         n = None
     working = args.get("working_days") is True or str(args.get("working_days")).lower() == "true" or "working" in op
+    off = asked_weekend(question) or code  # the weekend the question names, else the one of its language
     try:
         if op == "month_length":
             found = _month(args, today)
@@ -443,11 +496,12 @@ def run(arguments: dict, today: date, code: Optional[str] = None, question: str 
             if not isinstance(second, tuple):
                 return "- The second date (date2) could not be read. Give it as YYYY-MM-DD."
             return between_line(d, second[0], code, solar or second[1], counting(question),
-                                working or bool(date_facts._WORKING.search(question or "")) or not question)
+                                working or bool(date_facts._WORKING.search(question or "")) or not question, off=off)
         if op == "date_info" or n is None:
             y, m = date_math.to_solar(d)[:2] if solar else (d.year, d.month)
             return convert_line(d, solar, code) + "\n" + month_line(y, m, date_math.SOLAR if solar else date_math.GREGORIAN)
-        return deadline_line(d, n, working, code, solar) if op == "deadline" else plus_line(d, n, working, code, solar)
+        return deadline_line(d, n, working, code, solar, off, start_counted(question)) if op == "deadline" \
+            else plus_line(d, n, working, code, solar, off)
     except (ValueError, OverflowError) as e:
         return f"- This cannot be counted: {e}."
 
@@ -526,29 +580,30 @@ def fact_lines(today: date, question: str) -> List[str]:
     solar = code == "fa"
     dates = date_facts.dates_in(q)
     named, lines = date_facts.stated_today(q), []
+    off, start = asked_weekend(q) or code, start_counted(q)
     for n in working_periods(q)[:2]:
         for d in ([x for x in dates if x != named] or [today])[:2]:
-            lines.append(deadline_line(d, n, True, code, solar))
+            lines.append(deadline_line(d, n, True, code, solar, off, start))
     others = [x for x in dates if x != named]
     loose, new_year = unwritten(q, today, dates)
     works, count = bool(date_facts._WORKING.search(q)), counts_days(q)
     if len(dates) == 2 and named not in dates:
-        lines.append(between_line(dates[0], dates[1], code, solar, counting(q), works))
+        lines.append(between_line(dates[0], dates[1], code, solar, counting(q), works, off=off))
     elif count:  # "how many days until ...", "from today to ...": counted from today, or between two days without a year
         ends = others + [x.day for x in loose] + ([new_year] if new_year else [])
         in_solar = solar or any(x.solar for x in loose)
         if len(ends) == 1 and ends[0] > today and not date_facts.period_spans(q) and not working_periods(q):
-            lines.append(between_line(today, ends[0], code, in_solar, counting(q), works, today=True))
+            lines.append(between_line(today, ends[0], code, in_solar, counting(q), works, today=True, off=off))
         elif len(loose) == 2 and len(ends) == 2:
             # "from 20 December to 5 January": the 20 December of this year and the 5 January after it; when both are
             # over, the next ones
-            for start in (loose_days(q, today)[0].day, loose_days(q, today, True)[0].day):
-                later = loose_days(q, start, True)
+            for first_day in (loose_days(q, today)[0].day, loose_days(q, today, True)[0].day):
+                later = loose_days(q, first_day, True)
                 if len(later) == 2 and later[1].day >= today:
-                    lines.append(between_line(start, later[1].day, code, in_solar, counting(q), works))
+                    lines.append(between_line(first_day, later[1].day, code, in_solar, counting(q), works, off=off))
                     break
         elif len(loose) == 1 and len(others) == 1 and len(ends) == 2:  # "between 1 March and 3 March 2027"
-            lines.append(between_line(min(ends), max(ends), code, in_solar, counting(q), works))
+            lines.append(between_line(min(ends), max(ends), code, in_solar, counting(q), works, off=off))
     lines += conversion_lines(q, code, today)
     if counts_from_weekday(q):
         lines += [weekday_line(weekdays_in(q)[0], n, code) for n in _day_periods(q)[:2]]
