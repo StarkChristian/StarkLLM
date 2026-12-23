@@ -22,7 +22,7 @@ from app.services import ollama_first_token as F  # noqa: E402
 
 env = page.env
 
-LANGUAGES = ("en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa")
+LANGUAGES = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa")
 
 
 def silent():

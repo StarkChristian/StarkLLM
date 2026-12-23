@@ -169,13 +169,13 @@ def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bo
 # one line a small model answered 55 to "first day not counted, last day counted", and 15 where both days were asked)
 _BOTH_DAYS = re.compile(
     r"inclusiv|including|both\s+(?:days|dates)|count(?:ing)?\s+both|einschlie(?:\u00df|ss)lich|inklusive|beide[nr]?\s+tage|"
-    r"\binclu[si]|incluid|incluyendo|ambos|y\s+compris|les\s+deux\s+jours|compres[oi]|entrambi|\bdahil\b|включ(?:ая|ительно)|об(?:а|оих)\s+дн|обе\s+даты|"
+    r"\binclu[si]|incluid|incluyendo|ambos|y\s+compris|les\s+deux\s+jours|compres[oi]|entrambi|\bdahil\b|включ(?:ая|ительно)|об(?:а|оих)\s+дн|обе\s+даты|दोनों\s+(?:दिन|तारीख)|शामिल|सहित|समेत|"
     "\u5305\u62ec|\u542b\u9996\u5c3e|\u90fd\u7b97|\u542b\u3081|\u542b\u3080|\u4e21\u65b9|"
     "\u0628\u0627[\\s\u200c]+\u0627\u062d\u062a\u0633\u0627\u0628|\u0634\u0627\u0645\u0644|\u0647\u0631[\\s\u200c]+\u062f\u0648[\\s\u200c]+\u0631\u0648\u0632|"
     "\u0643\u0644\u0627\\s+\u0627\u0644\u064a\u0648\u0645\u064a\u0646|\u0628\u0645\u0627\\s+\u0641\u064a\\s+\u0630\u0644\u0643", re.I)
-_FIRST_DAY = re.compile(r"\bfirst\b|\bstart|\berste[nr]?\b|anfangs|\bprimer|\bprimeir|\bpremier|\bprimo\b|\bilk\b|\bперв|\bначал|\u7b2c\u4e00|\u9996\u65e5|\u521d\u65e5|"
+_FIRST_DAY = re.compile(r"\bfirst\b|\bstart|\berste[nr]?\b|anfangs|\bprimer|\bprimeir|\bpremier|\bprimo\b|\bilk\b|\bперв|\bначал|पहल[ाेी]|शुरुआत|\u7b2c\u4e00|\u9996\u65e5|\u521d\u65e5|"
                         "\u0627\u0648\u0644|\u0623\u0648\u0644|\u0634\u0631\u0648\u0639", re.I)
-_NOT_COUNTED = re.compile(r"\bnot\b|n't|exclud|without|\bnicht\b|\bohne\b|\bsin\b|\bno\b|\bsans\b|\bpas\b|\bsenza\b|\bnon\b|\bsem\b|\bn[\u00e3a]o\b|\bне\b|\bбез\b|исключ|"
+_NOT_COUNTED = re.compile(r"\bnot\b|n't|exclud|without|\bnicht\b|\bohne\b|\bsin\b|\bno\b|\bsans\b|\bpas\b|\bsenza\b|\bnon\b|\bsem\b|\bn[\u00e3a]o\b|\bне\b|\bбез\b|исключ|नहीं|बिना|छोड़कर|"
                           r"hari[c\u00e7]|\bsayma|\u4e0d|\u9664|\u542b\u3081\u305a|\u542b\u307e\u305a|"
                           "\u0628\u062f\u0648\u0646|\u0646\u06a9\u0646|\u062f\u0648\u0646|\u0644\u0627\\s", re.I)
 ONE_DAY, BOTH_DAYS = "one", "both"
@@ -222,6 +222,7 @@ def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how
 # said it for a question that is not Persian, and the answer was the day of the calculator's own example
 _CALENDAR_WORD = re.compile(
     r"gregor|\bmilad[i\u00ee]\b|hijri|hicri|jalal[i\u00ee]|\bshamsi\b|\b\u015femsi\b|"
+    r"ग्रेगोरियन|हिजरी|जलाली|शम्सी|(?:फ़ारसी|फारसी|ईरानी|पर्शियन)\s+(?:कैलेंडर|कैलेण्डर|पंचांग)|"
     r"григориан|хиджр|джалал|(?:перс|иран)\w*\s+календар|календар\w*\s+(?:\w+\s+)?(?:перс|иран)|"
     r"(?:pers|iran|\u0130ran)\w*[\s\-]+(?:calendar|kalender|calendrier|calend[a\u00e1]rio|takvim)|"
     r"(?:calendar|kalender|calendrier|calend[a\u00e1]rio|takvim)\w*\s+(?:\w+\s+)?(?:pers|iran)|"
@@ -291,7 +292,7 @@ _GREGORIAN_YEAR = r"(?<!\d)((?:19|20)\d\d)(?!\d)"
 _HOW_MANY_DAYS = re.compile(
     r"how many (?:\w+ )?days|number of days|days (?:are |is )?(?:left|between)|wie ?viele (?:\w+ )?tage|anzahl (?:der|an) tage|"
     r"combien de jours|nombre de jours|cu[a\u00e1]ntos d[i\u00ed]as|quanti giorni|quantos dias|ka[c\u00e7] (?:i[s\u015f] )?g[u\u00fc]n|"
-    r"сколько (?:\w+ )?дней|(?:количество|число) (?:\w+ )?дней|"
+    r"сколько (?:\w+ )?дней|(?:количество|число) (?:\w+ )?дней|कितने\s+(?:\S+\s+)?दिन|दिनों\s+की\s+संख्या|"
     "\u591a\u5c11\u5929|\u51e0\u5929|\u5e7e\u5929|\u4f55\u65e5|"
     "\u0686\u0646\u062f[\\s\u200c]+\u0631\u0648\u0632|\u0643\u0645\\s+(?:\u0639\u062f\u062f\\s+)?(?:\u064a\u0648\u0645|\u0627\u0644[\u0623\u0627]\u064a\u0627\u0645)", re.I)
 
@@ -481,7 +482,7 @@ _WORKING_DAYS = re.compile(
     _NUMBER + r"(?:\s*\(\d{1,3}\))?[\s\-]*(?:"
     r"(?:working|business|work)[\s\-]+days?|(?:arbeits|werk|bank(?:arbeits)?)tage?n?|"
     r"jours?\s+(?:ouvrables?|ouvr[ée]s?)|d[ií]as?\s+(?:h[aá]biles|laborables|[úu]teis)|giorni\s+lavorativi|"
-    r"(?:рабоч|банковск)\w+\s+(?:дн\w+|день)|"
+    r"(?:рабоч|банковск)\w+\s+(?:дн\w+|день)|(?:कार्य|कामकाजी|वर्किंग)[\s\-]*(?:दिनों|दिन|दिवसों|दिवस)|"
     r"i[s\u015f]\s*g[\u00fcu]n[\u00fcu]?|\u4e2a?\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5|"
     "\u0631\u0648\u0632[\\s\u200c]*(?:\u06a9\u0627\u0631\u06cc|\u0627\u062f\u0627\u0631\u06cc)|"
     "(?:[\u0623\u0627]\u064a\u0627\u0645|\u064a\u0648\u0645\u0627?\u064b?)\\s+\u0639\u0645\u0644)", re.I)
