@@ -47,6 +47,8 @@ enum class Problem(val removesPairing: Boolean = false) {
     NO_ANSWER,
     /** the file could not be read on the phone, and: because the phone's storage is full */
     FILE_UNREADABLE, NO_SPACE,
+    /** more than the PC takes (100 MB) */
+    TOO_LARGE,
     /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
     NOT_READY;
 
@@ -539,9 +541,17 @@ class StarkApi(
      */
     suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody, onSent: (Float) -> Unit = {}): UploadResult = stoppable { register ->
         val form = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("file", fileName, file).build()
-        check(execute("POST", "/api/v1/documents/$workspaceId/upload", CountedBody(form, onSent), register = register))
-            .use { json.decodeFromString(UploadResult.serializer(), it.body.string()) }
+        val res = execute("POST", "/api/v1/documents/$workspaceId/upload", CountedBody(form, onSent), register = register)
+        if (res.code == 413) {
+            res.close()
+            throw ApiException(Problem.TOO_LARGE, "413")
+        }
+        check(res).use { json.decodeFromString(UploadResult.serializer(), it.body.string()) }
     }
+
+    /** whether the PC has read a document that was sent */
+    suspend fun documentStatus(workspaceId: Int, documentId: Int): UploadResult =
+        get("/api/v1/documents/$workspaceId/documents/$documentId/status", UploadResult.serializer())
 
     /**
      * Dictation: the recording is turned into text by the speech model on the PC, not by an online service. The PC

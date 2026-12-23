@@ -26,6 +26,14 @@ export default function SettingsShortcuts() {
           ]
         },
         {
+          category: t('Font Size'),
+          shortcuts: [
+            { keys: [keyName('Ctrl'), '+'], desc: t('Bigger text') },
+            { keys: [keyName('Ctrl'), '-'], desc: t('Smaller text') },
+            { keys: [keyName('Ctrl'), '0'], desc: t('Normal size') },
+          ]
+        },
+        {
           category: t('Chat'),
           shortcuts: [
             { keys: ['Enter'], desc: t('Send message') },

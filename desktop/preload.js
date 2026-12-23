@@ -12,10 +12,21 @@ try {
   // the web UI shows its login instead
 }
 
+// The language the user chose is kept by the page (local storage) and by the desktop app (userData/language.json).
+// When the page's copy is gone, the desktop's is put back before the page starts, so the page never falls back to the
+// language of Windows over a choice (frontend/src/i18n/index.js reads 'starkllm_language').
+try {
+  const saved = ipcRenderer.sendSync('desktop:saved-language');
+  if (saved && !window.localStorage.getItem('starkllm_language')) window.localStorage.setItem('starkllm_language', String(saved));
+} catch {
+  // the page picks its language itself
+}
+
 contextBridge.exposeInMainWorld('starkllmDesktop', {
+  onMac: process.platform === 'darwin',  // the texts say "Mac" instead of "PC" (frontend/src/i18n/thisComputer.js)
   // the interface language the user chose: dialogs and the tray menu of the desktop app follow it
   setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
-  setLanguage: (code) => ipcRenderer.send('desktop:set-language', String(code || '')),
+  setLanguage: (code, chosen) => ipcRenderer.send('desktop:set-language', String(code || ''), chosen === true),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   // a chat or an answer as PDF: printed by the desktop app, saved where the user chooses (docs/roadmap-2026-12.md, R1)
   exportPdf: (html, name) => ipcRenderer.invoke('export:pdf', String(html || ''), String(name || '')),
@@ -140,6 +151,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,
+  // after a restored backup: a new session of the account "local" for the one the engine refused ({ token } or { error })
+  renewSession: (refused) => ipcRenderer.invoke('desktop:renew-session', String(refused || '')),
   // Settings > Protection: the key is created, wrapped and handed to the engine by the desktop app; the page only
   // gets the recovery key (once, to show it) and answers.
   // Settings > Letters from e-mail: the password goes to the Windows key store of the desktop app (mail-secrets.js) and
@@ -173,6 +186,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     chooseFolder: () => ipcRenderer.invoke('backup:choose-folder'),
     configure: (settings) => ipcRenderer.invoke('backup:configure', settings),
     runNow: () => ipcRenderer.invoke('backup:run-now'),
+    // a backup made by hand: the app asks where and writes it ({ ok, name } or { canceled } or { error, message })
+    save: ({ id, filename, token } = {}) => ipcRenderer.invoke('backup:save', { id: String(id || ''), filename: String(filename || ''), token: String(token || '') }),
     disable: () => ipcRenderer.invoke('backup:disable'),
   },
   // Settings > Phone: the phone link (phonelink.js). The page gets the QR code as squares to draw; the device tokens
@@ -198,8 +213,17 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('phone:changed', handler);
     },
   },
+  // Ctrl/Cmd + Plus, Minus, 0 (text-size.js): one step of the text size of Settings > Look (1, -1, 0 = normal)
+  textSize: {
+    onStep: (cb) => {
+      const handler = (_event, dir) => cb(dir);
+      ipcRenderer.on('text-size:step', handler);
+      return () => ipcRenderer.removeListener('text-size:step', handler);
+    },
+  },
   // "Your answer is ready" (answer-notice.js): the page names the chat, a click on the notice opens it
   answers: {
+    allow: () => ipcRenderer.send('answer:allow'), // the user wants notices: macOS asks for its permission now
     ready: (place) => ipcRenderer.send('answer:ready', { workspaceId: Number(place && place.workspaceId) || 0, chatId: Number(place && place.chatId) || 0 }),
     onOpen: (cb) => {
       const handler = (_event, place) => cb(place);

@@ -82,6 +82,7 @@ def test_lookalikes_get_no_new_sign(text):
     "Votre prélèvement automatique a été annulé : effectuez un virement sur notre nouveau compte.",
     "La domiciliación ha sido anulada: transfiera el importe a nuestra nueva cuenta.",
     "La domiciliazione è stata revocata: effettui il bonifico sul nostro nuovo conto.",
+    "Seu débito automático foi cancelado: transfira o valor para a nossa nova conta.",
     "Otomatik ödeme talimatınız iptal edildi. Lütfen yeni hesabımıza havale yapınız.",
     "您账户的代扣业务已被取消，请转账至新的收款账户。",
     "口座振替は停止されております。新しい口座にお振込みください。",
@@ -96,9 +97,15 @@ def test_debit_cancelled_and_new_account(text):
     "Mettez à jour : https://paiement-exemple.top/u Munissez-vous du numéro de votre carte et du cryptogramme.",
     "Actualice: https://pago-ejemplo.top/u Necesitará el número completo de su tarjeta y el código de seguridad.",
     "Aggiorni: https://pagamento-esempio.top/u Dovrà inserire il numero della carta e il codice di sicurezza.",
+    "Atualize: https://pagamento-exemplo.top/u Você vai precisar do número do seu cartão e do código de segurança.",
     "Güncelleyin: https://odeme-ornek.top/u Kart numaranız ve güvenlik kodu gereklidir.",
     "请更新：https://zhifu-example.top/u 您需要提供完整的银行卡号和卡背面的安全码（CVV）。",
     "更新してください：https://shiharai-example.top/u カード番号とセキュリティコードをご用意ください。",
 ])
 def test_card_number_and_code_behind_a_link(text):
     assert "secret_request" in [s["sign"] for s in dc.scam_signs(text)]
+
+
+def test_portuguese_parcel_text():
+    from app.services import scam_kinds
+    assert scam_kinds.RX["parcel_act"].search("Sua encomenda está retida. Atualize seu endereço e agende uma nova entrega.")

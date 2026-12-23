@@ -13,7 +13,7 @@ from app.services.llm_service import RECOMMENDED_MODELS
 CASES = json.loads((Path(__file__).parent / "model_language_cases.json").read_text(encoding="utf-8"))
 TABLE = CASES["table"]
 GIB = 1024 ** 3
-UI = ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"]
+UI = ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja", "pt"]
 PC = {"ram_total": 32 * GIB, "ram_free": None, "gpus": [], "disk_free": None, "cpu": {}}
 TIER = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "alpha:8b", "text_also": ["beta:4b"], "vision": "beta:4b"}]
 SIZES = {"alpha:8b": int(5e9), "beta:4b": int(3e9)}
@@ -109,6 +109,13 @@ def test_no_grade_without_a_reader():
     assert table == found
 
 
+def test_portuguese_has_a_measured_model_for_every_size_of_pc():
+    """8 GB card and no card: gemma3:4b; 12 and 16 GB: gemma4:e4b; 24 GB: gemma3:27b (test laptop, 21 Dec 2026)."""
+    for name in ("gemma3:4b", "gemma4:e4b", "gemma3:27b", "gemma3:27b-it-q4_K_M"):
+        assert model_languages.grade(name, "pt-BR") == "usable", name
+    assert model_languages.grade("gemma3:12b", "pt") == "unknown"  # not compared: neither praised nor warned about
+
+
 EVAL = Path(__file__).parents[2] / "eval" / "model-languages"
 SCORES = json.loads((EVAL / "score_cases.json").read_text(encoding="utf-8"))["cases"]
 
@@ -132,12 +139,92 @@ def real(hw, language):
     return model_fit.recommendation(hw, sizes, language=language)["text"]
 
 
-def test_a_small_pc_keeps_the_model_with_tools_and_names_the_one_that_writes_persian_better():
-    fa = real(SMALL, "fa")
-    assert (fa["name"], fa["grade"], fa["for_chat"]["name"]) == ("qwen3:4b-instruct", "poor", "gemma3:4b")
-    assert "for_chat" not in real(SMALL, "de") and "for_chat" not in real(SMALL, None)
+@pytest.mark.parametrize("language", ["fa", "tr", "ar", "ja"])
+def test_a_small_pc_gets_the_model_that_writes_the_language_better_and_is_told_the_one_with_tools(language):
+    rec = real(SMALL, language)
+    assert (rec["name"], rec["grade"], rec["instead_of"]) == ("gemma3:4b", "usable", "qwen3:4b-instruct")
+    assert rec["tool_model"] == {"name": "qwen3:4b-instruct", "size_bytes": 2_500_000_000} and rec["fit"] != "no"
+
+
+def test_the_other_languages_keep_the_model_with_tools_on_a_small_pc():
+    for language in ("en", "de", "ru", "es", "fr", "it", "zh", None):
+        assert real(SMALL, language)["name"] == "qwen3:4b-instruct" and "tool_model" not in real(SMALL, language)
+
+
+BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b",
+               "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b"}
+SMALL_PCS = {"cpu": SMALL, "gpu_8": {"ram_total": 16 * GIB, "disk_free": None, "gpus": [{"kind": "discrete", "vram_total": 8 * GIB}]},
+             "unified": {"ram_total": 8 * GIB, "disk_free": None, "gpus": [{"kind": "unified", "vram_total": int(5.3 * GIB)}]}}
+
+
+def test_the_small_tiers_name_the_model_measured_as_the_better_writer_and_the_larger_ones_none():
+    for tier in model_fit.load_tiers():
+        assert tier.get("text_by_language") == (BY_LANGUAGE if tier["id"] in SMALL_PCS else None), tier["id"]
+
+
+@pytest.mark.parametrize("tier", sorted(SMALL_PCS))
+@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ar", "ja", "ja-JP"])
+def test_a_small_pc_gets_the_model_measured_as_the_better_writer_of_the_language(tier, language):
+    sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
+    rec = model_fit.recommendation(SMALL_PCS[tier], sizes, language=language)
+    text = rec["text"]
+    assert rec["tier"] == tier and (text["name"], text["instead_of"]) == ("gemma3:4b", "qwen3:4b-instruct")
+    assert text["tool_model"] == {"name": "qwen3:4b-instruct", "size_bytes": 2_500_000_000} and text["fit"] != "no"
+    assert text["grade"] != "poor"
+
+
+def test_the_measured_model_is_only_taken_when_it_runs_here_is_not_poor_and_only_for_its_language():
+    tiers = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "tool:4b", "vision": "tool:4b", "text_by_language": {"de": "writer:4b"}}]
+    table = lambda grade: {"models": [{"family": "tool", "sizes": ["4b"], "tools": True, "grades": {"de": "usable"}},
+                                      {"family": "writer", "sizes": ["4b"], "tools": False, "grades": {"de": grade} if grade else {}}]}
+    ask = lambda language, size=2 * GIB, grade="usable": model_fit.recommendation(
+        SMALL, {"tool:4b": 2 * GIB, "writer:4b": size}, tiers, language, table(grade))
+    text = ask("de")["text"]
+    assert (text["name"], text["instead_of"], text["tool_model"]["name"], text["grade"]) == ("writer:4b", "tool:4b", "tool:4b", "usable")
+    assert ask("de", grade=None)["text"]["name"] == "writer:4b"  # not graded by a reader yet: the measurement counts
+    assert ask("de")["vision"]["name"] == "tool:4b"  # the image model is not touched
+    for other in (ask("en"), ask(None), ask("de", size=64 * GIB), ask("de", grade="poor")):
+        assert other["text"]["name"] == "tool:4b" and "instead_of" not in other["text"] and "tool_model" not in other["text"]
+
+
+def test_the_model_hub_marks_the_model_of_the_language_as_recommended(monkeypatch):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
+    monkeypatch.setattr(models_router.ollama_version, "installed", lambda: "")
+    marked = lambda language: [i["name"] for i in models_router.get_model_catalog(language=language)["catalog"] if i["recommended"] == "text"]
+    assert marked("pt") == ["gemma3:4b"] and marked("de") == ["qwen3:4b-instruct"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
+
+
+def test_whoever_has_a_model_keeps_it_in_a_language_with_a_measured_model():
+    mine = [{"name": "qwen3:4b-instruct", "size": int(2.5e9)}, {"name": "gemma3:4b", "size": int(3.3e9)}]
+    assert model_choice.for_request("qwen3:4b-instruct", mine, SMALL, "pt") == "qwen3:4b-instruct"
+    assert models_router.get_model_language(model="qwen3:4b-instruct", language="pt") == {"grade": "unknown", "better": None}
+
+
+def test_a_writer_that_is_not_usable_does_not_take_the_place_of_the_model_with_tools():
+    tiers = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "tool:4b", "text_also": ["writer:4b"], "vision": "writer:4b"}]
+    for grade, name in (("usable", "writer:4b"), ("good", "writer:4b"), ("poor", "tool:4b"), (None, "tool:4b")):
+        table = {"models": [{"family": "tool", "sizes": ["4b"], "tools": True, "grades": {"fa": "poor"}},
+                            {"family": "writer", "sizes": ["4b"], "tools": False, "grades": {"fa": grade} if grade else {}}]}
+        text = model_fit.recommendation(SMALL, {"tool:4b": 2 * GIB, "writer:4b": 2 * GIB}, tiers, "fa", table)["text"]
+        assert text["name"] == name and ("tool_model" in text) == (name == "writer:4b"), grade
+
+
+def test_the_model_for_tasks_that_need_tools(monkeypatch):
+    installed = [{"name": "gemma3:4b", "size": int(3.3e9)}]
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: installed)
+    ask = lambda name: models_router.get_tool_model(model=name)["tool_model"]
+    assert ask("gemma3:4b") == {"name": "qwen3:4b-instruct", "installed": False, "size_bytes": 2_500_000_000}
+    assert ask("qwen3:8b") is None and ask("somebody/unknown:7b") is None  # has tools, or nothing is known
+    installed.append({"name": "qwen3:4b-instruct", "size": int(2.5e9)})
+    assert ask("gemma3:4b") == {"name": "qwen3:4b-instruct", "installed": True, "size_bytes": 0}
+    installed[1] = {"name": "qwen3:14b", "size": int(9.3e9)}  # here, but too large for this PC: not offered
+    assert ask("gemma3:4b")["name"] == "qwen3:4b-instruct"
+
+
+def test_larger_tiers_are_as_before():
     large = {"ram_total": 32 * GIB, "gpus": [{"kind": "discrete", "vram_total": 24 * GIB}], "disk_free": None}
-    assert real(large, "fa")["name"] == "qwen3:14b" and "for_chat" not in real(large, "fa")
+    assert real(large, "fa")["name"] == "qwen3:14b" and "tool_model" not in real(large, "fa")
 
 
 def test_the_hint_says_when_the_better_model_has_no_tools(monkeypatch):
@@ -145,6 +232,16 @@ def test_the_hint_says_when_the_better_model_has_no_tools(monkeypatch):
     monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: [{"name": "qwen3:4b-instruct", "size": int(2.5e9)}])
     better = models_router.get_model_language(model="qwen3:4b-instruct", language="fa")["better"]
     assert (better["name"], better["installed"], better["no_tools"]) == ("gemma3:4b", False, True)
+
+
+def test_the_old_default_model_is_kept_but_the_hint_names_a_better_one_for_persian(monkeypatch):
+    """qwen2.5:7b: downloaded by older versions and still the default without the desktop app."""
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
+    old, other = {"name": "qwen2.5:7b", "size": int(4.7e9)}, {"name": "gemma3:4b", "size": int(3.3e9)}
+    assert model_choice.for_request("qwen2.5:7b", [old, other], SMALL, "fa") == "qwen2.5:7b"
+    assert model_choice.best_chat_model([old, other], SMALL, "fa") == "gemma3:4b"
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: [old])
+    assert models_router.get_model_language(model="qwen2.5:7b", language="fa")["better"]["name"] == "gemma3:4b"
 
 
 def test_the_other_models_of_a_tier_are_in_the_model_hub_and_fit():

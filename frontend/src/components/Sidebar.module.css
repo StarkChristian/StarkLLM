@@ -307,7 +307,7 @@
 
 /* ── Chat Sessions Section ── */
 .container > * { flex-shrink: 0; } /* the other parts keep their height: the chat list gets the rest (owner 14 Dec) */
-.container > .chatSection { flex: 1 1 0; min-height: 220px; } /* a very low window: the whole sidebar scrolls */
+.container > .chatSection { flex: 1 1 0; min-height: 13.75rem; } /* a very low window: the whole sidebar scrolls */
 .chatSection {
   display: flex;
   flex-direction: column;
@@ -410,7 +410,7 @@
   gap: 1px;
   padding-bottom: 4px;
 }
-
+.chatList > * { flex-shrink: 0; } /* more chats than fit: the list scrolls, its rows keep their height and never lie on each other */
 .chatItem {
   display: flex;
   align-items: center;

@@ -4,7 +4,7 @@ import styles from './MemoryManager.module.css';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { rejectionCode, rememberText, MEMORY_MAX_CHARS } from '../utils/memory';
-import { rejectionText } from './MemoryManager';
+import { rejectionText } from '../utils/memoryTexts';
 
 // "Remember this" on a message: the user sees the text, may shorten or change it, and saves it with a click. An answer
 // can repeat documents, web pages or mail, so the window says so; the engine refuses text that addresses an AI.
@@ -32,7 +32,8 @@ export default function RememberThis({ msg, workspaceId, chatId, token, onClose,
         body: JSON.stringify(body),
       });
       if (res.ok) {
-        onSaved && onSaved(await res.json());
+        const saved = await res.json();
+        if (onSaved) onSaved(saved);
         onClose();
         return;
       }

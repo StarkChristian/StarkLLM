@@ -1,5 +1,5 @@
 {
- "about": "Four lines for the model when the user asks for a letter or a mail (letter_lines.py): who writes to whom, how it opens and ends, nothing invented. \"asks\" finds the request, \"friends\" one to friends or family, which gets no lines; \"open\" finds the recipient's title and name (<N>: one to three words with a capital, <1>: one), \"name\" the user's own name, \"named\" a hint that it is given. The lines in fr, es, it, tr, ar, fa, zh and ja are drafts.",
+ "about": "Four lines for the model when the user asks for a letter or a mail (letter_lines.py): who writes to whom, how it opens and ends, nothing invented. \"asks\" finds the request, \"friends\" one to friends or family, which gets no lines; \"open\" finds the recipient's title and name (<N>: one to three words with a capital, <1>: one), \"name\" the user's own name, \"named\" a hint that it is given; \"facts_documents\" stands instead of \"facts\" when passages of documents are in the prompt; \"landlord\": the words for them in a request, and the line of a lease that names them, for the opening; \"self\": words that make the user the other side, and the line of a document that names the user, for the end; \"moving\": a day of moving out, and the sentence that asks for it. The lines in fr, es, it, tr, ar, fa, zh and ja are drafts.",
  "English": {
   "asks": [
    "\\b(?:write|draft|compose)\\s+(?:me\\s+|us\\s+)?(?:an?|my)\\s+(?:(?!of\\b|about\\b)[\\w-]+\\s+){0,3}(?:letter|e-?mail|mail)\\b"
@@ -124,17 +124,29 @@
  },
  "Turkish": {
   "asks": [
-   "(?<!\\bbu )\\b(?:mektup|e-?posta|mail|dilekçe)\\w*\\s+(?:\\w+\\s+){0,3}(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b"
+   "(?<!\\bbu )\\b(?:mektup|e-?posta|mail|dilekçe)\\w*\\s+(?:\\w+\\s+){0,3}(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b",
+   "(?<!hakkında )(?<!üzerine )(?<!dair )\\b(?:resm[iî]|kibar|nazik)(?:\\s+(?:ve|bir|kısa|resm[iî]|kibar|nazik)){0,4}\\s+yazı\\s+(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b"
   ],
   "friends": "\\b(?:arkadaşım(?:a|lara)?|arkadaşlarıma|dostuma?|anneme|babama|aileme|ablama|abime|ağabeyime|kardeşime|oğluma|kızıma|eşime|karıma|kocama|sevgilime|nişanlıma|büyükanneme|anneanneme|babaanneme|dedeme|teyzeme|halama|amcama|dayıma|kuzenime)\\b",
   "who": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.",
   "facts": "Kullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
+  "facts_documents": "Kullanıcının mesajında veya yukarıdaki belgelerde yazmayan hiçbir tarih, sayı veya isim yazma. Bu mektubun konusu olan belgeden alıcının adını, sözleşme, üye veya abone numarasını, tutarı ve tarihi mektuba yaz; öbür belgelerden hiçbir şey alma. “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
   "open": [
    [
     "<1>\\s+(Bey|Hanım)['’]?(?:[ea]|y[ea])\\b",
     "Sayın \\1 \\2"
    ]
   ],
+  "landlord": [
+   "\\bev\\s*sahi[bp]\\w*|\\bkiraya\\s+veren\\w*",
+   [
+    [
+     "^\\s*kiraya\\s+veren\\s*:\\s*(\\w+(?:\\s+\\w+){1,2})(?=[ \\t]*(?:[,.;(]|$))",
+     "Sayın \\1"
+    ]
+   ]
+  ],
+  "self": ["\\bkiracı(?:m|ya|lar)\\w*|\\bmüşteri\\w*|\\bçalışan\\w*|\\büyeler\\w*|\\babonele\\w*", "(?:^|[.;]\\s+)\\s*(?:kiracı|üye|abone|müşteri|çalışan|sigortalı)\\s*:\\s*(\\w+(?:\\s+\\w+){1,2})(?=[ \\t]*(?:[,.;(]|$))"], "moving": ["\\b(?:taşın|tahliye|boşalt)\\w*[^.\\n]{0,50}\\d|\\d[^.\\n]{0,50}\\b(?:taşın|tahliye|boşalt)\\w*", " Evden çıkış gününü de mektuba yaz."],
   "greet": "“{greeting}” ile başla.",
   "polite": "Alıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.",
   "end": "“Saygılarımla” ve {name} ile bitir.",
@@ -176,6 +188,7 @@
   "friends": "(?:به|برای)\\s+(?:(?:یک|یکی از)\\s+)?(?:دوست(?:م|ان[‌ ]?م|انم| من| صمیمی\\S*| قدیمی\\S*)|رفیق\\S*|مادرم|مامانم|پدرم|بابام|خواهرم|برادرم|همسرم|شوهرم|زنم|نامزدم|مادربزرگم|پدربزرگم|خاله\\S*|عمه\\S*|عمویم|عموم|دایی\\S*|خانواده[‌ ]?ام)|به\\s+(?:پسرم|دخترم)(?=\\s)",
   "who": "این نامه را خود کاربر می‌نویسد، به زبان اول شخص، خطاب به گیرنده‌ای که کاربر گفته است، نه خطاب به خود کاربر.",
   "facts": "هیچ تاریخ، عدد یا نامی ننویس که کاربر نگفته است؛ «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
+  "facts_documents": "هیچ تاریخ، عدد یا نامی ننویس که نه در پیام کاربر آمده است و نه در متن اسناد بالا. از سندی که این نامه دربارهٔ آن است، نام گیرنده، شمارهٔ قرارداد یا عضویت یا اشتراک، مبلغ و تاریخ را در نامه بنویس؛ از اسناد دیگر چیزی نیاور. هر عدد و هر تاریخ را یک بار بنویس: با رقم فارسی، و تاریخ را همان‌طور که در سند آمده است، بدون پرانتز. «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
   "open": [
    [
     "\\b(?:به|برای)\\s+(?:(?!(?:که|درباره|از)\\b)[\\w‌]+\\s+){0,6}?آقای\\s+((?:دکتر\\s+|مهندس\\s+)?[\\w‌]+(?:\\s+[\\w‌]+)??)(?=\\s*[:،,]|\\s+(?:بنویس|تنظیم|یک|یه|نامه|ایمیل|پیام))",
@@ -186,6 +199,20 @@
     "سرکار خانم \\1"
    ]
   ],
+  "landlord": [
+   "موجر|صاحب[‌ ]?خانه",
+   [
+    [
+     "^\\s*موجر\\s*:\\s*آقای\\s+([\\w‌]+(?:\\s+[\\w‌]+){0,2})(?=[ \\t]*(?:[،,.؛(]|$))",
+     "جناب آقای \\1"
+    ],
+    [
+     "^\\s*موجر\\s*:\\s*خانم\\s+([\\w‌]+(?:\\s+[\\w‌]+){0,2})(?=[ \\t]*(?:[،,.؛(]|$))",
+     "سرکار خانم \\1"
+    ]
+   ]
+  ],
+  "self": ["مستأجر|مشتری|کارمند|کارکنان|اعضا", "(?:^|[.؛]\\s+)\\s*(?:مستأجر|عضو|مشترک|مشتری|کارمند|بیمه‌شده)\\s*:\\s*(?:آقای\\s+|خانم\\s+)?([\\w‌]+(?:\\s+[\\w‌]+){1,2})(?=[ \\t]*(?:[،,.؛(]|$))"], "moving": ["(?:تخلیه|اسباب[‌ ]?کشی|تحویل خانه)[^.\\n]{0,50}\\d|\\d[^.\\n]{0,50}(?:تخلیه|اسباب[‌ ]?کشی|تحویل خانه)", " روز تخلیهٔ خانه را هم در نامه بنویس."],
   "greet": "با «{greeting}» آغاز کن. عبارت مذهبی ننویس.",
   "polite": "با سلامی کوتاه و مؤدبانه به گیرنده آغاز کن، مانند «با سلام». عبارت مذهبی ننویس.",
   "end": "با «با احترام» و {name} تمام کن.",

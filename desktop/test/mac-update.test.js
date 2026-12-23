@@ -48,7 +48,7 @@ function mac({ answers, native = [ACCEPT], database = true, latest = '2.9.0', ..
     app: { getPath: () => dir, getVersion: () => '2.8.3', isPackaged: true },
     dialog: { showMessageBox: async (_w, o) => { seen.dialogs.push(o.message); return { response: answers.shift() ?? o.cancelId }; } },
     shell: { openExternal: (x) => seen.opened.push(x) },
-    net: { fetch: async () => ({ ok: true, status: 200, json: async () => ({ tag_name: `v${latest}` }) }) },
+    net: { fetch: async () => ({ ok: true, status: 200, json: async () => ({ tag_name: `v${latest}`, assets: [{ name: `StarkLLM-v${latest}-mac-arm64.dmg` }] }) }) },
     getWindow: () => null,
     onStatus: (s) => seen.status.push(s), log: (m) => seen.log.push(m),
     spawn: () => { seen.spawned++; throw new Error('a Mac starts no installer'); },

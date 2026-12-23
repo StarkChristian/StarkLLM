@@ -17,6 +17,7 @@
     <string name="copy">Copier</string>
     <string name="sources_title">Sources de cette réponse</string>
     <string name="sources_note">La réponse a été rédigée à partir de ces passages. Vérifiez-les dans l\'original avant de vous y fier.</string>
+    <string name="photo_check">Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l\'original.</string>
     <string name="copied">Copié</string>
     <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre PC. Le téléphone se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré du téléphone jusqu’au PC. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.</string>
     <string name="scan_button">Scanner le code QR</string>
@@ -225,7 +226,7 @@
     <string name="intro_start">C\'est parti</string>
     <string name="intro_skip">Passer</string>
     <string name="help_connect_title">Se connecter au PC</string>
-    <string name="help_connect">• Sur le PC : StarkLLM &gt; Paramètres &gt; Téléphone &gt; Activer &gt; Afficher le code QR.\n• Dans l\'app : Scanner le code QR, puis Associer.\n• Le téléphone et le PC doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés.\n• Autres PC : menu &gt; votre PC &gt; Associer un autre PC.</string>
+    <string name="help_connect">• Sur le PC : StarkLLM &gt; Paramètres &gt; Téléphone &gt; Activer &gt; Afficher le code QR.\n• Dans l\'app : Scanner le code QR, puis Associer.\n• Le téléphone et le PC doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés.\n• Autres PC : menu &gt; Ce PC &gt; Associer un autre PC.</string>
     <string name="help_ask_title">Interroger les documents</string>
     <string name="help_ask">• Choisissez l\'espace de travail avec l\'étiquette dossier au-dessus du champ, puis posez la question.\n• Sous la réponse : les documents utilisés. Une note ambre signale les mots cités absents de vos documents.\n• « + » choisit le modèle d\'IA et la base de connaissances.\n• Vous pouvez quitter la conversation ou l\'app : la réponse continue d\'arriver.</string>
     <string name="help_add_title">Envoyer courriers et fichiers</string>
@@ -333,4 +334,12 @@
     <string name="documents_unread">Les nouveaux documents s\'afficheront ici quand le PC répondra.</string>
     <string name="chats_unread">Vos conversations s\'afficheront ici quand le PC répondra.</string>
     <string name="deadlines_unread">Vos échéances s\'afficheront ici quand le PC répondra.</string>
+    <string name="upload_ready">Le PC l\'a lu. Vous pouvez maintenant poser des questions à ce sujet.</string>
+    <string name="upload_unreadable">Le PC ne peut pas lire ce fichier.</string>
+    <string name="upload_too_large">Ce fichier dépasse 100 Mo ; le PC ne l\'accepte pas.</string>
+    <string name="no_chat_found">Aucune conversation avec ce titre dans cet espace de travail.</string>
+    <string name="answer_stopping">Arrêt en cours…</string>
+    <string name="share_ask">Poser une question à ce sujet dans une nouvelle conversation</string>
+    <string name="share_waits">Gardé. Une nouvelle conversation avec ce texte s\'ouvrira quand le PC répondra.</string>
+    <string name="share_as_document">Envoyer au PC comme document</string>
 </resources>

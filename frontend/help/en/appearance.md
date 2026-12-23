@@ -11,7 +11,8 @@ You can change how StarkLLM looks and which language it speaks. Your choices are
 Open **Settings** > **Look and language**.
 
 - **Colour theme**: dark and light themes as small pictures; the button next to the name shows the rest. Click one and it is used straight away. Some themes have small drawings in the background. **High Contrast Dark** and **High Contrast Light** use strong contrast and thick focus rings, which helps if text is hard to read.
-- **Font Size**: **Small**, **Medium** or **Large**. It applies at once.
+- **Font Size**: the slider goes from 85 % to 200 %. **A−** and **A+** make the text one step smaller or bigger, and **Normal size** sets it back to 100 %. The keys `Ctrl` + `+`, `Ctrl` + `-` and `Ctrl` + `0` do the same anywhere in the app (on a Mac `Cmd`). Your choice stays after a restart.
+- **Font**: **Standard**, **Font of the computer**, **Easy to read** (Atkinson Hyperlegible), **Book (serif)** (Literata) or **For dyslexia** (OpenDyslexic). The fonts come with the app and need no internet. Persian, Arabic, Chinese and Japanese text keeps its own letters.
 - **Show Lucy, the helper robot**: Lucy explains the first steps and shows up on empty pages. Turn the switch off to hide her.
 
 You can also change the theme without opening Settings: choose **Color Theme** at the bottom of the sidebar and pick a theme from the list.
@@ -20,7 +21,7 @@ A new installation starts with the theme **Doodle Night**.
 
 ## Language and calendar {#language}
 
-Open **Settings** > **Look and language** > **Languages**.
+Open **Settings** > **Look and language** > **Languages**. This is about the app itself; the languages of your letters on paper are under [Reading photos and scans](help:letters-in#ocr).
 
 Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each entry shows the language's own name and its name in your current language. The page reloads when you change it.
 

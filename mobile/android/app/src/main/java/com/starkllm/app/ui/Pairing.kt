@@ -34,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +66,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
+import com.starkllm.app.Screen
 import com.starkllm.app.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -117,7 +119,11 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         )
         scanned != null -> ConfirmPair(state, vm, scanned.pcName, Words.addresses(scanned.addresses, LocalConfiguration.current.locales[0]))
         else -> StarkScaffold(
-            topBar = { if (state.link != null) Bar(stringResource(R.string.add_pc), onBack = { vm.back() }) },
+            topBar = {
+                if (state.link != null) Bar(stringResource(R.string.add_pc), onBack = { vm.back() })
+                // not paired yet: the settings can be opened already, for the language above all (tablet test, 22 Dec 2026)
+                else Bar("") { IconButton(onClick = { vm.go(Screen.Settings) }, modifier = Modifier.testTag("pair-settings")) { Icon(Icons.Filled.Settings, stringResource(R.string.nav_settings)) } }
+            },
             bottomBar = {
                 Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
                     if (denied) {
@@ -143,7 +149,7 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
             Column(
                 Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             ) {
-                Spacer(Modifier.height(if (state.link != null) 8.dp else 20.dp))
+                Spacer(Modifier.height(8.dp))
                 // design B: Lucy in the connection ring, not connected yet, beside the glowing logo
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LucyRing(if (isCompactHeight()) 64.dp else 92.dp, live = false, description = stringResource(R.string.lucy))

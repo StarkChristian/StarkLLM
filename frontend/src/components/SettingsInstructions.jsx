@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { BrainCircuit, CheckCircle, FileText, Save } from 'lucide-react';
 import styles from './Settings.module.css';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
+import { ANSWER_LANGUAGES, CALL_ME_LIMIT, TEXT_LIMIT, counterText, languageNameIn } from '../utils/answerPersona';
+import MemorySwitches from './MemorySwitches';
 
 // puts the texts where the engine keeps them; saved: "Saved!" for a moment, failed: the text is still only here
 function useTextSaver(token) {
@@ -23,14 +25,24 @@ const failedNote = (state) => state === 'failed' && <p className={`${styles.msg}
 export function InstructionsPanel({ token }) {
   const [profileContext, setProfileContext] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
+  const [answerLanguage, setAnswerLanguage] = useState('');
+  const [callMe, setCallMe] = useState('');
   const { state, put } = useTextSaver(token);
   useEffect(() => {
     fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
-      .then((d) => { setProfileContext(d.profile_context || ''); setCustomInstructions(d.custom_instructions || ''); }).catch(() => {});
+      .then((d) => {
+        setProfileContext(d.profile_context || ''); setCustomInstructions(d.custom_instructions || '');
+        setAnswerLanguage(d.answer_language || ''); setCallMe(d.call_me || '');
+      }).catch(() => {});
   }, [token]);
-  const saveInstructions = () => put('/api/v1/auth/instructions', { profile_context: profileContext, custom_instructions: customInstructions });
+  const saveInstructions = () => put('/api/v1/auth/instructions', { profile_context: profileContext, custom_instructions: customInstructions, answer_language: answerLanguage, call_me: callMe });
   const instructionsLoading = state === 'saving';
   const instructionsSaved = state === 'saved';
+  // the short "Saved" note stays under the button until something is changed again (the button label is back after 2 s)
+  const values = JSON.stringify([profileContext, customInstructions, answerLanguage, callMe]);
+  const [savedValues, setSavedValues] = useState(null);
+  useEffect(() => { if (state === 'saved') setSavedValues(values); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
+  const showSavedNote = savedValues === values;
   return (
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
@@ -42,27 +54,47 @@ export function InstructionsPanel({ token }) {
       </p>
 
       <div className={styles.formGroup}>
+        <label className={styles.label} htmlFor="set-answer-language">{t('Answer language')}</label>
+        <select id="set-answer-language" className="input-field" value={answerLanguage} onChange={(e) => setAnswerLanguage(e.target.value)}>
+          <option value="">{t('The language of my question')}</option>
+          {ANSWER_LANGUAGES.map((code) => <option key={code} value={code}>{languageNameIn(code, language())}</option>)}
+        </select>
+        <p className={styles.hint}>{t('With a fixed language, StarkLLM answers in it whatever language you write in. Quotes from your documents stay in their own language. If you ask for another language in a message, that message gets it.')}</p>
+      </div>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label} htmlFor="set-call-me">{t('Call me')}</label>
+        <input id="set-call-me" className="input-field" type="text" maxLength={CALL_ME_LIMIT} value={callMe}
+          placeholder={t('For example: Anna, or Mr. Weber')} onChange={(e) => setCallMe(e.target.value)} />
+        <p className={styles.hint}>{t('StarkLLM uses this when it greets you. Letters you send to others stay letters from you.')}</p>
+      </div>
+
+      <div className={styles.formGroup}>
         <label className={styles.label} htmlFor="set-field-3">{t('About you')}</label>
         <textarea id="set-field-3"
           className="input-field"
-          placeholder={t('What would you like StarkLLM to know about you to provide better responses? (e.g. I work as a frontend developer, I live in Berlin...)')}
+          placeholder={t('For example: I live in Munich and have two children. I work part-time in a bakery.')}
           rows={4}
+          maxLength={TEXT_LIMIT}
           value={profileContext}
           onChange={e => setProfileContext(e.target.value)}
           style={{ resize: 'vertical' }}
         />
+        <p className={styles.hint} aria-live="polite">{counterText(profileContext, TEXT_LIMIT, t)}</p>
       </div>
 
       <div className={styles.formGroup}>
         <label className={styles.label} htmlFor="set-field-4">{t('How StarkLLM should answer')}</label>
         <textarea id="set-field-4"
           className="input-field"
-          placeholder={t('How would you like StarkLLM to respond? (e.g. Always be concise, use bullet points, adopt a formal tone...)')}
+          placeholder={t('For example: Please answer briefly and in simple words. Explain official letters step by step.')}
           rows={4}
+          maxLength={TEXT_LIMIT}
           value={customInstructions}
           onChange={e => setCustomInstructions(e.target.value)}
           style={{ resize: 'vertical' }}
         />
+        <p className={styles.hint} aria-live="polite">{counterText(customInstructions, TEXT_LIMIT, t)}</p>
       </div>
 
       <button 
@@ -73,6 +105,7 @@ export function InstructionsPanel({ token }) {
       >
         {instructionsLoading ? t('Saving…') : instructionsSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
       </button>
+      {showSavedNote && <p className={`${styles.msg} ${styles.msgSuccess}`} role="status"><CheckCircle size={14} aria-hidden="true" /> {t('Saved')}</p>}
       {failedNote(state)}
     </div>
   );
@@ -144,6 +177,11 @@ export function WorkspaceInstructionsPanel({ token, activeWorkspace }) {
             )}
           </div>
           {failedNote(state)}
+          {/* memory step 2: the memory switches of this workspace (also at the top of the memory panel) */}
+          <div className={styles.formGroup} style={{ marginTop: 24 }}>
+            <div className={styles.label}>{t('Memory in this workspace')}</div>
+            <MemorySwitches workspaceId={activeWorkspace.id} token={token} />
+          </div>
         </>
       )}
     </div>

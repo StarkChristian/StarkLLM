@@ -93,6 +93,7 @@ _HEADING_LINE = re.compile(r"^[\s\-\u2550=*#_>]*" + _PROMPT_NAME + r"[\s\-\u2550
 _IN_TEXT = re.compile(r"(?P<article>\b(?:the|your|den|dem|der|die|das|le|la|les|el|los|il|lo)\s+)?[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*"
                       + _PROMPT_NAME + r"[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*", re.IGNORECASE)
 _MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "sus documentos", "Italian": "i Suoi documenti",
+          "Portuguese": "seus documentos",
           "Turkish": "belgeleriniz", "Persian": "\u0633\u0646\u062f\u0647\u0627\u06cc \u0634\u0645\u0627",
           "Arabic": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643", "Chinese": "\u60a8\u7684\u6587\u6863",
           "Japanese": "\u304a\u6301\u3061\u306e\u6587\u66f8"}

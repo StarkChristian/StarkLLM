@@ -22,7 +22,7 @@ class UntranslatedTest {
 
     /** names that keep their Latin letters in every language */
     private val names = setOf("StarkLLM", "PC", "QR", "PDF", "Lucy", "Wi", "Fi", "Windows", "Android", "Keystore", "PIN", "OLED", "AI", "OCR", "Word", "EPUB",
-        "PowerPoint", "Web")
+        "PowerPoint", "Web", "MB")
 
     private fun texts(folder: String): Map<String, String> {
         val file = File("src/main/res/$folder/strings.xml").readText()
@@ -44,6 +44,24 @@ class UntranslatedTest {
                 assertEquals("$l$size: still English", emptySet<String>(), same)
             }
         }
+    }
+
+    /** Tablet test, 22 Dec 2026: the help said "menu > your PC", the menu's item is "This PC" */
+    @Test
+    fun theHelpNamesTheMenuItemAsTheMenuDoes() {
+        for (size in listOf("", "-sw600dp")) for (l in listOf("") + languages.map { "-$it" }) {
+            val item = texts("values$l").getValue("nav_this_pc")
+            val help = texts("values$l$size")["help_connect"] ?: continue
+            assertTrue("$l$size: $help", help.substringAfterLast("\\n").contains(item))
+        }
+    }
+
+    /** The names of the colours in English are written alike: every word with a capital, as on the PC ("Midnight Indigo") */
+    @Test
+    fun englishThemeNamesAreWrittenAlike() {
+        val names = texts("values").filterKeys { it.startsWith("theme_") }
+        assertTrue("themes: ${names.size}", names.size > 20)
+        for ((key, name) in names) assertTrue("$key: $name", name.split(' ', '-').all { it.first().isUpperCase() })
     }
 
     @Test

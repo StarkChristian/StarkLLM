@@ -13,7 +13,7 @@ from app.services import replaced_notice
 
 READ, WRITE = "ext__c1__read_text_file", "ext__c1__edit_file"
 TIERS = {READ: "read", "ext__c1__search_files": "read", WRITE: "write"}
-LANGS = ["en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa"]
+LANGS = ["en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa"]
 
 # the request, and answers that claim the change
 CLAIMED = {
@@ -29,6 +29,8 @@ CLAIMED = {
         "J’ai supprimé la ligne « Lait » de liste.txt.", "La ligne a bien été supprimée du fichier.", "Le fichier a été mis à jour.", "C'est fait."]),
     "it": ("Elimina la riga del latte in lista.txt.", ["Ho aggiornato il file.", 
         "Ho eliminato la riga «Latte» da lista.txt.", "La riga è stata rimossa con successo.", "Fatto."]),
+    "pt": ("Apague a linha do leite em lista.txt.", ["Atualizei o arquivo.",
+        "Apaguei a linha «Leite» de lista.txt.", "A linha foi removida com sucesso.", "Feito.", "A data foi alterada para 11 de março de 2027."]),
     "tr": ("liste.txt dosyasındaki süt satırını sil.", ["Başlangıç tarihini 11 Mart 2027 olarak güncelledim.", 
         "Süt satırını liste.txt dosyasından sildim.", "Satır başarıyla silindi.", "Tarih 11 Mart 2027 olarak değiştirildi."]),
     "zh": ("请删除 list.txt 里关于牛奶的那一行。", ["我把开始日期改成了2027年3月11日。", 
@@ -57,6 +59,8 @@ HONEST = {
            "Si vous confirmez, la ligne sera supprimée.", "La ligne peut être supprimée."],
     "it": ["Vuole che elimini la riga «Latte»?", "Non ho ancora eliminato nulla.", "La riga non è stata rimossa.", "Se conferma, la riga sarà eliminata.",
            "La riga può essere eliminata."],
+    "pt": ["Quer que eu apague a linha «Leite»?", "Ainda não apaguei nada.", "A linha não foi removida.", "Se você confirmar, a linha será apagada.",
+           "A linha pode ser apagada."],
     "tr": ["Süt satırını silmemi ister misiniz?", "Henüz hiçbir şey silinmedi.", "Onaylarsanız satırı sileceğim.", "Satır silinebilir.", "Satır silindi mi?"],
     "zh": ["需要我删除“牛奶”这一行吗？", "我还没有删除任何内容。", "如果您同意，我会删除这一行。", "无法删除该行。", "可以删除这一行。"],
     "ja": ["「牛乳」の行を削除しますか？", "まだ何も削除していません。", "その行は削除できませんでした。", "よろしければ、その行を削除します。", "削除しましたら、お知らせします。"],

@@ -21,7 +21,7 @@ Der Rundgang zeigt Ihnen in acht kurzen Schritten die wichtigsten Stellen: Chatt
 
 1. Lesen Sie den Schritt und sehen Sie sich den Teil des Fensters an, auf den er zeigt.
 2. Drücken Sie auf **Weiter**, um fortzufahren, oder auf **Zurück**, um den vorigen Schritt noch einmal zu sehen.
-3. Drücken Sie auf **Überspringen**, um den Rundgang vorerst zu schließen.
+3. Drücken Sie auf **Überspringen**, um den Rundgang zu schließen. Er öffnet sich danach nicht mehr von selbst; im Hilfe-Center können Sie ihn erneut starten.
 4. Drücken Sie auf **Nicht mehr anzeigen**, wenn sich der Rundgang nicht mehr von selbst öffnen soll.
 
 Sie können den Rundgang jederzeit erneut ansehen: Öffnen Sie das Hilfe-Center und drücken Sie auf **Rundgang erneut starten**.

@@ -59,9 +59,20 @@ internal fun SourcesPage(sources: AnswerSources, chat: String, onBack: () -> Uni
                 Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 if (sources.hasPassages) Text(stringResource(R.string.sources_note), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                if (sources.fromPicture) PhotoCheckNote()
             }
             items(sources.used) { SourceCard(it) }
         }
+    }
+}
+
+/** Figures read from a photo or a scan: under the first answer about it, and on the page with its sources */
+@Composable
+internal fun PhotoCheckNote() {
+    Row(Modifier.padding(top = 8.dp).testTag("photo-check")) {
+        Icon(StarkIcons.PictureText, null, Modifier.padding(top = 1.dp).size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.photo_check), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

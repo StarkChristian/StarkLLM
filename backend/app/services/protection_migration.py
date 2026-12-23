@@ -27,7 +27,9 @@ from typing import Callable, Optional
 from sqlalchemy import text
 
 from app.core import crypto
+from app.core.chroma_pause import paused
 from app.core.chroma_store import wipe_index_leftovers
+from app.core.index_space import StoreBusy
 from app.core.collection_names import NAMES_LOCK, exchanging
 from app.core.config import settings
 from app.core.protection import ProtectedText, ProtectionState, protection as default_protection
@@ -36,6 +38,7 @@ from app.services import vault
 logger = logging.getLogger(__name__)
 BATCH = 200
 _RUN_LOCK = threading.Lock()
+RUN_WAIT = 10.0          # seconds: a search index that is being rebuilt (rag_service.compact_collection) holds the lock too
 
 
 class MigrationError(Exception):
@@ -379,8 +382,13 @@ def _scrub(targets: Targets) -> dict:
         result["database"] = _vacuum(url.database)
     chroma_path = getattr(getattr(targets.chroma_client, "get_settings", lambda: None)(), "persist_directory", None)
     if chroma_path:
-        cleaned = _vacuum(os.path.join(chroma_path, "chroma.sqlite3"))
-        result["vectors"] = wipe_index_leftovers(chroma_path) and cleaned
+        try:
+            with paused(chroma_path, reads=True):   # a document or a memory may arrive at this moment
+                cleaned = _vacuum(os.path.join(chroma_path, "chroma.sqlite3"))
+                result["vectors"] = wipe_index_leftovers(chroma_path) and cleaned
+        except StoreBusy:
+            logger.warning("The search index was not cleaned after the migration: it stayed in use")
+            result["vectors"] = False
     return result
 
 
@@ -415,12 +423,20 @@ def damaged_copy_path(state: ProtectionState) -> str:
     return os.path.join(state.directory, "damaged-database.db.enc")
 
 
+def busy() -> bool:
+    """Whether another run is under way. The rebuild of a search index is short and is waited for."""
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
+        return True
+    _RUN_LOCK.release()
+    return False
+
+
 def run(targets: Targets, direction: str, *, rollback_on_error: bool = True,
         on_done: Optional[Callable[[dict], None]] = None) -> dict:
     """Run the migration. Returns the report; raises MigrationError if it could not even start."""
     if direction not in ("enable", "disable"):
         raise ValueError("direction must be 'enable' or 'disable'")
-    if not _RUN_LOCK.acquire(blocking=False):
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
         raise MigrationError("A migration is already running.")
     state = targets.state
     to_protected = direction == "enable"
@@ -597,7 +613,7 @@ def _vectors_to_chroma(targets: Targets, counts: dict):
 
 def run_vectors(targets: Targets, to_secure: bool) -> dict:
     """Move the search index to the encrypted index (or back). Raises MigrationError; leaves a working state."""
-    if not _RUN_LOCK.acquire(blocking=False):
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
         raise MigrationError("A migration is already running.")
     state = targets.state
     counts = {"database": 0, "files": 0, "vectors": 0}

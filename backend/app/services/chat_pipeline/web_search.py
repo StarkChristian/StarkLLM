@@ -79,15 +79,16 @@ def is_paused(host: str) -> bool:
 
 
 def overall(reasons: list):
-    """What to tell the user when nothing was found: False when a service really searched and found nothing."""
+    """What to tell the user when nothing was found: NOTHING when every service searched and found nothing, False when
+    only some did (one really searched), else BLOCKED or UNREACHABLE."""
     if NOTHING in reasons:
-        return False
+        return NOTHING if all(r == NOTHING for r in reasons) else False
     return BLOCKED if BLOCKED in reasons else UNREACHABLE
 
 
 WIKIPEDIA_AGENT = "StarkLLM/2.6 (https://starkllm.com; local document assistant)"
 _SEARCH_REGIONS = {"German": "de-de", "Spanish": "es-es", "French": "fr-fr", "Italian": "it-it", "Turkish": "tr-tr",
-                   "Portuguese": "pt-pt", "Dutch": "nl-nl", "Polish": "pl-pl", "Russian": "ru-ru",
+                   "Portuguese": "br-pt", "Dutch": "nl-nl", "Polish": "pl-pl", "Russian": "ru-ru",
                    "Arabic": "xa-ar", "Chinese": "cn-zh", "Japanese": "jp-jp"}
 WORLDWIDE = "wt-wt"
 

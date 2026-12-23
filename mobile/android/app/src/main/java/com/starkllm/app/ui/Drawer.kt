@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -33,10 +35,12 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,15 +72,17 @@ import java.time.ZoneId
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
+internal fun Drawer(state: UiState, vm: AppViewModel, open: Boolean = true, close: () -> Unit) {
     var pcs by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    // closed: the next time it shows all chats again, not the search of the last time (tablet test, 22 Dec 2026)
+    LaunchedEffect(open) { if (!open) query = "" }
     var toDelete by remember { mutableStateOf<RecentChat?>(null) }
     val groups = remember(state.recent, state.workspace?.id, query) {
         chatGroups(state.recent, state.workspace?.id, query, LocalDate.now(), ZoneId.systemDefault())
     }
     val openChatId = (state.screen as? Screen.Chat)?.chatId
-    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.padding(end = 56.dp).testTag("drawer")) {
+    DrawerSheet {
         LazyColumn {
             item {
                 Row(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -140,7 +146,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                 }
             }
             if (groups.isEmpty()) {
-                item { EmptyHint(stringResource(noChatsText(state))) }
+                item { EmptyHint(stringResource(noChatsText(state, query))) }
             }
             groups.forEach { (day, chats) ->
                 item(key = "day-$day") { SectionLabel(stringResource(dayName(day))) }
@@ -193,6 +199,14 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** The sheet of the drawer; in a wide window the list that is always there beside the page (TwoPane.kt) */
+@Composable
+private fun DrawerSheet(content: @Composable ColumnScope.() -> Unit) {
+    val colour = MaterialTheme.colorScheme.surfaceContainer
+    if (LocalTwoPane.current) PermanentDrawerSheet(drawerContainerColor = colour, modifier = Modifier.fillMaxSize().testTag("drawer"), content = content)
+    else ModalDrawerSheet(drawerContainerColor = colour, modifier = Modifier.padding(end = 56.dp).testTag("drawer"), content = content)
 }
 
 private fun dayName(d: ChatDay): Int = when (d) {

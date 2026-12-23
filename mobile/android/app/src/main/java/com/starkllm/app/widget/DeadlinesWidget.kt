@@ -20,6 +20,7 @@ import com.starkllm.app.MainActivity
 import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Deadline
+import com.starkllm.app.ui.AppLanguage
 import com.starkllm.app.ui.Dates
 
 /**
@@ -30,12 +31,18 @@ import com.starkllm.app.ui.Dates
  * launcher that shows the widget has only its layout, with the same words.
  */
 class DeadlinesWidget : AppWidgetProvider() {
+    /** a new day (or a changed clock or time zone): the days left are counted again, also when the app is not running */
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action in CLOCK_ACTIONS) update(context) else super.onReceive(context, intent)
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context, manager, ids)
 
     // made larger or smaller: more or fewer deadlines fit
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = render(context, manager, intArrayOf(id))
 
     companion object {
+        private val CLOCK_ACTIONS = setOf(Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
         private val ROWS = listOf(R.id.widget_row1, R.id.widget_row2, R.id.widget_row3)
 
         fun update(context: Context) {
@@ -92,7 +99,10 @@ class DeadlinesWidget : AppWidgetProvider() {
             return n.coerceAtLeast(1)
         }
 
-        internal fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        internal fun render(system: Context, manager: AppWidgetManager, ids: IntArray) {
+            // the app's language, not the phone's: below Android 13 a widget has the system's context, and the home
+            // screen fills the layout's own words in the phone's language (Android 12, tablet test 22 Dec 2026)
+            val context = AppLanguage.wrap(system)
             val prefs = AppPrefs(context)
             val all = prefs.cachedDeadlines
             val empty = if (all.isEmpty() && !prefs.deadlinesKept) R.string.widget_unread else R.string.no_deadlines
@@ -109,6 +119,8 @@ class DeadlinesWidget : AppWidgetProvider() {
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.widget_deadlines)
                 views.setOnClickPendingIntent(R.id.widget_root, open)
+                views.setTextViewText(R.id.widget_title, context.getString(R.string.nav_deadlines))
+                views.setInt(R.id.widget_root, "setLayoutDirection", if (AppLanguage.rtl(context)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
                 views.setTextViewText(R.id.widget_empty, context.getString(empty))
                 views.setViewVisibility(R.id.widget_empty, if (lines.isEmpty()) View.VISIBLE else View.GONE)
                 val size = sizeOf(context, manager.getAppWidgetOptions(id))

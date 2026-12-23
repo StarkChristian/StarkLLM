@@ -1,0 +1,77 @@
+{
+ "id": "en4",
+ "lang": "en",
+ "font": "georgia",
+ "rtl": false,
+ "kind": "second set",
+ "sender": "Northfield Dental Practice",
+ "iban": "GB32 MIDL 4018 3679 2043 58",
+ "blocks": [
+  [
+   "sender",
+   "Northfield Dental Practice"
+  ],
+  [
+   "small",
+   "6 Mill Court \u00b7 Northfield NF3 8AD"
+  ],
+  [
+   "addr",
+   "Ms Alice Specimen\n135 Park Avenue\nNorthfield"
+  ],
+  [
+   "date",
+   "2027-08-19"
+  ],
+  [
+   "subject",
+   "Invoice for treatment"
+  ],
+  [
+   "kv",
+   "Invoice 27-084956"
+  ],
+  [
+   "p",
+   "Dear Ms Specimen,"
+  ],
+  [
+   "p",
+   "Thank you for your visit on 2027-08-12. Your insurer has already paid $275.30 of the total."
+  ],
+  [
+   "kv",
+   "Remaining amount: $638.70"
+  ],
+  [
+   "kv",
+   "Due date: 2027-09-16"
+  ],
+  [
+   "p",
+   "After the due date we add a late fee of $25.00 a month."
+  ],
+  [
+   "kv",
+   "IBAN GB32 MIDL 4018 3679 2043 58"
+  ],
+  [
+   "p",
+   "Our reception: +44 20 7946 0683"
+  ],
+  [
+   "p",
+   "Sincerely"
+  ],
+  [
+   "p",
+   "Dr Morgan"
+  ]
+ ],
+ "others": [],
+ "questions": [],
+ "amount": "$638.70",
+ "date": "2027-08-19",
+ "deadline": "2027-09-16",
+ "phone": "+44 20 7946 0683"
+}

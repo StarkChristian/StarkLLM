@@ -83,7 +83,7 @@ enum Dates {
 }
 
 extension Deadline {
-    /// "Overdue", "Due today", "in 3 days": the PC's own count, never one made in the app
+    /// "Overdue", "Due today", "in 3 days": of a deadline counted on this phone from its date (`onDay`, `openDeadlines`)
     var relativeText: String {
         if done { return "" }
         switch state {

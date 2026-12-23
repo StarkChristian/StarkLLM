@@ -2,6 +2,7 @@ package com.starkllm.app.ui
 
 import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.QueuedQuestion
+import com.starkllm.app.data.onDay
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -144,7 +145,6 @@ import com.starkllm.app.data.phoneNow
 import com.starkllm.app.data.urgencyOf
 
 // ---- home
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("UNUSED_PARAMETER")   // focusAsk: the "Ask" shortcut and tile open a new chat now (MainActivity)
@@ -220,9 +220,6 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
         )
     }
 }
-
-/** a text for the question field, before what is in it already */
-internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"
 
 /** "Photograph a letter": the camera app takes the photo (no camera code in StarkLLM for it), the PC reads it */
 @Composable
@@ -374,14 +371,14 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     }
 }
 
-/** "Overdue", "Due today", "in 3 days": the PC's own count (Deadline.days), never one made on the phone */
+/** "Overdue", "Due today", "in 3 days": counted on the phone from the deadline's date, never the number the PC once sent */
 @Composable
-internal fun relativeText(d: Deadline): String = when {
+internal fun relativeText(stored: Deadline): String = stored.onDay(com.starkllm.app.data.phoneToday()).let { d -> when {
     d.done -> ""
     d.state == "overdue" -> stringResource(R.string.deadline_overdue)
     d.state == "today" -> stringResource(R.string.deadline_today)
     else -> Words.digits(pluralStringResource(R.plurals.deadline_in_days, d.days, d.days), LocalConfiguration.current.locales[0])
-}
+} }
 
 /** Overdue red, this week amber, later neutral: from the PC's state of the deadline (data/Letters.kt, urgencyOf) */
 @Composable
@@ -597,10 +594,12 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     // from Home the field may not be laid out yet in the first frame (tablet, 2 of 5 tries): wait for it, then the keyboard
     LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) repeat(10) { withFrameNanos {}; if (runCatching { focus.requestFocus() }.isSuccess) { keyboard?.show(); return@LaunchedEffect } } }
     // a question of this chat that could not be kept for later
-    LaunchedEffect(state.draft) {
+    val open = (state.screen as? Screen.Chat)?.nonce == screen.nonce
+    LaunchedEffect(state.draft, open) {
         val back = state.draft
-        // or text shared from another app (meant for no chat in particular): a new chat takes it (Today has no field)
-        if (back != null && (state.draftFor == screen.nonce || state.draftFor == null && screen.chatId == null)) {
+        // or text shared from another app (meant for no chat in particular): a new chat takes it (Today has no field).
+        // Only the chat that is open: one that is fading out took the shared text with it (tablet test, 22 Dec 2026)
+        if (back != null && takesDraft(screen, open, state.draftFor)) {
             input = withDraft(back, input)
             vm.draftTaken()
         }
@@ -614,6 +613,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     }
     // "Sources of this answer" instead of the chat; what the chat was scrolled to last is kept, so Back returns to the same line
     var sources by remember(screen.nonce) { mutableStateOf<AnswerSources?>(null) }
+    val photoRows = remember(state.lines) { AnswerSources.photoCheckRows(state.lines) }
     val scrolled = remember(screen.nonce) { mutableStateOf<List<Any?>>(emptyList()) }
     val shown = sources
     if (shown != null) return SourcesPage(shown, chatTitle(screen.title)) { sources = null }
@@ -656,7 +656,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
-                        itemsIndexed(state.lines) { _, line -> if (line.role == "user") Question(line) else Answer(line) { sources = it } }
+                        itemsIndexed(state.lines) { i, line -> if (line.role == "user") Question(line) else Answer(line, photoCheck = i in photoRows, stopping = state.stopping && i == state.lines.lastIndex) { sources = it } }
                         if (notice != null) item { NoticeCard(state, vm, Modifier, whole = true, say = false) }
                         if (tight) items(waiting) { waitingQuestion(it, Modifier) }
                     }

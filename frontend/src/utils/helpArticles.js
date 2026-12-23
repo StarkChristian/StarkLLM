@@ -4,7 +4,8 @@
 // interface language and English (where an article is missing) are read, not all ten languages at every start.
 import features from '../../help/features.json';
 import { articlesFor } from './help';
-import { language } from '../i18n';
+import { language, ON_MAC } from '../i18n';
+import { macHelp } from '../i18n/thisComputer.js';
 
 const FILES = import.meta.glob('../../help/*/*.md', { query: '?raw', import: 'default' });
 
@@ -15,7 +16,9 @@ export async function loadHelpArticles() {
   if (cache && cache.lang === lang) return cache.list;
   const wanted = Object.keys(FILES).filter((p) => p.includes(`/help/${lang}/`) || p.includes('/help/en/'));
   const texts = await Promise.all(wanted.map((p) => FILES[p]()));
-  const files = Object.fromEntries(wanted.map((p, i) => [p, texts[i]]));
+  const mac = ON_MAC ? (await import('../../help/mac.json')).default : null;  // lines of their own for the Mac
+  const onMac = (p, text) => { const [code, file] = p.split('/').slice(-2); return macHelp(text, mac[code]?.[file.replace('.md', '')]); };
+  const files = Object.fromEntries(wanted.map((p, i) => [p, mac ? onMac(p, texts[i]) : texts[i]]));
   cache = { lang, list: articlesFor(files, lang, features.order, 'en') };
   return cache.list;
 }

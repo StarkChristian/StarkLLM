@@ -1,250 +1,348 @@
-"""A notice that has to be given before a contract ends is counted back from that end, never from today.
+"""The last day to cancel a contract: counted only when the documents leave no doubt, otherwise nothing is counted.
 
-MSI, 20 Dec 2026 (letters next to documents): "End of the membership: 31 March 2027. A membership not cancelled in writing
-at least one month before the end is extended by a year." The DATE FACTS said "notice period of the documents: 14 December
-2026 + 1 months = 14 January 2027", the reminder behind the question (answer_facts.last_day) ordered the model to name that
-day, and letters and answers did. "Until when can I cancel?" has the answer 28 February 2027.
+MSI, 20 Dec 2026: "End of the membership: 31 March 2027 ... at least one month before the end" was counted from today. Two
+reviews of the rules that followed found 26 wrong statements in 73 invented contracts: the length of a renewal taken for the
+notice period, the end of a discount for the end of the contract, an amendment or a cancellation already given not seen. So
+this is a list of what is allowed, not of what is forbidden; what is not on it gets no day.
 
-in_passages() reads, document by document, each period in a sentence about giving notice and says which kind it is:
-* "today": the period runs from the day of the notice ("Notice period: 2 months", "at any time with 30 days' notice");
-* "back": it has to pass before the contract ends ("one month before the end", "30 days' notice to the end of the term",
-  ten languages). The last day is counted back from the one end date the document gives, months of a date written in the
-  calendar of Iran in that calendar. Without one end date nothing is counted;
-* "fixed": "six weeks to the end of a quarter" or of a month: neither today plus the period nor the end of the contract.
-  Nothing is counted, the period is said as written.
-A document whose term still runs gives only its "back" periods: "after the term at any time" does not hold yet.
+last_day() gives a day only for
+* one contract among the passages: no other document gives a notice, an end of a contract, an amendment or a confirmation;
+* one clause of the customer's own notice (_CLAUSE): a period, "before", the end of the contract, in one sentence about
+  cancelling, with no other number, month or party in it. The length of a renewal may stand beside it, nothing else;
+* one end (_ENDS): the sentence begins with the contract and its end, and the document names no other day ahead;
+* a question that only asks for this (notice_question.only_the_last_day).
+running() gives the period that can be counted from today, for "if I cancel today, when does the notice period end?", under
+the same conditions. The model gets the end, the period and the day as one fact that the person can check, no sentence to say.
 
-Arabic and Persian script as escapes (docs/RULES.md, R2).
+The patterns are compared with folded text (notice_question.fold), \\ue000 in the place of a date, \\ue001 in the place of a period.
+Arabic, Persian, Chinese and Japanese as escapes (docs/RULES.md, R2).
 """
 import re
 from dataclasses import dataclass
 from datetime import date
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from app.services import date_facts
+from app.services import contract_terms, date_facts, notice_question
 from app.services.locale_rules import normalize_digits
 
-# a full stop behind a figure of one or two digits belongs to a date ("31. Dezember")
-_SENTENCE = re.compile(r"[^\n\u3002\uff1b\uff01\uff1f\u061f\u061b]*?(?:(?<!\b\d)(?<!\b\d\d)[.;!?](?=\s)|[\n\u3002\uff1b\uff01\uff1f\u061f\u061b]|\Z)")
-# the end of a month, a quarter or a calendar year: no end of the contract
-_MONTH_END = re.compile(
-    r"\bend of (?:the |a |any |each |that )?(?:calendar )?(?:month|quarter|week|year)|\b(?:monats|quartals|wochen|jahres|halbjahres)ende|"
-    r"\bende (?:des|eines|jedes) (?:kalender)?(?:monats|quartals|jahres|vierteljahres)|\bfin (?:de |d['\u2019]|du )(?:mois|trimestre|ann[\u00e9e]e)|"
-    r"\b(?:fin|final|finales) (?:de |del )(?:mes|trimestre|a[\u00f1n]o)|\bfine (?:del |di |dell['\u2019])(?:mese|trimestre|anno)|"
-    r"\b(?:ay|y[\u0131i]l|hafta|[\u00e7c]eyrek|d[\u00f6o]nem[^ ]* [\u00e7c]eyrek)(?:[\u0131i]n)? sonu\w*|\u0646\u0647\u0627\u064a\u0629 (?:\u0643\u0644 )?(?:\u0627\u0644)?(?:\u0634\u0647\u0631|\u0631\u0628\u0639|\u0633\u0646\u0629|\u0639\u0627\u0645)(?!\w)(?! ?(?:\u0627\u0644)?(?:\u0639\u0642\u062f|\u0627\u0634\u062a\u0631\u0627\u0643))|(?:\u067e\u0627\u06cc\u0627\u0646|\u0622\u062e\u0631) (?:\u0647\u0631 )?(?:\u0645\u0627\u0647|\u0641\u0635\u0644|\u0633\u0627\u0644)(?! ?(?:\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0639\u0636\u0648\u06cc\u062a))|[\u6708\u5b63\u5e74\u5468](?:\u5ea6)?[\u5e95\u672b]|[\u6708\u5e74\u9031]\u672b", re.IGNORECASE)
-_ANY_TIME = re.compile(
-    r"\bat any time|\bjederzeit|\b[\u00e0a] tout moment|\ben cualquier momento|\bin qualsiasi momento|\bin ogni momento|"
-    r"\b(?:diledi[\u011fg]iniz|istedi[\u011fg]iniz|her) zaman|\u0641\u064a \u0623\u064a \u0648\u0642\u062a|\u0647\u0631 (?:\u0632\u0645\u0627\u0646|\u0648\u0642\u062a|\u0645\u0648\u0642\u0639)|\u968f\u65f6|\u96a8\u6642|\u3044\u3064\u3067\u3082|\u968f\u6642", re.IGNORECASE)
-_END_WORDS = {
-    "en": r"end(?:s|ing)?\b|expir\w*|renew\w*|runs out",
-    "de": r"\w*ende\b|endet|ablauf\w*|abl[\u00e4a]uft|auslauf\w*|verl[\u00e4a]ngerung",
-    "fr": r"fin\b|[\u00e9e]ch[\u00e9e]ance|expir\w*|terme\b|renouvellement|reconduction",
-    "es": r"fin\b|final\b|finali\w*|vencimiento|t[\u00e9e]rmino|termina\w*|expira\w*|renovaci[\u00f3o]n|pr[\u00f3o]rroga",
-    "it": r"fine\b|scadenza|scad[ea]\b|termine\b|termini\b|rinnovo|conclusione",
+
+# the contract itself or its term
+_C = {
+    "en": r"(?:contract|agreement|membership|subscription|lease|tenancy|policy|insurance|term)",
+    "de": r"(?:\w*vertrag(?:e?s)?|\w*laufzeit|mitgliedschaft|abonnements?|\w*abos?|\w*verhaeltnis(?:ses)?|\w*versicherung|\w*police|"
+          r"(?:vertrags|versicherungs)jahr(?:e?s)?|(?:vertrags|miet)dauer)",
+    "fr": r"(?:contrat|abonnement|bail|adhesion|engagement|police|assurance)",
+    "es": r"(?:contrato|suscripcion|membresia|abono|poliza|seguro|arrendamiento|alquiler|plazo|permanencia)",
+    "it": r"(?:contratto|abbonamento|iscrizione|polizza|assicurazione|locazione|affitto|vincolo)",
+    "pt": r"(?:contrato|assinatura|plano|adesao|apolice|seguro|locacao|aluguel|vigencia|fidelidade)",
+    "tr": r"(?:(?:soezlesme|ueyeli[kg]|aboneli[kg]|kira|police|sigorta|doenem)\w*)",
+    "ar": r"(?:(?:\u0627\u0644)?(?:\u0639\u0642\u062f|\u0627\u0634\u062a\u0631\u0627\u0643|\u0639\u0636\u0648\u064a\u0629|\u0625\u064a\u062c\u0627\u0631|\u062a\u0623\u0645\u064a\u0646|\u0645\u062f\u0629)(?:\u0643|\u0643\u0645)?)",
+    "fa": r"(?:\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0627\u0634\u062a\u0631\u0627\u06a9|\u0639\u0636\u0648\u06cc\u062a|\u0627\u062c\u0627\u0631\u0647|\u0628\u06cc\u0645\u0647|\u062f\u0648\u0631\u0647|\u0645\u062f\u062a)",
+    "zh": r"(?:\u5408\u540c|\u5408\u7ea6|\u4f1a\u5458|\u4f1a\u7c4d|\u79df\u7ea6|\u4fdd\u9669|\u4fdd\u5355|\u8ba2\u9605)",
+    "ja": r"(?:\u5951\u7d04|\u4f1a\u54e1|\u8cc3\u8cb8\u501f|\u4fdd\u967a|\u8cfc\u8aad)",
 }
-_LINK = {"en": r"before|prior to|ahead of|to", "de": r"vor|zum|bis zum", "fr": r"avant|pour", "es": r"antes|previ[oa]s? al?", "it": r"prima"}
-# behind the period: "one month before the end", "einen Monat vor Ablauf"
-_LATIN_BACK = re.compile("|".join(rf"\b(?:{_LINK[c]})\b[^.;\n]{{0,45}}?\b(?:{w})" for c, w in _END_WORDS.items()), re.IGNORECASE)
-# "before the term ends, with one month's notice": the end in front of the period
-_LATIN_FRONT = re.compile("|".join(rf"\b(?:{_LINK[c]})\b[^.;\n]{{0,30}}?\b(?:{w})" for c, w in _END_WORDS.items() if c != "en")
-                          + r"|\b(?:before|prior to)\b[^.;\n]{0,30}?\b(?:" + _END_WORDS["en"] + ")", re.IGNORECASE)
-_TR_END = re.compile(r"\b(?:son(?:u|undan|una|unun)\b|biti[\u015fs]\w*|bitim\w*|bitme\w*|dolma\w*|dolum\w*|sona er\w*|yenilen\w*|sona ermesi\w*)", re.IGNORECASE)
-_TR_BEFORE = re.compile(r"\b[\u00f6o]nce", re.IGNORECASE)
-_SCRIPTS = (  # (before, the end) of Arabic, Persian, Chinese, Japanese
-    (re.compile("\u0642\u0628\u0644"), re.compile("\u0646\u0647\u0627\u064a\u0629|\u0627\u0646\u062a\u0647\u0627\u0621|\u0627\u0646\u0642\u0636\u0627\u0621|\u062a\u062c\u062f\u064a\u062f|\u0646\u0647\u0627\u064a\u062a\u0647")),
-    (re.compile("\u067e\u06cc\u0634 \u0627\u0632|\u0642\u0628\u0644 \u0627\u0632|\u067e\u06cc\u0634|\u0642\u0628\u0644"), re.compile("\u067e\u0627\u06cc\u0627\u0646|\u0627\u062a\u0645\u0627\u0645|\u0627\u0646\u0642\u0636\u0627|\u0633\u0631\u0631\u0633\u06cc\u062f|\u062a\u0645\u062f\u06cc\u062f|\u062e\u0627\u062a\u0645\u0647")),
-    (re.compile("\u524d"), re.compile("(?:\u5c4a\u6ee1|\u5c46\u6eff|\u5230\u671f|\u671f\u6ee1|\u671f\u6eff|\u7ed3\u675f|\u7d50\u675f|\u7ec8\u6b62\u65e5|\u7eed\u7ea6|\u7e8c\u7d04|\u7eed\u671f)(?![\u540e\u5f8c])")),
-    (re.compile("\u524d"), re.compile("(?:\u6e80\u4e86|\u7d42\u4e86|\u671f\u9593\u672b|\u66f4\u65b0\u65e5|\u671f\u9650)(?!\u5f8c)")),
-)
-# the label or the sentence that gives the end of the contract; a payment or a return has an end as well
-_END = re.compile("|".join(
-    rf"\b(?:{w})" for w in _END_WORDS.values()) + "|" + _TR_END.pattern + "|" + "|".join(e.pattern for _, e in _SCRIPTS)
-    + r"|\bterm:|\bduration|laufzeit|\bdur[\u00e9e]e|\bduraci[\u00f3o]n|\bdurata|\bs[\u00fcu]re\w*|\u0645\u062f\u0629|\u0645\u062f\u062a|\u0627\u0639\u062a\u0628\u0627\u0631|\u671f\u95f4|\u671f\u9650|\u5408\u7ea6\u671f|\u671f\u9593",
-    re.IGNORECASE)
-_OTHER_END = re.compile(
-    r"\bpay\w*|\binvoice|zahl\w*|rechnung|\bpaie\w*|\bpaye\w*|\bfacture|\bpag[ao]\w*|\bfactura|\bfattura|[\u00f6o]deme|fatura|\bwarrant\w*|garanti\w*|"
-    r"\u062f\u0641\u0639|\u0633\u062f\u0627\u062f|\u0641\u0627\u062a\u0648\u0631\u0629|\u0636\u0645\u0627\u0646|\u067e\u0631\u062f\u0627\u062e\u062a|\u0642\u0628\u0636|\u0641\u0627\u06a9\u062a\u0648\u0631|\u06af\u0627\u0631\u0627\u0646\u062a\u06cc|\u0636\u0645\u0627\u0646\u062a|\u652f\u4ed8|\u4ed8\u6b3e|\u7f34\u8d39|\u8d26\u5355|\u652f\u6255|\u8acb\u6c42", re.IGNORECASE)
+_END = {
+    "en": r"(?:end|expiry|expiration|renewal)(?: date)?",
+    "de": r"(?:ende|ablauf|ablaufdatum|vertragsende|vertragsablauf|laufzeitende|mietende|auslaufen|verlaengerung)",
+    "fr": r"(?:fin|echeance|expiration|terme|renouvellement|reconduction)",
+    "es": r"(?:fin|final|finalizacion|vencimiento|termino|terminacion|renovacion|expiracion)",
+    "it": r"(?:fine|scadenza|termine|rinnovo|conclusione)",
+    "pt": r"(?:fim|final|termino|vencimento|encerramento|renovacao|expiracao)",
+    "ar": r"(?:\u0627\u0644)?(?:\u0646\u0647\u0627\u064a\u0629|\u0627\u0646\u062a\u0647\u0627\u0621|\u0627\u0646\u0642\u0636\u0627\u0621|\u062a\u062c\u062f\u064a\u062f)",
+    "fa": r"(?:\u067e\u0627\u06cc\u0627\u0646|\u0627\u062a\u0645\u0627\u0645|\u0627\u0646\u0642\u0636\u0627\u06cc?|\u0633\u0631\u0631\u0633\u06cc\u062f|\u062a\u0645\u062f\u06cc\u062f)",
+}
+_THE = {"en": r"(?:(?:the|this|your|our|its) )?", "fr": r"(?:(?:le|la|les|votre|ce|cet|son|sa) |l')?", "es": r"(?:(?:el|la|su|este|esta) )?",
+        "de": r"(?:(?:der|die|das|dem|des|dieser|dieses|ihr|ihre[mrs]?|seine[mrs]?|unser(?:er|es)?) )?", "it": r"(?:(?:il|la|lo|sua|suo) |l')?",
+        "pt": r"(?:(?:o|a|seu|sua|este|esta) )?"}
+_WORD = r"(?:[\w-]+ )?"  # one word before the contract: "the minimum term", "the gym membership"
+_ON = r"(?:\w+, )?\ue000"  # the date, its weekday in front of it
+
+_CONTRACT = notice_question.rule(*(rf"(?<!\w){_C[c]}(?!\w)" if c not in ("zh", "ja") else _C[c] for c in _C))
+
+# the period, "before" and the end of the contract, directly one after the other
+_CLAUSE = notice_question.rule(
+    rf"\ue001(?:'s?)?(?: (?:written |prior |advance )?notice)?(?: in writing)? (?:before|prior to|ahead of|to) {_THE['en']}"
+    rf"(?:(?:{_WORD}{_C['en']}|it) (?:ends|expires|renews)\b|(?:{_C['en']} )?{_END['en']}\b(?: of {_THE['en']}{_WORD}{_C['en']}\b)?(?! of\b))",
+    rf"\ue001(?: schriftlich| im voraus)? (?:vor|zum|bis zum) {_THE['de']}{_END['de']}\b"
+    rf"(?: (?:der|des|dieses|dieser|ihres|ihrer) {_WORD}{_C['de']}\b)?(?! (?:des|der|eines|einer|jede[rs]|von)\b)",
+    rf"\ue001(?: au moins)? avant {_THE['fr']}(?:date (?:de |d'))?{_END['fr']}\b"
+    rf"(?: (?:du |de la |de l'|de votre |de ce |de cet |de )(?:\w+ d')?{_WORD}{_C['fr']}\b)?(?! (?:du|de|des)\b| d')",
+    rf"\ue001(?: de antelacion al?|(?: de antelacion)? (?:antes|previos?) (?:del?|al?)) {_THE['es']}(?:fecha de )?{_END['es']}\b"
+    rf"(?: (?:del |de la |de su |de )(?:\w+ de )?{_WORD}{_C['es']}\b)?(?! del?\b)",
+    rf"\ue001 prima (?:della |del |dell'|di ){_THE['it']}(?:data di )?{_END['it']}\b(?: (?:del |della |dell'|di ){_WORD}{_C['it']}\b)?"
+    r"(?! (?:del|della|di)\b| dell')",
+    rf"\ue001(?: de antecedencia (?:d[oa]|ao|a)|(?: de antecedencia)? antes d[oa]) {_THE['pt']}(?:data de )?{_END['pt']}\b"
+    rf"(?: (?:do |da |de seu |de sua |de )(?:\w+ de )?{_WORD}{_C['pt']}\b)?(?! d[oa]s?\b| de\b)",
+    rf"(?:^|[,:(] ?|\b{_C['tr']} )(?:bitisten|bitisinden|bitiminden|bitmeden|bitis tarihinden|sonundan|sona ermeden|sona ermesinden|dolmadan|"
+    r"yenilenmeden|yenilenmesinden),? (?:en az )?\ue001 oence\b",
+    rf"\u0642\u0628\u0644 (?:\u0645\u062f\u0629 )?\ue001(?: \u0648\u0627\u062d\u062f)?(?: \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)? (?:\u0645\u0646|\u0639\u0644\u0649) (?:\u062a\u0627\u0631\u064a\u062e )?{_END['ar']}(?: {_C['ar']}(?!\w)|(?= ?(?:[.,\u060c]|$)))|\u0642\u0628\u0644 (?:\u0645\u062f\u0629 )?\ue001(?: \u0648\u0627\u062d\u062f)?(?: \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)? \u0645\u0646 (?:\u0646\u0647\u0627\u064a\u062a|\u0627\u0646\u062a\u0647\u0627\u0626|\u0627\u0646\u0642\u0636\u0627\u0626)(?:\u0647|\u0647\u0627)(?!\w)",
+    rf"\ue001 (?:\u067e\u06cc\u0634|\u0642\u0628\u0644) \u0627\u0632 (?:\u062a\u0627\u0631\u06cc\u062e )?{_END['fa']} {_WORD}{_C['fa']}(?!\w)",
+    r"(?:\u5c4a\u6ee1|\u5230\u671f|\u671f\u6ee1|\u7ed3\u675f|\u7ec8\u6b62)\u65e5?\u4e4b?\u524d(?:\u81f3\u5c11)?\ue001",
+    r"(?:\u6e80\u4e86|\u7d42\u4e86|\u66f4\u65b0)\u65e5?\u306e?(?:\u5c11\u306a\u304f\u3068\u3082)?\ue001\u524d")
+# the sentence that gives the end of the contract, from its beginning to the date
+_ENDS = notice_question.rule(
+    rf"{_THE['en']}{_WORD}{_C['en']} (?:ends|expires|will end|will expire|runs until|is valid until|until|end|end date|expiry|expiry date)(?: on| is)? ?:? ?{_ON}",
+    rf"{_THE['en']}(?:end|end date|expiry|expiry date) of {_THE['en']}{_WORD}{_C['en']}(?: is)?(?: on)? ?:? ?{_ON}",
+    rf"{_THE['de']}{_WORD}{_C['de']} (?:endet am|endet|laeuft bis(?: zum)?|bis(?: zum)?) {_ON}",
+    rf"(?:das )?(?:vertragsende|laufzeitende|mietende|vertragsablauf|(?:ende|ablauf) (?:der|des|dieses|ihres|ihrer) {_WORD}{_C['de']}) ?:? ?(?:ist )?(?:am )?{_ON}",
+    rf"{_THE['fr']}{_C['fr']} (?:prend fin|se termine|expire|arrive a echeance|finit) le {_ON}",
+    rf"{_THE['fr']}(?:date (?:de |d'))?(?:fin|echeance|expiration) (?:du |de la |de l'|de votre |d')(?:\w+ d')?{_C['fr']}(?: est)? ?:? ?(?:le )?{_ON}",
+    rf"{_THE['es']}{_C['es']} (?:termina|finaliza|vence|expira|acaba) el {_ON}",
+    rf"{_THE['es']}(?:fecha de )?(?:fin|final|finalizacion|vencimiento|terminacion) (?:del |de la |de su |de ){_C['es']}(?: es)? ?:? ?(?:el )?{_ON}",
+    rf"{_THE['it']}{_C['it']} (?:termina|scade|finisce) (?:il |l'){_ON}",
+    rf"{_THE['it']}(?:data di )?(?:fine|scadenza|termine) (?:del |della |dell'|di ){_C['it']}(?: e)? ?:? ?(?:il |l')?{_ON}",
+    rf"{_THE['pt']}{_C['pt']} (?:termina|vence|expira|acaba|se encerra|encerra) (?:em )?{_ON}",
+    rf"{_THE['pt']}(?:data de )?(?:fim|final|termino|vencimento|encerramento) (?:do |da |de seu |de sua |de ){_C['pt']}(?: e)? ?:? ?(?:em )?{_ON}",
+    rf"{_WORD}{_WORD}{_C['tr']}(?: {_C['tr']})? (?:bitis tarihi|bitisi|bitimi|sonu|sona erme tarihi) ?:? ?{_ON}",
+    rf"{_WORD}{_C['tr']},? {_ON}(?:'\w+)? (?:tarihinde |guenue )?(?:sona er\w*|biter|bitiyor|bitecek\w*)",
+    rf"(?:\u064a\u0646\u062a\u0647\u064a|\u062a\u0646\u062a\u0647\u064a) (?:\u0647\u0630\u0627 |\u0647\u0630\u0647 )?{_C['ar']}(?: \u0641\u064a| \u0628\u062a\u0627\u0631\u064a\u062e| \u064a\u0648\u0645)* ?:? ?{_ON}",
+    rf"(?:\u062a\u0627\u0631\u064a\u062e )?(?:\u0646\u0647\u0627\u064a\u0629|\u0627\u0646\u062a\u0647\u0627\u0621|\u0627\u0646\u0642\u0636\u0627\u0621) (?:\u0645\u062f\u0629 )?{_C['ar']} ?:? ?(?:\u0647\u0648 |\u0641\u064a )?{_ON}",
+    rf"(?:\u062a\u0627\u0631\u06cc\u062e )?(?:\u067e\u0627\u06cc\u0627\u0646|\u0627\u062a\u0645\u0627\u0645|\u0627\u0646\u0642\u0636\u0627\u06cc?|\u0633\u0631\u0631\u0633\u06cc\u062f) {_C['fa']}(?: {_C['fa']})? ?:? ?{_ON}",
+    rf"(?:\u0627\u06cc\u0646 )?{_C['fa']} (?:\u062f\u0631 |\u062a\u0627 )?(?:\u062a\u0627\u0631\u06cc\u062e )?{_ON} (?:\u0628\u0647 )?(?:\u067e\u0627\u06cc\u0627\u0646|\u062a\u0645\u0627\u0645|\u0645\u0646\u0642\u0636\u06cc)",
+    rf"\w{{0,4}}{_C['zh']}\w{{0,2}}(?:\u5c4a\u6ee1|\u5230\u671f|\u7ed3\u675f|\u7ec8\u6b62|\u671f\u6ee1)\u65e5?\u671f?(?:\u4e3a|\u662f|:)? ?{_ON}",
+    rf"\w{{0,4}}{_C['zh']}(?:\u4e8e|\u5728|\u81f3) ?{_ON}(?:\u5c4a\u6ee1|\u5230\u671f|\u7ed3\u675f|\u7ec8\u6b62|\u671f\u6ee1)",
+    rf"\w{{0,4}}{_C['ja']}(?:\u671f\u9593)?\u306e?(?:\u6e80\u4e86|\u7d42\u4e86)\u65e5?(?:\u306f|:)? ?{_ON}", rf"\w{{0,4}}{_C['ja']}(?:\u671f\u9593)?\u306f ?{_ON}(?:\u306b|\u3067)(?:\u6e80\u4e86|\u7d42\u4e86)")
+# "Laufzeit: 01.04.2026 bis 31.03.2027"
+_SPAN = notice_question.rule(
+    rf"(?:{'|'.join(_C.values())}) ?:? ?(?:vom |von |from |du |del |dal |de |\u0645\u0646 |\u0627\u0632 )?\ue000 ?(?:bis zum|bis|to|until|-|–|au|al|hasta el|ate|a|\u062d\u062a\u0649|\u0625\u0644\u0649|\u062a\u0627|\u81f3|\u304b\u3089) ?\ue000")
+
+# the sentence of the clause or of the end is about something else, or about the other side's right, or names no exact day
+_OTHER = notice_question.rule(
+    r"\bless than|\bif you cancel|\bdo not\b|\bfees?\b|weniger als|\bgebuehr|\bkosten|moins d|\bfrais\b|menos de|penaliza|\bmeno di|\bpenale|\bmenos de|\bmulta|\btaxas?\b|daha az|\bceza|\bbedel|(?<!\u0627\u0644)\u0623\u0642\u0644 \u0645\u0646|\u0631\u0633\u0648\u0645|\u06a9\u0645\u062a\u0631 \u0627\u0632|\u062c\u0631\u06cc\u0645\u0647|\u4e0d\u8db3|\u5c11\u4e8e|\u8d39|\u672a\u6e80|\u6599\u91d1",
+    r"\b(?:discount|offer|promo\w*|price|bonus|trial|probation\w*|package|option|warranty|landlord|lessor|provider|insurer|employer|earliest|earlier|latest)\b|"
+    r"\bnot before\b|\bby the\b|\b(?:we|gym|club|studio|company|operator) (?:may|can|will)\b",
+    r"rabatt|angebot|aktion|\bpreis|\bprobe|paket|\boption\b|garantie|vermieter|anbieter|versicherer|arbeitgeber|betreiber|\bwir (?:koennen|duerfen)|"
+    r"\b(?:durch|von) uns\b|\b(?:studio|club) (?:kann|darf)|fruehestens|eher als",
+    r"remise|\boffre|\bprix\b|\bessai|\bforfait|bailleur|proprietaire|fournisseur|assureur|employeur|nous pouvons|au plus tot|pas avant",
+    r"descuento|\boferta|\bprecio|\bprueba|\bpaquete|garantia|arrendador|propietario|proveedor|asegurador|empleador|\bpodemos|como pronto|no antes",
+    r"\bsconto|\bofferta|\bprezzo|\bprova\b|pacchetto|garanzia|locatore|proprietario|fornitore|assicuratore|datore|\bpossiamo|al piu presto|non prima",
+    r"\bdesconto|\boferta|\bpreco|\bteste\b|\bpacote|garantia|locador|proprietario|fornecedor|operadora|seguradora|empregador|\bpodemos|"
+    r"o mais cedo|nao antes",
+    r"indirim|kampanya|\bfiyat|deneme|\bpaket|garanti|ev sahib|kiraya veren|saglayici|isveren|sigortaci|en erken",
+    r"\u062e\u0635\u0645|\u0639\u0631\u0636|\u0633\u0639\u0631|\u062a\u062c\u0631\u0628|\u0628\u0627\u0642\u0629|\u0636\u0645\u0627\u0646|\u0627\u0644\u0645\u0624\u062c\u0631|\u0627\u0644\u0645\u0627\u0644\u0643|\u0645\u0642\u062f\u0645 \u0627\u0644\u062e\u062f\u0645\u0629|\u0627\u0644\u0634\u0631\u0643\u0629|\u0635\u0627\u062d\u0628 \u0627\u0644\u0639\u0645\u0644|\u0623\u0642\u0631\u0628",
+    r"\u062a\u062e\u0641\u06cc\u0641|\u067e\u06cc\u0634\u0646\u0647\u0627\u062f|\u0642\u06cc\u0645\u062a|\u0622\u0632\u0645\u0627\u06cc\u0634|\u0628\u0633\u062a\u0647|\u06af\u0627\u0631\u0627\u0646\u062a\u06cc|\u0645\u0648\u062c\u0631|\u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647|\u0645\u0627\u0644\u06a9|\u0634\u0631\u06a9\u062a|\u06a9\u0627\u0631\u0641\u0631\u0645\u0627|\u0632\u0648\u062f\u062a\u0631",
+    r"\u4f18\u60e0|\u6298\u6263|\u4ef7\u683c|\u8bd5\u7528|\u5957\u9910|\u623f\u4e1c|\u51fa\u79df|\u516c\u53f8|\u6700\u65e9", r"\u5272\u5f15|\u4fa1\u683c|\u8a66\u7528|\u304a\u8a66\u3057|\u8cb8\u4e3b|\u5927\u5bb6|\u5f53\u793e|\u4e8b\u696d\u8005|\u6700\u77ed")
+# a month, a quarter: "three months to the end of a quarter", "by the 1st of the month"
+_MONTH = notice_question.rule(r"month|quarter|monat|quartal|\bmois\b|trimestre|\bmes(?:e|es|i)?\b|\bay(?:in|lik)?\b|ceyrek|\u0634\u0647\u0631|\u0631\u0628\u0639|\u0645\u0627\u0647|\u0641\u0635\u0644|\u6708|\u5b63\u5ea6|\u56db\u534a\u671f")
+_WORKDAYS = notice_question.rule(r"(?:working|business) day|werktag|arbeitstag|jours? ouvr|dias? (?:habil|laborab)|giorni? (?:lavorativ|feriali)|dias? uteis|is guenue|\u0623\u064a\u0627\u0645 \u0639\u0645\u0644|\u064a\u0648\u0645 \u0639\u0645\u0644|\u0631\u0648\u0632 \u06a9\u0627\u0631\u06cc|\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5")
+_RENEWS = notice_question.rule(r"renew|extend|verlaenger|reconduc|reconduit|renouvel|prolong|prorrog|renov|renuev|rinnov|prorog|\buza|yenile|\u062a\u062c\u062f\u062f|\u062a\u062c\u062f\u064a\u062f|\u062a\u0645\u062f\u064a\u062f|\u064a\u0645\u062f\u062f|\u062a\u0645\u062f\u06cc\u062f|\u7eed|\u5ef6\u957f|\u66f4\u65b0|\u5ef6\u9577")
+_YEARS = notice_question.rule(r"\d ?(?:years?|jahre?|ans?|anos?|ann[oi]|yil|\u0633\u0646\u0629|\u0633\u0646\u0648\u0627\u062a|\u0633\u0627\u0644|\u5e74)")  # "extended by 1 year"
+# two periods as one: "two to three months", "one or two months"
+_RANGE = notice_question.rule(r"(?:\d|\b(?:one|two|three|four|six|eine?n?|zwei|drei|vier|sechs|une?|deux|trois|uno?|dos|tres|due|tre|uma?|dois|duas|bir|iki|uec))"
+               r"\s*(?:-|–|to|or|and|bis|oder|und|a|ou|et|o|y|e|ila|veya|ve)\s*$")
+# what else may be said about cancelling: its form, that it has to arrive, that the contract is renewed without it
+_FORM = notice_question.rule(
+    r"writing|written|by (?:letter|post|e-?mail)|arrive|reach|receiv|schriftlich|textform|brief|eingeh|eingegangen|eingang|zugeh|ecrit|lettre|courrier|parven|recept|escrito|carta|correo|recib|"
+    r"scritt|lettera|raccomandata|perven|receb|correspondencia|yazili|mektup|posta|ulas|\u062e\u0637\u064a|\u0643\u062a\u0627\u0628|\u0631\u0633\u0627\u0644\u0629|\u06a9\u062a\u0628\u06cc|\u0646\u0627\u0645\u0647|\u4e66\u9762|\u4e66\u4fe1|\u9001\u8fbe|\u66f8\u9762|\u5230\u9054")
+# anywhere in the passages: the contract was changed or is cancelled already
+_DOUBT = notice_question.rule(
+    r"\bamendment\b|\baddendum|supersed|\breplace[ds]\b|\bnow (?:ends|runs|expires)|\bnew contract|\byour (?:cancellation|notice|termination) (?:of|dated|has|is|was)\b|"
+    r"\bwe (?:hereby )?confirm|\b(?:is|been) confirmed|been (?:cancel|terminat)|\bstatutory",
+    r"nachtrag|\baenderung(?: vom| zum| des| der|:)|aenderungsvereinbarung|vertragsaenderung|geaendert|\bersetzt|neuer vertrag|\bihre kuendigung (?:vom|zum|haben|ist|wurde)|"
+    r"\bbestaetigen wir|\bwir bestaetigen|wir erhalten|gesetzliche",
+    r"\bavenant|\bremplac|\bmodificatif|nouveau contrat|\bvotre resiliation (?:du|est|a)\b|\bnous confirmons|avons (?:bien )?recu",
+    r"\badenda|\bmodificacion|sustitu|nuevo contrato|\bsu (?:cancelacion|baja) (?:del?|ha|fue)\b|\bconfirmamos|hemos recibido",
+    r"\bmodifica\b|\bintegrazione|sostitu|nuovo contratto|\bsua disdetta (?:del|e)\b|\bconfermiamo|abbiamo ricevuto",
+    r"\baditivo|\baditamento|\balteracao contratual|substitu|novo contrato|\bseu cancelamento (?:d[oa]|foi|e)\b|\bconfirmamos|recebemos",
+    r"ek protokol|zeyil|tadil|soezlesme\w* degisikli|degisiklik (?:protokol|soezlesme|tarihli)|yerine gec|yeni soezlesme|fesih bildiriminiz|iptal talebiniz|onayl|teyit ed",
+    r"\u0645\u0644\u062d\u0642 (?:\u0639\u0642\u062f|\u0627\u0644\u0639\u0642\u062f|\u0644\u0644\u0639\u0642\u062f|\u0631\u0642\u0645|\u0628\u062a\u0627\u0631\u064a\u062e)|\u062a\u0639\u062f\u064a\u0644|\u064a\u062d\u0644 \u0645\u062d\u0644|\u0639\u0642\u062f \u062c\u062f\u064a\u062f|\u0625\u0644\u063a\u0627\u0624\u0643|\u0646\u0624\u0643\u062f|\u0627\u0633\u062a\u0644\u0645\u0646\u0627|(?<!\u064a)\u062a\u0645 \u0625\u0644\u063a\u0627\u0621",
+    r"\u0645\u062a\u0645\u0645|\u0627\u0644\u062d\u0627\u0642\u06cc\u0647|\u0627\u0635\u0644\u0627\u062d\u06cc\u0647|\u062c\u0627\u06cc\u06af\u0632\u06cc\u0646|\u0642\u0631\u0627\u0631\u062f\u0627\u062f \u062c\u062f\u06cc\u062f|\u062a\u0623\u06cc\u06cc\u062f \u0645\u06cc|\u062f\u0631\u06cc\u0627\u0641\u062a \u0634\u062f|\u0644\u063a\u0648 \u0634\u062f|\u0641\u0633\u062e \u0634\u062f",
+    r"\u8865\u5145\u534f\u8bae|\u5408\u540c\u53d8\u66f4|\u53d8\u66f4(?:\u534f\u8bae|\u4e3a)|\u4fee\u8ba2|\u65b0\u5408\u540c|\u786e\u8ba4(?:\u60a8|\u8d35\u65b9|\u6536\u5230)|\u5df2\u786e\u8ba4|\u5df2\u6536\u5230", r"\u899a\u66f8|\u5951\u7d04\u5909\u66f4|\u5909\u66f4(?:\u5951\u7d04|\u5408\u610f)|\u65b0\u5951\u7d04|\u78ba\u8a8d(?:\u3044\u305f|\u3057)|\u53d7\u9818")
+# it goes on from month to month or can be ended at any time: no one last day
+_ANY_TIME = notice_question.rule(
+    r"\bat any time|month[- ]to[- ]month|\bmonthly (?:rolling|basis|contract)|\bruns? (?:on )?monthly|cancel\w* monthly|indefinite|jederzeit|monatlich (?:kuendbar|zu kuendigen)|unbestimmte|"
+    r"a tout moment|indeterminee|sans engagement|mois par mois|en cualquier momento|indefinid|mes a mes|in (?:qualsiasi|ogni) momento|indeterminat|mese per mese|"
+    r"a qualquer momento|indeterminad|"
+    r"(?:dilediginiz|istediginiz|her) zaman|belirsiz suere|aylik olarak|aydan aya|\u0641\u064a \u0623\u064a \u0648\u0642\u062a|\u0627\u0644\u0639\u0642\u062f \u0634\u0647\u0631\u064a|\u063a\u064a\u0631 \u0645\u062d\u062f\u062f|\u0647\u0631 (?:\u0632\u0645\u0627\u0646|\u0648\u0642\u062a|\u0645\u0648\u0642\u0639)|\u0645\u0627\u0647 \u0628\u0647 \u0645\u0627\u0647|\u0646\u0627\u0645\u062d\u062f\u0648\u062f|\u968f\u65f6|\u6309\u6708|\u65e0\u56fa\u5b9a\u671f\u9650|"
+    r"\u3044\u3064\u3067\u3082|1\u304b\u6708\u5358\u4f4d|\u671f\u9593\u306e\u5b9a\u3081\u306e\u306a\u3044")
+# words about cancelling that date_facts.NOTICE does not hold
+_CANCEL = re.compile(date_facts.NOTICE.pattern + r"|withdraw|k[üu]e?ndbar|\bcong[ée]\b|d[ée]nonc|\bavis\w*|\bbaja\b|disdi[rc]|rescis|\u0625\u0644\u063a\u0627\u0621|\u0627\u0644\u063a\u0627\u0621|\u0644\u063a\u0648", re.IGNORECASE)
+# Arabic "one month before" has no number
+_ONE = re.compile(r"\u0642\u0628\u0644\s+(?P<unit>\u0634\u0647\u0631|\u0623\u0633\u0628\u0648\u0639)(?!\w)")
 
 
-PASSED = "has passed"
+@dataclass
+class Sentence:
+    written: str
+    marked: str  # folded, \ue000 for a date, \ue001 for a period
+    dates: List[date]
+    periods: List[Tuple[int, str]]
+
+    @property
+    def cancels(self) -> bool:
+        return bool(_CANCEL.search(self.written))
+
+    @property
+    def may_change(self) -> bool:
+        """Says more about cancelling than its form or that the contract is renewed without it (a heading says nothing)."""
+        return self.cancels and len(self.marked.split()) > 3 and not _FORM.search(self.marked) and not _RENEWS.search(self.marked)
+
+    @property
+    def is_notice(self) -> bool:
+        """About cancelling, with a number, a date or a period; or a period before the end of the contract."""
+        return bool(_CLAUSE.search(self.marked) or (self.cancels and (re.search(r"[\d\ue000\ue001]", self.marked) or _WORKDAYS.search(self.marked))))
 
 
 @dataclass
 class Notice:
     file: str
     n: int
-    unit: str                    # "days", "weeks" or "months"
-    kind: str                    # "today", "back" or "fixed"
-    end: Optional[date] = None   # the end of the contract, when the document gives exactly one
-    last: Optional[date] = None  # the last day to give notice, end minus the period
+    unit: str    # "days", "weeks" or "months"
+    end: date    # the end of the contract as written
+    last: date   # the end minus the period
 
 
-ONE = re.compile("(?:\u0642\u0628\u0644|\u0628)\\s*(?:\u0627\u0644)?(?P<unit>\u0634\u0647\u0631|\u0623\u0633\u0628\u0648\u0639)(?!\\w)")  # Arabic "one month before" has no number
-
-
-def _periods(sentence: str) -> List[Tuple[int, int, str]]:
-    """date_facts._periods_at, with the Arabic month or week without a number."""
-    found = date_facts._periods_at(sentence)
-    return sorted(found + [(m.start("unit"), 1, "months" if m.group("unit") == "\u0634\u0647\u0631" else "weeks")
-                           for m in ONE.finditer(sentence) if m.start("unit") not in [p[0] for p in found]])
-
-
-def _sentences(text: str) -> List[str]:
-    return [m.group(0) for m in _SENTENCE.finditer(text) if m.group(0).strip()]
-
-
-def _fixed(sentence: str, pos: int) -> bool:
-    """The period at pos leads to the end of a month, a quarter or a year."""
-    return bool(_MONTH_END.search(sentence, max(0, pos - 60), pos + 80))
-
-
-def _is_back(sentence: str, pos: int) -> bool:
-    """The period at pos has to pass before the contract ends."""
-    if _ANY_TIME.search(sentence):
-        return False
-    text = _MONTH_END.sub(lambda m: "_" * len(m.group(0)), sentence)
-    if _LATIN_BACK.search(text, pos, pos + 110) or _LATIN_FRONT.search(text, max(0, pos - 80), pos):
-        return True
-    if _TR_BEFORE.search(text, pos, pos + 30) and _TR_END.search(text, max(0, pos - 80), pos):
-        return True
-    return any(before.search(text, max(0, pos - 80), pos + 40) and end.search(text, max(0, pos - 80), pos + 80)
-               for before, end in _SCRIPTS)
-
-
-def back(end: date, n: int, unit: str, written: str) -> date:
-    """end minus the period; months of the Solar Hijri calendar when the date is written in it."""
-    from app.services import notice_periods
-    return notice_periods._back(end, n, unit, written)
-
-
-def _end_of(sentences: List[str]) -> Tuple[Optional[date], str]:
-    """(the one end date of the contract, the sentence that gives it), (None, "") without one or with two."""
-    from app.services import contract_end
-    found = {}
-    for s in sentences:
-        if not (_END.search(s) or contract_end.MIN_TERM.search(s)) or _OTHER_END.search(s):
+def _read(sentence: str) -> Sentence:
+    from app.services import date_check
+    spans = []
+    for start, stop, day, _ in date_check._dated(sentence):
+        spans.append((start, stop, day))
+    found = date_facts.period_spans(sentence) + [(m.start("unit"), m.end("unit"), 1, "months" if m.group("unit") == "\u0634\u0647\u0631" else "weeks")
+                                                 for m in _ONE.finditer(sentence)]
+    out, at, dates, periods = "", 0, [], []
+    for start, stop, what in sorted(spans + [(a, b, (n, unit)) for a, b, n, unit in found], key=lambda x: (x[0], -x[1])):
+        if start < at:
             continue
-        dates = date_facts.dates_in(s)
-        # "by 28 February 2027, one month before the end": the day to give notice, not the end
-        if dates and not (len(dates) == 1 and _names_the_day(s)):
-            found.setdefault(max(dates), s)
-    return next(iter(found.items())) if len(found) == 1 else (None, "")
+        out, at = out + sentence[at:start] + ("\ue001" if isinstance(what, tuple) else "\ue000"), stop
+        (periods if isinstance(what, tuple) else dates).append(what)
+    marked = re.sub(r"^(?:[^\w\ue000\ue001]|\d+[.)])+", "", notice_question.fold(out + sentence[at:])).strip()
+    return Sentence(sentence.strip(), marked, dates, periods)
 
 
-_BY = re.compile(r"\b(?:by|no later than|sp[\u00e4a]testens (?:am|bis)|bis (?:zum|sp[\u00e4a]testens)|avant le|au plus tard le|antes del|a m[\u00e1a]s tardar el|entro il|en ge[\u00e7c])\s*(?:\w+,?\s+)?\d", re.IGNORECASE)
-
-
-def _names_the_day(sentence: str) -> bool:
-    return bool(date_facts.NOTICE.search(sentence) and _BY.search(sentence))
-
-
-def in_passages(passages: str, today: date) -> List[Notice]:
-    """The notice periods of the passages, document by document, each once."""
-    from app.services import contract_end
-    documents = {}
-    for name, text in contract_end._blocks(passages):
-        documents[name] = documents.get(name, "") + "\n" + text
-    out = []
-    for name, text in documents.items():
-        sentences = _sentences(normalize_digits(text))
-        kinds = []
-        for s in sentences:
-            about = date_facts.NOTICE.search(s)
-            for pos, n, unit in _periods(s):
-                kind = "back" if _is_back(s, pos) and (about or _END.search(s)) else "fixed" if _fixed(s, pos) else "today"
-                if (about or kind == "back") and (kind, n, unit) not in [k[:3] for k in kinds]:
-                    kinds.append((kind, n, unit))
-        backs = [k for k in kinds if k[0] == "back"]
-        fixed = [Notice(name, n, unit, "fixed") for kind, n, unit in kinds if kind == "fixed"]
-        if not backs and fixed:
-            out += fixed + [Notice(name, n, unit, "today") for kind, n, unit in kinds if kind == "today"]
-            continue
-        if not backs:
-            # the notice words can stand on the line of the period, in another sentence
-            out += [Notice(name, n, unit, "today") for n, unit in date_facts.notice_periods_in(text)]
-            continue
-        end, written = _end_of(sentences)
-        others = [Notice(name, n, unit, kind) for kind, n, unit in kinds if kind != "back"]
-        if end and end < today and others:
-            out += others
-            continue
-        out += [Notice(name, n, unit, "back", end, back(end, n, unit, written) if end else None) for _, n, unit in backs]
+def _documents(passages: str) -> Dict[str, List[Sentence]]:
+    """The sentences of every document, each once (passages can overlap). As written: what StarkLLM adds for the model
+    behind a number or a date ("\u06f2\u06f9 (29)", "(= Saturday, 20 March 2027)") would read as a second one."""
+    from app.services import contract_end, digit_notes, solar_hijri
+    out: Dict[str, List[Sentence]] = {}
+    for name, text in contract_end._blocks(digit_notes.strip(solar_hijri.strip(passages))):
+        held = out.setdefault(name, [])
+        for s in notice_question.sentences(normalize_digits(text)):
+            if s.strip() not in [x.written for x in held]:
+                held.append(_read(s))
     return out
 
 
+def _end(s: Sentence) -> Optional[date]:
+    """The end of the contract when the sentence gives it, also as the end of a minimum term."""
+    if _OTHER.search(s.marked):
+        return None
+    if contract_terms.has_term(s.written):
+        ends = contract_terms.ends_in(s.written)
+        return ends[0] if len(ends) == 1 else None
+    if len(s.dates) == 2 and s.dates[0] < s.dates[1] and _SPAN.match(s.marked):
+        return s.dates[1]
+    return s.dates[0] if len(s.dates) == 1 and _ENDS.match(s.marked) else None
+
+
+def _clause(s: Sentence) -> Optional[Tuple[int, str]]:
+    """The period of the customer's own notice before the end of the contract, when the sentence says nothing else."""
+    found = list(_CLAUSE.finditer(s.marked))
+    numbers = re.search(r"\d", _YEARS.sub("", s.marked) if _RENEWS.search(s.marked) else s.marked)
+    if len(found) != 1 or not s.cancels or s.dates or numbers or _OTHER.search(s.marked) or _MONTH.search(s.marked):
+        return None
+    at = s.marked.index("\ue001", found[0].start())
+    marks = [m.start() for m in re.finditer("\ue001", s.marked)]
+    if _RANGE.search(s.marked[:at]) or any(p != at and not _RENEWS.search(s.marked[max(0, p - 30):p + 12]) for p in marks):
+        return None
+    return s.periods[marks.index(at)]
+
+
+def _one_contract(documents: Dict[str, List[Sentence]]) -> Optional[str]:
+    """The one document with a notice or an end of a contract, None with two or with a doubt."""
+    for held in documents.values():  # a parcel message that can be "changed" is no contract
+        if any(_DOUBT.search(s.marked) for s in held) and any(s.cancels or _CONTRACT.search(s.marked) for s in held):
+            return None
+    contracts = [name for name, held in documents.items()
+                 if any(s.is_notice or _ENDS.match(s.marked) or _SPAN.match(s.marked) or contract_terms.has_term(s.written) for s in held)]
+    return contracts[0] if len(contracts) == 1 else None
+
+
+def last_day(question: str, passages: str, today: date) -> Optional[Notice]:
+    """The last day to give notice, None when the contract or the question leaves a doubt or the contract is over."""
+    from app.services import notice_periods
+    documents = _documents(passages)
+    file = _one_contract(documents)
+    if file is None:
+        return None
+    held = documents[file]
+    ends = [s for s in held if _end(s)]
+    clauses = [s for s in held if s.is_notice and s not in ends]
+    if len(ends) != 1 or len(clauses) != 1 or not _clause(clauses[0]):
+        return None
+    end, (n, unit) = _end(ends[0]), _clause(clauses[0])
+    if end < today or {d for s in held for d in s.dates if d >= today} != {end} \
+            or any(contract_terms.has_term(s.written) or s.may_change for s in held if s not in (ends[0], clauses[0])) \
+            or any(_ANY_TIME.search(s.marked) for s in held):
+        return None
+    if not notice_question.only_the_last_day(notice_question.fold(question), notice_question.fold(f"{file} {held[0].written} {ends[0].written}"),
+                                             notice_question.fold(" ".join(s.written for s in held))):
+        return None
+    return Notice(file, n, unit, end, notice_periods._back(end, n, unit, ends[0].written))
+
+
+def running(question: str, passages: str, today: date) -> Optional[Tuple[int, str]]:
+    """The one notice period that runs from the day of the notice, for a question that names that day."""
+    if not _CANCEL.search(normalize_digits(question)) or not (date_facts._TODAY.search(question) or date_facts.dates_in(question)):
+        return None
+    documents = _documents(passages)
+    file = _one_contract(documents)
+    if file is None:
+        return None
+    notices = [s for s in documents[file] if s.is_notice]
+    others = [s for s in documents[file] if not s.is_notice]
+    periods = {p for s in notices for p in s.periods}
+    if len(periods) != 1 or any(s.dates or _CLAUSE.search(s.marked) or _WORKDAYS.search(s.marked) for s in notices) \
+            or any(_OTHER.search(s.marked) or _MONTH.search(s.marked) for s in notices if s.periods):
+        return None
+    if any(d > today for s in others if _CONTRACT.search(s.marked) for d in s.dates) or any(contract_terms.binds(s.written) for s in others):
+        return None
+    return periods.pop()
+
+
+def periods(passages: str) -> List[Tuple[int, str]]:
+    """The periods in the sentences about cancelling or a renewal: never plainly counted from today."""
+    return [p for held in _documents(passages).values() for s in held if s.is_notice or _RENEWS.search(s.marked) for p in s.periods]
+
+
+def renewals(passages: str, question: str) -> List[Tuple[int, str]]:
+    """The lengths of a renewal, in the documents or in the question ("so that it is not extended by 3 months")."""
+    sentences = [s for held in _documents(passages).values() for s in held] + [_read(normalize_digits(question))]
+    return [p for s in sentences if _RENEWS.search(s.marked) for p in s.periods]
+
+
+FACT = "- last day to give notice"
+
+
+def _three(p: Notice, cal: str, today: date) -> Tuple[str, str, str, str]:
+    """The end, the period, the day and where today stands."""
+    state = ("this day has passed, too late for this end; what follows is said by the contract" if p.last < today else
+             "this is today" if p.last == today else "still ahead")
+    return date_facts.say(p.end, cal), f"{p.n} {p.unit[:-1] if p.n == 1 else p.unit}", date_facts.say(p.last, cal), state
+
+
 def fact(p: Notice, cal: str, today: date) -> str:
-    """The line of a "back" or a "fixed" period in the DATE FACTS."""
-    say = lambda d: date_facts.say(d, cal)
-    period = f"{p.n} {p.unit[:-1] if p.n == 1 else p.unit}"
-    who = f"last day to give notice{f' ([{p.file}])' if p.file else ''}: "
-    rule = f"the document asks for notice {period} before the contract ends"
-    if p.kind == "fixed":
-        return (f"- {who}the document counts the notice, {period}, to the end of a month, a quarter or a year: say the period "
-                "as written, name no date for it and never count it from today.")
-    if not p.end:
-        return f"- {who}{rule}, and no single end date was found in it: say the period as written, never count it from today."
-    if p.end < today:
-        return (f"- {who}{rule}; the end it gives, {say(p.end)}, has passed: what holds after that is said by the document, "
-                "never count the period from today.")
-    ends = (f" That day {PASSED}: notice given now is too late for the end on {say(p.end)}; what follows, for example that the "
-            "contract goes on for another term, is said by the document." if p.last < today else
-            f" {'That day is today: notice given today' if p.last == today else 'Today is in time: notice given by then'} ends "
-            f"the contract on {say(p.end)}.")
-    return (f"- {who}{say(p.last)}, that is {say(p.end)} (the end of the contract) minus {period}.{ends} Never count this "
-            "period from today.")
+    """The line of the DATE FACTS."""
+    end, period, last, state = _three(p, cal, today)
+    return (f"{FACT}{f' ([{p.file}])' if p.file else ''}: {last}, that is {end} (the end of the contract as written) minus {period} "
+            f"(the notice period as written); {state}.")
 
 
-# a letter or a text to write: no day is asked for, and a day ordered by the program ends up in the letter
-_WRITE = re.compile(
-    r"(?<!\bto )(?<!\bi )(?<!\bwe )\b(?:write|draft|compose|prepare)\b|\b(?:schreibe?|verfasse?|formuliere?|entwirf|erstelle?)\b|\b(?:[\u00e9e]cris|[\u00e9e]crivez|r[\u00e9e]dige[zr]?|pr[\u00e9e]pare[zr]?)\b|"
-    r"\b(?:escribe|escriba|esc[r]?[i\u00ed]beme|redacta|redacte|prepara)\b|\b(?:scrivi|scriva|scrivimi|redigi|prepara)\b|\b(?:yaz|yaz[\u0131i]n|yazar m[\u0131i]s[\u0131i]n\w*|haz[\u0131i]rla)\b|"
-    r"(?:\u0627\u0643\u062a\u0628|\u0623\u0643\u062a\u0628|\u0635\u063a|\u062d\u0631\u0631|\u062c\u0647\u0632)\w*|\u0628\u0646\u0648\u06cc\u0633|\u062a\u0646\u0638\u06cc\u0645 \u06a9\u0646|\u0622\u0645\u0627\u062f\u0647 \u06a9\u0646|(?:\u5199|\u5beb|\u8d77\u8349|\u64b0\u5199)(?![\u7740\u8457\u660e\u5728])|\u66f8\u3044\u3066|\u66f8\u3044\u3066\u304f\u3060\u3055\u3044|\u4f5c\u6210\u3057\u3066", re.IGNORECASE)
-# the same as a question ("K\u00f6nnen Sie einen Brief schreiben?"); "until when must I write the notice?" asks for a day
-_WRITE_ASKED = re.compile(
-    r"\b(?:write|draft|compose)\s+(?:an?|my|the|me|us)\b|\b(?:\w*brief|\w*schreiben|e-?mail|mail|\w*k[\u00fcu]ndigung)\b[^.?!]{0,80}\b(?:schreiben|verfassen|formulieren|entwerfen|aufsetzen)\b|"
-    r"\b(?:[\u00e9e]crire|r[\u00e9e]diger)\s+(?:une?|ma|la|le)\b|\b(?:escribir|redactar)(?:me)?\s+(?:una?|mi|la)\b|\b(?:scriver(?:e|mi)|rediger(?:e|mi))\s+(?:una?|la|il)\b", re.IGNORECASE)
-# a question for a day or a time
-_WHEN = re.compile(
-    r"\bwhen\b|\b(?:what|which) (?:is the |would be the )?(?:\w+ )?(?:date|day)\b|\blast (?:possible )?day\b|\blatest\b|\bdeadline\b|\bhow long\b|\bby what\b|\bearliest\b|"
-    r"\bwann\b|\bwelche[mnrs]?\b[^?.]{0,20}\b(?:tag|datum)|\bletzte[rn]? tag\b|\bsp[\u00e4a]testens\b|\bfr[\u00fcu]hestens\b|\bwie lange\b|\bstichtag\b|"
-    r"\bquand\b|\bquel(?:le)?\b[^?.]{0,20}\b(?:date|jour)\b|\bdernier (?:jour|d[\u00e9e]lai)\b|\bau plus t(?:ard|[\u00f4o]t)\b|\bcombien de temps\b|"
-    r"\bcu[\u00e1a]ndo\b|\bqu[\u00e9e] (?:d[\u00edi]a|fecha)\b|\bcu[\u00e1a]l\b[^?.]{0,30}\b(?:d[\u00edi]a|fecha|plazo)\b|\b[\u00fau]ltimo d[\u00edi]a\b|\ba m[\u00e1a]s tardar\b|\bcu[\u00e1a]nto tiempo\b|"
-    r"\bquando\b|\b(?:che|quale|qual) [^?.]{0,20}(?:giorno|data)\b|\bultimo giorno\b|\bal pi[\u00f9u] (?:tardi|presto)\b|\bquanto tempo\b|\b(?:entro|fino a) quando\b|"
-    r"\bne zaman\w*|\bhangi (?:g[\u00fcu]n|tarih)\w*|\bson g[\u00fcu]n\w*|\ben (?:ge[\u00e7c]|erken)\b|\bne kadar s[\u00fcu]re\w*|\bka[\u00e7c][\u0131i]na kadar|"
-    r"\u0645\u062a\u0649|\u0623\u064a (?:\u064a\u0648\u0645|\u062a\u0627\u0631\u064a\u062e)|\u0645\u0627 (?:\u0647\u0648 )?(?:\u0622\u062e\u0631|\u062a\u0627\u0631\u064a\u062e|\u0627\u0644\u064a\u0648\u0645)|\u0622\u062e\u0631 (?:\u064a\u0648\u0645|\u0645\u0648\u0639\u062f)|\u0645\u0648\u0639\u062f|\u0623\u0642\u0631\u0628 \u062a\u0627\u0631\u064a\u062e|\u0643\u0645 \u0645\u0646 \u0627\u0644\u0648\u0642\u062a|(?<!\w)\u06a9\u06cc(?!\w)|\u0686\u0647 (?:\u0632\u0645\u0627\u0646|\u0631\u0648\u0632|\u062a\u0627\u0631\u06cc\u062e|\u0645\u0648\u0642\u0639|\u0648\u0642\u062a)|\u06a9\u062f\u0627\u0645 (?:\u0631\u0648\u0632|\u062a\u0627\u0631\u06cc\u062e)|\u0622\u062e\u0631\u06cc\u0646 (?:\u0631\u0648\u0632|\u0645\u0647\u0644\u062a|\u0632\u0645\u0627\u0646)|\u0632\u0648\u062f\u062a\u0631\u06cc\u0646|\u062f\u06cc\u0631\u062a\u0631\u06cc\u0646|\u062d\u062f\u0627\u06a9\u062b\u0631 \u062a\u0627|\u0645\u0647\u0644\u062a|\u0686\u0642\u062f\u0631 (?:\u0648\u0642\u062a|\u0632\u0645\u0627\u0646|\u0641\u0631\u0635\u062a)|\u062a\u0627 \u06a9\u06cc|\u4ec0\u4e48\u65f6\u5019|\u4ec0\u9ebc\u6642\u5019|\u4f55\u65f6|\u54ea[\u4e00]?\u5929|\u54ea\u4e2a\u65e5\u671f|\u51e0\u53f7|\u51e0\u6708|\u6700[\u665a\u8fdf\u65e9\u540e]|\u591a\u4e45|\u622a\u6b62|"
-    r"\u3044\u3064|\u4f55\u65e5|\u4f55\u6708|\u671f\u9650|\u6700\u7d42\u65e5|\u6700\u77ed", re.IGNORECASE)
-# "until when can I cancel?": the last day to give notice, not the day the contract ends
-_UNTIL = re.compile(
-    r"\b(?:until|till|by) (?:when|what|which)|\bby when|\bwhen\b[^?.]{0,60}\b(?:latest|at the latest|have to|must|need to|should)\b|\blast (?:possible )?day\b|\blatest\b|\bdeadline\b|\bhow long (?:can|may|do i have)|"
-    r"\bbis wann|\bbis (?:zu )?welche[mnr]|\bwie lange (?:kann|darf|habe)|\bsp[\u00e4a]testens\b|\bletzte[rn]? tag\b|\bstichtag\b|"
-    r"\bjusqu['\u2019][\u00e0a] (?:quand|quel)|\bau plus tard\b|\bdernier (?:jour|d[\u00e9e]lai)\b|\bavant quand\b|"
-    r"\bhasta (?:cu[\u00e1a]ndo|qu[\u00e9e])|\ba m[\u00e1a]s tardar\b|\b[\u00fau]ltimo d[\u00edi]a\b|\bantes de qu[\u00e9e]\b|"
-    r"\b(?:entro|fino a) (?:quando|che|quale)|\bal pi[\u00f9u] tardi\b|\bultimo giorno\b|"
-    r"\bne zamana? kadar|\ben ge[\u00e7c]\b|\bson g[\u00fcu]n\w*|\bhangi tarihe kadar|"
-    r"\u062d\u062a\u0649 \u0645\u062a\u0649|(?:\u0625\u0644\u0649|\u0627\u0644\u0649) \u0645\u062a\u0649|\u0622\u062e\u0631 (?:\u064a\u0648\u0645|\u0645\u0648\u0639\u062f)|\u062d\u062a\u0649 \u0623\u064a|\u0642\u0628\u0644 \u0623\u064a|\u0627\u0644\u0645\u0648\u0639\u062f \u0627\u0644\u0646\u0647\u0627\u0626\u064a|\u062a\u0627 (?:\u06a9\u06cc|\u0686\u0647|\u06a9\u062f\u0627\u0645)|\u0622\u062e\u0631\u06cc\u0646 (?:\u0631\u0648\u0632|\u0645\u0647\u0644\u062a|\u0632\u0645\u0627\u0646)|\u062f\u06cc\u0631\u062a\u0631\u06cc\u0646|\u0645\u0647\u0644\u062a|\u062d\u062f\u0627\u06a9\u062b\u0631 \u062a\u0627|\u6700[\u665a\u8fdf\u540e]|\u622a\u6b62|\u4e4b\u524d|"
-    r"\u3044\u3064\u307e\u3067|\u4f55\u65e5\u307e\u3067|\u4f55\u6708\u307e\u3067|\u671f\u9650|\u6700\u7d42\u65e5|\u3044\u3064\u8fc4", re.IGNORECASE)
-
-
-def _asking(question: str) -> str:
-    """The question without its sentences that ask for a text to be written."""
-    return " ".join(s for s in _sentences(question or "") if not _wants_text(s))
-
-
-def _wants_text(sentence: str) -> bool:
-    return bool(_WRITE.search(sentence) or (_WRITE_ASKED.search(sentence) and not _WHEN.search(sentence)))
-
-
-def writes(question: str) -> bool:
-    """Something is to be written, and no sentence beside that asks for a day."""
-    if not any(_wants_text(s) for s in _sentences(question or "")):
-        return False
-    return not _WHEN.search(_asking(question))
-
-
-def asks_for_a_day(question: str) -> bool:
-    return not writes(question) and bool(_WHEN.search(question or ""))
-
-
-def asks_last_day(question: str) -> bool:
-    """"Until when can I cancel?"; not "if I give notice today, what is the last day?"."""
-    return asks_for_a_day(question) and bool(_UNTIL.search(_asking(question))) and not date_facts._TODAY.search(question or "")
+def reminder(question: str, passages: str, today: date, cal: str, prompt: str) -> Optional[str]:
+    """What stands behind the question: the three dates to check, or how to answer without a day. None: another question."""
+    from app.services import contract_end
+    if notice_question.writes(question) or not notice_question.about_the_end(question):
+        return None
+    today = date_facts.stated_today(question) or today
+    p = last_day(question, passages, today) if FACT in prompt else None
+    if p:
+        end, period, last, state = _three(p, cal, today)
+        return (f"Worked out by StarkLLM from the contract{f' [{p.file}]' if p.file else ''}: end of the contract as written: {end}; notice "
+                f"period as written: {period} before the end; last day to give notice: {last} ({state}). Show these three in the answer, the "
+                "dates with day, month and year, so that the person can check them against the contract. Name no other day as the last one.")
+    if (notice_question.from_today(question) and contract_end.RULE in prompt) or "\n- notice period of the documents: " in prompt \
+            or not any(s.cancels or s.is_notice for held in _documents(passages).values() for s in held):
+        return None
+    # 20 Dec 2026, 112 answers of real models: with these words 2 to 4 were wrong, with the ones before 38
+    return ("If the question is about ending a contract: StarkLLM could not work out the last day to cancel with certainty. Name no last "
+            "day, do not calculate one, and do not say whether it is still in time or too late. Quote the notice clause and the end date "
+            "as written, say what is unclear, and recommend checking with the provider.")

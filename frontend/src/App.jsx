@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
-import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { freshUploadIds } from './utils/freshUploads';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
@@ -15,6 +16,8 @@ import ChatArea from './components/ChatArea';
 import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
+import { renewSession } from './utils/renewSession';
+import { createSessionEnd } from './utils/sessionEnd';
 import KnowledgeBase from './components/KnowledgeBase';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
@@ -37,12 +40,15 @@ import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import WebTaskModelHint from './components/WebTaskModelHint';
 import ModelLanguageHint from './components/ModelLanguageHint';
+import ToolModelHint from './components/ToolModelHint';
+import { toolModelOf } from './utils/toolModel';
+import { toolModelText } from './utils/modelLanguageText';
 import OnboardingWizard from './components/OnboardingWizard';
 import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
 import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
-import { markTourPending, tourDue, tourDone } from './utils/tour';
+import { markTourPending, tourDue, tourClosed } from './utils/tour';
 import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -60,7 +66,9 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
-import { list } from './utils/locale';
+import { endedTooSlow, slowNote } from './utils/slowAnswer';
+import { UI_LOCALE, list } from './utils/locale';
+import { sizeText } from './utils/modelFit';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
 import OpenWith from './components/OpenWith';
@@ -70,7 +78,9 @@ import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
-import { t, tIn, language, calendar } from './i18n';
+import { t, tIn, language, calendar, LANGUAGES } from './i18n';
+import { syncKeptLanguage } from './utils/keptLanguage';
+import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { moveToTrash, useTrashChanged } from './utils/trash';
@@ -94,6 +104,8 @@ export default function App() {
   const [activeChatId, setActiveChatId] = useState(null);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
   useDraftKeeper({ token, username, workspaceId: activeWorkspace?.id, chatId: activeChatId }); // unsent text, per chat
+  // the chosen language is kept by the engine too: a page whose storage is empty (new address) gets it back
+  useEffect(() => { syncKeptLanguage(token, { codes: LANGUAGES.map((l) => l.code), current: language() }); }, [token]);
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const chatSearchQueryRef = useRef(chatSearchQuery);
   useEffect(() => {
@@ -258,6 +270,7 @@ export default function App() {
 
   // the key of an online AI service that an earlier version kept in this window goes to the key store (utils/cloudKey.js)
   useEffect(() => { moveOldKey(token); }, [token]);
+  useEffect(() => { tellReadingLanguage(token, language()); }, [token]); // a first letter is read in it too
 
   const handleLogout = () => {
     savePlace(null);
@@ -267,6 +280,7 @@ export default function App() {
     try { old = localStorage.getItem('token'); } catch { /* no storage */ }
     if (old) { forgetSession(old); forgetSearchSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
     unsentRef.current.clear();
+    sessionEndRef.current.forget();
     answers.all().forEach((a) => answers.stop(a));
     leaveChat();
     setToken(null);
@@ -283,6 +297,26 @@ export default function App() {
     setLoadingWorkspaces(false);
   };
 
+  // The engine refused the session of this page (401): a new one, or the sign-in page; a question on its way goes back
+  // into the message box (utils/sessionEnd.js). Signing out by hand never comes here.
+  const sessionEndRef = useRef(null);
+  if (!sessionEndRef.current) {
+    const here = () => ({ workspaceId: activeWorkspaceRef.current?.id, chatId: activeChatIdRef.current });
+    sessionEndRef.current = createSessionEnd({
+      stored: () => { try { return localStorage.getItem('token'); } catch { return null; } },
+      renew: renewSession,
+      signIn: setToken,
+      signOut: () => { const place = here(); handleLogout(); placeRef.current = place; }, // the same chat after signing in
+      waiting: () => answers.all().filter((a) => a.asked && !a.received).map((a) => Object.assign(a.asked, { chatId: a.chatId })),
+      typed: () => { const d = drafts.get(draftKey(here().workspaceId, here().chatId)); return { text: d.text, file: d.image && d.image.file, ...here() }; },
+      tell: ({ upload }) => toast.warning(upload ? notUploaded(upload) : t('Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.'), 20000),
+      drafts,
+      boxOf: draftKey,
+    });
+  }
+  const sessionEnded = (lost) => sessionEndRef.current.ended(token, lost);
+  const notUploaded = (name) => t('{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.', { name: isolate(name) });
+
   // ── The answer being written (utils/chatTurn.js) ──
   const headersRef = useRef(getHeaders);
   headersRef.current = getHeaders;
@@ -292,7 +326,7 @@ export default function App() {
       stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
       onStopped: (answer, stored) => {
         setMessages(prev => patchTurn(withQuestionId(prev, answer.turnId, stored && stored.question_id), answer.turnId, m => ({
-          status: 'stopped',
+          status: answer.tooSlow ? 'slow' : 'stopped', tooSlow: Boolean(answer.tooSlow),
           content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
         })));
         // stopped before the page knew the new chat: the next question belongs into it
@@ -335,13 +369,7 @@ export default function App() {
     summaryCopied,
     handleSummarizeChat,
     handleCopySummary,
-  } = useChatSummary({ getHeaders, handleLogout, chats, activeChatId });
-
-  useEffect(() => {
-    const fontSize = localStorage.getItem('ui_font_size') || 'medium';
-    document.documentElement.style.fontSize =
-      fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
-  }, []);
+  } = useChatSummary({ getHeaders, handleLogout: sessionEnded, chats, activeChatId });
 
   // ── Help: the "?" buttons and Help > "Start the tour again" (utils/help.js) ──
   useEffect(() => {
@@ -434,12 +462,7 @@ export default function App() {
     setWorkspacesError(null);
     try {
       const res = await fetch('/api/v1/workspaces/', { headers: getHeaders() });
-      if (res.status === 401) { 
-        handleLogout(); 
-        setLoadingWorkspaces(false);
-        setHasFetchedWorkspaces(true);
-        return; 
-      }
+      if (res.status === 401) { sessionEnded(); return; }   // still loading: the new session loads them, or the sign-in page is shown
       if (!res.ok) {
         // Backend not ready yet — retry up to 10 times (30 seconds total buffer)
         if (retryCount < 10) {
@@ -484,18 +507,21 @@ export default function App() {
   const fetchAndLoadInitialChat = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/chat/sessions/${workspaceId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       const data = await res.json();
       setChats(data);
       if (data.length > 0) {
         // the chat that was open before a reload, else the most recent one
-        const chatId = chatToOpen(data, workspaceId, placeRef.current);
+        const chatId = chatToOpen(data, workspaceId, placeRef.current.chatId ? placeRef.current : { workspaceId, chatId: activeChatIdRef.current });
         placeRef.current = {};
         await loadChat(chatId);
+        const chatIds = data.map((c) => c.id);
+        sessionEndRef.current.opened({ session: token, workspaceId, chatIds, chatId: chatIds.includes(activeChatIdRef.current) ? activeChatIdRef.current : chatId });
       } else {
         setActiveChatId(null);
         setMessages(withUnsent([], unsentRef.current.get(null, workspaceId), unsentNote()));  // the start page with suggestions
+        sessionEndRef.current.opened({ session: token, workspaceId, chatIds: [], chatId: null });
       }
     } catch (err) {
       console.error('Error fetching chats:', err);
@@ -508,7 +534,7 @@ export default function App() {
       const data = await searchChats(query, t, async (q) => {
         const qs = q.trim() ? `?q=${encodeURIComponent(q)}` : '';
         const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
-        if (res.status === 401) handleLogout();
+        if (res.status === 401) sessionEnded();
         return res.ok ? res.json() : null;
       });
       if (data) setChats(data);
@@ -533,7 +559,7 @@ export default function App() {
       await answers.settled(there); // what was stopped is stored, so the chat is read with it
       const read = async () => {
         const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
-        if (res.status === 401) { handleLogout(); return null; }
+        if (res.status === 401) { sessionEnded(); return null; }
         return res.ok ? res.json() : null;
       };
       const before = answers.here(there);
@@ -562,6 +588,7 @@ export default function App() {
                 sourcesMode: m.sources.mode || null,
                 sourcesUsed: !!m.sources.used,
                 unverifiedQuotes: m.sources.unverified_quotes || [],
+                photoCheck: m.sources.photo_check || [], photoUnsure: m.sources.photo_unsure || [], // figures read from a picture (utils/photoCheck.js)
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
@@ -589,12 +616,16 @@ export default function App() {
         // the model's own speed, kept with the answer (utils/speedStats.js), replaces the estimate
         const exact = saved && saved.sources && engineSpeed(saved.sources.speed);
         if (exact) setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : { speedStats: exact })));
+        if (saved && saved.sources && !saved.sources.used && saved.sources.photo_check) { // a question about an image
+          setMessages(prev => patchTurn(prev, turnId, { photoCheck: saved.sources.photo_check }));
+          return;
+        }
         if (saved && saved.sources && saved.sources.used) {
           setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : {
             wsSources: saved.sources.ws || [],
             kbSources: saved.sources.kb || [],
             evidence: saved.sources.evidence || m.evidence || null,
-            sourcesUsed: true,
+            sourcesUsed: true, photoCheck: saved.sources.photo_check || [], photoUnsure: saved.sources.photo_unsure || [],
             unverifiedQuotes: saved.sources.unverified_quotes || [], warnings: saved.sources.warnings || m.warnings || [],
           })));
           return;
@@ -611,7 +642,7 @@ export default function App() {
   const fetchWorkspaceDocs = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       const data = await res.json();
       if (docsOf.current === workspaceId) setWorkspaceDocs(data); // not the answer for the workspace before
@@ -660,7 +691,7 @@ export default function App() {
         const name = d.filename || '';
         return d.status === 'failed'
           ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
-          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
+          : { role: 'system', docId: m.uploadId, content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });
@@ -689,7 +720,7 @@ export default function App() {
     handleRenameFolder,
     handleDeleteFolder,
     handleMoveChat,
-  } = useChatFolders({ getHeaders, handleLogout, activeWorkspace, setChats });
+  } = useChatFolders({ getHeaders, handleLogout: sessionEnded, activeWorkspace, setChats });
 
 
   useEffect(() => {
@@ -712,7 +743,7 @@ export default function App() {
         fetch: (...a) => fetch(...a),
         headers: getHeaders(),
         abort: () => {}, // the answer of the chat before goes on there
-        onUnauthorized: handleLogout,
+        onUnauthorized: sessionEnded,
         modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
         onCreated: (newChat) => {
           leaveChat();
@@ -757,7 +788,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ title: newTitle })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       
       const data = await res.json();
@@ -777,7 +808,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ is_pinned: newPinned })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
 
       const data = await res.json();
@@ -1017,7 +1048,8 @@ export default function App() {
         // the user said no to the folder in the desktop app's own question
         if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
-        const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
+        const toolModel = r && r.error === 'model-no-tools' ? await toolModelOf(taskModel, token) : null;
+        const why = toolModel ? toolModelText(taskModel, toolModel) : r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
@@ -1068,6 +1100,13 @@ export default function App() {
     }
   };
 
+  // the session had ended when this question came to the engine: it leaves the chat and goes back into the message box
+  const refusedQuestion = async (answer) => {
+    answer.failed = true;
+    setMessages(prev => withoutTurn(prev, answer.turnId));
+    await sessionEnded({ question: answer.stopped ? null : Object.assign(answer.asked, { chatId: answer.chatId }) });
+  };
+
   // ── A question about an image (docs/roadmap-2026-12.md, R2): a vision model of the local Ollama answers ──
   // followUp: a question about the image of the question before ({ question, answer } of that one)
   const handleImageQuestion = async (text, file, followUp = null) => {
@@ -1088,6 +1127,7 @@ export default function App() {
     }
     const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
+    answer.asked = { text: question, file, workspaceId: activeWorkspace.id, chatId: activeChatId };
     try {
       await answers.settled(answer);
       if (answer.stopped) return;
@@ -1105,10 +1145,11 @@ export default function App() {
       }
       form.append('image', file, file.name || 'image.png');
       const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: answer.controller.signal });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { await refusedQuestion(answer); return; }
+      answer.received = true;
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
-        setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} (about 6 GB), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b' }));
+        setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} ({size}), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b', size: sizeText((j.detail && j.detail.size_bytes) || 6e9, UI_LOCALE) }));
         return;
       }
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
@@ -1133,6 +1174,7 @@ export default function App() {
       }
       if (answer.stopped) return;
       setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}) });
+      if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
         setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
@@ -1242,6 +1284,8 @@ export default function App() {
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
     const answer = answers.begin({ chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
+    answer.asked = { text, workspaceId: activeWorkspace.id, chatId: activeChatId };
+    const freshIds = freshUploadIds(messagesRef.current); // "this letter" = the letter just added (utils/freshUploads.js)
     setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
 
@@ -1251,7 +1295,7 @@ export default function App() {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         if (answers.all().length > 1) resetTimeout();
-        else answers.stop(answer, '*[Response timed out]*');
+        else answers.stop(answer, slowNote(answer, t)); // what was written stays, with what helps (utils/slowAnswer.js)
       }, 180000);
     };
 
@@ -1284,7 +1328,7 @@ export default function App() {
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text,
+            message: text, fresh_document_ids: freshIds,
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,
@@ -1301,7 +1345,8 @@ export default function App() {
           })
         });
 
-      if (response.status === 401) { handleLogout(); return; }
+      if (response.status === 401) { await refusedQuestion(answer); return; }
+      answer.received = true;
       if (!response.ok) {
         const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
         const why = (refused && typeof refused.detail === 'string' && engineText(refused.detail)) || '';
@@ -1372,7 +1417,7 @@ export default function App() {
       refreshAnswerSources(response.headers.get('X-Chat-ID') || answer.chatId, fullText, answer.turnId);
 
       // An error message streamed by the backend is not generated text: no speed badge for it.
-      const primaryOk = !fullText.trimStart().startsWith('Error generating response');
+      const primaryOk = !fullText.trimStart().startsWith('Error generating response') && !endedTooSlow(streamStatus);
       const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
       if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
 
@@ -1477,7 +1522,8 @@ export default function App() {
   // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
-  const handleTruncateChat = async (message) => {
+  // newText: the changed question that is asked after it; it is kept when the session had ended.
+  const handleTruncateChat = async (message, newText = '') => {
     stopAnswer(); // an answer that is still written would come back
     await answers.settled(place());
     const list = messagesRef.current;
@@ -1495,7 +1541,10 @@ export default function App() {
           ...cut,
         })
       });
-      if (res.status === 401) { handleLogout(); return false; }
+      if (res.status === 401) {
+        await sessionEnded({ question: newText ? { text: newText, file: message.imageFile, workspaceId: activeWorkspace?.id, chatId: activeChatIdRef.current } : null });
+        return false;
+      }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
       setMessages(list.slice(0, index));
       return true;
@@ -1525,7 +1574,7 @@ export default function App() {
   const handleEditMessage = async (index, newText) => {
     const edited = messages[index];
     if (!edited) return;
-    const success = await handleTruncateChat(edited);
+    const success = await handleTruncateChat(edited, newText);
     if (!success) return;
     if (edited && edited.imageFile) { await handleImageQuestion(newText, edited.imageFile); return; }
     await handleSendMessage(newText);
@@ -1561,7 +1610,11 @@ export default function App() {
       throw new Error(errorMsg);
     }
 
-    if (response.status === 401) { handleLogout(); return; }
+    if (response.status === 401) {
+      setLine({ content: notUploaded(file.name) });
+      await sessionEnded({ upload: file.name });
+      return;
+    }
     if (!response.ok) {
       let errorMsg = t('Upload failed');
       // Determine a human-readable error based on HTTP status
@@ -1662,7 +1715,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ name: wsName })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.detail || `Server error ${res.status}`);
@@ -1709,14 +1762,13 @@ export default function App() {
     : PAGE_HELP[activeView] || ['', ''];
   pageHelpRef.current = pageHelp;
 
-  // ── The guided tour: right after the first-start check, until it is finished or "Don't show again" (utils/tour.js) ──
+  // ── The guided tour: right after the first-start check, until it is finished, skipped or "Don't show again" (utils/tour.js) ──
   const mainReady = Boolean(token && onboardingDone && activeWorkspace);
   useEffect(() => { if (mainReady && tourDue()) setTourOpen(true); }, [mainReady]);
   const closeTour = (how) => {
     setTourOpen(false);
     tourEndedForLucy();
-    if (how === 'done') tourDone();
-    if (how === 'never') tourDone({ never: true });
+    tourClosed(how); // Skip counts too: it must not come back at the next window or start
   };
 
   // ── Not logged in ──
@@ -1841,8 +1893,11 @@ export default function App() {
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
             )}
             {webTaskBridge() && (
-              <WebTaskModelHint model={currentModel} onUse={chooseModel}
-                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              <ToolModelHint model={currentModel} token={token} needed={(useWebTask && !offline) || Boolean(useTerminal && terminalFolder)} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
+                active={!offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'}>
+                <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                  active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              </ToolModelHint>
             )}
             <ModelLanguageHint model={currentModel} messages={messages} token={token} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
               active={(localStorage.getItem('llm_provider') || 'ollama') === 'ollama' && !localStorage.getItem('llm_base_url')} />
@@ -1862,6 +1917,7 @@ export default function App() {
               chatId={activeChatId}
               onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
               onOpenMemory={() => setShowMemoryManager(true)}
+              onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}
               token={token}
@@ -1960,7 +2016,7 @@ export default function App() {
         />
       )}
 
-      <Trash token={token} onSignedOut={handleLogout} />
+      <Trash token={token} onSignedOut={sessionEnded} />
 
       {/* Document Manager Modal */}
       {showDocManager && activeWorkspace && (
@@ -1983,6 +2039,7 @@ export default function App() {
           workspace={activeWorkspace}
           token={token}
           onClose={() => setShowMemoryManager(false)}
+          onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
         />
       )}
 

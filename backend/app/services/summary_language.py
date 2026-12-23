@@ -8,6 +8,7 @@ LAST_LINE = {
     "French": "Écris chaque nouvelle ligne sous les titres en français.",
     "Spanish": "Escribe cada línea nueva debajo de los títulos en español.",
     "Italian": "Scrivi ogni nuova riga sotto i titoli in italiano.",
+    "Portuguese": "Escreva cada nova linha abaixo dos títulos em português.",
     "Turkish": "Başlıkların altındaki her yeni satırı Türkçe yaz.",
     "Chinese": "标题下面的每一个新行都用中文写。",
     "Japanese": "見出しの下の新しい行はすべて日本語で書いてください。",

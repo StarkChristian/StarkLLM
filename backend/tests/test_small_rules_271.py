@@ -107,7 +107,11 @@ def test_the_proof_of_a_docker_engine_needs_no_worker_thread_and_looks_up_now_an
     monkeypatch.setattr(app_auth.settings, "SECRET_KEY", "c" * 64)
     monkeypatch.setattr(app_auth, "_addresses", (None, set()))
     lookups = []
-    monkeypatch.setattr(app_auth.netguard, "_real_getaddrinfo", lambda *a, **kw: lookups.append(threading.current_thread().name) or [(0, 0, 0, "", ("172.18.0.3", 0))])
+    real = app_auth.netguard._real_getaddrinfo
+    # only the lookups of "frontend" count: a thread another test left running (a model download) may look up its own
+    # host at the same time, and it gets the real answer (native tests on Windows, 20 Dec 2026: 3 lookups instead of 1)
+    monkeypatch.setattr(app_auth.netguard, "_real_getaddrinfo", lambda host, *a, **kw: real(host, *a, **kw) if host != "frontend" else
+                        (lookups.append(threading.current_thread().name) or [(0, 0, 0, "", ("172.18.0.3", 0))]))
     release = threading.Event()
 
     async def main():

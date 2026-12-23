@@ -138,7 +138,7 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
 
 
 # the languages of the app's interface: the notices, warnings and tips of an answer exist in these
-APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
+APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it")
 
 
 def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None,

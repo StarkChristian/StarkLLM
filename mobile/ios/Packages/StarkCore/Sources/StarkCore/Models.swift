@@ -153,13 +153,24 @@ public struct Deadline: Codable, Equatable, Sendable {
     public var filename: String?
     public var text: String
     public var days: Int
-    /// overdue, today, soon, upcoming: the PC's state; the phone counts days only for what it kept (`onDay`)
+    /// overdue, today, soon, upcoming: the PC's state at the time; the phone counts days and state itself from `date` (`onDay`)
     public var state: String
     public var done: Bool
     public var workspaceID: Int?
 
     enum CodingKeys: String, CodingKey {
         case key, date, kind, amount, sender, title, filename, text, days, state, done, workspaceID = "workspace_id"
+    }
+
+    /// a deadline with what counting and ordering need (the widget's lines)
+    public init(key: String, date: String, days: Int = 0, state: String = "upcoming") {
+        self.key = key
+        self.date = date
+        kind = "deadline"
+        text = ""
+        self.days = days
+        self.state = state
+        done = false
     }
 
     public init(from decoder: Decoder) throws {

@@ -98,6 +98,7 @@ jobs:
         run: |
           app=dist/mac-arm64/StarkLLM.app
           node build/check-signed-mac.js "$app" --team "$APPLE_TEAM_ID" --notarized
+          node build/check-fuses.js "$app"
           xcrun stapler validate "$app"
           spctl --assess --type execute -vv "$app"
           for dmg in dist/*.dmg; do
@@ -108,6 +109,11 @@ jobs:
             echo "### Mac release (Developer ID, notarized)"
             echo
             for f in dist/*.dmg dist/*.zip; do echo "- $(basename "$f"): $(($(stat -f %z "$f") / 1000000)) MB"; done
+            echo
+            echo "For SHA256SUMS of the release (docs/mac-release-page.md):"
+            echo '```'
+            (cd dist && shasum -a 256 -- *.dmg *.zip | tee SHA256SUMS-mac)
+            echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -116,6 +122,7 @@ jobs:
           path: |
             desktop/dist/*.dmg
             desktop/dist/*.zip
+            desktop/dist/SHA256SUMS-mac
           compression-level: 0
           retention-days: 14
 

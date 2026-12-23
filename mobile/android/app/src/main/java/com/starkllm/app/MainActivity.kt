@@ -20,14 +20,15 @@ import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.ui.CappedWidth
+import com.starkllm.app.ui.LanguageDirection
 import com.starkllm.app.ui.LockScreen
 import com.starkllm.app.ui.Photos
 import com.starkllm.app.ui.StarkApp
 import com.starkllm.app.ui.StarkTheme
 import kotlinx.coroutines.launch
 
-/** A file shared to StarkLLM from another app, waiting for the user to choose the workspace */
-data class Shared(val uri: Uri, val mime: String?)
+/** A file or a passage of text shared to StarkLLM from another app, waiting for the user to choose what happens with it */
+data class Shared(val uri: Uri?, val mime: String?, val text: String? = null)
 
 class MainActivity : FragmentActivity() {
     private val vm: AppViewModel by viewModels()
@@ -44,19 +45,24 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // the direction of the app's language, also right after it was changed in Settings (AppLanguage.rtl)
+        com.starkllm.app.ui.AppLanguage.direct(this)
         locked = vm.state.value.appLock
         secure(vm.state.value.appLock)
+        // Android ended the app in the background: the screen that was open, and with it what was typed in a chat
+        vm.restoreScreen(savedInstanceState?.getString(STATE_SCREEN))
         if (savedInstanceState == null) {
             // a fresh start: photos left from an earlier run (after a restore, one may still be on its way)
             Photos.clear(this)
             handle(intent)
         }
         // only while the app is in the foreground; ended in the background (no battery use there)
-        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { vm.watchConnection() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { launch { vm.watchConnection() }; launch { vm.watchDay() } } }
         setContent {
             val ui by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(ui.appLock) { secure(ui.appLock) }
             StarkTheme(themeId = ui.theme) {
+              LanguageDirection {
                 if (locked) {
                     CappedWidth { LockScreen(this) { locked = false } }
                 } else {
@@ -71,6 +77,7 @@ class MainActivity : FragmentActivity() {
                         onExit = { moveTaskToBack(true) },
                     )
                 }
+              }
             }
         }
     }
@@ -86,6 +93,11 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        vm.state.value.let { outState.putString(STATE_SCREEN, ScreenRestore.save(it.screen, it.link?.id)) }
     }
 
     override fun onStop() {
@@ -110,8 +122,8 @@ class MainActivity : FragmentActivity() {
                 when {
                     uri != null && SharedFiles.acceptable(uri.scheme, uri.authority, Photos.authority(this)) -> shared = Shared(uri, intent.type)
                     uri != null -> vm.refuseShared()             // a file:// path, or the app's own files
-                    // shared text (a passage of a web page, a message): into the question field, to ask about it
-                    text != null -> vm.sharedText(text)
+                    // shared text (a passage of a web page, a message): to ask about it, or as a document for the PC
+                    text != null -> shared = Shared(null, "text/plain", text)
                 }
             }
             intent.getStringExtra(EXTRA_OPEN) == OPEN_DEADLINES -> if (vm.state.value.link != null) vm.go(Screen.Deadlines)
@@ -132,5 +144,6 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_OPEN = "open"
         const val OPEN_DEADLINES = "deadlines"
         const val OPEN_ASK = "ask"
+        private const val STATE_SCREEN = "screen"
     }
 }

@@ -1,6 +1,7 @@
 """The texts of the tax advisor's package (tax_pack.py) in the ten languages of the app, and the words its rules read.
 
-English, German, Spanish, French, Italian and Turkish came with 2.8; Chinese and Japanese are here too, Arabic and
+English, German, Spanish, French, Italian and Turkish came with 2.8, Portuguese (Brazil) later, with its words for the
+rules in WORDS; Chinese and Japanese are here too, Arabic and
 Persian are data (locale_data/<code>.json, "tax_pack"), so Arabic script stays in the data files
 (scripts/check-languages.py). Before 2.8.1 a package asked for in one of these four languages came in English, and its
 rules put every letter in those languages into "Other".
@@ -13,7 +14,7 @@ from typing import Dict
 
 from app.services import locale_rules
 
-LANGS = ("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa")
+LANGS = ("en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa")
 CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
 
 CATEGORY_NAMES = {
@@ -22,6 +23,7 @@ CATEGORY_NAMES = {
     "es": {"tax": "Impuestos", "insurance": "Seguros", "housing": "Vivienda", "work": "Trabajo", "health": "Salud", "other": "Otros"},
     "fr": {"tax": "Impôts", "insurance": "Assurances", "housing": "Logement", "work": "Travail", "health": "Santé", "other": "Autres"},
     "it": {"tax": "Tasse", "insurance": "Assicurazioni", "housing": "Casa", "work": "Lavoro", "health": "Salute", "other": "Altro"},
+    "pt": {"tax": "Impostos", "insurance": "Seguros", "housing": "Moradia", "work": "Trabalho", "health": "Saúde", "other": "Outros"},
     "tr": {"tax": "Vergi", "insurance": "Sigorta", "housing": "Konut", "work": "Çalışma", "health": "Sağlık", "other": "Diğer"},
 }
 
@@ -60,6 +62,13 @@ KIND_NAMES = {
            "medical": "Lettera medica", "price_change": "Modifica delle condizioni",
            "payment_notice": "Avviso di addebito diretto", "notice": "Comunicazione ufficiale", "insurance": "Assicurazione",
            "prize": "Avviso di vincita", "message": "SMS", "receipt": "Ricevuta", None: "Documento"},
+    "pt": {"debt_collection": "Cobrança de dívida", "reminder": "Lembrete de pagamento", "fine": "Multa",
+           "tax_notice": "Notificação fiscal", "payslip": "Holerite", "rent_increase": "Reajuste do aluguel",
+           "termination": "Cancelamento do contrato", "statement": "Extrato",
+           "invoice": "Fatura", "job_offer": "Oferta de emprego", "contract": "Contrato", "invitation": "Convite",
+           "medical": "Documento médico", "price_change": "Mudança de condições",
+           "payment_notice": "Aviso de débito automático", "notice": "Notificação oficial", "insurance": "Seguro",
+           "prize": "Aviso de prêmio", "message": "SMS", "receipt": "Recibo", None: "Documento"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
            "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
            "termination": "Fesih bildirimi",
@@ -195,6 +204,31 @@ TEXTS = {
                        "next_year": "scadenza il {due}: appartiene al pacchetto {next} (pagamento l'anno prossimo)"},
            "made": "Creato il {date}. {count} documenti.",
            "mixed": "Gli importi in valute diverse sono sommati separatamente."},
+    "pt": {"columns": ["Data", "Remetente", "Tipo", "Categoria", "Valor", "Moeda", "Vencimento", "Status",
+                       "Nome do arquivo", "Página", "Arquivo original"],
+           "refund": "reembolso", "refunds": "Reembolsos (dinheiro recebido)", "income": "Salário (dinheiro recebido)",
+           "same_bill": "mesma fatura que {file}, contada uma vez", "possibly_same": "possivelmente a mesma fatura que {file}",
+           "bill_note": "Cartas sobre a mesma fatura (a fatura e o lembrete dela) são somadas uma só vez. As que possivelmente são a mesma são todas somadas: confira-as.",
+           "status": {"paid": "pago", "done": "concluído", "open": "em aberto", "": "não marcado"},
+           "package": "Documentos_fiscais_{year}", "overview": "Visao_geral_{year}", "summary_file": "Resumo_{year}",
+           "sheet": "Documentos", "totals_sheet": "Totais",
+           "title": "Documentos para o contador {year}", "ai": "Assistido por IA",
+           "ai_note": "Criado pelo StarkLLM neste computador. Os tipos, valores e datas foram lidos dos documentos por "
+                      "regras fixas; as categorias vêm de um conjunto de regras{model}, e a lista foi conferida antes da "
+                      "exportação. Confira cada valor no documento original.",
+           "model_note": ", com sugestões de um modelo de IA local para alguns documentos",
+           "totals": "Totais por categoria", "category": "Categoria", "count": "Documentos", "total": "Total",
+           "no_amount": "{count} sem valor", "left_out": "Não incluídos",
+           "left_scam": "{count} com sinais de golpe", "left_duplicate": "{count} duplicados",
+           "left_user": "{count} excluídos por você", "left_missing": "{count} arquivos não puderam ser lidos",
+           "left_replaced": "{count} substituídos por uma carta mais recente", "left_not_financial": "{count} não tratam de dinheiro",
+           "left_next_year": "{count} vencem no próximo ano (no pacote {next})", "left_items": "Documentos não incluídos",
+           "reasons": {"scam": "sinais de golpe", "duplicate": "a mesma carta que outro documento",
+                       "replaced": "substituído por uma carta mais recente", "not_financial": "não trata de dinheiro",
+                       "user": "excluído por você", "missing": "o arquivo não pôde ser lido",
+                       "next_year": "vence em {due}: pertence ao pacote {next} (pagamento no próximo ano)"},
+           "made": "Criado em {date}. {count} documentos.",
+           "mixed": "Valores em moedas diferentes são somados separadamente."},
     "tr": {"columns": ["Tarih", "Gönderen", "Tür", "Kategori", "Tutar", "Para birimi", "Son ödeme tarihi", "Durum",
                        "Dosya adı", "Sayfa", "Orijinal dosya"],
            "refund": "iade", "refunds": "İadeler (alınan para)", "income": "Maaş (alınan para)",
@@ -240,21 +274,40 @@ TEXTS_ONE = {
            "left_user": "{count} escluso da Lei", "left_missing": "{count} file non ha potuto essere letto",
            "left_replaced": "{count} sostituito da una lettera più recente",
            "left_not_financial": "{count} non riguarda denaro"},
+    "pt": {"made": "Criado em {date}. {count} documento.", "left_duplicate": "{count} duplicado",
+           "left_user": "{count} excluído por você", "left_missing": "{count} arquivo não pôde ser lido",
+           "left_replaced": "{count} substituído por uma carta mais recente",
+           "left_not_financial": "{count} não trata de dinheiro",
+           "left_next_year": "{count} vence no próximo ano (no pacote {next})"},
     "tr": {},
 }
 
 
 # the languages written in Latin letters: their names are used for files and folders; "," as the decimal sign
-LATIN = ("en", "de", "es", "fr", "it", "tr")
-COMMA_DECIMAL = ("de", "es", "fr", "it", "tr")
+LATIN = ("en", "de", "es", "fr", "it", "pt", "tr")
+COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "tr")
 # how a date is written in the overview (day.month.year, day/month/year, year/month/day; else ISO)
 DATE_FORMS = {"de": "{d}.{m}.{y}", "tr": "{d}.{m}.{y}", "es": "{d}/{m}/{y}", "fr": "{d}/{m}/{y}", "it": "{d}/{m}/{y}",
-              "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
+              "pt": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
 EXCEL_DATE_FORMS = {"de": "DD.MM.YYYY", "tr": "DD.MM.YYYY", "es": "DD/MM/YYYY", "fr": "DD/MM/YYYY", "it": "DD/MM/YYYY",
-                    "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
+                    "pt": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
 
-# the words of the categories, receipts and totals in the languages of other scripts (tax_pack._RULES has the others)
-WORDS: Dict[str, Dict[str, str]] = {}
+# the words of the categories, receipts and totals in the languages of other scripts and in Portuguese (tax_pack._RULES
+# has the others), in the accent-free lower case text tax_pack reads (locale_rules.strip_accents)
+WORDS: Dict[str, Dict[str, str]] = {
+    "pt": {
+        "tax": r"receita federal|imposto de renda|\birpf\b|\biptu\b|\bipva\b|\bdarf\b|restituicao do imposto|"
+               r"autoridade tributaria|declaracao de (?:imposto|irpf)",
+        "work": r"\bholerite\b|contracheque|folha de pagamento|recibo de vencimento|\bempregador\b|recursos humanos|"
+                r"\bsalario\b|\bfgts\b",
+        "insurance": r"\bseguradora\b|\bapolice\b|\bseguro\b",
+        "health": r"\bhospital\b|\bclinica\b|\bfarmacia\b|\bmedic[oa]\b|\bdentista\b|plano de saude|laboratorio",
+        "housing": r"\baluguel\b|\blocador\b|\blocatario\b|\bcondominio\b|conta de (?:luz|agua|gas)|energia eletrica|"
+                   r"\bimobiliaria\b|financiamento imobiliario",
+        "receipt": r"\brecibo\b|comprovante de pagamento|comprovante de transferencia|cupom fiscal",
+        "total": r"valor total|total a pagar|valor a pagar|valor liquido|\btotal geral\b",
+    },
+}
 
 _OWN = {
     "zh": {

@@ -11,7 +11,8 @@ Vous pouvez changer l'apparence de StarkLLM et la langue qu'il parle. Vos choix 
 Ouvrez **Paramètres** > **Apparence et langue**.
 
 - **Thème de couleurs** : des thèmes sombres et clairs en petites images ; le bouton à côté du nom montre les autres. Cliquez sur un thème, il s'applique aussitôt. Certains thèmes ont de petits dessins en arrière-plan. **Contraste élevé sombre** et **Contraste élevé clair** utilisent un fort contraste et des contours de focus épais, ce qui aide si le texte est difficile à lire.
-- **Taille de police** : **Petite**, **Moyenne** ou **Grande**. Elle s'applique aussitôt.
+- **Taille de police** : le curseur va de 85 % à 200 %. **A−** et **A+** rendent le texte un cran plus petit ou plus grand, et **Taille normale** revient à 100 %. Les touches `Ctrl` + `+`, `Ctrl` + `-` et `Ctrl` + `0` font de même partout dans l'application (sur un Mac `Cmd`). Votre choix reste après un redémarrage.
+- **Police** : **Standard**, **Police de l'ordinateur**, **Facile à lire** (Atkinson Hyperlegible), **Livre (avec empattements)** (Literata) ou **Pour la dyslexie** (OpenDyslexic). Les polices sont fournies avec l'application et n'ont pas besoin d'internet. Le texte en persan, arabe, chinois et japonais garde ses propres lettres.
 - **Afficher Lucy, le robot assistant** : Lucy explique les premières étapes et apparaît sur les pages vides. Désactivez l'interrupteur pour la masquer.
 
 Vous pouvez aussi changer de thème sans ouvrir les Paramètres : choisissez **Thème de couleurs** en bas de la barre latérale et sélectionnez un thème dans la liste.
@@ -20,7 +21,7 @@ Une nouvelle installation démarre avec le thème **Gribouillis de nuit**.
 
 ## Langue et calendrier {#language}
 
-Ouvrez **Paramètres** > **Apparence et langue** > **Langues**.
+Ouvrez **Paramètres** > **Apparence et langue** > **Langues**. Il s'agit ici de l'application elle-même ; les langues de vos courriers sur papier se trouvent sous [Lecture des photos et des scans](help:letters-in#ocr).
 
 Choisissez votre langue dans la liste. Les langues sont classées selon le nombre de personnes qui les parlent, la plus parlée en premier. Chaque ligne affiche le nom de la langue dans cette langue et son nom dans votre langue actuelle. La page se recharge lorsque vous la changez.
 

@@ -65,6 +65,12 @@ TEXTS = {
            "documento.",
            "L'importo di questa risposta non è stato letto in modo affidabile; non compare così nel documento.",
            "Controlli il dato sulla lettera cartacea prima di pagare."),
+    "pt": ("Confira antes de pagar:",
+           "O número da conta (IBAN) desta resposta não pôde ser lido com segurança; não é um IBAN válido.",
+           "Um número de conta do documento não pôde ser lido com segurança na digitalização.",
+           "O número da conta (IBAN) desta resposta não pôde ser lido com segurança; ele não aparece assim no documento.",
+           "O valor desta resposta não pôde ser lido com segurança; ele não aparece assim no documento.",
+           "Confira o dado na carta em papel antes de pagar."),
     "tr": ("Ödemeden önce kontrol edin:",
            "Bu yanıttaki hesap numarası (IBAN) güvenilir şekilde okunamadı; geçerli bir IBAN değil.",
            "Belgedeki bir hesap numarası taramadan güvenilir şekilde okunamadı.",
@@ -120,11 +126,11 @@ def _iban_problems(answer: str, read: str) -> Set[str]:
 
 # ---- amounts --------------------------------------------------------------------------------------------------------
 _CURRENCY_BEFORE = re.compile(
-    r"(?:€|\$|£|¥|₺|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN)\.?)"
+    r"(?:€|\$|£|¥|₺|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL)\.?)"
     r"[ \u00a0]?$")
 _CURRENCY_AFTER = re.compile(
     r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|\ufdfc|円|元|"
-    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|"
+    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|"
     r"[Ee]uros?|[Dd]ollars?|[Pp]ounds?|[Ff]ranken|[Ff]rancs?|[Ll]ira|[Ll]iras|[Yy]en|[Yy]uan|"
     r"\u06cc\u0648\u0631\u0648|\u062a\u0648\u0645\u0627\u0646|\u0631\u06cc\u0627\u0644|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u064a\u0648\u0631\u0648|\u062f\u0648\u0644\u0627\u0631|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647|\u062f\u0631\u0647\u0645|\u0644\u064a\u0631\u0629)(?![A-Za-z]))")
 # a number: groups of three after spaces ("1 234,56"), or digits with . , ' and one / ("\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648" is 84.20)
@@ -188,6 +194,17 @@ def _money(text: str, spans: bool = False):
             if scale:
                 yield (v * _SCALE[scale.group(1).lower()], True, False, span) if spans else \
                     (v * _SCALE[scale.group(1).lower()], True, False)
+
+
+def gives_short_money(text: str) -> bool:
+    """Whether the text gives an amount of money of one or two digits: a number with a currency beside it, also in Persian
+    or Arabic digits. A date, a page number or a phone number is none. Never raises."""
+    try:
+        plain = _plain(text)
+        return any(currency and sum(c.isdigit() for c in plain[start:end]) < 3
+                   for _, currency, _, (start, end) in _money(plain, spans=True))
+    except Exception:
+        return False
 
 
 def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percents: List[float]) -> bool:

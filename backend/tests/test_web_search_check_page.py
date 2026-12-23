@@ -20,7 +20,7 @@ MOJEEK = "<html><head><title>Captcha</title></head><body>JavaScript is required<
 EMPTY = "<html><head><title>captcha at Search</title></head><body><p>Nothing matches.</p></body></html>"
 CHECKS = {"duckduckgo": (202, DUCK), "startpage": (200, START), "mojeek": (200, MOJEEK)}
 QUESTION = "What is the capital of France?"
-LANGUAGES = {"en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa"}
+LANGUAGES = {"en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa"}
 
 
 @pytest.fixture(autouse=True)
@@ -48,6 +48,7 @@ def test_what_the_user_is_told_about_all_services_together():
     assert web_search.overall([BLOCKED, UNREACHABLE, BLOCKED]) == BLOCKED
     assert web_search.overall([UNREACHABLE]) == UNREACHABLE
     assert web_search.overall([BLOCKED, NOTHING]) is False  # one service really searched
+    assert web_search.overall([NOTHING, NOTHING, NOTHING]) == NOTHING  # all answered, none had a result
 
 
 def test_the_pages_are_seen_through_the_real_library(monkeypatch):
@@ -107,9 +108,10 @@ def test_the_log_names_status_and_reason_and_never_the_question(caplog):
 def test_the_notice_has_ten_languages_and_is_taken_out_of_earlier_answers():
     assert set(web_failed_notice.TEXTS) == LANGUAGES
     for code in LANGUAGES:
-        for reason in (BLOCKED, UNREACHABLE):
+        for reason in (BLOCKED, UNREACHABLE, NOTHING):
             assert replaced_notice.strip(web_failed_notice.notice(reason, code) + "Answer.") == "Answer."
     assert web_failed_notice.text(BLOCKED, "xx") == web_failed_notice.text(BLOCKED, "en")
+    assert web_failed_notice.text(NOTHING, "pt-BR").startswith("A pesquisa na web não encontrou nada")
 
 
 @pytest.fixture
@@ -193,8 +195,22 @@ def test_current_information_names_the_reason_too(env):
 def test_a_search_that_found_nothing_is_not_called_a_failure(env):
     ask, state = env
     state["pages"] = {b: (200, EMPTY) for b in CHECKS}
-    assert ask(QUESTION) == "Paris."
-    assert "found nothing useful" in state["prompts"][-1]
+    # the line says what happened, in honest words: nothing was found, so nothing was looked up (not "blocked")
+    assert ask(QUESTION) == web_failed_notice.notice(NOTHING, "en") + "Paris."
+    assert "blocked" not in web_failed_notice.text(NOTHING, "en") and "did not work" not in web_failed_notice.text(NOTHING, "en")
+    prompt = state["prompts"][-1]
+    assert "found nothing useful" in prompt and "did not work" not in prompt
+    assert "may be out of date" in prompt and "do not repeat it" in prompt  # the model says so once, the app says the rest
+
+
+def test_the_model_is_told_to_say_that_its_knowledge_may_be_dated_only_after_an_empty_search():
+    for documents in (False, True):
+        assert ("may be out of date" in web_failed_notice.section(NOTHING, documents)) is (not documents)
+    assert "may be out of date" in web_failed_notice.reminder(NOTHING, False)
+    for reason in (False, BLOCKED, UNREACHABLE):  # every other case reads as before
+        assert "may be out of date" not in web_failed_notice.section(reason, False)
+        assert "may be out of date" not in web_failed_notice.reminder(reason, False)
+    assert not web_failed_notice.broken(False) and not web_failed_notice.broken(NOTHING) and web_failed_notice.broken(BLOCKED)
 
 
 def test_without_documents_and_results_the_prompt_stays_short(env):

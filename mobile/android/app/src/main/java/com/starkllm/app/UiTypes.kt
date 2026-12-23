@@ -18,6 +18,7 @@ import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.Transcription
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.ui.DEFAULT_THEME
+import kotlinx.serialization.Serializable
 
 // Small types of the app's state (moved out of AppViewModel.kt, which is at its size budget)
 
@@ -100,19 +101,21 @@ internal fun actionText(name: String, ok: Boolean): Int = when (name) {
 /** A short confirmation (not an error): the text and its one argument */
 data class Info(@StringRes val text: Int, val arg: String = "")
 
+/** Serializable: the open screen is kept in the activity's saved state and opened again after the end of the process (ScreenRestore.kt) */
+@Serializable
 sealed interface Screen {
-    data object Pair : Screen
-    data object Home : Screen
-    data object Workspaces : Screen
-    data class Chats(val workspace: Workspace) : Screen
+    @Serializable data object Pair : Screen
+    @Serializable data object Home : Screen
+    @Serializable data object Workspaces : Screen
+    @Serializable data class Chats(val workspace: Workspace) : Screen
     // nonce: this opening of the chat (an answer still coming in belongs to it), random because waiting questions store it; kept: questions waiting from it while new (#572)
-    data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = kotlin.random.Random.nextLong(), val kept: List<String> = emptyList()) : Screen
-    data object Deadlines : Screen
-    data object ThisPc : Screen
-    data object Settings : Screen
-    data object Guide : Screen
-    data object Documents : Screen
-    data object Privacy : Screen
+    @Serializable data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = kotlin.random.Random.nextLong(), val kept: List<String> = emptyList()) : Screen
+    @Serializable data object Deadlines : Screen
+    @Serializable data object ThisPc : Screen
+    @Serializable data object Settings : Screen
+    @Serializable data object Guide : Screen
+    @Serializable data object Documents : Screen
+    @Serializable data object Privacy : Screen
 }
 
 data class UiState(
@@ -138,6 +141,8 @@ data class UiState(
     val lines: List<ChatLine> = emptyList(),
     /** the chat (Screen.Chat.nonce) whose answer is coming in; it goes on when the user leaves that chat */
     val answeringFor: Long? = null,
+    /** Stop was pressed for the answer of this chat; the PC is ending it */
+    val stoppingFor: Long? = null,
     val home: Home? = null,
     val inboxCount: Int? = null,
     val deadlines: List<Deadline>? = null,
@@ -183,6 +188,7 @@ data class UiState(
 ) {
     val level: String get() = hello?.level ?: "work"
     val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
+    val stopping: Boolean get() = answering && stoppingFor == answeringFor
     val canSend: Boolean get() = level == "work" || level == "manage"
     val canManage: Boolean get() = level == "manage"
     val workspace: Workspace? get() = workspaces?.firstOrNull { it.id == workspaceId } ?: workspaces?.firstOrNull()

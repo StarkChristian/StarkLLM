@@ -1,7 +1,7 @@
 // Found on a real Windows PC (8 Nov 2026): better models were installed, but the app downloaded its own.
 const test = require('node:test');
 const assert = require('node:assert');
-const { chooseModels, TEXT_RANK, VISION_ONLY } = require('../models');
+const { chooseModels, byPictures, TEXT_RANK, VISION_RANK, VISION_ONLY, HARDLY_READS } = require('../models');
 
 const GB = 1024 ** 3;
 // What `ollama list` showed on that PC, before StarkLLM downloaded anything.
@@ -92,6 +92,48 @@ test('the engine ranks chat models with the same tables', () => {
   const engine = require('../../backend/app/core/model_ranking.json');
   assert.deepStrictEqual(engine.text_rank, TEXT_RANK.map(([re, score]) => [re.source, score]));
   assert.strictEqual(engine.vision_only, VISION_ONLY.source);
+  assert.deepStrictEqual(engine.vision_rank, VISION_RANK.map(([re, score]) => [re.source, score]));
+  assert.strictEqual(engine.hardly_reads, HARDLY_READS.source);
+});
+
+// The same cases as the engine (backend/tests/test_picture_model.py). llava read none of 122 letters (20 Dec 2026).
+const pictureCases = require('../../backend/tests/picture_model_cases.json');
+const entry = (name) => ({ name, capabilities: ['completion', 'vision'], ...pictureCases.models[name], size: pictureCases.models[name].size * GB });
+for (const c of pictureCases.cases) {
+  test(`the picture model: ${c.case}`, () => {
+    const hw = { ramBytes: c.ram * GB, vramBytes: c.vram * GB };
+    assert.strictEqual(chooseModels({ installed: c.installed.map(entry), hw, recommended: { vision: 'download:1b' } }).vision, c.best || 'download:1b');
+  });
+}
+
+test('llava that was saved at an earlier start makes room for a better model installed later', () => {
+  const hw = { ramBytes: 32 * GB, vramBytes: 12 * GB };
+  const saved = { text: 'qwen3:14b', embedding: 'nomic-embed-text', vision: 'llava:latest' };
+  const choose = (...names) => chooseModels({ installed: names.map(entry), hw, saved, recommended: { vision: 'qwen2.5vl:7b' } });
+  assert.strictEqual(choose('llava:latest', 'gemma3:12b').vision, 'gemma3:12b');
+  // nothing better here: llava stays, nothing else is downloaded, and the log names it
+  const only = choose('llava:latest');
+  assert.strictEqual(only.vision, 'llava:latest');
+  assert.ok(only.notes.some((n) => /llava:latest hardly reads writing; qwen2\.5vl:7b/.test(n)));
+  assert.ok(!only.pull.includes('qwen2.5vl:7b'));
+});
+
+test('a saved picture model that reads is not given up for llava because it is large', () => {
+  const c = chooseModels({ installed: ['llava:latest', 'qwen3.8:27b'].map(entry), hw: { ramBytes: 16 * GB, vramBytes: 8 * GB }, saved: { vision: 'qwen3.8:27b' } });
+  assert.strictEqual(c.vision, 'qwen3.8:27b');
+});
+
+test('a web task looks at a page with the chosen picture model, or the best one that sees', async () => {
+  const { visionInstalled } = require('../webtask-model');
+  const sees = { 'llava:latest': true, 'qwen3:14b': false, 'gemma3:12b': true, 'qwen2.5vl:7b': true };
+  const post = async (url, opts) => ({ ok: true, json: async () => (url.endsWith('/api/tags')
+    ? { models: Object.keys(sees).map((name) => ({ name })) }
+    : { capabilities: sees[JSON.parse(opts.body).model || JSON.parse(opts.body).name] ? ['completion', 'vision'] : ['completion'] }) });
+  const ask = (chosen) => visionInstalled({ post, baseUrl: 'http://x', chosen });
+  assert.strictEqual(await ask('qwen2.5vl:7b'), 'qwen2.5vl:7b');
+  assert.strictEqual(await ask('llava'), 'gemma3:12b');
+  assert.strictEqual(await ask(''), 'gemma3:12b');
+  assert.deepStrictEqual(byPictures(['x/Qwen3.8-abliterated', 'llava', 'gemma3:4b']), ['gemma3:4b', 'llava', 'x/Qwen3.8-abliterated']);
 });
 
 for (const c of require('../../backend/tests/model_choice_cases.json').cases) {

@@ -5,16 +5,17 @@ Only facts that stand in the app's About page, its help or on the website alread
 them with the About page, the help and the version of the app. The postal address is not told in the chat: it stands in
 Settings > About. About the maker the app knows the name, nothing else.
 
-The sentences in the ten languages are in about_data/<code>.json ("texts"); those in fr, es, it, tr, ar, fa, zh and ja
-are drafts. Arabic script may only stand there (docs/RULES.md, R2).
+The sentences in the eleven languages are in about_data/<code>.json ("texts"); those in fr, es, it, pt, tr, ar, fa, zh
+and ja are drafts. Arabic script may only stand there (docs/RULES.md, R2).
 """
 import json
+import os
 import re
 from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional
 from urllib.parse import urlparse
 
-from app.core import netguard
+from app.core import netguard, this_computer
 from app.core.config import settings
 
 APP = "StarkLLM"
@@ -35,10 +36,27 @@ FACTS = (
     "downloads, an online AI model (it receives the question and passages of documents), web search (it receives the "
     "question), imports from the web, live prices and the update check. Settings > Privacy and permissions lists every "
     "connection.",
-    "It is out for Windows 10 and 11 (64-bit). The companion app for Android is in a closed test on Google Play.",
-    "The app is available in ten languages: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian "
-    "and Italian. The answer is in the language the user writes in; how good it is depends on the language model.",
+    "It is out for Windows 10 and 11 (64-bit) and for Mac (Apple silicon, macOS 15 or newer). The companion app for Android is in a closed test on Google Play.",
+    "The app is available in eleven languages: English, Chinese, Spanish, Arabic, French, Portuguese, German, Japanese, "
+    "Turkish, Persian and Italian. The answer is in the language the user writes in; how good it is depends on the "
+    "language model.",
 )
+
+
+# Features that are off on this computer. Which ones, the desktop app says (STARKLLM_OFF_HERE): the list is in
+# desktop/platform-features.js and nowhere else; here are only the words for them (tests/test_this_computer.py).
+OFF_WORDS = {
+    "terminal": "the terminal",
+    "webTasks": "web tasks in StarkLLM's own browser window",
+    "programConnections": "connections that install or start a program",
+    "appUpdates": "installing an update from inside the app (the app names a new version and opens the download page)",
+}
+
+
+def off_here() -> List[str]:
+    """The facts about what this computer's version does not have yet: one sentence, or none."""
+    words = [OFF_WORDS[f] for f in os.environ.get("STARKLLM_OFF_HERE", "").split(",") if f in OFF_WORDS]
+    return [f"This is the Mac version. Not in it yet: {', '.join(words)}."] if words else []
 
 
 class Maker(NamedTuple):
@@ -135,7 +153,7 @@ DATA = _load()
 
 
 def text(key: str, code: str, **values) -> str:
-    return DATA.get(code, DATA["en"])["texts"][key].format(**values)
+    return this_computer.named(DATA.get(code, DATA["en"])["texts"][key]).format(**values)
 
 
 def model_text(model: Model, code: str) -> str:
@@ -166,7 +184,7 @@ def ready(kind: str, code: str, model: Model, not_name: str = "") -> str:
 
 def section(model: Model, docs: bool = False) -> str:
     """The facts for the instructions of one turn: only when the question asks about the app (about_question.py)."""
-    facts: List[str] = list(FACTS) + [f"This is {APP} version {settings.VERSION}."]
+    facts: List[str] = [this_computer.named(f) for f in FACTS] + off_here() + [f"This is {APP} version {settings.VERSION}."]
     if model.provider:
         facts.append(f"The answers of this chat are written by the online model {model.name} of the provider "
                      f"{model.provider}, chosen by the user in the settings"

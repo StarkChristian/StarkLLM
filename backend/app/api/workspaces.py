@@ -92,7 +92,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     from app.core.protection import ProtectionLocked
     name, later = f"user_{user_id}_workspace_{ws.id}", False
     try:
-        retry_locked(lambda: rag_service.vector_client().delete_collection(name))
+        retry_locked(lambda: rag_service.delete_collection(name))
     except ProtectionLocked:
         raise                                           # 423: unlock first, nothing was deleted
     except Exception as e:
@@ -131,6 +131,8 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         log.warning(f"Could not clear memories of workspace {ws.id}, it is done at the next start: {e}")
         memory_service.clear_memories_later(ws.id)
         later = True
+    from app.services import chat_recall
+    chat_recall.clear(ws.id)        # the vectors of its earlier chats (their text was in the chats deleted above)
     return later
 
 class WorkspaceKBUpdate(BaseModel):

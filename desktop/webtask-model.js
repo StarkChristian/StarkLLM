@@ -7,6 +7,7 @@
 // Nothing is downloaded here, ever: the user is only told which kind of model fits.
 // No Electron: the fetch of the network layer (post), Ollama's address and fs are passed in.
 const { cloudName, remoteOf } = require('./model-host');
+const { byPictures, hardlyReads, MODIFIED } = require('./models');
 
 // "about 14B": Ollama reports 14.8B for qwen3:14b and 12.2B for a 12B model
 const SMALL_BELOW = 13.5;
@@ -44,7 +45,7 @@ function judge(show, model) {
 // "about 9B and less" (docs/web-tasks.md, "Small models"): Ollama reports 8.2B for qwen3:8b; a 9B model is under 10
 const LOOP_SMALL_BELOW = 10;
 // families whose tool-call template in Ollama is known to go wrong with small sizes: these answer with JSON actions
-const TOOL_TEMPLATE_DOUBT = /(^|\/)qwen3\.5([:\-]|$)/i;
+const TOOL_TEMPLATE_DOUBT = /(^|\/)qwen3\.5([:-]|$)/i;
 
 // How a task talks to the model (webtask-small.js): { verdict, size, json, small }.
 //  json: the model answers with one flat JSON object per step instead of a tool call. Always for a model without the
@@ -73,7 +74,7 @@ async function showOf({ model, post, baseUrl }) {
 async function modelFit({ model, post, baseUrl }) {
   try {
     return judge(await showOf({ model, post, baseUrl }), model);
-  } catch (e) {
+  } catch {
     return { verdict: 'unknown', size: '' };
   }
 }
@@ -82,7 +83,7 @@ async function modelFit({ model, post, baseUrl }) {
 async function modelProfile({ model, post, baseUrl, settings = {} }) {
   try {
     return profileOf(await showOf({ model, post, baseUrl }), model, settings);
-  } catch (e) {
+  } catch {
     return { verdict: 'unknown', size: '', json: false, small: false };
   }
 }
@@ -96,7 +97,7 @@ function readModelSettings(file, fs) {
   try {
     const j = JSON.parse(fs.readFileSync(file, 'utf8'));
     return j && typeof j === 'object' && !Array.isArray(j) ? j : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 }
@@ -145,7 +146,7 @@ async function suitableInstalled({ post, baseUrl, not = '', limit = 3, look = 8 
     const j = await res.json();
     const local = (Array.isArray(j && j.models) ? j.models : [])
       .map((m) => ({ name: String((m && (m.name || m.model)) || ''), entry: m }))
-      .filter((m) => m.name && m.name !== not && !cloudName(m.name) && !remoteOf(m.entry))
+      .filter((m) => m.name && m.name !== not && !cloudName(m.name) && !remoteOf(m.entry) && !MODIFIED.test(m.name))
       .map((m) => ({ ...m, billions: sizeOf(m.entry, m.name) }))
       .filter((m) => m.billions != null && m.billions >= SMALL_BELOW)
       .sort((a, b) => a.billions - b.billions)
@@ -157,15 +158,16 @@ async function suitableInstalled({ post, baseUrl, not = '', limit = 3, look = 8 
       if (show && !remoteOf(show) && judge(show, m.name).verdict === 'ok' && Array.isArray(show.capabilities)) found.push(m.name);
     }
     return found;
-  } catch (e) {
+  } catch {
     return [];
   }
 }
 
 // An image model of this PC (Ollama names the capability "vision"), for the description of a web page that has nothing to
-// read (webtask.js describe). The first one found among at most `look` installed models; '' when there is none. Only what
-// is installed: nothing is downloaded, and never a cloud model.
-async function visionInstalled({ post, baseUrl, look = 12 }) {
+// read (webtask.js describe). The one the app chose for pictures (engine.js useModels), unless it hardly reads writing; then
+// the best reader of pictures among at most `look` installed models (models.js); '' when there is none. Only what is
+// installed: nothing is downloaded, and never a cloud model.
+async function visionInstalled({ post, baseUrl, look = 12, chosen = process.env.DEFAULT_VISION_MODEL || '' }) {
   try {
     const res = await post(`${baseUrl}/api/tags`, { method: 'GET' });
     if (!res.ok) return '';
@@ -173,14 +175,16 @@ async function visionInstalled({ post, baseUrl, look = 12 }) {
     const local = (Array.isArray(j && j.models) ? j.models : [])
       .map((m) => ({ name: String((m && (m.name || m.model)) || ''), entry: m }))
       .filter((m) => m.name && !cloudName(m.name) && !remoteOf(m.entry))
-      .slice(0, look);
-    for (const m of local) {
-      const show = await showOf({ model: m.name, post, baseUrl }).catch(() => null);
+      .map((m) => m.name);
+    const first = hardlyReads(chosen) ? [] : local.filter((name) => name === chosen || name === `${chosen}:latest`);
+    const others = local.filter((name) => !MODIFIED.test(name)); // never an uncensored one by itself
+    for (const name of [...new Set([...first, ...byPictures(others)])].slice(0, look)) {
+      const show = await showOf({ model: name, post, baseUrl }).catch(() => null);
       const caps = show && !remoteOf(show) && Array.isArray(show.capabilities) ? show.capabilities.map((c) => String(c).toLowerCase()) : [];
-      if (caps.includes('vision')) return m.name;
+      if (caps.includes('vision')) return name;
     }
     return '';
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -190,7 +194,7 @@ function readToldSmall(file, fs) {
   try {
     const list = JSON.parse(fs.readFileSync(file, 'utf8'));
     return Array.isArray(list) ? list.filter((x) => typeof x === 'string').slice(0, 200) : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -200,7 +204,7 @@ function rememberToldSmall(file, fs, model) {
   const list = readToldSmall(file, fs);
   if (!name || list.includes(name)) return list;
   const next = [...list, name].slice(-200);
-  try { fs.writeFileSync(file, JSON.stringify(next, null, 1)); } catch (e) { /* told again next time */ }
+  try { fs.writeFileSync(file, JSON.stringify(next, null, 1)); } catch { /* told again next time */ }
   return next;
 }
 

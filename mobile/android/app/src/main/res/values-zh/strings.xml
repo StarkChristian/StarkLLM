@@ -17,6 +17,7 @@
     <string name="copy">复制</string>
     <string name="sources_title">此回答的来源</string>
     <string name="sources_note">此回答根据这些段落撰写。在依赖它之前，请对照原文进行核实。</string>
+    <string name="photo_check">读取自图片：请对照原件核对金额、日期和号码。</string>
     <string name="copied">已复制</string>
     <string name="privacy_note">您的文档和 AI 模型保留在您的电脑上。手机通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从手机到电脑全程加密。此设备还会加密保存您的工作区、截止日期和等待中的问题。</string>
     <string name="scan_button">扫描二维码</string>
@@ -225,7 +226,7 @@
     <string name="intro_start">开始吧</string>
     <string name="intro_skip">跳过</string>
     <string name="help_connect_title">连接到您的电脑</string>
-    <string name="help_connect">• 在电脑上：StarkLLM &gt; 设置 &gt; 手机 &gt; 开启 &gt; 显示二维码。\n• 在应用中：扫描二维码，然后配对。\n• 手机和电脑必须连接同一个 Wi-Fi。Windows 可能会询问一次：请仅允许专用网络。\n• 更多电脑：菜单 &gt; 您的电脑 &gt; 配对另一台电脑。</string>
+    <string name="help_connect">• 在电脑上：StarkLLM &gt; 设置 &gt; 手机 &gt; 开启 &gt; 显示二维码。\n• 在应用中：扫描二维码，然后配对。\n• 手机和电脑必须连接同一个 Wi-Fi。Windows 可能会询问一次：请仅允许专用网络。\n• 更多电脑：菜单 &gt; 这台电脑 &gt; 配对另一台电脑。</string>
     <string name="help_ask_title">询问文档</string>
     <string name="help_ask">• 用问题输入框上方的文件夹标签选择工作区，然后提问。\n• 回答下方：它所使用的文档。琥珀色提示会警告您文档中没有的引用文字。\n• “+”用于选择 AI 模型和知识库。\n• 您可以离开对话或应用：回答会继续生成。</string>
     <string name="help_add_title">发送信件和文件</string>
@@ -330,4 +331,12 @@
     <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>
     <string name="chats_unread">电脑响应后，您的对话会显示在这里。</string>
     <string name="deadlines_unread">电脑响应后，您的截止日期会显示在这里。</string>
+    <string name="upload_ready">电脑已读取。您现在可以就此提问。</string>
+    <string name="upload_unreadable">电脑无法读取此文件。</string>
+    <string name="upload_too_large">此文件超过 100 MB，电脑不接受。</string>
+    <string name="no_chat_found">此工作区中没有此标题的对话。</string>
+    <string name="answer_stopping">正在停止…</string>
+    <string name="share_ask">在新对话中就此提问</string>
+    <string name="share_waits">已保留。电脑响应后，将打开带有这段文字的新对话。</string>
+    <string name="share_as_document">作为文档发送到电脑</string>
 </resources>

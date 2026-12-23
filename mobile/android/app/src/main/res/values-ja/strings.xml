@@ -17,6 +17,7 @@
     <string name="copy">コピー</string>
     <string name="sources_title">この回答の出典</string>
     <string name="sources_note">この回答は、これらの箇所をもとに作成されました。頼る前に元のドキュメントと照らし合わせてください。</string>
+    <string name="photo_check">画像から読み取った内容です。金額・日付・番号を原本と照らし合わせてご確認ください。</string>
     <string name="copied">コピーしました</string>
     <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。スマートフォンはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もスマートフォンから PC まで暗号化されます。この端末には、ワークスペース、期限、待機中の質問も暗号化して保存されます。</string>
     <string name="scan_button">QR コードを読み取る</string>
@@ -225,7 +226,7 @@
     <string name="intro_start">始めましょう</string>
     <string name="intro_skip">スキップ</string>
     <string name="help_connect_title">PC に接続</string>
-    <string name="help_connect">• PC で: StarkLLM &gt; 設定 &gt; スマートフォン &gt; オンにする &gt; QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• スマートフォンと PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。\n• 他の PC: メニュー &gt; あなたの PC &gt; 別の PC とペアリング。</string>
+    <string name="help_connect">• PC で: StarkLLM &gt; 設定 &gt; スマートフォン &gt; オンにする &gt; QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• スマートフォンと PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。\n• 他の PC: メニュー &gt; この PC &gt; 別の PC とペアリング。</string>
     <string name="help_ask_title">ドキュメントについて質問</string>
     <string name="help_ask">• 質問欄の上にあるフォルダーのチップでワークスペースを選んでから質問します。\n• 回答の下には、使われたドキュメントが表示されます。オレンジ色の注意書きは、ドキュメントにない引用語句を警告します。\n• 「+」で AI モデルとナレッジベースを選べます。\n• チャットやアプリを離れても、回答は届き続けます。</string>
     <string name="help_add_title">手紙やファイルを送る</string>
@@ -330,4 +331,12 @@
     <string name="documents_unread">PC が応答すると、新しいドキュメントがここに表示されます。</string>
     <string name="chats_unread">PC が応答すると、チャットがここに表示されます。</string>
     <string name="deadlines_unread">PC が応答すると、期限がここに表示されます。</string>
+    <string name="upload_ready">PC が読み取りました。これについて質問できます。</string>
+    <string name="upload_unreadable">PC はこのファイルを読み取れません。</string>
+    <string name="upload_too_large">このファイルは100 MBを超えているため、PC は受け付けません。</string>
+    <string name="no_chat_found">このワークスペースには、このタイトルのチャットはありません。</string>
+    <string name="answer_stopping">停止しています…</string>
+    <string name="share_ask">新しいチャットでこれについて質問</string>
+    <string name="share_waits">保存しました。PC が応答すると、このテキストを入れた新しいチャットが開きます。</string>
+    <string name="share_as_document">文書として PC に送信</string>
 </resources>

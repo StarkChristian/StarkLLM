@@ -20,6 +20,8 @@ from app.api.chat import _judged_letter_only
 from test_never_genuine_617 import Q21
 
 FIXTURES = Path(__file__).parent / "fixtures" / "telecom_terms"
+# the languages of Q21 that the kit has letters in
+KIT = sorted(c for c in Q21 if (FIXTURES / f"{c}-12_email_payment_failed.txt").exists())
 MAIL, TERMS = "12_email_payment_failed.txt", "15_terms_conditions_telecom.txt"
 
 
@@ -51,7 +53,7 @@ def _warnings(code):
                                      for n in (MAIL, TERMS)])
 
 
-@pytest.mark.parametrize("code", sorted(Q21))
+@pytest.mark.parametrize("code", KIT)
 @pytest.mark.parametrize("order", [(MAIL, TERMS), (TERMS, MAIL)])
 def test_q21_keeps_the_terms_beside_the_scam_mail(code, order):
     question = Q21[code]
@@ -61,7 +63,7 @@ def test_q21_keeps_the_terms_beside_the_scam_mail(code, order):
     assert _judged_letter_only(pieces, question, 1, 1) == pieces
 
 
-@pytest.mark.parametrize("code", sorted(Q21))
+@pytest.mark.parametrize("code", KIT)
 def test_q21_scam_mail_first_and_the_only_one_warned_of(code):
     question = Q21[code]
     kept = _judged_letter_only(_pieces(code, (MAIL, TERMS)), question, 1, 1)  # the search ranks the mail first

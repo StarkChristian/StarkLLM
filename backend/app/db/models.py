@@ -17,11 +17,15 @@ class User(Base):
     name_key = Column(String, nullable=True)
     hashed_password = Column(String)
     chat_settings = Column(String, nullable=True)   # Settings > Chat as JSON (services/chat_settings.py)
+    memory_settings = Column(String, nullable=True)   # memory switches per workspace as JSON (services/chat_recall.py)
     own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
     # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
     own_password_for = Column(String, nullable=True)
     profile_context = Column(ProtectedText("users.profile_context", locked_value=None), nullable=True)
     custom_instructions = Column(ProtectedText("users.custom_instructions", locked_value=None), nullable=True)
+    # Settings > Answers: a fixed answer language (a code; empty: the question's) and how to call the user (answer_persona.py)
+    answer_language = Column(ProtectedText("users.answer_language", locked_value=None), nullable=True)
+    call_me = Column(ProtectedText("users.call_me", locked_value=None), nullable=True)
     default_model = Column(String, nullable=True)
     temperature = Column(Float, nullable=True)
     top_p = Column(Float, nullable=True)
@@ -107,7 +111,7 @@ class Message(Base):
     sources = Column(ProtectedText("messages.sources"), nullable=True)
     # an answer: the user message it answers (services/answer_runs.py); None for questions and older answers
     question_id = Column(Integer, nullable=True)
-    # an answer that is not whole: "stopped" (the user), "error" (the model) or "incomplete" (it was being written when
+    # an answer that is not whole: "stopped" (the user), "slow" (it took too long on this computer), "error" (the model) or "incomplete" (it was being written when
     # the app or the engine ended, or the client left); None for a whole answer and all older ones
     status = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -155,6 +159,7 @@ class Document(Base):
     trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
     trashed_by = Column(Integer, nullable=True)    # in whose trash
     trashed_status = Column(String, nullable=True)   # its status before
+    parent_id = Column(Integer, nullable=True)  # an attachment of a saved mail: the mail's document (services/mail_files.py)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     workspace = relationship("Workspace", back_populates="documents")

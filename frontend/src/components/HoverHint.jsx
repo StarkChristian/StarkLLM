@@ -44,7 +44,8 @@ function Bubble({ id, anchor, name, text, shortcut, beside, onEnter, onLeave }) 
     </div>, document.body);
 }
 
-export default function HintButton({ name, text, shortcut, beside = false, children, onClick, ...rest }) {
+// onPointerEnter and onFocus of the caller still run (the record button looks for the speech model with them)
+export default function HintButton({ name, text, shortcut, beside = false, children, onClick, onPointerEnter, onFocus, ...rest }) {
   const id = useId();
   const [anchor, setAnchor] = useState(null);
   const timer = useRef(0);
@@ -62,6 +63,9 @@ export default function HintButton({ name, text, shortcut, beside = false, child
   const leave = (e) => { if (e.pointerType !== 'touch') later(close, LINGER); };
 
   useEffect(() => () => { clearTimeout(timer.current); if (closeOpen === close) closeOpen = null; }, [close]);
+  // the button opened its own menu (the "+" of the message box opens on pointing): the menu takes the place of the hint
+  const expanded = rest['aria-expanded'] === true;
+  useEffect(() => { if (expanded) close(); }, [expanded, close]);
   useEffect(() => {
     if (!anchor) return undefined;
     const key = (e) => {
@@ -85,6 +89,7 @@ export default function HintButton({ name, text, shortcut, beside = false, child
   return (
     <button type="button" {...rest} aria-label={name} aria-describedby={anchor && text ? id : undefined}
       onPointerEnter={(e) => {
+        if (onPointerEnter) onPointerEnter(e);
         if (e.pointerType === 'touch' || used.current) return;
         const el = e.currentTarget;
         later(() => show(el), closeOpen ? 0 : WAIT);
@@ -99,7 +104,7 @@ export default function HintButton({ name, text, shortcut, beside = false, child
       onPointerUp={(e) => { if (e.pointerType === 'touch' && !pressed.current) clearTimeout(timer.current); }}
       onPointerCancel={() => { if (!pressed.current) clearTimeout(timer.current); }}
       onContextMenu={(e) => { if (pressed.current) e.preventDefault(); }}
-      onFocus={(e) => { if (byTab) show(e.currentTarget); }}
+      onFocus={(e) => { if (onFocus) onFocus(e); if (byTab) show(e.currentTarget); }}
       onBlur={close}
       onClick={(e) => {
         if (pressed.current && e.detail !== 0) { pressed.current = false; e.preventDefault(); e.stopPropagation(); return; }
