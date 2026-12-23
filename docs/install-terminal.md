@@ -4,7 +4,7 @@
 |---|---|---|
 | Windows 10/11 (x64) | `irm https://starkllm.com/install.ps1 \| iex` (PowerShell) | works |
 | Windows, winget | `winget install StarkChristian.StarkLLM` | manifests ready in `packaging/winget`, not submitted yet |
-| macOS 15 or newer (Apple silicon) | `curl -fsSL https://starkllm.com/install.sh \| sh` | prepared; says "coming soon" until a release has a Mac file |
+| macOS 15 or newer (Apple silicon) | `curl -fsSL https://starkllm.com/install.sh \| sh` | from 2.9.0; for an older release it says "coming soon" |
 | macOS, Homebrew | `brew install --cask starkchristian/tap/starkllm` | draft in `packaging/homebrew`, tap not created |
 
 The scripts live in `scripts/install/` (source of truth) and are copied to the website repository as `public/install.ps1`
@@ -86,10 +86,10 @@ Two steps: `curl -fsSL -o install.sh https://starkllm.com/install.sh`, `less ins
 Options: `--version X.Y.Z`, `--no-run` (download and verify only), `--dir DIR` (instead of `/Applications`), `--quiet`.
 Exit codes: 0 done, 1 error, 3 no Mac version in that release yet.
 
-Today no release has a Mac file, so after the release lookup it prints "The Mac version of StarkLLM is coming soon"
-and exits with 3; nothing is downloaded.
+Releases up to 2.8.5 have no Mac file: for them it prints "The Mac version of StarkLLM is coming soon" after the
+release lookup and exits with 3; nothing is downloaded.
 
-When there is a Mac release it will: pick `StarkLLM-v<version>-mac-arm64.dmg` (Apple silicon, also from a Rosetta
+For a release with a Mac file (2.9.0 and later) it will: pick `StarkLLM-v<version>-mac-arm64.dmg` (Apple silicon, also from a Rosetta
 shell) or `-mac-x64.dmg` (Intel), else `-mac-universal.dmg` (`.zip` works too); check the SHA-256 (SHA256SUMS and/or
 the GitHub digest, as on Windows); `spctl --assess --type open` for the disk image; mount it read-only; check
 StarkLLM.app with `codesign --verify --deep --strict`, the authority `Developer ID Application: ... Christian Stark`
@@ -99,15 +99,16 @@ StarkLLM.app with `codesign --verify --deep --strict`, the authority `Developer 
 `sudo`: if `/Applications` is not writable it suggests `--dir "$HOME/Applications"`.
 
 What the Mac build has to deliver for this: the file names above, a Developer ID Application certificate in the name
-of Christian Stark, hardened runtime, notarization with the ticket stapled, and `SHA256SUMS` in the release. JSON is
+of Christian Stark, hardened runtime, notarization with the ticket stapled, and `SHA256SUMS` in the release with a
+line for the dmg (`desktop/build/join-sums.js` adds it to the Windows lines, docs/mac-release-page.md). JSON is
 read with JavaScript for Automation (`osascript`), which every Mac has; `/usr/bin/python3` is not used on a Mac
 because without the developer tools it opens an install dialog.
 
 Tests: `test_install_scripts.py` runs the whole flow against fake `curl`, `uname`, `hdiutil`, `codesign`, `spctl` and
 `ditto` (install, `--no-run`, wrong checksum, bad signature, wrong signer, not notarized, rejected disk image,
 SHA256SUMS against the GitHub digest, coming soon, universal file for Intel, `--version`, folder not writable). The
-workflow runs these on a real Mac too (with the real `osascript` and `shasum`) and the real script against the real
-release, which must say "coming soon".
+workflow runs these on a real Mac too (with the real `osascript` and `shasum`), the real script against 2.8.5, which
+must say "coming soon", and against the latest release with `--no-run`, which checks the real dmg from 2.9.0 on.
 
 ## winget and Homebrew
 
