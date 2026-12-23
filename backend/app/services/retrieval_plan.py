@@ -30,7 +30,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
-from app.services import context_budget, focus_documents, small_cpu
+from app.services import context_budget, focus_documents, small_cpu, small_model
 
 logger = logging.getLogger(__name__)
 
@@ -188,6 +188,11 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     # a small PC without a graphics card: fewer passages and a budget in tokens for all of them (small_cpu.py)
     small = small_cpu.active(provider, base_url)
     whole_tokens, room = whole_budget(win, num_predict), small_cpu.passage_tokens(win)
+    # a model of 4 billion parameters or fewer, with the switch on: fewer pieces, best first, no repeats (small_model.py)
+    tiny = small_model.applies(model, local)
+    if tiny:
+        k = min(k, small_model.MAX_PASSAGES)
+        whole_tokens = min(whole_tokens, small_model.WHOLE_TOKENS)
     if small:
         k = min(k, small_cpu.MAX_PASSAGES)
         share = 1 - small_cpu.KB_SHARE if search.get("use_kb") else 1
@@ -227,6 +232,8 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     elif best:
         # the documents the question is about first (focus_documents), then the best of every document
         ws = diverse(focus_documents.focus(ws, k, lambda r: _file(r.get("metadata") or {})), k)
+        if tiny:
+            ws = small_model.choose(ws, k)
         if compress:
             ws, kb = rag._compress_context(ws), rag._compress_context(kb)
         ws = within(ws, k * piece_chars())
@@ -241,7 +248,7 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
         r.setdefault("_raw_chars", len(r.get("content") or ""))
         r["_kept_chars"] = len(r.get("content") or "")
-    logger.info(f"Retrieval plan: {mode}{' (small CPU)' if small else ''} | window={win} k={k} pieces={count} ws={len(ws)} "
+    logger.info(f"Retrieval plan: {mode}{' (small CPU)' if small else ''}{' (small model)' if tiny else ''} | window={win} k={k} pieces={count} ws={len(ws)} "
                 f"tokens~{sum(context_budget.estimate_tokens(r.get('content')) for r in ws)} "
                 f"{(time.perf_counter() - started) * 1000:.0f} ms")
     return ws, kb
