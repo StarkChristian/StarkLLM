@@ -1,5 +1,6 @@
 """A temporary chat (services/temporary_chat.py): in no list, search, count or memory; closing it removes everything
 of it for good, never into the trash; one left by a hard close goes at the next start; it can be turned off."""
+import sqlite3
 import uuid
 from types import SimpleNamespace
 
@@ -151,3 +152,53 @@ def test_it_can_be_turned_off(me, monkeypatch):
     assert client.post(f"{API}/chat/temporary/{me.ws}", headers=me.h).status_code == 409
     cid = normal(me)
     assert client.put(f"{API}/chat/session/{cid}/temporary", json={"temporary": True}, headers=me.h).status_code == 409
+
+
+def _database(path):
+    con = sqlite3.connect(path)
+    con.executescript("""
+        CREATE TABLE chats (id INTEGER PRIMARY KEY, title TEXT, temporary INTEGER);
+        CREATE TABLE messages (id INTEGER PRIMARY KEY, chat_id INTEGER, content TEXT);
+        CREATE TABLE side_questions (id INTEGER PRIMARY KEY, chat_id INTEGER, question TEXT);
+        INSERT INTO chats VALUES (1, 'kept', NULL), (2, 'zz-temporary-title', 1);
+        INSERT INTO messages VALUES (1, 1, 'kept words'), (2, 2, 'zz-secret-debts-4711');
+        INSERT INTO side_questions VALUES (1, 2, 'zz-secret-side');
+    """)
+    con.commit()
+    con.close()
+
+
+def test_a_backup_copy_keeps_no_temporary_chat(tmp_path):
+    from app.services import backup_service, db_copy
+    src, dst = str(tmp_path / "live.db"), str(tmp_path / "copy.db")
+    _database(src)
+    assert backup_service._sqlite_snapshot is db_copy.snapshot     # the backup and the .zip use this copy
+    db_copy.snapshot(src, dst)
+    con = sqlite3.connect(dst)
+    try:
+        assert [r[0] for r in con.execute("SELECT id FROM chats")] == [1]
+        assert [r[0] for r in con.execute("SELECT content FROM messages")] == ["kept words"]
+        assert con.execute("SELECT count(*) FROM side_questions").fetchone()[0] == 0
+    finally:
+        con.close()
+    raw = open(dst, "rb").read()
+    for word in (b"zz-secret-debts-4711", b"zz-secret-side", b"zz-temporary-title"):
+        assert word not in raw, word                              # overwritten, not only unlinked
+    # the live database is not touched
+    con = sqlite3.connect(src)
+    assert con.execute("SELECT count(*) FROM chats").fetchone()[0] == 2
+    con.close()
+
+
+def test_a_copy_of_another_database_is_left_as_it_is(tmp_path):
+    src, dst = str(tmp_path / "index.db"), str(tmp_path / "index-copy.db")
+    con = sqlite3.connect(src)
+    con.execute("CREATE TABLE embeddings (id INTEGER PRIMARY KEY, v TEXT)")
+    con.execute("INSERT INTO embeddings VALUES (1, 'x')")
+    con.commit()
+    con.close()
+    from app.services import db_copy
+    db_copy.snapshot(src, dst)
+    con = sqlite3.connect(dst)
+    assert con.execute("SELECT count(*) FROM embeddings").fetchone()[0] == 1
+    con.close()

@@ -83,3 +83,27 @@ def wipe_leftovers(db) -> int:
     rows = (db.query(models.Chat).filter(models.Chat.temporary == 1)
             .execution_options(**WITH_TRASH).all())
     return wipe(db, rows)
+
+
+def scrub_copy(con) -> int:
+    """A copy of the database (a backup, the .zip of the data folder) keeps no temporary chat: they are deleted in the
+    copy, with secure_delete, so their pages are overwritten. con: a sqlite3 connection to the copy. Another database
+    (a search index) has no such table and is left as it is. Returns how many chats were taken out."""
+    import sqlite3
+    try:
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "chats" not in tables or "temporary" not in {r[1] for r in con.execute("PRAGMA table_info(chats)")}:
+            return 0
+        ids = [r[0] for r in con.execute("SELECT id FROM chats WHERE temporary = 1")]
+    except sqlite3.DatabaseError:
+        return 0                                    # not a database SQLite reads as such (an encrypted index file)
+    if not ids:
+        return 0
+    marks = ",".join("?" * len(ids))
+    con.execute("PRAGMA secure_delete = ON")
+    for table in ("side_questions", "messages"):
+        if table in tables:
+            con.execute(f"DELETE FROM {table} WHERE chat_id IN ({marks})", ids)
+    con.execute(f"DELETE FROM chats WHERE id IN ({marks})", ids)
+    con.commit()
+    return len(ids)

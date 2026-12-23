@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { closeTemporary, switchTemporary, temporaryAvailable, toClose } from '../utils/temporaryChat';
 import { draftKey, drafts } from '../utils/drafts';
+import { webTaskBridge } from '../utils/webTask';
 
 export function useTemporaryChat({ token, getHeaders, workspaceId, activeChatId, onOpened, onListChanged, onUnauthorized }) {
   const [temporaryId, setTemporaryId] = useState(null);
@@ -14,6 +15,8 @@ export function useTemporaryChat({ token, getHeaders, workspaceId, activeChatId,
 
   const close = useCallback((chatId, keepalive = false) => {
     drafts.forget(draftKey(null, chatId)); // not even the unsent text stays
+    const bridge = webTaskBridge(); // its web task ends; its pages were never put into the history of the window
+    if (bridge && bridge.temporaryClosed) bridge.temporaryClosed().catch(() => {});
     return closeTemporary({ fetch: (...a) => fetch(...a), headers: headersRef.current(), chatId, keepalive });
   }, []);
 

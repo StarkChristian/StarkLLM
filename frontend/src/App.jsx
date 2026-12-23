@@ -1042,7 +1042,7 @@ export default function App() {
       });
     });
     try {
-      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline, temporary: temporary.isTemporary };
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {

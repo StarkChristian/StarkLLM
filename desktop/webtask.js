@@ -706,8 +706,8 @@ function setupPage(view, id) {
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
   });
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
-  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
-  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
+  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id), Boolean(current && current.temporary && current.tabId === id))) touched(); });
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id), Boolean(current && current.temporary && current.tabId === id))) touched(); });
   icons.watch(wc, () => !localOfTab(id) && !taskWorksIn(id));
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
@@ -1786,7 +1786,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
     const line = createLine({ changed: () => { if (current && current.line === line) sendBar(); } });
-    current = { id, signal, sender, local, line };
+    current = { id, signal, sender, local, line, temporary: opts.temporary === true }; // temporary: a task of a temporary chat, its pages stay out of the history
     userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
@@ -2021,6 +2021,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     return { url, title: wc.getTitle(), text: String(text || '') };
   }));
 
+  ipcMain.handle('webtask:temporary-closed', allowed(async () => (current && current.temporary && !current.scheduled ? (await stopTask(), { ok: true }) : { ok: false }))); // its chat was closed: the task ends
   ipcMain.handle('webtask:stop', allowed(stopTask = async () => {
     if (current && !current.scheduled && current.stopAsked && Date.now() - current.stopAsked >= STOP_GRACE_MS) {
       // stopped before and still not ended (a step that does not come back): the chat is not held by it any longer;
