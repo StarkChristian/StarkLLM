@@ -3137,7 +3137,7 @@
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
   "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
-  "Tell me about deadlines": "مهلت‌ها را به من یادآوری کن",
+  "Tell me about deadlines": "مهلت‌ها را به من یادآوری کنید",
   "deadline, reminder, notification, due date, letter": "مهلت, یادآوری, اعلان, سررسید, نامه",
   "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "یک اعلان کوتاه از رایانه شما ۳ روز پیش از مهلت یکی از نامه‌هایتان و در خود آن روز. هرگز نامه یا مبلغ را نشان نمی‌دهد."
 }
