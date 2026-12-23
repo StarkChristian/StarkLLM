@@ -252,9 +252,16 @@ test('Mac: canPromptTouchID alone never switches the lock off; only no enrolled 
   assert.equal(helloLock.platformLock('win32').reach, undefined, 'Windows never switches itself off');
 });
 
-test('Mac: the number of enrolled fingers from bioutil; anything else is not known', () => {
-  assert.equal(helloLock.fingersFrom('User 501:\t2 biometric template(s)\n'), 2);
-  assert.equal(helloLock.fingersFrom('User 501: 0 biometric templates'), 0);
-  assert.equal(helloLock.fingersFrom('Biometric hardware not available'), null);
-  assert.equal(helloLock.fingersFrom(''), null);
+test('Mac: the number of enrolled fingers from bioutil -c, only for this user; anything else is not known', () => {
+  // real output of an M5 MacBook (macOS 27.2.1, German interface)
+  const m5 = fs.readFileSync(path.join(__dirname, 'fixtures', 'bioutil-c-m5.txt'), 'utf8');
+  assert.equal(helloLock.fingersFrom(m5, 501), 2);
+  assert.equal(helloLock.fingersFrom(m5.replace(/\n/g, '\r\n'), 501), 2);
+  assert.equal(helloLock.fingersFrom(m5, 502), null, 'another user\'s line does not count');
+  assert.equal(helloLock.fingersFrom(m5, null), null);
+  assert.equal(helloLock.fingersFrom('User 501:  0 biometric template(s)', 501), 0, 'spaces instead of the tab');
+  // not seen on a real Mac yet: no Touch ID, an error, other words -> not known, StarkLLM stays locked
+  for (const out of ['Biometric hardware not available', 'User 501: 2 biometric templates', 'xUser 501:\t2 biometric template(s)', '', undefined]) {
+    assert.equal(helloLock.fingersFrom(out, 501), null, String(out));
+  }
 });

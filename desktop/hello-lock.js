@@ -32,10 +32,15 @@ function runHello(mode, message) {
 }
 
 // how this system checks the person: windows (Windows Hello), mac (Touch ID) or none
-// Mac: how many fingers are enrolled for this user (bioutil of macOS); null when it cannot be told
-function fingersFrom(stdout) {
-  const m = String(stdout || '').match(/(\d+)\s+biometric template/i);
-  return m ? Number(m[1]) : null;
+// Mac: how many fingers are enrolled for this user (bioutil -c of macOS, e.g. "User 501:<tab>2 biometric template(s)");
+// only the line of this uid counts; anything else is null (not known: StarkLLM stays locked)
+function fingersFrom(stdout, uid = typeof process.getuid === 'function' ? process.getuid() : null) {
+  if (!Number.isInteger(uid)) return null;
+  for (const line of String(stdout || '').split(/\r?\n/)) {
+    const m = line.match(/^User (\d+):[\t ]+(\d+) biometric template\(s\)$/);
+    if (m && Number(m[1]) === uid) return Number(m[2]);
+  }
+  return null;
 }
 function enrolledFingers() {
   return new Promise((resolve) => {
