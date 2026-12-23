@@ -71,6 +71,10 @@ def test_the_status_goes_with_the_document(tmp_path):
     assert client.delete(f"/api/v1/documents/{ws_id}/documents/{bill}", headers=headers).status_code == 200
     db = SessionLocal()
     try:
+        # in the trash the letter keeps its status (it can be restored); deleted for good, the status goes too
+        assert db.query(models.LetterStatus).filter_by(scope="ws", document_id=bill).count() == 1
+        assert client.delete(f"/api/v1/trash/document/{bill}", headers=headers).status_code == 200
+        db.expire_all()
         assert db.query(models.LetterStatus).filter_by(scope="ws", document_id=bill).count() == 0
     finally:
         db.close()
