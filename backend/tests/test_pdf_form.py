@@ -164,3 +164,18 @@ def test_an_unknown_field_another_users_document_and_the_off_switch(env, monkeyp
     monkeypatch.setenv("STARKLLM_PDF_FORMS", "off")
     assert client.get(url, headers=headers).status_code == 404
     assert not seen
+
+
+def test_the_measured_forms_are_read_as_they_were_written(tmp_path):
+    """backend/scenarios/forms.py: every box of the made-up forms with its label and kind (the measurement needs them)."""
+    from scenarios.forms import FORMS, FORM_QUESTIONS
+    from scenarios.make_forms import form_pdf
+    from scenarios.run_forms import field_problems
+    names = {}
+    for file_name, spec in FORMS.items():
+        read = pdf_form.read(_file(tmp_path, form_pdf(spec), file_name))
+        assert field_problems(file_name, read) == []
+        assert read["title"].startswith(spec["title"])
+        names[file_name] = {f["name"] for f in read["fields"]}
+    for q in FORM_QUESTIONS:
+        assert q["field"] in names[q["form"]], q["id"]
