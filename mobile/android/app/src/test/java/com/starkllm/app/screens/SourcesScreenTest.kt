@@ -25,7 +25,7 @@ import org.junit.Test
 
 /** "Sources of this answer": the page behind the document names under an answer */
 class SourcesScreenTest : ScreenTest() {
-    private val languages = listOf("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
+    private val languages = listOf("en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it")
     private val persian = "\u0645\u0647\u0644\u062a \u0641\u0633\u062e 3 \u0645\u0627\u0647 \u0627\u0633\u062a."
     private val german = "Die Frist ist drei Monate."
     private val used = listOf(
@@ -80,7 +80,7 @@ class SourcesScreenTest : ScreenTest() {
         assertEquals(0, there("sources-button"))
     }
 
-    /** figures read from a photo: one line under the first answer about it, and on its sources page, in ten languages */
+    /** figures read from a photo: one line under the first answer about it, and on its sources page, in eleven languages */
     @Test
     fun aPictureIsToBeCheckedOnceAndOnItsSourcesPage() {
         val bill = AnswerSources(listOf("ghabz.jpg (Image (OCR))"), emptyList(),
@@ -126,7 +126,7 @@ class SourcesScreenTest : ScreenTest() {
         screenshot("sources-older-pc-de")
     }
 
-    /** ten languages at the normal and the largest text: nothing cut, headings for TalkBack, each passage in its own direction */
+    /** eleven languages at the normal and the largest text: nothing cut, headings for TalkBack, each passage in its own direction */
     @Test
     fun inTenLanguagesAndAtTheLargestText() {
         for (language in languages) for (scale in listOf(1.0f, LARGEST_TEXT)) {
