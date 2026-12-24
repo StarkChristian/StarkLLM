@@ -10,6 +10,7 @@ StarkLLM bekerja dengan model AI di PC Anda sendiri. Beberapa kebiasaan sangat m
 
 - **Satu topik, satu chat.** Untuk surat lain atau urusan lain, pilih **Chat Baru**. Apa yang dikatakan sebelumnya dalam sebuah chat ikut serta dengan setiap pertanyaan dan bisa mencampuradukkan berbagai hal.
 - **Sebutkan surat mana yang Anda maksud.** “Apa yang diminta surat dari perusahaan listrik tanggal 3 Mei dari saya?” lebih baik daripada “Apa yang dimintanya?”, terutama jika ruang kerja memuat banyak dokumen.
+- **“Surat ini” berarti satu surat.** Pertanyaan tentang “surat ini”, misalnya surat yang baru saja Anda tambahkan dengan **+**, dijawab hanya dari surat itu, bukan dari surat lain di ruang kerja.
 - **Tanyakan satu hal setiap kali.** Pertama “Paling lambat kapan saya harus membayar?”, lalu “Berapa?”.
 - **Pakai ruang kerja yang tepat.** Sebuah chat memakai dokumen ruang kerjanya sendiri. Lihat [Ruang kerja](help:workspaces#create).
 

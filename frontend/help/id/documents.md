@@ -20,6 +20,8 @@ File masuk ke ruang kerja yang terbuka.
 
 StarkLLM membaca file PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, teks, Markdown, CSV, HTML, JSON, XML, dan log, serta gambar (PNG, JPEG, WebP, TIFF). Ukuran satu file bisa sampai 100 MB.
 
+Sebuah e-mail yang tersimpan (file .eml) dapat ditambahkan seperti file lain. Lampirannya juga dibaca dan muncul sebagai dokumen tersendiri.
+
 Rekaman seperti MP3, M4A, WAV, OGG, FLAC, MP4, MOV, atau WebM ditulis menjadi teks di PC ini, lengkap dengan waktunya. Satu rekaman bisa sampai 500 MB dan sepanjang empat jam.
 
 Selama sebuah file dibaca, Anda dapat terus memakai chat.
@@ -40,6 +42,18 @@ Untuk dokumen yang dipilih Anda dapat:
 - **Pindahkan ke sampah** atau **Hapus permanen**: lihat [Sampah](help:documents#trash).
 
 Anda juga dapat menambahkan **+ URL Web**, **+ Video YouTube**, **+ Repositori GitHub**, dan **+ Catatan Baru**. Tiga yang pertama memerlukan internet, jadi hanya berfungsi saat mode privasi diatur ke **Online**.
+
+## Tabel dalam PDF {#tables}
+
+Jika sebuah PDF memiliki tabel dengan garis, StarkLLM dapat menampilkannya sebagai tabel dan menyimpannya sebagai file.
+
+1. Di **Kelola Dokumen**, pilih PDF itu dan tekan **Buka**.
+2. Tekan **Tabel** di bagian atas. Angka di sebelahnya menunjukkan berapa tabel yang ditemukan. **Teks** menampilkan halamannya lagi.
+3. Kolom diberi huruf dan baris diberi angka, seperti di spreadsheet. **Unduh sebagai CSV** atau **Unduh sebagai Excel (XLSX)** menyimpan satu tabel, **Semua tabel sebagai Excel (XLSX)** menyimpan semuanya dalam satu file.
+
+Jawaban tentang sebuah nilai dalam tabel menyebutkan selnya, misalnya “Tabel 1, B2”: kolom B, baris 2. Jadi Anda dapat menemukan nilai itu di tabel dan memeriksanya.
+
+Untuk PDF yang Anda tambahkan sebelum versi 2.9.0, tekan **Indeks ulang** satu kali, agar jawaban dapat menyebutkan selnya. Tabel tanpa garis dibaca sebagai teks biasa.
 
 ## Buka dengan StarkLLM {#open-with}
 

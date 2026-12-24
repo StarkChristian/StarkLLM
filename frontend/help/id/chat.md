@@ -13,6 +13,8 @@ Tanyakan kepada StarkLLM tentang dokumen Anda dengan kata-kata Anda sendiri. Set
 3. Untuk berbicara, tekan mikrofon (**Rekam pesan suara**), bicaralah, lalu tekan **Hentikan**. Kata-kata Anda ditulis ke dalam kotak di PC ini.
 4. Selama jawaban sedang ditulis, tekan **Hentikan jawaban** untuk mengakhirinya.
 
+Jika sebuah jawaban terlalu lama di PC ini, jawaban itu tidak hilang: apa yang sudah tertulis tetap ada, dan StarkLLM memberi tahu dalam bahasa Anda bahwa komputer terlalu lambat. Setelah itu ajukan pertanyaan yang lebih singkat atau sederhana, atau tekan **Buka Pusat Model StarkLLM** dan pilih model yang lebih cepat.
+
 Di bawah sebuah jawaban, **Dokumen** atau **Basis pengetahuan** menyebutkan file yang dipakainya. Klik untuk melihat kutipannya dan membuka halamannya. Pakai tombol di bawah pesan untuk **Salin ke papan klip**, **Edit pesan**, **Buat ulang jawaban**, **Ingat ini**, **Putar audio**, atau **Simpan jawaban ini sebagai Word atau PDF**.
 
 **Putar audio** membacakan jawaban dalam bahasa penulisannya. Jika PC ini tidak memiliki suara untuk bahasa itu, StarkLLM memberitahukannya di bawah jawaban dan, jika ada, menawarkan suara itu beserta ukurannya. Semua suara ada di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**; di sana Anda juga dapat menghapusnya.
@@ -23,7 +25,11 @@ Apakah ada kontrak di antara dokumen Anda? Maka Anda dapat bertanya “Sampai ka
 
 Jika sebuah jawaban menulis satu hari dalam kalender Persia dan kalender Masehi dan keduanya tidak cocok, StarkLLM menghilangkan tanggal Masehi bila tanggal Persia tertulis dalam pesan atau dokumen Anda. StarkLLM tidak pernah mengubah tanggal Persia.
 
+StarkLLM menghitung tanggal sendiri dan tidak menyerahkannya kepada model AI: jumlah hari di antara dua tanggal, jumlah hari sampai suatu tanggal, jangka waktu seperti “dalam 14 hari sejak diterima”, hari kerja, dan tanggal dalam kalender Persia. StarkLLM tidak mengenal hari libur nasional, jadi hari itu dihitung sebagai hari kerja. Periksalah tanggal yang penting dengan surat aslinya.
+
 Di atas chat terdapat **Pertanyaan sampingan**, **Ringkas chat ini**, dan **Ekspor chat**. Arahkan kursor ke salah satu tombol ini, atau capai dengan `Tab`, untuk membaca fungsinya. Untuk mengganti nama, menyematkan, memindahkan, atau menghapus chat, arahkan kursor ke chat itu di bilah sisi.
+
+Tombol-tombol di kotak pesan juga menjelaskan dirinya sendiri: arahkan kursor ke salah satunya, capai dengan `Tab`, atau tekan lama di layar sentuh, dan sebuah teks singkat menjelaskan fungsinya.
 
 Di bawah kotak pesan, satu baris selalu mengingatkan Anda bahwa jawaban berasal dari AI dan bisa mengandung kesalahan.
 

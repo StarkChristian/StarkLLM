@@ -23,7 +23,7 @@ Instalasi baru dimulai dengan tema **Coretan Malam**.
 
 Buka **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**. Ini tentang aplikasi itu sendiri; bahasa surat kertas Anda ada di [Membaca foto dan hasil pindai](help:letters-in#ocr).
 
-Pilih bahasa Anda dari daftar. Bahasa diurutkan menurut jumlah penuturnya, yang terbanyak lebih dulu. Setiap entri menampilkan nama bahasa itu sendiri dan namanya dalam bahasa Anda saat ini. Halaman dimuat ulang saat Anda mengubahnya.
+Pilih bahasa Anda dari daftar. Bahasa diurutkan menurut jumlah penuturnya, yang terbanyak lebih dulu. Setiap entri menampilkan nama bahasa itu sendiri dan namanya dalam bahasa Anda saat ini. Halaman dimuat ulang saat Anda mengubahnya. Bahasa Portugis baru ada sejak versi 2.9.0.
 
 Jika Anda tidak pernah memilih bahasa, StarkLLM memakai bahasa Windows bila ada terjemahannya, dan bahasa Inggris bila tidak ada. Bahasa Arab dan Persia ditampilkan dari kanan ke kiri.
 

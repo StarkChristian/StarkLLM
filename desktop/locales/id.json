@@ -425,5 +425,8 @@
   "Downloading AI model {model} (about {size})...": "Mengunduh model AI {model} (sekitar {size})...",
   "The download is about {size}.": "Unduhan ini sekitar {size}.",
   "With the AI models for this PC, the first start downloads about {size} in all.": "Dengan model AI untuk PC ini, saat pertama kali dimulai total sekitar {size} diunduh.",
-  "StarkLLM tells you here": "StarkLLM memberi tahu Anda di sini"
+  "StarkLLM tells you here": "StarkLLM memberi tahu Anda di sini",
+  "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS bertanya apakah StarkLLM boleh memakai kuncinya di Keychain (\"StarkLLM Safe Storage\"). Silakan jawab pertanyaan itu, lalu coba lagi. Sampai saat itu StarkLLM tidak dapat membuka atau menyimpan kata sandi dan kunci.",
+  "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM tidak diizinkan memakai kuncinya di Keychain macOS (\"StarkLLM Safe Storage\"), jadi tidak dapat membuka atau menyimpan kata sandi dan kunci. Tidak ada yang tersimpan. Coba lagi, atau tutup StarkLLM dan buka lagi, lalu pilih \"Izinkan\" saat macOS bertanya.",
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS meminta akses ke Keychain. Anda dapat menjawab sekarang atau nanti."
 }

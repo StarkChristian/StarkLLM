@@ -425,7 +425,7 @@
    [29, "setelah menginstal ulang Windows atau di PC lain", "setelah menghapus Mac ini atau di Mac lain"]
   ],
   "chat": [
-   [60, null, "- **Tugas web** dan **Terminal**: belum tersedia di Mac."]
+   [66, null, "- **Tugas web** dan **Terminal**: belum tersedia di Mac."]
   ],
   "connections": [
    [11, "", " Belum tersedia di Mac: koneksi yang menginstal atau menjalankan program, dan koneksi dalam bentuk paket (file .mcpb). Koneksi ke sebuah alamat berfungsi."],
@@ -436,8 +436,8 @@
   ],
   "documents": [
    [17, null, "- Seret file dari Finder ke jendela StarkLLM."],
-   [46, null, "Membuka surat dengan **Buka dengan** di Finder belum tersedia di Mac. Sebagai gantinya, seret file ke jendela StarkLLM."],
-   [69, null, "3. Merekam suara Mac itu sendiri (panggilan online) belum tersedia di Mac: hanya mikrofon yang direkam."]
+   [60, null, "Membuka surat dengan **Buka dengan** di Finder belum tersedia di Mac. Sebagai gantinya, seret file ke jendela StarkLLM."],
+   [83, null, "3. Merekam suara Mac itu sendiri (panggilan online) belum tersedia di Mac: hanya mikrofon yang direkam."]
   ],
   "letters-in": [
    [40, "yang menyimpan kata sandi di penyimpanan kunci Windows", "yang menyimpan kata sandi di Mac ini, dikunci dengan Rantai Kunci"]

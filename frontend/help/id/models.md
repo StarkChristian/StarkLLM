@@ -12,6 +12,8 @@ Buka Pusat Model dengan tombol **Model AI** di dekat bagian bawah bilah sisi (to
 
 Di bagian atas, Pusat Model menampilkan **PC ini** (memori, kartu grafis, ruang disk kosong) dan model mana yang direkomendasikan StarkLLM untuknya, beserta alasannya. Pusat Model juga dapat menyebutkan sebuah model **Untuk pertanyaan tentang gambar**.
 
+Di PC dengan memori sedikit, model yang direkomendasikan juga bergantung pada bahasa Anda, karena sebagian model kecil menulis beberapa bahasa lebih baik daripada yang lain.
+
 Pusat Model punya dua tab:
 
 - **Model yang Direkomendasikan**: model yang dapat Anda unduh. Saring menurut kategori (misalnya **Pemrograman**, **Gambar** atau **Ringkas**). Setiap kartu menampilkan ukuran unduhannya dan apakah model itu cocok untuk PC ini: **Berjalan lancar**, **Pas-pasan (lebih lambat)** atau **Tidak akan berjalan**, dengan alasannya dalam satu baris. Yang terbaik diberi tanda **Direkomendasikan untuk PC ini**.
