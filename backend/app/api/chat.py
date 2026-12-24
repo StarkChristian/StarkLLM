@@ -41,7 +41,6 @@ from app.services import about_question, chat_reference, current_info, document_
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
-from app.services import answer_values  # harness idea A (services/answer_values.py)
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1740,9 +1739,6 @@ async def _call_prepare(ct):
     # payment data (services/payment_check.py)
     ct._after_notes = empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
         ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
-
-    # last, values not in the text read (services/answer_values.py, idea A); off unless STARKLLM_ANSWER_VALUES=on
-    ct._after_notes = answer_values.after_notes(ct, _pay_code, ct._after_notes)
 
 
 async def _call_streamed(ct):

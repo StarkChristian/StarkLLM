@@ -267,7 +267,7 @@ def read_of(ct) -> Optional[str]:
 
 
 def after_notes(ct, language: Optional[str], notes: Callable[[str], str]) -> Callable[[str], str]:
-    """The notes after the answer (api/chat.py, _call_prepare) with this one behind them. The text read is taken when the
+    """The notes after the answer (empty_answer.after_notes, last of all) with this one behind them. The text read is taken when the
     answer is done (the messages may be folded while the model is asked)."""
     def run(answer: str) -> str:
         before = notes(answer)
