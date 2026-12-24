@@ -157,6 +157,7 @@ def test_the_note_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answer
 @pytest.mark.parametrize("code,words", [
     ("en", ["could not be read reliably", "paper letter", "before you pay", "not a valid IBAN"]),
     ("de", ["nicht sicher gelesen", "Papierbrief", "bevor Sie zahlen", "keine gültige IBAN"]),
+    ("pt", ["não pôde ser lido com segurança", "carta em papel", "antes de pagar", "não é um IBAN válido"]),
     ("fa", ["\u062e\u0648\u0627\u0646\u062f\u0647 \u0646\u0634\u062f", "\u0646\u0627\u0645\u0647 \u06a9\u0627\u063a\u0630\u06cc", "\u067e\u06cc\u0634 \u0627\u0632 \u067e\u0631\u062f\u0627\u062e\u062a", "IBAN"]),
 ])
 def test_the_note_says_unreliable_and_check_on_paper(code, words):

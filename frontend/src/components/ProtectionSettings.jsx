@@ -107,7 +107,7 @@ export default function ProtectionSettings({ token }) {
   const begin = async ({ keepOld = false } = {}) => {
     setError('');
     if (!bridge()) { setError(t('Protection needs the StarkLLM desktop app, because only it can use the Windows key store.')); return; }
-    if (!keyInfo || !keyInfo.keyStoreAvailable) { setError(t('This PC has no safe place for the key (the Windows key store is not available).')); return; }
+    if (!keyInfo || !keyInfo.keyStoreAvailable) { setError((keyInfo && keyInfo.keyStoreNote) || t('This PC has no safe place for the key (the Windows key store is not available).')); return; }
     setBusy(true);
     try {
       if (keyInfo.hasKey) {

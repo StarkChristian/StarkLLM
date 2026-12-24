@@ -103,7 +103,8 @@ test('the + is a menu button with the ARIA a screen reader needs', () => {
   assert.match(jsx, /aria-controls=/);
   assert.match(jsx, /role="menu"/);
   assert.match(jsx, /role="menuitem"/);
-  assert.match(jsx, /aria-label=\{buttonName\}/);
+  assert.match(jsx, /<HintButton\s+ref=\{buttonRef\}[\s\S]*?name=\{buttonName\}\s+text=\{t\('/);
+  assert.doesNotMatch(jsx, /title=\{open \? undefined/);
   assert.match(jsx, /modeIds\.length \? t\('Add to your message, or choose a mode'\) : t\('Add a file, an image or a prompt template'\)/);
   // Escape (and Tab, and choosing an item) give the focus back to the +
   assert.match(jsx, /menuKeys\(e, \(\) => hide\(true\)\)/);

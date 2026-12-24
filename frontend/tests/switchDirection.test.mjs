@@ -55,7 +55,7 @@ test('a knob moved with translateX moves the other way in right-to-left', () => 
 
 test('the two switches of the message box are one component style: same track, same knob', () => {
   const jsx = fs.readFileSync(path.join(DIR, 'InputBar.jsx'), 'utf8');
-  const switches = jsx.match(/role="switch"[\s\S]*?<\/button>/g) || [];
+  const switches = jsx.match(/role="switch"[\s\S]*?<\/HintButton>/g) || [];
   assert.equal(switches.length, 2);
   for (const s of switches) {
     assert.match(s, /className=\{styles\.switch\}/);

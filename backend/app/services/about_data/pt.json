@@ -1,0 +1,192 @@
+{
+ "aliases": {},
+ "words": {
+  "you": "(?:te|lhe)",
+  "thou": "(?:voce|vc|tu|o senhor|a senhora|voces|vcs)",
+  "app": "(?:starkllm|(?:est|ess)[ea] (?:app|aplicativo|aplicacao|programa|software|assistente|chat ?bot|bot|ia|ferramenta))",
+  "did": "(?:fundou|fez|criou|desenvolveu|programou|construiu|projetou|inventou|fabricou|escreveu|treinou|produziu|idealizou|criaram|fizeram|desenvolveram|programaram|treinaram|construiram|fundaram)",
+  "done": "(?:fundad|feit|criad|desenvolvid|programad|construid|projetad|inventad|fabricad|escrit|treinad|produzid|idealizad)[oa]s?",
+  "who": "(?:quem(?: (?:foi|e) (?:que|quem))?|(?:que|qual) (?:empresa|companhia|pessoa|desenvolvedor|programador|equipe|equipa))",
+  "maker": "(?:fundador|criador|desenvolvedor|programador|inventor|autor|fabricante|dono|proprietario|chefe|pai|responsavel)(?:a|es|as)?",
+  "model": "(?:modelo|llm|ia)(?: (?:de (?:linguagem|ia|inteligencia artificial|lingua)|linguistico|ia))?"
+ },
+ "to_you": "\\b(?:te|tu|teu|tua|voce|vc|voces|vcs|contigo)\\b",
+ "patterns": {
+  "maker": [
+   "<who> <you> (?:<did>|<done>)",
+   "<who> (?:<did>) <thou>",
+   "<who> (?:<did>|(?:te |lhe )?(?:fez|criou)) (?:o |a )?<app>",
+   "<who> (?:esta|ta|estao|fica) (?:por tras|atras) (?:de |do |da )?(?:<thou>|ti|<app>)",
+   "(?:quem (?:e|sao|foi) |como se chama |qual (?:e )?o nome d[oa] )?(?:o |a |os |as )?(?:seu|teu|sua|tua|seus|teus) <maker>",
+   "(?:quem (?:e|sao|foi) |como se chama |qual (?:e )?o nome d[oa] )?(?:o |a )?<maker> d(?:[oa] |e |)<app>",
+   "por quem (?:<thou> )?(?:foi|foste|e|es|era) <done>(?: (?:<thou>|o <app>|<app>))?",
+   "(?:<thou> |o <app> |<app> )?(?:foi|foste) <done> por quem",
+   "(?:foi )?(?:o |a )?<co> (?:que )?<you> (?:<did>)",
+   "(?:o |a )?<co> (?:<did>) <thou>",
+   "(?:<thou> )?(?:foi|foste) <done> (?:por|pel[oa]) <co>",
+   "de onde (?:<thou> )?(?:vem|vens|veio|vieste)"
+  ],
+  "who": [
+   "quem (?:e|es) <thou>",
+   "<thou> (?:e|es) quem",
+   "(?:o que|que) (?:e|es) <thou>",
+   "(?:o que|que) <thou> (?:e|es)",
+   "com quem (?:eu )?(?:estou|to|esto) (?:falando|conversando|teclando|a falar|a conversar)",
+   "com quem (?:eu )?(?:falo|converso)",
+   "(?:se )?apresente se|apresenta te",
+   "como (?:voce|vc) se chama|como (?:e que )?te chamas|como e que (?:voce|vc) se chama",
+   "qual (?:e )?o (?:seu|teu) nome",
+   "(?:o que|que) e (?:o )?<app>",
+   "(?:(?:<thou>) (?:e|es)|es) (?:mesmo |realmente |de verdade )?(?:um |uma )?(?:ia|bot|robo|humano|humana|pessoa|maquina|real|inteligencia artificial)(?: (?:ou|um|uma|de verdade|real|ia|bot|robo|humano|humana|pessoa|maquina|inteligencia artificial))*",
+   "(?:me )?(?:fale|fala|conte|conta)(?: me)?(?: um pouco| mais)? (?:sobre|de) (?:<thou>|ti|si|o <app>|<app>)"
+  ],
+  "other": [
+   "(?:<thou> |isso |isto )?(?:e|es)(?: mesmo| por acaso| na verdade| realmente)? (?:o |a |um |uma )?<bot>(?: mesmo)?",
+   "(?:o )?<app> e (?:o |a |um |uma )?<bot>",
+   "(?:eu )?(?:estou|to) (?:falando|conversando|a falar) com (?:o |a )?<bot>"
+  ],
+  "model": [
+   "qual (?:e )?(?:o )?(?:seu|teu) <model>",
+   "(?:que|qual) <model> (?:<thou> |o <app> |<app> )?(?:e|es|usa|usas|utiliza|utilizas|esta usando|ta usando|esta a usar|roda aqui|funciona aqui|escreve as respostas|esta por tras)(?: (?:<thou>|o <app>|<app>|aqui|agora))*",
+   "(?:em|com base em) (?:que|qual) <model> (?:<thou> |o <app> |<app> )?(?:se baseia|e baseado|es baseado|te baseias|funciona|funcionas|roda)",
+   "quem (?:<did>) o (?:modelo de linguagem|llm|modelo de ia)"
+  ],
+  "version": [
+   "qual (?:e )?(?:a )?(?:sua|tua) versao",
+   "(?:que|qual)(?: e)?(?: a)? versao (?:<thou> (?:e|es|tem|tens|usa)|(?:d[oe]|e) (?:o )?<app>(?: (?:eu )?(?:tenho|uso|estou usando|instalad[oa]|esta instalad[oa]))*|(?:eu )?(?:tenho|estou usando|uso) d[oe] <app>)",
+   "(?:a )?(?:sua|tua) versao|(?:a )?versao d[oe] <app>"
+  ],
+  "free": [
+   "(?:o )?<app>(?: e)?(?: mesmo| realmente| totalmente| completamente)? (?:gratis|gratuit[oa]|de graca|open source|codigo aberto|de codigo aberto|livre|pago)(?: (?:e|ou|de|codigo aberto|open source|pago|gratis|gratuit[oa]))*",
+   "(?:e|sera que e) (?:gratis|gratuit[oa]|de graca|open source|de codigo aberto) (?:o )?<app>",
+   "<thou> (?:e|es) (?:gratis|gratuit[oa]|de graca|open source|de codigo aberto|pago)",
+   "quanto custa (?:o )?<app>",
+   "quanto (?:<thou> )?(?:custa|custas)",
+   "(?:eu )?(?:tenho que|tenho de|preciso|e preciso) pagar (?:pelo |por |para usar (?:o )?)<app>",
+   "(?:qual|que|sob qual|sob que|com qual|com que) licenca (?:tem|usa|e|o <app> usa|o <app> tem)(?: (?:o )?<app>)?",
+   "qual (?:e )?a licenca d[oe] <app>"
+  ],
+  "contact": [
+   "como (?:eu )?(?:posso |podemos |se pode |faco para |faco pra |consigo |devo )?(?:(?:<you>|vos) (?:contatar|contactar|escrever)(?: (?:com|a|o|os|<maker>|seu|teu|vosso|equipe|equipa|suporte|d[oae]|<app>))*|(?:entrar em contato|entro em contato|contatar|contactar|falar|falo|escrever|escrevo)(?: (?:com|a|<thou>|<you>|o|os|<maker>|seu|teu|vosso|equipe|equipa|suporte|d[oae]|<app>))+)",
+   "qual (?:e )?(?:o )?(?:seu|teu|vosso|o) (?:e ?mail|site|website|endereco de e ?mail|contato)(?: (?:de voces|de vcs|d[oe] <app>))?"
+  ],
+  "person": [
+   "quem (?:e|era|foi)(?: esse| este| o)? christian stark",
+   "quantos anos (?:tem )?(?:o )?christian stark(?: tem)?",
+   "(?:onde|quando|de onde) (?:o )?christian stark (?:mora|vive|nasceu|trabalha|e)",
+   "(?:onde|quando|de onde) (?:mora|vive|nasceu|trabalha|e) (?:o )?christian stark",
+   "(?:o )?christian stark (?:e casado|tem filhos|tem familia|tem esposa|tem mulher)",
+   "(?:me )?(?:fale|fala|conte|conta)(?: me)?(?: mais| um pouco)? (?:sobre|de) (?:o )?christian stark",
+   "o que (?:<thou> )?(?:sabe|sabes) (?:sobre|de) (?:o )?christian stark"
+  ],
+  "what": [
+   "o que (?:<thou> |o <app> |<app> )?(?:pode|podes|sabe|sabes|consegue|consegues|faz|fazes)(?: fazer)?(?: por mim)?",
+   "(?:para que|pra que) (?:serve|servem|<thou> serve)(?: (?:o )?<app>)?"
+  ],
+  "languages": [
+   "(?:em )?(?:que|quais|quantas|quantos) (?:outr[oa]s )?(?:linguas|idiomas|lingua|idioma) (?:<thou> |o <app> |<app> )?(?:fala|falas|sabe|sabes|entende|entendes|conhece|conheces|suporta|suportas|domina|dominas|consegue falar|sabe falar|pode falar|podes falar|escreve|escreves|responde|respondes)(?: (?:<thou>|o <app>|<app>))?(?: e (?:entende|escreve|entendes|escreves))?",
+   "(?:<thou> |o <app> |<app> )?(?:fala|falas|sabe|sabes|entende|entendes|domina|dominas|pode falar|podes falar|consegue falar|sabe falar|consegue escrever|pode escrever|escreve|escreves|suporta)(?: tambem| so| bem| falar| escrever| em)*(?: o)? ?<lang>(?:(?: ou| e)? <lang>)*(?: tambem| bem)?",
+   "(?:podemos|posso|poderiamos|poderia|da para|da pra|e possivel) (?:tambem )?(?:<you> |nos )?(?:falar|conversar|escrever|teclar|continuar|seguir|comunicar|comunicar nos)(?: (?:para|pra|com) (?:<thou>|ti))?(?: em)? <lang>(?: tambem)?",
+   "(?:<thou> )?(?:fala|falas|conhece|conheces|sabe|sabes) (?:tambem )?(?:outr[oa]s|mais|vari[oa]s) (?:linguas|idiomas)",
+   "(?:<thou> |o <app> |<app> )?(?:e|es) (?:multilingue|poliglota)",
+   "(?:por que|porque|pq) (?:<thou> )?nao (?:fala|falas|sabe|sabes|entende|entendes) (?:o )?<lang>",
+   "(?:<thou> )?(?:pode|podes|poderia|consegue|conseguiria) (?:tambem )?(?:falar|conversar|escrever|teclar|se comunicar|comunicar) comigo (?:em )?<lang>(?: tambem)?"
+  ]
+ },
+ "follow": {
+  "glue": "(?:quem|que|qual|quanto|e|sao|o|a|os|as|um|uma|seu|teu|sua|este|esta|esse|essa|fez|criou|desenvolveu|foi|feito|criado|desenvolvido|de|do|da|sob|tem|empresa|como|posso|em|mesmo|mesma|por tras|atras)",
+  "model": "(?:modelo|modelo de linguagem|llm)",
+  "maker": "(?:app|aplicativo|aplicacao|programa|software|criador|desenvolvedor|starkllm)",
+  "version": "versao",
+  "free": "(?:gratis|gratuit[oa]|custa|licenca|preco|codigo aberto|open source)",
+  "contact": "(?:contato|contacto|e ?mail|site)",
+  "person": "(?:quantos anos (?:ele )?tem|qual (?:e )?a idade dele|onde (?:ele )?(?:mora|vive|trabalha)|quando (?:ele )?nasceu|quem e ele|(?:ele )?e casado|(?:ele )?tem filhos|(?:ele )?tem familia|o que (?:ele )?faz)(?: (?:ele|essa pessoa))?",
+  "languages": "(?:(?:em|e|ou|com|nao|o|tambem|que tal|e quanto ao) )*<lang>(?:(?: ou| e)? <lang>)*(?: (?:tambem|nao|possivel|ok|da))*|(?:e )?(?:outr[oa]s|mais)(?: (?:linguas|idiomas))?|so (?:essas|estas|esses|estes)"
+ },
+ "lead": "(?:ola|oi|ei|ok|entao|e|mas|bem|por favor|me diga|diga me|diz me|me diz|pode me dizer|podes dizer me|voce pode me dizer|voce sabe|sabe|quero saber|queria saber|gostaria de saber|na verdade|alias|agora|lucy|uma pergunta|pergunta|so uma pergunta|bom dia|boa tarde|boa noite|desculpe|desculpa|com licenca|olha|escuta|tambem)",
+ "tail": "(?:na verdade|realmente|exatamente|por favor|agora|aqui|entao|obrigad[oa]|originalmente|mesmo|de verdade|ou o que|hoje|afinal|tambem|ai)",
+ "check": {
+  "model": "\\b(?:modelo|llm)\\b",
+  "app": "\\b(?:app|aplicativo|aplicacao|programa|software)\\b",
+  "me": "\\b(?:sou|fui|me (?:criou|criaram|fez|fizeram|desenvolveu|desenvolveram|treinou|treinaram)|meu (?:criador|desenvolvedor))\\b",
+  "uses": "\\b(?:basead[oa]|me baseio|uso|utilizo|funciono|funciona|nao)\\b",
+  "yes": "^(?:sim|exato|correto|certo|isso)\\b"
+ },
+ "texts": {
+  "model_known": "Aqui as respostas são escritas por um modelo de linguagem (LLM): {model}, criado por {maker}.",
+  "model_based": "Aqui as respostas são escritas por um modelo de linguagem (LLM): {model}, criado por {maker} com base em {base}.",
+  "model_unknown": "Aqui as respostas são escritas por um modelo de linguagem (LLM) chamado {model}; o aplicativo não sabe quem o criou.",
+  "model_online": "Aqui as respostas são escritas pelo modelo online {model}, de {provider}, o provedor escolhido nas configurações.",
+  "app": "O StarkLLM, o aplicativo em que esse modelo funciona, foi criado por Christian Stark.",
+  "more": "O StarkLLM é gratuito e de código aberto e funciona no seu próprio PC.",
+  "who": "Este é o StarkLLM, um assistente privado para suas cartas e documentos.",
+  "not_that": "Não, este não é o {name}.",
+  "what": "O StarkLLM é um assistente privado para suas cartas e documentos: ele lê PDFs, arquivos do Word, fotos e digitalizações, responde a perguntas sobre eles e lista prazos e valores.",
+  "version": "Você está usando o StarkLLM versão {version}. Para procurar atualizações, acesse Configurações > Atualizações e informações.",
+  "free": "Sim, o StarkLLM é gratuito e de código aberto, sob a Apache License 2.0. O código está no GitHub.",
+  "contact": "Você pode escrever para o StarkLLM no e-mail info@starkllm.com. O site é https://starkllm.com, e o endereço postal está no aplicativo, em Configurações > Atualizações e informações.",
+  "person": "Christian Stark criou o StarkLLM, o aplicativo que você está usando. O aplicativo não sabe mais nada sobre essa pessoa; você pode enviar perguntas para info@starkllm.com.",
+  "person_docs": "Christian Stark é o nome de quem criou o StarkLLM, o aplicativo que você está usando.",
+  "languages": "O aplicativo está disponível em onze idiomas: {langs}. Você pode me escrever em qualquer um deles, e eu respondo no idioma em que você escrever. A qualidade das respostas depende do modelo de linguagem ({model}): nem todo modelo escreve igualmente bem em todos os idiomas.",
+  "language_one": "Sim, você pode me escrever em {lang}, e eu respondo em {lang}. A qualidade depende do modelo de linguagem ({model}).",
+  "language_go_on": "Escreva sua próxima mensagem em {lang}, e continuamos nesse idioma.",
+  "language_other": "O aplicativo em si está disponível em onze idiomas: {langs}. O idioma que você perguntou não está entre eles. Mesmo assim, você pode me escrever nele: a qualidade da resposta depende do modelo de linguagem ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "ingles",
+    "name": "inglês"
+   },
+   "zh": {
+    "find": "chines|mandarim",
+    "name": "chinês"
+   },
+   "es": {
+    "find": "espanhol|castelhano",
+    "name": "espanhol"
+   },
+   "ar": {
+    "find": "arabe",
+    "name": "árabe"
+   },
+   "fr": {
+    "find": "frances",
+    "name": "francês"
+   },
+   "pt": {
+    "find": "portugues",
+    "name": "português"
+   },
+   "de": {
+    "find": "alemao",
+    "name": "alemão"
+   },
+   "ja": {
+    "find": "japones",
+    "name": "japonês"
+   },
+   "tr": {
+    "find": "turco",
+    "name": "turco"
+   },
+   "fa": {
+    "find": "persa|farsi|parsi",
+    "name": "persa"
+   },
+   "it": {
+    "find": "italiano",
+    "name": "italiano"
+   }
+  },
+  "others": "russo|hindi|holandes|neerlandes|polones|polaco|ucraniano|coreano|curdo|urdu|bengali|vietnamita|sueco|grego|romeno|tcheco|checo|hungaro|hebraico|indonesio|servio|croata|albanes|dinamarques|noruegues|finlandes|bulgaro|tailandes|pashto|latim|catalao|galego|basco",
+  "lead": "(?:nao|sim|desculpe|desculpa|sinto muito|lamento|infelizmente|mas|porem|como (?:ia|modelo de linguagem|assistente|assistente de ia)|ola|oi|atualmente|no momento|por enquanto|eu|que)",
+  "deny": [
+   "(?:eu )?nao (?:falo|entendo|domino|sei|posso|consigo|sou capaz de|escrevo|suporto|tenho suporte (?:para|a))(?: falar| escrever| responder| responder lhe| te responder| lhe responder| me comunicar| comunicar| conversar| conversar com voce)?(?: com voce| contigo)?(?: em| o)? <lang>",
+   "(?:o )?<lang> nao (?:e suportado|esta disponivel|e (?:um|uma) (?:dos|das) (?:meus |minhas )?(?:idiomas|linguas)|esta entre (?:os|as) (?:meus |minhas )?(?:idiomas|linguas))"
+  ],
+  "stop": "e|ou|nem|mas|porque|pois|ja|por|embora|com|de|ainda|atualmente|em|so|bem|porem|no entanto",
+  "only": "(?:eu )?(?:(?:so|somente|apenas) (?:falo|entendo|posso falar|posso responder|posso escrever|respondo|escrevo)|(?:falo|entendo|respondo|escrevo|posso falar|posso responder) (?:so|somente|apenas))(?: em| o)? <lang>.*",
+  "no": "\\b(?:nao|nenhum|nenhuma)\\b"
+ }
+}

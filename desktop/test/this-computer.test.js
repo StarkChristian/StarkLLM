@@ -63,7 +63,7 @@ test('the help pages on a Mac: the word, and lines of their own where they were 
   const help = path.join(ROOT, 'frontend', 'help');
   const own = JSON.parse(fs.readFileSync(path.join(help, 'mac.json'), 'utf8'));
   // these lines name both systems and are right on a Mac as they are
-  const BOTH = ['chat:70', 'web-tasks:7'];
+  const BOTH = ['chat:76', 'web-tasks:7'];
   const shape = (lang) => JSON.stringify(Object.entries(own[lang]).map(([a, edits]) => [a, edits.map((e) => e[0])]));
   assert.deepStrictEqual(Object.keys(own).sort(), [...i18n.LANGUAGES].sort());
   for (const lang of i18n.LANGUAGES) {

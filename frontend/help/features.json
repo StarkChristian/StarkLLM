@@ -1,6 +1,6 @@
 {
   "_comment": "Every feature and every settings page of StarkLLM with the help article (and anchor) that explains it. scripts/check-help.py fails when one has no article in one of the UI languages, when an anchor is missing, when a settings page of Settings.jsx is not listed here, or when a ? button opens an article that does not exist. 'order' is the order of the articles in the help centre.",
-  "languages": ["en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it"],
+  "languages": ["en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it"],
   "order": [
     "getting-started", "support", "dashboard", "chat", "good-answers", "chat-memory", "documents", "workspaces", "privacy", "inbox-deadlines", "web-tasks",
     "phone", "knowledge-base", "models", "studio", "memory", "search", "settings", "appearance", "instructions",
@@ -9,6 +9,7 @@
   "features": [
     { "id": "first-start", "help": "getting-started#first-start" },
     { "id": "tour", "help": "getting-started#tour" },
+    { "id": "mac", "help": "getting-started#mac" },
     { "id": "help-centre", "help": "getting-started#help" },
     { "id": "help-ask-lucy", "help": "support#ask-lucy" },
     { "id": "help-support", "help": "support#support" },
@@ -30,6 +31,7 @@
     { "id": "add-documents", "help": "documents#add" },
     { "id": "open-with", "help": "documents#open-with" },
     { "id": "document-manager", "help": "documents#manage" },
+    { "id": "pdf-tables", "help": "documents#tables" },
     { "id": "trash", "help": "documents#trash" },
     { "id": "meeting-recorder", "help": "documents#meeting" },
     { "id": "workspaces", "help": "workspaces#create" },

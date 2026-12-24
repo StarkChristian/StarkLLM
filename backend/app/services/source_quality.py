@@ -50,7 +50,7 @@ VECTOR_WEAK_NO_WORDS_BY_MODEL = {
 }
 SHARED_WORD_PASSAGES = 3
 
-# possessive words: a question about the user's own things ("my rent", "ma facture"), in the six interface languages.
+# possessive words: a question about the user's own things ("my rent", "ma facture"), in the interface languages.
 # Not "I" or "ich": "How do I bake bread?" is no question about the documents.
 _PERSONAL = {
     "en": r"\b(my|our)\b",
@@ -58,6 +58,7 @@ _PERSONAL = {
     "fr": r"\b(mon|ma|mes|notre|nos)\b",
     "es": r"\b(mi|mis|nuestro|nuestra|nuestros|nuestras)\b",
     "it": r"\b(mio|mia|miei|mie|nostro|nostra|nostri|nostre)\b",
+    "pt": r"\b(meu|minha|meus|minhas|nosso|nossa|nossos|nossas)\b",
     # benim/bizim, or a noun with a first-person possessive ending: faturam, evim, primim, pasaportumun, iznim
     "tr": r"\b(benim|bizim)\b|\b\w{3,}(?:ım|im|um|üm|m)(?:ın|in|un|ün|ı|i|u|ü)?\b",
     # 2.7: questions in other scripts about the user's letters (scenario test §49). Chinese and Japanese have no
@@ -73,6 +74,7 @@ _DOCUMENT_WORDS = (
     r"dokument\w*|datei\w*|fichier|lettre|courrier|facture|contrat|bulletin|"
     r"documento|documentos|archivo|carta|factura|contrato|nómina|nomina|póliza|"
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
+    r"arquivo|arquivos|boleto|apólice|apolice|holerite|contracheque|extrato|"
     r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro)\b"
     r"|(\u0631\u0633\u0627\u0644\u0629|\u0627\u0644\u0631\u0633\u0627\u0644\u0629|\u0641\u0627\u062a\u0648\u0631\u0629|\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629|\u0639\u0642\u062f|\u0648\u062b\u064a\u0642\u0629|\u0645\u0633\u062a\u0646\u062f|\u062e\u0637\u0627\u0628|\u0646\u0627\u0645\u0647|\u0642\u0628\u0636|\u0633\u0646\u062f|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0628\u06cc\u0645\u0647|\u0645\u0627\u0644\u06cc\u0627\u062a"
     r"|信|账单|帳單|文件|合同|发票|發票|保险|保險|請求書|書類|手紙|契約|保険)"
@@ -85,6 +87,7 @@ _QUESTION = re.compile(
     r"que|quel\w*|quand|où|qui|comment|combien|pourquoi|est-ce|"
     r"qué|cuándo|dónde|quién|cómo|cuánt\w*|cuál\w*|por qué|"
     r"che|cosa|quando|dove|chi|come|quant\w*|qual\w*|perché|"
+    r"o que|onde|quem|como|quais|por que|devo|posso|preciso|"
     r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden)\b",
     re.IGNORECASE,
 )

@@ -2,6 +2,7 @@ import React from 'react';
 import { Compass, Columns2, TerminalSquare, X } from 'lucide-react';
 import styles from './InputBar.module.css';
 import { t } from '../i18n';
+import HintButton from './HoverHint';
 import { splitAround } from '../utils/bidi';
 import { activeModeChips } from '../utils/modeChips';
 
@@ -15,8 +16,9 @@ const COMPARE_OFF = ' off';
 export default function ModeChips({ useWebTask, onToggleWebTask, compareModel, onSetCompareModel, comparePicking, setComparePicking, installedModels = [], useTerminal, terminalFolder, onClearTerminalFolder }) {
   const chips = activeModeChips({ useWebTask, compareModel, comparePicking: Boolean(onSetCompareModel) && comparePicking, useTerminal, terminalFolder });
   if (!chips.length) return null;
-  const off = (label, action) => (
-    <button type="button" className={styles.chipX} onClick={action} title={label} aria-label={label}><X size={14} aria-hidden="true" /></button>
+  // the × explains itself like the other buttons of the box (HoverHint.jsx): its name, and what happens then
+  const off = (label, action, then) => (
+    <HintButton className={styles.chipX} onClick={action} name={label} text={then}><X size={14} aria-hidden="true" /></HintButton>
   );
   return (
     <div className={styles.modeChips}>
@@ -26,7 +28,7 @@ export default function ModeChips({ useWebTask, onToggleWebTask, compareModel, o
             <span key="webtask" className={`${styles.modeChip} ${styles.toneWeb}`}>
               <Compass size={14} aria-hidden="true" className={styles.chipIcon} />
               <span className={styles.chipText}>{t('Web task')}</span>
-              {off(t('Turn off web task'), onToggleWebTask)}
+              {off(t('Turn off web task'), onToggleWebTask, t('Your next message is a normal question again.'))}
             </span>
           );
         }
@@ -60,7 +62,7 @@ export default function ModeChips({ useWebTask, onToggleWebTask, compareModel, o
             <span key="compare" className={`${styles.modeChip} ${styles.toneCompare}`}>
               <Columns2 size={14} aria-hidden="true" className={styles.chipIcon} />
               <span className={styles.chipText}>{before}<bdi>{chip.model}</bdi>{after}</span>
-              {off(t('Stop comparing'), () => onSetCompareModel(''))}
+              {off(t('Stop comparing'), () => onSetCompareModel(''), t('The next answer comes from one model only.'))}
             </span>
           );
         }
@@ -68,7 +70,7 @@ export default function ModeChips({ useWebTask, onToggleWebTask, compareModel, o
           <span key="terminal" className={`${styles.modeChip} ${styles.toneTerminal}`} title={terminalFolder.folder}>
             <TerminalSquare size={14} aria-hidden="true" className={styles.chipIcon} />
             <span className={styles.chipText}>{t('Terminal')} · <bdi>{chip.folder}</bdi></span>
-            {off(t('Stop using this folder'), onClearTerminalFolder)}
+            {off(t('Stop using this folder'), onClearTerminalFolder, t('StarkLLM no longer works in this folder.'))}
           </span>
         );
       })}

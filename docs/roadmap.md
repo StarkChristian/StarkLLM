@@ -1,9 +1,10 @@
-# StarkLLM roadmap (20 December 2026)
+# StarkLLM roadmap
 
-This is the one roadmap. It replaces the version of 14 December 2026. Versions 2.8.1 to 2.8.4 are published
+Updated 23 December 2026. This is the one roadmap. It replaces the version of 20 December 2026. Versions 2.8.1 to 2.8.5 are published
 (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here.
 
-Order of the platforms: the next Windows version together with the first public Mac version (owner, 20 December 2026) → Android → iOS. Each device keeps testing and preparing in the meantime.
+The next version is 2.9.0. It is published for Windows together with the first public Mac version (owner, 22 December 2026).
+Order of the platforms: Windows 2.9.0 with the first Mac version → Android → iOS. Each device keeps testing and preparing in the meantime.
 No invitations to real users, campaigns or public posts until the owner says so.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
@@ -12,7 +13,7 @@ Nothing is published before the owner has seen all changes and the working previ
 Marks: **[main]** built and merged, not published yet · **[work]** a pull request or a measurement is open ·
 **[planned]** agreed, not started · **[design]** a design first, then the owner's decision, then the code.
 
-## Step 1: the next Windows version
+## Step 1: version 2.9.0 for Windows
 
 ### Answers and long chats
 
@@ -20,23 +21,35 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
   language is not recommended.
 - [main] On a small PC with Persian, Turkish or Arabic the model that writes better is preselected; the second one is offered for web
   tasks, folders and n8n. Whoever updates keeps their model.
+- [main] On a small PC the suggested model depends on the user's language; Japanese gets the model that writes it better.
 - [main] Long chats: the summary keeps what was right, dates and sums are checked by code, dates in two calendars.
-- [work] Long chats: the user's words win in the summary, a newer wish counts, a model that says nothing says so (#837).
+- [main] Long chats: dates, totals and rules stay in the summary, an odd answer is asked again, weekdays come from the calendar (#837).
+  Long chats in Persian and other scripts keep their facts.
+- [main] Dates are calculated, not guessed; the days until "this deadline" are counted to the letter's date (#911).
+- [main] A question about one letter gets that letter alone; "this letter" right after adding a letter means that letter; an answer
+  that gives only the amount of a letter names that letter as its source. Letters are searched only when the question is about them.
+- [main] Memory: what StarkLLM knows about the user is readable and can be switched off per workspace; it can look into earlier chats;
+  a "keep this" card at the end of a chat; answer language and form of address are remembered. Only the user writes to it.
+- [main] Slow computers: a long answer is not cut off while the model is still thinking, and an answer that takes too long is not lost.
+  Shorter prompts for knowledge-base questions on small PCs. [work] Such questions no longer swap models back and forth (#894).
 - [planned] Lucy suggests a new chat with a summary when a chat gets long.
 - [main] StarkLLM knows who made it and who made the model that is running. The facts are updated with every version.
 - [main] A safety line when a pasted message asks for money, a code or a click.
 - [main] Deadlines: notice before the end of a contract. [planned] A last day written as a date, more plain contracts, the Persian
-  and Arabic wordings, a third independent test set; a discount's end is not the contract's end.
-- [planned] "in my flat" in an English letter must not switch to the documents only (word list).
-- [planned] The weekday of a Solar Hijri date is worked out by the app, in plain chat too.
-- Open answer faults: #592, #633, #663, #664, #667, and fewer false scam warnings (#570). The warning never says
-  "safe", the same scam question in Persian always gets the warning box, and the Japanese note about known contacts does not stand under genuine letters.
+  and Arabic wordings, a third independent test set. [work] A discount's end is not the contract's end (#918, after 2.9.0).
+- [work] "in my flat" in a letter must not switch to the documents only (#916, after 2.9.0).
+- [work] The weekday of a Solar Hijri date is worked out by the app, in plain chat too (#915, after 2.9.0).
+- The answer faults #592, #633, #663, #664 and #667 have their fixes in main. They stay open until a measured rerun confirms each one;
+  only then are they closed.
+- [work] Fewer false scam warnings (#570): a question whether a letter is phishing or fake counts as a scam question in every
+  language (#914). The warning never says "safe", and the Japanese note about known contacts does not stand under genuine letters.
 
 ### Pictures, scans and handwriting
 
 - [main] Figures read from a picture: the app asks the user to check them.
-- [work] Numbers that are hard to read, or may stand in the wrong order, are named (#840).
-- [work] Pictures are read by the best installed model; `llava` is no longer the recommendation (#842).
+- [main] Numbers that are hard to read, or may stand in the wrong order, are named (#840, merged with #849).
+- [main] Pictures are read by the best installed model; `llava` is no longer the recommendation (#842).
+- [main] A scan that is hard to read says so; the amount to pay comes first.
 - [work] Test bank for poor scans and handwriting (#838). [planned] Real handwriting in it, notes in the margin.
 - [planned] Compare the text recognition with a picture model and mark the differences.
 - [planned] Barcodes and QR codes: not read at all today. Crooked photos and scans with a low resolution. For complex documents the
@@ -44,10 +57,11 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 ### Models
 
-- [work] New list of recommended models, one for every size of graphics card, chosen by our own measurements. Old models
+- [main] The model list is one data file, and every card in the model manager shows its model id (#848). [work] The final list of
+  recommended models, one for every size of graphics card, chosen by our own measurements. Old models
   that were never measured leave the recommendation; installed models are never removed or replaced by the app.
-- [work] Uncensored models: a closed section of their own, with a warning and an install button, and one model for every
-  size of graphics card. Never chosen automatically. The confirmations before sending, paying and deleting stay.
+- [main] Uncensored models: a closed section of their own, with a warning and an install button (#848, provisional). [work] One model
+  for every size of graphics card. Never chosen automatically. The confirmations before sending, paying and deleting stay.
 - Shared models are installed and deleted by the administrator only. `dolphin3` may stay the automatic choice on a PC with little memory.
 - [planned] New models are checked regularly with the same test (languages, documents, pictures, tools, speed, licence). One replaces
   a current one only when it is better and in no language worse, and the owner agrees.
@@ -68,21 +82,29 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - [main] Chat: dots to jump to a question, search in the chat, spelling, unsent text is kept, Ctrl+Enter for a new line,
   an explanation on every round button.
 - [main] Browser with tabs, websites opened from the chat, "Search in the browser", an own search key.
+- [main] Text size from 85 to 200 percent and a choice of fonts. The buttons of the message box explain themselves (hover hints;
+  the Portuguese wording in #913).
+- [main] Portuguese as the 11th language of the app.
+- [main] Long documents show their progress, a letter can be saved on its own, the chat window comes back after a web task.
 - [main] Help and "what is new" in ten languages. Every version updates the guide; documents and chats are explained first.
+  [work] Guide and help for 2.9.0 (#917), release notes and the list of third-party parts (#910).
 - [planned] Every option in every language, including the notifications of the backup. The offline page leads to Settings.
 - [planned] "Lucy by StarkLLM" as the one wording in the app and on the website. One button for privacy with three levels that says what each
   level turns off. Check the small findings of 2.8.1 again (deleting a workspace, cut titles, direction of source labels).
-- [work] Stay signed in on this PC after a restored backup (#843).
+- [main] Stay signed in on this PC after a restored backup (#843, merged with #849). An encrypted backup can be saved by hand.
 - [planned] Long chats stay fast while an answer is written (#741). Reading long documents no longer loads the model for every page.
-- [planned] Backup: the right number of documents; a new workspace opens while a backup runs. The search index is built again
-  before new text is added when most of it was deleted.
+- [planned] Backup: the right number of documents; a new workspace opens while a backup runs.
+- [main] The search index is built again before new text is added when most of it was deleted.
 
 ### Connections, n8n and web tasks
 
 - [main] Connections: honest answers, search inside files, tool errors shown as errors.
+- [main] Documents from more places: saved e-mails with their attachments (#415); tables of a PDF with a preview and as CSV or
+  Excel (#409).
 - [planned] Every one of the 13 connections is tested with its real app and labelled "tested with version …"; what fails goes back
   to "planned". No new entry before that.
-- [main] n8n: values taken from the sentence, safer arguments. [planned] "Not found" names the closest workflows, and the
+- [main] n8n: values taken from the sentence, safer arguments; n8n asks before it builds or runs a workflow once the chat has read
+  outside data. [planned] "Not found" names the closest workflows, and the
   confirmation shows the workflow's name in the language of the chat; nothing is deleted by a guessed name. A bank of n8n scenarios
   in several languages, e.g. the news every morning.
 - [work] The n8n tutor: our browser builds the workflow visibly in the normal n8n editor, so that the user learns it (#683);
@@ -92,46 +114,54 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 ### Done means
 
-- The measured tests for long chats, documents, pictures, n8n and web tasks in all ten languages; a full run on two Windows PCs;
+- The measured tests for long chats, documents, pictures, n8n and web tasks in all languages of the app; a full run on two Windows PCs;
   an update inside the app from the last versions, with the data kept; all texts read by a second reader.
-- Install from the terminal with 2.9.0 (owner, 22 Dec): `winget install` on Windows and `brew install --cask` on the Mac. Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`).
+- [work] Installation from the terminal with 2.9.0 (owner, 22 Dec): `winget install` on Windows and `brew install --cask` on the Mac (#904).
+  Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`). The submission itself
+  happens after the owner's OK.
 
 ## Step 2: Android
 
 - [main] The new chat page, "Today" as the start page, the side menu, colours, counting of the days left on the phone itself.
+- [main] The language can be switched in the app, and texts and settings are there before pairing (#897). The answer text is
+  only worked out again when it changed (#406).
+- [main] Tablet: the list and the open page side by side in a wide window (#898; it replaces #479, which is closed).
 - [planned] Test on a phone and a tablet with the newest build; everything in the phone's language; largest text size.
-- [work] Tablet: the list of chats and the open chat side by side (#479).
 - [work] A question with web search from the phone, when the PC allows it (#783, owner decides).
 - [work] Phone helper, stages 1 and 2: it shows the way, it does not press anything (#366, #367). Stage 3 is not built.
 - [planned] Reminders from the list stored on the phone, also when the PC is off. An example without a PC for the first start.
 - [planned] A shared API contract with typed clients for desktop, Android and iOS.
 - [planned] The closed test of Google Play (12 testers, 14 days), testers found on our website (the text explains the
   steps and never says "approved by Google"), then the store.
-- [planned] The relay runs on a server in the EU before the app is public. Direct connection tested with real mobile data.
+- [main] The relay has daily limits and forgets unused ids. [planned] The relay runs on a server in the EU before the app is public. Direct connection tested with real mobile data.
   The privacy texts for the direct connection are a draft until the owner agrees.
 - [planned] The levels "ask, work, manage" and the privacy level of the PC are checked on every phone page: the last known level with its time,
   switching to Confidential only from a phone that may manage, with a warning.
 
-## Step 3: the first public Mac version (published together with step 1)
+## Step 3: the first public Mac version (published together with 2.9.0, step 1)
 
 - [main] Signed and notarised disk image for Apple silicon, macOS 15 or newer, built on GitHub. No unsigned version for users, never advice
   to get round the protection of macOS.
-- [work] Notice of a new version with a link to the download page (#850); a fix for rebuilding the search index.
+- [main] Notice of a new version with a link to the download page (#850). The app's texts say Mac instead of PC, with an own wording
+  where a text names Windows. The app starts even when the keychain asks or refuses. The text for the release page, the checksum
+  and the install script are ready.
 - [planned] The whole app tried by hand on a Mac, the test plan M1 to M6 again on the release build, download from the website with texts in ten languages.
 - Not in this version, and said so on the website: terminal, web tasks, connections that start a program, update inside the app.
-- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), connections, faster dictation,
-  installation in one line (Homebrew on the Mac, winget and PowerShell on Windows), after the owner's OK.
+- [work] Installation in one line with Homebrew (#904, see step 1).
+- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), connections, faster dictation.
 
 ## Step 4: iPhone and iPad
 
 - [main] New chat page, side menu, Today, Documents, Privacy, sharing, sources, help.
+- [main] Text size from 85 to 200 percent and a choice of fonts. Portuguese and Russian texts are prepared, not shipped yet.
 - [planned] TestFlight, first for the owner, then the App Store, each upload with the owner's OK. Direct connection as on Android,
   the same reading of photos, themes, Siri.
 
-## Step 5: version 2.9 (design first, then the code)
+## Step 5: the versions after 2.9.0 (design first, then the code)
 
 - [design] Tasks that run by themselves on the PC, the result on the phone; the morning brief first (#418), with a Windows notification for due dates.
-- [design] "What StarkLLM knows about me": readable, editable, deletable, off by default, one per workspace.
+  The design for these helpers, their visible memory and their permissions is open (#902).
+- "What StarkLLM knows about me" is built and in main (see step 1).
 - [design] One page for all permissions (allow, ask first, never) with the activity log (#414).
 - [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
   Documents first. Websites stay signed in, Lucy asks once for each site.
@@ -142,13 +172,16 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - [planned] Connections: the new MCP revision beside the old one, sign-in to internet services (off by default), several reading steps with one
   permission, tool choice for small models, an API with tools, images and embeddings (#174).
 - [planned] Documents from more places: Obsidian (#410: the vault as a source, answers saved as notes,
-  the daily note after a preview, writing off by default), then Logseq and a Notion export (a live connection to Notion only later, off by default); saved e-mails with attachments (#415); tables of a PDF as
-  CSV or Excel (#409); letters marked as replied, waiting or paid (#404); the second reader of letters (#353); court and legal letters.
+  the daily note after a preview, writing off by default), then Logseq and a Notion export (a live connection to Notion only later, off by default);
+  letters marked as replied, waiting or paid (#404); the second reader of letters (#353); court and legal letters.
+- [work] The next languages of the app, one with each update: Russian first, after 2.9.0 (#883), then Hindi (#890), then Indonesian (#907).
 - [planned] Steer a running web task, and jobs that survive a restart.
 - [planned] The complete user guide, the same text in the app, on the website and for printing.
-- [planned] Every old pull request is reviewed one by one before 2.9: #195, #310, #312, #353, #366, #367, #369, #370, #382, #383, #404, #406, #409,
-  #410, #412, #413, #414, #415, #418, #479.
+- [work] Every old pull request is reviewed one by one. Done: #406, #409 and #415 are merged; #369 and #370 are closed, because main
+  already does what they do; #479 is closed and replaced by #898. Still open: #195, #310, #312, #353, #366, #367, #382, #383, #404,
+  #410, #412, #413, #414, #418.
   #413 is closed only when #695 is merged.
+- The design drafts #700, #705 and #712 are closed: what they show is built in main.
 
 ## Step 6: version 3.0
 
@@ -158,7 +191,7 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
   Microsoft, then Google), calendar,
   Nextcloud, Paperless, news feeds, purchases and subscriptions found in e-mails.
 - Learning from the user's own documents: plan, lesson, practice, flash cards. A map of statements with their sources, figures of a PDF in the answer.
-- More languages of the interface: Brazilian Portuguese, Russian, Indonesian, Hindi, Bengali and others ([plan](localization-plan.md)).
+- More languages of the interface after Russian, Hindi and Indonesian (step 5): Bengali and others ([plan](localization-plan.md)).
 - The processor's AI part (NPU) as an optional download, when its library is ready (#195).
 
 ## The website, beside every step
@@ -178,12 +211,12 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
   a report in the morning.
 - Rule blocks of the system prompt loaded only when needed. (The stable start of the prompt, token budgets and the local trace are built.)
 - Arguments of a tool are checked before it runs. A multilingual model for the search is measured first. A small model for side jobs is measured first.
-- Attack cases as data files, new ones every month. Dependencies up to date and hash-locked (#568, #661, #752, #773).
+- Attack cases as data files, new ones every month. Dependencies up to date and hash-locked (#568; the next round is #856).
 - The everyday kit (12 kinds of documents in ten languages) after every round, its results kept. A shorter system prompt. Every setting documented.
 - The release gate: one source for the version, notes and the website's changelog checked by CI, checksum and size only from the published release,
   every download page checked after a deploy. What is still done by hand is moved into it step by step.
 - Lint is binding for new and changed files. A security review before a release, not after.
-- A study of open data sets and of training a model further; nothing is decided.
+- A study of open data sets and of training a model further, with a small pilot (#905); nothing is decided.
 
 ## Deliberately not built
 

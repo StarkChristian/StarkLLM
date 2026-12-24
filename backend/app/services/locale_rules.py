@@ -281,13 +281,13 @@ SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
            "oct": 10, "nov": 11, "dic": 12},
     "it": {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "sett": 9, "ott": 10,
            "nov": 11, "dic": 12},
-    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
-           "ara": 12},
+    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11, "ara": 12},
+    "pt": {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12},
 }
 SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
                 for spelling in (name, strip_accents(name))}
 # short names that are words of their own: never read in a date without a year
-_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett"}
+_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett", "out", "mai"}
 
 
 def _longest_first(names) -> str:
@@ -837,14 +837,14 @@ RULES: Dict[str, Dict[str, str]] = {
         "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
     },
     # a question whether letters are scams ("Which of these letters is a scam?"): the chat then checks every letter of
-    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh)
+    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh; phishing: #570)
     "scam_question": {
-        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake",
-        "en": r"scams?|scammers?|fraud\w*|fake",
-        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?",
-        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?",
-        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi",
-        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte",
+        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake|phishing\w*",
+        "en": r"scams?|scammers?|fraud\w*|fake|phishing",
+        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?|phishing|hameçonnage",
+        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?|phishing",
+        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi|phishing",
+        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte|phishing|oltalama\w*",
     },
 }
 for _code, _d in DATA.items():

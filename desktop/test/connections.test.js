@@ -11,6 +11,7 @@ const os = require('os');
 const path = require('path');
 const zlib = require('zlib');
 const { EventEmitter } = require('events');
+require('../testdata/no-electron');
 const core = require('../connections-core');
 const { createPolicy } = require('../tool-policy');
 const { createSecretStore, runPowerShell, SCRIPT } = require('../secret-store');
@@ -30,7 +31,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-conn-'));
 test('the catalog is valid: pinned versions, every UI language, tiers, no 0.0.0.0', () => {
   assert.deepEqual(core.validateCatalog(catalog), []);
   // the ten UI languages (frontend/src/i18n): in Arabic, Persian, Chinese and Japanese the catalog was English (§53)
-  assert.deepEqual([...core.LANGS].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']);
+  assert.deepEqual([...core.LANGS].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']);
   assert.ok(catalog.entries.length >= 12);
   for (const e of catalog.entries) {
     for (const lang of core.LANGS) {
@@ -455,8 +456,12 @@ test('install commands use the bundled runtimes, pinned versions, StarkLLM\'s ow
   assert.deepEqual(runtimes.setupSteps(entry('blender'), p).map((s) => s.args.slice(-1)), [['install-addon']]);
   assert.equal(runtimes.setupSteps(entry('davinci-resolve'), p)[0].host, runtimes.HOSTS.pypi);
   assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.base, 'uv', 'b', 'git', 'mcp-server-git.exe'));
-  const b = runtimes.launchCommand(entry('obs'), p, { electronPath: 'C:\\StarkLLM\\StarkLLM.exe', connectorsDir: 'C:\\StarkLLM\\resources\\app.asar\\connectors' });
-  assert.deepEqual(b, { command: 'C:\\StarkLLM\\StarkLLM.exe', args: [path.join('C:\\StarkLLM\\resources\\app.asar\\connectors', 'obs-mcp.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')], env: { ELECTRON_RUN_AS_NODE: '1' } });
+  // StarkLLM's own connectors run with the bundled Node, never with the app's own program as Node
+  const b = runtimes.launchCommand(entry('obs'), p, { connectorsDir: 'C:\\StarkLLM\\resources\\app.asar\\connectors' });
+  assert.deepEqual(b, { command: p.node, args: [path.join('C:\\StarkLLM\\resources\\app.asar\\connectors', 'obs-mcp.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')] });
+  assert.deepEqual(runtimes.nodeCommand(p, { packaged: true, exists: () => true }), { command: p.node, env: {} });
+  assert.equal(runtimes.nodeCommand(p, { packaged: true, exists: () => false }), null, 'a release build without its Node does not fall back');
+  assert.deepEqual(runtimes.nodeCommand(p, { packaged: false, exists: () => false, electronPath: 'C:\\dev\\electron.exe' }), { command: 'C:\\dev\\electron.exe', env: { ELECTRON_RUN_AS_NODE: '1' } });
   // a package whose "bin" points outside its folder is refused
   const dir = tmp();
   const pkgDir = path.join(dir, 'node_modules', 'evil');

@@ -122,7 +122,9 @@ def request_window(model: str, messages: list, num_predict=None) -> int:
         size = chosen
     else:
         # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
-        limit = context_budget.max_context(model) if need > CONTEXT_MAX else CONTEXT_MAX
+        # and less than 16384 on a PC whose memory does not hold that window (context_budget.memory_window): the chat
+        # was fitted to the smaller one, and a larger one would not be the window we fitted to
+        limit = context_budget.max_context(model) if need > CONTEXT_MAX else min(CONTEXT_MAX, context_budget.known_context(model) or CONTEXT_MAX)
         size = max(context_window(messages, num_predict, limit, model), chosen or _context_used.get(model, 0), _smallest.get(model, 0))
         if not chosen:
             _context_used[model] = size

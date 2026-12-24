@@ -61,6 +61,7 @@ LOCAL_WEEKDAYS = {
     "French": "lundi mardi mercredi jeudi vendredi samedi dimanche",
     "Spanish": "lunes martes mi\u00e9rcoles jueves viernes s\u00e1bado domingo",
     "Italian": "luned\u00ec marted\u00ec mercoled\u00ec gioved\u00ec venerd\u00ec sabato domenica",
+    "Portuguese": "segunda-feira ter\u00e7a-feira quarta-feira quinta-feira sexta-feira s\u00e1bado domingo",
     "Turkish": "Pazartesi Sal\u0131 \u00c7ar\u015famba Per\u015fembe Cuma Cumartesi Pazar",
     "Chinese": "\u661f\u671f\u4e00 \u661f\u671f\u4e8c \u661f\u671f\u4e09 \u661f\u671f\u56db \u661f\u671f\u4e94 "
                "\u661f\u671f\u516d \u661f\u671f\u65e5",
@@ -105,7 +106,8 @@ def months_for(dates: Iterable[date], today: date) -> List[tuple]:
 def month_block(year: int, month: int) -> str:
     """One month, one line per weekday: "Monday: 2, 9, 16, 23, 30"."""
     days = calendar.monthrange(year, month)[1]
-    lines = [f"{calendar.month_name[month]} {year}:"]
+    # "month" before the name: "..., 27" + a new line + "January 2027:" was read as the date 27 January 2027
+    lines = [f"month {calendar.month_name[month]} {year}:"]
     for wd, name in enumerate(WEEKDAYS):
         numbers = [str(d) for d in range(1, days + 1) if date(year, month, d).weekday() == wd]
         lines.append(f"  {name}: {', '.join(numbers)}")
@@ -145,9 +147,9 @@ def _from_today(d: date, today: date) -> str:
     return f"in {days} days" if days > 0 else f"{-days} days ago"
 
 
-def _solar_line(d: date, today: date, names: List[str]) -> str:
+def _solar_line(d: date, today: date, names: List[str], relative: bool = True) -> str:
     """One day for a Persian answer: "- <weekday> 1 Dey 1405 (22 <December> 2026) = Tuesday, 22 December 2026, in 9 days"
-    (Persian words), today as "- today: ..."."""
+    (Persian words), today as "- today: ...". relative: False leaves out "in 9 days"."""
     from app.services.locale_rules import gregorian_to_jalali
     jy, jm, jd = gregorian_to_jalali(d)
     persian = (f"{names[d.weekday()]} {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy} "
@@ -155,7 +157,7 @@ def _solar_line(d: date, today: date, names: List[str]) -> str:
     english = f"{WEEKDAYS[d.weekday()]}, {d.day} {calendar.month_name[d.month]} {d.year}"
     if d == today:
         return f"- today: {persian} = {english}"
-    return f"- {persian} = {english}, {_from_today(d, today)}"
+    return f"- {persian} = {english}" + (f", {_from_today(d, today)}" if relative else "")
 
 
 def _asks_islamic(question: Optional[str]) -> bool:
@@ -189,10 +191,14 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     found = [today] + date_facts.dates_in(question or "")  # the user's own dates also when they are far away
     found += [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
     islamic = _asks_islamic(question)
+    # a question that counts the days between two of its dates (a line "- from <day> to <day>: N days" in the DATE
+    # FACTS): no "in N days" from today beside its dates. Topol, 2.9.0-beta.1 (23 Dec 2026, gemma3:4b): "from 20 Bahman
+    # 1405 to 15 Farvardin 1406, how many days?" was answered with 102, the "in 102 days" of the second date, not 54
+    relative = not re.search(r"^- from (?!today)", "\n".join(t or "" for t in texts), re.M)
     lines = []
     for d in list(dict.fromkeys(found))[:MAX_SOLAR_DATES]:
         if solar:
-            lines.append(_solar_line(d, today, names) + (f" = {date_facts.say(d, 'islamic')}" if islamic else ""))
+            lines.append(_solar_line(d, today, names, relative) + (f" = {date_facts.say(d, 'islamic')}" if islamic else ""))
             continue
         line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}" + (f" = {date_facts.say(d, 'islamic')}" if islamic else "")
         lines.append(line + (" (today)" if d == today else ""))

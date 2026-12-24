@@ -38,6 +38,7 @@ DAYS_UNTIL = re.compile("|".join([
     r"combien de jours\b[^?.!]*?\b(?:avant|jusqu)|dans combien de jours",
     r"cu[a\u00e1]ntos d[i\u00ed]as\b[^?.!]*?\b(?:faltan|quedan|hasta|para que)|dentro de cu[a\u00e1]ntos d[i\u00ed]as",
     r"quanti giorni\b[^?.!]*?\b(?:mancano|restano|fino|prima)|(?:tra|fra) quanti giorni",
+    r"quantos dias\b[^?.!]*?\b(?:faltam|restam|at[\u00e9e]|para)|(?:daqui a|dentro de|em) quantos dias",
     r"ka[c\u00e7] g[u\u00fc]n (?:kald[\u0131i]|sonra|var)",
     "\u0643\u0645 \u064a\u0648\u0645(?:\u0627|\u064b\u0627)?[^\u061f?]*?(?:\u0628\u0642\u064a|\u0645\u062a\u0628\u0642|\u062d\u062a\u0649|\u0628\u0627\u0642)",
     "\u0686\u0646\u062f \u0631\u0648\u0632[^\u061f?]*?(?:\u0645\u0627\u0646\u062f\u0647|\u0628\u0627\u0642\u06cc|\u062a\u0627|\u062f\u06cc\u06af\u0631)",
@@ -70,6 +71,12 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
     """The reminder with the days from today to the dates ahead in the passages, for a question how many days are
     left until a date; or ""."""
     if not DAYS_UNTIL.search(question or ""):
+        return ""
+    today = date_facts.stated_today(question) or today  # "Today is 18 December. How many days until ...?"
+    named = date_facts.stated_today(question)
+    if len([d for d in date_facts.dates_in(question) if d != named]) >= 2:
+        # "how many days from 20 February 2027 until 4 April 2027?": the days between its two dates (the DATE FACTS),
+        # never those from today to one of them (Topol, 23 Dec 2026: 102 instead of 54)
         return ""
     ahead = [d for d in date_facts.dates_in(question) + date_facts.dates_in(passages)
              if 0 < (d - today).days <= date_facts.FAR]

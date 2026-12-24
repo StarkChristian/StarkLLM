@@ -12,6 +12,8 @@ Model Merkezi'ni kenar çubuğunun alt kısmına yakın **Yapay Zeka Modeli** d�
 
 Merkez en üstte **Bu PC** bilgilerini (bellek, ekran kartı, boş disk alanı) ve StarkLLM'in bu bilgisayar için hangi modeli önerdiğini, nedeniyle birlikte gösterir. Ayrıca **Görüntülerle ilgili sorular için** bir model de belirtebilir.
 
+Belleği az olan bir bilgisayarda önerilen model dilinize de bağlıdır, çünkü bazı küçük modeller bazı dilleri diğerlerinden daha iyi yazar.
+
 Merkezin iki sekmesi vardır:
 
 - **Önerilen Modeller**: indirebileceğiniz modeller. Bunları kategoriye göre filtreleyin (örneğin **Programlama**, **Görüntüler** veya **Kompakt**). Her kart indirme boyutunu ve modelin bu bilgisayara uyup uymadığını gösterir: **Rahat sığar**, **Sınırda (daha yavaş)** veya **Sığmaz**; nedeni tek satırda yazılıdır. En iyileri **Bu bilgisayar için önerilen** etiketini taşır.

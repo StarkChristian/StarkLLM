@@ -13,6 +13,8 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo PC.
 4. Mentre una risposta viene scritta, prema **Interrompi generazione** per fermarla.
 
+Se una risposta richiede troppo tempo su questo PC, non va persa: quello che era già scritto resta, e StarkLLM dice nella Sua lingua che il computer era troppo lento. Faccia allora una domanda più breve o più semplice, oppure prema **Apri l'hub dei modelli StarkLLM** e scelga un modello più veloce.
+
 Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. Ci clicchi sopra per vedere i passaggi e aprire la pagina. Con i pulsanti sotto un messaggio può usare **Copia negli appunti**, **Modifica messaggio**, **Rigenera risposta**, **Ricorda questo**, **Riproduci audio** o **Salva questa risposta come Word o PDF**.
 
 **Riproduci audio** legge la risposta nella lingua in cui è scritta. Se questo PC non ha una voce per quella lingua, StarkLLM lo dice sotto la risposta e, se ce n'è una, la propone con la sua dimensione. Tutte le voci sono in **Impostazioni** > **Aspetto e lingua** > **Lingue**; lì può anche rimuoverle.
@@ -23,7 +25,11 @@ C'è un contratto tra i Suoi documenti? Allora può chiedere: «Entro quando pos
 
 Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano e i due non coincidono, StarkLLM omette la data gregoriana quando quella persiana si trova nei Suoi messaggi o documenti. La data persiana non viene mai modificata.
 
+StarkLLM calcola le date da solo e non lo lascia al modello di IA: i giorni tra due date, i giorni che mancano a una data, un termine come «entro 14 giorni dal ricevimento», i giorni lavorativi e le date del calendario persiano. Non conosce i giorni festivi, che quindi contano come giorni lavorativi. Controlli una data importante sulla lettera.
+
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Passi con il puntatore su uno di questi pulsanti, o lo raggiunga con `Tab`, per leggere che cosa fa. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
+
+Anche i pulsanti della casella dei messaggi si spiegano da soli: passi con il puntatore su uno di essi, lo raggiunga con `Tab` o, su uno schermo tattile, lo tenga premuto a lungo, e un breve testo dice che cosa fa.
 
 Sotto la casella del messaggio una riga ricorda sempre che le risposte vengono da un'IA e possono contenere errori.
 

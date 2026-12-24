@@ -1,6 +1,7 @@
 // The PDF export is marked as AI-generated (EU AI Act, Article 50): document information and a line on every page.
 const test = require('node:test');
 const assert = require('node:assert');
+require('../testdata/no-electron');
 const { setPdfInfo, readPdfInfo, pdfString, decodePdfString } = require('../pdf-info');
 const { withPageFooter, aiNoteOf, aiPdfInfo, AI_NOTE } = require('../export-pdf');
 

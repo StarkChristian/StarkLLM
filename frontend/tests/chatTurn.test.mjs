@@ -176,3 +176,24 @@ test('the app writes answers by their turn, never into "the last message"', () =
   assert.match(image, /form\.append\('request_id', answer\.turnId\)/);
   assert.match(app.slice(app.indexOf('const handleTruncateChat ='), app.indexOf('const handleRegenerateMessage =')), /await answers\.settled\(place\(\)\)/);
 });
+
+test('a timed-out answer says the model was silent, not that the user stopped it (film test 21 Dec, all languages)', async () => {
+  const { answerEnd, withTimeoutEnd, TIMEOUT_MARK } = await import('../src/utils/chatTurn.js');
+  // the engine keeps it as a stopped answer: status 'stopped', the mark behind the text
+  const stored = { role: 'assistant', status: 'stopped', content: `Part of the answer\n\n${TIMEOUT_MARK}` };
+  assert.equal(answerEnd(stored), 'timeout');
+  const shown = withTimeoutEnd(stored);
+  assert.equal(shown.content, 'Part of the answer');
+  assert.equal(shown.status, 'timeout');
+  assert.equal(answerEnd(shown), 'timeout');
+  assert.equal(withTimeoutEnd({ role: 'assistant', status: 'stopped', content: TIMEOUT_MARK }).content, '');
+  // a real Stop stays "stopped"; other messages stay the same object
+  const stopped = { role: 'assistant', status: 'stopped', content: 'Part' };
+  assert.equal(answerEnd(stopped), 'stopped');
+  assert.equal(withTimeoutEnd(stopped), stopped);
+  const fs = await import('node:fs');
+  for (const code of ['de', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+    const dict = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.ok(dict['This answer stopped because the AI model wrote nothing for three minutes. Please try again.'], code);
+  }
+});

@@ -21,10 +21,19 @@ La visita le muestra los lugares más importantes en ocho pasos breves: conversa
 
 1. Lea el paso y mire la parte de la ventana que señala.
 2. Pulse **Siguiente** para continuar, o **Atrás** para volver a ver el paso anterior.
-3. Pulse **Omitir** para cerrar la visita por ahora.
+3. Pulse **Omitir** para cerrar la visita. Después ya no se abre sola; puede volver a iniciarla en el Centro de ayuda.
 4. Pulse **No volver a mostrar** si no quiere que la visita se abra sola.
 
 Puede volver a ver la visita en cualquier momento: abra el Centro de ayuda y pulse **Volver a iniciar la visita guiada**.
+
+## StarkLLM en un Mac {#mac}
+
+Desde la versión 2.9.0 existe StarkLLM para Mac. Es la primera versión para Mac.
+
+- **Necesita**: un Mac con chip de Apple (M1 o posterior), macOS 15 o posterior, 8 GB de memoria (mejor 16 GB o más), 15 GB de espacio libre y Ollama, que ejecuta los modelos de IA. Los Mac con Intel no son compatibles.
+- **Instalar**: abra el archivo .dmg y arrastre StarkLLM a la carpeta Aplicaciones.
+- **El llavero**: macOS puede preguntar si StarkLLM puede usar su clave del llavero («StarkLLM Safe Storage»). StarkLLM se abre sin esperar su respuesta. Hasta que elija «Permitir», no puede abrir ni guardar contraseñas y claves, y se lo dice.
+- **Aún no disponible en el Mac**: las tareas web en la ventana de navegador propia de StarkLLM, el terminal, las conexiones que inician un programa, grabar el sonido del propio Mac en una reunión e instalar las actualizaciones por sí solo. StarkLLM le avisa cuando hay una versión nueva y ofrece abrir la página de descarga.
 
 ## Obtener ayuda {#help}
 

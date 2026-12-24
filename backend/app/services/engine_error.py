@@ -35,7 +35,11 @@ TEXTS = {
 
 
 def note(e: BaseException, language: Optional[str]) -> Optional[str]:
-    """The plain message for an engine error (LLMBackendError of kind server_error or out_of_memory); None otherwise."""
+    """The plain message for an engine error (LLMBackendError of kind server_error or out_of_memory, or an answer
+    that took too long on this computer: slow_answer.py); None otherwise."""
+    if getattr(e, "slow", False):
+        from app.services import slow_answer
+        return slow_answer.note(language)
     texts = TEXTS.get(getattr(e, "kind", None))
     if texts is None:
         return None

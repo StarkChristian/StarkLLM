@@ -6,6 +6,15 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
+import android.text.TextUtils
+import android.view.View
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.starkllm.app.data.AppPrefs
 import java.util.Locale
 
@@ -39,16 +48,42 @@ object AppLanguage {
                 if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
         } else {
             AppPrefs(activity).language = tag
+            // what is shown outside the app (widget, the name of the reminders) is written again in the new language
+            runCatching { com.starkllm.app.widget.DeadlinesWidget.update(activity.applicationContext) }
+            runCatching {
+                val known = activity.getSystemService(android.app.NotificationManager::class.java).getNotificationChannel(com.starkllm.app.reminders.Reminders.CHANNEL)
+                if (known != null) com.starkllm.app.reminders.Reminders.channel(activity.applicationContext)
+            }
             activity.recreate()
         }
     }
 
-    /** The context in the chosen language, below Android 13 (from 13 on Android does it) */
+    /**
+     * Is the language of [context] written right to left? By its language, not by the layout direction Android keeps
+     * for the window: on Android 12 (tablet test, 22 Dec 2026) the window kept the direction of the language before
+     * when the language was changed in the app, so Persian stood left to right and German was mirrored after Arabic,
+     * until the app was started again.
+     */
+    fun rtl(context: Context): Boolean =
+        TextUtils.getLayoutDirectionFromLocale(context.resources.configuration.locales[0]) == View.LAYOUT_DIRECTION_RTL
+
+    /** The window of [activity] gets the direction of the app's language ([rtl]); called when the activity is created */
+    fun direct(activity: Activity) {
+        activity.window.decorView.layoutDirection = if (rtl(activity)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+    }
+
+    /**
+     * The context in the chosen language, below Android 13 (from 13 on Android does it). For the activity, and for all
+     * that writes text outside it: reminders, the widget, the tile and the notice of a running answer have the
+     * system's context, so they were in the phone's language while the app was in another one.
+     */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
         val tag = canonical(AppPrefs(base).language).takeIf { it.isNotEmpty() } ?: return base
         val config = Configuration(base.resources.configuration)
-        config.setLocales(LocaleList(Locale.forLanguageTag(tag)))
+        val locale = Locale.forLanguageTag(tag)
+        config.setLocales(LocaleList(locale))
+        config.setLayoutDirection(locale)
         return base.createConfigurationContext(config)
     }
 
@@ -67,4 +102,16 @@ object AppLanguage {
      */
     internal fun match(locale: Locale): String =
         TAGS.firstOrNull { Locale.forLanguageTag(it).language == locale.language } ?: ""
+}
+
+/**
+ * Everything inside is laid out in the direction of the app's language ([AppLanguage.rtl]), whatever direction the
+ * window has kept: the screens, and the dialogs and sheets opened from them.
+ */
+@Composable
+fun LanguageDirection(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val direction = remember(context, locale) { if (AppLanguage.rtl(context)) LayoutDirection.Rtl else LayoutDirection.Ltr }
+    CompositionLocalProvider(LocalLayoutDirection provides direction, content = content)
 }
