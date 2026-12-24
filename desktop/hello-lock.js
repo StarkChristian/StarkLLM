@@ -36,7 +36,7 @@ function runHello(mode, message) {
 // only the line of this uid counts; anything else is null (not known: StarkLLM stays locked)
 function fingersFrom(stdout, uid = typeof process.getuid === 'function' ? process.getuid() : null) {
   if (!Number.isInteger(uid)) return null;
-  for (const line of String(stdout || '').split(/\r?\n/)) {
+  for (const line of String(stdout || '').split(/\r*\n/)) {
     const m = line.match(/^User (\d+):[\t ]+(\d+) biometric template\(s\)$/);
     if (m && Number(m[1]) === uid) return Number(m[2]);
   }

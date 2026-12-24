@@ -127,7 +127,7 @@ of the repository.
 ## Passed between the app's own processes (not settings)
 
 `STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
-while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer) and `STARKLLM_PORT`
+while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
 (which program listens on the engine's port) are set by the desktop app for a script it runs. `STARKLLM_AUTH` is a
 placeholder in the setup text for other apps (Settings > Other apps). `STARKLLM_BUSY`, `STARKLLM_ENGINE_MISSING` and
 `STARKLLM_USER` are error codes inside the desktop app.

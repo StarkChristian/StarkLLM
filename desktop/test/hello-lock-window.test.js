@@ -257,6 +257,7 @@ test('Mac: the number of enrolled fingers from bioutil -c, only for this user; a
   const m5 = fs.readFileSync(path.join(__dirname, 'fixtures', 'bioutil-c-m5.txt'), 'utf8');
   assert.equal(helloLock.fingersFrom(m5, 501), 2);
   assert.equal(helloLock.fingersFrom(m5.replace(/\n/g, '\r\n'), 501), 2);
+  assert.equal(helloLock.fingersFrom(m5.replace(/\r?\n/g, '\r\r\n'), 501), 2, 'a checkout with Windows line ends');
   assert.equal(helloLock.fingersFrom(m5, 502), null, 'another user\'s line does not count');
   assert.equal(helloLock.fingersFrom(m5, null), null);
   assert.equal(helloLock.fingersFrom('User 501:  0 biometric template(s)', 501), 0, 'spaces instead of the tab');
