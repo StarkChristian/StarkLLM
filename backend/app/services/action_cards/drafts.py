@@ -30,12 +30,13 @@ def _foot(profile: Dict) -> List[str]:
 def withdrawal(profile: Dict, recipient: Optional[str], refs: List[str], today: date,
                dates: Optional[Dict] = None) -> str:
     dates = dates or {}
-    letter, received = _de(dates.get("letter_date")), _de(dates.get("received"))
+    # "Erhalten am" is the day the goods arrived; the day the user typed in is the day this letter arrived, so it stays open
+    letter = _de(dates.get("letter_date"))
     body = ["hiermit widerrufe ich den von mir abgeschlossenen Vertrag über [Ware oder Dienstleistung]."]
     if letter:
         body += ["", f"Ihr Schreiben vom: {letter}"]
     body += ["",
-             f"Bestellt am: [Datum]  /  Erhalten am: {received or '[Datum]'}",
+             "Bestellt am: [Datum]  /  Erhalten am: [Datum]",
              "",
              "Bitte bestätigen Sie mir den Eingang dieses Widerrufs und erstatten Sie mir die gezahlten Beträge."]
     return "\n".join(_head(profile, recipient, today, "Widerruf", refs) + body + _foot(profile))
@@ -51,7 +52,7 @@ def contract_cancel(profile: Dict, recipient: Optional[str], refs: List[str], to
 def broadcast_exemption(profile: Dict, recipient: Optional[str], refs: List[str], today: date, **_) -> str:
     body = ["hiermit beantrage ich die Befreiung von der Rundfunkbeitragspflicht.",
             "",
-            "Ich erhalte [Name der Leistung, z. B. Bürgergeld] seit dem [Datum]. Den Bescheid lege ich als Kopie bei.",
+            "Ich erhalte [Name der Leistung, z. B. Grundsicherungsgeld] seit dem [Datum]. Den Bescheid lege ich als Kopie bei.",
             "",
             "Meine Beitragsnummer: [Beitragsnummer, falls vorhanden]"]
     # the letter that led here is the benefit decision: its sender is not the recipient of this application

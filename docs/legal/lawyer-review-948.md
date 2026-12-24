@@ -1,6 +1,10 @@
 # Prüfpaket für die anwaltliche Durchsicht · Review pack for the lawyer (PR #948)
 
-Stand / as of: 24.12.2026 · Karten-Version / card version: `checked_on` 2026-12-23 · Code: branch `feat/law-action-cards`
+Stand / as of: 24.12.2026 · Karten-Version / card version: `checked_on` 2026-12-23/24 · Code: branch `feat/law-action-cards`
+
+> **Neu / new (24.12.2026):** Der Inhaber hat entschieden: keine anwaltliche Durchsicht; stattdessen eine unabhängige
+> Prüfung durch einen KI-Agenten gegen den amtlichen Gesetzestext. Ergebnis und Abgleich: **Abschnitt F**. / The owner
+> decided: no lawyer review; instead an independent agent review against the official law text. Result: **section F**.
 
 ## Worum es geht · What this is about
 
@@ -65,7 +69,7 @@ The German texts are quoted as shown in the app; the other ten languages transla
 | B1.3 | „Wer sich zu spät meldet, kann eine Woche Arbeitslosengeld verlieren (Sperrzeit).“ | § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III | **sicher / safe** | DE: Nr. 9 (nicht Nr. 7, wie im ersten Plan). |
 | B1.4 | „Das gilt auch, wenn Sie gegen das Ende der Arbeit klagen.“ | § 38 Abs. 1 S. 3 SGB III | **sicher / safe** | |
 | B1.5 | „online, per Telefon 0800 4 555500 oder vor Ort. Nutzen Sie nur einen Weg.“ | arbeitsagentur.de | **sicher / safe** | DE: Telefonnummer kann sich ändern; Datum der Prüfung steht auf der Karte. |
-| B1.6 | Keine Karte bei betrieblichem Berufsausbildungsverhältnis / no card for a company training contract | § 38 Abs. 1 S. 5 SGB III | **sicher / safe** | |
+| B1.6 | Keine Karte bei betrieblichem Berufsausbildungsverhältnis / no card for a company training contract | § 38 Abs. 1 S. 4 SGB III (vorher falsch „S. 5“ / was wrongly "S. 5") | **sicher / safe** | |
 
 ### B2 Arbeitslos melden · registering as unemployed (`de.sgb3.unemployment`)
 
@@ -175,13 +179,58 @@ The German texts are quoted as shown in the app; the other ten languages transla
 
 | # | Zweifel / Doubt | Bewertung / Rating | Stand / Status |
 |---|---|---|---|
-| C1 | **§ 568 BGB ungeprüft.** Die Mietkarte nennt § 568 BGB (Schriftform, Hinweis auf Widerspruch), doch die Faktenprüfung hat § 568 nicht gelesen; § 574b BGB (Widerspruchsfrist) ebenfalls nicht. DE: Ist § 568 die richtige Quelle, oder § 573/§ 574/§ 574b BGB? EN: § 568 BGB was cited but not read in the fact check. Is it the right source? | **Anwalt / needs lawyer** | offen / open |
-| C2 | **Aufenthaltstitel: Antrag „am Tag vor dem Ablauf“.** § 81 Abs. 4 S. 1 AufenthG verlangt den Antrag „vor Ablauf“. Ein Titel „gültig bis 30.06.2027“ läuft nach unserer Lesart erst mit Ende dieses Tages ab; ein Antrag am 30.06. wäre noch rechtzeitig. Die Karte zeigt den 29.06. als „Erledigen bis“ und am 30.06. „Heute ist der letzte Tag. Handeln Sie heute.“; „vorbei“ erst ab dem 01.07. EN: the card shows the day before expiry as "do it by"; on the expiry day itself it says "today is the last day, act today"; "passed" only from the day after. Bitte bestätigen, dass der Ablauftag selbst noch rechtzeitig ist. / Please confirm that the expiry day itself is still in time. | **Anwalt / needs lawyer** | umgesetzt nach Entscheidung des Inhabers vom 24.12.2026, Bestätigung offen / done per the owner's decision of 24 Dec 2026, confirmation open. Test `test_the_expiry_day_itself_is_today_not_passed` |
+| C1 | **§ 568 BGB ungeprüft.** Die Mietkarte nennt § 568 BGB (Schriftform, Hinweis auf Widerspruch), doch die Faktenprüfung hat § 568 nicht gelesen; § 574b BGB (Widerspruchsfrist) ebenfalls nicht. DE: Ist § 568 die richtige Quelle, oder § 573/§ 574/§ 574b BGB? EN: § 568 BGB was cited but not read in the fact check. Is it the right source? | **Anwalt / needs lawyer** | **geklärt / resolved** (F): Die Karte behauptet nichts über § 568, sie nennt ihn nur als Quelle; § 568 Abs. 1 (Schriftform der Kündigung) passt. / The card states nothing about § 568, it only cites it; Abs. 1 (written form) fits. |
+| C2 | **Aufenthaltstitel: Antrag „am Tag vor dem Ablauf“.** § 81 Abs. 4 S. 1 AufenthG verlangt den Antrag „vor Ablauf“. Ein Titel „gültig bis 30.06.2027“ läuft nach unserer Lesart erst mit Ende dieses Tages ab; ein Antrag am 30.06. wäre noch rechtzeitig. Die Karte zeigt den 29.06. als „Erledigen bis“ und am 30.06. „Heute ist der letzte Tag. Handeln Sie heute.“; „vorbei“ erst ab dem 01.07. EN: the card shows the day before expiry as "do it by"; on the expiry day itself it says "today is the last day, act today"; "passed" only from the day after. Bitte bestätigen, dass der Ablauftag selbst noch rechtzeitig ist. / Please confirm that the expiry day itself is still in time. | **Anwalt / needs lawyer** | umgesetzt nach Entscheidung des Inhabers vom 24.12.2026, Bestätigung offen / done per the owner's decision of 24 Dec 2026; **von der Agenten-Prüfung bestätigt / confirmed by the agent review** (F). Test `test_the_expiry_day_itself_is_today_not_passed` |
 | C3 | **Fristtext nach Eingabe des Eingangstags.** Nach Eingabe des Eingangstags stand weiter „ab Briefdatum gezählt“. EN: after the user typed in the arrival day the text still said "counted from the letter date". | **entfernen / remove** (Fehler / bug) | **behoben / fixed** in #948 (commit `8bdf290`): eigener Text in 11 Sprachen, Test `test_received_day_typed_by_the_user_counts` |
 | C4 | **Widerrufsentwurf ohne Datum.** Der Entwurf ließ das Datum des Schreibens und den Tag des Erhalts offen, auch wenn beide bekannt waren. EN: the draft left the letter's date and the arrival day blank although both were known. | **entfernen / remove** (Fehler / bug) | **behoben / fixed** in #948 (commit `582ac08`): „Ihr Schreiben vom …“ und „Erhalten am …“ (nur wenn eingegeben); „Bestellt am“ bleibt offen. Test `test_withdrawal_draft_names_the_letter_and_the_day_it_arrived` |
 | C5 | **Verstrichene Fristen ohne Warnung.** Ein Tag in der Vergangenheit wurde wie eine offene Frist gezeigt („Erledigen bis 18.12.2026“). EN: a past day was shown like an open deadline. | **entfernen / remove** (Fehler / bug) | **behoben / fixed** in #948 (commit `582ac08`): Warnung A6, beim Widerruf erst nach dem gesetzlichen (verschobenen) Tag. Test `test_a_passed_day_is_flagged` |
 | C6 | **„zum“-Heuristik für das Enddatum.** Das Ende des Arbeitsverhältnisses ist das erste Datum nach dem Briefdatum in einem Satz mit „zum“, „endet“, „Ende“ … Beispiel: „Bitte geben Sie Ihren Laptop bis zum 05.01.2027 zurück. Das Arbeitsverhältnis endet am 31.03.2027.“ → Ende = 05.01.2027; die Karte zeigt dann „Arbeitslos melden bis 06.01.2027“ statt 01.04.2027 und eine falsche Drei-Tage-Frist. Ähnlich beim Aufenthaltstitel (B8.6): ein späterer Termin wird als Ablauf gelesen. EN: the end date is the first later date in a sentence with "zum"; a return date for a laptop becomes the job end. Same pattern for the permit expiry. | **entfernen / remove** (in dieser Form / in this form) | **behoben / fixed**: Sätze mit „zurück“, „Rückgabe“, „Termin“ (außer „zum nächstmöglichen Termin“), „vorsprechen“ zählen nie als Ende oder Ablauf; bleiben mehrere Daten und nennt nicht genau eines das Ende selbst („endet“, „Arbeitsverhältnis“, „gültig bis“ …), fragt die Karte nach dem Tag. / sentences about giving back or appointments never count; when more than one date is left and not exactly one names the end itself, the card asks for the day. Test `test_a_return_or_appointment_date_is_never_the_end` |
 | C7 | **Wohngeld löste die Rundfunk-Karte aus** (B5.1). / A housing-benefit decision brought the broadcasting-fee card. | **entfernen / remove** | **behoben / fixed**: Wohngeld ist aus der Erkennung genommen. Test `test_housing_benefit_brings_no_broadcasting_fee_card` |
+
+## F. Unabhängige Agenten-Prüfung · Independent agent review (24.12.2026)
+
+**DE.** Ein eigener KI-Agent ohne Kenntnis unserer Bewertungen hat jede Aussage der 12 Karten, die Fristregeln, die
+Datumserkennung, C1, C2 und die Grenzen des RDG gegen gesetze-im-internet.de, EUR-Lex und die Seiten der Behörden
+geprüft. **EN.** A separate agent that did not see our ratings checked every statement of the 12 cards, the deadline
+rules, the date picking, C1, C2 and the RDG limits against the official sources.
+
+**83 Punkte / items: 62 OK, 1 falsch / wrong, 13 irreführend / misleading, 7 nicht geprüft / not verified.**
+
+### F1. Behoben, weil beide Prüfungen einen Fehler sehen · Fixed where both reviews agree
+
+| Agent | Befund / Finding | Unser Punkt / ours | Änderung / Change · Test |
+|---|---|---|---|
+| js-8 | Ausnahme für betriebliche Ausbildung ist § 38 Abs. 1 **S. 4** SGB III (selbst nachgelesen) | B1.6 | Zitat korrigiert / citation fixed |
+| aufenthg-8 | Am Ablauftag zeigte die Karte „Erledigen bis <gestern>“ und „Heute ist der letzte Tag“ | C2 | „Erledigen bis“ zeigt dann den Ablauftag · `test_the_expiry_day_itself_is_today_not_passed` |
+| aufenthg-9 | Gültigkeit von Pass, Ausweis oder Fiktionsbescheinigung konnte als Ablauf des Titels gelten | B8.6, C6 | solche Sätze zählen nicht · `test_a_passport_or_fiktion_date_is_not_the_permit_expiry` |
+| pick-1 | ein bloßes „zum“ (z. B. „Resturlaub bis zum …“) konnte das Arbeitsende werden | C6 | nur ein Datum in einem Satz, der das Ende selbst nennt; sonst fragt die Karte · `test_a_plain_zum_is_not_the_end_of_the_job` |
+| sgb2-6 | Ende des Bewilligungszeitraums = **spätestes** Datum in Sätzen mit „bis zum“ | C6 | gleiche sichere Regel wie beim Arbeitsende · `test_a_later_date_in_a_benefit_letter_is_not_the_period_end` |
+| c2-1 | Klage gegen Kündigung und Arbeitsuchendmeldung: Ende am Wochenende/Feiertag galt am Montag als „vorbei“ | A7, B11.2 | gesetzlicher Tag nach § 222 Abs. 2 ZPO / § 193 BGB bzw. § 26 Abs. 3 SGB X wird gezeigt; „vorbei“ erst danach; „Erledigen bis“ bleibt der frühere Tag · `test_a_dismissal_claim_ending_on_a_sunday_moves_to_monday` |
+| rail-5 | Art. 19 Abs. 10 VO 2021/782 (außergewöhnliche Umstände; Streik des eigenen Personals zählt) und Zeitkarten fehlten | B9.4 | Satz in 11 Sprachen · `test_card_texts_after_the_legal_review` |
+| rf-5 | BAföG u. a. nur bei Wohnen außerhalb der Eltern; Ablehnungs-, Aufhebungs- und Erstattungsbescheide brachten die Karte | B5.1 | Satz in 11 Sprachen; solche Bescheide bringen keine Karte · `test_a_refusal_or_repayment_decision_brings_no_broadcasting_fee_card` |
+| sgb2-2 | § 37 Abs. 2 S. 2 SGB II (Antrag wirkt auf den Monatsersten zurück) fehlte auf der Karte | B10.2 | Satz in 11 Sprachen; Frist bleibt der frühere Tag |
+| sgb2-4 | § 19 SGB II heißt jetzt **Grundsicherungsgeld** (selbst nachgelesen) | B10.1 | Titel „Grundsicherungsgeld (früher Bürgergeld)“, Text und Entwurf angepasst; „Bürgergeld“ wird weiter erkannt |
+| widerruf-7/8 | bei Dienstleistungen beginnt die Frist mit dem Vertragsschluss (§ 355 Abs. 2 S. 2 BGB), nicht mit dem Briefdatum | B4.1, B4.3 | Satz in 11 Sprachen: bei früherem Vertragsschluss ab diesem Tag zählen |
+| widerruf-9 | „Erhalten am“ im Entwurf meint die Ware; der eingegebene Tag ist der Eingang des Briefs | C4 | „Erhalten am“ bleibt offen · `test_withdrawal_draft_names_the_letter_and_the_day_it_arrived` |
+| miet-4 | Bestätigung der **eigenen** Kündigung des Mieters brachte „Ihr Vermieter kündigt“ | – (neu / new) | eigene Kündigung ausgenommen wie beim Arbeitsvertrag · `test_the_confirmation_of_the_tenants_own_notice_brings_no_landlord_card` |
+
+### F2. Geklärt (beide: kein Fehler) · Resolved (both: no error)
+
+C1 (§ 568 BGB), C2 (Ablauftag noch rechtzeitig, § 81 Abs. 4 AufenthG), B1.1–B1.5, B2.1–B2.3, B4.2, B6.1, B6.2,
+B8.1, B8.2, B11.1, B11.3 und das RDG (A1, A2, B12.3: allgemeine Information, Entwürfe als KI-Text gekennzeichnet,
+nichts wird gesendet, keine Zahlung). Die RDG-Begründung (BGH I ZR 113/20, Smartlaw) stützt sich auf Berichte, die
+Pressemitteilung selbst war nicht abrufbar.
+
+### F3. Nicht geprüft (Quelle nicht gelesen) · Not verified
+
+bmg-4 (§ 19 BMG), kg-4 (§ 67 EStG), kg-5 (§ 68 EStG nicht zitiert), rf-6 (formloser Antrag beim Beitragsservice),
+sgb2-5 (jobcenter.digital), js-3 (genauer Rücktag der 3 Monate; kann nur gleich oder früher sein), alg-2 (eID online).
+
+### F4. Unterschiede zwischen beiden Prüfungen · Where the two reviews differ
+
+Siehe Bericht an den Inhaber; offen bleiben die Punkte aus F3 und die Fragen in D, die der Agent nicht entscheiden
+kann (B3.1, B3.2, B3.5, B4.4–B4.6, B5.3, B5.4, B6.4, B10.3). / See the report to the owner; the F3 items and the D
+questions the agent could not decide stay open.
 
 ## D. Fragen an Sie · Questions for you
 

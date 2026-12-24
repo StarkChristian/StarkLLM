@@ -58,8 +58,11 @@ _ORDER = _rx(r"Bestellung", r"Bestellbest[äa]tigung", r"Auftragsbest[äa]tigung
 _BENEFIT = _rx(r"B[üu]rgergeld", r"Grundsicherung", r"BAf[öo]G", r"Sozialhilfe",
                r"Asylbewerberleistung", r"Ausbildungsf[öo]rderung")
 _DECISION = _rx(r"Bewilligungsbescheid", r"Bescheid", r"bewilligt", r"Bewilligung")
+# a decision that refuses, ends or claims back a benefit grants nothing to be freed with
+_NO_GRANT = _rx(r"Ablehnung", r"abgelehnt", r"lehnen\s+wir", r"Aufhebung", r"aufgehoben", r"Erstattung", r"R[üu]ckforderung",
+                r"zur[üu]ckfordern", r"zur[üu]ckzuzahlen")
 _PERIOD_END = _rx(r"Bewilligungszeitraum", r"Weiterbewilligung")
-_JOBCENTER = _rx(r"Jobcenter", r"B[üu]rgergeld")
+_JOBCENTER = _rx(r"Jobcenter", r"B[üu]rgergeld", r"Grundsicherungsgeld")
 _BIRTH = _rx(r"Geburtsurkunde", r"Geburtsbescheinigung", r"Geburtsanzeige")
 _MOVE_IN = _rx(r"Wohnungsgeberbest[äa]tigung", r"Wohnungsgeberbescheinigung", r"Best[äa]tigung\s+des\s+Wohnungsgebers",
                r"Einzugsbest[äa]tigung")
@@ -85,11 +88,14 @@ _END_SURE = _rx(r"endet", r"enden", r"beendet", r"Beendigung", r"letzte[rn]?\s+A
                 r"Arbeitsverh[äa]ltnis", r"Besch[äa]ftigungsverh[äa]ltnis", r"Arbeitsvertrag", r"Anstellungsvertrag",
                 r"Ausbildungsverh[äa]ltnis", r"k[üu]ndig")
 _EXPIRY_SURE = _rx(r"g[üu]ltig\s+bis", r"l[äa]uft\s+(?:\w+\s+){0,6}ab", r"abl[äa]uft", r"Ablauf", r"G[üu]ltigkeit")
+# the validity of a passport, an ID card or a Fiktionsbescheinigung is not the title's own expiry
+_NOT_PERMIT = _rx(r"Reisepass", r"Pass" + _END, r"Passes", r"Personalausweis", r"Ausweis", r"Fiktionsbescheinigung")
 # a sentence about giving something back or about an appointment holds another date, never the end: "geben Sie den
 # Laptop bis zum 05.01.2027 zurück", "Ihr Termin ist am ...". "zum nächstmöglichen Termin" is about the end and stays.
 _NOT_END = _rx(r"zur[üu]ck", r"R[üu]ckgabe", r"Termin", r"vorsprechen", r"vorbeikommen")
 _END_TERMIN = re.compile(r"(?:n[äa]chst(?:m[öo]glichen|\s+zul[äa]ssigen)|zul[äa]ssigen)\s+(?:Termin|Zeitpunkt)", _I)
 _PERIOD_WORDS = _rx(r"Bewilligungszeitraum", r"bis\s+(?:zum|einschlie[ßs]lich)", r"endet")
+_PERIOD_SURE = _rx(r"Bewilligungszeitraum", r"bewilligt", r"Leistungen?\s+(?:\w+\s+){0,3}bis")
 
 _DATE_RES = (DATE_PATTERNS[0], DATE_PATTERNS[1], DATE_PATTERNS[3])
 # a sentence ends at . ! ? before a capital letter, but not inside "31. März 2027": the day's dot is no sentence end
@@ -117,16 +123,14 @@ def _date_near(text: str, words, after: Optional[date] = None, last: bool = Fals
     return max(found) if last else found[0]
 
 
-def _sure_date(text: str, words, sure, after: Optional[date]) -> Optional[date]:
-    """The end date, only when the letter leaves no doubt: sentences about giving back or about an appointment are left
-    out; of the rest, one date only, or one date only in a sentence that names the end itself. Otherwise None, and the
-    card asks the user for the day instead of guessing."""
-    found = [(d, s) for d, s in all_dates(text)
-             if words.search(s) and not _NOT_END.search(_END_TERMIN.sub("", s)) and (after is None or d > after)]
-    days = {d for d, _ in found}
-    if len(days) == 1:
-        return days.pop()
-    days = {d for d, s in found if sure.search(s)}
+def _sure_date(text: str, words, sure, after: Optional[date], skip=None) -> Optional[date]:
+    """The end date, only when the letter leaves no doubt: sentences about giving back or about an appointment (and
+    those of skip) are left out; of the rest, one date only in a sentence that names the end itself ("endet", "gültig
+    bis", ...): a plain "bis zum" or "zum" is not enough. Otherwise None, and the card asks the user for the day
+    instead of guessing."""
+    days = {d for d, s in all_dates(text)
+            if words.search(s) and sure.search(s) and not _NOT_END.search(_END_TERMIN.sub("", s))
+            and not (skip and skip.search(s)) and (after is None or d > after)}
     return days.pop() if len(days) == 1 else None
 
 
@@ -142,7 +146,7 @@ def situations(text: str) -> List[str]:
         found.append("consumer_contract")
     if _DISTANCE.search(t) and _ORDER.search(t):
         found.append("distance_contract")
-    if _BENEFIT.search(t) and _DECISION.search(t):
+    if _BENEFIT.search(t) and _DECISION.search(t) and not _NO_GRANT.search(t):
         found.append("benefit_decision")
     if _PERIOD_END.search(t) and _JOBCENTER.search(t):
         found.append("benefit_period_end")
@@ -154,14 +158,14 @@ def situations(text: str) -> List[str]:
         found.append("residence_permit")
     if _RAIL.search(t) and _RAIL_CONTEXT.search(t):
         found.append("rail_delay")
-    if _TENANCY.search(t) and _LANDLORD_NOTICE.search(t) and not _JOB.search(t):
+    if _TENANCY.search(t) and _LANDLORD_NOTICE.search(t) and not _JOB.search(t) and not _OWN_NOTICE.search(t):
         found.append("landlord_termination")
     return found
 
 
 def card_ids(found: List[str], text: str = "") -> List[str]:
     """The cards of the situations, each once. A company training contract has no job-seeking duty (§ 38 Abs. 1
-    Satz 5 SGB III), so that card is left out for it."""
+    Satz 4 SGB III), so that card is left out for it."""
     out = []
     for s in found:
         for card in SITUATIONS.get(s, ()):
@@ -182,6 +186,6 @@ def inputs(text: str, letter_date: Optional[date]) -> Dict[str, Optional[date]]:
         "start": letter_date,
         "birth": _date_near(text, _BIRTH_WORDS),
         "moved_in": _date_near(text, _MOVE_WORDS),
-        "expiry": _sure_date(text, _EXPIRY_WORDS, _EXPIRY_SURE, after=letter_date),
-        "period_end": _date_near(text, _PERIOD_WORDS, after=letter_date, last=True),
+        "expiry": _sure_date(text, _EXPIRY_WORDS, _EXPIRY_SURE, after=letter_date, skip=_NOT_PERMIT),
+        "period_end": _sure_date(text, _PERIOD_WORDS, _PERIOD_SURE, after=letter_date),
     }

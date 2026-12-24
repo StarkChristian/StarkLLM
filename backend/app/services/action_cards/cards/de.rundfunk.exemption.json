@@ -1,7 +1,7 @@
 {
  "id": "de.rundfunk.exemption",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-24",
  "jurisdiction": "DE",
  "mode": "act",
  "rule": "none",
@@ -11,7 +11,7 @@
   {
    "cite": "rundfunkbeitrag.de: Empfänger von Sozialleistungen",
    "url": "https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/empfaenger-von-sozialleistungen",
-   "checked_on": "2026-12-23"
+   "checked_on": "2026-12-24"
   }
  ],
  "official": {
@@ -22,59 +22,59 @@
  "texts": {
   "en": {
    "title": "Ask to be freed from the broadcasting fee (Rundfunkbeitrag)",
-   "do": "With this benefit decision you can ask to be freed from the fee. It is not automatic: fill in the form on rundfunkbeitrag.de, print it and send it with a copy of the decision.",
+   "do": "With this benefit decision you can ask to be freed from the fee. It is not automatic: fill in the form on rundfunkbeitrag.de, print it and send it with a copy of the decision. With BAföG or other training aid, only if you do not live with your parents.",
    "why": "The exemption starts when your benefit starts. Earlier time counts at most 3 years back from your application."
   },
   "de": {
    "title": "Befreiung vom Rundfunkbeitrag beantragen",
-   "do": "Mit diesem Bescheid können Sie die Befreiung vom Rundfunkbeitrag beantragen. Sie kommt nicht automatisch: Füllen Sie das Formular auf rundfunkbeitrag.de aus, drucken Sie es und senden Sie es mit einer Kopie des Bescheids.",
+   "do": "Mit diesem Bescheid können Sie die Befreiung vom Rundfunkbeitrag beantragen. Sie kommt nicht automatisch: Füllen Sie das Formular auf rundfunkbeitrag.de aus, drucken Sie es und senden Sie es mit einer Kopie des Bescheids. Bei BAföG oder anderer Ausbildungsförderung nur, wenn Sie nicht bei Ihren Eltern wohnen.",
    "why": "Die Befreiung beginnt mit dem Beginn Ihrer Leistung. Frühere Zeit zählt höchstens 3 Jahre ab dem Antrag zurück."
   },
   "es": {
    "title": "Pedir la exención de la tasa de radiodifusión (Rundfunkbeitrag)",
-   "do": "Con esta resolución puede pedir la exención de la tasa. No es automática: rellene el formulario en rundfunkbeitrag.de, imprímalo y envíelo con una copia de la resolución.",
+   "do": "Con esta resolución puede pedir la exención de la tasa. No es automática: rellene el formulario en rundfunkbeitrag.de, imprímalo y envíelo con una copia de la resolución. Con BAföG u otra ayuda de estudios, solo si no vive con sus padres.",
    "why": "La exención empieza cuando empieza su prestación. El tiempo anterior cuenta como máximo 3 años antes de la solicitud."
   },
   "fr": {
    "title": "Demander l'exonération de la redevance (Rundfunkbeitrag)",
-   "do": "Avec cette décision, vous pouvez demander l'exonération. Elle n'est pas automatique : remplissez le formulaire sur rundfunkbeitrag.de, imprimez-le et envoyez-le avec une copie de la décision.",
+   "do": "Avec cette décision, vous pouvez demander l'exonération. Elle n'est pas automatique : remplissez le formulaire sur rundfunkbeitrag.de, imprimez-le et envoyez-le avec une copie de la décision. Avec le BAföG ou une autre aide aux études, seulement si vous n'habitez pas chez vos parents.",
    "why": "L'exonération commence avec le début de votre prestation. Le passé compte au plus 3 ans avant la demande."
   },
   "it": {
    "title": "Chiedere l'esenzione dal canone (Rundfunkbeitrag)",
-   "do": "Con questa decisione può chiedere l'esenzione dal canone. Non è automatica: compili il modulo su rundfunkbeitrag.de, lo stampi e lo invii con una copia della decisione.",
+   "do": "Con questa decisione può chiedere l'esenzione dal canone. Non è automatica: compili il modulo su rundfunkbeitrag.de, lo stampi e lo invii con una copia della decisione. Con il BAföG o un altro aiuto allo studio, solo se non vive con i suoi genitori.",
    "why": "L'esenzione inizia con l'inizio della sua prestazione. Il periodo passato conta al massimo 3 anni prima della domanda."
   },
   "pt": {
    "title": "Pedir isenção da taxa de radiodifusão (Rundfunkbeitrag)",
-   "do": "Com esta decisão pode pedir a isenção da taxa. Não é automática: preencha o formulário em rundfunkbeitrag.de, imprima-o e envie-o com uma cópia da decisão.",
+   "do": "Com esta decisão pode pedir a isenção da taxa. Não é automática: preencha o formulário em rundfunkbeitrag.de, imprima-o e envie-o com uma cópia da decisão. Com BAföG ou outro apoio à formação, só se não viver com os seus pais.",
    "why": "A isenção começa quando começa a sua prestação. O tempo anterior conta no máximo 3 anos antes do pedido."
   },
   "tr": {
    "title": "Yayın ücretinden muafiyet isteyin (Rundfunkbeitrag)",
-   "do": "Bu kararla yayın ücretinden muafiyet isteyebilirsiniz. Muafiyet otomatik değildir: rundfunkbeitrag.de adresindeki formu doldurun, yazdırın ve kararın bir kopyasıyla gönderin.",
+   "do": "Bu kararla yayın ücretinden muafiyet isteyebilirsiniz. Muafiyet otomatik değildir: rundfunkbeitrag.de adresindeki formu doldurun, yazdırın ve kararın bir kopyasıyla gönderin. BAföG veya başka bir eğitim desteğinde bu yalnızca anne babanızla birlikte yaşamıyorsanız geçerlidir.",
    "why": "Muafiyet, yardımınızın başladığı gün başlar. Geçmiş süre, başvurudan en fazla 3 yıl geriye sayılır."
   },
   "zh": {
    "title": "申请免除广播费（Rundfunkbeitrag）",
-   "do": "凭这份福利决定书可以申请免除广播费。免除不是自动的：请在 rundfunkbeitrag.de 填写表格、打印，并附上决定书复印件寄出。",
+   "do": "凭这份福利决定书可以申请免除广播费。免除不是自动的：请在 rundfunkbeitrag.de 填写表格、打印，并附上决定书复印件寄出。 如果领取的是 BAföG 或其他教育资助，只有在您不和父母同住时才可以。",
    "why": "免除从您的福利开始之日起生效。以前的时间最多可追溯到申请前 3 年。"
   },
   "ja": {
    "title": "放送受信料の免除を申請する（Rundfunkbeitrag）",
-   "do": "この給付決定があれば受信料の免除を申請できます。自動ではありません。rundfunkbeitrag.de で用紙に記入して印刷し、決定書のコピーと一緒に送ってください。",
+   "do": "この給付決定があれば受信料の免除を申請できます。自動ではありません。rundfunkbeitrag.de で用紙に記入して印刷し、決定書のコピーと一緒に送ってください。 BAföG などの教育支援の場合は、両親と同居していないときだけです。",
    "why": "免除は給付の開始日から始まります。過去の期間は申請から最大3年前までさかのぼります。"
   },
   "ar": {
    "title": "طلب الإعفاء من رسوم البث (Rundfunkbeitrag)",
-   "do": "بهذا القرار يمكنك طلب الإعفاء من الرسوم. الإعفاء ليس تلقائيًا: املأ النموذج على rundfunkbeitrag.de واطبعه وأرسله مع نسخة من القرار.",
+   "do": "بهذا القرار يمكنك طلب الإعفاء من الرسوم. الإعفاء ليس تلقائيًا: املأ النموذج على rundfunkbeitrag.de واطبعه وأرسله مع نسخة من القرار. مع BAföG أو أي دعم آخر للدراسة، فقط إذا كنت لا تسكن مع والديك.",
    "why": "يبدأ الإعفاء مع بدء استحقاقك. وتُحسب الفترة السابقة حتى 3 سنوات كحد أقصى قبل الطلب."
   },
   "fa": {
    "title": "درخواست معافیت از هزینهٔ رادیو و تلویزیون (Rundfunkbeitrag)",
-   "do": "با این حکم می‌توانید درخواست معافیت از این هزینه بدهید. معافیت خودکار نیست: فرم را در rundfunkbeitrag.de پر کنید، چاپ کنید و همراه کپی حکم بفرستید.",
+   "do": "با این حکم می‌توانید درخواست معافیت از این هزینه بدهید. معافیت خودکار نیست: فرم را در rundfunkbeitrag.de پر کنید، چاپ کنید و همراه کپی حکم بفرستید. با BAföG یا کمک تحصیلی دیگر، فقط اگر با پدر و مادرتان زندگی نکنید.",
    "why": "معافیت از زمان شروع کمک‌هزینهٔ شما آغاز می‌شود. زمان گذشته حداکثر تا ۳ سال پیش از درخواست حساب می‌شود."
   }
  },
- "text_hash": "sha256:20842174dea58474fd9839e1ec93729c44055be3633f4c670914664bba12c271"
+ "text_hash": "sha256:27a05be5eb3f2fa4368c6a3073025376c3b88a2accdec4d441bf6a888bbf6a7a"
 }

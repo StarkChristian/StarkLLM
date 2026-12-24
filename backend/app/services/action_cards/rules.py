@@ -7,8 +7,9 @@ who acts early loses nothing, a user who acts late can lose money or a right.
 Counting (§ 26 Abs. 1 SGB X and §§ 187-193 BGB): the day of the event is not counted (§ 187 Abs. 1); a period of days
 ends at the end of its last day (§ 188 Abs. 1); a period of weeks or months ends on the day with the same name or
 number (§ 188 Abs. 2), the last day of a shorter month when that day does not exist (§ 188 Abs. 3, date_math.add_months).
-Only the withdrawal (Widerruf) moves a last day on a weekend or holiday (§ 193 BGB); the card shows both days and
-asks the user to act by the earlier one. For the other periods the move was not confirmed for the case, so none is made.
+A last day on a Saturday, Sunday or holiday moves to the next working day for the withdrawal (§ 193 BGB), the claim
+against a dismissal (§ 222 Abs. 2 ZPO, § 193 BGB) and the job-seeking duty (§ 26 Abs. 3 SGB X); the card shows
+both days and asks the user to act by the earlier one. For the other periods no move is made: the earlier day.
 
 A rule returns a dict: due (the day to act by, ISO), legal_due (only when § 193 moves it later), earliest (the first
 day the step is possible), start_from (our advice, not law), basis (which part of the rule applied). Every value is
@@ -34,15 +35,18 @@ def _result(due=None, legal_due=None, earliest=None, start_from=None, basis=None
             "last_day": _iso(last_day) if last_day and last_day != due else None}
 
 
-def job_seeking(end: Optional[date] = None, known: Optional[date] = None, **_) -> Dict:
+def job_seeking(end: Optional[date] = None, known: Optional[date] = None, land: Optional[str] = None, **_) -> Dict:
     """§ 38 Abs. 1 SGB III: at the latest three months before the job ends; when the end is known later than that,
-    within three days of knowing it (the day of knowing not counted). Not moved off a weekend (unclear for § 38)."""
+    within three days of knowing it (the day of knowing not counted). § 26 Abs. 3 SGB X: a last day on a weekend or
+holiday moves to the next working day (legal_due); due stays the earlier day."""
     if not end:
         return _result()
     three_months = date_math.add_months(end, -3)
     if known is None or known <= three_months:
-        return _result(due=three_months, basis="three_months")
-    return _result(due=date_math.add_days(known, 3), basis="three_days")
+        due, basis = three_months, "three_months"
+    else:
+        due, basis = date_math.add_days(known, 3), "three_days"
+    return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis=basis)
 
 
 def unemployment(end: Optional[date] = None, **_) -> Dict:
@@ -83,7 +87,7 @@ def registration(moved_in: Optional[date] = None, **_) -> Dict:
 def residence(expiry: Optional[date] = None, **_) -> Dict:
     """§ 81 Abs. 4 Satz 1 AufenthG: apply BEFORE the title runs out, then it counts as continuing. due is the day
     before the expiry date printed on the card; the expiry day itself is the last day (an application that day is
-    still before the end of the title, owner's decision of 24 Dec 2026, for the lawyer to confirm); start_from (three
+    still before the end of the title, owner's decision of 24 Dec 2026, confirmed by the agent review); start_from (three
     months before) is advice: offices need time."""
     if not expiry:
         return _result()
@@ -92,20 +96,23 @@ def residence(expiry: Optional[date] = None, **_) -> Dict:
 
 
 def benefit_renewal(period_end: Optional[date] = None, **_) -> Dict:
-    """§ 37 Abs. 1, 2 and § 41 Abs. 3 SGB II: Bürgergeld only on application and not for time before it; apply for the
+    """§ 37 Abs. 1, 2 and § 41 Abs. 3 SGB II: Grundsicherungsgeld only on application and not for time before it; apply for the
     next period by the last day of the current one."""
     if not period_end:
         return _result()
     return _result(due=period_end, basis="period_end")
 
 
-def dismissal(letter_date: Optional[date] = None, received: Optional[date] = None, **_) -> Dict:
+def dismissal(letter_date: Optional[date] = None, received: Optional[date] = None, land: Optional[str] = None,
+              **_) -> Dict:
     """§ 4 Satz 1 KSchG: a claim at the labour court within three weeks after the written notice arrived. Without the
-    day of arrival the letter's own date is used: it can only be earlier. Not moved off a weekend (§ 222 ZPO not read)."""
+    day of arrival the letter's own date is used: it can only be earlier. § 222 Abs. 2 ZPO and § 193 BGB: a
+    last day on a weekend or holiday moves to the next working day (legal_due); due stays the earlier day."""
     start = received or letter_date
     if not start:
         return _result()
-    return _result(due=date_math.add_days(start, 21), basis="three_weeks")
+    due = date_math.add_days(start, 21)
+    return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis="three_weeks")
 
 
 def no_deadline(**_) -> Dict:

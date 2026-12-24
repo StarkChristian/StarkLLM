@@ -112,9 +112,10 @@ def test_job_seeking_three_months_or_three_days():
     assert (r["due"], r["basis"]) == ("2026-12-18", "three_days")
     # three months before 31 May is the last day of February (§ 188 Abs. 3 BGB), never 1 or 3 March
     assert rules.job_seeking(end=D("2027-05-31"), known=D("2027-01-10"))["due"] == "2027-02-28"
-    # the 3 days are not moved off a weekend or holiday (unclear for § 38 SGB III): the earlier day is shown
+    # § 26 Abs. 3 SGB X: the 3 days end on Saturday 26 Dec (a holiday too), the law moves them to Monday 28 Dec;
+    # the card asks for the earlier day
     r = rules.job_seeking(end=D("2027-01-31"), known=D("2026-12-23"))
-    assert (r["due"], r["legal_due"]) == ("2026-12-26", None)
+    assert (r["due"], r["legal_due"]) == ("2026-12-26", "2026-12-28")
     assert rules.job_seeking(end=None, known=D("2026-12-15"))["due"] is None
 
 
@@ -137,7 +138,7 @@ def test_other_rules():
 @pytest.mark.parametrize("text,cards", [
     (DISMISSAL, ["de.sgb3.job_seeking", "de.sgb3.unemployment", "refer.de.dismissal"]),
     (OWN_NOTICE, ["de.sgb3.job_seeking", "de.sgb3.unemployment"]),       # own notice: no dismissal referral
-    (TRAINING, ["de.sgb3.unemployment", "refer.de.dismissal"]),           # § 38 Abs. 1 Satz 5: no job-seeking duty
+    (TRAINING, ["de.sgb3.unemployment", "refer.de.dismissal"]),           # § 38 Abs. 1 Satz 4: no job-seeking duty
     (ORDER, ["de.bgb.withdrawal"]),
     (MOVE_IN, ["de.bmg.registration"]),
     (PERMIT, ["de.aufenthg.renewal"]),
@@ -182,7 +183,7 @@ def test_every_text_in_eleven_languages():
         assert set(table[lang]) == set(table["en"]), lang
     for card in catalog.cards().values():
         assert set(card["texts"]) == set(catalog.LANGS)
-        assert card["checked_on"] == "2026-12-23"
+        assert card["checked_on"] in ("2026-12-23", "2026-12-24")
         # the German legal term stays in brackets in the other languages (or in the title itself)
         for lang in ("en", "fa", "ja"):
             assert "(" in card["texts"][lang]["title"] or "\uff08" in card["texts"][lang]["title"] \
@@ -259,7 +260,8 @@ def test_withdrawal_draft_names_the_letter_and_the_day_it_arrived():
     assert "Erhalten am: [Datum]" in card["draft"]["text"]          # not known: left for the user
     card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY,
                     overrides={"received": "2026-12-20"})[0]
-    assert "Erhalten am: 20.12.2026" in card["draft"]["text"]
+    # the typed day is the day this letter arrived, not the goods: "Erhalten am" stays for the user
+    assert "Erhalten am: [Datum]" in card["draft"]["text"] and "20.12.2026" not in card["draft"]["text"]
     assert "Bestellt am: [Datum]" in card["draft"]["text"]          # the order day is not in the letter for sure
 
 
@@ -332,6 +334,7 @@ def test_the_expiry_day_itself_is_today_not_passed():
     assert card["deadline"]["due"] == "2027-06-29" and card["deadline"]["today"] is False
     card = ac.build(letter, facts("2027-06-01"), "en", D("2027-06-30"))[0]
     assert card["deadline"]["past"] is False and card["deadline"]["today"] is True
+    assert card["deadline"]["due"] == "2027-06-30"          # one day on screen: today, not yesterday as well
     card = ac.build(letter, facts("2027-06-01"), "en", D("2027-07-01"))[0]
     assert card["deadline"]["past"] is True and card["deadline"]["today"] is False
     for lang in catalog.LANGS:
@@ -438,3 +441,74 @@ def test_api_is_off_without_the_switch(monkeypatch):
     assert body["enabled"] is True and body["cards"] == {} and body["labels"]["do_by"] == "Erledigen bis"
     assert client.get("/api/v1/action-cards/ws/999999", headers=headers).status_code == 404
     assert client.get("/api/v1/action-cards/ws/1?end=tomorrow", headers=headers).status_code == 422
+
+
+# ---------------------------------------------------------------- independent legal review, 24 Dec 2026
+
+def test_a_passport_or_fiktion_date_is_not_the_permit_expiry():
+    letter = """Ausländerbehörde
+02.12.2026
+Ihr Reisepass ist gültig bis 31.10.2030. Bitte bringen Sie ihn zum Termin mit."""
+    assert matcher.inputs(letter, D("2026-12-02"))["expiry"] is None
+    letter = """Ausländerbehörde
+02.12.2026
+Ihr Aufenthaltstitel ist gültig bis 30.06.2027. Ihr Reisepass ist gültig bis 31.10.2030."""
+    assert matcher.inputs(letter, D("2026-12-02"))["expiry"] == D("2027-06-30")
+    letter = """Ausländerbehörde
+02.12.2026
+Ihr Aufenthaltstitel gilt fort. Die Fiktionsbescheinigung ist gültig bis 30.09.2027."""
+    assert matcher.inputs(letter, D("2026-12-02"))["expiry"] is None
+
+
+def test_a_refusal_or_repayment_decision_brings_no_broadcasting_fee_card():
+    for text in ("Jobcenter Beispielstadt\n01.12.2026\nBescheid: Ihr Antrag auf Bürgergeld wird abgelehnt.",
+                 "Jobcenter Beispielstadt\n01.12.2026\nAufhebungs- und Erstattungsbescheid Bürgergeld"):
+        assert "benefit_decision" not in matcher.situations(text), text
+    assert "benefit_decision" in matcher.situations(BUERGERGELD)
+
+
+def test_a_later_date_in_a_benefit_letter_is_not_the_period_end():
+    letter = BUERGERGELD + "\nBitte reichen Sie die Nebenkostenabrechnung bis zum 30.04.2027 ein."
+    assert matcher.inputs(letter, D("2026-12-01"))["period_end"] == D("2027-01-31")
+    unsure = """Jobcenter Beispielstadt
+01.12.2026
+Weiterbewilligung: Bitte zahlen Sie 50 EUR bis zum 15.01.2027 zurück. Termin bis zum 20.01.2027."""
+    assert matcher.inputs(unsure, D("2026-12-01"))["period_end"] is None
+
+
+def test_the_confirmation_of_the_tenants_own_notice_brings_no_landlord_card():
+    own = """Hausverwaltung Beispiel
+01.12.2026
+hiermit bestätigen wir Ihre Kündigung des Mietverhältnisses über die Wohnung Gartenweg 5 zum 28.02.2027."""
+    assert "landlord_termination" not in matcher.situations(own)
+    assert "landlord_termination" in matcher.situations(LANDLORD)
+
+
+def test_a_dismissal_claim_ending_on_a_sunday_moves_to_monday():
+    # letter 13 Dec 2026 + 21 days = Sunday 3 Jan 2027; § 222 Abs. 2 ZPO: Monday 4 Jan still counts
+    r = rules.dismissal(letter_date=D("2026-12-13"))
+    assert (r["due"], r["legal_due"]) == ("2027-01-03", "2027-01-04")
+    letter = DISMISSAL.replace("15.12.2026", "13.12.2026")
+    card = {c["id"]: c for c in ac.build(letter, facts("2026-12-13"), "en", D("2027-01-04"))}["refer.de.dismissal"]
+    assert card["deadline"]["past"] is False and card["deadline"]["today"] is True
+    assert rules.dismissal(letter_date=D("2026-12-15"))["legal_due"] is None     # a Tuesday: nothing moves
+
+
+def test_a_plain_zum_is_not_the_end_of_the_job():
+    letter = """Muster GmbH
+15.12.2026
+Aufhebungsvertrag zu Ihrem Arbeitsverhältnis
+Ihr Resturlaub kann bis zum 20.01.2027 genommen werden."""
+    assert matcher.inputs(letter, D("2026-12-15"))["end"] is None
+    assert matcher.inputs(DISMISSAL, D("2026-12-15"))["end"] == D("2027-01-31")
+
+
+def test_card_texts_after_the_legal_review():
+    cards = catalog.cards()
+    assert "außergewöhnliche Umstände" in cards["de.eu.rail_compensation"]["texts"]["de"]["why"]   # Art. 19 Abs. 10
+    assert "nicht bei Ihren Eltern" in cards["de.rundfunk.exemption"]["texts"]["de"]["do"]
+    assert "Vertragsschlusses" in cards["de.bgb.withdrawal"]["texts"]["de"]["why"]                  # § 355 Abs. 2 S. 2
+    sgb2 = cards["de.sgb2.renewal"]["texts"]
+    assert "Grundsicherungsgeld" in sgb2["de"]["title"] and "Grundsicherungsgeld" in sgb2["en"]["title"]  # § 19 SGB II
+    assert "Ersten des Monats" in sgb2["de"]["why"]                                                   # § 37 Abs. 2 S. 2
+    assert "Grundsicherungsgeld" in drafts.broadcast_exemption({}, None, [], TODAY)
