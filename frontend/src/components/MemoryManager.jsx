@@ -9,9 +9,10 @@ import { UI_LOCALE, day } from '../utils/locale';
 import { downloadFile } from '../utils/download';
 import { savedFileName, shownChatTitle } from '../utils/givenNames';
 import { rejectionText } from '../utils/memoryTexts';
-import { provenance, rejectionCode, sortMemories, groupMemories, usage, whyHere, sourceChatId, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
+import { provenance, sendMemoryText, sortMemories, groupMemories, usage, whyHere, sourceChatId, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
 import DialogBox from './DialogBox';
 import ConfirmDialog from './ConfirmDialog';
+import { useSecretSaveAsk } from './SecretSaveAsk';
 import MemorySwitches from './MemorySwitches';
 import MemoryEarlier from './MemoryEarlier';
 import { canMoveToGlobal, MAX_GLOBAL } from '../utils/memoryCard';
@@ -76,6 +77,7 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
   const [newMemory, setNewMemory] = useState('');
   const [adding, setAdding] = useState(false);
   const [warning, setWarning] = useState(null);
+  const [askSecret, secretDialog] = useSecretSaveAsk();
   const [editing, setEditing] = useState(null); // { id, text, suggestion }
   const [deleted, setDeleted] = useState([]);    // ids deleted a moment ago: "Undo" is still possible
   const [confirmAll, setConfirmAll] = useState(false);
@@ -107,16 +109,15 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
 
   // a refused text shows its warning in the panel; anything else is a short message
   const send = async (url, method, body) => {
-    const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
-    if (res.ok) return res.json();
-    let data = null;
-    try { data = await res.json(); } catch { /* no body */ }
-    const code = rejectionCode(data);
-    if (code) {
-      setWarning(rejectionText(code));
+    // a password, PIN, code, card number or IBAN: the panel asks first, and "Do not save" changes nothing
+    const out = await sendMemoryText(fetch, url, { method, headers }, body, askSecret);
+    if (out.saved) return out.saved;
+    if (out.cancelled) return null;
+    if (out.code) {
+      setWarning(rejectionText(out.code));
       return null;
     }
-    throw new Error(String(res.status));
+    throw new Error(String(out.status));
   };
 
   const handleAddMemory = async (e) => {
@@ -491,6 +492,7 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
           onCancel={() => setConfirmAll(false)}
         />
       )}
+      {secretDialog}
     </div>
   );
 }

@@ -3141,5 +3141,8 @@
   "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM'in sohbette buna ihtiyacı yok: Buraya gönderdiğiniz şey yapay zekâ modeline gider ve sohbetle birlikte kaydedilir. Bir web sitesi isterse, yalnızca web sitesinin penceresine yazın.",
   "Send anyway": "Yine de gönder",
   "Change the message": "Mesajı değiştir",
-  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "Bu metin bir şifre, PIN, kod, kart numarası veya hesap numarası gibi görünüyor. Belleğe kaydedilmez."
+  "Save this in memory?": "Bu, belleğe kaydedilsin mi?",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "Bu metin bir parolaya, PIN’e, koda, kart numarasına veya banka hesap numarasına (IBAN) benziyor. Kaydederseniz StarkLLM onu bellekte tutar ve sonraki sohbetlerde kullanır.",
+  "Save anyway": "Yine de kaydet",
+  "Do not save": "Kaydetme"
 }

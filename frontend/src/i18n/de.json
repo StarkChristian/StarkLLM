@@ -3141,5 +3141,8 @@
   "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM braucht das im Chat nicht: Was Sie hier senden, geht an das KI-Modell und wird mit dem Chat gespeichert. Wenn eine Website danach fragt, geben Sie es nur im Fenster der Website ein.",
   "Send anyway": "Trotzdem senden",
   "Change the message": "Nachricht ändern",
-  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "Dieser Text sieht nach einem Passwort, einer PIN, einem Code, einer Kartennummer oder einer Kontonummer aus. Er wird nicht im Gedächtnis gespeichert."
+  "Save this in memory?": "Im Gedächtnis speichern?",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "Dieser Text sieht nach einem Passwort, einer PIN, einem Code, einer Kartennummer oder einer Kontonummer (IBAN) aus. Wenn Sie ihn speichern, behält StarkLLM ihn im Gedächtnis und nutzt ihn in späteren Chats.",
+  "Save anyway": "Trotzdem speichern",
+  "Do not save": "Nicht speichern"
 }

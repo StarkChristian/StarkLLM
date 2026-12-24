@@ -3141,5 +3141,8 @@
   "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM 在对话中不需要它：您在这里发送的内容会交给 AI 模型，并与对话一起保存。如果网站要求输入，请只在网站窗口中输入。",
   "Send anyway": "仍然发送",
   "Change the message": "修改消息",
-  "This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.": "这段文字看起来像密码、PIN、验证码、卡号或银行账号。它不会被保存为记忆。"
+  "Save this in memory?": "要保存到记忆吗？",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "这段文字看起来像密码、PIN、验证码、卡号或银行账号（IBAN）。如果保存，StarkLLM 会把它留在记忆中，并在以后的对话中使用。",
+  "Save anyway": "仍然保存",
+  "Do not save": "不保存"
 }

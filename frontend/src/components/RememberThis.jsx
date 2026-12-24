@@ -3,16 +3,19 @@ import { X, BrainCircuit, Check, AlertTriangle } from 'lucide-react';
 import styles from './MemoryManager.module.css';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
-import { rejectionCode, rememberText, MEMORY_MAX_CHARS } from '../utils/memory';
+import { sendMemoryText, rememberText, MEMORY_MAX_CHARS } from '../utils/memory';
+import { useSecretSaveAsk } from './SecretSaveAsk';
 import { rejectionText } from '../utils/memoryTexts';
 
 // "Remember this" on a message: the user sees the text, may shorten or change it, and saves it with a click. An answer
-// can repeat documents, web pages or mail, so the window says so; the engine refuses text that addresses an AI.
+// can repeat documents, web pages or mail, so the window says so; the engine refuses text that addresses an AI, and a
+// password, PIN, code, card number or IBAN is saved only after the user answered a question with yes.
 export default function RememberThis({ msg, workspaceId, chatId, token, onClose, onSaved }) {
   useEscape(onClose, true);
   const [text, setText] = useState(() => rememberText(msg.content));
   const [saving, setSaving] = useState(false);
   const [warning, setWarning] = useState(null);
+  const [askSecret, secretDialog] = useSecretSaveAsk();
 
   const save = async (e) => {
     e.preventDefault();
@@ -26,20 +29,15 @@ export default function RememberThis({ msg, workspaceId, chatId, token, onClose,
         if (msg.id && Number.isInteger(Number(msg.id))) body.message_id = Number(msg.id);
         body.from_role = msg.role === 'assistant' ? 'assistant' : 'user';
       }
-      const res = await fetch(`/api/v1/chat/memory/${workspaceId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
-      });
-      if (res.ok) {
-        const saved = await res.json();
-        if (onSaved) onSaved(saved);
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+      const out = await sendMemoryText(fetch, `/api/v1/chat/memory/${workspaceId}`, { method: 'POST', headers }, body, askSecret);
+      if (out.saved) {
+        if (onSaved) onSaved(out.saved);
         onClose();
         return;
       }
-      let data = null;
-      try { data = await res.json(); } catch { /* no body */ }
-      setWarning(rejectionText(rejectionCode(data)));
+      if (out.cancelled) return; // "Do not save": the window stays open with the text, nothing was saved
+      setWarning(rejectionText(out.code));
     } catch {
       setWarning(rejectionText(null));
     } finally {
@@ -91,6 +89,7 @@ export default function RememberThis({ msg, workspaceId, chatId, token, onClose,
           </button>
         </div>
       </form>
+      {secretDialog}
     </div>
   );
 }

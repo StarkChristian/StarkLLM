@@ -9,6 +9,5 @@ export function rejectionText(code) {
   if (code === 'too_long') return t('A memory can have at most {count} characters.', { count: MEMORY_MAX_CHARS });
   if (code === 'global_full') return t('You can keep at most {count} facts for all your workspaces. Move one back to this workspace first.', { count: MAX_GLOBAL });
   if (code === 'empty') return t('The memory is empty.');
-  if (code === 'secret') return t('This text looks like a password, PIN, code, card number or bank account number. It is not saved as memory.');
   return t('The memory could not be saved.');
 }

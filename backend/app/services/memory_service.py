@@ -66,7 +66,7 @@ _TOOL_RESULT = re.compile(
 
 
 class MemoryRejected(ValueError):
-    """A text that cannot become memory. code: "empty", "too_long" or "addresses_ai"."""
+    """A text that cannot become memory. code: "empty", "too_long", "addresses_ai", or "secret" (the user was not asked yet)."""
 
     def __init__(self, code: str):
         super().__init__(code)
@@ -85,7 +85,7 @@ def addresses_ai(text: str) -> bool:
 
 # A suggestion never holds a secret: a password, a PIN, an access, lock or door code, a TAN or a card's security code.
 # A suggestion is one click from being kept for good, and a small model does not always follow the rule in the
-# extractor's prompt, so this is checked here too. "Remember this" refuses such text as well (check_text, secret_text.py).
+# extractor's prompt, so this is checked here too. "Remember this" asks before it saves such text (check_text, secret_text.py).
 SECRET_WORDS = re.compile(
     r"pass\s*words?|pass\s*codes?|pass\s*phrases?|\bpins?\b|\bpin[- ]?(code|number|nummer)|\btan[- ]?(nummer|number|code)s?\b|\botp\b|\bcvv\b|\bcvc\b"
     r"|\b(lock|door|access|alarm|safe|security|entry|gate|garage|unlock|login|one[- ]time|verification|bank|phone|"
@@ -114,8 +114,9 @@ def is_secret(text: str) -> bool:
     return bool(SECRET_WORDS.search(str(text or "")))
 
 
-def check_text(text: str) -> str:
-    """The text as it is stored, or MemoryRejected."""
+def check_text(text: str, secret_ok: bool = False) -> str:
+    """The text as it is stored, or MemoryRejected. secret_ok: the user was asked about the password, PIN, code, card
+    number or IBAN in it and answered yes; without it such text is refused with the code "secret"."""
     cleaned = clean_text(text)
     if not cleaned:
         raise MemoryRejected("empty")
@@ -123,7 +124,7 @@ def check_text(text: str) -> str:
         raise MemoryRejected("too_long")
     if addresses_ai(text):
         raise MemoryRejected("addresses_ai")
-    if secret_text.looks_secret(cleaned):   # a password, PIN, code, card number or IBAN never becomes memory
+    if not secret_ok and secret_text.looks_secret(cleaned):   # a password, PIN, code, card number or IBAN: only after a yes
         raise MemoryRejected("secret")
     return cleaned
 
@@ -296,9 +297,9 @@ class MemoryService(MemoryExtras):
     # Only the memory routes call these, on a click of the user. Nothing in the chat, the tools, the web search or
     # the document pipeline does (tests/test_memory_safety.py checks it).
     def add_memory(self, workspace_id: int, content: str, chat_id: Optional[int] = None,
-                   message_id: Optional[int] = None, from_role: Optional[str] = None) -> dict:
+                   message_id: Optional[int] = None, from_role: Optional[str] = None, secret_ok: bool = False) -> dict:
         """A memory the user wrote or chose with "Remember this"."""
-        text = check_text(content)
+        text = check_text(content, secret_ok)
         meta = {"workspace_id": workspace_id, "status": STATUS_ACTIVE, "origin": ORIGIN_USER,
                 "created_at": _now(), "valid_from": _now(), "pinned": False}
         if chat_id:
@@ -313,7 +314,7 @@ class MemoryService(MemoryExtras):
         return _entry(mem_id, text, meta)
 
     def update_memory(self, workspace_id: int, memory_id: str, content: Optional[str] = None,
-                      pinned: Optional[bool] = None) -> Optional[dict]:
+                      pinned: Optional[bool] = None, secret_ok: bool = False) -> Optional[dict]:
         """Edit the text and/or pin a memory. None when it is not a memory of this workspace."""
         row = self._row(workspace_id, memory_id)
         if row is None or row["entry"]["status"] != STATUS_ACTIVE:
@@ -321,7 +322,7 @@ class MemoryService(MemoryExtras):
         meta = dict(row["meta"])
         text = None
         if content is not None:
-            text = check_text(content)
+            text = check_text(content, secret_ok)
         if pinned is not None:
             meta["pinned"] = bool(pinned)
         kwargs = {}
@@ -332,12 +333,13 @@ class MemoryService(MemoryExtras):
         self.memory_collection.update(ids=[memory_id], metadatas=[meta], **kwargs)
         return _entry(memory_id, text if kwargs else row["entry"]["content"], meta)
 
-    def accept_suggestion(self, workspace_id: int, memory_id: str, content: Optional[str] = None) -> Optional[dict]:
+    def accept_suggestion(self, workspace_id: int, memory_id: str, content: Optional[str] = None,
+                          secret_ok: bool = False) -> Optional[dict]:
         """The user accepts a suggestion (and may change its text first): from now on it is memory."""
         row = self._row(workspace_id, memory_id)
         if row is None or row["entry"]["status"] != STATUS_SUGGESTED:
             return None
-        text = check_text(row["entry"]["content"] if content is None else content)
+        text = check_text(row["entry"]["content"] if content is None else content, secret_ok)
         meta = {**row["meta"], "status": STATUS_ACTIVE, "origin": ORIGIN_SUGGESTION, "accepted_at": _now(),
                 "valid_from": _now()}
         kwargs = {}
