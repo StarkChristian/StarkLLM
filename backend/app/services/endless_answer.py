@@ -12,6 +12,12 @@ Two checks on the text as it comes; what was written stays, with a line under it
   costs money too.
 - LONG (Ollama): more pieces (about a token each) than the window has, and at least SMALLEST, some 12,000 words. By then the
   question itself has fallen out of the window. Not when the request has a limit of its own (num_predict).
+
+An answer stopped for REPEATS stays in the chat as it was written, but the model never reads the loop again (strip(),
+through replaced_notice.strip and the summary): gemma3:4b, Arabic long chat on Topol, 24 Dec 2026: four answers looped
+(about 1,300 tokens each) and stayed whole in the prompt. Each one grew it by about 1,300 tokens, filled the conversation
+memory to 82-89 % (one summary after the other) and showed the model a loop to copy: the next one came a few turns later,
+the fourth at turn 39, right before the summary for turn 40. The repeated piece is read once, without the line under it.
 """
 import logging
 import re
@@ -78,6 +84,40 @@ def repeats(text: str, length: int = LENGTH, times: int = TIMES) -> int:
             return 0
         if text.endswith(text[-span:-piece]):
             return piece
+
+
+FOLD_LENGTH, FOLD_TIMES = LENGTH // 5, 4  # an answer the app already stopped: the loop in it is looked for with less
+
+
+def strip(answer: str) -> str:
+    """An earlier answer as a model reads it again: when it was stopped because it repeated itself, without the line
+    under it and with the repeated piece only once. Every other answer as it is."""
+    text = str(answer or "")
+    body = text.rstrip()
+    line = next((t[REPEATS] for t in TEXTS.values() if body.endswith(t[REPEATS])), None)
+    if line is None:
+        return answer
+    return fold(body[:-len(line)].rstrip())
+
+
+def fold(text: str) -> str:
+    """The text with the piece it repeats at its end written only once (a line of the app may stand under the loop)."""
+    head, tail = text, ""
+    for _ in range(3):
+        head = head.rstrip()
+        piece = repeats(head, FOLD_LENGTH, FOLD_TIMES)
+        if piece:
+            at = len(head) - piece
+            while at > 0 and head[at - 1] == head[at - 1 + piece]:   # back to where the loop began
+                at -= 1
+            kept = head[:at + piece]
+            end = max(kept.rfind(c, at) for c in ".!?\n\u061f\u06d4\u3002\uff01\uff1f")   # its last whole sentence
+            return ((kept[:end + 1] if end > at else kept).rstrip() + tail).strip()
+        cut = head.rfind("\n\n")
+        if cut <= 0:
+            break
+        head, tail = head[:cut], head[cut:] + tail
+    return text
 
 
 def _rows(piece: str) -> bool:
