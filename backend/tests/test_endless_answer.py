@@ -200,3 +200,62 @@ def test_the_line_in_ten_languages():
     assert "यह जवाब रोक दिया" in endless_answer.note(REPEATS, "hi") and "बहुत लंबा" in endless_answer.note(LONG, "hi-IN")
     assert "menghentikan jawaban ini" in endless_answer.note(REPEATS, "id") and "“lanjutkan”" in endless_answer.note(LONG, "id-ID")
     assert endless_answer._MANY.search("Tulis seratus nama") and endless_answer._MANY.search("ribuan baris") and not endless_answer._MANY.search("Tulis tiga nama")
+
+
+# gemma3:4b, Arabic long chat (gcase, Topol, 24 Dec 2026): the loop of turn 39, as it stood in the chat
+AR_FIRST = ("\u0625\u0630\u0627 \u0643\u0646\u062a \u062a\u062d\u0628 \u0627\u0644\u0631\u0648\u0627\u064a\u0627\u062a "
+            "\u0627\u0644\u0628\u0648\u0644\u064a\u0633\u064a\u0629\u060c \u0641\u0627\u0628\u0642\u064e \u0641\u064a "
+            "\u0639\u0627\u0644\u0645\u0647\u0627. ")
+AR_A = "\u0627\u0628\u062d\u062b\u0648\u0627 \u0639\u0646 \u0643\u062a\u0628 \u0642\u0635\u0635 \u0645\u062b\u064a\u0631\u0629. "
+AR_B = "\u0627\u0628\u062d\u062b\u0648\u0627 \u0639\u0646 \u0643\u062a\u0628 \u0642\u0635\u0635 \u0645\u0631\u064a\u062d\u0629. "
+AR_LOOP = AR_FIRST + (AR_A + AR_B) * 60 + AR_A[:12]
+
+
+@pytest.mark.parametrize("code", sorted(endless_answer.TEXTS))
+def test_a_stopped_loop_is_read_again_only_once(code):
+    for loop, piece in ((AR_LOOP, AR_A.strip()), (LOOP[:4000], None), ("Intro.\n\n" + "The same line again.\n" * 200, "The same line again.")):
+        stored = loop + "\n\n" + endless_answer.TEXTS[code][REPEATS]
+        read = endless_answer.strip(stored)
+        assert endless_answer.TEXTS[code][REPEATS] not in read
+        assert 0 < len(read) < 400 and loop.startswith(read[:100])
+        if piece:
+            assert read.count(piece) == 1
+    assert endless_answer.strip(AR_LOOP).startswith(AR_FIRST + AR_A.strip())
+
+
+def test_notes_of_the_app_under_the_loop_stay():
+    stored = "Intro.\n\n" + "The same line again.\n" * 200 + "\n\nA line of the app.\n\n" + endless_answer.TEXTS["de"][REPEATS]
+    assert endless_answer.strip(stored) == "Intro.\n\nThe same line again.\n\nA line of the app."
+
+
+def test_other_answers_are_read_as_they_are():
+    for text in ("Canberra is the capital.", "Berlin is a city.\n" * 300, AR_LOOP, "", None):
+        assert endless_answer.strip(text) == text, "only an answer the app stopped is folded"
+    note_only = "Canberra.\n\n" + endless_answer.TEXTS["en"][REPEATS]
+    assert endless_answer.strip(note_only) == "Canberra."
+
+
+def test_the_next_turn_reads_the_loop_once(env, monkeypatch):
+    """The loop stayed whole in the prompt of every later turn: it filled the window and showed the model a loop to copy."""
+    from app.api import chat
+    from app.db import models
+    from app.db.session import SessionLocal
+    ask, state = env
+    real, prompts = L.LLMService().generate_chat, []
+
+    def model(name, messages, *a, **k):
+        prompts.append("\n".join(str(m.get("content") or "") for m in messages))
+        return real(name, messages, *a, **k)
+    monkeypatch.setattr(chat.llm_service, "generate_chat", model)
+    monkeypatch.setattr(ollama_first_token.netguard, "post", lambda *a, **k: Model("Read crime novels. Read short stories. " * 120))
+    first = ask("Which books should I try if I like crime novels?", web=False)
+    assert first.endswith(endless_answer.TEXTS["en"][REPEATS]) and first.count("Read short stories.") > 20
+    db = SessionLocal()
+    try:
+        chat_id = db.query(models.Chat.id).filter(models.Chat.workspace_id == state["workspace"]).order_by(models.Chat.id.desc()).first()[0]
+    finally:
+        db.close()
+    monkeypatch.setattr(ollama_first_token.netguard, "post", lambda *a, **k: Model("Your name is Mara."))
+    assert ask("What is my name?", web=False, chat_id=chat_id).strip() == "Your name is Mara."
+    prompt = next(p for p in reversed(prompts) if "What is my name?" in p and "Which books should I try" in p)
+    assert prompt.count("Read short stories.") == 1 and endless_answer.TEXTS["en"][REPEATS] not in prompt
