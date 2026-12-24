@@ -1,13 +1,14 @@
 """The fields of a PDF form (docs/design/pdf-forms.md, part 1): read with PDFium, nothing written, nothing sent.
 
-For every field of an AcroForm: its kind (text, check, radio, choice, signature, button), its name, the tooltip the
+For every field of an AcroForm: its kind (text, check, radio, choice, signature), its name, the tooltip the
 form gives it, the label printed next to it on the page, its options, its value, where it is on the page, and whether
 it is read-only or must be filled in. The label is what the user reads on paper: the tooltip if the form has one, else
 the nearest line of text left of the field on its row, else the nearest line above it. The technical name is only the
 last resort and is never shown as a label when one of the others is there.
 
 Forms only in XFA (an older kind of form that PDFium here cannot show) and files with a password have no fields to
-read: `unsupported` says which. Everything happens under the PDFium lock of pdf_reader and within its limits.
+read: `unsupported` says which. Push buttons (print, reset, send) ask nothing of the user: they are left out and
+do not count toward MAX_FIELDS. Everything happens under the PDFium lock of pdf_reader and within its limits.
 
     form = pdf_form.read(path)  # {"fields": [...], "pages": 3, "left_out": False, "unsupported": None, "title": "..."}
 """
@@ -18,7 +19,8 @@ import pypdfium2.raw as c
 
 from app.services import pdf_reader
 
-MAX_FIELDS = 500          # fields read from one file; a larger form is read in part and says so
+MAX_FIELDS = 1000         # fields listed from one file (a 13-page Wohngeld form has 722); more are read in part
+MAX_WIDGETS = 5000        # widgets looked at in one file, push buttons included
 MAX_PAGES = 200           # pages of a form looked at
 MAX_TEXT = 300            # characters kept of a name, tooltip, label, value or option
 MAX_OPTIONS = 100
@@ -171,6 +173,7 @@ def read(path: str) -> Dict:
             result["unsupported"] = "xfa" if xfa else None
             return result
         fields: List[Dict] = []
+        widgets = 0
         for number in range(min(pages, MAX_PAGES)):
             found = []
             with pdf_reader._LOCK:
@@ -179,7 +182,7 @@ def read(path: str) -> Dict:
                     continue
                 try:
                     for i in range(c.FPDFPage_GetAnnotCount(page)):
-                        if len(fields) + len(found) >= MAX_FIELDS:
+                        if len(fields) + len(found) >= MAX_FIELDS or widgets >= MAX_WIDGETS:
                             result["left_out"] = True
                             break
                         annot = c.FPDFPage_GetAnnot(page, i)
@@ -187,8 +190,9 @@ def read(path: str) -> Dict:
                             continue
                         try:
                             if c.FPDFAnnot_GetSubtype(annot) == c.FPDF_ANNOT_WIDGET:
+                                widgets += 1
                                 field = _widget(form.raw, annot, number)
-                                if field:
+                                if field and field["kind"] != "button":
                                     found.append(field)
                         finally:
                             c.FPDFPage_CloseAnnot(annot)

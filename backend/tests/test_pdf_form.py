@@ -66,6 +66,27 @@ def test_too_many_fields_are_read_in_part(tmp_path, monkeypatch):
     assert len(read["fields"]) == 3 and read["left_out"] is True
 
 
+def test_push_buttons_are_left_out_and_do_not_fill_the_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(pdf_form, "MAX_FIELDS", 2)
+    buttons = [f"/FT /Btn /Ff 65536 /T (print{i}) /Rect [400 {300 + 20 * i} 450 {315 + 20 * i}]" for i in range(5)]
+    boxes = ["/FT /Tx /T (a) /Rect [200 700 400 718]", "/FT /Tx /T (b) /Rect [200 660 400 678]"]
+    read = pdf_form.read(_file(tmp_path, form(fields=buttons + boxes, lines=[])))
+    assert [f["name"] for f in read["fields"]] == ["a", "b"] and read["left_out"] is False
+
+
+def test_too_many_widgets_are_looked_at_in_part(tmp_path, monkeypatch):
+    monkeypatch.setattr(pdf_form, "MAX_WIDGETS", 3)
+    buttons = [f"/FT /Btn /Ff 65536 /T (print{i}) /Rect [400 {300 + 20 * i} 450 {315 + 20 * i}]" for i in range(5)]
+    read = pdf_form.read(_file(tmp_path, form(fields=buttons + ["/FT /Tx /T (a) /Rect [200 700 400 718]"])))
+    assert read["fields"] == [] and read["left_out"] is True
+
+
+def test_without_a_printed_label_the_forms_tooltip_comes_before_the_name(tmp_path):
+    fields = ["/FT /Tx /T (f_17) /TU (Date of birth) /Rect [300 300 500 318]", "/FT /Tx /T (f_18) /Rect [300 200 500 218]"]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=[])))
+    assert [f["label"] for f in read["fields"]] == ["Date of birth", "f_18"]
+
+
 def test_reading_does_not_change_the_file(tmp_path):
     data = form()
     path = _file(tmp_path, data)
