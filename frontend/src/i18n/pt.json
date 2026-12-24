@@ -3142,7 +3142,7 @@
   "Send anyway": "Enviar mesmo assim",
   "Change the message": "Alterar a mensagem",
   "Save this in memory?": "Salvar isto na memória?",
-  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "Este texto parece uma senha, um PIN, um código, um número de cartão ou um número de conta bancária (IBAN). Se você salvar, o StarkLLM o guarda na memória e o usa em conversas futuras.",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "Este texto parece uma senha, um PIN, um código, um número de cartão ou um número de conta bancária (IBAN). Se você salvar, o StarkLLM o guarda na memória e o usa em chats futuros.",
   "Save anyway": "Salvar mesmo assim",
   "Do not save": "Não salvar"
 }

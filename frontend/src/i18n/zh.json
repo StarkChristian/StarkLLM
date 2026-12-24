@@ -3137,12 +3137,12 @@
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
   "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
-  "This looks like a password, PIN or code": "这看起来像密码、PIN 或验证码",
+  "This looks like a password, PIN or code": "这看起来像密码、PIN 或安全码",
   "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM 在对话中不需要它：您在这里发送的内容会交给 AI 模型，并与对话一起保存。如果网站要求输入，请只在网站窗口中输入。",
   "Send anyway": "仍然发送",
   "Change the message": "修改消息",
   "Save this in memory?": "要保存到记忆吗？",
-  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "这段文字看起来像密码、PIN、验证码、卡号或银行账号（IBAN）。如果保存，StarkLLM 会把它留在记忆中，并在以后的对话中使用。",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "这段文字看起来像密码、PIN、安全码、卡号或银行账号（IBAN）。如果保存，StarkLLM 会把它留在记忆中，并在以后的对话中使用。",
   "Save anyway": "仍然保存",
   "Do not save": "不保存"
 }
