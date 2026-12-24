@@ -24,6 +24,12 @@ LETTER = ("Stadtwerke Musterstadt GmbH\nAktenzeichen: ZK-4117\nKundennummer 4711
 TODAY = date(2026, 12, 23)
 
 
+@pytest.fixture(autouse=True)
+def _answer_values_on(monkeypatch):
+    # off by default until measured; these tests check the stage itself, so it is on here
+    monkeypatch.setenv("STARKLLM_ANSWER_VALUES", "on")
+
+
 def found(answer, read=LETTER):
     return av.findings(answer, read, TODAY)
 
@@ -148,9 +154,10 @@ def test_a_wrong_invoice_number_through_the_chat_gets_the_note(chat_env, stream)
 
 
 @pytest.mark.parametrize("stream", [False, True])
-def test_switched_off_for_an_eval_no_note(chat_env, monkeypatch, stream):  # noqa: F811
+def test_off_by_default_no_note(chat_env, monkeypatch, stream):  # noqa: F811
     state, prompts, ask = chat_env
-    monkeypatch.setenv(harness_switches.ENV, "answer_values")
+    monkeypatch.delenv("STARKLLM_ANSWER_VALUES")
+    assert not av.enabled()
     state["reply"] = "Die Rechnungsnummer ist FF2026000000981."
     shown, _ = ask("Welche Rechnungsnummer hat die Rechnung?", stream=stream)
     assert shown.strip() == state["reply"]
@@ -161,9 +168,9 @@ def test_switched_off_for_an_eval_no_note(chat_env, monkeypatch, stream):  # noq
 def test_every_stage_is_on_unless_switched_off(monkeypatch):
     monkeypatch.delenv(harness_switches.ENV, raising=False)
     assert all(harness_switches.on(name) for name in harness_switches.STAGES)
-    monkeypatch.setenv(harness_switches.ENV, "answer_values, date_check;nonsense")
-    assert harness_switches.off() == {"answer_values", "date_check"}
-    assert not harness_switches.on("answer_values") and harness_switches.on("payment_check")
+    monkeypatch.setenv(harness_switches.ENV, "sum_facts, date_check;nonsense")
+    assert harness_switches.off() == {"sum_facts", "date_check"}
+    assert not harness_switches.on("sum_facts") and harness_switches.on("payment_check")
     monkeypatch.setenv(harness_switches.ENV, "ALL")
     assert harness_switches.off() == set(harness_switches.STAGES)
     assert harness_switches.describe() == {"harness_off": sorted(harness_switches.STAGES)}
@@ -186,9 +193,9 @@ def test_switched_off_in_a_block(monkeypatch):
     monkeypatch.delenv(harness_switches.ENV, raising=False)
     with harness_switches.switched_off("payment_check"):
         assert not harness_switches.on("payment_check")
-        with harness_switches.switched_off("payment_check", "answer_values"):
-            assert not harness_switches.on("answer_values")
-        assert not harness_switches.on("payment_check") and harness_switches.on("answer_values")
+        with harness_switches.switched_off("payment_check", "sum_facts"):
+            assert not harness_switches.on("sum_facts")
+        assert not harness_switches.on("payment_check") and harness_switches.on("sum_facts")
     assert harness_switches.on("payment_check")
     with pytest.raises(ValueError):
         with harness_switches.switched_off("no_such_stage"):
@@ -212,8 +219,9 @@ def test_the_switches_turn_the_stages_off(monkeypatch):
         assert payment_check.line("de", ["iban_invalid"]) not in notes(wrong) and notes(wrong)
     with harness_switches.switched_off("payment_check", "date_check"):
         assert notes(wrong) == ""
-    with harness_switches.switched_off("answer_values"):
-        assert av.check("ZK-4118", LETTER, "de", TODAY) == ""
+    assert av.check("ZK-4118", LETTER, "de", TODAY)
+    monkeypatch.setenv("STARKLLM_ANSWER_VALUES", "off")   # its own on-switch, not the off-list
+    assert av.check("ZK-4118", LETTER, "de", TODAY) == ""
     from app.services import quote_check, weekday_fix
     with harness_switches.switched_off("quote_check"):
         assert quote_check.unverified('He wrote "nothing like this at all here".', ["Another text entirely."]) == []

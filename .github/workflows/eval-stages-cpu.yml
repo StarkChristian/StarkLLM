@@ -61,12 +61,12 @@ jobs:
           echo "::add-mask::$key"
           echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
           case "${{ matrix.run }}" in
-            base) sw="STARKLLM_GUARDS_OFF=answer_values" ;;
-            A)    sw="" ;;                                                                  # #933 answer values
-            B)    sw="STARKLLM_GUARDS_OFF=answer_values STARKLLM_ANSWERABLE_CHECK=1" ;;     # #932 answerable check
-            R)    sw="STARKLLM_GUARDS_OFF=answer_values STARKLLM_ANSWER_REPAIR=on" ;;      # #934 second try
-            C)    sw="STARKLLM_GUARDS_OFF=answer_values STARKLLM_EXTRACT_ANSWER=on" ;;     # #939 extract, then answer
-            all)  sw="STARKLLM_ANSWERABLE_CHECK=1 STARKLLM_SMALL_MODEL_CONTEXT=1 STARKLLM_ANSWER_REPAIR=on STARKLLM_ANSWER_TEMPLATES=on STARKLLM_DOC_CARDS=on STARKLLM_EXTRACT_ANSWER=on" ;;
+            base) sw="" ;;                                                                  # no new stage
+            A)    sw="STARKLLM_ANSWER_VALUES=on" ;;                                         # #933 answer values
+            B)    sw="STARKLLM_ANSWERABLE_CHECK=1" ;;                                       # #932 answerable check
+            R)    sw="STARKLLM_ANSWER_REPAIR=on" ;;                                         # #934 second try
+            C)    sw="STARKLLM_EXTRACT_ANSWER=on" ;;                                        # #939 extract, then answer
+            all)  sw="STARKLLM_ANSWER_VALUES=on STARKLLM_ANSWERABLE_CHECK=1 STARKLLM_SMALL_MODEL_CONTEXT=1 STARKLLM_ANSWER_REPAIR=on STARKLLM_ANSWER_TEMPLATES=on STARKLLM_DOC_CARDS=on STARKLLM_EXTRACT_ANSWER=on" ;;
           esac
           args=()
           for kv in $sw; do args+=(-e "$kv"); done

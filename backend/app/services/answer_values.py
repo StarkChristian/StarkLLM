@@ -18,17 +18,17 @@ and date_check.py (a streamed answer was shown already; nothing in it is changed
   differences, multiples, shares, rounding).
 
 Account numbers (IBAN) and amounts with a currency are payment_check.py's (2.8.1) and are left to it, so one value never
-gets two notes. Only for answers given from documents (the chat passes the text read only then). Off with the eval switch
-"answer_values" (harness_switches.py). Arabic script in escapes (docs/RULES.md, R2); the texts other than en and de are
+gets two notes. Only for answers given from documents (the chat passes the text read only then). On only with
+STARKLLM_ANSWER_VALUES=on (off until measured). Arabic script in escapes (docs/RULES.md, R2); the texts other than en and de are
 drafts."""
 import calendar
 import logging
+import os
 import re
 from datetime import date, timedelta
 from typing import Callable, Iterable, List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import harness_switches
 from app.services.locale_rules import normalize_digits
 
 logger = logging.getLogger(__name__)
@@ -235,10 +235,15 @@ def line(language: Optional[str], found: Iterable[Finding]) -> str:
     return "\n\n**" + head + "** " + ("" if code in _CLOSE else " ").join(sentences)
 
 
+def enabled() -> bool:
+    """On only with STARKLLM_ANSWER_VALUES=on: a new stage, off until measured (like the other new stages)."""
+    return os.environ.get("STARKLLM_ANSWER_VALUES", "off").strip().lower() in ("on", "1", "true", "yes")
+
+
 def check(answer: str, read: Optional[str], language: Optional[str], today: Optional[date] = None,
           skip_dates: bool = False) -> str:
     """line() for the values of the answer that the text read does not hold; "" without a text read or when off."""
-    if read is None or not harness_switches.on("answer_values"):
+    if read is None or not enabled():
         return ""
     found = findings(answer, read, today, skip_dates)
     if found:
@@ -262,7 +267,7 @@ def read_of(ct) -> Optional[str]:
 
 
 def after_notes(ct, language: Optional[str], notes: Callable[[str], str]) -> Callable[[str], str]:
-    """The notes after the answer (api/chat.py, _call_prepare) with this one behind them. The text read is taken when the
+    """The notes after the answer (empty_answer.after_notes, last of all) with this one behind them. The text read is taken when the
     answer is done (the messages may be folded while the model is asked)."""
     def run(answer: str) -> str:
         before = notes(answer)

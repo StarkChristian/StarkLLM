@@ -9,7 +9,7 @@ with that stage off. The difference is what the stage is worth. A stage is off w
 variable `STARKLLM_GUARDS_OFF` of the backend that answers the eval:
 
 ```
-STARKLLM_GUARDS_OFF=answer_values            # one stage off
+STARKLLM_GUARDS_OFF=sum_facts                # one stage off
 STARKLLM_GUARDS_OFF=payment_check,date_check # several, comma or space separated
 STARKLLM_GUARDS_OFF=all                      # every stage below off
 ```
@@ -19,14 +19,17 @@ sets it). A package for users ignores it with one warning line, so every stage r
 turns off the answer checks of `services/guard_registry.py` when that list is in the code; the names of both lists can
 stand in one setting.
 
+New stages are the other way round: they are off until measured and are turned on with their own switch, for
+example `STARKLLM_ANSWER_VALUES=on` for the values of an answer checked against the text read
+(`services/answer_values.py`); see docs/settings.md.
+
 Restart the backend after changing it. An eval that calls the services in its own process can use
-`harness_switches.switched_off("answer_values")` as a `with` block instead. Write the stages that were off into the head
+`harness_switches.switched_off("sum_facts")` as a `with` block instead. Write the stages that were off into the head
 of the result (`harness_switches.describe()`), so results with and without a stage are never mixed up. The app never
 sets the variable: for users every stage is on.
 
 | Stage | What it does |
 |---|---|
-| `answer_values` | After a document answer: dates, codes, reference numbers and amounts without a currency that the text read does not hold get a note; a code copied with a wrong figure gets the right one (`services/answer_values.py`). |
 | `payment_check` | After a document answer: an IBAN or an amount with a currency that is not in the text read gets a note (`services/payment_check.py`). |
 | `date_check` | After the answer: a wrong result date of the DATE FACTS, wrong weekdays, dates that do not exist (`services/date_check.py`). |
 | `sum_facts` | After the answer: the total worked out by the program under a wrong or missing one (`services/sum_facts.py`). |
