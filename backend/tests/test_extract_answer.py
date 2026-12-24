@@ -62,6 +62,13 @@ def test_only_facts_whose_words_and_numbers_stand_in_the_document_are_kept():
     assert kept[-1]["file"] == "rent.pdf" and dropped == 2
 
 
+def test_a_long_quote_with_a_made_up_value_at_its_end_does_not_vouch_for_it():
+    # the quote is found with 85 % of its words; its last value (a date not in the letter) must not count
+    facts = X.parse(answer(("bill.pdf", "Pay by 01.12.2027.", "Stadtwerke Musterstadt GmbH. Rechnung Nr. 2026-4471. "
+                                                           "Gesamtbetrag: 84,20 EUR. Bitte zahlen Sie bis zum 01.12.2027")))
+    assert X.verify(facts, PASSAGES) == ([], 1)
+
+
 def test_digits_in_another_script_are_the_same_value():
     facts = X.parse(answer(("bill.pdf", "Total \u06f8\u06f4,\u06f2\u06f0 EUR", "Gesamtbetrag: \u06f8\u06f4,\u06f2\u06f0 EUR")))
     assert X.verify(facts, PASSAGES)[0]

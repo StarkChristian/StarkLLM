@@ -174,7 +174,9 @@ def verify(facts: List[dict], passages: List[Tuple[str, str]]) -> Tuple[List[dic
         named = [n for n in by_file if want and (_norm_name(n) == want or want in n.lower() or n.lower() in want)]
         # a wrong or missing file name: the file whose passage holds the quote
         hit = next((n for n in named + [n for n in by_file if n not in named] if quote_in(f["quote"], by_file[n])), None)
-        if hit is None or not values_in(f["fact"], by_file[hit] + [f["quote"]]):
+        # the values of the fact and of the quote stand in the document itself: a long quote is found with 85 % of its
+        # words, so a made-up date at its end would otherwise vouch for the same date in the fact
+        if hit is None or not values_in(f["fact"] + "\n" + f["quote"], by_file[hit]):
             dropped += 1
             continue
         if not any(k["file"] == hit and k["quote"] == f["quote"] for k in kept):
