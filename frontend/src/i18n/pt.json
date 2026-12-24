@@ -3139,5 +3139,5 @@
   "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
   "Tell me about deadlines": "Avisar-me dos prazos",
   "deadline, reminder, notification, due date, letter": "prazo, lembrete, notificação, vencimento, carta",
-  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "Um aviso curto do seu computador 3 dias antes de um prazo das suas cartas e no próprio dia. Nunca mostra a carta nem o valor."
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.": "Um aviso curto do seu computador 3 dias antes de um prazo das suas cartas e no próprio dia. Diz apenas que um prazo está próximo. O resto você vê no StarkLLM."
 }

@@ -429,21 +429,6 @@
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS می‌پرسد آیا StarkLLM اجازه دارد از کلید خود در Keychain («StarkLLM Safe Storage») استفاده کند. لطفاً به این پرسش پاسخ دهید و دوباره امتحان کنید. تا آن زمان StarkLLM نمی‌تواند گذرواژه‌ها و کلیدها را باز یا ذخیره کند.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "به StarkLLM اجازه داده نشد از کلید خود در Keychain سیستم macOS («StarkLLM Safe Storage») استفاده کند؛ برای همین نمی‌تواند گذرواژه‌ها و کلیدها را باز یا ذخیره کند. چیزی ذخیره نشد. دوباره امتحان کنید، یا StarkLLM را ببندید و دوباره باز کنید، و وقتی macOS پرسید «Allow» را انتخاب کنید.",
   "macOS is asking for the Keychain. You can answer now or later.": "macOS درباره Keychain می‌پرسد. می‌توانید اکنون یا بعداً پاسخ دهید.",
-  "{count} deadlines in the next 3 days": "{count} مهلت در ۳ روز آینده",
-  "A deadline is today": "امروز یک مهلت تمام می‌شود",
-  "A deadline is tomorrow": "فردا یک مهلت تمام می‌شود",
-  "A deadline is in {days} days": "{days} روز دیگر یک مهلت تمام می‌شود",
-  "Click here to see your deadlines.": "برای دیدن مهلت‌های خود اینجا کلیک کنید.",
-  "An appointment is today": "امروز یک قرار ملاقات دارید",
-  "An appointment is tomorrow": "فردا یک قرار ملاقات دارید",
-  "An appointment is in {days} days": "{days} روز دیگر یک قرار ملاقات دارید",
-  "A payment is due today": "امروز مهلت یک پرداخت تمام می‌شود",
-  "A payment is due tomorrow": "فردا مهلت یک پرداخت تمام می‌شود",
-  "A payment is due in {days} days": "{days} روز دیگر مهلت یک پرداخت تمام می‌شود",
-  "Something in your letters is due today": "امروز موعد یکی از موارد نامه‌های شما است",
-  "Something in your letters is due tomorrow": "فردا موعد یکی از موارد نامه‌های شما است",
-  "Something in your letters is due in {days} days": "{days} روز دیگر موعد یکی از موارد نامه‌های شما است",
-  "{count} appointments in the next 3 days": "{count} قرار ملاقات در ۳ روز آینده",
-  "{count} payments are due in the next 3 days": "مهلت {count} پرداخت در ۳ روز آینده تمام می‌شود",
-  "{count} things in your letters are due in the next 3 days": "موعد {count} مورد از نامه‌های شما در ۳ روز آینده است"
+  "A deadline is near": "یک مهلت نزدیک است",
+  "Click here to see your deadlines.": "برای دیدن مهلت‌های خود اینجا کلیک کنید."
 }

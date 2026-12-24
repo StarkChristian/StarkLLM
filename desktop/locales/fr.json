@@ -429,21 +429,6 @@
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS demande si StarkLLM peut utiliser sa clé dans le trousseau (« StarkLLM Safe Storage »). Répondez à cette question, puis réessayez. En attendant, StarkLLM ne peut ni ouvrir ni enregistrer les mots de passe et les clés.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM n’a pas été autorisé à utiliser sa clé dans le trousseau de macOS (« StarkLLM Safe Storage »). Il ne peut donc ni ouvrir ni enregistrer les mots de passe et les clés. Rien n’a été enregistré. Réessayez, ou fermez StarkLLM et ouvrez-le de nouveau, et choisissez « Autoriser » quand macOS le demande.",
   "macOS is asking for the Keychain. You can answer now or later.": "macOS pose une question sur le trousseau. Vous pouvez répondre maintenant ou plus tard.",
-  "{count} deadlines in the next 3 days": "{count} échéances dans les 3 prochains jours",
-  "A deadline is today": "Une échéance tombe aujourd’hui",
-  "A deadline is tomorrow": "Une échéance tombe demain",
-  "A deadline is in {days} days": "Une échéance tombe dans {days} jours",
-  "Click here to see your deadlines.": "Cliquez ici pour voir vos échéances.",
-  "An appointment is today": "Vous avez un rendez-vous aujourd’hui",
-  "An appointment is tomorrow": "Vous avez un rendez-vous demain",
-  "An appointment is in {days} days": "Vous avez un rendez-vous dans {days} jours",
-  "A payment is due today": "Un paiement est à régler aujourd’hui",
-  "A payment is due tomorrow": "Un paiement est à régler demain",
-  "A payment is due in {days} days": "Un paiement est à régler dans {days} jours",
-  "Something in your letters is due today": "Une date de vos lettres tombe aujourd’hui",
-  "Something in your letters is due tomorrow": "Une date de vos lettres tombe demain",
-  "Something in your letters is due in {days} days": "Une date de vos lettres tombe dans {days} jours",
-  "{count} appointments in the next 3 days": "{count} rendez-vous dans les 3 prochains jours",
-  "{count} payments are due in the next 3 days": "{count} paiements à régler dans les 3 prochains jours",
-  "{count} things in your letters are due in the next 3 days": "{count} dates de vos lettres tombent dans les 3 prochains jours"
+  "A deadline is near": "Une échéance approche",
+  "Click here to see your deadlines.": "Cliquez ici pour voir vos échéances."
 }

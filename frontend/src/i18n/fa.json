@@ -3139,5 +3139,5 @@
   "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
   "Tell me about deadlines": "مهلت‌ها را به من یادآوری کنید",
   "deadline, reminder, notification, due date, letter": "مهلت, یادآوری, اعلان, سررسید, نامه",
-  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "یک اعلان کوتاه از رایانه شما ۳ روز پیش از مهلت یکی از نامه‌هایتان و در خود آن روز. هرگز نامه یا مبلغ را نشان نمی‌دهد."
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.": "یک اعلان کوتاه از رایانه شما ۳ روز پیش از مهلت یکی از نامه‌هایتان و در خود آن روز. فقط می‌گوید که یک مهلت نزدیک است. بقیه را در StarkLLM می‌بینید."
 }

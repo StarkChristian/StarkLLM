@@ -429,21 +429,6 @@
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS chiede se StarkLLM può usare la sua chiave nel portachiavi («StarkLLM Safe Storage»). Risponda a questa domanda e riprovi. Fino ad allora StarkLLM non può aprire né salvare password e chiavi.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM non ha avuto il permesso di usare la sua chiave nel portachiavi di macOS («StarkLLM Safe Storage»), quindi non può aprire né salvare password e chiavi. Non è stato salvato nulla. Riprovi, oppure chiuda StarkLLM e lo apra di nuovo, e scelga «Consenti» quando macOS lo chiede.",
   "macOS is asking for the Keychain. You can answer now or later.": "macOS chiede del portachiavi. Può rispondere ora o più tardi.",
-  "{count} deadlines in the next 3 days": "{count} scadenze nei prossimi 3 giorni",
-  "A deadline is today": "Oggi scade un termine",
-  "A deadline is tomorrow": "Domani scade un termine",
-  "A deadline is in {days} days": "Un termine scade tra {days} giorni",
-  "Click here to see your deadlines.": "Faccia clic qui per vedere le Sue scadenze.",
-  "An appointment is today": "Oggi ha un appuntamento",
-  "An appointment is tomorrow": "Domani ha un appuntamento",
-  "An appointment is in {days} days": "Ha un appuntamento tra {days} giorni",
-  "A payment is due today": "Oggi scade un pagamento",
-  "A payment is due tomorrow": "Domani scade un pagamento",
-  "A payment is due in {days} days": "Un pagamento scade tra {days} giorni",
-  "Something in your letters is due today": "Oggi scade qualcosa nelle Sue lettere",
-  "Something in your letters is due tomorrow": "Domani scade qualcosa nelle Sue lettere",
-  "Something in your letters is due in {days} days": "Qualcosa nelle Sue lettere scade tra {days} giorni",
-  "{count} appointments in the next 3 days": "{count} appuntamenti nei prossimi 3 giorni",
-  "{count} payments are due in the next 3 days": "{count} pagamenti scadono nei prossimi 3 giorni",
-  "{count} things in your letters are due in the next 3 days": "{count} date delle Sue lettere nei prossimi 3 giorni"
+  "A deadline is near": "Una scadenza è vicina",
+  "Click here to see your deadlines.": "Faccia clic qui per vedere le Sue scadenze."
 }

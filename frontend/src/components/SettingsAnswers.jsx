@@ -197,7 +197,7 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
             <Switch checked={notice} onChange={(on) => { answerNotice(on); setNotice(on); }} label={nameOf('answer-notice')} />
           </SettingRow>
           {deadlineNotice !== null && (
-            <SettingRow id="deadline-notice" hint={t('A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.')}>
+            <SettingRow id="deadline-notice" hint={t('A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.')}>
               <Switch checked={deadlineNotice} onChange={(on) => { setDeadlineNotice(on); deadlineBridge()?.set(on).catch(() => {}); }} label={nameOf('deadline-notice')} />
             </SettingRow>
           )}

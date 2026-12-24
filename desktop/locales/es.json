@@ -429,21 +429,6 @@
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS pregunta si StarkLLM puede usar su clave del llavero («StarkLLM Safe Storage»). Responda a esa pregunta y vuelva a intentarlo. Hasta entonces StarkLLM no puede abrir ni guardar contraseñas y claves.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM no recibió permiso para usar su clave del llavero de macOS («StarkLLM Safe Storage»), por eso no puede abrir ni guardar contraseñas y claves. No se guardó nada. Vuelva a intentarlo, o cierre StarkLLM y ábralo de nuevo, y elija «Permitir» cuando macOS pregunte.",
   "macOS is asking for the Keychain. You can answer now or later.": "macOS pregunta por el llavero. Puede responder ahora o más tarde.",
-  "{count} deadlines in the next 3 days": "{count} plazos en los próximos 3 días",
-  "A deadline is today": "Hoy vence un plazo",
-  "A deadline is tomorrow": "Mañana vence un plazo",
-  "A deadline is in {days} days": "Un plazo vence dentro de {days} días",
-  "Click here to see your deadlines.": "Haga clic aquí para ver sus plazos.",
-  "An appointment is today": "Hoy tiene una cita",
-  "An appointment is tomorrow": "Mañana tiene una cita",
-  "An appointment is in {days} days": "Tiene una cita dentro de {days} días",
-  "A payment is due today": "Hoy vence un pago",
-  "A payment is due tomorrow": "Mañana vence un pago",
-  "A payment is due in {days} days": "Un pago vence dentro de {days} días",
-  "Something in your letters is due today": "Hoy vence algo de sus cartas",
-  "Something in your letters is due tomorrow": "Mañana vence algo de sus cartas",
-  "Something in your letters is due in {days} days": "Algo de sus cartas vence dentro de {days} días",
-  "{count} appointments in the next 3 days": "{count} citas en los próximos 3 días",
-  "{count} payments are due in the next 3 days": "{count} pagos vencen en los próximos 3 días",
-  "{count} things in your letters are due in the next 3 days": "{count} asuntos de sus cartas vencen en los próximos 3 días"
+  "A deadline is near": "Se acerca un plazo",
+  "Click here to see your deadlines.": "Haga clic aquí para ver sus plazos."
 }

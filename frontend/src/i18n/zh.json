@@ -3139,5 +3139,5 @@
   "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
   "Tell me about deadlines": "提醒我截止日期",
   "deadline, reminder, notification, due date, letter": "截止日期, 提醒, 通知, 到期, 信件",
-  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "在信件的截止日期前 3 天和当天，电脑会显示一条简短通知。通知中从不显示信件或金额。"
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.": "在信件的截止日期前 3 天和当天，电脑会显示一条简短通知。通知只说有一个截止日期快到了。其余内容请在 StarkLLM 中查看。"
 }

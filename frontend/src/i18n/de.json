@@ -3139,5 +3139,5 @@
   "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
   "Tell me about deadlines": "An Fristen erinnern",
   "deadline, reminder, notification, due date, letter": "Frist, Erinnerung, Benachrichtigung, fällig, Brief",
-  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It never shows the letter or the amount.": "Eine kurze Meldung Ihres Computers 3 Tage vor einer Frist Ihrer Briefe und am Tag selbst. Sie zeigt nie den Brief oder den Betrag."
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.": "Eine kurze Meldung Ihres Computers 3 Tage vor einer Frist Ihrer Briefe und am Tag selbst. Sie sagt nur, dass eine Frist bevorsteht. Alles Weitere sehen Sie in StarkLLM."
 }

@@ -429,21 +429,6 @@
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS, StarkLLM’in Anahtar Zinciri’ndeki anahtarını (“StarkLLM Safe Storage”) kullanıp kullanamayacağını soruyor. Lütfen bu soruyu yanıtlayın ve yeniden deneyin. O zamana kadar StarkLLM parolaları ve anahtarları açamaz ve kaydedemez.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM’in macOS Anahtar Zinciri’ndeki anahtarını (“StarkLLM Safe Storage”) kullanmasına izin verilmedi; bu yüzden parolaları ve anahtarları açamıyor ve kaydedemiyor. Hiçbir şey kaydedilmedi. Yeniden deneyin ya da StarkLLM’i kapatıp yeniden açın ve macOS sorduğunda “İzin Ver”i seçin.",
   "macOS is asking for the Keychain. You can answer now or later.": "macOS Anahtar Zinciri için soruyor. Şimdi ya da sonra yanıtlayabilirsiniz.",
-  "{count} deadlines in the next 3 days": "Önümüzdeki 3 günde {count} son tarih var",
-  "A deadline is today": "Bugün bir son tarih var",
-  "A deadline is tomorrow": "Yarın bir son tarih var",
-  "A deadline is in {days} days": "{days} gün sonra bir son tarih var",
-  "Click here to see your deadlines.": "Son tarihlerinizi görmek için buraya tıklayın.",
-  "An appointment is today": "Bugün bir randevunuz var",
-  "An appointment is tomorrow": "Yarın bir randevunuz var",
-  "An appointment is in {days} days": "{days} gün sonra bir randevunuz var",
-  "A payment is due today": "Bugün bir ödemenin son günü",
-  "A payment is due tomorrow": "Yarın bir ödemenin son günü",
-  "A payment is due in {days} days": "{days} gün sonra bir ödemenin son günü",
-  "Something in your letters is due today": "Mektuplarınızdaki bir tarih bugün",
-  "Something in your letters is due tomorrow": "Mektuplarınızdaki bir tarih yarın",
-  "Something in your letters is due in {days} days": "Mektuplarınızdaki bir tarih {days} gün sonra",
-  "{count} appointments in the next 3 days": "Önümüzdeki 3 günde {count} randevunuz var",
-  "{count} payments are due in the next 3 days": "Önümüzdeki 3 günde {count} ödemenin son günü var",
-  "{count} things in your letters are due in the next 3 days": "Önümüzdeki 3 günde mektuplarınızdan {count} tarih var"
+  "A deadline is near": "Bir son tarih yaklaşıyor",
+  "Click here to see your deadlines.": "Son tarihlerinizi görmek için buraya tıklayın."
 }
