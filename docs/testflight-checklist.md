@@ -24,7 +24,7 @@ Done on 24 Dec 2026, with the owner's OK:
 1. **App IDs**: `com.starkllm.app`, `.widget`, `.share` and the group `group.com.starkllm.app`, registered by Xcode.
 2. **App record**: iOS, name StarkLLM, first language English (USA), SKU `starkllm-ios`.
 3. **Distribution certificate**: a cloud-managed one, made by Xcode at the export. Its key is with Apple, not on the Mac.
-4. **Countries**: 174 of 175, without France. It only counts once the app is published.
+4. **Countries**: 173 of 175, without France and mainland China. It only counts once the app is published.
 5. **Encryption questions** answered for build 2 (below).
 6. **Tester**: the internal group "Owner" with the owner alone. It gets every new build by itself.
 
@@ -119,8 +119,8 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 ## Known at the upload
 
 - The full `mac-check.sh` was not run on `b66f1e53` itself. It passed on #954, which is the same app code plus that change.
-- App Store Connect says that apps with AI need a declaration and a security assessment for mainland China. China is still in
-  the list of countries; to be decided before the App Store.
+- App Store Connect says that apps with AI need a declaration and a security assessment for mainland China. The owner decided on
+  24 Dec 2026 to leave mainland China out and to file nothing there. Chinese stays as a language of the app.
 
 - Amounts from letters in the app's language (#954) is finished and goes in after 2.9.0. It is not in build 2.
 - Texts marked `needs_review`: 74 or 75 of 323 in each of es, fr, it, tr, ar, fa, zh-Hans and ja, and three of the four permission
