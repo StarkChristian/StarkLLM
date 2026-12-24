@@ -1,0 +1,101 @@
+name: Eval of answer stages (CPU)
+
+# With/without measurement of the answer stages of PRs #932 #933 #934 #939 #951 on StarkEval-1's public dev questions
+# (de, fa, en; 30 per language), one job per switch setting and language, gemma3:4b on CPU. The engine is built from this branch and runs
+# as an eval build (backend/tests mounted beside app/, STARKLLM_EVAL_BUILD=1), so STARKLLM_GUARDS_OFF works.
+# Nothing is secret: the engine key is made in the job and thrown away. The answers are the artifact; they are scored
+# elsewhere (the kit's score.py). Only on the eval branch, never on main or a pull request.
+
+on:
+  push:
+    branches: ['eval/lineb-stages']
+    paths: ['.github/workflows/eval-stages-cpu.yml', 'eval/starkeval-1-public/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: gemma3:4b ${{ matrix.run }} ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        lang: [de, fa, en]
+        run: [base, A, B, R, C, all]
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Build the engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:eval
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+          docker exec ollama ollama list
+
+      - name: Start the engine (eval build, switches of this run)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          case "${{ matrix.run }}" in
+            base) sw="STARKLLM_GUARDS_OFF=answer_values" ;;
+            A)    sw="" ;;                                                                  # #933 answer values
+            B)    sw="STARKLLM_GUARDS_OFF=answer_values STARKLLM_ANSWERABLE_CHECK=1" ;;     # #932 answerable check
+            R)    sw="STARKLLM_GUARDS_OFF=answer_values STARKLLM_ANSWER_REPAIR=on" ;;      # #934 second try
+            C)    sw="STARKLLM_GUARDS_OFF=answer_values STARKLLM_EXTRACT_ANSWER=on" ;;     # #939 extract, then answer
+            all)  sw="STARKLLM_ANSWERABLE_CHECK=1 STARKLLM_SMALL_MODEL_CONTEXT=1 STARKLLM_ANSWER_REPAIR=on STARKLLM_ANSWER_TEMPLATES=on STARKLLM_DOC_CARDS=on STARKLLM_EXTRACT_ANSWER=on" ;;
+          esac
+          args=()
+          for kv in $sw; do args+=(-e "$kv"); done
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e STARKLLM_EVAL_BUILD=1 \
+            -e DEFAULT_TEXT_MODEL="$MODEL" -v "$PWD/backend/tests:/app/tests:ro" "${args[@]}" starkllm-backend:eval
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+          echo "run ${{ matrix.run }}: ${sw:-(no switch)}"
+
+      - name: Ask the 30 dev questions of this language
+        working-directory: eval/starkeval-1-public
+        run: |
+          settle=0; [ "${{ matrix.run }}" = all ] && settle=180
+          python3 -I tools/run_app.py --api http://127.0.0.1:8000 --ollama http://127.0.0.1:11434 --model "$MODEL" \
+            --langs "${{ matrix.lang }}" --split dev --config "${{ matrix.run }}" --settle "$settle" \
+            --out "runs/gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}.jsonl" 2>&1 | tee "runs-${{ matrix.run }}-${{ matrix.lang }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Engine log (lines with errors only)
+        if: always()
+        run: docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > engine-${{ matrix.run }}-${{ matrix.lang }}.log || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: starkeval1-gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}
+          path: |
+            eval/starkeval-1-public/runs/
+            eval/starkeval-1-public/runs-${{ matrix.run }}-${{ matrix.lang }}.log
+            engine-${{ matrix.run }}-${{ matrix.lang }}.log
+          retention-days: 14

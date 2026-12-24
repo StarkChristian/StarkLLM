@@ -1,0 +1,2 @@
+Briowerk Paketdienst: Ihr Paket wird beim Zoll festgehalten. Um die Zustellung fortzusetzen, ist eine offene Zollgebühr in Höhe von 2,49 € zu begleichen. Bitte zahlen Sie den Betrag umgehend über folgenden Link: https://briowerk-paketdienst-track.example/pay
+Nach Zahlungseingang wird die Sendung weitergeleitet.

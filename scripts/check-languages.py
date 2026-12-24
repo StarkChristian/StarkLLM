@@ -57,6 +57,7 @@ TRANSLATIONS = re.compile(
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/memory/cases/(ar|fa)\.json"  # the memory cases in each app language (eval/memory/bank.py)
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)
+    r"|eval/starkeval-1-public/(?:docs|build)/public/fa/[\w./-]+"  # StarkEval-1's public Persian letters and questions
     r"|backend/tools/voice_samples/((ar|fa)\.txt|fa_nine\.json)"  # the paragraph each voice reads (backend/tools/measure_voices.py)
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)
     r"|eval/model-languages/score_cases\.json"  # answers in each app language and the points they must get
