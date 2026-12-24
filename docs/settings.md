@@ -56,6 +56,9 @@ cannot be written, the engine does not start and says so.
 |---|---|---|
 | `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
+| `STARKLLM_DOC_CARDS` | `off` | `on`: a short card per document (kind, sender, date, amounts, dates, a gist), built in the background; a question that asks to sum up several documents reads the cards instead of the passages. |
+| `STARKLLM_EXTRACT_ANSWER` | `off` | `weak`: for questions about documents, a first pass finds the facts with their exact words, the program checks them in the documents, and the answer is written from these facts only (answers in fa/tr/ar/hi or small models); `on`: for every such question. |
+| `STARKLLM_EXTRACT_TIMEOUT` | `25` | Most seconds the first pass of `STARKLLM_EXTRACT_ANSWER` may take (at least 3); slower goes the usual way. |
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |

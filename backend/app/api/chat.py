@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, small_cpu, summaries, trash, model_choice
+from app.services import engine_error, small_cpu, summaries, trash, model_choice, doc_cards, extract_answer
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -819,7 +819,7 @@ async def _retrieve_documents(ct):
             translate_model=ct.translate_model,
             status=ct.search_status,
         )
-        ws_res = ws_res if ct.doc_need == document_need.FEW else await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
+        ws_res = await asyncio.to_thread(doc_cards.for_chat, ct, named_sources) or (ws_res if ct.doc_need == document_need.FEW else await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id))  # a summary of many documents: their cards (doc_cards.py)
         # a small PC without a graphics card: the passages and their neighbours within its token budget (small_cpu.py)
         if small_cpu.active(req.provider, req.base_url) and not any(r.get("_whole_workspace") for r in ws_res):
             ws_res = small_cpu.fit_workspace(ws_res, kb_res, ct.retrieval_query or req.message,
@@ -1225,7 +1225,7 @@ async def _fit_sections(ct):
     ct.custom_instructions_section = answer_persona.section(current_user)  # the free texts, the answer language, "call me"
     # the retrieved text is data between markers; the prompt says so (services/untrusted.py)
     # only the model reads the weekdays in Persian: ct.ws_context, the sources and the checks keep the letter's own words
-    ct.ws_block = untrusted.data_block(source_weekdays.named(ct.ws_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.ws_context else ""
+    ct.ws_block = await extract_answer.for_prompt(ct, untrusted.data_block(source_weekdays.named(ct.ws_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.ws_context else "", answer_language_code(req.message, req.language))  # or verified facts (extract_answer.py)
     ct.no_passages = "(none: no passage of the user's documents is about this question)"
     # the user's own tools come first for what they reach (2.7.0 rc2: "the context does not contain the local file system")
     ct.own_tools, ct.tools_first = tool_scope.own_tools_first(ct)

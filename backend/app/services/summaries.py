@@ -303,16 +303,21 @@ def is_large(chunks) -> bool:
 
 
 # --------------------------------------------------------------------------------------------------------- the model
+# one background model call at a time: the document cards (doc_cards.py) take the same lock
+MODEL_LOCK = threading.RLock()
+
+
 def _ask(instruction, text, max_words, stop=None):
     from app.services import untrusted
     from app.services.llm_service import llm_service
     _wait_until_quiet(stop)
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": f"{instruction}\n\n{untrusted.data_block(text)}"}]
-    started = time.time()
-    result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
-                                       options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
-    _rest(time.time() - started, stop)
+    with MODEL_LOCK:
+        started = time.time()
+        result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
+                                           options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
+        _rest(time.time() - started, stop)
     answer = untrusted.strip_markers(((result or {}).get("message") or {}).get("content", "")).strip()
     if not answer:
         raise RuntimeError("the model returned an empty summary")
@@ -414,6 +419,8 @@ def save(filepath, data):
 
 
 def remove(filepath):
+    from app.services import doc_cards
+    doc_cards.remove(filepath)  # the document's card goes with its summaries (deleted, read again)
     for p in (summary_path(filepath), summary_path(filepath) + ".part"):
         try:
             os.remove(p)
@@ -454,6 +461,8 @@ _wake = threading.Condition(_lock)
 
 
 def enqueue(doc_id: int):
+    from app.services import doc_cards
+    doc_cards.enqueue(doc_id)  # every document also gets its short card (only with STARKLLM_DOC_CARDS=on)
     with _lock:
         if doc_id in _queued:
             return
@@ -503,6 +512,8 @@ def _start():
 
 
 def stop():
+    from app.services import doc_cards
+    doc_cards.stop()
     _stop.set()
 
 
@@ -615,6 +626,8 @@ def resume_on_start():
         db.close()
     for doc_id in ids:
         enqueue(doc_id)
+    from app.services import doc_cards
+    doc_cards.resume_on_start()
 
 
 # -------------------------------------------------------------------------------------------------- answering with them
