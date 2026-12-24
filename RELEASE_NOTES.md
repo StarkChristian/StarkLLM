@@ -25,6 +25,7 @@
 - **The tour** no longer comes back after "Skip".
 - **Persian and Arabic.** Switches, the name of a backup file and the starter cards follow the language.
 - **A locked app.** The installed app checks at its start that its own program files are unchanged, and it has no developer tools. With this come more security improvements.
+- **Connected, offline or confidential.** A badge at the top shows whether StarkLLM is connected, offline or confidential.
 - **Install from the terminal.** Installation with winget (Windows) and Homebrew (Mac) is coming soon after the release.
 - Many smaller fixes.
 
