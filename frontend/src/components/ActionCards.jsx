@@ -93,6 +93,7 @@ function Card({ card, labels, onCount }) {
       <p className={styles.why}>{card.why}</p>
       {card.mode === 'refer' && <p className={styles.referNote}>{labels.refer}</p>}
       <DateLine label={labels.do_by} iso={d.due} />
+      {d.past && <p className={styles.pastDue}>{labels.past_due}</p>}
       {d.due && card.deadline_text && <p className={styles.basis}>{card.deadline_text}</p>}
       {d.legal_due && <p className={styles.basis}>{fill(labels.legal_due, { date: fmt(d.legal_due) })}</p>}
       <DateLine label={labels.earliest} iso={d.earliest} />

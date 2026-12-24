@@ -58,13 +58,13 @@ def _inputs(text: str, facts: Dict, overrides: Dict, model_dates: Dict) -> Dict[
     return found
 
 
-def _draft(card: Dict, facts: Dict, profile: Dict, today: date, lang: str) -> Optional[Dict]:
+def _draft(card: Dict, facts: Dict, profile: Dict, today: date, lang: str, dates: Dict) -> Optional[Dict]:
     make = drafts.DRAFTS.get(card.get("draft") or "")
     if not make:
         return None
     recipient = ((facts or {}).get("sender") or {}).get("value")
     refs = [r.get("value") for r in (facts or {}).get("references") or [] if r.get("value")]
-    return {"language": "de", "text": make(profile or {}, recipient, refs, today),
+    return {"language": "de", "text": make(profile or {}, recipient, refs, today, dates=dates),
             "note": catalog.text(lang, "draft_note")}
 
 
@@ -83,6 +83,8 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
         if not card:
             continue
         deadline = rules.RULES[card["rule"]](land=land, **values)
+        last = deadline.get("legal_due") or deadline.get("due")
+        deadline["past"] = bool(last and last < today.isoformat())  # the card must not look like there is still time
         needs = card.get("needs")
         texts = card["texts"][lang]
         out.append({
@@ -92,7 +94,7 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
             "deadline_text": catalog.text(lang, "basis_" + deadline["basis"]) if deadline.get("basis") else None,
             "missing": needs if needs and not deadline.get("due") else None,
             "sources": card["sources"], "official": card.get("official"), "refer_to": card.get("refer_to") or [],
-            "draft": _draft(card, facts, profile, today, lang),
+            "draft": _draft(card, facts, profile, today, lang, values),
             "text_hash": card["text_hash"],
         })
     return out

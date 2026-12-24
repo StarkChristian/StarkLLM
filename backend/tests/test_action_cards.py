@@ -240,9 +240,41 @@ def test_drafts_are_marked_as_ai_and_invent_no_date():
     text = card["draft"]["text"]
     assert text.startswith("Anna Beispiel\nGartenweg 5\n10115 Berlin\n\nShop Beispiel AG")
     assert "Ihr Zeichen / Nummer: 4471" in text and "Berlin, 23.12.2026" in text
-    assert [d for d, _ in matcher.all_dates(text)] == [TODAY]      # no date but today's
+    # no date but today's and the letter's own: nothing about when the period ends or that it was kept
+    assert sorted(d for d, _ in matcher.all_dates(text)) == [D("2026-12-12"), TODAY]
     for name, make in drafts.DRAFTS.items():
         assert "[" in make({}, None, [], TODAY), name                  # unknown parts stay for the user
+
+
+def test_withdrawal_draft_names_the_letter_and_the_day_it_arrived():
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY)[0]
+    assert "Ihr Schreiben vom: 12.12.2026" in card["draft"]["text"]
+    assert "Erhalten am: [Datum]" in card["draft"]["text"]          # not known: left for the user
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY,
+                    overrides={"received": "2026-12-20"})[0]
+    assert "Erhalten am: 20.12.2026" in card["draft"]["text"]
+    assert "Bestellt am: [Datum]" in card["draft"]["text"]          # the order day is not in the letter for sure
+
+
+def test_a_passed_day_is_flagged():
+    by_id = {c["id"]: c for c in ac.build(DISMISSAL, facts("2026-12-15"), "en", TODAY)}
+    assert by_id["de.sgb3.job_seeking"]["deadline"]["due"] == "2026-12-18"
+    assert by_id["de.sgb3.job_seeking"]["deadline"]["past"] is True
+    assert by_id["de.sgb3.unemployment"]["deadline"]["past"] is False
+    # the last day itself is not past
+    card = ac.build(DISMISSAL, facts("2026-12-15"), "en", D("2026-12-18"))[0]
+    assert card["deadline"]["past"] is False
+    # withdrawal: the earlier day passed, but by law the user still has the moved day (3 Jan 2027 is a Sunday)
+    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-04"), overrides={"received": "2026-12-20"})[0]
+    assert card["deadline"]["due"] == "2027-01-03" and card["deadline"]["past"] is False
+    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-05"), overrides={"received": "2026-12-20"})[0]
+    assert card["deadline"]["past"] is True
+    # no date, no warning
+    card = ac.build("Wohnungsgeberbestätigung\nDie Wohnung wurde bezogen.", facts(None), "en", TODAY)[0]
+    assert card["deadline"]["past"] is False
+    for lang in catalog.LANGS:
+        assert catalog.text(lang, "past_due") and (lang == "en" or catalog.text(lang, "past_due") !=
+                                                   catalog.text("en", "past_due"))
 
 
 def test_ai_marking_in_every_language():
