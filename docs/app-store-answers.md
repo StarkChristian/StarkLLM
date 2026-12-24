@@ -48,7 +48,7 @@ Draft answers in App Store Connect:
   build. It is **not set yet**; it will be added once the owner confirms the answer.
 - France: Apple's table asks for a French encryption declaration when an app uses standard encryption that is not the one of iOS
   (BoringSSL here) and is distributed on the App Store in France. Corrected on 24 Dec 2026; before, this said none was
-  needed. The owner decides: get the declaration, or leave France out at first (`testflight-checklist.md`).
+  needed. The owner decided on 24 Dec 2026 to leave France out for now (`testflight-checklist.md`).
 
 This is not legal advice; the owner gives the answer.
 

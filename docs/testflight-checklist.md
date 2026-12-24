@@ -1,7 +1,7 @@
 # TestFlight, for the owner only: checklist
 
-Prepared 24 Dec 2026. Nothing has been uploaded, and nothing is uploaded without the owner's OK. This is about **internal**
-testing: the owner alone, on his own iPhone and iPad. The store page comes later (`app-store-answers.md`).
+Prepared 24 Dec 2026. Build 2 was uploaded the same day with the owner's OK; nothing has been sent to App Review. This is about
+**internal** testing: the owner alone, on his own iPhone and iPad. The store page comes later (`app-store-answers.md`).
 
 ## What the first build is
 
@@ -19,23 +19,22 @@ privacy manifests, languages and permission texts. On 24 Dec 2026, on `b66f1e53`
 
 ## Steps
 
-Only the owner:
+Done on 24 Dec 2026, with the owner's OK:
 
-1. **Agreements** in App Store Connect: look whether one is waiting.
-2. **App record** (My Apps, +): platform iOS, name StarkLLM, first language, bundle ID `com.starkllm.app`, an SKU (any own
-   code, for example `starkllm-ios`). If the name is taken, the listing needs another one.
-3. **App IDs and the distribution certificate**: `com.starkllm.app`, `.widget`, `.share`, the group
-   `group.com.starkllm.app`. This Mac has an "Apple Development" and a "Developer ID Application" certificate, none for the
-   App Store. Xcode can make what is missing during the upload; that needs his OK first.
-4. **Encryption questions** (below).
-5. **OK for the upload** of one named commit.
-6. **Tester**: a group for internal testing with himself in it, then the TestFlight app on the iPhone.
+1. **App IDs**: `com.starkllm.app`, `.widget`, `.share` and the group `group.com.starkllm.app`, registered by Xcode.
+2. **App record**: iOS, name StarkLLM, first language English (USA), SKU `starkllm-ios`.
+3. **Distribution certificate**: a cloud-managed one, made by Xcode at the export. Its key is with Apple, not on the Mac.
+4. **Countries**: 174 of 175, without France. It only counts once the app is published.
+5. **Encryption questions** answered for build 2 (below).
+6. **Tester**: the internal group "Owner" with the owner alone. It gets every new build by itself.
 
-We, after his OK:
+For each new build:
 
-7. `mac-check.sh` green on the commit, then `ios-archive-check.sh` with the next number.
-8. Signed archive, Xcode's privacy report, "Validate App", then the upload. Never from a pull request branch.
-9. On the iPhone: the list "What to test".
+7. `mac-check.sh` green on the commit, then `ios-archive-check.sh` with the next number. Never from a pull request branch.
+8. Signed archive (`xcodebuild archive -allowProvisioningUpdates`), then `xcodebuild -exportArchive` with the method
+   `app-store-connect` and `testFlightInternalTestingOnly`. Such a build cannot go to outside testers or the App Store.
+9. Answer the encryption questions again, as long as `ITSAppUsesNonExemptEncryption` is not set.
+10. On the iPhone: the list "What to test".
 
 **Beside the test app:** a TestFlight build is the release app (`com.starkllm.app`). The debug build
 (`com.starkllm.app.debug`) stays next to it with its own data, and the PC has to be paired again.
@@ -48,11 +47,11 @@ The app brings its own TLS library (BoringSSL in SwiftNIO SSL): standard encrypt
 table for that case asks for one document, a **French encryption declaration, only if the app is distributed on the App
 Store in France**. The older note here said that France needs nothing; that was wrong.
 
-- TestFlight for the owner: answer the questions for the build (standard algorithms, not Apple's own only). Until they are
-  answered the build is marked "Missing Compliance".
-- Before the App Store: get the declaration for France, or leave France out at first. Owner's decision.
-- `ITSAppUsesNonExemptEncryption` stays unset until the owner has given his answers. It may be `NO` only when the app is exempt
-  from documentation, and with France that is open.
+- Answered for build 2: standard algorithms in addition to Apple's; not distributed in France. App Store Connect asked for no
+  document. Until a build is answered it is marked "Missing Compliance".
+- The owner decided on 24 Dec 2026 to leave France out for now. Before France is added, the declaration is needed.
+- `ITSAppUsesNonExemptEncryption` stays unset for now. `NO` would spare the questions for each build, but must be taken out
+  again before France is added.
 
 This is not legal advice.
 
@@ -117,9 +116,13 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 | 4 | This PC | the paired PC and its state |
 | 5 | Pairing | the code, and "Try the demo" |
 
-## Known before the upload
+## Known at the upload
 
-- Amounts from letters in the app's language (#954) is finished and goes in after 2.9.0. Build from a main that has it.
+- The full `mac-check.sh` was not run on `b66f1e53` itself. It passed on #954, which is the same app code plus that change.
+- App Store Connect says that apps with AI need a declaration and a security assessment for mainland China. China is still in
+  the list of countries; to be decided before the App Store.
+
+- Amounts from letters in the app's language (#954) is finished and goes in after 2.9.0. It is not in build 2.
 - Texts marked `needs_review`: 74 or 75 of 323 in each of es, fr, it, tr, ar, fa, zh-Hans and ja, and three of the four permission
   texts. No obstacle for the owner's own test, but one for the App Store.
 - M05, M09 and M15 have not been done by hand on a real iPhone.
@@ -128,7 +131,7 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 
 | Build | Commit | Date | Result |
 |---|---|---|---|
-| - | | | nothing uploaded yet |
+| 1.0.0 (2) | `b66f1e53` | 24 Dec 2026 | accepted, "Ready to test", internal only, 90 days; owner invited |
 
 ## Where Apple says it
 
