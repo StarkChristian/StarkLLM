@@ -69,8 +69,6 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_EVAL_BUILD` | (none) | `1`: an eval or test build, run from the source tree (pytest and the eval harness set it). Only then does `STARKLLM_GUARDS_OFF` work. Never in a package for users. |
 | `STARKLLM_GUARDS_OFF` | (none) | Eval builds only: answer checks and harness stages turned off, comma separated, or `all` (services/answer_checks.py, eval/README.md). Checks against scams and made-up tool results always run. Elsewhere it is ignored with a warning. |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
-| `STARKLLM_EVAL_BUILD` | (none) | `1`: an eval or test build, run from the source tree (pytest and the eval harness set it). Only then does `STARKLLM_GUARDS_OFF` work. Never in a package for users. |
-| `STARKLLM_GUARDS_OFF` | (none) | Eval builds only: answer checks and harness stages turned off, comma separated, or `all` (services/answer_checks.py, eval/README.md). Checks against scams and made-up tool results always run. Elsewhere it is ignored with a warning. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_SMALL_MODEL_CONTEXT` | (none) | `1`: a chat model of 4 billion parameters or fewer gets at most 10 passages, the best first and none repeated, and the whole workspace only up to 6144 tokens (eval switch, off until measured). |
