@@ -3144,7 +3144,7 @@
   "Original": "原文",
   "Translation ({language})": "译文（{language}）",
   "Machine translation in simple words. The original counts.": "用简单的话做的机器翻译。以原文为准。",
-  "Translating: {done} of {total} parts": "正在翻译：第 {done} 部分，共 {total} 部分",
+  "Translating: {done} of {total} parts": "正在翻译：已完成 {done}/{total} 部分",
   "Stopped. {done} of {total} parts are translated.": "已停止。{total} 部分中已翻译 {done} 部分。",
   "This part could not be translated.": "这一部分无法翻译。",
   "Please check in the original: {values}": "请对照原文核对：{values}",
@@ -3152,5 +3152,5 @@
   "Translation needs a model that runs on this PC.": "翻译需要一个在这台电脑上运行的模型。",
   "There is no text to translate.": "没有可翻译的文字。",
   "The translation stopped.": "翻译中断了。",
-  "Only the first part was translated. The text is very long.": "只翻译了第一部分。文本很长。"
+  "Only the first part was translated. The text is very long.": "只翻译了第一部分，因为文本太长。"
 }
