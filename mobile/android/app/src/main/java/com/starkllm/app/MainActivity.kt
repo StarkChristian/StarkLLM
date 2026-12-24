@@ -55,6 +55,8 @@ class MainActivity : FragmentActivity() {
             // a fresh start: photos left from an earlier run (after a restore, one may still be on its way)
             Photos.clear(this)
             handle(intent)
+            // reminders switched on in an older version: their work no longer waits for a network (PC off, not at home)
+            if (vm.state.value.reminders) com.starkllm.app.reminders.Reminders.keep(this)
         }
         // only while the app is in the foreground; ended in the background (no battery use there)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { launch { vm.watchConnection() }; launch { vm.watchDay() } } }

@@ -161,7 +161,7 @@
     <string name="app_lock_hint">Pedir huella, cara o PIN al abrir la app</string>
     <string name="app_lock_unavailable">Configure primero un bloqueo de pantalla en el teléfono</string>
     <string name="reminders">Recordatorios de plazos</string>
-    <string name="reminders_hint">Cuando el teléfono está en casa, consulta el PC cada pocas horas. Sin servicio en la nube.</string>
+    <string name="reminders_hint">Cuando el teléfono está en casa, consulta el PC cada pocas horas. Si el PC está apagado, los recordatorios llegan igual, de la última lista leída. Sin servicio en la nube.</string>
     <string name="shortcuts">Accesos rápidos</string>
     <string name="shortcuts_hint">Añada el mosaico «Preguntar a StarkLLM» a los ajustes rápidos y el widget «Plazos de StarkLLM» a la pantalla de inicio. Comparta PDF y fotos de otras apps con StarkLLM.</string>
     <string name="about">Acerca de</string>
@@ -234,7 +234,7 @@
     <string name="help_dictate_title">Dictar</string>
     <string name="help_dictate">• Mantenga pulsado el micrófono mientras habla y luego suelte.\n• La grabación va a su PC; su modelo de voz escribe el texto en el campo de pregunta. Sin servicio en línea.\n• La primera vez, el PC descarga su modelo de voz una sola vez.\n• La lista de idiomas configurados en su teléfono se envía a su PC junto con la grabación, para que reconozca su idioma. Su PC no guarda la lista.</string>
     <string name="help_deadlines_title">Plazos y recordatorios</string>
-    <string name="help_deadlines">• El PC lee vencimientos e importes de sus cartas con reglas fijas (sin conjeturas de IA).\n• «Hecho» marca un plazo como pagado o resuelto, también en el PC.\n• Ajustes &gt; Recordatorios de plazos: en casa, el teléfono consulta el PC cada pocas horas.\n• Widget «Plazos de StarkLLM»: mantenga pulsada la pantalla de inicio &gt; Widgets.</string>
+    <string name="help_deadlines">• El PC lee vencimientos e importes de sus cartas con reglas fijas (sin conjeturas de IA).\n• «Hecho» marca un plazo como pagado o resuelto, también en el PC.\n• Ajustes &gt; Recordatorios de plazos: en casa, el teléfono consulta el PC cada pocas horas. Si el PC está apagado, los recordatorios llegan igual, de la última lista leída.\n• Widget «Plazos de StarkLLM»: mantenga pulsada la pantalla de inicio &gt; Widgets.</string>
     <string name="help_pcs_title">PC y lo que puede hacer un teléfono</string>
     <string name="help_pcs">• En el PC, Ajustes &gt; Teléfono fija para cada teléfono: solo preguntar, preguntar y enviar documentos, o también gestionar el PC.\n• «Este PC» muestra modelo, copia de seguridad y protección, y con «gestionar» ofrece Hacer copia ahora y Pasar completamente sin conexión, cada vez tras su huella.\n• Varios PC: cambie en el menú.</string>
     <string name="help_privacy_title">Privacidad y seguridad</string>

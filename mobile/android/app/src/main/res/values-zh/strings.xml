@@ -161,7 +161,7 @@
     <string name="app_lock_hint">打开应用时要求验证指纹、面容或 PIN</string>
     <string name="app_lock_unavailable">请先在手机上设置屏幕锁定</string>
     <string name="reminders">截止日期提醒</string>
-    <string name="reminders_hint">手机在家时，每隔几小时检查一次电脑。不使用云服务。</string>
+    <string name="reminders_hint">手机在家时，每隔几小时检查一次电脑。电脑关机时，仍会根据最后读取的列表发送提醒。不使用云服务。</string>
     <string name="shortcuts">快捷方式</string>
     <string name="shortcuts_hint">将“询问 StarkLLM”磁贴添加到快捷设置，将“StarkLLM 截止日期”小组件添加到主屏幕。还可以从其他应用将 PDF 和照片分享到 StarkLLM。</string>
     <string name="about">关于</string>
@@ -234,7 +234,7 @@
     <string name="help_dictate_title">口述</string>
     <string name="help_dictate">• 说话时按住麦克风按钮，然后松开。\n• 录音会发送到您的电脑；电脑的语音模型会将文字写入问题输入框。不使用在线服务。\n• 首次使用时，电脑会下载一次其语音模型。\n• 手机上设置的语言列表会随录音一起发送到您的电脑，以便电脑识别您的语言。电脑不会保存该列表。</string>
     <string name="help_deadlines_title">截止日期和提醒</string>
-    <string name="help_deadlines">• 电脑按固定规则从您的信件中读取到期日和金额（不由 AI 猜测）。\n• “完成”会将截止日期标记为已付款或已处理，电脑上也会同步。\n• 设置 &gt; 截止日期提醒：手机在家时，每隔几小时检查一次电脑。\n• “StarkLLM 截止日期”小组件：长按主屏幕 &gt; 小组件。</string>
+    <string name="help_deadlines">• 电脑按固定规则从您的信件中读取到期日和金额（不由 AI 猜测）。\n• “完成”会将截止日期标记为已付款或已处理，电脑上也会同步。\n• 设置 &gt; 截止日期提醒：手机在家时，每隔几小时检查一次电脑。电脑关机时，仍会根据最后读取的列表发送提醒。\n• “StarkLLM 截止日期”小组件：长按主屏幕 &gt; 小组件。</string>
     <string name="help_pcs_title">电脑以及手机可以做什么</string>
     <string name="help_pcs">• 在电脑上，“设置 &gt; 手机”可为每部手机设置：仅提问、提问和发送文档，或同时管理电脑。\n• “这台电脑”显示模型、备份和保护状态；在“管理”级别下，还提供“立即备份”和“切换为完全离线”，每项都需先验证您的指纹。\n• 多台电脑：在菜单中切换。</string>
     <string name="help_privacy_title">隐私与安全</string>

@@ -163,7 +163,7 @@
     <string name="app_lock_hint">Pedir a digital, o rosto ou o PIN quando o app abrir</string>
     <string name="app_lock_unavailable">Primeiro configure um bloqueio de tela no celular</string>
     <string name="reminders">Lembretes de prazos</string>
-    <string name="reminders_hint">Quando o celular está em casa, ele consulta o PC a cada poucas horas. Nenhum serviço de nuvem.</string>
+    <string name="reminders_hint">Quando o celular está em casa, ele consulta o PC a cada poucas horas. Se o PC estiver desligado, os lembretes chegam mesmo assim, da última lista lida. Nenhum serviço de nuvem.</string>
     <string name="shortcuts">Atalhos</string>
     <string name="shortcuts_hint">Adicione o bloco \"Perguntar ao StarkLLM\" às Configurações rápidas e o widget \"Prazos do StarkLLM\" à tela inicial. Compartilhe PDFs e fotos de outros apps com o StarkLLM.</string>
     <string name="about">Sobre</string>
@@ -236,7 +236,7 @@
     <string name="help_dictate_title">Ditar</string>
     <string name="help_dictate">• Segure o botão do microfone enquanto fala e depois solte.\n• A gravação vai para o seu PC; o modelo de fala dele escreve o texto no campo de pergunta. Nenhum serviço online.\n• Na primeira vez, o PC baixa o modelo de fala uma única vez.\n• A lista de idiomas configurados no seu celular vai com a gravação para o seu PC, para que ele reconheça o seu idioma. O seu PC não guarda a lista.</string>
     <string name="help_deadlines_title">Prazos e lembretes</string>
-    <string name="help_deadlines">• O PC lê datas de vencimento e valores das suas cartas por regras fixas (a IA não adivinha nada).\n• \"Resolvido\" marca um prazo como pago ou resolvido, também no PC.\n• Configurações &gt; Lembretes de prazos: enquanto o celular está em casa, ele consulta o PC a cada poucas horas.\n• Widget \"Prazos do StarkLLM\": toque e segure na tela inicial &gt; Widgets.</string>
+    <string name="help_deadlines">• O PC lê datas de vencimento e valores das suas cartas por regras fixas (a IA não adivinha nada).\n• \"Resolvido\" marca um prazo como pago ou resolvido, também no PC.\n• Configurações &gt; Lembretes de prazos: enquanto o celular está em casa, ele consulta o PC a cada poucas horas. Se o PC estiver desligado, os lembretes chegam mesmo assim, da última lista lida.\n• Widget \"Prazos do StarkLLM\": toque e segure na tela inicial &gt; Widgets.</string>
     <string name="help_pcs_title">PCs e o que um celular pode fazer</string>
     <string name="help_pcs">• No PC, Configurações &gt; Celular define para cada celular: só perguntar, perguntar e enviar documentos, ou também gerenciar o PC.\n• \"Este PC\" mostra o modelo, o backup e a proteção e, com \"gerenciar\", oferece Fazer backup agora e Ficar totalmente offline, cada um depois da sua digital.\n• Vários PCs: troque no menu.</string>
     <string name="help_privacy_title">Privacidade e segurança</string>

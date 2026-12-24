@@ -161,7 +161,7 @@
     <string name="app_lock_hint">アプリを開くときに指紋、顔、PIN を求める</string>
     <string name="app_lock_unavailable">先にスマートフォンで画面ロックを設定してください</string>
     <string name="reminders">期限のリマインダー</string>
-    <string name="reminders_hint">スマートフォンが自宅にあるとき、数時間ごとに PC を確認します。クラウドサービスは使いません。</string>
+    <string name="reminders_hint">スマートフォンが自宅にあるとき、数時間ごとに PC を確認します。PC の電源が切れていても、最後に読み取った一覧からリマインダーが届きます。クラウドサービスは使いません。</string>
     <string name="shortcuts">ショートカット</string>
     <string name="shortcuts_hint">クイック設定に「StarkLLM に質問」タイルを、ホーム画面に「StarkLLM の期限」ウィジェットを追加できます。他のアプリから PDF や写真を StarkLLM に共有できます。</string>
     <string name="about">このアプリについて</string>
@@ -234,7 +234,7 @@
     <string name="help_dictate_title">音声入力</string>
     <string name="help_dictate">• 話している間マイクボタンを押したままにし、話し終えたら離します。\n• 録音は PC に送られ、PC の音声モデルが質問欄に文字を入力します。オンラインサービスは使いません。\n• 初回は、PC が音声モデルを一度だけダウンロードします。\n• スマートフォンに設定されている言語の一覧は、言語を認識できるように録音と一緒に PC へ送られます。PC はこの一覧を保存しません。</string>
     <string name="help_deadlines_title">期限とリマインダー</string>
-    <string name="help_deadlines">• PC は、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。PC にも反映されます。\n• 設定 &gt; 期限のリマインダー: スマートフォンが自宅にあるとき、数時間ごとに PC を確認します。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押し &gt; ウィジェット。</string>
+    <string name="help_deadlines">• PC は、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。PC にも反映されます。\n• 設定 &gt; 期限のリマインダー: スマートフォンが自宅にあるとき、数時間ごとに PC を確認します。PC の電源が切れていても、最後に読み取った一覧からリマインダーが届きます。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押し &gt; ウィジェット。</string>
     <string name="help_pcs_title">PC とスマートフォンでできること</string>
     <string name="help_pcs">• PC の「設定 &gt; スマートフォン」で、スマートフォンごとに設定します: 質問のみ、質問とドキュメント送信、または PC の管理まで。\n• 「この PC」にはモデル、バックアップ、保護が表示され、「管理」では「今すぐバックアップ」と「完全オフラインに切り替え」を、それぞれ指紋認証の後に実行できます。\n• 複数の PC: メニューで切り替えます。</string>
     <string name="help_privacy_title">プライバシーとセキュリティ</string>

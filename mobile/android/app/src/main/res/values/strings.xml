@@ -162,7 +162,7 @@
     <string name="app_lock_hint">Ask for the fingerprint, face or PIN when the app opens</string>
     <string name="app_lock_unavailable">Set up a screen lock on the phone first</string>
     <string name="reminders">Deadline reminders</string>
-    <string name="reminders_hint">When the phone is at home, it checks the PC every few hours. No cloud service.</string>
+    <string name="reminders_hint">When the phone is at home, it checks the PC every few hours. When the PC is off, reminders still come, from the list read last. No cloud service.</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="shortcuts_hint">Add the tile \"Ask StarkLLM\" to Quick Settings, and the widget \"StarkLLM deadlines\" to the home screen. Share PDFs and photos from other apps to StarkLLM.</string>
     <string name="about">About</string>
@@ -235,7 +235,7 @@
     <string name="help_dictate_title">Dictate</string>
     <string name="help_dictate">• Hold the microphone button while you speak, then let go.\n• The recording goes to your PC; its speech model writes the text into the question field. No online service.\n• The first time, the PC downloads its speech model once.\n• The list of languages set on your phone goes with the recording to your PC, so that it recognises your language. Your PC does not store the list.</string>
     <string name="help_deadlines_title">Deadlines and reminders</string>
-    <string name="help_deadlines">• The PC reads due dates and amounts from your letters by fixed rules (no AI guessing).\n• \"Done\" marks a deadline as paid or handled, on the PC too.\n• Settings &gt; Deadline reminders: while the phone is at home, it checks the PC every few hours.\n• Widget \"StarkLLM deadlines\": long-press the home screen &gt; Widgets.</string>
+    <string name="help_deadlines">• The PC reads due dates and amounts from your letters by fixed rules (no AI guessing).\n• \"Done\" marks a deadline as paid or handled, on the PC too.\n• Settings &gt; Deadline reminders: while the phone is at home, it checks the PC every few hours. When the PC is off, reminders still come, from the list read last.\n• Widget \"StarkLLM deadlines\": long-press the home screen &gt; Widgets.</string>
     <string name="help_pcs_title">PCs and what a phone may do</string>
     <string name="help_pcs">• On the PC, Settings &gt; Phone sets for each phone: ask only, ask and send documents, or also manage the PC.\n• \"This PC\" shows the model, backup and protection, and at \"manage\" offers Back up now and Switch fully offline, each after your fingerprint.\n• Several PCs: switch in the menu.</string>
     <string name="help_privacy_title">Privacy and security</string>
