@@ -1,5 +1,5 @@
 """A Persian answer writes a day in both calendars, "15 January 2027 (15 Bahman 1405)": when the Gregorian day is one of
-the documents, the user or the DATE FACTS, the Solar Hijri half is put right and the Gregorian one stays
+the documents or of the user's own text, the Solar Hijri half is put right and the Gregorian one stays
 (services/date_pairs.py, user_dates.py). Mac, 2.9.0-beta.1, qwen3:8b: an invoice "bis zum 15.01.2027" was answered with
 15 Bahman 1405, twenty days after the right 25 Dey 1405. Arabic script as escapes (docs/RULES.md, R2)."""
 from datetime import date
@@ -68,8 +68,8 @@ def test_without_a_gregorian_day_to_go_by_nothing_changes():
 
 
 def test_a_gregorian_date_is_never_changed():
-    """The Solar half is the day of the documents: the Gregorian date stays (the Solar half that the program worked out
-    from another line does not take it away)."""
+    """Neither half is a day of the documents or the user: the Gregorian date stays, also beside the DATE FACTS of the
+    prompt."""
     prompt = weekday_calendar.prompt_part(TODAY, ASK, LETTER)
     text = f"{UNTIL} 15 {JAN} 2027 (15 {BAHMAN} 1405) {IS}"
     out = answer(text, "Rechnung Nr. 4711\nBitte zahlen Sie 245,80 EUR.\n", prompt=prompt)
@@ -82,12 +82,14 @@ def test_afghan_month_names_are_left_as_they_are():
     assert answer(text, INVOICE) == text
 
 
-def test_the_last_day_of_a_period_the_date_facts_worked_out():
-    """"within 20 days of the letter": the last day, 4 February 2027, is in no document; the DATE FACTS give it."""
+def test_a_letter_with_a_period_of_20_days():
+    """"within 20 days of the letter": the day of the letter is in the document and its Solar half is put right. The
+    last day, 4 February 2027, is only worked out by the program (DATE FACTS), not written in the document: a pair with
+    it has no day to go by and stays as it is."""
     prompt = weekday_calendar.prompt_part(TODAY, ASK, LETTER)
     assert f"15 {BAHMAN} 1405 (= Thursday, 4 February 2027)" in prompt
-    assert answer(f"{UNTIL} 4 {FEB} 2027 (5 {BAHMAN} 1405) {IS}", LETTER, prompt=prompt) == (
-        f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}")
-    # and the day of the letter beside it
     assert answer(f"\u0646\u0627\u0645\u0647 15 {JAN} 2027 (15 {BAHMAN} 1405) {IS}", LETTER, prompt=prompt) == (
         f"\u0646\u0627\u0645\u0647 15 {JAN} 2027 (25 {DEY} 1405) {IS}")
+    assert answer(f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}", LETTER, prompt=prompt) == f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}"
+    text = f"{UNTIL} 4 {FEB} 2027 (5 {BAHMAN} 1405) {IS}"
+    assert answer(text, LETTER, prompt=prompt) == text

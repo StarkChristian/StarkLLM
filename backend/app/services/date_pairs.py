@@ -66,8 +66,6 @@ def mend(line: str, known: List[date], texts: List[str] = (), answer: bool = Fal
         if len(sure) != 1:
             right = {x.key[1] for t in texts for x, y in pairs(t) if x.key == y.key}
             sure = [v for v in (a, b) if v.key[1] in right]
-            if answer and sure and _is_solar(sure[0]):  # in an answer a worked-out day never takes the Gregorian date away
-                sure = []
         if len(sure) == 1 and not _is_solar(sure[0]):
             wrong = b if sure[0] is a else a
             rest = re.sub(r"^\s*\(\?\)", "", line[wrong.end:])
