@@ -15,7 +15,7 @@ the tests the app already has (whole_question, scam_premise, the scam_question r
 pay_amount)
 and one more for "what does this letter want / what do I have to do". The guide is put at the end of the last words
 before the answer after the prompt was fitted to the window, and only when it fits: it never takes the place of a
-passage. Off with STARKLLM_ANSWER_TEMPLATES=off.
+passage. On only with STARKLLM_ANSWER_TEMPLATES=on (off until measured).
 """
 import os
 import re
@@ -153,7 +153,7 @@ _CODES = {"English": "en", "German": "de", "Spanish": "es", "French": "fr", "Ita
 
 
 def enabled() -> bool:
-    return os.environ.get("STARKLLM_ANSWER_TEMPLATES", "on").strip().lower() not in ("off", "0", "false", "no")
+    return os.environ.get("STARKLLM_ANSWER_TEMPLATES", "off").strip().lower() in ("on", "1", "true", "yes")  # off until measured
 
 
 def _is_scam(q: str) -> bool:

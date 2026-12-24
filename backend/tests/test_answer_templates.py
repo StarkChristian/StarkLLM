@@ -11,6 +11,12 @@ import pytest
 
 from app.services import answer_templates as at
 
+
+@pytest.fixture(autouse=True)
+def _switched_on(monkeypatch):
+    # off by default until measured; these tests check the stage itself, so it is on here
+    monkeypatch.setenv("STARKLLM_ANSWER_TEMPLATES", "on")
+
 LANGS = ["en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt"]
 
 
@@ -82,6 +88,8 @@ def test_the_guide_is_in_the_language_of_the_question():
 def test_the_switch(monkeypatch):
     monkeypatch.setenv("STARKLLM_ANSWER_TEMPLATES", "off")
     assert at.for_chat(_turn("How much is the electricity bill?")) == []
+    monkeypatch.delenv("STARKLLM_ANSWER_TEMPLATES")
+    assert not at.enabled() and at.for_chat(_turn("How much is the electricity bill?")) == []  # off until measured
 
 
 def _fitted_turn(window):

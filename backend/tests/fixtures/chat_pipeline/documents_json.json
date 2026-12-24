@@ -44,7 +44,7 @@
      "role": "user"
     },
     {
-     "content": "Write your answer in English. ANSWER SHAPE (a guide; skip a point the letters do not answer, invent nothing): 1) Amount (as written in the letter, with currency). 2) What it is for. 3) By when. 4) How to pay (account, reference).",
+     "content": "Write your answer in English.",
      "role": "system"
     }
    ],

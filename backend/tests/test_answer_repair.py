@@ -14,6 +14,13 @@ import pytest
 
 from app.services import answer_repair as ar
 
+
+@pytest.fixture(autouse=True)
+def _switched_on(monkeypatch):
+    # off by default until measured; these tests check the stage itself, so it is on here
+    monkeypatch.setenv("STARKLLM_ANSWER_REPAIR", "on")
+
+
 BILL = "Brightwave Energy, invoice 2026-114. Please pay 250.00 EUR by 15 January 2027. Basic fee 12.50 EUR."
 WRONG = "You must pay 290.00 EUR to Brightwave Energy by 15 January 2027 [bill.pdf]."
 RIGHT = "You must pay 250.00 EUR to Brightwave Energy by 15 January 2027 [bill.pdf]."
@@ -79,6 +86,8 @@ def test_the_second_try_is_bounded_in_time():
 
 def test_the_switch(monkeypatch):
     monkeypatch.delenv("STARKLLM_ANSWER_REPAIR", raising=False)
+    assert not ar.enabled()  # off until measured
+    monkeypatch.setenv("STARKLLM_ANSWER_REPAIR", "on")
     assert ar.enabled()
     monkeypatch.setenv("STARKLLM_ANSWER_REPAIR", "off")
     assert not ar.enabled()

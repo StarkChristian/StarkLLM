@@ -6,7 +6,7 @@ is told only "check this" makes the same mistake again. Here the mistake is name
 letters hold 250,00 EUR") and the model is asked ONCE more for the whole answer. The new answer is taken only when it
 has fewer such mistakes and is not much shorter; otherwise the first answer stays with its notes as before.
 
-Limits: one second try per answer, at most REPAIR_SECONDS for it, off with STARKLLM_ANSWER_REPAIR=off (the eval
+Limits: one second try per answer, at most REPAIR_SECONDS for it, on only with STARKLLM_ANSWER_REPAIR=on (off until measured) (the eval
 turns it on and off). Never raises: any error keeps the first answer.
 """
 import asyncio
@@ -37,7 +37,7 @@ ASK = ("The app checked your answer against the letters and found a mistake:\n{f
 
 
 def enabled() -> bool:
-    return os.environ.get("STARKLLM_ANSWER_REPAIR", "on").strip().lower() not in ("off", "0", "false", "no")
+    return os.environ.get("STARKLLM_ANSWER_REPAIR", "off").strip().lower() in ("on", "1", "true", "yes")  # off until measured
 
 
 def seconds() -> float:
