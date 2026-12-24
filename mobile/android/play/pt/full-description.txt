@@ -1,0 +1,29 @@
+Pergunte sobre seus documentos pelo celular. O celular pergunta, o PC responde: os documentos, o índice de busca e o modelo de IA ficam no seu PC com Windows.
+
+Este app é o companheiro de celular do StarkLLM, o assistente de documentos gratuito e privado para Windows. Ele precisa do StarkLLM 2.4.0 ou mais recente no seu PC: www.starkllm.com
+
+COMO FUNCIONA
+• Ative no PC: No StarkLLM do seu PC com Windows, abra Configurações > Celular e ative a conexão com o celular. Ela vem desativada.
+• Conecte com um código QR: Escolha "Mostrar código QR" no PC e leia-o uma vez com o app. Você pode conectar vários PCs, por exemplo o de casa e o do trabalho.
+• Só na rede de casa: O celular só alcança o PC na sua rede de casa. A conexão é criptografada com o certificado do próprio PC, que o celular memoriza; assim ninguém mais na rede pode se passar pelo seu PC.
+
+O QUE O APP FAZ
+• Pergunte sobre seus documentos: As perguntas vão para o StarkLLM no seu PC; a resposta chega aos poucos, com os documentos usados.
+• Envie cartas e arquivos: Fotografe uma carta, escolha fotos ou arquivos (PDF, EPUB, Word, PowerPoint, texto, imagens) ou use "Compartilhar" em outros apps. O PC lê tudo, também o texto das fotos; as fotos são apagadas do celular depois do envio.
+• Ditado: Segure o botão do microfone. O modelo de voz do seu PC transforma a fala em texto, não um serviço online.
+• Prazos: Vencidos, hoje, esta semana e depois, como no PC. Lembretes opcionais consultam o PC enquanto o celular está em casa, e um widget na tela inicial mostra os próximos três.
+• Três níveis por celular: No PC você escolhe o que cada celular pode fazer: só perguntar; também enviar documentos; também iniciar um backup agora e deixar o StarkLLM totalmente offline, cada um confirmado com a sua impressão digital no celular.
+• Bloqueio do app, temas, idiomas: Bloqueio do app com a impressão digital, 13 temas e os seis idiomas do StarkLLM: inglês, alemão, espanhol, francês, italiano e turco.
+
+SEUS DOCUMENTOS FICAM NO SEU PC
+• Os documentos, o índice de busca e o modelo de IA ficam no PC. O celular também guarda, criptografados, seus espaços de trabalho, prazos e perguntas em espera, além dos PCs conectados e das suas configurações.
+• Sem conta, sem nuvem, sem serviço de notificações push, sem análise de uso.
+• Uma pergunta do celular nunca vai para a internet: sem busca na web e sem modelos na nuvem.
+
+REQUISITOS
+• Celular: Android 10 ou mais recente
+• PC: StarkLLM 2.4.0 ou mais recente no Windows 10 ou 11
+• Rede: Celular e PC na mesma rede de casa
+Não nesta primeira versão: acesso fora de casa, um app para iPhone e o login pelo celular quando o StarkLLM do PC tem várias contas.
+
+Gratuito e de código aberto. Sem conta, sem anúncios, sem compras no app.
