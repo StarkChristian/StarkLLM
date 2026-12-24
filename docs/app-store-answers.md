@@ -46,8 +46,9 @@ Draft answers in App Store Connect:
   product. This is the usual case for apps that only use HTTPS/TLS.
 - Then `ITSAppUsesNonExemptEncryption` = `NO` can be set in the Info.plist, so the question is not asked for every
   build. It is **not set yet**; it will be added once the owner confirms the answer.
-- No French encryption declaration is needed for a mass-market app with standard encryption (App Store Connect still
-  asks for France separately: answer as above).
+- France: Apple's table asks for a French encryption declaration when an app uses standard encryption that is not the one of iOS
+  (BoringSSL here) and is distributed on the App Store in France. Corrected on 24 Dec 2026; before, this said none was
+  needed. The owner decides: get the declaration, or leave France out at first (`testflight-checklist.md`).
 
 This is not legal advice; the owner gives the answer.
 
@@ -71,6 +72,8 @@ This is not legal advice; the owner gives the answer.
 - Local network: used only to reach the paired PC at home.
 
 ## Open points before TestFlight (19 Dec 2026)
+
+The steps, the test texts and the answers found since are in `testflight-checklist.md` (24 Dec 2026).
 
 Only the owner can do these:
 
