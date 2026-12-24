@@ -1,6 +1,7 @@
 // Fully offline must never download anything, also not the engine images (MSI test of 2.1.1, finding N15).
 const test = require('node:test');
 const assert = require('node:assert');
+require('../testdata/no-electron');
 const { offlineUpArgs } = require('../engine');
 
 test('fully offline starts the engine only from images on this PC (no build, no pull)', () => {
