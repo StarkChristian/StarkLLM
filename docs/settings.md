@@ -64,6 +64,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
+| `STARKLLM_HARNESS_OFF` | (none) | For evals only: harness stages turned off, comma separated, or `all` (eval/README.md). Users leave it empty. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_SMALL_MODEL_CONTEXT` | (none) | `1`: a chat model of 4 billion parameters or fewer gets at most 10 passages, the best first and none repeated, and the whole workspace only up to 6144 tokens (eval switch, off until measured). |
