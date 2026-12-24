@@ -87,10 +87,10 @@ _NOTICE = re.compile(r"\A(?:(?:" + "|".join(f"{_pattern(a)}(?:[ ]?{_pattern(b)})
 
 def strip(answer: str) -> str:
     """An earlier answer as a model may read it again: without the notices in front of it."""
-    from app.services import (change_claims, date_check, model_choice, pasted_demand, payment_check, picture_model, scam_alert, scam_aside,
+    from app.services import (change_claims, date_check, endless_answer, model_choice, pasted_demand, payment_check, picture_model, scam_alert, scam_aside,
                               web_failed_notice, web_off_notice, reading_notice)  # their
     # notices stand before this one; the correction of a date (date_check), the payment note and the line about a scam
     # letter the answer used (scam_aside) stand after the answer, in this order, behind the note of change_claims and
-    # before the line of pasted_demand
+    # before the line of pasted_demand; the line of endless_answer stands last, and the loop above it is read once
     return _NOTICE.sub("", web_off_notice.strip(web_failed_notice.strip(reading_notice.strip(model_choice.strip(picture_model.strip(scam_alert.strip(change_claims.strip(
-        date_check.strip(payment_check.strip(scam_aside.strip(pasted_demand.strip(answer))))))))))))
+        date_check.strip(payment_check.strip(scam_aside.strip(pasted_demand.strip(endless_answer.strip(answer)))))))))))))
