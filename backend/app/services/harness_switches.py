@@ -27,8 +27,6 @@ SOURCE_MARK = Path(__file__).resolve().parents[2] / "tests" / "conftest.py"   # 
 ALL = "all"
 
 STAGES: Dict[str, str] = {
-    "answer_values": "after the answer: dates, codes, reference numbers and amounts without a currency that are not in "
-                     "the text read get a note (services/answer_values.py)",
     "payment_check": "after the answer: an IBAN or an amount with a currency not in the text read gets a note "
                      "(services/payment_check.py)",
     "date_check": "after the answer: a wrong result date of the DATE FACTS, wrong weekdays, dates that do not exist "
