@@ -4,7 +4,7 @@ import { t, language, LANGUAGES } from '../i18n';
 import { UI_LOCALE } from '../utils/locale';
 import { joinIsolated } from '../utils/bidi';
 import { saveAsWord, saveAsPdf } from '../utils/exportDocs';
-import { readLines, addRows, toCheck, translationText, refusalCode, directionOf } from '../utils/translateDoc';
+import { readLines, addRows, toCheck, translationText, refusalCode, directionOf, limitText } from '../utils/translateDoc';
 import { useToast } from './Toast';
 import styles from './TranslateView.module.css';
 
@@ -45,7 +45,7 @@ export default function TranslateView({ text, title, token }) {
       const res = await fetch('/api/v1/translate/document', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ text, language: lang }),
+        body: JSON.stringify({ text: limitText(text), language: lang }),
         signal: controller.signal,
       });
       if (!res.ok) {

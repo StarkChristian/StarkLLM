@@ -44,5 +44,15 @@ export function refusalCode(body) {
   return ['off', 'no-local-model', 'empty'].includes(code) ? code : 'error';
 }
 
+// the most of a document the engine translates (services/doc_translate.MAX_TEXT); a longer text is cut here, so the
+// engine translates its beginning instead of refusing the whole document. Never in the middle of a sign pair.
+export const MAX_TEXT = 400000;
+export function limitText(text, max = MAX_TEXT) {
+  const s = String(text || '');
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
+}
+
 export const RTL_LANGUAGES = ['fa', 'ar', 'he', 'ur'];
 export const directionOf = (lang) => (RTL_LANGUAGES.includes(String(lang || '').slice(0, 2)) ? 'rtl' : 'ltr');

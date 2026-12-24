@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readLines, addRows, toCheck, translationText, refusalCode, directionOf } from '../src/utils/translateDoc.js';
+import { readLines, addRows, toCheck, translationText, refusalCode, directionOf, limitText, MAX_TEXT } from '../src/utils/translateDoc.js';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
@@ -59,4 +59,12 @@ test('the document viewer has a Translate button and shows the side-by-side view
   // closing the view stops the model; the note that the original counts is shown and exported
   assert.match(view, /return \(\) => abortRef\.current\?\.abort\(\)/);
   assert.match(view, /t\('Machine translation in simple words\. The original counts\.'\)/);
+});
+
+test('a document longer than the engine takes is cut, never inside a sign pair, and the view sends the cut text', () => {
+  assert.equal(limitText('abc'), 'abc');
+  assert.equal(limitText('x'.repeat(MAX_TEXT + 5)).length, MAX_TEXT);
+  const pair = 'a'.repeat(MAX_TEXT - 1) + '\u{1F600}';
+  assert.equal(limitText(pair), 'a'.repeat(MAX_TEXT - 1));
+  assert.match(read('components/TranslateView.jsx'), /text: limitText\(text\)/);
 });
