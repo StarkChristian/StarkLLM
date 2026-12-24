@@ -3136,5 +3136,22 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Form ({count})": "Formulário ({count})",
+  "Boxes of this form": "Campos deste formulário",
+  "Box to write in": "Campo para escrever",
+  "Box to tick": "Caixa para marcar",
+  "One choice of several": "Uma escolha entre várias",
+  "List to choose from": "Lista para escolher",
+  "Signature": "Assinatura",
+  "Filled in by the office": "Preenchido pela repartição",
+  "Already in the form: {value}": "Já está no formulário: {value}",
+  "Choices: {choices}": "Opções: {choices}",
+  "What do I put here?": "O que coloco aqui?",
+  "Another question about this box": "Outra pergunta sobre este campo",
+  "This box could not be explained.": "Não foi possível explicar este campo.",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Explicado pelo modelo deste PC. Em caso de dúvida, pergunte à repartição que lhe enviou o formulário.",
+  "This form cannot be read here. Please open it in a PDF program.": "Este formulário não pode ser lido aqui. Abra-o num programa de PDF.",
+  "This PDF has a password. Its boxes cannot be read.": "Este PDF tem palavra-passe. Os seus campos não podem ser lidos.",
+  "Only the first {count} boxes are shown.": "Só são mostrados os primeiros {count} campos."
 }

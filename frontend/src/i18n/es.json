@@ -3136,5 +3136,22 @@
   "Opens the list of what you can add to your message.": "Abre la lista de lo que puede añadir a su mensaje.",
   "Your next message is a normal question again.": "Su próximo mensaje vuelve a ser una pregunta normal.",
   "The next answer comes from one model only.": "La próxima respuesta viene de un solo modelo.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta."
+  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta.",
+  "Form ({count})": "Formulario ({count})",
+  "Boxes of this form": "Casillas de este formulario",
+  "Box to write in": "Casilla para escribir",
+  "Box to tick": "Casilla para marcar",
+  "One choice of several": "Una opción entre varias",
+  "List to choose from": "Lista para elegir",
+  "Signature": "Firma",
+  "Filled in by the office": "Lo rellena la oficina",
+  "Already in the form: {value}": "Ya está en el formulario: {value}",
+  "Choices: {choices}": "Opciones: {choices}",
+  "What do I put here?": "¿Qué pongo aquí?",
+  "Another question about this box": "Otra pregunta sobre esta casilla",
+  "This box could not be explained.": "No se pudo explicar esta casilla.",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Lo explica el modelo de este PC. Si tiene dudas, pregunte a la oficina que le envió el formulario.",
+  "This form cannot be read here. Please open it in a PDF program.": "Este formulario no se puede leer aquí. Ábralo en un programa de PDF.",
+  "This PDF has a password. Its boxes cannot be read.": "Este PDF tiene contraseña. No se pueden leer sus casillas.",
+  "Only the first {count} boxes are shown.": "Solo se muestran las primeras {count} casillas."
 }

@@ -3136,5 +3136,22 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Form ({count})": "表格（{count}）",
+  "Boxes of this form": "这份表格的填写框",
+  "Box to write in": "填写框",
+  "Box to tick": "勾选框",
+  "One choice of several": "多选一",
+  "List to choose from": "选择列表",
+  "Signature": "签名",
+  "Filled in by the office": "由办理机构填写",
+  "Already in the form: {value}": "表格中已有：{value}",
+  "Choices: {choices}": "选项：{choices}",
+  "What do I put here?": "这里填什么？",
+  "Another question about this box": "关于这个填写框的其他问题",
+  "This box could not be explained.": "无法解释这个填写框。",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "由这台电脑上的模型解释。如有疑问，请询问寄来表格的机构。",
+  "This form cannot be read here. Please open it in a PDF program.": "这里无法读取这份表格。请用 PDF 程序打开它。",
+  "This PDF has a password. Its boxes cannot be read.": "这个 PDF 有密码，无法读取其中的填写框。",
+  "Only the first {count} boxes are shown.": "只显示前 {count} 个填写框。"
 }

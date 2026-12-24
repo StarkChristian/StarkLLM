@@ -3136,5 +3136,22 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "Form ({count})": "Formulaire ({count})",
+  "Boxes of this form": "Cases de ce formulaire",
+  "Box to write in": "Case à remplir",
+  "Box to tick": "Case à cocher",
+  "One choice of several": "Un choix parmi plusieurs",
+  "List to choose from": "Liste de choix",
+  "Signature": "Signature",
+  "Filled in by the office": "Rempli par l'administration",
+  "Already in the form: {value}": "Déjà dans le formulaire : {value}",
+  "Choices: {choices}": "Choix : {choices}",
+  "What do I put here?": "Que dois-je mettre ici ?",
+  "Another question about this box": "Une autre question sur cette case",
+  "This box could not be explained.": "Cette case n'a pas pu être expliquée.",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Expliqué par le modèle de ce PC. En cas de doute, demandez à l'administration qui vous a envoyé le formulaire.",
+  "This form cannot be read here. Please open it in a PDF program.": "Ce formulaire ne peut pas être lu ici. Ouvrez-le dans un programme PDF.",
+  "This PDF has a password. Its boxes cannot be read.": "Ce PDF a un mot de passe. Ses cases ne peuvent pas être lues.",
+  "Only the first {count} boxes are shown.": "Seules les {count} premières cases sont affichées."
 }

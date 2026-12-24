@@ -3136,5 +3136,22 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Form ({count})": "النموذج ({count})",
+  "Boxes of this form": "خانات هذا النموذج",
+  "Box to write in": "خانة للكتابة",
+  "Box to tick": "خانة للتأشير",
+  "One choice of several": "اختيار واحد من عدة خيارات",
+  "List to choose from": "قائمة للاختيار",
+  "Signature": "التوقيع",
+  "Filled in by the office": "تملؤه الجهة المختصة",
+  "Already in the form: {value}": "موجود في النموذج: {value}",
+  "Choices: {choices}": "الخيارات: {choices}",
+  "What do I put here?": "ماذا أكتب هنا؟",
+  "Another question about this box": "سؤال آخر عن هذه الخانة",
+  "This box could not be explained.": "تعذّر شرح هذه الخانة.",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "شرحه النموذج الموجود على هذا الكمبيوتر. إذا كنت غير متأكد، فاسأل الجهة التي أرسلت إليك النموذج.",
+  "This form cannot be read here. Please open it in a PDF program.": "لا يمكن قراءة هذا النموذج هنا. يُرجى فتحه في برنامج PDF.",
+  "This PDF has a password. Its boxes cannot be read.": "لهذا الملف PDF كلمة مرور. لا يمكن قراءة خاناته.",
+  "Only the first {count} boxes are shown.": "تُعرض أول {count} خانة فقط."
 }

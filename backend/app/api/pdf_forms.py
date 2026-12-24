@@ -1,0 +1,114 @@
+"""The fields of a PDF form and the explanation of one field (services/pdf_form.py, services/form_explain.py).
+Read from the file each time, on this PC; nothing is written into the form, nothing is kept, nothing is sent anywhere.
+The explanation is made by the model of this PC only."""
+import asyncio
+import logging
+import os
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.orm import Session
+
+from app.api.auth import get_current_user
+from app.core.protection import ProtectionLocked
+from app.db import models
+from app.db.session import get_db
+from app.services import chat_settings, form_explain, household, vault
+from app.services.answer_sanitizer import AnswerSanitizer
+from app.services.language_detect import language_of
+from app.services.locale_rules import language_name
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+def _form(workspace_id: int, document_id: int, db: Session, user) -> dict:
+    """The form of a PDF document of a workspace the user may see."""
+    from app.services import pdf_form, pdf_reader
+    if not form_explain.enabled():
+        raise HTTPException(status_code=404, detail="Not found")
+    ws = db.query(models.Workspace).filter(
+        models.Workspace.id == workspace_id, household.ws_visible(user.id)).first()
+    if not ws:
+        raise HTTPException(status_code=404, detail="Workspace not found")
+    doc = db.query(models.Document).filter(
+        models.Document.id == document_id, models.Document.workspace_id == workspace_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    empty = {"fields": [], "pages": 0, "left_out": False, "unsupported": None, "title": ""}
+    if (doc.file_type or "").lower().strip(".") != "pdf":
+        return empty
+    if not doc.filepath or not os.path.exists(doc.filepath):
+        raise HTTPException(status_code=404, detail="File missing from disk")
+    try:
+        with vault.plain_path(doc.filepath) as readable:
+            return pdf_form.read(readable)
+    except ProtectionLocked:
+        raise
+    except pdf_reader.PdfBusy:
+        raise HTTPException(status_code=503, detail="Another PDF file is being read. Please try again in a moment.")
+    except Exception as e:
+        logger.warning(f"Form fields of document {document_id} could not be read: {e}")
+        return empty
+
+
+@router.get("/{workspace_id}/documents/{document_id}/form")
+def get_form_fields(workspace_id: int, document_id: int, db: Session = Depends(get_db),
+                    current_user: models.User = Depends(get_current_user)):
+    """The fields of the form, for the list beside the page. A PDF without fields has an empty list; `unsupported` is
+    "xfa" or "password" for forms that cannot be read here."""
+    form = _form(workspace_id, document_id, db, current_user)
+    return {**form, "fields": [form_explain.public(f) for f in form["fields"]]}
+
+
+class ExplainRequest(BaseModel):
+    field_id: str = Field(..., max_length=40)
+    question: str = Field("", max_length=form_explain.MAX_QUESTION)
+    model: Optional[str] = Field(None, max_length=200)
+    language: Optional[str] = Field(None, max_length=20)
+    provider: str = "ollama"     # always the Ollama of this PC
+
+    @field_validator("provider")
+    @classmethod
+    def _local_only(cls, v: str) -> str:
+        return "ollama"
+
+
+@router.post("/{workspace_id}/documents/{document_id}/form/explain")
+async def explain_form_field(workspace_id: int, document_id: int, req: ExplainRequest, db: Session = Depends(get_db),
+                             current_user: models.User = Depends(get_current_user)):
+    """What one field asks for, in plain words; the answer streams back as text."""
+    from app.api.chat import _chat_model
+    from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
+    form = await asyncio.to_thread(_form, workspace_id, document_id, db, current_user)
+    field = next((f for f in form["fields"] if f["id"] == req.field_id), None)
+    if field is None:
+        raise HTTPException(status_code=404, detail="Field not found")
+    model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
+    answer_language = language_of(req.question) or language_name(req.language)
+    messages, rules = form_explain.messages_for(field, form.get("title", ""), req.question, answer_language)
+    options = {"temperature": 0.2}
+    if current_user.max_tokens is not None:
+        options["num_predict"] = current_user.max_tokens
+    prefs = chat_settings.read(current_user)
+
+    def answer():
+        clean = AnswerSanitizer(rules, answer_language)
+        chat_settings.use_window(prefs, model_name)
+        try:
+            for chunk in llm_service.generate_chat(model_name, messages, stream=True, options=options):
+                out = clean.feed(chunk)
+                if out:
+                    yield out
+            out = clean.finish()
+            if out:
+                yield out
+        except (LLMBackendError, ModelNotFoundError) as e:
+            yield f"\n\n⚠️ {e}"
+        except Exception as e:
+            logger.warning(f"form field not explained: {e}")
+            yield "\n\n⚠️ The field could not be explained."
+
+    return StreamingResponse(answer(), media_type="text/plain; charset=utf-8")

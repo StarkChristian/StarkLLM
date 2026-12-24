@@ -3136,5 +3136,22 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Form ({count})": "Form ({count})",
+  "Boxes of this form": "Bu formun kutuları",
+  "Box to write in": "Yazılacak kutu",
+  "Box to tick": "İşaretlenecek kutu",
+  "One choice of several": "Birkaç seçenekten biri",
+  "List to choose from": "Seçim listesi",
+  "Signature": "İmza",
+  "Filled in by the office": "Kurum tarafından doldurulur",
+  "Already in the form: {value}": "Formda zaten yazılı: {value}",
+  "Choices: {choices}": "Seçenekler: {choices}",
+  "What do I put here?": "Buraya ne yazmalıyım?",
+  "Another question about this box": "Bu kutu hakkında başka bir soru",
+  "This box could not be explained.": "Bu kutu açıklanamadı.",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Bu PC'deki model açıkladı. Emin değilseniz formu size gönderen kuruma sorun.",
+  "This form cannot be read here. Please open it in a PDF program.": "Bu form burada okunamıyor. Lütfen bir PDF programında açın.",
+  "This PDF has a password. Its boxes cannot be read.": "Bu PDF'in parolası var. Kutuları okunamıyor.",
+  "Only the first {count} boxes are shown.": "Yalnızca ilk {count} kutu gösteriliyor."
 }

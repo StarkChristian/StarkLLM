@@ -3136,5 +3136,22 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Form ({count})": "記入欄（{count}）",
+  "Boxes of this form": "この書類の記入欄",
+  "Box to write in": "書き込む欄",
+  "Box to tick": "チェックする欄",
+  "One choice of several": "いくつかの中から一つ",
+  "List to choose from": "選ぶリスト",
+  "Signature": "署名",
+  "Filled in by the office": "役所などが記入",
+  "Already in the form: {value}": "すでに記入済み：{value}",
+  "Choices: {choices}": "選択肢：{choices}",
+  "What do I put here?": "ここには何を書けばいいですか？",
+  "Another question about this box": "この欄についてほかの質問",
+  "This box could not be explained.": "この欄は説明できませんでした。",
+  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "この PC のモデルによる説明です。迷ったときは、書類を送ってきた役所などに確認してください。",
+  "This form cannot be read here. Please open it in a PDF program.": "この書類はここでは読めません。PDF ソフトで開いてください。",
+  "This PDF has a password. Its boxes cannot be read.": "この PDF にはパスワードがあります。記入欄を読めません。",
+  "Only the first {count} boxes are shown.": "最初の {count} か所だけを表示しています。"
 }
