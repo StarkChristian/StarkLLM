@@ -8,9 +8,10 @@ and pictures of the store page are in this folder (see [README.md](README.md)).
 Things that could not be confirmed from the code or the repository are marked **owner to confirm**. Play Console screens
 change from time to time: if a name below does not match what you see, go by the meaning.
 
-**Still open (owner):** the reviewer video (App access), the privacy policy URL, and the feedback address (step 5).
+**Still open (owner):** only the reviewer video (App access).
 Decided on 24 Dec 2026: the IP address seen by the STUN server is declared (Data safety); the testers are the owner's
-own acquaintances (step 3).
+own acquaintances (step 3); privacy policy `https://www.starkllm.com/privacy-policy` (step 7); feedback by email to
+`info@starkllm.com` (step 5).
 
 Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 
@@ -80,8 +81,8 @@ Owner decision (24 Dec 2026): the testers are the owner's own acquaintances. No 
 
 ## 5. Feedback channel
 
-- [ ] In the track: **Feedback URL or email** (the Console asks). Use one place: a project mail address or a GitHub
-      issues page (public text only; no personal data in it). **Owner to confirm** which one.
+- [ ] In the track: **Feedback URL or email** (the Console asks): **`info@starkllm.com`** (owner decision, 24 Dec 2026;
+      the address the app and the website already name).
 - [ ] Tell testers: Play's own **Feedback** button on the store page also reaches you privately (Console > **Quality >
       Ratings and reviews** / Android vitals show crashes without any tester doing anything).
 - [ ] Fix real problems in a new `versionCode` and add the new bundle to the **same** track (testers stay opted in).
@@ -118,8 +119,12 @@ Send this list to testers. Day numbers are suggestions; the point is to use the 
 - [ ] The texts of the five newer languages (`pt ar fa ja zh`) have **not been read by native speakers**: have one
       person per language read them before the production release (not needed to start the closed test).
 - [ ] Pictures: see "Pictures" at the end.
-- [ ] **Contact details**: email address of the project (owner to confirm), website `www.starkllm.com`, and the
-      **privacy policy URL** (required; **owner to confirm** the page and that it says what step 9 says).
+- [ ] **Contact details**: email `info@starkllm.com`, website `www.starkllm.com`, and the **privacy policy URL**
+      `https://www.starkllm.com/privacy-policy` (owner decision, 24 Dec 2026; the English page, the site's default
+      language; it names the German page `https://www.starkllm.com/datenschutz` as the binding one). Both pages exist
+      (checked 24 Dec 2026). **Before submitting:** the pages describe the direct connection and the IP addresses
+      that phone and PC see, but do not yet say that Cloudflare's STUN server sees the phone's IP address (see the
+      sentence under Data safety). Add it to both pages, so the policy matches the form.
 
 ## 8. App content (Policy > App content)
 
