@@ -28,10 +28,11 @@ brew install --cask starkchristian/tap/starkllm
 - A newer version later: `brew upgrade --cask starkllm`.
 - Remove it: `brew uninstall --cask starkllm`. Add `--zap` to remove the settings and data of StarkLLM too.
 
-## State (22 Dec 2026)
+## State (2.9.0)
 
-Both commands are planned for version 2.9.0 and **do not work yet**: winget needs Microsoft to accept our first
-submission, and the Mac version and our Homebrew tap do not exist yet.
+2.9.0 is the first version with a Mac build. The two PowerShell and `curl` scripts work from 2.9.0. winget and
+Homebrew come shortly after the release: winget needs Microsoft to accept our first submission, and the Homebrew
+tap is created by the owner once (see the READMEs below).
 
 | System | Command | Status |
 |---|---|---|
