@@ -2,7 +2,8 @@
 // and once more on the day itself. Never more than one notice for a deadline on one day.
 // The deadlines come from the engine (GET /api/v1/dashboard/deadlines: found by rules in the letters, no model asked).
 // Deadlines marked done and money the user gets are left out. The notice never names the letter, the sender or an amount,
-// because notices stay in the notification centre and can stand on the lock screen. A click opens the list of deadlines.
+// because notices stay in the notification centre and can stand on the lock screen: it says how many, when, and whether
+// it is a deadline, an appointment or a payment (the kind the engine found). A click opens the list of deadlines.
 // On by default; the switch is in Settings > Answers and AI model, kept in this file on this PC.
 // No Electron here: its parts are passed in, for tests.
 const fs = require('fs');
@@ -12,12 +13,21 @@ const { t } = require('./i18n');
 const SOON_DAYS = 3;
 const FILE = 'deadline-notices.json';
 
-// The deadlines that need a notice now (days left of each), the marks to keep (sent: { key: { due, soon, today } }, the dates
+// The words a kind of the engine gets (services/deadlines_service.DEADLINE_KINDS): an objection is a deadline; a kind
+// this file does not know, or none, gets neutral words
+function group(kind) {
+  const plain = String(kind || '').split(':')[0];
+  if (plain === 'deadline' || plain === 'objection') return 'deadline';
+  return plain === 'appointment' || plain === 'payment' ? plain : 'other';
+}
+
+// The deadlines that need a notice now (days left and kind of each), the marks to keep (sent: { key: { due, soon, today } }, the dates
 // of the notices) and the workspace of the most urgent one, where a click on the notice goes (null: knowledge base or none)
 function pick(deadlines, today, sent = {}) {
   const marks = {};
   for (const [key, m] of Object.entries(sent || {})) if (m && typeof m.due === 'string' && m.due >= today) marks[key] = m; // past ones are forgotten
   const due = [];
+  const kinds = [];
   let urgent = null;
   for (const d of Array.isArray(deadlines) ? deadlines : []) {
     if (!d || d.done || d.incoming || typeof d.key !== 'string' || !Number.isInteger(d.days)) continue;
@@ -27,16 +37,31 @@ function pick(deadlines, today, sent = {}) {
     if (mark[stage] || mark.soon === today || mark.today === today) continue;   // told already, or told today
     marks[d.key] = { ...mark, [stage]: today };
     due.push(d.days);
+    kinds.push(group(d.kind));
     if (!urgent || d.days < urgent.days) urgent = d;
   }
   const ws = urgent && Number(urgent.workspace_id);
-  return { due, sent: marks, workspaceId: Number.isSafeInteger(ws) && ws > 0 ? ws : null };
+  return { due, kinds, sent: marks, workspaceId: Number.isSafeInteger(ws) && ws > 0 ? ws : null };
 }
 
-// The words of the notice: only how many and when, never what
-function words(days) {
-  if (days.length > 1) return { title: t('{count} deadlines in the next 3 days', { count: days.length }), body: t('Click here to see your deadlines.') };
-  const title = days[0] === 0 ? t('A deadline is today') : days[0] === 1 ? t('A deadline is tomorrow') : t('A deadline is in {days} days', { days: days[0] });
+// The words of the notice: only how many, when and of which kind, never what. One kind for all of them: its own words;
+// different kinds, or one the engine did not name: neutral words
+const MANY = {
+  deadline: (count) => t('{count} deadlines in the next 3 days', { count }),
+  appointment: (count) => t('{count} appointments in the next 3 days', { count }),
+  payment: (count) => t('{count} payments are due in the next 3 days', { count }),
+  other: (count) => t('{count} things in your letters are due in the next 3 days', { count }),
+};
+const ONE = {
+  deadline: (days) => (days === 0 ? t('A deadline is today') : days === 1 ? t('A deadline is tomorrow') : t('A deadline is in {days} days', { days })),
+  appointment: (days) => (days === 0 ? t('An appointment is today') : days === 1 ? t('An appointment is tomorrow') : t('An appointment is in {days} days', { days })),
+  payment: (days) => (days === 0 ? t('A payment is due today') : days === 1 ? t('A payment is due tomorrow') : t('A payment is due in {days} days', { days })),
+  other: (days) => (days === 0 ? t('Something in your letters is due today') : days === 1 ? t('Something in your letters is due tomorrow') : t('Something in your letters is due in {days} days', { days })),
+};
+function words(days, kinds = []) {
+  const named = days.map((_, i) => (Object.hasOwn(ONE, kinds[i]) ? kinds[i] : 'other'));
+  const kind = named.every((k) => k === named[0]) ? named[0] : 'other';
+  const title = days.length > 1 ? MANY[kind](days.length) : ONE[kind](days[0]);
   return { title, body: t('Click here to see your deadlines.') };
 }
 
@@ -54,11 +79,11 @@ function createDeadlineNotice({ Notification, dir, getApi, fetchImpl = fetch, ge
       log(`deadline notices: ${e.message}`);
     }
   };
-  const show = (days, workspaceId) => {
+  const show = (days, kinds, workspaceId) => {
     if (!Notification.isSupported()) return false;
     try {
       if (notice) notice.close();
-      notice = new Notification(words(days));
+      notice = new Notification(words(days, kinds));
       notice.on('click', () => {
         notice = null;
         openWindow();
@@ -90,8 +115,8 @@ function createDeadlineNotice({ Notification, dir, getApi, fetchImpl = fetch, ge
       if (!res.ok) return 0;
       const data = await res.json();
       if (!data || typeof data.today !== 'string') return 0;
-      const { due, sent, workspaceId } = pick(data.deadlines, data.today, state.sent);
-      if (due.length && !show(due, workspaceId)) return 0;  // not shown: try again at the next check
+      const { due, kinds, sent, workspaceId } = pick(data.deadlines, data.today, state.sent);
+      if (due.length && !show(due, kinds, workspaceId)) return 0;  // not shown: try again at the next check
       if (due.length || JSON.stringify(sent) !== JSON.stringify(state.sent || {})) save({ ...state, sent });
       return due.length;
     },
@@ -111,4 +136,4 @@ function register(ipcMain, { fromApp, timers = { setTimeout, setInterval }, ...p
   return notice;
 }
 
-module.exports = { SOON_DAYS, pick, words, createDeadlineNotice, register };
+module.exports = { SOON_DAYS, group, pick, words, createDeadlineNotice, register };

@@ -433,5 +433,17 @@
   "A deadline is today": "لديك موعد نهائي اليوم",
   "A deadline is tomorrow": "لديك موعد نهائي غدًا",
   "A deadline is in {days} days": "لديك موعد نهائي بعد {days} أيام",
-  "Click here to see your deadlines.": "انقر هنا لرؤية مواعيدك النهائية."
+  "Click here to see your deadlines.": "انقر هنا لرؤية مواعيدك النهائية.",
+  "An appointment is today": "لديك موعد اليوم",
+  "An appointment is tomorrow": "لديك موعد غدًا",
+  "An appointment is in {days} days": "لديك موعد بعد {days} أيام",
+  "A payment is due today": "لديك دفعة مستحقة اليوم",
+  "A payment is due tomorrow": "لديك دفعة مستحقة غدًا",
+  "A payment is due in {days} days": "لديك دفعة مستحقة بعد {days} أيام",
+  "Something in your letters is due today": "شيء في رسائلك موعده اليوم",
+  "Something in your letters is due tomorrow": "شيء في رسائلك موعده غدًا",
+  "Something in your letters is due in {days} days": "شيء في رسائلك موعده بعد {days} أيام",
+  "{count} appointments in the next 3 days": "{count} مواعيد في الأيام الثلاثة القادمة",
+  "{count} payments are due in the next 3 days": "{count} دفعات مستحقة في الأيام الثلاثة القادمة",
+  "{count} things in your letters are due in the next 3 days": "{count} أمور في رسائلك موعدها في الأيام الثلاثة القادمة"
 }

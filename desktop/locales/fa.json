@@ -433,5 +433,17 @@
   "A deadline is today": "امروز یک مهلت تمام می‌شود",
   "A deadline is tomorrow": "فردا یک مهلت تمام می‌شود",
   "A deadline is in {days} days": "{days} روز دیگر یک مهلت تمام می‌شود",
-  "Click here to see your deadlines.": "برای دیدن مهلت‌های خود اینجا کلیک کنید."
+  "Click here to see your deadlines.": "برای دیدن مهلت‌های خود اینجا کلیک کنید.",
+  "An appointment is today": "امروز یک قرار ملاقات دارید",
+  "An appointment is tomorrow": "فردا یک قرار ملاقات دارید",
+  "An appointment is in {days} days": "{days} روز دیگر یک قرار ملاقات دارید",
+  "A payment is due today": "امروز مهلت یک پرداخت تمام می‌شود",
+  "A payment is due tomorrow": "فردا مهلت یک پرداخت تمام می‌شود",
+  "A payment is due in {days} days": "{days} روز دیگر مهلت یک پرداخت تمام می‌شود",
+  "Something in your letters is due today": "امروز موعد یکی از موارد نامه‌های شما است",
+  "Something in your letters is due tomorrow": "فردا موعد یکی از موارد نامه‌های شما است",
+  "Something in your letters is due in {days} days": "{days} روز دیگر موعد یکی از موارد نامه‌های شما است",
+  "{count} appointments in the next 3 days": "{count} قرار ملاقات در ۳ روز آینده",
+  "{count} payments are due in the next 3 days": "مهلت {count} پرداخت در ۳ روز آینده تمام می‌شود",
+  "{count} things in your letters are due in the next 3 days": "موعد {count} مورد از نامه‌های شما در ۳ روز آینده است"
 }

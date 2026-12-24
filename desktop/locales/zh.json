@@ -433,5 +433,17 @@
   "A deadline is today": "今天有一个截止日期",
   "A deadline is tomorrow": "明天有一个截止日期",
   "A deadline is in {days} days": "{days} 天后有一个截止日期",
-  "Click here to see your deadlines.": "点击此处查看您的截止日期。"
+  "Click here to see your deadlines.": "点击此处查看您的截止日期。",
+  "An appointment is today": "今天有一个预约",
+  "An appointment is tomorrow": "明天有一个预约",
+  "An appointment is in {days} days": "{days} 天后有一个预约",
+  "A payment is due today": "今天有一笔付款到期",
+  "A payment is due tomorrow": "明天有一笔付款到期",
+  "A payment is due in {days} days": "{days} 天后有一笔付款到期",
+  "Something in your letters is due today": "您的信件中有一件事今天到期",
+  "Something in your letters is due tomorrow": "您的信件中有一件事明天到期",
+  "Something in your letters is due in {days} days": "您的信件中有一件事 {days} 天后到期",
+  "{count} appointments in the next 3 days": "未来 3 天内有 {count} 个预约",
+  "{count} payments are due in the next 3 days": "未来 3 天内有 {count} 笔付款到期",
+  "{count} things in your letters are due in the next 3 days": "您的信件中有 {count} 件事在未来 3 天内到期"
 }

@@ -433,5 +433,17 @@
   "A deadline is today": "Um prazo vence hoje",
   "A deadline is tomorrow": "Um prazo vence amanhã",
   "A deadline is in {days} days": "Um prazo vence daqui a {days} dias",
-  "Click here to see your deadlines.": "Clique aqui para ver seus prazos."
+  "Click here to see your deadlines.": "Clique aqui para ver seus prazos.",
+  "An appointment is today": "Você tem um compromisso hoje",
+  "An appointment is tomorrow": "Você tem um compromisso amanhã",
+  "An appointment is in {days} days": "Você tem um compromisso daqui a {days} dias",
+  "A payment is due today": "Um pagamento vence hoje",
+  "A payment is due tomorrow": "Um pagamento vence amanhã",
+  "A payment is due in {days} days": "Um pagamento vence daqui a {days} dias",
+  "Something in your letters is due today": "Algo das suas cartas vence hoje",
+  "Something in your letters is due tomorrow": "Algo das suas cartas vence amanhã",
+  "Something in your letters is due in {days} days": "Algo das suas cartas vence daqui a {days} dias",
+  "{count} appointments in the next 3 days": "{count} compromissos nos próximos 3 dias",
+  "{count} payments are due in the next 3 days": "{count} pagamentos vencem nos próximos 3 dias",
+  "{count} things in your letters are due in the next 3 days": "{count} itens das suas cartas vencem nos próximos 3 dias"
 }

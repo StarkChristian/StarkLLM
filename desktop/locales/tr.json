@@ -433,5 +433,17 @@
   "A deadline is today": "Bugün bir son tarih var",
   "A deadline is tomorrow": "Yarın bir son tarih var",
   "A deadline is in {days} days": "{days} gün sonra bir son tarih var",
-  "Click here to see your deadlines.": "Son tarihlerinizi görmek için buraya tıklayın."
+  "Click here to see your deadlines.": "Son tarihlerinizi görmek için buraya tıklayın.",
+  "An appointment is today": "Bugün bir randevunuz var",
+  "An appointment is tomorrow": "Yarın bir randevunuz var",
+  "An appointment is in {days} days": "{days} gün sonra bir randevunuz var",
+  "A payment is due today": "Bugün bir ödemenin son günü",
+  "A payment is due tomorrow": "Yarın bir ödemenin son günü",
+  "A payment is due in {days} days": "{days} gün sonra bir ödemenin son günü",
+  "Something in your letters is due today": "Mektuplarınızdaki bir tarih bugün",
+  "Something in your letters is due tomorrow": "Mektuplarınızdaki bir tarih yarın",
+  "Something in your letters is due in {days} days": "Mektuplarınızdaki bir tarih {days} gün sonra",
+  "{count} appointments in the next 3 days": "Önümüzdeki 3 günde {count} randevunuz var",
+  "{count} payments are due in the next 3 days": "Önümüzdeki 3 günde {count} ödemenin son günü var",
+  "{count} things in your letters are due in the next 3 days": "Önümüzdeki 3 günde mektuplarınızdan {count} tarih var"
 }

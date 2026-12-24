@@ -433,5 +433,17 @@
   "A deadline is today": "Oggi scade un termine",
   "A deadline is tomorrow": "Domani scade un termine",
   "A deadline is in {days} days": "Un termine scade tra {days} giorni",
-  "Click here to see your deadlines.": "Faccia clic qui per vedere le Sue scadenze."
+  "Click here to see your deadlines.": "Faccia clic qui per vedere le Sue scadenze.",
+  "An appointment is today": "Oggi ha un appuntamento",
+  "An appointment is tomorrow": "Domani ha un appuntamento",
+  "An appointment is in {days} days": "Ha un appuntamento tra {days} giorni",
+  "A payment is due today": "Oggi scade un pagamento",
+  "A payment is due tomorrow": "Domani scade un pagamento",
+  "A payment is due in {days} days": "Un pagamento scade tra {days} giorni",
+  "Something in your letters is due today": "Oggi scade qualcosa nelle Sue lettere",
+  "Something in your letters is due tomorrow": "Domani scade qualcosa nelle Sue lettere",
+  "Something in your letters is due in {days} days": "Qualcosa nelle Sue lettere scade tra {days} giorni",
+  "{count} appointments in the next 3 days": "{count} appuntamenti nei prossimi 3 giorni",
+  "{count} payments are due in the next 3 days": "{count} pagamenti scadono nei prossimi 3 giorni",
+  "{count} things in your letters are due in the next 3 days": "{count} date delle Sue lettere nei prossimi 3 giorni"
 }

@@ -433,5 +433,17 @@
   "A deadline is today": "Une échéance tombe aujourd’hui",
   "A deadline is tomorrow": "Une échéance tombe demain",
   "A deadline is in {days} days": "Une échéance tombe dans {days} jours",
-  "Click here to see your deadlines.": "Cliquez ici pour voir vos échéances."
+  "Click here to see your deadlines.": "Cliquez ici pour voir vos échéances.",
+  "An appointment is today": "Vous avez un rendez-vous aujourd’hui",
+  "An appointment is tomorrow": "Vous avez un rendez-vous demain",
+  "An appointment is in {days} days": "Vous avez un rendez-vous dans {days} jours",
+  "A payment is due today": "Un paiement est à régler aujourd’hui",
+  "A payment is due tomorrow": "Un paiement est à régler demain",
+  "A payment is due in {days} days": "Un paiement est à régler dans {days} jours",
+  "Something in your letters is due today": "Une date de vos lettres tombe aujourd’hui",
+  "Something in your letters is due tomorrow": "Une date de vos lettres tombe demain",
+  "Something in your letters is due in {days} days": "Une date de vos lettres tombe dans {days} jours",
+  "{count} appointments in the next 3 days": "{count} rendez-vous dans les 3 prochains jours",
+  "{count} payments are due in the next 3 days": "{count} paiements à régler dans les 3 prochains jours",
+  "{count} things in your letters are due in the next 3 days": "{count} dates de vos lettres tombent dans les 3 prochains jours"
 }

@@ -433,5 +433,17 @@
   "A deadline is today": "今日が期限のものがあります",
   "A deadline is tomorrow": "明日が期限のものがあります",
   "A deadline is in {days} days": "{days}日後が期限のものがあります",
-  "Click here to see your deadlines.": "ここをクリックすると期限の一覧が開きます。"
+  "Click here to see your deadlines.": "ここをクリックすると期限の一覧が開きます。",
+  "An appointment is today": "今日は予約があります",
+  "An appointment is tomorrow": "明日は予約があります",
+  "An appointment is in {days} days": "{days}日後に予約があります",
+  "A payment is due today": "今日が期限の支払いがあります",
+  "A payment is due tomorrow": "明日が期限の支払いがあります",
+  "A payment is due in {days} days": "{days}日後が期限の支払いがあります",
+  "Something in your letters is due today": "手紙の中に今日が期日のものがあります",
+  "Something in your letters is due tomorrow": "手紙の中に明日が期日のものがあります",
+  "Something in your letters is due in {days} days": "手紙の中に{days}日後が期日のものがあります",
+  "{count} appointments in the next 3 days": "3日以内の予約が{count}件あります",
+  "{count} payments are due in the next 3 days": "3日以内が期限の支払いが{count}件あります",
+  "{count} things in your letters are due in the next 3 days": "手紙の中に3日以内が期日のものが{count}件あります"
 }
