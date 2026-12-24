@@ -1,5 +1,6 @@
 """A Persian answer writes a day in both calendars, "15 January 2027 (15 Bahman 1405)": when the Gregorian day is one of
-the documents or of the user's own text, the Solar Hijri half is put right and the Gregorian one stays
+the documents, of the user's own text or one the program worked out for this turn (DATE FACTS), the Solar
+Hijri half is put right and the Gregorian one stays
 (services/date_pairs.py, user_dates.py). Mac, 2.9.0-beta.1, qwen3:8b: an invoice "bis zum 15.01.2027" was answered with
 15 Bahman 1405, twenty days after the right 25 Dey 1405. Arabic script as escapes (docs/RULES.md, R2)."""
 from datetime import date
@@ -83,13 +84,31 @@ def test_afghan_month_names_are_left_as_they_are():
 
 
 def test_a_letter_with_a_period_of_20_days():
-    """"within 20 days of the letter": the day of the letter is in the document and its Solar half is put right. The
-    last day, 4 February 2027, is only worked out by the program (DATE FACTS), not written in the document: a pair with
-    it has no day to go by and stays as it is."""
+    """"within 20 days of the letter": the day of the letter is in the document, the last day (4 February 2027) in the
+    DATE FACTS of this turn; both get their true Solar half."""
     prompt = weekday_calendar.prompt_part(TODAY, ASK, LETTER)
     assert f"15 {BAHMAN} 1405 (= Thursday, 4 February 2027)" in prompt
     assert answer(f"\u0646\u0627\u0645\u0647 15 {JAN} 2027 (15 {BAHMAN} 1405) {IS}", LETTER, prompt=prompt) == (
         f"\u0646\u0627\u0645\u0647 15 {JAN} 2027 (25 {DEY} 1405) {IS}")
+    assert answer(f"{UNTIL} 4 {FEB} 2027 (5 {BAHMAN} 1405) {IS}", LETTER, prompt=prompt) == (
+        f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}")
     assert answer(f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}", LETTER, prompt=prompt) == f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}"
+
+
+def test_a_day_of_another_turn_is_no_day_to_go_by():
+    """Without the DATE FACTS of this turn the last day of the period is no day to go by: the pair stays."""
     text = f"{UNTIL} 4 {FEB} 2027 (5 {BAHMAN} 1405) {IS}"
+    assert answer(text, LETTER) == text
+
+
+def test_a_worked_out_solar_day_never_takes_the_gregorian_date_away():
+    """The Solar half is the last day of the DATE FACTS, the Gregorian half a day of nothing: both stay."""
+    prompt = weekday_calendar.prompt_part(TODAY, ASK, LETTER)
+    text = f"{UNTIL} 20 {JAN} 2027 (15 {BAHMAN} 1405) {IS}"
     assert answer(text, LETTER, prompt=prompt) == text
+
+
+def test_the_sums_of_the_date_tool_count_too():
+    line = "- within 20 days of Friday, 15 January 2027 (2027-01-15): the last day is Thursday, 4 February 2027 (2027-02-04)."
+    assert answer(f"{UNTIL} 4 {FEB} 2027 (5 {BAHMAN} 1405) {IS}", LETTER, prompt=line) == (
+        f"{UNTIL} 4 {FEB} 2027 (15 {BAHMAN} 1405) {IS}")
