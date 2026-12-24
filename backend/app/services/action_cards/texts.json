@@ -31,13 +31,16 @@
   "refer": "This needs a legal opinion. StarkLLM cannot judge your case: please ask an advice service or a lawyer.",
   "basis_three_months": "3 months before the job ends.",
   "basis_three_days": "Less than 3 months left: within 3 days after you learned of the end (counted from the letter date).",
+  "basis_three_days_received": "Less than 3 months left: within 3 days after you learned of the end (counted from the arrival day you entered).",
   "basis_first_day": "At the latest on your first day without work. Possible up to 3 months before.",
   "basis_fourteen_days": "14 days, counted from the letter date (for goods: from the day they arrived).",
+  "basis_fourteen_days_received": "14 days, counted from the arrival day you entered.",
   "basis_six_months": "Money is paid back for at most 6 months before the month of your application. Apply by this day to get every month since the birth.",
   "basis_two_weeks": "Within 2 weeks after moving in.",
   "basis_before_expiry": "Apply before your residence permit runs out.",
   "basis_period_end": "Apply before the current approval period ends.",
-  "basis_three_weeks": "3 weeks after the dismissal letter arrived (counted from the letter date)."
+  "basis_three_weeks": "3 weeks after the dismissal letter arrived (counted from the letter date).",
+  "basis_three_weeks_received": "3 weeks after the dismissal letter arrived (counted from the arrival day you entered)."
  },
  "de": {
   "heading": "Was Sie tun können",
@@ -71,13 +74,16 @@
   "refer": "Hier braucht es eine rechtliche Einschätzung. StarkLLM kann Ihren Fall nicht beurteilen: Fragen Sie eine Beratungsstelle oder einen Anwalt.",
   "basis_three_months": "3 Monate vor dem Ende der Arbeit.",
   "basis_three_days": "Weniger als 3 Monate Zeit: innerhalb von 3 Tagen, nachdem Sie vom Ende erfahren haben (ab Briefdatum gezählt).",
+  "basis_three_days_received": "Weniger als 3 Monate Zeit: innerhalb von 3 Tagen, nachdem Sie vom Ende erfahren haben (ab dem eingegebenen Tag des Eingangs gezählt).",
   "basis_first_day": "Spätestens am ersten Tag ohne Arbeit. Möglich bis zu 3 Monate vorher.",
   "basis_fourteen_days": "14 Tage, ab dem Briefdatum gezählt (bei Waren: ab dem Tag, an dem sie ankamen).",
+  "basis_fourteen_days_received": "14 Tage, ab dem eingegebenen Tag des Eingangs gezählt.",
   "basis_six_months": "Rückwirkend gezahlt wird höchstens für 6 Monate vor dem Monat des Antrags. Stellen Sie den Antrag bis zu diesem Tag, damit jeder Monat seit der Geburt gezahlt wird.",
   "basis_two_weeks": "Innerhalb von 2 Wochen nach dem Einzug.",
   "basis_before_expiry": "Stellen Sie den Antrag, bevor Ihr Aufenthaltstitel abläuft.",
   "basis_period_end": "Stellen Sie den Antrag, bevor der Bewilligungszeitraum endet.",
-  "basis_three_weeks": "3 Wochen nach Eingang der Kündigung (ab Briefdatum gezählt)."
+  "basis_three_weeks": "3 Wochen nach Eingang der Kündigung (ab Briefdatum gezählt).",
+  "basis_three_weeks_received": "3 Wochen nach Eingang der Kündigung (ab dem eingegebenen Tag des Eingangs gezählt)."
  },
  "es": {
   "heading": "Qué puede hacer",
@@ -111,13 +117,16 @@
   "refer": "Esto necesita una opinión legal. StarkLLM no puede juzgar su caso: pida ayuda a un servicio de asesoría o a un abogado.",
   "basis_three_months": "3 meses antes de que termine el trabajo.",
   "basis_three_days": "Quedan menos de 3 meses: en 3 días desde que supo del final (contado desde la fecha de la carta).",
+  "basis_three_days_received": "Quedan menos de 3 meses: en 3 días desde que supo del final (contado desde el día de llegada que usted indicó).",
   "basis_first_day": "Como muy tarde el primer día sin trabajo. Posible hasta 3 meses antes.",
   "basis_fourteen_days": "14 días, contados desde la fecha de la carta (para productos: desde el día en que llegaron).",
+  "basis_fourteen_days_received": "14 días, contados desde el día de llegada que usted indicó.",
   "basis_six_months": "Se paga hacia atrás como máximo 6 meses antes del mes de la solicitud. Solicite hasta este día para cobrar cada mes desde el nacimiento.",
   "basis_two_weeks": "En 2 semanas desde la mudanza.",
   "basis_before_expiry": "Solicite antes de que caduque su permiso de residencia.",
   "basis_period_end": "Solicite antes de que termine el periodo aprobado.",
-  "basis_three_weeks": "3 semanas desde que llegó la carta de despido (contado desde la fecha de la carta)."
+  "basis_three_weeks": "3 semanas desde que llegó la carta de despido (contado desde la fecha de la carta).",
+  "basis_three_weeks_received": "3 semanas desde que llegó la carta de despido (contado desde el día de llegada que usted indicó)."
  },
  "fr": {
   "heading": "Ce que vous pouvez faire",
@@ -151,13 +160,16 @@
   "refer": "Cela demande un avis juridique. StarkLLM ne peut pas juger votre cas : demandez à un service de conseil ou à un avocat.",
   "basis_three_months": "3 mois avant la fin de l'emploi.",
   "basis_three_days": "Moins de 3 mois : dans les 3 jours après avoir appris la fin (compté depuis la date de la lettre).",
+  "basis_three_days_received": "Moins de 3 mois : dans les 3 jours après avoir appris la fin (compté depuis le jour d'arrivée que vous avez indiqué).",
   "basis_first_day": "Au plus tard le premier jour sans travail. Possible jusqu'à 3 mois avant.",
   "basis_fourteen_days": "14 jours, comptés depuis la date de la lettre (pour des marchandises : depuis le jour de leur arrivée).",
+  "basis_fourteen_days_received": "14 jours, comptés depuis le jour d'arrivée que vous avez indiqué.",
   "basis_six_months": "Le paiement rétroactif couvre au plus 6 mois avant le mois de la demande. Faites la demande avant ce jour pour recevoir chaque mois depuis la naissance.",
   "basis_two_weeks": "Dans les 2 semaines après l'emménagement.",
   "basis_before_expiry": "Faites la demande avant la fin de votre titre de séjour.",
   "basis_period_end": "Faites la demande avant la fin de la période accordée.",
-  "basis_three_weeks": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis la date de la lettre)."
+  "basis_three_weeks": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis la date de la lettre).",
+  "basis_three_weeks_received": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis le jour d'arrivée que vous avez indiqué)."
  },
  "it": {
   "heading": "Cosa può fare",
@@ -191,13 +203,16 @@
   "refer": "Qui serve un parere legale. StarkLLM non può giudicare il suo caso: chieda a un servizio di consulenza o a un avvocato.",
   "basis_three_months": "3 mesi prima della fine del lavoro.",
   "basis_three_days": "Meno di 3 mesi: entro 3 giorni da quando ha saputo della fine (contati dalla data della lettera).",
+  "basis_three_days_received": "Meno di 3 mesi: entro 3 giorni da quando ha saputo della fine (contati dal giorno di arrivo che ha indicato).",
   "basis_first_day": "Al più tardi il primo giorno senza lavoro. Possibile fino a 3 mesi prima.",
   "basis_fourteen_days": "14 giorni, contati dalla data della lettera (per la merce: dal giorno in cui è arrivata).",
+  "basis_fourteen_days_received": "14 giorni, contati dal giorno di arrivo che ha indicato.",
   "basis_six_months": "Gli arretrati coprono al massimo 6 mesi prima del mese della domanda. Faccia domanda entro questo giorno per avere ogni mese dalla nascita.",
   "basis_two_weeks": "Entro 2 settimane dal trasloco.",
   "basis_before_expiry": "Faccia domanda prima che scada il permesso di soggiorno.",
   "basis_period_end": "Faccia domanda prima che finisca il periodo approvato.",
-  "basis_three_weeks": "3 settimane dall'arrivo della lettera di licenziamento (contate dalla data della lettera)."
+  "basis_three_weeks": "3 settimane dall'arrivo della lettera di licenziamento (contate dalla data della lettera).",
+  "basis_three_weeks_received": "3 settimane dall'arrivo della lettera di licenziamento (contati dal giorno di arrivo che ha indicato)."
  },
  "pt": {
   "heading": "O que pode fazer",
@@ -231,13 +246,16 @@
   "refer": "Isto precisa de uma opinião jurídica. O StarkLLM não pode avaliar o seu caso: peça ajuda a um serviço de aconselhamento ou a um advogado.",
   "basis_three_months": "3 meses antes do fim do trabalho.",
   "basis_three_days": "Menos de 3 meses: até 3 dias depois de saber do fim (contado a partir da data da carta).",
+  "basis_three_days_received": "Menos de 3 meses: até 3 dias depois de saber do fim (contado a partir do dia de chegada que indicou).",
   "basis_first_day": "O mais tardar no primeiro dia sem trabalho. Possível até 3 meses antes.",
   "basis_fourteen_days": "14 dias, contados a partir da data da carta (para produtos: a partir do dia em que chegaram).",
+  "basis_fourteen_days_received": "14 dias, contados a partir do dia de chegada que indicou.",
   "basis_six_months": "O pagamento retroativo cobre no máximo 6 meses antes do mês do pedido. Faça o pedido até este dia para receber cada mês desde o nascimento.",
   "basis_two_weeks": "Até 2 semanas depois da mudança.",
   "basis_before_expiry": "Faça o pedido antes de a sua autorização de residência expirar.",
   "basis_period_end": "Faça o pedido antes do fim do período aprovado.",
-  "basis_three_weeks": "3 semanas depois de chegar a carta de despedimento (contado a partir da data da carta)."
+  "basis_three_weeks": "3 semanas depois de chegar a carta de despedimento (contado a partir da data da carta).",
+  "basis_three_weeks_received": "3 semanas depois de chegar a carta de despedimento (contado a partir do dia de chegada que indicou)."
  },
  "tr": {
   "heading": "Neler yapabilirsiniz",
@@ -271,13 +289,16 @@
   "refer": "Bunun için hukuki görüş gerekir. StarkLLM durumunuzu değerlendiremez: bir danışma merkezine veya avukata sorun.",
   "basis_three_months": "İşin bitmesinden 3 ay önce.",
   "basis_three_days": "3 aydan az kaldı: işin bittiğini öğrendikten sonra 3 gün içinde (mektup tarihinden sayıldı).",
+  "basis_three_days_received": "3 aydan az kaldı: işin bittiğini öğrendikten sonra 3 gün içinde (girdiğiniz geliş gününden sayıldı).",
   "basis_first_day": "En geç işsiz kaldığınız ilk gün. 3 ay öncesine kadar mümkün.",
   "basis_fourteen_days": "Mektup tarihinden itibaren 14 gün (ürünlerde: geldikleri günden itibaren).",
+  "basis_fourteen_days_received": "Girdiğiniz geliş gününden itibaren 14 gün.",
   "basis_six_months": "Geriye dönük ödeme, başvuru ayından önceki en fazla 6 ay içindir. Doğumdan beri her ayı almak için bu güne kadar başvurun.",
   "basis_two_weeks": "Taşındıktan sonra 2 hafta içinde.",
   "basis_before_expiry": "Oturma izniniz bitmeden önce başvurun.",
   "basis_period_end": "Onay dönemi bitmeden önce başvurun.",
-  "basis_three_weeks": "İşten çıkarma mektubu geldikten sonra 3 hafta (mektup tarihinden sayıldı)."
+  "basis_three_weeks": "İşten çıkarma mektubu geldikten sonra 3 hafta (mektup tarihinden sayıldı).",
+  "basis_three_weeks_received": "İşten çıkarma mektubu geldikten sonra 3 hafta (girdiğiniz geliş gününden sayıldı)."
  },
  "zh": {
   "heading": "您可以做什么",
@@ -311,13 +332,16 @@
   "refer": "这需要法律意见。StarkLLM 无法判断您的情况：请咨询咨询机构或律师。",
   "basis_three_months": "工作结束前 3 个月。",
   "basis_three_days": "剩余不到 3 个月：在得知工作结束后 3 天内（从信件日期起算）。",
+  "basis_three_days_received": "剩余不到 3 个月：在得知工作结束后 3 天内（从您输入的到达日期起算）。",
   "basis_first_day": "最晚在没有工作的第一天。最早可提前 3 个月。",
   "basis_fourteen_days": "14 天，从信件日期起算（商品：从收到之日起算）。",
+  "basis_fourteen_days_received": "14 天，从您输入的到达日期起算。",
   "basis_six_months": "补发最多覆盖申请月份之前的 6 个月。请在这一天之前申请，才能领到出生以来的每个月。",
   "basis_two_weeks": "搬入后 2 周内。",
   "basis_before_expiry": "请在居留许可到期之前申请。",
   "basis_period_end": "请在本次批准期结束之前申请。",
-  "basis_three_weeks": "解雇信到达后 3 周（从信件日期起算）。"
+  "basis_three_weeks": "解雇信到达后 3 周（从信件日期起算）。",
+  "basis_three_weeks_received": "解雇信到达后 3 周（从您输入的到达日期起算）。"
  },
  "ja": {
   "heading": "できること",
@@ -351,13 +375,16 @@
   "refer": "法的な判断が必要です。StarkLLM はあなたのケースを判断できません。相談窓口または弁護士に相談してください。",
   "basis_three_months": "仕事が終わる3か月前。",
   "basis_three_days": "残りが3か月未満：終了を知ってから3日以内（手紙の日付から数えます）。",
+  "basis_three_days_received": "残りが3か月未満：終了を知ってから3日以内（入力した到着日から数えます）。",
   "basis_first_day": "遅くとも仕事がなくなった最初の日。3か月前から可能です。",
   "basis_fourteen_days": "手紙の日付から14日（商品の場合は届いた日から）。",
+  "basis_fourteen_days_received": "入力した到着日から14日。",
   "basis_six_months": "さかのぼって支払われるのは、申請した月の前の最大6か月分です。出生以来の毎月分を受け取るには、この日までに申請してください。",
   "basis_two_weeks": "入居後2週間以内。",
   "basis_before_expiry": "在留許可が切れる前に申請してください。",
   "basis_period_end": "現在の支給期間が終わる前に申請してください。",
-  "basis_three_weeks": "解雇の手紙が届いてから3週間（手紙の日付から数えます）。"
+  "basis_three_weeks": "解雇の手紙が届いてから3週間（手紙の日付から数えます）。",
+  "basis_three_weeks_received": "解雇の手紙が届いてから3週間（入力した到着日から数えます）。"
  },
  "ar": {
   "heading": "ما يمكنك فعله",
@@ -391,13 +418,16 @@
   "refer": "هذا يحتاج إلى رأي قانوني. لا يستطيع StarkLLM الحكم على حالتك: اسأل جهة استشارة أو محاميًا.",
   "basis_three_months": "قبل 3 أشهر من انتهاء العمل.",
   "basis_three_days": "بقي أقل من 3 أشهر: خلال 3 أيام من معرفتك بالانتهاء (محسوبة من تاريخ الرسالة).",
+  "basis_three_days_received": "بقي أقل من 3 أشهر: خلال 3 أيام من معرفتك بالانتهاء (محسوبة من يوم الوصول الذي أدخلته).",
   "basis_first_day": "في موعد أقصاه أول يوم بلا عمل. ممكن حتى 3 أشهر قبل ذلك.",
   "basis_fourteen_days": "14 يومًا محسوبة من تاريخ الرسالة (للبضائع: من يوم وصولها).",
+  "basis_fourteen_days_received": "14 يومًا محسوبة من يوم الوصول الذي أدخلته.",
   "basis_six_months": "يُدفع بأثر رجعي عن 6 أشهر كحد أقصى قبل شهر الطلب. قدّم الطلب حتى هذا اليوم لتحصل على كل شهر منذ الولادة.",
   "basis_two_weeks": "خلال أسبوعين بعد الانتقال إلى السكن.",
   "basis_before_expiry": "قدّم الطلب قبل انتهاء تصريح إقامتك.",
   "basis_period_end": "قدّم الطلب قبل انتهاء فترة الموافقة الحالية.",
-  "basis_three_weeks": "3 أسابيع بعد وصول رسالة الفصل (محسوبة من تاريخ الرسالة)."
+  "basis_three_weeks": "3 أسابيع بعد وصول رسالة الفصل (محسوبة من تاريخ الرسالة).",
+  "basis_three_weeks_received": "3 أسابيع بعد وصول رسالة الفصل (محسوبة من يوم الوصول الذي أدخلته)."
  },
  "fa": {
   "heading": "کارهایی که می‌توانید بکنید",
@@ -431,12 +461,15 @@
   "refer": "این کار به نظر حقوقی نیاز دارد. StarkLLM نمی‌تواند دربارهٔ پروندهٔ شما قضاوت کند: از یک مرکز مشاوره یا وکیل بپرسید.",
   "basis_three_months": "۳ ماه پیش از پایان کار.",
   "basis_three_days": "کمتر از ۳ ماه مانده: ظرف ۳ روز پس از آنکه از پایان کار باخبر شدید (از تاریخ نامه حساب شده).",
+  "basis_three_days_received": "کمتر از ۳ ماه مانده: ظرف ۳ روز پس از آنکه از پایان کار باخبر شدید (از روز رسیدنی که وارد کردید حساب شده).",
   "basis_first_day": "حداکثر در اولین روز بدون کار. از ۳ ماه پیش از آن ممکن است.",
   "basis_fourteen_days": "۱۴ روز، از تاریخ نامه حساب شده (برای کالا: از روزی که رسید).",
+  "basis_fourteen_days_received": "۱۴ روز، از روز رسیدنی که وارد کردید حساب شده.",
   "basis_six_months": "پرداخت عطف به ماسبق حداکثر برای ۶ ماه پیش از ماه درخواست است. تا این روز درخواست بدهید تا همهٔ ماه‌ها از زمان تولد پرداخت شود.",
   "basis_two_weeks": "ظرف ۲ هفته پس از اسباب‌کشی.",
   "basis_before_expiry": "پیش از پایان اجازهٔ اقامت درخواست بدهید.",
   "basis_period_end": "پیش از پایان دورهٔ تأیید فعلی درخواست بدهید.",
-  "basis_three_weeks": "۳ هفته پس از رسیدن نامهٔ اخراج (از تاریخ نامه حساب شده)."
+  "basis_three_weeks": "۳ هفته پس از رسیدن نامهٔ اخراج (از تاریخ نامه حساب شده).",
+  "basis_three_weeks_received": "۳ هفته پس از رسیدن نامهٔ اخراج (از روز رسیدنی که وارد کردید حساب شده)."
  }
 }

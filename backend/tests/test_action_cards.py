@@ -217,6 +217,13 @@ def test_received_day_typed_by_the_user_counts():
                      overrides={"received": "2026-12-20"})
     assert cards[0]["deadline"]["due"] == "2027-01-03"
     assert cards[0]["deadline"]["legal_due"] == "2027-01-04"   # 3 Jan 2027 is a Sunday
+    # the text no longer says "counted from the letter date" once the user typed in the day it arrived
+    assert cards[0]["deadline_text"] == catalog.text("en", "basis_fourteen_days_received")
+    assert ac.build(ORDER, facts("2026-12-12"), "en", TODAY)[0]["deadline_text"] == \
+        catalog.text("en", "basis_fourteen_days")
+    for text, basis in ((DISMISSAL, "three_days"), (DISMISSAL, "three_weeks")):
+        cards = ac.build(text, facts("2026-12-15"), "de", TODAY, overrides={"received": "2026-12-17"})
+        assert catalog.text("de", f"basis_{basis}_received") in [c["deadline_text"] for c in cards]
 
 
 def test_missing_date_is_asked_not_guessed():

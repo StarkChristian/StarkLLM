@@ -68,6 +68,16 @@ def _draft(card: Dict, facts: Dict, profile: Dict, today: date, lang: str, dates
             "note": catalog.text(lang, "draft_note")}
 
 
+def _basis_text(lang: str, basis: Optional[str], received: bool) -> Optional[str]:
+    """How the day was counted; once the user typed in the day the letter (or the goods) arrived, the text says so."""
+    if not basis:
+        return None
+    key = "basis_" + basis
+    if received and key + "_received" in catalog.texts()["en"]:
+        key += "_received"
+    return catalog.text(lang, key)
+
+
 def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = None,
           overrides: Optional[Dict] = None, model_answer: Optional[Dict] = None,
           profile: Optional[Dict] = None) -> List[Dict]:
@@ -91,7 +101,7 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
             "id": card["id"], "version": card["version"], "checked_on": card["checked_on"], "mode": card["mode"],
             "found_by": found_by, "title": texts["title"], "do": texts["do"], "why": texts["why"],
             "deadline": deadline,
-            "deadline_text": catalog.text(lang, "basis_" + deadline["basis"]) if deadline.get("basis") else None,
+            "deadline_text": _basis_text(lang, deadline.get("basis"), bool(values.get("received"))),
             "missing": needs if needs and not deadline.get("due") else None,
             "sources": card["sources"], "official": card.get("official"), "refer_to": card.get("refer_to") or [],
             "draft": _draft(card, facts, profile, today, lang, values),
