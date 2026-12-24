@@ -9,6 +9,7 @@
   "features": [
     { "id": "first-start", "help": "getting-started#first-start" },
     { "id": "tour", "help": "getting-started#tour" },
+    { "id": "mac", "help": "getting-started#mac" },
     { "id": "help-centre", "help": "getting-started#help" },
     { "id": "help-ask-lucy", "help": "support#ask-lucy" },
     { "id": "help-support", "help": "support#support" },
@@ -30,6 +31,7 @@
     { "id": "add-documents", "help": "documents#add" },
     { "id": "open-with", "help": "documents#open-with" },
     { "id": "document-manager", "help": "documents#manage" },
+    { "id": "pdf-tables", "help": "documents#tables" },
     { "id": "trash", "help": "documents#trash" },
     { "id": "meeting-recorder", "help": "documents#meeting" },
     { "id": "workspaces", "help": "workspaces#create" },

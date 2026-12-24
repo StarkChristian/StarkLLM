@@ -97,7 +97,10 @@ def _data_rules():
         if code in ("zh", "ja"):  # "30日" after a month is a day of the month, not a period
             rx = rf"(?<![月\d〇零一二两三四五六七八九十])(?P<n>{number})\s*(?:{unit})(?!月)"
         else:
-            rx = rf"(?<![\w.,/])(?:(?P<n>{number})(?:\s*\(\d{{1,3}}\))?\s*(?:{unit})|{dual or '(?!)'})"
+            # Arabic: no letter right behind the unit ("\u06f2\u06f8 \u0634\u0647\u0631\u06cc\u0648\u0631", the Persian month Shahrivar, is not "28 \u0634\u0647\u0631",
+            # 28 months; Topol, 23 Dec 2026). Persian keeps "\u06f1\u06f0 \u0631\u0648\u0632\u0647" (a ten-day period).
+            end = r"(?![\u0621-\u064a\u066e-\u06d3])" if code == "ar" else ""
+            rx = rf"(?<![\w.,/])(?:(?P<n>{number})(?:\s*\(\d{{1,3}}\))?\s*(?:{unit}){end}|{dual or '(?!)'})"
         out.append((code, re.compile(rx, re.IGNORECASE), numbers))
     return out
 
@@ -293,8 +296,14 @@ def _add_months(d: date, n: int, cal: str) -> date:
     return date_math.add_months(d, n, date_math.SOLAR if cal == "solar" else date_math.GREGORIAN)
 
 
-def period_end(d: date, n: int, unit: str, cal: str = "gregorian") -> str:
-    """One line: the day a period from d ends."""
+def period_end(d: date, n: int, unit: str, cal: str = "gregorian", start_counted: Optional[bool] = None) -> str:
+    """One line: the day a period from d ends. start_counted: what the question says of the day d itself (False: "do
+    not count the day of the letter"), None when it says nothing; then both ways of counting are given."""
+    if unit == "days" and start_counted is not None:
+        # one count, the one the question asks for: with both a small model took the other one (Topol, 23 Dec 2026)
+        if start_counted:
+            return f"- {say(d, cal)} + {n} days, the day itself counted as day 1, as the question asks: day {n} is {say(d + timedelta(days=n - 1), cal)}."
+        return f"- {say(d, cal)} + {n} days, the day itself not counted, as the question asks: day {n} is {say(d + timedelta(days=n), cal)}."
     if unit == "days":
         return (f"- {say(d, cal)} + {n} days = {say(d + timedelta(days=n), cal)}. Counting from the day after it (the "
                 f"day itself not counted), day {n} is {say(d + timedelta(days=n), cal)}; counting the day itself as day 1, "
@@ -317,7 +326,8 @@ def solar_month(jy: int, jm: int) -> str:
     """One Solar Hijri month, one line per weekday, as weekday_calendar.month_block does for Gregorian months."""
     length = jalali_month_length(jy, jm)
     first = jalali_to_gregorian(jy, jm, 1)
-    lines = [f"{PERSIAN_MONTHS[jm - 1]} {jy} ({length} days; day 1 = {solar_hijri.say(first)}):"]
+    # "month" in front: "..., 27" + a new line + "<Bahman> 1405" was read as the date 27 Bahman 1405 (Topol, 23 Dec 2026)
+    lines = [f"month {PERSIAN_MONTHS[jm - 1]} {jy} ({length} days; day 1 = {solar_hijri.say(first)}):"]
     for wd, name in enumerate(_DAYS):
         lines.append(f"  {name}: {', '.join(str(i) for i in range(1, length + 1) if (first + timedelta(days=i - 1)).weekday() == wd)}")
     return "\n".join(lines)
@@ -399,7 +409,9 @@ def section(today: date, question: str, passages: str = "") -> str:
     lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
     lines += [notice_end.fact(back, cal, named or today)] if back else []
     if asked or found:
-        lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
+        start = date_tool.start_counted(question)
+        lines += [("- notice period of the documents: " if (n, unit) in notice else "- ")
+                  + period_end(a, n, unit, cal, start if (n, unit) in periods(question) else None)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]
         lines += [month_end(d, cal) for d in (written if between else asked + written)[:MAX_MONTH_ENDS]]
     if cal == "solar" and (asked or written):

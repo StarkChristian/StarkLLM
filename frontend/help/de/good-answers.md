@@ -10,6 +10,7 @@ StarkLLM arbeitet mit einem KI-Modell auf Ihrem eigenen PC. Ein paar Gewohnheite
 
 - **Ein Thema, ein Chat.** Für einen anderen Brief oder eine andere Sache wählen Sie **Neuer Chat**. Was in einem Chat schon gesagt wurde, geht mit jeder Frage mit und kann Dinge durcheinanderbringen.
 - **Sagen Sie, welchen Brief Sie meinen.** „Was will der Brief des Stromversorgers vom 3. Mai von mir?“ ist besser als „Was will er?“, vor allem wenn der Arbeitsbereich viele Dokumente enthält.
+- **„Dieser Brief“ meint einen Brief.** Eine Frage zu „diesem Brief“, zum Beispiel zu dem, den Sie gerade mit **+** hinzugefügt haben, wird nur aus diesem Brief beantwortet, nicht aus den anderen Briefen im Arbeitsbereich.
 - **Fragen Sie eins nach dem anderen.** Erst „Bis wann muss ich zahlen?“, dann „Wie viel?“.
 - **Nehmen Sie den richtigen Arbeitsbereich.** Ein Chat benutzt die Dokumente seines eigenen Arbeitsbereichs. Siehe [Arbeitsbereiche](help:workspaces#create).
 

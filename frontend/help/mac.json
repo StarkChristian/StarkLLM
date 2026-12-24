@@ -25,7 +25,7 @@
    [29, "after reinstalling Windows or on another PC", "after erasing this Mac or on another one"]
   ],
   "chat": [
-   [60, null, "- **Web task** and **Terminal**: not on the Mac yet."]
+   [66, null, "- **Web task** and **Terminal**: not on the Mac yet."]
   ],
   "connections": [
    [11, "", " Not on the Mac yet: connections that install or start a program, and packaged connections (.mcpb files). Connections to an address work."],
@@ -36,8 +36,8 @@
   ],
   "documents": [
    [17, null, "- Drag a file from the Finder into the window of StarkLLM."],
-   [46, null, "Opening a letter with **Open with** in the Finder is not on the Mac yet. Drag the file into the window of StarkLLM instead."],
-   [69, null, "3. Recording the sound of the Mac itself (an online call) is not on the Mac yet: only the microphone is recorded."]
+   [60, null, "Opening a letter with **Open with** in the Finder is not on the Mac yet. Drag the file into the window of StarkLLM instead."],
+   [83, null, "3. Recording the sound of the Mac itself (an online call) is not on the Mac yet: only the microphone is recorded."]
   ],
   "letters-in": [
    [40, "which keeps the password in the Windows key store", "which keeps the password on this Mac, locked with the Keychain"]
@@ -75,7 +75,7 @@
    [29, "Nach einer Neuinstallation von Windows oder auf einem anderen PC", "Nach dem Löschen dieses Macs oder auf einem anderen"]
   ],
   "chat": [
-   [60, null, "- **Web-Aufgabe** und **Terminal**: auf dem Mac noch nicht verfügbar."]
+   [66, null, "- **Web-Aufgabe** und **Terminal**: auf dem Mac noch nicht verfügbar."]
   ],
   "connections": [
    [11, "", " Auf dem Mac noch nicht verfügbar: Verbindungen, die ein Programm installieren oder starten, und gepackte Verbindungen (.mcpb-Dateien). Verbindungen zu einer Adresse funktionieren."],
@@ -86,8 +86,8 @@
   ],
   "documents": [
    [17, null, "- Ziehen Sie eine Datei aus dem Finder in das Fenster von StarkLLM."],
-   [46, null, "Einen Brief im Finder über **Öffnen mit** zu öffnen, gibt es auf dem Mac noch nicht. Ziehen Sie die Datei stattdessen in das Fenster von StarkLLM."],
-   [69, null, "3. Den Ton des Macs selbst (ein Online-Gespräch) aufzunehmen, gibt es auf dem Mac noch nicht: Nur das Mikrofon wird aufgenommen."]
+   [60, null, "Einen Brief im Finder über **Öffnen mit** zu öffnen, gibt es auf dem Mac noch nicht. Ziehen Sie die Datei stattdessen in das Fenster von StarkLLM."],
+   [83, null, "3. Den Ton des Macs selbst (ein Online-Gespräch) aufzunehmen, gibt es auf dem Mac noch nicht: Nur das Mikrofon wird aufgenommen."]
   ],
   "letters-in": [
    [40, "die das Passwort im Windows-Schlüsselspeicher aufbewahrt", "die das Passwort auf diesem Mac aufbewahrt, verschlossen mit dem Schlüsselbund"]
@@ -125,7 +125,7 @@
    [29, "après une réinstallation de Windows ou sur un autre PC", "après l'effacement de ce Mac ou sur un autre"]
   ],
   "chat": [
-   [60, null, "- **Tâche web** et **Terminal** : pas encore disponibles sur Mac."]
+   [66, null, "- **Tâche web** et **Terminal** : pas encore disponibles sur Mac."]
   ],
   "connections": [
    [11, "", " Pas encore disponibles sur Mac : les connexions qui installent ou démarrent un programme et les connexions en paquet (fichiers .mcpb). Les connexions à une adresse fonctionnent."],
@@ -136,8 +136,8 @@
   ],
   "documents": [
    [17, null, "- Faites glisser un fichier du Finder dans la fenêtre de StarkLLM."],
-   [46, null, "Ouvrir un courrier avec **Ouvrir avec** dans le Finder n'est pas encore possible sur Mac. Faites plutôt glisser le fichier dans la fenêtre de StarkLLM."],
-   [69, null, "3. Enregistrer le son du Mac lui-même (un appel en ligne) n'est pas encore possible : seul le microphone est enregistré."]
+   [60, null, "Ouvrir un courrier avec **Ouvrir avec** dans le Finder n'est pas encore possible sur Mac. Faites plutôt glisser le fichier dans la fenêtre de StarkLLM."],
+   [83, null, "3. Enregistrer le son du Mac lui-même (un appel en ligne) n'est pas encore possible : seul le microphone est enregistré."]
   ],
   "letters-in": [
    [40, "qui conserve le mot de passe dans le magasin de clés Windows", "qui conserve le mot de passe sur ce Mac, verrouillé par le Trousseau"]
@@ -175,7 +175,7 @@
    [29, "después de reinstalar Windows o en otro PC", "después de borrar este Mac o en otro"]
   ],
   "chat": [
-   [60, null, "- **Tarea web** y **Terminal**: aún no disponibles en el Mac."]
+   [66, null, "- **Tarea web** y **Terminal**: aún no disponibles en el Mac."]
   ],
   "connections": [
    [11, "", " Aún no disponibles en el Mac: las conexiones que instalan o inician un programa y las conexiones empaquetadas (archivos .mcpb). Las conexiones a una dirección funcionan."],
@@ -186,8 +186,8 @@
   ],
   "documents": [
    [17, null, "- Arrastre un archivo desde el Finder a la ventana de StarkLLM."],
-   [46, null, "Abrir una carta con **Abrir con** en el Finder aún no es posible en el Mac. En su lugar, arrastre el archivo a la ventana de StarkLLM."],
-   [69, null, "3. Grabar el sonido del propio Mac (una llamada en línea) aún no es posible: solo se graba el micrófono."]
+   [60, null, "Abrir una carta con **Abrir con** en el Finder aún no es posible en el Mac. En su lugar, arrastre el archivo a la ventana de StarkLLM."],
+   [83, null, "3. Grabar el sonido del propio Mac (una llamada en línea) aún no es posible: solo se graba el micrófono."]
   ],
   "letters-in": [
    [40, "que guarda la contraseña en el almacén de claves de Windows", "que guarda la contraseña en este Mac, bloqueada con el Llavero"]
@@ -225,7 +225,7 @@
    [29, "dopo una reinstallazione di Windows o su un altro PC", "dopo aver inizializzato questo Mac o su un altro"]
   ],
   "chat": [
-   [60, null, "- **Attività web** e **Terminale**: non ancora disponibili sul Mac."]
+   [66, null, "- **Attività web** e **Terminale**: non ancora disponibili sul Mac."]
   ],
   "connections": [
    [11, "", " Non ancora disponibili sul Mac: le connessioni che installano o avviano un programma e le connessioni in pacchetto (file .mcpb). Le connessioni a un indirizzo funzionano."],
@@ -236,8 +236,8 @@
   ],
   "documents": [
    [17, null, "- Trascini un file dal Finder nella finestra di StarkLLM."],
-   [46, null, "Aprire una lettera con **Apri con** nel Finder non è ancora possibile sul Mac. Trascini invece il file nella finestra di StarkLLM."],
-   [69, null, "3. Registrare l'audio del Mac stesso (una chiamata online) non è ancora possibile: viene registrato solo il microfono."]
+   [60, null, "Aprire una lettera con **Apri con** nel Finder non è ancora possibile sul Mac. Trascini invece il file nella finestra di StarkLLM."],
+   [83, null, "3. Registrare l'audio del Mac stesso (una chiamata online) non è ancora possibile: viene registrato solo il microfono."]
   ],
   "letters-in": [
    [40, "che conserva la password nell'archivio chiavi di Windows", "che conserva la password su questo Mac, bloccata con il Portachiavi"]
@@ -275,7 +275,7 @@
    [29, "depois de reinstalar o Windows ou em outro PC", "depois de apagar este Mac ou em outro"]
   ],
   "chat": [
-   [60, null, "- **Tarefa na web** e **Terminal**: ainda não disponíveis no Mac."]
+   [66, null, "- **Tarefa na web** e **Terminal**: ainda não disponíveis no Mac."]
   ],
   "connections": [
    [11, "", " Ainda não disponíveis no Mac: conexões que instalam ou iniciam um programa e conexões empacotadas (arquivos .mcpb). As conexões a um endereço funcionam."],
@@ -286,8 +286,8 @@
   ],
   "documents": [
    [17, null, "- Arraste um arquivo do Finder para a janela do StarkLLM."],
-   [46, null, "Abrir uma carta com **Abrir com** no Finder ainda não é possível no Mac. Em vez disso, arraste o arquivo para a janela do StarkLLM."],
-   [69, null, "3. Gravar o som do próprio Mac (uma chamada online) ainda não é possível: só o microfone é gravado."]
+   [60, null, "Abrir uma carta com **Abrir com** no Finder ainda não é possível no Mac. Em vez disso, arraste o arquivo para a janela do StarkLLM."],
+   [83, null, "3. Gravar o som do próprio Mac (uma chamada online) ainda não é possível: só o microfone é gravado."]
   ],
   "letters-in": [
    [40, "que guarda a senha no repositório de chaves do Windows", "que guarda a senha neste Mac, protegida pelo Keychain do macOS"]
@@ -325,7 +325,7 @@
    [29, "после переустановки Windows или на другом компьютере", "после стирания этого Mac или на другом"]
   ],
   "chat": [
-   [60, null, "- **Веб-задача** и **Терминал**: на Mac пока недоступны."]
+   [66, null, "- **Веб-задача** и **Терминал**: на Mac пока недоступны."]
   ],
   "connections": [
    [11, "", " На Mac пока недоступны: подключения, которые устанавливают или запускают программу, и упакованные подключения (файлы .mcpb). Подключения к адресу работают."],
@@ -336,8 +336,8 @@
   ],
   "documents": [
    [17, null, "- Перетащите файл из Finder в окно StarkLLM."],
-   [46, null, "Открыть письмо через **Открыть с помощью** в Finder на Mac пока нельзя. Вместо этого перетащите файл в окно StarkLLM."],
-   [69, null, "3. Записывать звук самого Mac (онлайн-звонок) пока нельзя: записывается только микрофон."]
+   [60, null, "Открыть письмо через **Открыть с помощью** в Finder на Mac пока нельзя. Вместо этого перетащите файл в окно StarkLLM."],
+   [83, null, "3. Записывать звук самого Mac (онлайн-звонок) пока нельзя: записывается только микрофон."]
   ],
   "letters-in": [
    [40, "которое хранит пароль в хранилище ключей Windows", "которое хранит пароль на этом Mac под защитой Связки ключей"]
@@ -425,7 +425,7 @@
    [29, "Windows'u yeniden kurduktan sonra veya başka bir bilgisayarda", "bu Mac'i sildikten sonra veya başka bir Mac'te"]
   ],
   "chat": [
-   [60, null, "- **Web görevi** ve **Terminal**: Mac'te henüz yok."]
+   [66, null, "- **Web görevi** ve **Terminal**: Mac'te henüz yok."]
   ],
   "connections": [
    [11, "", " Mac'te henüz yok: bir program kuran veya başlatan bağlantılar ve paketlenmiş bağlantılar (.mcpb dosyaları). Bir adrese yapılan bağlantılar çalışır."],
@@ -436,8 +436,8 @@
   ],
   "documents": [
    [17, null, "- Finder'dan bir dosyayı StarkLLM penceresine sürükleyin."],
-   [46, null, "Finder'da **Birlikte Aç** ile mektup açmak Mac'te henüz yok. Bunun yerine dosyayı StarkLLM penceresine sürükleyin."],
-   [69, null, "3. Mac'in kendi sesini (çevrimiçi bir görüşme) kaydetmek henüz mümkün değil: yalnızca mikrofon kaydedilir."]
+   [60, null, "Finder'da **Birlikte Aç** ile mektup açmak Mac'te henüz yok. Bunun yerine dosyayı StarkLLM penceresine sürükleyin."],
+   [83, null, "3. Mac'in kendi sesini (çevrimiçi bir görüşme) kaydetmek henüz mümkün değil: yalnızca mikrofon kaydedilir."]
   ],
   "letters-in": [
    [40, "uygulama şifreyi Windows anahtar deposunda saklar", "uygulama şifreyi bu Mac'te, Anahtar Zinciri ile kilitli olarak saklar"]
@@ -475,7 +475,7 @@
    [29, "فبعد إعادة تثبيت Windows أو على كمبيوتر آخر", "فبعد محو هذا الـ Mac أو على جهاز آخر"]
   ],
   "chat": [
-   [60, null, "- **مهمة ويب** و**الطرفية**: غير متاحين على الـ Mac حتى الآن."]
+   [66, null, "- **مهمة ويب** و**الطرفية**: غير متاحين على الـ Mac حتى الآن."]
   ],
   "connections": [
    [11, "", " غير متاح على الـ Mac حتى الآن: الاتصالات التي تثبّت برنامجًا أو تشغّله، والاتصالات المحزومة (ملفات ‎.mcpb). أما الاتصالات بعنوان فتعمل."],
@@ -486,8 +486,8 @@
   ],
   "documents": [
    [17, null, "- اسحب ملفًا من Finder إلى نافذة StarkLLM."],
-   [46, null, "فتح خطاب عبر **فتح باستخدام** في Finder غير متاح على الـ Mac حتى الآن. اسحب الملف إلى نافذة StarkLLM بدلًا من ذلك."],
-   [69, null, "3. تسجيل صوت الـ Mac نفسه (مكالمة عبر الإنترنت) غير متاح حتى الآن: يُسجَّل الميكروفون فقط."]
+   [60, null, "فتح خطاب عبر **فتح باستخدام** في Finder غير متاح على الـ Mac حتى الآن. اسحب الملف إلى نافذة StarkLLM بدلًا من ذلك."],
+   [83, null, "3. تسجيل صوت الـ Mac نفسه (مكالمة عبر الإنترنت) غير متاح حتى الآن: يُسجَّل الميكروفون فقط."]
   ],
   "letters-in": [
    [40, "الذي يحفظ كلمة المرور في مخزن مفاتيح Windows", "الذي يحفظ كلمة المرور على هذا الـ Mac مقفلة بسلسلة المفاتيح"]
@@ -525,7 +525,7 @@
    [29, "پس از نصب دوبارهٔ Windows یا روی رایانه‌ای دیگر", "پس از پاک کردن این مک یا روی مک دیگری"]
   ],
   "chat": [
-   [60, null, "- **کار وب** و **ترمینال**: هنوز روی مک نیستند."]
+   [66, null, "- **کار وب** و **ترمینال**: هنوز روی مک نیستند."]
   ],
   "connections": [
    [11, "", " هنوز روی مک نیست: اتصال‌هایی که برنامه‌ای را نصب یا اجرا می‌کنند و اتصال‌های بسته‌بندی‌شده (فایل‌های ‎.mcpb). اتصال به یک نشانی کار می‌کند."],
@@ -536,8 +536,8 @@
   ],
   "documents": [
    [17, null, "- فایلی را از Finder به پنجرهٔ StarkLLM بکشید."],
-   [46, null, "باز کردن نامه با **Open With** در Finder هنوز روی مک نیست. به جای آن فایل را به پنجرهٔ StarkLLM بکشید."],
-   [69, null, "3. ضبط صدای خود مک (تماس آنلاین) هنوز ممکن نیست: فقط میکروفون ضبط می‌شود."]
+   [60, null, "باز کردن نامه با **Open With** در Finder هنوز روی مک نیست. به جای آن فایل را به پنجرهٔ StarkLLM بکشید."],
+   [83, null, "3. ضبط صدای خود مک (تماس آنلاین) هنوز ممکن نیست: فقط میکروفون ضبط می‌شود."]
   ],
   "letters-in": [
    [40, "که رمز عبور را در انبار کلید Windows نگه می‌دارد", "که رمز عبور را روی همین مک و قفل‌شده با Keychain نگه می‌دارد"]
@@ -575,7 +575,7 @@
    [29, "重装 Windows 后或在其他电脑上", "抹掉这台 Mac 后或在其他 Mac 上"]
   ],
   "chat": [
-   [60, null, "- **网页任务**和**终端**：在 Mac 上暂时还没有。"]
+   [66, null, "- **网页任务**和**终端**：在 Mac 上暂时还没有。"]
   ],
   "connections": [
    [11, "", "Mac 上暂时还没有：会安装或启动程序的连接，以及打包的连接（.mcpb 文件）。连接到某个地址可以使用。"],
@@ -586,8 +586,8 @@
   ],
   "documents": [
    [17, null, "- 将文件从“访达”拖到 StarkLLM 窗口中。"],
-   [46, null, "在“访达”中用“**打开方式**”打开信件的功能在 Mac 上暂时还没有。请改为将文件拖到 StarkLLM 窗口中。"],
-   [69, null, "3. 暂时还不能录制 Mac 本身的声音（在线通话）：只录制麦克风。"]
+   [60, null, "在“访达”中用“**打开方式**”打开信件的功能在 Mac 上暂时还没有。请改为将文件拖到 StarkLLM 窗口中。"],
+   [83, null, "3. 暂时还不能录制 Mac 本身的声音（在线通话）：只录制麦克风。"]
   ],
   "letters-in": [
    [40, "桌面应用会把密码保存在 Windows 密钥存储中", "桌面应用会把密码保存在这台 Mac 上，并用钥匙串锁定"]
@@ -625,7 +625,7 @@
    [29, "Windows を再インストールした後や別の PC では", "この Mac を消去した後や別の Mac では"]
   ],
   "chat": [
-   [60, null, "- **Web タスク** と **ターミナル**: Mac ではまだ使えません。"]
+   [66, null, "- **Web タスク** と **ターミナル**: Mac ではまだ使えません。"]
   ],
   "connections": [
    [11, "", " Mac ではまだ使えないもの: プログラムをインストールまたは起動する接続と、パッケージ化された接続 (.mcpb ファイル)。アドレスへの接続は使えます。"],
@@ -636,8 +636,8 @@
   ],
   "documents": [
    [17, null, "- Finder から StarkLLM のウインドウにファイルをドラッグします。"],
-   [46, null, "Finder の「**このアプリケーションで開く**」で手紙を開くことは、Mac ではまだできません。代わりに、ファイルを StarkLLM のウインドウにドラッグしてください。"],
-   [69, null, "3. Mac 本体の音 (オンライン通話) の録音はまだできません。録音されるのはマイクだけです。"]
+   [60, null, "Finder の「**このアプリケーションで開く**」で手紙を開くことは、Mac ではまだできません。代わりに、ファイルを StarkLLM のウインドウにドラッグしてください。"],
+   [83, null, "3. Mac 本体の音 (オンライン通話) の録音はまだできません。録音されるのはマイクだけです。"]
   ],
   "letters-in": [
    [40, "パスワードは Windows キーストアに保管されます", "パスワードはキーチェーンでロックしてこの Mac に保管されます"]

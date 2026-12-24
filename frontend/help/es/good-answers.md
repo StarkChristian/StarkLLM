@@ -10,6 +10,7 @@ StarkLLM trabaja con un modelo de IA en su propio PC. Unas pocas costumbres le a
 
 - **Un tema, una conversación.** Para otra carta u otro asunto, elija **Nueva conversación**. Lo que ya se dijo en una conversación acompaña a cada pregunta y puede mezclar las cosas.
 - **Diga a qué carta se refiere.** «¿Qué quiere de mí la carta de la compañía eléctrica del 3 de mayo?» es mejor que «¿Qué quiere?», sobre todo si el espacio de trabajo contiene muchos documentos.
+- **«Esta carta» es una sola carta.** Una pregunta sobre «esta carta», por ejemplo la que acaba de añadir con **+**, se responde solo con esa carta, no con las demás cartas del espacio de trabajo.
 - **Pregunte una cosa cada vez.** Primero «¿Hasta cuándo tengo que pagar?» y después «¿Cuánto?».
 - **Use el espacio de trabajo correcto.** Una conversación usa los documentos de su propio espacio de trabajo. Vea [Espacios de trabajo](help:workspaces#create).
 
