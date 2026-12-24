@@ -3149,6 +3149,7 @@
   "Choices: {choices}": "Scelte: {choices}",
   "What do I put here?": "Cosa scrivo qui?",
   "Another question about this box": "Un'altra domanda su questa casella",
+  "(label uncertain)": "(etichetta incerta)",
   "This box could not be explained.": "Non è stato possibile spiegare questa casella.",
   "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Spiegato dal modello su questo PC. In caso di dubbio, chieda all'ufficio che le ha mandato il modulo.",
   "This form cannot be read here. Please open it in a PDF program.": "Questo modulo non si può leggere qui. Lo apra in un programma per PDF.",

@@ -14,6 +14,12 @@ export function kindText(kind) {
   }
 }
 
+// The label of a box; marked when the form's help text and the printed text do not match.
+export function fieldLabel(field) {
+  const label = String(field?.label || '');
+  return field?.label_unsure ? `${label} ${t('(label uncertain)')}` : label;
+}
+
 // The boxes worth listing: a push button (print, reset, send) asks nothing of the user.
 export function listedFields(form) {
   return (form?.fields || []).filter((f) => f && f.kind !== 'button');

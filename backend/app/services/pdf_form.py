@@ -3,8 +3,9 @@
 For every field of an AcroForm: its kind (text, check, radio, choice, signature), its name, the tooltip the
 form gives it, the label printed next to it on the page, its options, its value, where it is on the page, and whether
 it is read-only or must be filled in. The label is what the user reads on paper: the tooltip if the form has one, else
-the nearest line of text left of the field on its row, else the nearest line above it. The technical name is only the
-last resort and is never shown as a label when one of the others is there.
+the nearest line of text left of the field on its row, else the nearest line above it (in a table: the column heading
+and the row). The technical name is only the last resort and is never shown as a label when one of the others is
+there. When the tooltip and the printed label share no word, `label_unsure` says that it is not sure which box this is.
 
 Forms only in XFA (an older kind of form that PDFium here cannot show) and files with a password have no fields to
 read: `unsupported` says which. Push buttons (print, reset, send) ask nothing of the user: they are left out and
@@ -13,6 +14,7 @@ do not count toward MAX_FIELDS. Everything happens under the PDFium lock of pdf_
     form = pdf_form.read(path)  # {"fields": [...], "pages": 3, "left_out": False, "unsupported": None, "title": "..."}
 """
 import ctypes
+import re
 from typing import Dict, List, Optional, Tuple
 
 import pypdfium2.raw as c
@@ -26,6 +28,11 @@ MAX_TEXT = 300            # characters kept of a name, tooltip, label, value or 
 MAX_OPTIONS = 100
 LABEL_ROW = 0.6           # a line is on the field's row when it overlaps this much of the field's height
 LABEL_ABOVE = 3.0         # a line above the field counts up to this many field heights away
+COLUMN_ABOVE = 220.0      # a column heading over a box in a table counts up to this far above it (points)
+_WEAK = re.compile(r"^\W*[0-9A-Za-z]{1,2}[.)]?\W*$")   # a row number or letter: "1", "5.", "e)"
+_LETTERS = re.compile(r"[^\W\d_]{2,}")    # a word after a box to tick: "ja", "no"
+_HEADING = re.compile(r"[^\W\d_]{3,}")   # a column heading has a word, not only numbers ("1 2 3 4 5")
+_WORD = re.compile(r"[^\W\d_]{4,}")
 
 _KINDS = {
     c.FPDF_FORMFIELD_TEXTFIELD: "text",
@@ -130,25 +137,81 @@ def _page_lines(doc, number: int, rects) -> List[Tuple[str, Tuple[float, float, 
     return out
 
 
-def label_for(rect, lines, right_to_left: bool = False) -> str:
+def _weak(text: str) -> bool:
+    return bool(_WEAK.match(text))
+
+
+def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> str:
     """The printed label of a field: the nearest line before it on its row (left of it; right of it in a right-to-left
-    form), else the nearest line above it (also one that starts further left, as a heading over a box)."""
+    form), else the nearest line above it (also one that starts further left, as a heading over a box). In a table,
+    where the line before the box is only a row number or letter, the heading of the box's own column (the nearest
+    line above that stands over the box) and the row: "Family name (2)". A box to tick is labelled by the words just
+    after it, as in "[ ] yes  [ ] no", when there are any."""
     x0, y0, x1, y1 = rect
     height = max(y1 - y0, 1.0)
-    row, above = [], []
+    row, after, above, column = [], [], [], []
     for text, (left, b, r, t) in lines:
         overlap = min(t, y1) - max(b, y0)
         if overlap >= LABEL_ROW * min(height, t - b):
             gap = (left - x1) if right_to_left else (x0 - r)
             if gap >= -2:
                 row.append((gap, text))
-        elif b >= y1 - 1 and b - y1 <= LABEL_ABOVE * height and left < x1 + height:
-            above.append((b - y1, abs(left - x0), text))
-    if row:
-        return min(row)[1]
-    if above:
-        return min(above)[2]
+            behind = (x0 - r) if right_to_left else (left - x1)
+            if tick and -2 <= behind <= max(2 * height, 12.0) and _LETTERS.search(text):
+                after.append((behind, text))
+        elif b >= y1 - 1:
+            over = min(r, x1) - max(left, x0) >= 0.5 * max(min(r - left, x1 - x0), 1.0)
+            if over and b - y1 <= COLUMN_ABOVE and _HEADING.search(text):
+                column.append((b - y1, text))
+            if b - y1 <= LABEL_ABOVE * height and left < x1 + height:
+                above.append((b - y1, 0 if over else 1, abs(left - x0), text))
+    if after:
+        return min(after)[1]
+    near_row = min(row)[1] if row else ""
+    if near_row and not _weak(near_row):
+        return near_row
+    if near_row and column:
+        return f"{min(column)[1]} ({near_row.strip(' .)')})"
+    if near_row:
+        return near_row
+    if above:   # of the lines at about the same height, the one over the box wins
+        nearest = min(a[0] for a in above)
+        return min((a for a in above if a[0] <= nearest + 3), key=lambda a: (a[1], a[0], a[2]))[3]
     return ""
+
+
+def disagree(tooltip: str, printed: str) -> bool:
+    """True when the form's help text shares no word at all with the text printed close to the box: then it is not
+    sure which box this is. Words are compared by their first five letters, so "ledig" and "Ledigen" agree."""
+    a = {w[:5].lower() for w in _WORD.findall(tooltip or "")}
+    b = {w[:5].lower() for w in _WORD.findall(printed or "")}
+    return bool(a and b and not a & b)
+
+
+def _mark_unsure(found: List[Dict], lines) -> None:
+    """`label_unsure`: the form gives one help text to several boxes of this page; on one of them it matches the text
+    printed around it, and this box has a printed label of its own that shares no word with it. Then the help text
+    was copied onto the wrong box and it is not sure which box this is. A help text in another language, a short form
+    ("Lfd. Nr.") or the same help text for every row of a table is not enough: many forms do that and are right."""
+    agree: Dict[str, List[bool]] = {}
+    for field in found:
+        if field["tooltip"] and field["kind"] != "radio":
+            around = _close(field["rect"], lines, field["printed"]) + " " + field["near"]
+            field["_agrees"] = not disagree(field["tooltip"], around)
+            agree.setdefault(field["tooltip"], []).append(field["_agrees"])
+    for field in found:
+        agrees = field.pop("_agrees", True)
+        others = agree.get(field["tooltip"], [])
+        field["label_unsure"] = bool(not agrees and len(others) > 1 and any(others)
+                                     and _LETTERS.search(field["printed"] or ""))
+
+
+def _close(rect, lines, label: str) -> str:
+    """The printed label and every line on the box's row or just above or below it."""
+    x0, y0, x1, y1 = rect
+    band = 1.5 * max(y1 - y0, 12.0)
+    middle = (y0 + y1) / 2
+    return " ".join([label] + [text for text, (_l, b, _r, t) in lines if abs((b + t) / 2 - middle) <= band])
 
 
 def _right_to_left(lines) -> bool:
@@ -202,8 +265,11 @@ def read(path: str) -> Dict:
                 lines = _page_lines(doc, number, [f["rect"] for f in found])
                 rtl = _right_to_left(lines)
                 for field in found:
-                    field["label"] = field["tooltip"] or label_for(field["rect"], lines, rtl) or field["name"]
                     field["near"] = _near(field["rect"], lines)
+                    printed = label_for(field["rect"], lines, rtl, field["kind"] in ("check", "radio"))
+                    field["label"] = field["tooltip"] or printed or field["name"]
+                    field["printed"] = printed
+                _mark_unsure(found, lines)
                 found.sort(key=lambda f: (-round(f["rect"][3] / 4), f["rect"][2] * -1 if rtl else f["rect"][0]))
                 fields += found
                 if not result.get("title"):

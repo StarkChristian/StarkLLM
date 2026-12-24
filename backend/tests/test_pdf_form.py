@@ -87,6 +87,60 @@ def test_without_a_printed_label_the_forms_tooltip_comes_before_the_name(tmp_pat
     assert [f["label"] for f in read["fields"]] == ["Date of birth", "f_18"]
 
 
+def test_a_box_in_a_table_gets_its_columns_heading_and_the_row(tmp_path):
+    fields = ["/FT /Tx /T (n1) /Rect [100 680 250 696]", "/FT /Tx /T (n2) /Rect [100 662 250 678]",
+              "/FT /Tx /T (d2) /Rect [260 662 400 678]"]
+    lines = [(100, 705, "Family name"), (260, 705, "Date of birth"), (60, 684, "1"), (60, 666, "2")]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
+    assert {f["name"]: f["label"] for f in read["fields"]} == \
+        {"n1": "Family name (1)", "n2": "Family name (2)", "d2": "Date of birth (2)"}
+
+
+def test_a_box_to_tick_is_labelled_by_the_word_after_it(tmp_path):
+    fields = ["/FT /Btn /T (yes) /Rect [200 700 212 712]", "/FT /Btn /T (no) /Rect [260 700 272 712]"]
+    lines = [(50, 703, "Do you own a house?"), (216, 703, "yes"), (276, 703, "no")]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
+    assert {f["name"]: f["label"] for f in read["fields"]} == {"yes": "yes", "no": "no"}
+
+
+def test_a_heading_right_over_the_box_wins_over_one_further_left(tmp_path):
+    fields = ["/FT /Tx /T (amount) /Rect [300 680 400 696]"]
+    lines = [(50, 701, "Name, first name"), (300, 702, "Amount in euro")]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
+    assert read["fields"][0]["label"] == "Amount in euro"
+
+
+def test_a_help_text_copied_onto_other_boxes_makes_the_label_unsure(tmp_path):
+    tip = "/TU (Yes, my last application was a short one)"
+    fields = [f"/FT /Btn /T (q{i}) {tip} /Rect [300 {700 - 60 * i} 312 {712 - 60 * i}]" for i in range(3)]
+    lines = [(50, 703, "My last application was a short one"), (50, 643, "My income has changed"),
+             (50, 583, "The rent went up")]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
+    unsure = {f["name"]: f["label_unsure"] for f in read["fields"]}
+    assert unsure == {"q0": False, "q1": True, "q2": True}
+    assert {f["name"]: f["printed"] for f in read["fields"]}["q1"] == "My income has changed"
+
+
+def test_one_help_text_for_every_row_of_a_table_or_in_another_language_is_not_unsure(tmp_path):
+    rows = [f"/FT /Tx /T (child{i}) /TU (Date of birth of the child) /Rect [300 {700 - 20 * i} 400 {714 - 20 * i}]"
+            for i in range(3)]
+    other_language = ["/FT /Tx /T (cz) /TU (Datum narozeni) /Rect [300 500 400 514]"]
+    lines = [(300, 720, "Date of birth"), (50, 503, "Geburtsdatum")]
+    read = pdf_form.read(_file(tmp_path, form(fields=rows + other_language, lines=lines)))
+    assert not any(f["label_unsure"] for f in read["fields"])
+
+
+def test_the_explanation_says_when_it_is_not_sure_which_box_this_is():
+    field = {"kind": "check", "label": "Yes, my last application was a short one", "tooltip": "Yes, my last "
+             "application was a short one", "printed": "My income has changed", "label_unsure": True, "name": "q1",
+             "near": "", "options": []}
+    messages, rules = form_explain.messages_for(field, "", "", "English")
+    assert "not sure which box this is" in rules and "Begin by saying so" in rules
+    assert "Text printed next to the field: My income has changed" in messages[1]["content"]
+    sure, sure_rules = form_explain.messages_for({**field, "label_unsure": False}, "", "", "English")
+    assert "Begin by saying so" not in sure_rules
+
+
 def test_reading_does_not_change_the_file(tmp_path):
     data = form()
     path = _file(tmp_path, data)

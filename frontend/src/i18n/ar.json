@@ -3149,6 +3149,7 @@
   "Choices: {choices}": "الخيارات: {choices}",
   "What do I put here?": "ماذا أكتب هنا؟",
   "Another question about this box": "سؤال آخر عن هذه الخانة",
+  "(label uncertain)": "(التسمية غير مؤكدة)",
   "This box could not be explained.": "تعذّر شرح هذه الخانة.",
   "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "شرحه النموذج الموجود على هذا الكمبيوتر. إذا كنت غير متأكد، فاسأل الجهة التي أرسلت إليك النموذج.",
   "This form cannot be read here. Please open it in a PDF program.": "لا يمكن قراءة هذا النموذج هنا. يُرجى فتحه في برنامج PDF.",

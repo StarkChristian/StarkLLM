@@ -30,7 +30,12 @@ def public(field: Dict) -> Dict:
     return {k: v for k, v in field.items() if k != "near"}
 
 
-def instructions(answer_language: Optional[str]) -> str:
+UNSURE_RULE = ("- The help text of this field and the text printed next to it do not match, so it is not sure which "
+               "box this is. Begin by saying so in one sentence, explain briefly what each of the two would ask for, "
+               "and tell the user to check on the paper which one this box is.\n")
+
+
+def instructions(answer_language: Optional[str], unsure: bool = False) -> str:
     language = f"Answer in {answer_language}." if answer_language else "Answer in the language of the question."
     return (
         "You are StarkLLM, a private assistant that runs on the user's own computer. The user is filling in a form "
@@ -44,7 +49,8 @@ def instructions(answer_language: Optional[str]) -> str:
         "dates or amounts.\n"
         "- Use only what the form shows about the field and what you know about such forms. If that is not enough to "
         "be sure, say so in one sentence and say whom to ask (the office that sent the form).\n"
-        f"{untrusted.UNTRUSTED_RULE}\n"
+        + (UNSURE_RULE if unsure else "")
+        + f"{untrusted.UNTRUSTED_RULE}\n"
         f"- {language}"
     )
 
@@ -52,7 +58,7 @@ def instructions(answer_language: Optional[str]) -> str:
 def messages_for(field: Dict, title: str = "", question: str = "",
                  answer_language: Optional[str] = None) -> Tuple[List[dict], str]:
     """The messages of the call and its instruction text (what the answer must not repeat)."""
-    rules = instructions(answer_language)
+    rules = instructions(answer_language, bool(field.get("label_unsure")))
     about = [f"Kind of field: {KIND_WORDS.get(field.get('kind'), 'a field')}"]
     if field.get("required"):
         about.append("The form marks it as required.")
@@ -63,9 +69,11 @@ def messages_for(field: Dict, title: str = "", question: str = "",
     shown = []
     if title:
         shown.append(f"Heading of the form: {untrusted.safe_label(title, 300)}")
+    if field.get("label_unsure"):
+        about.append("Not sure which box this is: its help text and the text printed next to it do not match.")
     for key, name in (("label", "Label next to the field"), ("tooltip", "Help text of the field"),
-                      ("name", "Internal name of the field")):
-        if field.get(key):
+                      ("printed", "Text printed next to the field"), ("name", "Internal name of the field")):
+        if field.get(key) and (key != "printed" or field[key] != field.get("label")):
             shown.append(f"{name}: {untrusted.safe_label(field[key], 300)}")
     if field.get("options"):
         shown.append("Choices: " + "; ".join(untrusted.safe_label(o, 80) for o in field["options"][:30]))

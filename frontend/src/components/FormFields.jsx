@@ -6,7 +6,7 @@ import { HelpCircle, Send, Square } from 'lucide-react';
 import styles from './FormFields.module.css';
 import { t, language } from '../i18n';
 import { readStream } from '../utils/sideQuestion';
-import { explainRequest, formNote, formUrl, kindText, listedFields } from '../utils/pdfForm';
+import { explainRequest, fieldLabel, formNote, formUrl, kindText, listedFields } from '../utils/pdfForm';
 
 function localModel() {
   try {
@@ -75,7 +75,7 @@ export default function FormFields({ form, workspaceId, documentId, token }) {
                   aria-pressed={f.id === chosen}
                   onClick={() => choose(f.id)}
                 >
-                  <span className={styles.label} dir="auto">{f.label}</span>
+                  <span className={styles.label} dir="auto">{fieldLabel(f)}</span>
                   <span className={styles.meta}>
                     {kindText(f.kind)} · {t('Page {page}', { page: f.page })}
                     {f.required && <> · {t('Required')}</>}
@@ -86,7 +86,7 @@ export default function FormFields({ form, workspaceId, documentId, token }) {
           </ul>
           {field && (
             <section className={styles.detail} aria-live="polite">
-              <h4 className={styles.title} dir="auto">{field.label}</h4>
+              <h4 className={styles.title} dir="auto">{fieldLabel(field)}</h4>
               <p className={styles.meta}>
                 {kindText(field.kind)} · {t('Page {page}', { page: field.page })}
                 {field.required && <> · {t('Required')}</>}

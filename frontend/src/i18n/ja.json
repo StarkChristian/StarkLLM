@@ -3149,6 +3149,7 @@
   "Choices: {choices}": "選択肢：{choices}",
   "What do I put here?": "ここには何を書けばいいですか？",
   "Another question about this box": "この欄についてほかの質問",
+  "(label uncertain)": "（項目名が不確か）",
   "This box could not be explained.": "この欄は説明できませんでした。",
   "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "この PC のモデルによる説明です。迷ったときは、書類を送ってきた役所などに確認してください。",
   "This form cannot be read here. Please open it in a PDF program.": "この書類はここでは読めません。PDF ソフトで開いてください。",

@@ -3149,6 +3149,7 @@
   "Choices: {choices}": "Auswahl: {choices}",
   "What do I put here?": "Was trage ich hier ein?",
   "Another question about this box": "Eine andere Frage zu diesem Feld",
+  "(label uncertain)": "(Beschriftung unsicher)",
   "This box could not be explained.": "Dieses Feld konnte nicht erklärt werden.",
   "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Erklärt vom Modell auf diesem PC. Im Zweifel fragen Sie das Amt, das Ihnen das Formular geschickt hat.",
   "This form cannot be read here. Please open it in a PDF program.": "Dieses Formular kann hier nicht gelesen werden. Bitte öffnen Sie es in einem PDF-Programm.",
