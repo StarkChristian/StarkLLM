@@ -1,11 +1,46 @@
 # Install StarkLLM from the terminal
 
+StarkLLM is a normal app with a window. You can install it with one line in the terminal instead of downloading the
+file by hand; after that you open it from the Start menu (Windows) or from Applications (Mac) as usual.
+
+## Windows
+
+Open **Terminal** or **PowerShell** and type:
+
+```powershell
+winget install StarkChristian.StarkLLM
+```
+
+- winget is part of Windows 10 and 11. It downloads the installer from our GitHub release, checks it, and installs
+  StarkLLM for your user account. No administrator rights are needed.
+- A newer version later: `winget upgrade StarkChristian.StarkLLM` (StarkLLM also offers updates inside the app).
+- Remove it: `winget uninstall StarkChristian.StarkLLM`. Your documents and chats stay on the PC.
+
+## Mac
+
+You need a Mac with Apple silicon, macOS 15 or newer, and [Homebrew](https://brew.sh). Open **Terminal** and type:
+
+```sh
+brew install --cask starkchristian/tap/starkllm
+```
+
+- Homebrew downloads the app from our GitHub release, checks it, and puts it into Applications.
+- A newer version later: `brew upgrade --cask starkllm`.
+- Remove it: `brew uninstall --cask starkllm`. Add `--zap` to remove the settings and data of StarkLLM too.
+
+## State (22 Dec 2026)
+
+Both commands are planned for version 2.9.0 and **do not work yet**: winget needs Microsoft to accept our first
+submission, and the Mac version and our Homebrew tap do not exist yet.
+
 | System | Command | Status |
 |---|---|---|
+| Windows 10/11 (x64) | `winget install StarkChristian.StarkLLM` | manifests for 2.8.5 in `packaging/winget`; submitted by `.github/workflows/winget-submit.yml` after each release once the secret `WINGET_TOKEN` exists; nothing submitted yet |
 | Windows 10/11 (x64) | `irm https://starkllm.com/install.ps1 \| iex` (PowerShell) | works |
-| Windows, winget | `winget install StarkChristian.StarkLLM` | manifests ready in `packaging/winget`, not submitted yet |
+| macOS 15 or newer (Apple silicon) | `brew install --cask starkchristian/tap/starkllm` | cask in `packaging/homebrew`; written to the tap by `.github/workflows/homebrew-tap.yml` after each release with a Mac file once the secret `HOMEBREW_TAP_TOKEN` exists; tap not created yet |
 | macOS 15 or newer (Apple silicon) | `curl -fsSL https://starkllm.com/install.sh \| sh` | prepared; says "coming soon" until a release has a Mac file |
-| macOS, Homebrew | `brew install --cask starkchristian/tap/starkllm` | draft in `packaging/homebrew`, tap not created |
+
+What the owner has to do once for each: `packaging/winget/README.md` and `packaging/homebrew/README.md`.
 
 The scripts live in `scripts/install/` (source of truth) and are copied to the website repository as `public/install.ps1`
 and `public/install.sh`, so they are served at https://starkllm.com/install.ps1 and /install.sh. **Keep both copies
@@ -111,9 +146,11 @@ release, which must say "coming soon".
 
 ## winget and Homebrew
 
-`packaging/winget/README.md`: manifests for the current release, `update.sh <version>`, `validate.py` (official
-schema, without Windows) and the steps to submit to microsoft/winget-pkgs. `packaging/homebrew/README.md`: the draft
-cask for our own tap `StarkChristian/homebrew-tap` (not created yet).
+`packaging/winget/README.md`: manifests for the current release (English and German), `update.sh <version>`,
+`validate.py` (official schema, without Windows) and the workflow that opens the pull request to microsoft/winget-pkgs
+after a release. `packaging/homebrew/README.md`: the cask for our own tap `StarkChristian/homebrew-tap`, `update.py`
+and the workflow that writes it into the tap after a release. Both workflows do nothing until the owner has added
+their secret. Tests: `python3 packaging/test_packaging.py`.
 
 ## Website
 
