@@ -8,6 +8,10 @@ and pictures of the store page are in this folder (see [README.md](README.md)).
 Things that could not be confirmed from the code or the repository are marked **owner to confirm**. Play Console screens
 change from time to time: if a name below does not match what you see, go by the meaning.
 
+**Still open (owner):** the reviewer video (App access), the privacy policy URL, and the feedback address (step 5).
+Decided on 24 Dec 2026: the IP address seen by the STUN server is declared (Data safety); the testers are the owner's
+own acquaintances (step 3).
+
 Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 
 ## 0. Before you start
@@ -43,10 +47,18 @@ Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 
 ## 3. Testers (at least 12, aim for 15 to 20)
 
+Owner decision (24 Dec 2026): the testers are the owner's own acquaintances. No tester service, no paid testers.
+
 - [ ] Make the list. Two ways, pick one:
       - **Google Group** (best: you add people later without changing the release). Create a group, set it so that
         members need no approval for you to add them, add its address under **Testers**.
-      - **Email list** in the Console (a list of Gmail/Google account addresses; up to 100 per list).
+      - **Email list** in the Console (**Testers > Email lists > Create email list**): type the addresses or upload a
+        CSV file, one address per row. Each address must be a Google account (Gmail or another address that is a
+        Google account). Limits: up to 2,000 addresses per list, 50 lists per track, 200 lists per developer account.
+        A list can be reused for other apps, but each tester opts in again for each app. Lists can only be managed in
+        the Console, not through the Play Developer API (the API takes Google Groups only).
+- [ ] **Play sends no invitation email.** Adding an address only allows that account to join. The owner writes to each
+      acquaintance himself (one personal mail with the opt-in link and the Google account address he put on the list).
 - [ ] Every tester needs a **Google account** and an **Android 10 or later** phone (the app's minimum).
 - [ ] Copy the **opt-in link** (web link of the track, **Testers > How testers join**) and send it to everyone. Each
       tester must open it with the Google account on the list, press **Become a tester**, then install from the Play
@@ -162,19 +174,30 @@ account, no analytics, no crash reporting, no advertising, no Firebase, no Googl
 
 | Form question | Answer | Why |
 | --- | --- | --- |
-| Does the app collect or share any of the required user data types? | **No** (nothing is collected by the developer; nothing is shared with a third party) | Data goes only to the user's own PC. The optional relay passes **end-to-end encrypted** bytes between phone and PC and cannot read them (it sees encrypted bytes only, stores no content; `docs/phone-away.md`). Google does not count data sent end to end encrypted, which the developer cannot read, as collected. **Owner to confirm** this reading with the "collected" definition in the form's help. |
+| Does the app collect or share any of the required user data types? | **Yes, collected: one item** (owner decision, 24 Dec 2026): the phone's **IP address**, seen by Cloudflare's STUN server, see below. Nothing else is collected; nothing is shared | Data goes only to the user's own PC. The optional relay passes **end-to-end encrypted** bytes between phone and PC and cannot read them (it sees encrypted bytes only, stores no content; `docs/phone-away.md`). Google does not count data sent end to end encrypted, which the developer cannot read, as collected. **Owner to confirm** this reading with the "collected" definition in the form's help. |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** | Home network, direct and relay ways are all TLS with the PC's pinned certificate; the relay link itself is `wss://`. |
-| Do you provide a way for users to request that their data be deleted? | If the form requires an answer although nothing is collected: the developer holds no user data. The user deletes what is on the phone by removing a PC in the app or uninstalling it (no cloud backup: `allowBackup="false"`, `data_extraction_rules.xml`); documents on the PC are deleted on the PC. **Owner to confirm** the form's wording. |
+| Do you provide a way for users to request that their data be deleted? | The only collected item, the IP address, is processed ephemerally and kept by no one on StarkLLM's side, so there is nothing to delete; the developer holds no user data. The user deletes what is on the phone by removing a PC in the app or uninstalling it (no cloud backup: `allowBackup="false"`, `data_extraction_rules.xml`); documents on the PC are deleted on the PC. **Owner to confirm** the form's wording. |
 | Account creation | **None** (no login, no account, so no account-deletion URL) | The app has no login screen. |
 | Data stored on the phone | Not declared (it never leaves the phone) | Workspaces, deadlines and waiting questions are stored encrypted (AES-256-GCM, Keystore key); device tokens encrypted; settings (`docs/android-companion.md`, "Stored on the phone"). |
 
-**Items to double-check (owner to confirm):**
+**IP address, declared (owner decision, 24 Dec 2026).** Fill the form like this:
+
+- Data type: **Device or other IDs** (the IP address). If the form's help at that time puts IP addresses under
+  **Approximate location** instead, use that category; the text stays the same.
+- Collected: **yes**. Shared: **no** (Cloudflare answers the request for the app; that is not sharing with a third party
+  in the form's sense, but say it in the privacy policy).
+- Processed ephemerally: **yes** (one request, nothing kept by StarkLLM). Required or optional: **optional** (only when
+  the user has allowed the phone away from home and "Try a direct connection first" is on at the PC).
+- Purpose: **App functionality**.
+- Privacy policy and the store text must say the same: "When you use the phone away from home, the app may ask
+  Cloudflare's public STUN server for the phone's public address. Cloudflare sees the phone's IP address for that request."
+
+**Background and remaining items:**
 
 - **IP addresses.** For the direct way over UDP the app sends one 20-byte STUN request to Cloudflare's public STUN server
   (`stun.cloudflare.com:3478`), which sees the phone's public IP address for that request, and only when the user has
   allowed the phone away from home (`docs/privacy-network.md` D14d). The relay's traffic also passes Cloudflare's network
-  (`docs/android-companion.md`). Decide whether Google wants this declared (under "Device or other IDs" or as ephemeral
-  processing); the repository's own statement is "no data collected, none shared", with this sentence next to it.
+  (`docs/android-companion.md`). Declared as above.
 - Both away-from-home ways are **off until the user turns them on at the PC**, per phone.
 - If you change the answer to "collected", the page text and the privacy policy must say the same.
 
