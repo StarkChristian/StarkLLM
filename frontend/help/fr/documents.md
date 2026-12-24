@@ -20,6 +20,8 @@ Les fichiers sont ajoutés à l'espace de travail ouvert.
 
 StarkLLM lit les fichiers PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, texte, Markdown, CSV, HTML, JSON, XML et journaux (log), ainsi que les images (PNG, JPEG, WebP, TIFF). Un fichier peut faire jusqu'à 100 Mo.
 
+Un e-mail enregistré (fichier .eml) s'ajoute comme n'importe quel autre fichier. Ses pièces jointes sont lues aussi et apparaissent comme des documents à part.
+
 Les enregistrements comme MP3, M4A, WAV, OGG, FLAC, MP4, MOV ou WebM sont transcrits sur ce PC, avec les horodatages. Un enregistrement peut faire jusqu'à 500 Mo et durer jusqu'à quatre heures.
 
 Pendant la lecture d'un fichier, vous pouvez continuer à converser.
@@ -40,6 +42,18 @@ Pour le document sélectionné, vous pouvez :
 - **Mettre à la corbeille** ou **Supprimer définitivement** : voir [Corbeille](help:documents#trash).
 
 Vous pouvez aussi ajouter **+ URL web**, **+ Vidéo YouTube**, **+ Dépôt GitHub** et **+ Nouvelle note**. Les trois premiers nécessitent Internet : ils ne fonctionnent donc que si le sélecteur de confidentialité est sur **Connecté**.
+
+## Tableaux dans un PDF {#tables}
+
+Quand un PDF contient un tableau avec des traits, StarkLLM peut l'afficher comme un tableau et l'enregistrer dans un fichier.
+
+1. Dans **Gérer les documents**, sélectionnez le PDF et appuyez sur **Ouvrir**.
+2. Appuyez sur **Tableaux** en haut. Le nombre à côté indique combien de tableaux ont été trouvés. **Texte** affiche de nouveau la page.
+3. Les colonnes portent des lettres et les lignes des numéros, comme dans un tableur. **Télécharger en CSV** ou **Télécharger en Excel (XLSX)** enregistre un tableau ; **Tous les tableaux en Excel (XLSX)** les enregistre tous dans un seul fichier.
+
+Une réponse sur une valeur d'un tableau indique sa cellule, par exemple « Tableau 1, B2 » : colonne B, ligne 2. Vous pouvez ainsi retrouver la valeur dans le tableau et la vérifier.
+
+Pour un PDF ajouté avant la version 2.9.0, appuyez une fois sur **Réindexer** pour que les réponses puissent indiquer les cellules. Un tableau sans traits est lu comme du texte simple.
 
 ## Ouvrir avec StarkLLM {#open-with}
 

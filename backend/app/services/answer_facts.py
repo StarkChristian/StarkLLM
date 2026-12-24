@@ -73,6 +73,11 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
     if not DAYS_UNTIL.search(question or ""):
         return ""
     today = date_facts.stated_today(question) or today  # "Today is 18 December. How many days until ...?"
+    named = date_facts.stated_today(question)
+    if len([d for d in date_facts.dates_in(question) if d != named]) >= 2:
+        # "how many days from 20 February 2027 until 4 April 2027?": the days between its two dates (the DATE FACTS),
+        # never those from today to one of them (Topol, 23 Dec 2026: 102 instead of 54)
+        return ""
     ahead = [d for d in date_facts.dates_in(question) + date_facts.dates_in(passages)
              if 0 < (d - today).days <= date_facts.FAR]
     ahead = list(dict.fromkeys(ahead))[:MAX_DATES]

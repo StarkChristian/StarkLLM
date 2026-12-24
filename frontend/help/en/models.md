@@ -12,6 +12,8 @@ Open the Model Hub with the **AI Model** button near the bottom of the sidebar (
 
 At the top, the hub shows **This PC** (memory, graphics card, free disk space) and which model StarkLLM recommends for it, and why. It may also name a model **For questions about images**.
 
+On a PC with little memory, the recommended model also depends on your language, because some small models write some languages better than others.
+
 The hub has two tabs:
 
 - **Recommended Models**: models you can download. Filter them by category (for example **Coding**, **Images** or **Compact**). Each card shows its download size and whether it fits this PC: **Fits well**, **Tight (slower)** or **Will not fit**, with the reason in one line. The best ones carry **Recommended for this PC**.

@@ -579,8 +579,8 @@ def test_the_restore_test_finds_a_damaged_index_and_a_restore_still_takes_the_re
     world.client.create_collection("live").add(**vectors(300))
     real = index_space.snapshot
 
-    def damaged_copy(database, dst):
-        real(database, dst)
+    def damaged_copy(database, dst, **kw):
+        real(database, dst, **kw)
         spoil(dst)
         return dst
     monkeypatch.setattr(index_space, "snapshot", damaged_copy)

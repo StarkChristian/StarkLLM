@@ -12,6 +12,8 @@ Abra el Centro de modelos con el botón **Modelo de IA**, cerca de la parte infe
 
 Arriba, el centro muestra **Este PC** (memoria, tarjeta gráfica, espacio libre en disco) y qué modelo recomienda StarkLLM para él, y por qué. También puede indicar un modelo **Para preguntas sobre imágenes**.
 
+En un PC con poca memoria, el modelo recomendado depende también de su idioma, porque algunos modelos pequeños escriben unos idiomas mejor que otros.
+
 El centro tiene dos pestañas:
 
 - **Modelos recomendados**: modelos que puede descargar. Fíltrelos por categoría (por ejemplo **Programación**, **Imágenes** o **Compactos**). Cada tarjeta muestra el tamaño de descarga y si cabe en este PC: **Cabe bien**, **Justo (más lento)** o **No cabe**, con el motivo en una línea. Los mejores llevan **Recomendado para este PC**.

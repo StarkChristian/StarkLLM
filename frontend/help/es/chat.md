@@ -13,6 +13,8 @@ Pregunte a StarkLLM sobre sus documentos con sus propias palabras. Cada conversa
 3. Para hablar en lugar de escribir, pulse el micrófono (**Grabar mensaje de voz**), hable y luego pulse **Detener**. Sus palabras se escriben en el cuadro, aquí en este PC.
 4. Mientras se escribe una respuesta, pulse **Detener la generación** para terminarla.
 
+Si una respuesta tarda demasiado en este PC, no se pierde: lo que ya estaba escrito se queda, y StarkLLM dice en su idioma que el ordenador fue demasiado lento. Haga entonces una pregunta más corta o más sencilla, o pulse **Abrir el centro de modelos de StarkLLM** y elija un modelo más rápido.
+
 Debajo de una respuesta, **Documentos** o **Base de conocimiento** indica los archivos que ha usado. Haga clic para ver los fragmentos y abrir la página. Use los botones que hay debajo de un mensaje para **Copiar al portapapeles**, **Editar mensaje**, **Regenerar respuesta**, **Recordar esto**, **Reproducir audio** o **Guardar esta respuesta como Word o PDF**.
 
 **Reproducir audio** lee la respuesta en el idioma en que está escrita. Si este PC no tiene una voz para ese idioma, StarkLLM lo dice debajo de la respuesta y, si existe una, la ofrece con su tamaño. Todas las voces están en **Ajustes** > **Apariencia e idioma** > **Idiomas**; allí también puede quitarlas.
@@ -23,7 +25,11 @@ Las fechas y los días de la semana de una respuesta se comprueban: si el modelo
 
 Si una respuesta escribe un día en el calendario persa y en el gregoriano y los dos no coinciden, StarkLLM omite la fecha gregoriana cuando la persa figura en sus mensajes o documentos. La fecha persa no la cambia nunca.
 
+StarkLLM calcula las fechas por sí mismo y no lo deja al modelo de IA: los días entre dos fechas, los días que faltan hasta una fecha, un plazo como «en un plazo de 14 días desde la recepción», los días laborables y las fechas del calendario persa. No conoce los días festivos, así que cuentan como días laborables. Compruebe una fecha importante en la carta.
+
 Encima de la conversación encontrará **Preguntas al margen**, **Resumir esta conversación** y **Exportar conversación**. Sitúe el puntero sobre uno de estos botones, o llegue a él con `Tab`, para leer qué hace. Para renombrar, fijar, mover o eliminar una conversación, sitúe el puntero sobre ella en la barra lateral.
+
+Los botones del cuadro de mensaje también se explican solos: sitúe el puntero sobre uno, llegue a él con `Tab` o manténgalo pulsado en una pantalla táctil, y un texto corto dice qué hace.
 
 Debajo del cuadro de mensaje, una línea recuerda siempre que las respuestas las genera una IA y pueden contener errores.
 

@@ -10,6 +10,7 @@ StarkLLM, kendi bilgisayarınızdaki bir yapay zekâ modeliyle çalışır. Birk
 
 - **Her konuya bir sohbet.** Başka bir mektup veya başka bir iş için **Yeni Sohbet** seçin. Bir sohbette daha önce söylenenler her soruyla birlikte okunur ve konuları karıştırabilir.
 - **Hangi mektubu kastettiğinizi söyleyin.** "Elektrik şirketinin 3 Mayıs tarihli mektubu benden ne istiyor?" sorusu "Ne istiyor?" sorusundan iyidir, özellikle çalışma alanında çok belge varsa.
+- **"Bu mektup" tek bir mektup demektir.** "Bu mektup" hakkındaki bir soru, örneğin **+** ile az önce eklediğiniz mektup hakkındaki soru, yalnızca o mektuptan yanıtlanır; çalışma alanındaki diğer mektuplardan değil.
 - **Her seferinde tek bir şey sorun.** Önce "Ne zamana kadar ödemeliyim?", sonra "Ne kadar?".
 - **Doğru çalışma alanını kullanın.** Bir sohbet kendi çalışma alanının belgelerini kullanır. Bkz. [Çalışma alanları](help:workspaces#create).
 
