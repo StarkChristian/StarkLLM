@@ -169,6 +169,19 @@ def test_every_stage_is_on_unless_switched_off(monkeypatch):
     assert harness_switches.describe() == {"harness_off": sorted(harness_switches.STAGES)}
 
 
+def test_the_switch_works_only_in_an_eval_build(monkeypatch):
+    # owner, 23 Dec 2026: no switch in a package for users; one variable for both lists (services/guard_registry.py)
+    assert harness_switches.ENV == "STARKLLM_GUARDS_OFF"
+    monkeypatch.setenv(harness_switches.ENV, "all")
+    monkeypatch.setenv(harness_switches.EVAL_ENV, "0")
+    assert harness_switches.off() == frozenset() and harness_switches.on("payment_check")
+    with harness_switches.switched_off("payment_check"):
+        assert harness_switches.on("payment_check")
+    monkeypatch.setenv(harness_switches.EVAL_ENV, "1")
+    monkeypatch.setattr(harness_switches, "SOURCE_MARK", Path("/no/such/conftest.py"))
+    assert harness_switches.off() == frozenset()
+
+
 def test_switched_off_in_a_block(monkeypatch):
     monkeypatch.delenv(harness_switches.ENV, raising=False)
     with harness_switches.switched_off("payment_check"):

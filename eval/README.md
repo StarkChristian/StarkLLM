@@ -6,13 +6,18 @@ Each folder is one eval with its own README (what it measures, how to run it, re
 
 To see whether a stage of the chat's harness still helps with a model, run the same eval twice: once as it is, once
 with that stage off. The difference is what the stage is worth. A stage is off when its name stands in the environment
-variable `STARKLLM_HARNESS_OFF` of the backend that answers the eval:
+variable `STARKLLM_GUARDS_OFF` of the backend that answers the eval:
 
 ```
-STARKLLM_HARNESS_OFF=answer_values            # one stage off
-STARKLLM_HARNESS_OFF=payment_check,date_check # several, comma or space separated
-STARKLLM_HARNESS_OFF=all                      # every stage below off
+STARKLLM_GUARDS_OFF=answer_values            # one stage off
+STARKLLM_GUARDS_OFF=payment_check,date_check # several, comma or space separated
+STARKLLM_GUARDS_OFF=all                      # every stage below off
 ```
+
+The switch works only in an eval build: the backend runs from the source tree with `STARKLLM_EVAL_BUILD=1` (pytest
+sets it). A package for users ignores it with one warning line, so every stage runs there. The same variable also
+turns off the answer checks of `services/guard_registry.py` when that list is in the code; the names of both lists can
+stand in one setting.
 
 Restart the backend after changing it. An eval that calls the services in its own process can use
 `harness_switches.switched_off("answer_values")` as a `with` block instead. Write the stages that were off into the head
