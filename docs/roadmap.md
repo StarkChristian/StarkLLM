@@ -1,6 +1,6 @@
 # StarkLLM roadmap
 
-Updated 23 December 2026 (evening). This is the one roadmap. It replaces the version of 20 December 2026. Versions 2.8.1 to 2.8.5 are published
+Updated 24 December 2026. This is the one roadmap. It replaces the version of 20 December 2026. Versions 2.8.1 to 2.8.5 are published
 (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here.
 
 The next version is 2.9.0. It is published for Windows together with the first public Mac version (owner, 22 December 2026).
@@ -89,7 +89,7 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - [main] Portuguese as the 11th language of the app.
 - [main] Long documents show their progress, a letter can be saved on its own, the chat window comes back after a web task.
 - [main] Help and "what is new" in ten languages. Every version updates the guide; documents and chats are explained first.
-  [work] Guide and help for 2.9.0 (#917), release notes and the list of third-party parts (#910).
+  [main] Guide and help for 2.9.0 (#917). [work] Release notes and the list of third-party parts (#910).
 - [work] Every option in every language, including the notifications of the backup. The offline page leads to Settings (#921).
 - [planned] "Lucy by StarkLLM" as the one wording in the app and on the website. One button for privacy with three levels that says what each
   level turns off. Check the small findings of 2.8.1 again (deleting a workspace, cut titles, direction of source labels).
@@ -145,7 +145,7 @@ Every new step can be switched off, so the test can compare with and without it.
 - [work] Answer shapes per kind of question, e.g. who, what, how much, by when, what you can do (#934).
 - [work] A short card for every document, used when a question is about many documents (#939, off by default).
 - [work] First take the facts out of the letter, then write the answer from the checked facts (#939, off by default).
-- [planned] One list of all answer checks, in a fixed order, with one shared second try; done together with the split of `chat.py`.
+- [work] One list of all answer checks, in a fixed order, with one shared second try (#951); done together with the split of `chat.py`.
 - [work] A model made with `ollama create` never becomes the chat model by itself (#929). The model hub saves the chosen model
   to the account, like Settings (#930).
 - [planned] Summaries of documents and chats are made with the user's own chat model.
@@ -162,14 +162,17 @@ Every new step can be switched off, so the test can compare with and without it.
 
 ## New ideas after 2.10, in this order
 
-1. [planned] Check a photo before reading it (sharp, straight, whole page), and say what to do better.
-2. [planned] A personal word list: words the user wants explained the same way every time.
-3. [planned] For a letter about an appointment: a checklist of what to bring.
+1. [work] Check a photo before reading it (sharp, straight, whole page), and say what to do better (#946).
+2. [work] A personal word list: words the user wants explained the same way every time (#945).
+3. [work] For a letter about an appointment: a checklist of what to bring (#947).
 4. [work] A Windows notification for deadlines: 3 days before and on the day (desktop app, can be switched off) (#943).
 5. [planned] Reminders that come step by step (first reminder, second reminder, collection) shown as one line of steps.
 6. [planned] Waiting for a reply: a reminder when an answer is late (#404).
 7. [planned] All earlier letters of the same sender, in one place.
 8. [planned] This year's bill next to last year's bill.
+
+Also in work, with its place in this order still open: cards for official letters (what the letter asks, the deadline, the next step),
+German law first, information and not legal advice, off by default (#948).
 
 Later:
 
