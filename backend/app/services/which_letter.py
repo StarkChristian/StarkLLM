@@ -19,8 +19,12 @@ two or more documents:
   letter is meant, with up to SHOWN candidate names (the best fits first, then the search's order).
 
 No model call, no new search. Arabic and Persian in escapes (docs/RULES.md, R2).
+
+STARKLLM_THIS_LETTER_ASK=0 turns it off (docs/settings.md): "this letter" is then read as before, the answer neither
+asks nor names a letter.
 """
 import logging
+import os
 from typing import Callable, Dict, List, Optional, Tuple
 
 from app.services import meant_letter, this_document
@@ -93,6 +97,10 @@ _QUOTES = {"de": ("\u201e", "\u201c"), "es": ("\u00ab", "\u00bb"), "fr": ("\u00a
            "it": ("\u00ab", "\u00bb"), "ar": ("\u00ab", "\u00bb"), "fa": ("\u00ab", "\u00bb"),
            "zh": ("\u201c", "\u201d"), "ja": ("\u300c", "\u300d")}
 _COMMA = {"zh": "\u3001", "ja": "\u3001", "ar": "\u060c ", "fa": "\u060c "}
+
+
+def enabled() -> bool:
+    return os.environ.get("STARKLLM_THIS_LETTER_ASK", "1").strip().lower() not in ("0", "false", "off", "no")
 
 
 def _texts(code: Optional[str]) -> Tuple[str, str]:

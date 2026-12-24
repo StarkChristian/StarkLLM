@@ -27,7 +27,7 @@ Only the workspace's passages are chosen; the personal knowledge base is not tou
 import logging
 from typing import Callable, Dict, Iterable, List, Set
 
-from app.services import chat_pins, meant_letter, named_files, this_document
+from app.services import chat_pins, meant_letter, named_files, this_document, which_letter
 
 logger = logging.getLogger(__name__)
 
@@ -121,7 +121,7 @@ def prepare(ct, previous: Callable[[], List[str]]) -> None:
             ct.focus_names = {name for name, _ in fresh}
             ct.focus_paths = [path for _, path in fresh]
             return
-        says_this = this_document.says_this(message)
+        says_this = which_letter.enabled() and this_document.says_this(message)  # STARKLLM_THIS_LETTER_ASK
         pointing = says_this or this_document.points_at_one(message)
         continued = list(getattr(ct, "matched_filepaths", None) or [])
         paths = ([p for p in dict.fromkeys(continued or previous()) if p in by_path]

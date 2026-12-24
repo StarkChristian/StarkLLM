@@ -135,6 +135,28 @@ def test_this_letter_with_none_attached_asks_which_letter_and_does_not_guess(cha
     assert sum(name in answer for name in LETTERS) == which_letter.SHOWN
 
 
+@pytest.mark.parametrize("value", ["0", "off"])
+def test_the_switch_off_answers_as_before(chat, monkeypatch, value):
+    """STARKLLM_THIS_LETTER_ASK=0: no question back and no line that names a letter; the model gets what the search
+    gave, as before the fix."""
+    monkeypatch.setenv("STARKLLM_THIS_LETTER_ASK", value)
+    assert not which_letter.enabled()
+    ask, _, _ = chat
+    _, answer, given, prompt = ask(FR)
+    assert prompt is not None and given == set(LETTERS)
+    assert not answer.startswith(ASKED["fr"])
+    _, answer, _, prompt = ask(FA_NAMED_SUBJECT)
+    assert prompt is not None
+    assert not answer.startswith(which_letter.TEXTS["fa"][1].format(name="awarez-fa.txt"))
+
+
+def test_the_switch_is_on_unless_turned_off(monkeypatch):
+    monkeypatch.delenv("STARKLLM_THIS_LETTER_ASK", raising=False)
+    assert which_letter.enabled()
+    monkeypatch.setenv("STARKLLM_THIS_LETTER_ASK", "1")
+    assert which_letter.enabled()
+
+
 def test_a_subject_only_one_letter_has_answers_from_it_and_names_it(chat):
     ask, _, _ = chat
     _, answer, given, _ = ask(FA_NAMED_SUBJECT)
