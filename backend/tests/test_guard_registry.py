@@ -190,5 +190,16 @@ def test_outside_an_eval_build_the_switches_do_nothing(fresh, monkeypatch, caplo
         assert gr.text(SimpleNamespace(), "") == "ab"
 
 
+def test_one_variable_for_both_lists(fresh, monkeypatch, caplog):
+    """STARKLLM_GUARDS_OFF also names the harness stages (services/harness_switches.py): such a name is no warning;
+    a locked check named there is one, and it still runs."""
+    gr.register("a", 10, "", text=lambda ct, t: t + "a")
+    gr.register("safe", 20, "", text=lambda ct, t: t + "s", locked=True)
+    monkeypatch.setenv(gr.ENV, "answer_values a safe")
+    with caplog.at_level(logging.WARNING, logger=gr.__name__):
+        assert gr.off() == {"a"} and gr.text(SimpleNamespace(), "") == "s"
+    assert "safe" in caplog.text and "answer_values" not in caplog.text
+
+
 def test_the_source_tree_mark_is_the_tests_folder():
     assert gr.SOURCE_MARK.parts[-2:] == ("tests", "conftest.py") and gr.SOURCE_MARK.parent.parent.joinpath("app").is_dir()

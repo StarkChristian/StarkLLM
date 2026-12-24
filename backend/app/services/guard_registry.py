@@ -17,7 +17,8 @@ Stages
           may run; fired(ct, name) when it also changes the answer whenever it runs.
 
 Switches (owner, 23 Dec 2026: only in a separate test build for measuring, never in the public app): a check is off when
-its name stands in STARKLLM_GUARDS_OFF (comma or space separated, "all" for every one), or inside switched_off() in an
+its name stands in STARKLLM_GUARDS_OFF (comma or space separated, "all" for every one; the same variable also turns off
+the harness stages of services/harness_switches.py, so a name that is not a check here is not an error), or inside switched_off() in an
 eval that runs the services in its own process, and ONLY in an eval build: STARKLLM_EVAL_BUILD=1 (set by the tests'
 conftest.py and the eval harness) AND the backend runs from the source tree (backend/tests/conftest.py beside app/).
 The packages for users (Docker image, Windows and macOS engine) carry backend/app only, so there the switches are
@@ -104,10 +105,14 @@ def _from_env() -> FrozenSet[str]:
     names = {n for n in re.split(r"[\s,;]+", os.environ.get(ENV, "").strip().lower()) if n}
     if ALL in names:
         return switchable()
-    unknown = names - switchable()
-    if unknown - _warned:
-        _warned.update(unknown)
-        logger.warning(f"{ENV}: no such answer check, or one that always runs: {', '.join(sorted(unknown))}")
+    locked = (names & set(_guards)) - switchable()
+    if locked - _warned:
+        _warned.update(locked)
+        logger.warning(f"{ENV}: these answer checks always run: {', '.join(sorted(locked))}")
+    other = names - set(_guards)
+    if other - _warned:   # the same variable also names the harness stages (services/harness_switches.py)
+        _warned.update(other)
+        logger.debug(f"{ENV}: not an answer check here: {', '.join(sorted(other))}")
     return frozenset(names & switchable())
 
 
