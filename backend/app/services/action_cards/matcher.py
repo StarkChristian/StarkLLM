@@ -54,7 +54,8 @@ _CONSUMER = _rx(r"verl[äa]ngert\s+sich", r"Vertragsverl[äa]ngerung", r"Mindest
 _DISTANCE = _rx(r"Widerrufsbelehrung", r"Widerrufsrecht", r"Widerrufsformular")
 _ORDER = _rx(r"Bestellung", r"Bestellbest[äa]tigung", r"Auftragsbest[äa]tigung", r"Vertragsbest[äa]tigung",
              r"Ihr\s+Vertrag", r"Vertragsschluss", r"Kaufvertrag")
-_BENEFIT = _rx(r"B[üu]rgergeld", r"Grundsicherung", r"Wohngeld", r"BAf[öo]G", r"Sozialhilfe",
+# no Wohngeld: housing benefit is no ground for the broadcasting-fee exemption, so its decision brings no card
+_BENEFIT = _rx(r"B[üu]rgergeld", r"Grundsicherung", r"BAf[öo]G", r"Sozialhilfe",
                r"Asylbewerberleistung", r"Ausbildungsf[öo]rderung")
 _DECISION = _rx(r"Bewilligungsbescheid", r"Bescheid", r"bewilligt", r"Bewilligung")
 _PERIOD_END = _rx(r"Bewilligungszeitraum", r"Weiterbewilligung")
@@ -79,6 +80,15 @@ _END_WORDS = _rx(r"zum" + _END, r"endet", r"enden", r"Ende[sn]?" + _END, r"beend
 _BIRTH_WORDS = _rx(r"geboren", r"Geburt", r"Geburtsdatum", r"Geburtstag")
 _MOVE_WORDS = _rx(r"Einzug", r"eingezogen", r"Einzugsdatum", r"bezogen", r"Einzugstermin")
 _EXPIRY_WORDS = _PERMIT_EXPIRY
+# the words that say a date is the end itself (the job's, the permit's), not only near it
+_END_SURE = _rx(r"endet", r"enden", r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Austritt",
+                r"Arbeitsverh[äa]ltnis", r"Besch[äa]ftigungsverh[äa]ltnis", r"Arbeitsvertrag", r"Anstellungsvertrag",
+                r"Ausbildungsverh[äa]ltnis", r"k[üu]ndig")
+_EXPIRY_SURE = _rx(r"g[üu]ltig\s+bis", r"l[äa]uft\s+(?:\w+\s+){0,6}ab", r"abl[äa]uft", r"Ablauf", r"G[üu]ltigkeit")
+# a sentence about giving something back or about an appointment holds another date, never the end: "geben Sie den
+# Laptop bis zum 05.01.2027 zurück", "Ihr Termin ist am ...". "zum nächstmöglichen Termin" is about the end and stays.
+_NOT_END = _rx(r"zur[üu]ck", r"R[üu]ckgabe", r"Termin", r"vorsprechen", r"vorbeikommen")
+_END_TERMIN = re.compile(r"(?:n[äa]chst(?:m[öo]glichen|\s+zul[äa]ssigen)|zul[äa]ssigen)\s+(?:Termin|Zeitpunkt)", _I)
 _PERIOD_WORDS = _rx(r"Bewilligungszeitraum", r"bis\s+(?:zum|einschlie[ßs]lich)", r"endet")
 
 _DATE_RES = (DATE_PATTERNS[0], DATE_PATTERNS[1], DATE_PATTERNS[3])
@@ -105,6 +115,19 @@ def _date_near(text: str, words, after: Optional[date] = None, last: bool = Fals
     if not found:
         return None
     return max(found) if last else found[0]
+
+
+def _sure_date(text: str, words, sure, after: Optional[date]) -> Optional[date]:
+    """The end date, only when the letter leaves no doubt: sentences about giving back or about an appointment are left
+    out; of the rest, one date only, or one date only in a sentence that names the end itself. Otherwise None, and the
+    card asks the user for the day instead of guessing."""
+    found = [(d, s) for d, s in all_dates(text)
+             if words.search(s) and not _NOT_END.search(_END_TERMIN.sub("", s)) and (after is None or d > after)]
+    days = {d for d, _ in found}
+    if len(days) == 1:
+        return days.pop()
+    days = {d for d, s in found if sure.search(s)}
+    return days.pop() if len(days) == 1 else None
 
 
 def situations(text: str) -> List[str]:
@@ -155,10 +178,10 @@ def inputs(text: str, letter_date: Optional[date]) -> Dict[str, Optional[date]]:
     return {
         "letter_date": letter_date,
         "known": letter_date,
-        "end": _date_near(text, _END_WORDS, after=letter_date),
+        "end": _sure_date(text, _END_WORDS, _END_SURE, after=letter_date),
         "start": letter_date,
         "birth": _date_near(text, _BIRTH_WORDS),
         "moved_in": _date_near(text, _MOVE_WORDS),
-        "expiry": _date_near(text, _EXPIRY_WORDS, after=letter_date, last=True),
+        "expiry": _sure_date(text, _EXPIRY_WORDS, _EXPIRY_SURE, after=letter_date),
         "period_end": _date_near(text, _PERIOD_WORDS, after=letter_date, last=True),
     }

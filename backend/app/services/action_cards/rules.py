@@ -26,9 +26,12 @@ def _iso(day: Optional[date]) -> Optional[str]:
     return day.isoformat() if day else None
 
 
-def _result(due=None, legal_due=None, earliest=None, start_from=None, basis=None) -> Dict:
+def _result(due=None, legal_due=None, earliest=None, start_from=None, basis=None, last_day=None) -> Dict:
+    """last_day: the last day that still counts, when it is later than due for a reason other than § 193 (the card
+    says "today is the last day" on it, never "passed")."""
     return {"due": _iso(due), "legal_due": _iso(legal_due) if legal_due and legal_due != due else None,
-            "earliest": _iso(earliest), "start_from": _iso(start_from), "basis": basis}
+            "earliest": _iso(earliest), "start_from": _iso(start_from), "basis": basis,
+            "last_day": _iso(last_day) if last_day and last_day != due else None}
 
 
 def job_seeking(end: Optional[date] = None, known: Optional[date] = None, **_) -> Dict:
@@ -79,10 +82,13 @@ def registration(moved_in: Optional[date] = None, **_) -> Dict:
 
 def residence(expiry: Optional[date] = None, **_) -> Dict:
     """§ 81 Abs. 4 Satz 1 AufenthG: apply BEFORE the title runs out, then it counts as continuing. due is the day
-    before the expiry date printed on the card; start_from (three months before) is advice: offices need time."""
+    before the expiry date printed on the card; the expiry day itself is the last day (an application that day is
+    still before the end of the title, owner's decision of 24 Dec 2026, for the lawyer to confirm); start_from (three
+    months before) is advice: offices need time."""
     if not expiry:
         return _result()
-    return _result(due=expiry - timedelta(days=1), start_from=date_math.add_months(expiry, -3), basis="before_expiry")
+    return _result(due=expiry - timedelta(days=1), start_from=date_math.add_months(expiry, -3), basis="before_expiry",
+                   last_day=expiry)
 
 
 def benefit_renewal(period_end: Optional[date] = None, **_) -> Dict:

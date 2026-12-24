@@ -284,6 +284,61 @@ def test_a_passed_day_is_flagged():
                                                    catalog.text("en", "past_due"))
 
 
+def test_a_return_or_appointment_date_is_never_the_end():
+    laptop = """Muster GmbH
+Berlin, 15.12.2026
+hiermit kündigen wir das Arbeitsverhältnis ordentlich. Bitte geben Sie Ihren Laptop bis zum 05.01.2027 zurück.
+Das Arbeitsverhältnis endet am 31.03.2027."""
+    assert matcher.inputs(laptop, D("2026-12-15"))["end"] == D("2027-03-31")
+    by_id = {c["id"]: c for c in ac.build(laptop, facts("2026-12-15"), "en", TODAY)}
+    assert by_id["de.sgb3.unemployment"]["deadline"]["due"] == "2027-04-01"
+    assert by_id["de.sgb3.job_seeking"]["deadline"]["due"] == "2026-12-31"
+    # "zum nächstmöglichen Termin" is about the end and keeps its sentence
+    notice = """Muster GmbH
+Berlin, 15.12.2026
+hiermit kündigen wir das Arbeitsverhältnis fristgerecht zum 31.01.2027, hilfsweise zum nächstmöglichen Termin."""
+    assert matcher.inputs(notice, D("2026-12-15"))["end"] == D("2027-01-31")
+    # two possible ends and nothing says which: the card asks instead of guessing
+    unsure = """Muster GmbH
+Berlin, 15.12.2026
+Das Projekt endet zum 31.01.2027. Ihr Arbeitsverhältnis endet am 28.02.2027."""
+    assert matcher.inputs(unsure, D("2026-12-15"))["end"] is None
+    card = {c["id"]: c for c in ac.build(unsure, facts("2026-12-15"), "en", TODAY)}
+    assert card["de.sgb3.unemployment"]["deadline"]["due"] is None
+    assert card["de.sgb3.unemployment"]["missing"] == "end"
+    # the residence permit: an appointment after the expiry is not the expiry
+    permit = """Ausländerbehörde
+02.12.2026
+Ihr Aufenthaltstitel ist gültig bis 30.06.2027. Ihr Termin zur Verlängerung ist am 15.07.2027."""
+    assert matcher.inputs(permit, D("2026-12-02"))["expiry"] == D("2027-06-30")
+    unsure = """Ausländerbehörde
+02.12.2026
+Bitte beantragen Sie die Verlängerung bis 31.05.2027. Die Verlängerung gilt ab dem 30.06.2027."""
+    assert matcher.inputs(unsure, D("2026-12-02"))["expiry"] is None
+
+
+def test_housing_benefit_brings_no_broadcasting_fee_card():
+    wohngeld = """Wohngeldstelle Beispielstadt
+01.12.2026
+Bescheid: Ihnen wird Wohngeld für 12 Monate bewilligt."""
+    assert "de.rundfunk.exemption" not in [c["id"] for c in ac.build(wohngeld, facts("2026-12-01"), "en", TODAY)]
+    buergergeld = ac.build(BUERGERGELD, facts("2026-12-01"), "en", TODAY)
+    assert "de.rundfunk.exemption" in [c["id"] for c in buergergeld]
+
+
+def test_the_expiry_day_itself_is_today_not_passed():
+    letter = "Ausländerbehörde\n01.06.2027\nIhr Aufenthaltstitel ist gültig bis 30.06.2027."
+    card = ac.build(letter, facts("2027-06-01"), "en", D("2027-06-29"))[0]
+    assert card["deadline"]["due"] == "2027-06-29" and card["deadline"]["today"] is False
+    card = ac.build(letter, facts("2027-06-01"), "en", D("2027-06-30"))[0]
+    assert card["deadline"]["past"] is False and card["deadline"]["today"] is True
+    card = ac.build(letter, facts("2027-06-01"), "en", D("2027-07-01"))[0]
+    assert card["deadline"]["past"] is True and card["deadline"]["today"] is False
+    for lang in catalog.LANGS:
+        assert catalog.text(lang, "due_today") and (lang == "en" or catalog.text(lang, "due_today") !=
+                                                    catalog.text("en", "due_today"))
+
+
 def test_ai_marking_in_every_language():
     for lang in catalog.LANGS:
         assert "StarkLLM" in catalog.text(lang, "draft_note")

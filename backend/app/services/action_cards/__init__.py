@@ -93,8 +93,9 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
         if not card:
             continue
         deadline = rules.RULES[card["rule"]](land=land, **values)
-        last = deadline.get("legal_due") or deadline.get("due")
+        last = deadline.get("legal_due") or deadline.get("last_day") or deadline.get("due")
         deadline["past"] = bool(last and last < today.isoformat())  # the card must not look like there is still time
+        deadline["today"] = last == today.isoformat()               # nor like it is too late on the last day itself
         needs = card.get("needs")
         texts = card["texts"][lang]
         out.append({
