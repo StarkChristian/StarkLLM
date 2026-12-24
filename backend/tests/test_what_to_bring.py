@@ -91,3 +91,12 @@ def test_the_switch_turns_it_off(monkeypatch):
 def test_a_list_after_a_colon_ends_at_the_closing():
     text = "Termin am 03.02.2027 um 10:00 Uhr.\nBitte mitbringen:\nReisepass\nMeldebescheinigung\nMit freundlichen Gr\u00fc\u00dfen\nAmt"
     assert [i["text"] for i in w.from_letter({1: text})] == ["Reisepass", "Meldebescheinigung"]
+
+
+def test_a_list_ends_at_the_next_sentence_of_the_letter_without_a_blank_line():
+    bulleted = ("Termin am 03.02.2027 um 10:00 Uhr.\nBitte mitbringen:\n- Reisepass\n- Foto\n"
+                "Bei Fragen rufen Sie uns an: 0301234.\nMit freundlichen Gr\u00fc\u00dfen")
+    assert [i["text"] for i in w.from_letter({1: bulleted})] == ["Reisepass", "Foto"]
+    plain = ("Termin am 03.02.2027 um 10:00 Uhr.\nBitte mitbringen:\nReisepass\nMeldebescheinigung\n"
+             "Wenn Sie den Termin nicht wahrnehmen k\u00f6nnen, sagen Sie bitte ab.\n")
+    assert [i["text"] for i in w.from_letter({1: plain})] == ["Reisepass", "Meldebescheinigung"]

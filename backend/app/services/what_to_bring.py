@@ -54,6 +54,7 @@ _SPLIT = re.compile(
     "|\\s+\u0648\\s*|\u548c|\u4ee5\u53ca|\u53ca|(?<=[\u3040-\u30ff\u4e00-\u9fff])\u3068(?=[\u3040-\u30ff\u4e00-\u9fff])", re.IGNORECASE)
 _SENTENCE_END = re.compile(r"[.!?\u061f](?=\s|$)|[\u3002\uff01\uff1f]|\n\s*\n")
 _BULLET = re.compile("^\\s*(?:[-\u2022*\u2013\u00b7\u25aa\u25cf\u25cb\u25a1\u2610\u2611\u2713\u2714>]|\\(?\\d{1,2}[.)]|[a-z][.)])\\s*(?P<item>.+)$")
+_SENTENCE_LINE = re.compile(r"^\s*(?:\S+\s+){5,}\S*[.!?\u061f\u3002]\s*$")
 _CLOSING = re.compile(
     r"^\s*(?:mit freundlichen|freundliche gr|hochachtungsvoll|sincerely|kind regards|regards|yours (?:faithfully|sincerely)|"
     r"cordialement|salutations|veuillez agr|atentamente|saludos|cordiali saluti|distinti saluti|atenciosamente|"
@@ -101,7 +102,7 @@ def _sentence(text: str, start: int, end: int):
 def _list_after(text: str, at: int):
     """The lines of a list under "... mit:" (bullets, or short lines up to a blank line or the closing), and where the
     list ends."""
-    out, pos, end = [], text.find("\n", at), at
+    out, pos, end, bulleted = [], text.find("\n", at), at, False
     while pos >= 0 and len(out) < MAX_ITEMS:
         nxt = text.find("\n", pos + 1)
         line = text[pos + 1:nxt if nxt >= 0 else len(text)]
@@ -113,6 +114,11 @@ def _list_after(text: str, at: int):
         if _CLOSING.search(line) or len(line.strip()) > 100:
             break
         bullet = _BULLET.match(line)
+        # the list ends at the letter's next sentence: a line without a bullet under a bulleted list, or a whole
+        # sentence (six words or more, ending like one) under a plain list
+        if not bullet and (bulleted or _SENTENCE_LINE.search(line)):
+            break
+        bulleted = bulleted or bool(bullet)
         out.append((bullet.group("item") if bullet else line).strip())
         end = nxt if nxt >= 0 else len(text)
     return out, end
