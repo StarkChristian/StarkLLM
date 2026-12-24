@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import StartPage from './StartPage';
+import { AttachLine } from './DocPicker';
 import WebTaskCard from './WebTaskCard';
 import SiteOffer from './SiteOffer';
 import styles from './ChatArea.module.css';
@@ -221,6 +222,7 @@ const ChatMessageRenderer = React.memo(({
   onFeedback,
   onInspectSources,
   webTaskActions,
+  attachActions,
   siteActions,
   onOpenModelHub,
   isGenerating,
@@ -467,7 +469,7 @@ const ChatMessageRenderer = React.memo(({
             </>
           )
         ) : (
-          msg.content
+          <AttachLine msg={msg} actions={attachActions} />
         )}
 
         {photoCheck && <PhotoCheckNote lang={lang} numbers={msg.photoUnsure} />}
@@ -667,6 +669,7 @@ export default function ChatArea({
   newestDocument,
   token,
   webTaskActions,
+  attachActions,
   siteActions,
   onOpenMemory,
   onOpenModelHub,
@@ -871,6 +874,7 @@ export default function ChatArea({
     summariseUpTo: memory.summariseUpTo, setPin: memory.setPin, inspect: (source, labels) => setInspectingSource({ msg: source, labels }),
   });
   const taskActions = useSteady(webTaskActions);
+  const attach = useSteady(attachActions); // "From my documents" (DocPicker.jsx): the lines of attached letters
 
   // The start page stays until the first question: upload notes ("… is ready") are shown on it, above the
   // suggestions, so "What does this letter want from me?" is one click away after adding a letter.
@@ -883,7 +887,7 @@ export default function ChatArea({
     <div className={styles.container}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
-        <StartPage notices={notices} newestDocument={newestDocument} onSelectStarter={onSelectStarter} onUpload={onUpload} />
+        <StartPage notices={notices} newestDocument={newestDocument} onSelectStarter={onSelectStarter} onUpload={onUpload} attachActions={attach} />
       ) : (
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
@@ -984,6 +988,7 @@ export default function ChatArea({
               onFeedback={null}
               onInspectSources={steady.inspect}
               webTaskActions={taskActions}
+              attachActions={attach}
               siteActions={siteActions}
               onOpenModelHub={onOpenModelHub ? steady.onOpenModelHub : null}
               isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}

@@ -115,7 +115,8 @@ def prepare(ct, previous: Callable[[], List[str]]) -> None:
             return
         chat_obj = getattr(ct, "chat_obj", None)
         fresh = this_document.fresh_documents(ct.db, getattr(chat_obj, "id", None), req.workspace_id,
-                                              ct.current_user.id, getattr(req, "fresh_document_ids", None))
+                                              ct.current_user.id, getattr(req, "fresh_document_ids", None),
+                                              picked=getattr(req, "attached_document_ids", None))
         if fresh:
             ct.focus_names = {name for name, _ in fresh}
             ct.focus_paths = [path for _, path in fresh]

@@ -160,15 +160,15 @@ class ChatRequest(web_page.WithPage):
     # tools of MCP servers on this PC that the user turned on in the desktop app (docs/roadmap-2026-12.md, R6); the
     # desktop app runs them after the user's yes in the chat, the engine only names them in the prompt
     extra_tools: list[dict] = Field(default_factory=list, max_length=30)
-    # an id the page makes up for this question: POST /chat/stop with it stops its answer, also before the page knows
-    # the chat (services/answer_runs.py)
+    # an id the page makes for this question: POST /chat/stop stops its answer, also before the chat is known (answer_runs)
     request_id: Optional[str] = Field(None, max_length=80)
-    # the page understands status notes in the stream (llm_service.status_marker): "The model is loading…" while the
-    # model has not written its first word (2.8.1). Off for every other client (the phone apps, older pages), which
-    # would show the note as text.
+    # the page understands status notes in the stream (llm_service.status_marker): "The model is loading…" before the
+    # model's first word (2.8.1). Off for other clients (phone apps, older pages), which would show the note as text.
     stream_status: bool = False
-    # the uploads the page showed in this chat since its last answer: "this letter" means them (services/this_document.py)
+    # "this letter": the uploads the page showed in this chat since its last answer (services/this_document.py) and
+    # the letters the user attached from the documents ("+" > "From my documents", services/picked_documents.py)
     fresh_document_ids: Optional[list[int]] = Field(None, max_length=20)
+    attached_document_ids: Optional[list[int]] = Field(None, max_length=20)
 
     @field_validator("message")
     @classmethod

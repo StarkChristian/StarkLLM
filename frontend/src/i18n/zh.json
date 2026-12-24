@@ -3136,5 +3136,18 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "From my documents": "从我的文档中选择",
+  "Attach a letter that is already in your documents to your next question": "把已在您文档中的信件附加到下一个问题",
+  "Attach from my documents": "从我的文档中附加",
+  "Only for your next question. You can pick up to {count}.": "只用于您的下一个问题。最多可以选择 {count} 个。",
+  "Search by name, sender or date": "按名称、发件人或日期搜索",
+  "Added {date}": "添加于 {date}",
+  "No document fits this search.": "没有符合此搜索的文档。",
+  "No read documents in this workspace yet.": "此工作区中还没有已读取的文档。",
+  "{count} picked": "已选择 {count} 个",
+  "Attach ({count})": "附加 ({count})",
+  "Attach the existing one to this question": "把已有的那份附加到这个问题",
+  "Do not attach {name}": "不附加 {name}",
+  "{name} is attached to your next question.": "{name} 已附加到您的下一个问题。"
 }

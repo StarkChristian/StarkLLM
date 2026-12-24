@@ -3136,5 +3136,18 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "From my documents": "من مستنداتي",
+  "Attach a letter that is already in your documents to your next question": "أرفق رسالة موجودة بالفعل في مستنداتك بسؤالك التالي",
+  "Attach from my documents": "إرفاق من مستنداتي",
+  "Only for your next question. You can pick up to {count}.": "لسؤالك التالي فقط. يمكنك اختيار حتى {count}.",
+  "Search by name, sender or date": "ابحث بالاسم أو المرسل أو التاريخ",
+  "Added {date}": "أضيف في {date}",
+  "No document fits this search.": "لا يوجد مستند يطابق هذا البحث.",
+  "No read documents in this workspace yet.": "لا توجد مستندات مقروءة في مساحة العمل هذه بعد.",
+  "{count} picked": "تم اختيار {count}",
+  "Attach ({count})": "إرفاق ({count})",
+  "Attach the existing one to this question": "أرفق الموجود بهذا السؤال",
+  "Do not attach {name}": "لا ترفق {name}",
+  "{name} is attached to your next question.": "تم إرفاق {name} بسؤالك التالي."
 }

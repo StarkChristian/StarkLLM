@@ -242,10 +242,20 @@ def names_other(message: str) -> bool:
 
 
 def fresh_documents(db, chat_id: Optional[int], workspace_id: int, user_id: int, ids: Optional[Iterable[int]],
-                    now: Optional[datetime] = None) -> List[tuple]:
+                    now: Optional[datetime] = None, picked: Optional[Iterable[int]] = None) -> List[tuple]:
     """[(filename, filepath)] of the documents added to this chat after its last answer: of ids (the uploads the page
     showed in this chat), those of the workspace that are read and not in the trash; with ids None, in a chat without an
-    answer, the user's own documents of the last FALLBACK_MINUTES."""
+    answer, the user's own documents of the last FALLBACK_MINUTES. picked: letters the user attached to this question
+    from the documents (picked_documents.py); they count like an upload, whenever they were added."""
+    from app.services import picked_documents
+    chosen = picked_documents.rows(db, workspace_id, picked)
+    if not chosen:
+        return _added_documents(db, chat_id, workspace_id, user_id, ids, now)
+    added = _added_documents(db, chat_id, workspace_id, user_id, ids, now) if ids is not None else []
+    return list(dict.fromkeys(chosen + added))[:MAX_FRESH]
+
+
+def _added_documents(db, chat_id, workspace_id, user_id, ids, now) -> List[tuple]:
     from app.db import models
     now = now or datetime.utcnow()
     last = None
@@ -301,7 +311,7 @@ def prepare(ct) -> None:
     try:
         chat_obj = getattr(ct, "chat_obj", None)
         fresh = fresh_documents(ct.db, getattr(chat_obj, "id", None), req.workspace_id, ct.current_user.id,
-                                getattr(req, "fresh_document_ids", None))
+                                getattr(req, "fresh_document_ids", None), picked=getattr(req, "attached_document_ids", None))
         if not fresh:
             return
         names = [n for n, _ in ct.db.query(models.Document.filename, models.Document.id).filter(

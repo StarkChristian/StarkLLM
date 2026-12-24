@@ -1,18 +1,18 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
-import { Plus, Paperclip, ImagePlus, FileCode, Loader, Check } from 'lucide-react';
+import { Plus, Paperclip, FolderOpen, ImagePlus, FileCode, Loader, Check } from 'lucide-react';
 import styles from './AddMenu.module.css';
 import { t } from '../i18n';
 import HintButton from './HoverHint';
 import { menuKeys } from '../utils/menuKeys';
 import { ADD_MENU_OPEN_DELAY, ADD_MENU_CLOSE_DELAY, menuButtonKey, addMenuItems, clickResult } from '../utils/addMenu';
 
-// The "+" of the message box (utils/addMenu.js): one button instead of the separate buttons for files, images and
-// prompt templates, and below the heading "Modes" the ways of working that change what Send does (chat page F,
+// The "+" of the message box (utils/addMenu.js): one button instead of the separate buttons for files, letters already
+// in the documents, images and prompt templates, and below the heading "Modes" the ways of working that change what Send does (chat page F,
 // issue #575): web task, compare models, terminal, each with one line that says what it does and a check mark while it
 // is on. The menu opens upwards (the box sits at the bottom of the window) and starts at the inline start, so it is on
 // the right in Arabic and Persian.
 // modes: { webtask?, compare?, terminal? }, each { label, description, icon, checked, disabled (the reason), action }
-export default function AddMenu({ onAddFile, onAddImage, onAddTemplate, uploading = false, modes = {}, modesNote = '', tour }) {
+export default function AddMenu({ onAddFile, onAddFromDocuments, onAddImage, onAddTemplate, uploading = false, modes = {}, modesNote = '', tour }) {
   const [open, setOpen] = useState(false);
   const openedBy = useRef(null); // 'hover' | 'click' | 'key'
   const timer = useRef(null);
@@ -84,10 +84,12 @@ export default function AddMenu({ onAddFile, onAddImage, onAddTemplate, uploadin
 
   const choose = (action) => () => { hide(true); action?.(); };
 
-  const ids = addMenuItems({ image: Boolean(onAddImage), templates: Boolean(onAddTemplate), webTask: Boolean(modes.webtask), compare: Boolean(modes.compare), terminal: Boolean(modes.terminal) });
+  const ids = addMenuItems({ docs: Boolean(onAddFromDocuments), image: Boolean(onAddImage), templates: Boolean(onAddTemplate), webTask: Boolean(modes.webtask), compare: Boolean(modes.compare), terminal: Boolean(modes.terminal) });
   const ITEMS = {
     file: { icon: uploading ? <Loader size={18} className="spinner" /> : <Paperclip size={18} />, label: t('Add a file'), action: onAddFile, disabled: uploading,
       title: t('Attach files (PDF, Word, Excel, CSV, Markdown, text, JSON, XML, HTML, images) or drop them on the window') },
+    // a letter that is already in the workspace, for the next question (DocPicker.jsx)
+    docs: { icon: <FolderOpen size={18} />, label: t('From my documents'), action: onAddFromDocuments, title: t('Attach a letter that is already in your documents to your next question') },
     image: { icon: <ImagePlus size={18} />, label: t('Add an image'), action: onAddImage, title: t('Ask about an image (or paste a screenshot into the message box)') },
     template: { icon: <FileCode size={18} />, label: t('Add a prompt template'), action: onAddTemplate },
   };

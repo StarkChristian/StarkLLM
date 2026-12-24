@@ -38,7 +38,7 @@ test('the actions of an answer are a quiet row under it, clear on hover, focus a
 
 test('the start page is its own component; ChatArea only places it', () => {
   const chat = read('components/ChatArea.jsx');
-  assert.match(chat, /<StartPage notices=\{notices\} newestDocument=\{newestDocument\} onSelectStarter=\{onSelectStarter\} onUpload=\{onUpload\} \/>/);
+  assert.match(chat, /<StartPage notices=\{notices\} newestDocument=\{newestDocument\} onSelectStarter=\{onSelectStarter\} onUpload=\{onUpload\} attachActions=\{attach\} \/>/);
   assert.doesNotMatch(chat, /STARTER_PROMPTS|starterPrompts|welcomeAiNote|<BrandMark/);
   const start = read('components/StartPage.jsx');
   assert.match(start, /<h1 className=\{styles\.welcomeTitle\}>StarkLLM<\/h1>/);

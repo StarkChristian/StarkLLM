@@ -1,0 +1,129 @@
+/* "+" > "From my documents" (DocPicker.jsx). Logical sides only (inline-start/end): right to left in Arabic and Persian. */
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.search:focus-visible,
+.list:focus-visible {
+  outline: 2px solid var(--accent-glow);
+  outline-offset: 2px;
+}
+
+.list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  border-block-end: 1px solid var(--border-color);
+}
+
+.row:last-child { border-block-end: none; }
+.row:hover, .active { background: var(--bg-hover); }
+.active { box-shadow: inset 3px 0 0 var(--accent-glow); }
+[dir="rtl"] .active { box-shadow: inset -3px 0 0 var(--accent-glow); }
+.row[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+.box {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--text-secondary);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.on .box {
+  background: var(--accent-glow);
+  border-color: var(--accent-glow);
+  color: #fff;
+}
+
+.icon { flex-shrink: 0; color: var(--text-secondary); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.empty {
+  margin: 1rem 0;
+  color: var(--text-secondary);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.actions button {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.actions .primary {
+  background: var(--accent-glow);
+  border-color: var(--accent-glow);
+  color: #fff;
+}
+
+.actions .primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* a line of the chat: the letter attached from the documents, or the offer to attach the one that is already there */
+.chipLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chipButton {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  font-style: normal;
+  cursor: pointer;
+}
+
+.chipButton:hover { background: var(--bg-hover); }
