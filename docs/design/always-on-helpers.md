@@ -1,6 +1,8 @@
 # Always-on helpers: routines, visible memory, one permissions page
 
-Status: **design, nothing built with this page.** For 2.9 and later (roadmap step 5). Date: 22 December 2026.
+Status: **design, nothing built with this page.** For the versions after 2.9.0 (roadmap step 5). Date: 22 December
+2026, revised 24 December 2026: **the morning brief comes first** (section 0), and the owner's questions are cut to
+four decisions (section 12).
 
 The owner approved three things on 13 December, design first:
 
@@ -9,8 +11,44 @@ The owner approved three things on 13 December, design first:
    user writes it.
 3. **A permissions page**: one place that says, per routine and per site or tool, what may be read, written and sent.
 
-This page says how the three fit the code we have, what the smallest useful first slice for 2.9.0 is, and which
-decisions the owner has to make (section 12).
+This page says how the three fit the code we have, what the smallest useful first slice is, and which decisions the
+owner has to make (section 12).
+
+## 0. Start with the morning brief
+
+The first thing to build is **one** routine that everybody sees every day: the morning brief. It is the smallest
+piece that shows all three ideas at once, and it cannot do harm, because it only reads and shows.
+
+**What the user sees.** At the first start of the day (or at a time the user picks, while StarkLLM is open), a card
+on the start page:
+
+```
+ Good morning. Tuesday, 5 January 2027
+ --------------------------------------------------------------------------
+  Due this week      2   Rundfunkbeitrag (Thu) · Kindergeld application (Fri)
+  Passed             1   Arbeitsuchend melden, was due 18 Dec  -> [ Open ]
+  New letters        3   from the scan folder, waiting to be filed -> [ Sort ]
+  Waiting for you    0
+ --------------------------------------------------------------------------
+  Used: deadlines, inbox. Did not use: memory, the internet.   [ Why? ] [ Settings ]
+```
+
+**How it maps to the three parts.**
+
+| Part | In the morning brief |
+|---|---|
+| Routine | The brief is the first row of the routine list: time, last run, Pause, Run now. #418 is brought to today's main and becomes this routine; the rest of the list (8.1) is empty until slice 2. |
+| Permissions | The brief has a fixed, visible grant: **reads** deadlines and the inbox, **writes** nothing, **sends** nothing. The permissions page (8.4) shows this one row in its first version, next to the site and tool lists that already exist. |
+| Visible memory | The brief does **not** read memory in its first version. The footer line says what it used and what it did not use, so the user learns where the data comes from. Reading memory is a later grant the user turns on. |
+| Activity log | Each run is one line in the log of #414: "Morning brief ran, 3 parts, nothing sent". No content. |
+
+**What it needs first.** #404 (letter status and due date) and #414 (activity log), both brought to today's main.
+Overdue items use the same "this day has passed" rule as the action cards (#948): a passed day is never shown as
+if there were still time.
+
+**Why first.** It is useful from day one, it is read-only, it runs on the smallest PC (no model step: counts and
+dates come from the database), and it gives the routine list, the permission row and the log a real first user.
+Everything else in this page is built on the same pieces later.
 
 ## 1. What exists today
 
@@ -60,7 +98,7 @@ permissions, and one log the user can read.
 - R1. "Every Monday at 8, check my deadlines and remind me." On Monday I see a card: 2 due this week, 1 overdue.
 - R2. "When a new letter arrives in my scan folder, sort it." The letter goes into the inbox with a suggested name,
   folder and deadline. I confirm with one click, as in the inbox today.
-- R3. "Every morning tell me what is new." The morning brief (#418) becomes a routine like the others.
+- R3. "Every morning tell me what is new." The morning brief (#418) becomes the **first** routine (section 0).
 - R4. "Check the price of this train ticket every day." This exists as a scheduled web task; it moves into the same
   list.
 - R5. "On the first of the month, put together my bills of last month." I get a list with sums and the pages as
@@ -241,7 +279,7 @@ The scheduler is one queue. Rules, in this order:
    | Large (graphics card 8 GB+) | 10 | 10 | 8 |
 
    A run over its budget stops and says so on its card. The numbers are a start; they are measured on the test PCs
-   before 2.9.0 (section 11).
+   before the slice that first runs a model step (section 11).
 7. **Heat.** No own sensor reading. The budget and "one at a time" are the protection.
 8. **At most 20 routines** per account (as the web-task schedules today), at most one run per routine per hour for
    folder and document triggers (several new letters are one run).
@@ -414,33 +452,37 @@ The goal "the user learns n8n by watching our browser build the workflow" is sep
 
 ## 10. Phasing
 
-### Slice 1, proposed for 2.9.0: "three ready-made routines, read and remind"
+### Slice 1: "the morning brief, as the first routine"
 
-The smallest thing that is useful every week and cannot do harm:
+The smallest thing that is useful every day and cannot do harm (section 0):
 
-- Table `routines` and `routine_run`; one queue in the desktop app with the rules of 6.3 (without the model budget,
-  because no step of this slice starts the model by itself except the inbox flow that exists).
-- Kinds: `morning_brief` (#418 brought to main and turned into a routine), `deadline_check`, `inbox_sort` (the
-  watched folder plus the inbox suggestions that exist, shown under "Waiting for you").
-- Triggers: time (day, week) and the watched folder. Catch-up once at the start.
-- Steps: read and "write here with a yes" only. **No outward step exists in this slice.**
-- Routine list (8.1) with Pause everything, Run now, pause, remove, last runs.
-- From a chat sentence: the confirm card (8.2), matched to these three kinds by rules.
-- Permissions page (8.4), first version: it **shows** all lists in one place and changes what the old pages could
-  change. Activity log from #414 with the routine events.
+- Tables `routines` and `routine_run` with one kind, `morning_brief`; the queue in the desktop app with the rules of
+  6.3 (no model step in this slice, so no model budget yet).
+- Trigger: the first start of the day, or a time the user picks while the app is open. Catch-up once at the start.
+- Steps: read only. **No write and no outward step exists in this slice.**
+- Routine list (8.1) with one row; Pause everything, Run now, pause, last runs.
+- Permissions page (8.4), first version: it **shows** the brief's grant and all existing lists in one place and
+  changes what the old pages could change.
+- Activity log from #414 with the routine events.
 - Notification: counts only, off by default.
-- Help page "Routines" in ten languages; the memory help gets one paragraph.
+- Help page "Morning brief" in every app language.
 
-Not in slice 1: the tray, the phone, free routines, drafts, n8n, connection tools, monthly kinds.
+Not in slice 1: other kinds, sentences in the chat, the tray, the phone, drafts, n8n, connection tools.
 
-### Slice 2 (2.9.x)
+### Slice 1b: "deadline check and sort new letters"
+
+- Kinds `deadline_check` and `inbox_sort` (the watched folder plus the inbox suggestions that exist, shown under
+  "Waiting for you"); first "write here with a yes" steps.
+- From a chat sentence: the confirm card (8.2), matched to the three kinds by rules.
+
+### Slice 2
 
 - Scheduled web tasks move into the list (`price_watch`); `webtask-schedules.json` is read once and kept as a copy.
 - `reply_draft` and `monthly_bills`; the model budget of 6.3, measured.
 - "Waiting for you" with drafts; the grant table as the one source for routines.
 - Result and waiting items on the phone over the direct link (counts in the notification, content only in the app).
 
-### Slice 3 (3.0)
+### Slice 3
 
 - "Keep StarkLLM in the tray" and "Start with the computer" (opt-in).
 - Routine steps through connections (`tool-policy.js`) and `n8n_run`, always ask.
@@ -494,28 +536,30 @@ A slice ends when it is done and verified, not on a date.
 
 **Not tested by this plan:** the tray mode, the phone, n8n steps (later slices get their own plan).
 
-## 12. Open questions for the owner
+## 12. Decisions for the owner
 
-Each has four options; the recommendation is first.
+Four decisions; each has four options, the recommendation first.
 
-**1. When may routines run?**
+**1. What comes first?**
 
-- A. **(Recommended)** Only while StarkLLM is open; a missed run is shown once at the next start. The tray mode
-  comes later as a switch the user turns on.
-- B. As A, and the tray mode ("keep running when the window is closed") is already in 2.9.0, off by default.
+- A. **(Recommended)** The morning brief alone, as the first routine, with the activity log and a permissions page
+  that shows its grant (section 0, slice 1). Deadline check and sorting letters follow in slice 1b.
+- B. The three ready-made routines together (morning brief, deadline check, sort new letters).
+- C. The morning brief (#418) and the activity log (#414) as they are, without routines, list or permissions page.
+- D. The permissions page first, routines afterwards.
+
+Why A: it is read-only, useful every day, needs no model step, and gives the routine list, the grant row and the log
+their first real user.
+
+**2. When may routines run?**
+
+- A. **(Recommended)** Only while StarkLLM is open; a missed run is shown once at the next start. The tray mode comes
+  later as a switch the user turns on.
+- B. As A, and the tray mode ("keep running when the window is closed") comes in the same version, off by default.
 - C. Always in the background as a Windows service, also when StarkLLM is closed.
 - D. Only when the user presses "Run now"; no automatic runs at all.
 
-Why A: it is what the app does today, it keeps "closed means off", and it is the least work for the first Mac
-version in the same release.
-
-**2. How big is the first slice (2.9.0)?**
-
-- A. **(Recommended)** Three ready-made routines (morning brief, deadline check, sort new letters), time and folder
-  triggers, read and remind only, the routine list, the permissions page that shows everything, the activity log.
-- B. As A, without the permissions page (it comes in 2.9.x).
-- C. As A, plus drafts for answers that wait for a yes.
-- D. Only the morning brief (#418) and the activity log (#414) as they are; routines later.
+Why A: it is what the app does today, it keeps "closed means off", and it is the least work for the Mac version.
 
 **3. May a routine ever do something outward (send, post, book) without asking each time?**
 
@@ -528,25 +572,10 @@ version in the same release.
 "off by default". What should happen?**
 
 - A. **(Recommended)** New workspaces start with memory off and a one-line offer to turn it on; existing workspaces
-  stay as they are, so nobody loses anything.
+  stay as they are, so nobody loses anything. The morning brief does not read memory in slice 1.
 - B. Leave it on everywhere: it is empty until the user adds something, and the text says so.
 - C. Off for all workspaces, also existing ones; the app asks once per workspace.
 - D. Ask at the first start after the update: "Use memory? Yes / No / Decide per workspace".
-
-**5. When does the phone show results of routines?**
-
-- A. **(Recommended)** In 2.9.x, over the direct link, when the phone is connected; the notification shows numbers
-  only.
-- B. Already in 2.9.0.
-- C. Only a notification with numbers, never the content on the phone.
-- D. Not on the phone.
-
-**6. What do we call it in the app?**
-
-- A. **(Recommended)** "Routines" (short, and not mixed up with web tasks and meeting tasks).
-- B. "Helpers".
-- C. "Automatic tasks".
-- D. "Lucy's jobs" (with the mascot).
 
 ## 13. What this design decides without asking
 
@@ -560,3 +589,5 @@ So the owner sees it and can object:
 - #414 and #418 are not merged as they are: both are brought to today's main and built into slice 1 (#418 depends
   on #404).
 - The existing permission lists stay the source; the new page shows and edits them.
+- The name in the app is "Routines" (short, and not mixed up with web tasks and meeting tasks).
+- The phone shows routine results later, over the direct link, with counts only in the notification.
