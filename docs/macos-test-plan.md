@@ -28,7 +28,7 @@ its first-start job on the runner was cancelled), [S2](https://github.com/StarkC
 - **Switched off on macOS:** terminal, web tasks, connections that start a program (`desktop/platform-features.js`).
 - **Signed build:** `desktop-release-mac.yml` signs, notarizes and makes the dmg; S1 and S2 came from it. The secrets are
   described in [mac-release-secrets.md](mac-release-secrets.md).
-- **Only testable with that signature, and still open:** a dmg downloaded with a browser and opened from /Applications, the
+- **Only testable with that signature, and still open:** the download from the public release page, the
   Keychain on a Mac that never had StarkLLM, updates themselves.
 - **Still to try on a real Mac by hand:** microphone, menu bar and Dock, notifications, sleep and wake, Ollama.app, and
   the model tiers other than the one for 24 GB.
@@ -54,7 +54,7 @@ its first-start job on the runner was cancelled), [S2](https://github.com/StarkC
 | macOS 14 | it is not supported; what the Finder says there | Mac | not tested |
 | Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | partly R3: the backend tests; the frontend and desktop job got no runner, the app was not started there |
 | Intel Mac: says that Apple silicon is needed | unit test | CI | not tested on one (the build is arm64 only) |
-| Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | partly, 19 Dec, signed 2.8.1 on macOS 27.2.1: app and dmg accepted with the download mark set by hand, opened by the owner, engine ready after 8 s. 24 Dec, signed 2.9.0-beta.2 (S2), the same way: macOS showed its normal question for an app from the internet ("Apple checked it for malicious software and none was detected", in German), the owner clicked Open, engine ready 8 s later. Not from a browser download, not from /Applications |
+| Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | partly, 19 Dec, signed 2.8.1 on macOS 27.2.1: app and dmg accepted with the download mark set by hand, opened by the owner, engine ready after 8 s. 24 Dec, signed 2.9.0-beta.2 (S2), the same way: macOS showed its normal question for an app from the internet ("Apple checked it for malicious software and none was detected", in German), the owner clicked Open, engine ready 8 s later. Then the same dmg downloaded with Chrome (from an address on this Mac), dragged to /Applications and opened: macOS asked once, engine ready 8 s after the click. Not yet from the public release page |
 | Updates | a newer version with a file for the Mac is named, with a link to the download page; nothing is loaded or installed; nothing is asked when offline | CI, hand | unit tests only; not clicked in the app |
 
 ### Signed builds on the owner's Mac
@@ -74,8 +74,20 @@ bezahlen und bis wann?" or the same in two parts, the right answer 49,18 EUR unt
 | Days left until that date | not noted for the signed build; a beta.1 test answered 10 instead of 23, in 3 of 3 | right: 23 in 6 of 6 |
 | Quit | 0.9 s, nothing left running | 1.0 and 0.8 s, nothing left running |
 
-Limits: the download mark was set by hand; the letter and most questions went through the engine's API, not by clicks; the app ran
-from a test folder; this Mac already had the Keychain entry of StarkLLM.
+S2 as a user installs it, 24 Dec: the dmg downloaded with Chrome (same SHA-256), the app dragged to /Applications by the owner, a new
+test profile.
+
+- The browser's download mark was on the dmg and on the installed app; `spctl` accepted the app, `codesign --strict` had no complaint.
+- First open: macOS waited for the owner's click, engine ready 8 s after it. Second start: ready after 6 s, no click needed.
+- The app ran from /Applications itself. The copy in the test folder, never moved with the Finder, had been run by macOS from a
+  temporary read-only place (app translocation); both worked.
+- The app chose the installed qwen3:8b by itself and downloaded no model. Both values of the test letter were right, and the overview
+  showed the date with "in 22 Tagen" and 49,18 EUR.
+- Key store open, no Keychain question seen. Quit through the menu, nothing left running, signature intact afterwards.
+
+Limits: for the table the download mark was set by hand; the dmg for Chrome came from this Mac, not from the internet; the letter and most questions went through the engine's API, not by clicks; in the table the app
+ran from a test folder; the first start from /Applications was made with a command that names the test profile, not with a double
+click; this Mac already had the Keychain entry of StarkLLM.
 
 ## Daily use
 
