@@ -24,6 +24,8 @@ class AppLanguageTest {
         // Russian since 2.10.0
         assertEquals("ru", AppLanguage.match(Locale.forLanguageTag("ru-RU")))
         assertEquals("ru", AppLanguage.match(Locale.forLanguageTag("ru-KZ")))
+        // Hindi since 2.11.0
+        assertEquals("hi", AppLanguage.match(Locale.forLanguageTag("hi-IN")))
         assertEquals("", AppLanguage.match(Locale.forLanguageTag("ko-KR")))
     }
 
@@ -37,6 +39,7 @@ class AppLanguageTest {
         assertEquals("", AppLanguage.canonical(""))
         assertEquals("pt", AppLanguage.canonical("pt-BR"))
         assertEquals("ru", AppLanguage.canonical("ru-RU"))
+        assertEquals("hi", AppLanguage.canonical("hi-IN"))
         assertEquals("", AppLanguage.canonical("ko-KR"))
         assertEquals("", AppLanguage.canonical("nonsense"))
     }

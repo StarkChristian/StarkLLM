@@ -143,4 +143,17 @@ class LanguagesScreenTest : ScreenTest() {
         }
         screenshot("home-ru")
     }
+
+    /** Hindi (2.11.0): the app's own texts, left to right, not English */
+    @Test
+    fun hiIsLeftToRight() {
+        for (tag in listOf("hi-rIN-ldltr", "hi-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("hi", activity.resources.configuration.locales[0].language)
+            assertDirection(rtl = false)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
+        }
+        screenshot("home-hi")
+    }
 }
