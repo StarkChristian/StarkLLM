@@ -147,9 +147,11 @@ def faults(database: str) -> str:
         con.close()
 
 
-def snapshot(database: str, dst: str) -> str:
+def snapshot(database: str, dst: str, inside=None) -> str:
     """A copy of the chroma.sqlite3 of a store that is in use: made while ChromaDB writes nothing (chroma_pause) and
-    checked afterwards. Returns dst; raises StoreBusy rather than leave a copy that is not whole."""
+    checked afterwards. Returns dst; raises StoreBusy rather than leave a copy that is not whole. inside(): a reading call
+    of ChromaDB made in the same pause, so that what it finds is exactly what the copy holds (a collection that is made
+    or deleted meanwhile, as when a new workspace is opened, is in both or in neither)."""
     from app.core.chroma_pause import paused
     for _ in range(SNAPSHOT_TRIES):
         if os.path.exists(dst):
@@ -160,6 +162,8 @@ def snapshot(database: str, dst: str) -> str:
             found = ""
             try:
                 src.backup(out)
+                if inside is not None:
+                    inside()
             except sqlite3.DatabaseError as e:
                 if not says_damaged(e):
                     raise
