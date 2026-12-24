@@ -342,4 +342,5 @@
     <string name="share_ask">Preguntar sobre esto en una conversación nueva</string>
     <string name="share_waits">Guardado. Se abrirá una conversación nueva con este texto cuando el PC responda.</string>
     <string name="share_as_document">Enviar al PC como documento</string>
+    <string name="update_available">Hay una versión nueva — descárguela de Google Play o del sitio web</string>
 </resources>

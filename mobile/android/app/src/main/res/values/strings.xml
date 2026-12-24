@@ -342,4 +342,5 @@
     <string name="share_ask">Ask about it in a new chat</string>
     <string name="share_waits">Kept. A new chat with this text opens when the PC answers.</string>
     <string name="share_as_document">Send to the PC as a document</string>
+    <string name="update_available">A new version is available — get it from Google Play or the website</string>
 </resources>

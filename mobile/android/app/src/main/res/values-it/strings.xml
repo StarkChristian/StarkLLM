@@ -342,4 +342,5 @@
     <string name="share_ask">Chiedi informazioni in una nuova chat</string>
     <string name="share_waits">Conservato. Una nuova chat con questo testo si aprirà quando il PC risponderà.</string>
     <string name="share_as_document">Invia al PC come documento</string>
+    <string name="update_available">È disponibile una nuova versione — la scarichi da Google Play o dal sito web</string>
 </resources>
