@@ -271,6 +271,33 @@ def test_model_prompt_fences_the_letter():
     assert all(key in messages[0]["content"] for key in matcher.SITUATIONS)
 
 
+def test_dates_written_with_the_month_name_are_read():
+    # "31. März 2027": the dot after the day is no sentence end, so the date is found (it was lost before)
+    text = "Muster GmbH\n15.12.2026\nhiermit kündigen wir das Arbeitsverhältnis zum 31. März 2027. Bitte melden Sie sich."
+    assert matcher.inputs(text, D("2026-12-15"))["end"] == D("2027-03-31")
+    assert (D("2027-03-31"), "hiermit kündigen wir das Arbeitsverhältnis zum 31. März 2027.") in matcher.all_dates(text)
+    cards = ac.build(text, facts("2026-12-15"), "en", TODAY)
+    assert next(c for c in cards if c["id"] == "de.sgb3.unemployment")["deadline"]["due"] == "2027-04-01"
+
+
+def test_short_words_do_not_match_inside_longer_ones():
+    # "Zug" is no "Zugang"/"zugleich": a late payment is no train delay
+    assert matcher.situations("Mahnung: Verspätung Ihrer Zahlung. Zugleich bestätigen wir den Zugang Ihres Schreibens.") == []
+    assert matcher.situations("Ihr Zug hatte 70 Minuten Verspätung. Fahrgastrechte") == ["rail_delay"]
+    assert matcher.situations("Verspätung mehrerer Züge am 10.12.2026") == ["rail_delay"]
+    # "zum" is no "zumindest": that date is not the end of the job
+    text = ("15.12.2026\nhiermit kündigen wir das Arbeitsverhältnis. Senden Sie zumindest bis 15.01.2027 die Unterlagen. "
+            "Das Arbeitsverhältnis endet am 28.02.2027.")
+    assert matcher.inputs(text, D("2026-12-15"))["end"] == D("2027-02-28")
+
+
+def test_the_letter_never_goes_to_a_cloud_model():
+    assert model_check.local_model("gpt-oss:120b-cloud", "qwen3:4b") == "qwen3:4b"
+    assert model_check.local_model("kimi-k2:1t-cloud", "qwen3:4b") == "qwen3:4b"
+    assert model_check.local_model("qwen3:8b", "qwen3:4b") == "qwen3:8b"
+    assert model_check.local_model(None, "qwen3:4b") == "qwen3:4b"
+
+
 def test_model_only_used_when_no_rule_matched():
     text = "Sehr geehrte Eltern, anbei die Urkunde. Geburtsdatum 01.02.2027"
     answer = {"situation": "birth", "dates": {"birth": D("2027-02-01")}}

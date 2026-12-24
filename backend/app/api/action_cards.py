@@ -49,7 +49,8 @@ def _one(db: Session, user, scope: str, document_id: int, lang: str, land: Optio
     if ask_model and not action_cards.matcher.situations(text):
         from app.services.action_cards import model_check
         from app.services.llm_service import llm_service
-        answer = model_check.ask(text, llm_service.generate_chat, user.default_model or settings.DEFAULT_TEXT_MODEL)
+        model = model_check.local_model(user.default_model, settings.DEFAULT_TEXT_MODEL)
+        answer = model_check.ask(text, llm_service.generate_chat, model)
     cards = action_cards.build(text, facts, lang, date.today(), land=land, overrides=overrides,
                                model_answer=answer, profile=profile_of(db, user.id))
     return {"enabled": True, "labels": action_cards.labels(lang), "cards": cards,

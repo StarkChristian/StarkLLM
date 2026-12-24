@@ -74,6 +74,13 @@ def parse(raw: str, text: str) -> Dict:
     return out
 
 
+def local_model(chosen: Optional[str], fallback: str) -> str:
+    """The model that reads the letter: the user's own unless it is one of Ollama's ":cloud" models, which run on
+    servers outside this PC; then the app's local default. A letter is private and stays on this PC."""
+    from app.core import netguard
+    return chosen if chosen and not netguard.is_cloud_model(chosen) else fallback
+
+
 def ask(text: str, generate: Callable, model: str) -> Optional[Dict]:
     """The checked answer of the local model, or None when it could not be asked."""
     try:

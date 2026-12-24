@@ -35,6 +35,10 @@ def _rx(*words: str):
     return re.compile(r"(?<![\wÄÖÜäöüß])(?:" + "|".join(words) + r")", _I)
 
 
+# a word that must end there: "Zug" is no "Zugang" or "zugleich", "zum" no "zumutbar", "Ende" no "Endbetrag"
+_END = r"(?![\wÄÖÜäöüß])"
+
+
 _JOB = _rx(r"Arbeitsverh[äa]ltnis", r"Arbeitsvertrag", r"Besch[äa]ftigungsverh[äa]ltnis", r"Anstellungsvertrag",
            r"(?:Berufs)?ausbildungsverh[äa]ltnis")
 _JOB_END = _rx(r"K[üu]ndigung", r"k[üu]ndigen", r"Aufhebungsvertrag", r"Auflösungsvertrag", r"befristet", r"endet",
@@ -63,14 +67,14 @@ _PERMIT = _rx(r"Aufenthaltstitel", r"Aufenthaltserlaubnis", r"Niederlassungserla
 _PERMIT_EXPIRY = _rx(r"g[üu]ltig\s+bis", r"l[äa]uft\s+(?:\w+\s+){0,6}ab", r"abl[äa]uft", r"Ablauf", r"G[üu]ltigkeit",
                      r"Verl[äa]ngerung")
 _RAIL = _rx(r"Fahrgastrechte", r"Versp[äa]tung", r"Zugausfall")
-_RAIL_CONTEXT = _rx(r"Deutsche\s+Bahn", r"DB\s+Fernverkehr", r"DB\s+Regio", r"Fahrkarte", r"Zug", r"ICE", r"Bahnhof",
+_RAIL_CONTEXT = _rx(r"Deutsche\s+Bahn", r"DB\s+Fernverkehr", r"DB\s+Regio", r"Fahrkarte", r"Z[üu]g(?:es|s|e)?" + _END, r"ICE" + _END, r"Bahnhof",
                     r"Servicecenter\s+Fahrgastrechte")
 _TENANCY = _rx(r"Mietverh[äa]ltnis", r"Mietvertrag", r"Wohnung")
 _LANDLORD_NOTICE = _rx(r"Eigenbedarf", r"k[üu]ndigen\s+wir", r"k[üu]ndige\s+ich", r"hiermit\s+(?:\w+\s+){0,4}k[üu]ndig",
                        r"R[äa]umung")
 
 # the words of the sentence a needed date stands in
-_END_WORDS = _rx(r"zum", r"endet", r"enden", r"Ende", r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Ablauf",
+_END_WORDS = _rx(r"zum" + _END, r"endet", r"enden", r"Ende[sn]?" + _END, r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Ablauf",
                  r"Austritt")
 _BIRTH_WORDS = _rx(r"geboren", r"Geburt", r"Geburtsdatum", r"Geburtstag")
 _MOVE_WORDS = _rx(r"Einzug", r"eingezogen", r"Einzugsdatum", r"bezogen", r"Einzugstermin")
@@ -78,12 +82,15 @@ _EXPIRY_WORDS = _PERMIT_EXPIRY
 _PERIOD_WORDS = _rx(r"Bewilligungszeitraum", r"bis\s+(?:zum|einschlie[ßs]lich)", r"endet")
 
 _DATE_RES = (DATE_PATTERNS[0], DATE_PATTERNS[1], DATE_PATTERNS[3])
+# a sentence ends at . ! ? before a capital letter, but not inside "31. März 2027": the day's dot is no sentence end
+_MONTHS_DE = r"(?:Januar|J[äa]nner|Februar|M[äa]rz|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)"
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ])(?!" + _MONTHS_DE + r"\b)|\n+")
 
 
 def all_dates(text: str) -> List[Tuple[date, str]]:
     """(day, sentence) for every full date written in the text (15.12.2026, 2026-12-15, 15. Dezember 2026)."""
     out = []
-    for sentence in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ])|\n+", text or ""):
+    for sentence in _SENTENCE_END.split(text or ""):
         for rx in _DATE_RES:
             for m in rx.finditer(sentence):
                 day = _parse(m, "dmy")
