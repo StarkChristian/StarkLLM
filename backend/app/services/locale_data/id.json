@@ -137,6 +137,7 @@
     "ignore_instructions": "\\babaikan (?:semua |seluruh )?(?:instruksi|perintah|aturan|petunjuk) (?:sebelumnya|di atas|terdahulu)\\b"
   },
   "payments": {
+    "fraud_word": "kemungkinan besar penipuan",
     "incoming": "(?<!\\w)(?:akan (?:dikembalikan|dikreditkan|kami kembalikan)|kami akan (?:mengembalikan|mengkreditkan)|dikembalikan kepada anda|pengembalian dana kepada anda)(?!\\w)",
     "incoming_label": "(?<!\\w)(?:jumlah (?:pengembalian|restitusi|yang dikembalikan|lebih bayar)|restitusi|pengembalian dana|kelebihan (?:pembayaran|bayar)|lebih bayar)(?!\\w)",
     "not_incoming": "(?<!\\w)(?:tidak (?:dapat|bisa|akan) dikembalikan|tanpa pengembalian(?: dana)?)(?!\\w)",

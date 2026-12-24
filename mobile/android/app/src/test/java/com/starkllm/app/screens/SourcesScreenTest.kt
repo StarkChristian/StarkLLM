@@ -25,7 +25,7 @@ import org.junit.Test
 
 /** "Sources of this answer": the page behind the document names under an answer */
 class SourcesScreenTest : ScreenTest() {
-    private val languages = listOf("en", "zh", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it", "hi")
+    private val languages = listOf("en", "zh", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it", "hi", "in")
     private val persian = "\u0645\u0647\u0644\u062a \u0641\u0633\u062e 3 \u0645\u0627\u0647 \u0627\u0633\u062a."
     private val german = "Die Frist ist drei Monate."
     private val used = listOf(

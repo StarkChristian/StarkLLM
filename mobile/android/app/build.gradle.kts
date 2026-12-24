@@ -63,9 +63,9 @@ android {
         buildConfig = true
     }
 
-    // the app has the languages of the desktop app (frontend/src/i18n)
+    // the app has the languages of the desktop app (frontend/src/i18n); Indonesian also as "in", its folder code on Android
     androidResources {
-        localeFilters += listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja", "pt", "ru", "hi")
+        localeFilters += listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja", "pt", "ru", "hi", "id", "in")
     }
 
     // Robolectric runs the screens' tests on the JVM, with the app's resources and real drawing (screenshots)
