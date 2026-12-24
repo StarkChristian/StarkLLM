@@ -1,0 +1,97 @@
+{
+ "key": "k1",
+ "type": "receipt",
+ "cluster": "school",
+ "desc": "shop receipt with warranty and return terms",
+ "sender": "Lumenaris Elektronik",
+ "facts": {
+  "shop": {
+   "label": "shop",
+   "text": "Lumenaris Elektronik",
+   "keys": [
+    "Lumenaris Elektronik"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "item": {
+   "label": "item",
+   "text": "Waschmaschine",
+   "keys": [
+    "Waschmaschine"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "price": {
+   "label": "price paid",
+   "text": "694,99 €",
+   "keys": [
+    "694,99 €",
+    "694.99"
+   ],
+   "kind": "money",
+   "raw": 694.99
+  },
+  "date": {
+   "label": "purchase date",
+   "text": "10.11.2026",
+   "keys": [
+    "10.11.2026",
+    "10.11.2026",
+    "10. November 2026",
+    "10. November",
+    "10.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-10"
+  },
+  "warranty": {
+   "label": "warranty",
+   "text": "24 Monate",
+   "keys": [
+    "24 Monat",
+    "24 Monate",
+    "24 Monaten",
+    "vierundzwanzig Monat",
+    "vierundzwanzig Monate",
+    "vierundzwanzig Monaten",
+    "24-monat",
+    "24-monate",
+    "24-monaten"
+   ],
+   "kind": "duration",
+   "raw": 24
+  },
+  "returns": {
+   "label": "return period",
+   "text": "14 Tage",
+   "keys": [
+    "14 Tag",
+    "14 Tage",
+    "14 Tagen",
+    "14-tag",
+    "14-tage",
+    "14-tagen"
+   ],
+   "kind": "duration",
+   "raw": 14
+  }
+ },
+ "derived": {},
+ "absent": [
+  "serial number"
+ ],
+ "notes": [
+  "Receipt layout: shop header, item line, total, payment by card, warranty and return lines."
+ ],
+ "words": [
+  80,
+  200
+ ],
+ "sections": null,
+ "file": "doc_01.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

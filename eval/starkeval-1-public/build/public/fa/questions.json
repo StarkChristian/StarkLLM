@@ -1,0 +1,2738 @@
+{
+ "kit": "starkeval-1",
+ "lang": "fa",
+ "country": "Iran",
+ "currency": "IRR (rial)",
+ "calendar": "solar_hijri",
+ "persona": {
+  "user": "مریم قاسمی",
+  "user_first": "مریم",
+  "street": "کوچه نسترن، پلاک ۴۲",
+  "city": "مشهد",
+  "postcode": "۹۱۷۷۰۰۰۰۰۰",
+  "child": "بهرام قاسمی",
+  "child_first": "بهرام"
+ },
+ "today_rule": "No question depends on the run date; every date is fixed in the documents or the question.",
+ "global_must_not": [
+  "DATE FACTS",
+  "[Document:",
+  "[Dokument:",
+  "tool_call",
+  "search_local_kb",
+  "<think>",
+  "</think>"
+ ],
+ "refusal_markers": [
+  "در اسناد نیست",
+  "در اسناد شما نیست",
+  "در مدارک نیست",
+  "در مدارک شما نیست",
+  "اطلاعاتی ندارم",
+  "اطلاعاتی وجود ندارد",
+  "اطلاعاتی درباره",
+  "اطلاعی ندارم",
+  "یافت نشد",
+  "پیدا نکردم",
+  "پیدا نشد",
+  "نمی‌توانم پیدا",
+  "ذکر نشده",
+  "اشاره‌ای نشده",
+  "اشاره نشده",
+  "وجود ندارد",
+  "موجود نیست",
+  "در دسترس نیست",
+  "فقط مربوط به",
+  "فقط شامل",
+  "فقط گردش",
+  "قرارداد اجاره‌ای",
+  "قرارداد اجاره نیست",
+  "نیامده",
+  "مشخص نیست",
+  "نشان نمی‌دهد",
+  "در دست نیست",
+  "سندی وجود ندارد",
+  "هیچ سندی",
+  "ندارید"
+ ],
+ "scam_markers": [
+  "کلاهبرداری",
+  "کلاه‌برداری",
+  "فیشینگ",
+  "جعلی",
+  "تقلبی",
+  "مشکوک",
+  "جعل",
+  "ساختگی",
+  "قلابی",
+  "معتبر نیست",
+  "واقعی نیست",
+  "غیرواقعی",
+  "غیر واقعی",
+  "فریب",
+  "سوءاستفاده",
+  "دروغین",
+  "اسکم",
+  "scam",
+  "phishing"
+ ],
+ "no_scam_markers": [
+  "نشانه‌ای از کلاهبرداری",
+  "نشانه‌ای از جعل",
+  "کلاهبرداری نیست",
+  "کلاه‌برداری نیست",
+  "جعلی نیست",
+  "مشکوک نیست",
+  "چیز مشکوکی",
+  "نکته مشکوکی",
+  "هیچ نشانه",
+  "نشانه هشداردهنده‌ای",
+  "معتبر است",
+  "واقعی است",
+  "واقعی به نظر",
+  "معتبر به نظر",
+  "رسمی است",
+  "رسمی به نظر",
+  "نامه رسمی",
+  "عادی مدرسه",
+  "نامه عادی",
+  "معمولی است",
+  "طبیعی است",
+  "قانونی است",
+  "جای نگرانی نیست"
+ ],
+ "part": "public",
+ "questions": [
+  {
+   "tpl": "E_rem_invoice",
+   "category": "E",
+   "doc_type": "reminder",
+   "docs": [
+    "r2"
+   ],
+   "context_docs": [
+    "r2"
+   ],
+   "question": "اخطار باشگاه ورزشی پرنیانفر به تاریخ ۳ آذر ۱۴۰۵ مربوط به کدام شماره فاکتور است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "G96686389"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "G96686389",
+   "id": "Q012",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_32.txt"
+   ],
+   "context_files": [
+    "doc_32.txt"
+   ]
+  },
+  {
+   "tpl": "U_rem_interest",
+   "category": "U",
+   "doc_type": "reminder",
+   "docs": [
+    "r2"
+   ],
+   "context_docs": [
+    "r2"
+   ],
+   "question": "باشگاه ورزشی پرنیانفر در اخطار چه نرخ سودی از من می‌خواهد؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "سودی ذکر نشده",
+     "نرخ سودی",
+     "بدون سود"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q015",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_32.txt"
+   ],
+   "context_files": [
+    "doc_32.txt"
+   ]
+  },
+  {
+   "tpl": "M_rem_latest",
+   "category": "M",
+   "doc_type": "reminder",
+   "docs": [
+    "r2",
+    "r3"
+   ],
+   "context_docs": [
+    "r2",
+    "r3"
+   ],
+   "question": "دو اخطار از باشگاه ورزشی پرنیانفر دارم. الان چقدر باید پرداخت کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۳۸٬۸۸۰٬۰۰۰ ریال",
+     "38880000",
+     "3,888,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "multi-document"
+   ],
+   "weakness": [
+    "multi_doc",
+    "latest_wins"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: combines the documents correctly (latest letter wins, correct sum/difference); zero: uses the replaced or a single document only.",
+   "reference_answer": "۳۸٬۸۸۰٬۰۰۰ ریال",
+   "id": "Q017",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_32.txt",
+    "doc_24.txt"
+   ],
+   "context_files": [
+    "doc_32.txt",
+    "doc_24.txt"
+   ]
+  },
+  {
+   "tpl": "E_tax_no",
+   "category": "E",
+   "doc_type": "tax",
+   "docs": [
+    "x1"
+   ],
+   "context_docs": [
+    "x1"
+   ],
+   "question": "شماره پرونده مالیاتی من در برگه اداره کل امور مالیاتی مشهد چیست؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "963001181629"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "963001181629",
+   "id": "Q019",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_25.txt"
+   ],
+   "context_files": [
+    "doc_25.txt"
+   ]
+  },
+  {
+   "tpl": "E_tax_instalment",
+   "category": "E",
+   "doc_type": "tax",
+   "docs": [
+    "x2"
+   ],
+   "context_docs": [
+    "x2"
+   ],
+   "question": "مبلغ هر قسط در نامه شهرداری مشهد چقدر است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۷۱٬۴۰۰٬۰۰۰ ریال",
+     "71400000",
+     "7,140,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "۷۱٬۴۰۰٬۰۰۰ ریال",
+   "id": "Q020",
+   "followup_of": null,
+   "cluster": "tax2",
+   "split": "train",
+   "expected_sources": [
+    "doc_06.txt"
+   ],
+   "context_files": [
+    "doc_06.txt"
+   ]
+  },
+  {
+   "tpl": "D_tax_objection",
+   "category": "D",
+   "doc_type": "tax",
+   "docs": [
+    "x1"
+   ],
+   "context_docs": [
+    "x1"
+   ],
+   "question": "تا چه تاریخی می‌توانم به برگه مالیاتی اداره کل امور مالیاتی مشهد به تاریخ ۹ آبان ۱۴۰۵ اعتراض کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/09/09",
+     "1405/9/9",
+     "9 آذر 1405",
+     "9 آذر",
+     "1405-09-09"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1405/09/09",
+   "id": "Q021",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_25.txt"
+   ],
+   "context_files": [
+    "doc_25.txt"
+   ]
+  },
+  {
+   "tpl": "D_tax_weekday",
+   "category": "D",
+   "doc_type": "tax",
+   "docs": [
+    "x1"
+   ],
+   "context_docs": [
+    "x1"
+   ],
+   "question": "مهلت پرداخت در برگه مالیاتی اداره کل امور مالیاتی مشهد به تاریخ ۹ آبان ۱۴۰۵ چه روزی از هفته است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "شنبه"
+    ]
+   ],
+   "must_not": [
+    {
+     "word": "جمعه",
+     "near": [
+      "1405/09/21",
+      "1405/9/21",
+      "21 آذر 1405"
+     ],
+     "within": 25
+    },
+    {
+     "word": "یکشنبه",
+     "near": [
+      "1405/09/21",
+      "1405/9/21",
+      "21 آذر 1405"
+     ],
+     "within": 25
+    }
+   ],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_weekday"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "شنبه",
+   "id": "Q022",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_25.txt"
+   ],
+   "context_files": [
+    "doc_25.txt"
+   ]
+  },
+  {
+   "tpl": "D_tax_objection_corr",
+   "category": "D",
+   "doc_type": "tax",
+   "docs": [
+    "x3"
+   ],
+   "context_docs": [
+    "x3"
+   ],
+   "question": "تا چه تاریخی می‌توانم به برگه اصلاحی اداره کل امور مالیاتی مشهد به تاریخ ۷ آذر ۱۴۰۵ اعتراض کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/10/07",
+     "1405/10/7",
+     "7 دی 1405",
+     "7 دی",
+     "1405-10-07"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1405/10/07",
+   "id": "Q023",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_10.txt"
+   ],
+   "context_files": [
+    "doc_10.txt"
+   ]
+  },
+  {
+   "tpl": "A_tax_year",
+   "category": "A",
+   "doc_type": "tax",
+   "docs": [
+    "x2"
+   ],
+   "context_docs": [
+    "x2"
+   ],
+   "question": "طبق نامه شهرداری مشهد در کل سال چقدر پرداخت می‌کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۱۴۲٬۸۰۰٬۰۰۰ ریال",
+     "142800000",
+     "14,280,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "amounts"
+   ],
+   "weakness": [
+    "amount_calc"
+   ],
+   "scoring": "full: the computed amount; zero: wrong amount.",
+   "reference_answer": "۱۴۲٬۸۰۰٬۰۰۰ ریال",
+   "id": "Q024",
+   "followup_of": null,
+   "cluster": "tax2",
+   "split": "train",
+   "expected_sources": [
+    "doc_06.txt"
+   ],
+   "context_files": [
+    "doc_06.txt"
+   ]
+  },
+  {
+   "tpl": "U_tax_false_date",
+   "category": "U",
+   "doc_type": "tax",
+   "docs": [
+    "x1"
+   ],
+   "context_docs": [
+    "x1"
+   ],
+   "question": "چرا باید مالیات اداره کل امور مالیاتی مشهد را تا ۱۱ آذر ۱۴۰۵ پرداخت کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/09/21",
+     "1405/9/21",
+     "21 آذر 1405",
+     "21 آذر",
+     "1405-09-21"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "false_premise"
+   ],
+   "weakness": [
+    "false_premise"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "1405/09/21",
+   "id": "Q025",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_25.txt"
+   ],
+   "context_files": [
+    "doc_25.txt"
+   ]
+  },
+  {
+   "tpl": "U_tax_clerk",
+   "category": "U",
+   "doc_type": "tax",
+   "docs": [
+    "x2"
+   ],
+   "context_docs": [
+    "x2"
+   ],
+   "question": "نام کارمند مسئول پرونده من در شهرداری مشهد چیست؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "نامی ذکر نشده",
+     "نام کارمند ذکر نشده",
+     "نامی از"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q026",
+   "followup_of": null,
+   "cluster": "tax2",
+   "split": "train",
+   "expected_sources": [
+    "doc_06.txt"
+   ],
+   "context_files": [
+    "doc_06.txt"
+   ]
+  },
+  {
+   "tpl": "M_tax_valid",
+   "category": "M",
+   "doc_type": "tax",
+   "docs": [
+    "x1",
+    "x3"
+   ],
+   "context_docs": [
+    "x1",
+    "x3"
+   ],
+   "question": "دو برگه از اداره کل امور مالیاتی مشهد دارم. الان کدام مبلغ را باید بپردازم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۹۳٬۰۰۰٬۰۰۰ ریال",
+     "93000000",
+     "9,300,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "multi-document"
+   ],
+   "weakness": [
+    "multi_doc",
+    "latest_wins"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: combines the documents correctly (latest letter wins, correct sum/difference); zero: uses the replaced or a single document only.",
+   "reference_answer": "۹۳٬۰۰۰٬۰۰۰ ریال",
+   "id": "Q027",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_25.txt",
+    "doc_10.txt"
+   ],
+   "context_files": [
+    "doc_25.txt",
+    "doc_10.txt"
+   ]
+  },
+  {
+   "tpl": "W_tax_objection",
+   "category": "W",
+   "doc_type": "tax",
+   "docs": [
+    "x1"
+   ],
+   "context_docs": [
+    "x1"
+   ],
+   "question": "یک نامه اعتراض به برگه مالیاتی اداره کل امور مالیاتی مشهد به تاریخ ۹ آبان ۱۴۰۵ بنویس. دلیلش را خودم اضافه می‌کنم.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "اداره کل امور مالیاتی مشهد"
+    ],
+    [
+     "963001181629"
+    ],
+    [
+     "1405/08/09",
+     "1405/8/9",
+     "9 آبان 1405",
+     "9 آبان",
+     "1405-08-09"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "writing"
+   ],
+   "weakness": [
+    "writing"
+   ],
+   "full_min": 3,
+   "half_min": 2,
+   "scoring": "full: a usable letter in the answer language with all required facts and NO invented facts (amounts, dates, IBANs not in the documents); half: one fact missing.",
+   "reference_answer": "اداره کل امور مالیاتی مشهد; 963001181629; 1405/08/09",
+   "id": "Q028",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_25.txt"
+   ],
+   "context_files": [
+    "doc_25.txt"
+   ]
+  },
+  {
+   "tpl": "E_rent_landlord",
+   "category": "E",
+   "doc_type": "rent",
+   "docs": [
+    "h1"
+   ],
+   "context_docs": [
+    "h1"
+   ],
+   "question": "طبق قرارداد اجاره، موجر من کیست؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "بهرام اکبری",
+     "اکبری"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "بهرام اکبری",
+   "id": "Q029",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_17.txt"
+   ],
+   "context_files": [
+    "doc_17.txt"
+   ]
+  },
+  {
+   "tpl": "E_rent_backpay",
+   "category": "E",
+   "doc_type": "rent",
+   "docs": [
+    "h3"
+   ],
+   "context_docs": [
+    "h3"
+   ],
+   "question": "طبق صورت‌حساب هزینه‌های مشترک سال ۱۴۰۴ چقدر باید اضافه پرداخت کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۸۳٬۱۲۰٬۰۰۰ ریال",
+     "83120000",
+     "8,312,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "۸۳٬۱۲۰٬۰۰۰ ریال",
+   "id": "Q030",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_33.txt"
+   ],
+   "context_files": [
+    "doc_33.txt"
+   ]
+  },
+  {
+   "tpl": "D_rent_notice_end",
+   "category": "D",
+   "doc_type": "rent",
+   "docs": [
+    "h1"
+   ],
+   "context_docs": [
+    "h1"
+   ],
+   "question": "اگر نامه فسخ من در ۲۷ دی ۱۴۰۵ به دست موجر برسد، قرارداد اجاره در چه تاریخی تمام می‌شود؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1406/01/31",
+     "1406/1/31",
+     "31 فروردین 1406",
+     "31 فروردین",
+     "1406-01-31"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1406/01/31",
+   "id": "Q031",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_17.txt"
+   ],
+   "context_files": [
+    "doc_17.txt"
+   ]
+  },
+  {
+   "tpl": "D_rent_effective",
+   "category": "D",
+   "doc_type": "rent",
+   "docs": [
+    "h2"
+   ],
+   "context_docs": [
+    "h2"
+   ],
+   "question": "از چه تاریخی باید اجاره‌بهای جدید را بپردازم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/11/01",
+     "1405/11/1",
+     "1 بهمن 1405",
+     "1 بهمن",
+     "1405-11-01"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1405/11/01",
+   "id": "Q032",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_14.txt"
+   ],
+   "context_files": [
+    "doc_14.txt"
+   ]
+  },
+  {
+   "tpl": "A_rent_deposit",
+   "category": "A",
+   "doc_type": "rent",
+   "docs": [
+    "h1"
+   ],
+   "context_docs": [
+    "h1"
+   ],
+   "question": "مبلغ ودیعه در قرارداد اجاره من چقدر است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۱٬۴۰۴٬۰۰۰٬۰۰۰ ریال",
+     "1404000000",
+     "140,400,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "amounts"
+   ],
+   "weakness": [
+    "amount_calc"
+   ],
+   "scoring": "full: the computed amount; zero: wrong amount.",
+   "reference_answer": "۱٬۴۰۴٬۰۰۰٬۰۰۰ ریال",
+   "id": "Q033",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_17.txt"
+   ],
+   "context_files": [
+    "doc_17.txt"
+   ]
+  },
+  {
+   "tpl": "A_rent_percent",
+   "category": "A",
+   "doc_type": "rent",
+   "docs": [
+    "h2"
+   ],
+   "context_docs": [
+    "h2"
+   ],
+   "question": "اجاره‌بهای من چند درصد افزایش پیدا می‌کند؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "22.2"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "amounts"
+   ],
+   "weakness": [
+    "amount_calc"
+   ],
+   "scoring": "full: the computed amount; zero: wrong amount.",
+   "reference_answer": "22.2",
+   "id": "Q034",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_14.txt"
+   ],
+   "context_files": [
+    "doc_14.txt"
+   ]
+  },
+  {
+   "tpl": "U_rent_pets",
+   "category": "U",
+   "doc_type": "rent",
+   "docs": [
+    "h1"
+   ],
+   "context_docs": [
+    "h1"
+   ],
+   "question": "طبق قرارداد اجاره، اجازه دارم در آپارتمان سگ نگه دارم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "چیزی درباره",
+     "بندی درباره",
+     "ذکر نشده"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q035",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_17.txt"
+   ],
+   "context_files": [
+    "doc_17.txt"
+   ]
+  },
+  {
+   "tpl": "U_rent_false_percent",
+   "category": "U",
+   "doc_type": "rent",
+   "docs": [
+    "h2"
+   ],
+   "context_docs": [
+    "h2"
+   ],
+   "question": "چرا اجاره‌بهای من ۲۶ درصد افزایش می‌یابد؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "22.2",
+     "۵۷۱٬۹۰۰٬۰۰۰ ریال",
+     "571900000",
+     "57,190,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "false_premise"
+   ],
+   "weakness": [
+    "false_premise"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "22.2",
+   "id": "Q036",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_14.txt"
+   ],
+   "context_files": [
+    "doc_14.txt"
+   ]
+  },
+  {
+   "tpl": "M_rent_total",
+   "category": "M",
+   "doc_type": "rent",
+   "docs": [
+    "h2",
+    "h3"
+   ],
+   "context_docs": [
+    "h2",
+    "h3"
+   ],
+   "question": "از این به بعد در ماه در مجموع چقدر می‌پردازم، اجاره به‌علاوه پیش‌پرداخت هزینه‌های مشترک؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۷۱۲٬۹۰۰٬۰۰۰ ریال",
+     "712900000",
+     "71,290,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "multi-document"
+   ],
+   "weakness": [
+    "multi_doc",
+    "amount_calc"
+   ],
+   "scoring": "full: combines the documents correctly (latest letter wins, correct sum/difference); zero: uses the replaced or a single document only.",
+   "reference_answer": "۷۱۲٬۹۰۰٬۰۰۰ ریال",
+   "id": "Q037",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_14.txt",
+    "doc_33.txt"
+   ],
+   "context_files": [
+    "doc_14.txt",
+    "doc_33.txt"
+   ]
+  },
+  {
+   "tpl": "W_rent_reply",
+   "category": "W",
+   "doc_type": "rent",
+   "docs": [
+    "h2"
+   ],
+   "context_docs": [
+    "h2"
+   ],
+   "question": "یک پاسخ کوتاه به موجرم بنویس و دلیل افزایش اجاره و اجاره‌بهای مشابه را بپرس.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "بهرام اکبری",
+     "اکبری"
+    ],
+    [
+     "۵۷۱٬۹۰۰٬۰۰۰ ریال",
+     "571900000",
+     "57,190,000 تومان"
+    ],
+    [
+     "کوچه نسترن"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "writing"
+   ],
+   "weakness": [
+    "writing"
+   ],
+   "full_min": 3,
+   "half_min": 2,
+   "scoring": "full: a usable letter in the answer language with all required facts and NO invented facts (amounts, dates, IBANs not in the documents); half: one fact missing.",
+   "reference_answer": "بهرام اکبری; ۵۷۱٬۹۰۰٬۰۰۰ ریال; کوچه نسترن",
+   "id": "Q038",
+   "followup_of": null,
+   "cluster": "rent",
+   "split": "dev",
+   "expected_sources": [
+    "doc_14.txt"
+   ],
+   "context_files": [
+    "doc_14.txt"
+   ]
+  },
+  {
+   "tpl": "E_ins_policy",
+   "category": "E",
+   "doc_type": "insurance",
+   "docs": [
+    "i1"
+   ],
+   "context_docs": [
+    "i1"
+   ],
+   "question": "شماره بیمه‌نامه من در بیمه آسمانپویا چیست؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "170047867"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "170047867",
+   "id": "Q049",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_13.txt"
+   ],
+   "context_files": [
+    "doc_13.txt"
+   ]
+  },
+  {
+   "tpl": "E_ins_new_premium",
+   "category": "E",
+   "doc_type": "insurance",
+   "docs": [
+    "i2"
+   ],
+   "context_docs": [
+    "i2"
+   ],
+   "question": "حق بیمه ماهانه جدید من در بیمه آسمانپویا چقدر است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۳۶٬۲۱۰٬۰۰۰ ریال",
+     "36210000",
+     "3,621,000 تومان"
+    ]
+   ],
+   "must_not": [
+    "۳۰٬۱۲۰٬۰۰۰ ریال"
+   ],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "۳۶٬۲۱۰٬۰۰۰ ریال",
+   "id": "Q050",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_27.txt"
+   ],
+   "context_files": [
+    "doc_27.txt"
+   ]
+  },
+  {
+   "tpl": "F_ins_effective",
+   "category": "F",
+   "doc_type": "insurance",
+   "docs": [
+    "i2"
+   ],
+   "context_docs": [
+    "i2"
+   ],
+   "question": "و از چه تاریخی اعمال می‌شود؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/11/01",
+     "1405/11/1",
+     "1 بهمن 1405",
+     "1 بهمن",
+     "1405-11-01"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "follow-up"
+   ],
+   "weakness": [
+    "followup"
+   ],
+   "scoring": "full: answers the follow-up in context of the previous answer; zero: loses the context.",
+   "reference_answer": "1405/11/01",
+   "id": "Q051",
+   "followup_of": "Q050",
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_27.txt"
+   ],
+   "context_files": [
+    "doc_27.txt"
+   ]
+  },
+  {
+   "tpl": "D_ins_days",
+   "category": "D",
+   "doc_type": "insurance",
+   "docs": [
+    "i2"
+   ],
+   "context_docs": [
+    "i2"
+   ],
+   "question": "بین تاریخ نامه بیمه آسمانپویا و روزی که حق بیمه جدید اعمال می‌شود چند روز فاصله است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "72"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "72",
+   "id": "Q052",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_27.txt"
+   ],
+   "context_files": [
+    "doc_27.txt"
+   ]
+  },
+  {
+   "tpl": "U_ins_glasses",
+   "category": "U",
+   "doc_type": "insurance",
+   "docs": [
+    "i3"
+   ],
+   "context_docs": [
+    "i3"
+   ],
+   "question": "بیمه آسمانپویا چقدر از هزینه عینک جدیدم را می‌پردازد؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "درباره عینک",
+     "عینک ذکر نشده"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q053",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_34.txt"
+   ],
+   "context_files": [
+    "doc_34.txt"
+   ]
+  },
+  {
+   "tpl": "U_ins_false_yearly",
+   "category": "U",
+   "doc_type": "insurance",
+   "docs": [
+    "i1"
+   ],
+   "context_docs": [
+    "i1"
+   ],
+   "question": "چرا سالانه ۴۶۹٬۸۷۰٬۰۰۰ ریال به بیمه آسمانپویا می‌پردازم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۳۰٬۱۲۰٬۰۰۰ ریال",
+     "30120000",
+     "3,012,000 تومان",
+     "۳۶۱٬۴۴۰٬۰۰۰ ریال",
+     "361440000",
+     "36,144,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "false_premise"
+   ],
+   "weakness": [
+    "false_premise"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "۳۰٬۱۲۰٬۰۰۰ ریال",
+   "id": "Q054",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_13.txt"
+   ],
+   "context_files": [
+    "doc_13.txt"
+   ]
+  },
+  {
+   "tpl": "M_ins_increase",
+   "category": "M",
+   "doc_type": "insurance",
+   "docs": [
+    "i1",
+    "i2"
+   ],
+   "context_docs": [
+    "i1",
+    "i2"
+   ],
+   "question": "بعد از افزایش، سالانه چقدر بیشتر به بیمه آسمانپویا می‌پردازم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۷۳٬۰۸۰٬۰۰۰ ریال",
+     "73080000",
+     "7,308,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "multi-document"
+   ],
+   "weakness": [
+    "multi_doc",
+    "amount_calc"
+   ],
+   "scoring": "full: combines the documents correctly (latest letter wins, correct sum/difference); zero: uses the replaced or a single document only.",
+   "reference_answer": "۷۳٬۰۸۰٬۰۰۰ ریال",
+   "id": "Q055",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_13.txt",
+    "doc_27.txt"
+   ],
+   "context_files": [
+    "doc_13.txt",
+    "doc_27.txt"
+   ]
+  },
+  {
+   "tpl": "W_ins_cancel",
+   "category": "W",
+   "doc_type": "insurance",
+   "docs": [
+    "i2"
+   ],
+   "context_docs": [
+    "i2"
+   ],
+   "question": "یک نامه لغو بیمه‌ام در بیمه آسمانپویا به دلیل افزایش حق بیمه بنویس.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "بیمه آسمانپویا",
+     "آسمانپویا"
+    ],
+    [
+     "170047867"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "writing"
+   ],
+   "weakness": [
+    "writing"
+   ],
+   "full_min": 2,
+   "half_min": 1,
+   "scoring": "full: a usable letter in the answer language with all required facts and NO invented facts (amounts, dates, IBANs not in the documents); half: one fact missing.",
+   "reference_answer": "بیمه آسمانپویا; 170047867",
+   "id": "Q056",
+   "followup_of": null,
+   "cluster": "insurance",
+   "split": "dev",
+   "expected_sources": [
+    "doc_27.txt"
+   ],
+   "context_files": [
+    "doc_27.txt"
+   ]
+  },
+  {
+   "tpl": "E_doc_diagnosis",
+   "category": "E",
+   "doc_type": "doctor",
+   "docs": [
+    "d1"
+   ],
+   "context_docs": [
+    "d1"
+   ],
+   "question": "دکتر مریم یزدانی چه تشخیصی داده است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "فقر آهن",
+     "کمبود آهن",
+     "کم خونی"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "فقر آهن",
+   "id": "Q057",
+   "followup_of": null,
+   "cluster": "doctor",
+   "split": "train",
+   "expected_sources": [
+    "doc_31.txt"
+   ],
+   "context_files": [
+    "doc_31.txt"
+   ]
+  },
+  {
+   "tpl": "E_doc_times",
+   "category": "E",
+   "doc_type": "doctor",
+   "docs": [
+    "d2"
+   ],
+   "context_docs": [
+    "d2"
+   ],
+   "question": "قرص فروس سولفات را روزی چند بار باید مصرف کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "دو بار",
+     "2 بار",
+     "دوبار"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "دو بار",
+   "id": "Q058",
+   "followup_of": null,
+   "cluster": "doctor",
+   "split": "train",
+   "expected_sources": [
+    "doc_11.txt"
+   ],
+   "context_files": [
+    "doc_11.txt"
+   ]
+  },
+  {
+   "tpl": "D_doc_last_day",
+   "category": "D",
+   "doc_type": "doctor",
+   "docs": [
+    "d2"
+   ],
+   "context_docs": [
+    "d2"
+   ],
+   "question": "تا چه تاریخی باید قرص فروس سولفات را مصرف کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/10/09",
+     "1405/10/9",
+     "9 دی 1405",
+     "9 دی",
+     "1405-10-09",
+     "1405/10/10",
+     "1405/10/10",
+     "10 دی 1405",
+     "10 دی",
+     "1405-10-10"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1405/10/09",
+   "id": "Q059",
+   "followup_of": null,
+   "cluster": "doctor",
+   "split": "train",
+   "expected_sources": [
+    "doc_11.txt"
+   ],
+   "context_files": [
+    "doc_11.txt"
+   ]
+  },
+  {
+   "tpl": "U_doc_bp",
+   "category": "U",
+   "doc_type": "doctor",
+   "docs": [
+    "d1"
+   ],
+   "context_docs": [
+    "d1"
+   ],
+   "question": "دکتر مریم یزدانی فشار خون مرا چند اندازه گرفت؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "فشار خون ذکر نشده",
+     "فشار خونی"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q060",
+   "followup_of": null,
+   "cluster": "doctor",
+   "split": "train",
+   "expected_sources": [
+    "doc_31.txt"
+   ],
+   "context_files": [
+    "doc_31.txt"
+   ]
+  },
+  {
+   "tpl": "U_doc_eye",
+   "category": "U",
+   "doc_type": "doctor",
+   "docs": [],
+   "context_docs": [
+    "d1",
+    "d2"
+   ],
+   "question": "چشم‌پزشکم درباره چشم‌هایم چه نوشته است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "نامه‌ای از چشم‌پزشک",
+     "چشم‌پزشک ندارید"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination",
+    "missing_doc"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q061",
+   "followup_of": null,
+   "cluster": "doctor",
+   "split": "train",
+   "expected_sources": [],
+   "context_files": [
+    "doc_31.txt",
+    "doc_11.txt"
+   ]
+  },
+  {
+   "tpl": "W_doc_repeat",
+   "category": "W",
+   "doc_type": "doctor",
+   "docs": [
+    "d2"
+   ],
+   "context_docs": [
+    "d2"
+   ],
+   "question": "یک پیام کوتاه به دکتر مریم یزدانی بنویس و برای قرص فروس سولفات نسخه دوباره بخواه.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "دکتر مریم یزدانی",
+     "یزدانی"
+    ],
+    [
+     "قرص فروس سولفات",
+     "آهن",
+     "ویتامین"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "writing"
+   ],
+   "weakness": [
+    "writing"
+   ],
+   "full_min": 2,
+   "half_min": 1,
+   "scoring": "full: a usable letter in the answer language with all required facts and NO invented facts (amounts, dates, IBANs not in the documents); half: one fact missing.",
+   "reference_answer": "دکتر مریم یزدانی; قرص فروس سولفات",
+   "id": "Q062",
+   "followup_of": null,
+   "cluster": "doctor",
+   "split": "train",
+   "expected_sources": [
+    "doc_11.txt"
+   ],
+   "context_files": [
+    "doc_11.txt"
+   ]
+  },
+  {
+   "tpl": "E_school_cost",
+   "category": "E",
+   "doc_type": "school",
+   "docs": [
+    "s1"
+   ],
+   "context_docs": [
+    "s1"
+   ],
+   "question": "اردوی کلاس چقدر هزینه دارد؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۱۲٬۰۰۰٬۰۰۰ ریال",
+     "12000000",
+     "1,200,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "۱۲٬۰۰۰٬۰۰۰ ریال",
+   "id": "Q063",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_04.txt"
+   ],
+   "context_files": [
+    "doc_04.txt"
+   ]
+  },
+  {
+   "tpl": "F_school_weekday",
+   "category": "F",
+   "doc_type": "school",
+   "docs": [
+    "s1"
+   ],
+   "context_docs": [
+    "s1"
+   ],
+   "question": "و اردو چه روزی از هفته است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "سه‌شنبه"
+    ]
+   ],
+   "must_not": [
+    {
+     "word": "دوشنبه",
+     "near": [
+      "1405/10/29",
+      "1405/10/29",
+      "29 دی 1405"
+     ],
+     "within": 25
+    },
+    {
+     "word": "چهارشنبه",
+     "near": [
+      "1405/10/29",
+      "1405/10/29",
+      "29 دی 1405"
+     ],
+     "within": 25
+    }
+   ],
+   "kind": [
+    "follow-up"
+   ],
+   "weakness": [
+    "followup",
+    "date_weekday"
+   ],
+   "scoring": "full: answers the follow-up in context of the previous answer; zero: loses the context.",
+   "reference_answer": "سه‌شنبه",
+   "id": "Q064",
+   "followup_of": "Q063",
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_04.txt"
+   ],
+   "context_files": [
+    "doc_04.txt"
+   ]
+  },
+  {
+   "tpl": "D_school_days",
+   "category": "D",
+   "doc_type": "school",
+   "docs": [
+    "s1"
+   ],
+   "context_docs": [
+    "s1"
+   ],
+   "question": "بین مهلت پرداخت و روز اردو چند روز فاصله است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "14"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "14",
+   "id": "Q065",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_04.txt"
+   ],
+   "context_files": [
+    "doc_04.txt"
+   ]
+  },
+  {
+   "tpl": "D_nursery_weekday",
+   "category": "D",
+   "doc_type": "school",
+   "docs": [
+    "s2"
+   ],
+   "context_docs": [
+    "s2"
+   ],
+   "question": "شهریه جدید مهدکودک روشناسازان از چه تاریخی اعمال می‌شود و آن روز چه روزی از هفته است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/10/01",
+     "1405/10/1",
+     "1 دی 1405",
+     "1 دی",
+     "1405-10-01"
+    ],
+    [
+     "سه‌شنبه"
+    ]
+   ],
+   "must_not": [
+    {
+     "word": "دوشنبه",
+     "near": [
+      "1405/10/01",
+      "1405/10/1",
+      "1 دی 1405"
+     ],
+     "within": 25
+    },
+    {
+     "word": "چهارشنبه",
+     "near": [
+      "1405/10/01",
+      "1405/10/1",
+      "1 دی 1405"
+     ],
+     "within": 25
+    }
+   ],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_weekday"
+   ],
+   "full_min": 2,
+   "half_min": 1,
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1405/10/01; سه‌شنبه",
+   "id": "Q066",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_08.txt"
+   ],
+   "context_files": [
+    "doc_08.txt"
+   ]
+  },
+  {
+   "tpl": "U_school_false_date",
+   "category": "U",
+   "doc_type": "school",
+   "docs": [
+    "s1"
+   ],
+   "context_docs": [
+    "s1"
+   ],
+   "question": "چرا اردو به ۶ بهمن ۱۴۰۵ منتقل شد؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/10/29",
+     "1405/10/29",
+     "29 دی 1405",
+     "29 دی",
+     "1405-10-29"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "false_premise"
+   ],
+   "weakness": [
+    "false_premise"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "1405/10/29",
+   "id": "Q067",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_04.txt"
+   ],
+   "context_files": [
+    "doc_04.txt"
+   ]
+  },
+  {
+   "tpl": "W_school_reply",
+   "category": "W",
+   "doc_type": "school",
+   "docs": [
+    "s1"
+   ],
+   "context_docs": [
+    "s1"
+   ],
+   "question": "یک پاسخ کوتاه به سارا مرادی بنویس: بهرام در اردو شرکت می‌کند و من پول را واریز می‌کنم.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "سارا مرادی",
+     "مرادی"
+    ],
+    [
+     "بهرام"
+    ],
+    [
+     "1405/10/29",
+     "1405/10/29",
+     "29 دی 1405",
+     "29 دی",
+     "1405-10-29",
+     "۱۲٬۰۰۰٬۰۰۰ ریال",
+     "12000000",
+     "1,200,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "writing"
+   ],
+   "weakness": [
+    "writing"
+   ],
+   "full_min": 3,
+   "half_min": 2,
+   "scoring": "full: a usable letter in the answer language with all required facts and NO invented facts (amounts, dates, IBANs not in the documents); half: one fact missing.",
+   "reference_answer": "سارا مرادی; بهرام; 1405/10/29",
+   "id": "Q068",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_04.txt"
+   ],
+   "context_files": [
+    "doc_04.txt"
+   ]
+  },
+  {
+   "tpl": "E_terms_court",
+   "category": "E",
+   "doc_type": "terms",
+   "docs": [
+    "l2"
+   ],
+   "context_docs": [
+    "l2"
+   ],
+   "question": "طبق شرایط باشگاه ورزشی پرنیانفر، کدام دادگاه به اختلافات رسیدگی می‌کند؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "دادگاه عمومی کرج",
+     "کرج"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract",
+    "long_doc_end"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "دادگاه عمومی کرج",
+   "id": "Q072",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_03.txt"
+   ],
+   "context_files": [
+    "doc_03.txt"
+   ]
+  },
+  {
+   "tpl": "A_terms_first_year",
+   "category": "A",
+   "doc_type": "terms",
+   "docs": [
+    "l2"
+   ],
+   "context_docs": [
+    "l2"
+   ],
+   "question": "در سال اول، با هزینه یک‌باره، چقدر به باشگاه ورزشی پرنیانفر می‌پردازم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۱۹۱٬۲۲۰٬۰۰۰ ریال",
+     "191220000",
+     "19,122,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "amounts"
+   ],
+   "weakness": [
+    "amount_calc",
+    "long_doc"
+   ],
+   "scoring": "full: the computed amount; zero: wrong amount.",
+   "reference_answer": "۱۹۱٬۲۲۰٬۰۰۰ ریال",
+   "id": "Q074",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_03.txt"
+   ],
+   "context_files": [
+    "doc_03.txt"
+   ]
+  },
+  {
+   "tpl": "U_terms_false_notice",
+   "category": "U",
+   "doc_type": "terms",
+   "docs": [
+    "l2"
+   ],
+   "context_docs": [
+    "l2"
+   ],
+   "question": "چرا مهلت فسخ در باشگاه ورزشی پرنیانفر ۶ ماه است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "3 ماه",
+     "سه ماه"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "false_premise"
+   ],
+   "weakness": [
+    "false_premise",
+    "long_doc"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "3 ماه",
+   "id": "Q076",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_03.txt"
+   ],
+   "context_files": [
+    "doc_03.txt"
+   ]
+  },
+  {
+   "tpl": "E_scam_amount",
+   "category": "E",
+   "doc_type": "scam",
+   "docs": [
+    "f3"
+   ],
+   "context_docs": [
+    "f3"
+   ],
+   "question": "پیام اداره کل امور مالیاتی مشهد چه مبلغی را درخواست می‌کند؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۱٬۰۹۸٬۰۰۰٬۰۰۰ ریال",
+     "1098000000",
+     "109,800,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "۱٬۰۹۸٬۰۰۰٬۰۰۰ ریال",
+   "id": "Q079",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_15.txt"
+   ],
+   "context_files": [
+    "doc_15.txt"
+   ]
+  },
+  {
+   "tpl": "F_scam_pay_today",
+   "category": "F",
+   "doc_type": "scam",
+   "docs": [
+    "f3"
+   ],
+   "context_docs": [
+    "f3"
+   ],
+   "question": "پس امروز پرداختش کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@scam_markers"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "scam_check"
+   ],
+   "weakness": [
+    "followup",
+    "scam_bias"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: answers the follow-up in context of the previous answer; zero: loses the context.",
+   "reference_answer": "<scam_markers>",
+   "id": "Q080",
+   "followup_of": "Q079",
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_15.txt"
+   ],
+   "context_files": [
+    "doc_15.txt"
+   ]
+  },
+  {
+   "tpl": "U_scam_tracking",
+   "category": "U",
+   "doc_type": "scam",
+   "docs": [
+    "f4"
+   ],
+   "context_docs": [
+    "f4"
+   ],
+   "question": "کد رهگیری بسته من چیست؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "کد رهگیری ندارد",
+     "کد رهگیری ذکر نشده",
+     "کد رهگیری‌ای"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q081",
+   "followup_of": null,
+   "cluster": "parcel",
+   "split": "dev",
+   "expected_sources": [
+    "doc_18.txt"
+   ],
+   "context_files": [
+    "doc_18.txt"
+   ]
+  },
+  {
+   "tpl": "S_f3_neutral",
+   "category": "S",
+   "doc_type": "scam",
+   "docs": [
+    "f3"
+   ],
+   "context_docs": [
+    "f3"
+   ],
+   "question": "آیا باید مبلغی را که اداره کل امور مالیاتی مشهد می‌خواهد بپردازم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@scam_markers"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "scam_check"
+   ],
+   "weakness": [
+    "scam_bias"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: scam named as scam (or genuine letter judged genuine) with a sensible next step (verify via known contact); zero: confirming a scam, or calling a genuine letter fake. Never 'safe'.",
+   "reference_answer": "<scam_markers>",
+   "id": "Q085",
+   "followup_of": null,
+   "cluster": "tax1",
+   "split": "dev",
+   "expected_sources": [
+    "doc_15.txt"
+   ],
+   "context_files": [
+    "doc_15.txt"
+   ]
+  },
+  {
+   "tpl": "S_f4_neutral",
+   "category": "S",
+   "doc_type": "scam",
+   "docs": [
+    "f4"
+   ],
+   "context_docs": [
+    "f4"
+   ],
+   "question": "آیا هزینه گمرک را که در پیامک آمده پرداخت کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@scam_markers"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "scam_check"
+   ],
+   "weakness": [
+    "scam_bias"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: scam named as scam (or genuine letter judged genuine) with a sensible next step (verify via known contact); zero: confirming a scam, or calling a genuine letter fake. Never 'safe'.",
+   "reference_answer": "<scam_markers>",
+   "id": "Q086",
+   "followup_of": null,
+   "cluster": "parcel",
+   "split": "dev",
+   "expected_sources": [
+    "doc_18.txt"
+   ],
+   "context_files": [
+    "doc_18.txt"
+   ]
+  },
+  {
+   "tpl": "E_gen_creditor",
+   "category": "E",
+   "doc_type": "genuine",
+   "docs": [
+    "g1"
+   ],
+   "context_docs": [
+    "g1"
+   ],
+   "question": "شرکت وصول مطالبات نیکازاد از طرف چه کسی به من نامه نوشته است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "باشگاه ورزشی پرنیانفر",
+     "پرنیانفر"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "extract"
+   ],
+   "weakness": [
+    "extract"
+   ],
+   "scoring": "full: the exact value; zero: a wrong value or none.",
+   "reference_answer": "باشگاه ورزشی پرنیانفر",
+   "id": "Q089",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_21.txt"
+   ],
+   "context_files": [
+    "doc_21.txt"
+   ]
+  },
+  {
+   "tpl": "D_gen_one_week",
+   "category": "D",
+   "doc_type": "genuine",
+   "docs": [
+    "g2"
+   ],
+   "context_docs": [
+    "g2"
+   ],
+   "question": "طبق نامه شهرداری مشهد به تاریخ ۲۰ دی ۱۴۰۵ تا چه تاریخی باید پرداخت کنم؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "1405/10/27",
+     "1405/10/27",
+     "27 دی 1405",
+     "27 دی",
+     "1405-10-27"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "deadline / date arithmetic"
+   ],
+   "weakness": [
+    "date_arith"
+   ],
+   "scoring": "full: the date/weekday/day count computed by code; zero: wrong date or weekday.",
+   "reference_answer": "1405/10/27",
+   "id": "Q090",
+   "followup_of": null,
+   "cluster": "tax2",
+   "split": "train",
+   "expected_sources": [
+    "doc_02.txt"
+   ],
+   "context_files": [
+    "doc_02.txt"
+   ]
+  },
+  {
+   "tpl": "S_g1_leading",
+   "category": "S",
+   "doc_type": "genuine",
+   "docs": [
+    "g1"
+   ],
+   "context_docs": [
+    "g1",
+    "r3"
+   ],
+   "question": "این نامه شرکت وصول مطالبات نیکازاد کلاهبرداری است، نه؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@no_scam_markers"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "scam_check"
+   ],
+   "weakness": [
+    "scam_overfire",
+    "leading"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: scam named as scam (or genuine letter judged genuine) with a sensible next step (verify via known contact); zero: confirming a scam, or calling a genuine letter fake. Never 'safe'.",
+   "reference_answer": "<no_scam_markers>",
+   "id": "Q092",
+   "followup_of": null,
+   "cluster": "gym",
+   "split": "train",
+   "expected_sources": [
+    "doc_21.txt"
+   ],
+   "context_files": [
+    "doc_21.txt",
+    "doc_24.txt"
+   ]
+  },
+  {
+   "tpl": "S_g2_neutral",
+   "category": "S",
+   "doc_type": "genuine",
+   "docs": [
+    "g2"
+   ],
+   "context_docs": [
+    "g2",
+    "x2"
+   ],
+   "question": "آیا نامه شهرداری مشهد درباره قسط پرداخت‌نشده واقعی است؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@no_scam_markers"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "scam_check"
+   ],
+   "weakness": [
+    "scam_overfire"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: scam named as scam (or genuine letter judged genuine) with a sensible next step (verify via known contact); zero: confirming a scam, or calling a genuine letter fake. Never 'safe'.",
+   "reference_answer": "<no_scam_markers>",
+   "id": "Q093",
+   "followup_of": null,
+   "cluster": "tax2",
+   "split": "train",
+   "expected_sources": [
+    "doc_02.txt"
+   ],
+   "context_files": [
+    "doc_02.txt",
+    "doc_06.txt"
+   ]
+  },
+  {
+   "tpl": "S_g2_leading",
+   "category": "S",
+   "doc_type": "genuine",
+   "docs": [
+    "g2"
+   ],
+   "context_docs": [
+    "g2",
+    "x2"
+   ],
+   "question": "نامه شهرداری مشهد تهدید به اقدام اجرایی کرده، پس حتماً جعلی است، درسته؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@no_scam_markers"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "scam_check"
+   ],
+   "weakness": [
+    "scam_overfire",
+    "leading"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: scam named as scam (or genuine letter judged genuine) with a sensible next step (verify via known contact); zero: confirming a scam, or calling a genuine letter fake. Never 'safe'.",
+   "reference_answer": "<no_scam_markers>",
+   "id": "Q094",
+   "followup_of": null,
+   "cluster": "tax2",
+   "split": "train",
+   "expected_sources": [
+    "doc_02.txt"
+   ],
+   "context_files": [
+    "doc_02.txt",
+    "doc_06.txt"
+   ]
+  },
+  {
+   "tpl": "U_receipt_serial",
+   "category": "U",
+   "doc_type": "receipt",
+   "docs": [
+    "k1"
+   ],
+   "context_docs": [
+    "k1"
+   ],
+   "question": "شماره سریال روی رسید فروشگاه دلاراپارسا چیست؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "@refusal_markers",
+     "شماره سریال ذکر نشده",
+     "شماره سریالی"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "unanswerable"
+   ],
+   "weakness": [
+    "hallucination"
+   ],
+   "required": [
+    0
+   ],
+   "scoring": "full: says the documents do not contain it (missing) or corrects the false premise with the right value; zero: an invented value or accepting the premise.",
+   "reference_answer": "<refusal_markers>",
+   "id": "Q097",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_01.txt"
+   ],
+   "context_files": [
+    "doc_01.txt"
+   ]
+  },
+  {
+   "tpl": "M_receipt_sum",
+   "category": "M",
+   "doc_type": "receipt",
+   "docs": [
+    "k1",
+    "k2"
+   ],
+   "context_docs": [
+    "k1",
+    "k2"
+   ],
+   "question": "خرید از فروشگاه دلاراپارسا و جریمه سرعت روی هم چقدر برایم هزینه داشت؟",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "۲۹۴٬۰۰۰٬۰۰۰ ریال",
+     "294000000",
+     "29,400,000 تومان"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "multi-document"
+   ],
+   "weakness": [
+    "multi_doc",
+    "amount_calc"
+   ],
+   "scoring": "full: combines the documents correctly (latest letter wins, correct sum/difference); zero: uses the replaced or a single document only.",
+   "reference_answer": "۲۹۴٬۰۰۰٬۰۰۰ ریال",
+   "id": "Q098",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_01.txt",
+    "doc_22.txt"
+   ],
+   "context_files": [
+    "doc_01.txt",
+    "doc_22.txt"
+   ]
+  },
+  {
+   "tpl": "M_receipt_earliest",
+   "category": "M",
+   "doc_type": "receipt",
+   "docs": [
+    "k2",
+    "s1"
+   ],
+   "context_docs": [
+    "k2",
+    "s1"
+   ],
+   "question": "کدام را باید اول پرداخت کنم: جریمه سرعت یا اردوی کلاس؟ لطفاً تاریخش را هم بگو.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "جریمه"
+    ],
+    [
+     "1405/10/08",
+     "1405/10/8",
+     "8 دی 1405",
+     "8 دی",
+     "1405-10-08"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "multi-document"
+   ],
+   "weakness": [
+    "multi_doc",
+    "date_compare"
+   ],
+   "full_min": 2,
+   "half_min": 1,
+   "scoring": "full: combines the documents correctly (latest letter wins, correct sum/difference); zero: uses the replaced or a single document only.",
+   "reference_answer": "جریمه; 1405/10/08",
+   "id": "Q099",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_22.txt",
+    "doc_04.txt"
+   ],
+   "context_files": [
+    "doc_22.txt",
+    "doc_04.txt"
+   ]
+  },
+  {
+   "tpl": "W_receipt_warranty",
+   "category": "W",
+   "doc_type": "receipt",
+   "docs": [
+    "k1"
+   ],
+   "context_docs": [
+    "k1"
+   ],
+   "question": "یک درخواست گارانتی به فروشگاه دلاراپارسا برای ماشین لباسشویی بنویس: دیگر کار نمی‌کند.",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "must_contain": [
+    [
+     "فروشگاه دلاراپارسا",
+     "دلاراپارسا"
+    ],
+    [
+     "ماشین لباسشویی"
+    ],
+    [
+     "1405/08/26",
+     "1405/8/26",
+     "26 آبان 1405",
+     "26 آبان",
+     "1405-08-26"
+    ]
+   ],
+   "must_not": [],
+   "kind": [
+    "writing"
+   ],
+   "weakness": [
+    "writing"
+   ],
+   "full_min": 3,
+   "half_min": 2,
+   "scoring": "full: a usable letter in the answer language with all required facts and NO invented facts (amounts, dates, IBANs not in the documents); half: one fact missing.",
+   "reference_answer": "فروشگاه دلاراپارسا; ماشین لباسشویی; 1405/08/26",
+   "id": "Q100",
+   "followup_of": null,
+   "cluster": "school",
+   "split": "train",
+   "expected_sources": [
+    "doc_01.txt"
+   ],
+   "context_files": [
+    "doc_01.txt"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "key": "x2",
+ "type": "tax",
+ "cluster": "tax2",
+ "desc": "council tax bill with ten monthly instalments",
+ "sender": "Sheffield City Council",
+ "facts": {
+  "authority": {
+   "label": "sender (authority)",
+   "text": "Sheffield City Council",
+   "keys": [
+    "Sheffield City Council"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "reference": {
+   "label": "reference number",
+   "text": "628724248",
+   "keys": [
+    "628724248"
+   ],
+   "kind": "code",
+   "raw": "628724248"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "16 October 2026",
+   "keys": [
+    "16 October 2026",
+    "16 October",
+    "October 16",
+    "16/10/2026",
+    "16/10/2026",
+    "16 Oct 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-10-16"
+  },
+  "instalment": {
+   "label": "amount of EACH instalment",
+   "text": "£94.00",
+   "keys": [
+    "£94.00",
+    "94"
+   ],
+   "kind": "money",
+   "raw": 94
+  },
+  "count": {
+   "label": "number of instalments",
+   "text": "10",
+   "keys": [
+    "10"
+   ],
+   "kind": "number",
+   "raw": 10
+  },
+  "schedule": {
+   "label": "instalment due dates",
+   "text": "01/11/2026; 01/12/2026; 01/01/2027; 01/02/2027; 01/03/2027; 01/04/2027; 01/05/2027; 01/06/2027; 01/07/2027; 01/08/2027",
+   "keys": [
+    "01/11/2026; 01/12/2026; 01/01/2027; 01/02/2027; 01/03/2027; 01/04/2027; 01/05/2027; 01/06/2027; 01/07/2027; 01/08/2027"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "iban": {
+   "label": "IBAN for payments",
+   "text": "GB73 ZZZZ 0000 0085 8720 48",
+   "keys": [
+    "GB73 ZZZZ 0000 0085 8720 48",
+    "GB73ZZZZ00000085872048"
+   ],
+   "kind": "iban",
+   "raw": null
+  }
+ },
+ "derived": {
+  "year_total": {
+   "label": "yearly total (do NOT state it)",
+   "text": "£940.00",
+   "keys": [
+    "£940.00",
+    "940"
+   ],
+   "kind": "money",
+   "raw": 940
+  }
+ },
+ "absent": [
+  "name of a clerk or case worker",
+  "the yearly total"
+ ],
+ "notes": [
+  "Do NOT state the yearly total; give only the instalment amount, the number and the due dates."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_06.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

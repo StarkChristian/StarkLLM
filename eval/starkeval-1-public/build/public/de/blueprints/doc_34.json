@@ -1,0 +1,85 @@
+{
+ "key": "i3",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "reimbursement decision for a dental cleaning invoice",
+ "sender": "Sonnkom Krankenkasse",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "Sonnkom Krankenkasse",
+   "keys": [
+    "Sonnkom Krankenkasse"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "claim_no": {
+   "label": "claim number",
+   "text": "C7570093",
+   "keys": [
+    "C7570093"
+   ],
+   "kind": "code",
+   "raw": "C7570093"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "9. November 2026",
+   "keys": [
+    "09.11.2026",
+    "9.11.2026",
+    "9. November 2026",
+    "9. November",
+    "09.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-09"
+  },
+  "invoice": {
+   "label": "invoice amount submitted",
+   "text": "142,99 €",
+   "keys": [
+    "142,99 €",
+    "142.99"
+   ],
+   "kind": "money",
+   "raw": 142.99
+  },
+  "reimbursed": {
+   "label": "amount reimbursed",
+   "text": "85,79 €",
+   "keys": [
+    "85,79 €",
+    "85.79"
+   ],
+   "kind": "money",
+   "raw": 85.79
+  }
+ },
+ "derived": {},
+ "absent": [
+  "glasses",
+  "spectacles",
+  "eye tests"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_34.txt",
+ "lang": "de",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

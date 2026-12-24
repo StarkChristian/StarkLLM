@@ -1,0 +1,143 @@
+{
+ "key": "l2",
+ "type": "terms",
+ "cluster": "gym",
+ "desc": "long membership terms and conditions of the gym (5-6 pages)",
+ "sender": "Fenwypower Fitness Ltd",
+ "facts": {
+  "provider": {
+   "label": "company",
+   "text": "Fenwypower Fitness Ltd",
+   "keys": [
+    "Fenwypower Fitness Ltd"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "min_term": {
+   "label": "minimum membership term",
+   "text": "12 months",
+   "keys": [
+    "12 month",
+    "12 months",
+    "twelve month",
+    "twelve months"
+   ],
+   "kind": "duration",
+   "raw": 12
+  },
+  "notice": {
+   "label": "notice period",
+   "text": "3 months",
+   "keys": [
+    "3 month",
+    "3 months",
+    "three month",
+    "three months"
+   ],
+   "kind": "duration",
+   "raw": 3
+  },
+  "fee": {
+   "label": "monthly membership fee",
+   "text": "£29.90",
+   "keys": [
+    "£29.90",
+    "29.90"
+   ],
+   "kind": "money",
+   "raw": 29.9
+  },
+  "admin": {
+   "label": "one-off registration fee",
+   "text": "£29.00",
+   "keys": [
+    "£29.00",
+    "29"
+   ],
+   "kind": "money",
+   "raw": 29.0
+  },
+  "court": {
+   "label": "place of jurisdiction",
+   "text": "the County Court at York",
+   "keys": [
+    "the County Court at York"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "first_year": {
+   "label": "cost of the first year (do NOT state it)",
+   "text": "£387.80",
+   "keys": [
+    "£387.80",
+    "387.80"
+   ],
+   "kind": "money",
+   "raw": 387.8
+  }
+ },
+ "absent": [
+  "yearly total",
+  "other fees with amounts"
+ ],
+ "notes": [],
+ "words": [
+  1800,
+  3000
+ ],
+ "sections": [
+  [
+   "Scope",
+   []
+  ],
+  [
+   "Conclusion and term of the contract",
+   [
+    "min_term"
+   ]
+  ],
+  [
+   "Services",
+   [
+    "fee",
+    "admin"
+   ]
+  ],
+  [
+   "Termination",
+   [
+    "notice"
+   ]
+  ],
+  [
+   "Prices and payment",
+   []
+  ],
+  [
+   "Liability",
+   []
+  ],
+  [
+   "Changes to these terms",
+   []
+  ],
+  [
+   "Suspension",
+   []
+  ],
+  [
+   "Final provisions and jurisdiction",
+   [
+    "court"
+   ]
+  ]
+ ],
+ "file": "doc_03.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

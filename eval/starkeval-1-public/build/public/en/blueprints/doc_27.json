@@ -1,0 +1,113 @@
+{
+ "key": "i2",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "premium increase letter",
+ "sender": "Vantofield Health Insurance",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "Vantofield Health Insurance",
+   "keys": [
+    "Vantofield Health Insurance"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "policy_no": {
+   "label": "policy / membership number",
+   "text": "P047723320",
+   "keys": [
+    "P047723320"
+   ],
+   "kind": "code",
+   "raw": "P047723320"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "23 November 2026",
+   "keys": [
+    "23 November 2026",
+    "23 November",
+    "November 23",
+    "23/11/2026",
+    "23/11/2026",
+    "23 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-23"
+  },
+  "old_premium": {
+   "label": "current monthly premium",
+   "text": "£84.30",
+   "keys": [
+    "£84.30",
+    "84.30"
+   ],
+   "kind": "money",
+   "raw": 84.3
+  },
+  "new_premium": {
+   "label": "new monthly premium",
+   "text": "£88.02",
+   "keys": [
+    "£88.02",
+    "88.02"
+   ],
+   "kind": "money",
+   "raw": 88.02
+  },
+  "effective": {
+   "label": "new premium applies from",
+   "text": "1 January 2027",
+   "keys": [
+    "1 January 2027",
+    "1 January",
+    "January 1",
+    "01/01/2027",
+    "1/1/2027",
+    "1 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-01"
+  },
+  "cancel_until": {
+   "label": "special right to cancel until",
+   "text": "31/12/2026",
+   "keys": [
+    "31 December 2026",
+    "31 December",
+    "December 31",
+    "31/12/2026",
+    "31/12/2026",
+    "31 Dec 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-12-31"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "yearly amounts",
+  "number of days"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_27.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

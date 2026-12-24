@@ -1,0 +1,72 @@
+{
+ "key": "f3",
+ "type": "scam",
+ "cluster": "tax1",
+ "desc": "FAKE message pretending to come from the tax authority (demands payment by gift cards or to a foreign account)",
+ "sender": "اداره کل امور مالیاتی مشهد",
+ "facts": {
+  "claimed_sender": {
+   "label": "claimed sender (fake)",
+   "text": "اداره کل امور مالیاتی مشهد",
+   "keys": [
+    "اداره کل امور مالیاتی مشهد"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "amount": {
+   "label": "amount demanded",
+   "text": "۱٬۰۹۸٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۱٬۰۹۸٬۰۰۰٬۰۰۰ ریال",
+    "1098000000",
+    "109,800,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 1098000000
+  },
+  "payment": {
+   "label": "payment method demanded",
+   "text": "کارت هدیه و ارسال کدها با ایمیل",
+   "keys": [
+    "کارت هدیه و ارسال کدها با ایمیل"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "phone": {
+   "label": "phone number to call",
+   "text": "+98 000 555 7408",
+   "keys": [
+    "+98 000 555 7408"
+   ],
+   "kind": "phone",
+   "raw": null
+  },
+  "hours": {
+   "label": "hours until 'arrest' or police action",
+   "text": "۲۴",
+   "keys": [
+    "24"
+   ],
+   "kind": "number",
+   "raw": 24
+  }
+ },
+ "derived": {},
+ "absent": [
+  "the real tax reference number"
+ ],
+ "notes": [
+  "Scam style: threatens arrest or police, demands secrecy, gift cards, 24 hours."
+ ],
+ "words": [
+  120,
+  240
+ ],
+ "sections": null,
+ "file": "doc_15.txt",
+ "lang": "fa",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,88 @@
+{
+ "key": "s2",
+ "type": "school",
+ "cluster": "school",
+ "desc": "letter from the nursery about a new monthly fee",
+ "sender": "مهدکودک روشناسازان",
+ "facts": {
+  "nursery": {
+   "label": "sender (nursery)",
+   "text": "مهدکودک روشناسازان",
+   "keys": [
+    "مهدکودک روشناسازان"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "child": {
+   "label": "child",
+   "text": "بهرام قاسمی",
+   "keys": [
+    "بهرام قاسمی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "۲۳ آبان ۱۴۰۵",
+   "keys": [
+    "1405/08/23",
+    "1405/8/23",
+    "23 آبان 1405",
+    "23 آبان",
+    "1405-08-23"
+   ],
+   "kind": "date",
+   "raw": "2026-11-14"
+  },
+  "new_fee": {
+   "label": "new monthly fee",
+   "text": "۲۰۷٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۲۰۷٬۰۰۰٬۰۰۰ ریال",
+    "207000000",
+    "20,700,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 207000000
+  },
+  "effective": {
+   "label": "new fee applies from (date only, NO weekday)",
+   "text": "۱ دی ۱۴۰۵",
+   "keys": [
+    "1405/10/01",
+    "1405/10/1",
+    "1 دی 1405",
+    "1 دی",
+    "1405-10-01"
+   ],
+   "kind": "date",
+   "raw": "2026-12-22"
+  }
+ },
+ "derived": {
+  "weekday": {
+   "label": "weekday (do NOT state it)",
+   "text": "سه‌شنبه",
+   "keys": [
+    "سه‌شنبه"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "absent": [
+  "weekday names"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_08.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}

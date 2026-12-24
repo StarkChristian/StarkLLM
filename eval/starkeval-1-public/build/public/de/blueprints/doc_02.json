@@ -1,0 +1,121 @@
+{
+ "key": "g2",
+ "type": "genuine",
+ "cluster": "tax2",
+ "desc": "GENUINE payment demand with announcement of enforcement for a missed tax instalment",
+ "sender": "Stadt Münster",
+ "facts": {
+  "authority": {
+   "label": "sender (authority)",
+   "text": "Stadt Münster",
+   "keys": [
+    "Stadt Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "reference": {
+   "label": "reference number",
+   "text": "070024133",
+   "keys": [
+    "070024133"
+   ],
+   "kind": "code",
+   "raw": "070024133"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "8. März 2027",
+   "keys": [
+    "08.03.2027",
+    "8.3.2027",
+    "8. März 2027",
+    "8. März",
+    "08.03."
+   ],
+   "kind": "date",
+   "raw": "2027-03-08"
+  },
+  "missed_due": {
+   "label": "due date of the missed instalment",
+   "text": "15.02.2027",
+   "keys": [
+    "15.02.2027",
+    "15.2.2027",
+    "15. Februar 2027",
+    "15. Februar",
+    "15.02."
+   ],
+   "kind": "date",
+   "raw": "2027-02-15"
+  },
+  "instalment": {
+   "label": "missed instalment",
+   "text": "86,00 €",
+   "keys": [
+    "86,00 €",
+    "86"
+   ],
+   "kind": "money",
+   "raw": 86
+  },
+  "fee": {
+   "label": "dunning fee",
+   "text": "7,50 €",
+   "keys": [
+    "7,50 €",
+    "7.50"
+   ],
+   "kind": "money",
+   "raw": 7.5
+  },
+  "rule": {
+   "label": "payment period (copy this sentence)",
+   "text": "innerhalb einer Woche ab dem Datum dieses Schreibens",
+   "keys": [
+    "innerhalb einer Woche ab dem Datum dieses Schreibens"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "deadline": {
+   "label": "deadline (do NOT state it)",
+   "text": "15. März 2027",
+   "keys": [
+    "15.03.2027",
+    "15.3.2027",
+    "15. März 2027",
+    "15. März",
+    "15.03."
+   ],
+   "kind": "date",
+   "raw": "2027-03-15"
+  }
+ },
+ "absent": [
+  "explicit deadline date"
+ ],
+ "notes": [
+  "Official, firm tone: if not paid, enforcement measures may follow. Gives the authority's normal contact."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_02.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

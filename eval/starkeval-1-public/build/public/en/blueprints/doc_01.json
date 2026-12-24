@@ -1,0 +1,89 @@
+{
+ "key": "k1",
+ "type": "receipt",
+ "cluster": "school",
+ "desc": "shop receipt with warranty and return terms",
+ "sender": "Norlaline Electronics",
+ "facts": {
+  "shop": {
+   "label": "shop",
+   "text": "Norlaline Electronics",
+   "keys": [
+    "Norlaline Electronics"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "item": {
+   "label": "item",
+   "text": "washing machine",
+   "keys": [
+    "washing machine"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "price": {
+   "label": "price paid",
+   "text": "£676.99",
+   "keys": [
+    "£676.99",
+    "676.99"
+   ],
+   "kind": "money",
+   "raw": 676.99
+  },
+  "date": {
+   "label": "purchase date",
+   "text": "23/10/2026",
+   "keys": [
+    "23 October 2026",
+    "23 October",
+    "October 23",
+    "23/10/2026",
+    "23/10/2026",
+    "23 Oct 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-10-23"
+  },
+  "warranty": {
+   "label": "warranty",
+   "text": "24 months",
+   "keys": [
+    "24 month",
+    "24 months",
+    "twenty-four month",
+    "twenty-four months"
+   ],
+   "kind": "duration",
+   "raw": 24
+  },
+  "returns": {
+   "label": "return period",
+   "text": "14 days",
+   "keys": [
+    "14 day",
+    "14 days"
+   ],
+   "kind": "duration",
+   "raw": 14
+  }
+ },
+ "derived": {},
+ "absent": [
+  "serial number"
+ ],
+ "notes": [
+  "Receipt layout: shop header, item line, total, payment by card, warranty and return lines."
+ ],
+ "words": [
+  80,
+  200
+ ],
+ "sections": null,
+ "file": "doc_01.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

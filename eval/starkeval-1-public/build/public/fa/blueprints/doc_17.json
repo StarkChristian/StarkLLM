@@ -1,0 +1,121 @@
+{
+ "key": "h1",
+ "type": "rent",
+ "cluster": "rent",
+ "desc": "residential tenancy agreement (several sections)",
+ "sender": "بهرام اکبری",
+ "facts": {
+  "landlord": {
+   "label": "landlord",
+   "text": "بهرام اکبری",
+   "keys": [
+    "بهرام اکبری"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "tenant": {
+   "label": "tenant",
+   "text": "مریم قاسمی",
+   "keys": [
+    "مریم قاسمی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "address": {
+   "label": "address of the flat",
+   "text": "کوچه نسترن، پلاک ۴۲",
+   "keys": [
+    "کوچه نسترن، پلاک ۴۲"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "start": {
+   "label": "start of tenancy",
+   "text": "۱۰ مهر ۱۴۰۳",
+   "keys": [
+    "1403/07/10",
+    "1403/7/10",
+    "10 مهر 1403",
+    "10 مهر",
+    "1403-07-10"
+   ],
+   "kind": "date",
+   "raw": "2024-10-01"
+  },
+  "rent": {
+   "label": "monthly rent (without service charges)",
+   "text": "۴۶۸٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۴۶۸٬۰۰۰٬۰۰۰ ریال",
+    "468000000",
+    "46,800,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 468000000
+  },
+  "advance": {
+   "label": "monthly advance for service charges",
+   "text": "۱۲۳٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۱۲۳٬۰۰۰٬۰۰۰ ریال",
+    "123000000",
+    "12,300,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 123000000
+  },
+  "deposit_rule": {
+   "label": "deposit (copy this sentence)",
+   "text": "مبلغ ودیعه برابر با سه ماه اجاره‌بها (بدون هزینه‌های مشترک) است.",
+   "keys": [
+    "مبلغ ودیعه برابر با سه ماه اجاره‌بها (بدون هزینه‌های مشترک) است."
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "notice_rule": {
+   "label": "notice period (copy this sentence)",
+   "text": "مهلت فسخ سه ماه است و قرارداد در پایان یک ماه شمسی تمام می‌شود.",
+   "keys": [
+    "مهلت فسخ سه ماه است و قرارداد در پایان یک ماه شمسی تمام می‌شود."
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "deposit": {
+   "label": "deposit amount (do NOT state it)",
+   "text": "۱٬۴۰۴٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۱٬۴۰۴٬۰۰۰٬۰۰۰ ریال",
+    "1404000000",
+    "140,400,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 1404000000
+  }
+ },
+ "absent": [
+  "pets",
+  "animals",
+  "dogs",
+  "the deposit amount as a number"
+ ],
+ "notes": [
+  "Write it as a contract with numbered sections (parties, flat, term, rent, deposit, notice, house rules).",
+  "The house rules section must NOT mention pets or animals at all."
+ ],
+ "words": [
+  350,
+  700
+ ],
+ "sections": null,
+ "file": "doc_17.txt",
+ "lang": "fa",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

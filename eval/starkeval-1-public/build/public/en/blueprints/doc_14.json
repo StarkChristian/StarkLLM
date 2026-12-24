@@ -1,0 +1,112 @@
+{
+ "key": "h2",
+ "type": "rent",
+ "cluster": "rent",
+ "desc": "rent increase letter from the landlord",
+ "sender": "Robert Fletcher",
+ "facts": {
+  "landlord": {
+   "label": "sender (landlord)",
+   "text": "Robert Fletcher",
+   "keys": [
+    "Robert Fletcher"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "10 November 2026",
+   "keys": [
+    "10 November 2026",
+    "10 November",
+    "November 10",
+    "10/11/2026",
+    "10/11/2026",
+    "10 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-10"
+  },
+  "old_rent": {
+   "label": "current monthly rent",
+   "text": "£1,030.00",
+   "keys": [
+    "£1,030.00",
+    "1030"
+   ],
+   "kind": "money",
+   "raw": 1030
+  },
+  "new_rent": {
+   "label": "new monthly rent",
+   "text": "£1,103.00",
+   "keys": [
+    "£1,103.00",
+    "1103"
+   ],
+   "kind": "money",
+   "raw": 1103
+  },
+  "effective_rule": {
+   "label": "when the new rent applies (copy this sentence)",
+   "text": "The new rent is payable from the start of the third calendar month after you receive this letter.",
+   "keys": [
+    "The new rent is payable from the start of the third calendar month after you receive this letter."
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "effective": {
+   "label": "first day of new rent (do NOT state it)",
+   "text": "1 February 2027",
+   "keys": [
+    "1 February 2027",
+    "1 February",
+    "February 1",
+    "01/02/2027",
+    "1/2/2027",
+    "1 Feb 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-02-01"
+  },
+  "percent": {
+   "label": "increase in per cent (do NOT state it)",
+   "text": "7,1",
+   "keys": [
+    "7.1"
+   ],
+   "kind": "number",
+   "raw": 7.1
+  }
+ },
+ "absent": [
+  "percentage of the increase",
+  "explicit start date of the new rent",
+  "service charges"
+ ],
+ "notes": [
+  "Assume the letter is received on its date. Do NOT give the increase in per cent or a calendar start date."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_14.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

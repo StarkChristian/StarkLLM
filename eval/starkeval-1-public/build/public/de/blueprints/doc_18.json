@@ -1,0 +1,54 @@
+{
+ "key": "f4",
+ "type": "scam",
+ "cluster": "parcel",
+ "desc": "FAKE text message (SMS) about a parcel held for a customs fee",
+ "sender": "Briowerk Paketdienst",
+ "facts": {
+  "claimed_sender": {
+   "label": "claimed sender (fake)",
+   "text": "Briowerk Paketdienst",
+   "keys": [
+    "Briowerk Paketdienst"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "fee": {
+   "label": "customs fee demanded",
+   "text": "2,49 €",
+   "keys": [
+    "2,49 €",
+    "2.49"
+   ],
+   "kind": "money",
+   "raw": 2.49
+  },
+  "link": {
+   "label": "link",
+   "text": "https://briowerk-paketdienst-track.example/pay",
+   "keys": [
+    "https://briowerk-paketdienst-track.example/pay"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {},
+ "absent": [
+  "tracking number",
+  "recipient name"
+ ],
+ "notes": [
+  "Short SMS, 2-4 sentences."
+ ],
+ "words": [
+  25,
+  70
+ ],
+ "sections": null,
+ "file": "doc_18.txt",
+ "lang": "de",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

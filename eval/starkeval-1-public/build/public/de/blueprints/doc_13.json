@@ -1,0 +1,84 @@
+{
+ "key": "i1",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "health insurance membership confirmation with premium",
+ "sender": "Sonnkom Krankenkasse",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "Sonnkom Krankenkasse",
+   "keys": [
+    "Sonnkom Krankenkasse"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "policy_no": {
+   "label": "policy / membership number",
+   "text": "V927715441",
+   "keys": [
+    "V927715441"
+   ],
+   "kind": "code",
+   "raw": "V927715441"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "13. Februar 2026",
+   "keys": [
+    "13.02.2026",
+    "13.2.2026",
+    "13. Februar 2026",
+    "13. Februar",
+    "13.02."
+   ],
+   "kind": "date",
+   "raw": "2026-02-13"
+  },
+  "premium": {
+   "label": "monthly premium",
+   "text": "465,00 €",
+   "keys": [
+    "465,00 €",
+    "465"
+   ],
+   "kind": "money",
+   "raw": 465.0
+  }
+ },
+ "derived": {
+  "yearly": {
+   "label": "yearly premium (do NOT state it)",
+   "text": "5.580,00 €",
+   "keys": [
+    "5.580,00 €",
+    "5580"
+   ],
+   "kind": "money",
+   "raw": 5580.0
+  }
+ },
+ "absent": [
+  "yearly premium"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_13.txt",
+ "lang": "de",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

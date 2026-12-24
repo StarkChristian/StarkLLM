@@ -1,0 +1,101 @@
+{
+ "key": "d2",
+ "type": "doctor",
+ "cluster": "doctor",
+ "desc": "prescription and medication plan",
+ "sender": "Dr. med. Thomas Kraus",
+ "facts": {
+  "doctor": {
+   "label": "doctor",
+   "text": "Dr. med. Thomas Kraus",
+   "keys": [
+    "Dr. med. Thomas Kraus"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "patient": {
+   "label": "patient",
+   "text": "Lea Kröger",
+   "keys": [
+    "Lea Kröger"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "medication": {
+   "label": "medication",
+   "text": "Vitamin D3 1000 I.E.",
+   "keys": [
+    "Vitamin D3 1000 I.E."
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "times": {
+   "label": "how often a day",
+   "text": "einmal täglich",
+   "keys": [
+    "einmal täglich"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "start": {
+   "label": "first day of intake",
+   "text": "13. November 2026",
+   "keys": [
+    "13.11.2026",
+    "13.11.2026",
+    "13. November 2026",
+    "13. November",
+    "13.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-13"
+  },
+  "duration": {
+   "label": "duration",
+   "text": "8 Wochen",
+   "keys": [
+    "8 Woche",
+    "8 Wochen",
+    "8-woche",
+    "8-wochen"
+   ],
+   "kind": "duration",
+   "raw": 8
+  }
+ },
+ "derived": {
+  "last_day": {
+   "label": "last day of intake (do NOT state it)",
+   "text": "7. Januar 2027",
+   "keys": [
+    "07.01.2027",
+    "7.1.2027",
+    "7. Januar 2027",
+    "7. Januar",
+    "07.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-07"
+  }
+ },
+ "absent": [
+  "end date of the intake",
+  "blood pressure"
+ ],
+ "notes": [
+  "Do NOT state the last day of intake; give only the first day and the duration."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_11.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

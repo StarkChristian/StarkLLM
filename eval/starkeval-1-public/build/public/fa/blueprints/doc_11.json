@@ -1,0 +1,98 @@
+{
+ "key": "d2",
+ "type": "doctor",
+ "cluster": "doctor",
+ "desc": "prescription and medication plan",
+ "sender": "دکتر مریم یزدانی",
+ "facts": {
+  "doctor": {
+   "label": "doctor",
+   "text": "دکتر مریم یزدانی",
+   "keys": [
+    "دکتر مریم یزدانی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "patient": {
+   "label": "patient",
+   "text": "مریم قاسمی",
+   "keys": [
+    "مریم قاسمی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "medication": {
+   "label": "medication",
+   "text": "قرص فروس سولفات",
+   "keys": [
+    "قرص فروس سولفات"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "times": {
+   "label": "how often a day",
+   "text": "روزی دو بار",
+   "keys": [
+    "روزی دو بار"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "start": {
+   "label": "first day of intake",
+   "text": "۱۴ آبان ۱۴۰۵",
+   "keys": [
+    "1405/08/14",
+    "1405/8/14",
+    "14 آبان 1405",
+    "14 آبان",
+    "1405-08-14"
+   ],
+   "kind": "date",
+   "raw": "2026-11-05"
+  },
+  "duration": {
+   "label": "duration",
+   "text": "۸ هفته",
+   "keys": [
+    "8 هفته"
+   ],
+   "kind": "duration",
+   "raw": 8
+  }
+ },
+ "derived": {
+  "last_day": {
+   "label": "last day of intake (do NOT state it)",
+   "text": "۹ دی ۱۴۰۵",
+   "keys": [
+    "1405/10/09",
+    "1405/10/9",
+    "9 دی 1405",
+    "9 دی",
+    "1405-10-09"
+   ],
+   "kind": "date",
+   "raw": "2026-12-30"
+  }
+ },
+ "absent": [
+  "end date of the intake",
+  "blood pressure"
+ ],
+ "notes": [
+  "Do NOT state the last day of intake; give only the first day and the duration."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_11.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}

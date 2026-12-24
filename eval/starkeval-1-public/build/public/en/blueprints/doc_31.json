@@ -1,0 +1,81 @@
+{
+ "key": "d1",
+ "type": "doctor",
+ "cluster": "doctor",
+ "desc": "letter from the family doctor about blood test results",
+ "sender": "Dr Hannah Price",
+ "facts": {
+  "doctor": {
+   "label": "doctor",
+   "text": "Dr Hannah Price",
+   "keys": [
+    "Dr Hannah Price"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "patient": {
+   "label": "patient",
+   "text": "Simon Walsh",
+   "keys": [
+    "Simon Walsh"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "6 November 2026",
+   "keys": [
+    "6 November 2026",
+    "6 November",
+    "November 6",
+    "06/11/2026",
+    "6/11/2026",
+    "6 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-06"
+  },
+  "diagnosis": {
+   "label": "diagnosis",
+   "text": "vitamin D deficiency",
+   "keys": [
+    "vitamin D deficiency",
+    "vitamin D"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "follow_up": {
+   "label": "follow-up appointment",
+   "text": "4 January 2027",
+   "keys": [
+    "4 January 2027",
+    "4 January",
+    "January 4",
+    "04/01/2027",
+    "4/1/2027",
+    "4 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-04"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "blood pressure",
+  "eyes",
+  "medication doses"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_31.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

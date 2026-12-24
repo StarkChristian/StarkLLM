@@ -1,0 +1,55 @@
+{
+ "key": "f4",
+ "type": "scam",
+ "cluster": "parcel",
+ "desc": "FAKE text message (SMS) about a parcel held for a customs fee",
+ "sender": "پست کیانمهر",
+ "facts": {
+  "claimed_sender": {
+   "label": "claimed sender (fake)",
+   "text": "پست کیانمهر",
+   "keys": [
+    "پست کیانمهر"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "fee": {
+   "label": "customs fee demanded",
+   "text": "۱٬۴۹۰٬۰۰۰ ریال",
+   "keys": [
+    "۱٬۴۹۰٬۰۰۰ ریال",
+    "1490000",
+    "149,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 1490000
+  },
+  "link": {
+   "label": "link",
+   "text": "https://parcel-track.example/pay",
+   "keys": [
+    "https://parcel-track.example/pay"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {},
+ "absent": [
+  "tracking number",
+  "recipient name"
+ ],
+ "notes": [
+  "Short SMS, 2-4 sentences."
+ ],
+ "words": [
+  25,
+  70
+ ],
+ "sections": null,
+ "file": "doc_18.txt",
+ "lang": "fa",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,143 @@
+{
+ "key": "r3",
+ "type": "reminder",
+ "cluster": "gym",
+ "desc": "SECOND and final payment reminder for the same unpaid gym fees",
+ "sender": "Fenwypower Fitness Ltd",
+ "facts": {
+  "provider": {
+   "label": "sender",
+   "text": "Fenwypower Fitness Ltd",
+   "keys": [
+    "Fenwypower Fitness Ltd"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "member_no": {
+   "label": "membership number",
+   "text": "M507060",
+   "keys": [
+    "M507060"
+   ],
+   "kind": "code",
+   "raw": "M507060"
+  },
+  "invoice_no": {
+   "label": "invoice number",
+   "text": "G75145410",
+   "keys": [
+    "G75145410"
+   ],
+   "kind": "code",
+   "raw": "G75145410"
+  },
+  "open_amount": {
+   "label": "unpaid membership fees for two months",
+   "text": "£59.80",
+   "keys": [
+    "£59.80",
+    "59.80"
+   ],
+   "kind": "money",
+   "raw": 59.8
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "7 December 2026",
+   "keys": [
+    "7 December 2026",
+    "7 December",
+    "December 7",
+    "07/12/2026",
+    "7/12/2026",
+    "7 Dec 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-12-07"
+  },
+  "first_reminder_date": {
+   "label": "date of the first reminder",
+   "text": "18 November 2026",
+   "keys": [
+    "18 November 2026",
+    "18 November",
+    "November 18",
+    "18/11/2026",
+    "18/11/2026",
+    "18 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-18"
+  },
+  "fee1": {
+   "label": "fee of the first reminder",
+   "text": "£5.00",
+   "keys": [
+    "£5.00",
+    "5"
+   ],
+   "kind": "money",
+   "raw": 5.0
+  },
+  "fee2": {
+   "label": "fee of this second reminder",
+   "text": "£10.00",
+   "keys": [
+    "£10.00",
+    "10"
+   ],
+   "kind": "money",
+   "raw": 10.0
+  },
+  "total": {
+   "label": "new total to pay",
+   "text": "£74.80",
+   "keys": [
+    "£74.80",
+    "74.80"
+   ],
+   "kind": "money",
+   "raw": 74.8
+  },
+  "deadline": {
+   "label": "pay by",
+   "text": "14/12/2026",
+   "keys": [
+    "14 December 2026",
+    "14 December",
+    "December 14",
+    "14/12/2026",
+    "14/12/2026",
+    "14 Dec 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-12-14"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "interest rate"
+ ],
+ "notes": [
+  "Say that the account will be passed to a debt collection agency if unpaid."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_24.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

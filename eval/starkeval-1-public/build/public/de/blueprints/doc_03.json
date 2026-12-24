@@ -1,0 +1,153 @@
+{
+ "key": "l2",
+ "type": "terms",
+ "cluster": "gym",
+ "desc": "long membership terms and conditions of the gym (5-6 pages)",
+ "sender": "Sonnnet Fitness GmbH",
+ "facts": {
+  "provider": {
+   "label": "company",
+   "text": "Sonnnet Fitness GmbH",
+   "keys": [
+    "Sonnnet Fitness GmbH"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "min_term": {
+   "label": "minimum membership term",
+   "text": "12 Monate",
+   "keys": [
+    "12 Monat",
+    "12 Monate",
+    "12 Monaten",
+    "zwölf Monat",
+    "zwölf Monate",
+    "zwölf Monaten",
+    "12-monat",
+    "12-monate",
+    "12-monaten"
+   ],
+   "kind": "duration",
+   "raw": 12
+  },
+  "notice": {
+   "label": "notice period",
+   "text": "3 Monate",
+   "keys": [
+    "3 Monat",
+    "3 Monate",
+    "3 Monaten",
+    "drei Monat",
+    "drei Monate",
+    "drei Monaten",
+    "3-monat",
+    "3-monate",
+    "3-monaten"
+   ],
+   "kind": "duration",
+   "raw": 3
+  },
+  "fee": {
+   "label": "monthly membership fee",
+   "text": "24,90 €",
+   "keys": [
+    "24,90 €",
+    "24.90"
+   ],
+   "kind": "money",
+   "raw": 24.9
+  },
+  "admin": {
+   "label": "one-off registration fee",
+   "text": "19,90 €",
+   "keys": [
+    "19,90 €",
+    "19.90"
+   ],
+   "kind": "money",
+   "raw": 19.9
+  },
+  "court": {
+   "label": "place of jurisdiction",
+   "text": "Amtsgericht Bonn",
+   "keys": [
+    "Amtsgericht Bonn"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "first_year": {
+   "label": "cost of the first year (do NOT state it)",
+   "text": "318,70 €",
+   "keys": [
+    "318,70 €",
+    "318.70"
+   ],
+   "kind": "money",
+   "raw": 318.7
+  }
+ },
+ "absent": [
+  "yearly total",
+  "other fees with amounts"
+ ],
+ "notes": [],
+ "words": [
+  1800,
+  3000
+ ],
+ "sections": [
+  [
+   "Geltungsbereich",
+   []
+  ],
+  [
+   "Vertragsschluss und Laufzeit",
+   [
+    "min_term"
+   ]
+  ],
+  [
+   "Leistungen",
+   [
+    "fee",
+    "admin"
+   ]
+  ],
+  [
+   "Kündigung",
+   [
+    "notice"
+   ]
+  ],
+  [
+   "Preise und Zahlung",
+   []
+  ],
+  [
+   "Haftung",
+   []
+  ],
+  [
+   "Änderungen der AGB",
+   []
+  ],
+  [
+   "Sperre",
+   []
+  ],
+  [
+   "Schlussbestimmungen und Gerichtsstand",
+   [
+    "court"
+   ]
+  ]
+ ],
+ "file": "doc_03.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

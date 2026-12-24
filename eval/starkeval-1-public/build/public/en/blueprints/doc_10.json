@@ -1,0 +1,130 @@
+{
+ "key": "x3",
+ "type": "tax",
+ "cluster": "tax1",
+ "desc": "CORRECTED income tax notice that replaces the earlier notice",
+ "sender": "National Tax Office",
+ "facts": {
+  "authority": {
+   "label": "sender (tax authority)",
+   "text": "National Tax Office",
+   "keys": [
+    "National Tax Office"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "tax_no": {
+   "label": "tax reference number",
+   "text": "UTR4280590297",
+   "keys": [
+    "UTR4280590297"
+   ],
+   "kind": "code",
+   "raw": "UTR4280590297"
+  },
+  "letter_date": {
+   "label": "date of this corrected notice",
+   "text": "7 December 2026",
+   "keys": [
+    "7 December 2026",
+    "7 December",
+    "December 7",
+    "07/12/2026",
+    "7/12/2026",
+    "7 Dec 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-12-07"
+  },
+  "replaces": {
+   "label": "date of the earlier notice that this one replaces",
+   "text": "9 November 2026",
+   "keys": [
+    "9 November 2026",
+    "9 November",
+    "November 9",
+    "09/11/2026",
+    "9/11/2026",
+    "9 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-09"
+  },
+  "back_payment": {
+   "label": "corrected amount still to pay",
+   "text": "£198.00",
+   "keys": [
+    "£198.00",
+    "198"
+   ],
+   "kind": "money",
+   "raw": 198
+  },
+  "pay_deadline": {
+   "label": "new payment deadline",
+   "text": "14/01/2027",
+   "keys": [
+    "14 January 2027",
+    "14 January",
+    "January 14",
+    "14/01/2027",
+    "14/1/2027",
+    "14 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-14"
+  },
+  "objection_rule": {
+   "label": "appeal period (copy this sentence)",
+   "text": "within 30 days of the date of this notice",
+   "keys": [
+    "within 30 days of the date of this notice"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "objection_end": {
+   "label": "last day to appeal (do NOT state it)",
+   "text": "6 January 2027",
+   "keys": [
+    "6 January 2027",
+    "6 January",
+    "January 6",
+    "06/01/2027",
+    "6/1/2027",
+    "6 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-06"
+  }
+ },
+ "absent": [
+  "the old amount",
+  "explicit last date for an appeal"
+ ],
+ "notes": [
+  "Say clearly that this notice replaces the earlier notice of the given date.",
+  "Do NOT repeat the old amount."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_10.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

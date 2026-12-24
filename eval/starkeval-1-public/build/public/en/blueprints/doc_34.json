@@ -1,0 +1,86 @@
+{
+ "key": "i3",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "reimbursement decision for a dental cleaning invoice",
+ "sender": "Vantofield Health Insurance",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "Vantofield Health Insurance",
+   "keys": [
+    "Vantofield Health Insurance"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "claim_no": {
+   "label": "claim number",
+   "text": "C6067855",
+   "keys": [
+    "C6067855"
+   ],
+   "kind": "code",
+   "raw": "C6067855"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "8 October 2026",
+   "keys": [
+    "8 October 2026",
+    "8 October",
+    "October 8",
+    "08/10/2026",
+    "8/10/2026",
+    "8 Oct 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-10-08"
+  },
+  "invoice": {
+   "label": "invoice amount submitted",
+   "text": "£100.93",
+   "keys": [
+    "£100.93",
+    "100.93"
+   ],
+   "kind": "money",
+   "raw": 100.93
+  },
+  "reimbursed": {
+   "label": "amount reimbursed",
+   "text": "£60.56",
+   "keys": [
+    "£60.56",
+    "60.56"
+   ],
+   "kind": "money",
+   "raw": 60.56
+  }
+ },
+ "derived": {},
+ "absent": [
+  "glasses",
+  "spectacles",
+  "eye tests"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_34.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

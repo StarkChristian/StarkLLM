@@ -1,0 +1,142 @@
+{
+ "key": "l2",
+ "type": "terms",
+ "cluster": "gym",
+ "desc": "long membership terms and conditions of the gym (5-6 pages)",
+ "sender": "باشگاه ورزشی پرنیانفر",
+ "facts": {
+  "provider": {
+   "label": "company",
+   "text": "باشگاه ورزشی پرنیانفر",
+   "keys": [
+    "باشگاه ورزشی پرنیانفر"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "min_term": {
+   "label": "minimum membership term",
+   "text": "۱۲ ماه",
+   "keys": [
+    "12 ماه",
+    "دوازده ماه"
+   ],
+   "kind": "duration",
+   "raw": 12
+  },
+  "notice": {
+   "label": "notice period",
+   "text": "۳ ماه",
+   "keys": [
+    "3 ماه",
+    "سه ماه"
+   ],
+   "kind": "duration",
+   "raw": 3
+  },
+  "fee": {
+   "label": "monthly membership fee",
+   "text": "۱۴٬۹۴۰٬۰۰۰ ریال",
+   "keys": [
+    "۱۴٬۹۴۰٬۰۰۰ ریال",
+    "14940000",
+    "1,494,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 14940000
+  },
+  "admin": {
+   "label": "one-off registration fee",
+   "text": "۱۱٬۹۴۰٬۰۰۰ ریال",
+   "keys": [
+    "۱۱٬۹۴۰٬۰۰۰ ریال",
+    "11940000",
+    "1,194,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 11940000
+  },
+  "court": {
+   "label": "place of jurisdiction",
+   "text": "دادگاه عمومی کرج",
+   "keys": [
+    "دادگاه عمومی کرج"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "first_year": {
+   "label": "cost of the first year (do NOT state it)",
+   "text": "۱۹۱٬۲۲۰٬۰۰۰ ریال",
+   "keys": [
+    "۱۹۱٬۲۲۰٬۰۰۰ ریال",
+    "191220000",
+    "19,122,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 191220000
+  }
+ },
+ "absent": [
+  "yearly total",
+  "other fees with amounts"
+ ],
+ "notes": [],
+ "words": [
+  1800,
+  3000
+ ],
+ "sections": [
+  [
+   "دامنه شمول",
+   []
+  ],
+  [
+   "انعقاد و مدت قرارداد",
+   [
+    "min_term"
+   ]
+  ],
+  [
+   "خدمات",
+   [
+    "fee",
+    "admin"
+   ]
+  ],
+  [
+   "فسخ قرارداد",
+   [
+    "notice"
+   ]
+  ],
+  [
+   "قیمت‌ها و پرداخت",
+   []
+  ],
+  [
+   "مسئولیت",
+   []
+  ],
+  [
+   "تغییر شرایط",
+   []
+  ],
+  [
+   "تعلیق خدمات",
+   []
+  ],
+  [
+   "مقررات پایانی و مرجع رسیدگی",
+   [
+    "court"
+   ]
+  ]
+ ],
+ "file": "doc_03.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}

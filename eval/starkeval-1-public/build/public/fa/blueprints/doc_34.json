@@ -1,0 +1,87 @@
+{
+ "key": "i3",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "reimbursement decision for a dental cleaning invoice",
+ "sender": "بیمه آسمانپویا",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "بیمه آسمانپویا",
+   "keys": [
+    "بیمه آسمانپویا"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "مریم قاسمی، مشهد، کوچه نسترن، پلاک ۴۲، کد پستی ۹۱۷۷۰۰۰۰۰۰",
+   "keys": [
+    "مریم قاسمی، مشهد، کوچه نسترن، پلاک ۴۲، کد پستی ۹۱۷۷۰۰۰۰۰۰"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "claim_no": {
+   "label": "claim number",
+   "text": "C۷۲۶۰۲۴۵",
+   "keys": [
+    "C7260245"
+   ],
+   "kind": "code",
+   "raw": "C7260245"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "۹ آبان ۱۴۰۵",
+   "keys": [
+    "1405/08/09",
+    "1405/8/9",
+    "9 آبان 1405",
+    "9 آبان",
+    "1405-08-09"
+   ],
+   "kind": "date",
+   "raw": "2026-10-31"
+  },
+  "invoice": {
+   "label": "invoice amount submitted",
+   "text": "۶۵٬۹۳۰٬۰۰۰ ریال",
+   "keys": [
+    "۶۵٬۹۳۰٬۰۰۰ ریال",
+    "65930000",
+    "6,593,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 65930000
+  },
+  "reimbursed": {
+   "label": "amount reimbursed",
+   "text": "۳۹٬۵۶۰٬۰۰۰ ریال",
+   "keys": [
+    "۳۹٬۵۶۰٬۰۰۰ ریال",
+    "39560000",
+    "3,956,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 39560000
+  }
+ },
+ "derived": {},
+ "absent": [
+  "glasses",
+  "spectacles",
+  "eye tests"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_34.txt",
+ "lang": "fa",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

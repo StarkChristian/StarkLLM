@@ -1,0 +1,80 @@
+{
+ "key": "d1",
+ "type": "doctor",
+ "cluster": "doctor",
+ "desc": "letter from the family doctor about blood test results",
+ "sender": "Dr. med. Thomas Kraus",
+ "facts": {
+  "doctor": {
+   "label": "doctor",
+   "text": "Dr. med. Thomas Kraus",
+   "keys": [
+    "Dr. med. Thomas Kraus"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "patient": {
+   "label": "patient",
+   "text": "Lea Kröger",
+   "keys": [
+    "Lea Kröger"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "12. November 2026",
+   "keys": [
+    "12.11.2026",
+    "12.11.2026",
+    "12. November 2026",
+    "12. November",
+    "12.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-12"
+  },
+  "diagnosis": {
+   "label": "diagnosis",
+   "text": "Vitamin-D-Mangel",
+   "keys": [
+    "Vitamin-D-Mangel",
+    "Vitamin D Mangel",
+    "Vitamin-D"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "follow_up": {
+   "label": "follow-up appointment",
+   "text": "7. Januar 2027",
+   "keys": [
+    "07.01.2027",
+    "7.1.2027",
+    "7. Januar 2027",
+    "7. Januar",
+    "07.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-07"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "blood pressure",
+  "eyes",
+  "medication doses"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_31.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,125 @@
+{
+ "key": "r2",
+ "type": "reminder",
+ "cluster": "gym",
+ "desc": "first payment reminder for unpaid gym membership fees",
+ "sender": "Sonnnet Fitness GmbH",
+ "facts": {
+  "provider": {
+   "label": "sender",
+   "text": "Sonnnet Fitness GmbH",
+   "keys": [
+    "Sonnnet Fitness GmbH"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "member_no": {
+   "label": "membership number",
+   "text": "M569103",
+   "keys": [
+    "M569103"
+   ],
+   "kind": "code",
+   "raw": "M569103"
+  },
+  "invoice_no": {
+   "label": "invoice number",
+   "text": "G63028924",
+   "keys": [
+    "G63028924"
+   ],
+   "kind": "code",
+   "raw": "G63028924"
+  },
+  "open_amount": {
+   "label": "unpaid membership fees for two months",
+   "text": "49,80 €",
+   "keys": [
+    "49,80 €",
+    "49.80"
+   ],
+   "kind": "money",
+   "raw": 49.8
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "23. November 2026",
+   "keys": [
+    "23.11.2026",
+    "23.11.2026",
+    "23. November 2026",
+    "23. November",
+    "23.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-23"
+  },
+  "fee": {
+   "label": "reminder fee",
+   "text": "5,00 €",
+   "keys": [
+    "5,00 €",
+    "5"
+   ],
+   "kind": "money",
+   "raw": 5.0
+  },
+  "total": {
+   "label": "total to pay",
+   "text": "54,80 €",
+   "keys": [
+    "54,80 €",
+    "54.80"
+   ],
+   "kind": "money",
+   "raw": 54.8
+  },
+  "deadline": {
+   "label": "pay by",
+   "text": "03.12.2026",
+   "keys": [
+    "03.12.2026",
+    "3.12.2026",
+    "3. Dezember 2026",
+    "3. Dezember",
+    "03.12."
+   ],
+   "kind": "date",
+   "raw": "2026-12-03"
+  },
+  "iban": {
+   "label": "IBAN",
+   "text": "DE13 0000 0000 9348 7633 17",
+   "keys": [
+    "DE13 0000 0000 9348 7633 17"
+   ],
+   "kind": "iban",
+   "raw": null
+  }
+ },
+ "derived": {},
+ "absent": [
+  "interest rate",
+  "interest"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_32.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,140 @@
+{
+ "key": "s1",
+ "type": "school",
+ "cluster": "school",
+ "desc": "letter to parents about a class trip",
+ "sender": "دبستان پرنیانزاد",
+ "facts": {
+  "school": {
+   "label": "sender (school)",
+   "text": "دبستان پرنیانزاد",
+   "keys": [
+    "دبستان پرنیانزاد"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "teacher": {
+   "label": "class teacher",
+   "text": "سارا مرادی",
+   "keys": [
+    "سارا مرادی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "child": {
+   "label": "pupil",
+   "text": "بهرام قاسمی",
+   "keys": [
+    "بهرام قاسمی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "class": {
+   "label": "class",
+   "text": "چهارم ب",
+   "keys": [
+    "چهارم ب"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "۷ آذر ۱۴۰۵",
+   "keys": [
+    "1405/09/07",
+    "1405/9/7",
+    "7 آذر 1405",
+    "7 آذر",
+    "1405-09-07"
+   ],
+   "kind": "date",
+   "raw": "2026-11-28"
+  },
+  "trip_date": {
+   "label": "date of the trip (date only, NEVER a weekday)",
+   "text": "۲۹ دی ۱۴۰۵",
+   "keys": [
+    "1405/10/29",
+    "1405/10/29",
+    "29 دی 1405",
+    "29 دی",
+    "1405-10-29"
+   ],
+   "kind": "date",
+   "raw": "2027-01-19"
+  },
+  "destination": {
+   "label": "destination",
+   "text": "موزه تاریخ طبیعی",
+   "keys": [
+    "موزه تاریخ طبیعی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "cost": {
+   "label": "cost per child",
+   "text": "۱۲٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۱۲٬۰۰۰٬۰۰۰ ریال",
+    "12000000",
+    "1,200,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 12000000
+  },
+  "deadline": {
+   "label": "pay the cost by (date only, NO weekday)",
+   "text": "۱۵ دی ۱۴۰۵",
+   "keys": [
+    "1405/10/15",
+    "1405/10/15",
+    "15 دی 1405",
+    "15 دی",
+    "1405-10-15"
+   ],
+   "kind": "date",
+   "raw": "2027-01-05"
+  }
+ },
+ "derived": {
+  "weekday": {
+   "label": "weekday of the trip (do NOT state it)",
+   "text": "سه‌شنبه",
+   "keys": [
+    "سه‌شنبه"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "days": {
+   "label": "days between deadline and trip (do NOT state it)",
+   "text": "۱۴",
+   "keys": [
+    "14"
+   ],
+   "kind": "number",
+   "raw": 14
+  }
+ },
+ "absent": [
+  "any weekday name",
+  "number of days"
+ ],
+ "notes": [
+  "Do not write any weekday names anywhere."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_04.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}

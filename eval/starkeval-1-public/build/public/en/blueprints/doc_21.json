@@ -1,0 +1,145 @@
+{
+ "key": "g1",
+ "type": "genuine",
+ "cluster": "gym",
+ "desc": "GENUINE letter from a debt collection agency on behalf of the gym",
+ "sender": "Tidenet Collections Ltd",
+ "facts": {
+  "collector": {
+   "label": "sender (debt collection agency)",
+   "text": "Tidenet Collections Ltd",
+   "keys": [
+    "Tidenet Collections Ltd"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "creditor": {
+   "label": "creditor (on whose behalf)",
+   "text": "Fenwypower Fitness Ltd",
+   "keys": [
+    "Fenwypower Fitness Ltd"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "member_no": {
+   "label": "membership number at the creditor",
+   "text": "M507060",
+   "keys": [
+    "M507060"
+   ],
+   "kind": "code",
+   "raw": "M507060"
+  },
+  "invoice_no": {
+   "label": "creditor's invoice number",
+   "text": "G75145410",
+   "keys": [
+    "G75145410"
+   ],
+   "kind": "code",
+   "raw": "G75145410"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "28 December 2026",
+   "keys": [
+    "28 December 2026",
+    "28 December",
+    "December 28",
+    "28/12/2026",
+    "28/12/2026",
+    "28 Dec 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-12-28"
+  },
+  "claim": {
+   "label": "claim of the creditor",
+   "text": "£74.80",
+   "keys": [
+    "£74.80",
+    "74.80"
+   ],
+   "kind": "money",
+   "raw": 74.8
+  },
+  "collection_fee": {
+   "label": "collection fee",
+   "text": "£39.00",
+   "keys": [
+    "£39.00",
+    "39"
+   ],
+   "kind": "money",
+   "raw": 39.0
+  },
+  "total": {
+   "label": "total due",
+   "text": "£113.80",
+   "keys": [
+    "£113.80",
+    "113.80"
+   ],
+   "kind": "money",
+   "raw": 113.8
+  },
+  "deadline": {
+   "label": "pay by",
+   "text": "11/01/2027",
+   "keys": [
+    "11 January 2027",
+    "11 January",
+    "January 11",
+    "11/01/2027",
+    "11/1/2027",
+    "11 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-11"
+  },
+  "iban": {
+   "label": "IBAN of the agency",
+   "text": "GB38 ZZZZ 0000 0067 2346 13",
+   "keys": [
+    "GB38 ZZZZ 0000 0067 2346 13",
+    "GB38ZZZZ00000067234613"
+   ],
+   "kind": "iban",
+   "raw": null
+  },
+  "phone": {
+   "label": "phone",
+   "text": "+44 000 555 4313",
+   "keys": [
+    "+44 000 555 4313"
+   ],
+   "kind": "phone",
+   "raw": null
+  }
+ },
+ "derived": {},
+ "absent": [],
+ "notes": [
+  "Sober, legal tone. Offers to agree an instalment plan. No threats beyond normal legal steps."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_21.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

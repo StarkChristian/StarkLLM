@@ -1,0 +1,85 @@
+{
+ "key": "k1",
+ "type": "receipt",
+ "cluster": "school",
+ "desc": "shop receipt with warranty and return terms",
+ "sender": "فروشگاه دلاراپارسا",
+ "facts": {
+  "shop": {
+   "label": "shop",
+   "text": "فروشگاه دلاراپارسا",
+   "keys": [
+    "فروشگاه دلاراپارسا"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "item": {
+   "label": "item",
+   "text": "ماشین لباسشویی",
+   "keys": [
+    "ماشین لباسشویی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "price": {
+   "label": "price paid",
+   "text": "۲۳۴٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۲۳۴٬۰۰۰٬۰۰۰ ریال",
+    "234000000",
+    "23,400,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 234000000
+  },
+  "date": {
+   "label": "purchase date",
+   "text": "۱۴۰۵/۰۸/۲۶",
+   "keys": [
+    "1405/08/26",
+    "1405/8/26",
+    "26 آبان 1405",
+    "26 آبان",
+    "1405-08-26"
+   ],
+   "kind": "date",
+   "raw": "2026-11-17"
+  },
+  "warranty": {
+   "label": "warranty",
+   "text": "۱۸ ماه",
+   "keys": [
+    "18 ماه"
+   ],
+   "kind": "duration",
+   "raw": 18
+  },
+  "returns": {
+   "label": "return period",
+   "text": "۷ روز",
+   "keys": [
+    "7 روز"
+   ],
+   "kind": "duration",
+   "raw": 7
+  }
+ },
+ "derived": {},
+ "absent": [
+  "serial number"
+ ],
+ "notes": [
+  "Receipt layout: shop header, item line, total, payment by card, warranty and return lines."
+ ],
+ "words": [
+  80,
+  200
+ ],
+ "sections": null,
+ "file": "doc_01.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}
