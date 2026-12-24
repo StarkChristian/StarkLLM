@@ -3151,5 +3151,6 @@
   "Translation is turned off.": "翻訳はオフになっています。",
   "Translation needs a model that runs on this PC.": "翻訳には、この PC で動くモデルが必要です。",
   "There is no text to translate.": "翻訳する文章がありません。",
-  "The translation stopped.": "翻訳が止まりました。"
+  "The translation stopped.": "翻訳が止まりました。",
+  "Only the first part was translated. The text is very long.": "最初の部分だけを翻訳しました。文章がとても長いためです。"
 }

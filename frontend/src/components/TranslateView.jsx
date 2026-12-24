@@ -4,7 +4,7 @@ import { t, language, LANGUAGES } from '../i18n';
 import { UI_LOCALE } from '../utils/locale';
 import { joinIsolated } from '../utils/bidi';
 import { saveAsWord, saveAsPdf } from '../utils/exportDocs';
-import { readLines, addRows, toCheck, translationText, refusalCode, directionOf, limitText } from '../utils/translateDoc';
+import { readLines, addRows, toCheck, translationText, refusalCode, directionOf, limitText, wasCut } from '../utils/translateDoc';
 import { useToast } from './Toast';
 import styles from './TranslateView.module.css';
 
@@ -83,7 +83,9 @@ export default function TranslateView({ text, title, token }) {
 
   const stop = () => abortRef.current?.abort();
   const done = rows.filter(Boolean);
-  const note = t('Machine translation in simple words. The original counts.');
+  // a very long document: only its beginning goes to the engine (utils/translateDoc.js); said here and in what is saved
+  const cutNote = wasCut(text) ? t('Only the first part was translated. The text is very long.') : '';
+  const note = [t('Machine translation in simple words. The original counts.'), cutNote].filter(Boolean).join(' ');
 
   const copy = async () => {
     try {
@@ -121,7 +123,7 @@ export default function TranslateView({ text, title, token }) {
   return (
     <div className={styles.view}>
       <div className={styles.bar}>
-        <p className={styles.note}><AlertTriangle size={14} aria-hidden="true" /> {note}</p>
+        <p className={styles.note}><AlertTriangle size={14} aria-hidden="true" /> {t('Machine translation in simple words. The original counts.')}</p>
         <div className={styles.buttons}>
           {running ? (
             <button type="button" className={styles.btn} onClick={stop}>
@@ -155,6 +157,7 @@ export default function TranslateView({ text, title, token }) {
         </div>
       )}
       {problem && <p className={styles.problem} role="alert">{problem}</p>}
+      {cutNote && <p className={styles.note} role="note">{cutNote}</p>}
 
       <div className={styles.grid}>
         <div className={styles.head}>{t('Original')}</div>

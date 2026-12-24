@@ -3151,5 +3151,6 @@
   "Translation is turned off.": "翻译功能已关闭。",
   "Translation needs a model that runs on this PC.": "翻译需要一个在这台电脑上运行的模型。",
   "There is no text to translate.": "没有可翻译的文字。",
-  "The translation stopped.": "翻译中断了。"
+  "The translation stopped.": "翻译中断了。",
+  "Only the first part was translated. The text is very long.": "只翻译了第一部分。文本很长。"
 }

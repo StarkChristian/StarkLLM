@@ -3151,5 +3151,6 @@
   "Translation is turned off.": "La traduzione è disattivata.",
   "Translation needs a model that runs on this PC.": "Per tradurre serve un modello che funzioni su questo PC.",
   "There is no text to translate.": "Non c’è testo da tradurre.",
-  "The translation stopped.": "La traduzione si è interrotta."
+  "The translation stopped.": "La traduzione si è interrotta.",
+  "Only the first part was translated. The text is very long.": "È stata tradotta solo la prima parte. Il testo è molto lungo."
 }

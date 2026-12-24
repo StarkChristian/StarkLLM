@@ -53,6 +53,8 @@ export function limitText(text, max = MAX_TEXT) {
   const cut = s.slice(0, max);
   return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
 }
+// whether only the beginning of the text is translated; the view says so in plain words
+export const wasCut = (text, max = MAX_TEXT) => String(text || '').length > max;
 
 export const RTL_LANGUAGES = ['fa', 'ar', 'he', 'ur'];
 export const directionOf = (lang) => (RTL_LANGUAGES.includes(String(lang || '').slice(0, 2)) ? 'rtl' : 'ltr');

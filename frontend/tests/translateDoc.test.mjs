@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readLines, addRows, toCheck, translationText, refusalCode, directionOf, limitText, MAX_TEXT } from '../src/utils/translateDoc.js';
+import { readLines, addRows, toCheck, translationText, refusalCode, directionOf, limitText, wasCut, MAX_TEXT } from '../src/utils/translateDoc.js';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
@@ -67,4 +67,19 @@ test('a document longer than the engine takes is cut, never inside a sign pair, 
   const pair = 'a'.repeat(MAX_TEXT - 1) + '\u{1F600}';
   assert.equal(limitText(pair), 'a'.repeat(MAX_TEXT - 1));
   assert.match(read('components/TranslateView.jsx'), /text: limitText\(text\)/);
+});
+
+test('when only the first part is translated the view says so, in every language of the app', () => {
+  assert.equal(wasCut('abc'), false);
+  assert.equal(wasCut('x'.repeat(MAX_TEXT)), false);
+  assert.equal(wasCut('x'.repeat(MAX_TEXT + 1)), true);
+  assert.equal(wasCut('a'.repeat(MAX_TEXT - 1) + '\u{1F600}'), true);   // cut in front of the sign pair
+  const key = 'Only the first part was translated. The text is very long.';
+  const view = read('components/TranslateView.jsx');
+  assert.ok(view.includes(`wasCut(text) ? t('${key}')`));
+  assert.match(view, /\{cutNote && <p className=\{styles\.note\} role="note">\{cutNote\}<\/p>\}/);
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa', 'pt']) {
+    const text = JSON.parse(read(`i18n/${lang}.json`))[key];
+    assert.ok(text && text !== key, lang);
+  }
 });
