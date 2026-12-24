@@ -1,13 +1,13 @@
 # Local models measured on a Mac
 
-`backend/app/core/model_tiers.json` says that the tiers for Macs ("unified") are not measured on Macs yet. This page has the
-first numbers, from one Mac and only for the models that were installed on it. Nothing was downloaded, and no tier was changed.
+The first numbers for the Mac tiers ("unified") of `backend/app/core/model_tiers.json`, from one Mac and only for the models that were
+installed on it. Nothing was downloaded. The tier for Macs with 16 GB was changed afterwards, see the end of the page.
 
 ## What was measured (24 December 2026)
 
 - **Mac:** MacBook with M5 (Mac17,3: 10 processor cores, 10 graphics cores), 24 GB of memory, macOS 27.2.1, on mains power.
 - **App:** the signed StarkLLM 2.9.0-beta.2 with a test profile, German. Ollama 0.40.22, a window of 16,384 tokens (the app's choice).
-- **Models:** `qwen3:8b`, the model the app chooses on this Mac (tier `unified_16`), and `qwen2.5:1.5b` to compare; the app never
+- **Models:** `qwen3:8b`, the model the app chooses on this Mac (tier `unified_16` in that version, `unified_24` now), and `qwen2.5:1.5b` to compare; the app never
   chooses that one by itself. Both are Q4_K_M and ran completely on the graphics.
 - **Tasks:** through the app's own API, without its window; letter and summary with temperature 0.
   - **Help:** "Wie füge ich ein Dokument hinzu?" with one passage of the German help.
@@ -62,14 +62,17 @@ Not a quality test: one question for each task, nothing scored.
 
 ## What this says about the tiers
 
-- `unified_16` on a Mac with 24 GB: `qwen3:8b` fits with room to spare. The cost is the wait before the first word of a question about documents.
-- **A Mac with 16 GB gets the same tier and was not measured.** Ollama and the app together peaked near 10 GB here. That would leave
-  about 6 GB for macOS and all other programs, so memory pressure is likely there. This is a calculation, not a measurement.
+- `unified_24` on a Mac with 24 GB: `qwen3:8b` fits with room to spare. The cost is the wait before the first word of a question about documents.
+- **Macs below 20 GB: calculated, not measured.** Ollama and the app together peaked near 10 GB here. On a Mac with 16 GB that would leave
+  about 6 GB for macOS and all other programs, so memory pressure is likely there. A new installation on such a Mac therefore gets the
+  small models of the tier `unified`, the same as a PC with 16 GB and no graphics card: `qwen3:4b-instruct` (in Persian and some
+  other languages `gemma3:4b`) and `gemma3:4b` for images. Before, it got `qwen3:8b` and `qwen2.5vl:7b`.
+- A fitting chat model of 3B or more that is installed already is still taken first, so `qwen3:8b` can also run on a Mac with 16 GB.
 - **The memory for graphics:** `unifiedGraphicsMemory` (`desktop/hardware.js`) assumes two thirds of the memory up to 36 GB, 16.0 GB here. Metal
   on this Mac allows 17.8 GB (`recommendedMaxWorkingSetSize`), 74 %. The assumption is on the safe side here.
 
 ## Not measured
 
 - The other models of the Mac tiers, because they are not installed here: `qwen3:4b-instruct`, `gemma3:4b` (`unified`),
-  `qwen2.5vl:7b` (images, `unified_16`), `qwen3:14b` and `gemma3:12b` (`unified_32`).
+  `qwen2.5vl:7b` (images, `unified_24`), `qwen3:14b` and `gemma3:12b` (`unified_32`).
 - Macs with 8, 16, 32 GB or more, other chips, battery, and heat over a longer time.
