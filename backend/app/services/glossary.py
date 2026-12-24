@@ -263,6 +263,29 @@ def _word(text: str) -> str:
     return _TR_SUFFIX.sub("", text)
 
 
+# "always translate everything into English" is a wish for the language of answers, not a word pair: a target that is
+# the name of a language, or a source that only points at something ("it", "everything"), is no pair
+_LANGUAGES = {
+    "english", "german", "spanish", "french", "italian", "turkish", "chinese", "japanese", "arabic", "persian", "farsi",
+    "portuguese", "hindi", "russian", "indonesian", "korean", "dutch", "polish",
+    "englisch", "deutsch", "spanisch", "franz\u00f6sisch", "italienisch", "t\u00fcrkisch", "chinesisch", "japanisch",
+    "arabisch", "persisch", "portugiesisch", "ingl\u00e9s", "alem\u00e1n", "espa\u00f1ol", "franc\u00e9s", "anglais",
+    "allemand", "espagnol", "fran\u00e7ais", "inglese", "tedesco", "italiano", "ingl\u00eas", "alem\u00e3o",
+    "portugu\u00eas", "ingilizce", "almanca", "t\u00fcrk\u00e7e", "fars\u00e7a",
+    "\u82f1\u8bed", "\u82f1\u6587", "\u4e2d\u6587", "\u5fb7\u8bed", "\u82f1\u8a9e", "\u65e5\u672c\u8a9e",
+    "\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+    "\u0627\u0646\u06af\u0644\u06cc\u0633\u06cc", "\u0641\u0627\u0631\u0633\u06cc", "\u0622\u0644\u0645\u0627\u0646\u06cc",
+}
+_POINTERS = {"it", "this", "that", "them", "everything", "all", "all of it", "es", "das", "alles", "tout", "\u00e7a", "cela",
+             "todo", "esto", "eso", "tutto", "questo", "tudo", "isso", "isto", "bunu", "hepsini"}
+_ARTICLE = re.compile(r"^(?:the|my|our|your|in|ins|into|en|al|el|le|la|il|o|a)\s+", re.IGNORECASE)
+
+
+def _language_wish(pair: dict) -> bool:
+    target = _ARTICLE.sub("", pair["target"].casefold()).strip()
+    return target in _LANGUAGES or pair["source"].casefold() in _POINTERS
+
+
 def asked_pairs(message: str) -> List[dict]:
     """The pairs an explicit "always translate X as Y" in the message asks for (at most three); a sentence without
     "always" or "from now on" (in its language) is a one-time wish and asks for nothing."""
@@ -279,7 +302,8 @@ def asked_pairs(message: str) -> List[dict]:
                 pair = clean_pair(_word(hit.group("source")), _word(hit.group("target")))
             except GlossaryRejected:
                 break
-            if len(pair["source"].split()) <= 6 and len(pair["target"].split()) <= 8 and pair not in out:
+            if (len(pair["source"].split()) <= 6 and len(pair["target"].split()) <= 8 and pair not in out
+                    and not _language_wish(pair)):
                 out.append(pair)
             break
     return out[:3]
