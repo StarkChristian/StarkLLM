@@ -5,7 +5,7 @@ Este app é o companheiro de celular do StarkLLM, o assistente de documentos gra
 COMO FUNCIONA
 • Ative no PC: No StarkLLM do seu PC com Windows, abra Configurações > Celular e ative a conexão com o celular. Ela vem desativada.
 • Conecte com um código QR: Escolha "Mostrar código QR" no PC e leia-o uma vez com o app. Você pode conectar vários PCs, por exemplo o de casa e o do trabalho.
-• Só na rede de casa: O celular só alcança o PC na sua rede de casa. A conexão é criptografada com o certificado do próprio PC, que o celular memoriza; assim ninguém mais na rede pode se passar pelo seu PC.
+• Em casa e fora de casa: Em casa, o celular alcança o PC na sua rede de casa. Fora de casa, somente se você ativar no PC para este celular (StarkLLM 2.6.0 ou mais recente), ele alcança o PC diretamente ou pelo relay do StarkLLM, com criptografia de ponta a ponta: o relay não consegue ler suas perguntas nem seus documentos. A conexão é criptografada com o certificado do próprio PC, que o celular memoriza; assim ninguém pode se passar pelo seu PC.
 
 O QUE O APP FAZ
 • Pergunte sobre seus documentos: As perguntas vão para o StarkLLM no seu PC; a resposta chega aos poucos, com os documentos usados.
@@ -13,17 +13,17 @@ O QUE O APP FAZ
 • Ditado: Segure o botão do microfone. O modelo de voz do seu PC transforma a fala em texto, não um serviço online.
 • Prazos: Vencidos, hoje, esta semana e depois, como no PC. Lembretes opcionais consultam o PC enquanto o celular está em casa, e um widget na tela inicial mostra os próximos três.
 • Três níveis por celular: No PC você escolhe o que cada celular pode fazer: só perguntar; também enviar documentos; também iniciar um backup agora e deixar o StarkLLM totalmente offline, cada um confirmado com a sua impressão digital no celular.
-• Bloqueio do app, temas, idiomas: Bloqueio do app com a impressão digital, 13 temas e os seis idiomas do StarkLLM: inglês, alemão, espanhol, francês, italiano e turco.
+• Bloqueio do app, temas, idiomas: Bloqueio do app com a impressão digital, 25 temas e os onze idiomas do StarkLLM: inglês, alemão, espanhol, francês, italiano, turco, português, árabe, persa, japonês e chinês.
 
 SEUS DOCUMENTOS FICAM NO SEU PC
 • Os documentos, o índice de busca e o modelo de IA ficam no PC. O celular também guarda, criptografados, seus espaços de trabalho, prazos e perguntas em espera, além dos PCs conectados e das suas configurações.
-• Sem conta, sem nuvem, sem serviço de notificações push, sem análise de uso.
+• Sem conta, sem armazenamento na nuvem, sem serviço de notificações push, sem análise de uso.
 • Uma pergunta do celular nunca vai para a internet: sem busca na web e sem modelos na nuvem.
 
 REQUISITOS
 • Celular: Android 10 ou mais recente
 • PC: StarkLLM 2.4.0 ou mais recente no Windows 10 ou 11
-• Rede: Celular e PC na mesma rede de casa
-Não nesta primeira versão: acesso fora de casa, um app para iPhone e o login pelo celular quando o StarkLLM do PC tem várias contas.
+• Rede: Celular e PC na mesma rede de casa; fora de casa com StarkLLM 2.6.0 ou mais recente, ativado para cada celular
+Não nesta primeira versão: o login pelo celular quando o StarkLLM do PC tem várias contas.
 
 Gratuito e de código aberto. Sem conta, sem anúncios, sem compras no app.

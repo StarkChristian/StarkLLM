@@ -13,13 +13,10 @@ Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 ## 0. Before you start
 
 - [ ] The Play Console account is verified and the app `com.starkllm.app` exists (name, default language English).
-- [ ] **The store texts are behind the app (owner to decide).** `en/full-description.txt` and its translations still say
-      "home network only", "Not in this first version: access away from home" and "the six languages". Since 2.6.0 the app
-      can also reach the PC away from home, directly or through the relay, only when the user turns it on for a phone
-      ([../../../docs/phone-away.md](../../../docs/phone-away.md)); and the app has eleven languages
-      (`res/xml/locales_config.xml`). Change the texts before the first upload, in all eleven languages, so the page does
-      not contradict the Data safety answers below. The five new texts (`pt ar fa ja zh`) were translated from `en`
-      as it is today, so they have the same two sentences.
+- [ ] **The store texts match the app** (checked against the code on the day of the change): home and away from home
+      (direct or through the relay, only when switched on per phone, StarkLLM 2.6.0 or later on the PC), 25 themes
+      (`ui/Themes.kt`), eleven languages (`res/xml/locales_config.xml`), "no cloud storage". Read them once more against
+      the app version you upload, and change them in all eleven languages if the app changed since.
 - [ ] Testers need a **Windows PC with StarkLLM 2.4.0 or later** and must be on the same home network as the phone when
       they pair (pairing is never possible through the relay). Choose testers who can do this, or give them the installer
       from `www.starkllm.com`. This is the hardest part of reaching 12.
