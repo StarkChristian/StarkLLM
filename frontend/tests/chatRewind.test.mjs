@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { canBranchAt, forkBody, hadImage, questionText, rewindCut, rewindStart, undoableRewind, undoProblem } from '../src/utils/chatRewind.js';
+import { canBranchAt, forkBody, hadImage, questionText, rewindCut, rewindOffered, rewindStart, undoableRewind, undoProblem } from '../src/utils/chatRewind.js';
 import { cutFrom, storedCount } from '../src/utils/chatTurn.js';
 
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -66,12 +66,22 @@ test('why "Undo" did not work is told in plain words', () => {
   assert.equal(undoProblem(500, null), 'failed');
 });
 
+test('the menu is only shown when the engine says the switch is on', () => {
+  assert.equal(rewindOffered({ version: '2.9.0', chat_rewind: true }), true);
+  assert.equal(rewindOffered({ version: '2.9.0', chat_rewind: false }), false);
+  assert.equal(rewindOffered({ version: '2.8.5' }), false);      // an engine that does not know the menu
+  assert.equal(rewindOffered(null), false);                      // no answer yet
+  const hook = read('hooks/useChatRewind.js');
+  assert.match(hook, /fetch\('\/api\/v1\/version'\)[\s\S]*setOffered\(rewindOffered\(j\)\)/);
+  assert.match(hook, /return \{ offered, rewind, fork/);
+});
+
 test('the chat offers the menu, the undo note, and the app wires them to the engine', () => {
   const area = read('components/ChatArea.jsx');
   assert.match(area, /onRewind && <BranchMenu index=\{i\}/);
   assert.match(area, /rewound && !isGenerating && <RewindNote/);
   const app = read('App.jsx');
-  assert.match(app, /onRewind=\{activeChatId \? branch\.rewind : null\} onFork=\{branch\.fork\} onUndoRewind=\{branch\.undo\}/);
+  assert.match(app, /onRewind=\{activeChatId && branch\.offered \? branch\.rewind : null\} onFork=\{branch\.fork\} onUndoRewind=\{branch\.undo\}/);
   const hook = read('hooks/useChatRewind.js');
   assert.match(hook, /call\('rewind', \{ chat_id: chatId, \.\.\.cut, part_title:/);
   assert.match(hook, /call\(`rewind\/\$\{which\.partId\}\/undo`\)/);

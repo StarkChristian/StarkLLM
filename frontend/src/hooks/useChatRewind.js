@@ -1,10 +1,10 @@
 // "Rewind to here", its "Undo", and "New chat from here" (utils/chatRewind.js; engine: services/chat_rewind.py).
 // The removed messages are never lost: the engine keeps them in the trash, and "Undo" brings them back while nothing
 // new was asked in the chat. "Undo" stays offered for the whole session, not only in the toast.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { draftKey, drafts } from '../utils/drafts';
-import { forkBody, hadImage, questionText, rewindCut, rewindStart, undoableRewind, undoProblem } from '../utils/chatRewind';
+import { forkBody, hadImage, questionText, rewindCut, rewindOffered, rewindStart, undoableRewind, undoProblem } from '../utils/chatRewind';
 
 const PROBLEM_TEXTS = {
   changed: () => t('The chat has gone on since. The removed messages are in the trash.'),
@@ -17,6 +17,17 @@ export function useChatRewind({ getHeaders, messagesRef, setMessages, activeChat
   const [last, setLast] = useState(null);       // { chatId, partId, workspaceId, text, length }
   const lastRef = useRef(null);
   const remember = (value) => { lastRef.current = value; setLast(value); };
+
+  // the switch of the engine (STARKLLM_CHAT_REWIND): off, the menu under the messages is not shown
+  const [offered, setOffered] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/v1/version')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (alive) setOffered(rewindOffered(j)); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const call = async (url, body) => {
     const res = await fetch(`/api/v1/chat/${url}`, {
@@ -95,5 +106,5 @@ export function useChatRewind({ getHeaders, messagesRef, setMessages, activeChat
     }
   };
 
-  return { rewind, fork, undo: () => undo(), undoable: (chatId, messages) => undoableRewind(last, chatId, messages) };
+  return { offered, rewind, fork, undo: () => undo(), undoable: (chatId, messages) => undoableRewind(last, chatId, messages) };
 }

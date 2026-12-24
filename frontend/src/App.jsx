@@ -1922,7 +1922,7 @@ export default function App() {
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
               onOpenChat={openChat}
-              onRewind={activeChatId ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
+              onRewind={activeChatId && branch.offered ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}

@@ -180,3 +180,12 @@ def test_the_plain_cut_drops_the_pins_of_what_it_deletes(me):
 def test_the_switch_turns_it_off(me, monkeypatch, url, body):
     monkeypatch.setenv("STARKLLM_CHAT_REWIND", "0")
     assert post(me, url, body).status_code == 404
+
+
+def test_the_app_window_learns_the_switch(monkeypatch):
+    """The menu under the messages is only shown when /api/v1/version says the switch is on."""
+    from app.main import version
+    monkeypatch.delenv("STARKLLM_CHAT_REWIND", raising=False)
+    assert version()["chat_rewind"] is True
+    monkeypatch.setenv("STARKLLM_CHAT_REWIND", "0")
+    assert version()["chat_rewind"] is False

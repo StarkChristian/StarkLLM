@@ -33,6 +33,10 @@ export function forkBody(messages, index) {
   return n > 0 ? { keep_count: n } : null;
 }
 
+// Whether the engine offers both at all: /api/v1/version says so (STARKLLM_CHAT_REWIND). Until the answer is in, and
+// with an engine that does not say it, the menu is not shown: a menu that only answers with an error helps nobody.
+export const rewindOffered = (version) => Boolean(version && version.chat_rewind === true);
+
 // Whether the menu is offered for a message: a question or a whole answer, while no answer is being written.
 export function canBranchAt(messages, index, isGenerating) {
   const m = messages[index];
