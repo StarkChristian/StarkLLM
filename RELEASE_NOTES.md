@@ -9,6 +9,7 @@
 - **Slow computers.** An answer that takes too long is no longer lost: what was written stays, and StarkLLM says in your language that the computer was too slow and what you can do. A long answer is not cut off while the model is still thinking.
 - **Small PCs.** Answers about your documents come faster on a PC with little memory and no graphics card. The AI model that StarkLLM suggests there depends on your language, because some small models write some languages better.
 - **Long chats in Persian, Arabic and other scripts** keep the facts from their beginning.
+- **Long chats without repeat loops.** When StarkLLM has stopped an answer that kept repeating itself, later answers in the same chat no longer copy that loop.
 - **One letter, one answer.** A question about "this letter" is answered from that letter alone, not from other letters in the workspace. A short answer that only gives the amount of a bill shows that bill as its source, also for a letter you just added with "+".
 - **Buttons that explain themselves.** Point at a button of the message box, or press it long, and it says what it does.
 - **Saved e-mails.** An .eml file can be added as a document. Its attachments are read too.
@@ -18,20 +19,26 @@
 - **Voices.** Dictation in your own languages, and reading aloud with a voice for each language.
 - **Documents.** A long document shows its progress while it is read. A scan that is hard to read says so, and figures read from a picture ask you to check them.
 - **Model list.** Each model shows its name, and the recommendation points to its card. Chats also work with AI models that accept only one system message.
+- **Your own models.** A model you made yourself with `ollama create` never becomes the chat model by itself. You choose it.
+- **Is this letter fake?** A question whether a letter is phishing or fake gets the scam check in every language.
+- **Backup.** A workspace that you open while a backup runs no longer spoils the backup.
 - **The tour** no longer comes back after "Skip".
 - **Persian and Arabic.** Switches, the name of a backup file and the starter cards follow the language.
 - **A locked app.** The installed app checks at its start that its own program files are unchanged, and it has no developer tools. With this come more security improvements.
+- **Install from the terminal.** Installation with winget (Windows) and Homebrew (Mac) is coming soon after the release.
 - Many smaller fixes.
 
 ### StarkLLM for Mac (first version)
 
 - **You need:** a Mac with Apple silicon (M1 or newer), macOS 15 or newer, 8 GB of memory (16 GB or more is better), 15 GB of free space, and [Ollama](https://ollama.com), which runs the AI models. Intel Macs are not supported.
 - **Install:** open the .dmg file and drag StarkLLM to Applications. The app is signed and checked by Apple.
+- **Macs with less than 20 GB of memory:** a new installation gets the smaller AI model.
 - **The Keychain.** The app opens without waiting when macOS asks about the Keychain. If you say no, StarkLLM tells you that it cannot open or save passwords and keys until you allow it.
 - **Not on the Mac yet:** web tasks in StarkLLM's own browser window, the terminal, connections that start a program, recording the sound of the Mac in a meeting, and installing updates by itself. StarkLLM tells you about a new version and opens the download page.
 
 ### The Android app
 
+- **Portuguese.** The Android app speaks Portuguese too.
 - **Tablets.** In a wide window the list of chats and the open chat are side by side. In Persian and Arabic the list is on the right.
 - **Language.** Changing the language changes the whole app at once. The language can be chosen before the phone is paired with the PC.
 - **What you typed stays** when you turn the tablet, and when Android closed the app in the background.
