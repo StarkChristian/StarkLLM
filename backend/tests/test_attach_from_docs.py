@@ -78,8 +78,11 @@ def test_a_letter_of_another_workspace_in_the_trash_or_not_read_is_ignored(chat,
             db.commit()
         finally:
             db.close()
-    _, prompt, _ = ask("Was will dieser Brief von mir?", chat_id=chat_id, attached_document_ids=[doc_id])
-    assert all("fremd.pdf" not in (m.get("content") or "") for m in prompt)
+    _, prompt, searched = ask("Was will dieser Brief von mir?", chat_id=chat_id, attached_document_ids=[doc_id])
+    assert all(NOTE not in (m.get("content") or "") for m in prompt)
+    assert "fremd" not in " ".join(searched.get("named_sources") or [])
+    if kind != "unread":   # a letter still being read is named by the reading notice (services/reading_notice.py)
+        assert all("fremd.pdf" not in (m.get("content") or "") for m in prompt)
 
 
 def test_with_the_switch_off_a_picked_old_letter_is_not_this_letter(chat, monkeypatch):
