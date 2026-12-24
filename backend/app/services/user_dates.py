@@ -222,7 +222,7 @@ class UserDates:
         self.code = (language or "").lower().split("-")[0]
         self.said = [normalize_digits(t or "") for t in said] if self.code in _OTHER else []
         self._given, self.sources = given, normalize_digits(sources or "")
-        self._known = self._days = None
+        self._known = self._days = self._worked_out = None
         self.wrong = {}  # a date of the answer -> the user's date it stands for, once it is sure
         self.places = []  # (date, number of the message, what stands around it, its sentence)
         for n, text in enumerate(self.said):
@@ -351,7 +351,8 @@ class UserDates:
 
     def _one_day(self, text: str) -> str:
         """A day written in two calendars that are two days, "29 Ordibehesht 1404 (26 January 2025)": when the user or a
-        document wrote the Persian date, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5."""
+        document wrote the Persian date, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5. When they
+        wrote the Gregorian date, the Persian half is put right and the Gregorian one stays."""
         from app.services import chat_values, date_pairs
         try:
             if not text or not date_pairs.pairs(text):
@@ -359,7 +360,11 @@ class UserDates:
             if self._days is None:
                 self._days = [v.key[1] for t in (*self.said, self.sources) for v in chat_values.values(t)
                               if v.kind == "date" and v.key[0] == "day"]
-            return "\n".join(date_pairs.mend(line, self._days, answer=True) for line in text.split("\n"))
+                # the days the prompt writes in both calendars rightly (DATE FACTS: "the period ends on 15 Bahman 1405 (=
+                # Thursday, 4 February 2027)"): a last day the program worked out is a Gregorian date to go by as well
+                self._worked_out = [line for t in self._given if isinstance(t, str) for line in t.split("\n")
+                                    if any(x.key == y.key for x, y in date_pairs.pairs(line))]
+            return "\n".join(date_pairs.mend(line, self._days, self._worked_out, answer=True) for line in text.split("\n"))
         except Exception:  # a check of its own may never cost the answer
             return text
 
