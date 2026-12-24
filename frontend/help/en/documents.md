@@ -20,6 +20,8 @@ The files go into the open workspace.
 
 StarkLLM reads PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, text, Markdown, CSV, HTML, JSON, XML and log files, and images (PNG, JPEG, WebP, TIFF). A file can be up to 100 MB.
 
+A saved e-mail (.eml file) can be added like any other file. Its attachments are read too and appear as documents of their own.
+
 Recordings such as MP3, M4A, WAV, OGG, FLAC, MP4, MOV or WebM are written down on this PC, with times. A recording can be up to 500 MB and four hours long.
 
 While a file is being read, you can keep chatting.
@@ -40,6 +42,18 @@ For the selected document you can:
 - **Move to the trash** or **Delete for good**: see [Trash](help:documents#trash).
 
 You can also add **+ Web URL**, **+ YouTube Video**, **+ GitHub Repo** and **+ New Note**. The first three need the internet, so they work only when the privacy switch is set to **Connected**.
+
+## Tables in a PDF {#tables}
+
+When a PDF has a table with lines, StarkLLM can show it as a table and save it as a file.
+
+1. In **Manage Documents**, select the PDF and press **Open**.
+2. Press **Tables** at the top. The number beside it says how many tables were found. **Text** shows the page again.
+3. The columns have letters and the rows have numbers, as in a spreadsheet. **Download as CSV** or **Download as Excel (XLSX)** saves one table, **All tables as Excel (XLSX)** saves all of them in one file.
+
+An answer about a value in a table names its cell, for example "Table 1, B2": column B, row 2. So you can find the value in the table and check it.
+
+For a PDF you added before version 2.9.0, press **Re-index** once, so that answers can name the cells. A table without lines is read as plain text.
 
 ## Open with StarkLLM {#open-with}
 

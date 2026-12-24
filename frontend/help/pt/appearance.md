@@ -23,7 +23,7 @@ Uma instalação nova começa com o tema **Rabiscos noturnos**.
 
 Abra **Configurações** > **Aparência e idioma** > **Idiomas**. Isto se refere ao próprio aplicativo; os idiomas das suas cartas em papel ficam em [Leitura de fotos e digitalizações](help:letters-in#ocr).
 
-Escolha seu idioma na lista. Os idiomas estão ordenados pelo número de falantes, do maior para o menor. Cada item mostra o nome do idioma na própria língua e o nome no seu idioma atual. A página é recarregada quando você muda o idioma.
+Escolha seu idioma na lista. Os idiomas estão ordenados pelo número de falantes, do maior para o menor. Cada item mostra o nome do idioma na própria língua e o nome no seu idioma atual. A página é recarregada quando você muda o idioma. O português é novo na versão 2.9.0.
 
 Se você nunca escolher um idioma, o StarkLLM usa o idioma do Windows quando tem uma tradução para ele e, caso contrário, inglês. Árabe e persa são exibidos da direita para a esquerda.
 

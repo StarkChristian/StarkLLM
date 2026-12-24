@@ -21,10 +21,19 @@ Tur, en önemli yerleri sekiz kısa adımda gösterir: sohbet, belge ekleme, ça
 
 1. Adımı okuyun ve pencerenin işaret ettiği bölümüne bakın.
 2. Devam etmek için **İleri** düğmesine, önceki adımı yeniden görmek için **Geri** düğmesine basın.
-3. Turu şimdilik kapatmak için **Atla** düğmesine basın.
+3. Turu kapatmak için **Atla** düğmesine basın. Tur bundan sonra kendiliğinden açılmaz; Yardım merkezinden yeniden başlatabilirsiniz.
 4. Turun kendiliğinden açılmasını istemiyorsanız **Bir daha gösterme** düğmesine basın.
 
 Turu istediğiniz zaman yeniden izleyebilirsiniz: Yardım merkezini açın ve **Turu yeniden başlat** düğmesine basın.
+
+## Mac'te StarkLLM {#mac}
+
+2.9.0 sürümünden itibaren StarkLLM'in Mac sürümü var. Bu, ilk Mac sürümüdür.
+
+- **Gerekenler**: Apple çipli bir Mac (M1 veya daha yeni), macOS 15 veya daha yeni, 8 GB bellek (16 GB veya daha fazlası daha iyidir), 15 GB boş alan ve yapay zekâ modellerini çalıştıran Ollama. Intel işlemcili Mac'ler desteklenmez.
+- **Kurulum**: .dmg dosyasını açın ve StarkLLM'i Uygulamalar klasörüne sürükleyin.
+- **Anahtar Zinciri**: macOS, StarkLLM'in Anahtar Zinciri'ndeki anahtarını ("StarkLLM Safe Storage") kullanıp kullanamayacağını sorabilir. StarkLLM yanıtınızı beklemeden açılır. Siz "İzin Ver"i seçene kadar parolaları ve anahtarları açamaz ve kaydedemez; bunu size söyler.
+- **Mac'te henüz yok**: StarkLLM'in kendi tarayıcı penceresindeki web görevleri, terminal, bir program başlatan bağlantılar, bir toplantıda Mac'in kendi sesini kaydetme ve güncellemeleri kendiliğinden kurma. StarkLLM yeni bir sürümü size bildirir ve indirme sayfasını açmayı önerir.
 
 ## Yardım alma {#help}
 

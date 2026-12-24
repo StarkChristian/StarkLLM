@@ -339,5 +339,6 @@
     <string name="no_chat_found">گفتگویی با این عنوان در این فضای کاری نیست.</string>
     <string name="answer_stopping">در حال توقف…</string>
     <string name="share_ask">در گفتگوی جدید دربارهٔ آن بپرسید</string>
+    <string name="share_waits">نگه داشته شد. وقتی رایانه پاسخ دهد، گفتگوی جدیدی با این متن باز می‌شود.</string>
     <string name="share_as_document">ارسال به رایانه به‌صورت سند</string>
 </resources>

@@ -145,7 +145,7 @@ test('the bridge of the page has no way to read a key; the app uses the key stor
   }
   const main = read('main.js');
   assert.match(main, /registerCloudKey\(ipcMain, \{ fromApp: fromAppPage/);
-  assert.match(main, /new CloudKeys\(\{ dir: path\.join\(app\.getPath\('userData'\), 'protection'\), keyStore: createSafeStorageKeyStore\(safeStorage\), file \}\)/);
+  assert.match(main, /new CloudKeys\(\{ dir: path\.join\(app\.getPath\('userData'\), 'protection'\), keyStore: keychain\.keyStore\(\), file \}\)/);
   for (const key of ['cloudKey', 'searchKey']) for (const what of ['pending', 'end']) assert.ok(main.includes(`${key}().${what}()`), `${key} ${what}`);
   assert.match(main, /for \(const key of \[cloudKey, searchKey\]\) key\(\)\.tidy\(\)/);
 });

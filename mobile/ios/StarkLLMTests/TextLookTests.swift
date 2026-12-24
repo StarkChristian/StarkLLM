@@ -104,13 +104,82 @@ import Testing
         })
     }
 
-    @Test func boldIsBolder() throws {
-        let regular = try #require(BundledFonts.font(.inter, points: 17, weight: 400))
-        let bold = try #require(BundledFonts.font(.inter, points: 17, weight: 700))
-        let width = { (font: CTFont) -> Double in
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello world", attributes: [.font: font]))
-            return CTLineGetTypographicBounds(line, nil, nil, nil)
-        }
+    private func width(_ font: CTFont) -> Double {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello world", attributes: [.font: font]))
+        return CTLineGetTypographicBounds(line, nil, nil, nil)
+    }
+
+    /// bold comes from the weight axis of the variable fonts (OpenDyslexic has one weight only)
+    @Test(arguments: [TextFont.inter, .readable, .book])
+    func boldIsBolder(font: TextFont) throws {
+        let regular = try #require(BundledFonts.font(font, points: 17, weight: 400))
+        let bold = try #require(BundledFonts.font(font, points: 17, weight: 700))
         #expect(width(bold) > width(regular))
+    }
+
+    /// the bundled fonts are upright only: italic is the same font, slanted
+    @Test(arguments: TextFont.allCases.filter { $0 != .system })
+    func italicIsSlanted(font: TextFont) throws {
+        let upright = try #require(BundledFonts.font(font, points: 17, weight: 400))
+        let italic = try #require(BundledFonts.font(font, points: 17, weight: 400, italic: true))
+        #expect(CTFontGetMatrix(upright).c == 0)
+        #expect(abs(CTFontGetMatrix(italic).c - tan(12 * .pi / 180)) < 0.001)
+        #expect(CTFontCopyFamilyName(italic) as String == CTFontCopyFamilyName(upright) as String)
+    }
+
+    @Test func boldAndItalicRunsOnlyForBundledFonts() {
+        #expect(TextFont.system.run(.body, bold: true, italic: true, size: .large) == nil)
+        #expect(TextFont.inter.run(.body, bold: false, italic: false, size: .large) == nil)
+        #expect(TextFont.inter.run(.body, bold: true, italic: false, size: .large) != nil)
+        #expect(TextFont.book.run(.body, bold: false, italic: true, size: .large) != nil)
+    }
+
+    /// "For dyslexia" is for Latin text: right-to-left text and the Arabic, Persian, Chinese and Japanese app keep the
+    /// system font (its letters, its narrow spaces and its bold)
+    @Test func dyslexiaLeavesOtherScriptsToTheSystem() {
+        #expect(TextFont.dyslexic.used(in: .leftToRight, language: "en") == .dyslexic)
+        #expect(TextFont.dyslexic.used(in: .rightToLeft, language: "en") == .system)
+        for language in ["fa", "ar", "zh", "ja"] {
+            #expect(TextFont.dyslexic.used(in: .leftToRight, language: language) == .system, "\(language)")
+        }
+        // the other fonts have narrow spaces and weights: they stay
+        #expect(TextFont.book.used(in: .rightToLeft, language: "fa") == .book)
+        #expect(TextFont.inter.used(in: .leftToRight, language: "ja") == .inter)
+    }
+
+    /// How far the letters lean, drawn as the chat draws an italic run (MarkdownView.inline): the middle of the ink in
+    /// the top rows minus the middle in the bottom rows, in points. About 0 when upright.
+    private func lean(_ font: TextFont, italic: Bool) throws -> Double {
+        let text = MarkdownView.inline(italic ? "*lllll*" : "lllll", direction: .ltr, inner: nil,
+                                       runs: InlineRuns(font: font, size: .large))
+        let renderer = ImageRenderer(content: text.font(font.font(.body, size: .large)).foregroundStyle(.black).padding(4).background(.white)
+            .environment(\.textFont, font))
+        renderer.scale = 4
+        let image = try #require(renderer.cgImage)
+        let (w, h) = (image.width, image.height)
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let context = try #require(CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        // the rows with ink
+        var rows: [(Int, Double)] = []
+        for y in 0..<h {
+            var sum = 0.0, count = 0.0
+            for x in 0..<w where pixels[(y * w + x) * 4] < 128 { sum += Double(x); count += 1 }
+            if count > 0 { rows.append((y, sum / count)) }
+        }
+        try #require(rows.count > 8)
+        let third = rows.count / 3
+        let top = rows.prefix(third).map(\.1).reduce(0, +) / Double(third)
+        let bottom = rows.suffix(third).map(\.1).reduce(0, +) / Double(third)
+        return (top - bottom) / renderer.scale
+    }
+
+    /// italic in an answer leans, in every bundled font (the variable ones lost the slant on the way to SwiftUI)
+    @Test(arguments: TextFont.allCases.filter { $0 != .system })
+    func italicLeansInTheChat(font: TextFont) throws {
+        let upright = try lean(font, italic: false), italic = try lean(font, italic: true)
+        #expect(abs(upright) < 0.5, "\(font) upright: \(upright)")
+        #expect(abs(italic) > 1, "\(font) italic: \(italic)")
     }
 }

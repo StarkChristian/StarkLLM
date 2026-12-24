@@ -13,6 +13,9 @@ TEXTS = {
         "es": 'El modelo se detuvo con un error y no dio ninguna respuesta. Inténtelo de nuevo o elija otro modelo.',
         "fr": "Le modèle s'est arrêté sur une erreur et n'a pas donné de réponse. Veuillez réessayer ou choisir un autre modèle.",
         "it": 'Il modello si è fermato con un errore e non ha dato nessuna risposta. Riprovi oppure scelga un altro modello.',
+        "pt": 'O modelo parou com um erro e não deu nenhuma resposta. Tente de novo ou escolha outro modelo.',
+        "hi": 'मॉडल एक गड़बड़ी के कारण रुक गया और उसने कोई जवाब नहीं दिया। कृपया फिर कोशिश करें, या कोई और मॉडल चुनें।',
+        "ru": 'Модель остановилась из-за ошибки и не дала ответа. Попробуйте еще раз или выберите другую модель.',
         "tr": 'Model bir hatayla durdu ve yanıt vermedi. Lütfen tekrar deneyin veya başka bir model seçin.',
         "zh": '模型出错停止了，没有给出回答。请再试一次，或选择另一个模型。',
         "ja": 'モデルがエラーで止まり、回答がありませんでした。もう一度試すか、別のモデルを選んでください。',
@@ -25,6 +28,9 @@ TEXTS = {
         "es": 'No hay suficiente memoria libre para este modelo. Cierre otros programas o elija un modelo más pequeño y vuelva a intentarlo.',
         "fr": "Il n'y a pas assez de mémoire libre pour ce modèle. Fermez d'autres programmes ou choisissez un modèle plus petit, puis réessayez.",
         "it": "Non c'è abbastanza memoria libera per questo modello. Chiuda altri programmi o scelga un modello più piccolo, poi riprovi.",
+        "pt": 'Não há memória livre suficiente para este modelo. Feche outros programas ou escolha um modelo menor e tente de novo.',
+        "hi": 'इस मॉडल के लिए पर्याप्त खाली मेमोरी नहीं है। दूसरे प्रोग्राम बंद करें या कोई छोटा मॉडल चुनें, फिर दोबारा कोशिश करें।',
+        "ru": 'Для этой модели не хватает свободной памяти. Закройте другие программы или выберите модель поменьше и попробуйте еще раз.',
         "tr": 'Bu model için yeterli boş bellek yok. Başka programları kapatın veya daha küçük bir model seçin, sonra tekrar deneyin.',
         "zh": '可用内存不足，无法运行这个模型。请关闭其他程序或选择一个更小的模型，然后再试一次。',
         "ja": 'このモデルを動かすための空きメモリが足りません。ほかのプログラムを閉じるか、もっと小さいモデルを選んでから、もう一度試してください。',
@@ -35,7 +41,11 @@ TEXTS = {
 
 
 def note(e: BaseException, language: Optional[str]) -> Optional[str]:
-    """The plain message for an engine error (LLMBackendError of kind server_error or out_of_memory); None otherwise."""
+    """The plain message for an engine error (LLMBackendError of kind server_error or out_of_memory, or an answer
+    that took too long on this computer: slow_answer.py); None otherwise."""
+    if getattr(e, "slow", False):
+        from app.services import slow_answer
+        return slow_answer.note(language)
     texts = TEXTS.get(getattr(e, "kind", None))
     if texts is None:
         return None

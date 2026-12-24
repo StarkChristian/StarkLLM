@@ -25,7 +25,7 @@ import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import devanagari, locale_rules, reply_letters, solar_hijri
+from app.services import date_math, devanagari, locale_hi, locale_rules, reply_letters, solar_hijri
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.locale_rules import gregorian_to_jalali, jalali_month_length, jalali_to_gregorian, normalize_digits
 
@@ -36,6 +36,13 @@ _DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Su
 # "today" in the ten languages (Arabic and Persian escaped)
 _TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|сегодня|bug[üu]n|hari\s+ini)(?!\w)|今天|今日|本日|(?<![\u0900-\u0963\u0971-\u097f])आज(?![\u0900-\u0963\u0971-\u097f])|"
                     "\u0627\u0644\u064a\u0648\u0645|\u0627\u0645\u0631\u0648\u0632", re.IGNORECASE)
+# a word that makes the date behind "today" the other end of a span ("from today until 1 February", "between today and
+# ..."), not the day the question calls today (Topol, 22 Dec 2026: the end of the span was taken for today)
+_SPAN = re.compile(r"(?<!\w)(?:until|till|to|through|thru|and|bis|und|y|hasta|jusqu\w*|et|fino|e|at[\u00e9e]|ve|ile|до|по|и)(?!\w)|"
+                   r"(?<![\u0900-\u097f])(?:से|और)(?![\u0900-\u097f])|"
+                   "\u304b\u3089|\u307e\u3067|\u5230|\u81f3|\u548c|\u4e0e|\u8207|"
+                   "(?<![\u0621-\u06d3])(?:\u062a\u0627|\u0648|\u0625\u0644\u0649|\u0627\u0644\u0649|\u062d\u062a\u0649)(?![\u0621-\u06d3])",
+                   re.IGNORECASE)
 
 # periods in the languages written in Latin letters: units and the number words letters use (1-12, 15, 20, 30, 60, 90)
 _UNITS = {
@@ -51,7 +58,6 @@ _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "it": "un due tre quattro cinque sei sette otto nove dieci undici dodici quattordici quindici venti trenta sessanta novanta",
     "pt": "um dois três quatro cinco seis sete oito nove dez onze doze catorze quinze vinte trinta sessenta noventa",
     "ru": "один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать четырнадцать пятнадцать двадцать тридцать шестьдесят девяносто",
-    "hi": "एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह चौदह पंद्रह बीस तीस साठ नब्बे",
     "tr": "bir iki üç dört beş altı yedi sekiz dokuz on onbir oniki ondört onbeş yirmi otuz altmış doksan",
 }
 _VALUES = list(range(1, 13)) + [14, 15, 20, 30, 60, 90]
@@ -63,7 +69,7 @@ _WORDS.update({"одного": 1, "одной": 1, "одна": 1, "одну": 1,
                "четырёх": 4, "пяти": 5, "шести": 6, "семи": 7, "восьми": 8, "девяти": 9, "десяти": 10, "одиннадцати": 11,
                "двенадцати": 12, "четырнадцати": 14, "пятнадцати": 15, "двадцати": 20, "тридцати": 30,
                "шестидесяти": 60, "девяноста": 90})
-_WORDS.update({"पांच": 5, "छः": 6, "छ": 6, "पन्द्रह": 15})  # Hindi: other spellings
+_WORDS.update(locale_hi.NUMBER_WORDS)  # Hindi: 1 to 31, 45, 60, 90 and their other spellings
 
 
 def _latin_rule():
@@ -91,7 +97,10 @@ def _data_rules():
         if code in ("zh", "ja"):  # "30日" after a month is a day of the month, not a period
             rx = rf"(?<![月\d〇零一二两三四五六七八九十])(?P<n>{number})\s*(?:{unit})(?!月)"
         else:
-            rx = rf"(?<![\w.,/])(?:(?P<n>{number})(?:\s*\(\d{{1,3}}\))?\s*(?:{unit})|{dual or '(?!)'})"
+            # Arabic: no letter right behind the unit ("\u06f2\u06f8 \u0634\u0647\u0631\u06cc\u0648\u0631", the Persian month Shahrivar, is not "28 \u0634\u0647\u0631",
+            # 28 months; Topol, 23 Dec 2026). Persian keeps "\u06f1\u06f0 \u0631\u0648\u0632\u0647" (a ten-day period).
+            end = r"(?![\u0621-\u064a\u066e-\u06d3])" if code == "ar" else ""
+            rx = rf"(?<![\w.,/])(?:(?P<n>{number})(?:\s*\(\d{{1,3}}\))?\s*(?:{unit}){end}|{dual or '(?!)'})"
         out.append((code, re.compile(rx, re.IGNORECASE), numbers))
     return out
 
@@ -108,7 +117,8 @@ _ID = re.compile(rf"(?<![\w.,/])(?:(?P<n>\d{{1,3}}|{_ID_WORD})(?:\s*\((?:\d{{1,3
                  r"(?:(?P<days>hari(?:\s+kalender)?)|(?P<weeks>minggu|pekan)|(?P<months>bulan))|"
                  r"(?:(?P<days_1>sehari)|(?P<weeks_1>seminggu|sepekan)|(?P<months_1>sebulan))(?=\s+sebelum))(?!\w)", re.IGNORECASE)
 _DATA = _data_rules()
-# a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter
+# a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter; one
+# the question itself asks about is counted by date_tool.py, with the weekend of the language and without holidays
 _WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|рабоч|i[sş] g[üu]n|\bkerja\b|工作日|営業日|कार्य|कामकाजी|वर्किंग|"
                       "\u0639\u0645\u0644|\u06a9\u0627\u0631\u06cc", re.IGNORECASE)
 
@@ -230,7 +240,9 @@ def stated_today(question: str) -> Optional[date]:
     """The date the question names as today ("Today is Tuesday, December 8, 2026", "\u0627\u0645\u0631\u0648\u0632 \u0633\u0647\u200c\u0634\u0646\u0628\u0647 \u06f1\u06f7 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"), else None."""
     text = normalize_digits(question or "")
     for m in _TODAY.finditer(text):
-        near = dates_in(text[m.end():m.end() + 45])
+        behind = text[m.end():m.end() + 45]
+        span = _SPAN.search(behind)
+        near = dates_in(behind[:span.start()] if span else behind)
         if near:
             return near[0]
     return None
@@ -281,28 +293,29 @@ def month_end(d: date, cal: str = "gregorian") -> str:
     """"from X through the last day of its month: 16 days, counting both (the month has 30 days)"."""
     if cal == "solar":
         jy, jm, jd = gregorian_to_jalali(d)
-        length, day, name = jalali_month_length(jy, jm), jd, f"{PERSIAN_MONTHS[jm - 1]} {jy}"
+        length, day, name = date_math.month_length(jy, jm, date_math.SOLAR), jd, f"{PERSIAN_MONTHS[jm - 1]} {jy}"
     elif cal == "islamic" and _islamic(d):
         hy, hm, day, length = _islamic(d)
         name = f"{ISLAMIC_MONTHS[hm - 1]} {hy} AH"
     else:
-        length, day, name = calendar.monthrange(d.year, d.month)[1], d.day, f"{calendar.month_name[d.month]} {d.year}"
+        length, day, name = date_math.month_length(d.year, d.month), d.day, f"{calendar.month_name[d.month]} {d.year}"
     left = length - day + 1
     return (f"- {say(d, cal)} through the last day of {name}: {left} days counting both "
             f"({left - 1} days after it; {name} has {length} days).")
 
 
 def _add_months(d: date, n: int, cal: str) -> date:
-    if cal == "solar":
-        jy, jm, jd = gregorian_to_jalali(d)
-        jy, jm = jy + (jm - 1 + n) // 12, (jm - 1 + n) % 12 + 1
-        return jalali_to_gregorian(jy, jm, min(jd, jalali_month_length(jy, jm)))
-    y, m = d.year + (d.month - 1 + n) // 12, (d.month - 1 + n) % 12 + 1
-    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+    return date_math.add_months(d, n, date_math.SOLAR if cal == "solar" else date_math.GREGORIAN)
 
 
-def period_end(d: date, n: int, unit: str, cal: str = "gregorian") -> str:
-    """One line: the day a period from d ends."""
+def period_end(d: date, n: int, unit: str, cal: str = "gregorian", start_counted: Optional[bool] = None) -> str:
+    """One line: the day a period from d ends. start_counted: what the question says of the day d itself (False: "do
+    not count the day of the letter"), None when it says nothing; then both ways of counting are given."""
+    if unit == "days" and start_counted is not None:
+        # one count, the one the question asks for: with both a small model took the other one (Topol, 23 Dec 2026)
+        if start_counted:
+            return f"- {say(d, cal)} + {n} days, the day itself counted as day 1, as the question asks: day {n} is {say(d + timedelta(days=n - 1), cal)}."
+        return f"- {say(d, cal)} + {n} days, the day itself not counted, as the question asks: day {n} is {say(d + timedelta(days=n), cal)}."
     if unit == "days":
         return (f"- {say(d, cal)} + {n} days = {say(d + timedelta(days=n), cal)}. Counting from the day after it (the "
                 f"day itself not counted), day {n} is {say(d + timedelta(days=n), cal)}; counting the day itself as day 1, "
@@ -325,7 +338,8 @@ def solar_month(jy: int, jm: int) -> str:
     """One Solar Hijri month, one line per weekday, as weekday_calendar.month_block does for Gregorian months."""
     length = jalali_month_length(jy, jm)
     first = jalali_to_gregorian(jy, jm, 1)
-    lines = [f"{PERSIAN_MONTHS[jm - 1]} {jy} ({length} days; day 1 = {solar_hijri.say(first)}):"]
+    # "month" in front: "..., 27" + a new line + "<Bahman> 1405" was read as the date 27 Bahman 1405 (Topol, 23 Dec 2026)
+    lines = [f"month {PERSIAN_MONTHS[jm - 1]} {jy} ({length} days; day 1 = {solar_hijri.say(first)}):"]
     for wd, name in enumerate(_DAYS):
         lines.append(f"  {name}: {', '.join(str(i) for i in range(1, length + 1) if (first + timedelta(days=i - 1)).weekday() == wd)}")
     return "\n".join(lines)
@@ -341,6 +355,25 @@ def calendar_of(question: str, passages: str) -> str:
             and hijri_dates.WORD_DATE.search(normalize_digits(f"{q}\n{passages}")):
         return "islamic"
     return "gregorian"
+
+
+MAX_UNTIL = 2
+
+
+def _until_letter_dates(day: date, question: str, passages: str, sums: List[str]) -> List[str]:
+    """"How many days until this deadline?" names no date of its own (at most the day it calls today): the days from
+    today to the next dates of the letter. Mac smoke test of 2.9.0-beta.1 (22 Dec 2026): only "22 December through the
+    last day of December: 10 days" was there, and the answer said 10 days instead of 24."""
+    from app.services import date_tool
+    if not date_tool.counts_days(question) or any(s.startswith(date_tool.BETWEEN) for s in sums):
+        return []
+    named = stated_today(question)
+    if [d for d in dates_in(question) if d != named]:
+        return []
+    ahead = sorted(d for d in dates_in(passages) if day < d and (d - day).days <= FAR)[:MAX_UNTIL]
+    code = date_tool.code_of(question)
+    return [date_tool.between_line(day, d, code, code == "fa", date_tool.counting(question),
+                                   bool(_WORKING.search(question)), today=True) for d in ahead]
 
 
 def section(today: date, question: str, passages: str = "") -> str:
@@ -374,13 +407,25 @@ def section(today: date, question: str, passages: str = "") -> str:
     if notice or back or notice_question.cancels(question):
         found = [p for p in periods(question) if own_day and p not in notice + notice_end.renewals(passages, question)] + notice
         written = []
+    from app.services import date_tool
+    if date_tool.counts_from_weekday(question):  # "Monday + 10 days": counted from that weekday, not from today
+        found = [p for p in found if p[1] != "days" or p not in periods(question)]
+    # the sums of the question the lines here leave out: working days, the days between two dates, a weekday plus
+    # days, the length of a Solar Hijri month, a day in the other calendar (date_tool.py; test laptop, 21 Dec 2026)
+    sums = date_tool.fact_lines(named or today, question) + date_tool.letter_lines(named or today, passages, question)
+    sums = _until_letter_dates(named or today, question, passages, sums) + sums
+    # a question that counts the days between two dates gets that one count: "through the last day of the month: 14
+    # days counting both" beside it was added up to a day too many (Topol, 22 Dec 2026)
+    between = any(line.startswith(date_tool.BETWEEN) for line in sums)
     anchors = (asked or [named or today])[:MAX_ANCHORS]
     lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
     lines += [notice_end.fact(back, cal, named or today)] if back else []
     if asked or found:
-        lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
+        start = date_tool.start_counted(question)
+        lines += [("- notice period of the documents: " if (n, unit) in notice else "- ")
+                  + period_end(a, n, unit, cal, start if (n, unit) in periods(question) else None)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]
-        lines += [month_end(d, cal) for d in (asked + written)[:MAX_MONTH_ENDS]]
+        lines += [month_end(d, cal) for d in (written if between else asked + written)[:MAX_MONTH_ENDS]]
     if cal == "solar" and (asked or written):
         months = []
         for d in [today] + asked + written:
@@ -389,6 +434,7 @@ def section(today: date, question: str, passages: str = "") -> str:
                 if ym not in months:
                     months.append(ym)
         lines += [solar_month(jy, jm) for jy, jm in months[:MAX_MONTHS]]
+    lines += sums
     if not lines:
         return ""
     head = f"today is {say(today, cal)}"

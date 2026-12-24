@@ -74,6 +74,7 @@ export function messageKey(msg, index) {
 // (StarkLLM was closed, or the connection ended), 'error', 'generating' (another window), or null.
 export function answerEnd(msg) {
   if (!msg || msg.role !== 'assistant' || msg.isError) return null;
+  if (msg.tooSlow || msg.status === 'slow') return null; // the page ended it as too slow, and the answer says so itself (utils/slowAnswer.js)
   if ((msg.content || '').trim() === STOPPED_MARK) return 'stopped-before';
   if ((msg.content || '').trimEnd().endsWith(TIMEOUT_MARK)) return 'timeout';
   return ['stopped', 'incomplete', 'error', 'generating', 'timeout'].includes(msg.status) ? msg.status : null;
@@ -113,7 +114,8 @@ export async function stopOnEngine(answer, { fetch: fetchImpl, headers, timeoutM
     // why it ended ("Response timed out") stands behind the stored text
     const text = stored.content && stored.content !== STOPPED_MARK ? stored.content : '';
     const content = text ? `${text}\n\n${answer.note}` : answer.note;
-    try { await post('save-partial', { chat_id: answer.chatId, question_id: stored.question_id, content }); } catch { /* the text itself is stored */ }
+    // tooSlow: stored as "slow", so that a reload does not call it "You stopped this answer." (utils/slowAnswer.js)
+    try { await post('save-partial', { chat_id: answer.chatId, question_id: stored.question_id, content, ...(answer.tooSlow ? { reason: 'slow' } : {}) }); } catch { /* the text itself is stored */ }
     stored = { ...stored, content };
   }
   return stored;

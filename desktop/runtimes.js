@@ -108,16 +108,25 @@ function installSteps(entry, p) {
 }
 
 // the program a stdio entry starts (after installation): { command, args } before the entry's own arguments
-function launchCommand(entry, p, { electronPath = process.execPath, connectorsDir = path.join(__dirname, 'connectors') } = {}) {
+function launchCommand(entry, p, { connectorsDir = path.join(__dirname, 'connectors') } = {}) {
   const pkg = entry.package || {};
   if (pkg.runtime === 'uv') return uvLaunch(pkg, toolsOf(entry, p));
   if (pkg.runtime === 'npm') return { command: p.node, args: [npmBinPath(npmDir(p, entry.id), pkg.name, pkg.bin)], ...(pkg.python ? { env: pyEnv(p) } : {}) };
   if (pkg.runtime === 'builtin') {
-    // Electron as Node (ELECTRON_RUN_AS_NODE): the connector is unpacked next to app.asar (package.json asarUnpack)
+    // the bundled Node runs the connector, which is unpacked next to app.asar (package.json asarUnpack)
     const script = path.join(connectorsDir, pkg.script).replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
-    return { command: electronPath, args: [script], env: { ELECTRON_RUN_AS_NODE: '1' } };
+    return { command: p.node, args: [script] };
   }
   return null;
+}
+
+// The program that runs a connection's JavaScript: the bundled Node (build/runtime, in every release build). Only a run
+// from source without it (npm start, before build/fetch-runtimes.js) lets the development Electron run as Node; the
+// release build cannot do that (package.json "electronFuses"), so there a missing Node is an error (null).
+function nodeCommand(p, { packaged, exists = fs.existsSync, electronPath = process.execPath } = {}) {
+  if (exists(p.node)) return { command: p.node, env: {} };
+  if (packaged) return null;
+  return { command: electronPath, env: { ELECTRON_RUN_AS_NODE: '1' } };
 }
 
 // Windows: the launcher uv writes (wordmcp.exe) is a new, unsigned program on every PC, and Smart App Control blocks it. The
@@ -191,4 +200,4 @@ function installedFolders(entry, p, others = []) {
   return dirs;
 }
 
-module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, npmBinPath, setupSteps, installedFolders, ownTools, npmDir };
+module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, nodeCommand, npmBinPath, setupSteps, installedFolders, ownTools, npmDir };

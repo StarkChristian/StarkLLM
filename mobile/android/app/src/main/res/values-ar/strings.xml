@@ -348,5 +348,6 @@
     <string name="no_chat_found">لا توجد محادثة بهذا العنوان في مساحة العمل هذه.</string>
     <string name="answer_stopping">جارٍ الإيقاف…</string>
     <string name="share_ask">اسأل عن هذا في محادثة جديدة</string>
+    <string name="share_waits">تم الحفظ. ستُفتح محادثة جديدة بهذا النص عندما يستجيب الكمبيوتر.</string>
     <string name="share_as_document">إرسال إلى الكمبيوتر كمستند</string>
 </resources>

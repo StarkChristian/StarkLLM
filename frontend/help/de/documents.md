@@ -20,6 +20,8 @@ Die Dateien kommen in den geöffneten Arbeitsbereich.
 
 StarkLLM liest PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, Text, Markdown, CSV, HTML, JSON, XML und Logdateien sowie Bilder (PNG, JPEG, WebP, TIFF). Eine Datei darf bis zu 100 MB groß sein.
 
+Eine gespeicherte E-Mail (.eml-Datei) können Sie wie jede andere Datei hinzufügen. Ihre Anhänge werden mitgelesen und erscheinen als eigene Dokumente.
+
 Aufnahmen wie MP3, M4A, WAV, OGG, FLAC, MP4, MOV oder WebM werden auf diesem PC mit Zeitangaben als Text festgehalten. Eine Aufnahme darf bis zu 500 MB groß und vier Stunden lang sein.
 
 Während eine Datei gelesen wird, können Sie weiterchatten.
@@ -40,6 +42,18 @@ Für das ausgewählte Dokument können Sie:
 - **In den Papierkorb** oder **Endgültig löschen**: siehe [Papierkorb](help:documents#trash).
 
 Sie können auch **+ Webseite**, **+ YouTube-Video**, **+ GitHub-Repository** und **+ Neue Notiz** hinzufügen. Die ersten drei brauchen das Internet und funktionieren daher nur, wenn der Datenschutz-Schalter auf **Verbunden** steht.
+
+## Tabellen in einer PDF-Datei {#tables}
+
+Hat eine PDF-Datei eine Tabelle mit Linien, kann StarkLLM sie als Tabelle zeigen und als Datei speichern.
+
+1. Wählen Sie in **Dokumente verwalten** die PDF-Datei aus und drücken Sie auf **Öffnen**.
+2. Drücken Sie oben auf **Tabellen**. Die Zahl daneben sagt, wie viele Tabellen gefunden wurden. **Text** zeigt wieder die Seite.
+3. Die Spalten haben Buchstaben und die Zeilen Nummern, wie in einer Tabellenkalkulation. **Als CSV herunterladen** oder **Als Excel (XLSX) herunterladen** speichert eine Tabelle, **Alle Tabellen als Excel (XLSX)** speichert alle in einer Datei.
+
+Eine Antwort zu einem Wert aus einer Tabelle nennt die Zelle, zum Beispiel „Tabelle 1, B2“: Spalte B, Zeile 2. So finden Sie den Wert in der Tabelle und können ihn prüfen.
+
+Bei einer PDF-Datei, die Sie vor Version 2.9.0 hinzugefügt haben, drücken Sie einmal auf **Neu indexieren**, damit Antworten die Zellen nennen können. Eine Tabelle ohne Linien wird als einfacher Text gelesen.
 
 ## Mit StarkLLM öffnen {#open-with}
 

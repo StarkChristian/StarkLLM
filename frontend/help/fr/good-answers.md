@@ -10,6 +10,7 @@ StarkLLM travaille avec un modèle d'IA sur votre propre PC. Quelques habitudes 
 
 - **Un sujet, une conversation.** Pour un autre courrier ou une autre affaire, choisissez **Nouvelle conversation**. Ce qui a déjà été dit accompagne chaque question et peut tout mélanger.
 - **Dites de quel courrier vous parlez.** « Que me demande le courrier du fournisseur d'électricité du 3 mai ? » vaut mieux que « Que me demande-t-il ? », surtout quand l'espace de travail contient beaucoup de documents.
+- **« Ce courrier » désigne un seul courrier.** Une question sur « ce courrier », par exemple celui que vous venez d'ajouter avec **+**, reçoit une réponse tirée de ce seul courrier, pas des autres courriers de l'espace de travail.
 - **Demandez une chose à la fois.** D'abord « Jusqu'à quand dois-je payer ? », puis « Combien ? ».
 - **Choisissez le bon espace de travail.** Une conversation utilise les documents de son propre espace de travail. Voir [Espaces de travail](help:workspaces#create).
 

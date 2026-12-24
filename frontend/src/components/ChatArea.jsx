@@ -28,6 +28,7 @@ import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey, withTimeoutEnd } from '../utils/chatTurn';
+import { tookTooLong } from '../utils/slowAnswer';
 import HintButton from './HoverHint';
 import { TOOL_RESULT_HEADINGS, lastAskedOf, malformedOf, toolResultAt, toolRunsOf } from '../utils/toolTurns';
 import { parseToolCallJson } from '../utils/toolCallJson';
@@ -221,6 +222,7 @@ const ChatMessageRenderer = React.memo(({
   onInspectSources,
   webTaskActions,
   siteActions,
+  onOpenModelHub,
   isGenerating,
   onExportAnswer,
   onKeepCompared,
@@ -494,6 +496,8 @@ const ChatMessageRenderer = React.memo(({
         )}
 
         {ended && !endOnly && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
+        {/* the answer took too long on this computer: a faster model is one click away (utils/slowAnswer.js) */}
+        {onOpenModelHub && !isGenerating && tookTooLong(msg) && <button type="button" className={styles.chatRetryBtn} onClick={onOpenModelHub}>{t('Open StarkLLM Model Hub')}</button>}
 
         {msg.isError && (
           <div className={styles.chatErrorBox}>
@@ -665,6 +669,7 @@ export default function ChatArea({
   webTaskActions,
   siteActions,
   onOpenMemory,
+  onOpenModelHub,
   onOpenChat,
   isGenerating = false
 }) {
@@ -862,7 +867,7 @@ export default function ChatArea({
 
   // what the messages can do, as functions that stay the same: a new word draws the growing answer, not the whole chat
   const steady = useSteady({
-    onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, onOpenChat, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
+    onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, onOpenModelHub, onOpenChat, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
     summariseUpTo: memory.summariseUpTo, setPin: memory.setPin, inspect: (source, labels) => setInspectingSource({ msg: source, labels }),
   });
   const taskActions = useSteady(webTaskActions);
@@ -980,6 +985,7 @@ export default function ChatArea({
               onInspectSources={steady.inspect}
               webTaskActions={taskActions}
               siteActions={siteActions}
+              onOpenModelHub={onOpenModelHub ? steady.onOpenModelHub : null}
               isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}
               onExportAnswer={steady.onExportAnswer}
               onKeepCompared={steady.onKeepCompared}

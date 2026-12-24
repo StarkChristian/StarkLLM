@@ -13,6 +13,8 @@ Ask StarkLLM about your documents in your own words. Each chat belongs to a work
 3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this PC.
 4. While an answer is being written, press **Stop generating** to end it.
 
+If an answer takes too long on this PC, it is not lost: what was already written stays, and StarkLLM says in your language that the computer was too slow. Then ask a shorter or simpler question, or press **Open StarkLLM Model Hub** and choose a faster model.
+
 Under an answer, **Documents** or **Knowledge base** names the files it used. Click it to see the passages and open the page. Use the buttons under a message to **Copy to clipboard**, **Edit message**, **Regenerate response**, **Remember this**, **Play audio** or **Save this answer as Word or PDF**.
 
 **Play audio** reads the answer in the language it is written in. If this PC has no voice for that language, StarkLLM says so under the answer and, if there is one, offers it with its size. All voices are under **Settings** > **Look and language** > **Languages**; there you can also remove them.
@@ -23,7 +25,11 @@ Is a contract among your documents? Then you can ask “Until when can I cancel?
 
 If an answer writes a day in the Persian and in the Gregorian calendar and the two do not match, StarkLLM leaves out the Gregorian date when the Persian one stands in your messages or documents. It never changes the Persian date.
 
+StarkLLM counts dates itself and does not leave this to the AI model: the days between two dates, the days until a date, a period such as "within 14 days of receipt", working days, and dates in the Persian calendar. It does not know public holidays, so they count as working days. Please check an important date against the letter.
+
 Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
+
+The buttons of the message box explain themselves too: point at one, reach it with `Tab`, or press it long on a touch screen, and a short text says what it does.
 
 Under the message box a line always reminds you that answers come from an AI and can contain mistakes.
 

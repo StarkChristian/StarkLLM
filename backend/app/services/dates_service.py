@@ -17,7 +17,9 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number, not_zloty,
     normalize_digits, rule, type_patterns,
 )
-from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates
+from app.services import (
+    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates,
+)
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞА-ЯЁ"  # a letter that can start a sentence, in the languages above
@@ -472,8 +474,7 @@ def plus_period(day: date, count: int, unit: str) -> date:
         return day + timedelta(days=count)
     if unit == "weeks":
         return day + timedelta(weeks=count)
-    year, month = divmod(day.year * 12 + day.month - 1 + count, 12)
-    return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
+    return date_math.add_months(day, count)
 
 
 def receipt_deadline(sentence: str, end: int, when: date) -> Optional[date]:
@@ -500,8 +501,7 @@ def minus_period(day: date, count: int, unit: str) -> date:
         return day - timedelta(days=count)
     if unit == "weeks":
         return day - timedelta(weeks=count)
-    year, month = divmod(day.year * 12 + day.month - 1 - count, 12)
-    return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
+    return date_math.add_months(day, -count)
 
 
 def notice_deadline(sentence: str, start: int, end: int, when: date) -> Optional[dict]:

@@ -13,6 +13,8 @@ Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation
 3. Pour parler plutôt qu'écrire, appuyez sur le microphone (**Enregistrer un message vocal**), parlez, puis appuyez sur **Arrêter**. Vos paroles sont transcrites dans la zone, sur ce PC.
 4. Pendant la rédaction d'une réponse, appuyez sur **Arrêter la génération** pour l'interrompre.
 
+Si une réponse prend trop de temps sur ce PC, elle n'est pas perdue : ce qui était déjà écrit reste, et StarkLLM dit dans votre langue que l'ordinateur était trop lent. Posez alors une question plus courte ou plus simple, ou appuyez sur **Ouvrir le hub de modèles StarkLLM** et choisissez un modèle plus rapide.
+
 Sous une réponse, **Documents** ou **Base de connaissances** indique les fichiers utilisés. Cliquez dessus pour voir les passages et ouvrir la page. Les boutons sous un message permettent de **Copier dans le presse-papiers**, **Modifier le message**, **Régénérer la réponse**, **Mémoriser**, **Lire l'audio** ou **Enregistrer cette réponse en Word ou PDF**.
 
 **Lire l'audio** lit la réponse dans la langue où elle est écrite. Si ce PC n'a pas de voix pour cette langue, StarkLLM l'indique sous la réponse et propose la voix avec sa taille, s'il en existe une. Toutes les voix se trouvent sous **Paramètres** > **Apparence et langue** > **Langues** ; vous pouvez aussi les y supprimer.
@@ -23,7 +25,11 @@ Un contrat se trouve parmi vos documents ? Vous pouvez alors demander : « Jusqu
 
 Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien et que les deux ne correspondent pas, StarkLLM omet la date grégorienne lorsque la date persane figure dans vos messages ou vos documents. Il ne modifie jamais la date persane.
 
+StarkLLM calcule lui-même les dates et ne laisse pas ce travail au modèle d'IA : les jours entre deux dates, les jours restants jusqu'à une date, un délai comme « dans les 14 jours suivant la réception », les jours ouvrés et les dates du calendrier persan. Il ne connaît pas les jours fériés : ils comptent donc comme des jours ouvrés. Vérifiez une date importante dans le courrier.
+
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+
+Les boutons de la zone de message s'expliquent aussi eux-mêmes : pointez-en un, atteignez-le avec `Tab` ou, sur un écran tactile, appuyez longuement dessus, et un court texte dit ce qu'il fait.
 
 Sous la zone de message, une ligne rappelle toujours que les réponses viennent d'une IA et peuvent contenir des erreurs.
 

@@ -116,4 +116,31 @@ class LanguagesScreenTest : ScreenTest() {
         assertDirection(rtl = false)
         screenshot("home-ja")
     }
+
+    /** Portuguese (2.9.0): Brazil, Portugal and a plain "pt" all get the app's Portuguese, left to right, not English */
+    @Test
+    fun portugueseIsLeftToRightForBrazilAndPortugal() {
+        for (tag in listOf("pt-rBR-ldltr", "pt-rPT-ldltr", "pt-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("pt", activity.resources.configuration.locales[0].language)
+            assertDirection(rtl = false)
+            // each country writes its dates its own way (Portugal: 20/11/2026, Brazil: 20 de nov. de 2026)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
+        }
+        screenshot("home-pt")
+    }
+
+    /** Russian (2.10.0): Russia, Kazakhstan and a plain "ru" all get the app's Russian, left to right, not English */
+    @Test
+    fun russianIsLeftToRight() {
+        for (tag in listOf("ru-rRU-ldltr", "ru-rKZ-ldltr", "ru-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("ru", activity.resources.configuration.locales[0].language)
+            assertDirection(rtl = false)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
+        }
+        screenshot("home-ru")
+    }
 }

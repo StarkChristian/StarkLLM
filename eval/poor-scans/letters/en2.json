@@ -1,0 +1,133 @@
+{
+ "id": "en2",
+ "lang": "en",
+ "font": "serif",
+ "rtl": false,
+ "kind": "council tax letter",
+ "sender": "Eastmoor Borough Council",
+ "amount": "GBP 1,184.75",
+ "date": "15/02/2027",
+ "deadline": "01/03/2027",
+ "iban": "GB14 BARC 2004 0134 9803 64",
+ "phone": "01632 960 118",
+ "others": [
+  "CT-778-3321",
+  "98.73",
+  "EM4 7XY",
+  "01/04/2027",
+  "2026/27"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Eastmoor Borough Council"
+  ],
+  [
+   "small",
+   "Revenues Team \u00b7 Civic Offices \u00b7 Eastmoor EM4 7XY"
+  ],
+  [
+   "addr",
+   "Ms Priya Example\n22 Willow Lane\nEastmoor\nEM2 5GH"
+  ],
+  [
+   "date",
+   "Date: 15/02/2027"
+  ],
+  [
+   "subject",
+   "Council tax reminder notice"
+  ],
+  [
+   "kv",
+   "Reference: CT-778-3321"
+  ],
+  [
+   "p",
+   "Dear Ms Example,"
+  ],
+  [
+   "p",
+   "Our records show that your council tax instalments for 2026/27 have not been paid in full. Your instalments are GBP 98.73 a month; the amount below is the balance of the year."
+  ],
+  [
+   "kv",
+   "Balance due: GBP 1,184.75"
+  ],
+  [
+   "kv",
+   "Pay by: 01/03/2027"
+  ],
+  [
+   "p",
+   "If we do not receive payment by 01/03/2027, you will lose the right to pay by instalments and the full balance becomes due."
+  ],
+  [
+   "kv",
+   "IBAN: GB14 BARC 2004 0134 9803 64"
+  ],
+  [
+   "p",
+   "To arrange a payment plan, call the Revenues Team on 01632 960 118."
+  ],
+  [
+   "p",
+   "Yours faithfully"
+  ],
+  [
+   "p",
+   "Revenues Team"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Who wrote to me and why?",
+   "fact": "sender",
+   "accept": [
+    "Eastmoor",
+    "Council"
+   ],
+   "also": [
+    "council tax"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "How much is the balance due?",
+   "fact": "amount",
+   "accept": [
+    "1,184.75",
+    "1184.75",
+    "1.184,75"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "What is the last day to pay before I lose the instalment option?",
+   "fact": "deadline",
+   "accept": [
+    "01/03/2027",
+    "1 March 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "What is the IBAN to pay into?",
+   "fact": "iban",
+   "accept": [
+    "GB14 BARC 2004 0134 9803 64"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "What is the name of my landlord?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

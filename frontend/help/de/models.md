@@ -12,6 +12,8 @@ StarkLLM antwortet mit einem KI-Modell, das auf diesem PC läuft. Beim ersten St
 
 Oben zeigt die Modellverwaltung **Dieser PC** (Arbeitsspeicher, Grafikkarte, freier Speicherplatz) und welches Modell StarkLLM dafür empfiehlt und warum. Sie nennt möglicherweise auch ein Modell **Für Fragen zu Bildern**.
 
+Auf einem PC mit wenig Arbeitsspeicher hängt das empfohlene Modell auch von Ihrer Sprache ab, weil manche kleinen Modelle manche Sprachen besser schreiben als andere.
+
 Die Modellverwaltung hat zwei Reiter:
 
 - **Empfohlene Modelle**: Modelle, die Sie herunterladen können. Filtern Sie sie nach Kategorie (zum Beispiel **Programmieren**, **Bilder** oder **Kompakt**). Jede Karte zeigt die Downloadgröße und ob das Modell zu diesem PC passt: **Passt gut**, **Knapp (langsamer)** oder **Passt nicht**, mit dem Grund in einer Zeile. Die besten tragen **Empfohlen für diesen PC**.

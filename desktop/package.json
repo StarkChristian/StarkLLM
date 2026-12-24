@@ -22,7 +22,7 @@
     "builder-util-runtime": "9.7.1",
     "electron": "^45.8.2",
     "electron-builder": "26.18.1",
-    "js-yaml": "4.3.2"
+    "js-yaml": "5.6.0"
   },
   "build": {
     "appId": "com.starkllm.desktop",
@@ -35,6 +35,15 @@
       "!tools{,/**}"
     ],
     "afterPack": "./build/check-package.js",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": true
+    },
     "directories": {
       "output": "dist"
     },

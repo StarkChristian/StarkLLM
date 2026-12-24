@@ -7,7 +7,7 @@ import java.io.File
 
 /** Every text of the app is in the app's language (owner, 19 Dec 2026): none is missing and none was left in English */
 class UntranslatedTest {
-    private val languages = listOf("de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa")
+    private val languages = listOf("de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt", "ru")
 
     /** words that are the same in the language, looked at one by one */
     private val sameWord = mapOf(
@@ -18,6 +18,8 @@ class UntranslatedTest {
         "it" to setOf("switch_web_short", "menu", "nav_home", "nav_privacy"),
         "tr" to setOf("switch_web_short"),
         "ja" to setOf("switch_web_short"),
+        // Brazilian Portuguese, as the PC (frontend/src/i18n/pt.json): "Chats", "Menu", "Slide" are its own words there
+        "pt" to setOf("chats", "menu", "switch_web_short", "switch_kb_short", "src_slide"),
     )
 
     /** names that keep their Latin letters in every language */
@@ -44,6 +46,24 @@ class UntranslatedTest {
                 assertEquals("$l$size: still English", emptySet<String>(), same)
             }
         }
+    }
+
+    /** Tablet test, 22 Dec 2026: the help said "menu > your PC", the menu's item is "This PC" */
+    @Test
+    fun theHelpNamesTheMenuItemAsTheMenuDoes() {
+        for (size in listOf("", "-sw600dp")) for (l in listOf("") + languages.map { "-$it" }) {
+            val item = texts("values$l").getValue("nav_this_pc")
+            val help = texts("values$l$size")["help_connect"] ?: continue
+            assertTrue("$l$size: $help", help.substringAfterLast("\\n").contains(item))
+        }
+    }
+
+    /** The names of the colours in English are written alike: every word with a capital, as on the PC ("Midnight Indigo") */
+    @Test
+    fun englishThemeNamesAreWrittenAlike() {
+        val names = texts("values").filterKeys { it.startsWith("theme_") }
+        assertTrue("themes: ${names.size}", names.size > 20)
+        for ((key, name) in names) assertTrue("$key: $name", name.split(' ', '-').all { it.first().isUpperCase() })
     }
 
     @Test

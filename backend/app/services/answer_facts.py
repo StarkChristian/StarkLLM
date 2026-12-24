@@ -38,7 +38,10 @@ DAYS_UNTIL = re.compile("|".join([
     r"combien de jours\b[^?.!]*?\b(?:avant|jusqu)|dans combien de jours",
     r"cu[a\u00e1]ntos d[i\u00ed]as\b[^?.!]*?\b(?:faltan|quedan|hasta|para que)|dentro de cu[a\u00e1]ntos d[i\u00ed]as",
     r"quanti giorni\b[^?.!]*?\b(?:mancano|restano|fino|prima)|(?:tra|fra) quanti giorni",
+    r"quantos dias\b[^?.!]*?\b(?:faltam|restam|at[\u00e9e]|para)|(?:daqui a|dentro de|em) quantos dias",
     r"ka[c\u00e7] g[u\u00fc]n (?:kald[\u0131i]|sonra|var)",
+    r"сколько (?:\w+ )?дней\b[^?.!]*?\bдо\b|через сколько дней",
+    "तक\\s+(?:और\\s+)?कितने\\s+दिन|कितने\\s+दिन[^?.!\u0964]*?(?:बचे|बाकी|बाक़ी|शेष)[^?.!\u0964]*?तक|तक[^?.!\u0964]*?कितने\\s+दिन\\s+(?:बचे|बाकी|बाक़ी|शेष)",
     "\u0643\u0645 \u064a\u0648\u0645(?:\u0627|\u064b\u0627)?[^\u061f?]*?(?:\u0628\u0642\u064a|\u0645\u062a\u0628\u0642|\u062d\u062a\u0649|\u0628\u0627\u0642)",
     "\u0686\u0646\u062f \u0631\u0648\u0632[^\u061f?]*?(?:\u0645\u0627\u0646\u062f\u0647|\u0628\u0627\u0642\u06cc|\u062a\u0627|\u062f\u06cc\u06af\u0631)",
     "\u8fd8\u6709(?:\u591a\u5c11|\u51e0)\u5929|(?:\u591a\u5c11|\u51e0)\u5929(?:\u540e|\u4ee5\u540e|\u4e4b\u540e)|\u8ddd\u79bb[^\uff1f?]*?(?:\u591a\u5c11|\u51e0)\u5929",
@@ -71,6 +74,12 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
     left until a date; or ""."""
     if not DAYS_UNTIL.search(question or ""):
         return ""
+    today = date_facts.stated_today(question) or today  # "Today is 18 December. How many days until ...?"
+    named = date_facts.stated_today(question)
+    if len([d for d in date_facts.dates_in(question) if d != named]) >= 2:
+        # "how many days from 20 February 2027 until 4 April 2027?": the days between its two dates (the DATE FACTS),
+        # never those from today to one of them (Topol, 23 Dec 2026: 102 instead of 54)
+        return ""
     ahead = [d for d in date_facts.dates_in(question) + date_facts.dates_in(passages)
              if 0 < (d - today).days <= date_facts.FAR]
     ahead = list(dict.fromkeys(ahead))[:MAX_DATES]
@@ -86,6 +95,7 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
 RETURN_ASKED = re.compile("|".join([
     r"\breturn|\brefund|take\s+(?:it\s+|them\s+)?back|zur[\u00fcu]ck(?:geben|bringen|gegeben)|umtausch|r[\u00fcu]ckgabe",
     r"rapporter|retourner|\brendre\b|rembours|devolver|devoluci[o\u00f3]n|restituire|\breso\b|\brendere\b|\biade",
+    r"\bвернуть\b|\bверну\b|\bвозврат\w*|\bобменять\b|\bсдать\s+обратно",
     "\u0625\u0631\u062c\u0627\u0639|\u0627\u0633\u062a\u0631\u062c\u0627\u0639|\u0627\u0633\u062a\u0631\u062f\u0627\u062f",
     "\u067e\u0633 \u0628\u062f|\u067e\u0633 \u062f\u0627\u062f|\u0645\u0631\u062c\u0648\u0639",
     "\u9000\u56de|\u9000\u8d27|\u9000\u6362|\u9000\u6b3e|\u8fd4\u54c1|\u8fd4\u5374|\u8fd4\u91d1",
