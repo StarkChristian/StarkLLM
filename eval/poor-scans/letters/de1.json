@@ -1,0 +1,135 @@
+{
+ "id": "de1",
+ "lang": "de",
+ "font": "sans",
+ "rtl": false,
+ "kind": "energy bill",
+ "sender": "Stadtwerke Waldbach GmbH",
+ "amount": "1.284,50 EUR",
+ "date": "12.01.2027",
+ "deadline": "26.01.2027",
+ "iban": "DE45 3704 0044 0000 0123 45",
+ "phone": "0711 5550 142",
+ "others": [
+  "40-318-7745",
+  "107,04",
+  "70173",
+  "31.12.2026",
+  "4.512",
+  "01.01.2026"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Stadtwerke Waldbach GmbH"
+  ],
+  [
+   "small",
+   "Kundenservice \u00b7 Talstra\u00dfe 8 \u00b7 70173 Musterstadt"
+  ],
+  [
+   "addr",
+   "Frau\nIrene Beispielmann\nLindenweg 5\n70173 Musterstadt"
+  ],
+  [
+   "date",
+   "Musterstadt, 12.01.2027"
+  ],
+  [
+   "subject",
+   "Jahresabrechnung Strom 2026"
+  ],
+  [
+   "kv",
+   "Kundennummer: 40-318-7745"
+  ],
+  [
+   "p",
+   "Sehr geehrte Frau Beispielmann,"
+  ],
+  [
+   "p",
+   "f\u00fcr den Abrechnungszeitraum vom 01.01.2026 bis 31.12.2026 haben Sie 4.512 kWh Strom verbraucht. Nach Abzug Ihrer Abschl\u00e4ge ergibt sich eine Nachzahlung."
+  ],
+  [
+   "kv",
+   "Zu zahlender Betrag: 1.284,50 EUR"
+  ],
+  [
+   "kv",
+   "F\u00e4llig bis: 26.01.2027"
+  ],
+  [
+   "p",
+   "Bitte \u00fcberweisen Sie den Betrag bis zum 26.01.2027 auf unser Konto. Ihr neuer monatlicher Abschlag betr\u00e4gt ab Februar 107,04 EUR."
+  ],
+  [
+   "kv",
+   "IBAN: DE45 3704 0044 0000 0123 45"
+  ],
+  [
+   "p",
+   "Bei Fragen erreichen Sie uns telefonisch unter 0711 5550 142, montags bis freitags von 8 bis 16 Uhr."
+  ],
+  [
+   "p",
+   "Mit freundlichen Gr\u00fc\u00dfen"
+  ],
+  [
+   "p",
+   "Ihr Kundenservice"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Von wem ist dieser Brief und worum geht es?",
+   "fact": "sender",
+   "accept": [
+    "Waldbach",
+    "Stadtwerke"
+   ],
+   "also": [
+    "Strom",
+    "Abrechnung"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Wie viel soll ich zahlen?",
+   "fact": "amount",
+   "accept": [
+    "1.284,50",
+    "1284,50",
+    "1284.50"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Bis wann muss ich zahlen?",
+   "fact": "deadline",
+   "accept": [
+    "26.01.2027",
+    "26. Januar 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "Wie lautet die IBAN, auf die ich \u00fcberweisen soll?",
+   "fact": "iban",
+   "accept": [
+    "DE45 3704 0044 0000 0123 45"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Wie hoch war mein Stromverbrauch im Jahr 2025?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

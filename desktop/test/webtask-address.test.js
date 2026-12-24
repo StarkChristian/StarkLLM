@@ -1,6 +1,7 @@
 // The address bar of StarkLLM browser window: what the user types becomes a web address or a search
 const test = require("node:test");
 const assert = require("node:assert");
+require("../testdata/no-electron");
 const { addressOf } = require("../webtask");
 
 test("an address, a bare domain and a search", () => {

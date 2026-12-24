@@ -13,6 +13,8 @@ Fragen Sie StarkLLM in Ihren eigenen Worten zu Ihren Dokumenten. Jeder Chat geh�
 3. Wenn Sie lieber sprechen, drücken Sie auf das Mikrofon (**Sprachnachricht aufnehmen**), sprechen Sie und drücken Sie dann auf **Stoppen**. Ihre Worte werden auf diesem PC ins Feld geschrieben.
 4. Während eine Antwort geschrieben wird, beenden Sie sie mit **Antwort anhalten**.
 
+Dauert eine Antwort auf diesem PC zu lange, geht sie nicht verloren: Was schon geschrieben wurde, bleibt stehen, und StarkLLM sagt in Ihrer Sprache, dass der Computer zu langsam war. Stellen Sie dann eine kürzere oder einfachere Frage, oder drücken Sie auf **StarkLLM-Modellverwaltung öffnen** und wählen Sie ein schnelleres Modell.
+
 Unter einer Antwort nennt **Dokumente** oder **Wissensdatenbank** die Dateien, die verwendet wurden. Klicken Sie darauf, um die Textstellen zu sehen und die Seite zu öffnen. Mit den Schaltflächen unter einer Nachricht können Sie **In die Zwischenablage kopieren**, **Nachricht bearbeiten**, **Antwort neu erzeugen**, **Merken**, **Vorlesen** oder **Diese Antwort als Word oder PDF speichern**.
 
 **Vorlesen** liest die Antwort in der Sprache vor, in der sie geschrieben ist. Hat dieser PC keine Stimme für die Sprache, sagt StarkLLM das unter der Antwort und bietet die Stimme mit ihrer Größe an, falls es eine gibt. Alle Stimmen stehen unter **Einstellungen** > **Aussehen und Sprache** > **Sprachen**; dort können Sie sie auch wieder entfernen.
@@ -23,7 +25,11 @@ Liegt ein Vertrag bei Ihren Dokumenten? Dann können Sie fragen: „Bis wann kan
 
 Steht ein Tag in einer Antwort im persischen und im gregorianischen Kalender und passen beide nicht zusammen, lässt StarkLLM das gregorianische Datum weg, wenn das persische in Ihren Nachrichten oder Dokumenten steht. Das persische Datum ändert es nie.
 
+StarkLLM rechnet Daten selbst aus und überlässt das nicht dem KI-Modell: die Tage zwischen zwei Daten, die Tage bis zu einem Datum, eine Frist wie „innerhalb von 14 Tagen nach Erhalt“, Arbeitstage und Daten im persischen Kalender. Feiertage kennt es nicht, sie zählen deshalb als Arbeitstage. Bitte prüfen Sie ein wichtiges Datum am Brief.
+
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Zeigen Sie mit der Maus auf eine dieser Schaltflächen oder springen Sie mit `Tab` dorthin, um zu lesen, was sie tut. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
+
+Auch die Schaltflächen des Eingabefelds erklären sich selbst: Zeigen Sie mit der Maus auf eine, springen Sie mit `Tab` dorthin oder drücken Sie auf einem Touchscreen lange darauf, und ein kurzer Text sagt, was sie tut.
 
 Unter dem Nachrichtenfeld erinnert eine Zeile immer daran, dass die Antworten von einer KI kommen und Fehler enthalten können.
 

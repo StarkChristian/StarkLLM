@@ -11,6 +11,7 @@ const os = require('os');
 const path = require('path');
 const zlib = require('zlib');
 const { EventEmitter } = require('events');
+require('../testdata/no-electron');
 const core = require('../connections-core');
 const { createPolicy } = require('../tool-policy');
 const { createSecretStore, runPowerShell, SCRIPT } = require('../secret-store');
