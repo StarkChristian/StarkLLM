@@ -24,7 +24,7 @@ from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import answer_facts, answer_runs, answer_values, prompt_labels, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
+from app.services import answer_facts, answer_runs, answer_values, prompt_labels, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -32,13 +32,13 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
-from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
+from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, world_time
 from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
-from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates
+from app.services import answer_checks, asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
 from app.api.auth import get_current_user
@@ -1646,7 +1646,7 @@ async def _call_prepare(ct):
     req, db = ct.req, ct.db
 
     def _tool_guard():
-        if not ct.active_tools:
+        if not ct.active_tools or not answer_checks.gate(ct, "tool_honesty"):
             return None
         # with a connection of the user on, the start of the answer is held back a little, so a made-up listing
         # can be replaced whole by the real tool call
@@ -1657,8 +1657,8 @@ async def _call_prepare(ct):
     ct._language, ct._user_dates = language_guard.for_turn(ct), user_dates.for_turn(ct)  # another language (#592, #664) or date than the user's
 
     def _answer_stream(again=False):
-        return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(about_question.wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)), ct._tool_guard(), ct._answer_code, ct._top_source)
+        # the checks around the stream, in their order (services/answer_checks.py)
+        return answer_guard.AnswerStream(answer_checks.stream(ct, AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages, ct._reminders), again), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1735,10 +1735,10 @@ async def _call_prepare(ct):
     _pay_read = ("\n".join(m["content"] for m in ct.messages if isinstance(m.get("content"), str))
                  if ct._passages.strip() else None)
 
-    # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
-    # payment data (services/payment_check.py); last, values not in the text read (services/answer_values.py, idea A)
-    ct._after_notes = answer_values.after_notes(ct, _pay_code, empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
-        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
+    # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), the payment data
+    # (services/payment_check.py), a scam letter used (#586), ...: the after checks of services/answer_checks.py;
+    # last, values not in the text read (services/answer_values.py, idea A)
+    ct._after_notes = answer_values.after_notes(ct, _pay_code, answer_checks.after_notes(ct, _pay_code, _pay_read))
 
 
 async def _call_streamed(ct):
@@ -1811,7 +1811,7 @@ async def _call_streamed(ct):
                 put_rest()
             else:
                 put(clean.finish(note=False))
-                if not clean.shown.strip() and not run.stopped:
+                if not clean.shown.strip() and not run.stopped and answer_checks.fired(ct, "retry_once"):
                     # nothing of the answer is left (an echo, another language): once more, without tools
                     logger.warning("answer guard: no answer left; asked once more without tools")
                     other, clean = language_guard.wrong(clean), ct._answer_stream(again=True)
@@ -1878,8 +1878,7 @@ async def _call_json(ct):
         llm_response = await asyncio.to_thread(odd_answer.whole(_ask, ct), ct.messages)  # one odd word: once more
 
         def _clean(resp):
-            text = about_question.fix(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)
+            text = answer_checks.text(ct, sanitize_answer(resp.get("message", {}).get("content", ""), ct._instructions, ct._shown_lang, ct._passages, ct._reminders))
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
@@ -1895,7 +1894,7 @@ async def _call_json(ct):
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
         ct.endless, ct.content = llm_response.get("endless"), await answer_repair.whole(ct, used, ct.content, _clean)  # one targeted second try (idea D)
         other = ct._language.found_other(ct.content)
-        if other or not ct.content.strip():
+        if (other or not ct.content.strip()) and answer_checks.fired(ct, "retry_once"):
             logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
             ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used, other))) or ct.content
         if not ct.content.strip():

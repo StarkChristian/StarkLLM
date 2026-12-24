@@ -15,6 +15,8 @@ import logging
 import re
 from typing import Callable, Optional
 
+from app.services import guard_registry
+
 logger = logging.getLogger(__name__)
 MOST_WORDS, MOST_CJK = 3, 6
 MOST_HELD = 400            # characters of a first line that looks like an instruction
@@ -174,11 +176,11 @@ class _Turn:
     """Whether this turn may ask once more."""
 
     def __init__(self, ct):
-        self.question, self.model = ct.req.message or "", ct.model_name
+        self.question, self.model, self.ct = ct.req.message or "", ct.model_name, ct
         self.may = not ct.tool_result_turn
 
     def again(self, text: str, messages: list) -> Optional[list]:
-        if not self.may or not is_odd(text, self.question, _prompt(messages)):
+        if not self.may or not is_odd(text, self.question, _prompt(messages)) or not guard_registry.fired(self.ct, "odd_answer"):
             return None
         self.may = False
         logger.warning(f"{self.model}: the answer was one odd word or an instruction; asked once more")

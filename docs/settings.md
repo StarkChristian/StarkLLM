@@ -66,6 +66,8 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_ANSWER_REPAIR` | `on` | `off`: no second try when a check after the answer finds a concrete mistake (an amount or account number no letter holds, a wrong date or weekday); only the note under the answer, as before. |
 | `STARKLLM_REPAIR_SECONDS` | `45` | How long that one second try may take (at least 5); after that the first answer stays. |
 | `STARKLLM_ANSWER_TEMPLATES` | `on` | `off`: questions about letters (deadline, amount, summary, what to do, scam check) get no short guide to the points of the answer. |
+| `STARKLLM_EVAL_BUILD` | (none) | `1`: an eval or test build, run from the source tree (pytest and the eval harness set it). Only then does `STARKLLM_GUARDS_OFF` work. Never in a package for users. |
+| `STARKLLM_GUARDS_OFF` | (none) | Eval builds only: answer checks turned off, comma separated, or `all` (services/answer_checks.py lists them). Checks against scams and made-up tool results always run. Elsewhere it is ignored with a warning. |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_HARNESS_OFF` | (none) | For evals only: harness stages turned off, comma separated, or `all` (eval/README.md). Users leave it empty. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
