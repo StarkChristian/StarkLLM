@@ -62,3 +62,15 @@ test('a choice is passed to the desktop app, which asks once more for a widening
   assert.ok(src.includes('bridge.set(subject, cls, level)'));
   assert.ok(!/ipcRenderer|confirmed:\s*true/.test(src));
 });
+
+test('the two rows of the web: reading only, all three levels, shown on the page', async () => {
+  const { WEB_SUBJECTS } = await import('../src/utils/permissions.js');
+  assert.deepEqual(WEB_SUBJECTS, [{ kind: 'web', what: 'search' }, { kind: 'web', what: 'read' }]);
+  assert.deepEqual(choicesFor('web', 'read'), ['allow', 'ask', 'never']);
+  assert.deepEqual(choicesFor('web', 'prepare'), []);
+  assert.deepEqual(choicesFor('web', 'outward'), []);
+  const page = readFileSync(new URL('../src/components/PermissionsPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /<WebTable rows=\{web\} onChange=\{change\} \/>/);
+  assert.match(page, /t\('Search the web'\)/);
+  assert.match(page, /t\('Read web pages'\)/);
+});

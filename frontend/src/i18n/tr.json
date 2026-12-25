@@ -3162,5 +3162,9 @@
   "Websites": "Web siteleri",
   "Address of the website": "Web sitesinin adresi",
   "Add a website": "Web sitesi ekle",
-  "No connection is set up.": "Kurulu bir bağlantı yok."
+  "No connection is set up.": "Kurulu bir bağlantı yok.",
+  "The web": "Web",
+  "Search the web": "Web'de ara",
+  "Read web pages": "Web sayfalarını oku",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Araştırmalar için. Arama sözcükleri bir şey gönderilmeden önce size her zaman gösterilir ve StarkLLM bağlı değilken hiçbir şey dışarı çıkmaz."
 }

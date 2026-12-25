@@ -26,7 +26,9 @@ const { siteKind } = require('./webtask-sitewords');
 
 const CLASSES = ['read', 'prepare', 'outward', 'user'];
 const LEVELS = ['allow', 'ask', 'never'];
-const KINDS = ['site', 'local', 'connection'];
+const KINDS = ['site', 'local', 'connection', 'web'];
+// the two rows of the web that are not about one site (deep research, design #986): reading only
+const WEB = ['search', 'read'];
 const RANK = { never: 0, ask: 1, allow: 2 };
 const MAX_ROWS = 2000;
 const VERSION = 1;
@@ -51,6 +53,7 @@ function keyOf(subject) {
     const id = String(s.id || '').trim();
     return validId(id) ? `connection:${id}` : '';
   }
+  if (s.kind === 'web') return WEB.includes(s.what) ? `web:${s.what}` : '';
   return '';
 }
 
@@ -60,6 +63,7 @@ function subjectOf(key) {
   const rest = key.slice(i + 1);
   if (kind === 'site') return { kind, host: rest };
   if (kind === 'local') return { kind, origin: rest };
+  if (kind === 'web') return { kind, what: rest };
   return { kind, id: rest };
 }
 
@@ -83,6 +87,7 @@ function defaultLevel(subject, cls) {
     return 'ask';
   }
   if (subject.kind === 'local') return cls === 'outward' ? 'ask' : 'allow';
+  if (subject.kind === 'web') return cls === 'read' ? 'ask' : 'never'; // the search words are shown before they go out
   return 'ask'; // connections: every tool asks until the user allows it (tool-policy.js adds its own rules)
 }
 
@@ -96,6 +101,7 @@ function decideIn(rows, { subject, cls, unattended = false, named = false } = {}
   if (!key) return { level: 'never', fixed: true, why: 'unknown-place' };
   const s = subjectOf(key);
   if (s.kind === 'site' && siteKind(s.host) === 'adult') return { level: 'never', fixed: true, why: 'adult' };
+  if (s.kind === 'web' && c !== 'read') return { level: 'never', fixed: true, why: 'read-only' };
   if (s.kind === 'local' && (!named || unattended)) return { level: 'never', fixed: true, why: unattended ? 'unattended' : 'not-named' };
   const found = s.kind === 'site' ? siteRow(rows, s.host).row : rows[key] || null;
   const stored = (cl) => (found && LEVELS.includes(found[cl]) ? found[cl] : '');
@@ -189,6 +195,7 @@ function createPermissions({ dir = '', account = '', seal = null, unseal = null,
     if (!k || !['read', 'prepare', 'outward'].includes(cls)) return { error: 'invalid' };
     if (level !== '' && !LEVELS.includes(level)) return { error: 'invalid' };
     if (level === 'allow' && (cls === 'outward' || (cls === 'prepare' && k.startsWith('connection:')))) return { error: 'fixed' };
+    if (k.startsWith('web:') && cls !== 'read') return { error: 'fixed' };
     if (!data.rows[k] && Object.keys(data.rows).length >= MAX_ROWS) return { error: 'too-many' };
     const before = current(subjectOf(k), cls);
     const after = level || defaultLevel(subjectOf(k), cls);
@@ -275,7 +282,12 @@ function createPermissions({ dir = '', account = '', seal = null, unseal = null,
     return Boolean(host) && decide({ subject: { kind: 'site', host }, cls: 'outward' }).level === 'never';
   }
 
-  return { persistent, unreadable, decide, current, set, reset, levelsOf, list, siteRule, siteRules, standing, outwardClosed, save };
+  // the two rows of the web as the engine keeps them (permissions.js gives them to it): { search, read }
+  function web() {
+    return { search: current({ kind: 'web', what: 'search' }, 'read'), read: current({ kind: 'web', what: 'read' }, 'read') };
+  }
+
+  return { persistent, unreadable, decide, current, set, reset, levelsOf, list, siteRule, siteRules, standing, outwardClosed, web, save };
 }
 
-module.exports = { CLASSES, LEVELS, KINDS, RANK, keyOf, subjectOf, defaultLevel, decideIn, createPermissions, fileOf };
+module.exports = { CLASSES, LEVELS, KINDS, WEB, RANK, keyOf, subjectOf, defaultLevel, decideIn, createPermissions, fileOf };

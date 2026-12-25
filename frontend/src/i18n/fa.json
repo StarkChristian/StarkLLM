@@ -3162,5 +3162,9 @@
   "Websites": "وب‌سایت‌ها",
   "Address of the website": "نشانی وب‌سایت",
   "Add a website": "افزودن وب‌سایت",
-  "No connection is set up.": "هیچ اتصالی راه‌اندازی نشده است."
+  "No connection is set up.": "هیچ اتصالی راه‌اندازی نشده است.",
+  "The web": "وب",
+  "Search the web": "جست‌وجو در وب",
+  "Read web pages": "خواندن صفحه‌های وب",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "برای پژوهش. واژه‌های جست‌وجو همیشه پیش از فرستادن هر چیزی به شما نشان داده می‌شود و تا StarkLLM متصل نباشد چیزی بیرون نمی‌رود."
 }

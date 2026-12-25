@@ -3162,5 +3162,9 @@
   "Websites": "Siti web",
   "Address of the website": "Indirizzo del sito web",
   "Add a website": "Aggiungi un sito web",
-  "No connection is set up.": "Nessuna connessione è configurata."
+  "No connection is set up.": "Nessuna connessione è configurata.",
+  "The web": "Il web",
+  "Search the web": "Cercare sul web",
+  "Read web pages": "Leggere pagine web",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Per le ricerche. Le parole di ricerca Le vengono sempre mostrate prima di inviare qualcosa, e nulla esce se StarkLLM non è connesso."
 }
