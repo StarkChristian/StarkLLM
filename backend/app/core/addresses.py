@@ -42,6 +42,19 @@ def _number_spelling(h: str):
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 
+_LOCAL_MULTICAST = (ipaddress.ip_network("224.0.0.0/24"), ipaddress.ip_network("ff02::/16"))
+
+
+def local_multicast(ip) -> bool:
+    """Multicast that routers never pass on (mDNS: 224.0.0.251, ff02::fb): it stays in the home network."""
+    return ip.is_multicast and any(ip.version == n.version and ip in n for n in _LOCAL_MULTICAST)
+
+
+def _host_port(url: str):
+    p = urlparse(url)
+    return (p.hostname or "").lower(), p.port or (443 if p.scheme == "https" else 80), p.scheme
+
+
 def is_internet_ip(host: str) -> bool:
     """True only for an address number of the public internet. Loopback, the home network, link-local, carrier NAT,
     reserved, multicast and unspecified addresses are not, and neither is an IPv6 form that carries such an IPv4

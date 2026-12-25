@@ -36,6 +36,8 @@ function featureLabel(key) {
     case 'reranker_model_download': return t('Reranker model download');
     case 'voice_download': return t('Voice download');
     case 'mail_import': return t('Letters from e-mail');
+    case 'scanner': return t('Scanner');
+    case 'scanner_search': return t('Search for scanners');
     case 'update_check': return t('Update check');
     case 'update_download': return t('Update download');
     case 'ollama_install': return t('Ollama installer download');

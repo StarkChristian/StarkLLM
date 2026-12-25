@@ -14,6 +14,7 @@ every `STARKLLM_*` name the code reads is on this page.
 | `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
 | `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |
 | `STARKLLM_ALLOWED_HOSTS` | (none) | More host names the engine answers to, comma-separated. Without them it answers only under the names of this PC (localhost, 127.0.0.1, ::1). |
+| `STARKLLM_SCANNER_ON_THIS_PC` | (none) | `1`: a scanner on this PC (127.0.0.1) may be added, for trying the Scan window with the pretend scanner of `backend/tools/escl_mock_server.py`. Without it only scanners of the home network are used. |
 
 ### The example key
 
