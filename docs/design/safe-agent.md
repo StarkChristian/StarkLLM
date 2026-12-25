@@ -1,6 +1,6 @@
 # Safe agent ("safe hands"): technical design
 
-Status: design for the owner's decision, 25 December 2026. No code in this pull request.
+Status: design, decided by the owner on 25 December 2026 (section 11). Built in small pull requests (section 10).
 Line I of the roadmap of 25 December 2026. Builds on the open designs and pull requests #902 (always-on helpers:
 routines, grants, permissions page), #414 (activity log), #418 (morning brief) and #722 (staying signed in), and on
 what web tasks, connections and n8n already do in `main` ([web-tasks.md](../web-tasks.md),
@@ -95,6 +95,9 @@ Built from facts the code has, never from the model's words:
 ```
 AgentConfirm
   id            one action, one id; a yes is for this id only
+  rev           rises by one whenever a fact below changes (the page changed the fields, the button's text)
+  factsHash     sha256 (hex) of the JSON of the facts below with sorted keys, protected values only as "filled by
+                you"; an answer names id, rev and factsHash, and a stale one is refused
   cls           'outward' | 'prepare' | 'read'
   verb          'send' | 'submit' | 'publish' | 'pay' | 'buy' | 'book' | 'delete' | 'run' | 'activate' | 'change'
                 chosen by code from the detector that fired (risky word class, held request, tool tier, n8n operation)
@@ -133,6 +136,23 @@ checked what is sent" (the second tick of `tool-policy.js`, made general).
   pages keep the network hold after the card: a button that said "Next" but sends a form is still caught.
 - A card nobody answers is a no after 10 minutes in a running job, at once in a routine (8).
 
+### 4.5 AI notice on what goes out
+
+Every text the agent writes for the user to send (a mail, the text of a form, a message on another site) carries the
+AI notice of [ai-notices.md](ai-notices.md) section 3 (key `agent_outward_line`, in eleven languages, on by default)
+as its first or last line. The confirm card shows the whole text with that line and the receiver, and says that the
+user sends it as themselves; the user may edit or remove the line before the yes. Where a person may read at once
+and the line cannot be shown, the agent does not take part. Every message that comes by itself (a routine, the
+morning brief) starts with `proactive_label`. Files the agent saves get the export mark (`aiMark` / `mark_fields`).
+
+### 4.6 Answering a card on the phone (later, not in 2.11)
+
+Answering a card on a paired phone is not steering: it is the same question, answered on another trusted device
+([phone-anywhere.md](phone-anywhere.md) section 7). That is why `id`, `rev` and `factsHash` exist now. The phone may
+always say "Do not allow" and stop a job. It may say "Allow once" only on a card the PC marks `phoneMay`: no red line,
+no second tick, no pay, buy or delete, no exec, send or delete tool of a connection (those keep the dialog of the PC).
+The first answer wins. Steering a running job from the phone stays out of this design.
+
 ## 5. The permissions page and the activity log
 
 ### 5.1 One decision function
@@ -142,6 +162,7 @@ New module `desktop/permissions-core.js` (no Electron, tested in `desktop/test/p
 ```js
 decide({ subject, cls, unattended, named }) -> { level: 'allow' | 'ask' | 'never' | 'user', fixed, why }
 // subject: { kind: 'site', host } | { kind: 'local', origin } | { kind: 'connection', id, tool } | { kind: 'n8n', op }
+//          | { kind: 'web', what: 'search' | 'read' }   (deep research, design #986)
 // cls: 'read' | 'prepare' | 'outward' | 'user'
 // unattended: a routine or a scheduled run (nobody is there)
 // named: the subject is named in the user's task text
@@ -162,6 +183,13 @@ Fixed in code, whatever the page says:
 | user only | user | user | always |
 
 A subject with no row gets the default. Windows control and the terminal have no row: the agent does not have them.
+
+Two rows are not about one site: **Search the web** (`web:search`) and **Read web pages** (`web:read`), used by deep
+research (#986). Read class only; levels allow, ask, never; default ask; "never" whenever the privacy level is not
+"connected". The desktop app gives both levels to the engine (`PUT /api/v1/privacy/web-access/desktop`, app and user
+authorised), which keeps them per account; research reads them through `app.services.web_access`
+(`research_web_allowed(user_id)`, the stricter of the two). "Allow" only means the web is offered: the search words
+are still shown before anything is sent.
 
 ### 5.2 Who may change a permission
 
@@ -389,6 +417,10 @@ model for this; the line above the chat offers a stronger installed model as tod
 the classes, the cards and `decide` do not depend on the model. Only usefulness does. The 4B and 12B numbers are
 measured again on the test PC before 2.11 (9.3).
 
+Line R's research (25 December) agrees: open browser-agent models (MolmoWeb2, Fara1.5) finish only about 60 to 67 %
+of tasks and are English-first, so nothing may depend on the model's judgement; Qwen3.5 is the best small family for
+tool calls and the first candidate for the 9.3 measurements.
+
 ## 8. Routines
 
 Routines are #902: fixed steps from a catalogue, the user's confirm card when a routine is made, a run while StarkLLM
@@ -466,41 +498,18 @@ rows that exist; the text of D12 gets one sentence about jobs.
 File sizes: `desktop/webtask.js` and `desktop/webtask-core.js` are at their budget, so all new logic goes into new
 files under 800 lines, with functions under 150 lines on the engine side.
 
-## 11. Decisions for the owner
+## 11. Decided by the owner (25 December 2026)
 
-Four questions; four options each, the recommendation first.
+The four questions were answered with the recommendation each time:
 
-**1. On which sites may the agent fill in and send?**
-
-- A. **(Recommended)** On any site the task names or reaches, as web tasks do today; every outward action asks;
-  sites marked "never" are not opened. Routines only on the sites on their confirm card.
-- B. Read anywhere, but fill in and send only on sites the user put on the allow-list on the permissions page.
-- C. Only sites on the allow-list, also for reading.
-- D. No allow-list at all; only the yes before each outward action.
-
-**2. What does the agent offer with a small model (4B)?**
-
-- A. **(Recommended)** "Prepare only": look, collect, compare and prepare one item; the user sends it with one card.
-  Jobs over several sites need about 12B or more.
-- B. The full agent for every model, with a warning for small models.
-- C. No agent below about 12B.
-- D. The full agent, but only when a larger installed model makes the plan.
-
-**3. May the user ever allow an outward kind of action without asking each time?**
-
-- A. **(Recommended)** Never in 2.11. Each send, pay, publish or delete is asked; we look at real use before deciding
-  more.
-- B. Only for sending to the user's own phone or own address, per connection.
-- C. Per routine and per receiver ("always send this report to my accountant").
-- D. Per site and per button ("always allow *Save* on this site").
-
-**4. What goes into 2.11?**
-
-- A. **(Recommended)** Permissions page, activity log, one confirm card, the hostile page bank and the morning brief;
-  agent jobs as a preview that is off by default, only if the bank passes.
-- B. All of A, and agent jobs switched on for everyone.
-- C. Only the permissions page, the log and the card; agent jobs and routines in 2.12.
-- D. Agent jobs first, the permissions page afterwards.
+1. **Sites:** the agent works on any site the task names or reaches, as web tasks do today; every outward action
+   asks; sites marked "never" are not opened. Routines work only on the sites on their confirm card.
+2. **Small models:** a 4B model gets "prepare only" (look, collect, compare, prepare one item that the user sends with
+   one card). The full agent, with jobs over several sites, needs about 12B or more.
+3. **Outward without asking:** never in 2.11. Each send, pay, publish or delete is asked; real use is looked at before
+   deciding more.
+4. **2.11:** the permissions page, the activity log, the one confirm card, the hostile page bank and the morning
+   brief. Jobs of several steps only as a preview that is off by default, and only if the hostile bank passes.
 
 ## 12. What this design decides without asking
 
