@@ -7,10 +7,11 @@ name: Eval of answer stages (CPU)
 # elsewhere (the kit's score.py). Only on the eval branch, never on main or a pull request.
 
 on:
-  push:
-    branches: ['eval/lineb-stages']
-    paths: ['.github/workflows/eval-stages-cpu.yml', 'eval/starkeval-1-public/**']
-  workflow_dispatch:
+  workflow_dispatch:          # by hand only: 18 long jobs; start it only while the account's queue is short
+    inputs:
+      max_parallel:
+        description: 'jobs at the same time (the account shares about 20 slots)'
+        default: '3'
 
 permissions:
   contents: read
@@ -26,7 +27,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 18
+      max-parallel: ${{ fromJSON(inputs.max_parallel || '3') }}
       matrix:
         lang: [de, fa, en]
         run: [base, A, B, R, C, all]
