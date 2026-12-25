@@ -61,7 +61,8 @@ def get_hints(
 def put_hint_state(body: HintChoice, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """"later" (Not now: hidden until the next stage), "never" (Not for this letter: no more hints for this deadline)
     or "clear" (undo both)."""
-    if not parse_key(body.deadline_key):
+    parts = parse_key(body.deadline_key)
+    if not parts:
         raise HTTPException(status_code=400, detail="Not a deadline")
     if body.state not in hints_service.STATES + ("clear",):
         raise HTTPException(status_code=400, detail="Unknown state")
@@ -74,7 +75,8 @@ def put_hint_state(body: HintChoice, db: Session = Depends(get_db), current_user
     else:
         row = mine.filter(models.HintState.kind == kind).first()
         if row is None:
-            row = models.HintState(user_id=current_user.id, deadline_key=body.deadline_key, kind=kind)
+            row = models.HintState(user_id=current_user.id, deadline_key=body.deadline_key, kind=kind,
+                                   scope=parts["scope"], document_id=parts["document_id"])
             db.add(row)
         row.state, row.stage = body.state, (body.stage if body.state == "later" else None)
     _prune(db, current_user.id, date.today().isoformat())

@@ -365,13 +365,16 @@ class DeadlineReminder(Base):
 class HintState(Base):
     """What the user chose for a hint before a deadline (docs/design/proactive.md, 4.5): "later" (Not now) hides it until
     its next stage, "never" (Not for this letter) hides every hint of that deadline. The deadline is identified by its
-    key (deadlines_service.deadline_key), like a reminder, so the choice survives re-indexing. Nothing leaves the PC."""
+    key (deadlines_service.deadline_key), like a reminder, so the choice survives re-indexing; scope and document_id
+    (the key's own parts) let it go with its letter (DOCUMENT_LINKED). Nothing leaves the PC."""
     __tablename__ = "hint_states"
     __table_args__ = (UniqueConstraint("user_id", "deadline_key", "kind", name="uq_hint_state"),)
 
     id           = Column(Integer, primary_key=True, index=True)
     user_id      = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     deadline_key = Column(String, nullable=False)                 # "ws:12:2027-01-31:deadline"
+    scope        = Column(String, nullable=True)                  # "ws" or "kb" of the key
+    document_id  = Column(Integer, nullable=True)                 # the letter of the key
     kind         = Column(String, nullable=False)                 # "notice_ahead", ... ("*" for never)
     stage        = Column(Integer, nullable=True)                 # the stage it was put off at (30, 14, 3, ...)
     state        = Column(String, nullable=False)                 # "later" or "never"
@@ -540,7 +543,7 @@ class WorkspaceActivity(Base):
 from sqlalchemy import delete as _delete, event as _event, select as _select, update as _update  # noqa: E402
 from sqlalchemy.orm import Session as _Session, with_loader_criteria  # noqa: E402
 
-DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, MeetingRecording, MeetingTask)
+DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, HintState, MeetingRecording, MeetingTask)
 
 
 def _remove_meeting_audio(connection_or_session, condition) -> None:

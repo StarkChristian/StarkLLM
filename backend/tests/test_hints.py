@@ -199,3 +199,22 @@ def test_choices_are_per_account(tmp_path):
         assert db.query(models.HintState).filter(models.HintState.user_id == ids2[0]).count() == 0
     finally:
         db.close()
+
+def test_a_hint_choice_goes_with_its_letter(tmp_path):
+    ids, headers, _ = _user(tmp_path, [("Stadtwerke.pdf", BILL_SOON)])
+    try:
+        h = _hints(headers)["hints"][0]
+        client.put(f"{HINTS}/state", headers=headers, json={"deadline_key": h["deadline_key"], "kind": h["kind"],
+                                                            "stage": h["stage"], "state": "never"})
+        db = SessionLocal()
+        try:
+            row = db.query(models.HintState).filter(models.HintState.user_id == ids[0]).one()
+            assert (row.scope, row.document_id) == (h["source"]["scope"], h["source"]["document_id"])
+            db.delete(db.get(models.Document, h["source"]["document_id"]))
+            db.commit()
+            assert db.query(models.HintState).filter(models.HintState.user_id == ids[0]).count() == 0, \
+                "a new letter that gets the same id starts with hints"
+        finally:
+            db.close()
+    finally:
+        _drop(ids)
