@@ -5,18 +5,18 @@ import Testing
 
 /// The note under the question field that says the user talks to an AI (EU AI Act, Article 50)
 @MainActor @Suite(.serialized) struct AINoteTests {
-    /// the word for AI in each language; Arabic script and Japanese from code points (scripts/check-languages.py)
-    static let words = ["en": "AI", "de": "KI", "es": "IA", "fr": "IA", "it": "IA", "pt": "IA", "tr": "yapay zek", "ja": "AI", "zh-Hans": "AI",
+    /// the word for AI in each language; Arabic script and Cyrillic from code points (scripts/check-languages.py)
+    static let words = ["en": "AI", "de": "KI", "es": "IA", "fr": "IA", "it": "IA", "pt": "IA", "tr": "yapay zek", "ja": "AI", "zh-Hans": "AI", "ru": "\u{418}\u{418}",
                         "ar": "\u{630}\u{643}\u{627}\u{621} \u{627}\u{635}\u{637}\u{646}\u{627}\u{639}\u{64A}",
                         "fa": "\u{647}\u{648}\u{634} \u{645}\u{635}\u{646}\u{648}\u{639}\u{6CC}"]
 
-    /// read from the catalog itself: Portuguese is in it but not in the app yet
-    @Test func elevenLanguagesNameTheAI() throws {
+    /// read from the catalog itself: Portuguese and Russian are in it but not in the app yet
+    @Test func everyLanguageNamesTheAI() throws {
         let file = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../StarkLLM/Resources/Localizable.xcstrings").standardized
         let catalog = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let entry = try #require((catalog["strings"] as? [String: Any])?["ai_note"] as? [String: Any])
         let texts = try #require(entry["localizations"] as? [String: [String: [String: String]]])
-        #expect(Self.words.count == 11)
+        #expect(Self.words.count == 12)
         for (language, word) in Self.words {
             let text = try #require(texts[language]?["stringUnit"]?["value"], "\(language) is missing")
             #expect(text.contains(word), "\(language): \(text)")

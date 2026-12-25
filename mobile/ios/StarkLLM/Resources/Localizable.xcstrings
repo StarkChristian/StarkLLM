@@ -1399,6 +1399,12 @@
             "value": "Você está falando com uma IA, não com uma pessoa. As respostas podem conter erros."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Вы разговариваете с ИИ, а не с человеком. В ответах могут быть ошибки."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
