@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Hints before deadlines": "تنبيهات قبل المواعيد النهائية",
+  "The last day to give notice to {name} is {date} ({when}).": "آخر يوم لتقديم إشعار إنهاء العقد إلى {name} هو {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "آخر يوم للاعتراض على رسالة {name} هو {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "دفعة إلى {name} مستحقة في {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "لديك موعد مع {name} في {date} ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "انقضى موعد نهائي من رسالة {name}: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "يمكن إعداد رسالة إنهاء عقد من هذه الرسالة.",
+  "An objection letter can be prepared from this letter.": "يمكن إعداد رسالة اعتراض من هذه الرسالة.",
+  "Prepare cancellation letter": "إعداد رسالة إنهاء العقد",
+  "Prepare objection letter": "إعداد رسالة الاعتراض",
+  "Open the letter": "فتح الرسالة",
+  "Hide this hint until the date comes closer": "إخفاء هذا التنبيه حتى يقترب التاريخ",
+  "No more hints for this deadline": "لا مزيد من التنبيهات لهذا الموعد",
+  "Not for this letter": "ليس لهذه الرسالة",
+  "Show hints before deadlines": "إظهار التنبيهات قبل المواعيد النهائية",
+  "Hints are off for {count} letters.": "التنبيهات متوقفة لـ {count} رسائل.",
+  "Turn them back on": "تشغيلها من جديد"
 }

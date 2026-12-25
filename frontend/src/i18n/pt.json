@@ -3141,5 +3141,22 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Hints before deadlines": "Avisos antes dos prazos",
+  "The last day to give notice to {name} is {date} ({when}).": "O último dia para cancelar com {name} é {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "O último dia para recorrer da carta de {name} é {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "Um pagamento para {name} vence em {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "Você tem um compromisso com {name} em {date} ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "Um prazo da carta de {name} já passou: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "Uma carta de cancelamento pode ser preparada a partir desta carta.",
+  "An objection letter can be prepared from this letter.": "Um recurso pode ser preparado a partir desta carta.",
+  "Prepare cancellation letter": "Preparar carta de cancelamento",
+  "Prepare objection letter": "Preparar recurso",
+  "Open the letter": "Abrir a carta",
+  "Hide this hint until the date comes closer": "Ocultar este aviso até a data ficar mais próxima",
+  "No more hints for this deadline": "Nenhum outro aviso para este prazo",
+  "Not for this letter": "Não para esta carta",
+  "Show hints before deadlines": "Mostrar avisos antes dos prazos",
+  "Hints are off for {count} letters.": "Os avisos estão desativados para {count} cartas.",
+  "Turn them back on": "Ativar de novo"
 }

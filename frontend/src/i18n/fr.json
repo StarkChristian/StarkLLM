@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "Hints before deadlines": "Rappels avant les échéances",
+  "The last day to give notice to {name} is {date} ({when}).": "Le dernier jour pour résilier auprès de {name} est le {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "Le dernier jour pour contester le courrier de {name} est le {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "Un paiement à {name} est dû le {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "Vous avez un rendez-vous avec {name} le {date} ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "Une échéance du courrier de {name} est dépassée : {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "Une lettre de résiliation peut être préparée à partir de ce courrier.",
+  "An objection letter can be prepared from this letter.": "Une lettre de contestation peut être préparée à partir de ce courrier.",
+  "Prepare cancellation letter": "Préparer la lettre de résiliation",
+  "Prepare objection letter": "Préparer la lettre de contestation",
+  "Open the letter": "Ouvrir le courrier",
+  "Hide this hint until the date comes closer": "Masquer ce rappel jusqu'à ce que la date approche",
+  "No more hints for this deadline": "Plus de rappels pour cette échéance",
+  "Not for this letter": "Pas pour ce courrier",
+  "Show hints before deadlines": "Afficher des rappels avant les échéances",
+  "Hints are off for {count} letters.": "Les rappels sont désactivés pour {count} courriers.",
+  "Turn them back on": "Les réactiver"
 }

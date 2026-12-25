@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
+import DeadlineHints from './DeadlineHints';
 import { dueAmounts, replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
@@ -306,6 +307,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
 
       {tab === 'deadlines' ? (
         <>
+          <DeadlineHints token={token} onOpen={openDeadline} workspaceId={workspace?.id ?? null} includeKb={includeKb} withSwitch />
           <MeetingTasks token={token} onOpen={openDeadline} />
           <Deadlines token={token} onOpen={openDeadline} workspaceId={workspace?.id ?? null} workspaceName={workspace?.name || ''} includeKb={includeKb} />
         </>

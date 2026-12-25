@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Hints before deadlines": "Son tarihlerden önce ipuçları",
+  "The last day to give notice to {name} is {date} ({when}).": "{name} için fesih bildirimi son günü {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "{name} mektubuna itiraz için son gün {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "{name} için bir ödemenin son günü {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "{date} tarihinde {name} ile randevunuz var ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "{name} mektubundaki bir son tarih geçti: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "Bu mektuptan bir fesih mektubu hazırlanabilir.",
+  "An objection letter can be prepared from this letter.": "Bu mektuptan bir itiraz mektubu hazırlanabilir.",
+  "Prepare cancellation letter": "Fesih mektubunu hazırla",
+  "Prepare objection letter": "İtiraz mektubunu hazırla",
+  "Open the letter": "Mektubu aç",
+  "Hide this hint until the date comes closer": "Tarih yaklaşana kadar bu ipucunu gizle",
+  "No more hints for this deadline": "Bu son tarih için başka ipucu yok",
+  "Not for this letter": "Bu mektup için değil",
+  "Show hints before deadlines": "Son tarihlerden önce ipuçlarını göster",
+  "Hints are off for {count} letters.": "İpuçları {count} mektup için kapalı.",
+  "Turn them back on": "Yeniden aç"
 }

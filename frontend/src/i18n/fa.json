@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "Hints before deadlines": "یادآوری پیش از مهلت‌ها",
+  "The last day to give notice to {name} is {date} ({when}).": "آخرین روز برای اعلام فسخ به {name}، {date} است ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "آخرین روز برای اعتراض به نامهٔ {name}، {date} است ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "مهلت پرداخت به {name}، {date} است ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "شما در {date} با {name} قرار ملاقات دارید ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "یک مهلت از نامهٔ {name} گذشته است: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "از روی این نامه می‌توان نامهٔ فسخ آماده کرد.",
+  "An objection letter can be prepared from this letter.": "از روی این نامه می‌توان نامهٔ اعتراض آماده کرد.",
+  "Prepare cancellation letter": "آماده کردن نامهٔ فسخ",
+  "Prepare objection letter": "آماده کردن نامهٔ اعتراض",
+  "Open the letter": "باز کردن نامه",
+  "Hide this hint until the date comes closer": "پنهان کردن این یادآوری تا نزدیک شدن تاریخ",
+  "No more hints for this deadline": "دیگر یادآوری برای این مهلت نباشد",
+  "Not for this letter": "برای این نامه نه",
+  "Show hints before deadlines": "نمایش یادآوری پیش از مهلت‌ها",
+  "Hints are off for {count} letters.": "یادآوری برای {count} نامه خاموش است.",
+  "Turn them back on": "دوباره روشن کردن"
 }

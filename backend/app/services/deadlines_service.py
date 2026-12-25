@@ -222,7 +222,7 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
                 "scope": doc["scope"], "document_id": doc["id"], "workspace_id": doc.get("workspace_id"),
                 "filename": doc["filename"], "title": doc.get("title"), "sender": sender, "type": kind_of_letter,
                 "kind": f["kind"], "date": f["value"], "time": f.get("time"), "amount": f.get("amount"),
-                "notice": f.get("notice"), "cancel": bool(f.get("cancel")),
+                "notice": f.get("notice"), "cancel": bool(f.get("cancel")), "suspicious": bool(doc.get("suspicious")),
                 "text": f.get("text"), "page": f.get("page"), "line": f.get("line"),
                 "days": days, "state": _state(days), "reminders": [], "reminder_active": False, "done": False,
                 "_groups": {group}, "_reading": reading, "_amount": amount, "_new": doc.get("status") == "new",

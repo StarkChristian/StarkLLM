@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Öffnet die Liste dessen, was Sie Ihrer Nachricht hinzufügen können.",
   "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
   "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
-  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner."
+  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
+  "Hints before deadlines": "Hinweise vor Fristen",
+  "The last day to give notice to {name} is {date} ({when}).": "Der letzte Tag für die Kündigung bei {name} ist der {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "Der letzte Tag für einen Widerspruch gegen das Schreiben von {name} ist der {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "Eine Zahlung an {name} ist am {date} fällig ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "Sie haben am {date} einen Termin bei {name} ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "Eine Frist aus dem Schreiben von {name} ist abgelaufen: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "Aus diesem Schreiben kann ein Kündigungsschreiben vorbereitet werden.",
+  "An objection letter can be prepared from this letter.": "Aus diesem Schreiben kann ein Widerspruch vorbereitet werden.",
+  "Prepare cancellation letter": "Kündigung vorbereiten",
+  "Prepare objection letter": "Widerspruch vorbereiten",
+  "Open the letter": "Schreiben öffnen",
+  "Hide this hint until the date comes closer": "Diesen Hinweis ausblenden, bis der Termin näher rückt",
+  "No more hints for this deadline": "Keine Hinweise mehr zu dieser Frist",
+  "Not for this letter": "Nicht für dieses Schreiben",
+  "Show hints before deadlines": "Hinweise vor Fristen anzeigen",
+  "Hints are off for {count} letters.": "Hinweise sind für {count} Schreiben aus.",
+  "Turn them back on": "Wieder einschalten"
 }
