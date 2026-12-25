@@ -1,0 +1,29 @@
+/* the small mark next to a model that runs on Ollama's servers. Like the mark of an uncensored model it has a light
+   surface of its own with dark text (contrast about 12:1), so it is readable on the dark Model Hub and on the side bar
+   of every light and dark theme. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border: 1px solid #0369a1;
+  border-radius: 999px;
+  color: #0c4a6e;
+  background: #e0f2fe;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: help;
+}
+.mark:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

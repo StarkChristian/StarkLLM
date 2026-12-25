@@ -92,6 +92,8 @@ def for_reading(configured: str) -> Tuple[str, bool]:
     if not installed:
         return configured, False
     here = model_choice.installed_name(configured, [m["name"] for m in installed])
+    if here and any(m["name"] == here and (netguard.is_cloud_model(here) or netguard._remote_of(m)) for m in installed):
+        here = None   # it runs elsewhere: the pages of a document are read only by a model of this PC
     if here and not hardly_reads(here):
         return here, True
     other = best(installed, model_fit.detect_hardware(), _sees)

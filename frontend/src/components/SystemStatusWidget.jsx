@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { UI_LOCALE } from '../utils/locale';
 import { sameModel } from '../utils/modelFit';
+import { placeOf } from '../utils/modelPlace';
+import CloudMark from './CloudMark';
 import { t } from '../i18n';
 
 /* ── helpers ─────────────────────────────────────────── */
@@ -250,7 +252,7 @@ export default function SystemStatusWidget({ token }) {
                         : ''
                     }`}
                   >
-                    {m}
+                    {m}<CloudMark place={placeOf(m, data.model_places)} />
                   </span>
                 ))}
               </div>
