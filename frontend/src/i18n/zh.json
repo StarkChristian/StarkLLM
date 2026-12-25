@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "List": "列表",
+  "Previous month": "上个月",
+  "Next month": "下个月",
+  "No deadlines on this day.": "这一天没有截止日期。",
+  "Show the deadlines as a list or as a calendar": "以列表或日历显示截止日期"
 }

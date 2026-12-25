@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "List": "Liste",
+  "Previous month": "Mois précédent",
+  "Next month": "Mois suivant",
+  "No deadlines on this day.": "Aucune échéance ce jour-là.",
+  "Show the deadlines as a list or as a calendar": "Afficher les échéances en liste ou en calendrier"
 }

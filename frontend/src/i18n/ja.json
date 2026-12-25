@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "List": "一覧",
+  "Previous month": "前の月",
+  "Next month": "次の月",
+  "No deadlines on this day.": "この日に期限はありません。",
+  "Show the deadlines as a list or as a calendar": "期限を一覧またはカレンダーで表示"
 }

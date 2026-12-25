@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "List": "Liste",
+  "Previous month": "Önceki ay",
+  "Next month": "Sonraki ay",
+  "No deadlines on this day.": "Bu gün için son tarih yok.",
+  "Show the deadlines as a list or as a calendar": "Son tarihleri liste veya takvim olarak göster"
 }

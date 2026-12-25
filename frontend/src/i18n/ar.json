@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "List": "قائمة",
+  "Previous month": "الشهر السابق",
+  "Next month": "الشهر التالي",
+  "No deadlines on this day.": "لا توجد مواعيد نهائية في هذا اليوم.",
+  "Show the deadlines as a list or as a calendar": "عرض المواعيد النهائية كقائمة أو كتقويم"
 }
