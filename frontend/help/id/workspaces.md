@@ -33,7 +33,7 @@ Folder menjaga chat sebuah ruang kerja tetap rapi.
 
 ### Folder basis pengetahuan
 
-Basis pengetahuan Anda adalah sekumpulan folder di PC ini yang dapat digunakan semua ruang kerja. Anda memilih folder mana yang dicari sebuah ruang kerja:
+Basis pengetahuan Anda adalah sekumpulan folder di komputer ini yang dapat digunakan semua ruang kerja. Anda memilih folder mana yang dicari sebuah ruang kerja:
 
 1. Di chat, aktifkan **Basis Pengetahuan** di kotak pesan.
 2. Tekan tombol di sampingnya, yang menunjukkan folder mana yang dicari (misalnya **Mencari di semua folder basis pengetahuan**).
@@ -43,14 +43,14 @@ Lihat [Basis Pengetahuan](help:knowledge-base#kb) untuk cara menambah folder.
 
 ## Ruang kerja bersama {#shared}
 
-Ruang kerja bersama menyimpan surat-surat sebuah rumah tangga. Akun lain di PC ini melihat surat, kotak masuk, tenggat dan kasusnya setelah menerima undangan Anda. Chat Anda tetap pribadi, begitu juga ruang kerja Anda yang lain, memori, pengingat dan basis pengetahuan Anda.
+Ruang kerja bersama menyimpan surat-surat sebuah rumah tangga. Akun lain di komputer ini melihat surat, kotak masuk, tenggat dan kasusnya setelah menerima undangan Anda. Chat Anda tetap pribadi, begitu juga ruang kerja Anda yang lain, memori, pengingat dan basis pengetahuan Anda.
 
 1. Di chat, tekan ikon orang (**Ruang kerja bersama**) di samping **Ruang kerja** di bilah sisi.
 2. Ketik sebuah nama, misalnya “Rumah kami”, dan tekan **Buat ruang kerja bersama**.
-3. Di bawah ruang kerja itu, ketik **Nama akun** dari akun lain di PC ini dan tekan **Undang**.
+3. Di bawah ruang kerja itu, ketik **Nama akun** dari akun lain di komputer ini dan tekan **Undang**.
 
 Orang yang diundang melihat sebuah angka pada ikon orang. Mereka membuka **Ruang kerja bersama** dan menekan **Terima** atau **Tolak**.
 
 Pemilik dapat mengeluarkan anggota, menarik undangan, dan memilih **Hapus ruang kerja**. Seorang anggota dapat memilih **Tinggalkan**. Menghapus ruang kerja bersama akan menghapus semua suratnya dan chat setiap anggota di dalamnya, dan tidak dapat diurungkan. **Siapa melakukan apa** menunjukkan siapa yang menambahkan, menghapus atau menandai surat yang mana.
 
-> **Catatan:** Anda hanya dapat mengundang akun yang ada di PC ini. Sebelum seseorang menerima undangan, mereka tidak melihat apa pun dari ruang kerja itu.
+> **Catatan:** Anda hanya dapat mengundang akun yang ada di komputer ini. Sebelum seseorang menerima undangan, mereka tidak melihat apa pun dari ruang kerja itu.

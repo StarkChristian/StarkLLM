@@ -1,10 +1,10 @@
 ---
 title: Koneksi, alat lokal, dan aplikasi lain
-summary: Hubungkan StarkLLM ke aplikasi di PC ini, tambahkan server alat (MCP) Anda sendiri, dan izinkan program lain memakai StarkLLM dengan kunci.
+summary: Hubungkan StarkLLM ke aplikasi di komputer ini, tambahkan server alat (MCP) Anda sendiri, dan izinkan program lain memakai StarkLLM dengan kunci.
 keywords: koneksi, hubungkan, aplikasi, MCP, server alat, alat, alat lokal, mcpb, paket, instal, Obsidian, Zotero, Blender, aplikasi lain, API, VS Code, Cursor, kunci, integrasi, n8n
 ---
 
-StarkLLM dapat bekerja sama dengan program lain di PC ini. Ada tiga halaman untuk ini di **Pengaturan** > **Aplikasi dan alat**: **Koneksi**, **Alat Lokal**, dan **Aplikasi lain**. Koneksi dan server alat memerlukan aplikasi desktop, dan dihentikan selama mode privasi diatur ke Offline atau Rahasia.
+StarkLLM dapat bekerja sama dengan program lain di komputer ini. Ada tiga halaman untuk ini di **Pengaturan** > **Aplikasi dan alat**: **Koneksi**, **Alat Lokal**, dan **Aplikasi lain**. Koneksi dan server alat memerlukan aplikasi desktop, dan dihentikan selama mode privasi diatur ke Offline atau Rahasia.
 
 ## Hubungkan aplikasi {#connections}
 
@@ -26,13 +26,13 @@ Anda juga dapat menginstal koneksi dalam bentuk paket (file .mcpb) dengan **Pili
 **Pengaturan** > **Aplikasi dan alat** > **Alat Lokal** adalah untuk server alat (MCP) yang Anda tambahkan sendiri.
 
 - **AI boleh meminta alat** mengizinkan AI meminta alat baca-saja milik StarkLLM sendiri, seperti menampilkan daftar file sebuah ruang kerja atau mencari di basis pengetahuan. Setiap panggilan memerlukan konfirmasi Anda.
-- Di bawah **Server alat (MCP) di PC ini**, klik **Tambah server alat**. Beri **Nama** dan pilih **Program yang dijalankan StarkLLM** atau **Server yang sudah berjalan di PC ini (alamat)**. Klik **Tambahkan dan mulai**.
+- Di bawah **Server alat (MCP) di komputer ini**, klik **Tambah server alat**. Beri **Nama** dan pilih **Program yang dijalankan StarkLLM** atau **Server yang sudah berjalan di komputer ini (alamat)**. Klik **Tambahkan dan mulai**.
 
 Server alat adalah program tersendiri: program itu berjalan dengan hak Anda dan dapat memakai internet. Tambahkan hanya server yang Anda percayai. Setiap server dapat dihentikan dengan **Hentikan**, dijalankan dengan **Mulai**, dan dihapus dengan **Hapus**. Jika alat sebuah server berubah, alat itu dinonaktifkan sampai Anda mengeklik **Saya sudah memeriksa perubahannya**.
 
 ## Izinkan aplikasi lain memakai StarkLLM {#other-apps}
 
-**Pengaturan** > **Aplikasi dan alat** > **Aplikasi lain** mengizinkan program di PC ini, seperti VS Code, Cursor, asisten AI yang mendukung MCP, atau skrip Anda sendiri, mencari di dokumen Anda dan mengajukan pertanyaan tentangnya. Program itu tidak dapat mengubah atau menghapus apa pun.
+**Pengaturan** > **Aplikasi dan alat** > **Aplikasi lain** mengizinkan program di komputer ini, seperti VS Code, Cursor, asisten AI yang mendukung MCP, atau skrip Anda sendiri, mencari di dokumen Anda dan mengajukan pertanyaan tentangnya. Program itu tidak dapat mengubah atau menghapus apa pun.
 
 1. Aktifkan **Izinkan aplikasi lain**. Hanya administrator yang dapat mengubahnya.
 2. Di bawah **Kunci**, ketik nama seperti “VS Code” lalu klik **Buat kunci**. Salin kunci itu sekarang: StarkLLM tidak dapat menampilkannya lagi.
@@ -55,6 +55,6 @@ Di chat, Anda sekarang dapat meminta asisten menampilkan daftar, menjelaskan, me
 - **Cadangan:** sebelum setiap perubahan, penghapusan, atau pemulihan, StarkLLM menyimpan alur kerja sebagai file di folder datanya (20 versi terakhir dari setiap alur kerja). Di bawah hasil di chat, **Pulihkan versi sebelum perubahan ini** mengembalikannya. Halaman ini mencantumkan cadangan setiap alur kerja beserta waktunya; **Pulihkan** mengembalikan salah satunya setelah Anda mengonfirmasi. Alur kerja yang dihapus kembali sebagai alur kerja baru, dalam keadaan nonaktif; yang lama tetap di arsip n8n.
 - **Diperiksa:** setelah setiap perubahan, StarkLLM membaca kembali alur kerja dari n8n dan hanya melaporkan apa yang dibacanya kembali.
 - **Koneksi:** saat halaman ini dibuka, StarkLLM memeriksa apakah n8n menjawab; **Hubungkan ulang** memeriksa lagi. Jika n8n tadinya tidak berjalan, koneksi kembali dengan sendirinya dalam beberapa menit. Jika n8n menolak token yang disimpan (ini terjadi setelah n8n dimulai ulang), StarkLLM menghapusnya: buat token baru di n8n dan tempelkan di sini.
-- **Di mana:** hanya alamat di PC ini atau di jaringan rumah Anda, atau host yang Anda tambahkan di bawah **Host lain** (hanya https). Token disimpan di Windows Credential Manager.
+- **Di mana:** hanya alamat di komputer ini atau di jaringan rumah Anda, atau host yang Anda tambahkan di bawah **Host lain** (hanya https). Token disimpan di Windows Credential Manager.
 
 > **Catatan:** n8n adalah program terpisah dari pembuatnya sendiri. StarkLLM tidak menyertakan atau menginstalnya; Anda menjalankan n8n Anda sendiri.

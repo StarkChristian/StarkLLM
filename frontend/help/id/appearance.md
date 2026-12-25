@@ -4,7 +4,7 @@ summary: Ubah tema warna dan ukuran teks, tampilkan atau sembunyikan Lucy, dan p
 keywords: tema, warna, tema warna, mode gelap, mode terang, kontras tinggi, ukuran font, ukuran huruf, ukuran teks, Lucy, bahasa, bahasa antarmuka, terjemahan, kalender, Hijriah Syamsiah, tanggal Persia, Hijriah, Masehi, kanan ke kiri
 ---
 
-Anda dapat mengubah tampilan StarkLLM dan bahasa yang dipakainya. Pilihan Anda disimpan di PC ini.
+Anda dapat mengubah tampilan StarkLLM dan bahasa yang dipakainya. Pilihan Anda disimpan di komputer ini.
 
 ## Tema dan ukuran teks {#themes}
 

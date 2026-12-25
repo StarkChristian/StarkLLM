@@ -28,7 +28,7 @@ Setelah tugas selesai, jawabannya tetap ada di chat. Anda dapat memilih **Simpan
 Tombol besar **Buka browser** di atas menu membuka jendela browser kapan saja. Tombol ini juga memberi tahu saat Lucy memerlukan Anda; pertanyaannya ada di chat.
 
 - Ketik alamat web atau pencarian di bagian atas. Pencarian dikirim ke DuckDuckGo, dan hanya saat Anda menekan `Enter`.
-- Anda dapat membuka beberapa tab, menyimpan halaman di **Favorit** dan menemukan halaman yang pernah dikunjungi di **Riwayat**. Keduanya disimpan terenkripsi hanya di PC ini.
+- Anda dapat membuka beberapa tab, menyimpan halaman di **Favorit** dan menemukan halaman yang pernah dikunjungi di **Riwayat**. Keduanya disimpan terenkripsi hanya di komputer ini.
 - Halaman awal menampilkan **Sering digunakan** dan **Lanjutkan dari yang terakhir**. **Hapus riwayat** mengosongkan keduanya.
 
 Browser nonaktif dalam mode **Offline** dan **Rahasia**.

@@ -8,7 +8,7 @@ StarkLLM dapat membaca surat yang Anda foto atau pindai, dan dapat mengumpulkan 
 
 ## Membaca foto dan hasil pindai {#ocr}
 
-Buka **Membaca foto dan hasil pindai**. StarkLLM membaca foto dan hasil pindai di PC ini. Sepuluh bahasa sudah disertakan dalam program: Inggris, Mandarin, Spanyol, Arab, Prancis, Jerman, Jepang, Turki, Persia dan Italia. Sebelum Anda memilih, bahasa Inggris, Jerman dan bahasa aplikasi sudah dicentang.
+Buka **Membaca foto dan hasil pindai**. StarkLLM membaca foto dan hasil pindai di komputer ini. Sepuluh bahasa sudah disertakan dalam program: Inggris, Mandarin, Spanyol, Arab, Prancis, Jerman, Jepang, Turki, Persia dan Italia. Sebelum Anda memilih, bahasa Inggris, Jerman dan bahasa aplikasi sudah dicentang.
 
 1. Centang bahasa surat-surat Anda, paling banyak empat sekaligus. Lebih banyak bahasa membuat pembacaan lebih lambat dan kurang pasti.
 2. Jika suatu bahasa belum terinstal, pilih dulu **Unduh** di sampingnya. Hanya unduhan ini yang menggunakan internet, dan tidak ada apa pun tentang Anda atau dokumen Anda yang dikirim.
@@ -48,4 +48,4 @@ Hanya email yang masuk setelah Anda menambahkan akun yang diimpor. **Impor pesan
 
 ## Data Anda untuk surat {#details}
 
-Buka **Data Anda untuk surat** dan isi **Nama lengkap**, **Jalan dan nomor rumah**, **Kode pos**, **Kota** dan, jika mau, **Negara (opsional)**. Pilih **Simpan**. Surat balasan dari [kotak masuk](help:inbox-deadlines#inbox) menggunakan data ini sebagai pengirim. Data ini hanya disimpan di PC ini, terenkripsi saat perlindungan aktif. StarkLLM tidak pernah mengirim surat.
+Buka **Data Anda untuk surat** dan isi **Nama lengkap**, **Jalan dan nomor rumah**, **Kode pos**, **Kota** dan, jika mau, **Negara (opsional)**. Pilih **Simpan**. Surat balasan dari [kotak masuk](help:inbox-deadlines#inbox) menggunakan data ini sebagai pengirim. Data ini hanya disimpan di komputer ini, terenkripsi saat perlindungan aktif. StarkLLM tidak pernah mengirim surat.

@@ -149,7 +149,7 @@ TEXTS = {
            "StarkLLM इस कंप्यूटर के लिए यही मॉडल सुझाता है।"),
     "id": ("Mohon perhatikan: model gambar {model} dapat mendeskripsikan foto, tetapi hampir tidak dapat membaca tulisan. "
            "Jangan mengandalkan nama, tanggal, atau jumlah dalam jawaban ini. Agar surat dapat dibaca, instal {better} "
-           "di Pusat Model; StarkLLM merekomendasikannya untuk PC ini."),
+           "di Pusat Model; StarkLLM merekomendasikannya untuk komputer ini."),
     "tr": ("Lütfen dikkat: {model} görsel modeli bir fotoğrafı anlatabilir, ancak yazıyı neredeyse hiç okuyamaz. Bu "
            "yanıttaki adlara, tarihlere ve tutarlara güvenmeyin. Mektupların okunması için lütfen Model Hub'dan "
            "{better} modelini kurun; StarkLLM bu bilgisayar için onu öneriyor."),

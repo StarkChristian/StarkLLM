@@ -4,7 +4,7 @@ summary: Beberapa kebiasaan sederhana yang membantu StarkLLM menjawab pertanyaan
 keywords: jawaban yang baik, jawaban lebih baik, tips, kiat, jawaban salah, kesalahan, chat baru, topik baru, tanya, bertanya, periksa, chat panjang
 ---
 
-StarkLLM bekerja dengan model AI di PC Anda sendiri. Beberapa kebiasaan sangat membantunya.
+StarkLLM bekerja dengan model AI di komputer Anda sendiri. Beberapa kebiasaan sangat membantunya.
 
 ## Bertanya tentang surat {#ask}
 

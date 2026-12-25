@@ -68,4 +68,4 @@ Tekan ikon bola dunia pada sebuah memori untuk menggunakannya di **semua ruang k
 
 Jika sebuah memori tidak digunakan dalam jawaban selama setengah tahun, memori itu menampilkan **Masih benar?** dengan **Ya, masih benar**, **Ubah** dan **Hapus**. Tidak ada yang pernah dihapus dengan sendirinya.
 
-> **Catatan:** Memori disimpan di PC ini. Saat perlindungan aktif, teks memori Anda disimpan terenkripsi. Lihat [Akun dan perlindungan](help:account-protection#protection).
+> **Catatan:** Memori disimpan di komputer ini. Saat perlindungan aktif, teks memori Anda disimpan terenkripsi. Lihat [Akun dan perlindungan](help:account-protection#protection).

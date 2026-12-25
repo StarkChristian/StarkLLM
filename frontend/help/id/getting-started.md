@@ -4,7 +4,7 @@ summary: Apa yang terjadi saat pertama kali dibuka, cara kerja tur terpandu, di 
 keywords: mulai, memulai, pertama kali, penyiapan, selamat datang, tur, panduan, bantuan, pusat bantuan, F1, Lucy, robot, pengenalan, pemula
 ---
 
-StarkLLM adalah asisten pribadi untuk surat dan dokumen Anda. StarkLLM berjalan di PC ini: file, chat, dan jawaban Anda tetap di sini.
+StarkLLM adalah asisten pribadi untuk surat dan dokumen Anda. StarkLLM berjalan di komputer ini: file, chat, dan jawaban Anda tetap di sini.
 
 ## Pertama kali dibuka {#first-start}
 
@@ -13,7 +13,7 @@ Saat StarkLLM dibuka untuk pertama kali, halaman **Selamat datang di StarkLLM** 
 - **Periksa Ulang Status** menjalankan pemeriksaan lagi.
 - **Lewati / Tetap lanjutkan** membuka aplikasi meskipun ada bagian yang belum siap.
 
-StarkLLM lalu membuat ruang kerja pertama Anda, bernama “Dokumen saya”, sehingga Anda dapat langsung menambahkan surat. Sebuah kartu singkat, **Model AI dipilih untuk PC ini**, menjelaskan satu kali model AI mana yang dipilih untuk komputer Anda. Anda dapat memilih model lain nanti di Pusat Model.
+StarkLLM lalu membuat ruang kerja pertama Anda, bernama “Dokumen saya”, sehingga Anda dapat langsung menambahkan surat. Sebuah kartu singkat, **Model AI dipilih untuk komputer ini**, menjelaskan satu kali model AI mana yang dipilih untuk komputer Anda. Anda dapat memilih model lain nanti di Pusat Model.
 
 ## Tur terpandu {#tour}
 

@@ -11,8 +11,8 @@ StarkLLM tidak membuat koneksi ke internet kecuali Anda mengaktifkan fitur yang 
 Pengalihnya ada di ujung bilah atas pada setiap halaman. Ada tiga posisi:
 
 - **Online**: fitur internet yang Anda aktifkan diizinkan, misalnya pencarian web, tugas web, pembaruan, unduhan model, penyedia AI online dan koneksi ponsel.
-- **Offline**: tidak ada yang keluar ke internet. Pencarian web, tugas web, pembaruan, unduhan, penyedia AI online, server alat dan koneksi ponsel nonaktif. Semua yang ada di PC ini tetap berfungsi: chat, dokumen, pencarian dan model AI.
-- **Rahasia**: seperti Offline, dan StarkLLM juga tidak menjalankan tugas di folder proyek, dan tombol salinnya tidak menaruh apa pun di papan klip. Dokumen Anda tidak pernah meninggalkan PC ini.
+- **Offline**: tidak ada yang keluar ke internet. Pencarian web, tugas web, pembaruan, unduhan, penyedia AI online, server alat dan koneksi ponsel nonaktif. Semua yang ada di komputer ini tetap berfungsi: chat, dokumen, pencarian dan model AI.
+- **Rahasia**: seperti Offline, dan StarkLLM juga tidak menjalankan tugas di folder proyek, dan tombol salinnya tidak menaruh apa pun di papan klip. Dokumen Anda tidak pernah meninggalkan komputer ini.
 
 Tahan penunjuk di atas sebuah posisi untuk membaca apa yang diizinkannya. Mode yang lebih privat langsung diterapkan. Mode yang kurang privat bertanya lebih dulu: pilih **Beralih ke Online** (atau **Beralih ke Offline**) untuk mengonfirmasi, atau **Tetap privat** untuk mempertahankan mode saat ini. Offline dan Rahasia juga mengakhiri apa yang sedang berjalan saat itu: unduhan dan jawaban online langsung berhenti. Dua pengecualian: pencarian web yang sudah berjalan bisa memakan beberapa detik lagi, dan dengan Docker, unduhan mesin itu sendiri yang sudah dimulai berjalan sampai selesai.
 
@@ -28,11 +28,11 @@ Buka **Pengaturan** > **Privasi dan izin**. Di sana Anda menemukan:
 
 - **Mode privasi**: pengalih yang sama seperti di bilah atas, dengan penjelasan singkat.
 - **Apa yang diblokir tiap mode**: tabel yang menunjukkan, fitur demi fitur, apa yang **Diizinkan** dan apa yang **Nonaktif** di setiap mode.
-- Di aplikasi desktop, bagian untuk **Lucy by StarkLLM**, jendela browser yang digunakan untuk tugas web: **Hapus cookie dan data masuknya**, pilihan Anda untuk **Pemberitahuan cookie dalam tugas web** (**Terima**, **Hanya yang diperlukan**, atau belum diputuskan), aturan situs yang Anda tetapkan (“selalu diizinkan” atau “tidak pernah”, masing-masing dengan **Hapus**), **Alat lokal di PC ini** dan **Tugas web terjadwal**. Lihat [Tugas web](help:web-tasks).
+- Di aplikasi desktop, bagian untuk **Lucy by StarkLLM**, jendela browser yang digunakan untuk tugas web: **Hapus cookie dan data masuknya**, pilihan Anda untuk **Pemberitahuan cookie dalam tugas web** (**Terima**, **Hanya yang diperlukan**, atau belum diputuskan), aturan situs yang Anda tetapkan (“selalu diizinkan” atau “tidak pernah”, masing-masing dengan **Hapus**), **Alat lokal di komputer ini** dan **Tugas web terjadwal**. Lihat [Tugas web](help:web-tasks).
 - **Koneksi**: daftar setiap koneksi keluar dari aplikasi dan mesinnya, dengan waktu, tujuan, keperluan, ukuran dan hasil.
 
-Di atas daftar Anda dapat menampilkan **Semua** koneksi, hanya yang **Meninggalkan PC ini**, atau hanya yang **Diblokir**. Hapus centang **Langsung** agar daftar berhenti diperbarui, gunakan **Muat ulang** untuk memperbaruinya secara manual, ekspor sebagai **CSV** atau **JSON**, atau hapus dengan **Kosongkan daftar**.
+Di atas daftar Anda dapat menampilkan **Semua** koneksi, hanya yang **Meninggalkan komputer ini**, atau hanya yang **Diblokir**. Hapus centang **Langsung** agar daftar berhenti diperbarui, gunakan **Muat ulang** untuk memperbaruinya secara manual, ekspor sebagai **CSV** atau **JSON**, atau hapus dengan **Kosongkan daftar**.
 
-Daftar ini menampilkan host dan ukurannya, tidak pernah alamat halaman, kata pencarian atau nama file. Daftar ini hanya disimpan di PC ini. StarkLLM tidak mengirim data penggunaan (telemetri) dalam mode apa pun.
+Daftar ini menampilkan host dan ukurannya, tidak pernah alamat halaman, kata pencarian atau nama file. Daftar ini hanya disimpan di komputer ini. StarkLLM tidak mengirim data penggunaan (telemetri) dalam mode apa pun.
 
 Program yang tidak dikendalikan StarkLLM, seperti Ollama itu sendiri, Docker atau browser Anda sendiri, tidak ada dalam daftar ini.

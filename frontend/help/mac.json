@@ -409,7 +409,7 @@
   ],
   "account-protection": [
    [18, "Kuncinya disimpan di penyimpanan kunci Windows akun Anda", "Kuncinya tetap berada di Mac ini, dikunci dengan Rantai Kunci akun Anda"],
-   [23, "jika Anda menginstal ulang Windows atau pindah ke PC baru", "jika Anda menghapus Mac ini atau pindah ke Mac baru"],
+   [23, "jika Anda menginstal ulang Windows atau pindah ke komputer baru", "jika Anda menghapus Mac ini atau pindah ke Mac baru"],
    [34, "akun Windows Anda yang sedang terbuka", "akun Anda yang sedang terbuka di Mac ini"],
    [36, "**Enkripsi drive Windows (juga disarankan)**: aktifkan BitLocker atau Enkripsi perangkat di Pengaturan Windows.", "**FileVault, enkripsi disk macOS (juga disarankan)**: aktifkan FileVault di Pengaturan Sistem > Privasi & Keamanan."],
    [40, "Buka kunci dengan penyimpanan kunci Windows", "Buka kunci dengan Rantai Kunci"],
@@ -422,7 +422,7 @@
   ],
   "backup": [
    [29, "Frasa sandi disimpan terkunci di penyimpanan kunci Windows akun Anda", "Frasa sandi disimpan di Mac ini, dikunci dengan Rantai Kunci akun Anda"],
-   [29, "setelah menginstal ulang Windows atau di PC lain", "setelah menghapus Mac ini atau di Mac lain"]
+   [29, "setelah menginstal ulang Windows atau di komputer lain", "setelah menghapus Mac ini atau di Mac lain"]
   ],
   "chat": [
    [66, null, "- **Tugas web** dan **Terminal**: belum tersedia di Mac."]

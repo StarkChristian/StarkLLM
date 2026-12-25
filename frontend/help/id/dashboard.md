@@ -18,7 +18,7 @@ keywords: dasbor, beranda, halaman awal, halaman utama, ikhtisar, tanggal pentin
 
 **Semua tenggat** membuka daftar tenggat di **Kotak masuk**. Lihat [Kotak masuk dan tenggat](help:inbox-deadlines#deadlines).
 
-**Tanggal penting mendatang** mencantumkan tenggat, pembayaran, dan janji temu yang ditemukan StarkLLM dalam dokumen Anda, beserta jumlah, nama file, dan halamannya. Klik sebuah tanggal untuk membuka dokumen dengan barisnya disorot. Tanggal yang ditampilkan dengan “?” tidak jelas dalam suratnya, jadi periksa sendiri. **Tambahkan ke kalender** menyimpan semua tanggal sebagai file kalender yang dapat Anda buka di Outlook, Google Calendar, atau di ponsel Anda. File itu dibuat di PC ini.
+**Tanggal penting mendatang** mencantumkan tenggat, pembayaran, dan janji temu yang ditemukan StarkLLM dalam dokumen Anda, beserta jumlah, nama file, dan halamannya. Klik sebuah tanggal untuk membuka dokumen dengan barisnya disorot. Tanggal yang ditampilkan dengan “?” tidak jelas dalam suratnya, jadi periksa sendiri. **Tambahkan ke kalender** menyimpan semua tanggal sebagai file kalender yang dapat Anda buka di Outlook, Google Calendar, atau di ponsel Anda. File itu dibuat di komputer ini.
 
 > **Catatan:** Tanggal disalin kata demi kata dari dokumen Anda. Periksa suratnya sebelum Anda bertindak berdasarkan sebuah tanggal.
 
@@ -29,7 +29,7 @@ keywords: dasbor, beranda, halaman awal, halaman utama, ikhtisar, tanggal pentin
 - **Digantikan oleh surat yang lebih baru**: ada surat yang lebih baru tentang urusan yang sama.
 - **Dibaca oleh model AI, mohon periksa**: teksnya dibaca oleh model AI, yang bisa membuat kesalahan.
 
-Di bawahnya ada tiga kartu kecil tentang PC ini:
+Di bawahnya ada tiga kartu kecil tentang komputer ini:
 
 - **Waktu Sistem**: jam.
 - **Status Sistem**: apakah mesin StarkLLM dan modelnya sudah siap.

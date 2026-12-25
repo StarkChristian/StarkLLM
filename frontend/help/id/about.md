@@ -29,7 +29,7 @@ Kadang Windows menahan penginstal baru untuk sementara setelah dirilis (Smart Ap
 
 ### Lisensi
 
-StarkLLM gratis dan bersumber terbuka di bawah Apache License 2.0. StarkLLM dibuat untuk bekerja secara lokal: data Anda tetap di PC Anda. Karena kodenya terbuka, Anda dapat memeriksa apa yang dikirim aplikasi ini melalui jaringan. Aplikasi ini terhubung ke internet hanya untuk hal yang Anda aktifkan atau minta sendiri. **Pengaturan** > **Privasi dan izin** mencantumkan setiap koneksi.
+StarkLLM gratis dan bersumber terbuka di bawah Apache License 2.0. StarkLLM dibuat untuk bekerja secara lokal: data Anda tetap di komputer Anda. Karena kodenya terbuka, Anda dapat memeriksa apa yang dikirim aplikasi ini melalui jaringan. Aplikasi ini terhubung ke internet hanya untuk hal yang Anda aktifkan atau minta sendiri. **Pengaturan** > **Privasi dan izin** mencantumkan setiap koneksi.
 
 Perangkat lunak ini disediakan “sebagaimana adanya”, tanpa jaminan apa pun.
 

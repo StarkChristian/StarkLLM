@@ -31,4 +31,4 @@ Buka **Pengaturan** > **Jawaban dan model AI**. Di sana Anda memilih apakah akan
 
 - **Kapan chat panjang diringkas**: seberapa penuh memori harus terisi (bawaan 75 %).
 - **Pertanyaan terbaru yang disimpan kata demi kata**: sebanyak itu pertanyaan beserta jawabannya tidak pernah diringkas (bawaan 3).
-- **Seberapa banyak AI membaca sekaligus**: ukuran konteks model saat ini. StarkLLM tidak pernah melebihi batas yang diizinkan PC ini. Lebih besar berarti AI membaca lebih banyak sekaligus, tetapi memerlukan lebih banyak memori dan menjawab lebih lambat.
+- **Seberapa banyak AI membaca sekaligus**: ukuran konteks model saat ini. StarkLLM tidak pernah melebihi batas yang diizinkan komputer ini. Lebih besar berarti AI membaca lebih banyak sekaligus, tetapi memerlukan lebih banyak memori dan menjawab lebih lambat.

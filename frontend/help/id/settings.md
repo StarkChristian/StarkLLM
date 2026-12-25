@@ -12,7 +12,7 @@ Pilih **Pengaturan** di bilah sisi. Daftar halaman lalu menggantikan bilah sisi.
 - **Tampilan dan bahasa**: [tema, ukuran teks, Lucy](help:appearance#themes), [bahasa dan kalender](help:appearance#language), pintasan keyboard.
 - **Jawaban dan model AI**: [model AI mana yang menjawab](help:models#settings), [apa yang perlu diketahui StarkLLM tentang Anda](help:instructions#instructions), [chat panjang](help:chat-memory#settings).
 - **Dokumen dan surat**: [membaca foto dan hasil pindai](help:letters-in#ocr), surat dari folder atau dari email, data Anda untuk surat, pencarian dokumen.
-- **Privasi dan izin**: [apa yang boleh meninggalkan PC ini](help:privacy#levels), apa yang boleh dilakukan StarkLLM, dan apa yang sudah dilakukannya.
+- **Privasi dan izin**: [apa yang boleh meninggalkan komputer ini](help:privacy#levels), apa yang boleh dilakukan StarkLLM, dan apa yang sudah dilakukannya.
 - **Perlindungan dan cadangan**: [kunci data Anda](help:account-protection#protection) dan [buat cadangan](help:backup#backup).
 - **Aplikasi dan alat**: [program lain yang bekerja dengan StarkLLM](help:connections#connections).
 - **Ponsel**: [menggunakan StarkLLM dari ponsel Anda](help:phone#phone).

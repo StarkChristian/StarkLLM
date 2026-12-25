@@ -10,14 +10,14 @@ Tanyakan kepada StarkLLM tentang dokumen Anda dengan kata-kata Anda sendiri. Set
 
 1. Klik **Chat** di bilah sisi. Chat baru menampilkan saran seperti **Apa yang diminta surat ini dari saya?**. Klik salah satu, atau ketik pertanyaan Anda sendiri.
 2. Ketik di kotak **Kirim pesan ke StarkLLM atau letakkan file di sini...** lalu tekan `Enter` untuk mengirim. `Shift+Enter` atau `Ctrl+Enter` memulai baris baru.
-3. Untuk berbicara, tekan mikrofon (**Rekam pesan suara**), bicaralah, lalu tekan **Hentikan**. Kata-kata Anda ditulis ke dalam kotak di PC ini.
+3. Untuk berbicara, tekan mikrofon (**Rekam pesan suara**), bicaralah, lalu tekan **Hentikan**. Kata-kata Anda ditulis ke dalam kotak di komputer ini.
 4. Selama jawaban sedang ditulis, tekan **Hentikan jawaban** untuk mengakhirinya.
 
-Jika sebuah jawaban terlalu lama di PC ini, jawaban itu tidak hilang: apa yang sudah tertulis tetap ada, dan StarkLLM memberi tahu dalam bahasa Anda bahwa komputer terlalu lambat. Setelah itu ajukan pertanyaan yang lebih singkat atau sederhana, atau tekan **Buka Pusat Model StarkLLM** dan pilih model yang lebih cepat.
+Jika sebuah jawaban terlalu lama di komputer ini, jawaban itu tidak hilang: apa yang sudah tertulis tetap ada, dan StarkLLM memberi tahu dalam bahasa Anda bahwa komputer terlalu lambat. Setelah itu ajukan pertanyaan yang lebih singkat atau sederhana, atau tekan **Buka Pusat Model StarkLLM** dan pilih model yang lebih cepat.
 
 Di bawah sebuah jawaban, **Dokumen** atau **Basis pengetahuan** menyebutkan file yang dipakainya. Klik untuk melihat kutipannya dan membuka halamannya. Pakai tombol di bawah pesan untuk **Salin ke papan klip**, **Edit pesan**, **Buat ulang jawaban**, **Ingat ini**, **Putar audio**, atau **Simpan jawaban ini sebagai Word atau PDF**.
 
-**Putar audio** membacakan jawaban dalam bahasa penulisannya. Jika PC ini tidak memiliki suara untuk bahasa itu, StarkLLM memberitahukannya di bawah jawaban dan, jika ada, menawarkan suara itu beserta ukurannya. Semua suara ada di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**; di sana Anda juga dapat menghapusnya.
+**Putar audio** membacakan jawaban dalam bahasa penulisannya. Jika komputer ini tidak memiliki suara untuk bahasa itu, StarkLLM memberitahukannya di bawah jawaban dan, jika ada, menawarkan suara itu beserta ukurannya. Semua suara ada di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**; di sana Anda juga dapat menghapusnya.
 
 Tanggal dan hari dalam jawaban diperiksa: jika model AI menyebutkan tanggal tenggat atau hari yang salah, StarkLLM menambahkan satu baris dengan yang benar. Jika Anda bertanya apakah Anda harus membayar sebuah surat atau pesan teks tempelan yang menunjukkan tanda-tanda penipuan, jawaban dimulai dengan peringatan, dan nomor rekening serta penerima pembayaran dari pesan itu tidak diulang.
 
@@ -37,12 +37,12 @@ Mulai dari tiga pertanyaan, titik-titik kecil muncul di sisi chat, satu untuk se
 
 ## Dikte {#dictation}
 
-Pertama kali, StarkLLM mengunduh model pengenalan suara satu kali (sekitar 150 MB) dan menampilkan kemajuannya. Setelah itu kata-kata Anda tetap di PC ini dan internet tidak diperlukan. Model mulai bekerja selagi Anda masih berbicara.
+Pertama kali, StarkLLM mengunduh model pengenalan suara satu kali (sekitar 150 MB) dan menampilkan kemajuannya. Setelah itu kata-kata Anda tetap di komputer ini dan internet tidak diperlukan. Model mulai bekerja selagi Anda masih berbicara.
 
 - Sebelum dikte pertama Anda, StarkLLM bertanya satu kali bahasa apa saja yang Anda pakai. Bahasa aplikasi, bahasa komputer ini beserta keyboardnya, dan bahasa chat terbaru Anda sudah dicentang; satu klik sudah cukup. Anda dapat mengubahnya di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa** di bawah **Bahasa yang saya kuasai**. Dengan beberapa bahasa, tombol setelah setiap dikte menawarkan rekaman yang sama dalam bahasa lainnya.
-- Nama ruang kerja yang terbuka dan dokumennya membantu menulis nama dengan benar. Nama itu tetap di PC ini.
-- Di PC yang cukup cepat, StarkLLM mungkin menawarkan model pengenalan suara yang lebih besar dengan lebih sedikit kesalahan. Model itu diunduh hanya jika Anda setuju; ukurannya ditampilkan. Anda juga dapat memilih model di pengaturan yang sama.
-- Bahasa Persia dan Arab: model pengenalan suara standar membuat banyak kesalahan dalam bahasa ini. StarkLLM memberitahukannya sebelum dikte pertama Anda dan menawarkan model yang lebih baik. Di PC yang kuat, itu adalah model besar: kesalahannya paling sedikit, tetapi penulisan memakan waktu lebih lama. Dengan model sedang, bahasa Persia masih memiliki banyak kesalahan.
+- Nama ruang kerja yang terbuka dan dokumennya membantu menulis nama dengan benar. Nama itu tetap di komputer ini.
+- Di komputer yang cukup cepat, StarkLLM mungkin menawarkan model pengenalan suara yang lebih besar dengan lebih sedikit kesalahan. Model itu diunduh hanya jika Anda setuju; ukurannya ditampilkan. Anda juga dapat memilih model di pengaturan yang sama.
+- Bahasa Persia dan Arab: model pengenalan suara standar membuat banyak kesalahan dalam bahasa ini. StarkLLM memberitahukannya sebelum dikte pertama Anda dan menawarkan model yang lebih baik. Di komputer yang kuat, itu adalah model besar: kesalahannya paling sedikit, tetapi penulisan memakan waktu lebih lama. Dengan model sedang, bahasa Persia masih memiliki banyak kesalahan.
 
 ## Cari sesuatu dalam chat {#find}
 
@@ -54,7 +54,7 @@ Anda tidak perlu menunggu jawaban yang panjang: di aplikasi desktop, pemberitahu
 
 ## Opsi untuk pertanyaan Anda {#options}
 
-Tombol **+** di kotak pesan menawarkan **Tambah file**, **Tambah gambar**, dan **Tambah templat prompt**. Anda juga dapat meletakkan file di jendela atau menempelkan tangkapan layar ke dalam kotak. Gambar dikirim ke model penglihatan di PC ini.
+Tombol **+** di kotak pesan menawarkan **Tambah file**, **Tambah gambar**, dan **Tambah templat prompt**. Anda juga dapat meletakkan file di jendela atau menempelkan tangkapan layar ke dalam kotak. Gambar dikirim ke model penglihatan di komputer ini.
 
 Dua tombol kecil di kotak pesan menentukan dari mana jawaban berasal:
 
@@ -64,7 +64,7 @@ Dua tombol kecil di kotak pesan menentukan dari mana jawaban berasal:
 Di bawah **Mode**, menu **+** juga menawarkan cara kerja. Mode yang aktif tampil sebagai chip berwarna di kotak pesan; tanda **x** mematikannya:
 
 - **Tugas web** dan **Terminal**: di aplikasi desktop di Windows, StarkLLM bekerja di situs web dalam browsernya sendiri, atau di folder proyek yang Anda pilih. StarkLLM bertanya kepada Anda sebelum membeli, memesan, atau mengirim apa pun, dan sebelum setiap perintah atau perubahan file. **Terminal** ada di menu hanya setelah Anda mengaktifkan **Tampilkan terminal di menu +** di **Pengaturan** > **Privasi dan izin**. Lihat [Tugas web](help:web-tasks#start).
-- **Bandingkan model**: ajukan pertanyaan yang sama kepada model kedua di PC ini. Anda lalu memilih **Pertahankan jawaban pertama** atau **Pertahankan jawaban kedua**.
+- **Bandingkan model**: ajukan pertanyaan yang sama kepada model kedua di komputer ini. Anda lalu memilih **Pertahankan jawaban pertama** atau **Pertahankan jawaban kedua**.
 
 Jika penyedia cloud dipilih di Pengaturan, sebuah pemberitahuan menyebutkan layanan mana yang menerima pertanyaan Anda.
 
@@ -88,6 +88,6 @@ Dengan pertanyaan sampingan, Anda dapat bertanya tentang satu kutipan tanpa meng
 2. Tekan **Tanyakan tentang ini**, yang muncul di bawah teks yang dipilih. Anda juga dapat menekan tombol **Pertanyaan sampingan** di atas chat.
 3. Ketik pertanyaan singkat lalu tekan `Enter`.
 
-Pertanyaan itu dijawab di PC ini dari teks yang dipilih dan chat di layar; dokumen Anda tidak dicari lagi. Pertanyaan sampingan disimpan bersama chat, dan StarkLLM mengetahuinya bersama pesan Anda berikutnya. Tekan `Esc` untuk menutup panel.
+Pertanyaan itu dijawab di komputer ini dari teks yang dipilih dan chat di layar; dokumen Anda tidak dicari lagi. Pertanyaan sampingan disimpan bersama chat, dan StarkLLM mengetahuinya bersama pesan Anda berikutnya. Tekan `Esc` untuk menutup panel.
 
 > **Catatan:** Jawaban dibuat oleh AI dan bisa mengandung kesalahan. Periksa detail penting di dokumen asli.

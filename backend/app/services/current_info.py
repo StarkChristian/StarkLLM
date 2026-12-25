@@ -617,10 +617,10 @@ TEXTS = {
         "part": "आपके सवाल के उस हिस्से के बारे में, जिसके लिए ताज़ा जानकारी चाहिए: ",
     },
     "id": {
-        "off": ("Saya AI yang berjalan di PC ini dan tidak memiliki berita langsung atau informasi terkini lainnya, seperti "
+        "off": ("Saya AI yang berjalan di komputer ini dan tidak memiliki berita langsung atau informasi terkini lainnya, seperti "
                 "berita hari ini, cuaca, harga, atau skor pertandingan. Untuk mencarinya, aktifkan pencarian web. Atau tanyakan "
                 "kepada saya tentang dokumen Anda sendiri."),
-        "offline": ("Saya AI yang berjalan di PC ini dan tidak memiliki berita langsung atau informasi terkini lainnya, seperti "
+        "offline": ("Saya AI yang berjalan di komputer ini dan tidak memiliki berita langsung atau informasi terkini lainnya, seperti "
                     "berita hari ini, cuaca, harga, atau skor pertandingan. Dalam mode “{level}”, pencarian web nonaktif, jadi "
                     "saya tidak dapat mencarinya. Anda dapat bertanya kepada saya tentang dokumen Anda sendiri."),
         "empty": "Pencarian web tidak menemukan apa pun tentang hal ini saat ini. Coba lagi nanti atau tanyakan dengan kata-kata lain.",

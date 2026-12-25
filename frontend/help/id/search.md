@@ -4,7 +4,7 @@ summary: Temukan chat, dokumen dan ruang kerja dengan Cari semuanya (Ctrl+K), da
 keywords: pencarian, cari, temukan, pencarian global, cari semuanya, palet perintah, Ctrl+K, cari chat, cari dokumen, keyboard, pintasan, tombol, tombol pintas
 ---
 
-StarkLLM dapat mencari di semua ruang kerja, chat dan dokumen Anda sekaligus. Pencarian dilakukan di PC ini.
+StarkLLM dapat mencari di semua ruang kerja, chat dan dokumen Anda sekaligus. Pencarian dilakukan di komputer ini.
 
 ## Cari semuanya {#search}
 

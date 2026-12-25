@@ -4,7 +4,7 @@ summary: Lihat apa yang dibaca StarkLLM dalam surat Anda, tandai sebagai selesai
 keywords: kotak masuk, surat, surat masuk, tenggat, jatuh tempo, pembayaran, tagihan, pengingat, kalender, ics, kasus, penipuan, surat balasan, konsultan pajak, ekspor, zip
 ---
 
-**Kotak masuk** menunjukkan apa yang dibaca StarkLLM dalam setiap surat atau dokumen baru: pengirim, jenis, tanggal, nomor referensi, jumlah, dan tanggal-tanggalnya. Semuanya dibaca di PC ini dengan aturan tetap, kata demi kata dari dokumen Anda. Periksa suratnya sebelum Anda bertindak berdasarkan isinya.
+**Kotak masuk** menunjukkan apa yang dibaca StarkLLM dalam setiap surat atau dokumen baru: pengirim, jenis, tanggal, nomor referensi, jumlah, dan tanggal-tanggalnya. Semuanya dibaca di komputer ini dengan aturan tetap, kata demi kata dari dokumen Anda. Periksa suratnya sebelum Anda bertindak berdasarkan isinya.
 
 ## Kerjakan kotak masuk Anda {#inbox}
 
@@ -36,4 +36,4 @@ Tab **Tenggat** mencantumkan setiap tenggat, tanggal pembayaran, tanggal pemberi
 
 Anda juga dapat bertanya di chat sampai kapan Anda bisa mengakhiri sebuah kontrak. Jika kontrak menyebutkan satu tanggal akhir yang jelas dan satu masa pemberitahuan yang jelas, jawaban menampilkan tanggal akhir, masa itu, dan hari terakhir, sehingga Anda dapat memeriksanya. Jika kontrak menyisakan keraguan, StarkLLM tidak menyebutkan hari dan menunjuk ke pasal dalam kontrak. Daftar tenggat tidak menampilkan akhir kontrak sebagai hari terakhir untuk memberi tahu pengakhiran. Jawaban bisa salah, jadi cocokkan tenggat yang penting dengan kontraknya.
 
-Pengingat dan file kalender tetap di PC ini sampai Anda sendiri membukanya atau membagikannya.
+Pengingat dan file kalender tetap di komputer ini sampai Anda sendiri membukanya atau membagikannya.

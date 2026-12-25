@@ -1,20 +1,20 @@
 ---
 title: Tanya Lucy dan hubungi dukungan
-summary: Tanyakan kepada Lucy “Bagaimana cara…?” dan dapatkan jawaban dari bantuan ini di PC Anda, atau kirim pertanyaan atau saran kepada tim StarkLLM.
+summary: Tanyakan kepada Lucy “Bagaimana cara…?” dan dapatkan jawaban dari bantuan ini di komputer Anda, atau kirim pertanyaan atau saran kepada tim StarkLLM.
 keywords: tanya, Lucy, pertanyaan, bagaimana cara, dukungan, kontak, hubungi, bantuan, saran, ide, perbaikan, masukan, email, detail teknis
 ---
 
-Jika Anda tidak tahu cara kerja sesuatu, tanyakan dulu kepada Lucy. Lucy menjawab dari bantuan ini, di PC ini. Jika bantuan tidak punya jawabannya, Anda dapat mengirim pertanyaan Anda kepada tim dukungan StarkLLM, atau memberi tahu kami bagaimana StarkLLM bisa menjadi lebih baik.
+Jika Anda tidak tahu cara kerja sesuatu, tanyakan dulu kepada Lucy. Lucy menjawab dari bantuan ini, di komputer ini. Jika bantuan tidak punya jawabannya, Anda dapat mengirim pertanyaan Anda kepada tim dukungan StarkLLM, atau memberi tahu kami bagaimana StarkLLM bisa menjadi lebih baik.
 
 ## Tanya Lucy {#ask-lucy}
 
 Buka **Pusat bantuan** dengan tombol **?** atau `F1`. Selama tidak ada artikel yang terbuka, ketik pertanyaan Anda di bawah **Tanya Lucy**, misalnya “Bagaimana cara membuat cadangan?”, dan tekan **Tanya**.
 
 - Lucy mencari bagian bantuan yang menjawab pertanyaan Anda dan mencantumkannya di bawah **Dari bantuan:**. Klik salah satunya untuk membuka artikel di bagian itu.
-- Jika model AI Anda berjalan di PC ini, Lucy juga menulis jawaban singkat dari bagian-bagian itu. Lucy hanya menggunakan bantuan dan apa yang diketahui aplikasi tentang dirinya sendiri (misalnya siapa pembuatnya): jika bantuan tidak menjawab pertanyaannya, Lucy menampilkan teks bantuan itu sendiri.
+- Jika model AI Anda berjalan di komputer ini, Lucy juga menulis jawaban singkat dari bagian-bagian itu. Lucy hanya menggunakan bantuan dan apa yang diketahui aplikasi tentang dirinya sendiri (misalnya siapa pembuatnya): jika bantuan tidak menjawab pertanyaannya, Lucy menampilkan teks bantuan itu sendiri.
 - Jika bantuan tidak memuat apa pun tentang hal itu, Lucy mengatakan **Saya tidak menemukan apa pun tentang ini di bantuan.** dan menawarkan **Tanya dukungan** dan **Sarankan perbaikan**.
 
-Pertanyaan Anda tidak pernah meninggalkan PC ini. Lucy bekerja di setiap mode privasi, juga di Offline dan Rahasia, dan tidak pernah menggunakan penyedia AI online atau model cloud.
+Pertanyaan Anda tidak pernah meninggalkan komputer ini. Lucy bekerja di setiap mode privasi, juga di Offline dan Rahasia, dan tidak pernah menggunakan penyedia AI online atau model cloud.
 
 ## Mengirim pertanyaan atau saran {#support}
 

@@ -1,10 +1,10 @@
 ---
 title: Basis Pengetahuan
-summary: Biarkan StarkLLM membaca seluruh folder dokumen di PC ini, menjaganya tetap dapat dicari, dan menggunakannya dalam jawaban Anda.
+summary: Biarkan StarkLLM membaca seluruh folder dokumen di komputer ini, menjaganya tetap dapat dicari, dan menggunakannya dalam jawaban Anda.
 keywords: basis pengetahuan, folder, indeks, pengindeksan, sinkronisasi, dokumen, file, cari file saya, tambah folder, jenis file, kb
 ---
 
-Basis pengetahuan adalah sekumpulan folder di PC ini yang dibaca StarkLLM dan dijaga tetap dapat dicari. Saat Anda mengaktifkannya di chat, jawaban dapat menggunakan isi dokumen-dokumen ini.
+Basis pengetahuan adalah sekumpulan folder di komputer ini yang dibaca StarkLLM dan dijaga tetap dapat dicari. Saat Anda mengaktifkannya di chat, jawaban dapat menggunakan isi dokumen-dokumen ini.
 
 ## Menambah dan mengelola folder {#kb}
 
