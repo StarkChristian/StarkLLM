@@ -117,7 +117,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun connect(link: Link) {
-        api = StarkApi(link, onAddressWorked = { store.preferAddress(link.id, it) }, onRouteChanged = { route ->
+        api = StarkApi(link, onAddressWorked = { store.preferAddress(link.id, it) }, onRelayIds = { now, before -> store.relayIds(link.id, now, before) }, onRouteChanged = { route ->
             // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
             // from the hello at the start
             _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }

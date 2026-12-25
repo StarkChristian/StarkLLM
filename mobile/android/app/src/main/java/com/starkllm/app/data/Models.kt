@@ -39,6 +39,8 @@ data class Hello(
     val via: String = "",
     /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
     val features: List<String> = emptyList(),
+    /** this phone's own relay id, while it moves to it from the PC's shared one of older pairings (RelayIds.kt, 2.10) */
+    @SerialName("relay_id") val relayId: String? = null,
 )
 
 /** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */

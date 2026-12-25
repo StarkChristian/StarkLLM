@@ -31,7 +31,7 @@ encrypts it (file-based encryption). Nothing is in a cloud backup or goes to a n
 | What | Where | Protection |
 |---|---|---|
 | Device token of each paired PC | `link` (`LinkStore`) | encrypted by the app: AES-256-GCM, key in the Android Keystore; the key is deleted with the last PC |
-| Name, addresses, port, certificate fingerprint, device id and relay of each paired PC | `link` | Android's |
+| Name, addresses, port, certificate fingerprint, device id and relay (its relay id; while it moves to its own, also the shared one) of each paired PC | `link` | Android's |
 | Waiting questions, at most 20, with their workspace and chat | `queue` (`QuestionQueue`) | encrypted by the app: AES-256-GCM, a Keystore key of its own |
 | All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app: AES-256-GCM, a Keystore key of its own; deleted when the PC is changed or unpaired |
 | Names of the workspaces of each paired PC | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app with the same key; deleted when the PC is unpaired |
@@ -124,7 +124,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 9. **Windows Firewall.** Windows may ask once whether StarkLLM may be reached on networks. StarkLLM never changes the
    firewall itself; the settings page tells the user to allow private networks only.
 
-Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), and over IPv4 behind NAT by UDP through the routers (`Udp.kt`; the app asks Cloudflare's public STUN server `stun.cloudflare.com` for its public address), the relay as the fallback; see [phone-away.md](phone-away.md).
+Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), and over IPv4 behind NAT by UDP through the routers (`Udp.kt`; the app asks Cloudflare's public STUN server `stun.cloudflare.com` for its public address), the relay as the fallback; see [phone-away.md](phone-away.md). A phone paired before 2.10 moves to a relay id of its own when the PC names it in `hello` (`relay_id`): it keeps the PC's shared id only until the relay has connected it on its own one, and asks with the shared id while the relay does not know its own (404) (`RelayIds.kt`).
 
 ## The Android app (`mobile/android`)
 

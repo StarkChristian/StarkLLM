@@ -14,6 +14,8 @@ data class Link(
     val token: String,
     val relayUrl: String? = null,
     val relayId: String? = null,
+    /** the PC's shared relay id this phone had before its own one (RelayIds.kt): asked when the relay does not know the own one */
+    val relayIdBefore: String? = null,
 ) {
     val id: String get() = fingerprint
 }
@@ -29,6 +31,7 @@ private data class StoredLink(
     val iv: String,
     val relayUrl: String? = null,
     val relayId: String? = null,
+    val relayIdBefore: String? = null,
 )
 
 /**
@@ -46,7 +49,7 @@ class LinkStore(context: Context) {
     }
 
     fun all(): List<Link> = stored().mapNotNull { s ->
-        runCatching { Link(s.pcName, s.addresses, s.port, s.fingerprint, s.deviceId, decrypt(s.token, s.iv), s.relayUrl, s.relayId) }.getOrNull()
+        runCatching { Link(s.pcName, s.addresses, s.port, s.fingerprint, s.deviceId, decrypt(s.token, s.iv), s.relayUrl, s.relayId, s.relayIdBefore) }.getOrNull()
     }
 
     /** the PC in use; the first one when none was chosen */
@@ -59,7 +62,7 @@ class LinkStore(context: Context) {
     /** adds a PC or replaces the pairing with the same PC, and makes it the current one */
     fun save(link: Link) {
         val (cipherText, iv) = encrypt(link.token)
-        val entry = StoredLink(link.pcName, link.addresses, link.port, link.fingerprint, link.deviceId, cipherText, iv, link.relayUrl, link.relayId)
+        val entry = StoredLink(link.pcName, link.addresses, link.port, link.fingerprint, link.deviceId, cipherText, iv, link.relayUrl, link.relayId, link.relayIdBefore)
         write(stored().filter { it.fingerprint != link.fingerprint } + entry)
         prefs.edit().putString("current", link.id).commit()
     }
@@ -74,6 +77,13 @@ class LinkStore(context: Context) {
         val s = list.firstOrNull { it.fingerprint == id } ?: return
         if (s.addresses.firstOrNull() == address || address !in s.addresses) return
         write(list.map { if (it.fingerprint == id) it.copy(addresses = listOf(address) + (it.addresses - address)) else it })
+    }
+
+    /** the relay ids of a pairing changed (RelayIds.kt): its own id, and the shared one before it while still needed */
+    fun relayIds(id: String, current: String, before: String?) {
+        val list = stored()
+        if (list.none { it.fingerprint == id }) return
+        write(list.map { if (it.fingerprint == id) it.copy(relayId = current, relayIdBefore = before) else it })
     }
 
     fun remove(id: String) {

@@ -44,8 +44,8 @@ object Relay {
     val ID = Regex("^[A-Za-z0-9_-]{22,64}$")
 }
 
-class RelaySocketFactory(private val relayUrl: String, private val id: String, private val ws: OkHttpClient) : SocketFactory() {
-    override fun createSocket(): Socket = RelaySocket(relayUrl, id, ws)
+class RelaySocketFactory(private val relayUrl: String, private val ids: RelayIds, private val ws: OkHttpClient) : SocketFactory() {
+    override fun createSocket(): Socket = RelaySocket(relayUrl, ids, ws)
     override fun createSocket(host: String?, port: Int): Socket = createSocket().also { it.connect(InetSocketAddress.createUnresolved(host, port)) }
     override fun createSocket(host: String?, port: Int, localHost: InetAddress?, localPort: Int): Socket = createSocket(host, port)
     override fun createSocket(host: InetAddress?, port: Int): Socket = createSocket().also { it.connect(InetSocketAddress(host, port)) }
@@ -57,9 +57,11 @@ class RelayClosedException(val status: Int, message: String) : IOException(messa
 
 private val EOF = ByteArray(0)
 
-class RelaySocket(private val relayUrl: String, private val id: String, private val client: OkHttpClient) : Socket() {
+class RelaySocket(private val relayUrl: String, private val ids: RelayIds, private val client: OkHttpClient) : Socket() {
     private val incoming = LinkedBlockingQueue<ByteArray>()
-    private val ready = CountDownLatch(1)
+    @Volatile private var ready = CountDownLatch(1)
+    /** the try in progress: what an earlier WebSocket still says is not heard */
+    @Volatile private var attempt = 0
     @Volatile private var ws: WebSocket? = null
     @Volatile private var failure: IOException? = null
     @Volatile private var connected = false
@@ -68,28 +70,56 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
 
     override fun connect(endpoint: SocketAddress?) = connect(endpoint, 0)
 
+    /**
+     * Opens the relay with the pairing's id; a relay that does not know it (404: the phone's own id is not registered
+     * yet, or no more) is asked with the id before it ([RelayIds]). When both are unknown, the first answer is the one.
+     */
     override fun connect(endpoint: SocketAddress?, timeout: Int) {
+        val tries = ids.list()
+        var first: RelayClosedException? = null
+        for ((n, id) in tries.withIndex()) {
+            try {
+                open(id, timeout)
+                ids.worked(id)
+                connected = true
+                return
+            } catch (e: RelayClosedException) {
+                if (e.status != 404) throw e
+                if (first == null) first = e
+                if (n == tries.lastIndex) throw first
+            }
+        }
+        throw IOException("no relay id")
+    }
+
+    private fun open(id: String, timeout: Int) {
+        val mine = ++attempt
+        incoming.clear()
+        failure = null
+        ready = CountDownLatch(1)
         val request = Request.Builder().url("${relayUrl.trimEnd('/')}/v1/phone?id=$id").build()
         ws = client.newWebSocket(request, object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
-                if (text.contains("\"ready\"")) ready.countDown()
+                if (mine == attempt && text.contains("\"ready\"")) ready.countDown()
             }
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                if (bytes.size > 0) incoming.put(bytes.toByteArray())
+                if (mine == attempt && bytes.size > 0) incoming.put(bytes.toByteArray())
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(1000, null)
-                end(null)
+                if (mine == attempt) end(null)
             }
 
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = end(null)
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                if (mine == attempt) end(null)
+            }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val status = response?.code ?: 0
                 response?.close()
-                end(if (status > 0) RelayClosedException(status, "relay $status") else IOException(t.message ?: "relay", t))
+                if (mine == attempt) end(if (status > 0) RelayClosedException(status, "relay $status") else IOException(t.message ?: "relay", t))
             }
         })
         val wait = if (timeout > 0) timeout.toLong() else 20_000L
@@ -98,7 +128,6 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
             throw failure ?: SocketTimeoutException("The relay did not connect the PC in time")
         }
         failure?.let { throw it }
-        connected = true
     }
 
     private fun end(e: IOException?) {
