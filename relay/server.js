@@ -303,7 +303,8 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
       for (const ws of [phone, pcWs]) { try { ws.close(code); } catch { /* closed */ } }
       dropIfUnused(id);
     };
-    const idle = () => { clearTimeout(s.timer); s.timer = setTimeout(() => end(1000), LIMITS.idleMs); };
+    // a frame that arrives while the stream closes does not start a new timer for a stream that has ended
+    const idle = () => { clearTimeout(s.timer); if (!ended) s.timer = setTimeout(() => end(1000), LIMITS.idleMs); };
     const forward = (from, to) => (data, binary) => {
       if (!binary) return;
       if (!count(p, data.length)) return end(4429);

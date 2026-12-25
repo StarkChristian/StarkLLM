@@ -6,3 +6,4 @@ The relay for phones away from home: it passes encrypted bytes between a paired 
 - `./relay-direct off|on|status`: turns direct connections (phone and PC without the relay) off or on for every PC at
   once, without an app update. Off: PCs offer no direct way within 5 seconds and phones use the relay; nobody is
   disconnected. Uses `RELAY_DATA` like the service (else `~/starkllm-relay/data`).
+- `lab/nat/run.sh`: the NAT lab (simulated routers in Docker); `lab/real/`: the kit for checks on real networks.
