@@ -35,15 +35,15 @@ Vielen Dank für Ihre Bestellung Nr. 4471.
 Widerrufsbelehrung: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen."""
 MOVE_IN = """Wohnungsgeberbestätigung nach § 19 BMG
 Hiermit wird bestätigt, dass Frau Beispiel am 01.12.2026 in die Wohnung Gartenweg 5 eingezogen ist (Einzugsdatum)."""
-PERMIT = """Landesamt für Einwanderung
+PERMIT = """Amt für Einwanderung Musterhausen
 02.12.2026
 Ihr Aufenthaltstitel ist gültig bis 30.06.2027. Bitte beantragen Sie die Verlängerung rechtzeitig."""
 BUERGERGELD = """Jobcenter Beispielstadt
 01.12.2026
 Bewilligungsbescheid Bürgergeld
 Ihnen werden Leistungen für den Bewilligungszeitraum vom 01.02.2026 bis zum 31.01.2027 bewilligt."""
-RAIL = """DB Fernverkehr AG
-Ihre Reise am 10.12.2026 mit ICE 597: Verspätung am Ziel 75 Minuten. Fahrgastrechte"""
+RAIL = """Beispielbahn AG
+Ihre Reise am 10.12.2026 mit ICE 9902: Verspätung am Ziel 75 Minuten. Fahrgastrechte"""
 LANDLORD = """Hausverwaltung Beispiel
 01.12.2026
 Kündigung des Mietverhältnisses wegen Eigenbedarf
