@@ -3141,5 +3141,13 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "This looks like a password, PIN or code": "يبدو هذا ككلمة مرور أو رقم سري أو رمز",
+  "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "لا يحتاج StarkLLM إلى ذلك في المحادثة: ما ترسله هنا يذهب إلى نموذج الذكاء الاصطناعي ويُحفظ مع المحادثة. إذا طلبه موقع ويب، فاكتبه فقط في نافذة الموقع.",
+  "Send anyway": "الإرسال على أي حال",
+  "Change the message": "تغيير الرسالة",
+  "Save this in memory?": "هل تريد حفظ هذا في الذاكرة؟",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "يبدو هذا النص ككلمة مرور أو رقم سري أو رمز أو رقم بطاقة أو رقم حساب مصرفي (IBAN). إذا حفظته، يبقيه StarkLLM في الذاكرة ويستخدمه في المحادثات القادمة.",
+  "Save anyway": "الحفظ على أي حال",
+  "Do not save": "عدم الحفظ"
 }

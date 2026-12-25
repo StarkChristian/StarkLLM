@@ -69,10 +69,32 @@ export function provenance(entry) {
   return { kind: 'chat', chat };
 }
 
-/** The code of a refused memory (422 from the engine): "addresses_ai", "too_long", "empty", or null. */
+/** The code of a refused memory (422 from the engine): "addresses_ai", "too_long", "empty", "secret", or null. */
 export function rejectionCode(body) {
   const d = body && body.detail;
   return d && typeof d === 'object' && typeof d.code === 'string' ? d.code : null;
+}
+
+/**
+ * Sends a memory text to the engine (add, change, accept). A text that looks like a password, PIN, code, card number
+ * or IBAN comes back with the code "secret" and is not saved: then ask() is awaited, and only after a yes the same
+ * request goes out once more with confirm_secret. Returns { saved } when it is saved, { cancelled: true } when the
+ * user said no, { code } when the engine refused it for another reason (code is null for any other failure, with
+ * the HTTP status). Never asks twice and never sends confirm_secret before a yes.
+ */
+export async function sendMemoryText(doFetch, url, { method = 'POST', headers } = {}, body, ask) {
+  const once = async (extra) => {
+    const sent = body || extra ? JSON.stringify({ ...(body || {}), ...(extra || {}) }) : undefined;
+    const res = await doFetch(url, { method, headers, body: sent });
+    if (res.ok) return { saved: await res.json() };
+    let data = null;
+    try { data = await res.json(); } catch { /* no body */ }
+    return { code: rejectionCode(data), status: res.status };
+  };
+  const first = await once(null);
+  if (first.saved || first.code !== 'secret') return first;
+  if (!ask || (await ask()) !== true) return { cancelled: true };
+  return once({ confirm_secret: true });
 }
 
 /** The text "Remember this" offers for a message: without the tool-call blocks, trimmed to the memory limit. */

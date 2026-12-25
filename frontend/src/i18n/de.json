@@ -3141,5 +3141,13 @@
   "Opens the list of what you can add to your message.": "Öffnet die Liste dessen, was Sie Ihrer Nachricht hinzufügen können.",
   "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
   "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
-  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner."
+  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
+  "This looks like a password, PIN or code": "Das sieht nach einem Passwort, einer PIN oder einem Code aus",
+  "StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.": "StarkLLM braucht das im Chat nicht: Was Sie hier senden, geht an das KI-Modell und wird mit dem Chat gespeichert. Wenn eine Website danach fragt, geben Sie es nur im Fenster der Website ein.",
+  "Send anyway": "Trotzdem senden",
+  "Change the message": "Nachricht ändern",
+  "Save this in memory?": "Im Gedächtnis speichern?",
+  "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "Dieser Text sieht nach einem Passwort, einer PIN, einem Code, einer Kartennummer oder einer Kontonummer (IBAN) aus. Wenn Sie ihn speichern, behält StarkLLM ihn im Gedächtnis und nutzt ihn in späteren Chats.",
+  "Save anyway": "Trotzdem speichern",
+  "Do not save": "Nicht speichern"
 }

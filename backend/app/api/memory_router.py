@@ -3,7 +3,8 @@ Memory routes (long-term memory, 2.8 option 7).
 
 Mounted at /api/v1/chat (same prefix as before, no URL changes). These routes are the only way memory is written,
 and each one is a click of the user in the app: "Remember this" on a message, "Add" in the memory panel, "Accept" on
-a suggestion. See services/memory_service.py for the rules against memory poisoning.
+a suggestion. A text that looks like a password, PIN, code, card number or IBAN is saved only after a second click:
+the route answers 422 with the code "secret", the app asks, and the same request with confirm_secret saves it. See services/memory_service.py for the rules against memory poisoning.
 """
 
 import json
@@ -34,6 +35,8 @@ REJECTED = {
     "global_full": f"You can keep at most {MAX_GLOBAL} facts for all your workspaces. Move one back to this workspace first.",
     "addresses_ai": "This text speaks to an AI assistant (for example \"ignore previous instructions\" or a note for "
                     "assistants). Text like this is not saved as memory, because it could steer later answers.",
+    "secret": "This text looks like a password, PIN, code, card number or bank account number. "
+              "It is saved as memory only after you confirm it (confirm_secret).",
 }
 
 
@@ -48,15 +51,18 @@ class AddMemoryRequest(BaseModel):
     chat_id: Optional[int] = None
     message_id: Optional[int] = None
     from_role: Optional[Literal["user", "assistant"]] = None
+    confirm_secret: bool = False   # the user was asked about the secret in the text and chose to save it
 
 
 class UpdateMemoryRequest(BaseModel):
     content: Optional[str] = Field(None, max_length=20000)
     pinned: Optional[bool] = None
+    confirm_secret: bool = False
 
 
 class AcceptSuggestionRequest(BaseModel):
     content: Optional[str] = Field(None, max_length=20000)
+    confirm_secret: bool = False
 
 
 def _global(user, items=None):
@@ -157,7 +163,8 @@ def add_memory(
         raise HTTPException(status_code=400, detail="A message needs its chat")
     try:
         entry = memory_service.add_memory(scope, req.content, chat_id=req.chat_id, message_id=req.message_id,
-                                          from_role=from_role if req.chat_id is not None else None)
+                                          from_role=from_role if req.chat_id is not None else None,
+                                          secret_ok=req.confirm_secret)
     except MemoryRejected as e:
         _rejected(e)
     return _chat_titles(db, workspace_id, [entry])[0]
@@ -176,7 +183,8 @@ def update_memory(
     if req.content is None and req.pinned is None:
         raise HTTPException(status_code=400, detail="Nothing to change")
     try:
-        entry = memory_service.update_memory(scope, memory_id, content=req.content, pinned=req.pinned)
+        entry = memory_service.update_memory(scope, memory_id, content=req.content, pinned=req.pinned,
+                                             secret_ok=req.confirm_secret)
     except MemoryRejected as e:
         _rejected(e)
     if entry is None:
@@ -195,7 +203,8 @@ def accept_suggestion(
     """The user accepts a suggestion (possibly changed): it becomes memory."""
     scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
     try:
-        entry = memory_service.accept_suggestion(scope, memory_id, content=req.content if req else None)
+        entry = memory_service.accept_suggestion(scope, memory_id, content=req.content if req else None,
+                                                 secret_ok=bool(req and req.confirm_secret))
     except MemoryRejected as e:
         _rejected(e)
     if entry is None:
@@ -217,6 +226,7 @@ def get_earlier(
 class ReplaceRequest(BaseModel):
     old_id: str
     content: Optional[str] = Field(None, max_length=20000)
+    confirm_secret: bool = False
 
 
 class ScopeRequest(BaseModel):
@@ -240,7 +250,8 @@ def replace_memory(
     """"Replace the old one?" answered with Replace: the suggestion becomes memory, the old fact moves to "Earlier"."""
     scopes = _both(get_workspace_or_404(db, workspace_id, current_user.id), current_user)
     try:
-        return _done(db, workspace_id, memory_service.replace_memory(scopes, memory_id, req.old_id, content=req.content))
+        return _done(db, workspace_id, memory_service.replace_memory(scopes, memory_id, req.old_id, content=req.content,
+                                                                    secret_ok=req.confirm_secret))
     except MemoryRejected as e:
         _rejected(e)
 

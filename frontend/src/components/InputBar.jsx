@@ -20,6 +20,8 @@ import { useDraft } from '../hooks/useDraft';
 import { draftKey } from '../utils/drafts';
 import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
+import ConfirmDialog from './ConfirmDialog';
+import { secretKind } from '../utils/secretGuard';
 
 export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
@@ -29,6 +31,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const { text, setText, typeText: keepTyped, textNow, image: pendingImage, setImage: setPendingImage } = useDraft(activeWorkspace?.id, chatId);
   const [isUploading, setIsUploading] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
+  const [secretAsk, setSecretAsk] = useState(false); // the text looks like a password, PIN, code, card number or IBAN
   // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
   const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
@@ -131,9 +134,11 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
 
   const clearImage = () => setPendingImage(null);
 
-  const handleSend = () => {
+  // force: the user saw the question about a secret in the text and sends it all the same
+  const handleSend = (force = false) => {
     if (isGenerating) return;
     const written = textNow();
+    if (force !== true && secretKind(written)) { setSecretAsk(true); return; } // asked first; the text stays in the box
     if (pendingImage && onSendImage) {
       dictationSent(written);
       onSendImage(written, pendingImage.file);
@@ -488,6 +493,16 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         token={token} 
         onInsertTemplate={handleInsertTemplate} 
       />
+      {secretAsk && (
+        <ConfirmDialog
+          title={t('This looks like a password, PIN or code')}
+          message={t('StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window.')}
+          confirmLabel={t('Send anyway')}
+          cancelLabel={t('Change the message')}
+          onConfirm={() => { setSecretAsk(false); handleSend(true); }}
+          onCancel={() => setSecretAsk(false)}
+        />
+      )}
     </div>
   );
 }
