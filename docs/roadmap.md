@@ -151,13 +151,21 @@ owner has read the design.
 
 - It works **only in StarkLLM's own browser and in connected apps.** No control of the whole of Windows or macOS.
 - It **asks before every sending, payment and deletion**, and shows what it will send, to whom, and how much.
-- It opens **only the sites the user allowed.** Text on a page, in an e-mail or in a document is data, never an instruction.
+- It may reach any site that the task needs, and **every sending, submitting, paying and deleting asks first.** Text on a page, in an e-mail or in a document is data, never an instruction.
 - It **never types a password or a secret.** The user signs in.
 - Everything it does is shown on one page and can be seen later.
 
+**More answers of the owner (25 December):**
+
+- The agent may reach any site that the task needs, but every sending, submitting, paying and deleting asks first.
+- Models of 4B only prepare a task; the full agent starts from 12B.
+- The question is never skipped, not even in 2.11.
+- 2.11 brings the permissions page, the activity log, the confirmation card, tests with hostile pages and the morning brief.
+  Multi-step jobs come in 2.11 only as a preview that is off by default.
+
 **Items:**
 
-- [design] One page for all permissions (allow, ask first, never) with the activity log (#414), and a list of allowed sites.
+- [design] One page for all permissions (allow, ask first, never) with the activity log (#414).
 - [design] The multi-step agent in StarkLLM's own browser, with confirmation before each sending, payment and deletion. First the web
   task of today is extended, then the connected apps.
 - [design] Routines: tasks that run by themselves on the PC with the result on the phone; the morning brief first (#418), with a Windows
@@ -285,7 +293,7 @@ From 2.11 on, after the first parts of step 2.
 
 ## Deliberately not built
 
-Several agents inside the app, a knowledge graph, sending questions to cloud models by itself, moving files automatically, a confidence number,
+Several agents that run freely inside the app (step 6 is limited to one model writing and a second model checking), a knowledge graph, sending questions to cloud models by itself, moving files automatically, a confidence number,
 bringing n8n along with StarkLLM, getting round the checks of websites, a verdict "this letter is safe", donation buttons, a shop or advertising.
 
 ## Rules that stay the same for every line
