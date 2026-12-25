@@ -12,6 +12,9 @@ on:
       max_parallel:
         description: 'jobs at the same time (the account shares about 20 slots)'
         default: '3'
+      runs:
+        description: 'which runs, as a JSON list (base A B R T C all)'
+        default: '["base","A","B","R","C","all"]'
 
 permissions:
   contents: read
@@ -30,7 +33,7 @@ jobs:
       max-parallel: ${{ fromJSON(inputs.max_parallel || '3') }}
       matrix:
         lang: [de, fa, en]
-        run: [base, A, B, R, C, all]
+        run: ${{ fromJSON(inputs.runs || '["base","A","B","R","C","all"]') }}
     env:
       MODEL: gemma3:4b
     steps:
@@ -66,6 +69,7 @@ jobs:
             A)    sw="STARKLLM_ANSWER_VALUES=on" ;;                                         # #933 answer values
             B)    sw="STARKLLM_ANSWERABLE_CHECK=1" ;;                                       # #932 answerable check
             R)    sw="STARKLLM_ANSWER_REPAIR=on" ;;                                         # #934 second try
+            T)    sw="STARKLLM_ANSWER_TEMPLATES=on" ;;                                      # #934 answer shapes
             C)    sw="STARKLLM_EXTRACT_ANSWER=on" ;;                                        # #939 extract, then answer
             all)  sw="STARKLLM_ANSWER_VALUES=on STARKLLM_ANSWERABLE_CHECK=1 STARKLLM_SMALL_MODEL_CONTEXT=1 STARKLLM_ANSWER_REPAIR=on STARKLLM_ANSWER_TEMPLATES=on STARKLLM_DOC_CARDS=on STARKLLM_EXTRACT_ANSWER=on" ;;
           esac
