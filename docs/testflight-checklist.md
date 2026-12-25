@@ -125,8 +125,10 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 - Amounts from letters in the app's language (#954) is finished and goes in after 2.9.0. It is not in build 2.
 - The iPhone app stays available on Macs with Apple silicon (owner, 24 Dec 2026). There it is `/Applications/StarkLLM.app`, the
   same name as the desktop app: to be solved before the App Store.
-- Build 2 on a Mac (macOS 27.2.1): the system ended it with `0xdead10cc` (a file still locked) 30 seconds after it began to
-  close. The file is not known; the app's own code locks one only in the share extension. To be looked at.
+- Build 2 on a Mac (macOS 27.2.1): the system ends it with `0xdead10cc` each time it pauses it, 30 to 75 seconds after its
+  window is hidden and another app is in front. Cause (24 Dec 2026): Metal keeps its cache file `archiveUsage.db/lock.mdb`
+  locked without the mark that allows a pause; with the mark the app survives. No file of the app is locked, and iPhones were
+  not affected in a short test. A fix comes in a pull request of its own; it is not in build 2.
 - Texts marked `needs_review`: 74 or 75 of 323 in each of es, fr, it, tr, ar, fa, zh-Hans and ja, and three of the four permission
   texts. No obstacle for the owner's own test, but one for the App Store.
 - M05, M09 and M15 have not been done by hand on a real iPhone.
