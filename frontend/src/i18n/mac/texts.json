@@ -1,5 +1,5 @@
 {
- "This PC has no safe place for the key (the Windows key store is not available).": {
+ "This computer has no safe place for the key (the Windows key store is not available).": {
   "en": "This Mac has no safe place for the key (the Keychain is not available).",
   "de": "Dieser Mac hat keinen sicheren Ort für den Schlüssel (der Schlüsselbund ist nicht verfügbar).",
   "fr": "Ce Mac n'a aucun endroit sûr pour la clé (le Trousseau n'est pas disponible).",
@@ -12,7 +12,7 @@
   "zh": "这台 Mac 没有存放密钥的安全位置（钥匙串不可用）。",
   "ja": "この Mac にはキーを安全に保管する場所がありません (キーチェーンを利用できません)。"
  },
- "StarkLLM can lock your documents and the text it keeps about them. If someone copies the files from this PC (a lost laptop, a backup in a cloud folder, another person using this computer), they see only scrambled data. The key stays in the Windows key store of your account; you do not type a password.": {
+ "StarkLLM can lock your documents and the text it keeps about them. If someone copies the files from this computer (a lost laptop, a backup in a cloud folder, another person using this computer), they see only scrambled data. The key stays in the Windows key store of your account; you do not type a password.": {
   "en": "StarkLLM can lock your documents and the text it keeps about them. If someone copies the files from this Mac (a lost laptop, a backup in a cloud folder, another person using this computer), they see only scrambled data. The key stays on this Mac, locked with the Keychain of your account; you do not type a password.",
   "de": "StarkLLM kann Ihre Dokumente und die Texte, die es dazu speichert, verschließen. Wenn jemand die Dateien von diesem Mac kopiert (verlorener Laptop, Sicherung in einem Cloud-Ordner, eine andere Person am Computer), sieht er nur unlesbare Daten. Der Schlüssel bleibt auf diesem Mac, verschlossen mit dem Schlüsselbund Ihres Kontos; Sie müssen kein Passwort eingeben.",
   "fr": "StarkLLM peut verrouiller vos documents et les textes qu'il conserve à leur sujet. Si quelqu'un copie les fichiers de ce Mac (ordinateur portable perdu, sauvegarde dans un dossier cloud, autre personne utilisant cet ordinateur), il ne voit que des données illisibles. La clé reste sur ce Mac, verrouillée par le Trousseau de votre compte ; vous n'avez pas de mot de passe à saisir.",
@@ -38,7 +38,7 @@
   "zh": "使用钥匙串解锁",
   "ja": "キーチェーンでロック解除"
  },
- "On a new PC or a new Windows account, enter your recovery key instead:": {
+ "On a new computer or a new Windows account, enter your recovery key instead:": {
   "en": "On a new Mac or in a new user account, enter your recovery key instead:",
   "de": "Auf einem neuen Mac oder in einem neuen Benutzerkonto geben Sie stattdessen Ihren Wiederherstellungsschlüssel ein:",
   "fr": "Sur un nouveau Mac ou avec un nouveau compte utilisateur, saisissez plutôt votre clé de récupération :",
@@ -51,7 +51,7 @@
   "zh": "在新 Mac 或新用户账户上，请改为输入您的恢复密钥：",
   "ja": "新しい Mac や新しいユーザアカウントでは、代わりに回復キーを入力してください:"
  },
- "You get a recovery key once. Write it down and keep it away from this PC: it is the only way back in if you reinstall Windows or move to a new PC. Turning on takes a few minutes for a big archive; keep StarkLLM open.": {
+ "You get a recovery key once. Write it down and keep it away from this computer: it is the only way back in if you reinstall Windows or move to a new computer. Turning on takes a few minutes for a big archive; keep StarkLLM open.": {
   "en": "You get a recovery key once. Write it down and keep it away from this Mac: it is the only way back in if you erase this Mac or move to a new one. Turning on takes a few minutes for a big archive; keep StarkLLM open.",
   "de": "Sie erhalten einmalig einen Wiederherstellungsschlüssel. Schreiben Sie ihn auf und bewahren Sie ihn getrennt von diesem Mac auf: Er ist der einzige Weg zurück, wenn Sie diesen Mac löschen oder auf einen neuen umziehen. Das Einschalten dauert bei einem großen Archiv einige Minuten; lassen Sie StarkLLM geöffnet.",
   "fr": "Vous recevez une seule fois une clé de récupération. Notez-la et conservez-la à l'écart de ce Mac : c'est le seul moyen de retrouver l'accès si vous effacez ce Mac ou en changez. L'activation prend quelques minutes pour une grande archive ; laissez StarkLLM ouvert.",
@@ -77,7 +77,7 @@
   "zh": "此密钥仅在此时显示，不会存储在任何地方。没有它，也没有您在这台 Mac 上的账户，任何人（包括我们）都无法打开受保护的文档。",
   "ja": "このキーは今だけ表示され、どこにも保存されません。このキーとこの Mac のあなたのアカウントがなければ、私たちを含め誰も保護されたドキュメントを開けません。"
  },
- "Anything on your PC while StarkLLM is open and you are signed in to Windows": {
+ "Anything on your computer while StarkLLM is open and you are signed in to Windows": {
   "en": "Anything on your Mac while StarkLLM is open and you are signed in",
   "de": "Alles auf Ihrem Mac, solange StarkLLM geöffnet ist und Sie angemeldet sind",
   "fr": "Tout ce qui se trouve sur votre Mac tant que StarkLLM est ouvert et que votre session est ouverte",
@@ -116,7 +116,7 @@
   "zh": "可选：每次启动 StarkLLM 时要求输入密码短语。如果不启用，任何能使用您在这台 Mac 上已登录账户的人都能打开您的文档。启用后，他们还需要密码短语。密码短语从不保存；如果忘记了，可以用恢复密钥重新进入。",
   "ja": "任意: StarkLLM の起動時に毎回パスフレーズを尋ねます。これがないと、この Mac で開いているあなたのアカウントを使える人は誰でもドキュメントを開けます。これを使うと、パスフレーズも必要になります。パスフレーズは保存されず、忘れた場合は回復キーで開けます。"
  },
- "This PC has no safe place for the passphrase (the Windows key store is not available).": {
+ "This computer has no safe place for the passphrase (the Windows key store is not available).": {
   "en": "This Mac has no safe place for the passphrase (the Keychain is not available).",
   "de": "Dieser Mac hat keinen sicheren Ort für die Passphrase (der Schlüsselbund ist nicht verfügbar).",
   "fr": "Ce Mac n'a pas d'emplacement sûr pour la phrase secrète (le Trousseau n'est pas disponible).",
@@ -129,7 +129,7 @@
   "zh": "这台 Mac 没有存放密码短语的安全位置（钥匙串不可用）。",
   "ja": "この Mac にはパスフレーズを安全に保管する場所がありません (キーチェーンを利用できません)。"
  },
- "The passphrase is kept locked in the Windows key store of your account, so StarkLLM can make backups without asking. Write it down as well: after reinstalling Windows or on another PC you need it to open the backups.": {
+ "The passphrase is kept locked in the Windows key store of your account, so StarkLLM can make backups without asking. Write it down as well: after reinstalling Windows or on another computer you need it to open the backups.": {
   "en": "The passphrase is kept on this Mac, locked with the Keychain of your account, so StarkLLM can make backups without asking. Write it down as well: after erasing this Mac or on another one you need it to open the backups.",
   "de": "Die Passphrase wird auf diesem Mac aufbewahrt, verschlossen mit dem Schlüsselbund Ihres Kontos, damit StarkLLM Sicherungen ohne Nachfrage erstellen kann. Schreiben Sie sie zusätzlich auf: Nach dem Löschen dieses Macs oder auf einem anderen brauchen Sie sie, um die Sicherungen zu öffnen.",
   "fr": "La phrase secrète est conservée sur ce Mac, verrouillée par le Trousseau de votre compte, afin que StarkLLM puisse créer des sauvegardes sans rien demander. Notez-la également : après l'effacement de ce Mac ou sur un autre, vous en avez besoin pour ouvrir les sauvegardes.",
@@ -155,7 +155,7 @@
   "zh": "FileVault，macOS 的磁盘加密（同样推荐）",
   "ja": "FileVault、macOS のディスク暗号化 (併用をおすすめします)"
  },
- "Protection in StarkLLM locks your documents, chats and search index. Windows can also lock the whole drive (BitLocker, or \"Device encryption\" on many PCs). That covers what StarkLLM cannot: file names and titles, the programs themselves, and traces of files that were deleted earlier. Open Windows Settings > Privacy & security > Device encryption (or search for \"BitLocker\") and turn it on. Keep the recovery key it shows you in a safe place, away from this PC.": {
+ "Protection in StarkLLM locks your documents, chats and search index. Windows can also lock the whole drive (BitLocker, or \"Device encryption\" on many computers). That covers what StarkLLM cannot: file names and titles, the programs themselves, and traces of files that were deleted earlier. Open Windows Settings > Privacy & security > Device encryption (or search for \"BitLocker\") and turn it on. Keep the recovery key it shows you in a safe place, away from this computer.": {
   "en": "Protection in StarkLLM locks your documents, chats and search index. macOS can also lock the whole disk (FileVault). That covers what StarkLLM cannot: file names and titles, the programs themselves, and traces of files that were deleted earlier. Open System Settings > Privacy & Security > FileVault and turn it on. If it shows you a recovery key, keep it in a safe place, away from this Mac.",
   "de": "Der Schutz in StarkLLM verschließt Ihre Dokumente, Chats und den Suchindex. macOS kann zusätzlich die ganze Festplatte verschließen (FileVault). Das deckt ab, was StarkLLM nicht kann: Dateinamen und Titel, die Programme selbst und Spuren früher gelöschter Dateien. Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit > FileVault und schalten Sie es ein. Wenn dabei ein Wiederherstellungsschlüssel angezeigt wird, bewahren Sie ihn sicher auf, getrennt von diesem Mac.",
   "fr": "La protection dans StarkLLM verrouille vos documents, vos conversations et votre index de recherche. macOS peut aussi verrouiller tout le disque (FileVault). Cela couvre ce que StarkLLM ne peut pas couvrir : les noms de fichiers et les titres, les programmes eux-mêmes et les traces de fichiers supprimés auparavant. Ouvrez Réglages Système > Confidentialité et sécurité > FileVault et activez-le. Si une clé de récupération s'affiche, conservez-la en lieu sûr, à l'écart de ce Mac.",
@@ -168,7 +168,7 @@
   "zh": "StarkLLM 的保护功能会锁定您的文档、对话和搜索索引。macOS 还可以锁定整个磁盘（FileVault）。这可以覆盖 StarkLLM 无法保护的内容：文件名和标题、程序本身，以及之前已删除文件的痕迹。打开“系统设置 > 隐私与安全性 > FileVault”并将其开启。如果显示恢复密钥，请将其存放在安全的地方，远离这台 Mac。",
   "ja": "StarkLLM の保護は、ドキュメント、チャット、検索インデックスをロックします。macOS はディスク全体もロックできます (FileVault)。これにより、StarkLLM では守れないもの、つまりファイル名やタイトル、プログラム自体、以前に削除したファイルの痕跡も守られます。「システム設定 > プライバシーとセキュリティ > FileVault」を開き、オンにしてください。回復キーが表示された場合は、この Mac とは別の安全な場所に保管してください。"
  },
- "The list shows the host and the size, never the address path, a search term or a file name. It is kept on this PC only. Connections of other programs (Ollama itself, Docker, your browser) are not StarkLLM's: see docs/verify-privacy.md to check them with Windows tools.": {
+ "The list shows the host and the size, never the address path, a search term or a file name. It is kept on this computer only. Connections of other programs (Ollama itself, Docker, your browser) are not StarkLLM's: see docs/verify-privacy.md to check them with Windows tools.": {
   "en": "The list shows the host and the size, never the address path, a search term or a file name. It is kept on this Mac only. Connections of other programs (Ollama itself, your browser) are not StarkLLM's: the Activity Monitor of macOS shows the network use of every program.",
   "de": "Die Liste zeigt den Host und die Größe, nie den Adresspfad, einen Suchbegriff oder einen Dateinamen. Sie bleibt nur auf diesem Mac. Verbindungen anderer Programme (Ollama selbst, Ihr Browser) gehören nicht zu StarkLLM: Die Aktivitätsanzeige von macOS zeigt die Netzwerknutzung jedes Programms.",
   "fr": "La liste affiche l'hôte et la taille, jamais le chemin de l'adresse, un terme de recherche ni un nom de fichier. Elle reste uniquement sur ce Mac. Les connexions des autres programmes (Ollama lui-même, votre navigateur) ne sont pas celles de StarkLLM : le Moniteur d'activité de macOS montre l'utilisation du réseau par chaque programme.",
@@ -194,7 +194,7 @@
   "zh": "macOS 可能会询问是否允许 StarkLLM 接受传入连接或查找本地网络上的设备。请允许，这样您的手机才能连接到这台 Mac。",
   "ja": "macOS が、StarkLLM に外部からの接続を受け入れることやローカルネットワーク上のデバイスを検索することを許可するか尋ねる場合があります。電話からこの Mac に接続できるように、許可してください。"
  },
- "This PC has no safe place for the password (the Windows key store is not available).": {
+ "This computer has no safe place for the password (the Windows key store is not available).": {
   "en": "This Mac has no safe place for the password (the Keychain is not available).",
   "de": "Dieser Mac hat keinen sicheren Ort für das Passwort (der Schlüsselbund ist nicht verfügbar).",
   "fr": "Ce Mac n'a pas d'endroit sûr pour le mot de passe (le Trousseau n'est pas disponible).",
@@ -272,7 +272,7 @@
   "zh": "触控 ID 正在打开。请确认后继续。",
   "ja": "Touch ID が開きます。確認して続けてください。"
  },
- "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": {
+ "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": {
   "en": "Touch ID is not set up on this Mac. Set it up in System Settings > Touch ID & Password, then turn this on.",
   "de": "Touch ID ist auf diesem Mac nicht eingerichtet. Richten Sie es in den Systemeinstellungen unter Touch ID & Passwort ein und schalten Sie dies dann ein.",
   "fr": "Touch ID n'est pas configuré sur ce Mac. Configurez-le dans Réglages Système > Touch ID et mot de passe, puis activez ceci.",

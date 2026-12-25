@@ -31,4 +31,4 @@ Abra **Ajustes** > **Respuestas y modelo de IA**. Allí decide con **Resumir aut
 
 - **Cuándo se resume un chat largo**: cuánto debe haberse llenado la memoria (75 % por defecto).
 - **Últimas preguntas que se guardan palabra por palabra**: ese número de preguntas con sus respuestas no se resume nunca (3 por defecto).
-- **Cuánto lee la IA de una vez**: el tamaño de contexto del modelo actual. StarkLLM nunca supera lo que este PC permite para él. Más grande significa que la IA lee más de una vez, pero necesita más memoria y responde más despacio.
+- **Cuánto lee la IA de una vez**: el tamaño de contexto del modelo actual. StarkLLM nunca supera lo que este ordenador permite para él. Más grande significa que la IA lee más de una vez, pero necesita más memoria y responde más despacio.

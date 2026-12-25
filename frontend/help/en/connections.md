@@ -1,10 +1,10 @@
 ---
 title: Connections, local tools and other apps
-summary: Connect StarkLLM to apps on this PC, add your own tool servers (MCP), and let other programs use StarkLLM with a key.
+summary: Connect StarkLLM to apps on this computer, add your own tool servers (MCP), and let other programs use StarkLLM with a key.
 keywords: connections, apps, MCP, tool server, tools, local tools, mcpb, bundle, install, Obsidian, Zotero, Blender, other apps, API, VS Code, Cursor, key, integration, n8n
 ---
 
-StarkLLM can work together with other programs on this PC. There are three pages for this under **Settings** > **Apps and tools**: **Connections**, **Local Tools** and **Other apps**. Connections and tool servers need the desktop app, and they are stopped while the privacy switch is on Offline or Confidential.
+StarkLLM can work together with other programs on this computer. There are three pages for this under **Settings** > **Apps and tools**: **Connections**, **Local Tools** and **Other apps**. Connections and tool servers need the desktop app, and they are stopped while the privacy switch is on Offline or Confidential.
 
 ## Connect an app {#connections}
 
@@ -26,13 +26,13 @@ You can also install a packaged connection (a .mcpb file) with **Choose a .mcpb 
 **Settings** > **Apps and tools** > **Local Tools** is for tool servers (MCP) that you add yourself.
 
 - **The AI may ask for tools** lets the AI request StarkLLM's own read-only tools, such as listing the files of a workspace or searching the knowledge base. Each call needs your confirmation.
-- Under **Tool servers (MCP) on this PC**, click **Add a tool server**. Give it a **Name** and choose either **A program StarkLLM starts** or **A server that already runs on this PC (address)**. Click **Add and start**.
+- Under **Tool servers (MCP) on this computer**, click **Add a tool server**. Give it a **Name** and choose either **A program StarkLLM starts** or **A server that already runs on this computer (address)**. Click **Add and start**.
 
 A tool server is a program of its own: it runs with your rights and may use the internet. Add only servers you trust. Each server can be stopped with **Stop**, started with **Start** and deleted with **Remove**. If a server's tools change, they are switched off until you click **I have reviewed the changes**.
 
 ## Let other apps use StarkLLM {#other-apps}
 
-**Settings** > **Apps and tools** > **Other apps** lets programs on this PC, such as VS Code, Cursor, AI assistants that support MCP, or your own scripts, search your documents and ask questions about them. They cannot change or delete anything.
+**Settings** > **Apps and tools** > **Other apps** lets programs on this computer, such as VS Code, Cursor, AI assistants that support MCP, or your own scripts, search your documents and ask questions about them. They cannot change or delete anything.
 
 1. Turn on **Allow other apps**. Only the administrator can change this.
 2. Under **Keys**, type a name such as "VS Code" and click **Create key**. Copy the key now: StarkLLM cannot show it again.
@@ -55,6 +55,6 @@ In the chat you can now ask the assistant to list, explain, create, change and t
 - **Backups:** before every change, deletion or restore, StarkLLM saves the workflow as a file in its data folder (the last 20 versions of each workflow). Under the result in the chat, **Restore the version before this change** puts it back. The page lists the backups of each workflow with their time; **Restore** puts one back after you confirm. A deleted workflow comes back as a new workflow, switched off; the old one stays in n8n's archive.
 - **Checked:** after every change, StarkLLM reads the workflow back from n8n and reports only what it read back.
 - **Connection:** opening this page checks that n8n answers; **Reconnect** checks again. When n8n was not running, the connection comes back by itself within a few minutes. When n8n refuses the saved token (this happens after n8n restarts), StarkLLM removes it: create a new token in n8n and paste it here.
-- **Where:** only an address on this PC or in your home network, or a host you add under **Other hosts** (https only). The token is kept in Windows Credential Manager.
+- **Where:** only an address on this computer or in your home network, or a host you add under **Other hosts** (https only). The token is kept in Windows Credential Manager.
 
 > **Note:** n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.

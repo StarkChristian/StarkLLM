@@ -12,8 +12,8 @@ import { macWords } from '../src/i18n/thisComputer.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, '..', 'src');
 const read = (f) => fs.readFileSync(path.join(src, f), 'utf8').replace(/\r\n/g, '\n');
-const HINT = "Runs on Ollama's servers, not on this PC";
-const TEXTS = [HINT, "It answers in the chat and runs on Ollama's servers, not on this PC.", 'It answers in the chat.'];
+const HINT = "Runs on Ollama's servers, not on this computer";
+const TEXTS = [HINT, "It answers in the chat and runs on Ollama's servers, not on this computer.", 'It answers in the chat.'];
 
 test('the place of a model is what the engine said, and unknown when it said nothing', () => {
   const places = { 'qwen3:4b': 'local', 'copy:latest': 'cloud', 'big:latest': 'unknown', 'odd:latest': 'somewhere' };
@@ -83,12 +83,12 @@ test('every place that lists or picks models shows the mark', () => {
   assert.match(read('hooks/useGeneration.js'), /if \(d\?\.places\) setPlaces\(d\.places\)/);
 });
 
-test('Settings says "runs on this PC" only for a model the engine called local', () => {
+test('Settings says "runs on this computer" only for a model the engine called local', () => {
   const settings = read('components/SettingsAnswers.jsx');
   const where = settings.slice(settings.indexOf('const where ='), settings.indexOf('const line ='));
-  assert.match(where, /gen\.place === 'cloud' \? <>\{t\("It answers in the chat and runs on Ollama's servers, not on this PC\."\)\}<CloudMark place="cloud" \/><\/>/);
-  assert.match(where, /gen\.place === 'local' \? t\('It answers in the chat and runs on this PC\.'\) : t\('It answers in the chat\.'\)/);
-  assert.equal(settings.split("t('It answers in the chat and runs on this PC.')").length, 2, 'said in one place only');
+  assert.match(where, /gen\.place === 'cloud' \? <>\{t\("It answers in the chat and runs on Ollama's servers, not on this computer\."\)\}<CloudMark place="cloud" \/><\/>/);
+  assert.match(where, /gen\.place === 'local' \? t\('It answers in the chat and runs on this computer\.'\) : t\('It answers in the chat\.'\)/);
+  assert.equal(settings.split("t('It answers in the chat and runs on this computer.')").length, 2, 'said in one place only');
   assert.match(settings, /hint=\{where\}/);
   // with an online AI provider the place of an Ollama model is not claimed at all
   assert.match(read('hooks/useGeneration.js'), /place: online\.provider === 'ollama' \? placeOf\(shown\.model, places\) : 'unknown'/);
@@ -106,7 +106,7 @@ test('the chat box says it while the chat uses a cloud model of Ollama', () => {
   assert.match(hook, /onPlace\?\.\(placeOf\(model, placesOf\(data\.models\)\)\)/);
 });
 
-test('the texts exist in every language, name Ollama, and say Mac on a Mac', () => {
+test('the texts exist in every language, name Ollama, and say computer also on a Mac', () => {
   const dir = path.join(src, 'i18n');
   const codes = fs.readdirSync(dir).filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.replace('.json', ''));
   assert.deepEqual(codes.sort(), ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']);
@@ -118,7 +118,7 @@ test('the texts exist in every language, name Ollama, and say Mac on a Mac', () 
     // the long sentence starts like the short one it replaces, so the row reads the same in each state
     assert.ok(texts[TEXTS[1]].startsWith(texts[TEXTS[2]].replace(/[.\u3002]$/, '').replace(/\u307e\u3059$/, '')), code);
   }
-  assert.equal(macWords(HINT), "Runs on Ollama's servers, not on this Mac");
+  assert.equal(macWords(HINT), "Runs on Ollama's servers, not on this computer");
 });
 
 test('the line under an answer comes from the engine, in the chat, for a picture, and when a chat is opened again', () => {

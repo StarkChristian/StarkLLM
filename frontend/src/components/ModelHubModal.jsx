@@ -185,7 +185,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     if (!target || offline) return;
     // a model of the closed section typed in by hand on a PC it is not offered to: the same reason as on the page
     if (noneOffered(uncensored) && uncensored.some((m) => m.name.toLowerCase() === target.toLowerCase())) {
-      toast.error(t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.'));
+      toast.error(t('There is no such model here for computers without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.'));
       return;
     }
     if (isUncensoredName(target)) { setReadIt(false); setAskUncensored(target); return; }
@@ -239,13 +239,13 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     } catch (err) {
       console.error('Pull failed:', err);
       const tooOld = err.need && err.have
-        ? t('This model needs Ollama {need} or newer. This PC has Ollama {have}. Please update Ollama (ollama.com/download), then install the model again.', { need: err.need, have: err.have })
+        ? t('This model needs Ollama {need} or newer. This computer has Ollama {have}. Please update Ollama (ollama.com/download), then install the model again.', { need: err.need, have: err.have })
         : t('This model needs a newer Ollama. Please update Ollama (ollama.com/download), then install the model again.');
       const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete')
         : err.code === OLLAMA_TOO_OLD ? tooOld : err.message;
       // ended by the privacy switch: the sentence of the window in the user's language, not the engine's English one
       if (offlineRef.current || /^Fully offline mode is on:/.test(err.message || '')) {
-        toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.'));
+        toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this computer can be used.'));
       } else {
         toast.error(t('Download failed: {error}', { error: reason }));
       }
@@ -296,7 +296,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'nomic-embed-text:latest': t('The model that turns document passages into vectors for the search of the knowledge base.'),
   }[m.name] || m.description);
   const modelTagline = (m) => ({
-    'qwen3:4b-instruct': t('Small and fast, good answers on every PC'),
+    'qwen3:4b-instruct': t('Small and fast, good answers on every computer'),
     'qwen3:8b': t('Balanced quality and speed'),
     'qwen3:14b': t('Careful answers for a large graphics card'),
     'gemma3:4b': t('Reads images, small and fast'),
@@ -341,7 +341,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       <div>
         {model.recommended && (
           <span className={styles.recommendedBadge}>
-            <Sparkles size={11} /> {model.recommended === 'vision' ? t('Recommended for images on this PC') : t('Recommended for this PC')}
+            <Sparkles size={11} /> {model.recommended === 'vision' ? t('Recommended for images on this computer') : t('Recommended for this computer')}
           </span>
         )}
         <div className={styles.cardTop}>
@@ -493,7 +493,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
           {(pcText || recommendedText) && (
             <div className={styles.pcBox}>
-              {pcText && <div className={styles.pcHardware}>{t('This PC: {hardware}', { hardware: pcText })}</div>}
+              {pcText && <div className={styles.pcHardware}>{t('This computer: {hardware}', { hardware: pcText })}</div>}
               {recommendedText && <p className={styles.pcRecommendation}>{withCardLinks(recommendedText)}</p>}
               {recommendation?.vision?.name && (
                 <div className={styles.pcHardware}>{withCardLinks(t('For questions about images: {model}', { model: isolate(recommendation.vision.name) }))}</div>
@@ -504,7 +504,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           {activeTab === 'explore' && offline && (
             <p id="models-offline" className={styles.offlineNote}>
               <WifiOff size={14} aria-hidden="true" />
-              <span>{t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.')}</span>
+              <span>{t('Downloading models is off while StarkLLM is fully offline. Models that are already on this computer can be used.')}</span>
             </p>
           )}
 

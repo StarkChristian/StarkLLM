@@ -21,7 +21,7 @@ const MESSAGES = {
   'port-busy': t('The phone link could not start: its network ports are used by another program.'),
   certificate: t('The phone link could not create its encryption certificate.'),
   failed: t('The phone link could not start.'),
-  'no-network': t('This PC is not connected to a home network (Wi-Fi or cable), so a phone cannot reach it.'),
+  'no-network': t('This computer is not connected to a home network (Wi-Fi or cable), so a phone cannot reach it.'),
   'too-many-devices': t('Ten phones are paired already. Remove one first.'),
   'not-on': t('Turn on the phone link first.'),
   'no-account': t('StarkLLM could not tell which account is signed in here. Please try again in a moment.'),
@@ -32,7 +32,7 @@ const say = (code, fallback) => MESSAGES[code] || fallback || t('The phone link 
 const LEVELS = [
   ['ask', t('Ask only')],
   ['work', t('Ask and send documents')],
-  ['manage', t('Ask, send and manage this PC')],
+  ['manage', t('Ask, send and manage this computer')],
 ];
 const LEVEL_HINTS = {
   ask: t('Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.'),
@@ -126,7 +126,7 @@ export default function PhoneSettings() {
   const relayText = (s) => ({
     online: t('Connected to the StarkLLM relay.'), connecting: t('Connecting to the StarkLLM relay…'),
     retrying: t('The StarkLLM relay cannot be reached right now; StarkLLM tries again.'),
-    refused: t('The StarkLLM relay refused this PC.'), offline: t('Fully offline: phones away from home are off.'),
+    refused: t('The StarkLLM relay refused this computer.'), offline: t('Fully offline: phones away from home are off.'),
     off: t('No phone may be used away from home yet: allow it for a phone below.'),
   }[s] || '');
   // the direct way (phone-direct.js) and the port on the home router (port-map.js), docs/phone-away.md
@@ -175,7 +175,7 @@ export default function PhoneSettings() {
     <div className={styles.panel}>
       <div><span className="badge badge-accent">{t('Preview')}</span></div>
       <p className={styles.panelDesc}>
-        {t('Ask about your documents and send photos of letters from your Android phone. The documents and the AI model stay on this PC: the phone connects over your home network, encrypted, and only after you paired it here.')}
+        {t('Ask about your documents and send photos of letters from your Android phone. The documents and the AI model stay on this computer: the phone connects over your home network, encrypted, and only after you paired it here.')}
       </p>
       <p className={styles.hint}>
         {t('The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:')}{' '}
@@ -188,7 +188,7 @@ export default function PhoneSettings() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
           <div>
             <strong>{t('Allow a phone on the home network')}</strong>
-            <div className={styles.hint}>{on && status.listening ? t('On: paired phones can reach StarkLLM while this PC is on and StarkLLM runs.') : t('Off: no phone can reach StarkLLM.')}</div>
+            <div className={styles.hint}>{on && status.listening ? t('On: paired phones can reach StarkLLM while this computer is on and StarkLLM runs.') : t('Off: no phone can reach StarkLLM.')}</div>
           </div>
           <button className={on ? 'btn-secondary' : 'btn-primary'} disabled={busy === 'enable' || !status} onClick={toggle}>
             {busy === 'enable' ? <Loader size={16} className="spinner" /> : null} {on ? t('Turn off') : t('Turn on')}
@@ -204,7 +204,7 @@ export default function PhoneSettings() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
             <div>
               <strong>{t('Phones away from home')}</strong>
-              <div className={styles.hint}>{t('A phone you allow below can also reach this PC when it is not in your home network: directly where the networks allow it, otherwise through the StarkLLM relay. The connection stays encrypted from the phone to this PC: the relay passes on encrypted bytes only and never sees a question, an answer or a document.')}</div>
+              <div className={styles.hint}>{t('A phone you allow below can also reach this computer when it is not in your home network: directly where the networks allow it, otherwise through the StarkLLM relay. The connection stays encrypted from the phone to this computer: the relay passes on encrypted bytes only and never sees a question, an answer or a document.')}</div>
               {status.away && <div className={styles.hint}>{relayText(status.relay.state)}</div>}
             </div>
             <button className={status.away ? 'btn-secondary' : 'btn-primary'} disabled={busy === 'away'} onClick={() => setAway(!status.away)}>
@@ -220,7 +220,7 @@ export default function PhoneSettings() {
           {justPaired && <div style={note(true)}><CheckCircle size={18} style={{ flexShrink: 0 }} />{t('"{name}" is paired.', { name: justPaired })}</div>}
           {!pairing && (
             <>
-              <div className={styles.hint}>{t('Install the StarkLLM app on your Android phone, connect the phone to the same Wi-Fi as this PC, then show the QR code and scan it with the app.')}</div>
+              <div className={styles.hint}>{t('Install the StarkLLM app on your Android phone, connect the phone to the same Wi-Fi as this computer, then show the QR code and scan it with the app.')}</div>
               <button className="btn-primary" style={{ width: 'fit-content' }} disabled={busy === 'pair'} onClick={pair}>
                 {busy === 'pair' ? <Loader size={16} className="spinner" /> : <QrCode size={16} />} {t('Show QR code')}
               </button>
@@ -290,17 +290,17 @@ export default function PhoneSettings() {
       )}
     </div>
     {on && status.relay && status.relay.available && status.away && direct && direct.available && (
-      <Experts what={t('How a phone away from home reaches this PC')} alert={direct.enabled && direct.portMap && direct.portMap.enabled ? t('A port on the router is allowed.') : ''}>
+      <Experts what={t('How a phone away from home reaches this computer')} alert={direct.enabled && direct.portMap && direct.portMap.enabled ? t('A port on the router is allowed.') : ''}>
         <SettingRow id="phone-direct" name={t('Try a direct connection first (faster; the relay stays the fallback)')}
-          hint={t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this PC keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key. For UDP, this PC and the phone each ask Cloudflare's public STUN server for their public address; Cloudflare sees that address, nothing else.")}
+          hint={t("The phone and this computer connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this computer's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this computer keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key. For UDP, this computer and the phone each ask Cloudflare's public STUN server for their public address; Cloudflare sees that address, nothing else.")}
           below={direct.enabled && direct.active ? <p className={styles.hint}>{direct.ipv6
-            ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
-            : t('This PC has no IPv6 address: a direct connection goes over UDP through the routers or the port on the router, otherwise the relay is used.')}</p> : null}>
+            ? t('This computer has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
+            : t('This computer has no IPv6 address: a direct connection goes over UDP through the routers or the port on the router, otherwise the relay is used.')}</p> : null}>
           <Switch checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={setDirect} label={nameOf('phone-direct')} />
         </SettingRow>
         {direct.enabled && direct.portMap && direct.portMap.available && (
           <SettingRow id="router-port" name={t('Open a port on the router for direct connections (UPnP / NAT-PMP)')}
-            hint={t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this PC, and removes it again when you turn this off or quit StarkLLM.')}
+            hint={t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this computer, and removes it again when you turn this off or quit StarkLLM.')}
             below={direct.portMap.enabled && portMapText(direct.portMap.state) ? <p className={styles.hint}>{portMapText(direct.portMap.state)}</p> : null}>
             <Switch checked={Boolean(direct.portMap.enabled)} disabled={busy === 'portmap'} onChange={setPortMap} label={nameOf('router-port')} />
           </SettingRow>

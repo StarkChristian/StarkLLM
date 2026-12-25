@@ -1,5 +1,5 @@
-// The app's texts say "PC" ("The answer is made on this PC"). On a Mac they say "Mac" instead: one rule for all texts
-// and languages, so no text exists twice and the texts on Windows stay as they are.
+// The app's texts say "computer" ("The answer is made on this computer"), on Windows and on a Mac alike. A text that
+// still says "PC" (a newer text before its translation is switched) says "Mac" on a Mac: one rule for all texts and languages.
 // In German, French, Spanish, Italian and Japanese "Mac" fits where "PC" stands ("auf diesem Mac", "ce Mac").
 // Arabic, Persian, Chinese and most Turkish texts say "computer" anyway. Turkish endings follow the sound of the word:
 // PC'de, but Mac'te. The same rule: desktop/this-computer.js (its test compares the two), backend/app/core/this_computer.py.

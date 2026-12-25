@@ -4,7 +4,7 @@ summary: Change the colour theme and text size, show or hide Lucy, and choose th
 keywords: theme, themes, colour, color, dark mode, light mode, high contrast, font size, text size, Lucy, language, interface language, translation, calendar, Solar Hijri, Persian date, Hijri, Gregorian, right to left
 ---
 
-You can change how StarkLLM looks and which language it speaks. Your choices are kept on this PC.
+You can change how StarkLLM looks and which language it speaks. Your choices are kept on this computer.
 
 ## Themes and text size {#themes}
 

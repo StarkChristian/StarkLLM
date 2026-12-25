@@ -448,7 +448,7 @@ export default function DocumentManager({
             )}
 
             {onUpload && (
-              <button className={styles.uploadBtn} onClick={() => setRecording(true)} title={t('Record a meeting on this PC and write it down')}>
+              <button className={styles.uploadBtn} onClick={() => setRecording(true)} title={t('Record a meeting on this computer and write it down')}>
                 <Mic size={14} />
                 <span>{t('Record a meeting')}</span>
               </button>

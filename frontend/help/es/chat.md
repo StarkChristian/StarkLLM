@@ -10,14 +10,14 @@ Pregunte a StarkLLM sobre sus documentos con sus propias palabras. Cada conversa
 
 1. Haga clic en **Conversación** en la barra lateral. Una conversación nueva muestra sugerencias como **¿Qué quiere esta carta de mí?**. Haga clic en una o escriba su propia pregunta.
 2. Escriba en el cuadro **Escriba a StarkLLM o suelte un archivo aquí...** y pulse `Enter` para enviar. `Shift+Enter` o `Ctrl+Enter` empieza una línea nueva.
-3. Para hablar en lugar de escribir, pulse el micrófono (**Grabar mensaje de voz**), hable y luego pulse **Detener**. Sus palabras se escriben en el cuadro, aquí en este PC.
+3. Para hablar en lugar de escribir, pulse el micrófono (**Grabar mensaje de voz**), hable y luego pulse **Detener**. Sus palabras se escriben en el cuadro, aquí en este ordenador.
 4. Mientras se escribe una respuesta, pulse **Detener la generación** para terminarla.
 
-Si una respuesta tarda demasiado en este PC, no se pierde: lo que ya estaba escrito se queda, y StarkLLM dice en su idioma que el ordenador fue demasiado lento. Haga entonces una pregunta más corta o más sencilla, o pulse **Abrir el centro de modelos de StarkLLM** y elija un modelo más rápido.
+Si una respuesta tarda demasiado en este ordenador, no se pierde: lo que ya estaba escrito se queda, y StarkLLM dice en su idioma que el ordenador fue demasiado lento. Haga entonces una pregunta más corta o más sencilla, o pulse **Abrir el centro de modelos de StarkLLM** y elija un modelo más rápido.
 
 Debajo de una respuesta, **Documentos** o **Base de conocimiento** indica los archivos que ha usado. Haga clic para ver los fragmentos y abrir la página. Use los botones que hay debajo de un mensaje para **Copiar al portapapeles**, **Editar mensaje**, **Regenerar respuesta**, **Recordar esto**, **Reproducir audio** o **Guardar esta respuesta como Word o PDF**.
 
-**Reproducir audio** lee la respuesta en el idioma en que está escrita. Si este PC no tiene una voz para ese idioma, StarkLLM lo dice debajo de la respuesta y, si existe una, la ofrece con su tamaño. Todas las voces están en **Ajustes** > **Apariencia e idioma** > **Idiomas**; allí también puede quitarlas.
+**Reproducir audio** lee la respuesta en el idioma en que está escrita. Si este ordenador no tiene una voz para ese idioma, StarkLLM lo dice debajo de la respuesta y, si existe una, la ofrece con su tamaño. Todas las voces están en **Ajustes** > **Apariencia e idioma** > **Idiomas**; allí también puede quitarlas.
 
 Las fechas y los días de la semana de una respuesta se comprueban: si el modelo de IA indica una fecha límite o un día de la semana incorrectos, StarkLLM añade una línea con el dato correcto. Cuando usted pregunta si debe pagar una carta o un mensaje de texto pegado que muestra señales de estafa, la respuesta empieza con la advertencia y no repite el número de cuenta ni el beneficiario que aparecen en él.
 
@@ -37,12 +37,12 @@ A partir de tres preguntas aparecen pequeños puntos al lado de la conversación
 
 ## Dictar {#dictation}
 
-La primera vez, StarkLLM descarga un modelo de voz una sola vez (unos 150 MB) y muestra el progreso. Después, sus palabras se quedan en este PC y no hace falta internet. El modelo se inicia mientras usted todavía habla.
+La primera vez, StarkLLM descarga un modelo de voz una sola vez (unos 150 MB) y muestra el progreso. Después, sus palabras se quedan en este ordenador y no hace falta internet. El modelo se inicia mientras usted todavía habla.
 
 - Antes del primer dictado, StarkLLM le pregunta una sola vez qué idiomas habla. Los idiomas de la aplicación, de este ordenador con sus teclados y de sus últimas conversaciones ya están marcados; basta un clic. Puede cambiarlo en **Ajustes** > **Apariencia e idioma** > **Idiomas**, en **Idiomas que hablo**. Si son varios, después de cada dictado unos botones ofrecen la misma grabación en los demás.
-- Los nombres del espacio de trabajo abierto y de sus documentos ayudan a escribir bien los nombres. Se quedan en este PC.
-- En un PC lo bastante rápido, StarkLLM puede ofrecer un modelo de voz más grande que comete menos errores. Solo se descarga si usted acepta; se muestra el tamaño. También puede elegir el modelo en esos mismos ajustes.
-- Persa y árabe: el modelo de voz estándar comete muchos errores en estos idiomas. StarkLLM lo dice antes del primer dictado y ofrece uno mejor. En un PC potente es el modelo grande: comete menos errores que los demás, pero la transcripción tarda más. Con el modelo mediano, el persa todavía tiene muchos errores.
+- Los nombres del espacio de trabajo abierto y de sus documentos ayudan a escribir bien los nombres. Se quedan en este ordenador.
+- En un ordenador lo bastante rápido, StarkLLM puede ofrecer un modelo de voz más grande que comete menos errores. Solo se descarga si usted acepta; se muestra el tamaño. También puede elegir el modelo en esos mismos ajustes.
+- Persa y árabe: el modelo de voz estándar comete muchos errores en estos idiomas. StarkLLM lo dice antes del primer dictado y ofrece uno mejor. En un ordenador potente es el modelo grande: comete menos errores que los demás, pero la transcripción tarda más. Con el modelo mediano, el persa todavía tiene muchos errores.
 
 ## Encontrar algo en una conversación {#find}
 
@@ -54,7 +54,7 @@ No tiene que esperar a una respuesta larga: en la aplicación de escritorio, un 
 
 ## Opciones para su pregunta {#options}
 
-El botón **+** del cuadro de mensaje ofrece **Añadir un archivo**, **Añadir una imagen** y **Añadir una plantilla de prompt**. También puede soltar archivos en la ventana o pegar una captura de pantalla en el cuadro. Una imagen se envía a un modelo de visión en este PC.
+El botón **+** del cuadro de mensaje ofrece **Añadir un archivo**, **Añadir una imagen** y **Añadir una plantilla de prompt**. También puede soltar archivos en la ventana o pegar una captura de pantalla en el cuadro. Una imagen se envía a un modelo de visión en este ordenador.
 
 Dos pequeños interruptores en el cuadro de mensaje eligen de dónde sale la respuesta:
 
@@ -64,7 +64,7 @@ Dos pequeños interruptores en el cuadro de mensaje eligen de dónde sale la res
 En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado aparece como una etiqueta de color en el cuadro de mensaje; su **x** lo desactiva:
 
 - **Tarea web** y **Terminal**: en la aplicación de escritorio para Windows, StarkLLM trabaja en sitios web con su propio navegador, o en una carpeta de proyecto que usted elija. Le pregunta antes de comprar, reservar o enviar algo, y antes de cada comando o cambio de archivo. El **Terminal** aparece en el menú solo después de activar **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y permisos**. Consulte [Tareas web](help:web-tasks#start).
-- **Comparar modelos**: hace la misma pregunta a un segundo modelo de este PC. Después usted elige **Conservar la primera respuesta** o **Conservar la segunda respuesta**.
+- **Comparar modelos**: hace la misma pregunta a un segundo modelo de este ordenador. Después usted elige **Conservar la primera respuesta** o **Conservar la segunda respuesta**.
 
 Si en Ajustes hay elegido un proveedor en la nube, un aviso indica qué servicio recibe su pregunta.
 
@@ -88,6 +88,6 @@ Una pregunta al margen le permite preguntar por un fragmento sin cambiar la conv
 2. Pulse **Preguntar sobre esto**, que aparece debajo de la selección. También puede pulsar el botón **Preguntas al margen** que hay encima de la conversación.
 3. Escriba una pregunta breve y pulse `Enter`.
 
-Se responde en este PC a partir del texto seleccionado y de la conversación que hay en pantalla; no se vuelve a buscar en sus documentos. Las preguntas al margen se guardan con la conversación, y StarkLLM las conoce con su siguiente mensaje. Pulse `Esc` para cerrar el panel.
+Se responde en este ordenador a partir del texto seleccionado y de la conversación que hay en pantalla; no se vuelve a buscar en sus documentos. Las preguntas al margen se guardan con la conversación, y StarkLLM las conoce con su siguiente mensaje. Pulse `Esc` para cerrar el panel.
 
 > **Nota:** Las respuestas las genera una IA y pueden contener errores. Compruebe los datos importantes en el documento original.

@@ -1,10 +1,10 @@
 ---
 title: Base di conoscenza
-summary: Lasci che StarkLLM legga intere cartelle di documenti su questo PC, le mantenga ricercabili e le usi nelle risposte.
+summary: Lasci che StarkLLM legga intere cartelle di documenti su questo computer, le mantenga ricercabili e le usi nelle risposte.
 keywords: base di conoscenza, cartella, cartelle, indice, indicizzazione, sincronizzazione, documenti, file, cercare nei miei file, aggiungere cartella, tipi di file, kb
 ---
 
-La Base di conoscenza è un insieme di cartelle su questo PC che StarkLLM legge e mantiene ricercabili. Quando la attiva nella chat, le risposte possono usare ciò che è scritto in questi documenti.
+La Base di conoscenza è un insieme di cartelle su questo computer che StarkLLM legge e mantiene ricercabili. Quando la attiva nella chat, le risposte possono usare ciò che è scritto in questi documenti.
 
 ## Aggiungere e gestire le cartelle {#kb}
 

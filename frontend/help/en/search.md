@@ -4,7 +4,7 @@ summary: Find chats, documents and workspaces with Search everything (Ctrl+K), a
 keywords: search, find, global search, search everything, command palette, Ctrl+K, find chat, find document, keyboard, shortcuts, keys, hotkeys
 ---
 
-StarkLLM can search all your workspaces, chats and documents at once. Searching happens on this PC.
+StarkLLM can search all your workspaces, chats and documents at once. Searching happens on this computer.
 
 ## Search everything {#search}
 

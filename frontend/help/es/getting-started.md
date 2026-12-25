@@ -4,7 +4,7 @@ summary: Qué ocurre en el primer inicio, cómo funciona la visita guiada, dónd
 keywords: inicio, primer inicio, instalación, configuración, bienvenida, visita guiada, tour, guía, ayuda, centro de ayuda, F1, Lucy, robot, introducción, principiante
 ---
 
-StarkLLM es un asistente privado para sus cartas y documentos. Funciona en este PC: sus archivos, conversaciones y respuestas se quedan aquí.
+StarkLLM es un asistente privado para sus cartas y documentos. Funciona en este ordenador: sus archivos, conversaciones y respuestas se quedan aquí.
 
 ## El primer inicio {#first-start}
 
@@ -13,7 +13,7 @@ Cuando StarkLLM se abre por primera vez, la página **Le damos la bienvenida a S
 - **Volver a comprobar el estado** repite la comprobación.
 - **Omitir / Continuar de todos modos** abre la aplicación aunque alguna parte aún no esté lista.
 
-Después, StarkLLM crea su primer espacio de trabajo, llamado «Mis documentos», para que pueda añadir una carta enseguida. Una breve tarjeta, **Modelo de IA elegido para este PC**, explica una sola vez qué modelo de IA se ha elegido para su ordenador. Más adelante puede elegir otro en el Centro de modelos.
+Después, StarkLLM crea su primer espacio de trabajo, llamado «Mis documentos», para que pueda añadir una carta enseguida. Una breve tarjeta, **Modelo de IA elegido para este ordenador**, explica una sola vez qué modelo de IA se ha elegido para su ordenador. Más adelante puede elegir otro en el Centro de modelos.
 
 ## La visita guiada {#tour}
 

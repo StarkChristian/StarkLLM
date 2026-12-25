@@ -68,4 +68,4 @@ Con el globo de un recuerdo lo usa en **todos mis espacios de trabajo**, por eje
 
 Cuando un recuerdo lleva medio año sin usarse en una respuesta, muestra **¿Sigue siendo cierto?** con **Sí, sigue siendo cierto**, **Cambiarlo** y **Eliminar**. Nada se elimina por sí solo.
 
-> **Nota:** La memoria se guarda en este PC. Cuando la protección está activada, el texto de sus recuerdos se guarda cifrado. Consulte [Cuenta y protección](help:account-protection#protection).
+> **Nota:** La memoria se guarda en este ordenador. Cuando la protección está activada, el texto de sus recuerdos se guarda cifrado. Consulte [Cuenta y protección](help:account-protection#protection).

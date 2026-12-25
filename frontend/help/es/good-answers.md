@@ -4,7 +4,7 @@ summary: Unas pocas costumbres sencillas que ayudan a StarkLLM a responder bien 
 keywords: buenas respuestas, mejores respuestas, consejos, respuesta incorrecta, error, conversación nueva, tema nuevo, preguntar, comprobar, conversación larga
 ---
 
-StarkLLM trabaja con un modelo de IA en su propio PC. Unas pocas costumbres le ayudan mucho.
+StarkLLM trabaja con un modelo de IA en su propio ordenador. Unas pocas costumbres le ayudan mucho.
 
 ## Preguntar por una carta {#ask}
 

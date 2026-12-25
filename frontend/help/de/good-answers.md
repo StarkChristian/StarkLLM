@@ -4,7 +4,7 @@ summary: Ein paar einfache Gewohnheiten, mit denen StarkLLM Ihre Fragen zu Brief
 keywords: gute Antworten, bessere Antworten, Tipps, falsche Antwort, Fehler, neuer Chat, neues Thema, fragen, prüfen, langer Chat
 ---
 
-StarkLLM arbeitet mit einem KI-Modell auf Ihrem eigenen PC. Ein paar Gewohnheiten helfen ihm sehr.
+StarkLLM arbeitet mit einem KI-Modell auf Ihrem eigenen Computer. Ein paar Gewohnheiten helfen ihm sehr.
 
 ## Nach einem Brief fragen {#ask}
 

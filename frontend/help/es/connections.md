@@ -1,10 +1,10 @@
 ---
 title: Conexiones, herramientas locales y otras aplicaciones
-summary: Conecte StarkLLM con aplicaciones de este PC, añada sus propios servidores de herramientas (MCP) y deje que otros programas usen StarkLLM con una clave.
+summary: Conecte StarkLLM con aplicaciones de este ordenador, añada sus propios servidores de herramientas (MCP) y deje que otros programas usen StarkLLM con una clave.
 keywords: conexiones, aplicaciones, MCP, servidor de herramientas, herramientas, herramientas locales, mcpb, paquete, instalar, Obsidian, Zotero, Blender, otras aplicaciones, API, VS Code, Cursor, clave, integración, n8n
 ---
 
-StarkLLM puede trabajar junto con otros programas de este PC. Para ello hay tres páginas en **Ajustes** > **Aplicaciones y herramientas**: **Conexiones**, **Herramientas locales** y **Otras aplicaciones**. Las conexiones y los servidores de herramientas requieren la aplicación de escritorio, y se detienen mientras el interruptor de privacidad está en Sin conexión o Confidencial.
+StarkLLM puede trabajar junto con otros programas de este ordenador. Para ello hay tres páginas en **Ajustes** > **Aplicaciones y herramientas**: **Conexiones**, **Herramientas locales** y **Otras aplicaciones**. Las conexiones y los servidores de herramientas requieren la aplicación de escritorio, y se detienen mientras el interruptor de privacidad está en Sin conexión o Confidencial.
 
 ## Conectar una aplicación {#connections}
 
@@ -26,13 +26,13 @@ También puede instalar una conexión empaquetada (un archivo .mcpb) con **Elegi
 **Ajustes** > **Aplicaciones y herramientas** > **Herramientas locales** sirve para los servidores de herramientas (MCP) que añada usted mismo.
 
 - **La IA puede pedir herramientas** permite a la IA solicitar las herramientas propias de StarkLLM, que solo leen, como listar los archivos de un espacio de trabajo o buscar en la base de conocimiento. Cada llamada necesita su confirmación.
-- En **Servidores de herramientas (MCP) en este PC**, haga clic en **Añadir un servidor de herramientas**. Póngale un **Nombre** y elija **Un programa que StarkLLM inicia** o **Un servidor que ya funciona en este PC (dirección)**. Haga clic en **Añadir e iniciar**.
+- En **Servidores de herramientas (MCP) en este ordenador**, haga clic en **Añadir un servidor de herramientas**. Póngale un **Nombre** y elija **Un programa que StarkLLM inicia** o **Un servidor que ya funciona en este ordenador (dirección)**. Haga clic en **Añadir e iniciar**.
 
 Un servidor de herramientas es un programa independiente: funciona con sus permisos y puede usar internet. Añada solo servidores de confianza. Cada servidor se puede detener con **Detener**, iniciar con **Iniciar** y eliminar con **Quitar**. Si cambian las herramientas de un servidor, quedan desactivadas hasta que haga clic en **He revisado los cambios**.
 
 ## Dejar que otras aplicaciones usen StarkLLM {#other-apps}
 
-**Ajustes** > **Aplicaciones y herramientas** > **Otras aplicaciones** permite que programas de este PC, como VS Code, Cursor, asistentes de IA compatibles con MCP o sus propios scripts, busquen en sus documentos y hagan preguntas sobre ellos. No pueden cambiar ni eliminar nada.
+**Ajustes** > **Aplicaciones y herramientas** > **Otras aplicaciones** permite que programas de este ordenador, como VS Code, Cursor, asistentes de IA compatibles con MCP o sus propios scripts, busquen en sus documentos y hagan preguntas sobre ellos. No pueden cambiar ni eliminar nada.
 
 1. Active **Permitir otras aplicaciones**. Solo el administrador puede cambiar esto.
 2. En **Claves**, escriba un nombre como «VS Code» y haga clic en **Crear clave**. Copie la clave ahora: StarkLLM no puede volver a mostrarla.
@@ -55,6 +55,6 @@ En la conversación ya puede pedir al asistente que liste, explique, cree, cambi
 - **Copias de seguridad:** antes de cada cambio, eliminación o restauración, StarkLLM guarda el flujo de trabajo como archivo en su carpeta de datos (las últimas 20 versiones de cada flujo de trabajo). Bajo el resultado en la conversación, **Restaurar la versión de antes de este cambio** lo devuelve. La página lista las copias de seguridad de cada flujo de trabajo con su hora; **Restaurar** devuelve una después de que usted confirme. Un flujo de trabajo eliminado vuelve como un flujo nuevo, desactivado; el antiguo queda en el archivo de n8n.
 - **Comprobado:** después de cada cambio, StarkLLM vuelve a leer el flujo de trabajo desde n8n e informa solo de lo que leyó.
 - **Conexión:** al abrir esta página, StarkLLM comprueba que n8n responde; **Volver a conectar** lo comprueba de nuevo. Si n8n no estaba en marcha, la conexión vuelve sola en pocos minutos. Si n8n rechaza el token guardado (ocurre cuando n8n se reinicia), StarkLLM lo quita: cree un token nuevo en n8n y péguelo aquí.
-- **Dónde:** solo una dirección en este PC o en su red doméstica, o un host que añada en **Otros hosts** (solo https). El token se guarda en el Administrador de credenciales de Windows.
+- **Dónde:** solo una dirección en este ordenador o en su red doméstica, o un host que añada en **Otros hosts** (solo https). El token se guarda en el Administrador de credenciales de Windows.
 
 > **Nota:** n8n es un programa independiente de sus propios creadores. StarkLLM no lo incluye ni lo instala; usted ejecuta su propio n8n.

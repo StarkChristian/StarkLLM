@@ -28,7 +28,7 @@ Al termine dell'attività, la risposta resta nella chat. Può usare **Salva ques
 Il pulsante grande **Apri il browser**, sopra il menu, apre la finestra del browser in qualsiasi momento. Avvisa anche quando Lucy ha bisogno di Lei; la sua domanda è nella chat.
 
 - Scriva in alto un indirizzo web o una ricerca. Le ricerche vanno a DuckDuckGo, e solo quando preme `Enter`.
-- Può aprire più schede, conservare pagine in **Preferiti** e ritrovare le pagine visitate in **Cronologia**. Entrambi restano cifrati e solo su questo PC.
+- Può aprire più schede, conservare pagine in **Preferiti** e ritrovare le pagine visitate in **Cronologia**. Entrambi restano cifrati e solo su questo computer.
 - La pagina iniziale mostra **Usati spesso** e **Riprenda da dove era rimasto**. **Cancella la cronologia** svuota entrambi.
 
 Il browser è spento nelle modalità **Offline** e **Riservato**.

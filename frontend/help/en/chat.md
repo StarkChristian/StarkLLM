@@ -10,14 +10,14 @@ Ask StarkLLM about your documents in your own words. Each chat belongs to a work
 
 1. Click **Chat** in the sidebar. A new chat shows suggestions such as **What does this letter want from me?**. Click one, or type your own question.
 2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` or `Ctrl+Enter` starts a new line.
-3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this PC.
+3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this computer.
 4. While an answer is being written, press **Stop generating** to end it.
 
-If an answer takes too long on this PC, it is not lost: what was already written stays, and StarkLLM says in your language that the computer was too slow. Then ask a shorter or simpler question, or press **Open StarkLLM Model Hub** and choose a faster model.
+If an answer takes too long on this computer, it is not lost: what was already written stays, and StarkLLM says in your language that the computer was too slow. Then ask a shorter or simpler question, or press **Open StarkLLM Model Hub** and choose a faster model.
 
 Under an answer, **Documents** or **Knowledge base** names the files it used. Click it to see the passages and open the page. Use the buttons under a message to **Copy to clipboard**, **Edit message**, **Regenerate response**, **Remember this**, **Play audio** or **Save this answer as Word or PDF**.
 
-**Play audio** reads the answer in the language it is written in. If this PC has no voice for that language, StarkLLM says so under the answer and, if there is one, offers it with its size. All voices are under **Settings** > **Look and language** > **Languages**; there you can also remove them.
+**Play audio** reads the answer in the language it is written in. If this computer has no voice for that language, StarkLLM says so under the answer and, if there is one, offers it with its size. All voices are under **Settings** > **Look and language** > **Languages**; there you can also remove them.
 
 Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
 
@@ -37,12 +37,12 @@ From three questions on, small dots stand at the side of the conversation, one f
 
 ## Dictate {#dictation}
 
-The first time, StarkLLM fetches a speech model once (about 150 MB) and shows how far it is. After that your words stay on this PC and no internet is needed. The model starts while you are still speaking.
+The first time, StarkLLM fetches a speech model once (about 150 MB) and shows how far it is. After that your words stay on this computer and no internet is needed. The model starts while you are still speaking.
 
 - Before your first dictation StarkLLM asks once which languages you speak. The languages of the app, of this computer with its keyboards and of your recent chats are already ticked; one click is enough. You can change this in **Settings** > **Look and language** > **Languages** under **Languages I speak**. With several languages, buttons after each dictation offer the same recording in the others.
-- The names of your open workspace and its documents help it to write names correctly. They stay on this PC.
-- On a fast enough PC, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
-- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong PC that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
+- The names of your open workspace and its documents help it to write names correctly. They stay on this computer.
+- On a fast enough computer, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
+- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong computer that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
 
 ## Find something in a chat {#find}
 
@@ -54,7 +54,7 @@ You do not have to wait for a long answer: in the desktop app, a short notice of
 
 ## Options for your question {#options}
 
-The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.
+The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this computer.
 
 Two small switches in the message box choose where the answer comes from:
 
@@ -64,7 +64,7 @@ Two small switches in the message box choose where the answer comes from:
 Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
 
 - **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. See [Web tasks](help:web-tasks#start).
-- **Compare models**: ask a second model on this PC the same question. You then choose **Keep the first answer** or **Keep the second answer**.
+- **Compare models**: ask a second model on this computer the same question. You then choose **Keep the first answer** or **Keep the second answer**.
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.
 
@@ -88,6 +88,6 @@ A side question lets you ask about one passage without changing the chat.
 2. Press **Ask about this**, which appears under the selection. You can also press the **Side questions** button above the chat.
 3. Type a short question and press `Enter`.
 
-It is answered on this PC from the selected text and the chat on screen; your documents are not searched again. Side questions are kept with the chat, and StarkLLM learns of them with your next message. Press `Esc` to close the panel.
+It is answered on this computer from the selected text and the chat on screen; your documents are not searched again. Side questions are kept with the chat, and StarkLLM learns of them with your next message. Press `Esc` to close the panel.
 
 > **Note:** Answers are generated by AI and can contain mistakes. Check important details in the original document.

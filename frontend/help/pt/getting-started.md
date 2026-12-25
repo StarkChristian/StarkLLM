@@ -4,7 +4,7 @@ summary: O que acontece na primeira inicialização, como funciona o tour guiado
 keywords: início, começar, primeira inicialização, configuração, boas-vindas, tour, guia, ajuda, central de ajuda, F1, Lucy, robô, introdução, iniciante
 ---
 
-O StarkLLM é um assistente privado para suas cartas e documentos. Ele funciona neste PC: seus arquivos, chats e respostas ficam aqui.
+O StarkLLM é um assistente privado para suas cartas e documentos. Ele funciona neste computador: seus arquivos, chats e respostas ficam aqui.
 
 ## A primeira inicialização {#first-start}
 
@@ -13,7 +13,7 @@ Quando o StarkLLM é aberto pela primeira vez, a página **Bem-vindo ao StarkLLM
 - **Verificar status novamente** executa a verificação de novo.
 - **Pular / Continuar mesmo assim** abre o aplicativo mesmo que alguma parte ainda não esteja pronta.
 
-Em seguida, o StarkLLM cria seu primeiro espaço de trabalho, chamado “Meus documentos”, para que você possa adicionar uma carta logo de cara. Um pequeno cartão, **Modelo de IA escolhido para este PC**, explica uma única vez qual modelo de IA foi escolhido para o seu computador. Você pode escolher outro mais tarde na Central de modelos.
+Em seguida, o StarkLLM cria seu primeiro espaço de trabalho, chamado “Meus documentos”, para que você possa adicionar uma carta logo de cara. Um pequeno cartão, **Modelo de IA escolhido para este computador**, explica uma única vez qual modelo de IA foi escolhido para o seu computador. Você pode escolher outro mais tarde na Central de modelos.
 
 ## O tour guiado {#tour}
 

@@ -28,7 +28,7 @@ Ist die Aufgabe erledigt, bleibt die Antwort im Chat. Mit **Diese Seite im Arbei
 Die große Schaltfläche **Browser öffnen** über dem Menü öffnet das Browserfenster jederzeit. Sie sagt auch, wenn Lucy Sie braucht; ihre Frage steht im Chat.
 
 - Schreiben Sie oben eine Webadresse oder einen Suchbegriff. Gesucht wird mit DuckDuckGo, und erst, wenn Sie `Enter` drücken.
-- Sie können mehrere Tabs öffnen, Seiten unter **Favoriten** aufheben und besuchte Seiten unter **Verlauf** finden. Beides bleibt verschlüsselt und nur auf diesem PC.
+- Sie können mehrere Tabs öffnen, Seiten unter **Favoriten** aufheben und besuchte Seiten unter **Verlauf** finden. Beides bleibt verschlüsselt und nur auf diesem Computer.
 - Die Startseite zeigt **Oft benutzt** und **Dort weitermachen, wo Sie waren**. **Verlauf löschen** leert beides.
 
 Im Modus **Offline** und **Vertraulich** ist der Browser aus.

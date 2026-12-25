@@ -1,10 +1,10 @@
 ---
 title: Compte et protection
-summary: Changez votre mot de passe et verrouillez vos documents et conversations sur ce PC avec la Protection, une clé de récupération et une phrase secrète facultative.
+summary: Changez votre mot de passe et verrouillez vos documents et conversations sur cet ordinateur avec la Protection, une clé de récupération et une phrase secrète facultative.
 keywords: compte, mot de passe, changer le mot de passe, nom d'utilisateur, protection, chiffrement, verrouiller, déverrouiller, clé de récupération, phrase secrète, BitLocker, sécurité, ordinateur portable perdu
 ---
 
-Votre compte vous permet de vous connecter à StarkLLM. La **Protection** verrouille vos documents et les textes que StarkLLM conserve à leur sujet : une personne qui copie les fichiers de ce PC ne voit que des données illisibles.
+Votre compte vous permet de vous connecter à StarkLLM. La **Protection** verrouille vos documents et les textes que StarkLLM conserve à leur sujet : une personne qui copie les fichiers de cet ordinateur ne voit que des données illisibles.
 
 ## Votre compte {#account}
 
@@ -20,7 +20,7 @@ Ouvrez **Paramètres** > **Protection et sauvegarde** > **Protection**. La prote
 ### Activer la protection
 
 1. Cliquez sur **Activer la protection**.
-2. StarkLLM affiche **Votre clé de récupération** une seule fois. Notez-la ou copiez-la, et conservez-la ailleurs que sur ce PC. C'est le seul moyen de retrouver l'accès si vous réinstallez Windows ou passez à un nouveau PC.
+2. StarkLLM affiche **Votre clé de récupération** une seule fois. Notez-la ou copiez-la, et conservez-la ailleurs que sur cet ordinateur. C'est le seul moyen de retrouver l'accès si vous réinstallez Windows ou passez à un nouvel ordinateur.
 3. Cochez **J'ai noté la clé de récupération et je la conserve en lieu sûr.** et cliquez sur **Continuer**.
 4. Sous **Vérification avant l'activation**, StarkLLM indique combien de documents et de textes seront verrouillés. Cliquez sur **Tout verrouiller maintenant**.
 5. Laissez StarkLLM ouvert pendant l'opération. S'il s'arrête, relancez-le : rien n'est perdu et vous pouvez reprendre.
@@ -37,7 +37,7 @@ La section **Ce que cela signifie pour vous** liste ce qui est protégé et ce q
 
 ### Déverrouiller StarkLLM
 
-Si **Protection** affiche **Verrouillé**, cliquez sur **Déverrouiller avec le magasin de clés Windows**. Si vous avez défini une phrase secrète au démarrage, saisissez-la et cliquez sur **Déverrouiller avec la phrase secrète**. Sur un nouveau PC ou un nouveau compte Windows, saisissez votre clé de récupération et cliquez sur **Déverrouiller avec la clé de récupération**.
+Si **Protection** affiche **Verrouillé**, cliquez sur **Déverrouiller avec le magasin de clés Windows**. Si vous avez défini une phrase secrète au démarrage, saisissez-la et cliquez sur **Déverrouiller avec la phrase secrète**. Sur un nouvel ordinateur ou un nouveau compte Windows, saisissez votre clé de récupération et cliquez sur **Déverrouiller avec la clé de récupération**.
 
 > **Note :** Sans la clé de récupération et sans votre compte Windows, personne ne peut ouvrir les documents protégés.
 

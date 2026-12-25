@@ -10,14 +10,14 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 
 1. Clicchi su **Chat** nella barra laterale. Una nuova chat mostra suggerimenti come **Cosa mi chiede questa lettera?**. Ne clicchi uno oppure scriva la Sua domanda.
 2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` o `Ctrl+Enter` va a capo.
-3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo PC.
+3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo computer.
 4. Mentre una risposta viene scritta, prema **Interrompi generazione** per fermarla.
 
-Se una risposta richiede troppo tempo su questo PC, non va persa: quello che era già scritto resta, e StarkLLM dice nella Sua lingua che il computer era troppo lento. Faccia allora una domanda più breve o più semplice, oppure prema **Apri l'hub dei modelli StarkLLM** e scelga un modello più veloce.
+Se una risposta richiede troppo tempo su questo computer, non va persa: quello che era già scritto resta, e StarkLLM dice nella Sua lingua che il computer era troppo lento. Faccia allora una domanda più breve o più semplice, oppure prema **Apri l'hub dei modelli StarkLLM** e scelga un modello più veloce.
 
 Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. Ci clicchi sopra per vedere i passaggi e aprire la pagina. Con i pulsanti sotto un messaggio può usare **Copia negli appunti**, **Modifica messaggio**, **Rigenera risposta**, **Ricorda questo**, **Riproduci audio** o **Salva questa risposta come Word o PDF**.
 
-**Riproduci audio** legge la risposta nella lingua in cui è scritta. Se questo PC non ha una voce per quella lingua, StarkLLM lo dice sotto la risposta e, se ce n'è una, la propone con la sua dimensione. Tutte le voci sono in **Impostazioni** > **Aspetto e lingua** > **Lingue**; lì può anche rimuoverle.
+**Riproduci audio** legge la risposta nella lingua in cui è scritta. Se questo computer non ha una voce per quella lingua, StarkLLM lo dice sotto la risposta e, se ce n'è una, la propone con la sua dimensione. Tutte le voci sono in **Impostazioni** > **Aspetto e lingua** > **Lingue**; lì può anche rimuoverle.
 
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
@@ -37,12 +37,12 @@ Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per
 
 ## Dettare {#dictation}
 
-La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB), e mostra l'avanzamento. Dopo, le Sue parole restano su questo PC e internet non serve più. Il modello si avvia mentre Lei sta ancora parlando.
+La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB), e mostra l'avanzamento. Dopo, le Sue parole restano su questo computer e internet non serve più. Il modello si avvia mentre Lei sta ancora parlando.
 
 - Prima della prima dettatura StarkLLM Le chiede una sola volta quali lingue parla. Le lingue dell'app, di questo computer con le sue tastiere e delle Sue ultime chat sono già selezionate; basta un clic. Può cambiare la scelta in **Impostazioni** > **Aspetto e lingua** > **Lingue**, alla voce **Lingue che parlo**. Se sono più di una, dopo ogni dettatura dei pulsanti propongono la stessa registrazione nelle altre.
-- I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo PC.
-- Su un PC abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
-- Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un PC potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
+- I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo computer.
+- Su un computer abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
+- Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un computer potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
 
 ## Trovare qualcosa in una chat {#find}
 
@@ -54,7 +54,7 @@ Non deve aspettare una risposta lunga: nell'app desktop, un breve avviso del Suo
 
 ## Opzioni per la Sua domanda {#options}
 
-Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo PC.
+Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo computer.
 
 Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la risposta:
 
@@ -64,7 +64,7 @@ Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la ri
 In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità attiva appare come un'etichetta colorata nella casella dei messaggi; la sua **x** la disattiva:
 
 - **Attività web** e **Terminale**: nell'app desktop su Windows, StarkLLM lavora sui siti web nel proprio browser oppure in una cartella di progetto scelta da Lei. Le chiede conferma prima di acquistare, prenotare o inviare qualcosa, e prima di ogni comando o modifica a un file. Il **Terminale** compare nel menu solo dopo aver attivato **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e permessi**. Veda [Attività web](help:web-tasks#start).
-- **Confronta modelli**: fa la stessa domanda a un secondo modello su questo PC. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
+- **Confronta modelli**: fa la stessa domanda a un secondo modello su questo computer. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
 
 Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.
 
@@ -88,6 +88,6 @@ Una domanda a margine Le permette di chiedere qualcosa su un passaggio senza mod
 2. Prema **Chiedi su questo**, che compare sotto la selezione. Può anche premere il pulsante **Domande a margine** sopra la chat.
 3. Scriva una breve domanda e prema `Enter`.
 
-La risposta viene data su questo PC in base al testo selezionato e alla chat sullo schermo; i Suoi documenti non vengono cercati di nuovo. Le domande a margine vengono conservate con la chat e StarkLLM ne viene a conoscenza con il Suo prossimo messaggio. Prema `Esc` per chiudere il pannello.
+La risposta viene data su questo computer in base al testo selezionato e alla chat sullo schermo; i Suoi documenti non vengono cercati di nuovo. Le domande a margine vengono conservate con la chat e StarkLLM ne viene a conoscenza con il Suo prossimo messaggio. Prema `Esc` per chiudere il pannello.
 
 > **Nota:** Le risposte sono generate dall'IA e possono contenere errori. Verifichi i dettagli importanti nel documento originale.

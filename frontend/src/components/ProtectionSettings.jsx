@@ -32,7 +32,7 @@ const ENGINE_TEXT = {
   'How many pieces of text each search collection holds, and when the search index file last changed': t('How many pieces of text each search collection holds, and when the search index file last changed'),
   'Turn on protection first.': t('Turn on protection first.'),
   'Files in your Knowledge Base folder (they are your own files and stay where they are)': t('Files in your Knowledge Base folder (they are your own files and stay where they are)'),
-  'Anything on your PC while StarkLLM is open and you are signed in to Windows': t('Anything on your PC while StarkLLM is open and you are signed in to Windows'),
+  'Anything on your computer while StarkLLM is open and you are signed in to Windows': t('Anything on your computer while StarkLLM is open and you are signed in to Windows'),
   'Other programs running under your Windows account': t('Other programs running under your Windows account'),
   'The key is not available: unlock StarkLLM first.': t('The key is not available: unlock StarkLLM first.'),
   'Documents are still being processed. Try again when they are finished.': t('Documents are still being processed. Try again when they are finished.'),
@@ -107,7 +107,7 @@ export default function ProtectionSettings({ token }) {
   const begin = async ({ keepOld = false } = {}) => {
     setError('');
     if (!bridge()) { setError(t('Protection needs the StarkLLM desktop app, because only it can use the Windows key store.')); return; }
-    if (!keyInfo || !keyInfo.keyStoreAvailable) { setError((keyInfo && keyInfo.keyStoreNote) || t('This PC has no safe place for the key (the Windows key store is not available).')); return; }
+    if (!keyInfo || !keyInfo.keyStoreAvailable) { setError((keyInfo && keyInfo.keyStoreNote) || t('This computer has no safe place for the key (the Windows key store is not available).')); return; }
     setBusy(true);
     try {
       if (keyInfo.hasKey) {
@@ -119,7 +119,7 @@ export default function ProtectionSettings({ token }) {
         const r = await bridge().createKey({ keepOld });
         if (needsRecoveryKey(r)) {
           setNeedRecovery(true);
-          throw new Error(t('The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.'));
+          throw new Error(t('The key of this computer is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.'));
         }
         if (r.recoveryKey) { setNeedRecovery(false); setRecoveryKey(r.recoveryKey); setSaved(false); setStep('key'); }
         if (r.error) throw new Error(r.message);
@@ -145,7 +145,7 @@ export default function ProtectionSettings({ token }) {
   };
 
   const turnOff = async () => {
-    if (!window.confirm(t('Turn protection off? Your documents and chats are written back as plain files and text on this PC.'))) return;
+    if (!window.confirm(t('Turn protection off? Your documents and chats are written back as plain files and text on this computer.'))) return;
     setStep('turning-off');
     await migrate('disable');
   };
@@ -156,7 +156,7 @@ export default function ProtectionSettings({ token }) {
       const r = recoveryInput ? await bridge().recover(recoveryInput) : await bridge().unlock();
       if (r.error === 'older-data') throw new Error(t('This recovery key belongs to data that was locked before {date}. It does not open what StarkLLM uses now; nothing was changed.', { date: day(r.keptAt.slice(0, 10)) }));
       if (r.error) throw new Error(r.message);
-      if (r.opens === 'older') setRecovered(t('This recovery key opened data that was locked before {date}. It is the key of this PC again.', { date: day(r.keptAt.slice(0, 10)) }));
+      if (r.opens === 'older') setRecovered(t('This recovery key opened data that was locked before {date}. It is the key of this computer again.', { date: day(r.keptAt.slice(0, 10)) }));
       setRecoveryInput('');
       setNeedRecovery(false);
       await refresh();
@@ -216,7 +216,7 @@ export default function ProtectionSettings({ token }) {
       </div>
 
       <p className={styles.panelDesc}>
-        {t('StarkLLM can lock your documents and the text it keeps about them. If someone copies the files from this PC (a lost laptop, a backup in a cloud folder, another person using this computer), they see only scrambled data. The key stays in the Windows key store of your account; you do not type a password.')}
+        {t('StarkLLM can lock your documents and the text it keeps about them. If someone copies the files from this computer (a lost laptop, a backup in a cloud folder, another person using this computer), they see only scrambled data. The key stays in the Windows key store of your account; you do not type a password.')}
       </p>
 
       {status && (
@@ -249,7 +249,7 @@ export default function ProtectionSettings({ token }) {
           ) : (
             <button className="btn-primary" disabled={busy} onClick={unlock} style={{ width: 'fit-content' }}>{t('Unlock with the Windows key store')}</button>
           )}
-          <div className={styles.hint}>{t('On a new PC or a new Windows account, enter your recovery key instead:')}</div>
+          <div className={styles.hint}>{t('On a new computer or a new Windows account, enter your recovery key instead:')}</div>
           <input className={styles.input || ''} style={{ fontFamily: 'monospace' }} value={recoveryInput} placeholder="XXXXX-XXXXX-XXXXX-…"
                  onChange={(e) => setRecoveryInput(e.target.value)} />
           <button className="btn-secondary" disabled={busy || !recoveryInput} onClick={unlock} style={{ width: 'fit-content' }}>{t('Unlock with recovery key')}</button>
@@ -286,7 +286,7 @@ export default function ProtectionSettings({ token }) {
         <div style={card}>
           <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Turn on protection')}</h4>
           <div className={styles.hint}>
-            {t('You get a recovery key once. Write it down and keep it away from this PC: it is the only way back in if you reinstall Windows or move to a new PC. Turning on takes a few minutes for a big archive; keep StarkLLM open.')}
+            {t('You get a recovery key once. Write it down and keep it away from this computer: it is the only way back in if you reinstall Windows or move to a new computer. Turning on takes a few minutes for a big archive; keep StarkLLM open.')}
           </div>
           <button className="btn-primary" disabled={busy} onClick={() => begin()} style={{ width: 'fit-content' }}>
             {busy ? <Loader size={16} className="spinner" /> : <Lock size={16} />} {t('Turn on protection')}
@@ -378,7 +378,7 @@ export default function ProtectionSettings({ token }) {
       <div style={card}>
         <h4 style={{ margin: 0 }}>{t('Windows drive encryption (recommended as well)')}</h4>
         <div className={styles.hint}>
-          {t('Protection in StarkLLM locks your documents, chats and search index. Windows can also lock the whole drive (BitLocker, or "Device encryption" on many PCs). That covers what StarkLLM cannot: file names and titles, the programs themselves, and traces of files that were deleted earlier. Open Windows Settings > Privacy & security > Device encryption (or search for "BitLocker") and turn it on. Keep the recovery key it shows you in a safe place, away from this PC.')}
+          {t('Protection in StarkLLM locks your documents, chats and search index. Windows can also lock the whole drive (BitLocker, or "Device encryption" on many computers). That covers what StarkLLM cannot: file names and titles, the programs themselves, and traces of files that were deleted earlier. Open Windows Settings > Privacy & security > Device encryption (or search for "BitLocker") and turn it on. Keep the recovery key it shows you in a safe place, away from this computer.')}
         </div>
       </div>
 

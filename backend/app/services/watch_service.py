@@ -98,10 +98,10 @@ def check_folder(path: str) -> str:
     """The folder as it is stored, or ValueError with what is wrong (shown to the user)."""
     raw = (path or "").strip().strip('"')
     if not raw or not (os.path.isabs(raw) or raw.startswith("\\\\")):
-        raise ValueError("Please enter the full path of a folder on this PC.")
+        raise ValueError("Please enter the full path of a folder on this computer.")
     full = os.path.abspath(os.path.expanduser(raw))
     if not os.path.isdir(full):
-        raise ValueError("This folder was not found on this PC.")
+        raise ValueError("This folder was not found on this computer.")
     if _inside(normalized(full), data_folder()):
         raise ValueError("This is StarkLLM's own data folder. Please choose another folder.")
     return full

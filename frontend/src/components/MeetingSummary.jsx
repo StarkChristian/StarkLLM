@@ -139,7 +139,7 @@ export default function MeetingSummary({ token, meeting, filename, onClose }) {
                   <h4 className={styles.section}>{t('Tasks')}</h4>
                   <p className={styles.hint}>{t('Please check each task. Only the tasks you add go into the deadline list of the inbox.')}</p>
                   {summary.tasks.length ? <ul className={styles.list}>{summary.tasks.map((task) => <Task key={`${task.index}-${task.status}`} task={task} onDecide={decide} />)}</ul> : <p className={styles.hint}>{t('None')}</p>}
-                  <p className={styles.hint}>{t('Made by the model on this PC and checked against the transcript: a name or a date that was not said is left out. Please check before you act on it.')}</p>
+                  <p className={styles.hint}>{t('Made by the model on this computer and checked against the transcript: a name or a date that was not said is left out. Please check before you act on it.')}</p>
                 </>
               )}
             </>

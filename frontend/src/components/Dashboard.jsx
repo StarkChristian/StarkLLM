@@ -190,7 +190,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
         <div className={styles.heroContent}>
           <p className={styles.heroGreeting}>{greeting}{username && username !== 'local' ? `, ${isolate(username)}` : ''}</p>
           <h1 className={styles.heroTitle}>{t('Your documents')}</h1>
-          <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this PC.')}</p>
+          <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this computer.')}</p>
           <div className={styles.heroActions}>
             <button className="btn-primary" data-tour="add-documents" onClick={() => fileRef.current && fileRef.current.click()} disabled={!onUpload}>
               <Upload size={16} /> {t('Add a letter or document')}
@@ -292,7 +292,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
                 title={t('No documents yet')}
                 hint={t('Add a letter, a scan or a photo, or put files into your knowledge base folder.')}
               />
-              <LucyHelper text={t('No documents yet. Add a letter or a photo, and I will read it here on your PC.')} />
+              <LucyHelper text={t('No documents yet. Add a letter or a photo, and I will read it here on your computer.')} />
             </>
           ) : (
             <ul className={styles.homeList}>

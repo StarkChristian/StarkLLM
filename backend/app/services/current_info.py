@@ -404,19 +404,19 @@ LEVEL_NAMES = {
 # usable, "part": in front of one of them when the question has another part as well}
 TEXTS = {
     "en": {
-        "off": ("I run on this PC and have no live news or other current information, such as today's news, the weather, "
+        "off": ("I run on this computer and have no live news or other current information, such as today's news, the weather, "
                 "prices or scores. To look it up, turn on web search. Or ask me about your own documents."),
-        "offline": ("I run on this PC and have no live news or other current information, such as today's news, the "
+        "offline": ("I run on this computer and have no live news or other current information, such as today's news, the "
                     "weather, prices or scores. At the privacy level “{level}”, web search is off, so I cannot look it up. "
                     "You can ask me about your own documents."),
         "empty": "Web search found nothing for this right now. Try again later, or ask in other words.",
         "part": "About the part of your question that needs current information: ",
     },
     "de": {
-        "off": ("Ich arbeite auf diesem PC und habe keine Live-Nachrichten oder andere aktuelle Informationen, etwa die "
+        "off": ("Ich arbeite auf diesem Computer und habe keine Live-Nachrichten oder andere aktuelle Informationen, etwa die "
                 "Nachrichten von heute, das Wetter, Preise oder Spielstände. Schalten Sie die Websuche ein, um danach zu "
                 "suchen. Oder fragen Sie mich zu Ihren eigenen Dokumenten."),
-        "offline": ("Ich arbeite auf diesem PC und habe keine Live-Nachrichten oder andere aktuelle Informationen, etwa "
+        "offline": ("Ich arbeite auf diesem Computer und habe keine Live-Nachrichten oder andere aktuelle Informationen, etwa "
                     "die Nachrichten von heute, das Wetter, Preise oder Spielstände. Im Datenschutz-Modus „{level}“ ist "
                     "die Websuche aus, deshalb kann ich nicht danach suchen. Sie können mich zu Ihren eigenen Dokumenten "
                     "fragen."),
@@ -425,10 +425,10 @@ TEXTS = {
         "part": "Zu dem Teil Ihrer Frage, der aktuelle Informationen braucht: ",
     },
     "fr": {
-        "off": ("Je fonctionne sur ce PC et je n'ai pas d'actualités en direct ni d'autres informations récentes, comme "
+        "off": ("Je fonctionne sur cet ordinateur et je n'ai pas d'actualités en direct ni d'autres informations récentes, comme "
                 "les nouvelles du jour, la météo, les prix ou les scores. Pour les chercher, activez la recherche web. Ou "
                 "posez-moi une question sur vos propres documents."),
-        "offline": ("Je fonctionne sur ce PC et je n'ai pas d'actualités en direct ni d'autres informations récentes, "
+        "offline": ("Je fonctionne sur cet ordinateur et je n'ai pas d'actualités en direct ni d'autres informations récentes, "
                     "comme les nouvelles du jour, la météo, les prix ou les scores. Au niveau de confidentialité "
                     "« {level} », la recherche web est désactivée : je ne peux donc pas les chercher. Vous pouvez me poser "
                     "une question sur vos propres documents."),
@@ -437,10 +437,10 @@ TEXTS = {
         "part": "Pour la partie de votre question qui demande des informations actuelles : ",
     },
     "es": {
-        "off": ("Funciono en este PC y no tengo noticias en directo ni otra información actual, como las noticias de hoy, "
+        "off": ("Funciono en este ordenador y no tengo noticias en directo ni otra información actual, como las noticias de hoy, "
                 "el tiempo, los precios o los resultados. Para buscarla, active la búsqueda web. O pregúnteme por sus "
                 "propios documentos."),
-        "offline": ("Funciono en este PC y no tengo noticias en directo ni otra información actual, como las noticias de "
+        "offline": ("Funciono en este ordenador y no tengo noticias en directo ni otra información actual, como las noticias de "
                     "hoy, el tiempo, los precios o los resultados. En el nivel de privacidad «{level}» la búsqueda web "
                     "está desactivada, así que no puedo buscarla. Puede preguntarme por sus propios documentos."),
         "empty": ("La búsqueda web no ha encontrado nada sobre esto ahora mismo. Inténtelo más tarde o pregunte con otras "
@@ -448,20 +448,20 @@ TEXTS = {
         "part": "Sobre la parte de su pregunta que necesita información actual: ",
     },
     "it": {
-        "off": ("Funziono su questo PC e non ho notizie in diretta né altre informazioni attuali, come le notizie di oggi, "
+        "off": ("Funziono su questo computer e non ho notizie in diretta né altre informazioni attuali, come le notizie di oggi, "
                 "il meteo, i prezzi o i risultati. Per cercarle, attivi la ricerca web. Oppure mi chieda dei suoi "
                 "documenti."),
-        "offline": ("Funziono su questo PC e non ho notizie in diretta né altre informazioni attuali, come le notizie di "
+        "offline": ("Funziono su questo computer e non ho notizie in diretta né altre informazioni attuali, come le notizie di "
                     "oggi, il meteo, i prezzi o i risultati. Nel livello di privacy «{level}» la ricerca web è "
                     "disattivata, quindi non posso cercarle. Può chiedermi dei suoi documenti."),
         "empty": "La ricerca web per ora non ha trovato nulla su questo. Riprovi più tardi o chieda con altre parole.",
         "part": "Sulla parte della sua domanda che richiede informazioni attuali: ",
     },
     "pt": {
-        "off": ("Funciono neste PC e não tenho notícias ao vivo nem outras informações atuais, como as notícias de hoje, "
+        "off": ("Funciono neste computador e não tenho notícias ao vivo nem outras informações atuais, como as notícias de hoje, "
                 "a previsão do tempo, preços ou placares. Para pesquisar, ative a pesquisa na web. Ou faça uma pergunta "
                 "sobre os seus próprios documentos."),
-        "offline": ("Funciono neste PC e não tenho notícias ao vivo nem outras informações atuais, como as notícias de "
+        "offline": ("Funciono neste computador e não tenho notícias ao vivo nem outras informações atuais, como as notícias de "
                     "hoje, a previsão do tempo, preços ou placares. No nível de privacidade “{level}”, a pesquisa na web "
                     "fica desativada, então não posso pesquisar. Você pode me perguntar sobre os seus próprios "
                     "documentos."),
@@ -487,9 +487,9 @@ TEXTS = {
         "part": "关于您问题中需要最新信息的部分：",
     },
     "ja": {
-        "off": ("私はこのPC上で動いていて、今日のニュース、天気、価格、試合結果などのリアルタイムの情報は持っていません。"
+        "off": ("私はこのパソコン上で動いていて、今日のニュース、天気、価格、試合結果などのリアルタイムの情報は持っていません。"
                 "調べるには、Web 検索をオンにしてください。または、ご自身のドキュメントについて質問してください。"),
-        "offline": ("私はこのPC上で動いていて、今日のニュース、天気、価格、試合結果などのリアルタイムの情報は持っていません。"
+        "offline": ("私はこのパソコン上で動いていて、今日のニュース、天気、価格、試合結果などのリアルタイムの情報は持っていません。"
                     "プライバシーレベル「{level}」では Web 検索がオフのため、調べることができません。ご自身のドキュメントについて質問できます。"),
         "empty": "Web 検索では、今のところこれについて何も見つかりませんでした。後でもう一度試すか、別の言葉で質問してください。",
         "part": "ご質問のうち最新の情報が必要な部分について：",

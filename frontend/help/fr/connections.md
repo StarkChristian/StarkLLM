@@ -1,10 +1,10 @@
 ---
 title: Connexions, outils locaux et autres applications
-summary: Connectez StarkLLM à des applications sur ce PC, ajoutez vos propres serveurs d'outils (MCP) et permettez à d'autres programmes d'utiliser StarkLLM avec une clé.
+summary: Connectez StarkLLM à des applications sur cet ordinateur, ajoutez vos propres serveurs d'outils (MCP) et permettez à d'autres programmes d'utiliser StarkLLM avec une clé.
 keywords: connexions, applications, MCP, serveur d'outils, outils, outils locaux, mcpb, paquet, installer, Obsidian, Zotero, Blender, autres applications, API, VS Code, Cursor, clé, intégration, n8n
 ---
 
-StarkLLM peut travailler avec d'autres programmes sur ce PC. Trois pages y sont consacrées dans **Paramètres** > **Applications et outils** : **Connexions**, **Outils locaux** et **Autres applications**. Les connexions et les serveurs d'outils nécessitent l'application de bureau, et ils sont arrêtés tant que le sélecteur de confidentialité est sur Hors ligne ou Confidentiel.
+StarkLLM peut travailler avec d'autres programmes sur cet ordinateur. Trois pages y sont consacrées dans **Paramètres** > **Applications et outils** : **Connexions**, **Outils locaux** et **Autres applications**. Les connexions et les serveurs d'outils nécessitent l'application de bureau, et ils sont arrêtés tant que le sélecteur de confidentialité est sur Hors ligne ou Confidentiel.
 
 ## Connecter une application {#connections}
 
@@ -26,13 +26,13 @@ Vous pouvez aussi installer une connexion sous forme de paquet (un fichier .mcpb
 **Paramètres** > **Applications et outils** > **Outils locaux** sert aux serveurs d'outils (MCP) que vous ajoutez vous-même.
 
 - **L'IA peut demander des outils** permet à l'IA de demander les outils propres à StarkLLM, en lecture seule, comme lister les fichiers d'un espace de travail ou chercher dans la base de connaissances. Chaque appel nécessite votre confirmation.
-- Sous **Serveurs d’outils (MCP) sur ce PC**, cliquez sur **Ajouter un serveur d’outils**. Donnez-lui un **Nom** et choisissez **Un programme que StarkLLM lance** ou **Un serveur qui fonctionne déjà sur ce PC (adresse)**. Cliquez sur **Ajouter et démarrer**.
+- Sous **Serveurs d’outils (MCP) sur cet ordinateur**, cliquez sur **Ajouter un serveur d’outils**. Donnez-lui un **Nom** et choisissez **Un programme que StarkLLM lance** ou **Un serveur qui fonctionne déjà sur cet ordinateur (adresse)**. Cliquez sur **Ajouter et démarrer**.
 
 Un serveur d'outils est un programme à part entière : il s'exécute avec vos droits et peut utiliser Internet. N'ajoutez que des serveurs de confiance. Chaque serveur peut être arrêté avec **Arrêter**, démarré avec **Démarrer** et supprimé avec **Retirer**. Si les outils d'un serveur changent, ils sont désactivés jusqu'à ce que vous cliquiez sur **J'ai vérifié les modifications**.
 
 ## Permettre à d'autres applications d'utiliser StarkLLM {#other-apps}
 
-**Paramètres** > **Applications et outils** > **Autres applications** permet à des programmes sur ce PC, comme VS Code, Cursor, des assistants IA compatibles MCP ou vos propres scripts, de chercher dans vos documents et de poser des questions à leur sujet. Ils ne peuvent rien modifier ni supprimer.
+**Paramètres** > **Applications et outils** > **Autres applications** permet à des programmes sur cet ordinateur, comme VS Code, Cursor, des assistants IA compatibles MCP ou vos propres scripts, de chercher dans vos documents et de poser des questions à leur sujet. Ils ne peuvent rien modifier ni supprimer.
 
 1. Activez **Autoriser d'autres applications**. Seul l'administrateur peut modifier ce réglage.
 2. Sous **Clés**, tapez un nom comme « VS Code » et cliquez sur **Créer une clé**. Copiez la clé tout de suite : StarkLLM ne pourra plus l'afficher.
@@ -55,6 +55,6 @@ Dans la conversation, vous pouvez maintenant demander à l'assistant de lister, 
 - **Sauvegardes :** avant chaque modification, suppression ou restauration, StarkLLM enregistre le workflow dans un fichier de son dossier de données (les 20 dernières versions de chaque workflow). Sous le résultat dans la conversation, **Restaurer la version d'avant cette modification** le remet en place. La page liste les sauvegardes de chaque workflow avec leur heure ; **Restaurer** en remet une en place après votre confirmation. Un workflow supprimé revient comme nouveau workflow, désactivé ; l'ancien reste dans les archives de n8n.
 - **Vérifié :** après chaque modification, StarkLLM relit le workflow dans n8n et ne rapporte que ce qu'il a relu.
 - **Connexion :** à l'ouverture de cette page, StarkLLM vérifie que n8n répond ; **Se reconnecter** vérifie à nouveau. Si n8n ne tournait pas, la connexion revient d'elle-même en quelques minutes. Si n8n refuse le jeton enregistré (cela arrive quand n8n redémarre), StarkLLM le supprime : créez un nouveau jeton dans n8n et collez-le ici.
-- **Où :** seulement une adresse sur ce PC ou dans votre réseau domestique, ou un hôte que vous ajoutez sous **Autres hôtes** (https uniquement). Le jeton est conservé dans le Gestionnaire d'identification de Windows.
+- **Où :** seulement une adresse sur cet ordinateur ou dans votre réseau domestique, ou un hôte que vous ajoutez sous **Autres hôtes** (https uniquement). Le jeton est conservé dans le Gestionnaire d'identification de Windows.
 
 > **Remarque :** n8n est un programme distinct de ses propres éditeurs. StarkLLM ne l'inclut pas et ne l'installe pas ; vous utilisez votre propre n8n.

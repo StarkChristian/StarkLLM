@@ -1,23 +1,23 @@
 ---
 title: AI models
-summary: Choose, download and remove AI models in the Model Hub, see which ones fit this PC, and adjust how answers are generated.
+summary: Choose, download and remove AI models in the Model Hub, see which ones fit this computer, and adjust how answers are generated.
 keywords: model, models, AI model, model hub, download model, install, delete model, switch model, ollama, cloud, API key, temperature, graphics card, GPU, memory, recommended
 ---
 
-StarkLLM answers with an AI model that runs on this PC. At the first start, the desktop app picks a model that suits your hardware, and the dashboard explains that choice once. You can change the model at any time.
+StarkLLM answers with an AI model that runs on this computer. At the first start, the desktop app picks a model that suits your hardware, and the dashboard explains that choice once. You can change the model at any time.
 
 ## The Model Hub {#hub}
 
 Open the Model Hub with the **AI Model** button near the bottom of the sidebar (it shows the model in use), or press `Ctrl+K` and choose **Model Hub & Switcher**.
 
-At the top, the hub shows **This PC** (memory, graphics card, free disk space) and which model StarkLLM recommends for it, and why. It may also name a model **For questions about images**.
+At the top, the hub shows **This computer** (memory, graphics card, free disk space) and which model StarkLLM recommends for it, and why. It may also name a model **For questions about images**.
 
-On a PC with little memory, the recommended model also depends on your language, because some small models write some languages better than others.
+On a computer with little memory, the recommended model also depends on your language, because some small models write some languages better than others.
 
 The hub has two tabs:
 
-- **Recommended Models**: models you can download. Filter them by category (for example **Coding**, **Images** or **Compact**). Each card shows its download size and whether it fits this PC: **Fits well**, **Tight (slower)** or **Will not fit**, with the reason in one line. The best ones carry **Recommended for this PC**.
-- **Installed Local Models**: the models already on this PC. The one in use is marked **Active**.
+- **Recommended Models**: models you can download. Filter them by category (for example **Coding**, **Images** or **Compact**). Each card shows its download size and whether it fits this computer: **Fits well**, **Tight (slower)** or **Will not fit**, with the reason in one line. The best ones carry **Recommended for this computer**.
+- **Installed Local Models**: the models already on this computer. The one in use is marked **Active**.
 
 To download a model, choose **Install Model** on its card. A bar shows the progress and, after a few seconds, the time left. You can also type the name of any Ollama model in the box at the top and choose **Pull Model**.
 
@@ -25,18 +25,18 @@ To switch, choose **Select as Active** (first tab) or **Use This Model** (second
 
 In the desktop app, installed models also show how well they suit web tasks.
 
-> **Note:** Downloading needs the privacy switch on **Connected**. Models that are already on this PC work in every mode. Only the administrator of this StarkLLM can install or delete models; other accounts choose among the installed ones.
+> **Note:** Downloading needs the privacy switch on **Connected**. Models that are already on this computer work in every mode. Only the administrator of this StarkLLM can install or delete models; other accounts choose among the installed ones.
 
 ## Model Settings {#settings}
 
 Open **Settings** > **Answers and AI model**.
 
-Pick the model under **AI model**; the list shows how well each model fits this PC.
+Pick the model under **AI model**; the list shows how well each model fits this computer.
 
 Everything else is in the part **For experts**, which is closed at first. Under **AI provider** choose:
 
-- **On this PC**: the model runs on this PC.
-- **Online or other**: an online service or another program that speaks the same language. Enter the **Address**, the **Key** and the **Model**, or start from one of the **Quick Presets**. If the address is not on this PC, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential. The desktop app keeps the key in the protected key store of this computer and never shows it again; it is not part of a backup. Nothing changes before you choose **Save and use this AI**.
+- **On this computer**: the model runs on this computer.
+- **Online or other**: an online service or another program that speaks the same language. Enter the **Address**, the **Key** and the **Model**, or start from one of the **Quick Presets**. If the address is not on this computer, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential. The desktop app keeps the key in the protected key store of this computer and never shows it again; it is not part of a backup. Nothing changes before you choose **Save and use this AI**.
 
 Below that you can fine-tune the answers:
 

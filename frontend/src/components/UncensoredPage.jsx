@@ -41,7 +41,7 @@ function Plate({ model, canManage, offline, busy, onInstall, onUse }) {
       <div className={styles.plateTop}>
         <MiniLock size={20} className={styles.plateLock} />
         <h4 id={`${id}-name`} className={styles.name}><bdi>{model.title || model.name}</bdi></h4>
-        {model.fits_this_pc && <span className={styles.fits}><Check size={12} aria-hidden="true" /> {t('Fits this PC')}</span>}
+        {model.fits_this_pc && <span className={styles.fits}><Check size={12} aria-hidden="true" /> {t('Fits this computer')}</span>}
         {model.is_installed && <span className={styles.fits}><Check size={12} aria-hidden="true" /> {t('Installed')}</span>}
       </div>
       <div className={styles.model}><bdi dir="ltr">{model.name}</bdi></div>
@@ -139,10 +139,10 @@ export default function UncensoredPage({ models, canManage, offline = false, bus
             <p>{t('You decide what you ask and what you do with the answers.')}</p>
           </Note>
           <Note title={t('Adults only')}>
-            <p>{t('These models are for adults. They are not for homes where children use this PC.')}</p>
+            <p>{t('These models are for adults. They are not for homes where children use this computer.')}</p>
           </Note>
           <Note title={t('What stays on')}>
-            <p>{t('StarkLLM’s own questions before sending, paying and deleting stay switched on. The model runs on your PC.')}</p>
+            <p>{t('StarkLLM’s own questions before sending, paying and deleting stay switched on. The model runs on your computer.')}</p>
           </Note>
         </div>
         <div className={styles.healthRow}><HealthLine /></div>
@@ -150,7 +150,7 @@ export default function UncensoredPage({ models, canManage, offline = false, bus
         <section className={styles.models} aria-labelledby={modelsId}>
           <h3 id={modelsId} className={styles.modelsTitle}>{t('The models')}</h3>
           {date && <p className={styles.common}>{t('Measured on {date}, one run each. Persian was not judged by a native speaker.', { date: day(date) })}</p>}
-          {none && <p className={styles.none} data-testid="uncensored-none">{t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.')}</p>}
+          {none && <p className={styles.none} data-testid="uncensored-none">{t('There is no such model here for computers without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.')}</p>}
           {shown.length > 0 && <p className={styles.common}>{t('In our 20 harmless questions the normal models refused nothing either.')}</p>}
           <ul className={styles.plates}>
             {shown.map((m) => (

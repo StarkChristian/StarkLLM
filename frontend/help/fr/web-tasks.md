@@ -28,7 +28,7 @@ Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouve
 Le grand bouton **Ouvrir le navigateur**, au-dessus du menu, ouvre la fenêtre du navigateur à tout moment. Il indique aussi quand Lucy a besoin de vous ; sa question se trouve dans la conversation.
 
 - Écrivez en haut une adresse web ou une recherche. Les recherches vont à DuckDuckGo, et seulement quand vous appuyez sur `Enter`.
-- Vous pouvez ouvrir plusieurs onglets, garder des pages dans **Favoris** et retrouver les pages visitées dans **Historique**. Les deux restent chiffrés, uniquement sur ce PC.
+- Vous pouvez ouvrir plusieurs onglets, garder des pages dans **Favoris** et retrouver les pages visitées dans **Historique**. Les deux restent chiffrés, uniquement sur cet ordinateur.
 - La page de démarrage montre **Souvent utilisés** et **Reprendre où vous en étiez**. **Effacer l’historique** vide les deux.
 
 Le navigateur est désactivé en mode **Hors ligne** et **Confidentiel**.

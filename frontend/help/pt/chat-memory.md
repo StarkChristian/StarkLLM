@@ -31,4 +31,4 @@ Abra **Configurações** > **Respostas e modelo de IA**. Ali você escolhe se qu
 
 - **Quando um chat longo é resumido**: o quanto a memória precisa estar cheia (75 % por padrão).
 - **Perguntas mais recentes guardadas palavra por palavra**: essa quantidade de perguntas, com as respostas, nunca é resumida (3 por padrão).
-- **Quanto a IA lê de uma só vez**: o tamanho do contexto do modelo atual. O StarkLLM nunca passa do que este PC permite para ele. Um valor maior significa que a IA lê mais texto de uma só vez, mas precisa de mais memória e responde mais devagar.
+- **Quanto a IA lê de uma só vez**: o tamanho do contexto do modelo atual. O StarkLLM nunca passa do que este computador permite para ele. Um valor maior significa que a IA lê mais texto de uma só vez, mas precisa de mais memória e responde mais devagar.

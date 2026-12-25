@@ -19,7 +19,7 @@ const ENGINE = [
   "Ollama is not reachable, so the document could not be embedded. Start Ollama (and run 'ollama pull nomic-embed-text'), then upload the file again.",
   'Ollama took too long to embed this document. Try again, or use a smaller file.',
   "The embedding model is not installed in Ollama. Run 'ollama pull nomic-embed-text', then upload the file again.",
-  'Indexing was interrupted and the file is no longer on this PC. Delete this entry and upload the file again.',
+  'Indexing was interrupted and the file is no longer on this computer. Delete this entry and upload the file again.',
   'The writing on this picture is in a language StarkLLM does not read here yet [ara,fas,urd]. Add the right one in Settings > Reading photos and scans, then re-index the document.',
   'The writing on this picture could not be read. Check the reading languages in Settings > Reading photos and scans, or add a clearer photo.',
 ];

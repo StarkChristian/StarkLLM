@@ -18,7 +18,7 @@ def test_a_foreign_host_name_is_refused():
     assert client.get("/health", headers={"host": "127.0.0.1:18000"}).status_code == 200
     assert client.get("/health", headers={"host": "localhost:5173"}).status_code == 200
     r = client.get("/health", headers={"host": "rebind.attacker.example"})
-    assert r.status_code == 403 and "this PC" in r.json()["detail"]
+    assert r.status_code == 403 and "this computer" in r.json()["detail"]
 
 
 def test_changes_from_another_web_site_are_refused_but_reading_and_local_pages_work():

@@ -9,7 +9,7 @@
   ],
   "account-protection": [
    [18, "The key is kept in the Windows key store of your account", "The key stays on this Mac, locked with the Keychain of your account"],
-   [23, "if you reinstall Windows or move to a new PC", "if you erase this Mac or move to a new one"],
+   [23, "if you reinstall Windows or move to a new computer", "if you erase this Mac or move to a new one"],
    [34, "your open Windows account", "your open account on this Mac"],
    [36, "**Windows drive encryption (recommended as well)**: turn on BitLocker or Device encryption in Windows Settings.", "**FileVault, the disk encryption of macOS (recommended as well)**: turn on FileVault in System Settings > Privacy & Security."],
    [40, "Unlock with the Windows key store", "Unlock with the Keychain"],
@@ -22,7 +22,7 @@
   ],
   "backup": [
    [29, "The passphrase is kept locked in the Windows key store of your account", "The passphrase is kept on this Mac, locked with the Keychain of your account"],
-   [29, "after reinstalling Windows or on another PC", "after erasing this Mac or on another one"]
+   [29, "after reinstalling Windows or on another computer", "after erasing this Mac or on another one"]
   ],
   "chat": [
    [66, null, "- **Web task** and **Terminal**: not on the Mac yet."]
@@ -59,7 +59,7 @@
   ],
   "account-protection": [
    [18, "Der Schlüssel liegt im Windows-Schlüsselspeicher Ihres Kontos", "Der Schlüssel bleibt auf diesem Mac, verschlossen mit dem Schlüsselbund Ihres Kontos"],
-   [23, "wenn Sie Windows neu installieren oder auf einen neuen PC umziehen", "wenn Sie diesen Mac löschen oder auf einen neuen umziehen"],
+   [23, "wenn Sie Windows neu installieren oder auf einen neuen Computer umziehen", "wenn Sie diesen Mac löschen oder auf einen neuen umziehen"],
    [34, "Ihr geöffnetes Windows-Konto benutzt", "Ihr geöffnetes Konto auf diesem Mac benutzt"],
    [36, "**Windows-Laufwerksverschlüsselung (zusätzlich empfohlen)**: Schalten Sie in den Windows-Einstellungen BitLocker oder die Geräteverschlüsselung ein.", "**FileVault, die Festplattenverschlüsselung von macOS (zusätzlich empfohlen)**: Schalten Sie FileVault in den Systemeinstellungen > Datenschutz & Sicherheit ein."],
    [40, "Mit dem Windows-Schlüsselspeicher entsperren", "Mit dem Schlüsselbund entsperren"],
@@ -72,7 +72,7 @@
   ],
   "backup": [
    [29, "Die Passphrase wird verschlossen im Windows-Schlüsselspeicher Ihres Kontos aufbewahrt", "Die Passphrase wird auf diesem Mac aufbewahrt, verschlossen mit dem Schlüsselbund Ihres Kontos"],
-   [29, "Nach einer Neuinstallation von Windows oder auf einem anderen PC", "Nach dem Löschen dieses Macs oder auf einem anderen"]
+   [29, "Nach einer Neuinstallation von Windows oder auf einem anderen Computer", "Nach dem Löschen dieses Macs oder auf einem anderen"]
   ],
   "chat": [
    [66, null, "- **Web-Aufgabe** und **Terminal**: auf dem Mac noch nicht verfügbar."]
@@ -109,7 +109,7 @@
   ],
   "account-protection": [
    [18, "La clé est conservée dans le magasin de clés Windows de votre compte", "La clé reste sur ce Mac, verrouillée par le Trousseau de votre compte"],
-   [23, "si vous réinstallez Windows ou passez à un nouveau PC", "si vous effacez ce Mac ou passez à un nouveau"],
+   [23, "si vous réinstallez Windows ou passez à un nouvel ordinateur", "si vous effacez ce Mac ou passez à un nouveau"],
    [34, "votre session Windows ouverte", "votre session ouverte sur ce Mac"],
    [36, "**Chiffrement du lecteur Windows (également recommandé)** : activez BitLocker ou le chiffrement de l'appareil dans les paramètres de Windows.", "**FileVault, le chiffrement du disque de macOS (également recommandé)** : activez FileVault dans Réglages Système > Confidentialité et sécurité."],
    [40, "Déverrouiller avec le magasin de clés Windows", "Déverrouiller avec le Trousseau"],
@@ -122,7 +122,7 @@
   ],
   "backup": [
    [29, "La phrase secrète est conservée verrouillée dans le magasin de clés Windows de votre compte", "La phrase secrète est conservée sur ce Mac, verrouillée par le Trousseau de votre compte"],
-   [29, "après une réinstallation de Windows ou sur un autre PC", "après l'effacement de ce Mac ou sur un autre"]
+   [29, "après une réinstallation de Windows ou sur un autre ordinateur", "après l'effacement de ce Mac ou sur un autre"]
   ],
   "chat": [
    [66, null, "- **Tâche web** et **Terminal** : pas encore disponibles sur Mac."]
@@ -159,7 +159,7 @@
   ],
   "account-protection": [
    [18, "La clave se guarda en el almacén de claves de Windows de su cuenta", "La clave permanece en este Mac, bloqueada con el Llavero de su cuenta"],
-   [23, "si reinstala Windows o se cambia a un PC nuevo", "si borra este Mac o se cambia a uno nuevo"],
+   [23, "si reinstala Windows o se cambia a un ordenador nuevo", "si borra este Mac o se cambia a uno nuevo"],
    [34, "su cuenta de Windows abierta", "su cuenta abierta en este Mac"],
    [36, "**Cifrado de unidad de Windows (también recomendado)**: active BitLocker o el Cifrado de dispositivo en la Configuración de Windows.", "**FileVault, el cifrado de disco de macOS (también recomendado)**: active FileVault en Ajustes del Sistema > Privacidad y seguridad."],
    [40, "Desbloquear con el almacén de claves de Windows", "Desbloquear con el Llavero"],
@@ -172,7 +172,7 @@
   ],
   "backup": [
    [29, "La frase de contraseña se guarda bloqueada en el almacén de claves de Windows de su cuenta", "La frase de contraseña se guarda en este Mac, bloqueada con el Llavero de su cuenta"],
-   [29, "después de reinstalar Windows o en otro PC", "después de borrar este Mac o en otro"]
+   [29, "después de reinstalar Windows o en otro ordenador", "después de borrar este Mac o en otro"]
   ],
   "chat": [
    [66, null, "- **Tarea web** y **Terminal**: aún no disponibles en el Mac."]
@@ -209,7 +209,7 @@
   ],
   "account-protection": [
    [18, "La chiave è conservata nell'archivio chiavi di Windows del Suo account", "La chiave resta su questo Mac, bloccata con il Portachiavi del Suo account"],
-   [23, "se reinstalla Windows o passa a un nuovo PC", "se inizializza questo Mac o passa a uno nuovo"],
+   [23, "se reinstalla Windows o passa a un nuovo computer", "se inizializza questo Mac o passa a uno nuovo"],
    [34, "il Suo account Windows aperto", "il Suo account aperto su questo Mac"],
    [36, "**Crittografia delle unità di Windows (consigliata anche questa)**: attivi BitLocker o la crittografia del dispositivo nelle Impostazioni di Windows.", "**FileVault, la crittografia del disco di macOS (consigliata anche questa)**: attivi FileVault in Impostazioni di Sistema > Privacy e sicurezza."],
    [40, "Sblocca con l'archivio chiavi di Windows", "Sblocca con il Portachiavi"],
@@ -222,7 +222,7 @@
   ],
   "backup": [
    [29, "La passphrase viene conservata, protetta, nell'archivio chiavi di Windows del Suo account", "La passphrase viene conservata su questo Mac, bloccata con il Portachiavi del Suo account"],
-   [29, "dopo una reinstallazione di Windows o su un altro PC", "dopo aver inizializzato questo Mac o su un altro"]
+   [29, "dopo una reinstallazione di Windows o su un altro computer", "dopo aver inizializzato questo Mac o su un altro"]
   ],
   "chat": [
    [66, null, "- **Attività web** e **Terminale**: non ancora disponibili sul Mac."]
@@ -259,7 +259,7 @@
   ],
   "account-protection": [
    [18, "A chave fica guardada no repositório de chaves do Windows da sua conta", "A chave fica neste Mac, trancada com o Porta-Chaves da sua conta"],
-   [23, "se você reinstalar o Windows ou mudar para um PC novo", "se você apagar este Mac ou mudar para um novo"],
+   [23, "se você reinstalar o Windows ou mudar para um computador novo", "se você apagar este Mac ou mudar para um novo"],
    [34, "sua conta do Windows aberta", "sua conta aberta neste Mac"],
    [36, "**Criptografia de unidade do Windows (também recomendada)**: ative o BitLocker ou a Criptografia do dispositivo nas Configurações do Windows.", "**FileVault, a criptografia de disco do macOS (também recomendada)**: ative o FileVault em Ajustes do Sistema > Privacidade e Segurança."],
    [40, "Destrancar com o repositório de chaves do Windows", "Destrancar com o Porta-Chaves"],
@@ -272,7 +272,7 @@
   ],
   "backup": [
    [29, "A frase secreta fica trancada no repositório de chaves do Windows da sua conta", "A frase secreta fica neste Mac, trancada com o Porta-Chaves da sua conta"],
-   [29, "depois de reinstalar o Windows ou em outro PC", "depois de apagar este Mac ou em outro"]
+   [29, "depois de reinstalar o Windows ou em outro computador", "depois de apagar este Mac ou em outro"]
   ],
   "chat": [
    [66, null, "- **Tarefa na web** e **Terminal**: ainda não disponíveis no Mac."]
@@ -509,7 +509,7 @@
   ],
   "account-protection": [
    [18, "鍵はあなたのアカウントの Windows キーストアに保管されるので", "鍵はあなたのアカウントのキーチェーンでロックされてこの Mac に残るので"],
-   [23, "Windows を再インストールしたときや新しい PC に移ったときに", "この Mac を消去したときや新しい Mac に移ったときに"],
+   [23, "Windows を再インストールしたときや新しいパソコンに移ったときに", "この Mac を消去したときや新しい Mac に移ったときに"],
    [34, "ログインしたままの Windows アカウントを", "この Mac でログインしたままのアカウントを"],
    [36, "**Windows のドライブ暗号化 (併用をおすすめします)**: Windows の設定で BitLocker またはデバイスの暗号化をオンにしてください。", "**FileVault、macOS のディスク暗号化 (併用をおすすめします)**: 「システム設定 > プライバシーとセキュリティ」で FileVault をオンにしてください。"],
    [40, "Windows キーストアでロック解除", "キーチェーンでロック解除"],
@@ -522,7 +522,7 @@
   ],
   "backup": [
    [29, "パスフレーズはあなたのアカウントの Windows キーストアにロックして保管されるので", "パスフレーズはあなたのアカウントのキーチェーンでロックしてこの Mac に保管されるので"],
-   [29, "Windows を再インストールした後や別の PC では", "この Mac を消去した後や別の Mac では"]
+   [29, "Windows を再インストールした後や別のパソコンでは", "この Mac を消去した後や別の Mac では"]
   ],
   "chat": [
    [66, null, "- **Web タスク** と **ターミナル**: Mac ではまだ使えません。"]

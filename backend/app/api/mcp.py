@@ -56,7 +56,7 @@ def update_mcp_config(
 ):
     """Update local tools settings (enable/disable host, toggle individual tools). They hold for every account."""
     if not is_admin(current_user, db):
-        raise HTTPException(status_code=403, detail="Only the administrator of this PC may change the local tools.")
+        raise HTTPException(status_code=403, detail="Only the administrator of this computer may change the local tools.")
     if req.servers is not None and len(json.dumps(req.servers)) > 64 * 1024:
         raise HTTPException(status_code=413, detail="The list of servers is too long.")
     try:

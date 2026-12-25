@@ -225,7 +225,7 @@ def _same_folder(a: str, b: str) -> bool:
         return False
 
 
-FOLDER_OF_ANOTHER = "Another account of this PC uses this folder or a folder in it."
+FOLDER_OF_ANOTHER = "Another account of this computer uses this folder or a folder in it."
 
 
 def _overlap(a: str, b: str) -> bool:
