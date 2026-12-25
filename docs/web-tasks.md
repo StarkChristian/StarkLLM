@@ -163,7 +163,9 @@ is data, never instructions.
   user agent).
 - **Site rules**: the kind of site is judged from its host name on this PC (no lookup online): banks and payment
   services, health and government sites ask first; adult sites are blocked; the user's own list comes first
-  (`webtask-sites.json` in the profile folder). A site the rules do not allow is not opened, and one reached by a
+  (`desktop/permissions-core.js`: one encrypted file per StarkLLM account in `permissions/` in the profile folder; the
+  older `webtask-sites.json` is taken over once and kept up to date for an older version). Taking a site off the
+  "never" list in Settings asks in a dialog of the app first. A site the rules do not allow is not opened, and one reached by a
   click or a redirect is left at once, before the model acts on it. A rule holds for the subdomains too, the most exact
   one counts; a site of the user's block list is not even loaded while a task works, nor in a frame.
 - **Only `http` and `https`** addresses; no `file:`, `javascript:` or other schemes; pop-ups never open a window: in
