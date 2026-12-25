@@ -32,10 +32,12 @@ test("the terminal's PATH has no relative folders and nothing of the project", (
   const env = { Path: 'C:\\Windows\\System32;.;;node_modules\\.bin;C:\\Proj\\tools;c:\\proj;C:\\Project2', X: '1' };
   assert.deepEqual(withoutFolderInPath(env, 'C:\\proj', 'win32'), { Path: 'C:\\Windows\\System32;C:\\Project2', X: '1' });
   assert.equal(withoutFolderInPath({ PATH: '/usr/bin:/p/a/bin:.:/p/ab' }, '/p/a', 'linux').PATH, '/usr/bin:/p/ab');
+  const term = code('terminal-core.js');
+  assert.match(term, /withoutFolderInPath\(out, folder, platform\)/);
+  assert.match(term, /out\.NoDefaultCurrentDirectoryInExePath = '1'/);
   const web = code('webtask.js');
-  assert.match(web, /withoutFolderInPath\(env, folder\)/);
-  assert.match(web, /env\.NoDefaultCurrentDirectoryInExePath = '1'/);
   assert.ok(!/commandEnv\(\)/.test(web));
+  assert.match(web, /commandEnv\(cwd, \{ offline: getShared\(\)\.isOffline\(\) \}\)/);
 });
 
 test('the main process turns off the current folder first of all, then leaves the folder it was started from', () => {
