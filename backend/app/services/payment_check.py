@@ -27,7 +27,7 @@ import bisect
 import re
 from typing import Iterable, List, Optional, Set
 
-from app.services import document_checks as dc
+from app.services import digit_notes, document_checks as dc
 from app.services.locale_rules import normalize_digits
 
 # (head word, IBAN invalid, an IBAN of the document unreadable, IBAN not in the text read, amount not in the text
@@ -65,6 +65,12 @@ TEXTS = {
            "documento.",
            "L'importo di questa risposta non è stato letto in modo affidabile; non compare così nel documento.",
            "Controlli il dato sulla lettera cartacea prima di pagare."),
+    "pt": ("Confira antes de pagar:",
+           "O número da conta (IBAN) desta resposta não pôde ser lido com segurança; não é um IBAN válido.",
+           "Um número de conta do documento não pôde ser lido com segurança na digitalização.",
+           "O número da conta (IBAN) desta resposta não pôde ser lido com segurança; ele não aparece assim no documento.",
+           "O valor desta resposta não pôde ser lido com segurança; ele não aparece assim no documento.",
+           "Confira o dado na carta em papel antes de pagar."),
     "tr": ("Ödemeden önce kontrol edin:",
            "Bu yanıttaki hesap numarası (IBAN) güvenilir şekilde okunamadı; geçerli bir IBAN değil.",
            "Belgedeki bir hesap numarası taramadan güvenilir şekilde okunamadı.",
@@ -120,11 +126,11 @@ def _iban_problems(answer: str, read: str) -> Set[str]:
 
 # ---- amounts --------------------------------------------------------------------------------------------------------
 _CURRENCY_BEFORE = re.compile(
-    r"(?:€|\$|£|¥|₺|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN)\.?)"
+    r"(?:€|\$|£|¥|₺|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL)\.?)"
     r"[ \u00a0]?$")
 _CURRENCY_AFTER = re.compile(
     r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|\ufdfc|円|元|"
-    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|"
+    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|"
     r"[Ee]uros?|[Dd]ollars?|[Pp]ounds?|[Ff]ranken|[Ff]rancs?|[Ll]ira|[Ll]iras|[Yy]en|[Yy]uan|"
     r"\u06cc\u0648\u0631\u0648|\u062a\u0648\u0645\u0627\u0646|\u0631\u06cc\u0627\u0644|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u064a\u0648\u0631\u0648|\u062f\u0648\u0644\u0627\u0631|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647|\u062f\u0631\u0647\u0645|\u0644\u064a\u0631\u0629)(?![A-Za-z]))")
 # a number: groups of three after spaces ("1 234,56"), or digits with . , ' and one / ("\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648" is 84.20)
@@ -169,20 +175,36 @@ def _plain(text: str) -> str:
     return normalize_digits(text or "").replace("\u066c", ",").replace("\u066b", ".")
 
 
-def _money(text: str):
-    """(value in cents, has a currency beside it, has a decimal part) for every number of the text."""
+def _money(text: str, spans: bool = False):
+    """(value in cents, has a currency beside it, has a decimal part) for every number of the text; with spans also
+    (start, end) of the number with its currency sign or word."""
     for m in _NUMBER.finditer(text):
         values = _cents(m.group(0))
         if not values:
             continue
-        currency = bool(_CURRENCY_BEFORE.search(text[max(0, m.start() - 6):m.start()])
-                        or _CURRENCY_AFTER.match(text[m.end():m.end() + 8]))
+        before = _CURRENCY_BEFORE.search(text[max(0, m.start() - 6):m.start()])
+        after = _CURRENCY_AFTER.match(text[m.end():m.end() + 8])
+        currency = bool(before or after)
         decimal = bool(re.search(r"[.,/]\d{1,2}$", re.sub(r"[ \u00a0\u202f]", "", m.group(0))))
         scale = _SCALE_AFTER.match(text[m.end():m.end() + 10])
+        span = (max(0, m.start() - 6) + before.start() if before else m.start(),
+                m.end() + after.end() if after else m.end())
         for v in values:
-            yield v, currency, decimal
+            yield (v, currency, decimal, span) if spans else (v, currency, decimal)
             if scale:
-                yield v * _SCALE[scale.group(1).lower()], True, False
+                yield (v * _SCALE[scale.group(1).lower()], True, False, span) if spans else \
+                    (v * _SCALE[scale.group(1).lower()], True, False)
+
+
+def gives_short_money(text: str) -> bool:
+    """Whether the text gives an amount of money of one or two digits: a number with a currency beside it, also in Persian
+    or Arabic digits. A date, a page number or a phone number is none. Never raises."""
+    try:
+        plain = _plain(text)
+        return any(currency and sum(c.isdigit() for c in plain[start:end]) < 3
+                   for _, currency, _, (start, end) in _money(plain, spans=True))
+    except Exception:
+        return False
 
 
 def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percents: List[float]) -> bool:
@@ -199,6 +221,12 @@ def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percent
                 return True
     if money and x == sum(set(money)):
         return True
+    # a difference over the months of a year or a contract (#571, MSI 2.8.1, Turkish Q25: the monthly premium goes from
+    # 1.485,00 to 1.742,50 TL, "yearly 3.090,00 TL" = 257,50 x 12 got the note "not found in the document")
+    if len(money) <= 400:
+        for k in range(2, 13):
+            if x % k == 0 and any(x // k + a in every for a in money):
+                return True
     if rounded:  # "about 1,235 euros"
         i = bisect.bisect_left(money, x - 100)
         if i < len(money) and money[i] < x + 100:
@@ -207,23 +235,59 @@ def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percent
 
 
 def _amount_problems(answer: str, read: str) -> Set[str]:
+    return {"amount_not_found"} if _unexplained(answer, read) else set()
+
+
+def doubtful_amounts(answer: str, read: str) -> List[str]:
+    """The amounts of the answer the text read does not explain, as the answer writes them, at most two (#588: the
+    note names the amount it means, MSI 2.8.1 tr Q05 "4.467,40 TL" beside the payslips' 1.644,57 TL). Never raises."""
+    try:
+        answer = answer or ""
+        plain = _plain(answer)
+        if len(plain) != len(answer):  # normalize_digits keeps the length; if not, the spans would not fit
+            return []
+        open_ = set(_unexplained(answer, read or ""))
+        out = []
+        for v, currency, decimal, (start, end) in _money(plain, spans=True):
+            written = answer[start:end].strip()
+            if currency and (v, decimal) in open_ and written not in out:
+                out.append(written)
+        return out[:2]
+    except Exception:
+        return []
+
+
+def _unexplained(answer: str, read: str) -> List[tuple]:
+    """(value, decimal) of the answer's amounts the text read does not hold and that are not worked out of it."""
     asked = [(v, decimal) for v, currency, decimal in _money(_plain(answer)) if currency and v]
     if not asked:
-        return set()
-    read_plain = _plain(read)
+        return []
+    # the Latin form the model's copy has behind Persian and Arabic digits ("\u06f9\u066c\u06f8\u06f5\u06f0 (9,850) \u0631\u06cc\u0627\u0644",
+    # digit_notes.py) parted the amount from its currency, so the premiums were no money and the yearly increase worked
+    # out of them got the note (#632, MSI 15 Dec 2026, fa Q25)
+    read_plain = _plain(digit_notes.strip(read))
     every, money = set(), set()
     for v, currency, decimal in _money(read_plain):
         every.add(v)
         if currency or decimal:
             money.add(v)
     if not money:
-        return set()  # the text read holds no amounts: nothing to compare with
+        return []  # the text read holds no amounts: nothing to compare with
     money_sorted = sorted(money)
     percents = [float(p.replace(",", ".")) for p in _PERCENT.findall(read_plain + "\n" + _plain(answer))]
-    for v, decimal in asked:
-        if not _explained(v, not decimal and v % 100 == 0, every, money_sorted, percents):
-            return {"amount_not_found"}
-    return set()
+    # an amount of the answer worked out of amounts the answer works out first is worked out too: the difference of the
+    # two deductions, each a sum of the payslip's lines (#632, MSI 15 Dec 2026, fa Q05: 86.525.600 - 77.000.000)
+    open_ = list(dict.fromkeys(asked))
+    while open_:
+        done = [(v, d) for v, d in open_ if _explained(v, not d and v % 100 == 0, every, money_sorted, percents)]
+        if not done:
+            return open_
+        for v, _ in done:
+            every.add(v)
+            if v not in money_sorted:
+                bisect.insort(money_sorted, v)
+        open_ = [x for x in open_ if x not in done]
+    return []
 
 
 def problems(answer: str, read: str, unreadable: bool = False) -> List[str]:
@@ -245,24 +309,50 @@ def _code(language: Optional[str]) -> str:
     return code if code in TEXTS else "en"
 
 
-def line(language: Optional[str], kinds: Iterable[str]) -> str:
-    """The note after the answer, starting with an empty line, or "" without problems."""
+def _with_amounts(sentence: str, code: str, amounts: List[str]) -> str:
+    """The amount sentence with the amounts it means in brackets before its full stop (#588)."""
+    if code in _CLOSE:
+        named = "\uff08" + "\u3001".join(amounts) + "\uff09"
+    elif code in ("ar", "fa"):  # isolated, so a number in Latin digits does not flip the bracket in RTL text
+        named = " (" + "\u060c ".join("\u2068" + a + "\u2069" for a in amounts) + ")"
+    else:
+        named = " (" + ", ".join(amounts) + ")"
+    return sentence[:-1] + named + sentence[-1]
+
+
+def line(language: Optional[str], kinds: Iterable[str], amounts: Iterable[str] = ()) -> str:
+    """The note after the answer, starting with an empty line, or "" without problems. amounts: the doubtful amounts
+    as the answer writes them (doubtful_amounts), named in the amount sentence."""
     kinds = [k for k in KINDS if k in set(kinds or ())]
     if not kinds:
         return ""
-    word, *sentences, rest = TEXTS[_code(language)]
-    sep = "" if _code(language) in _CLOSE else " "
+    code = _code(language)
+    word, *sentences, rest = TEXTS[code]
+    sep = "" if code in _CLOSE else " "
     said = dict(zip(KINDS, sentences))
+    amounts = [a for a in amounts or () if a][:2]
+    if amounts:
+        said["amount_not_found"] = _with_amounts(said["amount_not_found"], code, amounts)
     return "\n\n**" + word + "** " + sep.join([said[k] for k in kinds] + [rest])
 
 
 def check(answer: str, read: str, language: Optional[str], unreadable: bool = False) -> str:
     """line() for the problems of the answer: "" when there are none."""
-    return line(language, problems(answer, read, unreadable))
+    kinds = problems(answer, read, unreadable)
+    amounts = doubtful_amounts(answer, read) if "amount_not_found" in kinds else []
+    return line(language, kinds, amounts)
+
+
+def _sentence_pattern(sentence: str, amount: bool) -> str:
+    if not amount:
+        return re.escape(sentence)
+    # the doubtful amounts in brackets before the full stop (#588)
+    return re.escape(sentence[:-1]) + r"(?: ?[(\uff08][^()\uff08\uff09\n]{1,80}[)\uff09])?" + re.escape(sentence[-1])
 
 
 _LINE = re.compile(r"\s*(?:" + "|".join(
-    rf"\*\*{re.escape(word)}\*\* (?:(?:{'|'.join(re.escape(s) for s in sentences)}) ?)+{re.escape(rest)}"
+    rf"\*\*{re.escape(word)}\*\* (?:(?:"
+    rf"{'|'.join(_sentence_pattern(s, k == 'amount_not_found') for k, s in zip(KINDS, sentences))}) ?)+{re.escape(rest)}"
     for word, *sentences, rest in TEXTS.values()) + r")\s*\Z")
 
 

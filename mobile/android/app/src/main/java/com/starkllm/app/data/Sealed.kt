@@ -9,7 +9,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** Encrypts small texts of the app (device tokens, waiting questions) before they are written to its storage */
+/** Encrypts small texts of the app (device tokens, waiting questions, kept deadlines and workspaces) before they are written to its storage */
 interface Box {
     /** the cipher text and the IV, both base64 */
     fun seal(plain: String): Pair<String, String>

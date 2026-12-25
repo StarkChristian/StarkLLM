@@ -1,11 +1,47 @@
 # Install StarkLLM from the terminal
 
+StarkLLM is a normal app with a window. You can install it with one line in the terminal instead of downloading the
+file by hand; after that you open it from the Start menu (Windows) or from Applications (Mac) as usual.
+
+## Windows
+
+Open **Terminal** or **PowerShell** and type:
+
+```powershell
+winget install StarkChristian.StarkLLM
+```
+
+- winget is part of Windows 10 and 11. It downloads the installer from our GitHub release, checks it, and installs
+  StarkLLM for your user account. No administrator rights are needed.
+- A newer version later: `winget upgrade StarkChristian.StarkLLM` (StarkLLM also offers updates inside the app).
+- Remove it: `winget uninstall StarkChristian.StarkLLM`. Your documents and chats stay on the PC.
+
+## Mac
+
+You need a Mac with Apple silicon, macOS 15 or newer, and [Homebrew](https://brew.sh). Open **Terminal** and type:
+
+```sh
+brew install --cask starkchristian/tap/starkllm
+```
+
+- Homebrew downloads the app from our GitHub release, checks it, and puts it into Applications.
+- A newer version later: `brew upgrade --cask starkllm`.
+- Remove it: `brew uninstall --cask starkllm`. Add `--zap` to remove the settings and data of StarkLLM too.
+
+## State (2.9.0)
+
+2.9.0 is the first version with a Mac build. The two PowerShell and `curl` scripts work from 2.9.0. winget and
+Homebrew come shortly after the release: winget needs Microsoft to accept our first submission, and the Homebrew
+tap is created by the owner once (see the READMEs below).
+
 | System | Command | Status |
 |---|---|---|
+| Windows 10/11 (x64) | `winget install StarkChristian.StarkLLM` | manifests for 2.8.5 in `packaging/winget`; submitted by `.github/workflows/winget-submit.yml` after each release once the secret `WINGET_TOKEN` exists; nothing submitted yet |
 | Windows 10/11 (x64) | `irm https://starkllm.com/install.ps1 \| iex` (PowerShell) | works |
-| Windows, winget | `winget install StarkChristian.StarkLLM` | manifests ready in `packaging/winget`, not submitted yet |
-| macOS (Apple silicon, Intel) | `curl -fsSL https://starkllm.com/install.sh \| sh` | prepared; says "coming soon" until a release has a Mac file |
-| macOS, Homebrew | `brew install --cask starkchristian/tap/starkllm` | draft in `packaging/homebrew`, tap not created |
+| macOS 15 or newer (Apple silicon) | `brew install --cask starkchristian/tap/starkllm` | cask in `packaging/homebrew`; written to the tap by `.github/workflows/homebrew-tap.yml` after each release with a Mac file once the secret `HOMEBREW_TAP_TOKEN` exists; tap not created yet |
+| macOS 15 or newer (Apple silicon) | `curl -fsSL https://starkllm.com/install.sh \| sh` | from 2.9.0; for an older release it says "coming soon" |
+
+What the owner has to do once for each: `packaging/winget/README.md` and `packaging/homebrew/README.md`.
 
 The scripts live in `scripts/install/` (source of truth) and are copied to the website repository as `public/install.ps1`
 and `public/install.sh`, so they are served at https://starkllm.com/install.ps1 and /install.sh. **Keep both copies
@@ -86,10 +122,10 @@ Two steps: `curl -fsSL -o install.sh https://starkllm.com/install.sh`, `less ins
 Options: `--version X.Y.Z`, `--no-run` (download and verify only), `--dir DIR` (instead of `/Applications`), `--quiet`.
 Exit codes: 0 done, 1 error, 3 no Mac version in that release yet.
 
-Today no release has a Mac file, so after the release lookup it prints "The Mac version of StarkLLM is coming soon"
-and exits with 3; nothing is downloaded.
+Releases up to 2.8.5 have no Mac file: for them it prints "The Mac version of StarkLLM is coming soon" after the
+release lookup and exits with 3; nothing is downloaded.
 
-When there is a Mac release it will: pick `StarkLLM-v<version>-mac-arm64.dmg` (Apple silicon, also from a Rosetta
+For a release with a Mac file (2.9.0 and later) it will: pick `StarkLLM-v<version>-mac-arm64.dmg` (Apple silicon, also from a Rosetta
 shell) or `-mac-x64.dmg` (Intel), else `-mac-universal.dmg` (`.zip` works too); check the SHA-256 (SHA256SUMS and/or
 the GitHub digest, as on Windows); `spctl --assess --type open` for the disk image; mount it read-only; check
 StarkLLM.app with `codesign --verify --deep --strict`, the authority `Developer ID Application: ... Christian Stark`
@@ -99,21 +135,24 @@ StarkLLM.app with `codesign --verify --deep --strict`, the authority `Developer 
 `sudo`: if `/Applications` is not writable it suggests `--dir "$HOME/Applications"`.
 
 What the Mac build has to deliver for this: the file names above, a Developer ID Application certificate in the name
-of Christian Stark, hardened runtime, notarization with the ticket stapled, and `SHA256SUMS` in the release. JSON is
+of Christian Stark, hardened runtime, notarization with the ticket stapled, and `SHA256SUMS` in the release with a
+line for the dmg (`desktop/build/join-sums.js` adds it to the Windows lines, docs/mac-release-page.md). JSON is
 read with JavaScript for Automation (`osascript`), which every Mac has; `/usr/bin/python3` is not used on a Mac
 because without the developer tools it opens an install dialog.
 
 Tests: `test_install_scripts.py` runs the whole flow against fake `curl`, `uname`, `hdiutil`, `codesign`, `spctl` and
 `ditto` (install, `--no-run`, wrong checksum, bad signature, wrong signer, not notarized, rejected disk image,
 SHA256SUMS against the GitHub digest, coming soon, universal file for Intel, `--version`, folder not writable). The
-workflow runs these on a real Mac too (with the real `osascript` and `shasum`) and the real script against the real
-release, which must say "coming soon".
+workflow runs these on a real Mac too (with the real `osascript` and `shasum`), the real script against 2.8.5, which
+must say "coming soon", and against the latest release with `--no-run`, which checks the real dmg from 2.9.0 on.
 
 ## winget and Homebrew
 
-`packaging/winget/README.md`: manifests for the current release, `update.sh <version>`, `validate.py` (official
-schema, without Windows) and the steps to submit to microsoft/winget-pkgs. `packaging/homebrew/README.md`: the draft
-cask for our own tap `StarkChristian/homebrew-tap` (not created yet).
+`packaging/winget/README.md`: manifests for the current release (English and German), `update.sh <version>`,
+`validate.py` (official schema, without Windows) and the workflow that opens the pull request to microsoft/winget-pkgs
+after a release. `packaging/homebrew/README.md`: the cask for our own tap `StarkChristian/homebrew-tap`, `update.py`
+and the workflow that writes it into the tap after a release. Both workflows do nothing until the owner has added
+their secret. Tests: `python3 packaging/test_packaging.py`.
 
 ## Website
 

@@ -2,10 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import styles from './SystemStatusWidget.module.css';
 import {
   Activity, RefreshCw, Server, Cpu, Zap, Brain,
-  CheckCircle2, XCircle, AlertTriangle, HelpCircle, Wifi
+  CheckCircle2, XCircle, AlertTriangle, HelpCircle, Wifi, Search
 } from 'lucide-react';
 import { UI_LOCALE } from '../utils/locale';
 import { sameModel } from '../utils/modelFit';
+import { placeOf } from '../utils/modelPlace';
+import CloudMark from './CloudMark';
 import { t } from '../i18n';
 
 /* ── helpers ─────────────────────────────────────────── */
@@ -101,7 +103,7 @@ export default function SystemStatusWidget({ token }) {
         setData(json);
         setLastChecked(new Date());
       }
-    } catch (_) {}
+    } catch {}
     setLoading(false);
   }, [token]);
 
@@ -225,6 +227,16 @@ export default function SystemStatusWidget({ token }) {
             status={data?.embedding_model?.status ?? 'unknown'}
             error={data?.embedding_model?.error}
           />
+          {/* it comes with the app: only shown when its files are gone (older engines do not say) */}
+          {data?.small_search_model === false && (
+            <StatusRow
+              icon={Search}
+              iconColor="#f59e0b"
+              label={t('Document search')}
+              status="missing"
+              error={t('A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.')}
+            />
+          )}
 
           {/* Available models list */}
           {data?.available_models?.length > 0 && (
@@ -240,7 +252,7 @@ export default function SystemStatusWidget({ token }) {
                         : ''
                     }`}
                   >
-                    {m}
+                    {m}<CloudMark place={placeOf(m, data.model_places)} />
                   </span>
                 ))}
               </div>
@@ -280,7 +292,7 @@ export function SidebarStatusDot({ token }) {
           const json = await res.json();
           setOverall(deriveOverall(json));
         }
-      } catch (_) {
+      } catch {
         setOverall('offline');
       }
     };
@@ -298,7 +310,7 @@ export function SidebarStatusDot({ token }) {
     <span
       className={styles.sidebarDot}
       style={{ '--dot-color': color }}
-      title={`System: ${overall}`}
+      title={t('System Status: {status}', { status: (STATUS_META[overall] ?? STATUS_META.unknown).label })}
     />
   );
 }

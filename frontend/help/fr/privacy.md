@@ -4,7 +4,7 @@ summary: Choisissez Connecté, Hors ligne ou Confidentiel, voyez ce que bloque c
 keywords: confidentialité, vie privée, hors ligne, entièrement hors ligne, confidentiel, connecté, internet, réseau, connexions, télémétrie, cookies, règles des sites, outils locaux, journal réseau, exporter
 ---
 
-StarkLLM n'établit aucune connexion à Internet, sauf si vous activez une fonction qui en a besoin. Le sélecteur de confidentialité de la barre supérieure vous permet de couper toutes les connexions d'un coup, et **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau** affiche chaque connexion établie par l'application.
+StarkLLM n'établit aucune connexion à Internet, sauf si vous activez une fonction qui en a besoin. Le sélecteur de confidentialité de la barre supérieure vous permet de couper toutes les connexions d'un coup, et **Paramètres** > **Confidentialité et autorisations** affiche chaque connexion établie par l'application.
 
 ## Les trois modes de confidentialité {#levels}
 
@@ -14,17 +14,17 @@ Le sélecteur se trouve au bout de la barre supérieure, sur chaque page. Il a t
 - **Hors ligne** : rien ne part vers Internet. La recherche web, les tâches web, les mises à jour, les téléchargements, les fournisseurs d'IA en ligne, les serveurs d'outils et la liaison avec le téléphone sont désactivés. Tout ce qui se trouve sur ce PC continue de fonctionner : la conversation, les documents, la recherche et le modèle d'IA.
 - **Confidentiel** : comme Hors ligne, et en plus StarkLLM n'exécute aucune tâche dans un dossier de projet et ses boutons de copie ne mettent rien dans le presse-papiers. Vos documents ne quittent jamais ce PC.
 
-Maintenez le pointeur sur une position pour lire ce qu'elle autorise. Un mode plus privé s'applique immédiatement. Un mode moins privé demande d'abord confirmation : choisissez **Passer à « Connecté »** (ou **Passer à « Hors ligne »**) pour confirmer, ou **Rester privé** pour garder le mode actuel.
+Maintenez le pointeur sur une position pour lire ce qu'elle autorise. Un mode plus privé s'applique immédiatement. Un mode moins privé demande d'abord confirmation : choisissez **Passer à « Connecté »** (ou **Passer à « Hors ligne »**) pour confirmer, ou **Rester privé** pour garder le mode actuel. Hors ligne et Confidentiel arrêtent aussi ce qui est en cours à ce moment-là : les téléchargements et les réponses en ligne s'arrêtent aussitôt. Deux exceptions : une recherche web déjà lancée peut durer encore quelques secondes et, avec Docker, un téléchargement déjà commencé du moteur lui-même va jusqu'au bout.
 
-Le mode est conservé après un redémarrage et il est appliqué par l'application et son moteur, pas seulement par la page. Tant que vous êtes en mode Hors ligne ou Confidentiel, les boutons **Recherche web** et **Tâche web** de la conversation apparaissent désactivés ; ce que vous aviez activé revient lorsque vous repassez en mode Connecté.
+Le mode est conservé après un redémarrage et il est appliqué par l'application et son moteur, pas seulement par la page. Tant que vous êtes en mode Hors ligne ou Confidentiel, l'interrupteur **Recherche web** et le mode **Tâche web** de la conversation apparaissent désactivés ; ce que vous aviez activé revient lorsque vous repassez en mode Connecté.
 
 > **Note :** Le premier démarrage nécessite Internet une fois, pour télécharger le moteur et un modèle d'IA. Faites-le avant de passer en mode Hors ligne.
 
 Dans l'application de bureau, le menu de la zone de notification affiche aussi le mode actuel.
 
-## La page Confidentialité et réseau {#settings}
+## La page Confidentialité et autorisations {#settings}
 
-Ouvrez **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**. Vous y trouverez :
+Ouvrez **Paramètres** > **Confidentialité et autorisations**. Vous y trouverez :
 
 - **Mode de confidentialité** : le même sélecteur que dans la barre supérieure, avec une courte explication.
 - **Ce que chaque mode bloque** : un tableau qui montre, fonction par fonction, ce qui est **Autorisé** et ce qui est **Désactivé** dans chaque mode.

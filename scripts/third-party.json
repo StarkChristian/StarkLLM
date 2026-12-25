@@ -18,14 +18,14 @@
    "name": "libtashkeel (model)",
    "licence": "MIT",
    "link": "https://github.com/mush42/libtashkeel",
-   "where": "piper-tts (piper/tashkeel)"
+   "where": "piper-tts (piper_tts/tashkeel)"
   },
   {
    "part": "Inside Python packages",
    "name": "Nakdimon (model)",
    "licence": "MIT",
    "link": "https://github.com/elazarg/nakdimon",
-   "where": "piper-tts (piper/hebrew; not in the Windows and macOS packages)"
+   "where": "piper-tts (piper_tts/hebrew; not in the Windows and macOS packages)"
   },
   {
    "part": "Inside Python packages",
@@ -133,7 +133,7 @@
    "version": "3.11",
    "licence": "PSF-2.0",
    "link": "https://www.python.org/",
-   "where": "engine (Windows, Docker image)"
+   "where": "engine (Windows, Docker image); 3.12 and 3.14: desktop app for Windows (Connections)"
   },
   {
    "part": "Runtimes and tools",
@@ -142,6 +142,14 @@
    "licence": "PSF-2.0; build scripts MPL-2.0",
    "link": "https://github.com/astral-sh/python-build-standalone",
    "where": "engine (macOS)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "Microsoft Visual C++ runtime (engine for Windows; vcruntime140 comes with Python)",
+   "version": "14",
+   "licence": "Microsoft Visual C++ Redistributable licence (Redistributable Code)",
+   "link": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
+   "where": "msvcp140.dll, msvcp140_1.dll"
   },
   {
    "part": "Runtimes and tools",
@@ -363,6 +371,62 @@
   },
   {
    "part": "Models, voices and fonts",
+   "name": "ar_JO-clartts-medium",
+   "licence": "voice data CC BY 4.0 (ClArTTS), base voice CC0-1.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/ar/ar_JO/clartts/medium/MODEL_CARD",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "es_ES-davefx-medium",
+   "licence": "voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/es/es_ES/davefx/medium/MODEL_CARD",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "fa_IR-mana-tinyava (tiny-ava v2)",
+   "licence": "CC BY 4.0 (Mehdi Allahyari / OncillaAI), recordings Mana-TTS CC0-1.0",
+   "link": "https://huggingface.co/mehdi-hf/tiny-ava/blob/3640815e1b1b428421b48f4a4b760e678f27dd39/README.md",
+   "where": "not in the setup: fetched when the user asks for it (read aloud); Persian is not offered yet"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "persian-g2p-tiny",
+   "licence": "MIT (Mehdi Allahyari), data HomoRich-G2P-Persian CC0-1.0",
+   "link": "https://huggingface.co/mehdi-hf/persian-g2p-tiny/blob/3f6994c82e52628fe948102a7009d281fc9aa99d/README.md",
+   "where": "not in the setup: fetched when the user asks for it (read aloud); Persian is not offered yet"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "fr_FR-siwis-medium",
+   "licence": "voice data CC BY 4.0 (SIWIS), base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/fr/fr_FR/siwis/medium/MODEL_CARD",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "it_IT-paola-medium",
+   "licence": "voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/it/it_IT/paola/medium/MODEL_CARD",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "tr_TR-antalia-medium",
+   "licence": "voice and voice data CC BY 4.0 (Antalia, Patientdesk.ai), base voice LJ Speech, public domain (see MODEL_CARD)",
+   "link": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium/blob/22b2a016887632416c2a5fb2de515c3957077e47/MODEL_CARD.md",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "zh_CN-chaowen-medium",
+   "licence": "voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/MODEL_CARD",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
    "name": "ms-marco-TinyBERT-L-2-v2",
    "licence": "model Apache-2.0; ONNX export CC-BY-SA-4.0 (FlashRank, Prithiviraj Damodaran, https://huggingface.co/prithivida/flashrank)",
    "link": "https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2",
@@ -374,6 +438,38 @@
    "licence": "OFL-1.1",
    "link": "https://github.com/vercel/geist-font",
    "where": "desktop app"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "Inter",
+   "version": "5.3.2 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/rsms/inter",
+   "where": "app (standard font); iOS app (Settings, Text, Font)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "Atkinson Hyperlegible Next",
+   "version": "5.3.1 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+   "where": "app (Settings, Look, Font); iOS app (Settings, Text, Font)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "Literata",
+   "version": "5.3.1 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/googlefonts/literata",
+   "where": "app (Settings, Look, Font); iOS app (Settings, Text, Font)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "OpenDyslexic",
+   "version": "5.3.1 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/antijingoist/opendyslexic",
+   "where": "app (Settings, Look, Font); iOS app (Settings, Text, Font)"
   },
   {
    "part": "Docker images",

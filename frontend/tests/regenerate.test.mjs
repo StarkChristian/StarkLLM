@@ -37,9 +37,11 @@ test('a question that never reached the engine is only taken from the page', () 
 test('the app deletes by message, and the edit box closes with its chat', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   assert.match(app, /handleTruncateChat\(userMsg\)/);
-  assert.match(app, /handleTruncateChat\(edited\)/);
+  assert.match(app, /handleTruncateChat\(edited, newText\)/);
   assert.doesNotMatch(app, /keep_count: keepCount/);
-  assert.equal((app.match(/What shall we work on\?'\), greeting: true|explore next\?'\), greeting: true/g) || []).length, 2);
+  // a new chat and a reset chat are empty: the start page, no greeting bubble (owner 14 Dec)
+  assert.doesNotMatch(app, /What shall we work on\?|explore next\?|Chat loaded\. How can I help/);
+  assert.ok((app.match(/setMessages\(\[\]\)/g) || []).length >= 3);
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(area, /setEditingIndex\(null\); setEditText\(''\); \}, \[chatId\]/);
 });

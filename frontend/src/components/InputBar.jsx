@@ -1,32 +1,38 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Mic, Send, Square, Loader, Database, Globe, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X } from 'lucide-react';
+import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
+import ModeChips from './ModeChips';
+import DictationNotes from './DictationNotes';
+import HintButton from './HoverHint';
+import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
 import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge, webTasksOffHere, terminalChip } from '../utils/webTask';
-import { boxDirection, isolate, pageDirection, splitAround, withLineMarks, withoutLineMarks, plainIndex, shownIndex } from '../utils/bidi';
+import { boxDirection, isolate, pageDirection, withLineMarks, withoutLineMarks, plainIndex, shownIndex } from '../utils/bidi';
 import { sendButtonAction } from '../utils/sendButton';
 import { webToggle, terminalToggle } from '../utils/privacyToggles';
+import { terminalEnabled } from '../utils/terminalSetting';
+import { useDraft } from '../hooks/useDraft';
+import { draftKey } from '../utils/drafts';
+import { workingText } from '../utils/dictation';
+import useDictation from '../hooks/useDictation';
 
-// the entry of the second-model list that turns comparing off (no model has this name)
-const COMPARE_OFF = ' off';
-
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
-  const [text, setText] = useState('');
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingDuration, setRecordingDuration] = useState(0);
-  const [isTranscribing, setIsTranscribing] = useState(false);
+  // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
+  // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
+  const { text, setText, typeText: keepTyped, textNow, image: pendingImage, setImage: setPendingImage } = useDraft(activeWorkspace?.id, chatId);
   const [isUploading, setIsUploading] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
   const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
+  const [modelPlaces, setModelPlaces] = useState({});   // where each of them runs (utils/modelPlace.js)
   const openComparePicker = async () => {
     setComparePicking(true);
     try {
@@ -34,29 +40,18 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       const j = await res.json();
       // chat models only: no embedding models
       setInstalledModels((j.models || []).filter(m => !/embed|bge-|nomic|clip/i.test(m)));
-    } catch (e) {
+      setModelPlaces(j.places || {});
+    } catch {
       setInstalledModels([]);
     }
   };
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
-  // an image for the next question (docs/roadmap-2026-12.md, R2): pasted, or chosen with the image button
-  const [pendingImage, setPendingImage] = useState(null); // { file, url }
   const textareaRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
-  const audioChunksRef = useRef([]);
-  const recordingTimerRef = useRef(null);
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
+    useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
-
-  // Auto-resize textarea
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
-    setMultiline(el.scrollHeight > 44);
-  }, [text]);
 
   const estimatedTokens = Math.max(1, Math.round(text.length / 4));
   // the direction of what is typed: most of its words decide, not the first letter (utils/bidi.js, boxDirection);
@@ -67,40 +62,58 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // an English line in Persian) gets an invisible mark in front, so each line reads in its own direction
   // (utils/bidi.js, withLineMarks); text itself never holds the marks
   const shown = withLineMarks(text, uiDir);
+  // The box keeps its own value (defaultValue) and the page follows it: keys without a pause between them never wait for
+  // the page to be drawn, so none is lost (utils/drafts.js, typeText). drawn: what the box held after the last key.
   const caretRef = useRef(null);
+  const drawn = useRef('');
   const typeText = (e) => {
     const el = e.target;
     const raw = el.value;
+    const before = textNow();
     let next = withoutLineMarks(raw);
     let caret = plainIndex(raw, el.selectionStart);
-    if (next === text && raw !== shown) {
+    if (next === before && raw !== drawn.current) {
       // only a mark went away: Backspace at the start of a line joins it to the line above, Delete takes the next letter
       const input = e.nativeEvent && e.nativeEvent.inputType;
       if (input === 'deleteContentBackward' && caret > 0) {
-        next = text.slice(0, caret - 1) + text.slice(caret);
+        next = before.slice(0, caret - 1) + before.slice(caret);
         caret -= 1;
-      } else if (input === 'deleteContentForward' && caret < text.length) {
-        next = text.slice(0, caret) + text.slice(caret + 1);
+      } else if (input === 'deleteContentForward' && caret < before.length) {
+        next = before.slice(0, caret) + before.slice(caret + 1);
       }
     }
-    if (next === text) {
+    if (next === before) {
       // nothing changed in the text: the box gets its marks back, the caret stays
-      el.value = shown;
-      const at = shownIndex(text, uiDir, caret);
+      el.value = drawn.current = withLineMarks(before, uiDir);
+      const at = shownIndex(before, uiDir, caret);
       el.setSelectionRange(at, at);
       return;
     }
+    drawn.current = raw;
     caretRef.current = caret;
-    setText(next);
+    keepTyped(next);
   };
-  // the caret after a change: where it was in the text, past the marks of the box
+  // after every drawing: the text of the chat is in the box, and after a key the caret is where it was in the text, past
+  // the marks of the box
   useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    if (el.value !== shown) el.value = shown;
+    drawn.current = shown;
     const caret = caretRef.current;
     caretRef.current = null;
-    const el = textareaRef.current;
-    if (caret === null || !el || document.activeElement !== el) return;
-    const at = shownIndex(text, pageDirection(), caret);
+    if (caret === null || document.activeElement !== el) return;
+    const at = shownIndex(text, uiDir, caret);
     if (el.selectionStart !== at || el.selectionEnd !== at) el.setSelectionRange(at, at);
+  });
+
+  // Auto-resize textarea
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+    setMultiline(el.scrollHeight > 44);
   }, [text]);
 
   const formatDuration = (sec) => {
@@ -112,22 +125,25 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const takeImage = (file) => {
     if (!file || !/^image\//.test(file.type)) return false;
     if (file.size > 20 * 1024 * 1024) { toast.error(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return true; }
-    setPendingImage(prev => { if (prev) URL.revokeObjectURL(prev.url); return { file, url: URL.createObjectURL(file) }; });
+    setPendingImage({ file, url: URL.createObjectURL(file) });
     return true;
   };
 
-  const clearImage = () => setPendingImage(prev => { if (prev) URL.revokeObjectURL(prev.url); return null; });
+  const clearImage = () => setPendingImage(null);
 
   const handleSend = () => {
     if (isGenerating) return;
+    const written = textNow();
     if (pendingImage && onSendImage) {
-      onSendImage(text, pendingImage.file);
+      dictationSent(written);
+      onSendImage(written, pendingImage.file);
       setText('');
       clearImage();
       return;
     }
-    if (text.trim()) {
-      onSendMessage(text);
+    if (written.trim()) {
+      dictationSent(written);
+      onSendMessage(written);
       setText('');
     }
   };
@@ -185,260 +201,52 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     }
   };
 
-  const toggleRecording = async () => {
-    if (isRecording) {
-      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-      mediaRecorderRef.current?.stop();
-      setIsRecording(false);
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) audioChunksRef.current.push(e.data);
-      };
-
-      mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        stream.getTracks().forEach(track => track.stop());
-
-        const formData = new FormData();
-        formData.append('file', audioBlob, 'recording.webm');
-
-        setIsTranscribing(true);
-        try {
-          const response = await fetch('/api/v1/voice/transcribe', {
-            method: 'POST',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-            body: formData,
-          });
-          if (!response.ok) throw new Error("Transcription failed");
-
-          const data = await response.json();
-          if (data.text) {
-            setText(prev => prev + (prev ? ' ' : '') + data.text);
-          }
-        } catch (error) {
-          console.error(error);
-          toast.error(t('Transcription failed: ') + error.message);
-        } finally {
-          setIsTranscribing(false);
-        }
-      };
-
-      setRecordingDuration(0);
-      recordingTimerRef.current = setInterval(() => {
-        setRecordingDuration(prev => prev + 1);
-      }, 1000);
-      mediaRecorder.start();
-      setIsRecording(true);
-    } catch (error) {
-      console.error("Microphone access denied", error);
-      toast.error(t('Microphone access denied'));
-    }
-  };
-
   const handleInsertTemplate = (templateContent, template) => {
     setText(prev => prev ? prev + '\n' + templateContent : templateContent);
     // a saved web task: the message is a task for StarkLLM's browser window again
     if (isWebTaskTemplate(template) && webTaskAvailable && !useWebTask && !offline) onToggleWebTask();
   };
 
+  // the modes of the "+" menu (chat page F, issue #575): web task, compare models and the terminal; the terminal only
+  // when "Show the terminal in the + menu" is on in Settings (utils/terminalSetting.js)
+  const terminalState = terminalChip({ terminalFolder, useTerminal });
+  const chooseTerminal = async () => {
+    if (terminalState !== 'choose') { onToggleTerminal(); return; }
+    const r = await onChooseTerminalFolder();
+    if (r === 'unsuitable') toast.error(t('Choose a project folder, not a whole drive, your user folder or a system folder.'));
+  };
+  const modes = {};
+  if (webTaskAvailable) {
+    modes.webtask = { icon: <Compass size={18} />, label: t('Web task'), checked: Boolean(useWebTask), action: onToggleWebTask,
+      description: t('Lucy does the task on websites in her own browser and asks before buying or sending.'),
+      disabled: offline ? webToggle(privacyLevel, 'task', t).reason : '' };
+  }
+  if (onSetCompareModel) {
+    modes.compare = { icon: <Columns2 size={18} />, label: t('Compare models'), checked: Boolean(compareModel || comparePicking),
+      description: t('Ask a second model on this PC and see both answers.'),
+      action: () => { if (compareModel || comparePicking) { onSetCompareModel(''); setComparePicking(false); } else openComparePicker(); } };
+  }
+  if (webTaskAvailable && onChooseTerminalFolder && terminalEnabled()) {
+    modes.terminal = { icon: <TerminalSquare size={18} />, label: t('Terminal'), checked: terminalState === 'on', action: chooseTerminal,
+      description: t('Works in one folder you choose and asks before every change.'), disabled: terminalOff.reason };
+  }
+  // the folders the knowledge base searches (Settings of the workspace): the gear beside the switch says it
+  const kbScope = (() => {
+    try {
+      const ids = activeWorkspace?.active_kb_dir_ids ? JSON.parse(activeWorkspace.active_kb_dir_ids) : null;
+      if (!Array.isArray(ids)) return { text: t('Searching all knowledge base folders') };
+      if (ids.length === 0) return { text: t('Knowledge base search off (no folder chosen)'), none: true };
+      return { text: ids.length === 1 ? t('Searching 1 knowledge base folder') : t('Searching {count} knowledge base folders', { count: ids.length }) };
+    } catch {
+      return { text: t('Searching all knowledge base folders') };
+    }
+  })();
+  const webOff = webToggle(privacyLevel, 'search', t);
+
   return (
     <div className={styles.container}>
-      {/* KB toggle row */}
-      <div className={styles.toolbar}>
-        <button
-          id="kb-toggle-btn"
-          className={`${styles.kbToggle} ${useKb ? styles.kbToggleOn : ''}`}
-          onClick={onToggleKb}
-          aria-pressed={Boolean(useKb)}
-          title={useKb ? t('Knowledge Base active — click to disable') : t('Enable Knowledge Base retrieval')}
-          type="button"
-        >
-          <Database size={16} />
-          {useKb ? t('Knowledge Base ON') : t('Knowledge Base')}
-        </button>
-        {useKb && (
-          <button 
-            className={styles.kbSettingsBtn} 
-            onClick={onOpenKbSettings}
-            title={t('Configure Workspace Knowledge Base filters')}
-            type="button"
-          >
-            {activeWorkspace?.active_kb_dir_ids ? (() => {
-                try {
-                  const ids = JSON.parse(activeWorkspace.active_kb_dir_ids);
-                  if (Array.isArray(ids)) {
-                    if (ids.length === 0) return t('Knowledge base search off (no folder chosen)');
-                    return ids.length === 1 ? t('Searching 1 knowledge base folder') : t('Searching {count} knowledge base folders', { count: ids.length });
-                  }
-                  return t('Searching all knowledge base folders');
-                } catch {
-                  return t('Searching all knowledge base folders');
-                }
-              })()
-            : t('Searching all knowledge base folders')}
-            <Settings size={14} style={{ marginInlineStart: '6px' }} />
-          </button>
-        )}
-        <button
-          className={`${styles.kbToggle} ${useWebSearch ? styles.kbToggleOn : ''}`}
-          onClick={onToggleWebSearch}
-          aria-pressed={Boolean(useWebSearch)}
-          disabled={offline}
-          aria-description={webToggle(privacyLevel, 'search', t).reason || undefined}
-          title={offline ? webToggle(privacyLevel, 'search', t).reason : useWebSearch ? t('Web Search active — click to disable') : t('Enable Web Search')}
-          type="button"
-        >
-          <Globe size={16} />
-          {useWebSearch ? t('Web Search ON') : t('Web Search')}
-        </button>
-        {useWebSearch && (
-          <span className={styles.onlineNote} role="status">{t('Your question is sent to DuckDuckGo (if it does not answer, to Startpage, then Mojeek, then Wikipedia).')}</span>
-        )}
-        {webTasksOffHere() && (
-          <button
-            className={styles.kbToggle}
-            onClick={() => toast.info(t('Web tasks and the terminal are not available on the Mac yet.'))}
-            aria-disabled={true}
-            style={{ opacity: 0.6 }}
-            title={t('Web tasks and the terminal are not available on the Mac yet.')}
-            type="button"
-          >
-            <TerminalSquare size={16} />
-            {t('Web task')} · {t('Terminal')}
-          </button>
-        )}
-        {webTaskAvailable && (
-          <button
-            data-tour="web-tasks"
-            className={`${styles.kbToggle} ${useWebTask ? styles.kbToggleOn : ''}`}
-            onClick={onToggleWebTask}
-            aria-pressed={Boolean(useWebTask)}
-            disabled={offline}
-            aria-description={webToggle(privacyLevel, 'task', t).reason || undefined}
-            title={offline ? webToggle(privacyLevel, 'task', t).reason : t('StarkLLM does the task on websites in its own browser, Lucy by StarkLLM')}
-            type="button"
-          >
-            <Compass size={16} />
-            {useWebTask ? t('Web task ON') : t('Web task')}
-          </button>
-        )}
-        {useWebTask && (
-          <span className={styles.onlineNote} role="status">{t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.')}</span>
-        )}
-        {useWebTask && webTaskBridge() && webTaskBridge().openBrowser && (
-          <button
-            className={styles.kbToggle}
-            onClick={async () => { const r = await webTaskBridge().openBrowser(); if (r && r.error === 'offline') toast.error(t('Web tasks are off while StarkLLM is fully offline')); }}
-            title={t("Open Lucy by StarkLLM and use it yourself, with its own address bar")}
-            type="button"
-          >
-            <Globe size={16} />
-            {t('Open Lucy by StarkLLM')}
-          </button>
-        )}
-        {webTaskAvailable && onChooseTerminalFolder && !terminalFolder && (
-          <button
-            className={styles.kbToggle}
-            onClick={async () => {
-              const r = await onChooseTerminalFolder();
-              if (r === 'unsuitable') toast.error(t('Choose a project folder, not a whole drive, your user folder or a system folder.'));
-            }}
-            disabled={terminalOff.disabled}
-            aria-description={terminalOff.reason || undefined}
-            title={terminalOff.reason || t('Choose a project folder: StarkLLM can then read and change its files and run commands there, each after your yes.')}
-            type="button"
-          >
-            <TerminalSquare size={16} />
-            {t('Terminal')}
-          </button>
-        )}
-        {terminalChip({ terminalFolder, useTerminal }) === 'off' && (
-          // §54: off looks like every other switch that is off; the kept folder is in the tooltip and is used on a click
-          <button
-            className={styles.kbToggle}
-            onClick={onToggleTerminal}
-            aria-pressed={false}
-            disabled={terminalOff.disabled}
-            aria-description={terminalOff.reason || undefined}
-            title={`${terminalOff.reason || t('Terminal off: click to work in this folder')}\n${terminalFolder.folder}`}
-            type="button"
-          >
-            <TerminalSquare size={16} />
-            {t('Terminal')}
-          </button>
-        )}
-        {terminalChip({ terminalFolder, useTerminal }) === 'on' && (
-          <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} title={terminalFolder.folder}>
-            <button type="button" onClick={onToggleTerminal} aria-pressed={true}
-              title={t('Terminal on: click to turn it off')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, font: 'inherit', minWidth: 0 }}>
-              <TerminalSquare size={16} style={{ flexShrink: 0 }} />
-              <span className={styles.chipText}>{t('Terminal ON: {folder}', { folder: terminalFolder.name })}</span>
-            </button>
-            <button type="button" onClick={onClearTerminalFolder} title={t('Stop using this folder')} aria-label={t('Stop using this folder')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
-              <X size={14} />
-            </button>
-          </span>
-        )}
-        {terminalFolder && useTerminal && (
-          <span className={styles.onlineNote} role="status">{t('StarkLLM works in the folder {folder}. It asks you before each change of a file and each command.', { folder: terminalFolder.name })}</span>
-        )}
-        {onSetCompareModel && !compareModel && !comparePicking && (
-          <button
-            className={styles.kbToggle}
-            onClick={openComparePicker}
-            title={t('Ask a second local model the same question and compare the answers')}
-            type="button"
-          >
-            <Columns2 size={16} />
-            {t('Compare models')}
-          </button>
-        )}
-        {onSetCompareModel && !compareModel && comparePicking && (
-          // §54: with no model chosen yet the picker had no way off; now "Turn comparing off" in the list, the × and Esc
-          <span className={styles.comparePicker}>
-            <select
-              className={styles.kbToggle}
-              autoFocus
-              value=""
-              aria-label={t('Second model')}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v && v !== COMPARE_OFF) onSetCompareModel(v);
-                setComparePicking(false);
-              }}
-              onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setComparePicking(false); } }}
-            >
-              <option value="" disabled>{t('Second model…')}</option>
-              <option value={COMPARE_OFF}>{t('Turn comparing off')}</option>
-              {installedModels.map(m => <option key={m} value={m}>{m}</option>)}
-            </select>
-            <button type="button" className={styles.kbToggle} onClick={() => setComparePicking(false)}
-              title={t('Turn comparing off')} aria-label={t('Turn comparing off')}>
-              <X size={14} />
-            </button>
-          </span>
-        )}
-        {compareModel && (
-          <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} role="status">
-            <Columns2 size={16} style={{ flexShrink: 0 }} />
-            {(() => { const [before, after] = splitAround(t('Compare with {model}'), 'model'); return <span className={styles.chipText}>{before}<bdi>{compareModel}</bdi>{after}</span>; })()}
-            <button type="button" onClick={() => onSetCompareModel('')} title={t('Stop comparing')} aria-label={t('Stop comparing')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
-              <X size={14} />
-            </button>
-          </span>
-        )}
-        {cloudHost && (
+      {cloudHost && (
+        <div className={styles.aboveBox}>
           <button
             type="button"
             className={styles.cloudBadge}
@@ -448,8 +256,24 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             <Cloud size={14} />
             {t('Cloud: {host} receives your question and document passages', { host: cloudHost })}
           </button>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* the chat's model is one of Ollama's cloud models: the same line as for an online AI provider */}
+      {!cloudHost && cloudModel && (
+        <div className={styles.aboveBox}>
+          <button
+            type="button"
+            className={styles.cloudBadge}
+            onClick={onOpenSettings}
+            title={t("Runs on Ollama's servers, not on this PC")}
+            data-testid="cloud-model-badge"
+          >
+            <Cloud size={14} />
+            {t('Cloud: {host} receives your question and document passages', { host: 'ollama.com' })}
+          </button>
+        </div>
+      )}
 
       {pendingImage && (
         <div className={styles.imageChip} role="status">
@@ -467,13 +291,14 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           )}
         </div>
       )}
+      <DictationNotes {...dictationNotes} />
+      <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
-        {/* one "+" for everything that adds to the question: files, an image, a prompt template (AddMenu.jsx) */}
-        <AddMenu
-          uploading={isUploading}
-          onAddFile={handleFileClick}
-          onAddImage={onSendImage ? () => imageInputRef.current?.click() : undefined}
-          onAddTemplate={() => setIsTemplatesOpen(true)}
+        <ModeChips
+          useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
+          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels} modelPlaces={modelPlaces}
+          useTerminal={useTerminal} terminalFolder={terminalFolder}
+          onClearTerminalFolder={() => { onClearTerminalFolder(); if (useTerminal) onToggleTerminal(); }}
         />
         <input
           type="file"
@@ -506,7 +331,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         ) : isTranscribing ? (
           <div className={styles.transcribingIndicator} role="status">
             <Loader size={16} className={styles.spinnerIcon} />
-            <span>{t('Transcribing audio with Whisper...')}</span>
+            <span>{t(...workingText(dictationNotes.progress))}</span>
           </div>
         ) : (
           <textarea
@@ -515,7 +340,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             dir={typed.dir || undefined}
             ref={textareaRef}
             className={`${styles.textarea} ${typed.dir ? styles.perLine : ''}`}
-            value={shown}
+            defaultValue=""
             onChange={typeText}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
@@ -525,31 +350,115 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           />
         )}
 
-        <div className={styles.actions}>
-          {/* while recording, the button says "Stop" in words (2.5.0 acceptance test: a tester recorded 35 s before
-              finding how to end it) */}
-          <button
-            type="button"
-            className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
-            onClick={toggleRecording}
-            title={isRecording ? t('Stop recording') : t('Record voice message')}
-            aria-label={isRecording ? t('Stop recording') : t('Record voice message')}
+        <div className={styles.boxRow}>
+          {/* one "+" for everything that adds to the question (a file, an image, a prompt template) and for the modes
+              (AddMenu.jsx) */}
+          <AddMenu
+            uploading={isUploading}
+            onAddFile={handleFileClick}
+            onAddImage={onSendImage ? () => imageInputRef.current?.click() : undefined}
+            onAddTemplate={() => setIsTemplatesOpen(true)}
+            modes={modes}
+            modesNote={webTasksOffHere() && (t('Web tasks and the terminal are not available on the Mac yet.'))}
+            tour={webTaskAvailable ? 'web-tasks' : undefined}
+          />
+          {/* the two sources of the answer: small switches whose words never change, the knob shows on or off */}
+          {/* every button of the box explains itself when pointed at, reached with Tab or pressed long (HoverHint.jsx) */}
+          <HintButton
+            id="kb-toggle-btn"
+            role="switch"
+            aria-checked={Boolean(useKb)}
+            className={styles.switch}
+            onClick={onToggleKb}
+            name={t('Knowledge Base')}
+            text={t('When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.')}
           >
-            {isRecording ? (
-              <><Square size={18} color="red" fill="red" /><span className={styles.recordingStopLabel}>{t('Stop')}</span></>
-            ) : <Mic size={24} />}
-          </button>
-          {isGenerating ? (
-            <button className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} title={t('Stop generating')} aria-label={t('Stop generating')}>
-              <Square size={18} />
-            </button>
-          ) : (
-            <button className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} title={t('Send message')} aria-label={t('Send message')}>
-              <Send size={22} />
-            </button>
+            <Database size={15} aria-hidden="true" className={styles.switchIcon} />
+            <span className={styles.track} aria-hidden="true"><span className={styles.knob} /></span>
+            <span className={styles.switchLabel}>{t('Knowledge Base')}</span>
+          </HintButton>
+          {useKb && (
+            <HintButton
+              className={`${styles.kbGear} ${kbScope.none ? styles.kbGearWarn : ''}`}
+              onClick={onOpenKbSettings}
+              name={t('Configure Workspace Knowledge Base filters')}
+              text={kbScope.text}
+            >
+              <Settings size={15} aria-hidden="true" />
+              {kbScope.none && <span className={styles.kbGearText}>{kbScope.text}</span>}
+            </HintButton>
           )}
+          {/* switched off (fully offline) a button gets no pointer events: the browser's own text says why */}
+          <HintButton
+            role="switch"
+            aria-checked={Boolean(useWebSearch)}
+            className={styles.switch}
+            onClick={onToggleWebSearch}
+            disabled={offline}
+            aria-description={webOff.reason || undefined}
+            title={offline ? webOff.reason : undefined}
+            name={t('Web Search')}
+            text={t('When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.')}
+          >
+            <Globe size={15} aria-hidden="true" className={styles.switchIcon} />
+            <span className={styles.track} aria-hidden="true"><span className={styles.knob} /></span>
+            <span className={styles.switchLabel}>{t('Web Search')}</span>
+          </HintButton>
+          <span className={styles.grow} />
+          <div className={styles.actions}>
+            {(isRecording || isTranscribing) && (
+              <HintButton className={styles.iconBtn} onClick={cancelRecording} name={t('Cancel recording')}>
+                <X size={20} />
+              </HintButton>
+            )}
+            {/* while recording, the button says "Stop" in words (2.5.0 acceptance test: a tester recorded 35 s before
+                finding how to end it) */}
+            <HintButton
+              className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
+              onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
+              disabled={isTranscribing}
+              name={isRecording ? t('Stop recording') : t('Record voice message')}
+              text={isRecording ? undefined : t('Speak instead of typing. StarkLLM writes your words into the message box.')}
+            >
+              {isRecording ? (
+                <><Square size={18} color="red" fill="red" /><span className={styles.recordingStopLabel}>{t('Stop')}</span></>
+              ) : <Mic size={22} />}
+            </HintButton>
+            {isGenerating ? (
+              <HintButton className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} name={t('Stop generating')} text={t('Stops the answer that is being written.')}>
+                <Square size={18} />
+              </HintButton>
+            ) : (
+              <HintButton className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} name={t('Send message')} text={t('Sends your message. The Enter key does the same.')}>
+                <Send size={20} />
+              </HintButton>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* what a mode or a source that is on does, one muted line each under the box */}
+      {useWebSearch && (
+        <p className={styles.onlineNote} role="status">{t('Your question is sent to DuckDuckGo (if it does not answer, to Startpage, then Mojeek, then Wikipedia).')}</p>
+      )}
+      {useWebTask && (
+        <p className={styles.onlineNote} role="status">
+          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.')}
+          {webTaskBridge() && webTaskBridge().openBrowser && (
+            <button
+              type="button"
+              className={styles.noteLink}
+              onClick={async () => { const r = await webTaskBridge().openBrowser(); if (r && r.error === 'offline') toast.error(t('Web tasks are off while StarkLLM is fully offline')); }}
+              title={t("Open Lucy by StarkLLM and use it yourself, with its own address bar")}
+            >
+              <Globe size={13} aria-hidden="true" /> {t('Open Lucy by StarkLLM')}
+            </button>
+          )}
+        </p>
+      )}
+      {terminalFolder && useTerminal && (
+        <p className={styles.onlineNote} role="status">{t('StarkLLM works in the folder {folder}. It asks you before each change of a file and each command.', { folder: terminalFolder.name })}</p>
+      )}
 
       {/* Character / token counter */}
       {text.length > 0 && (

@@ -14,10 +14,13 @@ Sie können Dateien auf mehreren Wegen hinzufügen:
 - Drücken Sie im Chat auf **+** und dann auf **Datei hinzufügen**.
 - Ziehen Sie Dateien an eine beliebige Stelle des StarkLLM-Fensters.
 - Drücken Sie in **Dokumente verwalten** auf **Dateien hochladen**.
+- Klicken Sie in Windows mit der rechten Maustaste auf eine Datei und wählen Sie **Öffnen mit** und dann **StarkLLM**. Siehe [Mit StarkLLM öffnen](help:documents#open-with).
 
 Die Dateien kommen in den geöffneten Arbeitsbereich.
 
 StarkLLM liest PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, Text, Markdown, CSV, HTML, JSON, XML und Logdateien sowie Bilder (PNG, JPEG, WebP, TIFF). Eine Datei darf bis zu 100 MB groß sein.
+
+Eine gespeicherte E-Mail (.eml-Datei) können Sie wie jede andere Datei hinzufügen. Ihre Anhänge werden mitgelesen und erscheinen als eigene Dokumente.
 
 Aufnahmen wie MP3, M4A, WAV, OGG, FLAC, MP4, MOV oder WebM werden auf diesem PC mit Zeitangaben als Text festgehalten. Eine Aufnahme darf bis zu 500 MB groß und vier Stunden lang sein.
 
@@ -36,9 +39,42 @@ Für das ausgewählte Dokument können Sie:
 - **Öffnen**: es Seite für Seite ansehen, darin suchen oder auf **Originaldatei herunterladen** drücken.
 - **Dokumentzustand**: sehen, was StarkLLM lesen konnte und was möglicherweise fehlt.
 - **Neu indexieren**: die Datei erneut lesen und die Suche aktualisieren.
-- **Löschen**: darauf drücken und dann auf **Wirklich löschen?** drücken, um das Dokument zu entfernen.
+- **In den Papierkorb** oder **Endgültig löschen**: siehe [Papierkorb](help:documents#trash).
 
 Sie können auch **+ Webseite**, **+ YouTube-Video**, **+ GitHub-Repository** und **+ Neue Notiz** hinzufügen. Die ersten drei brauchen das Internet und funktionieren daher nur, wenn der Datenschutz-Schalter auf **Verbunden** steht.
+
+## Tabellen in einer PDF-Datei {#tables}
+
+Hat eine PDF-Datei eine Tabelle mit Linien, kann StarkLLM sie als Tabelle zeigen und als Datei speichern.
+
+1. Wählen Sie in **Dokumente verwalten** die PDF-Datei aus und drücken Sie auf **Öffnen**.
+2. Drücken Sie oben auf **Tabellen**. Die Zahl daneben sagt, wie viele Tabellen gefunden wurden. **Text** zeigt wieder die Seite.
+3. Die Spalten haben Buchstaben und die Zeilen Nummern, wie in einer Tabellenkalkulation. **Als CSV herunterladen** oder **Als Excel (XLSX) herunterladen** speichert eine Tabelle, **Alle Tabellen als Excel (XLSX)** speichert alle in einer Datei.
+
+Eine Antwort zu einem Wert aus einer Tabelle nennt die Zelle, zum Beispiel „Tabelle 1, B2“: Spalte B, Zeile 2. So finden Sie den Wert in der Tabelle und können ihn prüfen.
+
+Bei einer PDF-Datei, die Sie vor Version 2.9.0 hinzugefügt haben, drücken Sie einmal auf **Neu indexieren**, damit Antworten die Zellen nennen können. Eine Tabelle ohne Linien wird als einfacher Text gelesen.
+
+## Mit StarkLLM öffnen {#open-with}
+
+In der Desktop-App unter Windows können Sie eine Datei direkt aus ihrem Ordner öffnen: Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Öffnen mit** und dann **StarkLLM**. Das geht mit PDF, Word (.docx), Text, Markdown und Bildern bis 100 MB. StarkLLM zeigt den Namen der Datei und fragt; vorher wird nichts gelesen oder hinzugefügt.
+
+- **Hinzufügen und fragen**: Eine Kopie kommt in den Arbeitsbereich, den Sie wählen. Sie finden sie dort und in späteren Antworten wieder.
+- **Nur fragen**: Sie fragen in diesem Fenster nach der Datei. Weder die Datei noch die Antworten werden aufbewahrt, und gelesen wird sie nur auf diesem PC. Von einer langen Datei benutzt StarkLLM den Anfang und die Teile, die zu Ihrer Frage passen; um alles zu durchsuchen, fügen Sie sie hinzu.
+
+Eine Datei von einem anderen Computer oder aus dem Netzwerk kopieren Sie bitte zuerst auf diesen PC.
+
+## Papierkorb {#trash}
+
+Gelöschte Chats und Dokumente kommen zuerst in den Papierkorb. Ein Dokument löschen Sie in **Dokumente verwalten**, in seiner Zeile im Posteingang oder in seiner Vorschau, einen Chat in der Seitenleiste. War es ein Versehen, drücken Sie gleich auf **Rückgängig**.
+
+Der Knopf **Papierkorb** unten in der Seitenleiste zeigt, was dort liegt und seit wann. Was im Papierkorb liegt, ist noch auf diesem PC, aber StarkLLM benutzt es nicht: nicht in Listen, Suche oder Antworten, nicht für Fristen und nicht auf Ihrem Handy.
+
+- **Wiederherstellen** bringt einen Chat oder ein Dokument zurück, mit allem, was Sie dazu festgelegt haben.
+- **Endgültig löschen** und **Papierkorb leeren** entfernen es von diesem PC. StarkLLM fragt vorher; das kann nicht rückgängig gemacht werden. Frühere Sicherungen können es noch enthalten.
+- Aus dem Papierkorb wird nichts von selbst gelöscht: Nur Sie leeren ihn.
+
+Haben Sie aus einem Chat etwas im Langzeitgedächtnis gespeichert, fragt StarkLLM, bevor es den Chat endgültig löscht: **Im Gedächtnis behalten** oder **Auch vergessen**. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem PC.
 
 ## Eine Besprechung aufnehmen {#meeting}
 

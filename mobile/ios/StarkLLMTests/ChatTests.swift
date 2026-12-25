@@ -9,6 +9,21 @@ import Testing
 struct ChatTests {
     let letters = Workspace(id: 1, name: "Letters")
 
+    /// a PC up to 2.8.3 drops the web search of a phone without a word: the switch is hidden and the question does not ask for it
+    @Test(arguments: [[], ["web_search"]]) func theWebIsSearchedOnlyThroughAPCThatOffersIt(features: [String]) async throws {
+        let service = FakeChat()
+        service.features = features
+        let pc = model(service)
+        await pc.refresh()
+        pc.useWebSearch = true      // turned on earlier, with another version of the PC
+        #expect(pc.offersWebSearch == !features.isEmpty)
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        #expect(chat.send())
+        await until { !chat.isAnswering && !chat.settling }
+        #expect(service.asked.first?.useWebSearch == !features.isEmpty)
+    }
+
     @Test func aQuestionGetsItsStreamedAnswerAndThenItsSources() async throws {
         let service = FakeChat()
         let pc = model(service)
@@ -116,7 +131,7 @@ struct ChatTests {
         first.stop()
         await until { pc.answering == nil && first.lines.last?.stopped == true }
         #expect(first.lines.last == ChatLine(role: "assistant", text: "52", stopped: true))
-        #expect(service.stops == [42])
+        #expect(service.stops == service.asked.map(\.requestID))
         #expect(service.asked.count == 1)
     }
 
@@ -213,8 +228,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     private var _done: [String] = []
     private var _uploaded: [String] = []
     private var _statusCalls = 0
-    private var _stops: [Int] = []
-    var stops: [Int] { lock.withLock { _stops } }
+    private var _stops: [String] = []
+    var stops: [String] { lock.withLock { _stops } }
     var stopFails = false
     var sessionFails = false
     /// what the PC says about the chat, one after the other; the last one stays
@@ -228,6 +243,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     var level = "work"
     var statusFails: Problem?
     var homeFails = false
+    /// the deadlines cannot be read
+    var deadlinesFail: Problem?
     var messages: [SessionMessage]?
     /// what an answer streams in
     var pieces: [String]?
@@ -249,7 +266,10 @@ class FakeChat: ChatService, @unchecked Sendable {
     var done: [String] { lock.withLock { _done } }
     var mode = Mode.answer
     var helloFails: Problem?
+    /// takes the connection and says nothing, as a PC that went to sleep
+    var helloHangs = false
     var signedIn = true
+    var features: [String] = []
     var askFails: Problem?
     var deleteFails = false
 
@@ -257,17 +277,27 @@ class FakeChat: ChatService, @unchecked Sendable {
 
     func hello() async throws -> Hello {
         try call("hello")
+        if helloHangs { try await Task.sleep(for: .seconds(60)) }
         if let helloFails { throw APIError(helloFails) }
-        return Hello(pcName: "PC", version: "2.7.0", signedIn: signedIn, level: level, via: "home")
+        return Hello(pcName: "PC", version: "2.7.0", signedIn: signedIn, level: level, via: "home", features: features)
     }
     func workspaces() async throws -> [Workspace] {
         try call("workspaces")
-        return [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")]
+        return workspaceList ?? [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")]
     }
+    /// other workspaces and their chats (RecentTests)
+    var workspaceList: [Workspace]?
+    var chatsOf: [Int: [ChatSummary]]?
+    private var _chatsAsked: [Int] = []
+    var chatsAsked: [Int] { lock.withLock { _chatsAsked } }
     func models() async throws -> [String] { ["m1"] }
-    func chats(workspaceID: Int) async throws -> [ChatSummary] { workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : [] }
-    func stopAnswer(chatID: Int) async throws {
-        lock.withLock { _stops.append(chatID) }
+    func chats(workspaceID: Int) async throws -> [ChatSummary] {
+        lock.withLock { _chatsAsked.append(workspaceID) }
+        if let chatsOf { return chatsOf[workspaceID] ?? [] }
+        return workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : []
+    }
+    func stopAnswer(requestID: String) async throws {
+        lock.withLock { _stops.append(requestID) }
         if stopFails { throw APIError(.server) }
     }
     func session(chatID: Int) async throws -> ChatSession {
@@ -281,7 +311,8 @@ class FakeChat: ChatService, @unchecked Sendable {
         ])
     }
     func deadlines() async throws -> Deadlines {
-        try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
+        if let deadlinesFail { throw APIError(deadlinesFail) }
+        return try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
     }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
@@ -298,9 +329,9 @@ class FakeChat: ChatService, @unchecked Sendable {
             return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
         }
     }
-    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {
         if let askFails { throw APIError(askFails) }
-        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(audio.count)") }
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(phoneLanguages) \(audio.count)") }
         return heard ?? Transcription(text: transcript)
     }
     /// what `transcribe` answers instead of `transcript`

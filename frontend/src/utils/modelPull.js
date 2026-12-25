@@ -3,6 +3,7 @@
 // ended in "installed successfully" and the missing model was selected.
 
 export const PULL_UNFINISHED = 'pull_unfinished';
+export const OLLAMA_TOO_OLD = 'ollama_too_old'; // the engine's code for "this model needs a newer Ollama" (also for Ollama's own 412)
 
 /**
  * Reads the whole stream; onMessage(data) for every progress line. Returns when Ollama said "success", throws Ollama's
@@ -22,7 +23,7 @@ export async function readPull(reader, onMessage = () => {}) {
       return; // not a progress line
     }
     if (!data || typeof data !== 'object') return;
-    if (data.error) throw new Error(String(data.error));
+    if (data.error) throw Object.assign(new Error(String(data.error)), { code: data.code, need: data.need, have: data.have });
     if (data.status === 'success') success = true;
     onMessage(data);
   };

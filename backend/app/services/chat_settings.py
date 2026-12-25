@@ -13,7 +13,8 @@ from app.services import context_budget
 logger = logging.getLogger(__name__)
 
 # trigger_percent: measured with tests/test_long_chat_context.py (16384 window, 40 turns): see the PR for the numbers
-DEFAULTS = {"auto_summary": True, "trigger_percent": 75, "keep_turns": 3, "context_sizes": {}}
+# trace: a local trace of every answer for testers (services/chat_trace.py, #563), off unless the user turns it on
+DEFAULTS = {"auto_summary": True, "trigger_percent": 75, "keep_turns": 3, "context_sizes": {}, "trace": False}
 TRIGGER_RANGE = (50, 95)
 KEEP_RANGE = (1, 10)
 CONTEXT_CEILING = 262144     # no model we offer reads more; the engine limit on the PC is applied when it is used
@@ -43,6 +44,7 @@ def clean(data) -> dict:
         "trigger_percent": _int_in(data.get("trigger_percent"), *TRIGGER_RANGE, DEFAULTS["trigger_percent"]),
         "keep_turns": _int_in(data.get("keep_turns"), *KEEP_RANGE, DEFAULTS["keep_turns"]),
         "context_sizes": sizes,
+        "trace": data.get("trace") is True,
     }
 
 
@@ -71,6 +73,18 @@ def save(db, user, data) -> dict:
     return out
 
 
+def use_window(prefs: dict, model: str, provider: str = "ollama", base_url: str = None) -> None:
+    """For a question beside the chat (a side question, a picture, the help): the window the chats of this account use
+    for the model, also when no chat was asked yet since the start. Another one would load the model again."""
+    from app.services import model_window
+    try:
+        top = context_budget.window_for(model, provider, base_url)
+        model_window.choose_window(model, window(prefs, model, top) if context_size(prefs, model) else None,
+                                   context_budget.first_chat_window(model, top))
+    except Exception as e:
+        logger.warning(f"chat window not applied: {e}")
+
+
 def context_size(settings: dict, model: str):
     """The window the user chose for this model, or None (the engine decides)."""
     return ((settings or {}).get("context_sizes") or {}).get(str(model or "")) or None
@@ -84,11 +98,14 @@ def engine_limit(model: str, provider: str = "ollama", base_url: str = None) -> 
     except Exception as e:
         logger.warning(f"context size of {model} unknown: {e}")
         top = context_budget.DEFAULT_CONTEXT
-    return {"model": model, "max": int(top), "min": context_budget.MIN_CONTEXT,
+    return {"model": model, "max": int(top), "min": context_budget.smallest_chat_window(model, top),
             "default": int(top)}
 
 
 def window(settings: dict, model: str, engine_window: int) -> int:
-    """The window a chat uses: the user's choice for the model, never above what the engine allows."""
+    """The window a chat uses: the user's choice for the model, never above what the engine allows and
+    never below what a chat needs (context_budget.smallest_chat_window)."""
     chosen = context_size(settings, model)
-    return int(min(chosen, engine_window)) if chosen else int(engine_window)
+    if not chosen:
+        return int(engine_window)
+    return int(min(max(chosen, context_budget.smallest_chat_window(model, engine_window)), engine_window))

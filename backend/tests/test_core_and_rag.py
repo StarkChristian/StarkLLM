@@ -92,3 +92,50 @@ def test_rag_context_compression():
     # The duplicate sentence "It keeps data private." should only appear once
     all_text = " ".join(c["content"] for c in compressed)
     assert all_text.count("It keeps data private.") == 1
+
+
+def _units(text, parts):
+    """Each part is its own sentence for compression: a later passage of only that part is left out as a repeat."""
+    return all(len(rag_service._compress_context([{"content": text}, {"content": part}])) == 1 for part in parts)
+
+
+def test_compression_splits_persian_arabic_chinese_and_japanese_sentences():
+    """MSI test of 11 Dec 2026: Persian SMS 4 and 5 were missing, German and English had all five. Compression split
+    only after . ? ! and a space, so a Persian piece with U+061F was one "sentence", kept or dropped as a whole."""
+    # Persian: "When is the rent paid? How much is the next instalment? The deadline is the fifteenth."
+    assert _units("\u0627\u062c\u0627\u0631\u0647 \u06a9\u06cc \u067e\u0631\u062f\u0627\u062e\u062a \u0645\u06cc\u200c\u0634\u0648\u062f\u061f \u0642\u0633\u0637 \u0628\u0639\u062f\u06cc \u0686\u0642\u062f\u0631 \u0627\u0633\u062a\u061f \u0645\u0647\u0644\u062a \u062a\u0627 \u067e\u0627\u0646\u0632\u062f\u0647\u0645 \u0627\u0633\u062a.",
+                  ["\u0627\u062c\u0627\u0631\u0647 \u06a9\u06cc \u067e\u0631\u062f\u0627\u062e\u062a \u0645\u06cc\u200c\u0634\u0648\u062f\u061f", "\u0642\u0633\u0637 \u0628\u0639\u062f\u06cc \u0686\u0642\u062f\u0631 \u0627\u0633\u062a\u061f", "\u0645\u0647\u0644\u062a \u062a\u0627 \u067e\u0627\u0646\u0632\u062f\u0647\u0645 \u0627\u0633\u062a."])
+    # Arabic: "Did you pay the rent? Yes, I paid it. Thanks"
+    assert _units("\u0647\u0644 \u062f\u0641\u0639\u062a \u0627\u0644\u0625\u064a\u062c\u0627\u0631\u061f \u0646\u0639\u0645\u060c \u062f\u0641\u0639\u062a\u0647\u06d4 \u0634\u0643\u0631\u0627", ["\u0647\u0644 \u062f\u0641\u0639\u062a \u0627\u0644\u0625\u064a\u062c\u0627\u0631\u061f", "\u0646\u0639\u0645\u060c \u062f\u0641\u0639\u062a\u0647\u06d4", "\u0634\u0643\u0631\u0627"])
+    assert _units("房租已付。下个月到期！还有问题吗？", ["房租已付。", "下个月到期！", "还有问题吗？"])
+    assert _units("家賃は払いました。次は十五日です。", ["家賃は払いました。", "次は十五日です。"])
+    assert _units("SMS 1: rent paid\nSMS 2: fee due", ["SMS 1: rent paid", "SMS 2: fee due"])  # a line break
+    assert rag_service._compress_context([{"content": "房租已付。下个月到期！"}])[0]["content"] == "房租已付。下个月到期！"
+
+
+def test_compression_removes_a_repeated_persian_sentence_and_keeps_a_new_one():
+    # Persian: "SMS 3: was the rent paid? Yes." and "SMS 4: instalment of 500 euros by the fifteenth."
+    chunks = [{"content": "\u067e\u06cc\u0627\u0645\u06a9 \u06f3: \u0627\u062c\u0627\u0631\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u0634\u062f\u061f \u0628\u0644\u0647."},
+              {"content": "\u067e\u06cc\u0627\u0645\u06a9 \u06f3: \u0627\u062c\u0627\u0631\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u0634\u062f\u061f \u067e\u06cc\u0627\u0645\u06a9 \u06f4: \u0642\u0633\u0637 \u06f5\u06f0\u06f0 \u06cc\u0648\u0631\u0648 \u062a\u0627 \u067e\u0627\u0646\u0632\u062f\u0647\u0645."}]
+    out = rag_service._compress_context(chunks)
+    assert len(out) == 2
+    assert out[1]["content"] == "\u067e\u06cc\u0627\u0645\u06a9 \u06f4: \u0642\u0633\u0637 \u06f5\u06f0\u06f0 \u06cc\u0648\u0631\u0648 \u062a\u0627 \u067e\u0627\u0646\u0632\u062f\u0647\u0645."
+    # a lower-ranked passage with nothing new is still left out whole
+    assert len(rag_service._compress_context(chunks[:1] + [{"content": "\u067e\u06cc\u0627\u0645\u06a9 \u06f3: \u0627\u062c\u0627\u0631\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u0634\u062f\u061f"}])) == 1
+
+
+def test_compression_of_english_is_unchanged():
+    assert _units("First sentence. Second one? Third! Fourth", ["First sentence.", "Second one?", "Third!", "Fourth"])
+    assert not _units("e.g.3.5 percent stays", ["e.g."])  # no space after the stop: no split, as before
+    out = rag_service._compress_context([{"content": "A b. C d."}, {"content": "C d. E f."}])
+    assert [c["content"] for c in out] == ["A b. C d.", "E f."]
+
+
+def test_compression_keeps_the_line_breaks_of_a_list():
+    """Bills, bank statements and SMS lists are read line by line: a removed line takes only itself away."""
+    first = {"content": "01.12. Miete 950 EUR"}
+    rows = {"content": "01.12. Miete 950 EUR\n03.12. Strom 62 EUR\n05.12. Internet 30 EUR"}
+    assert rag_service._compress_context([first, rows])[1]["content"] == "03.12. Strom 62 EUR\n05.12. Internet 30 EUR"
+    # Persian: "SMS 1: the rent was paid." and "SMS 2: instalment by the fifteenth. Yes"
+    sms = {"content": "\u067e\u06cc\u0627\u0645\u06a9 \u06f1: \u0627\u062c\u0627\u0631\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u0634\u062f.\n\n\u067e\u06cc\u0627\u0645\u06a9 \u06f2: \u0642\u0633\u0637 \u062a\u0627 \u067e\u0627\u0646\u0632\u062f\u0647\u0645. \u0628\u0644\u0647"}
+    assert rag_service._compress_context([sms])[0]["content"] == sms["content"]  # nothing removed: as it was

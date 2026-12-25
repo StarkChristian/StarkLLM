@@ -5,7 +5,7 @@ Questa app accompagna sul telefono StarkLLM, l’assistente per documenti privat
 COME FUNZIONA
 • Attivala sul PC: In StarkLLM sul tuo PC Windows apri Impostazioni > Telefono e attiva il collegamento con il telefono. Di serie è disattivato.
 • Abbina con un codice QR: Scegli «Mostra codice QR» sul PC e scansionalo una volta con l’app. Puoi abbinare più PC, per esempio quello di casa e quello dell’ufficio.
-• Solo nella rete di casa: Il telefono raggiunge il PC solo nella tua rete domestica. La connessione è cifrata con il certificato del PC, che il telefono memorizza e verifica: nessun altro nella rete può fingersi il tuo PC.
+• A casa e fuori casa: A casa il telefono raggiunge il PC nella tua rete domestica. Fuori casa, solo se lo attivi per questo telefono sul PC (StarkLLM 2.6.0 o successivo), raggiunge il PC direttamente o tramite il relay di StarkLLM, con cifratura end-to-end: il relay non può leggere le tue domande né i tuoi documenti. La connessione è cifrata con il certificato del PC, che il telefono memorizza e verifica: nessuno può fingersi il tuo PC.
 
 COSA FA L’APP
 • Domande sui tuoi documenti: Le domande vanno a StarkLLM sul tuo PC; la risposta arriva man mano, con i documenti che ha usato.
@@ -13,17 +13,17 @@ COSA FA L’APP
 • Dettatura: Tieni premuto il pulsante del microfono. Il modello vocale del tuo PC lo trasforma in testo, non un servizio online.
 • Scadenze: Scadute, oggi, questa settimana e più avanti, come sul PC. I promemoria facoltativi interrogano il PC mentre il telefono è a casa, e un widget sulla schermata Home mostra le prossime tre.
 • Tre livelli per telefono: Sul PC scegli cosa può fare ogni telefono: solo chiedere; anche inviare documenti; anche avviare subito un backup e mettere StarkLLM completamente offline, ogni volta confermato con la tua impronta sul telefono.
-• Blocco, temi, lingue: Blocco dell’app con l’impronta, 13 temi e le sei lingue di StarkLLM: inglese, tedesco, spagnolo, francese, italiano e turco.
+• Blocco, temi, lingue: Blocco dell’app con l’impronta, 25 temi e le undici lingue di StarkLLM: inglese, tedesco, spagnolo, francese, italiano, turco, portoghese, arabo, persiano, giapponese e cinese.
 
 I TUOI DOCUMENTI RESTANO SUL TUO PC
-• I documenti, l’indice di ricerca e il modello di IA restano sul PC. Il telefono conserva solo ciò che mostra (l’elenco delle chat, la chat aperta, le prossime scadenze) e le sue impostazioni.
-• Nessun account, nessun cloud, nessun servizio di notifiche push, nessuna analisi.
+• I documenti, l’indice di ricerca e il modello di IA restano sul PC. Il telefono conserva anche le aree di lavoro, le scadenze e le domande in attesa, tutto cifrato, oltre ai PC associati e le sue impostazioni.
+• Nessun account, nessuno spazio cloud, nessun servizio di notifiche push, nessuna analisi.
 • Una domanda dal telefono non va mai su internet: niente ricerca web e niente modelli cloud.
 
 REQUISITI
 • Telefono: Android 10 o successivo
 • PC: StarkLLM 2.4.0 o successivo su Windows 10 o 11
-• Rete: Telefono e PC nella stessa rete domestica
-Non ancora in questa prima versione: l’accesso fuori casa, un’app per iPhone e l’accesso dal telefono quando StarkLLM sul PC ha più account.
+• Rete: Telefono e PC nella stessa rete domestica; fuori casa con StarkLLM 2.6.0 o successivo, attivato per ogni telefono
+Non ancora in questa prima versione: l’accesso dal telefono quando StarkLLM sul PC ha più account.
 
 Gratuita e open source. Nessun account, nessuna pubblicità, nessun acquisto in-app.

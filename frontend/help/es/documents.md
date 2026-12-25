@@ -14,10 +14,13 @@ Puede añadir archivos de varias formas:
 - En la conversación, pulse **+** y luego **Añadir un archivo**.
 - Suelte archivos en cualquier parte de la ventana de StarkLLM.
 - En **Gestionar documentos**, pulse **Subir archivos**.
+- En Windows, haga clic con el botón derecho en un archivo y elija **Abrir con** y luego **StarkLLM**. Vea [Abrir con StarkLLM](help:documents#open-with).
 
 Los archivos se añaden al espacio de trabajo abierto.
 
 StarkLLM lee archivos PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, de texto, Markdown, CSV, HTML, JSON, XML y de registro (log), además de imágenes (PNG, JPEG, WebP, TIFF). Un archivo puede tener hasta 100 MB.
+
+Un correo guardado (archivo .eml) se puede añadir como cualquier otro archivo. Sus adjuntos también se leen y aparecen como documentos propios.
 
 Las grabaciones como MP3, M4A, WAV, OGG, FLAC, MP4, MOV o WebM se transcriben en este PC, con marcas de tiempo. Una grabación puede tener hasta 500 MB y cuatro horas de duración.
 
@@ -36,9 +39,42 @@ Con el documento seleccionado puede:
 - **Abrir**: verlo página a página, buscar en él o pulsar **Descargar archivo original**.
 - **Estado del documento**: ver qué ha podido leer StarkLLM y qué puede faltar.
 - **Reindexar**: volver a leer el archivo y actualizar la búsqueda.
-- **Eliminar**: púlselo y luego pulse **¿Confirmar eliminación?** para quitar el documento.
+- **Mover a la papelera** o **Eliminar para siempre**: vea [Papelera](help:documents#trash).
 
 También puede añadir **+ URL web**, **+ Video de YouTube**, **+ Repositorio de GitHub** y **+ Nueva nota**. Los tres primeros necesitan internet, así que solo funcionan cuando el interruptor de privacidad está en **Conectado**.
+
+## Tablas en un PDF {#tables}
+
+Si un PDF tiene una tabla con líneas, StarkLLM puede mostrarla como tabla y guardarla como archivo.
+
+1. En **Gestionar documentos**, seleccione el PDF y pulse **Abrir**.
+2. Pulse **Tablas** en la parte superior. El número que aparece al lado indica cuántas tablas se encontraron. **Texto** vuelve a mostrar la página.
+3. Las columnas tienen letras y las filas números, como en una hoja de cálculo. **Descargar como CSV** o **Descargar como Excel (XLSX)** guarda una tabla; **Todas las tablas como Excel (XLSX)** las guarda todas en un solo archivo.
+
+Una respuesta sobre un valor de una tabla indica su celda, por ejemplo «Tabla 1, B2»: columna B, fila 2. Así puede encontrar el valor en la tabla y comprobarlo.
+
+Para un PDF que añadió antes de la versión 2.9.0, pulse una vez **Reindexar** para que las respuestas puedan indicar las celdas. Una tabla sin líneas se lee como texto sin formato.
+
+## Abrir con StarkLLM {#open-with}
+
+En la aplicación de escritorio para Windows puede abrir un archivo directamente desde su carpeta: haga clic en él con el botón derecho, elija **Abrir con** y luego **StarkLLM**. Funciona con PDF, Word (.docx), texto, Markdown e imágenes de hasta 100 MB. StarkLLM muestra el nombre del archivo y pregunta qué hacer; antes no se lee ni se añade nada.
+
+- **Añadir y preguntar**: una copia va al espacio de trabajo que usted elija. La encontrará allí y en respuestas posteriores.
+- **Solo preguntar**: pregunta sobre el archivo en esta ventana. No se guardan ni el archivo ni las respuestas, y se lee solo en este PC. De un archivo largo, StarkLLM usa el principio y las partes que encajan con su pregunta; para buscar en todo el archivo, añádalo.
+
+Copie primero a este PC un archivo que esté en otro ordenador o en la red.
+
+## Papelera {#trash}
+
+Las conversaciones y los documentos que elimina van primero a la papelera. Puede eliminar un documento en **Gestionar documentos**, en su fila de la bandeja de entrada o en su vista previa, y una conversación en la barra lateral. Si fue un error, pulse enseguida **Deshacer**.
+
+El botón **Papelera**, abajo en la barra lateral, muestra lo que hay y desde cuándo. Lo que está en la papelera sigue en este PC, pero StarkLLM no lo usa: ni en listas, búsquedas o respuestas, ni para los plazos, ni en su teléfono.
+
+- **Restaurar** devuelve una conversación o un documento con todo lo que usted decidió sobre él.
+- **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este PC. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
+- Nada se elimina de la papelera por sí solo: solo usted la vacía.
+
+Si guardó datos de una conversación en la memoria a largo plazo, StarkLLM pregunta antes de eliminarla para siempre: **Conservarlos en la memoria** u **Olvidarlos también**. Cada cuenta ve solo su propia papelera. Una conversación que elimina en el teléfono va a la papelera del PC.
 
 ## Grabar una reunión {#meeting}
 

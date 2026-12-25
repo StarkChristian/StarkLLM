@@ -79,7 +79,10 @@ import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.BuildConfig
 import com.starkllm.app.R
+import com.starkllm.app.Reach
 import com.starkllm.app.UiState
+import com.starkllm.app.online
+import com.starkllm.app.reach
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.RadioButton
 import com.starkllm.app.data.CalendarChoice
@@ -97,15 +100,16 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_upcoming to all.filter { !it.done && it.state == "upcoming" },
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
-    StarkScaffold(nav = NavTab.DEADLINES, topBar = {
-        Bar(stringResource(R.string.nav_deadlines), subtitle = state.link?.pcName, onMenu = openDrawer) {
+    StarkScaffold(topBar = {
+        Bar(stringResource(R.string.nav_deadlines), subtitle = pcSubtitle(state), onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else Spacer(Modifier.height(4.dp))
             NoticeCard(state, vm)
-            if (state.deadlines != null && groups.isEmpty()) EmptyHint(stringResource(R.string.no_deadlines))
+            if (state.deadlinesKept) KeptNote(Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            if (groups.isEmpty()) EmptyHint(stringResource(if (state.deadlines != null) R.string.no_deadlines else unreadText(state, R.string.deadlines_unread)))
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 groups.forEach { (label, list) ->
                     item(key = "h$label") { SectionLabel(stringResource(label)) }
@@ -132,20 +136,21 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                 FlowRow(verticalArrangement = Arrangement.Center) {
                     Text(date, style = MaterialTheme.typography.titleSmall)
                     val rel = relativeText(d)
-                    if (rel.isNotEmpty()) Text(" · $rel", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = color,
+                    if (rel.isNotEmpty()) Text("${Words.separator(LocalConfiguration.current.locales[0])}$rel", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = color,
                         modifier = Modifier.align(Alignment.CenterVertically))
                 }
                 // sender, amount and the quote come from the letter: each line in its own direction (a German letter left to
                 // right in the Arabic or Persian interface too), so the full stop stays at the end and the "·" between them
-                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount))
+                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount?.let(Words::amount)))
                 if (what.isNotEmpty()) Text(what, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("deadline-what"))
+                // the whole sentence (the PC sends at most 200 characters): the date and the amount are often at its end
                 Text(d.text, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("deadline-quote"))
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("deadline-quote"))
                 d.filename?.let {
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(StarkIcons.Document, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                        Text(bidi(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp))
                     }
                 }
@@ -186,13 +191,13 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            NoticeCard(state, vm)
+            NoticeCard(state, vm, Modifier)
             if (link != null) {
                 Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LucyRing(60.dp, live = state.hello != null && !state.silent, description = stringResource(R.string.lucy))
+                        LucyRing(60.dp, live = state.online, description = stringResource(R.string.lucy))
                         Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(link.pcName, style = MaterialTheme.typography.titleMedium)
+                            Text(bidi(link.pcName), style = MaterialTheme.typography.titleMedium)
                             StatusLine(state)
                             val version = pc?.version?.takeIf { it.isNotBlank() } ?: state.hello?.version
                             if (!version.isNullOrBlank()) Text(stringResource(R.string.pc_version, version), style = MaterialTheme.typography.bodySmall,
@@ -201,8 +206,9 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     }
                 }
             }
-            InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model),
-                state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") } ?: stringResource(R.string.loading))
+            // a PC that cannot be reached is not "Loading": what it did not tell (model, what this phone may do) is left out
+            val model = state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") }
+            if (model != null || state.reach != Reach.UNREACHABLE) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
             val locale = LocalConfiguration.current.locales[0]
             pc?.backup?.let { b ->
                 val text = if (!b.enabled) stringResource(R.string.backup_off) else listOfNotNull(
@@ -215,13 +221,13 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             pc?.protection?.let { p ->
                 InfoRow(StarkIcons.Shield, stringResource(R.string.protection), stringResource(if (p.enabled) R.string.protection_on else R.string.protection_off))
             }
-            InfoRow(Icons.Filled.Lock, stringResource(R.string.this_phone_may), stringResource(levelText(state.level)))
+            if (state.hello != null) InfoRow(Icons.Filled.Lock, stringResource(R.string.this_phone_may), stringResource(levelText(state.level)))
             ListCard(StarkIcons.Shield, stringResource(R.string.nav_privacy), stringResource(R.string.privacy_open_hint), onClick = { vm.go(com.starkllm.app.Screen.Privacy) },
                 modifier = Modifier) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            SectionLabel(stringResource(R.string.actions), start = 4.dp)
+            if (state.hello != null) SectionLabel(stringResource(R.string.actions), start = 4.dp)
             if (state.canManage) {
                 Button(
                     onClick = { confirmPerson(activity, confirmTitle, activity.getString(R.string.action_backup)) { vm.runAction("backup-now") } },
@@ -242,14 +248,14 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
-            } else {
+            } else if (state.hello != null) {
                 Text(stringResource(R.string.actions_not_allowed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp))
             }
 
             SectionLabel(stringResource(R.string.paired_pcs), start = 4.dp)
             state.links.forEach { l ->
-                ListCard(StarkIcons.Computer, l.pcName, subtitle = l.addresses.firstOrNull(), onClick = { vm.switchPc(l.id) }) {
+                ListCard(StarkIcons.Computer, bidi(l.pcName), subtitle = l.addresses.firstOrNull(), onClick = { vm.switchPc(l.id) }, modifier = Modifier) {
                     if (l.id == link?.id) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
@@ -324,7 +330,7 @@ private fun InfoRow(icon: ImageVector, title: String, value: String) {
 // ---- settings of the phone
 
 @Composable
-internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit) {
+internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val canLock = remember {
         BiometricManager.from(context).canAuthenticate(
@@ -340,7 +346,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
     }
     if (notifyDenied) PermissionDialog(stringResource(R.string.permission_notifications)) { notifyDenied = false }
     val lockTitle = stringResource(R.string.app_lock)
-    StarkScaffold(nav = NavTab.SETTINGS, topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onBack = onBack, onMenu = openDrawer.takeIf { onBack == null }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.appearance), start = 4.dp)
             ThemePicker(state.theme, vm::setTheme)
@@ -410,6 +416,7 @@ private fun LanguagePicker(activity: FragmentActivity) {
             (listOf("") + AppLanguage.TAGS).forEach { tag ->
                 Row(Modifier.fillMaxWidth().testTag("language-${tag.ifEmpty { "system" }}")
                     .selectable(selected = tag == selected, role = Role.RadioButton, onClick = { if (tag != selected) AppLanguage.set(activity, tag) })
+                    .heightIn(min = 48.dp)      // a finger's height (the rows were 36 dp; tablet test, 22 Dec 2026)
                     .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = tag == selected, onClick = null)
                     Text(if (tag.isEmpty()) stringResource(R.string.language_system) else AppLanguage.NAMES.getValue(tag),
@@ -437,6 +444,7 @@ private fun CalendarPicker(selected: CalendarChoice, onSelect: (CalendarChoice) 
             CalendarChoice.entries.forEach { choice ->
                 Row(Modifier.fillMaxWidth().testTag("calendar-${choice.id}")
                     .selectable(selected = choice == selected, role = Role.RadioButton, onClick = { onSelect(choice) })
+                    .heightIn(min = 48.dp)
                     .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = choice == selected, onClick = null)
                     Column(Modifier.padding(start = 12.dp)) {
@@ -455,6 +463,7 @@ private fun CalendarPicker(selected: CalendarChoice, onSelect: (CalendarChoice) 
 // ---- the look (themes of the PC, ui/Themes.kt)
 
 private val THEME_NAMES = mapOf(
+    "warm-light" to R.string.theme_warm_light, "warm-dark" to R.string.theme_warm_dark,
     "dark" to R.string.theme_dark, "pink" to R.string.theme_pink, "black" to R.string.theme_black,
     "emerald" to R.string.theme_emerald, "amber" to R.string.theme_amber, "nord" to R.string.theme_nord, "light" to R.string.theme_light,
     "doodle" to R.string.theme_doodle, "doodle-night" to R.string.theme_doodle_night, "flowers" to R.string.theme_flowers,
@@ -471,7 +480,8 @@ private fun ThemePicker(selected: String, onSelect: (String) -> Unit) {
     val systemDark = isSystemInDarkTheme()
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 10.dp
-        val tile = (maxWidth - gap * 2) / 3
+        // half a dp less: the three widths, each rounded up to whole pixels, must not push the third tile to the next row
+        val tile = (maxWidth - gap * 2) / 3 - 0.5.dp
         FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeTile(themeFor(SYSTEM_THEME, systemDark), stringResource(R.string.theme_system), selected == SYSTEM_THEME, split = true, width = tile) { onSelect(SYSTEM_THEME) }
             THEMES.forEach { t ->
@@ -512,12 +522,50 @@ private fun ThemeTile(t: AppTheme, name: String, selected: Boolean, split: Boole
                 }
             }
         }
-        Text(name,
-            style = MaterialTheme.typography.labelMedium.copy(
-                hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
-                lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
-            ),
-            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 2.dp, end = 2.dp))
+        // the whole name, never "…": as many lines as it needs (the rows of tiles grow with it)
+        Text(name, style = themeNameStyle(name, width - 4.dp), textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 2.dp, end = 2.dp).testTag("theme-name"))
+    }
+}
+
+/** the sizes tried for a theme's name, largest first: the label's own size, then a little smaller */
+private val THEME_NAME_SIZES = listOf(1f, 0.9f, 0.8f)
+private const val THEME_NAME_LINES = 3
+
+/**
+ * How a theme's name is written under its tile of [room] width: whole words only, in at most three lines, at the
+ * largest of [THEME_NAME_SIZES] where that works ("Noite estrelada" was "Noite estre-lada", "Rosa cyberpunk neon"
+ * ended with "…"). Only a name with a word that is wider than the tile even at the smallest size is hyphenated
+ * ("Mitternachtsindigo" at a large text size): it would be cut in the middle of the word without a sign otherwise.
+ */
+@Composable
+internal fun themeNameStyle(name: String, room: androidx.compose.ui.unit.Dp): androidx.compose.ui.text.TextStyle {
+    val base = MaterialTheme.typography.labelMedium.copy(
+        hyphens = androidx.compose.ui.text.style.Hyphens.None,
+        lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
+        textAlign = TextAlign.Center,
+    )
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // one pixel less than the room: the text itself is measured once more and must not come out a hair wider
+    val px = with(density) { room.roundToPx() } - 1
+    return remember(name, px, base, density) {
+        if (px <= 0) return@remember base
+        val sizes = THEME_NAME_SIZES.map { if (it == 1f || !base.fontSize.isSp) base else base.copy(fontSize = base.fontSize * it, lineHeight = if (base.lineHeight.isSp) base.lineHeight * it else base.lineHeight) }
+        sizes.firstOrNull { style ->
+            val r = measurer.measure(name, style, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
+            r.lineCount <= THEME_NAME_LINES && !hasBrokenWord(r)
+        } ?: sizes.last().copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto)
+    }
+}
+
+/** Chinese, Japanese and Korean are written without spaces: a line may end between any two of their signs */
+private fun Char.wrapsAnywhere() = this in '\u3040'..'\u30FF' || this in '\u3400'..'\u4DBF' || this in '\u4E00'..'\u9FFF' || this in '\uAC00'..'\uD7AF'
+
+/** a line ends in the middle of a word (the word is wider than the line) */
+internal fun hasBrokenWord(r: androidx.compose.ui.text.TextLayoutResult): Boolean {
+    val t = r.layoutInput.text.text
+    return (0 until r.lineCount - 1).map { r.getLineEnd(it) }.any { end ->
+        end in 1 until t.length && t[end - 1].isLetter() && t[end].isLetter() && !t[end - 1].wrapsAnywhere() && !t[end].wrapsAnywhere()
     }
 }

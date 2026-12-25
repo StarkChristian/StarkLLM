@@ -9,10 +9,11 @@ export function pageList(pages, max = 12, locale = 'en') {
 }
 
 /** Bytes as whole megabytes, the way download sizes are shown ("358 MB"), in the locale's digits (§54: the
- *  reranker's "358 MB" stayed Latin in the Persian UI). */
+ *  reranker's "358 MB" stayed Latin in the Persian UI). Persian writes the word, as its translations do. */
 export function megabytes(bytes, locale = 'en') {
-  if (!Number.isFinite(bytes) || bytes <= 0) return formatSize(0, 'MB', locale);
-  return formatSize(Math.max(1, Math.round(bytes / 1e6)), 'MB', locale);
+  const n = !Number.isFinite(bytes) || bytes <= 0 ? 0 : Math.max(1, Math.round(bytes / 1e6));
+  if (/^fa\b/.test(locale)) return `${formatCount(n, locale)} \u0645\u06af\u0627\u0628\u0627\u06cc\u062a`;
+  return formatSize(n, 'MB', locale);
 }
 
 /** What the "no good source" notice suggests: check the document, rephrase, and web search unless it was on. */

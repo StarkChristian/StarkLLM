@@ -28,17 +28,17 @@ Ouvrez un dossier de la liste pour voir ses documents. L'ouverture vérifie disc
 - **Tout indexer** : lit tous les documents encore en attente.
 - **Supprimer le dossier** : retire le dossier de la Base de connaissances. Les fichiers de votre ordinateur ne sont pas supprimés.
 
-Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** ou **Échec**). **Aperçu** affiche son texte, **Index** relit ce seul document. Utilisez **Filtrer les documents…** pour trouver un fichier, et **Rechercher des dossiers…** en haut pour trouver un dossier.
+Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** ou **Échec**). **Aperçu** affiche son texte, **Indexer** relit ce seul document. Utilisez **Filtrer les documents…** pour trouver un fichier, et **Rechercher des dossiers…** en haut pour trouver un dossier.
 
 ## L'utiliser dans la conversation {#use}
 
-1. Dans la conversation, choisissez **Base de connaissances** au-dessus de la zone de message. Le bouton devient **Base de connaissances activée**.
-2. À côté, un second bouton indique les dossiers parcourus, par exemple **Recherche dans tous les dossiers de la base de connaissances**. Choisissez-le pour sélectionner les dossiers qu'utilise cet espace de travail, puis **Enregistrer les paramètres**.
+1. Dans la conversation, activez **Base de connaissances** dans la zone de message.
+2. À côté, une petite roue dentée indique les dossiers parcourus, par exemple **Recherche dans tous les dossiers de la base de connaissances**. Choisissez-la pour sélectionner les dossiers qu'utilise cet espace de travail, puis **Enregistrer les paramètres**.
 
 Les documents que vous avez ajoutés à un espace de travail lui appartiennent de toute façon ; ce choix ne concerne que les dossiers de la Base de connaissances.
 
 ## Paramètres de la Base de connaissances {#settings}
 
-Ouvrez **Paramètres** > **Documents et lettres** > **Base de connaissances**. La page liste les **Types de fichiers pris en charge** : PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF et TIFF. Les autres formats ne sont pas indexés. La page comporte aussi l'interrupteur **Indexation automatique à l'import** ; choisissez **Enregistrer les paramètres de la base de connaissances** après une modification.
+Ouvrez **Paramètres** > **Documents et lettres** > **Base de connaissances**. La page liste les **Types de fichiers pris en charge** : PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF et TIFF. Les autres formats ne sont pas indexés.
 
 La façon dont les documents sont parcourus se règle sur une page à part : voir [Recherche de documents](help:document-search#rag).

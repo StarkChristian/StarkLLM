@@ -28,17 +28,17 @@ Apra una cartella nell'elenco per vederne i documenti. All'apertura, il disco vi
 - **Indicizza tutto**: legge tutti i documenti ancora in attesa.
 - **Elimina cartella**: rimuove la cartella dalla Base di conoscenza. I file sul Suo computer non vengono eliminati.
 
-Ogni documento mostra il suo stato (**Indicizzato**, **In sospeso**, **Indicizzazione** o **Non riuscito**). **Anteprima** ne mostra il testo, **Indici** rilegge quel singolo documento. Usi **Filtra documenti…** per trovare un file e **Cerca cartelle…** in alto per trovare una cartella.
+Ogni documento mostra il suo stato (**Indicizzato**, **In sospeso**, **Indicizzazione** o **Non riuscito**). **Anteprima** ne mostra il testo, **Indicizza** rilegge quel singolo documento. Usi **Filtra documenti…** per trovare un file e **Cerca cartelle…** in alto per trovare una cartella.
 
 ## Usarla nella chat {#use}
 
-1. Nella chat, scelga **Base di conoscenza** sopra la casella dei messaggi. Diventa **Base di conoscenza attiva**.
-2. Accanto, un secondo pulsante mostra in quali cartelle si cerca, per esempio **Ricerca in tutte le cartelle della base di conoscenza**. Lo scelga per selezionare le cartelle usate da quest'area di lavoro, poi **Salva impostazioni**.
+1. Nella chat, attivi **Base di conoscenza** nella casella dei messaggi.
+2. Accanto, una piccola rotella mostra in quali cartelle si cerca, per esempio **Ricerca in tutte le cartelle della base di conoscenza**. La scelga per selezionare le cartelle usate da quest'area di lavoro, poi **Salva impostazioni**.
 
 I documenti che ha aggiunto a un'area di lavoro appartengono comunque a quell'area di lavoro; questa scelta riguarda solo le cartelle della Base di conoscenza.
 
 ## Impostazioni della Base di conoscenza {#settings}
 
-Apra **Impostazioni** > **Documenti e lettere** > **Base di conoscenza**. La pagina elenca i **Tipi di file supportati**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF e TIFF. Gli altri formati non vengono indicizzati. La pagina ha anche l'interruttore **Indicizzazione automatica al caricamento**; dopo una modifica scelga **Salva impostazioni della base di conoscenza**.
+Apra **Impostazioni** > **Documenti e lettere** > **Base di conoscenza**. La pagina elenca i **Tipi di file supportati**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF e TIFF. Gli altri formati non vengono indicizzati.
 
 Il modo in cui si cerca nei documenti si imposta in una pagina a parte: veda [Ricerca nei documenti](help:document-search#rag).

@@ -1,6 +1,6 @@
 """Which languages the OCR (Tesseract) reads, chosen by the user, and extra language packs.
 
-The engine packages for Windows and macOS (and the Docker image) bring the reading files of the ten languages of the
+The engine packages for Windows and macOS (and the Docker image) bring the reading files of the eleven languages of the
 app's interface (BUNDLED): a letter in one of them is read without a download. Pages in the Arabic and the Chinese and
 Japanese scripts are read with their installed languages even when they are not chosen (ocr_service.script_languages).
 A user can pick other languages in Settings and, when a pack is not installed, ask for it: only then it is downloaded
@@ -23,6 +23,7 @@ from typing import Callable, Dict, List, Optional
 
 from app.core import netguard
 from app.core.config import settings
+from app.services import ocr_pack_pins
 
 logger = logging.getLogger(__name__)
 
@@ -53,13 +54,14 @@ CATALOG: Dict[str, str] = {
 # delivered with the program, the languages of the app's interface (frontend/src/i18n/locales.js); osd (page orientation)
 # comes with them. Where Tesseract's folder has a file, it counts as installed and is not offered for download
 # (native-engine-package.yml, packaging/macos/build-tesseract.sh, backend/Dockerfile).
-BUNDLED = ("eng", "deu", "fra", "spa", "ita", "tur", "ara", "fas", "chi_sim", "jpn")
+BUNDLED = ("eng", "deu", "fra", "spa", "ita", "por", "tur", "ara", "fas", "chi_sim", "jpn")
 MAX_PACK_BYTES = 80 * 1024 * 1024
 MIN_PACK_BYTES = 50 * 1024
 MAX_LANGUAGES = 4  # more languages at once make reading slow and less sure
 
-# official "fast" language data of the Tesseract project; OCR_PACK_URL can point to a mirror ({code} is replaced)
-PACK_URL = os.getenv("OCR_PACK_URL", "https://github.com/tesseract-ocr/tessdata_fast/raw/main/{code}.traineddata")
+# official "fast" language data of the Tesseract project at a fixed commit; OCR_PACK_URL can point to a mirror ({code}
+# is replaced). Wherever it comes from, a pack is used only when it is exactly the pinned file (ocr_pack_pins).
+PACK_URL = os.getenv("OCR_PACK_URL", ocr_pack_pins.URL)
 
 
 def data_dir() -> str:
@@ -104,12 +106,55 @@ def clean(languages) -> List[str]:
     return out
 
 
+# The reading language of each language of the app; all of them come with the program (BUNDLED).
+OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
+          "zh": "chi_sim", "ja": "jpn"}
+
+
 def configured() -> List[str]:
-    """The languages to read with: the user's choice, else the environment's OCR_LANGUAGES, else English and German."""
-    saved = clean(_read_json(_settings_file(), {}).get("languages", []))
+    """The languages to read with: the user's choice, else the environment's OCR_LANGUAGES, else English and German with
+    the language of the app before them. German stays for everybody: without it a German bill loses its umlauts, and many
+    who use the app in another language get German letters."""
+    stored = _read_json(_settings_file(), {})
+    saved = clean(stored.get("languages", []))
     if saved:
         return saved[:MAX_LANGUAGES]
-    return clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
+    standard = clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
+    own = OF_APP.get(stored.get("app_language") or "")
+    if os.getenv("OCR_LANGUAGES") or not own or own in standard:  # the environment's list is a choice too
+        return standard
+    return [own] + standard[:MAX_LANGUAGES - 1]
+
+
+def follow_app(language: str) -> bool:
+    """Keeps the language of the app for configured(), only while the user has chosen no reading languages. True when
+    the reading languages are others now."""
+    code = (language or "").strip().lower().split("-")[0]
+    stored = _read_json(_settings_file(), {})
+    if code not in OF_APP or clean(stored.get("languages", [])) or stored.get("app_language") == code:
+        return False
+    before = configured()
+    _write_json(_settings_file(), {**stored, "app_language": code})
+    return configured() != before
+
+
+# Languages that share a script and are read together: a Persian page read with the Arabic data alone loses the
+# Persian letters (pe, che, zhe, gaf) and digits, a Chinese page read with the Japanese data alone many simplified
+# characters, and the other way round. When the user chose one of a pair, the other is read along with it, if its data
+# is here (bundled with the engine; never downloaded for it).
+PARTNERS = {"ara": "fas", "fas": "ara", "jpn": "chi_sim", "chi_sim": "jpn"}
+
+
+def with_partners(languages: List[str], installed) -> List[str]:
+    """The chosen languages, each followed by its partner (PARTNERS) when that is installed and not chosen; at most
+    MAX_LANGUAGES, the chosen ones first."""
+    installed = set(installed or ())
+    out = list(languages or [])
+    for code in list(out):
+        partner = PARTNERS.get(code)
+        if partner and partner in installed and partner not in out and len(out) < MAX_LANGUAGES:
+            out.insert(out.index(code) + 1, partner)
+    return out
 
 
 def save(languages) -> List[str]:
@@ -120,9 +165,49 @@ def save(languages) -> List[str]:
     return codes
 
 
+_verified: Dict[str, tuple] = {}   # path -> (size, mtime_ns) of a pack file that matched its pin
+
+
+def _pack_is_pinned(code: str, path: str) -> bool:
+    """Checked before every use, not only after the download: a pack that is not exactly the pinned file (one from an
+    older version that took the newest file, or one changed on the disk later) is never read. Measured once per file
+    and date (size, time of the last change)."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return False
+    stamp = (st.st_size, st.st_mtime_ns)
+    if _verified.get(path) == stamp:
+        return True
+    pin = ocr_pack_pins.PINS.get(code)
+    if pin is None or st.st_size != pin[0]:
+        return False
+    try:
+        with open(path, "rb") as f:
+            ok = ocr_pack_pins.matches(code, f.read(MAX_PACK_BYTES + 1))
+    except OSError:
+        return False
+    if ok:
+        _verified[path] = stamp
+    return ok
+
+
 def downloaded() -> List[str]:
-    """Packs the user asked for (their files are in data_dir())."""
-    names = [c for c in clean(_read_json(_manifest_file(), [])) if os.path.exists(os.path.join(data_dir(), c + ".traineddata"))]
+    """Packs the user asked for (their files are in data_dir()), each the exact pinned file. A file that does not match
+    is removed: Tesseract would otherwise still read it from this folder (it can be downloaded again)."""
+    names = []
+    for c in clean(_read_json(_manifest_file(), [])):
+        path = os.path.join(data_dir(), c + ".traineddata")
+        if not os.path.exists(path) or os.path.islink(path):
+            continue
+        if _pack_is_pinned(c, path):
+            names.append(c)
+            continue
+        logger.warning(f"OCR: language pack {c} is not the expected file and is not used")
+        try:
+            os.remove(path)
+        except OSError:
+            pass
     return names
 
 
@@ -186,6 +271,8 @@ def install(code: str, fetcher: Optional[Callable[[str], bytes]] = None) -> str:
     data = (fetcher or fetch)(PACK_URL.format(code=code))
     if not (MIN_PACK_BYTES <= len(data) <= MAX_PACK_BYTES):
         raise RuntimeError("The download did not give a language file (wrong size).")
+    if not ocr_pack_pins.matches(code, data):
+        raise RuntimeError("The download is not the expected language file (size or checksum).")
     folder = data_dir()
     os.makedirs(folder, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=folder, suffix=".part")

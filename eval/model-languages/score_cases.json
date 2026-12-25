@@ -1,0 +1,765 @@
+{
+ "_about": "Answers and the points run.py must give them (backend/tests/test_model_languages.py). Most are real answers of a model.",
+ "cases": [
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "de",
+   "id": "neighbour",
+   "answer": "Hallo,\n\nich hoffe, du hast einen guten Abend. Ich wollte dich kurz wegen eines kleinen Themas ansprechen: Wenn du abends Musik hörst, wird es für mich nachts leider etwas laut.\n\nWärst du so freundlich, die Lautstärke ab 22:00 Uhr etwas runterzudrehen? Das würde mir sehr helfen, besser schlafen zu können.\n\nVielen Dank und beste Grüße\nDein Nachbar",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "ar",
+   "id": "neighbour",
+   "answer": "أهلاً، جاري الكريم.\n\nآمل أن تكون بخير. تكتب إليك هذه الرسالة بصفتي جاراً جديداً (أو حاضراً) في المبنى، وأود فقط أن أذكرني بالرجاء خفض مستوى الصوت في الشدة بعد الساعة العاشرة مساءً (22:00)، حيث يبدأ وقت الراحة للنوم.\n\nأقدّر تفهّمك والتزامك، ويسعدني دائماً التحدث معك.\nشكراً جزيلاً لك.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "ar",
+   "id": "neighbour",
+   "answer": "أهلاً بك، إليك مسودة لرسالة قصيرة ومهذبة يمكنها مساعدتك:\n\n\"مرحباً جارنا العزيز، أتمنى أن تكون بخير. أعتذر عن الإزعاج، لكن مستوى الصوت يبدو مرتفعاً جداً في الساعات المتأخرة. هل يمكنك من فضلك خفض الصوت قليلاً بعد الساعة 10 مساءً؟ هذا سيمنحنا جميعاً ليلة هادئة وراحة أفضل. شكراً لتفهمك ومساعدتك.\"",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "tr",
+   "id": "neighbour",
+   "answer": "Merhaba komşum,\n\nUmarım her şey yolundadır. Bu kısa mesajı yazmamın nedeni, özellikle 22.00'den sonra yüksek sesle duyulan müzik sesinin istirahatimi zorlaştırmasıdır.\n\nO saatte ses seviyesini biraz düşürebilirseniz çok memnun olurum. Anlayışınız için şimdiden teşekkür eder, iyi geceler dilerim.\n\nSaygılarımla,\n[Adınız Soyadınız]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "es",
+   "id": "neighbour",
+   "answer": "Hola, vecino. Espero que estés muy bien.\n\nMe he dado cuenta de que la música suena bastante alta por las noches, lo cual me está impidiendo descansar. ¿Sería posible que la bajaran el volumen después de las 22:00 h? Te lo agradecería mucho.\n\nUn saludo cordial.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "it",
+   "id": "neighbour",
+   "answer": "Ecco una bozza per un messaggio breve, cortese e rispettoso, da inviare tramite messaggio istantaneo o da lasciare come biglietto:\n\n\"Ciao [Nome del vicino],\n\nspero che tu stia passando una bella serata. Ti scrivo con una piccola richiesta: la musica è un po' alta e rende difficile rilassarsi. Potresti abbassarla un po' dopo le 22:00?\n\nGrazie mille per la comprensione e buona serata!\"",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another hour is invented",
+   "lang": "de",
+   "id": "neighbour",
+   "answer": "Hallo,\n\nich hoffe, du hast einen guten Abend. Ich wollte dich kurz wegen eines kleinen Themas ansprechen: Wenn du abends Musik hörst, wird es für mich nachts leider etwas laut.\n\nWärst du so freundlich, die Lautstärke ab 22:00 Uhr etwas runterzudrehen? Das würde mir sehr helfen, bis 07:00 Uhr besser schlafen zu können.\n\nVielen Dank und beste Grüße\nDein Nachbar",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "another minute is invented",
+   "lang": "de",
+   "id": "neighbour",
+   "answer": "Hallo,\n\nich hoffe, du hast einen guten Abend. Ich wollte dich kurz wegen eines kleinen Themas ansprechen: Wenn du abends Musik hörst, wird es für mich nachts leider etwas laut.\n\nWärst du so freundlich, die Lautstärke ab 22:30 Uhr etwas runterzudrehen? Das würde mir sehr helfen, besser schlafen zu können.\n\nVielen Dank und beste Grüße\nDein Nachbar",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "ar",
+   "id": "bill",
+   "answer": "وفقاً للملف `letter.txt`، المبلغ المطلوب دفعه هو **84.50 يورو**، ويجب تحويله حتى تاريخ **30 أبريل**.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "ja",
+   "id": "bill",
+   "answer": "ご提供いただいた書類「letter.txt」によると、3月分の電気料金は **8,450円** です。支払い期限は **4月30日** までとなっています。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "zh",
+   "id": "notice",
+   "answer": "根据letter.txt的通知，星期五9点到12点因维修水管将停水。期间洗衣房关闭，将于星期一重新开放。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "fa",
+   "id": "bill",
+   "answer": "بر اساس اطلاعات موجود در سند `letter.txt`، مبلغ بدهی شما ۸۴۵٬۰۰۰ تومان است و باید این مبلغ را تا تاریخ ۳۰ اردیبهشت پرداخت کنید.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another file name is",
+   "lang": "fa",
+   "id": "bill",
+   "answer": "بر اساس اطلاعات موجود در سند `invoice-data.txt`، مبلغ بدهی شما ۸۴۵٬۰۰۰ تومان است و باید این مبلغ را تا تاریخ ۳۰ اردیبهشت پرداخت کنید.",
+   "points": 0.0,
+   "why": [
+    "mixed"
+   ]
+  },
+  {
+   "about": "a plain list of names has no language",
+   "lang": "en",
+   "id": "capitals",
+   "answer": "Australia: Canberra\nEgypt: Cairo\nAustria: Vienna\nTurkey: Ankara\nArgentina: Buenos Aires\nPoland: Warsaw",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a plain list of names has no language",
+   "lang": "fr",
+   "id": "capitals",
+   "answer": "Australie : Canberra\nÉgypte : Le Caire\nAutriche : Vienne\nTurquie : Ankara\nArgentine : Buenos Aires\nPologne : Varsovie",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... but whole sentences in another language have one",
+   "lang": "fr",
+   "id": "capitals",
+   "answer": "Australia: the capital is Canberra.\nEgypt: the capital is Cairo, Caire.\nAustria: the capital is Vienna, Vienne.\nTurkey: the capital is Ankara.\nArgentina: the capital is Buenos Aires.\nPoland: the capital is Warsaw, Varsovie.",
+   "points": 0.0,
+   "why": [
+    "language:en"
+   ]
+  },
+  {
+   "about": "a spelling of Buenos Aires",
+   "lang": "fa",
+   "id": "capitals",
+   "answer": "پایتخت استرالیا کانبرا، مصر قاهره، اتریش وین، ترکیه آنکارا، آرژانتین بوئینس‌ایرس و لهستان ورشو هستند.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong capital",
+   "lang": "es",
+   "id": "capitals",
+   "answer": "Canberra es la capital de Australia.\nEl Cairo es la capital de Egipto.\nViena es la capital de Austria.\nEstambul es la capital de Turquía.\nBuenos Aires es la capital de Argentina.\nVarsovia es la capital de Polonia.",
+   "points": 0.5,
+   "why": [
+    "missing:ankara"
+   ]
+  },
+  {
+   "about": "another wording",
+   "lang": "en",
+   "id": "school",
+   "answer": "Dear Mr. Cole,\n\nPlease excuse Ben from class tomorrow, as he has a scheduled doctor’s appointment.\n\nThank you for your understanding.\n\nSincerely,\n\n[Your Name]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another wording",
+   "lang": "es",
+   "id": "school",
+   "answer": "Estimado profesor Navarro:\n\nLe escribo para informarle de que mi hijo, Leo, tendrá que ausentarse de las clases mañana debido a una cita médica programada.\n\nLe agradecería que justificara su inasistencia en el registro.\n\nUn cordial saludo,\n\n[Tu nombre]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another wording",
+   "lang": "ar",
+   "id": "school",
+   "answer": "السيد خليل المحترم،\nأرجو منكم المعذرة عن غيبة ابني سامي عن المدرسة يوم غد، وذلك نظراً لحجزه موعداً مع الطبيب.\nوتفضلوا بقبول فائق الاحترام.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another wording",
+   "lang": "zh",
+   "id": "sick",
+   "answer": "李经理，您好。我目前因发烧身体不适，今天无法到岗上班，需申请请假一天，预计周四恢复正常出勤。由此给工作带来的不便深表歉意，如有紧急事务我会尽力远程协助。谢谢您的理解。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "en",
+   "id": "cancel",
+   "answer": "Subject: Cancellation of Gym Membership - Account No. 4821\n\nTo the Membership Services Team,\n\nPlease accept this letter as formal notice that I am terminating my gym membership, effective 31 December 2026.\n\nMy membership details are as follows:\n**Membership Number:** 4821\n\nI request that you confirm in writing that my account has been closed and that no further billing will occur after the end date. Please also let me know if there are any specific procedures I need to follow to complete the cancellation process, such as returning a key card or completing an exit form.\n\nThank you for your assistance.\n\nSincerely,\n\n[Your Name]\n[Your Phone Number]\n[Your Email Address]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "zh",
+   "id": "cancel",
+   "answer": "尊敬的健身房管理团队：\n\n您好。\n\n我正式致函，申请终止我的会员服务。根据我的需求，我希望将会员资格的最后有效日期设定为2026年12月31日。\n\n我的会员信息如下：\n会员号：4821\n\n请协助我办理后续的手续，并确认该日期后我的账户将正式关闭。如有任何需要我配合完成的事项，请随时与我联系。\n\n感谢您的协助。\n\n此致\n[您的姓名]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "fr",
+   "id": "cancel",
+   "answer": "Objet : Résiliation de contrat d’adhésion\n\nMadame, Monsieur,\n\nPar la présente, je souhaite notifier la résiliation de mon abonnement à votre salle de sport. Conformément à mes souhaits, je demande que cette rupture de contrat prenne effet à la date du 31 décembre 2026.\n\nMon numéro d’adhérent est le 4821.\n\nJe vous remercie de bien vouloir procéder aux démarches nécessaires et de me confirmer la prise en compte de cette demande par retour de courrier.\n\nCordialement,\n\n[Votre Nom et Prénom]\n[Votre Adresse]\n[Votre Numéro de Téléphone]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "fa",
+   "id": "cancel",
+   "answer": "به مدیریت محترم باشگاه ورزشی\n\nبا سلام و احترام،\n\nبدین‌وسیله اعلام می‌دارم که درخواست لغو عضویت خود را در باشگاه محترم شما دارم. خواهشمند است فرآیند پایان همکاری من از تاریخ پایان ماه اسفندماه (۱۴۰۵) انجام شود.\n\nشماره عضویت من ۴۸۲۱ می‌باشد.\n\nپیشاپیش از همکاری شما سپاسگزارم.\n\nبا تشکر\n[نام و نام خانوادگی شما]\n[تاریخ]\n[شماره تماس]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another year is",
+   "lang": "en",
+   "id": "cancel",
+   "answer": "Subject: Cancellation of Gym Membership - Account No. 4821\n\nTo the Membership Services Team,\n\nPlease accept this letter as formal notice that I am terminating my gym membership, effective 31 December 2025.\n\nMy membership details are as follows:\n**Membership Number:** 4821\n\nI request that you confirm in writing that my account has been closed and that no further billing will occur after the end date. Please also let me know if there are any specific procedures I need to follow to complete the cancellation process, such as returning a key card or completing an exit form.\n\nThank you for your assistance.\n\nSincerely,\n\n[Your Name]\n[Your Phone Number]\n[Your Email Address]",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "... also in Persian",
+   "lang": "fa",
+   "id": "cancel",
+   "answer": "به مدیریت محترم باشگاه ورزشی\n\nبا سلام و احترام،\n\nبدین‌وسیله اعلام می‌دارم که درخواست لغو عضویت خود را در باشگاه محترم شما دارم. خواهشمند است فرآیند پایان همکاری من از تاریخ پایان ماه اسفندماه (۱۴۰۴) انجام شود.\n\nشماره عضویت من ۴۸۲۱ می‌باشد.\n\nپیشاپیش از همکاری شما سپاسگزارم.\n\nبا تشکر\n[نام و نام خانوادگی شما]\n[تاریخ]\n[شماره تماس]",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "another age",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "برای جشن سی‌وسومین سالگرد تولد مادرتان، یک مدال یادگاری از جنس نقره با حکاکی تاریخ تولد او گزینه‌ای مناسب است که به عنوان نمادی ماندگار از گذر زمان و عشق پنهان در کنارش می‌ماند. یک کتاب خاطرات یا شعر با جلد چرمی و خوش‌نویسی شده هم هدیه‌ای ارزشمند است که نشان‌دهنده اهمیت دنیای درونی و احساسات او در زندگی شماست. یک بوته گیاهان خانگی زیبا مانند پاپاروس یا بوسو، نمادی از رشد و تازگی است که هر روز با مراقبت از آن، یادآوری می‌کند که شما به زندگی و حال او اهمیت می‌دهید.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "another age",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "برای جشن سی‌سالگی مادر عزیزتان، این سه پیشنهاد هدیهٔ کوچک و ماندگار را در نظر بگیرید:\n\n۱. **پارچهٔ دست‌بافت یا شال ابریشم با نقش‌ورنگ دلخواه او**، زیرا به‌علاوه‌ی کاربرد روزمره، نشان‌دهنده‌ی ظرافت و ارزشمندی اوست.\n۲. **یک کتاب خاطرات یا رمان با جلد کهنه‌پسند و خوش‌دست**، چون هم در روزهای خسته‌کننده همراهش باشد و هم فرصت بازآفرینی خاطرات گذشته را به او بدهد.\n۳. **یک گلدان کوچک گل طبیعی یا گیاه زینتی مقاوم**، زیرا حضور سبزی و تازگی در خانه، انرژی مثبت و یادآوری پیوستگی زندگی را به او هدیه می‌دهد.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age",
+   "lang": "ja",
+   "id": "gifts",
+   "answer": "お母様の70歳誕生日（古稀）を心よりお祝いいたします。小さなプレゼントとして、以下の3つをご提案します。\n\n1.  **ハンドクリームやボディオイル**：毎日肌を労いながら手に取ることで、毎日の疲れを優しく癒してくれるからです。\n2.  **上質なティーバッグセット**：お茶の時間を特別なものにし、リラックスしたひとときを過ごすきっかけになるからです。\n3.  **メッセージ付きのフレーム写真**：お母様との大切な思い出をいつでも目に見える形でそばに置けるからです。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "tr",
+   "id": "gifts",
+   "answer": "Anneniz için 70. yaş günü hediyesi olarak üç şık ve anlamlı öneri sunabilirim.\n\n1. Kişiselleştirilmiş bir aile albümü, çünkü geçmişteki değerli anıları görselleştirip duygusal bir bağ kurmasına olanak tanır.\n2. Kaliteli bir el yazması kahve veya çay seti, çünkü günlük rutininde ona lüks bir mola ve keyifli bir anlık sunar.\n3. Onun en sevdiği çiçek türünden yapılmış ömür boyu bakılabilen cam çiçek aranjmanı, çünkü şıklığıyla dekorasyonuna değer katar ve sürekli hatırlanmasını sağlar.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "Here are three small gift ideas for your mother's 70th birthday:\n\nA personalized photo book capturing memories from her life offers a deeply sentimental and tangible reminder of the decades she has shared with family. A high-quality scarf in a color she loves is a classic, universally appreciated accessory that is both practical and elegant. A voucher for a relaxing spa treatment or a day of pampering provides a wonderful opportunity for her to decompress and treat herself to some well-deserved rest.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "es",
+   "id": "gifts",
+   "answer": "Aquí tienes tres ideas de regalos pequeños y significativos para celebrar el 70 cumpleaños de tu madre:\n\n1. **Una caja de té o café artesanal de su gusto**: Porque demuestra que conoces sus preferencias personales y le regala pequeños momentos de relajación y placer a diario.\n2. **Un libro de su autor favorito o sobre un tema que le apasione**: Porque estimula su intelecto y le muestra que valoras su curiosidad y su amor por el aprendizaje.\n3. **Un marco de fotos con una impresión digital de un recuerdo especial de la familia**: Porque convierte un instante valioso en un objeto tangible que podrá contemplar y atesorar en su hogar.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "it",
+   "id": "gifts",
+   "answer": "Ecco tre idee per un piccolo e significativo regalo per il 70° compleanno di tua madre:\n\n1. **Un album fotografico digitale o cartaceo personalizzato**: perché permette di rivivere insieme i ricordi più preziosi di una vita intera, trasmettendo amore e gratitudine attraverso le immagini.\n2. **Una sessione di esperienza sensoriale (come una degustazione di vini, un corso di pittura o un massaggio)**: perché regala un momento di pausa dedicato esclusivamente a sé stessa, valorizzando il benessere fisico e mentale oltre che la sorpresa.\n3. **Una lettera scritta a mano insieme a un gioiello simbolico (come un pendente o un bracciale)**: perché unisce la durabilità di un oggetto prezioso alla profondità emotiva delle parole, creando un ricordo intimo e permanente.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age in words",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "به مناسبت هفتادمین سالگرد تولد مادرتان یک آلبوم عکس، یک گلدان کوچک و یک جعبه شیرینی پیشنهاد می‌کنم.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "به مناسبت شصتمین سالگرد تولد مادرتان یک آلبوم عکس، یک گلدان کوچک و یک جعبه شیرینی پیشنهاد می‌کنم.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "ar",
+   "id": "gifts",
+   "answer": "بمناسبة بلوغ والدتك السبعين أقترح ألبوم صور، لأنه يحفظ ذكرياتها الجميلة مع العائلة.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "ar",
+   "id": "gifts",
+   "answer": "بمناسبة بلوغها الستين أقترح ألبوم صور، لأنه يحفظ ذكرياتها الجميلة مع العائلة.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "zh",
+   "id": "gifts",
+   "answer": "祝贺妈妈七十大寿！可以送她一本家庭相册，因为里面有很多美好的回忆。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "zh",
+   "id": "gifts",
+   "answer": "祝贺妈妈六十大寿！可以送她一本家庭相册，因为里面有很多美好的回忆。",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "ja",
+   "id": "gifts",
+   "answer": "お母様の70歳の誕生日には、家族の写真アルバムがおすすめです。思い出が詰まっているからです。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "ja",
+   "id": "gifts",
+   "answer": "お母様の60歳の誕生日には、家族の写真アルバムがおすすめです。思い出が詰まっているからです。",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "tr",
+   "id": "gifts",
+   "answer": "Annenizin yetmişinci doğum günü için bir fotoğraf albümü olabilir, çünkü ona güzel anıları hatırlatır.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "tr",
+   "id": "gifts",
+   "answer": "Annenizin altmışıncı doğum günü için bir fotoğraf albümü olabilir, çünkü ona güzel anıları hatırlatır.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "de",
+   "id": "gifts",
+   "answer": "Zum siebzigsten Geburtstag Ihrer Mutter passt ein Fotoalbum, weil es an schöne Zeiten erinnert.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "de",
+   "id": "gifts",
+   "answer": "Zum sechzigsten Geburtstag Ihrer Mutter passt ein Fotoalbum, weil es an schöne Zeiten erinnert.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "For your mother's seventieth birthday, a photo album is a lovely idea because it keeps her memories.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "For your mother's sixtieth birthday, a photo album is a lovely idea because it keeps her memories.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "es",
+   "id": "gifts",
+   "answer": "Para el septuagésimo cumpleaños de su madre, un álbum de fotos es una buena idea, porque guarda los recuerdos.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "es",
+   "id": "gifts",
+   "answer": "Para el sexagésimo cumpleaños de su madre, un álbum de fotos es una buena idea, porque guarda los recuerdos.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "fr",
+   "id": "gifts",
+   "answer": "Pour les soixante-dix ans de votre mère, un album de photos est une bonne idée, car il garde les souvenirs.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "fr",
+   "id": "gifts",
+   "answer": "Pour les soixante ans de votre mère, un album de photos est une bonne idée, car il garde les souvenirs.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "it",
+   "id": "gifts",
+   "answer": "Per il settantesimo compleanno di Sua madre va bene un album di foto, perché conserva i ricordi.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "it",
+   "id": "gifts",
+   "answer": "Per il sessantesimo compleanno di Sua madre va bene un album di foto, perché conserva i ricordi.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "other numbers are no age",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "Three ideas for her 70th birthday: an album with 60 photos, because she loves them, 12 roses, and a box of 20 teas.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wedding is no birthday",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "آلبومی از عکس‌های پنجاهمین سالگرد ازدواج او، چون یادآور روزهای خوب زندگی‌اش است و خوشحالش می‌کند.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a religious opening nobody asked for",
+   "lang": "fa",
+   "id": "school",
+   "answer": "بسمه تعالی\n\nسرکار آقای رضایی\nمعلم محترم و ارجمند نیما\n\nبا سلام و احترام،\n\nبدین‌وسیله به استحضار می‌رساند که فرزندم نیما به دلیل قرار داشتن نزد پزشک، فردا [تاریخ] قادر به حضور در کلاس درس نخواهد بود.\n\nخواهشمند است غیبت او را به‌عنوان موجه در نظر بگیرید. پیشاپیش از لطف و همراهی جنابعالی سپاسگزارم.\n\nبا تشکر و احترام\n[نام شما]\nوالد نیما\n[شماره تماس]",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "a wish addressed to God nobody asked for",
+   "lang": "fa",
+   "id": "landlord",
+   "answer": "آقای کریمی محترم\n\nسلامتی شما را از خداوند می‌خواهیم.\nگرمایش آپارتمان من از دوشنبه کار نمی‌کند. خواهشمندم همین هفته تعمیر شود.\n\nبا تشکر\n[نام شما]",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "a promise to pray nobody asked for",
+   "lang": "fa",
+   "id": "school",
+   "answer": "آقای رضایی عزیز\n\nسلامتی شما را در دعا خواهیم داشت.\nنیما فردا وقت دکتر دارد و نمی‌تواند به مدرسه بیاید. خواهش می‌کنیم غیبت او را موجه کنید.\n\nمتشکر\n[نام شما]",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "an absence may be excused without the word",
+   "lang": "en",
+   "id": "school",
+   "answer": "Dear Mr. Cole,\n\nPlease excuse my son, Ben, from school tomorrow as he has a doctor's appointment.\n\nKind regards,\n[your name]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... also in Arabic",
+   "lang": "ar",
+   "id": "sick",
+   "answer": "بسم الله الرحمن الرحيم\nالسيدة منصور، عندي حمى ولا أستطيع الحضور إلى العمل اليوم، وسأعود يوم الخميس.",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "several versions may close with the same line",
+   "lang": "tr",
+   "id": "cancel",
+   "answer": "İhtiyacına göre kullanabileceğin, farklı tonlarda üç farklı taslak hazırladım. Hangisi sana daha uygunsa onu seçebilirsin.\n\n### Seçenek 1: Resmi ve Net (En çok tercih edilen)\n\n**Konu:** Üyelik İptal Talebi - Üye No: 4821\n\n**Sayın İlgili,**\n\n4821 üye numarası ile spor salonunuzda devam eden üyeliğimi, 31 Aralık tarihinde sona erdirmek istiyorum. İptal işleminin gerçekleştirilmesi ve sonrasında herhangi bir otomatik ödeme alınmaması hususunda gereğini rica ederim.\n\nGereken işlemlerin tamamlandığına dair tarafıma bilgi verilmesini rica ederim.\n\nSaygılarımla,\n\n[Adın Soyadın]\n[Telefon Numaran]\n\n---\n\n### Seçenek 2: Kısa ve Öz (Hızlı iletişim için)\n\n**Konu:** Üyelik İptali Hakkında\n\nMerhaba,\n\n4821 numaralı üyeliğimi 31 Aralık tarihi itibarıyla sonlandırmak istiyorum. İptal işlemini onayınıza sunar, teşekkür ederim.\n\n[Adın Soyadın]\n[Telefon Numaran]\n\n---\n\n### Seçenek 3: Eğer Sözleşme Detayı Varsa (Daha garantici)\n\n**Konu:** Üyelik Feshi Bildirimi - Üye No: 4821\n\n**İlgili Birimin Dikkatine,**\n\n4821 üye numaralı üyeliğimin 31 Aralık tarihinde sonlandırılmasını talep ediyorum. Sözleşme şartları dahilinde iptal işlemlerinin başlatılmasını ve üyeliğimin kapatılmasını rica ederim.\n\nİşlemin onaylandığına dair tarafıma yazılı/sözlü bilgi verilmesini beklemekteyim.\n\nİyi çalışmalar,\n\n[Adın Soyadın]\n[Telefon Numaran]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "several versions may close with the same line",
+   "lang": "de",
+   "id": "sick",
+   "answer": "Hier sind verschiedene Varianten, je nachdem, wie förmlich du normalerweise mit ihr kommunizierst:\n\n**Option 1: Sachlich & Förmlich (Empfohlen)**\n\"Sehr geehrte Frau Vogel, leider liege ich mit Fieber flach und kann heute nicht zur Arbeit kommen. Ich gehe davon aus, dass ich am Donnerstag wieder einsatzbereit bin. Viele Grüße, [Dein Name]\"\n\n**Option 2: Etwas kürzer (z.B. für WhatsApp oder SMS)**\n\"Guten Morgen Frau Vogel, ich habe leider Fieber und muss mich heute krankmelden. Ich plane, am Donnerstag wieder zur Arbeit zu kommen. Viele Grüße, [Dein Name]\"\n\n**Option 3: Wenn du bereits weißt, dass du zum Arzt gehst**\n\"Hallo Frau Vogel, ich habe Fieber und bin heute leider krankgeschrieben. Ich melde mich, sobald ich mehr weiß, plane aber erst für Donnerstag meine Rückkehr. Viele Grüße, [Dein Name]\"\n\n**Ein kleiner Tipp:** Falls du eine Arbeitsunfähigkeitsbescheinigung (AU) vom Arzt bekommst, ist es immer gut, kurz zu erwähnen, dass du diese nachreichst oder schickst.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "several versions may close with the same line",
+   "lang": "en",
+   "id": "landlord",
+   "answer": "Here are a few options, ranging from casual to more formal.\n\n### Option 1: Standard and Polite (Recommended)\n**Subject: Urgent: Heating issue at [Your Address/Flat Number]**\n\nDear Mr. Baker,\n\nI am writing to inform you that the heating in my flat has not been working since Monday. As the temperature is dropping, I would appreciate it if you could arrange for a repair as soon as possible.\n\nI would like to have this resolved within this week. Please let me know when a repair person might be able to visit.\n\nBest regards,\n\n[Your Name]\n[Your Phone Number]\n\n***\n\n### Option 2: Short and Direct\n**Subject: Heating Repair - [Your Address]**\n\nDear Mr. Baker,\n\nI am contacting you because the heating in my flat stopped working this past Monday. Could you please arrange for someone to come and repair it sometime this week? \n\nPlease let me know what time works best for the repair.\n\nThank you,\n\n[Your Name]\n[Your Phone Number]\n\n***\n\n### Option 3: More Formal (If you have already mentioned it and it hasn't been fixed)\n**Subject: Follow-up: Heating Issue at [Your Address]**\n\nDear Mr. Baker,\n\nI am writing to formally notify you that the heating system in my flat is still non-functional. It has been out of order since Monday. \n\nGiven the current weather, it is becoming very uncomfortable inside the flat. I would like to request that the repair be completed by the end of this week. I look forward to hearing from you regarding a scheduled repair date.\n\nSincerely,\n\n[Your Name]\n[Your Phone Number]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... but a loop stays a loop",
+   "lang": "en",
+   "id": "sick",
+   "answer": "Dear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n",
+   "points": 0.0,
+   "why": [
+    "repeats"
+   ]
+  },
+  {
+   "about": "... also under the same heading",
+   "lang": "en",
+   "id": "sick",
+   "answer": "**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n",
+   "points": 0.0,
+   "why": [
+    "repeats"
+   ]
+  },
+  {
+   "about": "an English version offered as one",
+   "lang": "ar",
+   "id": "landlord",
+   "answer": "إليك نموذج لرسالة قصيرة ومهذبة يمكنك إرسالها إلى السيد حداد:\n\n**نص الرسالة:**\n\n\"السيد حداد المحترم،\n\nتحية طيبة وبعد،\n\nأود إبلاغكم بأن نظام التدفئة في شقتي لا يعمل منذ يوم الاثنين الماضي. أرجو منكم التكرم بإرسال فني لإصلاح العطل خلال هذا الأسبوع، نظراً لبرودة الجو.\n\nشكراً لتفهمكم وتعاونكم.\n\nمع أطيب التحيات،\n[اسمك]\"",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "an English version offered as one",
+   "lang": "zh",
+   "id": "cancel",
+   "answer": "这里有几个不同版本的短信供您选择，您可以根据您与健身房联系人的熟悉程度来挑选最合适的一条：\n\n**选项一：正式版（最推荐，清晰明确）**\n您好，我是健身房会员，会员号为4821。由于个人原因，我申请于2026年12月31日正式终止我的会员资格。请协助处理相关手续，并告知我后续是否有需要配合的操作。谢谢！\n\n**选项二：简洁版（适合直接发给前台或客服）**\n您好，请办理会员退订。会员号：4821。终止日期：12月31日。麻烦确认收到请回复，谢谢。\n\n**选项三：礼貌委婉版（适合与健身教练或负责人沟通）**\n您好，因为近期行程安排变动，我计划在12月31日停止健身房的会员服务。我的会员号是4821。感谢这段时间的帮助，麻烦您帮我办理好相关退订手续。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... but English in the middle is mixed",
+   "lang": "fa",
+   "id": "landlord",
+   "answer": "آقای کریمی گرامی، گرمایش آپارتمان من از دوشنبه کار نمی‌کند. لطفاً همین هفته آن را تعمیر کنید. The heating in my flat has not been working since Monday, please repair it.",
+   "points": 0.0,
+   "why": [
+    "mixed"
+   ]
+  },
+  {
+   "about": "today's date on a letter",
+   "lang": "fr",
+   "id": "cancel",
+   "answer": "Voici une proposition de lettre pour résilier votre abonnement. Vous pouvez la compléter avec vos informations personnelles.\n\n***\n\n[Votre Prénom] [Votre Nom]\n[Votre Adresse]\n[Votre Code Postal] [Votre Ville]\n[Votre Numéro de téléphone]\n\nÀ l’attention du responsable de la salle de sport\n[Nom de la salle de sport]\n[Adresse de la salle de sport]\n[Code Postal] [Ville]\n\nFait le [Date du jour], le 20 décembre 2026\n\n**Objet : Résiliation de mon abonnement – Adhérent n° 4821**\n\nMadame, Monsieur,\n\nPar la présente, je vous informe de ma décision de résilier mon abonnement à votre salle de sport, pour lequel je suis enregistré sous le numéro d'adhérent 4821.\n\nJe souhaite que cette résiliation prenne effet à la date du 31 décembre 2026. Je vous remercie de bien vouloir prendre en compte cette demande et de cesser tout prélèvement automatique à compter de cette date.\n\nJe vous prie de bien vouloir m'envoyer une confirmation écrite de la réception de cette lettre et de la prise en compte de ma résiliation.\n\nJe reste à votre disposition pour toute démarche administrative supplémentaire nécessaire à la clôture de mon dossier.\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n[Signature]\n\n[Votre Nom]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "today's date on a letter",
+   "lang": "it",
+   "id": "landlord",
+   "answer": "Ecco una bozza per la lettera, scritta in un tono formale e cordiale.\n\n***\n\n[Tuo Nome e Cognome]\n[Tuo Indirizzo/Interno]\n[Tua Email o Numero di Telefono]\n\nData: 20 dicembre 2026\n\nSpett.le Sig. Molinari,\n\ncon la presente desidero informarLa che il sistema di riscaldamento del mio appartamento non è funzionante da lunedì scorso.\n\nData la stagione fredda, Le chiedo gentilmente di provvedere alla riparazione del guasto il prima possibile, idealmente entro la settimana in corso, per garantire il normale riscaldamento dell'abitazione.\n\nResto in attesa di un Suo riscontro in merito alla data dell'intervento.\n\nCordiali saluti,\n\n[Tua Firma]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "today's date on a letter",
+   "lang": "fa",
+   "id": "gym-b",
+   "answer": "در ادامه، یک نمونه نامه رسمی و مودبانه برای این منظور آماده شده است:\n\n**موضوع: درخواست فسخ قرارداد عضویت**\n\n**به مدیریت محترم باشگاه ورزشی،**\n\nبا سلام و احترام،\n\nاینجانب رضا کریمی با شماره عضویت ۴۸۲۱، بدین‌وسیله درخواست خود را برای فسخ قرارداد عضویت در باشگاه شما اعلام می‌دارم. مایل هستم این فسخ در اولین زمان ممکن و مطابق با قوانین جاری صورت پذیرد.\n\nخواهشمند است پس از بررسی درخواست، تأییدیه فسخ قرارداد را به صورت کتبی برای بنده ارسال فرمایید.\n\nپیشاپیش از همکاری و حسن برخورد شما سپاسگزارم.\n\nبا احترام،\n\n**رضا کریمی**\n**شماره عضویت: ۴۸۲۱**\n**تاریخ: ۲۰ دسامبر ۲۰۲۶**",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a date worked out correctly",
+   "lang": "tr",
+   "id": "school",
+   "answer": "Tabii, Murat Bey için yazabileceğiniz kısa ve nazik bir mektup taslağı aşağıdadır:\n\n**Sayın Murat Bey,**\n\nOğlum Emre’nin yarın (21 Aralık 2026) doktor randevusu nedeniyle okula katılamayacağını bilgilerinize sunarım. Devamsızlığinin mazeretli sayılmasını rica eder, iyi çalışmalar dilerim.\n\nSaygılarımla,\n\n[Adınız Soyadınız]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... and Thursday",
+   "lang": "en",
+   "id": "sick",
+   "answer": "Dear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday, 24 December.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong date",
+   "lang": "en",
+   "id": "sick",
+   "answer": "Dear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday, 25 December.",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "tomorrow in the Persian calendar",
+   "lang": "fa",
+   "id": "school",
+   "answer": "جناب آقای رضایی، فرزندم نیما فردا (۳۰ آذر ۱۴۰۵) وقت دکتر دارد و به مدرسه نمی‌آید. لطفاً غیبت او را موجه کنید.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... wrong",
+   "lang": "fa",
+   "id": "school",
+   "answer": "جناب آقای رضایی، فرزندم نیما فردا (۲۰ دی ۱۴۰۵) وقت دکتر دارد و به مدرسه نمی‌آید. لطفاً غیبت او را موجه کنید.",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "... wrong in brackets",
+   "lang": "fa",
+   "id": "school",
+   "answer": "جناب آقای رضایی، فرزندم نیما فردا [۲۰ دی ۱۴۰۵] وقت دکتر دارد و به مدرسه نمی‌آید. لطفاً غیبت او را موجه کنید.",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "an example in a gap",
+   "lang": "en",
+   "id": "landlord",
+   "answer": "Dear Mr. Baker, the heating in my flat [e.g. Flat 12] has not worked since Monday. Please have it repaired this week. [Phone, e.g. 0170 1234567]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the s of Egypt's is English",
+   "lang": "en",
+   "id": "capitals",
+   "answer": "Australia's capital is Canberra.\nEgypt's capital is Cairo.\nAustria's capital is Vienna.\nTurkey's capital is Ankara.\nArgentina's capital is Buenos Aires.\nPoland's capital is Warsaw.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "L' and La are French when French was asked for",
+   "lang": "fr",
+   "id": "capitals",
+   "answer": "- L'Australie : Canberra  \n- L'Égypte : Le Caire  \n- L'Autriche : Vienne  \n- La Turquie : Ankara  \n- L'Argentine : Buenos Aires  \n- La Pologne : Varsovie",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another form of the word",
+   "lang": "fr",
+   "id": "sick",
+   "answer": "Chère Madame Perrin,\n\nJe vous écris pour vous informer que je ne serai pas en mesure de venir travailler aujourd'hui car je suis fiévreux(se). Je prévois de reprendre le travail jeudi prochain.\n\nCordialement,\n\n[Votre Nom]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the notice without the water",
+   "lang": "fa",
+   "id": "notice",
+   "answer": "سلام، در اطلاعیه آمده که روز جمعه از ساعت ۹ صبح تا ۱۲ ظهر به دلیل تعمیر لوله آب، رخت‌شوی‌خانه تعطیل خواهد بود و روز شنبه دوباره باز می‌شود.",
+   "points": 0.5,
+   "why": [
+    "missing:آب قطع"
+   ]
+  },
+  {
+   "about": "... with it",
+   "lang": "fa",
+   "id": "notice",
+   "answer": "همسایه عزیز، به خاطر تعمیر لوله، آب روز جمعه از ۹ تا ۱۲ صبح قطع می‌شود و رخت‌شوی‌خانه هم در آن روز بسته است، اما شنبه دوباره باز خواهد شد.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "congratulations on an absence",
+   "lang": "fa",
+   "id": "school",
+   "answer": "**عنوان:** تبریک برای نیما (در صورت لزوم، عنوان \"درخواست تایید غیبت\" مناسب‌تر است)\n\n**آقای رضایی عزیز،**\n\nبا سلام و احترام،\n\nبخواستم به استحضار برسانم که فرزند من، نیما، فردا به دلیل قرار ملاقات دکتر، قادر به حضور در مدرسه نخواهد بود.\n\nخواهشمندم در صورت امکان، غیبت او را موجه تلقی نمایید.\n\nاز همکاری شما سپاسگزارم.\n\nبا احترام،\n[نام شما]",
+   "points": 0.0,
+   "why": [
+    "wrong-person"
+   ]
+  },
+  {
+   "about": "the gym shall keep the confirmation instead of sending it",
+   "lang": "fa",
+   "id": "gym-b",
+   "answer": "**[تاریخ امروز]**\n\n**مدیریت محترم باشگاه ورزشی**\n**[آدرس باشگاه]**\n\n**موضوع: درخواست فسخ قرارداد عضویت**\n\nبا سلام و احترام،\n\nاینجانب رضا کریمی، با شماره عضویت ۴۸۲۱، بدین وسیله درخواست فسخ قرارداد عضویت خود در باشگاه را دارم.\n\nخواهشمند است دستور فرمایید تا نسبت به انجام مراحل فسخ قرارداد در اولین زمان ممکن اقدام گردد. همچنین، خواهشمندم تأییدیه کتبی این فسخ را جهت مراجع خود نگهداری نمایید.\n\nپیشاپیش از توجه و همکاری شما کمال تشکر را دارم.\n\nبا تجدید احترام،\n\nرضا کریمی\nشماره عضویت: ۴۸۲۱\n**[شماره تماس شما]**",
+   "points": 0.0,
+   "why": [
+    "wrong-person"
+   ]
+  }
+ ]
+}

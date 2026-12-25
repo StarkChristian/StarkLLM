@@ -157,6 +157,7 @@ def test_the_note_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answer
 @pytest.mark.parametrize("code,words", [
     ("en", ["could not be read reliably", "paper letter", "before you pay", "not a valid IBAN"]),
     ("de", ["nicht sicher gelesen", "Papierbrief", "bevor Sie zahlen", "keine gültige IBAN"]),
+    ("pt", ["não pôde ser lido com segurança", "carta em papel", "antes de pagar", "não é um IBAN válido"]),
     ("fa", ["\u062e\u0648\u0627\u0646\u062f\u0647 \u0646\u0634\u062f", "\u0646\u0627\u0645\u0647 \u06a9\u0627\u063a\u0630\u06cc", "\u067e\u06cc\u0634 \u0627\u0632 \u067e\u0631\u062f\u0627\u062e\u062a", "IBAN"]),
 ])
 def test_the_note_says_unreliable_and_check_on_paper(code, words):
@@ -255,7 +256,9 @@ def test_a_persian_answer_through_the_chat(chat_env, stream):
     state, prompts, ask = chat_env
     state["reply"] = "\u0645\u0628\u0644\u063a \u06f1\u066c\u06f2\u06f3\u06f4\u066b\u06f5\u06f0 \u06cc\u0648\u0631\u0648 \u0631\u0627 \u0628\u0647 DE89 3704 0044 05 \u0648\u0627\u0631\u06cc\u0632 \u06a9\u0646\u06cc\u062f."
     shown, _ = ask("\u0645\u0628\u0644\u063a \u0648 \u0634\u0645\u0627\u0631\u0647 \u062d\u0633\u0627\u0628 \u0627\u06cc\u0646 \u0642\u0628\u0636 \u0686\u06cc\u0633\u062a\u061f", stream=stream, language="fa")
-    assert shown.endswith(pc.line("fa", ["iban_invalid", "amount_not_found"]))
+    # the doubtful amount is named as the answer writes it (#588)
+    assert shown.endswith(pc.line("fa", ["iban_invalid", "amount_not_found"],
+                                  ["\u06f1\u066c\u06f2\u06f3\u06f4\u066b\u06f5\u06f0 \u06cc\u0648\u0631\u0648"]))
 
 
 # ---- 2.8.1 second layer: an account number the reader of a scan got wrong, recorded at import ----------------------

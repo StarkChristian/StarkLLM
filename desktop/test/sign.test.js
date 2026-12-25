@@ -78,3 +78,13 @@ test('third-party files are not signed unless STARKLLM_SIGN_THIRD_PARTY is set',
   });
   assert.strictEqual(logs.filter((m) => /not signed \(third-party/.test(m)).length, 3);
 });
+
+test("signtool gets the files in batches under the Windows command line limit (226 files, 38580 characters)", () => {
+  const files = Array.from({ length: 226 }, (_, i) => `C:\\Users\\someone\\StarkLLM-sign-0123456789\\desktop\\release-work\\app\\resources\\engine-native\\lib\\file${i}.dll`);
+  const parts = sign.batches(files);
+  assert.ok(parts.length > 1);
+  assert.deepStrictEqual(parts.flat(), files);
+  for (const p of parts) assert.ok(p.reduce((n, f) => n + f.length + 3, 0) <= 24000);
+  assert.deepStrictEqual(sign.batches(["a.exe"]), [["a.exe"]]);
+  assert.deepStrictEqual(sign.batches([]), []);
+});

@@ -14,7 +14,10 @@
 //   /crash                 the engine drops its connections in the middle of an answer
 //   /hold/<on|off>         the engine takes a question and says nothing
 //   /drop/<workspace>      that workspace is deleted on the PC
-//   /log                   what the engine saw: questions, uploads, done
+//   /sources/<json>        what the engine saves about the sources of each answer (none: an answer without documents)
+//   /old                   the phone link of a PC up to 2.8.3: it knows no Stop
+//   /document/<status>     the state of every uploaded document: processing (at first), indexed, failed
+//   /log                   what the engine saw: questions, uploads, dictations, done
 // It stops when its standard input closes (the test ended).
 'use strict';
 const fs = require('fs');
@@ -23,7 +26,8 @@ const path = require('path');
 const http = require('http');
 
 const root = path.resolve(__dirname, '../../../../../..');
-const { createPhoneLink } = require(path.join(root, 'desktop/phonelink'));
+const { createPhoneLink, ALLOWED } = require(path.join(root, 'desktop/phonelink'));
+const { CHAT_FIELDS } = require(path.join(root, 'desktop/phone-chat'));
 const { createGuard } = require(path.join(root, 'desktop/netguard'));
 
 const name = process.argv[2] || 'PC-A';
@@ -32,10 +36,13 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-android-'));
+  let sources = null;
   let ready = true, signedIn = true, later = 0, delay = 0, hold = false, words = 5, pause = 5, nextChat = 1;
   let workspaces = [{ id: 1, name: `${name} Briefe` }, { id: 2, name: `${name} Steuer` }];
   const chats = new Map();       // id -> { workspace, title, messages }
-  const log = { questions: [], uploads: [], done: [], headers: [] };
+  const log = { questions: [], uploads: [], dictations: [], done: [], stops: [], headers: [] };
+  let documentStatus = 'processing';
+  const running = new Map(), ended = new Map();   // request_id -> what stops that answer, or its saved message
   const open = new Set();
   const guard = createGuard({ dir: null });
 
@@ -56,7 +63,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     const id = q.chat_id || nextChat++;
     if (!chats.has(id)) chats.set(id, { workspace: q.workspace_id, title: q.message.slice(0, 40), messages: [] });
     const chat = chats.get(id);
-    log.questions.push({ message: q.message, chat: id, workspace: q.workspace_id, language: q.language });
+    log.questions.push({ message: q.message, chat: id, workspace: q.workspace_id, language: q.language, request_id: q.request_id });
     chat.messages.push({ id: chat.messages.length + 1, role: 'user', content: q.message });
     if (hold) return undefined;
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'x-chat-id': String(id) });
@@ -64,11 +71,21 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     const timer = setInterval(() => {
       text += `Wort${++n} `;
       res.write(`Wort${n} `);
-      if (n >= words) { clearInterval(timer); save(); res.end(); }
+      if (n >= words) end();
     }, pause);
-    const save = () => { if (!res.saved) { res.saved = true; chat.messages.push({ id: chat.messages.length + 1, role: 'assistant', content: text, status: n >= words ? null : 'incomplete' }); } };
+    // as the engine's answer_runs.py: a Stop by the id of the question saves the answer as stopped, a closed connection as
+    // incomplete; a Stop that comes after the closed connection still counts
+    const save = (status) => {
+      if (res.saved) return;
+      res.saved = { id: chat.messages.length + 1, role: 'assistant', content: text, status: n >= words ? null : status, sources };
+      chat.messages.push(res.saved);
+      running.delete(q.request_id);
+      if (q.request_id) ended.set(q.request_id, res.saved);
+    };
+    const end = () => { clearInterval(timer); save('stopped'); res.end(); };
+    if (q.request_id) running.set(q.request_id, end);
     // a PC without the answer contract saves what was written so far when the phone is gone
-    res.on('close', () => { clearInterval(timer); save(); });
+    res.on('close', () => { clearInterval(timer); save('incomplete'); });
   }
 
   function answer(req, res, url, body) {
@@ -83,6 +100,13 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
       if (req.method === 'DELETE') { chats.delete(Number(m[1])); return json(res, { ok: true }); }
       return json(res, { chat_id: Number(m[1]), title: c.title, messages: c.messages });
     }
+    if (url === '/api/v1/chat/stop' && req.method === 'POST') {
+      const { request_id: id } = JSON.parse(body.toString('utf8'));
+      log.stops.push(id);
+      if (running.has(id)) running.get(id)();
+      else if (ended.has(id) && ended.get(id).status === 'incomplete') ended.get(id).status = 'stopped';
+      return json(res, { stopped: ended.has(id), ended: true });
+    }
     if (url === '/api/v1/chat/models') return json(res, { models: ['gemma3:4b'] });
     if (url === '/api/v1/dashboard/home') return json(res, { today: '2026-12-01', recent: [{ id: 1, filename: `${name}.pdf`, sender: `${name} Stadtwerke` }] });
     if (url === '/api/v1/dashboard/inbox/count') return json(res, { new: 1, count: 1 });
@@ -96,7 +120,22 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
       log.uploads.push({ url, name: (/filename="([^"]*)"/.exec(head) || [])[1], star: (/filename\*=([^;\r\n]*)/.exec(head) || [])[1], size: body.length });
       return json(res, { id: 1, filename: 'x', status: 'processing' });
     }
+    if (/^\/api\/v1\/documents\/\d+\/documents\/1\/status$/.test(url)) return json(res, { id: 1, status: documentStatus, error_message: null });
+    if (url === '/api/v1/voice/transcribe') return json(res, dictated(body.toString('utf8')));
     return json(res, { detail: 'Not found' }, 404);
+  }
+
+  // Somebody speaks Persian, and nothing is chosen on the PC. As backend/app/api/voice.py does (docs/dictation-languages.md):
+  // a `language` without `languages` is used as given; else the PC takes one of the app's and the phone's languages. The
+  // Persian is found only when it is one of them: otherwise the words come out as German ones.
+  function dictated(form) {
+    const field = (n) => (new RegExp(`name="${n}"[\\s\\S]*?\\r\\n\\r\\n([^\\r]*)`).exec(form) || [])[1];
+    const sent = { language: field('language'), languages: field('languages'), ui_language: field('ui_language'), phone_languages: field('phone_languages') };
+    log.dictations.push(sent);
+    const among = sent.languages ? [...new Set([sent.ui_language, ...(sent.phone_languages || '').split(',')].filter(Boolean))] : [sent.language];
+    const language = among.includes('fa') ? 'fa' : among[0];
+    return { text: language === 'fa' ? '\u0633\u0644\u0627\u0645 \u0686\u0637\u0648\u0631\u06cc' : 'Salami Scheitert', language,
+      uncertain: false, outside: false, alternatives: among.filter((l) => l !== language), id: 'held1', empty: false, reason: null };
   }
 
   await listen(engine);
@@ -121,12 +160,19 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     if (verb === 'engine') { ready = a === 'on'; return done(); }
     if (verb === 'account') { signedIn = a === 'in'; return done(); }
     if (verb === 'offline') { guard.setOffline(a === 'on'); await link.start(); return done(link.status().port || ''); }
+    if (verb === 'document') { documentStatus = a; return done(); }   // what the PC made of the uploaded document
     if (verb === 'delay') { delay = Number(a); return done(); }
     if (verb === 'answer') { words = Number(a); pause = Number(b); return done(); }
     if (verb === 'cut') { link.stop(); await link.start(); return done(); }
     if (verb === 'crash') { engine.closeAllConnections(); return done(); }
+    if (verb === 'sources') { sources = JSON.parse(a); return done(); }
     if (verb === 'hold') { hold = a === 'on'; return done(); }
     if (verb === 'drop') { workspaces = workspaces.filter((w) => w.id !== Number(a)); return done(); }
+    if (verb === 'old') {
+      ALLOWED.splice(ALLOWED.findIndex(([, re]) => re.test('/api/v1/chat/stop')), 1);
+      CHAT_FIELDS.delete('request_id');
+      return done();
+    }
     if (verb === 'log') return done(JSON.stringify({ ...log, chats: [...chats].map(([id, c]) => ({ id, messages: c.messages })) }));
     res.writeHead(404);
     return res.end();

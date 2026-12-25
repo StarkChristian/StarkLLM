@@ -4,7 +4,7 @@ summary: Choose Connected, Offline or Confidential, see what each mode blocks, a
 keywords: privacy, offline, fully offline, confidential, connected, internet, network, connections, telemetry, cookies, site rules, local tools, network log, export
 ---
 
-StarkLLM makes no connection to the internet unless you turn on a feature that needs one. The privacy switch in the top bar lets you cut all connections at once, and **Settings** > **Privacy and safety** > **Privacy & network** shows every connection the app has made.
+StarkLLM makes no connection to the internet unless you turn on a feature that needs one. The privacy switch in the top bar lets you cut all connections at once, and **Settings** > **Privacy and permissions** shows every connection the app has made.
 
 ## The three privacy modes {#levels}
 
@@ -14,17 +14,17 @@ The switch is at the end of the top bar on every page. It has three positions:
 - **Offline**: nothing goes to the internet. Web search, web tasks, updates, downloads, online AI providers, tool servers and the phone link are off. Everything on this PC keeps working: chat, documents, search and the AI model.
 - **Confidential**: like Offline, and StarkLLM also runs no tasks in a project folder and its copy buttons put nothing on the clipboard. Your documents never leave this PC.
 
-Hold the pointer over a position to read what it allows. A more private mode is set at once. A less private mode asks first: choose **Switch to Connected** (or **Switch to Offline**) to confirm, or **Stay private** to keep the current mode.
+Hold the pointer over a position to read what it allows. A more private mode is set at once. A less private mode asks first: choose **Switch to Connected** (or **Switch to Offline**) to confirm, or **Stay private** to keep the current mode. Offline and Confidential also end what is running at that moment: downloads and online answers stop at once. Two exceptions: a web search that is already running can take a few more seconds, and with Docker, a download of the engine itself that has already started runs to its end.
 
-The mode is kept after a restart and is enforced by the app and its engine, not only by the page. While you are Offline or Confidential, the **Web Search** and **Web task** buttons in the chat are shown off; what you had turned on comes back when you return to Connected.
+The mode is kept after a restart and is enforced by the app and its engine, not only by the page. While you are Offline or Confidential, the **Web Search** switch and the **Web task** mode in the chat are shown off; what you had turned on comes back when you return to Connected.
 
 > **Note:** The first start needs the internet once, to download the engine and an AI model. Do this before you switch to Offline.
 
 In the desktop app, the tray menu shows the current mode as well.
 
-## The Privacy & network page {#settings}
+## The Privacy and permissions page {#settings}
 
-Open **Settings** > **Privacy and safety** > **Privacy & network**. There you find:
+Open **Settings** > **Privacy and permissions**. There you find:
 
 - **Privacy mode**: the same switch as in the top bar, with a short explanation.
 - **What each mode blocks**: a table that shows, feature by feature, what is **Allowed** and what is **Switched off** in each mode.

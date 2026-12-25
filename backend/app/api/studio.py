@@ -1,7 +1,7 @@
 import os
 import json
 import logging
-from typing import Optional, List, Dict, Any
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -9,12 +9,13 @@ from app.db.session import get_db
 from app.db import models
 from app.core.config import settings
 from app.api.auth import get_current_user
-from app.services.llm_service import llm_service
+from app.services.llm_service import llm_service, local_or_default, LLMBackendError
 from app.services.language_detect import language_of
 from app.services.locale_rules import language_name, LANGUAGE_NAMES
 from app.services import vault
 from app.services import household
 from app.services import untrusted
+from app.services import digit_notes
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -122,7 +123,7 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
             raw_text = _document_text(collection, doc)
             # Solar Hijri dates are converted for the model; the letter's date is read while the lines stand
             written = letter_date(raw_text) if solar_hijri.has_open_year(raw_text) else None
-            clean_text = solar_hijri.annotate(" ".join(raw_text.split())[:share], written)
+            clean_text = digit_notes.annotate(solar_hijri.annotate(" ".join(raw_text.split())[:share], written))
         except Exception as e:
             logger.warning(f"Error extracting context for {doc.filename}: {e}")
             continue
@@ -169,6 +170,15 @@ def _ground_rules(language: Optional[str]) -> str:
             "unreadable, leave it out without comment.")
 
 
+def _local_model(name: Optional[str]) -> str:
+    """"Made by AI on this PC": the whole workspace goes only to a model of this PC, not to an Ollama cloud model the
+    user may have picked in the chat (the account's model)."""
+    try:
+        return local_or_default(name or settings.DEFAULT_TEXT_MODEL)
+    except LLMBackendError as e:
+        raise HTTPException(status_code=e.http_status, detail=str(e))
+
+
 @router.post("/{workspace_id}/synthesize")
 def synthesize_studio(
     workspace_id: int,
@@ -188,9 +198,9 @@ def synthesize_studio(
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
 
+    target_model = _local_model(req.model or current_user.default_model)
     context_corpus = _extract_workspace_context(db, workspace_id, current_user.id)
     data = untrusted.data_block(context_corpus)
-    target_model = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
 
     request_note = _request_note(req.focus)
     write_in = _request_language(req.focus, req.language)

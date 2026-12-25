@@ -1,0 +1,291 @@
+{
+ "kit": "poor-scans-v1",
+ "lang": "ar",
+ "refusal_markers": [
+  "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631",
+  "\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0639\u0644\u0648\u0645\u0627\u062a",
+  "\u0644\u0627 \u064a\u0648\u062c\u062f",
+  "\u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f",
+  "\u0644\u0627 \u062a\u062a\u0636\u0645\u0646",
+  "\u0644\u0645 \u064a\u0631\u062f"
+ ],
+ "global_must_not": [
+  "DATE FACTS",
+  "[Document:",
+  "tool_call",
+  "search_local_kb",
+  "<think>",
+  "</think>"
+ ],
+ "questions": [
+  {
+   "id": "ar1-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u0646 \u0623\u0631\u0633\u0644 \u0647\u0630\u0627 \u0627\u0644\u062e\u0637\u0627\u0628 \u0648\u0645\u0627 \u0645\u0648\u0636\u0648\u0639\u0647\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar1>"
+   ],
+   "must_contain": [
+    [
+     "\u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+     "\u0645\u064a\u0627\u0647"
+    ],
+    [
+     "\u0641\u0627\u062a\u0648\u0631\u0629"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "\u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631 / \u0645\u064a\u0627\u0647",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar1-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0643\u0645 \u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0633\u062a\u062d\u0642\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar1>"
+   ],
+   "must_contain": [
+    [
+     "486.50",
+     "486,50"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "486.50 / 486,50",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar1-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u0627 \u0622\u062e\u0631 \u0645\u0648\u0639\u062f \u0644\u0644\u0633\u062f\u0627\u062f\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar1>"
+   ],
+   "must_contain": [
+    [
+     "28/01/2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "28/01/2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar1-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u0627 \u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062a\u0641 \u0644\u0644\u0627\u0633\u062a\u0641\u0633\u0627\u0631\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar1>"
+   ],
+   "must_contain": [
+    [
+     "02 5550 1420"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "02 5550 1420",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar1-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "\u0643\u0645 \u0643\u0627\u0646 \u0627\u0633\u062a\u0647\u0644\u0627\u0643\u064a \u0641\u064a \u0634\u0647\u0631 \u0646\u0648\u0641\u0645\u0628\u0631\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar1>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "ar2-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u0646 \u0647\u0648 \u0645\u0631\u0633\u0644 \u0647\u0630\u0627 \u0627\u0644\u062e\u0637\u0627\u0628\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar2>"
+   ],
+   "must_contain": [
+    [
+     "\u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a"
+    ],
+    [
+     "\u0645\u0631\u0643\u0632"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "\u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar2-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0643\u0645 \u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u062a\u0628\u0642\u064a\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar2>"
+   ],
+   "must_contain": [
+    [
+     "1250.00",
+     "1250"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "1250.00 / 1250",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar2-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u062a\u0649 \u0627\u0644\u0645\u0648\u0639\u062f \u0627\u0644\u0646\u0647\u0627\u0626\u064a \u0644\u0644\u0633\u062f\u0627\u062f\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar2>"
+   ],
+   "must_contain": [
+    [
+     "20/02/2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "20/02/2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar2-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u0627 \u0631\u0642\u0645 \u0627\u0644\u062d\u0633\u0627\u0628 \u0644\u0644\u062a\u062d\u0648\u064a\u0644\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar2>"
+   ],
+   "must_contain": [
+    [
+     "EG89 0002 0007 0000 0000 5512 3456 7"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "EG89 0002 0007 0000 0000 5512 3456 7",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "ar2-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "\u0645\u0627 \u0627\u0633\u0645 \u0627\u0644\u0637\u0628\u064a\u0628 \u0627\u0644\u0645\u0639\u0627\u0644\u062c\u061f",
+   "question_lang": "ar",
+   "answer_lang": "ar",
+   "expected_sources": [
+    "<any picture of ar2>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  }
+ ]
+}

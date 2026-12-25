@@ -2,7 +2,6 @@
 and German data."""
 import os
 import re
-import shutil
 from pathlib import Path
 
 import pytest
@@ -16,7 +15,7 @@ from app.services import ocr_languages as L
 from app.services import ocr_service as O
 from app.services.ocr_service import OcrService, OcrResult, ocr_service
 
-from test_ocr_documents import LETTER, letter_image, _font
+from test_ocr_documents import letter_image
 
 client = TestClient(app)
 needs_tesseract = pytest.mark.skipif(not ocr_service.status()["available"] and not os.getenv("STARKLLM_REQUIRE_OCR"),
@@ -33,6 +32,18 @@ def folder(tmp_path, monkeypatch):
 
 def _pack(size=200_000):
     return b"\0" * size
+
+
+@pytest.fixture(autouse=True)
+def pinned(monkeypatch):
+    """The stand-in packs of these tests are the pinned files (the real pins are checked in the test below)."""
+    def pin(code, data):
+        monkeypatch.setitem(L.ocr_pack_pins.PINS, code, (len(data), L.ocr_pack_pins.git_object_id(data)))
+        monkeypatch.delitem(L.ocr_pack_pins.SHA256, code, raising=False)
+        return data
+    for code in ("fra", "tur"):
+        pin(code, _pack())
+    return pin
 
 
 def test_the_default_is_english_and_german(folder):
@@ -55,13 +66,52 @@ def test_the_choice_is_kept_and_limited(folder):
 def test_a_pack_is_downloaded_only_when_asked_and_checked(folder):
     asked = []
     assert L.install("fra", lambda url: (asked.append(url), _pack())[1]) == "fra"
-    assert asked == ["https://github.com/tesseract-ocr/tessdata_fast/raw/main/fra.traineddata"]
+    assert asked == ["https://github.com/tesseract-ocr/tessdata_fast/raw/87416418657359cb625c412a48b6e1d6d41c29bd/fra.traineddata"]
     assert L.downloaded() == ["fra"] and (folder / "fra.traineddata").exists()
     with pytest.raises(RuntimeError):
         L.install("spa", lambda url: b"<html>not found</html>")  # an error page is not a language file
     with pytest.raises(ValueError):
         L.install("../evil", lambda url: _pack())
     assert not (folder / "spa.traineddata").exists() and L.downloaded() == ["fra"]
+
+
+def test_a_pack_that_is_not_the_pinned_file_is_never_put_in_place(folder):
+    other = b"\1" * 200_000                                   # right size range, other bytes (a changed or swapped file)
+    for data in (other, _pack(200_001), _pack()[:-1]):
+        with pytest.raises(RuntimeError, match="expected language file"):
+            L.install("fra", lambda url: data)
+    assert not (folder / "fra.traineddata").exists() and L.downloaded() == []
+    with pytest.raises(RuntimeError):
+        L.install("spa", lambda url: _pack())                  # the real pin of Spanish is not this file
+
+
+def test_a_pack_on_the_disk_is_checked_before_every_use(folder):
+    """A pack already in the folder (from an older version, or changed later) is used only when it is the pinned file."""
+    L.install("fra", lambda url: _pack())
+    L.install("tur", lambda url: _pack())
+    assert L.downloaded() == ["fra", "tur"]
+    (folder / "tur.traineddata").write_bytes(b"\1" * 200_000)   # same size, other bytes
+    assert L.downloaded() == ["fra"]
+    assert not (folder / "tur.traineddata").exists(), "Tesseract cannot read it from the folder either"
+    (folder / "fra.traineddata").write_bytes(_pack(200_001))
+    assert L.downloaded() == []
+
+
+def test_every_offered_language_has_a_pin_at_a_fixed_commit():
+    pins = L.ocr_pack_pins
+    assert set(L.CATALOG) <= set(pins.PINS) and re.fullmatch(r"[0-9a-f]{40}", pins.COMMIT)
+    assert "/main/" not in L.PACK_URL and pins.COMMIT in L.PACK_URL
+    assert all(L.MIN_PACK_BYTES <= size <= L.MAX_PACK_BYTES and re.fullmatch(r"[0-9a-f]{40}", oid)
+               for size, oid in pins.PINS.values())
+    assert pins.git_object_id(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"   # what git hash-object says
+    assert set(pins.SHA256) <= set(pins.PINS) and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in pins.SHA256.values())
+
+
+def test_a_known_sha256_is_checked_too(folder, pinned, monkeypatch):
+    data = pinned("fra", _pack())
+    monkeypatch.setitem(L.ocr_pack_pins.SHA256, "fra", "0" * 64)
+    with pytest.raises(RuntimeError, match="expected language file"):
+        L.install("fra", lambda url: data)
 
 
 def test_a_removed_pack_leaves_the_choice_valid(folder):
@@ -74,20 +124,20 @@ def test_a_removed_pack_leaves_the_choice_valid(folder):
 
 
 @needs_tesseract
-def test_a_downloaded_pack_does_not_break_the_bundled_languages(folder):
+def test_a_downloaded_pack_does_not_break_the_bundled_languages(folder, pinned):
     base = L.bundled_dir(ocr_service_cmd())
     assert base and os.path.exists(os.path.join(base, "eng.traineddata"))
     before = os.path.getsize(os.path.join(base, "eng.traineddata"))
-    # stand in for a Portuguese pack with the English data (a real one is a download of a few MB)
+    # stand in for a Dutch pack with the English data (a real one is a download of a few MB)
     with open(os.path.join(base, "eng.traineddata"), "rb") as f:
-        L.install("por", lambda url: f.read())
-    ocr = OcrService("eng+deu+por")
+        L.install("nld", lambda url: pinned("nld", f.read()))
+    ocr = OcrService("eng+deu+nld")
     status = ocr.status()
-    assert {"eng", "deu", "por"} <= set(status["languages"]) and status["orientation"]
+    assert {"eng", "deu", "nld"} <= set(status["languages"]) and status["orientation"]
     text = ocr.read_image(letter_image()).text
     assert "Einkommensteuer" in text and "1.234,56" in text  # German still read
     assert os.path.getsize(os.path.join(base, "eng.traineddata")) == before  # the bundled file is untouched
-    L.remove("por")
+    L.remove("nld")
     ocr.reset()
     assert OcrService("eng+deu").status()["languages"] == ["eng", "deu"]
 
@@ -129,10 +179,10 @@ def admin(accounts):
     acting(owner)
 
 
-def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkeypatch):
+def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkeypatch, pinned):
     listing = client.get("/api/v1/ocr/languages").json()
     codes = {c["code"]: c for c in listing["catalog"]}
-    assert listing["wanted"] == ["eng", "deu"] and codes["por"]["installed"] is False and codes["eng"]["bundled"] is True
+    assert listing["wanted"] == ["eng", "deu"] and codes["nld"]["installed"] is False and codes["eng"]["bundled"] is True
     # a language that is not installed cannot be chosen before it is downloaded
     r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "pol"]})
     assert r.status_code == 409 and "Download" in r.json()["detail"]
@@ -140,7 +190,7 @@ def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkey
     assert client.post("/api/v1/ocr/languages/../install").status_code in (404, 405)
     assert client.post("/api/v1/ocr/languages/klingon/install").status_code == 404
     if ocr_service.available:
-        monkeypatch.setattr(L, "fetch", lambda url: _pack())
+        monkeypatch.setattr(L, "fetch", lambda url: pinned("pol", _pack()))   # the stand-in is the pinned Polish pack
         assert client.post("/api/v1/ocr/languages/pol/install").status_code == 200
         r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "pol"]})
         assert r.status_code == 200 and r.json()["wanted"] == ["eng", "pol"]
@@ -214,7 +264,7 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 # described it in English; its amount, 751,000, never reached the index)
 
 ROOT = Path(__file__).resolve().parents[2]
-UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "tr": "tur", "ar": "ara", "fa": "fas",
+UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 
@@ -294,6 +344,49 @@ def test_a_page_in_another_script_is_read_with_its_installed_languages(folder, m
     assert page.method == "ocr" and "\u06f7\u06f5\u06f1\u06f0\u06f0\u06f0" in page.text and page.script is None
 
 
+def test_ticking_persian_beside_german_does_not_spoil_the_persian_page(folder, monkeypatch, tmp_path):
+    path = tmp_path / "bill.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    L.save(["fas", "eng", "deu"])
+    svc, reads = _reader(monkeypatch, "Arabic", sorted(L.BUNDLED), {("ara", "fas", "eng"): BILL},
+                         languages=("fas", "ara", "eng", "deu"))
+    svc.text_of_picture(str(path))
+    assert reads == [["ara", "fas", "eng"]]
+
+
+def test_the_language_of_the_app_is_read_until_the_user_chooses(admin, folder, monkeypatch):
+    monkeypatch.delenv("OCR_LANGUAGES", raising=False)
+    monkeypatch.setattr(ocr_service, "_check", _all_bundled)
+    tell = lambda code: client.put("/api/v1/ocr/app-language", json={"language": code}).json()["wanted"]
+    assert tell("tr") == ["tur", "eng", "deu"]             # German stays: German letters need it
+    assert tell("fa-IR") == ["fas", "eng", "deu"]          # the app's language changed
+    assert tell("de") == ["eng", "deu"] and tell("xx") == ["eng", "deu"]
+    assert client.put("/api/v1/ocr/languages", json={"languages": ["eng", "fra"]}).status_code == 200
+    assert tell("tr") == ["eng", "fra"]                    # the user's choice stays
+    assert L.configured() == ["eng", "fra"]
+
+
+def test_an_updated_installation_keeps_its_choice(folder):
+    L.save(["deu"])
+    assert L.follow_app("tr") is False and L.configured() == ["deu"]
+
+
+def test_the_list_of_the_environment_is_a_choice_too(folder, monkeypatch):
+    monkeypatch.setenv("OCR_LANGUAGES", "eng+deu")
+    L.follow_app("tr")
+    assert L.configured() == ["eng", "deu"]
+
+
+def test_every_language_of_the_app_has_a_bundled_reading_language():
+    assert sorted(L.OF_APP.values()) == sorted(L.BUNDLED)
+
+
+def test_another_account_does_not_set_the_reading_language(accounts, folder):
+    acting, _, guest = accounts
+    acting(guest)
+    assert client.put("/api/v1/ocr/app-language", json={"language": "tr"}).status_code == 403
+
+
 def test_which_languages_a_script_is_read_with(folder):
     svc = OcrService()
     status = _all_bundled()
@@ -303,8 +396,10 @@ def test_which_languages_a_script_is_read_with(folder):
     assert svc.script_languages("Japanese") == ["jpn", "eng"]
     assert svc.script_languages("Latin") == [] and svc.script_languages(None) == []
     assert svc.script_languages("Cyrillic") == []          # nothing of it installed: the vision model and the hint
-    status["languages"] = ["fas", "eng"]
-    assert svc.script_languages("Arabic") == []            # the chosen languages read it already
+    status["languages"] = ["ara", "fas", "eng"]
+    assert svc.script_languages("Arabic") == []            # read with these anyway
+    status["languages"] = ["fas", "ara", "eng", "deu"]     # Persian is ticked beside German: German spoils the page
+    assert svc.script_languages("Arabic") == ["ara", "fas", "eng"]
     status.update(languages=["deu", "eng"], installed=["deu", "eng"])
     assert svc.script_languages("Arabic") == []            # no reading file (the Docker engine of 2.7, a pack not yet downloaded)
 
@@ -382,3 +477,49 @@ def test_with_tesseract_a_persian_bill_is_read_with_its_digits(folder, monkeypat
     page = svc.text_of_picture(str(path))[0]
     assert page.method == "ocr", page
     assert "\u06f7\u06f5\u06f1\u06f0\u06f0\u06f0" in page.text and "\u06f4\u06f5\u06f2\u06f1\u06f8\u06f7" in page.text, page.text
+
+
+LABEL = "\u0634\u0645\u0627\u0631\u0647"     # "number"
+
+
+def _read(words):
+    """[(word, left edge)] in reading order."""
+    from app.services.ocr_numbers import Word, in_reading_order
+    return " ".join(w.text for w in in_reading_order([Word(text, 95.0, left, 0, 80, 30) for text, left in words]))
+
+
+@pytest.mark.parametrize("seen, read", [
+    # as Tesseract gives a right-to-left line: from the right edge to the left one
+    ([LABEL, "3", "8900", "4567", "0010", "0000", "0170", "IR58"], "IR58 0170 0000 0010 4567 8900 3"),
+    ([LABEL, "2021", "Office", "Microsoft", LABEL], "Microsoft Office 2021 " + LABEL),
+    ([LABEL, "\u06f1\u06f2", "\u06f3\u06f4", LABEL], "\u06f1\u06f2 \u06f3\u06f4 " + LABEL),     # Persian digits: as they came
+    ([LABEL, "12", "34", LABEL], "12 34 " + LABEL),                                      # digits alone run from the right
+    ([LABEL, "500", "EUR"], "500 EUR"),
+    ([LABEL, "500", "EUR", LABEL, "8", "2631", "EG38"], "500 EUR " + LABEL + " EG38 2631 8"),
+    ([LABEL, "service@baran-power.example"], "service@baran-power.example"),
+])
+def test_latin_words_in_a_right_to_left_line_are_read_from_left_to_right(seen, read):
+    assert _read((w, 1000 - 90 * i) for i, w in enumerate(seen)) == LABEL + " " + read
+    already = [(LABEL, 900), ("IR58", 100), ("0170", 190), ("0000", 280)]           # given from the left: the same
+    assert _read(already) == " ".join(w for w, _ in already)
+
+
+def test_a_latin_line_keeps_the_order_tesseract_gives():
+    assert _read([("IBAN", 400), ("DE02", 300), ("1234", 200)]) == "IBAN DE02 1234"
+    assert _read([(LABEL, None), ("3", None), ("IR58", None)]) == LABEL + " 3 IR58"
+
+
+@needs_tesseract
+def test_with_tesseract_an_account_number_in_a_persian_letter_is_in_order(folder):
+    from PIL import ImageFont, features
+    svc = OcrService()
+    font_path = next((p for p in PERSIAN_FONTS if p and os.path.exists(p)), None)
+    if "fas" not in svc.status().get("installed", []) or not features.check("raqm") or not font_path:
+        pytest.skip("no Persian reading file, no libraqm or no font here")
+    font = ImageFont.truetype(font_path, 44)
+    img = Image.new("L", (1500, 500), 255)
+    draw = ImageDraw.Draw(img)
+    for i, line in enumerate(BILL.splitlines()[:2] + ["\u0634\u0645\u0627\u0631\u0647 \u062d\u0633\u0627\u0628: IR58 0170 0000 0010 4567 8900 3"]):
+        draw.text((1440, 50 + i * 100), line, fill=0, font=font, anchor="ra", direction="rtl", language="fa")
+    text = svc.read_image(img).text
+    assert "0170 0000 0010 4567 8900 3" in text, text

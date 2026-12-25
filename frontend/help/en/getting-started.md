@@ -21,10 +21,19 @@ The tour shows you the most important places in eight short steps: chatting, add
 
 1. Read the step and look at the part of the window it points to.
 2. Press **Next** to go on, or **Back** to see the previous step again.
-3. Press **Skip** to close the tour for now.
+3. Press **Skip** to close the tour. It does not open by itself again; you can start it again in the Help centre.
 4. Press **Don't show again** if you do not want the tour to open by itself.
 
 You can watch the tour again at any time: open the Help centre and press **Start the tour again**.
+
+## StarkLLM on a Mac {#mac}
+
+From version 2.9.0 there is StarkLLM for the Mac. This is its first version.
+
+- **You need**: a Mac with Apple silicon (M1 or newer), macOS 15 or newer, 8 GB of memory (16 GB or more is better), 15 GB of free space, and Ollama, which runs the AI models. Intel Macs are not supported.
+- **Install**: open the .dmg file and drag StarkLLM to the Applications folder.
+- **The Keychain**: macOS may ask whether StarkLLM may use its key in the Keychain ("StarkLLM Safe Storage"). StarkLLM opens without waiting for your answer. Until you choose "Allow", it cannot open or save passwords and keys, and it tells you so.
+- **Not on the Mac yet**: web tasks in StarkLLM's own browser window, the terminal, connections that start a program, recording the sound of the Mac itself in a meeting, and installing updates by itself. StarkLLM tells you about a new version and offers to open the download page.
 
 ## Getting help {#help}
 
@@ -42,7 +51,7 @@ You can also [ask Lucy](help:support#ask-lucy) a "How do I…?" question, or [se
 
 Lucy is the small blue robot of StarkLLM. When the guided tour ends for the first time, she greets you once on the **Dashboard** with a short tip: questions like "How do I…?" are answered in the help, with the **?** button or `F1`. Press **Got it** to close her message; it does not come back. After that she only appears on empty pages, for example when you have no documents yet, with a short tip about what to do there.
 
-Lucy never covers buttons and never appears in error messages. To hide her, press **Hide Lucy** in her speech bubble. To bring her back, go to **Settings** > **General** > **Appearance** and switch on **Show Lucy, the helper robot**.
+Lucy never covers buttons and never appears in error messages. To hide her, press **Hide Lucy** in her speech bubble. To bring her back, go to **Settings** > **Look and language** and switch on **Show Lucy, the helper robot**.
 
 > **Note:** StarkLLM is an AI assistant. Its answers can contain mistakes, so check important information in the original document.
 

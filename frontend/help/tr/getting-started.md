@@ -21,10 +21,19 @@ Tur, en önemli yerleri sekiz kısa adımda gösterir: sohbet, belge ekleme, ça
 
 1. Adımı okuyun ve pencerenin işaret ettiği bölümüne bakın.
 2. Devam etmek için **İleri** düğmesine, önceki adımı yeniden görmek için **Geri** düğmesine basın.
-3. Turu şimdilik kapatmak için **Atla** düğmesine basın.
+3. Turu kapatmak için **Atla** düğmesine basın. Tur bundan sonra kendiliğinden açılmaz; Yardım merkezinden yeniden başlatabilirsiniz.
 4. Turun kendiliğinden açılmasını istemiyorsanız **Bir daha gösterme** düğmesine basın.
 
 Turu istediğiniz zaman yeniden izleyebilirsiniz: Yardım merkezini açın ve **Turu yeniden başlat** düğmesine basın.
+
+## Mac'te StarkLLM {#mac}
+
+2.9.0 sürümünden itibaren StarkLLM'in Mac sürümü var. Bu, ilk Mac sürümüdür.
+
+- **Gerekenler**: Apple çipli bir Mac (M1 veya daha yeni), macOS 15 veya daha yeni, 8 GB bellek (16 GB veya daha fazlası daha iyidir), 15 GB boş alan ve yapay zekâ modellerini çalıştıran Ollama. Intel işlemcili Mac'ler desteklenmez.
+- **Kurulum**: .dmg dosyasını açın ve StarkLLM'i Uygulamalar klasörüne sürükleyin.
+- **Anahtar Zinciri**: macOS, StarkLLM'in Anahtar Zinciri'ndeki anahtarını ("StarkLLM Safe Storage") kullanıp kullanamayacağını sorabilir. StarkLLM yanıtınızı beklemeden açılır. Siz "İzin Ver"i seçene kadar parolaları ve anahtarları açamaz ve kaydedemez; bunu size söyler.
+- **Mac'te henüz yok**: StarkLLM'in kendi tarayıcı penceresindeki web görevleri, terminal, bir program başlatan bağlantılar, bir toplantıda Mac'in kendi sesini kaydetme ve güncellemeleri kendiliğinden kurma. StarkLLM yeni bir sürümü size bildirir ve indirme sayfasını açmayı önerir.
 
 ## Yardım alma {#help}
 
@@ -42,7 +51,7 @@ Ayrıca [Lucy'ye "Nasıl yaparım…?" diye sorabilir](help:support#ask-lucy) ve
 
 Lucy, StarkLLM'in küçük mavi robotudur. Rehberli tur ilk kez bittiğinde sizi **Gösterge Paneli**'nde bir kez kısa bir ipucuyla karşılar: "Nasıl yaparım…?" gibi soruların yanıtı yardımdadır; **?** düğmesiyle ya da `F1` ile açılır. Mesajını kapatmak için **Anladım** düğmesine basın; bir daha görünmez. Bundan sonra yalnızca boş sayfalarda, örneğin henüz hiç belgeniz yokken, orada ne yapabileceğinize dair kısa bir ipucuyla görünür.
 
-Lucy düğmelerin üstünü asla kapatmaz ve hata mesajlarında asla görünmez. Onu gizlemek için konuşma balonundaki **Lucy'yi gizle** düğmesine basın. Geri getirmek için **Ayarlar** > **Genel** > **Görünüm** bölümüne gidin ve **Yardımcı robot Lucy'yi göster** seçeneğini açın.
+Lucy düğmelerin üstünü asla kapatmaz ve hata mesajlarında asla görünmez. Onu gizlemek için konuşma balonundaki **Lucy'yi gizle** düğmesine basın. Geri getirmek için **Ayarlar** > **Görünüm ve dil** bölümüne gidin ve **Yardımcı robot Lucy'yi göster** seçeneğini açın.
 
 > **Not:** StarkLLM bir yapay zekâ asistanıdır. Yanıtları hata içerebilir; bu yüzden önemli bilgileri özgün belgeden kontrol edin.
 

@@ -8,7 +8,7 @@ Bir web göreviyle StarkLLM sizin için web sitelerinde çalışır; örneğin f
 
 ## Bir web görevi başlatın {#start}
 
-1. Sohbette **Web görevi** düğmesine tıklayın; düğmede **Web görevi AÇIK** yazmalıdır.
+1. Sohbette **+** menüsünü açın ve **Modlar** altında **Web görevi** seçeneğini seçin. Mesaj kutusunda mavi bir **Web görevi** etiketi görünür.
 2. Görevi yazın, örneğin "Gelecek cuma Berlin'den Hamburg'a en ucuz treni bul", ve gönderin.
 3. StarkLLM tarayıcı penceresini açar. Sohbetteki bir kart adımları listeler.
 
@@ -23,19 +23,29 @@ StarkLLM harekete geçmeden önce sorar:
 
 Görev bitince yanıt sohbette kalır. **Bu sayfayı çalışma alanına kaydet** ile sayfayı kaydedip daha sonra onun hakkında soru sorabilirsiniz. **Lucy by StarkLLM’i aç** tarayıcıyı kendi kullanımınız için açar. Web görevleri daha büyük bir yerel modelle (14B veya üstü) çok daha iyi çalışır.
 
+## Kendiniz için tarayıcı {#browser}
+
+Menünün üstündeki büyük **Tarayıcıyı aç** düğmesi tarayıcı penceresini her zaman açar. Lucy'nin size ihtiyacı olduğunu da söyler; sorusu sohbettedir.
+
+- Üste bir web adresi veya aranacak bir şey yazın. Aramalar DuckDuckGo'ya gider, o da yalnızca `Enter` tuşuna bastığınızda.
+- Birkaç sekme açabilir, sayfaları **Sık kullanılanlar** altında saklayabilir ve gezdiğiniz sayfaları **Geçmiş** altında bulabilirsiniz. İkisi de şifreli olarak yalnızca bu bilgisayarda tutulur.
+- Başlangıç sayfası sık açtığınız siteleri ve **Kaldığınız yerden devam edin** listesini gösterir. **Geçmişi temizle** ikisini de boşaltır.
+
+**Çevrimdışı** ve **Gizli** modda tarayıcı kapalıdır.
+
 ## Zamanlanmış web görevleri {#scheduled}
 
 Tamamlanan bir web görevinden sonra **Bu görevi tekrarla** seçeneğini seçin, **her gün** veya **her hafta**, bir gün ve bir saat belirleyin ve **Zamanla** düğmesine tıklayın. Zamanlanmış bir görev, StarkLLM çalışırken ve çevrimiçiyken kendiliğinden çalışır. Yalnızca bakar: her soru "hayır" ile yanıtlanır; bu yüzden asla bir şey satın almaz, rezervasyon yapmaz veya göndermez. Oturumlarınızı yalnızca **Lucy by StarkLLM’deki oturumlarınızı kullanabilir** kutusunu işaretlerseniz kullanır. Bir yanıt değiştiğinde bir bildirim gösterilir.
 
-Bunları **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** bölümünde, **Zamanlanmış web görevleri** altında yönetin: **Şimdi çalıştır**, **Duraklat**, **Kaldır** ve **Son yanıt**.
+Bunları **Ayarlar** > **Gizlilik ve izinler** bölümünde, **Zamanlanmış web görevleri** altında yönetin: **Şimdi çalıştır**, **Duraklat**, **Kaldır** ve **Son yanıt**.
 
 ## Bir proje klasöründe çalışın {#project-folder}
 
-Sohbette **Terminal** düğmesine tıklayın ve bir proje klasörü seçin (bir sürücünün tamamını, kullanıcı klasörünüzü veya bir sistem klasörünü değil). StarkLLM bundan sonra klasörün dosyalarını okuyabilir, değiştirebilir ve orada komut çalıştırabilir. Bu Çevrimdışı modda da çalışır, ancak Gizli modda çalışmaz.
+Önce **Ayarlar** > **Gizlilik ve izinler** içinde **Terminali + menüsünde göster** seçeneğini açın. Ardından sohbette **+** menüsünü açın, **Modlar** altında **Terminal** seçeneğini seçin ve bir proje klasörü seçin (bir sürücünün tamamını, kullanıcı klasörünüzü veya bir sistem klasörünü değil). StarkLLM bundan sonra klasörün dosyalarını okuyabilir, değiştirebilir ve orada komut çalıştırabilir. Bu Çevrimdışı modda da çalışır, ancak Gizli modda çalışmaz.
 
 - Bir dosyadaki her değişiklik önce gösterilir: **Bu değişikliği uygula**, **Bu görevdeki tüm değişiklikleri uygula** veya **Değiştirme**.
 - Her komut sorar: **Bir kez çalıştır**, **Bu komuta görev boyunca izin ver** veya **Çalıştırma**. Yalnızca bakan birkaç komut sormadan çalışır.
 - StarkLLM kendi penceresinde bir kez daha sorabilir. O pencereyi görmüyorsanız görev çubuğunda StarkLLM'e tıklayın.
 - Görevden sonra **Dosya değişikliklerini geri al** dosyaları eski hâline getirir. Komutların yaptığı değişiklikler, örneğin kurulan paketler, geri alınmaz.
 
-Klasörü kullanmayı bırakmak için **Terminal AÇIK** yanındaki **x** düğmesine (**Bu klasörü artık kullanma**) tıklayın.
+Klasörü kullanmayı bırakmak için mesaj kutusundaki **Terminal** etiketinin **x** düğmesine (**Bu klasörü artık kullanma**) tıklayın.

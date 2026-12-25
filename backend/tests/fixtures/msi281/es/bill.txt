@@ -1,0 +1,12 @@
+Factura / Recordatorio de pago
+
+Número de factura: ES-2026-0310
+Cliente: Julia Blanco
+
+Concepto: gastos de comunidad – 4.º trimestre
+Importe: 1.050 € (euros)
+Fecha de vencimiento: 22 de diciembre de 2026
+
+En caso de retraso: si el pago no se realiza antes del vencimiento, se aplicará un recargo por demora de 52 €.
+
+Fecha de emisión: 1 de diciembre de 2026

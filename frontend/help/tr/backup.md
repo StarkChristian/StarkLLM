@@ -4,7 +4,7 @@ summary: Tüm belgelerinizin, sohbetlerinizin ve ayarlarınızın şifreli bir y
 keywords: yedek, yedekleme, yedekle, geri yükleme, şifreli yedek, otomatik yedekleme, parola, USB bellek, NAS, bulut klasörü, starkbackup, zip, kopya, verileri kurtarma
 ---
 
-Yedek, tüm belgelerinizi, sohbetlerinizi ve ayarlarınızı içeren tek bir dosyadır. Onu bu bilgisayardan uzakta, bir USB bellekte, bir NAS'ta veya bir bulut klasöründe saklayın. Yedekler **Ayarlar** > **Gizlilik ve güvenlik** > **Yedekleme ve Geri Yükleme** bölümünde alınır. Yedekleri yalnızca bu StarkLLM'in yöneticisi oluşturabilir veya geri yükleyebilir.
+Yedek, tüm belgelerinizi, sohbetlerinizi ve ayarlarınızı içeren tek bir dosyadır. Onu bu bilgisayardan uzakta, bir USB bellekte, bir NAS'ta veya bir bulut klasöründe saklayın. Yedekler **Ayarlar** > **Koruma ve yedekleme** > **Yedekleme ve Geri Yükleme** bölümünde alınır. Yedekleri yalnızca bu StarkLLM'in yöneticisi oluşturabilir veya geri yükleyebilir.
 
 ## Yedek alma ve geri yükleme {#backup}
 
@@ -15,6 +15,8 @@ Yedek, tüm belgelerinizi, sohbetlerinizi ve ayarlarınızı içeren tek bir dos
 3. Test başarılı olunca **Yedek dosyasını kaydet…** düğmesine tıklayın ve nereye saklayacağınızı seçin.
 
 Parolayı bir yere yazın. Kaybederseniz yedeği biz dahil hiç kimse açamaz.
+
+StarkLLM hâlâ belge okurken de yedek alabilirsiniz. O sırada arama dizini kullanılıyorsa sayfa yedek alınmadığını söyler: biraz sonra yeniden deneyin. Arama dizininin hasarlı göründüğünü söylüyorsa StarkLLM'i tamamen kapatıp yeniden açın: o zaman arama dizini denetlenir ve StarkLLM onu onarmayı dener. Onarılamazsa şifrelenmiş yedek arama dizini olmadan alınır ve sayfa bunu bildirir: belgeler, sohbetler ve ayarlar yedekte bulunur, kayıtlı anılar bulunmaz. Arama dizininin yeniden çalışması için bu yedeği geri yükleyin: StarkLLM o zaman tüm belgeleri yeniden okur, bu biraz sürebilir. Arama dizini olmadan alınan bir yedeğin dosya adında "-no-index" bulunur; otomatik yedekleme de en yeni eksiksiz yedeği her zaman saklar.
 
 ### Otomatik yedekleme
 
@@ -45,4 +47,4 @@ Geri yüklemeden önceki verileriniz bu bilgisayarda ayrı bir yerde saklanır. 
 
 ### Eski yedekler (.zip)
 
-**Eski yedek (.zip)**, önceki türden, parolasız yedekleri **Yedeği İndir** ve **Yedek Zip Dosyasını Seç** ile oluşturur ve geri yükler. Böyle bir dosyayı geri yüklemek mevcut tüm verilerinizin üzerine yazar ve geri alınamaz. Şifreli yedeği tercih edin.
+**Eski yedek (.zip)**, önceki türden, parolasız yedekleri **Yedeği İndir** ve **Yedek Zip Dosyasını Seç** ile oluşturur ve geri yükler. Böyle bir dosyayı geri yüklemek mevcut tüm verilerinizin üzerine yazar ve geri alınamaz. Şifreli yedeği tercih edin. Böyle bir dosyayı belgeleriniz kadar gizli tutun.

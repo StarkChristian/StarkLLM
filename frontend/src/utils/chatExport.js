@@ -3,20 +3,25 @@
  * Handles exporting chat history to Markdown, JSON, HTML, or Plain Text.
  * Every format is marked as AI-generated (EU AI Act, Article 50): for machines (Markdown front matter, JSON fields,
  * HTML meta tags) and for people (a short note in the user's language).
- * No import of the i18n module here: the page passes the locale and the note, so node can test this file.
+ * No import of the i18n module here: the page passes the locale, the note and the words, so node can test this file.
  */
+import { fileBase } from './exportDocs.js';
+import { keptWebSources } from './searchKey.js';
 
 export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
 export const GENERATOR = 'StarkLLM';
 
 const escHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** -> { content, ext, mimeType } of a chat export. options: { locale, aiNote, now } */
+const WORDS = { user: 'You', sources: 'Sources', workspace: 'Workspace', knowledge: 'Knowledge Base', exported: 'Exported from StarkLLM', print: 'Print or save as PDF' };
+
+/** -> { content, ext, mimeType } of a chat export. options: { locale, lang, dir, words, aiNote, now } */
 export function buildChatExport(messages, chatTitle, format = 'md', options = {}) {
   const locale = options.locale || undefined;
   const aiNote = options.aiNote || AI_NOTE;
   const exportDate = (options.now || new Date()).toLocaleString(locale);
   const UI_LOCALE = locale;
+  const words = { ...WORDS, ...options.words };
 
   let content = '';
   let ext = format;
@@ -31,14 +36,14 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
       ai_generated: true,
       generator: GENERATOR,
       ai_note: aiNote,
-      messages: messages.filter(m => m.role !== 'system')
+      messages: messages.filter(m => m.role !== 'system').map(m => (m.webService ? { ...m, webSources: keptWebSources(m) } : m))
     }, null, 2);
   } else if (format === 'html') {
     ext = 'html';
     mimeType = 'text/html';
     const renderedMessages = messages.filter(m => m.role !== 'system').map(msg => {
       const isUser = msg.role === 'user';
-      const roleLabel = isUser ? 'User' : 'StarkLLM Assistant';
+      const roleLabel = isUser ? escHtml(words.user) : 'StarkLLM';
       const roleBg = isUser ? '#9a3cff' : '#10b981';
       const msgBg = isUser ? 'rgba(140, 20, 252, 0.08)' : 'rgba(255, 255, 255, 0.03)';
       const safeContent = (msg.content || '')
@@ -49,23 +54,23 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
       const timeStr = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString(UI_LOCALE) : '';
 
       return `
-      <div class="message-card" style="background: ${msgBg}; border-left: 4px solid ${roleBg};">
+      <div class="message-card" style="background: ${msgBg}; border-inline-start: 4px solid ${roleBg};">
         <div class="message-header">
           <span class="role-badge" style="background: ${roleBg};">${roleLabel}</span>
           <span class="timestamp">${timeStr}</span>
         </div>
-        <div class="message-body">${safeContent}</div>
+        <div class="message-body" dir="auto">${safeContent}</div>
       </div>`;
     }).join('\n');
 
     content = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escHtml(options.lang || 'en')}" dir="${options.dir === 'rtl' ? 'rtl' : 'ltr'}">
 <head>
   <meta charset="UTF-8">
   <meta name="generator" content="${GENERATOR} (AI-generated content)">
   <meta name="ai-generated" content="true">
   <meta name="keywords" content="AI-generated">
-  <title>${escHtml(chatTitle)} - StarkLLM Export</title>
+  <title>${escHtml(chatTitle)} - StarkLLM</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -136,10 +141,10 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
   <div class="container">
     <header>
       <div>
-        <h1>${escHtml(chatTitle)}</h1>
-        <div class="meta">Exported from StarkLLM on ${exportDate}</div>
+        <h1 dir="auto">${escHtml(chatTitle)}</h1>
+        <div class="meta">${escHtml(words.exported)} · ${exportDate}</div>
       </div>
-      <button class="print-btn" onclick="window.print()">🖨️ Print / Save to PDF</button>
+      <button class="print-btn" onclick="window.print()">🖨️ ${escHtml(words.print)}</button>
     </header>
     ${renderedMessages}
     <footer class="ai-note">${escHtml(aiNote)}</footer>
@@ -152,12 +157,12 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     // front matter for machines (a JSON string is a valid YAML string), the note for people
     content += `---\ntitle: ${JSON.stringify(String(chatTitle))}\ngenerator: ${GENERATOR}\nai_generated: true\n---\n\n`;
     content += `# ${chatTitle}\n\n`;
-    content += `> Exported from StarkLLM on ${exportDate}\n>\n> ${aiNote}\n\n---\n\n`;
+    content += `> ${words.exported} · ${exportDate}\n>\n> ${aiNote}\n\n---\n\n`;
 
     messages.forEach(msg => {
       if (msg.role === 'system') return;
 
-      const role = msg.role === 'user' ? '🧑 **User**' : '**Lucy (StarkLLM)**';
+      const role = msg.role === 'user' ? '🧑 **' + words.user + '**' : '**Lucy (StarkLLM)**';
       const timestamp = msg.timestamp
         ? new Date(msg.timestamp).toLocaleTimeString(UI_LOCALE, { hour: '2-digit', minute: '2-digit' })
         : '';
@@ -167,17 +172,17 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
 
       if (msg.role === 'assistant') {
         const sources = [];
-        if (msg.wsSources?.length) sources.push(`📂 Workspace: ${msg.wsSources.join(', ')}`);
-        if (msg.kbSources?.length) sources.push(`📚 Knowledge Base: ${msg.kbSources.join(', ')}`);
-        if (msg.webSources?.length) {
-          msg.webSources.forEach(src => {
+        if (msg.wsSources?.length) sources.push(`📂 ${words.workspace}: ${msg.wsSources.join(', ')}`);
+        if (msg.kbSources?.length) sources.push(`📚 ${words.knowledge}: ${msg.kbSources.join(', ')}`);
+        if (keptWebSources(msg).length) {
+          keptWebSources(msg).forEach(src => {
             const title = typeof src === 'string' ? src : src.title;
             const url = typeof src === 'string' ? '' : src.url;
             sources.push(url ? `🌐 [${title}](${url})` : `🌐 ${title}`);
           });
         }
         if (sources.length > 0) {
-          content += `> **Sources:**\n`;
+          content += `> **${words.sources}:**\n`;
           sources.forEach(s => { content += `> - ${s}\n`; });
           content += '\n';
         }
@@ -190,7 +195,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     ext = 'txt';
     mimeType = 'text/plain';
     content += `${chatTitle}\n`;
-    content += `Exported from StarkLLM on ${exportDate}\n`;
+    content += `${words.exported} · ${exportDate}\n`;
     content += `${aiNote}\n`;
     content += `ai_generated: true\n`;
     content += `${'='.repeat(50)}\n\n`;
@@ -198,7 +203,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     messages.forEach(msg => {
       if (msg.role === 'system') return;
 
-      const role = msg.role === 'user' ? 'User' : 'Assistant';
+      const role = msg.role === 'user' ? words.user : 'StarkLLM';
       const timestamp = msg.timestamp
         ? new Date(msg.timestamp).toLocaleTimeString(UI_LOCALE, { hour: '2-digit', minute: '2-digit' })
         : '';
@@ -208,17 +213,17 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
 
       if (msg.role === 'assistant') {
         const sources = [];
-        if (msg.wsSources?.length) sources.push(`Workspace: ${msg.wsSources.join(', ')}`);
-        if (msg.kbSources?.length) sources.push(`Knowledge Base: ${msg.kbSources.join(', ')}`);
-        if (msg.webSources?.length) {
-          msg.webSources.forEach(src => {
+        if (msg.wsSources?.length) sources.push(`${words.workspace}: ${msg.wsSources.join(', ')}`);
+        if (msg.kbSources?.length) sources.push(`${words.knowledge}: ${msg.kbSources.join(', ')}`);
+        if (keptWebSources(msg).length) {
+          keptWebSources(msg).forEach(src => {
             const title = typeof src === 'string' ? src : src.title;
             const url = typeof src === 'string' ? '' : src.url;
             sources.push(url ? `${title} (${url})` : title);
           });
         }
         if (sources.length > 0) {
-          content += `\nSources:\n`;
+          content += `\n${words.sources}:\n`;
           sources.forEach(s => { content += `  - ${s}\n`; });
         }
       }
@@ -230,16 +235,14 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
   return { content, ext, mimeType };
 }
 
-/** options: { locale, aiNote } (the page passes them in the user's language) */
-export function exportChat(messages, chats, activeChatId, format = 'md', options = {}) {
+/** options as above (the page passes them in the user's language) */
+export function exportChat(messages, chatTitle, format = 'md', options = {}) {
   if (!messages || messages.length === 0) return;
 
-  const activeChat = chats.find(c => c.id === activeChatId);
-  const chatTitle = activeChat?.title || 'StarkLLM Chat';
   const { content, ext, mimeType } = buildChatExport(messages, chatTitle, format, options);
 
-  const safeTitle = chatTitle.replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
-  const filename = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.${ext}`;
+  // the letters of every language stay: a Persian title gave a file with only the day in its name
+  const filename = `${fileBase(chatTitle)} ${new Date().toISOString().slice(0, 10)}.${ext}`;
 
   const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
   const url = URL.createObjectURL(blob);

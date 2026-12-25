@@ -42,9 +42,19 @@ object Dates {
             // Persian with the Gregorian calendar: Persian digits and month names, as in its other dates
             persian -> icu(day, SimpleDateFormat("d MMMM y", withCalendar(if (calendar == CalendarChoice.PERSIAN) IRAN else ULocale.forLocale(locale), calendar)))
             // Arabic with Islamic or Solar Hijri dates: ICU may write Latin digits, the app writes Eastern Arabic ones
-            else -> Words.digits(icu(day, DateFormat.getDateInstance(DateFormat.LONG, withCalendar(ULocale.forLocale(locale), calendar))), locale)
+            else -> Words.digits(monthAsWritten(icu(day, DateFormat.getDateInstance(DateFormat.LONG, withCalendar(ULocale.forLocale(locale), calendar))), locale, calendar), locale)
         }
     }
+
+    /**
+     * A Solar Hijri month the phone's own list spells in a way nobody writes it in the language: German gets "D\u00e9i"
+     * for the tenth month (tablet test, 22 Dec 2026), which is written "Dey" there as in the other languages.
+     */
+    private fun monthAsWritten(date: String, locale: Locale, calendar: CalendarChoice): String =
+        if (calendar != CalendarChoice.PERSIAN) date
+        else SOLAR_HIJRI_MONTHS[locale.language].orEmpty().entries.fold(date) { text, (phone, written) -> text.replace(phone, written) }
+
+    private val SOLAR_HIJRI_MONTHS = mapOf("de" to mapOf("D\u00e9i" to "Dey"))
 
     /**
      * The date of a deadline from a letter: as [show], and in a calendar that is not Gregorian also the letter's own

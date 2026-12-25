@@ -22,12 +22,12 @@ export const TOUR_EVENT = 'starkllm-tour';
 
 /** Opens the help centre at an article ("chat", "chat#ask"; nothing: the list of articles). */
 export function openHelp(topic = '', target = globalThis) {
-  try { target.dispatchEvent?.(new CustomEvent(HELP_EVENT, { detail: { topic } })); } catch (_) { /* not in a browser */ }
+  try { target.dispatchEvent?.(new CustomEvent(HELP_EVENT, { detail: { topic } })); } catch { /* not in a browser */ }
 }
 
 /** Starts the guided tour (from the help centre). */
 export function startTour(target = globalThis) {
-  try { target.dispatchEvent?.(new CustomEvent(TOUR_EVENT)); } catch (_) { /* not in a browser */ }
+  try { target.dispatchEvent?.(new CustomEvent(TOUR_EVENT)); } catch { /* not in a browser */ }
 }
 
 /** "chat#ask" -> { id: 'chat', anchor: 'ask' } */
@@ -160,7 +160,7 @@ const COMMON = 0.25;     // a word in more than a quarter of the sections says l
 const UNKNOWN = 0.6;     // the weight of a word no section has, against a rare one that is found
 const ENOUGH = 0.4;      // the share of the question's telling words a section must have to be an answer
 // The words of a question that say nothing about its subject ("how do I", "wie kann ich", ...), normalized, in the
-// ten UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
+// eleven UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
 const QUESTION_WORDS = new Set([
   '\u0628\u06af\u06cc\u0631\u0645', '\u0628\u0632\u0646\u0645', '\u0628\u0631\u0648\u0645',
   '\u0628\u062f\u0647\u0645', '\u0628\u0628\u06cc\u0646\u0645', '\u0628\u0633\u0627\u0632\u0645',
@@ -181,7 +181,10 @@ const QUESTION_WORDS = new Set([
   '\u0686\u06af\u0648\u0646\u0647', '\u06a9\u062c\u0627', '\u06a9\u0646\u0645', '\u06a9\u06cc\u0641',
   '\u06cc\u0645\u06a9\u0646\u0646\u06cc', '\u06cc\u06a9', '\u3059\u308b', '\u3068\u3099\u3046', '\u306b\u306f',
   '\u307e\u3059', '\u308b\u306b', '\u4ec0\u4e48', '\u53ef\u4ee5', '\u54ea\u91cc', '\u5982\u4f55', '\u600e\u4e48',
-  '\u600e\u6837', '\u6211\u7684'
+  '\u600e\u6837', '\u6211\u7684',
+  // Portuguese
+  'faco', 'fazer', 'meu', 'minha', 'meus', 'minhas', 'onde', 'posso', 'quero', 'qual', 'quais', 'preciso', 'um', 'uma',
+  'dos', 'das', 'isso', 'esta', 'este',
 ]);
 const PERSIAN_ENDING = /^\u0647\u0627(\u06cc)?(\u0645|\u062a|\u0634|\u0645\u0627\u0646|\u062a\u0627\u0646|\u0634\u0627\u0646)?$/;
 const ARABIC_SCRIPT = /[\u0600-\u06ff]/;
@@ -294,6 +297,8 @@ export function lucyFind(articles, question, { limit = 3 } = {}) {
       const inHead = has(s, w.term, 'head', w.whole);
       if (inHead || has(s, w.term, 'hay', w.whole)) { got += w.idf; words += 1; }
       if (inHead) bonus += w.idf;
+      // the very word before one that only begins like it: Persian "poshtiban" (backup), not "poshtibani" (support)
+      if (!w.cjk && s.headWords.includes(w.word)) bonus += w.idf / 10;
       if (has(s, w.term, 'name', w.whole)) bonus += w.idf;     // the article is about it
     }
     if (got) scored.push({ section: s, share: got / total, score: got + bonus, words });

@@ -1,0 +1,196 @@
+{
+ "aliases": {},
+ "words": {
+  "you": "(?:you|u|ya|yu)",
+  "app": "(?:starkllm|this (?:app|application|software|program|assistant|chat ?bot|bot|ai|tool|chat))",
+  "made": "(?:founded|started|(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
+  "who": "(?:who(?: has| have| had| is| was)?|whos|(?:which|what) (?:company|firm|person|people|team|developer)(?: has)?)",
+  "maker": "(?:founder|maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
+  "model": "(?:(?:ai|language|llm|large language|chat) ?)?(?:model|llm|ai)"
+ },
+ "to_you": "\\b(?:you\\w*|ur|u|ya|yu)\\b",
+ "patterns": {
+  "maker": [
+   "tell me (?:something |more )?about your <maker>",
+   "<who> (?:are|is) behind (?:<you>|<app>)",
+   "(?:were|was|are|is) (?:<you>|<app>) (?:<made>) by <co> or (?:by )?<co>",
+   "<who> (?:it (?:is|was) (?:who|that) )?(?:actually |really |originally )?<made> (?:<you>|<app>)",
+   "(?:by )?who(?:m)? (?:was|were|are|is|r) (?:<you>|<app>) (?:<made>)(?: by)?",
+   "(?:<you>|<app>) (?:was|were|are|is) (?:<made>) by who(?:m)?",
+   "(?:who(?:s| is| are| r)? |whats the name of )?(?:your|ur|<you>r) <maker>",
+   "who(?:s| is| are) the <maker> of (?:<you>|<app>)",
+   "who(?:s| is| are| stands| was)? behind (?:<you>|<app>)",
+   "(?:were|was|are|is) (?:<you>|<app>) <made> by <co>",
+   "did <co> <made> (?:<you>|<app>)",
+   "where (?:do|did) (?:<you>|<app>) (?:come|came) from",
+   "who(?:s| is) responsible for (?:<you>|<app>)"
+  ],
+  "who": [
+   "who(?:re| are| r) (?:<you>|this)",
+   "who <you> are",
+   "what(?:s| is| are| r)? (?:<you>|<app>)(?: are| is)?",
+   "who(?:m)? am i (?:talking|speaking|chatting|writing) (?:to|with)",
+   "introduce yourself",
+   "tell me (?:something |more |a bit )?about (?:yourself|<app>)",
+   "what(?:s| is) (?:your|ur) name",
+   "are <you> (?:a |an )?(?:real )?(?:ai|bot|robot|human|person|machine|computer)(?: or (?:a |an )?(?:real )?(?:ai|bot|robot|human|person|machine|computer))?"
+  ],
+  "other": [
+   "(?:are|r|is) (?:<you>|<app>|this)(?: actually| really| just)? (?:<bot>)",
+   "(?:<you>|<you>re|<app>|this) (?:are|is)? ?<bot>(?: right)?"
+  ],
+  "model": [
+   "(?:which|what) (?:kind of |type of )?(?:ai|llm|language model) (?:is this|are <you>)",
+   "(?:which|what) <model> (?:is )?(?:answering|writing|talking to|running)(?: (?:me|this|here|my|questions?|the answers))*",
+   "(?:which|what) (?:<model>) (?:does|do) (?:it|<app>|<you>) (?:use|run)",
+   "(?:which|what|wich)(?: kind of| type of)? <model> (?:(?:are|r|is|do|does) (?:<you>|<app>|running here|running|answering|behind this)|(?:runs|powers|answers|writes|drives) (?:<you>|<app>|here|my|the answers))(?: (?:<you>|<app>|this|here|behind|use|using|running|run|on|it|my|the|answers))*",
+   "(?:which|what) <model> <you> (?:are|use)",
+   "who(?: has)? <made> (?:the|your|this) (?:ai|language|llm|large language) ?(?:model)?",
+   "what(?:s| is) (?:your|the) (?:ai |language )?model",
+   "what (?:are|is) (?:<you>|<app>) (?:based|running|built) on"
+  ],
+  "version": [
+   "whats (?:the|your) version number",
+   "(?:(?:which|what)(?:s| is)? )?your version(?: number)?",
+   "(?:which|what)(?:s| is)?(?: the)? version(?: number)?(?: (?:are|is|of|do|does|am|have|has|i|running|using))* (?:<you>|<app>)(?: (?:are|is|have|running|using|use|here|installed|this|do|am|i))*",
+   "(?:your|<app>) version(?: number)?",
+   "how (?:new|old|current) (?:are|is) (?:<you>|<app>)"
+  ],
+  "free": [
+   "(?:is|are) (?:<you>|<app>)(?: really| completely| totally)? (?:for )?(?:free|open source|free software|free of charge|paid)(?: (?:and|or|to use|open source|free|paid|for private use))*",
+   "(?:how much|what) (?:do|does) (?:<you>|<app>) cost",
+   "do i (?:have to|need to|must) pay(?: anything| money)? for (?:<you>|<app>)",
+   "(?:do|does) (?:<you>|<app>) cost (?:money|anything|something)",
+   "(?:which|what) licen[cs]e (?:do|does|is|has) (?:<you>|<app>)(?: have| use| under)?",
+   "under (?:which|what) licen[cs]e is <app>"
+  ],
+  "contact": [
+   "how (?:can|do|could|may) (?:i|we|one) (?:reach|contact|email|write to|get in touch with|talk to) (?:<you>|<app>|(?:the|your) (?:<maker>|team|support|company)|christian stark)(?: of <app>| directly| by email)?",
+   "(?:what(?:s| is) )?(?:your|the) (?:e ?mail(?: address)?|website|web ?site|homepage|contact(?: address| details)?)(?: of <app>)?",
+   "(?:do|does) (?:<you>|<app>) have (?:a |an )?(?:website|homepage|email(?: address)?|support)"
+  ],
+  "person": [
+   "who(?:s| is| was) (?:this |that |the )?christian stark(?: guy| person| man)?",
+   "who christian stark is",
+   "tell me (?:more |something )?about christian stark",
+   "how old is christian stark",
+   "(?:where|when) (?:does|was|is|did) christian stark(?: (?:live|born|from|work|come from))*",
+   "(?:is|does|has) christian stark(?: (?:a|an|have|has|married|children|kids|wife|husband|family|real|person))+",
+   "what do(?:es)? (?:<you> know about christian stark|christian stark do)"
+  ],
+  "what": [
+   "what(?:s| is)? (?:can|could|do|does) (?:<you>|<app>)(?: (?:do|offer|help|with|me|for|all))+",
+   "what(?:s| is) <app> (?:for|good for|about)",
+   "what are <you> able to do"
+  ],
+  "languages": [
+   "(?:in )?(?:which|what|how many) (?:other |different )?languages? (?:do|can|could|are) (?:<you>|<app>) (?:able to )?(?:speak|understand|know|support|write|talk|handle|master|speaking|answer)(?: in)?(?: and (?:understand|write|speak))?",
+   "(?:which|what|how many) languages? (?:does|is|are) <app> (?:speak|support|know|understand|have|available in|translated into)",
+   "(?:do|can|could|does|are|dont|cant) (?:<you>|<app>) (?:also |even |really |only |able to |fluent in )*(?:speak |understand |know |talk |support |chat in |talk in |write |read )(?:in )?<lang>(?:(?: or| and)? <lang>)*(?: as well| too| also| fluently| well| properly)?",
+   "are you fluent in <lang>",
+   "(?:can|could|may|shall|should) (?:we|i) (?:also |please |maybe )?(?:talk|speak|chat|converse|communicate|continue|go on|write)(?: (?:to|with) you)?(?: in)? <lang>(?: too| as well| now| instead| also| with you| together)?",
+   "(?:do|can) <you> (?:speak|know|understand) (?:any |some )?(?:other|more|foreign|different) languages?",
+   "(?:are <you>|is <app>) multilingual",
+   "why (?:dont|cant|do|can) <you> (?:not )?(?:speak|understand|write) <lang>",
+   "list (?:all )?(?:the |your )?languages <you> (?:speak|know|support)",
+   "(?:can|could|would|will) <you> (?:please |also |maybe )?(?:talk|speak|chat|converse|communicate|write) (?:to|with) me(?: in)? <lang>(?: please| too| as well)?"
+  ]
+ },
+ "follow": {
+  "glue": "(?:who|whos|which|what|whats|how|is|are|it|its|was|were|does|do|did|has|have|made|makes|built|created|developed|wrote|the|this|your|that|a|an|of|about|itself|used|use|can|i|much|then|behind|under|one|running|here|language|ai|company|for)",
+  "model": "(?:model|llm)",
+  "maker": "(?:app|application|program|software|maker|creator|developer|starkllm)",
+  "version": "version",
+  "free": "(?:free|cost|licen[cs]e|price|open source|pay)",
+  "contact": "(?:contact|reach (?:you|him|them|the maker)|e ?mail|website)",
+  "person": "(?:how old (?:is|are)|where (?:does|do|is|are)|when was|who is|is|does|has|what does) (?:he|she|they|that person|this person)(?: (?:live|from|born|work|married|have|has|children|kids|a family|do|for a living|then))*",
+  "languages": "(?:(?:in|is|does|with|how about|what about|or|and|not) )*<lang>(?:(?: or| and)? <lang>)*(?: (?:too|as well|also|possible|ok|okay|work|works|not))*|(?:any |which |what |no )?(?:other|more) (?:languages?|ones)|(?:only|just) (?:these|those)"
+ },
+ "lead": "(?:hey|hi|hello|ok|okay|so|and|but|well|please|pls|tell me|can you tell me|could you tell me|would you tell me|do you know|i want to know|i would like to know|id like to know|i wonder|im curious|just|actually|honestly|really|seriously|btw|by the way|now|say|lucy|quick question|question|good morning|good evening|excuse me|sorry|also|then)",
+ "tail": "(?:actually|really|exactly|please|pls|anyway|then|btw|by the way|right now|here|today|originally|bro|man|dude|lol|at all|thanks|thank you|now|again|even|or what|or something|in the first place|too|though|currently)",
+ "check": {
+  "model": "\\b(?:model|llm)\\b",
+  "app": "\\b(?:app|application|program|software)\\b",
+  "me": "\\bi(?: was| am|m| have been)\\b|\\b(?:made|created|developed|built|trained|programmed|designed) me\\b|\\bmy (?:creator|maker|developer)s?\\b",
+  "uses": "\\b(?:based on|powered by|run on|running on|runs on|use|uses|using|not)\\b",
+  "yes": "^(?:yes|yeah|correct|right|thats right|exactly)\\b"
+ },
+ "texts": {
+  "model_known": "The answers here are written by a language model (LLM): {model}, made by {maker}.",
+  "model_based": "The answers here are written by a language model (LLM): {model}, made by {maker} on the basis of {base}.",
+  "model_unknown": "The answers here are written by a language model (LLM) named {model}; the app does not know who made it.",
+  "model_online": "The answers here are written by the online model {model} from {provider}, the provider chosen in the settings.",
+  "app": "StarkLLM, the app around it, was made by Christian Stark.",
+  "more": "It is free and open source, and it runs on your own PC.",
+  "who": "This is StarkLLM, a private assistant for your letters and documents.",
+  "not_that": "No, this is not {name}.",
+  "what": "StarkLLM is a private assistant for your letters and documents: it reads PDFs, Word files, photos and scans, answers questions about them and lists deadlines and amounts.",
+  "version": "You are using StarkLLM version {version}. You can look for updates under Settings > Updates and about.",
+  "free": "Yes, StarkLLM is free and open source under the Apache License 2.0. The code is on GitHub.",
+  "contact": "You can write to StarkLLM at info@starkllm.com. The website is https://starkllm.com, and the postal address is in the app under Settings > Updates and about.",
+  "person": "Christian Stark made StarkLLM, the app you are using. The app knows nothing more about this person; you can send questions to info@starkllm.com.",
+  "person_docs": "Christian Stark is the name of the maker of StarkLLM, the app you are using.",
+  "languages": "The app is available in eleven languages: {langs}. You can write to me in any of them, and I answer in the language you write in. How good the answers are depends on the language model ({model}): not every model writes every language equally well.",
+  "language_one": "Yes, you can write to me in {lang}, and I answer in {lang}. How good that is depends on the language model ({model}).",
+  "language_go_on": "Just write your next message in {lang}, and we go on in it.",
+  "language_other": "The app itself is available in eleven languages: {langs}. The language you ask about is not one of them. You can still write to me in it: how good the answer is depends on the language model ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "english",
+    "name": "English"
+   },
+   "zh": {
+    "find": "chinese|mandarin",
+    "name": "Chinese"
+   },
+   "es": {
+    "find": "spanish",
+    "name": "Spanish"
+   },
+   "ar": {
+    "find": "arabic",
+    "name": "Arabic"
+   },
+   "fr": {
+    "find": "french",
+    "name": "French"
+   },
+   "pt": {
+    "find": "portuguese",
+    "name": "Portuguese"
+   },
+   "de": {
+    "find": "german",
+    "name": "German"
+   },
+   "ja": {
+    "find": "japanese",
+    "name": "Japanese"
+   },
+   "tr": {
+    "find": "turkish",
+    "name": "Turkish"
+   },
+   "fa": {
+    "find": "persian|farsi|parsi",
+    "name": "Persian"
+   },
+   "it": {
+    "find": "italian",
+    "name": "Italian"
+   }
+  },
+  "others": "russian|hindi|dutch|polish|ukrainian|korean|kurdish|urdu|bengali|vietnamese|swedish|greek|romanian|czech|hungarian|hebrew|indonesian|serbian|croatian|albanian|danish|norwegian|finnish|bulgarian|thai|pashto|latin",
+  "lead": "(?:no|yes|sorry|im|i am|unfortunately|but|however|i apologi[sz]e|apologies|currently|at the moment|as an? (?:ai|language model|large language model|ai language model|ai assistant)|hello|hi|thank you|that)",
+  "deny": [
+   "(?:i )?(?:do not|dont|cannot|can not|cant|am not able to|not able to|am unable to|unable to|am not|not) (?:currently |yet |actually |really |fluently )?(?:speak|write|talk|communicate|converse|chat|respond|reply|answer|understand|fluent|support)(?: to you| with you)?(?: in| any)? <lang>",
+   "<lang> is not (?:supported|one of (?:the|my) (?:supported )?languages|among (?:the|my) languages|a language (?:i|that i)(?: can)? (?:speak|know|support|understand))",
+   "(?:i )?(?:do not|dont|cannot|can not|cant|am not able to|not able to|am unable to|unable to) (?:currently |directly )?(?:assist|help)(?: you)? with (?:a |any )?<lang>(?: (?:chats?|conversations?|language|texts?|messages?))?(?: requests?)?"
+  ],
+  "stop": "language|and|or|but|at|yet|because|as|since|so|well|fluently|right|unfortunately|however|yes|no|please|i",
+  "only": "i (?:can |am able to )?(?:only|just) (?:speak|write|understand|answer|respond|communicate)(?: in)? <lang>.*",
+  "no": "\\b(?:no|not|dont|doesnt|cant|cannot|never)\\b"
+ }
+}

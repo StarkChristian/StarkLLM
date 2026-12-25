@@ -19,15 +19,15 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: backend/requirements.txt
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -108,10 +108,55 @@ jobs:
           & $py -m pytest -q -s -rs tests/test_index_space.py -p no:cacheprovider
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Backend tests on Windows
+  # All backend tests in one job took 40 to 45 minutes and ran into the limit: four parts at the same time, every test
+  # file in exactly one of them.
+  native-tests:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install the backend
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP\runtime"
+          $py = "$env:RUNNER_TEMP\runtime\Scripts\python.exe"
+          & $py -m pip install --quiet --upgrade pip
+          & $py -m pip install --quiet -r backend/requirements.txt pytest
+          if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
+
+      - name: Search reranker model for the tests
+        shell: pwsh
+        working-directory: backend
+        run: |
+          # the engine never loads it by itself (app/services/small_reranker.py); the packages bring it along
+          # the model host sometimes answers 504 for a few minutes: try up to 5 times
+          $ok = $false
+          foreach ($try in 1..5) {
+            & "$env:RUNNER_TEMP\runtime\Scripts\python.exe" -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            Write-Host "reranker fetch attempt $try failed, waiting"
+            Start-Sleep -Seconds (30 * $try)
+          }
+          if (-not $ok) { throw "the reranker model could not be fetched after 5 attempts" }
+
+      - name: Backend tests on Windows, part ${{ matrix.part }}
         shell: pwsh
         working-directory: backend
         run: |
           $py = "$env:RUNNER_TEMP\runtime\Scripts\python.exe"
-          & $py -m pip install --quiet pytest
-          & $py -m pytest -q tests --ignore=tests/run_rigorous_e2e.py -p no:cacheprovider
+          $all = @(Get-ChildItem tests -Recurse -File -Include 'test_*.py', '*_test.py' | Sort-Object FullName | ForEach-Object { Resolve-Path -Relative $_.FullName })
+          $mine = @(for ($i = ${{ matrix.part }}; $i -lt $all.Count; $i += 4) { $all[$i] })
+          "part ${{ matrix.part }}: $($mine.Count) of $($all.Count) test files"
+          if ($mine.Count -eq 0) { throw 'no test files found' }
+          & $py -m pytest -q @mine --durations=8 -p no:cacheprovider

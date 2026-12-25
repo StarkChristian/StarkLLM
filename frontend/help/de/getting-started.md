@@ -21,10 +21,19 @@ Der Rundgang zeigt Ihnen in acht kurzen Schritten die wichtigsten Stellen: Chatt
 
 1. Lesen Sie den Schritt und sehen Sie sich den Teil des Fensters an, auf den er zeigt.
 2. Drücken Sie auf **Weiter**, um fortzufahren, oder auf **Zurück**, um den vorigen Schritt noch einmal zu sehen.
-3. Drücken Sie auf **Überspringen**, um den Rundgang vorerst zu schließen.
+3. Drücken Sie auf **Überspringen**, um den Rundgang zu schließen. Er öffnet sich danach nicht mehr von selbst; im Hilfe-Center können Sie ihn erneut starten.
 4. Drücken Sie auf **Nicht mehr anzeigen**, wenn sich der Rundgang nicht mehr von selbst öffnen soll.
 
 Sie können den Rundgang jederzeit erneut ansehen: Öffnen Sie das Hilfe-Center und drücken Sie auf **Rundgang erneut starten**.
+
+## StarkLLM auf dem Mac {#mac}
+
+Ab Version 2.9.0 gibt es StarkLLM für den Mac. Es ist die erste Mac-Version.
+
+- **Sie brauchen**: einen Mac mit Apple-Chip (M1 oder neuer), macOS 15 oder neuer, 8 GB Arbeitsspeicher (16 GB oder mehr sind besser), 15 GB freien Speicherplatz und Ollama, das die KI-Modelle ausführt. Intel-Macs werden nicht unterstützt.
+- **Installieren**: Öffnen Sie die .dmg-Datei und ziehen Sie StarkLLM in den Ordner „Programme“.
+- **Der Schlüsselbund**: macOS fragt vielleicht, ob StarkLLM seinen Schlüssel im Schlüsselbund („StarkLLM Safe Storage“) benutzen darf. StarkLLM öffnet sich, ohne auf Ihre Antwort zu warten. Bis Sie „Erlauben“ wählen, kann es keine Passwörter und Schlüssel öffnen oder speichern, und es sagt Ihnen das.
+- **Auf dem Mac noch nicht verfügbar**: Web-Aufgaben im eigenen Browserfenster von StarkLLM, das Terminal, Verbindungen, die ein Programm starten, die Aufnahme des Tons des Macs selbst in einer Besprechung und das selbstständige Installieren von Updates. StarkLLM sagt Ihnen, wenn es eine neue Version gibt, und bietet an, die Download-Seite zu öffnen.
 
 ## Hilfe finden {#help}
 
@@ -42,7 +51,7 @@ Sie können auch [Lucy fragen](help:support#ask-lucy) („Wie mache ich …?“)
 
 Lucy ist der kleine blaue Roboter von StarkLLM. Wenn der Rundgang zum ersten Mal endet, begrüßt sie Sie einmal in der **Übersicht** mit einem kurzen Tipp: Fragen wie „Wie mache ich …?“ beantwortet die Hilfe, über die Schaltfläche **?** oder `F1`. Mit **Verstanden** schließen Sie ihre Nachricht; sie erscheint nicht wieder. Danach erscheint Lucy nur noch auf leeren Seiten, zum Beispiel wenn Sie noch keine Dokumente haben, mit einem kurzen Tipp, was Sie dort tun können.
 
-Lucy verdeckt nie Schaltflächen und erscheint nie in Fehlermeldungen. Um sie auszublenden, drücken Sie in ihrer Sprechblase auf **Lucy ausblenden**. Um sie zurückzuholen, gehen Sie zu **Einstellungen** > **Allgemein** > **Darstellung** und schalten Sie **Lucy, den Hilfsroboter, anzeigen** ein.
+Lucy verdeckt nie Schaltflächen und erscheint nie in Fehlermeldungen. Um sie auszublenden, drücken Sie in ihrer Sprechblase auf **Lucy ausblenden**. Um sie zurückzuholen, gehen Sie zu **Einstellungen** > **Aussehen und Sprache** und schalten Sie **Lucy, den Hilfsroboter, anzeigen** ein.
 
 > **Hinweis:** StarkLLM ist ein KI-Assistent. Seine Antworten können Fehler enthalten; prüfen Sie wichtige Angaben daher im Originaldokument.
 

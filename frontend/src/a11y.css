@@ -68,6 +68,9 @@ aside :focus-visible,
 .app-shell { display: flex; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
 .app-nav { display: flex; flex-shrink: 0; min-height: 0; }
 .app-chat { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; min-height: 0; }
+/* The chat page in the theme's colour and pattern as a whole: until 2.8.1 only the messages had it, and beside and
+   below the message box the plain page showed (owner, 14 Dec 2026). */
+.app-chat { background-color: var(--bg-primary); background-image: var(--bg-pattern); background-size: var(--bg-pattern-size); }
 .app-topbar, .app-nav-backdrop { display: none; }
 
 @media (max-width: 620px) {
@@ -128,6 +131,7 @@ aside :focus-visible,
 
 /* text on a solid accent background (buttons, counters): white where it has 4.5:1, else dark ink */
 :root { --on-accent: #ffffff; --danger-text: #f87171; }
+[data-theme="doodle-night"] { --danger-text: #fca5a5; }                    /* #f87171: 4.3:1 on raised cards */
 [data-theme="pink"], [data-theme="black"], [data-theme="emerald"], [data-theme="amber"],
 [data-theme="nord"], [data-theme="doodle-night"], [data-theme="matrix"], [data-theme="stars"] { --on-accent: #0b0d12; }
 /* red text (warnings like "possible scam"): #ef4444 is 4.2:1 on the tinted dark badges */
@@ -144,3 +148,15 @@ aside :focus-visible,
 
 /* The StarkLLM mark: BrandMark.jsx shows it gold on the dark themes (the violet one was 1.1-1.5:1 there) and violet
    with a dark edge on the light themes (--brand-mark in index.css; tests/brandMark.test.mjs checks every theme). */
+
+/* the cross that empties a search field: the browser draws it dark blue, hard to see in a dark theme */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-inline-start: 6px;
+  background: var(--text-secondary);
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+  cursor: pointer;
+}

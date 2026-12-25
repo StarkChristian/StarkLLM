@@ -224,11 +224,16 @@ def test_deleted_passages_do_not_make_the_index_file_grow(service, store, monkey
             biggest = max(biggest, *_index_file_sizes(store))
         return biggest
 
-    grown = churn(60)                                  # without a release: 6000 places, one of them live
+    for r in range(60):                                # 6000 places, then all but one deleted, and no release yet
+        coll.add(ids=[f"first{r}_{j}" for j in range(100)], embeddings=_vectors(100, r), documents=["t"] * 100,
+                 metadatas=[{"source": "b"}] * 100)
+    coll.delete(where={"source": "b"})
+    grown = max(_index_file_sizes(store))
     chroma_store.release_now(store)
     chroma_store.release_now(store)
     rebuilt = max(_index_file_sizes(store))
-    biggest = churn(120, release_every=20)             # going on, with the releases the engine makes
+    # going on, with the releases the engine makes and the rebuilds before adding (test_rebuild_before_adding.py)
+    biggest = churn(120, release_every=20)
     chroma_store.release_now(store)
     chroma_store.release_now(store)
     final = max(_index_file_sizes(store))

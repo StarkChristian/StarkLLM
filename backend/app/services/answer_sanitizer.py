@@ -13,13 +13,19 @@ sanitize_answer() is the same for a whole answer.
 Reasoning in the MIDDLE of an answer ("Wait, ...", "*Self-Correction:*", "Warten Sie. ...", MSI 8 Dec 2026) is
 decided per line by answer_midreasoning.MidReasoning; a quote of the instructions, also cut off with "...", is held
 until its end of line and taken out with the rest of its line.
+
+A last sentence in romanized Japanese after an answer in a Latin-script language (2.8.1-beta.2 tr Q7) is held back and
+dropped when nothing else follows it (romaji_tail.py).
 """
 import re
 from typing import Iterable, Iterator, Optional
 
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
-                                              quote_open, starts_quote)
+                                              quote_open, self_talk, starts_quote, without_pieces)
+from app.services import prompt_labels
+from app.services import date_check
+from app.services.romaji_tail import NAMES_JAPANESE, is_romaji_sentence
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
@@ -68,6 +74,11 @@ _CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯]")
 # "[Personal KB Document: ...]", "[Summary of a.pdf, ...]"; at the start of a line it begins a raw copy of the context
 _PASSAGE_LABEL = re.compile(r"^[\s>*_\-•]*\[(?:Personal KB Document|Document|Summary of)\b[^\]\n]*\]\s*")
 
+# a note in brackets at the start of a line ("*(Nota: ...)*"): held to the end of its line, and taken out whole when a
+# sentence of it is the model's self-talk (answer_midreasoning.self_talk; MSI es Q05 of 2.8.1-beta.3)
+_NOTE_OPEN = re.compile(r"^[\s>]*[*_]{0,3}[(\uff08]")
+NOTE_UNITS = 40
+
 # the end of a sentence: the unit the sanitizer decides on (a streamed answer comes out sentence by sentence)
 # (not the colon of a passage label "[Document: a.pdf]": the label and its text are one unit, §54)
 _UNIT_END = re.compile(r"\n|(?<!\[Document)[.!?:](?=\s)|[。！？]")
@@ -82,6 +93,7 @@ _HEADING_LINE = re.compile(r"^[\s\-\u2550=*#_>]*" + _PROMPT_NAME + r"[\s\-\u2550
 _IN_TEXT = re.compile(r"(?P<article>\b(?:the|your|den|dem|der|die|das|le|la|les|el|los|il|lo)\s+)?[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*"
                       + _PROMPT_NAME + r"[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*", re.IGNORECASE)
 _MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "sus documentos", "Italian": "i Suoi documenti",
+          "Portuguese": "seus documentos",
           "Turkish": "belgeleriniz", "Persian": "\u0633\u0646\u062f\u0647\u0627\u06cc \u0634\u0645\u0627",
           "Arabic": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643", "Chinese": "\u60a8\u7684\u6587\u6863",
           "Japanese": "\u304a\u6301\u3061\u306e\u6587\u66f8"}
@@ -89,6 +101,7 @@ _MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "s
 
 def without_prompt_names(text: str, language: Optional[str] = None) -> str:
     """The text without the names of the prompt's parts; a line that is only such a heading goes."""
+    text = prompt_labels.scrub(text, _MEANT.get(language or "", "your documents"))  # the markers and file list (#639)
     if "ontext" not in text and "assages" not in text and "MODE" not in text and "ONTEXT" not in text:
         return text
     if _HEADING_LINE.match(text.strip()):
@@ -120,9 +133,26 @@ _CHECK_LABEL = re.compile(r"^[\s>*#_\-]*[A-Z][A-Z &/-]{2,60}\s*\(checked by Star
 _CHECK_CLOSE = re.compile(r"^[\s>*_\-]*do not mention or quote this check[.!]?[\s*_]*$", re.I)
 
 
+# the label of a list StarkLLM works out for the prompt ("DATE FACTS (worked out by StarkLLM; ...", weekday_calendar.py,
+# date_facts.py): MSI, 12 Dec 2026, "This is derived from the DATE FACTS provided:"
+_WORKED_LABEL = re.compile(r"^([A-Z][A-Z ]{2,40}[A-Z]) \((?:worked out|checked) by StarkLLM", re.M)
+
+# a passage label in the text of an answer ("as [Document: sms.txt (Chunk 1)] shows", Topol, 12 Dec 2026): written as
+# the citation the prompt asks for, "[sms.txt]"; a page stays ("[a.pdf (Page 2)]"), a piece number is the app's own
+_LABEL_IN_TEXT = re.compile(r"\[(?:Personal KB Document|Document):\s*([^\]\n]+?)\]")
+_PIECE = re.compile(r"\s*\((?:Chunk \d+)\)|,\s*Chunk \d+|\s+Chunk \d+")
+
+
+def as_citation(text: str) -> str:
+    """Passage labels in the text as plain citations: "[Document: a.txt (Chunk 1)]" -> "[a.txt]"."""
+    if "Document:" not in text:
+        return text
+    return _LABEL_IN_TEXT.sub(lambda m: "[" + _PIECE.sub("", m.group(1)).strip() + "]", text)
+
+
 def _heading_names(instructions: str) -> list:
     """The names of the prompt's parts, two words and more."""
-    out = set()
+    out = {m.group(1) for m in _WORKED_LABEL.finditer(instructions or "") if " " in m.group(1)}
     for m in _HEADING.finditer(instructions or ""):
         for part in re.split(r"\s*(?:&|\u2014|\(|\))\s*", m.group(0)):
             part = part.strip(" ,-/")
@@ -141,6 +171,10 @@ def _norm(text: str) -> str:
 
 def _shingles(words, n=SHINGLE):
     return {" ".join(words[i:i + n]) for i in range(max(0, len(words) - n + 1))}
+
+
+_CALL_OPEN = re.compile(r"```[ \t]*tool_call|<tool_call>")
+_CALL_CLOSE = re.compile(r"```|</tool_call>")
 
 
 class AnswerSanitizer:
@@ -177,6 +211,10 @@ class AnswerSanitizer:
         self.ended_line = False    # the last part given out ended its line
         self.held = []             # units held back until it is clear what they are (a quote, "Wait.")
         self.hold_kind = ""
+        self.tail = []             # sentences in romanized Japanese: dropped if the answer ends with them (romaji_tail)
+        self.tail_dropped = ""
+        self.in_call = False       # inside a tool call block: given out as it is
+        self.names_japanese = False   # the answer speaks of Japan or Japanese: its romaji is meant (no tail is dropped)
 
     # ── public ──
     def feed(self, chunk: str) -> str:
@@ -187,6 +225,9 @@ class AnswerSanitizer:
         out = self._drain(final=True)
         while self.held:
             out += self._settle(final=True)
+        if self.tail:
+            # the answer ended with them
+            self.tail_dropped, self.tail = "".join(self.tail), []
         self.unclosed = self.in_think
         if not self.started and self.dropped and not self._only_reasoning():
             # the whole answer looked like reasoning: better a cleaned answer than none
@@ -273,6 +314,61 @@ class AnswerSanitizer:
         return "".join(out)
 
     def _unit(self, unit: str) -> str:
+        """One unit; a sentence in romanized Japanese after the start of an answer in a Latin-script language is held
+        until something else follows (then it is given out as it was) or the answer ends (then it is dropped)."""
+        if self.in_call or _CALL_OPEN.search(unit):
+            return self._call(unit)
+        if self.tail:
+            if not unit.strip() or self._romaji(unit):
+                self.tail.append(unit)
+                return ""
+            held, self.tail = self.tail, []
+            return self._seen("".join(self._unit_now(u) for u in held) + self._unit_now(unit))
+        if self.started and not self.held and unit.strip() and self._romaji(unit):
+            self.tail = [unit]
+            return ""
+        return self._seen(self._unit_now(unit))
+
+    def _call(self, unit: str) -> str:
+        """A tool call block is for the app, not prose: nothing is taken out of it. The prompt names the folders a tool may
+        read, and a call with such a folder as its "path" counted as a quote of the instructions and was cut off in the
+        middle (2.8.2, "Files": 147 calls in one test run, shown as "Malformed Tool Call JSON")."""
+        out = ""
+        at = 0
+        if not self.in_call:
+            opener = _CALL_OPEN.search(unit)
+            if unit[:opener.start()].strip():
+                out += self._unit(unit[:opener.start()])
+            while self.held:
+                out += self._settle(final=True)
+            held, self.tail = self.tail, []
+            out += "".join(self._unit_now(u) for u in held)
+            unit, at = unit[opener.start():], opener.end() - opener.start()
+            out += self.blank if self.started else ""
+            self.in_call, self.started, self.blank = True, True, ""
+            self.dropping = self.skip_line = self.mid_skip = self.mid_cut = self.line_cut = self.mid.active = False
+        end = _CALL_CLOSE.search(unit, at)
+        call, rest = (unit[:end.end()], unit[end.end():]) if end else (unit, "")
+        self.in_call = not end
+        self.line_shown = True
+        self.line_start = self.ended_line = call.endswith("\n")
+        return out + call + (self._unit(rest) if rest else "")
+
+    def _seen(self, out: str) -> str:
+        if out and not self.names_japanese and NAMES_JAPANESE.search(out):
+            self.names_japanese = True
+        return out
+
+    def _romaji(self, unit: str) -> bool:
+        """A sentence in romanized Japanese in an answer in a Latin-script language that does not speak of Japanese,
+        and not an item of a list (a list of Japanese phrases is meant)."""
+        if not self.language or self.language in OTHER_SCRIPT or self.names_japanese:
+            return False
+        if self.line_start and _LIST_ITEM.match(unit):
+            return False
+        return is_romaji_sentence(unit, self.passages)
+
+    def _unit_now(self, unit: str) -> str:
         """One unit, or held back with the ones before it: a quote until it ends (it may be a cut-off copy of the
         instructions, "Never calculate... If a letter gives a period..."), a bare "Wait." / "Warten Sie." at the start
         of a line until the next sentence says whether it is reasoning. Held at most to the end of the line."""
@@ -280,6 +376,9 @@ class AnswerSanitizer:
             self.held.append(unit)
             return self._settle(final=False)
         if self.started and unit.strip() and not unit.endswith("\n"):
+            if self.line_start and _NOTE_OPEN.match(unit):
+                self.held, self.hold_kind = [unit], "note"
+                return ""
             if self.line_start and is_bare(unit):
                 self.held, self.hold_kind = [unit], "line"
                 return ""
@@ -305,6 +404,14 @@ class AnswerSanitizer:
 
     def _settle(self, final: bool) -> str:
         held, joined = self.held, "".join(self.held)
+        if self.hold_kind == "note":
+            if not final and not held[-1].endswith("\n") and len(held) < NOTE_UNITS:
+                return ""
+            self.held = []
+            if any(self_talk(u) for u in held):
+                self.mid.active = True  # a reasoning paragraph after it goes too
+                return self._cut(*held)
+            return self._one(held[0]) + "".join(self._unit(u) for u in held[1:])
         if self.hold_kind == "line":
             if not final and len(held) < 2:
                 return ""
@@ -336,7 +443,7 @@ class AnswerSanitizer:
     def _one(self, unit: str, look: Optional[str] = None, cut: bool = False) -> str:
         # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
         # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
-        unit = strip_markers(unit)
+        unit = date_check.local_notes(strip_markers(unit), self.language)  # "(= Sunday, ...)" in the answer language
         # a name of the prompt's parts is said as what it means; a unit that names a heading of these instructions is
         # left for _drop (the model thinks about its instructions, S06b)
         if not self._names_instructions(unit):
@@ -364,6 +471,16 @@ class AnswerSanitizer:
         if cut or self._mid(look or unit, at_line_start):
             self.line_cut = self.mid_cut = True
             return ""
+        talk = self_talk(body)
+        if talk:
+            # the prompt or its pieces named ("en el prompt solo hay 5 chunks"): the model's own thinking. After
+            # "Espera, ..." / "Wait, ..." the rest of the line is too, and a reasoning paragraph after it.
+            self.line_cut = self.mid_cut = True
+            if talk == "wait":
+                self.mid_skip = self.mid.active = True
+            if not self.started:
+                self.dropped.append(unit)
+            return ""
         if self._copy(body, at_line_start):
             # a raw passage is never part of the answer, and never its fallback either (not in self.dropped)
             self.copied = True
@@ -385,7 +502,7 @@ class AnswerSanitizer:
         self.mid_cut = False
         self.started = True
         self.line_shown = True
-        return lead + unit
+        return lead + without_pieces(as_citation(unit))
 
     def _mid(self, line: str, at_line_start: bool) -> bool:
         """Reasoning in the middle of the answer: decided per line (answer_midreasoning.py)"""

@@ -14,10 +14,13 @@ You can add files in several ways:
 - In the chat, press **+** and then **Add a file**.
 - Drop files anywhere on the StarkLLM window.
 - In **Manage Documents**, press **Upload files**.
+- Right-click a file in Windows, choose **Open with** and then **StarkLLM**. See [Open with StarkLLM](help:documents#open-with).
 
 The files go into the open workspace.
 
 StarkLLM reads PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, text, Markdown, CSV, HTML, JSON, XML and log files, and images (PNG, JPEG, WebP, TIFF). A file can be up to 100 MB.
+
+A saved e-mail (.eml file) can be added like any other file. Its attachments are read too and appear as documents of their own.
 
 Recordings such as MP3, M4A, WAV, OGG, FLAC, MP4, MOV or WebM are written down on this PC, with times. A recording can be up to 500 MB and four hours long.
 
@@ -36,9 +39,42 @@ For the selected document you can:
 - **Open**: view it page by page, search in it, or press **Download original file**.
 - **Document health**: see what StarkLLM could read and what may be missing.
 - **Re-index**: read the file again and update the search.
-- **Delete**: press it, then press **Confirm Delete?** to remove the document.
+- **Move to the trash** or **Delete for good**: see [Trash](help:documents#trash).
 
 You can also add **+ Web URL**, **+ YouTube Video**, **+ GitHub Repo** and **+ New Note**. The first three need the internet, so they work only when the privacy switch is set to **Connected**.
+
+## Tables in a PDF {#tables}
+
+When a PDF has a table with lines, StarkLLM can show it as a table and save it as a file.
+
+1. In **Manage Documents**, select the PDF and press **Open**.
+2. Press **Tables** at the top. The number beside it says how many tables were found. **Text** shows the page again.
+3. The columns have letters and the rows have numbers, as in a spreadsheet. **Download as CSV** or **Download as Excel (XLSX)** saves one table, **All tables as Excel (XLSX)** saves all of them in one file.
+
+An answer about a value in a table names its cell, for example "Table 1, B2": column B, row 2. So you can find the value in the table and check it.
+
+For a PDF you added before version 2.9.0, press **Re-index** once, so that answers can name the cells. A table without lines is read as plain text.
+
+## Open with StarkLLM {#open-with}
+
+In the desktop app on Windows you can open a file straight from its folder: right-click it, choose **Open with** and then **StarkLLM**. This works for PDF, Word (.docx), text, Markdown and pictures up to 100 MB. StarkLLM shows the name of the file and asks; before that, nothing is read or added.
+
+- **Add and ask**: a copy goes to the workspace you choose. You find it there again and in later answers.
+- **Only ask**: you ask about the file in this window. Neither the file nor the answers are kept, and it is read on this PC only. Of a long file, StarkLLM uses the beginning and the parts that fit your question; to search all of it, add it.
+
+Copy a file from another computer or a network share to this PC first.
+
+## Trash {#trash}
+
+Chats and documents you delete go to the trash first. You can delete a document in **Manage Documents**, in its row in the inbox or in its preview, and a chat in the sidebar. Press **Undo** right away if it was a mistake.
+
+The button **Trash** at the bottom of the sidebar shows what is there and since when. What is in the trash is still on this PC, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone.
+
+- **Restore** brings a chat or document back with everything you decided about it.
+- **Delete for good** and **Empty the trash** remove it from this PC. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
+- Nothing is deleted from the trash by itself: only you empty it.
+
+If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the PC.
 
 ## Record a meeting {#meeting}
 

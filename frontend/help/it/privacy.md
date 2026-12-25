@@ -4,7 +4,7 @@ summary: Scelga Connesso, Offline o Riservato, veda che cosa blocca ogni modalit
 keywords: privacy, offline, completamente offline, riservato, connesso, internet, rete, connessioni, telemetria, cookie, regole dei siti, strumenti locali, registro di rete, esportare
 ---
 
-StarkLLM non si collega a Internet a meno che Lei non attivi una funzione che lo richiede. L'interruttore della privacy nella barra superiore Le permette di interrompere tutte le connessioni in un colpo solo, e **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete** mostra ogni connessione stabilita dall'app.
+StarkLLM non si collega a Internet a meno che Lei non attivi una funzione che lo richiede. L'interruttore della privacy nella barra superiore Le permette di interrompere tutte le connessioni in un colpo solo, e **Impostazioni** > **Privacy e permessi** mostra ogni connessione stabilita dall'app.
 
 ## Le tre modalità di privacy {#levels}
 
@@ -14,17 +14,17 @@ L'interruttore si trova alla fine della barra superiore, in ogni pagina. Ha tre 
 - **Offline**: non va nulla su Internet. Ricerca web, attività web, aggiornamenti, download, fornitori di IA online, server di strumenti e collegamento con il telefono sono disattivati. Tutto ciò che è su questo PC continua a funzionare: chat, documenti, ricerca e modello di IA.
 - **Riservato**: come Offline, e inoltre StarkLLM non esegue attività in una cartella di progetto e i suoi pulsanti di copia non mettono nulla negli appunti. I Suoi documenti non lasciano mai questo PC.
 
-Tenga il puntatore su una posizione per leggere che cosa consente. Una modalità più riservata viene impostata subito. Una modalità meno riservata chiede prima conferma: scelga **Passa a «Connesso»** (o **Passa a «Offline»**) per confermare, oppure **Resta privato** per mantenere la modalità attuale.
+Tenga il puntatore su una posizione per leggere che cosa consente. Una modalità più riservata viene impostata subito. Una modalità meno riservata chiede prima conferma: scelga **Passa a «Connesso»** (o **Passa a «Offline»**) per confermare, oppure **Resta privato** per mantenere la modalità attuale. Offline e Riservato fermano anche ciò che è in corso in quel momento: i download e le risposte online si interrompono subito. Due eccezioni: una ricerca web già avviata può durare ancora qualche secondo e, con Docker, un download già iniziato del motore stesso prosegue fino alla fine.
 
-La modalità viene mantenuta dopo un riavvio ed è applicata dall'app e dal suo motore, non solo dalla pagina. Mentre è in Offline o Riservato, i pulsanti **Ricerca web** e **Attività web** nella chat appaiono disattivati; ciò che aveva attivato torna quando ritorna a Connesso.
+La modalità viene mantenuta dopo un riavvio ed è applicata dall'app e dal suo motore, non solo dalla pagina. Mentre è in Offline o Riservato, l'interruttore **Ricerca web** e la modalità **Attività web** nella chat appaiono disattivati; ciò che aveva attivato torna quando ritorna a Connesso.
 
 > **Nota:** Il primo avvio richiede Internet una volta, per scaricare il motore e un modello di IA. Lo faccia prima di passare a Offline.
 
 Nell'app desktop, anche il menu nell'area di notifica mostra la modalità attuale.
 
-## La pagina Privacy e rete {#settings}
+## La pagina Privacy e permessi {#settings}
 
-Apra **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**. Lì trova:
+Apra **Impostazioni** > **Privacy e permessi**. Lì trova:
 
 - **Modalità di privacy**: lo stesso interruttore della barra superiore, con una breve spiegazione.
 - **Che cosa blocca ogni modalità**: una tabella che mostra, funzione per funzione, che cosa è **Consentito** e che cosa è **Disattivato** in ogni modalità.

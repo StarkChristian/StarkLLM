@@ -9,7 +9,7 @@ import logging
 import os
 import threading
 
-from app.core import chroma_clean
+from app.core import chroma_clean, collection_names
 from app.core.index_retry import not_there, retry_locked
 
 logger = logging.getLogger(__name__)
@@ -75,7 +75,7 @@ def _delete(chroma_dir: str, client, entry: dict) -> None:
 def _delete_now(client, entry: dict) -> None:
     try:
         if "field" not in entry:
-            retry_locked(lambda: client.delete_collection(entry["collection"]))
+            retry_locked(lambda: collection_names.delete(client, entry["collection"]))
         elif entry["values"]:
             collection = client.get_collection(entry["collection"])
             retry_locked(lambda: collection.delete(where={entry["field"]: {"$in": entry["values"]}}))

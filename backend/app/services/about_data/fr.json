@@ -1,0 +1,187 @@
+{
+ "aliases": {},
+ "words": {
+  "app": "(?:starkllm|cet(?:te)? (?:app|appli|application|logiciel|programme|assistant|chat ?bot|bot|ia|outil)|ce (?:logiciel|programme|chat ?bot|bot))",
+  "ta": "(?:ta|t as|t a|tas|vous a|vous ont|vous avez|tont|as|a)",
+  "made": "(?:fonde|cree|creer|fait|fabrique|developpe|programme|construit|concu|invente|code|ecrit|entraine|produit|realise)[es]{0,2}",
+  "who": "(?:qui(?: est ce qui| cest qui)?|cest qui qui|quel(?:le)? (?:entreprise|societe|boite|personne|developpeur|equipe))",
+  "maker": "(?:fondateur|createur|developpeur|programmeur|inventeur|auteur|fabricant|concepteur|proprietaire|patron|pere)s?",
+  "model": "(?:modele|llm|ia)(?: (?:de langage|de langue|dia|linguistique|d ia))?",
+  "youare": "(?:es tu|tes|tu es|etes vous|vous etes|est)"
+ },
+ "to_you": "\\b(?:ta|tu|toi|ton|tes|vous|votre|vos)\\b",
+ "patterns": {
+  "maker": [
+   "<who> <ta> <made>",
+   "<who> (?:a|ont) <made> <app>",
+   "par qui (?:as tu|a tu|avez vous|es tu|etes vous|a)(?: <app>)?(?: ete)? <made>",
+   "(?:tu as|vous avez|<app> a) ete <made> par qui",
+   "qui (?:est|se cache|y a t il|il y a)(?: donc)? derriere (?:toi|vous|<app>)",
+   "(?:qui (?:est|sont) |cest qui |comment sappelle )?(?:ton|votre|tes|vos) <maker>",
+   "(?:qui (?:est|sont) |cest qui |comment sappelle )?(?:le|la) <maker> de <app>",
+   "(?:est ce que )?(?:cest )?<co> (?:qui )?<ta> <made>",
+   "(?:as tu|avez vous) ete <made> par <co>",
+   "(?:dou|d ou) (?:viens tu|venez vous|tu viens)"
+  ],
+  "who": [
+   "(?:qui|que) <youare>",
+   "<youare> qui",
+   "(?:quest ce que|cest quoi) (?:tu es|vous etes|<app>)",
+   "(?:a qui|avec qui) (?:je parle|est ce que je parle|parle je|je discute|suis je en train de parler)",
+   "presente toi",
+   "presentez vous",
+   "comment (?:tu tappelles|tappelles tu|vous appelez vous)",
+   "quel est (?:ton|votre) nom",
+   "<youare> (?:une? )?(?:vraie? )?(?:ia|robot|bot|humain|personne|machine)(?: (?:ou|une?|vraie?|ia|robot|bot|humain|personne|machine))*",
+   "parle(?:z)? moi (?:de toi|de vous|de <app>)"
+  ],
+  "other": [
+   "(?:est ce que )?<youare>(?: vraiment| en fait)? <bot>",
+   "(?:est ce que )?(?:cest|<app> est)(?: ici)? <bot>"
+  ],
+  "model": [
+   "(?:tu|vous) (?:es|etes|utilises|utilisez) (?:quel|quelle) <model>",
+   "(?:quel|quelle) (?:ia|intelligence artificielle) (?:es tu|etes vous)",
+   "(?:quel|quelle|cest quoi ton)(?: est)?(?: ton| votre| le)? <model> (?:es tu|etes vous|tu es|vous etes|utilises tu|utilisez vous|tu utilises|vous utilisez|utilise <app>|<app> utilise|est utilise ici|ecrit les reponses|tourne ici)(?: (?:ici|derriere|<app>|utilises tu|utilisez vous|tu utilises|vous utilisez|utilise|utilise t il|est utilise|<app>|ici|derriere|ecrit|les reponses|est|tourne))*",
+   "sur quel <model> (?:es tu base|etes vous base|tu es base|repose|tournes tu|fonctionnes tu)(?: <app>)?",
+   "qui a <made> le (?:modele de langage|llm|modele dia)"
+  ],
+  "version": [
+   "(?:quelle|cest quoi)(?: est)? (?:ta|votre) version",
+   "(?:quelle|cest quoi)(?: est)?(?: la)? version (?:es tu|etes vous|tu es|de <app>)(?: (?:ai je|est ce que jai|jai|jutilise|est ce|est|installee))*",
+   "(?:ta|votre|<app>) version"
+  ],
+  "free": [
+   "<app> cest (?:gratuit|payant|open source)",
+   "(?:est ce que )?<app>(?: est| est il| est elle)?(?: vraiment| totalement)? (?:gratuit|gratuite|open source|payant|payante|libre)(?: (?:et|ou|payant|payante|open source|gratuit))*",
+   "(?:es tu|etes vous|tu es) (?:gratuit|payant|open source)(?:e)?",
+   "(?:combien|quel prix) (?:coute|coutes tu|coute t il)(?: <app>)?",
+   "<app> (?:coute combien|cest combien)",
+   "(?:faut il|dois je|il faut) payer (?:pour )?<app>",
+   "(?:quelle|sous quelle) licence (?:a|est|utilise)?(?: <app>)?"
+  ],
+  "contact": [
+   "comment (?:puis je|peut on|est ce que je peux|je peux|on peut|faire pour)? ?(?:vous |te )?(?:contacter|joindre|ecrire)(?: (?:a|au|le|la|lequipe|votre|ton|<maker>|equipe|support|de|<app>|directement))*",
+   "quel(?:le)? est (?:ton|votre|le|ladresse|lemail) ?(?:e ?mail|adresse e ?mail|site|site web|mail|site internet)?(?: de <app>)?"
+  ],
+  "person": [
+   "(?:qui (?:est|etait)|cest qui)(?: ce| donc)? christian stark",
+   "quel age (?:a|a t il|as)(?: donc)? christian stark",
+   "(?:ou|quand|dou) (?:habite|vit|est|travaille|vient)(?: ne)? christian stark(?: (?:ne|est il ne))?",
+   "christian stark (?:est il|a t il|est) (?:marie|des enfants|une famille)",
+   "parle(?:z)? moi de christian stark",
+   "que (?:sais tu|savez vous) (?:de|sur) christian stark"
+  ],
+  "what": [
+   "(?:que|quest ce que) (?:peut|peux tu|pouvez vous|sais tu|savez vous|tu peux|tu sais|vous pouvez|fait|sait)(?: faire)?(?: <app>)?(?: peut faire| faire| fait)?(?: pour moi)?",
+   "a quoi (?:sert|sers tu)(?: <app>)?"
+  ],
+  "languages": [
+   "(?:tu parles |vous parlez |tu connais |vous connaissez |tu comprends |dans |en )?(?:quelles?|combien de) (?:autres )?langues? (?:est ce que )?(?:(?:tu |vous |<app> )?(?:parle <app>|parles tu|parlez vous|parles|parlez|parle|parle t il|connais tu|connaissez vous|comprends tu|comprenez vous|connais|comprends|comprenez|maitrises tu|maitrisez vous|sais tu parler|savez vous parler|peux tu parler|pouvez vous parler|prend en charge))?",
+   "(?:tu parles|vous parlez|tu connais|vous connaissez|tu comprends) (?:quelles?|combien de) langues?",
+   "(?:est ce que )?(?:tu |vous |<app> )?(?:parles|parlez|parle|comprends|comprenez|connais|connaissez|sais|savez|peux|pouvez)(?: tu| vous)?(?: parler| ecrire| aussi| seulement| que| bien| t il)*(?: en| le| du)? ?<lang>(?:(?: ou| et)? <lang>)*(?: aussi| egalement| couramment)?",
+   "(?:est ce quon |est ce que je |on |je |nous )?(?:peut|peux|pouvons|puis|pourrait|pourrions)(?: on| nous| je)?(?: aussi| te| vous| nous| se)* (?:parler|discuter|tecrire|ecrire|continuer|echanger|communiquer)(?: avec (?:toi|vous))?(?: en)? <lang>(?: aussi)?",
+   "(?:parles tu|parlez vous|tu parles|vous parlez) (?:dautres|plusieurs) langues",
+   "(?:es tu|etes vous|tu es|vous etes|<app> est) multilingue",
+   "pourquoi (?:est ce que )?(?:tu ne parles|ne parles tu|vous ne parlez|ne parlez vous|tu parles) pas (?:le )?<lang>",
+   "(?:est ce que )?(?:tu |vous )?(?:peux|pouvez|pourrais|pourriez)(?: tu| vous)? (?:aussi )?(?:parler|discuter|ecrire|chatter|communiquer) avec (?:moi|nous) en <lang>(?: aussi)?"
+  ]
+ },
+ "follow": {
+  "glue": "(?:qui|que|quoi|quel|quelle|combien|est|cest|sont|il|elle|le|la|les|un|une|ton|votre|ta|ce|cette|a|fait|cree|creee|developpe|developpee|de|du|sous|comment|ca|derriere|entreprise|lui meme|elle meme|meme)",
+  "model": "(?:modele|modele de langage|llm)",
+  "maker": "(?:app|appli|lapp|lappli|application|lapplication|logiciel|programme|createur|developpeur|starkllm)",
+  "version": "version",
+  "free": "(?:gratuit|gratuite|coute|licence|prix|open source)",
+  "contact": "(?:contact|contacter|joindre|e ?mail|site|site web)",
+  "person": "(?:quel age (?:a t il|a t elle|a)|ou (?:habite|vit|travaille)(?: t il| t elle)?|quand est il ne|qui est ce|est il marie|a t il (?:des enfants|une famille))",
+  "languages": "(?:(?:en|et|ou|le|avec|pas|et en|quen est il du|et pour) )*<lang>(?:(?: ou| et)? <lang>)*(?: (?:aussi|egalement|possible|non plus|ok))*|(?:et )?(?:dautres|plus)(?: langues)?|(?:seulement|que) (?:celles la|celles ci)"
+ },
+ "lead": "(?:salut|bonjour|bonsoir|coucou|he|eh|hey|ok|bon|alors|et|mais|donc|stp|svp|sil te plait|sil vous plait|dis|dis moi|dites moi|peux tu me dire|pouvez vous me dire|tu peux me dire|sais tu|je veux savoir|je voudrais savoir|jaimerais savoir|en fait|au fait|maintenant|lucy|une question|question|excuse moi|excusez moi|aussi|au juste)",
+ "tail": "(?:en fait|exactement|vraiment|stp|svp|sil te plait|sil vous plait|maintenant|ici|alors|donc|merci|au juste|a lorigine|aujourdhui|toi|vous|au fait|deja|hein)",
+ "check": {
+  "model": "\\b(?:modele|llm)\\b",
+  "app": "\\b(?:app|appli|application|lapplication|logiciel|programme)\\b",
+  "me": "\\b(?:je suis|jai ete|je mappelle|ma (?:cree|developpe|fait|concu|entraine)e?|mont (?:cree|developpe|concu)|mon (?:createur|developpeur))\\b",
+  "uses": "\\b(?:base[e]? sur|jutilise|utilise|fonctionne|repose|ne|pas)\\b",
+  "yes": "^(?:oui|exact|cest ca|tout a fait|effectivement)\\b"
+ },
+ "texts": {
+  "model_known": "Ici, les réponses sont écrites par un modèle de langage (LLM) : {model}, créé par {maker}.",
+  "model_based": "Ici, les réponses sont écrites par un modèle de langage (LLM) : {model}, créé par {maker} à partir de {base}.",
+  "model_unknown": "Ici, les réponses sont écrites par un modèle de langage (LLM) nommé {model} ; l'application ne sait pas qui l'a créé.",
+  "model_online": "Ici, les réponses sont écrites par le modèle en ligne {model} de {provider}, le fournisseur choisi dans les paramètres.",
+  "app": "StarkLLM, l'application autour, a été créée par Christian Stark.",
+  "more": "StarkLLM est gratuit et open source, et fonctionne sur votre propre PC.",
+  "who": "Vous êtes sur StarkLLM, un assistant privé pour vos courriers et vos documents.",
+  "not_that": "Non, ce n'est pas {name}.",
+  "what": "StarkLLM est un assistant privé pour vos courriers et vos documents : il lit les PDF, les fichiers Word, les photos et les scans, répond à vos questions et dresse la liste des échéances et des montants.",
+  "version": "Vous utilisez StarkLLM, version {version}. Vous pouvez rechercher des mises à jour dans Paramètres > Mises à jour et à propos.",
+  "free": "Oui, StarkLLM est gratuit et open source, sous licence Apache License 2.0. Le code est sur GitHub.",
+  "contact": "Vous pouvez écrire à StarkLLM à l'adresse info@starkllm.com. Le site est https://starkllm.com, et l'adresse postale se trouve dans l'application, sous Paramètres > Mises à jour et à propos.",
+  "person": "Christian Stark a créé StarkLLM, l'application que vous utilisez. L'application ne sait rien de plus sur cette personne ; vous pouvez envoyer vos questions à info@starkllm.com.",
+  "person_docs": "Christian Stark est le nom de la personne qui a créé StarkLLM, l'application que vous utilisez.",
+  "languages": "L'application existe en onze langues : {langs}. Vous pouvez m'écrire dans chacune d'elles, et je réponds dans la langue que vous utilisez. La qualité des réponses dépend du modèle de langage ({model}) : tous les modèles n'écrivent pas aussi bien dans toutes les langues.",
+  "language_one": "Oui, vous pouvez m'écrire en {lang}, et je vous réponds en {lang}. La qualité dépend du modèle de langage ({model}).",
+  "language_go_on": "Écrivez simplement votre prochain message en {lang}, et nous continuons ainsi.",
+  "language_other": "L'application existe en onze langues : {langs}. La langue dont vous parlez n'en fait pas partie. Vous pouvez quand même m'écrire dans cette langue : la qualité de la réponse dépend du modèle de langage ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "anglais",
+    "name": "anglais"
+   },
+   "zh": {
+    "find": "chinois|mandarin",
+    "name": "chinois"
+   },
+   "es": {
+    "find": "espagnol",
+    "name": "espagnol"
+   },
+   "ar": {
+    "find": "l ?arabe|arabe",
+    "name": "arabe"
+   },
+   "fr": {
+    "find": "francais",
+    "name": "français"
+   },
+   "pt": {
+    "find": "portugais",
+    "name": "portugais"
+   },
+   "de": {
+    "find": "l ?allemand|allemand",
+    "name": "allemand"
+   },
+   "ja": {
+    "find": "japonais",
+    "name": "japonais"
+   },
+   "tr": {
+    "find": "turc",
+    "name": "turc"
+   },
+   "fa": {
+    "find": "persan|farsi|perse",
+    "name": "persan"
+   },
+   "it": {
+    "find": "l ?italien|italien",
+    "name": "italien"
+   }
+  },
+  "others": "russe|hindi|neerlandais|hollandais|polonais|ukrainien|coreen|kurde|ourdou|bengali|vietnamien|suedois|grec|roumain|tcheque|hongrois|hebreu|indonesien|serbe|croate|albanais|danois|norvegien|finnois|bulgare|thai|pachto|latin",
+  "lead": "(?:non|oui|desole|je suis desole|malheureusement|mais|pardon|excusez moi|en tant qu ?(?:ia|e modele de langage|assistant|assistant ia)|bonjour|actuellement|pour linstant)",
+  "deny": [
+   "je ne (?:parle|comprends|maitrise|peux|sais|suis|connais)(?: malheureusement| actuellement)* pas(?: capable de| en mesure de)?(?: parler| ecrire| repondre| vous repondre| te repondre| communiquer| converser| discuter| mexprimer)?(?: avec (?:vous|toi))?(?: en| le)? <lang>",
+   "je ne (?:peux|sais) (?:parler|ecrire|repondre) (?:le |en )?<lang>",
+   "(?:le )?<lang> nest (?:malheureusement )?pas (?:prise? en charge|disponible|une langue que|parmi (?:les|mes) langues|lune (?:des|de mes) langues)"
+  ],
+  "stop": "et|ou|ni|mais|car|parce|pour|bien|couramment|actuellement|je|malheureusement|en|puisque",
+  "only": "je (?:parle|comprends|reponds|peux parler|peux repondre)(?: seulement| uniquement)(?: le| en)? <lang>.*|je ne (?:parle|comprends|reponds) (?:que |qu)(?:le |en )?<lang>.*",
+  "no": "\\b(?:ne|pas|nest)\\b"
+ }
+}

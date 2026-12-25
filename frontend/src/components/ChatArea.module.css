@@ -8,35 +8,38 @@
      scroll against the viewport instead of the flex box. */
   min-height: 0;   /* allow flex child to shrink below its content height */
   position: relative;
-  background-color: var(--bg-primary);
-  background-image: var(--bg-pattern);
-  background-size: var(--bg-pattern-size);
+  /* the theme's background is drawn by .app-chat (a11y.css) behind the messages AND the message box below them */
+  background: transparent;
 }
 
 .messages {
   flex: 1;
   min-height: 0;   /* critical: lets flex child honour overflow-y */
   overflow-y: auto;
-  scroll-behavior: smooth;
   padding: 24px 20px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 22px;
 }
 
 /* between the phone layout and a window with free space beside the messages: the column of the export buttons stays
    free, they covered the user's picture */
-@media (min-width: 769px) and (max-width: 1320px) {
+@media (min-width: 621px) and (max-width: 1320px) {
   .messages { padding-inline-end: 68px; }
 }
 
+/* marks a message for utils/chatScroll.js; no box of its own, the message stays a child of the column */
+.messageAnchor { display: contents; }
+
+/* Chat page F (issue #575): one column of --chat-col (chatLayout.css) for the conversation and the message box;
+   the answer is text beside Lucy, the question a bubble at the inline end without a picture */
 .messageWrapper {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
-  max-width: 850px;
+  max-width: var(--chat-col, 780px);
 }
 
 .messageWrapper.user {
@@ -55,11 +58,14 @@
   padding-inline-start: 52px;
 }
 
+.messageWrapper > .metaRow { flex-basis: 100%; margin-top: -4px; padding-inline-start: 48px; }   /* its own line under the answer */
+
 .messageWrapper.user .metaRow {
   justify-content: flex-end;
   padding-inline-start: 0;
-  padding-inline-end: 52px;
+  padding-inline-end: 0;
 }
+.messageWrapper.user > .avatar { display: none; }
 
 .timestamp {
   font-size: 0.7rem;
@@ -117,18 +123,33 @@
   max-width: 85%;
   min-width: 0;
   overflow-wrap: break-word;   /* a file name of 170 characters without a space made the chat scroll sideways */
-  line-height: calc(1.9 * var(--lh-scale, 1));
+  line-height: calc(1.75 * var(--lh-scale, 1));
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   position: relative;
 }
 
+/* the answer: no bubble, the text on the page beside Lucy, the full width of the column */
+.messageWrapper:not(.user):not(.system) > .content {
+  flex: 1 1 0;
+  max-width: none;
+  padding: 4px 0 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* the question: a bubble in the accent's tint, its corner at the inline end */
 .user .content {
-  background: var(--grad-card);
+  background: var(--user-bubble-bg, color-mix(in srgb, var(--accent-color) 22%, var(--bg-tertiary)));
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl) var(--radius-xl) 4px var(--radius-xl);
-  box-shadow: var(--bubble-shadow, 0 4px 16px rgba(0,0,0,0.4));
+  border-radius: 18px;
+  border-end-end-radius: 6px;
+  max-width: 78%;
+  padding: 10px 16px;
+  box-shadow: none;
 }
 
 .content p {
@@ -150,10 +171,32 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.messageWrapper:hover .messageActions {
+.messageWrapper:hover .messageActions,
+.messageActions:focus-within {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* the actions of an answer (copy, again, save, read aloud): one quiet row under the text, clear when the answer is
+   pointed at or one of them has the focus, always clear on a touch screen */
+.messageWrapper:not(.user):not(.system) .messageActions {
+  position: static;
+  margin-top: 8px;
+  gap: 2px;
+  opacity: 0.6;
+  transform: none;
+}
+.messageWrapper:not(.user):not(.system):hover .messageActions,
+.messageWrapper:not(.user):not(.system) .messageActions:focus-within { opacity: 1; }
+@media (hover: none) {
+  .messageActions, .messageWrapper:not(.user):not(.system) .messageActions { opacity: 1; transform: none; }
+}
+.messageWrapper:not(.user):not(.system) .actionBtn {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+}
+.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: var(--bg-hover); }
 
 .actionBtn {
   background: var(--bg-secondary);
@@ -226,9 +269,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 10px;
+  margin-top: 10px;
 }
 
 .sourceGroup {
@@ -236,14 +277,14 @@
   align-items: center;
   gap: 6px;
   background-color: var(--chip-bg, var(--bg-tertiary));
-  border: 1px solid var(--chip-border, rgba(140, 20, 252, 0.2));
+  border: 1px solid var(--chip-border, var(--border-color));
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   padding: 4px 12px;
   border-radius: 9999px;
   max-width: 100%;
   overflow-wrap: anywhere;
-  box-shadow: var(--chip-shadow, 0 2px 8px rgba(0,0,0,0.2));
+  box-shadow: none;
   transition: all 0.2s ease;
   font-family: inherit;
   text-align: start;
@@ -258,8 +299,6 @@ button.sourceGroup:focus-visible {
   background-color: var(--bg-active);
   border-color: var(--accent-bright);
   color: var(--text-primary);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(140, 20, 252, 0.15);
 }
 
 .sourceIcon {
@@ -273,7 +312,7 @@ button.sourceGroup:focus-visible {
   gap: 6px;
   background-color: rgba(16, 185, 129, 0.06);
   border: 1px solid rgba(16, 185, 129, 0.18);
-  color: #10b981;
+  color: var(--text-primary);
   font-size: 0.74rem;
   padding: 4px 10px;
   border-radius: 6px;
@@ -300,9 +339,11 @@ button.sourceGroup:focus-visible {
 
 .webSourceDomain {
   font-size: 0.65rem;
-  opacity: 0.6;
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
+
+.webSourceLink svg { color: var(--success); flex-shrink: 0; }
 
 
 /* ── RTL & BiDi Support ── */
@@ -347,6 +388,12 @@ button.sourceGroup:focus-visible {
   animation: bounce 1.4s infinite ease-in-out both;
 }
 
+.loadingNote {
+  margin-inline-start: 8px;
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
+
 .dot:nth-child(1) { animation-delay: -0.32s; }
 .dot:nth-child(2) { animation-delay: -0.16s; }
 
@@ -378,24 +425,23 @@ button.sourceGroup:focus-visible {
 }
 
 .welcomeLogo {
-  width: 112px;
+  width: 96px;
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 32px var(--brand-glow));
 }
 
 .welcomeTitle {
-  font-size: 2.8rem;
+  margin: 0;
+  font-size: 1.75rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
-  background: linear-gradient(90deg, var(--text-primary) 0%, var(--accent-bright) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 .welcomeSubtitle {
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: 1.05rem;
   color: var(--text-secondary);
   max-width: 460px;
   line-height: calc(1.6 * var(--lh-scale, 1));
@@ -413,21 +459,25 @@ button.sourceGroup:focus-visible {
   .messages { padding: 8px 10px 12px; gap: 12px; }
 }
 
-/* the AI notice of the start page (EU AI Act, Article 50(1)): calm, readable, not a warning */
+/* the AI notice of the start page (EU AI Act, Article 50(1)): calm, readable, not a warning; a quiet box */
 .welcomeAiNote {
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
   max-width: 520px;
   line-height: calc(1.5 * var(--lh-scale, 1));
-  margin-top: -4px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--soft-bg, rgba(255, 255, 255, 0.03));
 }
 
 .suggestionsGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(260px, 320px));
-  gap: 12px;
-  margin-top: 24px;
-  max-width: 660px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  max-width: 640px;
   width: 100%;
 }
 
@@ -438,10 +488,10 @@ button.sourceGroup:focus-visible {
 }
 
 .suggestionCard {
-  background: var(--soft-bg, rgba(255, 255, 255, 0.03));
+  background: var(--bg-card, var(--soft-bg, rgba(255, 255, 255, 0.03)));
   border: 1px solid var(--soft-border, rgba(255, 255, 255, 0.08));
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
+  border-radius: 14px;
+  padding: 12px 14px;
   text-align: start;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -456,10 +506,7 @@ button.sourceGroup:focus-visible {
 
 .suggestionCard:hover,
 .suggestionCard:focus-visible {
-  background: rgba(140, 20, 252, 0.08);
-  border-color: rgba(140, 20, 252, 0.35);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  border-color: var(--accent-bright);
 }
 
 .suggestionHeader {
@@ -635,8 +682,9 @@ button.sourceGroup:focus-visible {
   align-items: flex-start;
   margin: 0 0 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid rgba(239, 68, 68, 0.45);
+  border-inline-start-width: 4px;   /* chat page F: the warning is marked at the edge where the text starts */
   background: rgba(239, 68, 68, 0.10);
   color: var(--text-primary);
   font-size: 0.88rem;

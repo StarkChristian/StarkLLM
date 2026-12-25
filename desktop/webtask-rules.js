@@ -6,10 +6,11 @@
 //  * the user's site rules, also for subdomains;
 //  * text of pages and files as the model may read it.
 const { fold, isLeave } = require('./webtask-words');
+const { saysDate } = require('./webtask-dates');
 
 // "Example.ORG." -> "example.org"
 const plainHost = (h) => String(h || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
-const parsed = (url) => { try { return new URL(String(url)); } catch (e) { return null; } };
+const parsed = (url) => { try { return new URL(String(url)); } catch { return null; } };
 const hostOf = (url) => { const u = parsed(url); return u ? plainHost(u.hostname) : ''; };
 
 // The part of a host name one owner has ("www.shop.co.uk" -> "shop.co.uk"), without a list of all suffixes: where many
@@ -81,7 +82,7 @@ function maskAddress(url) {
   if (!u || (!u.search && !u.username && !u.password)) return String(url || '');
   u.username = '';
   u.password = '';
-  for (const [k] of [...u.searchParams]) if (SECRET_KEY.test(k)) u.searchParams.set(k, '(hidden)');
+  for (const k of Array.from(u.searchParams.keys())) if (SECRET_KEY.test(k)) u.searchParams.set(k, '(hidden)');
   return u.href;
 }
 
@@ -90,7 +91,7 @@ const CHANGES = /^(log-?out|sign-?out|log-?off|unsubscribe|opt-?out|delete|remov
 function changesByAddress(url) {
   const u = parsed(url);
   if (!u) return false;
-  const part = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+  const part = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
   const segments = u.pathname.split('/').filter(Boolean).map((s) => part(s).replace(/\.(php|aspx?|jsp|do|html?)$/i, ''));
   if (segments.some((s) => /^(log-?out|sign-?out|log-?off|unsubscribe)$/i.test(s))) return true;
   // the last word of a path with nothing else can be a page about it ("/order"): only with a parameter or a number
@@ -127,7 +128,7 @@ function copied(text, from) {
   for (let k = 0; k + COPY <= t.length; k += 1) if (from.includes(t.slice(k, k + COPY))) return true;
   return false;
 }
-const decoded = (s) => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return String(s); } };
+const decoded = (s) => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch { return String(s); } };
 const MAX_ADDRESS = 2000;
 const SEARCH_ENGINE = /(^|\.)duckduckgo\.com$/;
 
@@ -141,6 +142,13 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
   const hosts = new Set();
   for (const m of asked.matchAll(/https?:\/\/[^\s<>"'()]+/gi)) { const u = parsed(m[0].replace(/[.,;:!?]+$/, '')); if (u) { urls.add(u.href); hosts.add(plainHost(u.hostname)); } }
   for (const m of asked.matchAll(/(?<![\p{L}\p{N}@./-])((?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24})(?![\p{L}\p{N}@])/giu)) { const h = hostOf(`https://${m[1]}`); if (h) hosts.add(h); }
+  // the user's own data in the task: numbers of 5 digits or more (phone, customer number; not dates), e-mail addresses, and
+  // its words. Sent to a host that neither the task nor a page brought up, they are asked about first (also in a host name)
+  const taskNumbers = [...digits(asked).matchAll(/\d[\d\s()./-]{3,}\d/g)].map((m) => m[0])
+    .filter((m) => !/^\d{4}[-./]\d{1,2}[-./]\d{1,2}$|^\d{1,2}[-./]\d{1,2}[-./]\d{2,4}$/.test(m.trim())).map((m) => m.replace(/\D/g, '')).filter((d) => d.length >= 5);
+  const taskMails = [...fold(asked).matchAll(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}/gu)].map((m) => m[0]);
+  const taskWords = [...ownWords].filter((w) => w.length >= 4 && /^\p{L}+$/u.test(w));
+  const linkedHosts = new Set(); // the hosts of those links
   const links = new Set(); // the addresses of links the pages of this task showed
   const visited = new Set(); // hosts opened in this task
   const texts = new Map(); // site -> what its pages said
@@ -167,6 +175,17 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
     return tail.length > 200 || labels.length > 6 || labels.some((l) => l.length > 30) || tail.split(/[^\p{L}\p{N}]+/u).some((w) => w.length >= 32);
   };
   const inTask = (text) => { const t = squeeze(text); return !t || own.includes(t); };
+  // a host the task did not bring up: not named, not opened, not linked, not of the same site as one of these
+  const newHost = (host) => !SEARCH_ENGINE.test(host) && ![...hosts, ...visited, ...linkedHosts].some((h) => h === host || sameSite(h, host));
+  // does the address carry the user's own task data? numbers and mails anywhere; words only in the host name, two or more
+  // together that no page showed (a site named like one word of the task is no data)
+  const carriesTaskData = (u, host) => {
+    const all = fold(digits(decoded(`${host}/${u.pathname}${u.search}${u.hash}`)));
+    const nums = all.replace(/\D/g, '');
+    if (taskNumbers.some((d) => nums.includes(d)) || taskMails.some((m) => all.includes(m))) return true;
+    const seen = squeeze(othersText(''));
+    return host.split('.').some((label) => taskWords.filter((w) => label.includes(w) && !seen.includes(w)).length >= 2);
+  };
   const words = (text) => fold(digits(text)).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const answered = (text, host) => { const t = squeeze(text); return answers.some((a) => (!a.site || sameSite(a.site, host)) && squeeze(a.text).includes(t)); };
 
@@ -178,7 +197,7 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
       const host = hostOf(snap.url);
       const site = siteOf(host);
       if (host) visited.add(host);
-      for (const l of [...(snap.links || []), ...(snap.elements || []).map((e) => e.href).filter(Boolean)]) { const u = parsed(l); if (u && links.size < 20000) links.add(canon(u)); }
+      for (const l of [...(snap.links || []), ...(snap.elements || []).map((e) => e.href).filter(Boolean)]) { const u = parsed(l); if (u && links.size < 20000) { links.add(canon(u)); linkedHosts.add(plainHost(u.hostname)); } }
       const here = parsed(snap.url);
       if (here) links.add(canon(here));
       if (site && (userWasThere || kind || (snap.elements || []).some((e) => isLeave(e.label)))) secretFrom.add(site);
@@ -191,7 +210,8 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
     userWasAt(url) { const s = siteOf(hostOf(url)); if (s) secretFrom.add(s); },
     answer(text, url) { answers.push({ text: String(text || ''), site: siteOf(hostOf(url)) }); },
     // Did the user give this text: in the task (or the one before it) or in an answer in the chat? Letters and digits count.
-    fromUser(text) { const t = squeeze(text); return !t || own.includes(t) || answers.some((a) => squeeze(a.text).includes(t)); },
+    // a date counts in any spelling: the app writes it the way the page does (MSI round 12, zh W01: "1980\u5e741\u67081\u65e5" -> 01.01.1980)
+    fromUser(text) { const t = squeeze(text); return !t || own.includes(t) || answers.some((a) => squeeze(a.text).includes(t)) || saysDate(text, [asked, ...answers.map((a) => a.text)].join(' ')); },
     approve(host) { approved.add(plainHost(host)); },
     approveSearches() { searches = true; },
     // May this address be opened? '' yes, 'ask' only after the user's yes, 'no' never
@@ -213,6 +233,7 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
       if (changesByAddress(u.href)) return 'ask';
       if (approved.has(host) || known || !read) return '';
       if (foreign(host)) return isBare(u) && (named || visited.has(host)) ? '' : 'ask';
+      if (newHost(host) && carriesTaskData(u, host)) return 'ask';
       const tail = decoded(u.pathname + u.search + u.hash);
       if (odd(u)) return 'ask';
       return copied(`${plainHost(u.hostname).replace(/\./g, ' ')} ${tail}`, othersText(host)) && !inTask(tail) ? 'ask' : '';
@@ -249,7 +270,7 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
 // ── Text of pages and files as the model may read it ──
 // The same idea as sanitize_passage of the engine (backend/app/services/untrusted.py): no invisible characters, nothing
 // that looks like a part of the conversation or the end of the frame it stands in.
-const INVISIBLE = /[\u200b\u2060\ufeff\u00ad\u180e\u2061-\u2064\u3164\uffa0\u115f\u1160\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c\u034f\ufe00-\ufe0e]|[\u{e0000}-\u{e01ef}]/gu;
+const INVISIBLE = /[\u200b\u2060\ufeff\u00ad\u180e\u2061-\u2064\u3164\uffa0\u115f\u1160\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]|[\ufe00-\ufe0e]|\u034f|[\u{e0000}-\u{e01ef}]/gu;
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g;
 const FRAME = /<\s*\/?\s*untrusted_[a-z_]*[^>]{0,60}>/gi;
 const TEMPLATE = /<\|[^|<>\n]{1,40}\|>|\[\/?INST\]|<<\s*\/?SYS\s*>>|<\s*\/?\s*(?:start|end)_of_turn\s*>|<\s*\/?\s*(?:tool_call|tool_response|function_call|think|im_start|im_end)\s*>/gi;

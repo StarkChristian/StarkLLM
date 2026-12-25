@@ -5,6 +5,6 @@
     android:minWidth="352dp"
     android:minHeight="339dp"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="10800000"
     android:widgetCategory="keyguard"
     android:description="@string/widget_description" />

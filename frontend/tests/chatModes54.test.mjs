@@ -12,6 +12,8 @@ const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
 const app = read('App.jsx');
 const bar = read('components', 'InputBar.jsx');
+// since chat page F (issue #575) the modes that are on are chips inside the box, the picker of the second model too
+const chips = read('components', 'ModeChips.jsx');
 
 // the modes of a chat as the app keeps them, with every switch on (as in the test: Terminal, Web task, the picker)
 function chatState() {
@@ -78,24 +80,27 @@ test('1: App.jsx uses that handler with a setter for every mode; the picker stat
   assert.doesNotMatch(bar, /\[comparePicking, setComparePicking\] = useState/);
 });
 
-test('1: an off terminal is the plain "Terminal" button; its folder shows only while it is on', () => {
+test('1: an off terminal is the plain "Terminal" item of the + menu; its folder shows only while it is on', () => {
   const folder = { folder: 'C:\\work\\invoice-project', name: 'invoice-project' };
   assert.equal(terminalChip({ terminalFolder: null, useTerminal: false }), 'choose');
   assert.equal(terminalChip({ terminalFolder: folder, useTerminal: false }), 'off');
   assert.equal(terminalChip({ terminalFolder: folder, useTerminal: true }), 'on');
-  // the label of the off chip is the same word as without a folder, and "Terminal: {folder}" is gone
-  const off = bar.slice(bar.indexOf("=== 'off' &&"), bar.indexOf("=== 'on' &&"));
-  assert.ok(off.includes("{t('Terminal')}"));
-  assert.ok(!bar.includes("t('Terminal: {folder}'"));
-  assert.ok(off.includes('aria-pressed={false}'));
+  // the menu item is "Terminal" in every state, checked only while on; without a folder it asks for one first
+  assert.match(bar, /modes\.terminal = \{ icon: <TerminalSquare size=\{18\} \/>, label: t\('Terminal'\), checked: terminalState === 'on'/);
+  assert.match(bar, /if \(terminalState !== 'choose'\) \{ onToggleTerminal\(\); return; \}\s*const r = await onChooseTerminalFolder\(\);/);
+  assert.ok(!bar.includes("t('Terminal: {folder}'") && !chips.includes("t('Terminal: {folder}'"));
+  // the folder is in the chip only while the terminal is on
+  assert.match(chips, /<span className=\{styles\.chipText\}>\{t\('Terminal'\)\} · <bdi>\{chip\.folder\}<\/bdi><\/span>/);
 });
 
 test('2: the open picker always has a way off: an entry in the list, the × and Esc', () => {
-  const picker = bar.slice(bar.indexOf('{onSetCompareModel && !compareModel && comparePicking && ('), bar.indexOf('{compareModel && ('));
+  const picker = chips.slice(chips.indexOf("if (chip.id === 'compare' && chip.picking) {"), chips.indexOf("if (chip.id === 'compare') {"));
+  assert.ok(picker.length > 200, 'the picker is in the compare chip');
   assert.ok(picker.includes("<option value={COMPARE_OFF}>{t('Turn comparing off')}</option>"));
   assert.match(picker, /if \(v && v !== COMPARE_OFF\) onSetCompareModel\(v\);\s*\n\s*setComparePicking\(false\);/);
   assert.match(picker, /e\.key === 'Escape'[^}]*setComparePicking\(false\)/);
-  assert.match(picker, /<button type="button"[^>]*onClick=\{\(\) => setComparePicking\(false\)\}[\s\S]*?aria-label=\{t\('Turn comparing off'\)\}/);
+  assert.match(picker, /\{off\(t\('Turn comparing off'\), \(\) => setComparePicking\(false\)\)\}/);
+  assert.match(chips, /const off = \(label, action, then\) => \(\s*<HintButton className=\{styles\.chipX\} onClick=\{action\} name=\{label\} text=\{then\}>/);
 });
 
 test('2: "Turn comparing off" is translated in every UI language', () => {

@@ -13,7 +13,7 @@ from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
 from app.services.deadlines_service import LABELS, ics_text as _ics_text, ics_fold as _ics_fold
-from app.core import netguard
+from app.core import model_place, netguard
 import asyncio
 import json
 import logging
@@ -93,7 +93,6 @@ def get_dashboard_stats(
         "kb_documents": kb_doc_count or 0,
     }
 
-from fastapi import HTTPException
 
 
 def _fetch_market_json(feature: str, url: str, headers: dict = None) -> dict:
@@ -172,6 +171,7 @@ async def get_system_status(
     This endpoint is NOT auth-gated for health data but IS token-gated to prevent abuse.
     """
     from app.core.config import settings as app_settings
+    from app.services.rag_service import rag_service
 
     result = {
         "backend": {"status": "online", "latency_ms": 0, "error": None},
@@ -187,6 +187,8 @@ async def get_system_status(
             "error": None
         },
         "available_models": [],
+        "model_places": {},
+        "small_search_model": rag_service.ranker is not None,      # small_reranker.py; without it search still works
         # protection at rest: locked = the key has not reached the engine, protected data cannot be read
         "protection": {"enabled": protection.enabled, "locked": protection.locked},
     }
@@ -216,6 +218,7 @@ async def get_system_status(
         models_raw = tags_resp.json().get("models", [])
         available = [m.get("name", "") for m in models_raw]
         result["available_models"] = available
+        result["model_places"] = model_place.places(models_raw)   # the mark "Cloud" in the list
 
         # Check if configured models are present
         text_model = app_settings.DEFAULT_TEXT_MODEL
@@ -250,7 +253,6 @@ async def get_system_status(
         result["embedding_model"]["status"] = "unknown"
 
     return result
-
 
 
 # ---------------------------------------------------------------- the document home (overview page)
@@ -384,7 +386,7 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         items.append({"scope": "ws", "id": doc.id, "workspace_id": ws.id, "workspace": ws.name, "filename": doc.filename,
                       "file_type": doc.file_type, "added": doc.created_at.isoformat() if doc.created_at else None,
                       "day": day_of(doc.created_at),
-                      "shared": bool(ws.shared), "added_by_id": doc.added_by,
+                      "shared": bool(ws.shared), "added_by_id": doc.added_by, "can_delete": household.may_delete_document(db, ws, doc, user_id),
                       "_where": ("ws", ws.id, {"source": doc.filepath})})
     for doc in kb_docs:
         added = doc.indexed_at or doc.created_at
@@ -945,9 +947,7 @@ def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb:
     for d in deadlines:  # money the user gets is no payment to make
         d["incoming"] = (d["scope"], d["document_id"], d["date"], d["kind"], d.get("text"), d.get("amount")) in incoming
     index = index_state(inbox["documents"])
-    unread = [d["filename"] for d in inbox["documents"] if d.get("model_letter") and d["status"] == "new" and not d["replaced"]]
-    if unread:
-        index["read_by_model"] = unread  # letters only a vision model has read: their dates are not in this list
+    index.update(picture_text.list_notes(inbox["documents"]))  # the letters whose dates are missing or doubtful in this list
     return inbox["today"], add_done(deadlines, done, who), index
 
 

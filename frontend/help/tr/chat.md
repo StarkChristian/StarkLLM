@@ -1,6 +1,6 @@
 ---
 title: Sohbet
-summary: Mektuplarınız ve belgeleriniz hakkında soru sorun, mesaj kutusunun üstündeki seçenekleri kullanın ve yan sorular sorun.
+summary: Mektuplarınız ve belgeleriniz hakkında soru sorun, mesaj kutusundaki seçenekleri kullanın ve yan sorular sorun.
 keywords: sohbet, sor, soru, yanıt, cevap, mesaj, gönder, ses, mikrofon, görsel, kaynaklar, dışa aktar, özetle, modelleri karşılaştır, web araması, yan soru, hatırla
 ---
 
@@ -9,26 +9,76 @@ StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışm
 ## Soru sorun {#ask}
 
 1. Kenar çubuğunda **Sohbet** seçeneğine tıklayın. Yeni bir sohbet **Bu mektup benden ne istiyor?** gibi öneriler gösterir. Birine tıklayın veya kendi sorunuzu yazın.
-2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` yeni bir satır başlatır.
+2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` veya `Ctrl+Enter` yeni bir satır başlatır.
 3. Yazmak yerine konuşmak için mikrofona (**Sesli mesaj kaydet**) basın, konuşun ve ardından **Durdur** düğmesine basın. Söyledikleriniz bu bilgisayarda yazıya dökülerek kutuya eklenir.
 4. Bir yanıt yazılırken onu sonlandırmak için **Oluşturmayı durdur** düğmesine basın.
 
+Bir yanıt bu bilgisayarda çok uzun sürerse kaybolmaz: o ana kadar yazılanlar kalır ve StarkLLM bilgisayarın çok yavaş olduğunu sizin dilinizde söyler. O zaman daha kısa veya daha basit bir soru sorun ya da **StarkLLM Model Merkezi'ni Aç** düğmesine basıp daha hızlı bir model seçin.
+
 Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandığı dosyaları gösterir. İlgili bölümleri görmek ve sayfayı açmak için buna tıklayın. Bir mesajın altındaki düğmelerle şunları yapabilirsiniz: **Panoya kopyala**, **Mesajı düzenle**, **Yanıtı yeniden oluştur**, **Bunu hatırla**, **Sesi oynat** veya **Bu yanıtı Word veya PDF olarak kaydet**.
 
-Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+**Sesi oynat** yanıtı yazıldığı dilde okur. Bu bilgisayarda o dil için ses yoksa StarkLLM bunu yanıtın altında söyler ve varsa sesi boyutuyla birlikte önerir. Tüm sesler **Ayarlar** > **Görünüm ve dil** > **Diller** altındadır; sesleri oradan kaldırabilirsiniz.
+
+Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
+
+Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar iptal edebilirim?” diye sorabilirsiniz. Sözleşme, bitiminden belirli bir süre önce bildirim istiyorsa StarkLLM bugünden değil, sözleşmedeki bitiş tarihinden geriye doğru sayar. Sözleşmede açık bir bitiş tarihi yoksa StarkLLM bir gün hesaplamaz: lütfen sözleşmeye kendiniz bakın.
+
+Bir yanıt aynı günü hem İran takvimine hem de miladi takvime göre yazıyor ve ikisi birbirini tutmuyorsa, İran takvimindeki tarih mesajlarınızda veya belgelerinizde geçiyorsa StarkLLM miladi tarihi çıkarır. İran takvimindeki tarihi hiçbir zaman değiştirmez.
+
+StarkLLM tarihleri kendisi hesaplar, bu işi yapay zekâ modeline bırakmaz: iki tarih arasındaki günler, bir tarihe kalan günler, "teslim alındıktan sonraki 14 gün içinde" gibi bir süre, iş günleri ve İran takvimindeki tarihler. Resmî tatilleri bilmez, bu yüzden onlar iş günü sayılır. Lütfen önemli bir tarihi mektupla karşılaştırarak kontrol edin.
+
+Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bu düğmelerden birinin ne yaptığını okumak için işaretçiyi üzerine getirin veya `Tab` ile ona gidin. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+
+Mesaj kutusundaki düğmeler de kendilerini açıklar: işaretçiyi birinin üzerine getirin, `Tab` ile ona gidin veya dokunmatik ekranda üzerine uzun basın; kısa bir metin ne yaptığını söyler.
+
+Mesaj kutusunun altındaki bir satır, yanıtların yapay zekâdan geldiğini ve hata içerebileceğini her zaman hatırlatır.
+
+Üç sorudan itibaren konuşmanın yanında her soru için küçük bir nokta durur. Soruyu ve yanıtın başını görmek için bir noktanın üzerine gelin, oraya gitmek için noktaya tıklayın. Noktaların üstündeki **Bu sohbetteki sorular** düğmesi, bütün soruların aranabilir listesini açar. Dar bir pencerede yalnızca bu düğme görünür.
+
+## Dikte etme {#dictation}
+
+İlk seferde StarkLLM bir kez bir konuşma modeli indirir (yaklaşık 150 MB) ve ne kadarının indiğini gösterir. Sonrasında söyledikleriniz bu bilgisayarda kalır ve internet gerekmez. Model, siz hâlâ konuşurken başlar.
+
+- İlk dikteden önce StarkLLM bir kez hangi dilleri konuştuğunuzu sorar. Uygulamanın, bu bilgisayarın ve klavyelerinin ve son sohbetlerinizin dilleri zaten işaretlidir; tek tıklama yeter. Bunu **Ayarlar** > **Görünüm ve dil** > **Diller** bölümünde **Konuştuğum diller** altında değiştirebilirsiniz. Birden fazla dil varsa her dikteden sonra düğmeler aynı kaydı öteki dillerde sunar.
+- Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
+- Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
+- Farsça ve Arapça: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.
+
+## Sohbette bir şey bulun {#find}
+
+`Ctrl+F` tuşlarına basın ve **Bu sohbette bul** kutusuna bir kelime yazın. Sorularınız ve yanıtlar aranır; oklar **Sonraki eşleşme** ve **Önceki eşleşme** arasında gezdirir, `Esc` aramayı kapatır.
+
+Yukarı kaydırdıysanız **En yeniye git** sizi sona geri götürür.
+
+Uzun bir yanıtı beklemeniz gerekmez: masaüstü uygulamasında, 10 saniyeden uzun süren bir yanıt hazır olduğunda ve StarkLLM önde değilken bilgisayarınızın kısa bir bildirimi size haber verir. Bildirimde ne sorunuz ne de yanıt görünür. **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** içindeki **Bir yanıt hazır olduğunda bana haber ver** ile kapatabilirsiniz.
 
 ## Sorunuz için seçenekler {#options}
 
-Mesaj kutusunun yanındaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İstem şablonu ekleyin** seçeneklerini sunar. Dosyaları pencereye de bırakabilir veya kutuya bir ekran görüntüsü yapıştırabilirsiniz. Bir görsel, bu bilgisayardaki bir görme modeline gider.
+Mesaj kutusundaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İstem şablonu ekleyin** seçeneklerini sunar. Dosyaları pencereye de bırakabilir veya kutuya bir ekran görüntüsü yapıştırabilirsiniz. Bir görsel, bu bilgisayardaki bir görme modeline gider.
 
-Mesaj kutusunun üstündeki düğmeler ek kaynakları açar ve kapatır:
+Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
-- **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken ikinci bir düğme hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
-- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels).
-- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Herhangi bir şey satın almadan, rezervasyon yapmadan veya göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. Bkz. [Web görevleri](help:web-tasks#start).
+- **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken yanındaki küçük bir dişli hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
+- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels). Deneyimli kullanıcılar [bir arama hizmetinin kendilerine ait anahtarını](help:models#web-search-key) kullanabilir.
+
+**+** menüsü **Modlar** altında çalışma biçimleri de sunar. Açık olan bir mod, mesaj kutusunda renkli bir etiket olarak görünür; etiketin **x** düğmesi onu kapatır:
+
+- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Herhangi bir şey satın almadan, rezervasyon yapmadan veya göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. **Terminal**, menüde ancak **Ayarlar** > **Gizlilik ve izinler** içinde **Terminali + menüsünde göster** seçeneğini açtıktan sonra görünür. Bkz. [Web görevleri](help:web-tasks#start).
 - **Modelleri karşılaştır**: aynı soruyu bu bilgisayardaki ikinci bir modele sorun. Ardından **İlk yanıtı tut** veya **İkinci yanıtı tut** seçeneğini seçersiniz.
 
 Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.
+
+## Bir web sayfasını açma veya okuma {#open-page}
+
+Örneğin "starkllm.com adresini aç" veya "starkllm.com sitesinde ne yazıyor?" yazın; sesle de olur ("stark l l m nokta com").
+
+1. Sohbet adresi ve **starkllm.com adresini aç** düğmesini gösterir. İçerikle ilgili bir soruda **starkllm.com adresini oku ve yanıtla** düğmesi de vardır.
+2. Siz tıklamadan hiçbir şey açılmaz, okunmaz veya gönderilmez. Windows'ta sayfa StarkLLM'nin kendi tarayıcı penceresinde, Mac'te her zamanki tarayıcınızda açılır.
+3. Sayfa StarkLLM'nin penceresinde açıkken **Yanıt için bu sayfayı kullan**, sorunuzu pencerenin gösterdiğine göre yanıtlar.
+
+Web araması sonuç vermezse **Tarayıcıda ara**, aramayı sorunuzla açar. Arama hizmeti insan olup olmadığınızı sorarsa orada siz yanıtlarsınız.
+
+StarkLLM, dolandırıcılığa benzeyen bir mektupta geçen adresi önermez. **Çevrimdışı** ve **Gizli** modlarında sayfa açılmaz.
 
 ## Yan sorular {#side-question}
 

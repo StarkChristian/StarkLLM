@@ -23,11 +23,11 @@ test('the terminal chip is off in Confidential only (fully offline it works in i
   }
 });
 
-test('both terminal chips (choose a folder, off) are disabled with the reason, and the app does not use the terminal', () => {
+test('the terminal of the + menu is off with the reason in Confidential, and the app does not use the terminal', () => {
   const bar = read('../src/components/InputBar.jsx');
   assert.ok(bar.includes('const terminalOff = terminalToggle(privacyLevel, t);'));
-  assert.equal((bar.match(/disabled=\{terminalOff\.disabled\}/g) || []).length, 2);
-  assert.equal((bar.match(/aria-description=\{terminalOff\.reason \|\| undefined\}/g) || []).length, 2);
+  // one item for choosing a folder and turning it on or off; its second line gives the reason (AddMenu.jsx)
+  assert.match(bar, /description: t\('Works in one folder you choose and asks before every change\.'\), disabled: terminalOff\.reason \}/);
   const app = read('../src/App.jsx');
   assert.ok(app.includes("useTerminal={useTerminal && privacyLevel !== 'confidential'}"));
   assert.ok(app.includes("useTerminal: useTerminal && privacyLevel !== 'confidential', terminalFolder }) === 'task'"));

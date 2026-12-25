@@ -18,7 +18,7 @@ Gibt es bereits einen Arbeitsbereich mit demselben Namen, weist StarkLLM Sie dar
 
 Zum Wechseln öffnen Sie in der Seitenleiste unter **Arbeitsbereich** die Liste der Arbeitsbereiche und klicken auf einen Namen. Sie können auch `Ctrl+K` drücken und unter **Arbeitsbereich wechseln** einen Arbeitsbereich auswählen. Siehe [Suche](help:search#search).
 
-Jeder Arbeitsbereich kann eigene Anweisungen für den Assistenten haben: **Einstellungen** > **KI und Antworten** > **Anweisungen für diesen Arbeitsbereich**. Siehe [Anweisungen](help:instructions#workspace).
+Jeder Arbeitsbereich kann eigene Anweisungen für den Assistenten haben: **Einstellungen** > **Antworten und KI-Modell** > **Anweisungen für diesen Arbeitsbereich**. Siehe [Anweisungen](help:instructions#workspace).
 
 ## Ordner {#folders}
 
@@ -35,7 +35,7 @@ Ordner halten die Chats eines Arbeitsbereichs in Ordnung.
 
 Ihre Wissensdatenbank ist eine Reihe von Ordnern auf diesem PC, die alle Arbeitsbereiche nutzen können. Sie legen fest, welche davon ein Arbeitsbereich durchsucht:
 
-1. Schalten Sie im Chat über dem Eingabefeld die **Wissensdatenbank** ein.
+1. Schalten Sie im Chat die **Wissensdatenbank** im Eingabefeld ein.
 2. Drücken Sie auf die Schaltfläche daneben, die zeigt, welche Ordner durchsucht werden (zum Beispiel **Sucht in allen Wissensordnern**).
 3. Setzen Sie Häkchen bei den Ordnern, die dieser Arbeitsbereich verwenden soll, und drücken Sie auf **Einstellungen speichern**.
 

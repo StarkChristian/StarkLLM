@@ -474,10 +474,10 @@ def test_two_windows_ask_in_the_same_chat(env):
 
 def test_a_question_asked_while_the_first_is_prepared_is_not_answered_twice(env, monkeypatch):
     """The first question is still searched in the documents when the second comes: its prompt ends with itself."""
-    from app.api import chat as chat_module
+    from app.services import chat_recall
     hold = threading.Event()
     chat = env.new_chat()
-    from app.api.chat import memory_context_and_sources as real_memory
+    real_memory = chat_recall.for_answer
     first = threading.Event()
 
     def slow_memory(*a, **k):
@@ -485,7 +485,7 @@ def test_a_question_asked_while_the_first_is_prepared_is_not_answered_twice(env,
             first.set()
             hold.wait(5)
         return real_memory(*a, **k)
-    monkeypatch.setattr(chat_module, "memory_context_and_sources", slow_memory)
+    monkeypatch.setattr(chat_recall, "for_answer", slow_memory)
     out = {}
     t = threading.Thread(target=lambda: out.update(a=env.ask("Tell me about Q-first.", chat).text))
     t.start()
@@ -510,7 +510,8 @@ def test_the_page_is_reloaded_while_an_answer_is_written(env):
     chat = int(r.headers["X-Chat-ID"])
     seen = env.read_lines(r, 3)
     r.close()                                   # the reload
-    msgs = env.until(chat, lambda m: len(m) == 2, 4)
+    # the first line is stored at once (B17): the row is the whole of what was written only when the answer has ended
+    msgs = env.until(chat, lambda m: len(m) == 2 and m[1]["status"] != "generating", 4)
     assert pairs(msgs) == [("Q-first", {"Q-first"})] and msgs[1]["content"].startswith(seen.strip())
     env.ask("Tell me about Q-second.", chat).text
     assert pairs(env.messages(chat)) == [("Q-first", {"Q-first"}), ("Q-second", {"Q-second"})]
@@ -564,6 +565,26 @@ def test_the_note_of_the_page_is_added_to_the_stopped_answer(env):
                                "content": s["content"] + "\n\n*[Response timed out]*"})
     msgs = env.messages(chat)
     assert len(msgs) == 2 and msgs[1]["content"].endswith("*[Response timed out]*")
+    assert msgs[1]["status"] == "stopped"
+
+
+def test_an_answer_the_page_ended_as_too_slow_is_stored_as_slow_and_not_as_stopped_by_the_user(env):
+    # after a reload the chat said "You stopped this answer." under an answer that took too long (slow_answer.py)
+    from app.services import slow_answer
+    env.fake.pace["Q-first"] = 0.2
+    r = env.ask("Tell me about Q-first.", request_id="a")
+    chat = int(r.headers["X-Chat-ID"])
+    env.read_lines(r, 2)
+    s = env.post("/stop", {"request_id": "a"}).json()
+    note = slow_answer.note("en", cut=True)
+    assert env.post("/save-partial", {"chat_id": chat, "question_id": s["question_id"], "reason": "slow",
+                                      "content": s["content"] + "\n\n" + note}).status_code == 200
+    msgs = env.messages(chat)
+    assert len(msgs) == 2 and msgs[1]["status"] == "slow" and msgs[1]["content"].endswith(note)
+    # any other reason is a stop of the user, as before
+    from app.services import answer_runs
+    assert answer_runs.ended_as("slow", "stopped") == "slow" and answer_runs.ended_as("slow") == "slow"
+    assert answer_runs.ended_as(None) == "stopped" and answer_runs.ended_as("x", "error") == "error"
 
 
 def test_save_partial_in_a_chat_without_a_question(env):

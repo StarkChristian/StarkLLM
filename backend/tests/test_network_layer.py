@@ -41,6 +41,8 @@ ALLOWED = {
     # a list of module names the user's code is not allowed to import
     ("system.py", "other network client"): "list of forbidden modules for the code runner",
     ("system.py", "raw socket"): "list of forbidden modules for the code runner",
+    # part of the network layer: takes hold of a connection that is open already, to end it
+    ("transfers.py", "raw socket"): "socket.socket(fileno=...): closing the privacy switch ends what runs",
 }
 
 
@@ -432,6 +434,31 @@ def test_api_export_as_csv_and_json_without_formula_injection(two_users, monkeyp
     monkeypatch.setattr("app.api.privacy.is_admin", lambda u, db: True)
     assert client.delete("/api/v1/privacy/network-log", headers=h2).json() == {"ok": True}
     assert client.get("/api/v1/privacy/network-log", headers=h2).json()["entries"] == []
+
+
+def test_each_account_sees_its_own_connections_and_the_pcs_own_work(two_users, tmp_path, monkeypatch):
+    from app.core import request_account
+    client, (h1, h2) = two_users
+    one, two = (client.get("/api/v1/auth/me", headers=h).json()["id"] for h in (h1, h2))
+    netguard.record("ollama", "registry.example")              # work of the PC itself (no account)
+    request_account.begin()
+    request_account.set_account(one)
+    netguard.record("web_import", "private-of-one.example")
+    request_account.begin()
+    for h, sees, not_seen in ((h1, "private-of-one.example", None), (h2, None, "private-of-one.example")):
+        hosts = [e["host"] for e in client.get("/api/v1/privacy/network-log", headers=h).json()["entries"]]
+        rows = [e["host"] for e in client.get("/api/v1/privacy/network-log/export?format=json", headers=h).json()]
+        assert "registry.example" in hosts and "registry.example" in rows
+        if sees:
+            assert sees in hosts and sees in rows
+        if not_seen:
+            assert not_seen not in hosts and not_seen not in rows
+    # a request of one account does not make it the account the launcher registers folders for
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "active_session.json").write_text('{"user_id": %d}' % one, encoding="utf-8")
+    assert client.get("/api/v1/auth/me", headers=h2).status_code == 200
+    assert json.loads((tmp_path / "data" / "active_session.json").read_text(encoding="utf-8"))["user_id"] == one
 
 
 # ------------------------------------------------------------------------------------------------ the code runner

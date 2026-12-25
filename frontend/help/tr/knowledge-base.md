@@ -28,17 +28,17 @@ Belgelerini görmek için listede bir klasörü açın. Klasörü açmak, diskte
 - **Tümünü Dizinle**: hâlâ bekleyen tüm belgeleri okur.
 - **Klasörü Sil**: klasörü Bilgi Tabanı'ndan kaldırır. Bilgisayarınızdaki dosyalar silinmez.
 
-Her belge durumunu gösterir (**Dizinlendi**, **Beklemede**, **Dizinleniyor** veya **Başarısız**). **Önizleme** metnini gösterir, **Dizin** o tek belgeyi yeniden okur. Bir dosyayı bulmak için **Belgeleri filtrele…** alanını, bir klasörü bulmak için en üstteki **Klasörlerde ara…** alanını kullanın.
+Her belge durumunu gösterir (**Dizinlendi**, **Beklemede**, **Dizinleniyor** veya **Başarısız**). **Önizleme** metnini gösterir, **Dizine ekle** o tek belgeyi yeniden okur. Bir dosyayı bulmak için **Belgeleri filtrele…** alanını, bir klasörü bulmak için en üstteki **Klasörlerde ara…** alanını kullanın.
 
 ## Sohbette kullanma {#use}
 
-1. Sohbette mesaj kutusunun üstündeki **Bilgi Tabanı** düğmesini seçin. Düğme **Bilgi Tabanı AÇIK** olarak değişir.
-2. Yanındaki ikinci bir düğme hangi klasörlerde arandığını gösterir; örneğin **Tüm bilgi tabanı klasörlerinde aranıyor**. Bu çalışma alanının kullanacağı klasörleri seçmek için onu seçin, ardından **Ayarları Kaydet** düğmesine basın.
+1. Sohbette mesaj kutusundaki **Bilgi Tabanı** anahtarını açın.
+2. Yanındaki küçük dişli hangi klasörlerde arandığını gösterir; örneğin **Tüm bilgi tabanı klasörlerinde aranıyor**. Bu çalışma alanının kullanacağı klasörleri seçmek için onu seçin, ardından **Ayarları Kaydet** düğmesine basın.
 
 Bir çalışma alanına eklediğiniz belgeler zaten o çalışma alanına aittir; bu seçim yalnızca Bilgi Tabanı klasörleriyle ilgilidir.
 
 ## Bilgi Tabanı ayarları {#settings}
 
-**Ayarlar** > **Belgeler ve mektuplar** > **Bilgi Tabanı** bölümünü açın. Sayfa **Desteklenen Dosya Türleri**'ni listeler: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF ve TIFF. Diğer biçimler dizinlenmez. Sayfada ayrıca **Yüklemede Otomatik Dizinleme** anahtarı vardır; bir değişiklikten sonra **Bilgi Tabanı Ayarlarını Kaydet** düğmesini seçin.
+**Ayarlar** > **Belgeler ve mektuplar** > **Bilgi Tabanı** bölümünü açın. Sayfa **Desteklenen Dosya Türleri**'ni listeler: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF ve TIFF. Diğer biçimler dizinlenmez.
 
 Belgelerin nasıl arandığı ayrı bir sayfada ayarlanır: bkz. [Belge araması](help:document-search#rag).

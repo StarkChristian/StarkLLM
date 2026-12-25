@@ -50,7 +50,7 @@ VECTOR_WEAK_NO_WORDS_BY_MODEL = {
 }
 SHARED_WORD_PASSAGES = 3
 
-# possessive words: a question about the user's own things ("my rent", "ma facture"), in the six interface languages.
+# possessive words: a question about the user's own things ("my rent", "ma facture"), in the interface languages.
 # Not "I" or "ich": "How do I bake bread?" is no question about the documents.
 _PERSONAL = {
     "en": r"\b(my|our)\b",
@@ -58,6 +58,7 @@ _PERSONAL = {
     "fr": r"\b(mon|ma|mes|notre|nos)\b",
     "es": r"\b(mi|mis|nuestro|nuestra|nuestros|nuestras)\b",
     "it": r"\b(mio|mia|miei|mie|nostro|nostra|nostri|nostre)\b",
+    "pt": r"\b(meu|minha|meus|minhas|nosso|nossa|nossos|nossas)\b",
     # benim/bizim, or a noun with a first-person possessive ending: faturam, evim, primim, pasaportumun, iznim
     "tr": r"\b(benim|bizim)\b|\b\w{3,}(?:ım|im|um|üm|m)(?:ın|in|un|ün|ı|i|u|ü)?\b",
     # 2.7: questions in other scripts about the user's letters (scenario test §49). Chinese and Japanese have no
@@ -73,6 +74,7 @@ _DOCUMENT_WORDS = (
     r"dokument\w*|datei\w*|fichier|lettre|courrier|facture|contrat|bulletin|"
     r"documento|documentos|archivo|carta|factura|contrato|nómina|nomina|póliza|"
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
+    r"arquivo|arquivos|boleto|apólice|apolice|holerite|contracheque|extrato|"
     r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro)\b"
     r"|(\u0631\u0633\u0627\u0644\u0629|\u0627\u0644\u0631\u0633\u0627\u0644\u0629|\u0641\u0627\u062a\u0648\u0631\u0629|\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629|\u0639\u0642\u062f|\u0648\u062b\u064a\u0642\u0629|\u0645\u0633\u062a\u0646\u062f|\u062e\u0637\u0627\u0628|\u0646\u0627\u0645\u0647|\u0642\u0628\u0636|\u0633\u0646\u062f|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0628\u06cc\u0645\u0647|\u0645\u0627\u0644\u06cc\u0627\u062a"
     r"|信|账单|帳單|文件|合同|发票|發票|保险|保險|請求書|書類|手紙|契約|保険)"
@@ -85,6 +87,7 @@ _QUESTION = re.compile(
     r"que|quel\w*|quand|où|qui|comment|combien|pourquoi|est-ce|"
     r"qué|cuándo|dónde|quién|cómo|cuánt\w*|cuál\w*|por qué|"
     r"che|cosa|quando|dove|chi|come|quant\w*|qual\w*|perché|"
+    r"o que|onde|quem|como|quais|por que|devo|posso|preciso|"
     r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden)\b",
     re.IGNORECASE,
 )
@@ -262,6 +265,32 @@ GENERIC_TOPIC_WORDS = {
     "\u0635\u0644\u0627\u062d\u06cc\u0647", "\u062c\u062f\u06cc\u062f", "\u062c\u062f\u06cc\u062f\u0647",
     "\u0642\u062f\u06cc\u0645", "\u0647\u0646\u0627\u06a9", "\u06a9\u0627\u0646\u062a",
 }
+# The words of a comparison ("higher", "or", "which one") are no subject either. MSI, 12 Dec 2026 (tr Q7, "Kira m\u0131
+# yoksa fatura m\u0131 daha y\u00fcksek?"): "yoksa" and "y\u00fcksek" were the topic words, no letter has them, and the rent
+# contract and the bill were left out; the answer said there is no rent amount. Written as in a question; folded and
+# normalised when used (_comparison_words).
+COMPARISON_WORDS = (
+    "higher lower bigger larger smaller greater cheaper dearer expensive compare compared comparison which "
+    "h\u00f6her niedriger gr\u00f6\u00dfer kleiner teurer billiger vergleich vergleiche oder "
+    "\u00e9lev\u00e9 \u00e9lev\u00e9e sup\u00e9rieur inf\u00e9rieur comparer comparaison lequel laquelle "
+    "mayor menor comparar comparaci\u00f3n "
+    "maggiore minore confronta confronto oppure "
+    "y\u00fcksek d\u00fc\u015f\u00fck fazla pahal\u0131 ucuz b\u00fcy\u00fck k\u00fc\u00e7\u00fck yoksa hangisi hangisinin "
+    "kar\u015f\u0131la\u015ft\u0131r "
+    "\u0628\u06cc\u0634\u062a\u0631 \u06a9\u0645\u062a\u0631 \u0628\u0627\u0644\u0627\u062a\u0631 "
+    "\u06af\u0631\u0627\u0646\u062a\u0631 \u0627\u0631\u0632\u0627\u0646\u062a\u0631 \u0645\u0642\u0627\u06cc\u0633\u0647 "
+    "\u06a9\u062f\u0627\u0645\u06cc\u06a9 "
+    "\u0623\u0639\u0644\u0649 \u0623\u0643\u062b\u0631 \u0623\u0643\u0628\u0631 \u0623\u0635\u063a\u0631 \u0623\u0631\u062e\u0635 "
+    "\u0623\u063a\u0644\u0649 \u0645\u0642\u0627\u0631\u0646\u0629 \u0623\u064a\u0647\u0645\u0627").split()
+_COMPARISON_KEYS: set = set()
+
+
+def _comparison_words() -> set:
+    if not _COMPARISON_KEYS:
+        _COMPARISON_KEYS.update(_arabic_core(w) if _ARABIC_SCRIPT.search(w) else _normal(w) for w in COMPARISON_WORDS)
+    return _COMPARISON_KEYS
+
+
 _ARABIC_SCRIPT = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]")
 _CJK = re.compile("[぀-ヿ㐀-鿿가-힯]")
 _AR_NORMAL = str.maketrans({"\u064a": "\u06cc", "\u0649": "\u06cc", "\u0643": "\u06a9", "\u0629": "\u0647",
@@ -295,7 +324,7 @@ def topic_words(message: str) -> List[str]:
     """The words of the question that name its subject, as written (for Arabic script: normalised, without the
     article). "How much is my monthly gym membership?" -> ["membership"]."""
     from app.services.rag_service import ENGLISH_STOP_WORDS, GERMAN_STOP_WORDS, OTHER_STOP_WORDS
-    stop = ENGLISH_STOP_WORDS | GERMAN_STOP_WORDS | OTHER_STOP_WORDS | GENERIC_TOPIC_WORDS
+    stop = ENGLISH_STOP_WORDS | GERMAN_STOP_WORDS | OTHER_STOP_WORDS | GENERIC_TOPIC_WORDS | _comparison_words()
     out = []
     for token in re.findall(r"\w+", message or ""):
         if token.isdigit() or _CJK.search(token) or any(c.isdigit() for c in token):
@@ -371,12 +400,13 @@ def absent_topic(message: str, results: List[Dict], present: Optional[Callable[[
 
 
 def no_good_source(results: List[Dict], message: str, *, strict_document_mode: bool, whole_document: bool = False,
-                   named_files: bool = False, overview: bool = False,
+                   named_files: bool = False, overview: bool = False, chat_answers: bool = False,
                    present: Optional[Callable[[str], bool]] = None) -> Optional[Dict]:
     """The notice for the answer (a warning of kind "no_good_source") or None. Not for questions about a whole document
     (they are answered from its summaries), a file the user named, or the list of all letters (dates and payments).
-    present(word): does any document of the workspace contain the word (absent_topic)."""
-    if whole_document or named_files or overview or not results:
+    present(word): does any document of the workspace contain the word (absent_topic). chat_answers: the question points
+    back at this chat and names no document (chat_reference.py): "What did we decide?" is answered from the chat."""
+    if whole_document or named_files or overview or chat_answers or not results:
         return None
     if any(r.get("_exact_code") for r in results):
         return None  # a passage holds the code or number the question asks for (exact_codes.py)

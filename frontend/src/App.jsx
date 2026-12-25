@@ -1,10 +1,14 @@
+import { forgetSession, keyForRequest, moveOldKey } from './utils/cloudKey';
 import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
-import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
-import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
-import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
+import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
+import { freshUploadIds } from './utils/freshUploads';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { markN8nClaim } from './utils/n8nClaim';
+import { freeWorkspaceName } from './utils/workspaceNames';
+import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -12,12 +16,15 @@ import ChatArea from './components/ChatArea';
 import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
+import { renewSession } from './utils/renewSession';
+import { createSessionEnd } from './utils/sessionEnd';
 import KnowledgeBase from './components/KnowledgeBase';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
 import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
-import DialogBox from './components/DialogBox';
+import WorkspaceNameModal from './components/WorkspaceNameModal';
+import { Connecting, ConnectionFailed, FirstWorkspace } from './components/StartScreens';
 import DocumentManager from './components/DocumentManager';
 import MemoryManager from './components/MemoryManager';
 import { parseMemoryHeader, memorySources } from './utils/memory';
@@ -25,45 +32,59 @@ import GlobalSearch from './components/GlobalSearch';
 import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
+import Trash from './components/Trash';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner from './components/OfflineBanner';
 import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
 import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import WebTaskModelHint from './components/WebTaskModelHint';
+import ModelLanguageHint from './components/ModelLanguageHint';
+import ToolModelHint from './components/ToolModelHint';
+import { toolModelOf } from './utils/toolModel';
+import { toolModelText } from './utils/modelLanguageText';
 import OnboardingWizard from './components/OnboardingWizard';
 import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
 import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
-import { markTourPending, tourDue, tourDone } from './utils/tour';
+import { markTourPending, tourDue, tourClosed } from './utils/tour';
 import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { useDraftKeeper } from './hooks/useDraft';
+import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
-import { exportChat } from './utils/chatExport';
-import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
-import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
-import { readableSource } from './utils/sources';
+import { chatExportActions } from './utils/chatExportActions';
+import { useSiteOffers } from './hooks/useSiteOffers';
+import { searchProblem } from './utils/openSite';
+import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
+import { webSourcesOf } from './utils/citedSources';
+import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
+import { streamAnswer } from './utils/streamStatus';
+import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
+import { sizeText } from './utils/modelFit';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
+import OpenWith from './components/OpenWith';
 import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
-import { t, language, calendar } from './i18n';
+import { t, tIn, language, calendar, LANGUAGES } from './i18n';
+import { syncKeptLanguage } from './utils/keptLanguage';
+import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
-import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
-import KnotSpinner from './components/KnotSpinner';
+import { moveToTrash, useTrashChanged } from './utils/trash';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
 
@@ -82,6 +103,9 @@ export default function App() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
+  useDraftKeeper({ token, username, workspaceId: activeWorkspace?.id, chatId: activeChatId }); // unsent text, per chat
+  // the chosen language is kept by the engine too: a page whose storage is empty (new address) gets it back
+  useEffect(() => { syncKeptLanguage(token, { codes: LANGUAGES.map((l) => l.code), current: language() }); }, [token]);
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const chatSearchQueryRef = useRef(chatSearchQuery);
   useEffect(() => {
@@ -113,7 +137,7 @@ export default function App() {
       try {
         const res = await fetch('/api/v1/dashboard/inbox/count', { headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) setInboxCount((await res.json()).new_count || 0);
-      } catch (_) { /* the number stays as it was */ }
+      } catch { /* the number stays as it was */ }
     };
     loadCount();
     const timer = setInterval(loadCount, 30000);
@@ -126,7 +150,8 @@ export default function App() {
   const [helpTopic, setHelpTopic] = useState(null);
   const [tourOpen, setTourOpen] = useState(false);
   const pageHelpRef = useRef('');  // the article of the page on screen (F1)
-  useEffect(() => { if (activeView !== 'settings') setSettingsSection(null); }, [activeView]);
+  const viewBeforeSettings = useRef('dashboard');   // "Back to StarkLLM" in Settings returns there
+  useEffect(() => { if (activeView !== 'settings') { setSettingsSection(null); viewBeforeSettings.current = activeView; } }, [activeView]);
   // letters imported from a watched folder (Settings > Letters from a folder): a short notice, once per import
   useEffect(() => {
     if (!token) return undefined;
@@ -148,7 +173,7 @@ export default function App() {
           10000, { label: t('Details'), onClick: () => { setActiveView('settings'); setSettingsSection('watch'); } });
         }
         if (imported.length) setInboxCount((c) => c + imported.reduce((sum, n) => sum + n.count, 0));
-      } catch (_) { /* tried again shortly */ }
+      } catch { /* tried again shortly */ }
     };
     check();
     const timer = setInterval(check, 15000);
@@ -165,15 +190,15 @@ export default function App() {
   // Web tasks (docs/web-tasks.md): only in the desktop app, which has the browser window
   const [useWebTask, setUseWebTask] = useState(false);
   // the terminal of tasks: a project folder the user chose in the folder dialog of the desktop app
-  // the folder is kept per workspace; the terminal is on only while the user turned it on (not after a restart)
+  // the folder is kept per workspace; the terminal is on only while turned on here and in Settings (terminalSetting.js)
   const [terminalFolder, setTerminalFolderState] = useState(null);
-  const [useTerminal, setUseTerminal] = useState(false);
+  const [terminalOn, setUseTerminal] = useState(false); const useTerminal = terminalOn && terminalEnabled();
   const terminalFolderKey = (wsId) => `webtask_folder_${wsId || 0}`;
   const terminalWsRef = useRef(0);
   const setTerminalFolder = (f) => {
     setTerminalFolderState(f);
     if (!f) setUseTerminal(false);
-    try { const k = terminalFolderKey(terminalWsRef.current); if (f) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); } catch (e) { /* private window */ }
+    try { const k = terminalFolderKey(terminalWsRef.current); if (f) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); } catch { /* private window */ }
   };
   const webTaskRunningRef = useRef(false);
   const liveWebTaskRef = useRef(null); // the running web task: { id, chatId, user, card }
@@ -214,6 +239,7 @@ export default function App() {
   // Empty until the user picks a model: then fetchMe() shows the server's default (DEFAULT_TEXT_MODEL, the one the
   // desktop app downloads). A hard-coded name here made every chat on a fresh install ask for a model that is not installed.
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
+  const [modelPlace, setModelPlace] = useState('unknown');   // 'cloud': the chat's model runs on Ollama's servers
 
   // Generation state (for stop button)
   const [, setAnswersChanged] = useState(0);
@@ -243,14 +269,19 @@ export default function App() {
     if (activeWorkspace) savePlace({ workspaceId: activeWorkspace.id, chatId: activeChatId });
   }, [activeWorkspace, activeChatId]);
 
+  // the key of an online AI service that an earlier version kept in this window goes to the key store (utils/cloudKey.js)
+  useEffect(() => { moveOldKey(token); }, [token]);
+  useEffect(() => { tellReadingLanguage(token, language()); }, [token]); // a first letter is read in it too
+
   const handleLogout = () => {
     savePlace(null);
     placeRef.current = {};
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
-    try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
-    if (old) endSession(old, window.starkllmDesktop?.phoneLink);
+    try { old = localStorage.getItem('token'); } catch { /* no storage */ }
+    if (old) { forgetSession(old); forgetSearchSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
     unsentRef.current.clear();
+    sessionEndRef.current.forget();
     answers.all().forEach((a) => answers.stop(a));
     leaveChat();
     setToken(null);
@@ -267,6 +298,26 @@ export default function App() {
     setLoadingWorkspaces(false);
   };
 
+  // The engine refused the session of this page (401): a new one, or the sign-in page; a question on its way goes back
+  // into the message box (utils/sessionEnd.js). Signing out by hand never comes here.
+  const sessionEndRef = useRef(null);
+  if (!sessionEndRef.current) {
+    const here = () => ({ workspaceId: activeWorkspaceRef.current?.id, chatId: activeChatIdRef.current });
+    sessionEndRef.current = createSessionEnd({
+      stored: () => { try { return localStorage.getItem('token'); } catch { return null; } },
+      renew: renewSession,
+      signIn: setToken,
+      signOut: () => { const place = here(); handleLogout(); placeRef.current = place; }, // the same chat after signing in
+      waiting: () => answers.all().filter((a) => a.asked && !a.received).map((a) => Object.assign(a.asked, { chatId: a.chatId })),
+      typed: () => { const d = drafts.get(draftKey(here().workspaceId, here().chatId)); return { text: d.text, file: d.image && d.image.file, ...here() }; },
+      tell: ({ upload }) => toast.warning(upload ? notUploaded(upload) : t('Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.'), 20000),
+      drafts,
+      boxOf: draftKey,
+    });
+  }
+  const sessionEnded = (lost) => sessionEndRef.current.ended(token, lost);
+  const notUploaded = (name) => t('{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.', { name: isolate(name) });
+
   // ── The answer being written (utils/chatTurn.js) ──
   const headersRef = useRef(getHeaders);
   headersRef.current = getHeaders;
@@ -276,13 +327,14 @@ export default function App() {
       stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
       onStopped: (answer, stored) => {
         setMessages(prev => patchTurn(withQuestionId(prev, answer.turnId, stored && stored.question_id), answer.turnId, m => ({
-          status: 'stopped',
+          status: answer.tooSlow ? 'slow' : 'stopped', tooSlow: Boolean(answer.tooSlow),
           content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
         })));
         // stopped before the page knew the new chat: the next question belongs into it
         if (stored && stored.chat_id && !answer.chatId) showChatOf(answer, stored.chat_id);
       },
       onChange: () => setAnswersChanged(n => n + 1),
+      onEnd: (answer) => tellReady(answer), // a notice of the computer, when it took long
     });
   }
   const answers = answersRef.current;
@@ -318,13 +370,7 @@ export default function App() {
     summaryCopied,
     handleSummarizeChat,
     handleCopySummary,
-  } = useChatSummary({ getHeaders, handleLogout, chats, activeChatId });
-
-  useEffect(() => {
-    const fontSize = localStorage.getItem('ui_font_size') || 'medium';
-    document.documentElement.style.fontSize =
-      fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
-  }, []);
+  } = useChatSummary({ getHeaders, handleLogout: sessionEnded, chats, activeChatId });
 
   // ── Help: the "?" buttons and Help > "Start the tour again" (utils/help.js) ──
   useEffect(() => {
@@ -361,7 +407,7 @@ export default function App() {
     if (token) {
       localStorage.setItem('token', token);
       // the phone link: phones paired with this account use this session (desktop app only)
-      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(token); } catch (e) { /* not the desktop app */ }
+      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(token); } catch { /* not the desktop app */ }
       fetchWorkspaces();
       fetchHouseholdInvites();
       fetchMe();
@@ -394,11 +440,11 @@ export default function App() {
           }
         }
       }
-    } catch (_) {}
+    } catch {}
   };
 
   useInstalledModel({
-    token, model: currentModel, hubOpen: showModelHub, getHeaders,
+    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
     onReplace: (wanted, model) => {
       setCurrentModel(model);
       toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
@@ -409,7 +455,7 @@ export default function App() {
     try {
       const res = await fetch('/api/v1/household', { headers: getHeaders() });
       if (res.ok) setHouseholdInvites(((await res.json()).invitations || []).length);
-    } catch (e) { /* the engine is still starting */ }
+    } catch { /* the engine is still starting */ }
   };
 
   const fetchWorkspaces = async (retryCount = 0) => {
@@ -417,12 +463,7 @@ export default function App() {
     setWorkspacesError(null);
     try {
       const res = await fetch('/api/v1/workspaces/', { headers: getHeaders() });
-      if (res.status === 401) { 
-        handleLogout(); 
-        setLoadingWorkspaces(false);
-        setHasFetchedWorkspaces(true);
-        return; 
-      }
+      if (res.status === 401) { sessionEnded(); return; }   // still loading: the new session loads them, or the sign-in page is shown
       if (!res.ok) {
         // Backend not ready yet — retry up to 10 times (30 seconds total buffer)
         if (retryCount < 10) {
@@ -433,9 +474,9 @@ export default function App() {
         }
         throw new Error(`Server returned error ${res.status}`);
       }
-      const data = await res.json();
-      setWorkspaces(data || []);
-      setActiveWorkspace(prev => workspaceToOpen(data || [], prev, placeRef.current));
+      const data = withShownNames(await res.json(), t);
+      setWorkspaces(data);
+      setActiveWorkspace(prev => workspaceToOpen(data, prev, placeRef.current));
       setWorkspacesError(null);
       setLoadingWorkspaces(false);
       setHasFetchedWorkspaces(true);
@@ -467,18 +508,21 @@ export default function App() {
   const fetchAndLoadInitialChat = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/chat/sessions/${workspaceId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       const data = await res.json();
       setChats(data);
       if (data.length > 0) {
         // the chat that was open before a reload, else the most recent one
-        const chatId = chatToOpen(data, workspaceId, placeRef.current);
+        const chatId = chatToOpen(data, workspaceId, placeRef.current.chatId ? placeRef.current : { workspaceId, chatId: activeChatIdRef.current });
         placeRef.current = {};
         await loadChat(chatId);
+        const chatIds = data.map((c) => c.id);
+        sessionEndRef.current.opened({ session: token, workspaceId, chatIds, chatId: chatIds.includes(activeChatIdRef.current) ? activeChatIdRef.current : chatId });
       } else {
         setActiveChatId(null);
         setMessages(withUnsent([], unsentRef.current.get(null, workspaceId), unsentNote()));  // the start page with suggestions
+        sessionEndRef.current.opened({ session: token, workspaceId, chatIds: [], chatId: null });
       }
     } catch (err) {
       console.error('Error fetching chats:', err);
@@ -488,12 +532,13 @@ export default function App() {
   const refreshChatList = async (workspaceId) => {
     try {
       const query = chatSearchQueryRef.current || '';
-      const qs = query.trim() ? `?q=${encodeURIComponent(query)}` : '';
-      const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const data = await res.json();
-      setChats(data);
+      const data = await searchChats(query, t, async (q) => {
+        const qs = q.trim() ? `?q=${encodeURIComponent(q)}` : '';
+        const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
+        if (res.status === 401) sessionEnded();
+        return res.ok ? res.json() : null;
+      });
+      if (data) setChats(data);
     } catch (err) {
       console.error('Error refreshing chat list:', err);
     }
@@ -515,7 +560,7 @@ export default function App() {
       await answers.settled(there); // what was stopped is stored, so the chat is read with it
       const read = async () => {
         const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
-        if (res.status === 401) { handleLogout(); return null; }
+        if (res.status === 401) { sessionEnded(); return null; }
         return res.ok ? res.json() : null;
       };
       const before = answers.here(there);
@@ -544,15 +589,17 @@ export default function App() {
                 sourcesMode: m.sources.mode || null,
                 sourcesUsed: !!m.sources.used,
                 unverifiedQuotes: m.sources.unverified_quotes || [],
+                photoCheck: m.sources.photo_check || [], photoUnsure: m.sources.photo_unsure || [], // figures read from a picture (utils/photoCheck.js)
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
+                webService: m.sources.web_service || null,
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
                 answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
                 speedStats: engineSpeed(m.sources.speed) || undefined,
               } : m))
-          : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
+          : [] // a chat without messages shows the start page, like a new one
       ), unsentRef.current.get(data.chat_id), unsentNote())));
     } catch (err) {
       console.error('Error loading chat:', err);
@@ -570,13 +617,17 @@ export default function App() {
         // the model's own speed, kept with the answer (utils/speedStats.js), replaces the estimate
         const exact = saved && saved.sources && engineSpeed(saved.sources.speed);
         if (exact) setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : { speedStats: exact })));
+        if (saved && saved.sources && !saved.sources.used && saved.sources.photo_check) { // a question about an image
+          setMessages(prev => patchTurn(prev, turnId, { photoCheck: saved.sources.photo_check }));
+          return;
+        }
         if (saved && saved.sources && saved.sources.used) {
           setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : {
             wsSources: saved.sources.ws || [],
             kbSources: saved.sources.kb || [],
             evidence: saved.sources.evidence || m.evidence || null,
-            sourcesUsed: true,
-            unverifiedQuotes: saved.sources.unverified_quotes || [],
+            sourcesUsed: true, photoCheck: saved.sources.photo_check || [], photoUnsure: saved.sources.photo_unsure || [],
+            unverifiedQuotes: saved.sources.unverified_quotes || [], warnings: saved.sources.warnings || m.warnings || [],
           })));
           return;
         }
@@ -587,13 +638,15 @@ export default function App() {
     }
   };
 
+  const docsOf = useRef(null); // the workspace whose documents are shown
+  docsOf.current = activeWorkspace?.id;
   const fetchWorkspaceDocs = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       const data = await res.json();
-      setWorkspaceDocs(data);
+      if (docsOf.current === workspaceId) setWorkspaceDocs(data); // not the answer for the workspace before
     } catch (err) {
       console.error('Error fetching workspace documents:', err);
     }
@@ -611,6 +664,7 @@ export default function App() {
         const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
         if (!res.ok) return;
         const data = await res.json();
+        if (docsOf.current !== workspaceId) return;
         setWorkspaceDocs(data);
 
         // Stop polling when all docs are in a terminal state
@@ -638,7 +692,7 @@ export default function App() {
         const name = d.filename || '';
         return d.status === 'failed'
           ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
-          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
+          : { role: 'system', docId: m.uploadId, content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });
@@ -651,15 +705,23 @@ export default function App() {
     };
   }, [activeWorkspace?.id]);
 
+  // Letters also arrive without this window: from the phone, a watched folder, an e-mail. The list was read only when the
+  // workspace changed, so Manage Documents did not show a letter that the inbox already had.
+  useEffect(() => {
+    if (!activeWorkspace || !token) return undefined;
+    if (showDocManager) fetchWorkspaceDocs(activeWorkspace.id);
+    const timer = setInterval(() => fetchWorkspaceDocs(activeWorkspace.id), 20000); // like the inbox
+    return () => clearInterval(timer);
+  }, [activeWorkspace?.id, token, showDocManager]);
+
   const {
     chatFolders,
-    setChatFolders,
     fetchChatFolders,
     handleCreateFolder,
     handleRenameFolder,
     handleDeleteFolder,
     handleMoveChat,
-  } = useChatFolders({ getHeaders, handleLogout, activeWorkspace, setChats });
+  } = useChatFolders({ getHeaders, handleLogout: sessionEnded, activeWorkspace, setChats });
 
 
   useEffect(() => {
@@ -682,7 +744,7 @@ export default function App() {
         fetch: (...a) => fetch(...a),
         headers: getHeaders(),
         abort: () => {}, // the answer of the chat before goes on there
-        onUnauthorized: handleLogout,
+        onUnauthorized: sessionEnded,
         modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
         onCreated: (newChat) => {
           leaveChat();
@@ -691,7 +753,7 @@ export default function App() {
           setActiveChatId(newChat.id);
           setImageFollowUp(null);
           setActiveView('chat');
-          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?'), greeting: true }]);
+          setMessages([]); // a new chat is empty: the start page, no greeting bubble (owner 14 Dec)
         },
       });
     } catch (err) {
@@ -699,30 +761,26 @@ export default function App() {
     }
   };
 
-  const handleDeleteChat = async (chatId) => {
-    try {
-      await fetch(`/api/v1/chat/session/${chatId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      setChats(prev => {
-        const remaining = prev.filter(c => c.id !== chatId);
-        return remaining;
-      });
-      if (activeChatId === chatId) {
-        // Switch to next available chat
-        const remaining = chats.filter(c => c.id !== chatId);
-        if (remaining.length > 0) {
-          await loadChat(remaining[0].id);
-        } else {
-          setActiveChatId(null);
-          setMessages([]);
-        }
-      }
-    } catch (err) {
-      console.error('Error deleting chat:', err);
+  // a chat or a document went into the trash, was deleted for good, or came back (components/Trash.jsx)
+  const openBeforeTrash = useRef(null);
+  useTrashChanged(({ kind, id, workspaceId, gone, forever }) => {
+    if (kind === 'chat' && forever) drafts.forget(draftKey(null, id)); // in the trash the unsent text stays with its chat
+    if (!activeWorkspace || (workspaceId && workspaceId !== activeWorkspace.id)) return;
+    if (kind === 'document') {
+      if (gone) setWorkspaceDocs(prev => prev.filter(d => d.id !== id));
+      else { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }
+    } else if (kind === 'chat' && !gone) {
+      refreshChatList(activeWorkspace.id);
+      if (openBeforeTrash.current === id) loadChat(id);
+    } else if (kind === 'chat') {
+      const remaining = chats.filter(c => c.id !== id);
+      setChats(prev => prev.filter(c => c.id !== id));
+      openBeforeTrash.current = activeChatId === id ? id : null;
+      if (activeChatId !== id) return;
+      if (remaining.length > 0) loadChat(remaining[0].id);
+      else { setActiveChatId(null); setMessages([]); }
     }
-  };
+  });
 
   const handleRenameChat = async (chatId, newTitle) => {
     try {
@@ -731,7 +789,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ title: newTitle })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       
       const data = await res.json();
@@ -751,7 +809,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ is_pinned: newPinned })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
 
       const data = await res.json();
@@ -861,7 +919,7 @@ export default function App() {
     try {
       const f = JSON.parse(localStorage.getItem(terminalFolderKey(wsId)) || 'null');
       setTerminalFolderState(f && f.folder ? f : null);
-    } catch (e) {
+    } catch {
       setTerminalFolderState(null);
     }
     setUseTerminal(false);
@@ -909,7 +967,7 @@ export default function App() {
           setChats(prev => [newChat, ...prev]);
           setActiveChatId(newChat.id);
         }
-      } catch (e) { /* the task still runs; it gets its chat when it is saved */ }
+      } catch { /* the task still runs; it gets its chat when it is saved */ }
     }
     // the chat is named after the task at once, so it can be told apart from empty "New Chat"s while the task runs or
     // waits for an answer (2.5.0 acceptance test: a waiting task's chat was taken for an empty one)
@@ -991,7 +1049,8 @@ export default function App() {
         // the user said no to the folder in the desktop app's own question
         if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
-        const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
+        const toolModel = r && r.error === 'model-no-tools' ? await toolModelOf(taskModel, token) : null;
+        const why = toolModel ? toolModelText(taskModel, toolModel) : r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
@@ -1005,22 +1064,21 @@ export default function App() {
       if (r.id && !taskId) taskId = r.id;
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
-      const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
-      // what the app itself found against the page stands under the answer, whatever the model wrote
-      const lines = webTaskFactLines(state.facts);
-      // a "done" without evidence on the page: the app's "not confirmed" stands above the model's words, also in the history
-      const unconfirmed = state.facts && state.facts.saved === 'unconfirmed' ? `${lines.shift()}\n\n` : '';
+      const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
+      // what the app itself found against the page: "incomplete answer" and "not confirmed" above the model's words (also
+      // in the history), the rest under the answer, whatever the model wrote; in the language of the task (facts.lang)
+      const { above, lines } = webTaskFactParts(state.facts, (text, values) => tIn(state.facts && state.facts.lang, text, values));
       const found = lines.map((line) => `\n\n${line}`).join('');
-      const content = state.status === 'done' ? unconfirmed + state.answer + found + pageLink
+      const content = state.status === 'done' ? above + state.answer + found + pageLink
         : state.status === 'stopped' ? stoppedText
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
+          : tIn(state.lang, 'The web task was not finished.') + (state.error ? ` ${webTaskEndText(state, (text, values) => tIn(state.lang, text, values))}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from
         const res = await fetch('/api/v1/chat/web-task', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: unconfirmed + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
+          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: above + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
         });
         if (res.ok) {
           const { chat_id } = await res.json();
@@ -1043,6 +1101,13 @@ export default function App() {
     }
   };
 
+  // the session had ended when this question came to the engine: it leaves the chat and goes back into the message box
+  const refusedQuestion = async (answer) => {
+    answer.failed = true;
+    setMessages(prev => withoutTurn(prev, answer.turnId));
+    await sessionEnded({ question: answer.stopped ? null : Object.assign(answer.asked, { chatId: answer.chatId }) });
+  };
+
   // ── A question about an image (docs/roadmap-2026-12.md, R2): a vision model of the local Ollama answers ──
   // followUp: a question about the image of the question before ({ question, answer } of that one)
   const handleImageQuestion = async (text, file, followUp = null) => {
@@ -1063,6 +1128,7 @@ export default function App() {
     }
     const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
+    answer.asked = { text: question, file, workspaceId: activeWorkspace.id, chatId: activeChatId };
     try {
       await answers.settled(answer);
       if (answer.stopped) return;
@@ -1080,10 +1146,11 @@ export default function App() {
       }
       form.append('image', file, file.name || 'image.png');
       const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: answer.controller.signal });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { await refusedQuestion(answer); return; }
+      answer.received = true;
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
-        setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} (about 6 GB), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b' }));
+        setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} ({size}), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b', size: sizeText((j.detail && j.detail.size_bytes) || 6e9, UI_LOCALE) }));
         return;
       }
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
@@ -1095,6 +1162,7 @@ export default function App() {
       const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : answer.chatId;
       const used = decodeURIComponent(res.headers.get('X-Image-Model') || '');
       const answerLanguage = res.headers.get('X-Answer-Language') || null;
+      const imageCloudHost = res.headers.get('X-Cloud-Provider') || null;   // a cloud model of Ollama read the picture
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let full = '';
@@ -1107,13 +1175,15 @@ export default function App() {
         setAnswer(full);
       }
       if (answer.stopped) return;
-      setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}) });
+      setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}), ...(full && imageCloudHost ? { cloudHost: imageCloudHost } : {}) });
+      if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
         setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
       }
     } catch (err) {
       if (!answer.stopped) {
+        answer.failed = true;
         console.error('Image question error:', err);
         setAnswer(t('The question about the image could not be answered.'));
       }
@@ -1189,7 +1259,9 @@ export default function App() {
     }
   };
 
-  const handleSendMessage = async (text) => {
+  const sites = useSiteOffers({ offline, privacyLevel, workspaceId: activeWorkspace?.id, chatId: activeChatId, getHeaders, setMessages, send: (question, given) => handleSendMessage(question, given) });
+  // given: { page } a web page the user let StarkLLM read for this question (hooks/useSiteOffers.js)
+  const handleSendMessage = async (text, given = null) => {
     if (!activeWorkspace) {
       setMessages(prev => [...prev, { role: 'assistant', content: t('Please create or select a workspace first.') }]);
       return;
@@ -1200,9 +1272,12 @@ export default function App() {
       await handleWebTask(text);
       return;
     }
+    if (webTaskBridge() && !offline && asksForWebTask(text)) { setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() }, { role: 'assistant', content: t('This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.'), webTaskOffer: text, timestamp: new Date() }]); return; } // a job on a named site: the web task in one click (D1)
+    const page = (given && given.page) || null;
+    if (!page && !busy && await sites.offer(text)) return; // "open starkllm.com": a button, nothing is opened before its click
     // a question right after an answer about an image, in the same chat: about that image, answered from it (not
     // from the documents of the workspace); the user can remove the image above the message box
-    if (imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
+    if (!page && imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
       const f = imageFollowUp;
       await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
       return;
@@ -1211,6 +1286,8 @@ export default function App() {
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
     const answer = answers.begin({ chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
+    answer.asked = { text, workspaceId: activeWorkspace.id, chatId: activeChatId };
+    const freshIds = freshUploadIds(messagesRef.current); // "this letter" = the letter just added (utils/freshUploads.js)
     setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
 
@@ -1220,7 +1297,7 @@ export default function App() {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         if (answers.all().length > 1) resetTimeout();
-        else answers.stop(answer, '*[Response timed out]*');
+        else answers.stop(answer, slowNote(answer, t)); // what was written stays, with what helps (utils/slowAnswer.js)
       }, 180000);
     };
 
@@ -1232,7 +1309,8 @@ export default function App() {
         resetTimeout();
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
-        const savedApiKey = localStorage.getItem('llm_api_key') || undefined;
+        const savedApiKey = await keyForRequest(token); // undefined in the desktop app: the engine has it from there
+        if (useWebSearch && !offline && !page) await deliverSearchKey(token); // the user's own key of a search service
         const savedCustomModel = localStorage.getItem('llm_custom_model') || undefined;
 
         const effectiveModel = savedProvider === 'openai_compatible'
@@ -1241,18 +1319,18 @@ export default function App() {
 
         // the tools of the user's MCP servers that are turned on (desktop app)
         let extraTools = [];
-        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools(); extraTools = (r && r.tools) || []; } } catch (e) { extraTools = []; }
+        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools({ model: effectiveModel || '' }); extraTools = (r && r.tools) || []; } } catch { extraTools = []; }
 
         const response = await fetch('/api/v1/chat/', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
           signal: answer.controller.signal,
           body: JSON.stringify({
-            request_id: answer.turnId,
+            request_id: answer.turnId, stream_status: true, // stream_status: "The model is loading…" (utils/streamStatus.js)
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text,
+            message: text, fresh_document_ids: freshIds,
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,
@@ -1262,14 +1340,15 @@ export default function App() {
             // the PC's local date: "today" and the day counts of the answer follow the user's day, also after midnight
             today: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
             use_knowledge_base: useKb,
-            use_web_search: useWebSearch && !offline,
+            use_web_search: useWebSearch && !offline, page, opens_pages: true,
             use_hybrid_search: localStorage.getItem('rag_hybrid_search') !== 'false',
             use_query_rewriting: localStorage.getItem('rag_query_rewriting') !== 'false',
             use_context_compression: localStorage.getItem('rag_context_compression') !== 'false'
           })
         });
 
-      if (response.status === 401) { handleLogout(); return; }
+      if (response.status === 401) { await refusedQuestion(answer); return; }
+      answer.received = true;
       if (!response.ok) {
         const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
         const why = (refused && typeof refused.detail === 'string' && engineText(refused.detail)) || '';
@@ -1292,40 +1371,26 @@ export default function App() {
       const kbUsedHeader = response.headers.get('X-KB-Used') === 'true';
       const kbSourcesHeader = response.headers.get('X-KB-Sources') ? decodeURIComponent(response.headers.get('X-KB-Sources')) : '';
       const wsSourcesHeader = response.headers.get('X-WS-Sources') ? decodeURIComponent(response.headers.get('X-WS-Sources')) : '';
-      const webSourcesHeader = response.headers.get('X-Web-Sources') ? decodeURIComponent(response.headers.get('X-Web-Sources')) : '';
-      const webSourcesUrlsHeader = response.headers.get('X-Web-Sources-Urls') ? decodeURIComponent(response.headers.get('X-Web-Sources-Urls')) : '';
       const cloudHostHeader = response.headers.get('X-Cloud-Provider') || null;
       const sourcesModeHeader = response.headers.get('X-Sources-Mode') || null;
       const memoryUsed = parseMemoryHeader(response.headers.get('X-Memory-Sources'));
       let docWarnings = [];
       try { docWarnings = JSON.parse(decodeURIComponent(response.headers.get('X-Doc-Warnings') || '%5B%5D')); } catch { docWarnings = []; }
 
-      const webTitles = webSourcesHeader ? webSourcesHeader.split(',').filter(Boolean) : [];
-      const webUrls = webSourcesUrlsHeader ? webSourcesUrlsHeader.split(',').filter(Boolean) : [];
-      // titles may contain commas: the JSON header keeps them whole (older engines send only the lists)
-      let webSourcesData = null;
-      try {
-        const j = JSON.parse(decodeURIComponent(response.headers.get('X-Web-Sources-Json') || ''));
-        if (Array.isArray(j)) webSourcesData = j.filter(x => x && x.title).map(x => ({ title: String(x.title), url: String(x.url || '') }));
-      } catch { webSourcesData = null; }
-      if (!webSourcesData) webSourcesData = webTitles.map((title, idx) => ({
-        title,
-        url: webUrls[idx] || ''
-      }));
+      const webSourcesData = webSourcesOf(response.headers);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
-      let lastPieceAt = null;
-      let fullText = '';
+      let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        resetTimeout(); // Reset the inactivity timeout upon receiving a chunk
+        resetTimeout(); // Reset the inactivity timeout upon receiving a chunk (a status note too: the engine still waits)
         if (answer.stopped) return; // what is stored of it is shown by onStopped
-        fullText += decoder.decode(value, { stream: true });
+        ({ text: fullText, status: streamStatus } = addPiece(decoder.decode(value, { stream: true })));
         if (fullText.trim()) { lastPieceAt = performance.now(); if (firstPieceAt === null) firstPieceAt = lastPieceAt; }
         answer.text = fullText;
         answer.fields = {
@@ -1334,12 +1399,14 @@ export default function App() {
           wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
           sourcesMode: sourcesModeHeader,
           webSources: webSourcesData,
+          webService: webServiceOf(response.headers),
           cloudHost: cloudHostHeader,
           memorySources: memoryUsed,
           warnings: docWarnings,
-          answerLanguage: response.headers.get('X-Answer-Language') || null
+          answerLanguage: response.headers.get('X-Answer-Language') || null,
+          webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText }));
+        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
       }
       if (answer.stopped) return;
 
@@ -1352,9 +1419,11 @@ export default function App() {
       refreshAnswerSources(response.headers.get('X-Chat-ID') || answer.chatId, fullText, answer.turnId);
 
       // An error message streamed by the backend is not generated text: no speed badge for it.
-      const primaryOk = !fullText.trimStart().startsWith('Error generating response');
+      const primaryOk = !fullText.trimStart().startsWith('Error generating response') && !endedTooSlow(streamStatus);
       const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
       if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
+
+      if (primaryOk) setMessages(prev => markN8nClaim(prev, answer.turnId, fullText, extraTools)); // "created" with no n8n tool behind it
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes
@@ -1380,6 +1449,7 @@ export default function App() {
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
+        answer.failed = true;
         const problem = sendProblem(err, answer.text);
         if (problem === 'cut') {
           // what there is of the answer stays, with the note that it is not whole
@@ -1428,39 +1498,34 @@ export default function App() {
 
   // ── Global Search Navigation ──
   const handleNavigateFromSearch = async (item) => {
+    const ws = workspaces.find(w => w.id === (item.type === 'workspace' ? item.id : item.workspace_id));
     if (item.type === 'workspace') {
-      const ws = workspaces.find(w => w.id === item.id);
       if (ws) handleSelectWorkspace(ws);
       return;
     }
     if (item.type === 'document') {
-      if (item.doc_type === 'knowledge_base') {
-        setActiveView('knowledge-base');
-      } else {
-        const ws = workspaces.find(w => w.id === item.workspace_id);
-        if (ws) handleSelectWorkspace(ws);
-      }
+      if (item.doc_type === 'knowledge_base') setActiveView('knowledge-base');
+      else if (ws) handleSelectWorkspace(ws);
       return;
     }
     if (item.type === 'chat') {
-      const ws = workspaces.find(w => w.id === item.workspace_id);
       if (ws && ws.id !== activeWorkspace?.id) {
-        // Switch workspace first, then load the chat
-        setActiveWorkspace(ws);
-        setActiveView('chat');
-        // Load chat after workspace change completes
-        await loadChat(item.id);
+        // the workspace opens this chat (fetchAndLoadInitialChat), not its newest one
+        placeRef.current = { workspaceId: ws.id, chatId: item.id };
+        handleSelectWorkspace(ws);
       } else {
         setActiveView('chat');
         await loadChat(item.id);
       }
     }
   };
+  useAnswerNotice({ workspaces, activeChatId, show: setActiveView, go: handleNavigateFromSearch });
 
   // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
-  const handleTruncateChat = async (message) => {
+  // newText: the changed question that is asked after it; it is kept when the session had ended.
+  const handleTruncateChat = async (message, newText = '') => {
     stopAnswer(); // an answer that is still written would come back
     await answers.settled(place());
     const list = messagesRef.current;
@@ -1478,7 +1543,10 @@ export default function App() {
           ...cut,
         })
       });
-      if (res.status === 401) { handleLogout(); return false; }
+      if (res.status === 401) {
+        await sessionEnded({ question: newText ? { text: newText, file: message.imageFile, workspaceId: activeWorkspace?.id, chatId: activeChatIdRef.current } : null });
+        return false;
+      }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
       setMessages(list.slice(0, index));
       return true;
@@ -1508,48 +1576,13 @@ export default function App() {
   const handleEditMessage = async (index, newText) => {
     const edited = messages[index];
     if (!edited) return;
-    const success = await handleTruncateChat(edited);
+    const success = await handleTruncateChat(edited, newText);
     if (!success) return;
     if (edited && edited.imageFile) { await handleImageQuestion(newText, edited.imageFile); return; }
     await handleSendMessage(newText);
   };
 
-  // Word and PDF (docs/roadmap-2026-12.md, R1): a whole chat, or one question with its answer
-  const exportAsDocument = async (format, title, msgs) => {
-    const items = exportItems(msgs, UI_LOCALE, serverDate, readableSource); // engine times are UTC: shown in local time like the chat
-    if (!items.length) return;
-    const args = {
-      title: exportTitle(title), items, headers: getHeaders(), lang: language(), dir: document.documentElement.dir || 'ltr',
-      words: { user: t('You'), assistant: 'StarkLLM', sources: t('Sources'), exported: t('Exported from StarkLLM'), ai_note: t('Created with AI assistance (StarkLLM)') },
-      dateText: new Date().toLocaleDateString(UI_LOCALE),
-    };
-    try {
-      const ok = format === 'docx' ? await saveAsWord(args) : await saveAsPdf(args);
-      if (ok === false) toast.error(t('The export did not work.'));
-    } catch (e) {
-      console.error('Export failed:', e);
-      toast.error(t('The export did not work.'));
-    }
-  };
-
-  const handleExportChat = (format = 'md') => {
-    if (format === 'docx' || format === 'pdf') {
-      const found = chats.find(c => c.id === activeChatId)?.title;
-      // a chat whose title is not written yet is named after its first question
-      const firstQuestion = (messages.find(m => m.role === 'user')?.content || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-      const title = (!found || found === 'New Chat') ? (firstQuestion || (found ? t('New Chat') : 'StarkLLM')) : found;
-      return exportAsDocument(format, title, messages);
-    }
-    exportChat(messages, chats, activeChatId, format, { locale: UI_LOCALE, aiNote: t('Created with AI assistance (StarkLLM)') });
-  };
-
-  const handleExportAnswer = (index, format) => {
-    const answer = messages[index];
-    if (!answer) return;
-    const question = index > 0 && messages[index - 1].role === 'user' ? messages[index - 1] : null;
-    const title = String((question ? question.content : answer.content) || 'StarkLLM').replace(/\s+/g, ' ').trim().slice(0, 60);
-    return exportAsDocument(format, title, question ? [question, answer] : [answer]);
-  };
+  const { handleExportChat, handleExportAnswer } = chatExportActions({ messages, chats, activeChatId, getHeaders, toast });
 
   const handleFileUpload = async (file) => {
     if (!activeWorkspace) { toast.warning(t('Please create or select a workspace before uploading files.')); return; }
@@ -1579,7 +1612,11 @@ export default function App() {
       throw new Error(errorMsg);
     }
 
-    if (response.status === 401) { handleLogout(); return; }
+    if (response.status === 401) {
+      setLine({ content: notUploaded(file.name) });
+      await sessionEnded({ upload: file.name });
+      return;
+    }
     if (!response.ok) {
       let errorMsg = t('Upload failed');
       // Determine a human-readable error based on HTTP status
@@ -1660,25 +1697,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDeleteDocument = async (documentId) => {
-    if (!activeWorkspace) return;
-    try {
-      const res = await fetch(`/api/v1/documents/${activeWorkspace.id}/documents/${documentId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        toast.error(deleteProblem(res.status, body.detail, t('Delete failed.')));
-        return;
-      }
-      setWorkspaceDocs(prev => prev.filter(d => d.id !== documentId));
-    } catch (err) {
-      console.error('Error deleting document:', err);
-    }
-  };
-
   // ── Workspace creation with name prompt ──
   const openNewWorkspaceModal = () => {
     setNewWsName('');
@@ -1689,7 +1707,7 @@ export default function App() {
   const handleNewWorkspace = async (nameOverride) => {
     const wsName = typeof nameOverride === 'string' && nameOverride
       ? nameOverride
-      : newWsName.trim() || freeWorkspaceName(workspaces);
+      : newWsName.trim() || freeWorkspaceName(workspaces, (name) => shownWorkspaceName(name, t));
     setShowWsModal(false);
     setWsLoading(true);
     setWsError(null);
@@ -1699,12 +1717,13 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ name: wsName })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.detail || `Server error ${res.status}`);
       }
-      const newWs = await res.json();
+      const made = await res.json();
+      const newWs = { ...made, name: shownWorkspaceName(made.name, t) };
       setWorkspaces(prev => [...prev, newWs]);
       setActiveWorkspace(newWs);
       leaveChat();
@@ -1745,14 +1764,13 @@ export default function App() {
     : PAGE_HELP[activeView] || ['', ''];
   pageHelpRef.current = pageHelp;
 
-  // ── The guided tour: right after the first-start check, until it is finished or "Don't show again" (utils/tour.js) ──
+  // ── The guided tour: right after the first-start check, until it is finished, skipped or "Don't show again" (utils/tour.js) ──
   const mainReady = Boolean(token && onboardingDone && activeWorkspace);
   useEffect(() => { if (mainReady && tourDue()) setTourOpen(true); }, [mainReady]);
   const closeTour = (how) => {
     setTourOpen(false);
     tourEndedForLucy();
-    if (how === 'done') tourDone();
-    if (how === 'never') tourDone({ never: true });
+    tourClosed(how); // Skip counts too: it must not come back at the next window or start
   };
 
   // ── Not logged in ──
@@ -1770,89 +1788,11 @@ export default function App() {
     }} />;
   }
 
-  // ── Connection Loading state ──
-  if (token && (loadingWorkspaces || !hasFetchedWorkspaces) && !workspacesError && workspaces.length === 0) {
-    return (
-      <div style={{
-        display: 'flex', width: '100vw', height: '100vh',
-        alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', gap: '1.5rem',
-        background: 'var(--bg-primary)'
-      }}>
-        <KnotSpinner size={112} />
-        <h3 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connecting to StarkLLM backend...')}</h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 500 }}>{t('Please wait a moment while components load.')}</p>
-      </div>
-    );
-  }
-
-  // ── Connection Error state ──
-  if (token && workspacesError && workspaces.length === 0) {
-    return (
-      <div style={{
-        display: 'flex', width: '100vw', height: '100vh',
-        alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', gap: '1.5rem',
-        background: 'var(--bg-primary)'
-      }}>
-        <BrandMark label="StarkLLM" style={{ width: 112, marginBottom: 12 }} />
-        <h3 style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connection Failed')}</h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', textAlign: 'center', maxWidth: 400, lineHeight: 1.6, padding: '0 1rem' }}>
-          {workspacesError}
-        </p>
-        <div style={{ display: 'flex', gap: '12px', marginTop: 12 }}>
-          <button onClick={() => fetchWorkspaces(0)} className="btn-primary" style={{ padding: '12px 24px', fontSize: '0.95rem', fontWeight: 600 }}>
-            {t('Retry Connection')}
-          </button>
-          <button onClick={handleLogout} className="btn-secondary" style={{ padding: '12px 24px', fontSize: '0.95rem', fontWeight: 600 }}>
-            {t('Logout')}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ── No workspace (new user) ──
-  // A new user gets a workspace "My documents" right away (see the effect above); this page only shows while it is
-  // created, or with the reason when that failed.
+  // ── Before there is a workspace (components/StartScreens.jsx) ──
+  if (token && (loadingWorkspaces || !hasFetchedWorkspaces) && !workspacesError && workspaces.length === 0) return <Connecting />;
+  if (token && workspacesError && workspaces.length === 0) return <ConnectionFailed error={workspacesError} onRetry={() => fetchWorkspaces(0)} onLogout={handleLogout} />;
   if (hasFetchedWorkspaces && !activeWorkspace && token && workspaces.length === 0 && activeView !== 'settings') {
-    return (
-      <div style={{
-        display: 'flex', width: '100vw', height: '100vh',
-        alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', gap: '1.25rem',
-        background: 'var(--bg-primary)'
-      }}>
-        <BrandMark label="StarkLLM" style={{ width: 112, marginBottom: 12 }} />
-        <h2 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.75rem' }}>{t('Welcome to StarkLLM!')}</h2>
-        {/* EU AI Act, Article 50(1): the user knows from the start that this is an AI */}
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 520, textAlign: 'center', margin: 0 }}>
-          {t('StarkLLM is an AI assistant. Its answers are generated by an AI model and can contain mistakes. Please check important information.')}
-        </p>
-        {!wsError ? (
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>{t('Getting your documents ready…')}</p>
-        ) : (
-          <>
-            <p style={{ color: 'var(--danger)', background: 'rgba(239,68,68,0.1)', padding: '0.75rem 1.25rem', borderRadius: 8, fontSize: '0.95rem', fontWeight: 500, maxWidth: 520, textAlign: 'center' }}>
-              {t('StarkLLM could not prepare your documents space: {error}', { error: wsError })}
-            </p>
-            <button
-              onClick={() => handleNewWorkspace(t('My documents'))}
-              disabled={wsLoading}
-              className="btn-primary"
-              style={{ fontSize: '0.95rem', padding: '12px 24px', fontWeight: 600 }}
-            >
-              {wsLoading ? t('Creating…') : t('Try again')}
-            </button>
-          </>
-        )}
-        {username !== 'local' && (
-          <button onClick={handleLogout} className="btn-secondary" style={{ fontSize: '0.9rem', padding: '10px 20px', fontWeight: 600 }}>
-            {t('Logout')}
-          </button>
-        )}
-      </div>
-    );
+    return <FirstWorkspace error={wsError} creating={wsLoading} canLogOut={username !== 'local'} onCreate={() => handleNewWorkspace(t('My documents'))} onLogout={handleLogout} />;
   }
 
   // ── Main app layout ──
@@ -1895,13 +1835,12 @@ export default function App() {
         activeChatId={activeChatId}
         onSelectChat={(chat) => { setNavOpen(false); return handleSelectChat(chat); }}
         onNewChat={handleNewChat}
-        onDeleteChat={handleDeleteChat}
+        onDeleteChat={(chat) => moveToTrash({ kind: 'chat', id: chat.id, name: chat.title, workspaceId: activeWorkspace?.id })}
         onRenameChat={handleRenameChat}
         onPinChat={handlePinChat}
         chatSearchQuery={chatSearchQuery}
         setChatSearchQuery={setChatSearchQuery}
         workspaceDocs={workspaceDocs}
-        onDeleteDocument={handleDeleteDocument}
         onManageDocuments={() => setShowDocManager(true)}
         onManageMemories={() => setShowMemoryManager(true)}
         onGlobalSearch={() => setShowGlobalSearch(true)}
@@ -1911,9 +1850,11 @@ export default function App() {
         onDeleteFolder={handleDeleteFolder}
         onMoveChat={handleMoveChat}
         currentModel={currentModel}
+        modelPlace={modelPlace}
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
         writingChatIds={answers.all().map((a) => a.chatId).filter(Boolean)}
+        offline={offline} webTask={webTaskBusy}
       />
       </div>
 
@@ -1928,10 +1869,7 @@ export default function App() {
           <Dashboard
             token={token}
             username={username}
-            workspaces={workspaces}
-            onNewWorkspace={openNewWorkspaceModal}
             onViewChange={setActiveView}
-            onSelectWorkspace={handleSelectWorkspace}
             chats={chats}
             onSelectChat={handleSelectChat}
             onUpload={activeWorkspace ? handleFileUpload : null}
@@ -1947,7 +1885,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={chooseModel} />
         )}
 
         {activeView === 'chat' && (
@@ -1958,9 +1896,14 @@ export default function App() {
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
             )}
             {webTaskBridge() && (
-              <WebTaskModelHint model={currentModel} onUse={chooseModel}
-                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              <ToolModelHint model={currentModel} token={token} needed={(useWebTask && !offline) || Boolean(useTerminal && terminalFolder)} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
+                active={!offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'}>
+                <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                  active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              </ToolModelHint>
             )}
+            <ModelLanguageHint model={currentModel} messages={messages} token={token} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
+              active={(localStorage.getItem('llm_provider') || 'ollama') === 'ollama' && !localStorage.getItem('llm_base_url')} />
             <HealthBanner token={token} />
             <ChatArea 
               messages={messages} 
@@ -1977,9 +1920,11 @@ export default function App() {
               chatId={activeChatId}
               onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
               onOpenMemory={() => setShowMemoryManager(true)}
+              onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}
               token={token}
+              siteActions={sites.actions}
               webTaskActions={webTaskBridge() ? {
                 onReply: handleWebTaskReply,
                 onShowWindow: () => webTaskBridge().showWindow(),
@@ -1988,8 +1933,9 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
+                onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
-                // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                // Settings > Privacy and permissions, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {
                   try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
                   setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');
@@ -2027,12 +1973,14 @@ export default function App() {
               onChooseTerminalFolder={handleChooseTerminalFolder}
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
+              cloudModel={modelPlace === 'cloud'}
               // the cloud badge: the model provider is chosen on Settings › Model settings
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}
               onStopGeneration={handleStopGeneration}
               token={token}
               activeWorkspace={activeWorkspace}
+              chatId={activeChatId}
               onOpenKbSettings={() => setShowKbModal(true)}
             />
           </div>
@@ -2072,6 +2020,8 @@ export default function App() {
         />
       )}
 
+      <Trash token={token} onSignedOut={sessionEnded} />
+
       {/* Document Manager Modal */}
       {showDocManager && activeWorkspace && (
         <DocumentManager
@@ -2079,7 +2029,6 @@ export default function App() {
           onClose={() => setShowDocManager(false)}
           workspaceId={activeWorkspace.id}
           documents={workspaceDocs}
-          onDeleteDocument={handleDeleteDocument}
           onUpload={handleFileUpload}
           onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
           onOpenSettings={() => { setShowDocManager(false); setActiveView('settings'); }}
@@ -2094,6 +2043,7 @@ export default function App() {
           workspace={activeWorkspace}
           token={token}
           onClose={() => setShowMemoryManager(false)}
+          onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
         />
       )}
 
@@ -2143,10 +2093,14 @@ export default function App() {
           }}
           onClearChat={() => {
             setShowGlobalSearch(false);
-            setMessages([{ role: 'assistant', content: t('Chat reset. What would you like to explore next?'), greeting: true }]);
+            setMessages([]);
           }}
         />
       )}
+
+      {/* a file opened with StarkLLM in Explorer; the pause: changing the workspace ends a running poll first */}
+      <OpenWith token={token} workspaces={workspaces} activeWorkspace={activeWorkspace} model={currentModel} headers={getHeaders} toast={toast}
+        onAdded={(ws) => { handleSelectWorkspace(ws); setTimeout(() => startDocPolling(ws.id), 500); }} />
 
       {/* Chat Summary Modal */}
       {showSummaryModal && (
@@ -2189,86 +2143,6 @@ export default function App() {
       {helpTopic !== null && (
         <HelpCentre topic={helpTopic} token={token} level={privacyLevel} onClose={() => setHelpTopic(null)} onStartTour={() => { setHelpTopic(null); setTourOpen(true); }} />
       )}
-    </div>
-  );
-}
-
-// ── Workspace Name Modal ──────────────────────────────────────────────
-function WorkspaceNameModal({ workspaces, value, onChange, onConfirm, onCancel, inputRef }) {
-  const same = workspaceNamed(value, workspaces);
-  const handleKey = (e) => {
-    if (e.key === 'Enter') onConfirm();
-    if (e.key === 'Escape') onCancel();
-  };
-
-  return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center'
-    }}>
-      <DialogBox onClose={onCancel} labelledBy="dlg-newws-title" style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-color)',
-        borderRadius: 14,
-        padding: '2rem',
-        width: 380,
-        maxWidth: 'calc(100vw - 24px)',
-        boxSizing: 'border-box',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1rem',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.5)'
-      }}>
-        <h2 id="dlg-newws-title" style={{ margin: 0, color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.17rem' }}>{t('New Workspace')}</h2>
-        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-          {t('Give your workspace a name to get started.')}
-        </p>
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder={t('e.g. Research, Work, Personal…')}
-          aria-label={t('Workspace name')}
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          onKeyDown={handleKey}
-          style={{
-            padding: '0.65rem 1rem',
-            background: 'var(--bg-primary)',
-            border: '1px solid var(--border-color)',
-            borderRadius: 8,
-            color: 'var(--text-primary)',
-            fontSize: '0.9rem',
-            outline: 'none',
-          }}
-        />
-        <p role="status" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.825rem', lineHeight: 1.5 }} hidden={!same}>
-          {same ? t('There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.', { name: isolate(same.name) }) : ''}
-        </p>
-        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-          <button
-            onClick={onCancel}
-            style={{
-              padding: '0.5rem 1.1rem',
-              background: 'transparent',
-              border: '1px solid var(--border-color)',
-              borderRadius: 8,
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              fontSize: '0.875rem'
-            }}
-          >
-            {t('Cancel')}
-          </button>
-          <button
-            onClick={onConfirm}
-            className="btn-primary"
-            style={{ padding: '0.5rem 1.3rem', fontSize: '0.875rem' }}
-          >
-            {t('Create')}
-          </button>
-        </div>
-      </DialogBox>
     </div>
   );
 }

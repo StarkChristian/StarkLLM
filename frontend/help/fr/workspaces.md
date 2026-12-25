@@ -18,7 +18,7 @@ Si un espace de travail du même nom existe déjà, StarkLLM vous le signale, ca
 
 Pour changer d'espace de travail, ouvrez la liste sous **Espace de travail** dans la barre latérale et cliquez sur un nom. Vous pouvez aussi appuyer sur `Ctrl+K` et choisir un espace de travail sous **Changer d'espace de travail**. Voir [Recherche](help:search#search).
 
-Chaque espace de travail peut avoir ses propres instructions pour l'assistant : **Paramètres** > **IA et réponses** > **Instructions pour cet espace de travail**. Voir [Instructions](help:instructions#workspace).
+Chaque espace de travail peut avoir ses propres instructions pour l'assistant : **Paramètres** > **Réponses et modèle d'IA** > **Instructions pour cet espace de travail**. Voir [Instructions](help:instructions#workspace).
 
 ## Dossiers {#folders}
 
@@ -35,7 +35,7 @@ Les dossiers permettent de ranger les conversations d'un espace de travail.
 
 Votre base de connaissances est un ensemble de dossiers sur ce PC que tous les espaces de travail peuvent utiliser. Vous choisissez ceux dans lesquels un espace de travail cherche :
 
-1. Dans la conversation, activez **Base de connaissances** au-dessus de la zone de message.
+1. Dans la conversation, activez **Base de connaissances** dans la zone de message.
 2. Appuyez sur le bouton à côté, qui indique les dossiers parcourus (par exemple **Recherche dans tous les dossiers de la base de connaissances**).
 3. Cochez les dossiers que cet espace de travail doit utiliser et appuyez sur **Enregistrer les paramètres**.
 

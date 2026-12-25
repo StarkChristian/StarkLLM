@@ -2,6 +2,7 @@
 // prints it with Electron's own PDF printer and asks where to save it. No new library and no network: the page is
 // loaded in a hidden window without scripts, and its session refuses every request that is not the page itself.
 const { app, BrowserWindow, dialog, session } = require('electron');
+const { devToolsAllowed } = require('./devtools-lock');
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -71,7 +72,7 @@ async function htmlToPdf(html) {
   pages.add(address);
   const win = new BrowserWindow({
     show: false,
-    webPreferences: { session: exportSession(), javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: { devTools: devToolsAllowed(app), session: exportSession(), javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
   try {
     await win.loadFile(tmp);

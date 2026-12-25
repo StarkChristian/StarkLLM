@@ -14,7 +14,10 @@ def test_the_estimate_knows_scripts_and_digits():
     assert cb.estimate_tokens("この手紙は何ですか") == 9
     assert cb.estimate_tokens("이 편지는 무엇입니까") >= 8
     assert cb.estimate_tokens("1234567890") == 10                  # digits: one each (Qwen)
-    assert cb.estimate_tokens("\u0628" * 25) == 10                      # Arabic and Persian: chars / 2.5
+    assert cb.estimate_tokens("\u0628" * 24) == 20                      # Arabic and Persian: chars / 1.2
+    assert cb.estimate_tokens("\u0915" * 30) == 40                      # Devanagari: chars / 0.75
+    assert cb.estimate_tokens("\u200c" * 7) == 7                        # a half-space is a token of its own
+    assert cb.estimate_tokens("\u0414" * 25) == 10                      # Cyrillic and other scripts: chars / 2.5
     assert cb.estimate_tokens("Привет мир!") >= 4
     # German letter with amounts: more tokens than chars/3.5 because of the digits
     letter = "Rechnung Nr. 2024-118 über 1.234,56 EUR, fällig am 15.12.2026. IBAN DE89 3704 0044 0532 0130 00"
@@ -99,11 +102,22 @@ def test_ollama_gets_more_than_16384_only_when_the_prompt_needs_it(monkeypatch):
         def raise_for_status(self):
             pass
 
-        def json(self):
-            return {"message": {"content": "ok"}}
+        def iter_lines(self):
+            yield b'{"message": {"content": "ok"}, "done": true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
 
     monkeypatch.setattr(mod.requests, "post", lambda url, json=None, timeout=None, **kw: sent.append(json) or Answer())
     monkeypatch.setattr(cb, "max_context", lambda model: looked_up.append(model) or 32768)
+    from app.services import model_window
+    # a chat test elsewhere may have left a smallest window for a model of the same name ("big:latest")
+    monkeypatch.setattr(model_window, "_smallest", {})
+    monkeypatch.setattr(model_window, "_chosen", {})
+    monkeypatch.setattr(model_window, "_loaded", {})
     mod._context_used.clear()
     mod.llm_service.generate_chat("big", [{"role": "user", "content": "Hallo"}])
     assert sent[-1]["options"]["num_ctx"] == 4096 and looked_up == []
@@ -136,7 +150,7 @@ def test_old_tool_results_become_pointers_the_newest_three_stay_whole():
     history = []
     for i in range(6):
         history += [{"role": "user", "content": f"question {i}"},
-                    {"role": "assistant", "content": f"```tool_call\n{{\"name\": \"list_directory\"}}\n```"},
+                    {"role": "assistant", "content": "```tool_call\n{\"name\": \"list_directory\"}\n```"},
                     _tool_result("list_directory", 4000),
                     {"role": "assistant", "content": f"answer {i}"}]
     history.append({"role": "user", "content": "and now?"})
@@ -242,3 +256,34 @@ def test_chat_route_uses_the_budget(monkeypatch):
     # a num_ctx the user set is the window
     out2 = chat_compaction.fit(messages, "qwen3:4b", req, {"num_ctx": 4096})
     assert cb.needed_window(out2) <= 4096
+
+
+def test_models_where_only_some_layers_have_a_growing_cache(monkeypatch):
+    """Qwen3.5: every fourth layer. Ollama says so layer by layer (0: none), which the short answer leaves out."""
+    info = {"general.architecture": "qwen35", "qwen35.block_count": 32, "qwen35.attention.head_count": 16,
+            "qwen35.attention.key_length": 256, "qwen35.attention.value_length": 256, "qwen35.full_attention_interval": 4,
+            "qwen35.context_length": 262144, "qwen35.attention.head_count_kv": None}
+    layers = [4 if (i + 1) % 4 == 0 else 0 for i in range(32)]
+    assert cb.kv_bytes_per_token({"model_info": dict(info, **{"qwen35.attention.head_count_kv": layers})}) == 8 * 4 * 512 * 2
+    assert cb.kv_bytes_per_token({"model_info": dict(info, **{"qwen35.attention.head_count_kv": 4})}) == 8 * 4 * 512 * 2
+    asked = []
+
+    class Reply:
+        def __init__(self, data):
+            self.data = data
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.data
+
+    def post(url, json=None, **k):
+        asked.append(bool(json.get("verbose")))
+        return Reply({"model_info": dict(info, **({"qwen35.attention.head_count_kv": layers} if json.get("verbose") else {}))})
+    from app.core import netguard
+    monkeypatch.setattr(netguard, "post", post)
+    show = cb._show("qwen3.5:9b")
+    assert asked == [False, True] and cb.kv_bytes_per_token(show) == 8 * 4 * 512 * 2
+    gpu12 = {"gpus": [{"kind": "discrete", "vram_total": 12 * cb.GIB}]}
+    assert cb.memory_cap(gpu12, 6.6 * cb.GIB, cb.kv_bytes_per_token(show)) >= 32768      # it was 16384

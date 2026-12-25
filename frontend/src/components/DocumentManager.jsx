@@ -3,7 +3,7 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
+  Globe, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff, Mail, Paperclip
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
@@ -23,6 +23,7 @@ import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 import { inputDirection } from '../utils/bidi';
+import { deleteForGood, moveToTrash, useTrashChanged } from '../utils/trash';
 
 /* --- Formatting Helpers --- */
 
@@ -112,7 +113,6 @@ export default function DocumentManager({
   onClose, 
   workspaceId, 
   documents, 
-  onDeleteDocument,
   onUpload,
   onDocumentsChanged,
   onOpenSettings = null,
@@ -129,7 +129,6 @@ export default function DocumentManager({
   const [picture, setPicture] = useState(null); // { id, read_by_model, reading_hint } of the selected document
   
   // State for actions
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [reindexingIds, setReindexingIds] = useState(new Set());
   const [reindexSuccessIds, setReindexSuccessIds] = useState(new Set());
 
@@ -152,7 +151,7 @@ export default function DocumentManager({
     try {
       const res = await fetch(`/api/v1/meetings?workspace_id=${workspaceId}`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setMeetingsByDoc(Object.fromEntries(((await res.json()).meetings || []).map((m) => [m.document_id, m])));
-    } catch (_) { /* no meeting buttons */ }
+    } catch { /* no meeting buttons */ }
   };
   useEffect(() => { if (isOpen) loadMeetings(); }, [isOpen, workspaceId, documents]);
   const deleteAudio = async (meeting) => {
@@ -294,7 +293,6 @@ export default function DocumentManager({
     if (!isOpen) {
       setSelectedDoc(null);
       setPreviewText("");
-      setDeleteConfirmId(null);
       setActiveConnector(null);
       setWebUrl('');
       setYoutubeUrl('');
@@ -304,9 +302,11 @@ export default function DocumentManager({
     }
   }, [isOpen]);
 
+  const itemOf = (doc) => ({ kind: 'document', id: doc.id, name: doc.filename, workspaceId });
+  useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document') setSelectedDoc((doc) => (doc?.id === id ? null : doc)); });
+
   // When selected doc changes, fetch preview and reset action states
   useEffect(() => {
-    setDeleteConfirmId(null);
     if (selectedDoc) {
       // Only fetch preview if doc is fully indexed
       if (selectedDoc.status === 'indexed') {
@@ -343,7 +343,7 @@ export default function DocumentManager({
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) setPicture(await res.json());
-    } catch (_) { /* the preview says what is wrong */ }
+    } catch { /* the preview says what is wrong */ }
   };
 
   const fetchPreview = async (docId) => {
@@ -357,22 +357,10 @@ export default function DocumentManager({
       if (!res.ok) throw new Error('Failed to load preview');
       const data = await res.json();
       setPreviewText(data.preview || t('No text preview available.'));
-    } catch (err) {
+    } catch {
       setPreviewText(t('Error loading preview.'));
     } finally {
       setLoadingPreview(false);
-    }
-  };
-
-  const handleDeleteClick = async (docId) => {
-    if (deleteConfirmId === docId) {
-      await onDeleteDocument(docId);
-      setDeleteConfirmId(null);
-    } else {
-      setDeleteConfirmId(docId);
-      setTimeout(() => {
-        setDeleteConfirmId(curr => curr === docId ? null : curr);
-      }, 3000);
     }
   };
 
@@ -400,6 +388,8 @@ export default function DocumentManager({
   if (!isOpen) return null;
 
   const isInProgress = (doc) => IN_PROGRESS_STATUSES.includes(doc.status);
+  // the page a long scan is read at (backend services/read_progress.py): [page, pages in all]
+  const readingPage = (doc) => (Array.isArray(doc.reading_page) ? ` (${t('Page {page} of {total}', { page: doc.reading_page[0], total: doc.reading_page[1] })})` : '');
   // layered summaries of large documents (backend services/summaries.py): "queued" or "<done>/<total>"
   const summaryProgress = (s) => {
     if (s === 'queued') return t('Summary waiting');
@@ -450,7 +440,7 @@ export default function DocumentManager({
                     const files = [...(e.target.files || [])];
                     e.target.value = '';
                     for (const f of files) {
-                      try { await onUpload(f); } catch (_) { /* the chat shows the error */ }
+                      try { await onUpload(f); } catch { /* the chat shows the error */ }
                     }
                   }}
                 />
@@ -817,7 +807,9 @@ export default function DocumentManager({
                     onClick={() => setSelectedDoc(doc)}
                   >
                     <div className={styles.docItemIconWrap}>
-                      <FileText size={18} className={styles.docItemIcon} />
+                      {doc.file_type === 'eml'
+                        ? <Mail size={18} className={styles.docItemIcon} aria-label={t('E-mail')} />
+                        : <FileText size={18} className={styles.docItemIcon} />}
                       <div style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2 }}>
                         <StatusDot status={doc.status} />
                       </div>
@@ -828,11 +820,19 @@ export default function DocumentManager({
                         <span>{bytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
                         <span>{formatRelativeDate(doc.created_at)}</span>
+                        {doc.parent_name && ( // an attachment of a saved mail (backend services/mail_files.py)
+                          <>
+                            <span className={styles.metaDot}>•</span>
+                            <span className={styles.docParent} title={doc.parent_name} dir="auto">
+                              <Paperclip size={11} aria-hidden="true" /> {t('Attachment of {name}', { name: doc.parent_name })}
+                            </span>
+                          </>
+                        )}
                         {isInProgress(doc) && (
                           <>
                             <span className={styles.metaDot}>•</span>
                             <span style={{ color: '#f59e0b', fontSize: '0.7rem' }}>
-                              {STATUS_CONFIG[doc.status]?.label ?? doc.status}…
+                              {STATUS_CONFIG[doc.status]?.label ?? doc.status}…{readingPage(doc)}
                             </span>
                           </>
                         )}
@@ -910,12 +910,12 @@ export default function DocumentManager({
                       </button>
                     )}
 
-                    <button 
-                      className={`${styles.actionBtnDanger} ${deleteConfirmId === selectedDoc.id ? styles.confirmDanger : ''}`}
-                      onClick={() => handleDeleteClick(selectedDoc.id)}
-                    >
-                      <Trash2 size={14} /> 
-                      {deleteConfirmId === selectedDoc.id ? t('Confirm Delete?') : t('Delete')}
+                    <button className={styles.actionBtnSecondary} onClick={() => moveToTrash(itemOf(selectedDoc))}>
+                      <Trash2 size={14} />
+                      {t('Move to the trash')}
+                    </button>
+                    <button className={styles.actionBtnDanger} onClick={() => deleteForGood(itemOf(selectedDoc))}>
+                      {t('Delete for good')}
                     </button>
                   </div>
                 </div>
@@ -959,7 +959,7 @@ export default function DocumentManager({
                     gap: 8,
                   }}>
                     <Loader size={13} style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />
-                    {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…
+                    {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…{readingPage(selectedDoc)}
                     {' '}{t('The preview and answers from this document are available once indexing is complete.')}
                   </div>
                 )}

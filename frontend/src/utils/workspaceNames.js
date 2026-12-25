@@ -8,10 +8,11 @@ export const sameName = (a, b) => {
 // The workspace that already has this name, or null.
 export const workspaceNamed = (name, workspaces) => (workspaces || []).find((w) => sameName(w.name, name)) || null;
 
-// "Workspace 3" for an empty name: the first number that is free.
-export function freeWorkspaceName(workspaces, label = 'Workspace') {
+// "Workspace 3" for an empty name: the first number that is free. It is stored in English and shown in the language of
+// the user (utils/givenNames.js): shown(name) is what the list shows, and that must be free as well.
+export function freeWorkspaceName(workspaces, shown = (name) => name) {
   for (let n = (workspaces || []).length + 1; ; n++) {
-    const name = `${label} ${n}`;
-    if (!workspaceNamed(name, workspaces)) return name;
+    const name = `Workspace ${n}`;
+    if (!workspaceNamed(name, workspaces) && !workspaceNamed(shown(name), workspaces)) return name;
   }
 }

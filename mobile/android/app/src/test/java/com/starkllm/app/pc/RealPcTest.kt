@@ -6,9 +6,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.Notice
+import com.starkllm.app.Reach
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.reach
+import com.starkllm.app.watchConnection
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.Link
@@ -19,10 +22,13 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.StarkApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.BufferedSink
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,6 +41,9 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The whole app model against the real phone link of the PC (desktop/phonelink.js): roles, waiting questions, switching */
 @RunWith(AndroidJUnit4::class)
@@ -295,15 +304,145 @@ class RealPcTest {
         newChat(vm)
         vm.ask("Wartet")
         until("waits") { vm.state.value.queue.size == 1 && vm.state.value.info?.text == R.string.queue_saved }
-        assertEquals(Screen.Home, vm.state.value.screen)
+        // #572: the new chat stays open and shows the question as waiting (it closed, and Home showed)
+        val open = vm.state.value.screen as Screen.Chat
+        assertEquals(listOf(vm.state.value.queue.single().id), open.kept)
         pass(31)
         assertEquals(0, pc.questions.size)
         assertEquals("the PC keeps its port", port, pc.tell("offline/off").toInt())
         pass(31); pass(31)
         until("sent") { vm.state.value.queue.isEmpty() && vm.state.value.answered.size == 1 }
         assertNull("whole", vm.state.value.answered.single().status)
+        // the chat on the screen became the chat of the answer
+        val now = vm.state.value.screen as Screen.Chat
+        assertEquals(open.nonce, now.nonce)
+        assertEquals(vm.state.value.answered.single().chatId, now.chatId)
+        assertTrue(now.kept.isEmpty())
         pass(31); pass(31)
         assertEquals(listOf("Wartet"), pc.questions)
+    }
+
+    private val chatsAsked get() = pcs.last().asked.map { it.getValue("message").jsonPrimitive.content to it.getValue("chat").jsonPrimitive.content.toInt() }
+
+    /** the PC is there again: the app sees it at its next try */
+    private fun back(vm: AppViewModel, pc: RealPc) {
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("all sent") { vm.state.value.queueSending == null && vm.state.value.queue.none { !it.failed } }
+    }
+
+    private fun askOffline(vm: AppViewModel, vararg texts: String) = texts.forEach { text ->
+        val before = vm.state.value.queue.size
+        assertTrue(vm.ask(text))
+        until("$text waits") { vm.state.value.queue.size == before + 1 && vm.state.value.answeringFor == null }
+    }
+
+    @Test
+    fun s44_questionsOfOneNewChatGoIntoOneChat() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Eins", "Zwei", "Drei")
+        // the new chat stays open and shows all three as waiting
+        val open = vm.state.value.screen as Screen.Chat
+        assertNull(open.chatId)
+        assertEquals(vm.state.value.queue.map { it.id }, open.kept)
+        // another new chat stays a chat of its own
+        newChat(vm)
+        assertTrue((vm.state.value.screen as Screen.Chat).kept.isEmpty())
+        askOffline(vm, "Anders", "Auch anders")
+        back(vm, pc)
+        assertEquals(listOf("Eins", "Zwei", "Drei", "Anders", "Auch anders"), pc.questions)
+        val chats = chatsAsked.map { it.second }
+        assertEquals("two new chats are two chats on the PC: $chats", listOf(chats[0], chats[0], chats[0], chats[3], chats[3]), chats)
+        assertTrue(chats[0] != chats[3])
+        // the open one shows its questions with their answers
+        val now = vm.state.value.screen as Screen.Chat
+        assertEquals(chats[3], now.chatId)
+        until("shown") { vm.state.value.lines.filter { it.role == "user" }.map { it.text } == listOf("Anders", "Auch anders") }
+        assertTrue(now.kept.isEmpty())
+    }
+
+    @Test
+    fun s45_theQuestionsStayTogetherAfterTheAppEnded() {
+        val pc = pc()
+        paired(pc)
+        val first = startApp()
+        home(first)
+        pc.tell("offline/on")
+        newChat(first)
+        askOffline(first, "Eins", "Zwei")
+        end(first)
+        pc.tell("offline/off")
+        val vm = startApp()
+        home(vm)
+        until("sent") { vm.state.value.queue.isEmpty() && vm.state.value.queueSending == null && pc.questions.size == 2 }
+        assertEquals(1, chatsAsked.map { it.second }.distinct().size)
+    }
+
+    @Test
+    fun s46_theFirstOneCancelledTheNextMakesTheChatAndAFailedOneFollows() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Weg", "Fehler", "Zwei", "Drei")
+        vm.cancelQueued(vm.state.value.queue.first { it.text == "Weg" }.id)
+        // one the PC refused before
+        val failed = vm.state.value.queue.first { it.text == "Fehler" }.id
+        QuestionQueue.of(app).markFailed(failed)
+        change(vm) { it.copy(queue = QuestionQueue.of(app).forPc(it.link!!.id)) }
+        back(vm, pc)
+        assertEquals(listOf("Zwei", "Drei"), pc.questions)
+        vm.sendAgain(failed)
+        until("sent again") { pc.questions == listOf("Zwei", "Drei", "Fehler") && vm.state.value.queue.isEmpty() }
+        assertEquals("all in one chat: $chatsAsked", 1, chatsAsked.map { it.second }.distinct().size)
+    }
+
+    @Test
+    fun s47_aQuestionAskedDirectlyTakesTheWaitingOnesWithIt() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Wartet")
+        pc.tell("offline/off")
+        // the PC is back, the app has not looked for it yet: the next question goes out at once
+        assertTrue(vm.ask("Direkt"))
+        until("direct") { pc.questions.firstOrNull() == "Direkt" && vm.state.value.answeringFor == null }
+        val chat = (vm.state.value.screen as Screen.Chat).chatId
+        assertNotNull(chat)
+        assertEquals("the waiting one knows its chat", listOf(chat), vm.state.value.queue.map { it.chatId }.ifEmpty { listOf(chat) })
+        pass(31); pass(31)
+        until("sent") { vm.state.value.queue.isEmpty() && pc.questions == listOf("Direkt", "Wartet") }
+        assertEquals(listOf(chat, chat), chatsAsked.map { it.second })
+    }
+
+    @Test
+    fun s48_askedWhileTheFirstOneIsOnItsWayWithoutANumber() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Eins")
+        pc.tell("hold/on")
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("on its way") { vm.state.value.queueSending != null && pc.questions == listOf("Eins") }
+        assertTrue(vm.ask("Zwei"))
+        assertEquals("it waits behind the first", listOf("Eins", "Zwei"), vm.state.value.queue.map { it.text })
+        assertNull(vm.state.value.answeringFor)
+        Thread.sleep(200)
+        assertEquals(listOf("Eins"), pc.questions)
     }
 
     @Test
@@ -421,6 +560,122 @@ class RealPcTest {
         assertTrue("nothing waits", vm.state.value.queue.isEmpty())
         Thread.sleep(300)
         assertEquals(1, pc.questions.size)
+        // the PC was told, with the id of this question and this phone in front of it
+        assertEquals(listOf(pc.asked.single().getValue("request_id").jsonPrimitive.content), pc.stops)
+        assertTrue(pc.stops.single().startsWith("phone:"))
+        assertEquals("saved as stopped, not as a broken connection", "stopped", pc.lastAnswer?.second)
+        assertEquals("the chat says so too", "stopped", vm.state.value.lines.last().status)
+        assertTrue(vm.state.value.lines.last().text.contains("Wort2"))
+    }
+
+    @Test
+    fun s39_stopWithAPcUpTo283EndsTheAnswerAsBefore() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("old")
+        pc.tell("answer/300/20")
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Lang")
+        until("streams") { vm.state.value.lines.lastOrNull()?.text?.contains("Wort2") == true }
+        vm.stop()
+        until("stopped") { vm.state.value.answeringFor == null }
+        until("the PC saw the closed connection") { pc.lastAnswer?.second == "incomplete" }
+        assertNull("no error", vm.state.value.notice)
+        assertTrue("nothing waits", vm.state.value.queue.isEmpty())
+        assertTrue("the old PC was not told", pc.stops.isEmpty())
+        assertFalse(vm.state.value.lines.last().streaming)
+        assertTrue(vm.state.value.lines.last().text.contains("Wort2"))
+    }
+
+    @Test
+    fun s40_stopBeforeTheFirstWordClosesAtOnceAndThePcIsTold() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("hold/on")
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Lang")
+        until("asked") { pc.questions.size == 1 }
+        vm.stop()
+        until("stopped", 1_000) { vm.state.value.answeringFor == null }
+        until("told") { pc.stops == listOf(pc.asked.single().getValue("request_id").jsonPrimitive.content) }
+        assertNull("no error", vm.state.value.notice)
+        assertTrue("nothing waits", vm.state.value.queue.isEmpty())
+    }
+
+    /** a document that waits in the middle until it may go on */
+    private class SlowFile(private val goOn: CountDownLatch) : RequestBody() {
+        private val half = ByteArray(200_000)
+        override fun contentType() = "application/pdf".toMediaType()
+        override fun contentLength() = 2L * half.size
+        override fun writeTo(sink: BufferedSink) {
+            sink.write(half)
+            sink.flush()
+            goOn.await(8, TimeUnit.SECONDS)
+            sink.write(half)
+        }
+    }
+
+    @Test
+    fun s41_aDocumentOnItsWayCanBeCancelled() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        val goOn = CountDownLatch(1)
+        var done = 0
+        vm.upload(vm.state.value.workspaces!!.first(), "brief.pdf", SlowFile(goOn)) { done++ }
+        assertTrue(vm.state.value.uploading)
+        until("half of it is out") { (vm.state.value.uploadPart ?: 0f) in 0.4f..0.6f }
+        vm.cancelUpload()
+        goOn.countDown()
+        until("cancelled") { !vm.state.value.uploading }
+        assertNull(vm.state.value.uploadPart)
+        assertNull("nothing says that it was sent", vm.state.value.info)
+        assertNull("and it is no error", vm.state.value.notice)
+        assertEquals("the photo can be deleted", 1, done)
+        Thread.sleep(300)
+        assertEquals("the PC got nothing", 0, pc.uploads.size)
+        // the next one goes through
+        vm.upload(vm.state.value.workspaces!!.first(), "zwei.pdf", ByteArray(100_000).toRequestBody("application/pdf".toMediaType())) { done++ }
+        until("sent") { !vm.state.value.uploading }
+        assertEquals(R.string.uploaded, vm.state.value.info?.text)
+        assertEquals("zwei.pdf", pc.uploads.single().getValue("name").jsonPrimitive.content)
+        assertEquals(2, done)
+    }
+
+    @Test
+    fun s42_twoDocumentsGoOneAfterTheOtherAndCancelMeansBoth() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        val ws = vm.state.value.workspaces!!.first()
+        val goOn = CountDownLatch(1)
+        var done = 0
+        vm.upload(ws, "eins.pdf", SlowFile(goOn)) { done++ }
+        vm.upload(ws, "zwei.pdf", ByteArray(10).toRequestBody("application/pdf".toMediaType())) { done++ }
+        until("half of the first is out") { (vm.state.value.uploadPart ?: 0f) in 0.4f..0.6f }
+        assertEquals("the second waits", 0, pc.uploads.size)
+        vm.cancelUpload()
+        goOn.countDown()
+        until("cancelled") { !vm.state.value.uploading && done == 2 }
+        Thread.sleep(300)
+        assertEquals(0, pc.uploads.size)
+    }
+
+    @Test
+    fun s43_pairingWithThePastedLink() {
+        val pc = pc()
+        val vm = startApp()
+        vm.scanned("no link")
+        assertTrue(vm.state.value.notice?.notACode == true)
+        vm.scanned("From the PC:\nstarkllm://pair?v=1&n=PC-A&a=192.168.0.47&p=${pc.port}&f=${pc.fingerprint}&c=${pc.code}\n")
+        assertEquals(pc.code, vm.state.value.scanned?.code)
+        assertNull(vm.state.value.notice)
     }
 
     @Test
@@ -662,5 +917,225 @@ class RealPcTest {
         vm.upload(vm.state.value.workspaces!!.first(), "a.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
         until("sent") { vm.state.value.info?.text == R.string.uploaded }
         assertEquals(1, pc.uploads.size)
+    }
+
+    @Test
+    fun s34_aStartWithoutThePcStillAsksInTheWorkspaceUsedLast() {
+        val pc = pc()
+        paired(pc)
+        val first = startApp()
+        home(first)
+        first.setWorkspace(first.state.value.workspaces!!.last().id)
+        end(first)
+        pc.tell("offline/on")
+        // #668: a cold start without the PC; New chat opened an empty list of workspaces, Deadlines stayed at Loading
+        val vm = startApp()
+        until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
+        assertEquals(listOf("PC-A Briefe", "PC-A Steuer"), vm.state.value.workspaces?.map { it.name })
+        assertTrue(vm.state.value.workspacesKept)
+        assertTrue(vm.state.value.deadlinesKept)
+        assertEquals(listOf("PC-A Finanzamt"), vm.state.value.deadlines?.map { it.sender })
+        vm.startNewChat()
+        assertEquals("PC-A Steuer", (vm.state.value.screen as Screen.Chat).workspace.name)
+        vm.ask("Ohne PC gefragt")
+        until("waits") { vm.state.value.queue.size == 1 && vm.state.value.info?.text == R.string.queue_saved }
+        assertEquals(0, pc.questions.size)
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("sent") { pc.questions == listOf("Ohne PC gefragt") && vm.state.value.queue.isEmpty() }
+        assertFalse("read from the PC again", vm.state.value.workspacesKept || vm.state.value.deadlinesKept)
+    }
+
+    @Test
+    fun s35_anOpenAppNoticesByItselfThatThePcIsGoneAndBack() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        val scope = kotlinx.coroutines.MainScope()
+        val watch = scope.launch { vm.watchConnection() }
+        idle()
+        pc.tell("offline/on")
+        pass(31)
+        until("not reachable without a touch") { vm.state.value.reach == Reach.UNREACHABLE }
+        assertNull("a check nobody asked for shows no notice", vm.state.value.notice)
+        pc.tell("offline/off")
+        pass(31)
+        until("connected again without a touch") { vm.state.value.reach == Reach.CONNECTED && !vm.state.value.busy }
+        // in the background the watch is cancelled: nothing is asked
+        watch.cancel()
+        pc.tell("offline/on")
+        pass(700)
+        assertEquals(Reach.CONNECTED, vm.state.value.reach)
+    }
+
+    @Test
+    fun s36_nothingKeptButAWorkspaceChosenEarlierTheQuestionWaitsForIt() {
+        val pc = pc()
+        val link = paired(pc)
+        val first = startApp()
+        home(first)
+        val chosen = first.state.value.workspaces!!.last()
+        first.setWorkspace(chosen.id)
+        end(first)
+        // as after an update from a version that kept no workspaces (2.8.1)
+        AppPrefs(app).forgetWorkspaces(link.id)
+        pc.tell("offline/on")
+        val vm = startApp()
+        until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
+        assertNull(vm.state.value.workspaces)
+        vm.startNewChat()
+        assertEquals(chosen.id, (vm.state.value.screen as Screen.Chat).workspace.id)
+        vm.ask("Vor dem ersten Lesen gefragt")
+        until("waits") { vm.state.value.queue.size == 1 && vm.state.value.info?.text == R.string.queue_saved }
+        assertEquals(0, pc.questions.size)
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("sent once") { pc.questions == listOf("Vor dem ersten Lesen gefragt") && vm.state.value.queue.isEmpty() }
+        assertEquals("in the workspace chosen earlier", "${chosen.id}", pc.asked.single().getValue("workspace").jsonPrimitive.content)
+        assertEquals("the chat has its name now", chosen.name, (vm.state.value.screen as Screen.Chat).workspace.name)
+    }
+
+    @Test
+    fun s37_nothingKeptAndNothingChosenTheAppDoesNotGuessAWorkspace() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("offline/on")
+        val vm = startApp()
+        until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
+        vm.startNewChat()
+        assertEquals(Screen.Workspaces, vm.state.value.screen)
+    }
+
+    // ---- 38 dictation
+
+    /** Persian spoken on a German phone was written down as German words: the app forced its own language on the recording */
+    @Test
+    fun s38_persianSpokenOnAGermanPhoneIsWrittenInPersian() {
+        val before = Locale.getDefault()
+        Locale.setDefault(Locale.GERMANY)
+        // German first, Persian second in Android's list of languages; the configuration is the live one
+        val phone = android.content.res.Resources.getSystem().configuration
+        val locales = phone.locales
+        phone.setLocales(android.os.LocaleList.forLanguageTags("de-DE,fa-IR"))
+        try {
+            val pc = pc()
+            paired(pc)
+            val vm = startApp()
+            home(vm)
+            vm.transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg")
+            until("written down") { vm.state.value.dictated != null }
+            assertEquals("\u0633\u0644\u0627\u0645 \u0686\u0637\u0648\u0631\u06cc", vm.state.value.dictated)
+            val sent = pc.dictations.single()
+            assertNull("no forced language", sent["language"])
+            assertEquals("auto", sent.getValue("languages").jsonPrimitive.content)
+            assertEquals("de", sent.getValue("ui_language").jsonPrimitive.content)
+            assertEquals("de,fa", sent.getValue("phone_languages").jsonPrimitive.content)
+            // the PC was sure; "Change to German" is there all the same until "Keep"
+            assertEquals(true, vm.state.value.dictation?.offersOther)
+            vm.dictation.keep()
+            assertEquals(false, vm.state.value.dictation?.offersOther)
+        } finally {
+            phone.setLocales(locales)
+            Locale.setDefault(before)
+        }
+    }
+
+    @Test
+    fun s49_thePassagesOfAnAnswerComeWithItAndAreNotStored() {
+        val pc = pc()
+        paired(pc)
+        val saved = """{"ws":["miete.pdf (Page 2)"],"kb":[],"used":true,"searched":{"ws":["miete.pdf (Page 2)","strom.pdf (Page 1)"]},"evidence":[
+            {"label":"miete.pdf (Page 2)","ui":"miete.pdf (Page 2)","file":"miete.pdf","page":2,"scope":"ws","document_id":1,"passages":["Geheimsatz aus dem Vertrag"]},
+            {"label":"strom.pdf (Page 1)","ui":"strom.pdf (Page 1)","file":"strom.pdf","page":1,"scope":"ws","document_id":2,"passages":["Nicht benutzt"]}]}"""
+        pc.tell("sources/" + java.net.URLEncoder.encode(saved, "UTF-8").replace("+", "%20"))
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Welche Frist?")
+        until("answered") { vm.state.value.lines.lastOrNull()?.sources?.hasPassages == true }
+        val sources = vm.state.value.lines.last().sources
+        assertEquals(listOf("miete.pdf"), sources.used.map { it.name })
+        assertEquals(listOf("Geheimsatz aus dem Vertrag"), sources.used.single().places.single().passages)
+        // nothing of it is in the app's files: settings, cache or anything else
+        until("idle") { !vm.state.value.busy && vm.state.value.answeringFor == null }
+        val files = java.io.File(app.applicationInfo.dataDir).walk().filter { it.isFile }.toList()
+        assertTrue("the app's files are looked at", files.any { it.name == "link.xml" })
+        for (f in files) for (text in listOf("Geheimsatz", "Nicht benutzt")) assertFalse("${f.name}: $text", f.readBytes().toString(Charsets.UTF_8).contains(text))
+        // another chat: gone from the memory too
+        newChat(vm)
+        assertTrue(vm.state.value.lines.isEmpty())
+    }
+
+    // ---- what the iPhone app said and this one did not (20 Dec 2026)
+
+    @Test
+    fun s55_thePhoneSaysWhenThePcHasReadTheDocument() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        vm.upload(vm.state.value.workspaces!!.first(), "brief.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
+        until("sent") { vm.state.value.info?.text == R.string.uploaded }
+        assertFalse("the next one can go out meanwhile", vm.state.value.uploading)
+        pc.tell("document/indexed")
+        pass(3) // it asks every two seconds of the app's own time
+        until("read") { vm.state.value.info?.text == R.string.upload_ready }
+        assertNull(vm.state.value.notice)
+    }
+
+    @Test
+    fun s56_aDocumentThePcCannotReadIsNotCalledRead() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("document/failed")
+        val vm = startApp()
+        home(vm)
+        vm.upload(vm.state.value.workspaces!!.first(), "kaputt.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
+        until("sent") { vm.state.value.info?.text == R.string.uploaded }
+        pass(3)
+        until("said") { vm.state.value.notice?.text == R.string.upload_unreadable }
+        assertNull(vm.state.value.info)
+    }
+
+    @Test
+    fun s57_aFileOver100MbIsRefusedBeforeSending() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        var done = 0
+        val large = object : okhttp3.RequestBody() {
+            override fun contentType() = "video/mp4".toMediaType()
+            override fun contentLength() = 100L * 1024 * 1024 + 1
+            override fun writeTo(sink: okio.BufferedSink) = error("nothing of it may be read")
+        }
+        vm.upload(vm.state.value.workspaces!!.first(), "gross.pdf", large) { done++ }
+        until("refused") { vm.state.value.notice?.problem == Problem.TOO_LARGE && done == 1 }
+        assertFalse(vm.state.value.uploading)
+        assertNull(vm.state.value.info)
+        assertEquals(0, pc.uploads.size)
+    }
+
+    @Test
+    fun s58_stopIsNotedAtOnce() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("answer/300/20")
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Lang")
+        until("streams") { vm.state.value.lines.lastOrNull()?.text?.contains("Wort2") == true }
+        assertFalse(vm.state.value.stopping)
+        vm.stop()
+        assertTrue(vm.state.value.stopping)
+        until("stopped") { vm.state.value.answeringFor == null }
+        assertFalse(vm.state.value.stopping)
+        // the next question of the same chat does not begin as "Stopping"
+        vm.ask("Noch eine")
+        assertFalse(vm.state.value.stopping)
+        vm.stop()
+        until("stopped too") { vm.state.value.answeringFor == null }
     }
 }

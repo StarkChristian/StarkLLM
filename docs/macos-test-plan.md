@@ -12,7 +12,26 @@ proven), **not tested**.
 Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) the packed test app on macOS 15.8.2 (30 Nov 2026),
 [R2](https://github.com/StarkChristian/StarkLLM/actions/runs/46515150525) all tests on macOS (30 Nov 2026), [R3](https://github.com/StarkChristian/StarkLLM/actions/runs/46521205774) all tests on macOS again (30 Nov 2026, PR 267),
 [R4](https://github.com/StarkChristian/StarkLLM/actions/runs/46555374847) the scenarios daily, safety, privacy and endurance (1 Dec 2026, PR 276; privacy and endurance are red there),
-[R5](https://github.com/StarkChristian/StarkLLM/actions/runs/46555380622) daily, safety and privacy (1 Dec 2026, PR 275; safety and privacy are red there, safety for a script error).
+[R5](https://github.com/StarkChristian/StarkLLM/actions/runs/46555380622) daily, safety and privacy (1 Dec 2026, PR 275; safety and privacy are red there, safety for a script error),
+[R6](https://github.com/StarkChristian/StarkLLM/actions/runs/50417308119) daily, safety and privacy (19 Dec 2026, version 2.8.1 with a change to a connection): all three passed.
+
+Signed builds: [S1](https://github.com/StarkChristian/StarkLLM/actions/runs/51199403788) 2.9.0-beta.1 (22 Dec 2026; signed and notarized,
+its first-start job on the runner was cancelled), [S2](https://github.com/StarkChristian/StarkLLM/actions/runs/51419759621) 2.9.0-beta.2
+(23 Dec 2026; all jobs passed). Both were then tried on the owner's M5 MacBook, see
+[Signed builds on the owner's Mac](#signed-builds-on-the-owners-mac).
+
+## State on 24 Dec 2026
+
+- **What runs:** the packed test app (ad-hoc signature, Apple silicon, macOS 15 or newer) with its own engine, no Docker:
+  letters with OCR, questions with sources, inbox and deadlines, Word and PDF export, backup, protection at rest, fully
+  offline (R4, R6), an hour of use on the owner's M5 MacBook (8 Dec).
+- **Switched off on macOS:** terminal, web tasks, connections that start a program (`desktop/platform-features.js`).
+- **Signed build:** `desktop-release-mac.yml` signs, notarizes and makes the dmg; S1 and S2 came from it. The secrets are
+  described in [mac-release-secrets.md](mac-release-secrets.md).
+- **Only testable with that signature, and still open:** the download from the public release page, the
+  Keychain on a Mac that never had StarkLLM, updates themselves.
+- **Still to try on a real Mac by hand:** microphone, menu bar and Dock, notifications, sleep and wake, Ollama.app, and
+  the model tiers other than the one for 24 GB.
 
 ## Package and start
 
@@ -22,7 +41,7 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Every program file: arm64, nothing from outside, built for macOS 15 or older, signature intact | `check_macho.py` | CI | proven R1, with macOS 14 as the limit (221 files of the engine, 237 of the app, 0 problems) |
 | Nothing is written into the package or the app | file list before and after | CI | proven R1 |
 | App out of the zip equals the signed app | `compare_trees.py`, `codesign --strict` | CI | proven R1 (14457 entries, 0 different; ad-hoc signature) |
-| Hardened runtime | signature flags of app, helper, python, tesseract, node, uv | CI | partly R1: with library validation switched off for the ad-hoc test; library validation needs ID |
+| Hardened runtime | signature flags of app, helper, python, tesseract, node, uv | CI | partly R1: with library validation switched off for the ad-hoc test; library validation needs ID. 24 Dec, S2: app and engine Python signed with the hardened runtime and without an exception for library validation, both ran on the owner's Mac |
 | First start from the packed app, short PATH | `mac-first-start.mjs` | CI | proven R1 (engine ready after 28 s) |
 | Ollama is found and started (command line program) | the same | CI | proven R1 |
 | Ollama is found and started (Ollama.app) | open the app without Ollama running | Mac | not tested |
@@ -35,8 +54,40 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | macOS 14 | it is not supported; what the Finder says there | Mac | not tested |
 | Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | partly R3: the backend tests; the frontend and desktop job got no runner, the app was not started there |
 | Intel Mac: says that Apple silicon is needed | unit test | CI | not tested on one (the build is arm64 only) |
-| Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | not tested |
-| Updates | none on macOS until there is a signed release; the app says so | CI | partly R1: unit tests on macOS; not clicked in the app |
+| Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | partly, 19 Dec, signed 2.8.1 on macOS 27.2.1: app and dmg accepted with the download mark set by hand, opened by the owner, engine ready after 8 s. 24 Dec, signed 2.9.0-beta.2 (S2), the same way: macOS showed its normal question for an app from the internet ("Apple checked it for malicious software and none was detected", in German), the owner clicked Open, engine ready 8 s later. Then the same dmg downloaded with Chrome (from an address on this Mac), dragged to /Applications and opened: macOS asked once, engine ready 8 s after the click. Not yet from the public release page |
+| Updates | a newer version with a file for the Mac is named, with a link to the download page; nothing is loaded or installed; nothing is asked when offline | CI, hand | unit tests only; not clicked in the app |
+
+### Signed builds on the owner's Mac
+
+M5 MacBook, 24 GB, macOS 27.2.1, separate test profiles. "Test letter" is an invoice as PDF; the question was "Wie viel muss ich
+bezahlen und bis wann?" or the same in two parts, the right answer 49,18 EUR until 15.01.2027.
+
+| Check | 2.9.0-beta.1 (S1), 23 Dec | 2.9.0-beta.2 (S2), 23 and 24 Dec |
+|---|---|---|
+| SHA-256 of the download | dmg equals the release job | dmg and zip equal the release job |
+| `spctl`, `codesign --strict`, `stapler` for dmg and app | accepted, Notarized Developer ID, ticket attached | the same |
+| First open with the download mark | not tried | the owner clicked Open, engine ready 8 s later; macOS then marks the app as approved |
+| First start without the mark, new profile | ready after 12 s | ready after 12 s (app from the zip) |
+| Second start | ready after 5 s | ready after 5 s |
+| Keychain | no question, key store open | no question, key store open |
+| Test letter | both values right (qwen2.5:1.5b) | both values right (qwen2.5:1.5b; qwen3:8b in the copy opened with the mark) |
+| Days left until that date | not noted for the signed build; a beta.1 test answered 10 instead of 23, in 3 of 3 | right: 23 in 6 of 6 |
+| Quit | 0.9 s, nothing left running | 1.0 and 0.8 s, nothing left running |
+
+S2 as a user installs it, 24 Dec: the dmg downloaded with Chrome (same SHA-256), the app dragged to /Applications by the owner, a new
+test profile.
+
+- The browser's download mark was on the dmg and on the installed app; `spctl` accepted the app, `codesign --strict` had no complaint.
+- First open: macOS waited for the owner's click, engine ready 8 s after it. Second start: ready after 6 s, no click needed.
+- The app ran from /Applications itself. The copy in the test folder, never moved with the Finder, had been run by macOS from a
+  temporary read-only place (app translocation); both worked.
+- The app chose the installed qwen3:8b by itself and downloaded no model. Both values of the test letter were right, and the overview
+  showed the date with "in 22 Tagen" and 49,18 EUR.
+- Key store open, no Keychain question seen. Quit through the menu, nothing left running, signature intact afterwards.
+
+Limits: for the table the download mark was set by hand; the dmg for Chrome came from this Mac, not from the internet; the letter and most questions went through the engine's API, not by clicks; in the table the app
+ran from a test folder; the first start from /Applications was made with a command that names the test profile, not with a double
+click; this Mac already had the Keychain entry of StarkLLM.
 
 ## Daily use
 
@@ -54,8 +105,8 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | System sound of a meeting | off on macOS (Electron) | - | off |
 | Search reranker, ChromaDB add and query | engine self-test | CI | proven R1 |
 | Additional OCR language | engine self-test | CI | proven R1 (French) |
-| Model choice for the shared memory of a Mac | unit tests; calibration | Mac | not tested: shares and tiers come from documentation, the runner counts as processor only |
-| Metal speed | measure | Mac | not tested |
+| Model choice for the shared memory of a Mac | unit tests; calibration | Mac | partly, 24 Dec: with a fresh profile, 2.9.0-beta.2 took the installed qwen3:8b on a Mac with 24 GB ([measurements](mac-model-measurements.md)). Other memory sizes: from documentation only |
+| Metal speed | measure | Mac | proven for one Mac, 24 Dec: M5 with 24 GB, qwen3:8b and qwen2.5:1.5b ([measurements](mac-model-measurements.md)) |
 | Ten languages, right-to-left, no cut texts | mac-daily.mjs, screenshots | CI | partly R4: dashboard, inbox, chat and settings at 1080x700, no cut texts, direction right. Looking at the pictures found more than the check (PR 289) |
 | Light and dark | M2 | CI | partly: seen in the pictures of run 46542716139 (de and fa light, the others dark) |
 | Menu bar, copy and paste by keyboard, Dock, window again | by hand | Mac | not tested |
@@ -67,7 +118,7 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
 | Secrets sealed with the Keychain | mac-safety.mjs | CI | proven R4: the key survives a restart |
-| Keychain prompt after a new build or an update | by hand | Mac, ID | not tested |
+| Keychain prompt after a new build or an update | by hand | Mac, ID | partly, 19 Dec: macOS asked once, because an ad-hoc signed build had made the entry. 23 and 24 Dec: signed 2.9.0-beta.1 and then signed 2.9.0-beta.2 opened the same entry without a question. Not tested: a Mac without the entry |
 | Encryption at rest; wrong or missing key refuses and never overwrites | mac-safety.mjs | CI | proven R4: no readable word on the disk; with a damaged and with a missing key nothing is readable, nothing is taken, nothing is overwritten, and the recovery key opens it |
 | Backup and restore | mac-safety.mjs | CI | proven R4: wrong passphrase refused, verified, restored |
 | Deleted workspace, quit in an answer, quit in an indexing, kill -9, restart | mac-safety.mjs | CI | partly R4: database ok each time, interrupted documents are indexed after the start; one open item tracked separately. An interrupted document of 1500 paragraphs took 440 to 770 s (R4: 618 s) |
@@ -83,8 +134,8 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
 | Engine fully offline: no connection attempt | its own network log | CI | partly R1: the engine's own record, no check from outside |
-| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | not yet passing; result to be added |
-| Nothing written outside Application Support, Caches and the Keychain | mac-privacy.mjs: fs_usage, find | CI | partly R4: no file outside the data folder holds words of the letter. Files opened for writing: red, the tool cuts long paths and a path cut at the bytecode folder looks like the bundle. A comparison of the bundle itself is added, not seen yet |
+| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | proven R6: 563 packets captured while fully offline, none of our programs, no socket to another machine; online control: 1497 packets for one OCR language |
+| Nothing written outside Application Support, Caches and the Keychain | mac-privacy.mjs: fs_usage, find | CI | proven R6: none opened for writing outside the known places (173604 file accesses recorded), none with words of the letter, the bundle unchanged (14229 entries) |
 | Logs hold no letter contents | mac-privacy.mjs | CI | proven R4 (5 logs) |
 | Phone link opens only after the user turns it on | mac-privacy.mjs | CI | proven R4: port 47615 only while it is on |
 
@@ -99,7 +150,7 @@ Off in the main process, with tests that a direct call is refused and that Windo
 | Connections that download or start a program, `.mcpb`, Local Tools with a program | installation, isolation, stop and removal never shown on a Mac | a run that shows all four |
 | Code runner in the chat | macOS does not enforce the memory limit | a sandbox of its own |
 | System sound of meetings | Electron's loopback is Windows only | P4 |
-| Update check and self-update | no signed Mac release | P3 |
+| Self-update; the notice of a new version, clicked in the app | no published Mac release to find | P3 |
 
 ## Endurance
 
@@ -129,9 +180,9 @@ a fix is tracked). Not measured: a large store, the encrypted store of protectio
 | Frontend | proven R2 and R3 on macos-15; macos-26 got no runner |
 | Desktop | proven R1 (393 passed, 5 skipped), R2 and R3 on macos-15; macos-26 got no runner |
 
-## Open reds (1 Dec 2026)
+## Open reds (1 Dec 2026, privacy on 19 Dec)
 
-- Privacy: not yet passing; result to be added.
+- Privacy: passing in R6 (19 Dec 2026).
 - Endurance: passing since #449 (8 Dec). Before it, once between turn 63 and 68 in R4 and 75 and 79 in run
   46542716139, the engine's memory rose by 95 MB without new files; not seen in the M5 run of 8 Dec.
 - Deleted workspace: one open item, tracked separately.

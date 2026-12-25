@@ -6,8 +6,9 @@ name: Terminal installers
 #   windows  Windows PowerShell 5.1 and PowerShell 7: parse; download and verify the latest release (-NoRun); an
 #            unsigned old release (2.0.8) must be refused; Windows PowerShell 5.1 installs it the way users do
 #            ("irm | iex" form), then the installed app is checked and uninstalled
-#   macos    the real Mac tools (JavaScript for Automation, shasum): the fake-tool flow again, and the real script
-#            against the real release, which has no Mac file yet, so it must say "coming soon" (exit 3)
+#   macos    the real Mac tools (JavaScript for Automation, shasum): the fake-tool flow again; the real script
+#            against 2.8.5, which has no Mac file, must say "coming soon" (exit 3); and against the latest release
+#            with --no-run, which from 2.9.0 downloads and checks the real dmg (exit 0)
 
 on:
   pull_request:
@@ -27,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: python3 scripts/install/test_install_scripts.py
 
   windows:
@@ -41,7 +42,7 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Parses
         run: |
@@ -100,18 +101,28 @@ jobs:
 
   macos:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Tests with the real JavaScript-for-Automation JSON reader and shasum
         run: python3 scripts/install/test_install_scripts.py
-      - name: The real script against the real release says "coming soon"
+      - name: The real script against a real release without a Mac file (2.8.5) says "coming soon"
         run: |
           uname -m
           set +e
-          cat scripts/install/install.sh | sh > out.txt 2>&1
+          cat scripts/install/install.sh | sh -s -- --version 2.8.5 > out.txt 2>&1
           code=$?
           set -e
           cat out.txt
           test "$code" = 3
           grep -q 'The Mac version of StarkLLM is coming soon' out.txt
+      # from 2.9.0 the latest release has a dmg: download and check it (checksum line in SHA256SUMS, signature,
+      # notarization) without installing; a latest release without a Mac file still passes with exit 3
+      - name: The real script verifies the Mac file of the latest release (--no-run)
+        run: |
+          set +e
+          cat scripts/install/install.sh | sh -s -- --no-run > out.txt 2>&1
+          code=$?
+          set -e
+          cat out.txt
+          test "$code" = 0 || test "$code" = 3

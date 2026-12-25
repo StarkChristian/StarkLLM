@@ -8,6 +8,8 @@ import sys
 import pytest
 
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
+# the tests run as on a PC with a graphics card, also on a small test machine (services/small_cpu.py)
+os.environ.setdefault("STARKLLM_SMALL_CPU", "0")
 
 
 @pytest.fixture(autouse=True)
@@ -17,3 +19,21 @@ def _the_docker_engines_code_runner(monkeypatch):
     system = sys.modules.get("app.api.system")
     if sys.platform == "darwin" and system is not None:
         monkeypatch.setattr(system, "RUNNER_PLATFORM", "linux")
+
+
+@pytest.fixture(autouse=True)
+def _no_model_always_thinks(monkeypatch):
+    """The tests have no Ollama to ask for a model's template (test_always_thinks.py gives the real ones)."""
+    from app.services import always_thinks
+    monkeypatch.setattr(always_thinks, "_seen", {})
+    monkeypatch.setattr(always_thinks, "template_of", lambda model: "")
+
+
+@pytest.fixture(autouse=True)
+def _where_models_run(monkeypatch):
+    """The tests have no Ollama to ask where a model runs (llm_service.host_of): by its name only, as before. The tests
+    of that check (test_local_models_only.py) put the real one back."""
+    from app.core import netguard
+    from app.services import llm_service
+    monkeypatch.setattr(llm_service, "_local_seen", {})
+    monkeypatch.setattr(llm_service, "host_of", lambda model: "ollama.com" if netguard.is_cloud_model(model) else "")

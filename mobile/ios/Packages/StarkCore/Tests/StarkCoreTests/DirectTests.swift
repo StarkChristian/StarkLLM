@@ -64,5 +64,8 @@ struct DirectTests {
         #expect(Base64URL.decode(offer.key).map(Array.init) == key)
         #expect(offer.ipv6)
         #expect(offer.mapped == nil)
+        #expect(!offer.udp, "a PC before the UDP way says nothing about it")
+        let withUDP = #"{"key_id":"AQIDBAUGBwg","key":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8","udp":true}"#
+        #expect(try JSONDecoder().decode(DirectOffer.self, from: Data(withUDP.utf8)).udp)
     }
 }

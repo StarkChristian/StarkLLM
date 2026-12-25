@@ -42,10 +42,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Iterator, Optional
 
-from app.core import crypto
+from app.core import crypto, index_repair, index_space
 from app.core.config import settings
 from app.core.protection import ProtectionState, protection as default_protection
-from app.services import vault
+from app.services import backup_counts, backup_report, backup_without_index, vault
+from app.services.backup_counts import collection_counts as _collection_counts, secure_counts as _secure_counts
 
 logger = logging.getLogger(__name__)
 
@@ -199,19 +200,6 @@ def _not_part_of_the_store(rel: str) -> bool:
     return name.endswith("-journal") or name.startswith(("etilqs_", ".deleted-text-"))
 
 
-def _collection_counts(chroma_client) -> dict:
-    if chroma_client is None:
-        return {}
-    return {getattr(c, "name", c): chroma_client.get_collection(getattr(c, "name", c)).count()
-            for c in chroma_client.list_collections()}
-
-
-def _secure_counts(secure_client) -> dict:
-    if secure_client is None:
-        return {}
-    return {n: secure_client.get_collection(n).count() for n in secure_client.store.list_names()}
-
-
 def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_client=None, state: ProtectionState = None,
                   app_version: str = "", kdf: Optional[dict] = None, busy_check: Optional[Callable[[], int]] = None,
                   secure_client=None) -> dict:
@@ -225,7 +213,7 @@ def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_cl
     header, salt = _make_header(kdf)
     key = crypto.passphrase_key(passphrase, salt, **kdf)
     manifest = {"format": FORMAT, "app_version": app_version, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "files": {}, "documents": {}, "tables": {}, "collections": _collection_counts(chroma_client),
+                "files": {}, "documents": {}, "tables": {}, "collections": index_space.ask_the_live_store(lambda: _collection_counts(chroma_client), paths.chroma, vault.temp_dir()),
                 "secure_collections": _secure_counts(secure_client),
                 "protection": {"enabled": state.enabled, "key_id": state.state().get("key_id")}}
     scratch = tempfile.mkdtemp(dir=vault.temp_dir())
@@ -257,22 +245,23 @@ def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_cl
                     add(full, "uploads/" + rel)
                     manifest["documents"]["uploads/" + rel] = {"sha256": vault.sha256(full), "size": vault.size(full)}
             if os.path.isdir(paths.chroma):
-                for full, rel in _walk(paths.chroma):
+                for full, rel in index_space.files_for_a_copy(_walk(paths.chroma), paths.chroma, scratch):
                     if _not_part_of_the_store(rel):
                         continue
-                    if rel == "chroma.sqlite3":
-                        snap = os.path.join(scratch, "chroma.sqlite3")
-                        _sqlite_snapshot(full, snap)
-                        add(snap, "chroma/" + rel)
-                    else:
-                        add(full, "chroma/" + rel)
+                    if rel == "chroma.sqlite3":           # the counts as the copy has them: a workspace may be opened meanwhile
+                        full = index_space.snapshot(full, os.path.join(scratch, rel), inside=lambda: manifest.__setitem__(
+                            "collections", _collection_counts(chroma_client)))
+                    add(full, "chroma/" + rel)
             if paths.secure_index and os.path.isdir(paths.secure_index):
                 for full, rel in _walk(paths.secure_index):
                     if _not_part_of_the_store(rel):
                         continue
                     if rel == "index.db":
                         snap = os.path.join(scratch, "index.db")
-                        _sqlite_snapshot(full, snap)             # a consistent copy of the encrypted file, still encrypted
+                        with backup_counts.secure_writes_held(secure_client):     # the counts as the copy has them (a new workspace)
+                            _sqlite_snapshot(full, snap)         # a consistent copy of the encrypted file, still encrypted
+                            if secure_client is not None:
+                                manifest["secure_collections"] = _secure_counts(secure_client)
                         add(snap, "secure/" + rel)
                     else:
                         add(full, "secure/" + rel)
@@ -365,7 +354,7 @@ def extract_backup(path: str, passphrase: str, dest: str) -> dict:
     return manifest
 
 
-def _check_against_manifest(dest: str, manifest: dict) -> dict:
+def _check_against_manifest(dest: str, manifest: dict, restoring: bool = False) -> dict:
     """The comparison of the restore test. Returns counts; raises BackupError at the first difference."""
     seen = {rel for _full, rel in _walk(dest) if rel != "manifest.json"}
     key_bytes = _unpacked_keys.get(os.path.abspath(dest))
@@ -382,10 +371,10 @@ def _check_against_manifest(dest: str, manifest: dict) -> dict:
                 raise BackupError("mismatch", f"A file in the backup does not match its checksum: {rel}")
         elif os.path.getsize(full) != info["size"] or _hash_file(full) != info["sha256"]:
             raise BackupError("mismatch", f"A file in the backup does not match its checksum: {rel}")
-    report = {"files": len(expected), "documents": 0, "rows": 0, "tables": 0, "collections": 0, "protected": False}
+    report = {"files": len(expected), "documents": 0, "rows": 0, "tables": 0, "collections": 0, "protected": False,
+              "index_left_out": not any(f.startswith(("chroma/", "secure/")) for f in expected)}
 
-    key = None
-    prot = manifest.get("protection") or {}
+    key, prot = None, manifest.get("protection") or {}
     if prot.get("enabled"):
         try:
             key = base64.b64decode(key_bytes)
@@ -413,7 +402,7 @@ def _check_against_manifest(dest: str, manifest: dict) -> dict:
             raise BackupError("mismatch", f"A document in the backup cannot be decrypted: {rel}")
         if h.hexdigest() != info["sha256"] or size != info["size"]:
             raise BackupError("mismatch", f"A document in the backup does not match: {rel}")
-        report["documents"] += 1
+        report["documents"] += backup_report.counts_as_document(rel)
 
     # database: integrity, row hashes, and every protected value must decrypt
     db = os.path.join(dest, "db", "starkllm.db")
@@ -445,7 +434,7 @@ def _check_against_manifest(dest: str, manifest: dict) -> dict:
     # vector store: opens, and has as many chunks as when the backup was made
     chroma_dir = os.path.join(dest, "chroma")
     if manifest["collections"] and os.path.isdir(chroma_dir):
-        report["collections"] = _check_vector_store(chroma_dir, manifest["collections"])
+        report["collections"] = _check_vector_store(chroma_dir, manifest["collections"], restoring)
     # encrypted search index: every row authenticates with the key from the backup, and the counts are the same
     if manifest.get("secure_collections") is not None and os.path.exists(os.path.join(dest, "secure", "index.db")):
         report["collections"] += _check_secure_index(os.path.join(dest, "secure", "index.db"), key, manifest["secure_collections"])
@@ -499,11 +488,13 @@ def _protected_columns():
     return protected_columns(Base)
 
 
-def _check_vector_store(chroma_dir: str, expected: dict) -> int:
+def _check_vector_store(chroma_dir: str, expected: dict, restoring: bool = False) -> int:
     from app.core.chroma_store import open_chroma
     copy = tempfile.mkdtemp(dir=vault.temp_dir(), prefix="vectors-")   # opening a store writes to it: open a copy
     try:
         shutil.copytree(chroma_dir, os.path.join(copy, "c"))
+        if index_space.damaged(os.path.join(copy, "c"), restoring):
+            return len(expected)                                   # the start after the restore builds it again
         client = open_chroma(os.path.join(copy, "c"))
         got = _collection_counts(client)
     except Exception as e:
@@ -533,14 +524,14 @@ def restore_test(path: str, passphrase: str) -> dict:
 
 def create_and_test(out_path: str, passphrase: str, **kwargs) -> dict:
     """Make a backup and run the restore test on the file just written. A backup that fails the test is deleted."""
-    manifest = create_backup(out_path, passphrase, **kwargs)
+    manifest = backup_without_index.create(create_backup, out_path, passphrase, **kwargs)
     try:
         report = restore_test(out_path, passphrase)
     except BackupError:
         with contextlib.suppress(OSError):
             os.remove(out_path)
         raise
-    report["manifest"] = {"documents": len(manifest["documents"]), "tables": len(manifest["tables"])}
+    report["manifest"] = {"documents": sum(backup_report.counts_as_document(rel) for rel in manifest["documents"]), "tables": len(manifest["tables"])}
     return report
 
 
@@ -818,7 +809,7 @@ def stage_restore(path: str, passphrase: str, paths: Paths = None) -> dict:
     os.makedirs(paths.staging)
     try:
         manifest = extract_backup(path, passphrase, paths.staging)   # authenticates the whole file first
-        report = _check_against_manifest(paths.staging, manifest)    # the restore test, on the staged files
+        report = _check_against_manifest(paths.staging, manifest, True)    # the restore test, on the staged files
         # a backup of an older version gets the columns of this one before it is put in place
         from app.db.schema import SchemaFailed, ensure_schema_of_file
         database = _staged_component_paths(paths.staging)["database"]
@@ -906,6 +897,7 @@ def apply_pending_restore(paths: Paths = None) -> Optional[dict]:
         journal = None
     try:
         journal = journal or _start_journal(paths)
+        index_repair.ask_for_check(paths.chroma, "a backup was restored", restored=True)
         _put_in_place(paths, journal)
     except OSError as e:
         logger.error("Restore could not be put in place (%s); putting the current data back", e)

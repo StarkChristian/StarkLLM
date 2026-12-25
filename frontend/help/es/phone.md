@@ -4,13 +4,13 @@ summary: Vincule la aplicación StarkLLM para Android con este PC para preguntar
 keywords: teléfono, móvil, celular, android, aplicación, app, vincular, emparejar, código QR, red doméstica, wifi, fuera de casa, relé, foto, cámara, aplicación complementaria
 ---
 
-Con la aplicación StarkLLM para Android puede preguntar por sus documentos y enviar fotos de cartas desde el teléfono. Sus documentos y el modelo de IA se quedan en este PC: el teléfono se conecta a él, de forma cifrada, y solo después de haberlo vinculado. La conexión con el teléfono se configura en la aplicación de escritorio, en **Ajustes** > **Aplicaciones y conexiones** > **Teléfono**.
+Con la aplicación StarkLLM para Android puede preguntar por sus documentos y enviar fotos de cartas desde el teléfono. Sus documentos y el modelo de IA se quedan en este PC: el teléfono se conecta a él, de forma cifrada, y solo después de haberlo vinculado. La conexión con el teléfono se configura en la aplicación de escritorio, en **Ajustes** > **Teléfono**.
 
 ## Vincular su teléfono {#phone}
 
 1. Instale la aplicación StarkLLM en su teléfono Android. Por ahora la aplicación está en una prueba cerrada en Google Play; la página **Teléfono** explica cómo participar.
 2. Conecte el teléfono a la misma red wifi que este PC.
-3. En el PC, abra **Ajustes** > **Aplicaciones y conexiones** > **Teléfono**. Junto a **Permitir un teléfono en la red doméstica**, haga clic en **Activar**. Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).
+3. En el PC, abra **Ajustes** > **Teléfono**. Junto a **Permitir un teléfono en la red doméstica**, haga clic en **Activar**. Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).
 4. En **Vincular un teléfono**, haga clic en **Mostrar código QR** y escanéelo con la aplicación StarkLLM. El código solo funciona una vez y durante poco tiempo; si ha caducado, muestre uno nuevo.
 
 Muestre el código QR solo a su propio teléfono: quien lo escanee puede usar StarkLLM desde su red doméstica. Se pueden vincular hasta diez teléfonos.
@@ -24,6 +24,16 @@ Cada teléfono vinculado aparece en **Teléfonos vinculados**. En **Este teléfo
 - **Preguntar, enviar y gestionar este PC**: además inicia una copia de seguridad y puede poner StarkLLM totalmente sin conexión. El teléfono le pide antes su huella dactilar.
 
 **Quitar** desconecta un teléfono al instante. Ya no puede acceder a StarkLLM hasta que lo vuelva a vincular.
+
+### Enviar una foto o un documento
+
+El teléfono envía un documento o una foto a este PC, y el PC lo lee. La aplicación le dice cómo ha ido:
+
+- Cuando el PC lo ha leído: «El PC lo ha leído. Ya puede preguntar sobre ello.»
+- Cuando el PC no puede leerlo: «El PC no puede leer este archivo.» Este aviso permanece en la pantalla hasta que lo cierre, porque ninguna pregunta encontrará ese documento.
+- Un archivo de más de 100 MB no se envía. La aplicación lo dice enseguida: «Este archivo supera los 100 MB; el PC no lo acepta.»
+
+Las fotos se leen en el PC, en los idiomas configurados en [Lectura de fotos y escaneos](help:letters-in#ocr). Cuando las cifras de una respuesta pueden proceder de una foto o un escaneo, la aplicación muestra una línea bajo la primera respuesta sobre ello y en la página de sus fuentes: «Leído de una imagen: compruebe los importes, las fechas y los números en el original.»
 
 ### Fuera de casa
 

@@ -28,17 +28,17 @@ Hier lassen sich nur Ordner innerhalb Ihres Wissensordners hinzufügen. Für Bri
 - **Alle indexieren**: liest jedes Dokument, das noch wartet.
 - **Ordner entfernen**: entfernt den Ordner aus der Wissensdatenbank. Die Dateien auf Ihrem Computer werden nicht gelöscht.
 
-Jedes Dokument zeigt seinen Zustand (**Indexiert**, **Ausstehend**, **Wird indexiert** oder **Fehlgeschlagen**). **Vorschau** zeigt seinen Text, **Index** liest dieses eine Dokument erneut. Mit **Dokumente filtern…** finden Sie eine Datei, und mit **Ordner durchsuchen…** oben finden Sie einen Ordner.
+Jedes Dokument zeigt seinen Zustand (**Indexiert**, **Ausstehend**, **Wird indexiert** oder **Fehlgeschlagen**). **Vorschau** zeigt seinen Text, **Indexieren** liest dieses eine Dokument erneut. Mit **Dokumente filtern…** finden Sie eine Datei, und mit **Ordner durchsuchen…** oben finden Sie einen Ordner.
 
 ## Im Chat verwenden {#use}
 
-1. Wählen Sie im Chat über dem Eingabefeld **Wissensdatenbank**. Die Schaltfläche wechselt zu **Wissensdatenbank AN**.
-2. Daneben zeigt eine zweite Schaltfläche, welche Ordner durchsucht werden, zum Beispiel **Sucht in allen Wissensordnern**. Wählen Sie sie, um die Ordner festzulegen, die dieser Arbeitsbereich verwendet, und dann **Einstellungen speichern**.
+1. Schalten Sie im Chat die **Wissensdatenbank** im Eingabefeld ein.
+2. Daneben zeigt ein kleines Zahnrad, welche Ordner durchsucht werden, zum Beispiel **Sucht in allen Wissensordnern**. Wählen Sie es, um die Ordner festzulegen, die dieser Arbeitsbereich verwendet, und dann **Einstellungen speichern**.
 
 Dokumente, die Sie einem Arbeitsbereich hinzugefügt haben, gehören ohnehin zu diesem Arbeitsbereich; diese Auswahl betrifft nur die Ordner der Wissensdatenbank.
 
 ## Einstellungen der Wissensdatenbank {#settings}
 
-Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Wissensdatenbank**. Unter **Unterstützte Dateitypen** nennt die Seite die Formate: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF und TIFF. Andere Formate werden nicht indexiert. Die Seite hat außerdem den Schalter **Beim Hinzufügen automatisch indexieren**; wählen Sie nach einer Änderung **Einstellungen speichern**.
+Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Wissensdatenbank**. Unter **Unterstützte Dateitypen** nennt die Seite die Formate: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF und TIFF. Andere Formate werden nicht indexiert.
 
 Wie Dokumente durchsucht werden, stellen Sie auf einer eigenen Seite ein: siehe [Dokumentensuche](help:document-search#rag).

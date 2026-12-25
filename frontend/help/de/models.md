@@ -12,6 +12,8 @@ StarkLLM antwortet mit einem KI-Modell, das auf diesem PC läuft. Beim ersten St
 
 Oben zeigt die Modellverwaltung **Dieser PC** (Arbeitsspeicher, Grafikkarte, freier Speicherplatz) und welches Modell StarkLLM dafür empfiehlt und warum. Sie nennt möglicherweise auch ein Modell **Für Fragen zu Bildern**.
 
+Auf einem PC mit wenig Arbeitsspeicher hängt das empfohlene Modell auch von Ihrer Sprache ab, weil manche kleinen Modelle manche Sprachen besser schreiben als andere.
+
 Die Modellverwaltung hat zwei Reiter:
 
 - **Empfohlene Modelle**: Modelle, die Sie herunterladen können. Filtern Sie sie nach Kategorie (zum Beispiel **Programmieren**, **Bilder** oder **Kompakt**). Jede Karte zeigt die Downloadgröße und ob das Modell zu diesem PC passt: **Passt gut**, **Knapp (langsamer)** oder **Passt nicht**, mit dem Grund in einer Zeile. Die besten tragen **Empfohlen für diesen PC**.
@@ -27,17 +29,29 @@ In der Desktop-App zeigen installierte Modelle außerdem, wie gut sie sich für 
 
 ## Modelleinstellungen {#settings}
 
-Öffnen Sie **Einstellungen** > **KI und Antworten** > **Modell**.
+Öffnen Sie **Einstellungen** > **Antworten und KI-Modell**.
 
-Unter **Wo die KI rechnet** wählen Sie:
+Das Modell wählen Sie unter **KI-Modell**; die Liste zeigt, wie gut jedes Modell zu diesem PC passt.
 
-- **Lokal mit Ollama**: Das Modell läuft auf diesem PC. Wählen Sie es unter **Lokales Ollama-Modell** aus; die Liste zeigt, wie gut jedes Modell zu diesem PC passt.
-- **Eigene oder Cloud-API**: ein Onlinedienst oder ein anderes Programm, das dieselbe Schnittstelle spricht. Geben Sie **Basis-URL**, **API-Schlüssel** und **Modell-ID** ein, oder beginnen Sie mit einer der **Vorgaben**. Liegt die Adresse nicht auf diesem PC, warnt StarkLLM, dass Ihre Fragen und die dafür gefundenen Textstellen aus Ihren Dokumenten an diesen Dienst gesendet werden, und der Chat zeigt das an, solange er aktiv ist. Onlinedienste funktionieren nicht, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht.
+Alles Weitere steht im Teil **Für Fachleute**, der zuerst zugeklappt ist. Wählen Sie unter **Wo die KI läuft**:
+
+- **Auf diesem PC**: Das Modell läuft auf diesem PC.
+- **Online oder andere**: ein Onlinedienst oder ein anderes Programm, das dieselbe Schnittstelle spricht. Geben Sie **Adresse**, **Schlüssel** und **Modell** ein, oder beginnen Sie mit einer der **Vorgaben**. Liegt die Adresse nicht auf diesem PC, warnt StarkLLM, dass Ihre Fragen und die dafür gefundenen Textstellen aus Ihren Dokumenten an diesen Dienst gesendet werden, und der Chat zeigt das an, solange er aktiv ist. Onlinedienste funktionieren nicht, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht. Die Desktop-App bewahrt den Schlüssel im geschützten Schlüsselspeicher dieses Computers auf und zeigt ihn nie wieder an; er ist nicht Teil einer Sicherung. Nichts ändert sich, bevor Sie **Speichern und diese KI nutzen** wählen.
 
 Darunter können Sie die Antworten feiner einstellen:
 
-- **Temperatur**: Höhere Werte machen Antworten kreativer, niedrigere vorhersehbarer.
-- **Top P**: bestimmt, wie abwechslungsreich die Wortwahl ist.
-- **Maximale Tokens**: die längste erlaubte Antwort. Lassen Sie das Feld leer, um die eigene Grenze des Modells zu verwenden.
+- **Kreativität**: Höhere Werte machen Antworten kreativer, niedrigere vorhersehbarer.
+- **Wortvielfalt**: bestimmt, wie abwechslungsreich die Wortwahl ist.
+- **Längste Antwort**: die längste erlaubte Antwort. Lassen Sie das Feld leer, um die eigene Grenze des Modells zu verwenden.
 
-Wählen Sie **Einstellungen speichern**, um Ihre Änderungen zu behalten, oder **Auf Standard zurücksetzen**, um zu den Standardwerten zurückzukehren.
+Eine Änderung dieser Werte wird sofort gespeichert. **Zurücksetzen** stellt die üblichen Werte wieder her.
+
+## Websuche mit eigenem Schlüssel {#web-search-key}
+
+Für erfahrene Nutzer, ebenfalls im Teil **Für Fachleute** und nur in der Desktop-App. Sie können Ihre [Websuchen](help:chat#options) von einem offiziellen Suchdienst beantworten lassen: **Brave Search** oder **Mojeek**. Dafür brauchen Sie einen Schlüssel dieses Dienstes; der Link zu seiner Seite steht in den Einstellungen.
+
+- Wenn die **Websuche** an ist, fragt StarkLLM zuerst diesen Dienst. Ist der Schlüssel falsch oder aufgebraucht oder antwortet der Dienst nicht, sagt der Chat das, und StarkLLM sucht wie bisher ohne Ihren Schlüssel im Web.
+- Der Dienst erhält Ihre Frage und Ihren Schlüssel, aber keine Dokumente und nichts anderes aus dem Chat. Er kann Ihnen dafür Geld berechnen. StarkLLM verdient daran nichts.
+- Die gefundenen Seiten stehen unter der Antwort. Die Dienste erlauben nicht, sie aufzubewahren: Wenn Sie den Chat später wieder öffnen, ist nur noch die Antwort da. Auch ein Export des Chats enthält sie nicht.
+- Der Schlüssel liegt im geschützten Schlüsselspeicher dieses Computers. Er wird nie wieder angezeigt und ist nicht Teil einer Sicherung. **Schlüssel entfernen** löscht ihn.
+- **Schlüssel testen** macht eine Suche nach dem Wort „test“. Nichts wird gesendet, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht.

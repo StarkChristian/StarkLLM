@@ -281,13 +281,13 @@ SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
            "oct": 10, "nov": 11, "dic": 12},
     "it": {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "sett": 9, "ott": 10,
            "nov": 11, "dic": 12},
-    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
-           "ara": 12},
+    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11, "ara": 12},
+    "pt": {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12},
 }
 SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
                 for spelling in (name, strip_accents(name))}
 # short names that are words of their own: never read in a date without a year
-_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett"}
+_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett", "out", "mai"}
 
 
 def _longest_first(names) -> str:
@@ -458,7 +458,7 @@ def currency_code(written: str) -> str:
 RULES: Dict[str, Dict[str, str]] = {
     # a word that makes a date a deadline
     "deadline": {
-        "de": r"frist|fristen|bis zum|bis spätestens|spätestens|fällig|fälligkeit|zahlungsziel|zahlbar|kündigungsfrist|kündig|"
+        "de": r"\w*frist|\w*fristen|bis zum|bis spätestens|spätestens|fällig\w*|zahlungsziel|zahlbar|kündig|"
               r"einspruch|widerspruch|widersprechen|ablauf|endet|gültig bis",
         "en": r"due|deadline|no later than|by|until|expires|expiry|cancel|objection|payable|overdue|expiration|valid until",
         "fr": rf"[ée]ch[ée]ance|date limite|d[ée]lai|avant le|au plus tard|jusqu{_A}au|d{_A}ici le|payable|exigible|expire\w*|"
@@ -471,8 +471,8 @@ RULES: Dict[str, Dict[str, str]] = {
               r"geçerlilik",
     },
     "payment": {
-        "de": r"überweis\w*|zahlung\w*|zahlen|bezahlen|lastschrift|eingezogen|abgebucht|betrag|beitrag|rechnung\w*|"
-              r"nachzahlung|abbuchung",
+        "de": r"überweis\w*|zahlung\w*|zahlen|bezahlen|eingezogen|abgebucht|betrag|beitrag|rechnung\w*|"
+              r"nachzahlung|abbuchung\w*|lastschrift\w*|einzugs\w*",
         "en": r"payment|pay|paid|debit\w*|amount|invoice|renews|renewal|charged|billed",
         "fr": r"paiement|payer|règlement|régler|facture\w*|montant|prélèvement|prélevé|virement|cotisation|solde",
         "es": r"pago|pagar|abonar|factura\w*|importe|cargo|adeudo|domiciliación|domiciliado|transferencia|cuota|recibo|saldo",
@@ -493,7 +493,7 @@ RULES: Dict[str, Dict[str, str]] = {
     "appointment": {
         "de": r"termin\w*|einladung|eingeladen|kommen sie|erscheinen|vorsprache|vorstellungsgespräch|sprechstunde",
         "en": r"appointment|interview|meeting|please come|attend|(?:is|are) booked|booked (?:in )?for|scheduled for",
-        "fr": rf"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
+        "fr": r"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
         "es": r"cita|citación|entrevista|reunión|comparecer|presentarse|consulta",
         "it": r"appuntamento|convocazione|colloquio|visita|presentarsi|udienza",
         "tr": r"randevu\w*|görüşme\w*|davet\w*|mülakat|duruşma\w*|muayene",
@@ -589,7 +589,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": rf"date|date d{_A}(?:émission|édition|établissement)|date de la note|date du courrier|date de l{_A}avis|date de (?:la )?factur\w*|établi le|émis le|fait le",
         "es": r"fecha|fecha de (?:emisión|factura|expedición)",
         "it": r"data|data (?:di )?(?:emissione|fatturazione)|data fattura|data documento",
-        "tr": r"tarih|(?:fatura|düzenleme|belge|tebli[ğg]) tarihi",
+        "tr": r"tarih|(?:fatura|düzenleme|belge|tebli[ğg]|ihbarname) tarihi(?: ve sayısı)?",
     },
     # in front of the date of an earlier document: "Rechnung vom 20.10.2026", "facture du", "dated"
     "document_date_ref": {
@@ -837,14 +837,14 @@ RULES: Dict[str, Dict[str, str]] = {
         "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
     },
     # a question whether letters are scams ("Which of these letters is a scam?"): the chat then checks every letter of
-    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh)
+    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh; phishing: #570)
     "scam_question": {
-        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake",
-        "en": r"scams?|scammers?|fraud\w*|fake",
-        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?",
-        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?",
-        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi",
-        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte",
+        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake|phishing\w*",
+        "en": r"scams?|scammers?|fraud\w*|fake|phishing",
+        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?|phishing|hameçonnage",
+        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?|phishing",
+        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi|phishing",
+        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte|phishing|oltalama\w*",
     },
 }
 for _code, _d in DATA.items():
@@ -876,7 +876,7 @@ NOTICE_WORDS = {
     "fr": r"pr[ée]avis|r[ée]sili\w*",
     "es": r"preaviso|rescind\w*|rescis\w*|cancelar|cancelaci[oó]n|dar de baja|baja del",
     "it": r"disdett\w*|recesso|preavviso|recedere",
-    "tr": r"fesih\w*|ihbar\w*|iptal\w*|bildirim\w*",
+    "tr": r"fesih\w*|fesh(?:ed|et|in|i\b)\w*|ihbar\w*|iptal\w*|bildirim\w*",
 }
 # between the period and the date: "30 days BEFORE 31 March", "3 Monate VOR dem Vertragsende am 31.03.", "antes del"
 PERIOD_BEFORE = {
@@ -1267,21 +1267,21 @@ SCAM = {
     },
     "pay_words": r"zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|begleich\w*|pay\w*|fee|"
                  r"payer|paiement|régler|frais|pagar|pago|abonar|tasa|gastos|pagare|pagamento|versare|spese|"
-                 r"öde\w*|ücret|harç",
-    "urgency": r"innerhalb (?:von )?(?:12|24|48|72) stunden|within (?:12|24|48|72) hours|\bheute noch\b|"
+                 r"öde\w*|ücret|harç|payez|pagu\w*|pagh\w*|paga|pagate|ode(?:me\w*|yin\w*|yiniz|nmedi\w*|nmemis\w*|nmesi\w*)|ucret\w*|harc",  # also Turkish typed without its letters, as text messages are
+    "urgency": r"(?:innerhalb (?:von |der nächsten )?|binnen )(?:12|24|48|72) stunden|within (?:12|24|48|72) hours|\bheute noch\b|"
                r"\bletzte (?:chance|möglichkeit)\b|\bsofort\b|"
                r"dans les (?:12|24|48|72) heures|sous (?:24|48|72) ?h|dernière chance|aujourd[’']hui même|"
-               r"en las próximas (?:12|24|48|72) horas|dentro de (?:12|24|48|72) horas|última oportunidad|hoy mismo|"
-               r"entro (?:12|24|48|72) ore|ultima possibilità|oggi stesso|"
-               r"(?:12|24|48|72) saat içinde|son şans|bugün içinde|"
+               r"\b(?:en|antes de|en un plazo de|en menos de|en las pr[oó]ximas|dentro de(?: las pr[oó]ximas)?) (?:12|24|48|72) horas|[uú]ltima oportunidad|hoy mismo|"
+               r"entro (?:le prossime )?(?:12|24|48|72) ore|ultima possibilità|oggi stesso|"
+               r"(?:12|24|48|72) saat i[çc](?:inde|erisinde)|son şans|bugün içinde|"
                r"act now|last chance|immediately|"
                r"(?:within|in|in less than|in the next) (?:12|24|48|72) ?(?:hours|hrs|h)\b",
     "arrest": r"haftbefehl\w*|verhaft\w*|festnahme|gefängnis|anzeige bei der polizei|strafanzeige|"
-              rf"mandat d{_A}arrêt|arrestation|garde à vue|poursuites pénales|prison|"
-              r"orden de arresto|detención|cárcel|prisión|denuncia penal|"
-              r"mandato di arresto|arresto|carcere|denuncia penale|"
-              r"tutuklama|gözaltı|hapis|yakalama kararı|suç duyurusu|"
-              r"arrest warrant|warrant for your arrest|jail|criminal charges",
+              rf"mandat d{_A}arrêt|arrestation|garde à vue|poursuites pénales|prison|(?:serez|être|sera) (?:arrêté|interpellé)e?s?|"
+              r"orden de arresto|detención|cárcel|prisión|denuncia penal|arrestad[oa]s?|ser[áa] detenid[oa]|"
+              r"mandato di arresto|arresto|carcere|denuncia penale|arrestat[oaie]|"
+              r"tutuklama|tutuklan\w*|gözaltı\w*|hapis|yakalama kararı|suç duyurusu|"
+              r"arrest warrant|warrant for your arrest|jail|criminal charges|(?:be|get|being) arrested|arrest you",
     "advance_fee": r"gewonnen|gewinn\w*|erbschaft|lotterie|preisgeld|won|prize|inheritance|"
                    r"gagné|gagnant|héritage|loterie|ganado|ganador|herencia|lotería|sorteo|vinto|vincitore|eredità|lotteria|"
                    r"kazandınız|miras|piyango|çekiliş",
@@ -1289,7 +1289,10 @@ SCAM = {
            r"frais|à l[’']avance|débloquer|gastos de gestión|tasa|por adelantado|desbloquear|"
            r"spese di pratica|commissione|anticipo|sbloccare|işlem ücreti|masraf|ön ödeme|peşin|harç",
     "secrecy": r"vertraulich|niemandem|geheim|confidential|confidentiel|ne le dites à personne|secret|confidencial|"
-               r"no se lo diga a nadie|secreto|riservato|non dirlo a nessuno|segreto|gizli|kimseye söylemeyin",
+               r"no se lo diga a nadie|secreto|riservato|non dirlo a nessuno|segreto|gizli|kimseye söylemeyin|"
+               rf"do not tell anyone|don{_A}t tell anyone|tell no one|n{_A}en parlez à personne|ne dites rien à personne|"
+               r"no (?:se lo |lo )?(?:diga|cuente|comente) (?:a|con) nadie|non (?:lo )?(?:dica|dite) a nessuno|"
+               r"non ne parli con nessuno|kimseye (?:bahsetmeyin|anlatmayın)",
     # the common scams of e-mails and text messages (2.8.1): a login to "keep" an account, a prize to claim, a parcel
     # held for a fee. Each part alone is common in genuine mail; scam_signs() weighs them together.
     # an account, a mailbox or a login ...
@@ -1403,24 +1406,24 @@ SCAM = {
     # a parcel held for a fee: "your package is on hold due to an unpaid customs fee"
     "parcel_word": r"parcels?|packages?|shipments?|deliver(?:y|ies)|consignments?|"
                    r"paket\w*|päckchen|sendung\w*|lieferung\w*|zustellung\w*|"
-                   r"colis|livraison|envoi|paquete\w*|envío|pacco|pacchi|spedizione|consegna|kargo\w*|gönderi\w*",
-    "parcel_held": r"on hold|could not be delivered|was not delivered|unable to deliver|cannot be delivered|"
+                   r"colis|livraison|envoi|paquete\w*|env[ií]o|pacco|pacchi|spedizion\w*|consegna|kargo\w*|gönderi\w*|gonderi\w*",
+    "parcel_held": r"on hold|held|withheld|undeliverable|could not deliver|could not be delivered|was not delivered|unable to deliver|cannot be delivered|"
                    r"delivery (?:failed|was unsuccessful|attempt failed)|failed delivery|"
                    r"(?:incomplete|incorrect|invalid|insufficient) (?:shipping |delivery )?address|"
-                   r"awaiting (?:payment|confirmation)|suspended|"
-                   r"konnte nicht zugestellt|nicht zugestellt werden|angehalten|"
-                   r"adresse (?:ist )?(?:unvollständig|fehlerhaft|ungültig)|"
-                   r"en attente|n['’]a pas pu être livré|adresse incomplète|"
-                   r"retenido|no (?:se )?(?:pudo|ha podido) (?:ser )?entregar|dirección incompleta|"
-                   r"in giacenza|non (?:è stato|ha potuto essere) consegnat|indirizzo incompleto|"
-                   r"teslim edilemedi|beklemede|adres(?:iniz)? eksik",
+                   r"awaiting (?:payment|confirmation|(?:re-?)?delivery|instructions|your \w+)|suspended|stored at|"
+                   r"konnte nicht zugestellt|nicht zugestellt werden|nicht zustellen|nicht zustellbar|angehalten|zurückgehalten|einbehalten|festgehalten|"
+                   r"(?:zwischen)?gelagert|(?:zustellung|zustellversuch) (?:ist )?fehlgeschlagen|(?:unvollständig|fehlerhaft|ungültig)\w* (?:liefer|zustell)?(?:adresse|anschrift)|(?:adresse|anschrift) (?:ist )?(?:unvollständig|fehlerhaft|ungültig)|"
+                   r"en attente|en instance|retenu|bloqu[ée]|non distribuable|n['’]a pas pu (?:vous )?[êe]tre (?:livr|distribu|remis)\w*|[ée]chec de (?:la )?livraison|adresse (?:incompl[eè]te|incorrecte|erron[ée]e|invalide)|"
+                   r"retenid[oa]|en espera|pendiente de entrega|almacenad[oa]|no (?:se )?(?:pudo|pudimos|ha podido|hemos podido) (?:ser )?entrega\w*|entrega fallida|direcci[oó]n (?:incompleta|incorrecta|err[oó]nea)|"
+                   r"in giacenza|in sospeso|trattenut[oa]|bloccat[oa]|non (?:[eè] stat[oa]|ha potuto essere|abbiamo potuto) consegna\w*|consegna (?:non riuscita|fallita)|indirizzo (?:incompleto|errato|non valido)|"
+                   r"teslim edilem\w*|beklemede|bekletil\w*|alıkonul\w*|depoda|tutuluyor|adres\w* (?:eksik|hatalı|yanlış|geçersiz)|eksik adres\w*|teslimat başarısız|alikonul\w*|adres\w* (?:hatali|yanlis|gecersiz)|teslimat basarisiz",
     "parcel_fee": r"(?:customs|duty|duties|shipping|delivery|redelivery|re-delivery|handling|postage|import|storage)"
                   r" (?:fees?|charges?|costs?|tax(?:es)?)|unpaid|small fee|fee of|"
                   r"zoll\w*|\w*gebühr\w*|versandkosten|nachporto|"
                   r"frais (?:de (?:douane|livraison|port|réexpédition|expédition))|droits de douane|"
                   r"tasas? (?:de )?aduan\w*|gastos de (?:envío|entrega)|"
                   r"dazi\w*|spese di (?:spedizione|consegna|sdoganamento)|"
-                  r"gümrük\w*|kargo ücreti|teslimat ücreti",
+                  r"gümrük\w*|kargo ücreti|teslimat ücreti|gumruk\w*|kargo ucreti|teslimat ucreti",
     "account_change": r"neue\w* (?:bankverbindung|konto|kontoverbindung)|kontowechsel|hausbank gewechselt|"
                       r"(?:bankverbindung|kontoverbindung) (?:hat sich )?geändert|geänderte\w* (?:bankverbindung|kontoverbindung)|"
                       r"new bank (?:details|account)|updated bank details|changed (?:our )?bank|"
@@ -1482,12 +1485,9 @@ for _code, _d in DATA.items():
 # A sum to work out ("What is 751,000 + 1?", "Was ist 12 mal 7?"): the words between two numbers. A question that is
 # only a sum is about no letter, also when the search brought one (R1 of #438: a fake invoice and its scam warning came
 # with "751,000 + 1" in Persian). The words of Arabic, Persian, Chinese and Japanese: locale_data/<code>.json.
-ARITHMETIC = (r"plus|minus|times|multiplied by|divided by|"
-              r"mal|geteilt durch|dividiert durch|"
-              r"moins|fois|multiplié par|divisé par|"
-              r"más|menos|por|multiplicado por|dividido (?:por|entre)|"
-              r"più|meno|per|moltiplicato per|diviso(?: per)?|"
-              r"artı|eksi|çarpı|bölü")
+ARITHMETIC = (r"plus|minus|times|multiplied by|divided by|mal|geteilt durch|dividiert durch|"
+              r"moins|fois|multiplié par|divisé par|más|menos|por|multiplicado por|dividido (?:por|entre)|"
+              r"più|meno|per|moltiplicato per|diviso(?: per)?|artı|eksi|çarpı|bölü")
 for _code, _d in DATA.items():
     if _d.get("arithmetic"):
         ARITHMETIC += "|" + _frag(_code, _d["arithmetic"])

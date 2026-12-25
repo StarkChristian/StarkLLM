@@ -1,10 +1,13 @@
 from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 import logging
+import time
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
+from app.core import config
 from app.core.config import settings
 logger = logging.getLogger(__name__)
+_STARTED = time.monotonic()        # the desktop app waits 10 minutes from here (index_repair.BUDGET)
 
 # A restore that could not be put in place while the engine ran (locked files) is finished now, before anything
 # opens the database or the vector store.
@@ -23,10 +26,11 @@ except Exception as _e:
 
 # A search index that was being saved when the PC or the engine was stopped is found and built again before anything
 # opens it: opening it can end the engine (app/core/index_repair.py).
+_index_state = "ok"
 try:
     from app.core import index_repair as _index_repair
     if not _backup_service.pending_restore():
-        _index_repair.repair_at_start(settings.CHROMA_PERSIST_DIRECTORY)
+        _index_state = _index_repair.repair_at_start(settings.CHROMA_PERSIST_DIRECTORY, started=_STARTED)["state"]
 except Exception as _e:
     logger.error("The search index was not checked: %s", _e)
 
@@ -35,8 +39,9 @@ except Exception as _e:
 try:
     from app.core import chroma_clean as _chroma_clean
     from app.core.protection import protection as _protection_state
-    _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
-                                 protection_state=_protection_state.state())
+    if _index_state != "unfinished":                          # the time of this start is used up
+        _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
+                                     protection_state=_protection_state.state())
 except Exception as _e:
     logger.error("The search index was not cleaned: %s", _e)
 
@@ -209,6 +214,8 @@ async def phone_requests(request: Request, call_next):
     """Requests of a paired phone are marked: the desktop app says so when it passes one on, and a phone's own session
     says so too. Their questions are answered only by models on this PC (netguard.check_model)."""
     from app.api.auth import is_phone_session
+    from app.core import request_account
+    request_account.begin()   # get_current_user names the account; records kept per account use it
     netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
                                or is_phone_session(request.headers.get("authorization", "")))
     return await call_next(request)
@@ -309,7 +316,7 @@ def _settle_index_deletions():
     from app.services.rag_service import rag_service
     try:
         with SessionLocal() as db:
-            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service.vector_client(), db)
+            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service._index_client(), db)
     except Exception as e:
         logger.error("What is left in the search index could not be deleted: %s", e)
 
@@ -317,8 +324,11 @@ def _settle_index_deletions():
 @app.on_event("startup")
 def on_startup():
     if not app_auth.available():
-        logger.warning("SECRET_KEY is a published example. Set a key of your own (docker-compose.yml, .env): sessions and "
-                       "saved keys are only as private as it is.")
+        logger.warning("SECRET_KEY is a published example (allowed with STARKLLM_ENV=development only). Set a key of your "
+                       "own (docker-compose.yml, .env): sessions are only as private as it is.")
+    elif config.SECRET_KEY_SOURCE == "stored":
+        logger.warning("SECRET_KEY of the environment is a published example: this engine uses its own key instead, kept in "
+                       "data/engine-secret.key (sessions of before end; sign in again). Set one in .env to choose it.")
     try:  # decisions about deleted documents must not pass to new ones with the same id (N38)
         from app.db.models import forget_orphans
         from app.db.session import SessionLocal
@@ -357,6 +367,9 @@ def on_startup():
     # what could not be deleted from the search index when it was deleted in the app
     import threading as _threads
     _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
+    # the German and the English voice of the setup are copied to the data folder once, so that an update cannot lose them
+    from app.services import voice_packages
+    _threads.Timer(20.0, voice_packages.keep_the_voices_of_the_setup).start()
     try:  # after a repair in which text was missing: the documents are read again (as interrupted ones, below)
         from app.core import index_repair
         from app.db.session import SessionLocal
@@ -382,8 +395,13 @@ def on_startup():
         from app.services import mail_import
         mail_import.start()
 
+    from app.services import trash
+    trash.start()   # sorts out what an interrupted deletion or an older version left; it empties nothing
+
 @app.on_event("shutdown")
 def on_shutdown():
+    from app.services import trash
+    trash.stop()
     kb_service.stop_background_watcher()
     from app.services.watch_service import watcher as _folder_watcher
     _folder_watcher.stop()
@@ -392,6 +410,9 @@ def on_shutdown():
     from app.services import mail_import
     mail_import.stop()
     mail_import.forget_password(None)
+    from app.services import cloud_keys, search_keys
+    cloud_keys.forget()
+    search_keys.forget()
 
 
 # ---------------------------------------------------------------------------
@@ -406,12 +427,10 @@ def on_shutdown():
 # the allowlist. Combined with the 127.0.0.1 port binding in docker-compose,
 # only the local machine can reach this port.
 # ---------------------------------------------------------------------------
-import socket as _socket
 import logging as _logging
 
 _logger = _logging.getLogger(__name__)
 
-from fastapi import Header
 from pydantic import BaseModel as _BM
 from app.db.session import SessionLocal as _SL
 from app.db.models import User as _User

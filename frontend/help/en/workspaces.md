@@ -18,7 +18,7 @@ If a workspace with the same name already exists, StarkLLM tells you, because bo
 
 To switch, open the workspace list under **Workspace** in the sidebar and click a name. You can also press `Ctrl+K` and pick a workspace under **Switch Workspace**. See [Search](help:search#search).
 
-Each workspace can have its own instructions for the assistant: **Settings** > **AI and answers** > **Instructions for this workspace**. See [Instructions](help:instructions#workspace).
+Each workspace can have its own instructions for the assistant: **Settings** > **Answers and AI model** > **Instructions for this workspace**. See [Instructions](help:instructions#workspace).
 
 ## Folders {#folders}
 
@@ -35,7 +35,7 @@ Folders keep the chats of a workspace in order.
 
 Your knowledge base is a set of folders on this PC that all workspaces can use. You choose which of them a workspace searches:
 
-1. In the chat, switch on **Knowledge Base** above the message box.
+1. In the chat, switch on **Knowledge Base** in the message box.
 2. Press the button next to it, which shows which folders are searched (for example **Searching all knowledge base folders**).
 3. Tick the folders this workspace should use and press **Save Settings**.
 

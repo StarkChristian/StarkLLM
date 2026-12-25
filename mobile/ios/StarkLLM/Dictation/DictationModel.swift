@@ -41,13 +41,15 @@ final class DictationModel {
             return
         }
         state = .transcribing
+        pc.transcribing = true
         pc.notice = nil
         pc.info = nil
         Task {
             do {
-                // the PC chooses among the user's languages; the app's language is only a hint for one who named none
+                // the PC chooses among the user's languages; the app's and the phone's are only hints for one who named none
                 let heard = try await pc.service.transcribe(audio: audio, fileName: MicrophoneRecorder.fileName,
-                                                            mimeType: MicrophoneRecorder.mimeType, uiLanguage: PCModel.language)
+                                                            mimeType: MicrophoneRecorder.mimeType, uiLanguage: PCModel.language,
+                                                            phoneLanguages: L.phoneLanguages())
                 if heard.text.isEmpty {
                     pc.info = String(localized: heard.reason == "unclear" ? "dictation_unclear" : "dictation_empty_ios")
                 } else {
@@ -60,6 +62,7 @@ final class DictationModel {
             } catch {
                 pc.failed(error)
             }
+            pc.transcribing = false
             state = .idle
         }
     }

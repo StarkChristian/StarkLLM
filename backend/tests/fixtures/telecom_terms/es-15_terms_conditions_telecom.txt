@@ -1,0 +1,81 @@
+ONDANET TELECOMUNICACIONES, S.A. - Condiciones Generales de Contratación de los servicios de fibra, fijo y móvil
+
+1. Objeto de estas condiciones
+1.1 Estas condiciones se aplican a todos los servicios de fibra, telefonía fija y telefonía móvil que Ondanet Telecomunicaciones, S.A. («Ondanet», «nosotros») presta a clientes particulares («usted»).
+1.2 Su contrato está formado por la confirmación del pedido y resumen del contrato, la lista de precios y estas condiciones generales. En caso de contradicción, prevalece la confirmación del pedido.
+1.3 Podemos enviarle comunicaciones por correo electrónico, por SMS o a través de su área de cliente. Las comunicaciones se consideran recibidas el día hábil siguiente a su envío.
+
+2. Celebración del contrato
+2.1 El contrato se perfecciona cuando le enviamos la confirmación del pedido.
+2.2 Si ha contratado a distancia (por internet o por teléfono), puede desistir del contrato en un plazo de 14 días naturales desde su celebración sin necesidad de justificación. Si nos pidió que el servicio empezara durante el plazo de desistimiento, podremos cobrarle la parte proporcional del servicio prestado hasta la fecha en que desista.
+2.3 Antes de aceptar su pedido podemos consultar ficheros de solvencia patrimonial. Podemos rechazar un pedido de forma motivada.
+
+3. Duración y prórroga
+3.1 El compromiso de permanencia figura en la confirmación del pedido. Empieza el día en que se activa el servicio.
+3.2 Usted puede solicitar la baja en cualquier momento con una antelación mínima de 2 días hábiles a la fecha en que desea que surta efecto.
+3.3 Si no solicita la baja, al terminar el compromiso de permanencia el contrato se prorroga por periodos mensuales. A partir de entonces puede darse de baja en cualquier momento sin penalización.
+3.4 Unos 60 días antes de que termine su compromiso de permanencia le informaremos de la mejor tarifa disponible para usted.
+
+4. Nuestros servicios
+4.1 Nos esforzamos por ofrecer las velocidades de fibra indicadas en su resumen del contrato. La velocidad real depende de su línea, del cableado de su vivienda y de la hora del día.
+4.2 Si la velocidad de descarga queda por debajo de la velocidad mínima garantizada de su resumen del contrato durante 3 días consecutivos, comuníquenoslo. Si no podemos resolver el problema en 30 días, podrá resolver el contrato sin penalización.
+4.3 Las tareas de mantenimiento programadas se realizan normalmente entre las 00:00 y las 06:00. Intentaremos avisarle con al menos 7 días de antelación de los trabajos que interrumpan el servicio durante más de 1 hora.
+4.4 Si su servicio se interrumpe por completo durante más de 2 días hábiles completos desde que nos avisó, tendrá derecho a una compensación automática de 4,50 € por cada día natural que dure la avería.
+
+5. Precios y facturas
+5.1 Las cuotas mensuales se facturan por adelantado. Los consumos adicionales (por ejemplo, llamadas a números de tarificación especial o el uso en el extranjero fuera de lo incluido) se facturan a mes vencido.
+5.2 La factura electrónica es gratuita. Si elige recibir la factura en papel, le cobramos 1,50 € por cada factura en papel enviada por correo postal.
+5.3 Cobramos mediante domiciliación bancaria (adeudo SEPA). Si paga por otro medio, se aplica un cargo de gestión de 2,00 € al mes.
+5.4 Si considera que una factura es incorrecta, debe comunicárnoslo en un plazo de 30 días desde la fecha de la factura. La revisaremos y le responderemos en un plazo de 10 días hábiles.
+
+6. Retraso en el pago
+6.1 Si un pago no se recibe en la fecha de vencimiento, le enviaremos un aviso de pago.
+6.2 Si 14 días después del aviso sigue sin pagar, podremos restringir el servicio de modo que solo sean posibles las llamadas de emergencia.
+6.3 Por cada aviso de pago cobramos un cargo por gestión de impago de 7,50 €.
+6.4 Si restringimos o suspendemos el servicio por falta de pago, cobraremos un cargo de reconexión de 20,00 € al restablecerlo.
+
+7. Modificación de precios
+7.1 El 1 de abril de cada año su cuota mensual aumentará en un importe fijo de 2,00 €. Esta subida anual forma parte de su contrato y no le da derecho a resolverlo sin penalización.
+7.2 Para cualquier otra subida de precio, o cualquier modificación de estas condiciones que no sea exclusivamente en su beneficio, le avisaremos con al menos 30 días de antelación. En ese caso podrá resolver el contrato sin penalización en un plazo de 30 días desde la recepción de nuestro aviso.
+
+8. Cambio de domicilio
+8.1 Si se muda, avísenos con al menos 30 días de antelación a la fecha del traslado. Intentaremos trasladar su servicio al nuevo domicilio. Se aplica un cargo por traslado de 40,00 €.
+8.2 Si no podemos prestar el servicio en su nuevo domicilio, podrá resolver el contrato sin penalización.
+
+9. Baja anticipada
+9.1 Si se da de baja durante el compromiso de permanencia (salvo en los casos previstos en los apartados 4.2, 7.2 y 8.2), le cobraremos una penalización por incumplimiento de la permanencia.
+9.2 La penalización equivale a las cuotas mensuales pendientes hasta el final del compromiso de permanencia, con un descuento del 15 % por los costes que nos ahorramos, y nunca superará el valor de la promoción o del equipo recibido.
+9.3 Debe devolver el router o cualquier otro equipo cedido en un plazo de 30 días desde la baja. Si no lo hace, le cobraremos el importe indicado en su resumen del contrato.
+
+10. Sus obligaciones
+10.1 No puede utilizar los servicios para fines ilícitos ni para enviar comunicaciones comerciales masivas no solicitadas.
+10.2 Usted es responsable de mantener en secreto sus contraseñas y códigos PIN.
+10.3 Debe comunicarnos sin demora la pérdida o el robo de su tarjeta SIM. Bloquearemos la SIM sin coste. Un duplicado de SIM cuesta 5,00 €.
+
+11. Seguridad y fraude
+11.1 Tratamos sus datos personales conforme a nuestra política de privacidad, disponible en nuestra web.
+11.2 Podemos suspender un servicio de forma inmediata si tenemos sospechas fundadas de fraude o uso indebido.
+11.3 Los correos electrónicos de Ondanet siempre se envían desde una dirección que termina en @ondanet.es.
+11.4 Nunca le pediremos su contraseña, su PIN ni los datos completos de su tarjeta (incluido el código de seguridad) por correo electrónico, SMS o teléfono. Si recibe una solicitud de este tipo, no responda y comuníquenoslo.
+
+12. Uso del móvil en el extranjero
+12.1 En los países de la Unión Europea y del Espacio Económico Europeo puede usar su tarifa como en España sin coste adicional, conforme a la normativa europea de itinerancia. En los países de nuestra «Zona Viaje» (Reino Unido, Suiza, Andorra, Estados Unidos y Marruecos) puede usar lo incluido en su tarifa por una tarifa diaria de 3,50 €. La tarifa diaria solo se cobra los días en que utiliza el móvil en esos países.
+12.2 Fuera de la Unión Europea y de la Zona Viaje, las llamadas cuestan 1,80 € por minuto y los datos 6,00 € por MB, salvo que contrate un bono de viaje.
+12.3 Para protegerle de facturas elevadas, bloqueamos los datos móviles en el extranjero cuando sus consumos fuera de la Unión Europea alcanzan 50,00 € en un mes de facturación. Puede pedirnos que eliminemos este límite.
+
+13. Reclamaciones
+13.1 Puede presentar una reclamación por teléfono, por escrito o a través de su área de cliente. Le facilitaremos un número de referencia.
+13.2 Intentaremos resolver su reclamación en un plazo de 5 días hábiles.
+13.3 Si su reclamación no se ha resuelto en el plazo de un mes, o si no está conforme con la respuesta, puede acudir de forma gratuita a la Oficina de Atención al Usuario de Telecomunicaciones o a la Junta Arbitral de Consumo, a cuyo sistema arbitral estamos adheridos.
+
+14. Responsabilidad
+14.1 Respondemos de los daños causados por el incumplimiento del contrato o por negligencia que fueran previsibles en el momento de su celebración.
+14.2 No respondemos de pérdidas empresariales. Nuestros servicios son exclusivamente para uso particular.
+14.3 Nada de lo dispuesto en estas condiciones limita nuestra responsabilidad por muerte o daños personales causados por nuestra negligencia, ni por dolo.
+
+15. Disposiciones finales
+15.1 Estas condiciones se rigen por la legislación española. Para cualquier controversia serán competentes los juzgados y tribunales del domicilio del cliente.
+15.2 Si alguna disposición de estas condiciones fuera nula, las demás conservarán su validez.
+15.3 Podemos ceder nuestros derechos y obligaciones derivados del contrato a otra empresa de nuestro grupo. Si esto ocurre, se lo comunicaremos por escrito.
+
+Versión 4.2 - vigente desde el 1 de septiembre de 2026

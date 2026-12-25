@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import StarkCore
+import SwiftUI
 import Testing
 @testable import StarkLLM
 
@@ -17,7 +18,7 @@ struct DictationTests {
         #expect(dictation.state == .transcribing)
         await until { dictation.state == .idle }
         #expect(text == "Please: how much")
-        #expect(service.transcribed == ["dictation.m4a audio/mp4 \(PCModel.language ?? "") 3"])
+        #expect(service.transcribed == ["dictation.m4a audio/mp4 \(PCModel.language ?? "") \(L.phoneLanguages()) 3"])
         #expect(!recorder.running)
     }
 
@@ -100,11 +101,19 @@ struct DictationTests {
         #expect(pc.info == String(localized: "dictation_empty_ios"))
     }
 
-    /// "Written down as ..." only when the PC was unsure or the language is none of the user's
-    @Test(arguments: [(false, false, false), (true, false, true), (false, true, true)])
-    func theOtherLanguageIsOfferedOnlyWhenInDoubt(uncertain: Bool, outside: Bool, offered: Bool) async {
+    @Test func theLanguagesOfThePhoneAreSentAsCodes() {
+        #expect(L.phoneLanguages(["fa-DE", "de-DE", "en-DE", "de-AT", "zh-Hans-DE", "pt-BR"]) == "fa,de,en,zh,pt")
+        #expect(L.phoneLanguages([]).isEmpty)
+        let many = "ar cs da de el en es fa fi fr he hi hu it".split(separator: " ").map(String.init)
+        #expect(L.phoneLanguages(many) == many.prefix(12).joined(separator: ","))
+        #expect(!L.phoneLanguages().isEmpty)
+    }
+
+    /// "Written down as ..." whenever the PC names another language, also when it was sure; never without one
+    @Test(arguments: [(false, false, ["de"], true), (true, false, ["de"], true), (false, true, ["de"], true), (true, false, [], false)])
+    func theOtherLanguageIsOfferedAfterEveryDictation(uncertain: Bool, outside: Bool, others: [String], offered: Bool) async {
         let service = FakeChat(), pc = model(service), dictation = DictationModel(recorder: FakeRecorder())
-        service.heard = Transcription(text: "how much", language: "en", uncertain: uncertain, outside: outside, alternatives: ["de"], id: "r1")
+        service.heard = Transcription(text: "how much", language: "en", uncertain: uncertain, outside: outside, alternatives: others, id: "r1")
         dictation.press()
         dictation.release(pc: pc) { _ in }
         await until { dictation.state == .idle }
@@ -126,6 +135,23 @@ struct DictationTests {
         dictation.sent(text, pc: pc)
         await until { service.dictationCalls.count == 2 }
         #expect(service.dictationCalls.last == "done r1 true" && dictation.last == nil)
+    }
+
+    /// with very large text the languages stand in the page: in the bar they would push the field behind the keyboard
+    @Test(arguments: [(DynamicTypeSize.large, true), (.accessibility5, false)])
+    func theLanguagesDoNotPushTheFieldAwayWithVeryLargeText(size: DynamicTypeSize, inBar: Bool) async {
+        let service = FakeChat(), pc = model(service), dictation = DictationModel(recorder: FakeRecorder())
+        func height() -> CGFloat {
+            UIHostingController(rootView: InputBar(pc: pc, workspace: nil, text: .constant("how much"), answering: false, send: {}, stop: {},
+                                                   dictation: dictation).environment(\.dynamicTypeSize, size))
+                .sizeThatFits(in: CGSize(width: 351, height: CGFloat.infinity)).height
+        }
+        let before = height()
+        service.heard = Transcription(text: "how much", language: "en", uncertain: true, alternatives: ["de", "fa"], id: "r1")
+        dictation.press()
+        dictation.release(pc: pc) { _ in }
+        await until { dictation.offer != nil && dictation.state == .idle }
+        #expect((height() > before + 20) == inBar)
     }
 
     @Test func aRecordingThePCNoLongerHasIsSaidAndTheOfferGoes() async {

@@ -5,6 +5,7 @@ const assert = require('node:assert');
 const path = require('path');
 const hardware = require('../hardware');
 const tiers = require('../model-tiers');
+const { languagesFile, loadLanguages } = require('../model-languages');
 const { chooseModels } = require('../models');
 const { createSpeedMeter, durationParts } = require('../progress');
 
@@ -19,7 +20,7 @@ const igpu = (gb) => ({ name: 'AMD Radeon 780M Graphics', vendor: 'AMD', kind: '
 
 test('the tiers come from the one data file of the engine', () => {
   assert.ok(TIERS, 'backend/app/core/model_tiers.json was not found');
-  assert.deepStrictEqual(TIERS.map((t) => t.id), ['cpu', 'gpu_8', 'gpu_12', 'gpu_24', 'unified', 'unified_16', 'unified_32']);
+  assert.deepStrictEqual(TIERS.map((t) => t.id), ['cpu', 'gpu_8', 'gpu_12', 'gpu_24', 'unified', 'unified_24', 'unified_32']);
   assert.ok(TIERS.every((t) => t.text && t.vision), 'every tier names a chat model and an image model');
 });
 
@@ -83,14 +84,44 @@ test('Intel Macs and virtual Macs count as processor only', async () => {
 
 test('the tiers of Macs go by memory and the models fit into the one pool', async () => {
   const tier = async (gb) => tiers.chooseTier(await fakeMac(gb, 'Apple M2'), TIERS);
-  for (const [gb, id] of [[8, 'unified'], [16, 'unified_16'], [24, 'unified_16'], [32, 'unified_32'], [128, 'unified_32']]) assert.strictEqual((await tier(gb)).id, id);
+  for (const [gb, id] of [[8, 'unified'], [16, 'unified'], [24, 'unified_24'], [32, 'unified_32'], [128, 'unified_32']]) assert.strictEqual((await tier(gb)).id, id);
   // without Mac tiers in the file the processor tier applies, never a graphics card tier
   assert.strictEqual(tiers.chooseTier(await fakeMac(64, 'Apple M2'), TIERS.filter((t) => t.kind !== 'unified')).id, 'cpu');
   // sizes on disk in GB (llm_service.py RECOMMENDED_MODELS)
-  const size = { 'qwen3:4b': 2.5, 'qwen3:8b': 5.2, 'qwen3:14b': 9.3 };
+  const size = { 'qwen3:4b-instruct': 2.5, 'qwen3:8b': 5.2, 'qwen3:14b': 9.3 };
   for (const gb of [8, 16, 24, 32, 64]) {
     const m = await fakeMac(gb, 'Apple M2');
     assert.ok(size[(await tier(gb)).text] * 1e9 * 1.25 <= hardware.forModelChoice(m).vramBytes, `${gb} GB`);
+  }
+});
+
+test('a new Mac below 20 GB gets the small models, from 20 GB qwen3:8b, from 30 GB qwen3:14b', async () => {
+  const languages = loadLanguages(languagesFile(path.join(__dirname, '..', '..')));
+  const first = async (gb, language, installed = []) => {
+    const hw = await fakeMac(gb, 'Apple M4');
+    const recommended = tiers.forLanguage(tiers.chooseTier(hw, TIERS), language, languages);
+    return chooseModels({ installed, hw: hardware.forModelChoice(hw), recommended, language, languages });
+  };
+  const small = { de: 'qwen3:4b-instruct', fa: 'gemma3:4b' };
+  for (const [gb, text, vision] of [[16, small, 'gemma3:4b'], [18, small, 'gemma3:4b'], [19.9, small, 'gemma3:4b'],
+    [20, 'qwen3:8b', 'qwen2.5vl:7b'], [24, 'qwen3:8b', 'qwen2.5vl:7b'], [29.9, 'qwen3:8b', 'qwen2.5vl:7b'],
+    [30, 'qwen3:14b', 'gemma3:12b'], [36, 'qwen3:14b', 'gemma3:12b']]) {
+    for (const language of ['de', 'fa']) {
+      const c = await first(gb, language);
+      assert.deepStrictEqual([c.text, c.vision], [text[language] || text, vision], `${gb} GB ${language}`);
+    }
+  }
+  // the same as a PC with 16 GB and no graphics card of its own
+  const pc = tiers.chooseTier(profile(16), TIERS);
+  const mac = tiers.chooseTier(await fakeMac(16, 'Apple M4'), TIERS);
+  assert.deepStrictEqual({ ...mac, id: '', kind: '' }, { ...pc, id: '', kind: '' });
+  // a fitting model of 3B or more that is already there is taken first, a smaller one is not
+  const model = (name, size, parameterSize) => ({ name, size, family: name.split(':')[0], parameterSize, capabilities: ['completion', 'tools'] });
+  for (const gb of [16, 18]) {
+    const c = await first(gb, 'de', [model('qwen3:8b', 5.2e9, '8.2B')]);
+    assert.strictEqual(c.text, 'qwen3:8b', `${gb} GB`);
+    assert.ok(!c.pull.includes('qwen3:8b') && !c.pull.includes('qwen3:4b-instruct'), `${gb} GB`);
+    assert.strictEqual((await first(gb, 'de', [model('qwen2.5:1.5b', 986e6, '1.5B')])).text, 'qwen3:4b-instruct', `${gb} GB`);
   }
 });
 
@@ -109,7 +140,7 @@ test('on a new PC the recommended model of its tier is preselected and downloade
 test('a PC without a graphics card gets a small model', () => {
   const hw = profile(16);
   const c = chooseModels({ installed: [], hw: hardware.forModelChoice(hw), recommended: tiers.chooseTier(hw, TIERS) });
-  assert.strictEqual(c.text, 'qwen3:4b');
+  assert.strictEqual(c.text, 'qwen3:4b-instruct');
   assert.strictEqual(c.vision, 'gemma3:4b');
 });
 

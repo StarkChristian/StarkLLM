@@ -29,14 +29,31 @@
 }
 
 /* ── Layout ── */
-.layout {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
+.inner { width: 100%; max-width: 876px; margin: 0 auto; }
+@media (max-width: 620px) { .page { padding: 16px; } }
+
+/* the page a panel belongs to, as the way back to it */
+.crumb { margin: 0 0 14px; font-size: var(--text-sm); }
+.crumb button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; margin-inline-start: -10px;
+  background: transparent; border: none; border-radius: var(--radius-md); cursor: pointer;
+  color: var(--accent-bright); font: inherit; font-weight: 600; text-align: start;
 }
+@media (hover: hover) { .crumb button:hover { background: var(--bg-hover); } }
+.pageTitle:focus { outline: none; }
 
 /* ── Content panel ── */
-.content { flex: 1; min-width: 0; }
+.content { min-width: 0; }
+/* Fields without a class of their own (passphrases, the folder, n8n, tool servers) were drawn by the browser: tiny and
+   white in dark themes. One look for all; a class of a field always wins over this rule. */
+:where(.content) input:where(:not([type]), [type="text"], [type="password"], [type="number"]),
+:where(.content) select,
+:where(.content) textarea {
+  box-sizing: border-box; max-width: 100%; min-height: 36px; padding: 7px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: var(--text-sm);
+}
+:where(.content) input::placeholder, :where(.content) textarea::placeholder { color: var(--text-secondary); opacity: 1; }
+:where(.content) select option { background: var(--bg-secondary); color: var(--text-primary); }
 
 .panel {
   background: var(--glass-bg);

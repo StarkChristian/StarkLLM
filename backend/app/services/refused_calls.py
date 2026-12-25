@@ -29,6 +29,15 @@ _FILE_TOOLS = {"fetch_cited_chunk"}
 TOOL_CALL = re.compile(r"```tool_call|<tool_call>")
 _CALL_BODY = re.compile(r"```tool_call\s*\n?([\s\S]*?)\n?```|<tool_call>\s*([\s\S]*?)\s*</tool_call>")
 _OPENERS = ("```tool_call", "<tool_call>")
+# A tool call written another way (MSI, 12 Dec 2026, qwen3.8:27b: the whole answer was
+# "`tool_call {name: search_local_kb, arguments: {query: brief summary}}`", shown to the user as text): "tool_call"
+# without the fence, in single backticks, a ```json block or a bare object with "name" and "arguments". Only an answer
+# that is nothing else is read as a call (as_call).
+# (a ```json block is not held back: a code answer starting with ```js must stream as it comes)
+_LOOSE_OPENERS = ("tool_call", "`tool_call", '{"name"', "{name", '{ "name"')
+_LOOSE = re.compile(r"^[`\s]*(?:json\s*)?(?:tool_call\b[\s:]*)?(\{[\s\S]*\})[`\s]*$", re.I)
+_LOOSE_NAME = re.compile(r"""^\{\s*["']?name["']?\s*:\s*["']?([\w.\-]+)["']?\s*,\s*["']?arguments["']?\s*:\s*(\{[\s\S]*\})\s*\}$""")
+_LOOSE_PAIR = re.compile(r"""["']?(\w+)["']?\s*:\s*("[^"]*"|'[^']*'|[^,{}]+)""")
 
 # the body of the result ToolCallCard sends after Cancel (language-neutral; the heading is the usual one)
 CANCELLED = "cancelled_by_user"
@@ -58,6 +67,66 @@ def parse_call(text: str) -> Optional[dict]:
     return call
 
 
+def as_call(text: str, tool_names: Iterable[str]) -> Optional[str]:
+    """For an answer that is only a tool call written another way than the prompt asks: the call in the prompt's form
+    when the tool is offered in this turn, "" when it is not (nothing of it is shown; the app asks again without tools).
+    An answer with a call in the prompt's form: without the calls of connections not offered (without_unoffered).
+    None for any other answer, also for one whose calls in the prompt's form are all of offered tools."""
+    raw = (text or "").strip()
+    if raw and TOOL_CALL.search(raw):
+        return without_unoffered(raw, tool_names)
+    if not raw or not raw.lstrip("`").lower().startswith(("tool_call", "json", "{")):
+        return None
+    m = _LOOSE.match(raw)
+    if not m:
+        return None
+    body = m.group(1).strip()
+    try:
+        call = json.loads(body)
+    except ValueError:
+        call = None
+        loose = _LOOSE_NAME.match(body)
+        if loose:
+            try:
+                args = json.loads(loose.group(2))
+            except ValueError:
+                args = {k: v.strip().strip("\"'") for k, v in _LOOSE_PAIR.findall(loose.group(2)[1:-1])}
+            call = {"name": loose.group(1), "arguments": args}
+    if not isinstance(call, dict) or not isinstance(call.get("name"), str) or set(call) - {"name", "arguments"}:
+        return None
+    if call["name"] not in set(tool_names or []):
+        return ""
+    args = call.get("arguments") if isinstance(call.get("arguments"), dict) else {}
+    return "```tool_call\n" + json.dumps({"name": call["name"], "arguments": args}, ensure_ascii=False) + "\n```"
+
+
+def without_unoffered(text: str, tool_names: Iterable[str]) -> Optional[str]:
+    """The answer without the tool call blocks (prompt's form) of the user's connections (ext__...) that are not offered
+    in this turn, or None when it has none. 2.8.1-beta.3 (Topol, Arabic, Q17): such a block went to the app as it was,
+    and the app showed the call and ran it by itself (n8n read tools need no yes); it shows nothing of it now and, when
+    nothing else is left, the model is asked again without tools. Calls of the built-in tools stay as they were (their
+    approval card always asks), and so does a block the app cannot read (the card lets the user correct it)."""
+    offered = set(tool_names or [])
+    left_out = []
+
+    def keep(m):
+        call = parse_call(m.group(0))
+        if not call or not call["name"].startswith("ext__") or call["name"] in offered:
+            return m.group(0)
+        left_out.append(call["name"])
+        return ""
+
+    out = _CALL_BODY.sub(keep, text or "")
+    return out.strip() if left_out else None
+
+
+def as_response(response: dict, tool_names: Iterable[str]) -> dict:
+    """A whole (not streamed) answer of the model with a call written another way turned into the prompt's form, or
+    emptied when its tool is not offered (as_call); any other answer as it is."""
+    call = as_call(((response or {}).get("message") or {}).get("content") or "", tool_names)
+    return response if call is None else {**response, "message": {**response.get("message", {}), "content": call}}
+
+
 def _base(name: str) -> str:
     return os.path.basename(str(name or "").strip().replace("\\", "/")).lower()
 
@@ -79,19 +148,24 @@ def unknown_file(call: Optional[dict], known_files: Iterable[str]) -> Optional[s
 
 class LeadingCall:
     """Holds an answer back while it starts as a tool call, so the app can refuse the call before the user sees it.
-    Any other answer passes on at once. feed() per chunk, finish() at the end; held is the tool call text."""
+    Any other answer passes on at once. feed() per chunk, finish() at the end; held is the tool call text.
+    tool_names: the tools of this turn; a call written another way (as_call) becomes the prompt's form, or nothing when
+    its tool is not offered. refuse(call_text): when it gives a reason, a held call is dropped (finish() returns "";
+    #569: a second call with arguments the tool's schema does not allow)."""
 
-    def __init__(self):
+    def __init__(self, tool_names: Iterable[str] = (), refuse=None):
         self.buf = ""
         self.passing = False
         self.held = ""
+        self.tool_names = list(tool_names or [])
+        self.refuse = refuse
 
     def feed(self, chunk: str) -> str:
         if self.passing:
             return chunk or ""
         self.buf += chunk or ""
         start = self.buf.lstrip()
-        if not start or any(o.startswith(start) or start.startswith(o) for o in _OPENERS):
+        if not start or any(o.startswith(start[:len(o)]) for o in _OPENERS + _LOOSE_OPENERS):
             return ""
         self.passing = True
         out, self.buf = self.buf, ""
@@ -100,8 +174,14 @@ class LeadingCall:
     def finish(self) -> str:
         """The rest; a whole held tool call is kept in .held (and returned too)."""
         out, self.buf = self.buf, ""
-        if not self.passing and TOOL_CALL.search(out):
-            self.held = out
+        if not self.passing:
+            loose = as_call(out, self.tool_names)
+            if loose is not None:
+                out = loose
+            if TOOL_CALL.search(out):
+                self.held = out
+                if self.refuse and self.refuse(out):
+                    return ""
         return out
 
 

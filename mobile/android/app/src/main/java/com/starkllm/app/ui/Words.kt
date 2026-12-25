@@ -42,9 +42,19 @@ object Words {
      */
     fun letterLine(list: List<String>): String = list.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" \u00B7 ")
 
-    /** Parts of one line joined with a middle dot; in Persian and Arabic each part is isolated */
+    /** An amount of a letter as it stands there, kept together: "84,90 EUR" never breaks before its currency */
+    fun amount(text: String): String = text.trim().replace(' ', '\u00A0')
+
+    /**
+     * Between the parts of one of the app's own lines ("date · in 3 days", "sender · amount"): a middle dot, and in Persian
+     * and Arabic the Arabic comma (U+060C), as in their lists. There a middle dot next to a digit reads as their digit
+     * zero (U+06F0, U+0660): "in 4 days" in Persian looked like "0 4 days" (2.8.1).
+     */
+    fun separator(locale: Locale): String = if (locale.language in RTL) "\u060C " else " \u00B7 "
+
+    /** Parts of one line joined with [separator]; in Persian and Arabic each part is isolated */
     fun parts(list: List<String>, locale: Locale): String =
-        list.filter { it.isNotEmpty() }.joinToString(" · ") { if (locale.language in RTL) isolate(it) else it }
+        list.filter { it.isNotEmpty() }.joinToString(separator(locale)) { if (locale.language in RTL) isolate(it) else it }
 
     fun rtl(locale: Locale): Boolean = locale.language in RTL
 
@@ -57,6 +67,9 @@ object Words {
         val zero = zeroOf(locale) ?: return text
         return buildString(text.length) { text.forEach { c -> append(if (c in '0'..'9') zero + (c - '0') else c) } }
     }
+
+    /** 0.42 as the language writes it ("42%", "42 %"), in the digits of [digits] */
+    fun percent(part: Float, locale: Locale): String = digits(java.text.NumberFormat.getPercentInstance(locale).format(part.toDouble()), locale)
 
     private fun zeroOf(locale: Locale): Char? = when (locale.language) {
         "fa" -> '\u06F0'

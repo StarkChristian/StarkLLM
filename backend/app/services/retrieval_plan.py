@@ -8,10 +8,13 @@ not the one with the rent. Now:
 
 - whole workspace: when every passage of the workspace fits in WHOLE_SHARE of the model's window, next to a fixed
   reserve for the system prompt, the history and the answer, the answer gets all of them, file by file and in the
-  order of each file (page, piece). The search still runs: its passages keep their scores (source_quality.py decides
-  "no good source" from them), exact codes and bridge marks, and the knowledge base passages come from it as before.
+  order of each file (page, piece). The search still runs: its passages keep their exact codes and bridge marks, and
+  the knowledge base passages come from it as before. The "no good source" check (source_quality.py) does not leave a
+  whole workspace out (MSI, 12 Dec 2026: "brief summary of my documents" shares no topic word with a rent contract,
+  and the model got none of the four documents it was sent whole); the model reads everything and says what is not there.
   The order does not depend on the question, so the document text is the same in every turn.
-- otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), with at
+- otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), and for
+  the local Ollama as many as fit in the budget the whole workspace would have had (at most MAX_LOCAL_PASSAGES), with at
   least one passage of every document among the search's best 2 x k, so one long document does not crowd out the
   others. A question that names files keeps the search's own order (rag_service._of_each_named does the same per file).
 - a question about all letters (dates and payments overview) of a small workspace that does not fit whole: every
@@ -22,11 +25,12 @@ The history needs no measuring here: context_budget.fit_chat_messages shortens i
 never cuts the system prompt that carries the documents.
 """
 import logging
+import os
 import time
 from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
-from app.services import context_budget
+from app.services import context_budget, focus_documents, small_cpu
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +39,11 @@ RESERVE_TOKENS = 6144      # system prompt without the documents (~3k) and the r
 PASSAGE_SHARE = 0.125      # the best passages: an eighth of the window
 PASSAGE_TOKENS = 250       # one piece of ~700 characters
 MIN_PASSAGES, MAX_PASSAGES = 5, 10
+# MSI score of 11 Dec 2026 (ae69acea, four letters of 38 to 51 pieces): at window 16384 the workspace did not fit whole
+# (8192 tokens) and the answer got 8 passages, about 2000 tokens, while 6000 more were free. The three models at 16384
+# said "not in the documents" for the rent, the fees and the deadlines; the one at 24576 read everything and scored
+# 87 % against 38-48 %. So the local Ollama fills that budget with the best passages; a cloud provider does not.
+MAX_LOCAL_PASSAGES = 24
 PIECE_HEADER_TOKENS = 12   # "[Document: name (Chunk n)]" in front of every piece
 MIN_PIECE_TOKENS = 40      # more pieces than budget / this: the workspace is not read whole (no get of thousands)
 MIN_CANDIDATES = 20       # what the search took for five passages
@@ -51,6 +60,14 @@ def window(model: str, provider: Optional[str], base_url: Optional[str]) -> int:
         return context_budget.DEFAULT_CONTEXT
 
 
+def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None) -> int:
+    """Tokens the layered summaries of a whole-document question may take in this model's window (#560)."""
+    win = window(model, provider, base_url)
+    budget = context_budget.section_budgets(win, num_predict)["summaries"]
+    # a small PC without a graphics card reads a few dozen tokens per second (small_cpu.py)
+    return min(budget, small_cpu.passage_tokens(win)) if small_cpu.active(provider, base_url) else budget
+
+
 def whole_budget(window_tokens: int, num_predict=None) -> int:
     """Tokens the whole workspace may take: WHOLE_SHARE of the window, and never more than is left after the answer,
     the estimate's margin and the reserve."""
@@ -62,6 +79,16 @@ def whole_budget(window_tokens: int, num_predict=None) -> int:
 def passages_for(window_tokens: int) -> int:
     """How many of the best passages an answer gets: grows with the window (16384: 8, 32768 and more: 10)."""
     return max(MIN_PASSAGES, min(MAX_PASSAGES, int(window_tokens * PASSAGE_SHARE) // PASSAGE_TOKENS))
+
+
+def passages_in(window_tokens: int, num_predict=None, local: bool = True) -> int:
+    """How many of the best passages an answer gets when the workspace does not fit whole: passages_for, and for the
+    local Ollama as many as fit in whole_budget (16384: 24 instead of 8, 8192: still 5)."""
+    k = passages_for(window_tokens)
+    if not local:
+        return k
+    room = whole_budget(window_tokens, num_predict) // (PASSAGE_TOKENS + PIECE_HEADER_TOKENS)
+    return max(k, min(MAX_LOCAL_PASSAGES, room))
 
 
 def piece_chars() -> int:
@@ -149,19 +176,28 @@ def within(results: List[Dict], max_chars: int) -> List[Dict]:
 
 
 def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str], overview: bool = False,
-             num_predict=None, **search) -> Tuple[List[Dict], List[Dict]]:
+             num_predict=None, few: int = 0, **search) -> Tuple[List[Dict], List[Dict]]:
     """(workspace passages, knowledge base passages) for one answer. search: the keyword arguments of
-    rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars."""
+    rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars.
+    few: a question the chat itself may answer gets only this many best passages, never the whole workspace
+    (document_need.py)."""
     started = time.perf_counter()
     win = window(model, provider, base_url)
-    k = passages_for(win)
     local = (provider or "ollama") == "ollama" and not base_url
+    k = min(few, passages_in(win, num_predict, local)) if few else passages_in(win, num_predict, local)
+    # a small PC without a graphics card: fewer passages and a budget in tokens for all of them (small_cpu.py)
+    small = small_cpu.active(provider, base_url)
+    whole_tokens, room = whole_budget(win, num_predict), small_cpu.passage_tokens(win)
+    if small:
+        k = min(k, small_cpu.MAX_PASSAGES)
+        share = 1 - small_cpu.KB_SHARE if search.get("use_kb") else 1
+        whole_tokens = min(whole_tokens, int(room * share))
     pieces, count = None, 0
     try:
         collection = rag.get_or_create_collection(search["workspace_id"], search["user_id"])
         count = collection.count()
-        if local:
-            pieces = whole_workspace(collection, whole_budget(win, num_predict))
+        if local and not few:
+            pieces = whole_workspace(collection, whole_tokens)
     except Exception as e:  # the normal search instead
         logger.warning(f"retrieval plan: workspace size unknown ({type(e).__name__}: {e})")
     count = count if isinstance(count, int) else 0
@@ -172,15 +208,85 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     elif search.get("named_sources"):
         mode, n, chars = "named", k, k * piece_chars()
     else:
-        mode, n, chars = "best", 2 * k, 2 * k * piece_chars()
-    if mode == "best":  # a longer list of the same candidates (as many as for 3 x k), not a larger search
+        mode, n, chars = "few" if few else "best", 2 * k, 2 * k * piece_chars()
+    best = mode in ("best", "few")
+    if best:  # a longer list of the same candidates (as many as for 3 x k), not a larger search
         search["n_candidates"] = max(MIN_CANDIDATES, 3 * k)
+    # Repeated sentences are removed from the pieces the answer gets, not from the search's longer list: there a
+    # sentence was taken out of a piece because an earlier candidate held it, and that candidate was then not among
+    # the k (MSI, 12 Dec 2026: the German annex piece 697 > 607 characters). So compression runs after the choice.
+    # The other modes keep what the search returns, compressed there as before.
+    compress = search.get("use_context_compression")
+    compress = getattr(settings, "RAG_CONTEXT_COMPRESSION", True) if compress is None else compress
+    if best:
+        search["use_context_compression"] = False
     ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
     if mode == "whole":
-        ws = in_document_order(pieces, ws)
-    elif mode == "best":
-        ws = within(diverse(ws, k), k * piece_chars())
-    logger.info(f"Retrieval plan: {mode} | window={win} k={k} pieces={count} ws={len(ws)} "
+        # marked: the answer reads every document, so chat.py does not leave them out as "no good source"
+        ws = [{**r, "_whole_workspace": True} for r in in_document_order(pieces, ws)]
+    elif best:
+        # the documents the question is about first (focus_documents), then the best of every document
+        ws = diverse(focus_documents.focus(ws, k, lambda r: _file(r.get("metadata") or {})), k)
+        if compress:
+            ws, kb = rag._compress_context(ws), rag._compress_context(kb)
+        ws = within(ws, k * piece_chars())
+    if small:
+        question = search.get("query_text") or ""
+        if mode == "whole":  # every piece stays; the knowledge base gets what they leave free
+            kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
+                               room - small_cpu.used_tokens(ws))
+        else:  # the workspace passages are fitted in chat.py, after their neighbouring pieces were added
+            kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
+                               int(room * small_cpu.KB_SHARE) if ws else room)
+    for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
+        r.setdefault("_raw_chars", len(r.get("content") or ""))
+        r["_kept_chars"] = len(r.get("content") or "")
+    logger.info(f"Retrieval plan: {mode}{' (small CPU)' if small else ''} | window={win} k={k} pieces={count} ws={len(ws)} "
                 f"tokens~{sum(context_budget.estimate_tokens(r.get('content')) for r in ws)} "
                 f"{(time.perf_counter() - started) * 1000:.0f} ms")
     return ws, kb
+
+
+def _document_ids(db, workspace_id: int, user_id: int, ws: List[Dict], kb: List[Dict]) -> Dict[str, int]:
+    """Database id of each passage's file (workspace documents, then the user's knowledge base files), by path."""
+    from app.db import models
+    out: Dict[str, int] = {}
+    paths = {str((r.get("metadata") or {}).get("source") or "") for r in ws} - {""}
+    if paths:
+        out.update(db.query(models.Document.filepath, models.Document.id).filter(
+            models.Document.workspace_id == workspace_id, models.Document.filepath.in_(paths)).all())
+    paths = {str((r.get("metadata") or {}).get("source") or "") for r in kb} - {""}
+    if paths:
+        out.update(db.query(models.KnowledgeBaseDocument.file_path, models.KnowledgeBaseDocument.id)
+                   .join(models.KnowledgeBaseFolder).filter(models.KnowledgeBaseFolder.user_id == user_id,
+                                                            models.KnowledgeBaseDocument.file_path.in_(paths)).all())
+    return out
+
+
+def piece_line(ws: List[Dict], kb: List[Dict], doc_ids: Dict[str, int]) -> str:
+    """Which pieces reach the prompt: scope, document id, page and piece, characters before compression > after
+    compression and the cut > sent (with the neighbouring pieces). Never text, question or file names."""
+    parts = []
+    for scope, results in (("ws", ws), ("kb", kb)):
+        for r in results:
+            meta = r.get("metadata") or {}
+            page = f"p{_number(meta.get('page'))}" if meta.get("page") is not None else ""
+            sent = len(r.get("for_model") or r.get("content") or "")
+            parts.append(f"{scope}:doc={doc_ids.get(str(meta.get('source') or ''), '?')} {page}c{_number(meta.get('chunk'))} "
+                         f"chars={_number(r.get('_raw_chars', sent))}>{_number(r.get('_kept_chars', sent))}>{sent}")
+    return f"RAG prompt pieces ({len(parts)}): " + ("; ".join(parts) or "none")
+
+
+def log_prompt(log, db, workspace_id: int, user_id: int, ws: List[Dict], kb: List[Dict], ws_ctx: str, kb_ctx: str):
+    """The passages are fixed for the prompt (chat.py): the counts as always, and at DEBUG which pieces they are."""
+    log.info(f"DEBUG: RAG merged → {len(ws)} workspace ({len(ws_ctx)} chars) + {len(kb)} KB ({len(kb_ctx)} chars) result(s)")
+    # STARKLLM_RAG_PIECES=1 writes the line at INFO, so a test PC sees it without debug logging (MSI, 12 Dec 2026)
+    say = log.info if os.environ.get("STARKLLM_RAG_PIECES") == "1" else log.debug
+    if say is log.debug and not log.isEnabledFor(logging.DEBUG):
+        return
+    try:
+        doc_ids = _document_ids(db, workspace_id, user_id, ws, kb)
+    except Exception as e:  # never block an answer for a log line
+        say(f"RAG prompt pieces: document ids unknown ({type(e).__name__})")
+        doc_ids = {}
+    say(piece_line(ws, kb, doc_ids))

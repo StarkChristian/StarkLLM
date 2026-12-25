@@ -190,3 +190,19 @@ def test_the_api_takes_the_choice_and_refuses_another_language():
     assert DraftIn(scope="ws", document_id=1, kind="cancel", language="fa").language == "fa"
     with pytest.raises(ValidationError):
         DraftIn(scope="ws", document_id=1, kind="cancel", language="nl")
+
+
+def test_arabic_ends_a_contract_and_does_not_abort_it():
+    """The word of the Cancel button (abort) is wrong for giving notice: in the calendar and in the letter itself."""
+    from pathlib import Path
+
+    import app.services.deadlines_service as deadlines
+    data = Path(deadlines.__file__).parent
+    abort, end = "\u0625\u0644\u063a\u0627\u0621", "\u0625\u0646\u0647\u0627\u0621"
+    ar = (data / "locale_data" / "ar.json").read_text(encoding="utf-8")
+    lines = [x for x in ar.splitlines() if x.strip().startswith('"cancel":')]
+    lines += [x for x in (data / "deadlines_service.py").read_text(encoding="utf-8").splitlines()
+              if '"notice": "\u0622\u062e\u0631 \u064a\u0648\u0645' in x]
+    assert len(lines) == 3
+    for line in lines:
+        assert end in line and abort not in line, line

@@ -1,7 +1,7 @@
 {
   "name": "starkllm-desktop",
   "productName": "StarkLLM",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "StarkLLM Standalone Native Desktop Application",
   "main": "main.js",
   "author": "Christian Stark",
@@ -12,6 +12,7 @@
     "dist": "electron-builder --win --x64",
     "dist:test": "node build/check-texts.js --test-build && node build/check-version.js && node build/fetch-runtimes.js && electron-builder --win --x64 --publish never",
     "dist:mac-test": "node build/fetch-runtimes.js && electron-builder --config build/mac/test-config.js --mac dir --arm64 --publish never",
+    "dist:mac": "node build/check-texts.js && node build/check-version.js && node build/fetch-runtimes.js && electron-builder --config build/mac/release-config.js --mac --arm64 --publish never",
     "pretest": "install-electron",
     "test": "node --test",
     "fetch-runtimes": "node build/fetch-runtimes.js",
@@ -19,9 +20,9 @@
   },
   "devDependencies": {
     "builder-util-runtime": "9.7.1",
-    "electron": "^45.3.3",
+    "electron": "^45.8.2",
     "electron-builder": "26.18.1",
-    "js-yaml": "4.3.2"
+    "js-yaml": "5.6.0"
   },
   "build": {
     "appId": "com.starkllm.desktop",
@@ -34,6 +35,15 @@
       "!tools{,/**}"
     ],
     "afterPack": "./build/check-package.js",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": true
+    },
     "directories": {
       "output": "dist"
     },
@@ -94,7 +104,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "StarkLLM",
       "multiLanguageInstaller": true,
-      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
@@ -169,7 +179,7 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "6.8.10",
-    "qrcode-generator": "1.4.4"
+    "electron-updater": "6.8.11",
+    "qrcode-generator": "2.0.4"
   }
 }

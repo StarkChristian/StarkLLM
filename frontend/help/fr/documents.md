@@ -14,10 +14,13 @@ Vous pouvez ajouter des fichiers de plusieurs façons :
 - Dans la conversation, appuyez sur **+** puis sur **Ajouter un fichier**.
 - Déposez des fichiers n'importe où sur la fenêtre de StarkLLM.
 - Dans **Gérer les documents**, appuyez sur **Envoyer des fichiers**.
+- Dans Windows, faites un clic droit sur un fichier, choisissez **Ouvrir avec** puis **StarkLLM**. Voir [Ouvrir avec StarkLLM](help:documents#open-with).
 
 Les fichiers sont ajoutés à l'espace de travail ouvert.
 
 StarkLLM lit les fichiers PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, texte, Markdown, CSV, HTML, JSON, XML et journaux (log), ainsi que les images (PNG, JPEG, WebP, TIFF). Un fichier peut faire jusqu'à 100 Mo.
+
+Un e-mail enregistré (fichier .eml) s'ajoute comme n'importe quel autre fichier. Ses pièces jointes sont lues aussi et apparaissent comme des documents à part.
 
 Les enregistrements comme MP3, M4A, WAV, OGG, FLAC, MP4, MOV ou WebM sont transcrits sur ce PC, avec les horodatages. Un enregistrement peut faire jusqu'à 500 Mo et durer jusqu'à quatre heures.
 
@@ -36,9 +39,42 @@ Pour le document sélectionné, vous pouvez :
 - **Ouvrir** : l'afficher page par page, y faire une recherche, ou appuyer sur **Télécharger le fichier d'origine**.
 - **État du document** : voir ce que StarkLLM a pu lire et ce qui manque peut-être.
 - **Réindexer** : relire le fichier et mettre à jour la recherche.
-- **Supprimer** : appuyez dessus, puis sur **Confirmer la suppression ?** pour retirer le document.
+- **Mettre à la corbeille** ou **Supprimer définitivement** : voir [Corbeille](help:documents#trash).
 
 Vous pouvez aussi ajouter **+ URL web**, **+ Vidéo YouTube**, **+ Dépôt GitHub** et **+ Nouvelle note**. Les trois premiers nécessitent Internet : ils ne fonctionnent donc que si le sélecteur de confidentialité est sur **Connecté**.
+
+## Tableaux dans un PDF {#tables}
+
+Quand un PDF contient un tableau avec des traits, StarkLLM peut l'afficher comme un tableau et l'enregistrer dans un fichier.
+
+1. Dans **Gérer les documents**, sélectionnez le PDF et appuyez sur **Ouvrir**.
+2. Appuyez sur **Tableaux** en haut. Le nombre à côté indique combien de tableaux ont été trouvés. **Texte** affiche de nouveau la page.
+3. Les colonnes portent des lettres et les lignes des numéros, comme dans un tableur. **Télécharger en CSV** ou **Télécharger en Excel (XLSX)** enregistre un tableau ; **Tous les tableaux en Excel (XLSX)** les enregistre tous dans un seul fichier.
+
+Une réponse sur une valeur d'un tableau indique sa cellule, par exemple « Tableau 1, B2 » : colonne B, ligne 2. Vous pouvez ainsi retrouver la valeur dans le tableau et la vérifier.
+
+Pour un PDF ajouté avant la version 2.9.0, appuyez une fois sur **Réindexer** pour que les réponses puissent indiquer les cellules. Un tableau sans traits est lu comme du texte simple.
+
+## Ouvrir avec StarkLLM {#open-with}
+
+Dans l'application de bureau sous Windows, vous pouvez ouvrir un fichier directement depuis son dossier : faites un clic droit dessus, choisissez **Ouvrir avec** puis **StarkLLM**. Cela marche pour les fichiers PDF, Word (.docx), texte, Markdown et les images jusqu'à 100 Mo. StarkLLM montre le nom du fichier et vous demande quoi faire ; avant cela, rien n'est lu ni ajouté.
+
+- **Ajouter et demander** : une copie va dans l'espace de travail que vous choisissez. Vous la retrouvez là et dans les réponses suivantes.
+- **Demander seulement** : vous posez vos questions sur le fichier dans cette fenêtre. Ni le fichier ni les réponses ne sont conservés, et il est lu uniquement sur ce PC. D'un long fichier, StarkLLM utilise le début et les parties qui correspondent à votre question ; pour chercher dans tout le fichier, ajoutez-le.
+
+Copiez d'abord sur ce PC un fichier qui se trouve sur un autre ordinateur ou sur le réseau.
+
+## Corbeille {#trash}
+
+Les conversations et les documents que vous supprimez vont d'abord dans la corbeille. Vous supprimez un document dans **Gérer les documents**, sur sa ligne dans la boîte de réception ou dans son aperçu, et une conversation dans la barre latérale. En cas d'erreur, appuyez tout de suite sur **Annuler**.
+
+Le bouton **Corbeille**, en bas de la barre latérale, montre ce qui s'y trouve et depuis quand. Ce qui est dans la corbeille est encore sur ce PC, mais StarkLLM ne l'utilise pas : ni dans les listes, la recherche ou les réponses, ni pour les échéances, ni sur votre téléphone.
+
+- **Restaurer** ramène une conversation ou un document avec tout ce que vous avez décidé à son sujet.
+- **Supprimer définitivement** et **Vider la corbeille** le retirent de ce PC. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
+- Rien n'est supprimé tout seul de la corbeille : vous seul la videz.
+
+Si vous avez enregistré des informations d'une conversation dans la mémoire à long terme, StarkLLM demande avant de la supprimer définitivement : **Les garder dans la mémoire** ou **Les oublier aussi**. Chaque compte ne voit que sa propre corbeille. Une conversation supprimée sur le téléphone va dans la corbeille du PC.
 
 ## Enregistrer une réunion {#meeting}
 

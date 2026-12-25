@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import collections
+import contextvars
 import logging
 import queue
 import threading
@@ -40,6 +41,8 @@ EARLY_STOP_SECONDS = 120.0
 SAVE_EVERY_SECONDS = 2.0
 # messages.status (None: whole)
 STOPPED, ERROR, INCOMPLETE = "stopped", "error", "incomplete"
+# the page ended the answer because it took too long on this computer (services/slow_answer.py): not "the user stopped it"
+SLOW = "slow"
 MAX_EARLY_STOPS = 200
 # ... or after the closed connection already ended the answer: the last answers are remembered too
 MAX_RECENT = 200
@@ -116,35 +119,44 @@ class AnswerRun:
                 logger.exception("the answer of chat %s failed", self.chat_id)
             finally:
                 self.finish()
-        threading.Thread(target=main, name=f"answer-chat-{self.chat_id}", daemon=True).start()
+        # the thread works in the request's context: what the request set (the answer language of the hidden file
+        # names, #599) holds there too
+        threading.Thread(target=contextvars.copy_context().run, args=(main,), name=f"answer-chat-{self.chat_id}",
+                         daemon=True).start()
 
     def read(self, ask: Callable[[], object]):
         """The pieces of ask() (the model's stream), until its end or a stop; its error is raised here."""
+        given_up = threading.Event()   # the caller went on without the rest (a closed generator)
+        mine = self._read = queue.SimpleQueue()   # of this request alone: a late piece never reaches the next one
+
         def reader():
             chunks = None
             try:
                 with netguard.connections_to(self.attach):
                     chunks = ask()
                     for chunk in chunks:
-                        if self.stopped:
+                        if self.stopped or given_up.is_set():
                             return
-                        self._read.put(("piece", chunk))
-                self._read.put(("end", None))
+                        mine.put(("piece", chunk))
+                mine.put(("end", None))
             except Exception as e:
-                self._read.put(("error", e))
+                mine.put(("error", e))
             finally:
                 if hasattr(chunks, "close"):
                     chunks.close()
         if self.stopped:
             return
         threading.Thread(target=reader, name=f"model-chat-{self.chat_id}", daemon=True).start()
-        while True:
-            kind, value = self._read.get()
-            if self.stopped or kind in ("end", "stop"):
-                return
-            if kind == "error":
-                raise value
-            yield value
+        try:
+            while True:
+                kind, value = mine.get()
+                if self.stopped or kind in ("end", "stop"):
+                    return
+                if kind == "error":
+                    raise value
+                yield value
+        finally:
+            given_up.set()
 
     def emit(self, piece: str, keep: bool = True) -> None:
         """A piece for the client; keep=False: shown, but not part of the answer (an error note)."""
@@ -298,6 +310,12 @@ def answer_of(db, question):
             .filter(models.Message.chat_id == question.chat_id, models.Message.role == "assistant",
                     models.Message.question_id == question.id)
             .order_by(models.Message.id.desc()).first())
+
+
+def ended_as(reason: Optional[str], status: Optional[str] = None) -> str:
+    """The status of an answer the page ended and saved (save-partial): SLOW when the page says it took too long,
+    else what it had, else STOPPED."""
+    return SLOW if reason == SLOW else (status or STOPPED)
 
 
 def _status(run: AnswerRun) -> Optional[str]:

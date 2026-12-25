@@ -18,7 +18,7 @@ Si ya existe un espacio de trabajo con el mismo nombre, StarkLLM se lo indica, p
 
 Para cambiar, abra la lista de espacios de trabajo en **Espacio de trabajo**, en la barra lateral, y haga clic en un nombre. También puede pulsar `Ctrl+K` y elegir un espacio de trabajo en **Cambiar de espacio de trabajo**. Consulte [Búsqueda](help:search#search).
 
-Cada espacio de trabajo puede tener sus propias instrucciones para el asistente: **Ajustes** > **IA y respuestas** > **Instrucciones para este espacio de trabajo**. Consulte [Instrucciones](help:instructions#workspace).
+Cada espacio de trabajo puede tener sus propias instrucciones para el asistente: **Ajustes** > **Respuestas y modelo de IA** > **Instrucciones para este espacio de trabajo**. Consulte [Instrucciones](help:instructions#workspace).
 
 ## Carpetas {#folders}
 
@@ -35,7 +35,7 @@ Las carpetas mantienen ordenadas las conversaciones de un espacio de trabajo.
 
 Su base de conocimiento es un conjunto de carpetas de este PC que pueden usar todos los espacios de trabajo. Usted elige en cuáles busca cada espacio de trabajo:
 
-1. En la conversación, active **Base de conocimiento** encima del cuadro de mensaje.
+1. En la conversación, active **Base de conocimiento** en el cuadro de mensaje.
 2. Pulse el botón que hay al lado, que muestra en qué carpetas se busca (por ejemplo **Buscando en todas las carpetas de la base de conocimiento**).
 3. Marque las carpetas que debe usar este espacio de trabajo y pulse **Guardar ajustes**.
 

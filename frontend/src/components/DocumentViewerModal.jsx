@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DocumentViewerModal.module.css';
-import { FileText, Download, Search, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { FileText, Download, Search, ChevronLeft, ChevronRight, Trash2, Table2 } from 'lucide-react';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { answerLineRange, passageRange } from '../utils/sourceLine';
 import DialogBox from './DialogBox';
 import { inputDirection } from '../utils/bidi';
+import { moveToTrash, useTrashChanged } from '../utils/trash';
+import { downloadFile } from '../utils/download';
+import { columnName, citedTable, TABLE_PREVIEW_ROWS } from '../utils/docTables';
 
 export default function DocumentViewerModal({
   isOpen,
@@ -25,7 +28,28 @@ export default function DocumentViewerModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [imageUrl, setImageUrl] = useState(null);
   const markRef = useRef(null);
+  // the ruled tables of a PDF (backend services/document_tables.py): a preview with cell names, export as CSV/XLSX
+  const [tables, setTables] = useState([]);
+  const [showTables, setShowTables] = useState(false);
   useEscape(onClose, isOpen);
+  useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document' && id === docData?.id) onClose(); });
+
+  useEffect(() => {
+    setTables([]);
+    setShowTables(false);
+    if (!docData?.id || String(docData.file_type || '').toLowerCase().replace('.', '') !== 'pdf') return undefined;
+    let alive = true;
+    fetch(`/api/v1/documents/${workspaceId}/documents/${docData.id}/tables`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!alive || !d?.tables?.length) return;
+        setTables(d.tables);
+        // opened from an answer that cites a table cell: show the tables
+        if (citedTable(highlight)) setShowTables(true);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [docData, workspaceId, token, highlight]);
 
   // The original photo or recording, loaded with the login token (a plain <img src> would not send it)
   useEffect(() => {
@@ -104,8 +128,6 @@ export default function DocumentViewerModal({
     };
   }, [isOpen, workspaceId, documentId, initialFilename, initialPage, token]);
 
-  if (!isOpen) return null;
-
   const totalPages = docData?.pages?.length || 1;
   const currentText = docData?.pages?.find(p => p.page === currentPage)?.text || docData?.full_text || '';
 
@@ -119,6 +141,8 @@ export default function DocumentViewerModal({
   useEffect(() => {
     if (cited && markRef.current) markRef.current.scrollIntoView({ block: 'center' });
   }, [cited && cited[0], currentPage, loading]);
+
+  if (!isOpen) return null;   // after every hook: React needs the same ones at each render
 
   const renderHighlightedContent = (text, query) => {
     if (cited) {
@@ -142,6 +166,15 @@ export default function DocumentViewerModal({
   // a side question about a selected passage says where it is from (components/SideQuestion.jsx)
   const shownName = docData?.filename || initialFilename || '';
   const sideSource = totalPages > 1 ? `${shownName} (${currentPage}/${totalPages})` : shownName;
+
+  const exportTable = (format, number) => {
+    const stem = String(docData?.filename || 'document').replace(/\.[^.]+$/, '') || 'document';
+    const query = number ? `format=${format}&table=${number}` : `format=${format}`;
+    const name = number ? `${stem}-table-${number}.${format}` : `${stem}-tables.${format}`;
+    downloadFile(`/api/v1/documents/${workspaceId}/documents/${docData.id}/tables/export?${query}`,
+      token ? { Authorization: `Bearer ${token}` } : {}, name);
+  };
+  const citedNumber = citedTable(highlight);
 
   const handleDownload = async () => {
     if (!docData?.id) return;
@@ -182,6 +215,15 @@ export default function DocumentViewerModal({
                 <Download size={16} />
               </button>
             )}
+            {docData?.can_delete && (
+              <button
+                className={styles.iconBtn}
+                onClick={() => moveToTrash({ kind: 'document', id: docData.id, name: docData.filename, workspaceId })}
+                title={t('Move to the trash')}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            )}
             <button className={styles.closeBtn} onClick={onClose} title={t('Close')}>
               ✕
             </button>
@@ -201,7 +243,19 @@ export default function DocumentViewerModal({
             />
           </div>
 
-          {totalPages > 1 && (
+          {tables.length > 0 && (
+            <button
+              type="button"
+              className={`${styles.tableToggle} ${showTables ? styles.tableToggleOn : ''}`}
+              aria-pressed={showTables}
+              onClick={() => setShowTables((v) => !v)}
+            >
+              <Table2 size={14} aria-hidden="true" />
+              {showTables ? t('Text') : t('Tables ({count})', { count: tables.length })}
+            </button>
+          )}
+
+          {totalPages > 1 && !showTables && (
             <div className={styles.pagination}>
               <button
                 className={styles.pageBtn}
@@ -233,6 +287,49 @@ export default function DocumentViewerModal({
           ) : error ? (
             <div role="alert" style={{ color: '#ef4444', textAlign: 'center', padding: '2rem' }}>
               {error}
+            </div>
+          ) : showTables ? (
+            <div className={styles.tables}>
+              {tables.length > 1 && (
+                <button type="button" className={styles.exportBtn} onClick={() => exportTable('xlsx')}>
+                  <Download size={14} aria-hidden="true" /> {t('All tables as Excel (XLSX)')}
+                </button>
+              )}
+              {tables.map((tb) => (
+                <section key={tb.number} className={`${styles.tableBlock} ${citedNumber === tb.number ? styles.tableCited : ''}`}>
+                  <div className={styles.tableHead}>
+                    <h4>{t('Table {number} · page {page}', { number: tb.number, page: tb.page })}</h4>
+                    <button type="button" className={styles.exportBtn} onClick={() => exportTable('csv', tb.number)}>
+                      <Download size={14} aria-hidden="true" /> {t('Download as CSV')}
+                    </button>
+                    <button type="button" className={styles.exportBtn} onClick={() => exportTable('xlsx', tb.number)}>
+                      <Download size={14} aria-hidden="true" /> {t('Download as Excel (XLSX)')}
+                    </button>
+                  </div>
+                  <div className={styles.tableScroll}>
+                    {/* cell names as in a spreadsheet (B3): the answers and the XLSX export use the same ones */}
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th aria-hidden="true" />
+                          {Array.from({ length: tb.columns }, (_, c) => <th key={c} scope="col">{columnName(c)}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tb.rows.slice(0, TABLE_PREVIEW_ROWS).map((row, r) => (
+                          <tr key={r}>
+                            <th scope="row">{r + 1}</th>
+                            {Array.from({ length: tb.columns }, (_, c) => <td key={c} dir="auto">{row[c] || ''}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {tb.rows.length > TABLE_PREVIEW_ROWS && (
+                    <p className={styles.tableNote}>{t('Showing the first {count} rows.', { count: TABLE_PREVIEW_ROWS })}</p>
+                  )}
+                </section>
+              ))}
             </div>
           ) : (
             <div data-side-ask={sideSource}>

@@ -27,10 +27,11 @@ export default function HelpAsk({ articles, token, onOpen, onSupport }) {
     const q = question.trim();
     if (!q || !articles) return;
     abortRef.current?.abort();
-    const find = lucyFind(articles, q);
+    const hit = lucyFind(articles, q);
+    const find = hit.found ? hit : { found: false, passages: [] };
     setAsked({ question: q, find });
     setModelText('');
-    if (!find.found || !token) return;
+    if (!token) return;
     const controller = new AbortController();
     abortRef.current = controller;
     setWriting(true);
@@ -50,7 +51,7 @@ export default function HelpAsk({ articles, token, onOpen, onSupport }) {
   return (
     <section className={styles.ask} aria-labelledby="help-ask-title">
       <h3 id="help-ask-title" className={styles.askTitle}>{t('Ask Lucy')}</h3>
-      <p className={styles.askNote}>{t('Lucy answers from this help only, here on this PC. Your question is not sent anywhere.')}</p>
+      <p className={styles.askNote}>{t('Lucy answers only from this help and what the app knows about itself, here on this PC. Your question is not sent anywhere.')}</p>
       <form className={styles.askForm} onSubmit={ask}>
         <input type="text" className={styles.askInput} value={question} maxLength={500}
           onChange={(e) => setQuestion(e.target.value)} placeholder={t('How do I…?')} aria-label={t('Your question for Lucy')} />
@@ -88,7 +89,7 @@ export default function HelpAsk({ articles, token, onOpen, onSupport }) {
                   </>
                 )}
                 {writing && state.kind !== 'answer' && <p className={styles.writing} role="status">{t('Lucy is writing a short answer…')}</p>}
-                <p className={styles.sourcesLabel}>{t('From the help:')}</p>
+                {state.passages.length > 0 && <p className={styles.sourcesLabel}>{t('From the help:')}</p>}
                 <ul className={styles.sources}>
                   {state.passages.map((p) => (
                     <li key={p.topic}>

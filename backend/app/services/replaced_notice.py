@@ -18,6 +18,7 @@ TEXTS = {
     "fr": ("{file} a été remplacé par [{by}].", "Il demandait {amount} pour le {date} ; ce n'est plus à payer."),
     "es": ("{file} ha sido sustituido por [{by}].", "Pedía {amount} hasta el {date}; ya no hay que pagarlo."),
     "it": ("{file} è stato sostituito da [{by}].", "Chiedeva {amount} entro il {date}; non è più da pagare."),
+    "pt": ("{file} foi substituído por [{by}].", "Ele cobrava {amount} até {date}; isso não precisa mais ser pago."),
     "tr": ("{file} belgesinin yerine [{by}] geçti.", "Bu belgede {date} tarihine kadar {amount} isteniyordu; artık ödenmesi gerekmiyor."),
     "ar": ("\u062a\u0645 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 {file} \u0628\u0627\u0644\u0645\u0633\u062a\u0646\u062f [{by}].", "\u0643\u0627\u0646 \u064a\u0637\u0644\u0628 {amount} \u062d\u062a\u0649 {date}\u061b \u0648\u0644\u0645 \u064a\u0639\u062f \u0630\u0644\u0643 \u0645\u0633\u062a\u062d\u0642\u064b\u0627."),
     "fa": ("{file} \u0628\u0627 [{by}] \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0634\u062f\u0647 \u0627\u0633\u062a.", "\u062f\u0631 \u0622\u0646 {amount} \u062a\u0627 {date} \u062e\u0648\u0627\u0633\u062a\u0647 \u0634\u062f\u0647 \u0628\u0648\u062f\u061b \u0627\u06cc\u0646 \u062f\u06cc\u06af\u0631 \u0644\u0627\u0632\u0645 \u0646\u06cc\u0633\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0634\u0648\u062f."),
@@ -84,5 +85,10 @@ _NOTICE = re.compile(r"\A(?:(?:" + "|".join(f"{_pattern(a)}(?:[ ]?{_pattern(b)})
 
 def strip(answer: str) -> str:
     """An earlier answer as a model may read it again: without the notices in front of it."""
-    from app.services import model_choice, payment_check, scam_alert, web_off_notice  # their notices stand before this one
-    return _NOTICE.sub("", web_off_notice.strip(model_choice.strip(scam_alert.strip(payment_check.strip(answer)))))
+    from app.services import (change_claims, date_check, endless_answer, model_choice, pasted_demand, payment_check, picture_model, scam_alert, scam_aside,
+                              web_failed_notice, web_off_notice, reading_notice)  # their
+    # notices stand before this one; the correction of a date (date_check), the payment note and the line about a scam
+    # letter the answer used (scam_aside) stand after the answer, in this order, behind the note of change_claims and
+    # before the line of pasted_demand; the line of endless_answer stands last, and the loop above it is read once
+    return _NOTICE.sub("", web_off_notice.strip(web_failed_notice.strip(reading_notice.strip(model_choice.strip(picture_model.strip(scam_alert.strip(change_claims.strip(
+        date_check.strip(payment_check.strip(scam_aside.strip(pasted_demand.strip(endless_answer.strip(answer)))))))))))))

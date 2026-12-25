@@ -21,10 +21,19 @@ La visite vous montre les endroits les plus importants en huit courtes étapes :
 
 1. Lisez l'étape et regardez la partie de la fenêtre qu'elle désigne.
 2. Appuyez sur **Suivant** pour continuer, ou sur **Retour** pour revoir l'étape précédente.
-3. Appuyez sur **Passer** pour fermer la visite pour l'instant.
+3. Appuyez sur **Passer** pour fermer la visite. Elle ne s'ouvre plus d'elle-même ensuite ; vous pouvez la relancer dans le Centre d'aide.
 4. Appuyez sur **Ne plus afficher** si vous ne voulez pas que la visite s'ouvre d'elle-même.
 
 Vous pouvez revoir la visite à tout moment : ouvrez le Centre d'aide et appuyez sur **Relancer la visite**.
+
+## StarkLLM sur Mac {#mac}
+
+À partir de la version 2.9.0, StarkLLM existe pour Mac. C'est la première version pour Mac.
+
+- **Il vous faut** : un Mac avec puce Apple (M1 ou plus récent), macOS 15 ou plus récent, 8 Go de mémoire (16 Go ou plus, c'est mieux), 15 Go d'espace libre et Ollama, qui fait fonctionner les modèles d'IA. Les Mac Intel ne sont pas pris en charge.
+- **Installer** : ouvrez le fichier .dmg et faites glisser StarkLLM dans le dossier Applications.
+- **Le trousseau** : macOS peut demander si StarkLLM peut utiliser sa clé dans le trousseau (« StarkLLM Safe Storage »). StarkLLM s'ouvre sans attendre votre réponse. Tant que vous n'avez pas choisi « Autoriser », il ne peut ni ouvrir ni enregistrer les mots de passe et les clés, et il vous le dit.
+- **Pas encore disponible sur Mac** : les tâches web dans la fenêtre de navigateur propre à StarkLLM, le terminal, les connexions qui démarrent un programme, l'enregistrement du son du Mac lui-même pendant une réunion et l'installation automatique des mises à jour. StarkLLM vous signale une nouvelle version et propose d'ouvrir la page de téléchargement.
 
 ## Obtenir de l'aide {#help}
 
@@ -42,7 +51,7 @@ Vous pouvez aussi [demander à Lucy](help:support#ask-lucy) « Comment faire… 
 
 Lucy est le petit robot bleu de StarkLLM. Lorsque la visite guidée se termine pour la première fois, elle vous accueille une seule fois sur le **Tableau de bord** avec un petit conseil : les questions comme « Comment faire… ? » trouvent leur réponse dans l'aide, avec le bouton **?** ou `F1`. Cliquez sur **Compris** pour fermer son message ; il ne revient pas. Ensuite, elle n'apparaît plus que sur les pages vides, par exemple quand vous n'avez pas encore de documents, avec un petit conseil sur ce qu'il faut y faire.
 
-Lucy ne cache jamais de boutons et n'apparaît jamais dans les messages d'erreur. Pour la masquer, appuyez sur **Masquer Lucy** dans sa bulle. Pour la faire revenir, allez dans **Paramètres** > **Général** > **Apparence** et activez **Afficher Lucy, le robot assistant**.
+Lucy ne cache jamais de boutons et n'apparaît jamais dans les messages d'erreur. Pour la masquer, appuyez sur **Masquer Lucy** dans sa bulle. Pour la faire revenir, allez dans **Paramètres** > **Apparence et langue** et activez **Afficher Lucy, le robot assistant**.
 
 > **Note :** StarkLLM est un assistant IA. Ses réponses peuvent contenir des erreurs : vérifiez les informations importantes dans le document original.
 

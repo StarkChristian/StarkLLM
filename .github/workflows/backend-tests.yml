@@ -2,48 +2,24 @@ name: Backend tests
 
 # Runs the backend tests inside the engine image, so they see the same Python packages and system tools
 # (Tesseract with German, PDFium, ffmpeg) as the engine users run. This is the only Linux run of the backend tests
-# (checks.yml used to run them a second time). The run with network and the run without any network are two
-# parallel jobs; both build the image from the same cache.
+# (checks.yml used to run them a second time). The run with network and the run without any network each run as
+# four parts side by side (one run took 32 to 44 minutes and hit the time limit on slow machines); all jobs build the
+# image from the same cache. scripts/ci/backend_test_parts.py decides which test files a part runs and checks that
+# every test is in exactly one part. To change the number of parts, change PARTS and the part list of the matrix.
+
+# It is called by the backend job of checks.yml, which decides from the changed files whether it runs (the list of
+# files outside backend/ that the tests read is kept there) and puts the result into the gate job, the required check
+# on main. It can also be started by hand.
 
 on:
-  pull_request:
-    paths:
-      - 'backend/**'
-      - 'tests/injection/**'
-      # files outside backend/ that backend tests read
-      - 'frontend/src/**'
-      - 'frontend/package.json'
-      - 'frontend/public/third-party-licenses.txt'
-      - 'desktop/build/fetch-runtimes.js'
-      - 'docs/**'
-      - 'NOTICE'
-      - 'THIRD-PARTY.md'
-      - '.github/workflows/native-engine-package.yml'
-      - '.github/workflows/backend-tests.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'backend/**'
-      - 'tests/injection/**'
-      # files outside backend/ that backend tests read
-      - 'frontend/src/**'
-      - 'frontend/package.json'
-      - 'frontend/public/third-party-licenses.txt'
-      - 'desktop/build/fetch-runtimes.js'
-      - 'docs/**'
-      - 'NOTICE'
-      - 'THIRD-PARTY.md'
-      - '.github/workflows/native-engine-package.yml'
-      - '.github/workflows/backend-tests.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# a newer push to the same pull request stops the run of the older one; runs on main all finish
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  PARTS: 4
 
 jobs:
   tests:
@@ -51,16 +27,17 @@ jobs:
       fail-fast: false
       matrix:
         network: [online, offline]
-    name: tests (${{ matrix.network }})
+        part: [1, 2, 3, 4]
+    name: tests (${{ matrix.network }}, part ${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Build the engine image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: ./backend
           platforms: linux/amd64
@@ -69,18 +46,28 @@ jobs:
           cache-from: |
             type=gha,scope=backend-tests
             type=gha,scope=backend
-          cache-to: type=gha,mode=max,scope=backend-tests
+          # one job per kind of run writes the cache, as before the split
+          cache-to: ${{ matrix.part == 1 && 'type=gha,mode=max,scope=backend-tests' || '' }}
 
       - name: OCR reads the app's languages in the image
         run: |
           langs=$(docker run --rm starkllm-backend:test tesseract --list-langs)
           for l in eng deu fra spa ita tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
 
+      # pytest lists every test it finds in backend/tests; each must be in a part, and the parts must not overlap
+      - name: Every test is in exactly one part
+        if: matrix.network == 'online' && matrix.part == 1
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
+            sh -c "pip install -q pytest && python -m pytest --collect-only -q tests --ignore=tests/run_rigorous_e2e.py -p no:cacheprovider" > collected.txt \
+            || { tail -n 40 collected.txt; exit 1; }
+          python3 scripts/ci/backend_test_parts.py check "$PARTS" collected.txt
+
       - name: Tests
         if: matrix.network == 'online'
         run: |
           docker run --rm -e STARKLLM_REQUIRE_OCR=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
-            sh -c "pip install -q pytest && python -m pytest -q -rs tests --ignore=tests/run_rigorous_e2e.py -p no:cacheprovider"
+            sh -c "pip install -q pytest && python -m pytest -q -rs \$(python ../scripts/ci/backend_test_parts.py list ${{ matrix.part }} $PARTS) -p no:cacheprovider --junitxml=.test-times.xml"
 
       # Exit test of roadmap phase 3 (provable privacy): the same tests in a container with no network device at all.
       # Nothing in the engine may need, or attempt, a connection to anything but this PC. pytest is installed first,
@@ -90,4 +77,18 @@ jobs:
         run: |
           docker run --rm -v "$PWD/.pytest-lib:/pt" starkllm-backend:test pip install -q --target /pt pytest
           docker run --rm --network none -v "$PWD/.pytest-lib:/pt" -e PYTHONPATH=/pt -e STARKLLM_REQUIRE_OCR=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
-            python -m pytest -q -rs tests --ignore=tests/run_rigorous_e2e.py -p no:cacheprovider
+            sh -c "python -m pytest -q -rs \$(python ../scripts/ci/backend_test_parts.py list ${{ matrix.part }} $PARTS) -p no:cacheprovider --junitxml=.test-times.xml"
+
+      # the measurement scripts/ci/backend-test-seconds.json is refreshed from (the split weighs the files with it)
+      - name: Seconds per test file
+        if: always()
+        run: |
+          [ -f backend/.test-times.xml ] || { echo "no report"; exit 0; }
+          python3 scripts/ci/backend_test_parts.py seconds backend/.test-times.xml | tee seconds.json | sort -t: -k2 -n -r | head -n 15 || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: backend-test-seconds-${{ matrix.network }}-${{ matrix.part }}
+          path: seconds.json
+          if-no-files-found: ignore
+          retention-days: 7

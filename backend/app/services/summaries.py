@@ -26,7 +26,7 @@ from datetime import datetime
 
 from app.core import netguard
 from app.core.config import settings
-from app.services import picture_text
+from app.services import named_files, picture_text, whole_question
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,9 @@ PAGES_PER_SECTION = 10       # documents without a table of contents
 GROUP = 10                   # sections per part summary
 CHAT_QUIET_S = 60            # no summary call within this time after a chat question
 ACTIVE_FOR_S = 30 * 60       # a workspace counts as "in use" this long after its last chat question or document list
-CONTEXT_BUDGET = 20_000      # characters of summaries in one answer
+CONTEXT_BUDGET = 20_000      # characters of summaries in one answer when the window is not known
+# with the window known: tokens of it (context_budget.section_budgets, #560), so Persian or Chinese summaries do not
+# crowd out the passages or fill the window alone
 SAVE_EVERY = 5               # sections between saves (a restart continues from there)
 REST_WITH_BATTERY = 1.0      # gentle pace: after each model call rest as long as it took (laptops on mains power) ...
 REST_WITHOUT_BATTERY = 0.3   # ... or a third of it (desktop PCs, mini PCs, the engine in Docker)
@@ -124,6 +126,17 @@ def _power():
         return "none"
 
 
+def degrees(text: str):
+    """The highest temperature in what nvidia-smi prints, or None. Some drivers write "38.19" instead of "38" (MSI, 20 Dec 2026)."""
+    temps = []
+    for word in str(text or "").split():
+        try:
+            temps.append(int(float(word)))
+        except (ValueError, OverflowError):
+            pass      # "[N/A]": a card that does not say
+    return max(temps, default=None)
+
+
 def _gpu_temperature():
     """The hottest NVIDIA graphics card in degrees Celsius, or None (no NVIDIA card, no driver tool, no answer)."""
     exe = shutil.which("nvidia-smi")
@@ -133,8 +146,7 @@ def _gpu_temperature():
         out = subprocess.run([exe, "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        temps = [int(x) for x in out.stdout.split() if x.strip().isdigit()]
-        return max(temps) if temps else None
+        return degrees(out.stdout)
     except Exception:
         return None
 
@@ -606,22 +618,9 @@ def resume_on_start():
 
 
 # -------------------------------------------------------------------------------------------------- answering with them
-WHOLE_DOCUMENT = re.compile(
-    r"summar|zusammenfass|fass\w* .{0,60}zusammen|überblick|overview|outline|"
-    r"how does .{0,60}\bend\b|\bending\b|wie endet|wie geht .{0,40} aus|\bschluss\b|\bend of the (book|story|novel)|"
-    r"\b(whole|entire) (book|document|novel|story|text|report)\b|ganze[nmrs]? (buch|roman|dokument|text|geschichte|bericht)|gesamte[nmrs]?\b|"
-    r"main (characters?|themes?|points?|ideas?|people)|hauptfigur|hauptperson|"
-    r"\ball (the )?(characters|people|persons|chapters|names)\b|alle (personen|figuren|kapitel|namen)|"
-    r"\bwho are the\b|\bname the\b|\blist (the|all)\b|wer sind die|nenne (die|alle)|"
-    r"\brole (of|do|does|did)\b|welche rolle|\bthemes?\b|\bthema\b|worum geht|what is .{0,60} about\b|"
-    r"in (two|three|four|five|\d+) sentences|in (zwei|drei|vier|fünf|\d+) sätzen|"
-    r"résum|resum|riassun|sintesi|özet",
-    re.I)
-ENDING = re.compile(r"\bend(s|ing)?\b|endet|\bende\b|\bschluss\b|ausgeht|\bfin\b|finale?\b|son(u|unda)", re.I)
-
-
-def is_whole_document_question(message: str) -> bool:
-    return bool(WHOLE_DOCUMENT.search(message or ""))
+# questions about the whole document and about its end, in the ten languages (whole_question.py)
+WHOLE_DOCUMENT, ENDING = whole_question.WHOLE_DOCUMENT, whole_question.ENDING
+is_whole_document_question = whole_question.is_whole_document_question
 
 
 def _norm(s):
@@ -631,8 +630,12 @@ def _norm(s):
 def pick(docs, message):
     """The documents a whole-document question is about: named in the question, else the only one with summaries."""
     msg = f" {_norm(message)} "
-    named = []
+    # a name in Chinese or Japanese touches the words around it, an Arabic one its prefixes (named_files.named)
+    by_name = named_files.named(message or "", [d["name"] for d in docs])
+    named = [d for d in docs if d["name"] in by_name]
     for d in docs:
+        if d in named:
+            continue
         stem = _norm(os.path.splitext(d["name"])[0])
         words = [w for w in stem.split() if len(w) > 3]
         if stem and (f" {stem} " in msg or (words and all(f" {w} " in msg for w in words))):
@@ -642,8 +645,9 @@ def pick(docs, message):
     return docs if len(docs) == 1 else []
 
 
-def context_for(workspace_id: int, message: str):
-    """(text for the answer, source labels): the summaries of the document(s) the question is about, or ("", [])."""
+def context_for(workspace_id: int, message: str, budget_tokens: int = None):
+    """(text for the answer, source labels): the summaries of the document(s) the question is about, or ("", []).
+    budget_tokens: what they may take of the model's window (else CONTEXT_BUDGET characters)."""
     from app.db import models
     from app.db.session import SessionLocal
     db = SessionLocal()
@@ -653,7 +657,7 @@ def context_for(workspace_id: int, message: str):
     finally:
         db.close()
     chosen = pick(docs, message)
-    return build_context([(d["name"], load(d["path"])) for d in chosen], message)
+    return build_context([(d["name"], load(d["path"])) for d in chosen], message, budget_tokens)
 
 
 OVERVIEW_CHARS = 2_500
@@ -688,10 +692,13 @@ def overview_for(workspace_id: int, sources) -> str:
     return ""
 
 
-def build_context(named_data, message):
-    """(text, labels) from [(file name, summaries)]."""
+def build_context(named_data, message, budget_tokens: int = None):
+    """(text, labels) from [(file name, summaries)]; budget_tokens: estimated tokens of all of them (#560), else
+    CONTEXT_BUDGET characters."""
+    from app.services import context_budget
     blocks, labels = [], []
-    budget = CONTEXT_BUDGET // max(1, len(named_data))
+    size = context_budget.estimate_tokens if budget_tokens else len
+    budget = (budget_tokens or CONTEXT_BUDGET) // max(1, len(named_data))
     for name, data in named_data:
         d = {"name": name}
         if not data or not data.get("document"):
@@ -705,10 +712,10 @@ def build_context(named_data, message):
             parts.append(f"[Summary of {d['name']}, {_pages_text(p['pages'])} ({p['titles'][0]} to {p['titles'][1]})]\n{p['summary']}")
         text, used = "", 0
         for block in parts:
-            if used + len(block) > budget:
+            if used + size(block) > budget:
                 break
             text += block + "\n\n"
-            used += len(block)
+            used += size(block)
         blocks.append(text.strip())
         labels.append(f"{d['name']} (summary of the whole document)")
     return "\n\n".join(blocks), labels

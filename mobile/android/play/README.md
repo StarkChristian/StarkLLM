@@ -1,7 +1,9 @@
 # Google Play store listing
 
 The texts and images of the Google Play page of StarkLLM for Android, one folder per language
-(`en` is the default language of the listing).
+(`en` is the default language of the listing). There are eleven languages: `en`, `de`, `es`, `fr`, `it`, `tr` (texts and
+pictures) and `pt`, `ar`, `fa`, `ja`, `zh` (texts only, see below). The steps for the closed test before production
+are in [CLOSED-TEST.md](CLOSED-TEST.md).
 
 | File | Play Console field | Limit |
 | --- | --- | --- |
@@ -12,11 +14,17 @@ The texts and images of the Google Play page of StarkLLM for Android, one folder
 | `phone-*.jpg` | Phone screenshots, in this order | 9:16, 1080 × 1920 |
 | `../icon-512.png` | App icon (same for all languages) | 512 × 512 |
 
-The texts say the same as the website's Android page (`src/i18n/android.ts` and `src/i18n/langs/*/android.ts`
-in the website repository), so the store page and the website do not contradict each other. When the app changes,
-change both.
+The website's page about the phone (`src/i18n/langs/*/phone.ts` in the website repository) is shorter and has its own
+words, in ten languages. The two must not contradict each other: when the app changes, check both. What the app keeps on
+the phone is listed in `docs/android-companion.md`, "Stored on the phone".
 
 The screenshots are the phone pictures of the six-language tour (`www.starkllm.com/tour`, invented letters of an
 invented person), with a caption on top; `make-images.js` renders them with Playwright and the website's font.
 The icon is the app's launcher icon: the gold mark on the app navy `#0A0D14`, made with the iOS and launcher icons
 by `scripts/gold_mobile_icons.sh` from `frontend/public/logo-gold.svg` (the source of the Windows and Mac icons).
+
+**Pictures of the five newer languages.** `pt`, `ar`, `fa`, `ja` and `zh` have texts only, no pictures of their own yet.
+Until `make-images.js` can render them (it knows the six older languages), Google Play shows the default (`en`)
+pictures on those pages: do not upload pictures for them in the Play Console. The texts are translated from `en` and have
+not been read by native speakers yet. Every text file stays within its limit (the table above, counted in characters);
+Arabic and Persian script is allowed in `ar/` and `fa/` only (`scripts/check-languages.py`).

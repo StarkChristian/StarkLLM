@@ -7,6 +7,16 @@ enum L {
     /// the language of the app, as a code the PC knows
     static var language: String? { Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" }) } }
 
+    /// The languages set on this phone (Settings > General > Language & Region), as codes: "fa,de,en". For dictation, until
+    /// the user chose their languages on the PC. Not the keyboards: Apple allows reading those only for stated reasons.
+    static func phoneLanguages(_ preferred: [String] = Locale.preferredLanguages) -> String {
+        var codes: [String] = []
+        for code in preferred.compactMap({ Locale.Language(identifier: $0).languageCode?.identifier }) where !codes.contains(code) {
+            codes.append(code)
+        }
+        return codes.prefix(12).joined(separator: ",")
+    }
+
     /// A line that may start with a Latin name ("letter.pdf · ..."): in Arabic and Persian it would be laid out left to
     /// right, so a right-to-left mark goes in front.
     static func line(_ text: String) -> String {
@@ -18,6 +28,18 @@ enum L {
         guard ["ar", "fa"].contains(language ?? "") else { return list.joined(separator: ", ") }
         // the mark in front: iOS lays an inserted text out in the direction of its first letter, and here there is none
         return "\u{200F}" + list.map { "\u{2066}\($0)\u{2069}" }.joined(separator: "\u{060C} ")
+    }
+
+    /// the title of a chat as it is shown: one the PC gave ("New Chat") in the language of the app
+    static func chatTitle(_ title: String) -> String {
+        if GivenNames.isGiven(title: title) { return String(localized: "new_chat") }
+        return GivenNames.isPicture(title: title) ? String(localized: "src_photo") : title
+    }
+
+    /// the name of a workspace as it is shown: one the PC gave ("Workspace 3", "My documents") in the language of the app
+    static func workspaceName(_ name: String) -> String {
+        if GivenNames.isMyDocuments(name) { return String(localized: "my_documents") }
+        return GivenNames.workspaceNumber(name).map { format("workspace_numbered", number($0)) } ?? name
     }
 
     /// A file name to show: after an Arabic letter the numbers of a date would be laid out in reverse order

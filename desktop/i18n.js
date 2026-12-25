@@ -6,12 +6,15 @@
 // the code to LANGUAGES (docs/adding-a-language.md). Texts that are drafted by an AI need a native speaker's review.
 const fs = require('fs');
 const path = require('path');
+const { macWords } = require('./this-computer');
+const MAC_TEXTS = require('./locales-mac.json'); // texts that differ on a Mac by more than the word "PC"
 
 // by total number of speakers, largest first: the order and its source are in frontend/src/i18n/locales.js
-const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
+const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'pt', 'de', 'ja', 'tr', 'fa', 'it'];
 // languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
 const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';
+let onMac = false;
 const cache = {};
 
 function dictionary(code) {
@@ -19,7 +22,7 @@ function dictionary(code) {
   if (!cache[code]) {
     try {
       cache[code] = JSON.parse(fs.readFileSync(path.join(__dirname, 'locales', `${code}.json`), 'utf8'));
-    } catch (_) {
+    } catch {
       cache[code] = {};
     }
   }
@@ -70,11 +73,16 @@ function setLanguage(code) {
  * dir: the user-data folder; systemLocale: app.getLocale().
  */
 function init(dir, systemLocale) {
-  let saved = null;
+  return setLanguage(savedChoice(dir) || supported(systemLocale) || 'en');
+}
+
+/** The language saved in userData/language.json, or null. The page (frontend/src/i18n) keeps the user's choice in its
+ * local storage; when that storage is empty (a new page origin, cleared site data) the preload puts this one back, so
+ * a choice once made is never replaced by the language of Windows. */
+function savedChoice(dir) {
   try {
-    saved = JSON.parse(fs.readFileSync(path.join(dir, 'language.json'), 'utf8')).language;
-  } catch (_) { /* not chosen yet */ }
-  return setLanguage(supported(saved) || supported(systemLocale) || 'en');
+    return supported(JSON.parse(fs.readFileSync(path.join(dir, 'language.json'), 'utf8')).language);
+  } catch { return null; /* not chosen yet */ }
 }
 
 /** Remembers the user's choice, so the desktop app starts in it before the page is loaded. */
@@ -84,8 +92,21 @@ function save(dir, code) {
   try {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'language.json'), JSON.stringify({ language: ok }));
-  } catch (_) { return false; }
+  } catch { return false; }
   return true;
+}
+
+/** On a Mac the texts say "Mac" where they say "PC" (this-computer.js): main.js says it once, at the start. */
+function setPlatform(platform) {
+  onMac = platform === 'darwin';
+}
+
+function textIn(code, text) {
+  const own = onMac && Object.hasOwn(MAC_TEXTS, text) && MAC_TEXTS[text];
+  if (own) return own[code] || own.en;
+  const dict = dictionary(code);
+  const out = (dict && dict[text]) || text;
+  return onMac ? macWords(out) : out;
 }
 
 /** The English text with its values filled in: for the log, which stays English whatever the user's language. */
@@ -94,8 +115,12 @@ function format(text, values) {
 }
 
 function t(text, values) {
-  const dict = dictionary(current);
-  return format((dict && dict[text]) || text, values);
+  return format(textIn(current, text), values);
 }
 
-module.exports = { t, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale };
+/** The text in a language other than the interface's: a web task writes its fixed texts in the task's language. */
+function tIn(code, text, values) {
+  return format(textIn(supported(code) || 'en', text), values);
+}
+
+module.exports = { t, tIn, format, init, save, savedChoice, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };

@@ -7,7 +7,9 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import context_budget
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
+from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
+from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
 
 def uses_openai_compatible(provider: str, base_url: str = None) -> bool:
@@ -53,131 +55,11 @@ logger = logging.getLogger(__name__)
 
 # The Model Hub list. "size" is the download (the size on disk); the model picker judges from it whether a model fits
 # the PC (services/model_fit.py). The models of core/model_tiers.json (one per hardware tier) must be listed here.
-RECOMMENDED_MODELS = [
-    {
-        "name": "qwen3:4b",
-        "title": "Qwen 3 (4B)",
-        "tagline": "Small and fast, good answers on every PC",
-        "category": "General / Fast",
-        "size": "2.5 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "8 GB",
-        "description": "Alibaba's compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages."
-    },
-    {
-        "name": "qwen3:8b",
-        "title": "Qwen 3 (8B)",
-        "tagline": "Balanced quality and speed",
-        "category": "General / RAG",
-        "size": "5.2 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "16 GB",
-        "description": "The medium Qwen 3 model: careful answers from documents, for a graphics card with 12 GB or more."
-    },
-    {
-        "name": "qwen3:14b",
-        "title": "Qwen 3 (14B)",
-        "tagline": "Careful answers for a large graphics card",
-        "category": "General / RAG",
-        "size": "9.3 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "32 GB",
-        "description": "The large Qwen 3 model: the most careful answers of the list, for a graphics card with 16 to 24 GB."
-    },
-    {
-        "name": "gemma3:4b",
-        "title": "Gemma 3 (4B)",
-        "tagline": "Reads images, small and fast",
-        "category": "Vision",
-        "size": "3.3 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "8 GB",
-        "description": "Google's small Gemma 3 model: answers questions about photos, scans and screenshots."
-    },
-    {
-        "name": "qwen2.5vl:7b",
-        "title": "Qwen 2.5 VL (7B)",
-        "tagline": "Reads images and documents precisely",
-        "category": "Vision",
-        "size": "6.0 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "16 GB",
-        "description": "A Qwen image model that reads text in photos and scans well, for a graphics card with 12 GB or more."
-    },
-    {
-        "name": "gemma3:12b",
-        "title": "Gemma 3 (12B)",
-        "tagline": "Reads images, for a large graphics card",
-        "category": "Vision",
-        "size": "8.1 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "32 GB",
-        "description": "The larger Gemma 3 model: more careful answers about photos and scans, for a graphics card with 16 GB or more."
-    },
-    {
-        "name": "llama3.2:3b",
-        "title": "Llama 3.2 (3B)",
-        "tagline": "Ultra-fast & lightweight — suitable for all systems",
-        "category": "General / Fast",
-        "size": "2.0 GB",
-        "min_ram": "4 GB",
-        "recommended_ram": "8 GB",
-        "description": "Meta's compact model for fast chat, email drafting, and lightweight local document analysis."
-    },
-    {
-        "name": "deepseek-r1:8b",
-        "title": "DeepSeek R1 (8B)",
-        "tagline": "Advanced reasoning & step-by-step problem solving",
-        "category": "Reasoning / Math",
-        "size": "4.9 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Open-weight reasoning powerhouse, exceptional for mathematics, complex logic, and analytical tasks."
-    },
-    {
-        "name": "qwen2.5-coder:7b",
-        "title": "Qwen 2.5 Coder (7B)",
-        "tagline": "Professional coding, debugging & synthesis",
-        "category": "Coding",
-        "size": "4.7 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Top-tier local model for software engineering with deep support for Python, JavaScript, Go, Rust, and more."
-    },
-    {
-        "name": "mistral:7b",
-        "title": "Mistral (7B)",
-        "tagline": "Stable, precise & ideal for RAG and documents",
-        "category": "General / RAG",
-        "size": "4.1 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Popular Mistral model with deep comprehension of extended contexts and knowledge base integration."
-    },
-    {
-        "name": "phi3.5:mini",
-        "title": "Phi 3.5 Mini (3.8B)",
-        "tagline": "Compact efficiency from Microsoft",
-        "category": "Compact",
-        "size": "2.2 GB",
-        "min_ram": "4 GB",
-        "recommended_ram": "8 GB",
-        "description": "Dense Microsoft model delivering exceptional reasoning, writing, and fast inference."
-    },
-    {
-        "name": "nomic-embed-text:latest",
-        "title": "Nomic Embed Text",
-        "tagline": "High-precision vector embedding engine",
-        "category": "Embedding",
-        "size": "274 MB",
-        "min_ram": "2 GB",
-        "recommended_ram": "4 GB",
-        "description": "Official high-accuracy model for semantic chunk embeddings and knowledge base vector indexing."
-    }
-]
+RECOMMENDED_MODELS = model_list.recommended()  # the list is core/model_list.json
+UNCENSORED_MODELS = model_list.uncensored()
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
-SMALL_MODEL = "qwen3:4b"
+SMALL_MODEL = "qwen3:4b-instruct"
 
 
 class CloudRefused(Exception):
@@ -232,6 +114,12 @@ _LOCKED_FILE = re.compile(r"document closed or encrypted|password[- ]protected|i
 
 def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     """The model finished without writing any answer text. Never store or show that as an answer."""
+    error = _empty_answer_error(model, thought)
+    error.thought = thought
+    return error
+
+
+def _empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     if thought:
         return LLMBackendError(
             f"Model '{model}' used its whole token limit for thinking and wrote no answer. Raise the token limit "
@@ -303,16 +191,6 @@ def strip_role_marker_stream(chunks):
         yield held  # the whole answer was "Assistant" (or less): an answer of its own, kept
 
 
-# Ollama's default context window is small (2048 or 4096 tokens, depending on version and memory). A longer prompt is
-# cut from the front without an error: the system prompt with the retrieved document passages is lost and the model
-# answers "not found" (seen in scenario tests: "truncating input prompt limit=2050 prompt=4263"). Every request asks
-# for a window that holds its prompt and the answer.
-CONTEXT_MIN, CONTEXT_MAX = 4096, context_budget.DEFAULT_CONTEXT
-ANSWER_TOKENS = context_budget.ANSWER_TOKENS
-
-
-_context_used: dict = {}
-
 # The model's own count and time of what it wrote in the last stream of this thread (Ollama: eval_count, eval_duration),
 # without loading the model and reading the prompt: the speed line under an answer (api/chat.py, take_stream_stats).
 _stream_stats = threading.local()
@@ -323,16 +201,6 @@ def take_stream_stats():
     got = getattr(_stream_stats, "value", None)
     _stream_stats.value = None
     return got
-
-
-def context_window(messages: list, num_predict=None, max_size: int = CONTEXT_MAX) -> int:
-    """The smallest of 4096, 8192, 16384, ... that holds the prompt and the answer (context_budget's estimate), at
-    most max_size: the model's window from context_budget.max_context, or 16384 when the prompt fits in that."""
-    need = context_budget.needed_window(messages, num_predict)
-    size = CONTEXT_MIN
-    while size < need and size < max_size:
-        size *= 2
-    return max(1, min(size, max_size))
 
 
 class LLMBackendError(requests.exceptions.RequestException):
@@ -347,6 +215,115 @@ class LLMBackendError(requests.exceptions.RequestException):
         self.http_status = http_status
 
 
+class CloudModelRefused(LLMBackendError):
+    """The model does not run on this PC (an Ollama cloud model, also under another name made with `ollama cp`, or an
+    online service), and the part of the app that asked may use only models on this PC (generate_chat allow_cloud)."""
+
+    def __init__(self, model: str, host: str = ""):
+        super().__init__(f"Model '{model}' runs online, not on your PC. This part of StarkLLM uses only models on this PC. "
+                         f"Choose a model on this PC, then try again.", "cloud_refused", 403)
+        self.model, self.host = model, host
+
+
+class NoLocalModel(LLMBackendError):
+    """Neither the model asked for nor the engine's own model runs on this PC (local_or_default)."""
+
+    def __init__(self, model: str):
+        super().__init__(f"Model '{model}' runs online, not on your PC, and no model on this PC is set up for this. "
+                         f"Choose a model on this PC (in the chat's model list or in Models), then try again.",
+                         "no_local_model", 409)
+        self.model = model
+
+
+# what this PC's Ollama said a model is local: asked once per request (generate_chat), kept a few seconds so the many
+# calls of one job (a summary of a big document) do not ask before each call. A model elsewhere is never kept.
+LOCAL_SECONDS = 10.0
+_local_seen: dict = {}
+_local_lock = threading.Lock()
+
+
+def _local_key(model: str):
+    return (settings.OLLAMA_BASE_URL, netguard._model_key(model))
+
+
+def host_of(model: str) -> str:
+    """The other computer the model runs on ("ollama.com"), "" when this PC's Ollama runs it itself. Ollama is asked
+    (netguard.model_host, ask_now): a cloud model can have any name (`ollama cp`). Raises netguard.ModelHostUnknown
+    when Ollama does not say."""
+    if not (model or "").strip():
+        return ""
+    key = _local_key(model)
+    with _local_lock:
+        at = _local_seen.get(key)
+    if at is not None and time.monotonic() - at < LOCAL_SECONDS and not netguard.is_cloud_model(model):
+        return ""
+    host = netguard.model_host(model, ask_now=True)
+    with _local_lock:
+        if host:
+            _local_seen.pop(key, None)
+        else:
+            _local_seen[key] = time.monotonic()
+    return host
+
+
+def answer_host(provider: str, base_url: str = None, model: str = None):
+    """The computer on the internet that writes an answer of the chat, for the line under it ("Answered by ... (cloud)"),
+    else None: the online service (cloud_host), or the servers a model of this PC's Ollama runs on ("ollama.com" for
+    Ollama's cloud models, host_of). None while such a model is not used at all (fully offline, a question from the
+    phone), when Ollama does not say where it runs, and for a computer at home."""
+    host = cloud_host(provider, base_url)
+    if host or uses_openai_compatible(provider, base_url) or not (model or "").strip():
+        return host
+    if netguard.is_offline() or netguard.is_phone_request():
+        return None
+    try:
+        at = host_of(model)
+    except Exception:   # Ollama did not say: nothing is claimed
+        return None
+    return at if at and netguard.classify(at) == "internet" else None
+
+
+def runs_here(model: str) -> bool:
+    """Whether this PC's Ollama runs the model itself (host_of)."""
+    return bool((model or "").strip()) and not host_of(model)
+
+
+def require_local(model: str) -> None:
+    """Raises CloudModelRefused when the model does not run on this PC, an LLMBackendError ("unreachable") when Ollama
+    does not say where it runs. Nothing has been sent at that point."""
+    try:
+        host = host_of(model)
+    except netguard.ModelHostUnknown as e:
+        raise _transport_error(model, e) from e
+    if not host:
+        return
+    if netguard.is_offline() or netguard.is_phone_request():
+        try:   # the stricter rule says it in its own words (fully offline, a question from the phone)
+            netguard.check_model(model)
+        except (netguard.OfflineBlocked, netguard.ModelHostUnknown) as e:
+            raise _transport_error(model, e) from e
+    netguard.record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="only models on this PC")
+    raise CloudModelRefused(model, host)
+
+
+def local_or_default(name: str = None) -> str:
+    """The model for a part of the app that the user did not give a model in the same view (a file question, Studio,
+    summaries, memories, OCR, ...): the name when it runs on this PC, else the engine's own model
+    (settings.DEFAULT_TEXT_MODEL) when that runs on this PC, else NoLocalModel. Ollama not answering: LLMBackendError."""
+    fallback = settings.DEFAULT_TEXT_MODEL
+    name = (name or "").strip() or fallback
+    unknown = None
+    for candidate in dict.fromkeys(m for m in (name, fallback) if m):
+        try:
+            if runs_here(candidate):
+                return candidate
+        except netguard.ModelHostUnknown as e:
+            unknown = e
+    if unknown is not None:
+        raise _transport_error(name, unknown) from unknown
+    raise NoLocalModel(name)
+
+
 _OUT_OF_MEMORY = re.compile(
     r"more system memory|out of memory|signal: killed|unable to allocate|cudamalloc|insufficient memory|failed to allocate|cannot allocate",
     re.I,
@@ -355,6 +332,12 @@ REQUEST_TIMEOUT_SECONDS = 150
 EMBED_TIMEOUT = (10, 600)
 QUERY_EMBED_TIMEOUT = (10, 90)  # one question: a busy Ollama must not hold the chat (MSI §47)  # connect, read: a big batch on a slow PC may take minutes, an absent Ollama must not
 EMBED_BATCH = 64  # passages per embedding request
+# Bulk embedding (indexing a document, moving to another embedding model, saving many memories) ends with
+# "keep_alive": 0, so Ollama unloads the embedding model right after the last passage and the chat model keeps the
+# graphics card (2.8.1, MSI: after an upload nomic-embed-text and the chat model did not both fit, Ollama swapped them
+# several times before the first answer, which then took 11 to 22 s to begin). Only the last request of a batch carries
+# it: with every request, the embedding model would be loaded again for each group of EMBED_BATCH passages of a book.
+BULK_EMBED_KEEP_ALIVE = 0
 
 
 def _ollama_error_text(response) -> str:
@@ -376,20 +359,24 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
             + ", then try again.",
             "out_of_memory", 503,
         )
-    where = f" (HTTP {status})" if status else ""
-    return LLMBackendError(f"Ollama could not answer with model '{model}'{where}" + (f": {detail}" if detail else "") + ".", "server_error", 502)
+    # the engine's own words (a template error, a stack trace) are for the engine log, not for the chat (engine_error.py)
+    logger.error(f"Ollama could not answer with model '{model}'" + (f" (HTTP {status})" if status else "") + f": {detail}")
+    return LLMBackendError(f"Model '{model}' stopped with an error and gave no answer. Try again, or choose another "
+                           f"model. The details are in the engine log.", "server_error", 502)
 
 
-def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLMBackendError | None:
+def _transport_error(model: str, e: requests.exceptions.RequestException,
+                     seconds: float = None) -> LLMBackendError | None:
+    """seconds: the read timeout of the request that failed (a streamed answer waits longer)."""
     if isinstance(e, netguard.CloudModelOnPhone):
         return LLMBackendError(f"Model '{model}' runs online, not on your PC. Questions from the phone are answered only by "
                                f"models on the PC. Choose another model.", "cloud_on_phone", 403)
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError(f"StarkLLM is fully offline, so model '{model}' (which runs online) cannot be used. Turn off the "
-                               f"fully offline switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
+                               f"fully offline switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
     if isinstance(e, requests.exceptions.Timeout):
         return LLMBackendError(
-            f"Model '{model}' did not answer within {REQUEST_TIMEOUT_SECONDS} seconds. It may still be loading, or this computer is too slow "
+            f"Model '{model}' did not answer within {int(seconds or REQUEST_TIMEOUT_SECONDS)} seconds. It may still be loading, or this computer is too slow "
             f"for it. Try again, or choose a smaller model.", "timeout", 504,
         )
     if isinstance(e, requests.exceptions.ConnectionError):
@@ -400,7 +387,7 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     """Message for an OpenAI-compatible service (cloud API, LM Studio, vLLM) that did not answer; never includes the API key."""
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError("StarkLLM is fully offline: it does not contact online AI services. Turn off the fully offline "
-                               "switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
+                               "switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
     status = getattr(getattr(e, "response", None), "status_code", None)
     if status in (401, 403):
         return LLMBackendError("The service rejected the API key (HTTP %s). Check the key in the model settings." % status, "auth", 502)
@@ -461,7 +448,7 @@ class LLMService:
         """Return curated list of recommended models with installation status."""
         installed = set(self.get_available_models())
         catalog = []
-        for item in RECOMMENDED_MODELS:
+        for item in model_list.all_models():  # the uncensored ones too: they carry "uncensored": true
             is_installed = any(same_model(item["name"], m) for m in installed)
             catalog.append({
                 **item,
@@ -478,10 +465,13 @@ class LLMService:
                 response.raise_for_status()
                 for line in response.iter_lines():
                     if line:
-                        yield line.decode("utf-8") + "\n"
+                        yield ollama_version.mark_too_old(line.decode("utf-8")) + "\n"
         except requests.exceptions.RequestException as e:
             logger.error(f"Error streaming pull for model {model_name}: {e}")
-            yield json.dumps({"error": str(e)}) + "\n"
+            # Ollama answers 412 "requires a newer version" when it is too old for the model: the app says it in its own words
+            body = getattr(getattr(e, "response", None), "text", "") or ""
+            too_old = getattr(getattr(e, "response", None), "status_code", None) == 412 or ollama_version.is_too_old_message(body)
+            yield json.dumps({"error": str(e), **({"code": ollama_version.TOO_OLD} if too_old else {})}) + "\n"
 
     def pull_model(self, model_name: str, timeout: int = 3600) -> None:
         """Download a model and wait until it is installed. Raises RuntimeError when the pull fails."""
@@ -516,17 +506,37 @@ class LLMService:
         options: dict = None,
         provider: str = "ollama",
         api_key: str = None,
-        base_url: str = None
+        base_url: str = None,
+        on_status=None,
+        once=None,
+        allow_cloud: bool = False,
     ):
+        """Local only by default: a model that does not run on this PC (an Ollama cloud model under any name, an online
+        OpenAI-compatible service) is refused before anything is sent (CloudModelRefused), unless allow_cloud. Only a
+        view where the user picked the model passes allow_cloud=True (the chat, its summaries, a picture
+        question); every other part of the app takes local_or_default(name).
+        once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
+            online = None if allow_cloud else cloud_host(provider, target_base)
+            if online and netguard.is_offline():   # the stricter rule says it in its own words
+                raise _openai_compatible_error(netguard.OfflineBlocked(online, "cloud_llm"))
+            if online:
+                raise CloudModelRefused(model, online)
             if stream:
-                return strip_role_marker_stream(self._stream_openai_compatible(target_base, api_key, model, messages, options))
-            else:
+                return strip_role_marker_stream(self._stream_openai_again(once, target_base, api_key, model, messages, options))
+            try:
                 return self._generate_openai_compatible(target_base, api_key, model, messages, options)
+            except LLMBackendError as e:
+                if once is None or e.kind != "empty_answer":
+                    raise
+                return self._generate_openai_compatible(target_base, api_key, model, once.messages(), options)
 
         # Default: Local Ollama
+        if not allow_cloud:
+            require_local(model)
         try:
             netguard.check_model(model)  # a ":cloud" model leaves this PC: it obeys the offline switch and is logged
         except (netguard.OfflineBlocked, netguard.ModelHostUnknown) as e:
@@ -539,44 +549,16 @@ class LLMService:
             # Ollama ignores this for models without a thinking mode.
             "think": settings.OLLAMA_THINK,
         }
-        
         options = dict(options or {})
         if "num_ctx" not in options:
-            # a different window makes Ollama reload the model: per model it only grows, so it settles quickly
-            # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
-            limit = CONTEXT_MAX
-            if context_budget.needed_window(messages, options.get("num_predict")) > CONTEXT_MAX:
-                limit = context_budget.max_context(model)
-            size = max(context_window(messages, options.get("num_predict"), limit), _context_used.get(model, 0))
-            _context_used[model] = size
-            options["num_ctx"] = size
-        payload["options"] = options
+            options["num_ctx"] = request_window(model, messages, options.get("num_predict"))
+        payload = always_thinks.without_thought(dict(payload, options=options))
 
         if stream:
-            return strip_role_marker_stream(self._stream_response(url, payload))
+            return strip_role_marker_stream(self._stream_response(url, payload, on_status, once))
         else:
-            try:
-                response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
-                if response.status_code == 404:
-                    raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                if response.status_code >= 400:
-                    raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                data = response.json()
-                message = data.get("message") or {}
-                if message.get("content"):
-                    message["content"] = strip_role_marker(message["content"])
-                if not (message.get("content") or "").strip():
-                    raise empty_answer_error(model, bool(message.get("thinking")))
-                return data
-            except LLMBackendError as e:
-                logger.error(f"LLM API Error ({e.kind}): {e}")
-                raise
-            except requests.exceptions.RequestException as e:
-                logger.error(f"LLM API Error: {e}")
-                friendly = _transport_error(payload.get("model"), e)
-                if friendly:
-                    raise friendly from e
-                raise
+            # also streamed, and put together here: a limit on the whole answer would cut a long one (ollama_first_token)
+            return ollama_first_token.whole(url, dict(payload, stream=True), once)
 
     def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
         """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
@@ -584,11 +566,16 @@ class LLMService:
         streamed so that it can be given up: when cancelled() says so (the user asks a question in the chat) the
         connection is closed and Ollama stops. Raises Cancelled, TimeoutError, or the errors of generate_chat."""
         from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
-        if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
+        if not on_this_pc(self.base_url):
             raise CloudRefused(f"'{model}' does not run on this PC.")
-        size = max(context_window(messages, ANSWER_TOKENS), _context_used.get(model, 0))
-        _context_used[model] = size
-        payload = ollama_payload(model, messages, schema, size, stream=True)
+        try:
+            here = runs_here(model)
+        except netguard.ModelHostUnknown as e:
+            raise CloudRefused(f"Ollama did not say where '{model}' runs.") from e
+        if not here:
+            raise CloudRefused(f"'{model}' does not run on this PC.")
+        size = request_window(model, messages, ANSWER_TOKENS)
+        payload = one_system.for_model(ollama_payload(model, messages, schema, size, stream=True))
         until = time.monotonic() + timeout
         out = []
         try:
@@ -610,10 +597,20 @@ class LLMService:
                         raise explain_ollama_error(model, str(data["error"])[:300])
                     out.append((data.get("message") or {}).get("content") or "")
                     if data.get("done"):
+                        note_call(payload, data)
                         break
         except requests.exceptions.Timeout as e:
             raise TimeoutError("the model took too long") from e
         return "".join(out)
+
+    def _stream_openai_again(self, once, base_url, api_key, model, messages, options):
+        """The stream of an online or LM Studio model; after a tool an answer without a word is asked for once more."""
+        try:
+            yield from self._stream_openai_compatible(base_url, api_key, model, messages, options)
+        except LLMBackendError as e:
+            if once is None or e.kind != "empty_answer":
+                raise
+            yield from self._stream_openai_compatible(base_url, api_key, model, once.messages(), options)
 
     def _stream_openai_compatible(
         self,
@@ -635,6 +632,7 @@ class LLMService:
             "messages": messages,
             "stream": True
         }
+        payload = one_system.for_model(payload)  # several system messages at the start as one
         if options:
             if "temperature" in options: payload["temperature"] = options["temperature"]
             if "top_p" in options: payload["top_p"] = options["top_p"]
@@ -644,6 +642,7 @@ class LLMService:
             with netguard.post(url, feature="cloud_llm", json=payload, headers=headers, stream=True, timeout=180) as response:
                 response.raise_for_status()
                 wrote, thought = False, False
+                watch = endless_answer.Watch(payload, window=False)
                 for line in response.iter_lines():
                     if line:
                         line_str = line.decode("utf-8").strip()
@@ -651,6 +650,7 @@ class LLMService:
                             data_str = line_str[6:].strip()
                             if data_str == "[DONE]":
                                 break
+                            piece = ""
                             try:
                                 chunk = json.loads(data_str)
                                 choices = chunk.get("choices", [])
@@ -658,11 +658,17 @@ class LLMService:
                                     delta = choices[0].get("delta", {})
                                     thought = thought or bool(delta.get("reasoning_content"))
                                     content = delta.get("content", "")
+                                    piece = str(content or delta.get("reasoning_content") or "")
                                     if content:
                                         wrote = wrote or bool(content.strip())
                                         yield content
+                                    thought = thought or (choices[0].get("finish_reason") == "length" and not wrote)
                             except Exception:
                                 pass
+                            why = watch.why(piece) if piece else None
+                            if why:  # leaving closes the connection, and the provider stops writing (and counting)
+                                _stream_stats.value = {"tokens": 0, "seconds": 0.0, "endless": why}
+                                break
                 if not wrote:
                     raise empty_answer_error(model, thought)
         except LLMBackendError:
@@ -689,6 +695,7 @@ class LLMService:
             "messages": messages,
             "stream": False
         }
+        payload = one_system.for_model(payload)
         if options:
             if "temperature" in options: payload["temperature"] = options["temperature"]
             if "top_p" in options: payload["top_p"] = options["top_p"]
@@ -700,7 +707,8 @@ class LLMService:
             data = response.json()
             content = strip_role_marker(data["choices"][0]["message"]["content"])
             if not (content or "").strip():
-                raise empty_answer_error(model, bool(data["choices"][0]["message"].get("reasoning_content")))
+                raise empty_answer_error(model, bool(data["choices"][0]["message"].get("reasoning_content"))
+                                         or data["choices"][0].get("finish_reason") == "length")
             return {"message": {"content": content}}
         except LLMBackendError:
             raise
@@ -708,40 +716,9 @@ class LLMService:
             logger.error(f"OpenAI-Compatible API Error: {e}")
             raise _openai_compatible_error(e) from e
 
-    def _stream_response(self, url: str, payload: dict) -> Generator[str, None, None]:
-        try:
-            with netguard.post(url, feature="ollama", json=payload, stream=True, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-                if response.status_code == 404:
-                    raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                if response.status_code >= 400:
-                    raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                wrote, thought = False, False
-                _stream_stats.value = None
-                for line in response.iter_lines():
-                    if line:
-                        data = json.loads(line)
-                        if data.get("error"):
-                            # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
-                            raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
-                        if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
-                            _stream_stats.value = {"tokens": int(data["eval_count"]),
-                                                   "seconds": float(data["eval_duration"]) / 1e9}
-                        message = data.get("message") or {}
-                        thought = thought or bool(message.get("thinking"))
-                        if message.get("content"):
-                            wrote = wrote or bool(message["content"].strip())
-                            yield message["content"]
-                if not wrote:
-                    raise empty_answer_error(payload.get("model"), thought)
-        except LLMBackendError as e:
-            logger.error(f"LLM Streaming API Error ({e.kind}): {e}")
-            raise
-        except requests.exceptions.RequestException as e:
-            logger.error(f"LLM Streaming API Error: {e}")
-            friendly = _transport_error(payload.get("model"), e)
-            if friendly:
-                raise friendly from e
-            raise
+    def _stream_response(self, url: str, payload: dict, on_status=None, once=None) -> Generator[str, None, None]:
+        # the watch of the first word, one more try for an answer that was only thinking (ollama_first_token.py)
+        return ollama_first_token.stream(url, payload, on_status, once=once)
 
     @staticmethod
     def _check_embedding_model(model: str) -> None:
@@ -749,13 +726,20 @@ class LLMService:
         if netguard.is_phone_request() or netguard.is_offline():
             netguard.check_model(model)
 
-    def generate_embeddings(self, model: str, prompt: str, timeout=None) -> list[float]:
+    def generate_embeddings(self, model: str, prompt: str, timeout=None, keep_alive=None) -> list[float]:
+        """One embedding. The embedding of a question keeps Ollama's normal keep_alive (keep_alive=None): when the
+        embedding model and the chat model both fit on the graphics card, both stay loaded and nothing is swapped. When
+        they do not fit, loading the embedding model pushes the chat model out whatever keep_alive says, and the chat
+        model is loaded again for the answer either way; "keep_alive": 0 here would only add a load of the embedding
+        model to every question on the PCs where both fit."""
         self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
         payload = {
             "model": model,
             "prompt": prompt
         }
+        if keep_alive is not None:
+            payload["keep_alive"] = keep_alive
         try:
             response = netguard.post(url, feature="ollama", json=payload, timeout=timeout or EMBED_TIMEOUT)
             response.raise_for_status()
@@ -769,14 +753,28 @@ class LLMService:
         the MSI test of 17 Nov 2026 it answered 400 twice and every passage of the book was then embedded alone)."""
         self._check_embedding_model(model)
         out: List[List[float]] = []
+        embed_job.note_model(model)
         for i in range(0, len(prompts), EMBED_BATCH):
-            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH]))
+            # inside a reading job (embed_job.py) the model stays loaded until the job ends; else after the last group
+            last = i + EMBED_BATCH >= len(prompts) and not embed_job.active()
+            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH],
+                                         BULK_EMBED_KEEP_ALIVE if last else None))
         return out
 
-    def _embed_group(self, model: str, group: List[str]) -> List[List[float]]:
+    def release_embedding_model(self, model: str) -> None:
+        """Ollama unloads the embedding model now (the end of a reading job). One tiny request with "keep_alive": 0."""
+        response = netguard.post(f"{self.base_url}/api/embed", feature="ollama",
+                                 json={"model": model, "input": ["."], "keep_alive": BULK_EMBED_KEEP_ALIVE}, timeout=(5, 60))
+        response.raise_for_status()
+
+    def _embed_group(self, model: str, group: List[str], keep_alive=None) -> List[List[float]]:
+        """keep_alive: sent with the request when not None (BULK_EMBED_KEEP_ALIVE with the last group of a batch)."""
         url = f"{self.base_url}/api/embed"
+        body = {"model": model, "input": group}
+        if keep_alive is not None:
+            body["keep_alive"] = keep_alive
         try:
-            response = netguard.post(url, feature="ollama", json={"model": model, "input": group}, timeout=EMBED_TIMEOUT)
+            response = netguard.post(url, feature="ollama", json=body, timeout=EMBED_TIMEOUT)
             response.raise_for_status()
             embeddings = response.json().get("embeddings", [])
             if len(embeddings) != len(group):
@@ -801,8 +799,8 @@ class LLMService:
         # only the refused group is split (halves, down to single passages on the older single-passage API), so one
         # passage Ollama does not take costs a few requests instead of one request per passage of the whole book
         if len(group) == 1:
-            return [self.generate_embeddings(model, group[0])]
+            return [self.generate_embeddings(model, group[0], keep_alive=keep_alive)]
         mid = len(group) // 2
-        return self._embed_group(model, group[:mid]) + self._embed_group(model, group[mid:])
+        return self._embed_group(model, group[:mid]) + self._embed_group(model, group[mid:], keep_alive)
 
 llm_service = LLMService()

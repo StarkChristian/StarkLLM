@@ -15,7 +15,8 @@
 //    that folder only, each change and command after the user's yes, the file changes can be undone afterwards.
 //    Commands run as the user, with the user's rights, without the secrets of StarkLLM's own environment;
 //  * scheduled web tasks (schedule-core.js) run in a hidden window and only look.
-const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage, systemPreferences } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, systemPreferences, screen } = require('electron');
+const keychain = require('./keychain-gate');
 const fs = require('fs');
 const os = require('os');
 const { engineBase } = require('./native-engine');
@@ -24,11 +25,20 @@ const { spawn, execFile } = require('child_process');
 const { runTask, findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
-const { createTerminal } = require('./terminal-core');
+const { createTerminal, commandEnv } = require('./terminal-core');
+const { namesOtherPlace } = require('./safe-path');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
+const start = require('./browser-start');
+const { words } = require('./webtask-bar-words');
 const frame = require('./webtask-frame');
-const { PAGE_SCRIPT, untilQuiet } = require('./webtask-page');
+const titleBar = require('./webtask-titlebar');
+const { createLine } = require('./webtask-line');
+const { createIcons } = require('./webtask-icons');
+const { withoutPasskeys } = require('./webtask-passkey');
+const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
+const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
+const { PAGE_SCRIPT, pageCall, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
@@ -40,7 +50,7 @@ const { t, language, dateLocale } = require('./i18n');
 const contextSize = require('./context-size');
 
 const { onThisPc } = require('./local-address');
-const { system32, withoutFolderInPath } = require('./programs');
+const { system32 } = require('./programs');
 const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false });
 const PARTITION = 'persist:starkllm-web';
 // scheduled runs have a storage of their own, kept nowhere: none of the user's sign-ins, unless the user allowed it for a
@@ -48,9 +58,10 @@ const PARTITION = 'persist:starkllm-web';
 const SCHEDULED_PARTITION = 'starkllm-web-scheduled';
 // the world of the page reader (webtask-page.js) inside a page: the page's own scripts cannot see or change it
 const READER_WORLD = 1077;
-// names are looked up only for what is opened, not for links that are merely there
+// names are looked up only for what is opened; a covered window is no hidden one (Windows occlusion: its clicks never
+// arrived, MSI real app 17 Dec, 13 of 34 tasks), added to any features already off
 if (app && app.commandLine) app.commandLine.appendSwitch('dns-prefetch-disable');
-const START_PAGE = 'https://duckduckgo.com/';
+if (app && app.commandLine) app.commandLine.appendSwitch('disable-features', [app.commandLine.getSwitchValue('disable-features'), 'CalculateNativeWinOcclusion'].filter(Boolean).join(','));
 // the interface languages; a task is answered in its own language when that can be told (task-language.js, §53)
 const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish', ar: 'Arabic', fa: 'Persian', zh: 'Chinese', ja: 'Japanese' };
 
@@ -61,7 +72,6 @@ let lastTerminal = null; // the terminal of the last task, for "Undo the file ch
 let lastTerminalTask = '';
 const running = new Set(); // child processes of commands that run now
 let stopTask = async () => {}; // 'webtask:stop', also for the strip of the window (set in register)
-let backgroundRun = false; // a scheduled task runs in a hidden window
 let userStarting = false; // the user's own task is starting: no scheduled run begins meanwhile
 const pending = new Map(); // question id -> resolve
 const nativeQuestions = new Map(); // question id -> { type, folder, ...what is shown, asking } (a command, a file that runs)
@@ -72,24 +82,19 @@ const sessionsReady = new Map(); // partition -> its session
 const hold = createHold(); // requests that wait for the user's yes
 const notSent = new Set(); // addresses of refused requests: no "could not be opened" page for them
 const foundLocal = new Set(); // hosts whose address turned out to be this PC or the home network (netguard.js)
+const icons = createIcons({ blocked: (host) => isLocalTarget(host) || foundLocal.has(host), changed: () => { if (win && !win.isDestroyed()) win.webContents.send('webbar:icons', icons.sites()); } });
 let leftSite = ''; // a site the rules do not allow, that the task was about to load
 let lastTaskPrivate = false; // the last task read files of the user or pages of a signed-in site
 const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, since StarkLLM started
 let lastTaskLocal = ''; // the local tool the last task worked in ('' for a task on the internet)
 let ownPorts = () => []; // the ports of StarkLLM itself (set in register): never a "local tool"
 
-function hostOf(url) {
-  try { return plainHost(new URL(url).hostname); } catch (e) { return ''; }
-}
+function hostOf(url) { try { return plainHost(new URL(url).hostname); } catch { return ''; } }
 
 // a host of a test of this program itself (never in an installed StarkLLM)
-function testHost(host) {
-  return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host);
-}
+function testHost(host) { return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host); }
 
-function isWeb(url) {
-  return /^https?:\/\//i.test(String(url || ''));
-}
+function isWeb(url) { return /^https?:\/\//i.test(String(url || '')); }
 
 // ── The user's lists (favourites, history, downloads), per StarkLLM account ──
 // The account comes from the app page (main.js, after sign-in); another account or signing out closes the window.
@@ -97,19 +102,14 @@ let account = '';
 let profile = null;
 let saveTimer = null;
 
-function sealer() {
-  try {
-    if (!safeStorage || !safeStorage.isEncryptionAvailable()) return null;
-    if (typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text') return null;
-    return { seal: (s) => safeStorage.encryptString(s), unseal: (b) => safeStorage.decryptString(b) };
-  } catch (e) {
-    return null;
-  }
-}
-
+// keychain-gate.js: a Mac is asked for its Keychain in the background; until the yes the lists are in memory only
+const sealer = () => { try { return keychain.shared().sealer(); } catch { return null; } };
+let profileSealed = false;
 function getProfile() {
+  if (profile && !profileSealed && keychain.shared().available()) profile = null; // the key store opened meanwhile: the saved lists
   if (!profile) {
     const s = sealer();
+    profileSealed = Boolean(s);
     profile = browser.createProfile({ dir: path.join(app.getPath('userData'), 'browser'), account, seal: s && s.seal, unseal: s && s.unseal });
   }
   return profile;
@@ -117,7 +117,7 @@ function getProfile() {
 
 function saveProfile() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  try { if (profile) profile.save(); } catch (e) { /* the next change tries again */ }
+  try { if (profile) profile.save(); } catch { /* the next change tries again */ }
 }
 
 function touched() {
@@ -130,6 +130,7 @@ function setAccount(user) {
   if (next === account && profile) return;
   saveProfile();
   if (next !== account && win && !win.isDestroyed()) win.close();
+  if (next !== account) icons.clear();
   account = next;
   profile = null;
   localCache = null;
@@ -139,9 +140,16 @@ function setAccount(user) {
 // Per StarkLLM account, empty at first. Only 'webtask:local-origin-add' adds to it, after the user's yes in a dialog of
 // the main process; no page, no task and no AI model can.
 let localCache = null;
-function localFile() {
-  return path.join(app.getPath('userData'), 'webtask-local.json');
+// a number picker takes no typing (MSI round 12, W10: bahn.de "Stunden"): the arrow keys, as often as needed, then read back
+async function spinTo(wc, i, spin, text) {
+  const want = /^\s*-?\d+\s*$/.test(String(text)) ? Number(text) : NaN;
+  if (!Number.isFinite(want) || want < spin.min || want > spin.max || Math.abs(want - spin.now) > 100) throw new Error('the field did not take the value');
+  for (let k = 0, key = want > spin.now ? 'Up' : 'Down'; k < Math.abs(want - spin.now); k++) sendInput(wc, { type: 'keyDown', keyCode: key }, { type: 'keyUp', keyCode: key });
+  await sleep(150);
+  const now = await inPage(wc, `window.__starkllm.spinNow(${Number(i)})`).catch(() => null);
+  if (!now || now.now !== want) throw new Error('the field did not take the value');
 }
+function localFile() { return path.join(app.getPath('userData'), 'webtask-local.json'); }
 
 function localList() {
   if (!localCache) localCache = localAllow.readList(localFile(), account);
@@ -194,7 +202,7 @@ function prepareLocalSession(origin) {
 function removeLocal(origin) {
   const o = String(origin || '');
   writeLocalList(localList().filter((e) => e.origin !== o));
-  for (const [id, v] of [...views]) if (v.local === o) closeTab(id);
+  for (const [id, v] of Array.from(views)) if (v.local === o) closeTab(id);
   if (current && current.local === o) { current.signal.stopped = true; current.signal.resume(); if (current.abortCall) current.abortCall(); }
   if (lastTaskLocal === o) lastTaskLocal = '';
   const ses = sessionsReady.get(localAllow.partitionOf(o));
@@ -249,7 +257,7 @@ function onDownload(event, item, wc) {
   downloadItems.set(d.id, item);
   touched();
   let lastSent = 0;
-  item.on('updated', (_e, state) => {
+  item.on('updated', (_e, _state) => {
     p.updateDownload(d.id, { path: item.getSavePath(), received: item.getReceivedBytes(), total: item.getTotalBytes(), name: path.basename(item.getSavePath() || name),
       state: 'progressing' });
     if (Date.now() - lastSent > 500) { lastSent = Date.now(); sendBar(); }
@@ -312,6 +320,7 @@ function prepareSession(partition = PARTITION) {
     },
     refuse: refuseFrame,
     hold: holdRequest,
+    headers: withoutPasskeys, // no passkey dialog of the system in a task (zh W13)
   });
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
@@ -323,8 +332,8 @@ function prepareSession(partition = PARTITION) {
 // fully offline: nothing of this session reaches a network, also what does not pass the request rules (WebTransport, a
 // worker, a connection that is already open)
 function cutOff(ses) {
-  try { if (ses.enableNetworkEmulation) ses.enableNetworkEmulation({ offline: true }); } catch (e) { /* the request rules hold */ }
-  try { if (ses.closeAllConnections) ses.closeAllConnections().catch(() => {}); } catch (e) { /* closed with the pages */ }
+  try { if (ses.enableNetworkEmulation) ses.enableNetworkEmulation({ offline: true }); } catch { /* the request rules hold */ }
+  try { if (ses.closeAllConnections) ses.closeAllConnections().catch(() => {}); } catch { /* closed with the pages */ }
 }
 
 // A link with target="_blank" or a window.open() of the page while a task works there (2.5.0 acceptance test:
@@ -366,26 +375,22 @@ function addressOf(text) {
 // ── Tabs: one page view per tab under the bar (webtask-bar.html); only the active one is shown ──
 const tabs = browser.createTabs();
 const views = new Map(); // tab id -> { view, failedUrl }
-const ui = { panel: '', find: false, findText: '', findTab: null, found: null };
+const ui = { panel: '', find: false, findText: '', findTab: null, found: null, steps: false };
 
-function viewOf(id) {
-  const v = views.get(id);
-  return v && !v.view.webContents.isDestroyed() ? v.view.webContents : null;
-}
+function viewOf(id) { const v = views.get(id); return v && !v.view.webContents.isDestroyed() ? v.view.webContents : null; }
 
-function tabOfContents(wc) {
-  for (const [id, v] of views) if (v.view.webContents === wc) return id;
-  return null;
-}
+function tabOfContents(wc) { for (const [id, v] of views) if (v.view.webContents === wc) return id; return null; }
 
 // the page the user sees now (the hidden window of scheduled runs has no tabs)
-function activePage() {
-  return tabs.active == null ? null : viewOf(tabs.active);
-}
+function activePage() { return tabs.active == null ? null : viewOf(tabs.active); }
 
 // a task works in this tab now (not paused by the user)
-function taskWorksIn(tabId) {
-  return Boolean(current && !current.scheduled && current.tabId === tabId && !current.signal.paused);
+function taskWorksIn(tabId) { return Boolean(current && !current.scheduled && current.tabId === tabId && !current.signal.paused); }
+
+// the tab shows the start page of the window itself (browser-start.js): its own page stays hidden
+function onStart(id = tabs.active) {
+  const wc = viewOf(id);
+  return Boolean(wc) && start.showsStart({ url: wc.getURL(), failed: views.get(id).failedUrl, local: localOfTab(id), loading: wc.isLoading(), id, kind: (tabs.get(id) || {}).kind, task: current });
 }
 
 function showsFavouritesBar() {
@@ -393,13 +398,17 @@ function showsFavouritesBar() {
   return p.showBar && p.favourites().length > 0;
 }
 
+// the width of the open panel beside the page; 0: none, or it covers the page (a narrow window)
+const panelSide = () => (ui.panel && win && !win.isDestroyed() ? frame.panelWidth(win.getContentSize()[0]) : 0);
+const pageCovered = () => Boolean(ui.panel) && !panelSide();
+
 function layout() {
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find, local: Boolean(localOfTab(tabs.active)) });
   for (const [id, v] of views) {
-    const shown = id === tabs.active && !ui.panel;
-    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space }));
+    const shown = id === tabs.active && !pageCovered() && !onStart(id);
+    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space, side: panelSide(), rtl: ['ar', 'fa'].includes(language()), steps: ui.steps, working: frameOf(id).mode === 'working' }));
     v.view.setVisible(shown);
   }
   placeShield();
@@ -419,12 +428,10 @@ function frameOf(tabId) {
   return frame.frameOf({ task: current, tabId, crashed: Boolean(v && v.crashed), waiting: Boolean(current && frame.waitsForUser(current.id, pending.keys())) });
 }
 
-// what the window shows now (no frame in another tab or over a panel)
-function frameNow() {
-  return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active);
-}
+// what the window shows now (no frame in another tab or while a panel covers the page)
+function frameNow() { return tabs.active == null || pageCovered() || barGone ? frame.OFF : frameOf(tabs.active); }
 
-const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space}`;
+const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space} ${onStart()} ${ui.steps}`;
 
 function placeShield() {
   placedKey = frameKey();
@@ -433,7 +440,7 @@ function placeShield() {
   const at = page.view.getBounds();
   if (!shield || shield.webContents.isDestroyed()) {
     shieldState = 'trying';
-    shield = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+    shield = new WebContentsView({ webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
     const wc = shield.webContents;
     shield.setBackgroundColor('#00000000');
     wc.on('will-navigate', (event) => event.preventDefault());
@@ -461,7 +468,7 @@ async function trySeeThrough(view) {
     const limit = new Promise((resolve) => setTimeout(resolve, 3000, null));
     const picture = await Promise.race([wc.capturePage(), limit]);
     ok = picture ? frame.seeThrough(picture.toBitmap()) : null;
-  } catch (e) { /* no picture: not known */ }
+  } catch { /* no picture: not known */ }
   if (shield !== view) return;
   if (ok) { shieldState = 'ok'; if (win && !win.isDestroyed()) layout(); return; }
   shieldFails = ok === false ? 9 : shieldFails + 1;
@@ -479,9 +486,7 @@ function dropShield() {
 // ── The AI's pointer: where the next click or text goes, drawn in the shield (the real pointer is not touched) ──
 let pointer = null; // the point it is at, in px of the page view; null: not shown
 
-function sendPointer(p) {
-  if (shield && !shield.webContents.isDestroyed()) shield.webContents.send('weboverlay:pointer', p);
-}
+function sendPointer(p) { if (shield && !shield.webContents.isDestroyed()) shield.webContents.send('weboverlay:pointer', p); }
 
 function hidePointer() {
   if (pointer) sendPointer({ type: 'hide' });
@@ -493,9 +498,7 @@ function pointerOn(wc) {
   return Boolean(frameNow().shield && wc === activePage() && shield && shieldState === 'ok' && win.isVisible() && !win.isMinimized());
 }
 
-function reducedMotion() {
-  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch (e) { return false; }
-}
+function reducedMotion() { try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch { return false; } }
 
 // at: the middle of the element as the page measures it (CSS px). Returns how long the glide takes.
 function movePointer(wc, at, jump = false) {
@@ -505,7 +508,7 @@ function movePointer(wc, at, jump = false) {
   if (!frame.inView(to, size)) { hidePointer(); return 0; }
   const from = pointer || { x: Math.round(size.width / 2), y: Math.round(size.height / 2) };
   if (pointer && from.x === to.x && from.y === to.y) return 0;
-  const ms = jump ? 0 : frame.glideMs(from, to, reducedMotion());
+  const ms = jump ? 0 : frame.glideMs(from, to, reducedMotion() || !VISIBLE_STEPS);
   pointer = to;
   sendPointer({ type: 'move', ...to, fromX: from.x, fromY: from.y, ms });
   return ms;
@@ -563,10 +566,10 @@ function handBack() {
 
 function titleOfTab(id) {
   const wc = viewOf(id);
-  if (!wc) return '';
+  if (!wc || onStart(id)) return wc ? t('Start page') : ''; // Electron calls the empty page "about:blank"
   const url = wc.getURL();
   const v = views.get(id);
-  return wc.getTitle() && !/^data:/.test(url) ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
+  return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
 }
 
 function urlOfTab(id) {
@@ -576,32 +579,6 @@ function urlOfTab(id) {
   const v = views.get(id);
   if (isWeb(now) && v) v.failedUrl = '';
   return now.startsWith('data:') && v && v.failedUrl ? v.failedUrl : now;
-}
-
-function words() {
-  return {
-    back: t('Back'), forward: t('Forward'), reload: t('Reload'), stop: t('Stop loading'), home: t('Start page'),
-    placeholder: t('Search or enter a web address'), working: t('StarkLLM is working here'), paused: t('You have taken over'),
-    newTab: t('New tab'), closeTab: t('Close tab'), taskTab: t('Web task'),
-    addFavourite: t('Add to favourites'), removeFavourite: t('Remove from favourites'),
-    favourites: t('Favourites'), history: t('History'), downloads: t('Downloads'), menu: t('Menu'),
-    external: t('Open in your browser'), zoomReset: t('Reset zoom'), zoomIn: t('Zoom in'), zoomOut: t('Zoom out'),
-    find: t('Find in page'), findNext: t('Next'), findPrev: t('Previous'), findOf: t('{n} of {total}'), noMatches: t('No matches'),
-    close: t('Close'), showBar: t('Show the favourites bar'), hideBar: t('Hide the favourites bar'),
-    manageFavourites: t('Manage favourites'), noFavourites: t('No favourites yet. The star in the address bar adds the page you see.'),
-    name: t('Name'), address: t('Address'), save: t('Save'), cancel: t('Cancel'), remove: t('Remove'), edit: t('Edit'),
-    searchHistory: t('Search the history'), clearHistory: t('Clear history'), clearHistoryAsk: t('Clear the whole history of this browser window? Favourites stay.'),
-    noHistory: t('No pages in the history.'), today: t('Today'), yesterday: t('Yesterday'),
-    noDownloads: t('No downloads. Files are only downloaded when you start a download and choose the place.'),
-    showInFolder: t('Show in folder'), clearList: t('Clear the list'), downloading: t('Downloading'), done: t('Done'),
-    cancelled: t('Cancelled'), failed: t('Failed'), privateNote: t('Kept on this PC only, for your StarkLLM account, encrypted.'),
-    notKept: t('Windows encryption is not available: these lists are kept until StarkLLM closes.'),
-    invalidAddress: t('Only web addresses (http or https) can be saved.'),
-    aiWorking: t('The AI is working in this window'), aiWorkingHint: t('Please do not click or type here. If you want to do something yourself, choose “Take over”.'),
-    aiNudge: t('Do you want to take over?'), aiNudgeHint: t('The AI is still working. Your click or key did not reach the page.'),
-    yourTurn: t('Your turn'), pausedHint: t('The AI is waiting. Hand the window back when you are done.'), questionHint: t('The AI is waiting for you. What it needs is in the chat.'),
-    takeOver: t('Take over'), stopTask: t('Stop'), handBack: t('Hand back to StarkLLM'), toChat: t('Go to the chat'),
-  };
 }
 
 function barState() {
@@ -634,10 +611,13 @@ function barState() {
     find: ui.find,
     found: ui.found,
     heights: browser.HEIGHTS,
-    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP },
+    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP, steps: frameNow().space && ui.steps ? frame.STEPS : 0 },
+    line: frameNow().space && current && current.line ? current.line.data() : null, // what Lucy does, her last steps (webtask-line.js)
     // a tab of a local tool says so, for as long as it is shown
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
+    side: panelSide(),
+    start: onStart() && !pageCovered() ? start.startData({ history: p.history('', Infinity), settings: p.start, offline: getShared().isOffline(), allowed: (u) => !isLocalTarget(hostOf(u)) || Boolean(localFor(u)) }) : null,
     lang: language(),
     dateLocale: dateLocale(),
     words: words(),
@@ -648,7 +628,7 @@ function sendBar() {
   const s = barState();
   if (s && placedKey !== frameKey()) layout(); // the frame comes, changes or goes
   if (s && !win.webContents.isDestroyed()) win.webContents.send('webbar:state', s);
-  if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · ${t('StarkLLM web task')}`);
+  if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · StarkLLM`);
 }
 
 // the user uses the window while a task runs: the task waits (like "Take over"); a step it is doing now finishes first
@@ -667,21 +647,17 @@ async function userTakesOver() {
 }
 
 // the user acts on this tab (navigates it): a task working there waits
-async function userUses(tabId) {
-  if (taskWorksIn(tabId)) await userTakesOver();
-}
+async function userUses(tabId) { if (taskWorksIn(tabId)) await userTakesOver(); }
 
 // the task's tab goes out of sight (another tab, a panel): the task waits, it never works in a hidden tab
-async function userLeavesTask() {
-  if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver();
-}
+async function userLeavesTask() { if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver(); }
 
 // a page of StarkLLM itself: a title, a sentence and the address it is about
 function messagePage(title, text, url) {
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title>`
-    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#1c2230;background:#f3f4f8">'
-    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5b6478;word-break:break-all">${esc(url)}</p>`;
+    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#29251f;background:#fffdf9">'
+    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5f574a;word-break:break-all">${esc(url)}</p>`;
 }
 
 const localWords = () => t('Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).');
@@ -692,7 +668,7 @@ function leaveLocal(details) {
   const wc = details && details.webContents;
   if (!wc || wc.isDestroyed()) return;
   const url = details.resourceType === 'mainFrame' ? details.url : wc.getURL();
-  try { wc.stop(); } catch (e) { /* nothing was loading */ }
+  try { wc.stop(); } catch { /* nothing was loading */ }
   for (const v of views.values()) if (v.view.webContents === wc) v.failedUrl = url;
   wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(messagePage(t('Not opened'), localWords(), url))}`).catch(() => {});
 }
@@ -700,7 +676,7 @@ function leaveLocal(details) {
 // what every page of this browser gets: no way around the request rules, and the reader in its own world from the start
 // (it notes which fields the user types into, so that those are not read)
 function guardPage(wc) {
-  try { wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch (e) { /* as it is */ }
+  try { wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch { /* as it is */ }
   wc.on('dom-ready', () => { if (isWeb(wc.getURL())) wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code: PAGE_SCRIPT }]).catch(() => {}); });
   const id = wc.id;
   wc.once('destroyed', () => hold.forget(id));
@@ -731,8 +707,9 @@ function setupPage(view, id) {
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
   });
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
-  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '')) touched(); });
-  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle())) touched(); });
+  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
+  icons.watch(wc, () => !localOfTab(id) && !taskWorksIn(id));
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
   const tool = localOfTab(id);
@@ -759,7 +736,7 @@ function newTab(kind = 'user', url = '', { activate = true, afterActive = false,
     prepareLocalSession(local);
     writeLocalList(localList().map((e) => (e.origin === local ? { ...e, used: new Date().toISOString() } : e)));
   }
-  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+  const view = new WebContentsView({ webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
   views.set(tab.id, { view, failedUrl: '', local });
   win.contentView.addChildView(view);
   setupPage(view, tab.id);
@@ -782,9 +759,7 @@ function closeTab(id) {
   if (win && !win.isDestroyed()) win.contentView.removeChildView(v.view);
   if (!wc.isDestroyed()) wc.close();
   if (!tabs.count) { if (win && !win.isDestroyed()) win.close(); return; }
-  ui.found = null;
-  layout();
-  sendBar();
+  ui.found = null; layout(); sendBar();
 }
 
 // An address the user gave (typed, a favourite, the history): a listed local tool opens in a tab of its own kind, an
@@ -807,9 +782,7 @@ function activateTab(id) {
   if (!tabs.activate(id)) return;
   const old = activePage();
   if (old && ui.find) old.stopFindInPage('clearSelection');
-  ui.found = null;
-  layout();
-  sendBar();
+  ui.found = null; layout(); sendBar();
 }
 
 function focusBar(what) {
@@ -868,9 +841,7 @@ function setPanel(name) {
   sendBar();
 }
 
-function openExternal(url) {
-  if (isWeb(url)) shell.openExternal(url).catch(() => {});
-}
+function openExternal(url) { if (isWeb(url)) shell.openExternal(url).catch(() => {}); }
 
 // What a shortcut, a button of the bar or the menu does. Navigation in the task's tab, or hiding it, makes the task wait.
 async function command(action, arg) {
@@ -894,7 +865,7 @@ async function command(action, arg) {
     case 'reload': if (wc) { await userUses(id); wc.reload(); } break;
     case 'back': if (wc && wc.navigationHistory.canGoBack()) { await userUses(id); wc.navigationHistory.goBack(); } break;
     case 'forward': if (wc && wc.navigationHistory.canGoForward()) { await userUses(id); wc.navigationHistory.goForward(); } break;
-    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : START_PAGE).catch(() => {}); } break;
+    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : 'about:blank').catch(() => {}); } break;
     case 'zoom-in': zoomPage(wc, 1); break;
     case 'zoom-out': zoomPage(wc, -1); break;
     case 'zoom-reset': zoomPage(wc, 0); break;
@@ -943,7 +914,7 @@ function registerBar() {
   const fromBar = (event) => win && !win.isDestroyed() && event.sender === win.webContents;
   barIpc.on('webbar:go', async (event, what) => {
     if (!fromBar(event)) return;
-    if (what === 'refresh') return sendBar();
+    if (what === 'refresh') { event.sender.send('webbar:icons', icons.sites()); return sendBar(); }
     const wc = activePage();
     if (what === 'stop') { if (wc) wc.stop(); return sendBar(); }
     if (['back', 'forward', 'reload', 'home'].includes(what)) await command(what);
@@ -977,14 +948,16 @@ function registerBar() {
       // the buttons of the strip while a task works
       case 'task-take-over': takeOver(); break;
       case 'task-hand-back': if (current && !current.scheduled && current.signal.paused) handBack(); break;
+      case 'task-steps': ui.steps = !ui.steps; sendBar(); break;
       case 'task-stop': if (current && !current.scheduled) await stopTask(); break;
-      case 'task-chat': { const w = current && current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null; if (w) { w.show(); w.focus(); } break; }
+      case 'task-chat': { const w = chatToFront(); if (w) w.focus(); break; } // "Zum Chat": the chat in front, the card in view
       case 'external': if (tabs.active != null) openExternal(urlOfTab(tabs.active)); break;
       case 'fav-edit': p.editFavourite(String(a.fav || ''), { title: a.title === undefined ? undefined : String(a.title), url: a.url === undefined ? undefined : String(a.url) }); touched(); break;
       case 'fav-remove': p.removeFavourite(String(a.fav || '')); touched(); layout(); break;
       case 'fav-move': p.moveFavourite(String(a.fav || ''), String(a.before || '')); touched(); break;
       case 'history-remove': p.removeHistory(String(a.entry || '')); touched(); break;
-      case 'history-clear': p.clearHistory(); touched(); break;
+      case 'history-clear': p.clearHistory(); icons.clear(); touched(); break;
+      case 'start-hide': case 'start-forget': case 'start-lists': start.act(p, what, a); touched(); break;
       case 'download-show': {
         const d = p.download(String(a.download || ''));
         if (d && d.path && fs.existsSync(d.path)) shell.showItemInFolder(d.path);
@@ -1014,10 +987,32 @@ function registerBar() {
 function openBrowserForUser() {
   if (!featureOn('webTasks')) return { error: 'not-on-mac' };
   const w = openWindow();
-  if (!tabs.count) newTab('user', START_PAGE);
-  w.show();
+  if (!tabs.count) newTab('user');
+  if (w.isMinimized()) w.restore(); else w.show();
   w.focus();
   return { ok: true };
+}
+
+// A task's window in front without the focus (owner, live demo 17 Dec): once when the task opens its page, again for a
+// confirm card or a question; placed beside the chat once per window (the user's own arrangement is kept after that).
+// Minimised by the user during the task: left so until the next task. The chat keeps the keyboard.
+let placed = false;
+let userHid = false;
+let userShown = false; // the user brought the window up himself (his browser, "Show window", a click into it): it stays after the task
+const VISIBLE_STEPS = !process.env.STARKLLM_FAST_STEPS; // the pointer glides, text is typed visibly (V3/V4); test runs set it off
+function presentTask() {
+  if (!win || win.isDestroyed() || !current || current.scheduled || userHid) return;
+  const chat = current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null;
+  if (chat && !placed && screen) { win.setBounds(browser.taskWindowBounds(screen.getDisplayMatching(chat.getBounds()).workArea)); placed = true; }
+  if (win.isMinimized() || !win.isVisible()) { if (!win.isVisible()) userShown = false; win.showInactive(); }
+  win.moveTop();
+  if (chat && !current.arranged) { current.arranged = true; chatPlace.arrange(chat, win); } // the chat left of it (demo v2)
+}
+// a question or a confirm card: the chat in front without the keyboard; send: the card in view again ("Zum Chat")
+function chatToFront(send = true) {
+  const c = current && current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null;
+  if (c) { chatPlace.front(c); if (send) current.sender.send('webtask:event', { id: current.id, type: 'show-card' }); }
+  return c;
 }
 
 function openWindow() {
@@ -1028,14 +1023,14 @@ function openWindow() {
   win = new BrowserWindow({
     width: 1180,
     height: 860 + browser.topHeight({}),
-    show: !backgroundRun,
-    title: t('StarkLLM web task'),
-    autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    minWidth: 420,
+    minHeight: 360,
+    show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
+    title: 'StarkLLM', autoHideMenuBar: true, ...titleBar.options(browser.HEIGHTS.tabs),
+    webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   win.webContents.loadFile(path.join(__dirname, 'webtask-bar.html')).catch(() => {});
-  // the bar never navigates anywhere
-  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.on('will-navigate', (event) => event.preventDefault()); // the bar never navigates anywhere
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   barGone = false;
   win.webContents.on('render-process-gone', () => { barGone = true; layout(); });
@@ -1044,8 +1039,11 @@ function openWindow() {
     const s = browser.shortcutOf(input);
     if (s) { event.preventDefault(); command(s.action, s.n).catch(() => {}); }
   });
-  win.on('resize', layout);
+  win.on('resize', () => { layout(); if (ui.panel) sendBar(); }); // a panel beside the page or over it
+  win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
+  win.on('focus', () => { userShown = true; }); chatPlace.follow(win, () => current); // the chat goes back when the window goes
   win.on('page-title-updated', (event) => event.preventDefault());
+  titleBar.follow(win, browser.HEIGHTS.tabs);
   const own = win;
   win.on('closed', () => {
     for (const v of views.values()) if (!v.view.webContents.isDestroyed()) v.view.webContents.close();
@@ -1055,7 +1053,7 @@ function openWindow() {
     for (const x of tabs.list) tabs.remove(x.id);
     lastTaskTab = null;
     Object.assign(ui, { panel: '', find: false, findText: '', found: null });
-    if (win === own) win = null;
+    if (win === own) { win = null; placed = false; userShown = false; }
     if (current && !current.scheduled) {
       // closing the window ends the task, also a paused one (it waited for "Resume" for ever: 2.7.0 rc1 §50)
       current.signal.stopped = true;
@@ -1071,14 +1069,22 @@ function openWindow() {
   return win;
 }
 
-// the tab a task works in: its own, made when the task first opens a page; a follow-up goes on in the tab before
+// the tab a task works in, from its first page on; a follow-up goes on in the tab before. A new task takes over the tab of
+// a finished one (browser-core.js taskTabChoice): each task added a tab, and from the 21st task on (MAX_TABS) every
+// task failed with "Cannot read properties of null" (MSI 16 Dec, B1). No tab at all: an error the task says as it is.
 function taskPage() {
-  const w = openWindow();
+  openWindow();
   if (!current || current.scheduled) return activePage() || viewOf(newTab('user'));
+  if (!current.shown) { current.shown = true; presentTask(); } // in front once, at the task's first page (D4)
   // a task in a local tool works in a tab of that tool, every other task in an ordinary tab
-  if (current.tabId == null || !tabs.has(current.tabId) || localOfTab(current.tabId) !== (current.local || '')) {
-    current.tabId = newTab('task', '', { local: current.local || '' });
-    if (!w.isVisible()) w.show();
+  const local = current.local || '';
+  if (current.tabId == null || !tabs.has(current.tabId) || localOfTab(current.tabId) !== local) {
+    const c = browser.taskTabChoice(tabs.list, { last: lastTaskTab, fits: (id) => localOfTab(id) === local, full: tabs.full() });
+    if (c.close != null) closeTab(c.close);
+    current.tabId = c.reuse != null ? c.reuse : newTab('task', '', { local });
+    if (current.tabId == null) throw Object.assign(new Error('too many tabs are open'), { code: 'STARKLLM_TABS' });
+    if (c.reuse != null) activateTab(c.reuse);
+    if (viewOf(current.tabId)) viewOf(current.tabId).setBackgroundThrottling(false); // a covered task tab keeps working
     sendBar(); // the frame of the task's new tab
   }
   return viewOf(current.tabId);
@@ -1102,15 +1108,20 @@ async function settle(wc) {
 }
 
 // A script in the page, with a time limit: a page that never answers must not stop the task for ever.
+// el.click() on a button that sends: the page may leave before the answer comes back (owner demo 17 Dec, D3: booked, and
+// "the element is no longer on the page"). A page that went on counts as clicked; the element is never clicked twice.
+async function clickedInPage(wc, i, before) {
+  if (await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`).catch(() => false)) return true;
+  await sleep(300);
+  return !wc.isDestroyed() && (wc.getURL() !== before || wc.isLoading());
+}
 async function inPage(wc, expression, ms = 10000) {
   let timer;
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('the page did not answer')), ms); });
   try {
-    const run = (code) => wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code }], false);
-    return await Promise.race([run(PAGE_SCRIPT).then(() => run(expression)), limit]);
-  } finally {
-    clearTimeout(timer);
-  }
+    // the reader and the call in one run: a navigation between two runs left the page without a reader (pageCall)
+    return await Promise.race([wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code: pageCall(expression) }], false), limit]);
+  } finally { clearTimeout(timer); }
 }
 
 // A hidden window of its own for a scheduled run: the same storage as the web-task window, never shown, closed after
@@ -1124,7 +1135,7 @@ function openBackgroundWindow() {
     width: 1180,
     height: 860,
     show: false,
-    webPreferences: { partition: bgPartition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   const wc = bgWin.webContents;
   guardPage(wc);
@@ -1171,7 +1182,7 @@ function electronBrowser(getWindow = null, signal = null) {
       if (stop()) return;
       if (!hidden) hidePointer();
       const wc = w();
-      if (!hidden && win && !win.isVisible()) win.show();
+      if (!hidden && win && !win.isVisible()) presentTask();
       await wc.loadURL(url).catch((e) => {
         // a page that redirects or stops early still counts; a blocked request (offline) does not
         if (getShared().isOffline()) {
@@ -1231,7 +1242,7 @@ function electronBrowser(getWindow = null, signal = null) {
         } else {
           if (!hidden) hidePointer(); // the place of this click is not known
           // something else is at that point (a banner, a page still scrolling): the element itself was clicked, if it is there
-          if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) throw new Error('the element is no longer on the page');
+          if (!(await clickedInPage(wc, i, before))) throw new Error('the element is no longer on the page');
         }
         await settle(wc);
         const held = step ? await step.settled() : { asked: false, refused: false };
@@ -1244,12 +1255,13 @@ function electronBrowser(getWindow = null, signal = null) {
           if (step && (await step.settled()).refused) return { refused: true };
         } else if (h.ok && !wc.isDestroyed() && wc.getURL() === before
             && (await inPage(wc, 'window.__starkllm.clickArrived()').catch(() => null)) === false) {
-          // never report a click that did not happen
-          throw Object.assign(new Error('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised'), { code: 'CLICK_LOST' });
+          // no press arrived (a covered window): once, the same checked and confirmed element, clicked inside the page
+          const covered = !hidden && Boolean(win && !win.isDestroyed() && (win.isMinimized() || !win.isVisible()));
+          if (!(await clickedInPage(wc, i, before))) throw Object.assign(new Error(`the click did not reach the page and nothing was pressed${covered ? '; the browser window is minimised or hidden' : ''}`), { code: 'CLICK_LOST', covered });
+          await settle(wc);
+          if (step && (await step.settled()).refused) return { refused: true };
         }
-      } finally {
-        if (step) step.end();
-      }
+      } finally { if (step) step.end(); }
       return { done: true };
     },
     async focusInfo(i) { return inPage(w(), `window.__starkllm.focusField(${Number(i)})`); },
@@ -1267,7 +1279,7 @@ function electronBrowser(getWindow = null, signal = null) {
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
-        await wc.insertText(String(text));
+        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (info.spin) await spinTo(wc, i, info.spin, text); else { if (info.chip) sendInput(wc, { type: 'keyDown', keyCode: 'Backspace' }, { type: 'keyUp', keyCode: 'Backspace' }); if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text)); }
         await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
         if (enter) {
           if (stop()) return { stopped: 'taken' };
@@ -1313,9 +1325,7 @@ function electronBrowser(getWindow = null, signal = null) {
         if (held.refused) return { refused: true };
         if (held.asked) await settle(wc);
         return { chosen };
-      } finally {
-        if (step) step.end();
-      }
+      } finally { if (step) step.end(); }
     },
     async scroll(dir) { mayAct(); const wc = w(); if (!hidden) hidePointer(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
     async back() {
@@ -1360,17 +1370,13 @@ function electronBrowser(getWindow = null, signal = null) {
 const settingsFile = () => path.join(app.getPath('userData'), 'webtask-settings.json');
 
 // The user's site rules (Settings > Privacy & network): { "host": "allow" | "block" }, kept in the profile folder.
-function rulesFile() {
-  return path.join(app.getPath('userData'), 'webtask-sites.json');
-}
+function rulesFile() { return path.join(app.getPath('userData'), 'webtask-sites.json'); }
 
 function readRules() {
   try {
     const r = JSON.parse(fs.readFileSync(rulesFile(), 'utf8'));
     return r && typeof r === 'object' ? r : {};
-  } catch (e) {
-    return {};
-  }
+  } catch { return {}; }
 }
 
 function writeRule(host, rule) {
@@ -1385,17 +1391,13 @@ function writeRule(host, rule) {
 
 // ── Terminal ──
 // The project folders the user chose in the folder dialog (only those can be used), kept in the profile folder.
-function foldersFile() {
-  return path.join(app.getPath('userData'), 'webtask-folders.json');
-}
+function foldersFile() { return path.join(app.getPath('userData'), 'webtask-folders.json'); }
 
 function readFolders() {
   try {
     const f = JSON.parse(fs.readFileSync(foldersFile(), 'utf8'));
     return Array.isArray(f) ? f.filter((x) => typeof x === 'string') : [];
-  } catch (e) {
-    return [];
-  }
+  } catch { return []; }
 }
 
 // a whole drive, the user's own folder, Windows or the programs: not a project folder
@@ -1417,29 +1419,10 @@ function unsuitableFolder(dir) {
   return '';
 }
 
-// commands get the user's environment without secrets (tokens, keys, passwords) and without StarkLLM's own settings
-function commandEnv(folder) {
-  let env = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (/token|secret|passw|pwd$|api_?key|private|credential|^starkllm|^electron|^npm_config_.*auth|^aws_|^azure_|^gh_|^github_/i.test(k)) continue;
-    env[k] = v;
-  }
-  // programs are looked up outside the project folder
-  env = withoutFolderInPath(env, folder);
-  env.NoDefaultCurrentDirectoryInExePath = '1';
-  env.GIT_PAGER = 'cat';
-  env.PAGER = 'cat';
-  env.GIT_TERMINAL_PROMPT = '0';
-  env.CI = '1'; // programs do not wait for input and print plain output
-  env.NO_COLOR = '1';
-  env.FORCE_COLOR = '0';
-  return env;
-}
-
 function killTree(child) {
   if (!child || child.exitCode !== null) return;
   if (process.platform === 'win32') execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
-  else { try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { try { child.kill('SIGKILL'); } catch (err) { /* gone */ } } }
+  else { try { process.kill(-child.pid, 'SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch { /* gone */ } } }
 }
 
 // one command in the project folder: PowerShell on Windows, bash elsewhere; no input; ends after the time limit,
@@ -1451,8 +1434,8 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
     const child = win32
       ? spawn(system32('powershell'), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
         `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; ${command}`],
-      { cwd, env: commandEnv(cwd), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-      : spawn('bash', ['-c', command], { cwd, env: commandEnv(cwd), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      { cwd, env: commandEnv(cwd, { offline: getShared().isOffline() }), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      : spawn('bash', ['-c', command], { cwd, env: commandEnv(cwd, { offline: getShared().isOffline() }), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     running.add(child);
     let out = '';
     const add = (b) => { if (out.length < 400000) out += b.toString('utf8'); };
@@ -1472,9 +1455,7 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
   });
 }
 
-function stopCommands() {
-  for (const child of running) killTree(child);
-}
+function stopCommands() { for (const child of running) killTree(child); }
 
 const ollamaPost = () => getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) describes a web page that has no readable text');
 
@@ -1497,11 +1478,9 @@ async function describePicture(model, png) {
     const j = await res.json();
     if (remoteOf(j)) return '';
     return String((j.message && j.message.content) || '').trim().slice(0, 3000);
-  } catch (e) {
+  } catch {
     return '';
-  } finally {
-    clearTimeout(timer);
-  }
+  } finally { clearTimeout(timer); }
 }
 
 // The context window per model (context-size.js: the model's limit, the video memory, STARKLLM_CONTEXT_MAX), shared by
@@ -1534,7 +1513,7 @@ function ollamaChat(model, run, { cloud = false } = {}) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model, messages, ...(Array.isArray(tools) && tools.length ? { tools } : {}), ...(call.format ? { format: call.format } : {}),
-          stream: false, think: call.think === true, options: { temperature: 0.1, ...(call.options || {}), num_ctx: numCtx },
+          stream: false, think: call.think === true, options: { temperature: 0.1, ...call.options, num_ctx: numCtx },
         }),
       });
       if (!res.ok) {
@@ -1543,7 +1522,7 @@ function ollamaChat(model, run, { cloud = false } = {}) {
       }
       const j = await res.json();
       if (!cloud && remoteOf(j)) throw new Error('The AI model does not run on this PC.');
-      return j.message || {};
+      return require('./webtask-replies').withoutThought(j.message, !call.format && contextSizer().alwaysThinks(model));
     } finally {
       if (run.abort) run.abort.signal.removeEventListener('abort', stop);
       if (run.abortCall === stop) run.abortCall = null;
@@ -1589,27 +1568,19 @@ async function modelCheck(model, { smallOk = false, scheduled = false, folder = 
 }
 
 // ── Scheduled web tasks (docs/roadmap-2026-12.md, R5; rules in schedule-core.js) ──
-function schedulesFile() {
-  return path.join(app.getPath('userData'), 'webtask-schedules.json');
-}
+function schedulesFile() { return path.join(app.getPath('userData'), 'webtask-schedules.json'); }
 
 function readSchedules() {
   try {
     const list = JSON.parse(fs.readFileSync(schedulesFile(), 'utf8'));
     return Array.isArray(list) ? list : [];
-  } catch (e) {
-    return [];
-  }
+  } catch { return []; }
 }
 
-function writeSchedules(list) {
-  fs.writeFileSync(schedulesFile(), JSON.stringify(list.slice(0, schedule.MAX_SCHEDULES), null, 1));
-}
+function writeSchedules(list) { fs.writeFileSync(schedulesFile(), JSON.stringify(list.slice(0, schedule.MAX_SCHEDULES), null, 1)); }
 
 const scheduleListeners = new Set(); // chat pages that show the list
-function scheduleChanged() {
-  for (const wc of scheduleListeners) if (!wc.isDestroyed()) wc.send('webtask:schedules-changed');
-}
+function scheduleChanged() { for (const wc of scheduleListeners) if (!wc.isDestroyed()) wc.send('webtask:schedules-changed'); }
 
 async function stopScheduledRun() {
   if (!current || !current.scheduled) return;
@@ -1634,7 +1605,6 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   const signal = { stopped: false, paused: false, untilResumed: async () => {}, resume: () => {} };
   const abort = new AbortController();
   current = { id: `sch-${s.id}`, signal, sender: null, scheduled: true, abort };
-  backgroundRun = true;
   bgPartition = s.signedIn === true ? PARTITION : SCHEDULED_PARTITION;
   let url = '';
   let result;
@@ -1652,7 +1622,6 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
     result = { status: 'error', answer: String(e && e.message), url };
   } finally {
     current = null;
-    backgroundRun = false;
     // the hidden window of the run is closed; a window the user has open stays
     closeBackgroundWindow();
     const ses = sessionsReady.get(SCHEDULED_PARTITION);
@@ -1664,12 +1633,12 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   const k = list.findIndex((x) => x.id === id);
   if (k < 0) return { error: 'unknown' };
   const done = schedule.recordRun(list[k], result);
-  const { isChange, ...kept } = done;
+  const { isChange, change, ...kept } = done;
   list[k] = kept;
   writeSchedules(list);
   log(`scheduled web task ${id}: ${result.status}${isChange ? ' (changed)' : ''}`);
   if (isChange && notify && Notification.isSupported()) {
-    const n = new Notification({ title: t('StarkLLM: the answer changed'), body: `${s.task.slice(0, 80)}\n${String(result.answer).slice(0, 160)}` });
+    const n = new Notification({ title: t('StarkLLM: the answer changed'), body: `${s.task.slice(0, 80)}\n${schedule.changeText(change, result.answer, t)}` });
     n.on('click', () => {
       const main = BrowserWindow.getAllWindows().find((x) => x !== win && !x.isDestroyed());
       if (main) { main.show(); main.focus(); }
@@ -1716,8 +1685,8 @@ function startScheduler(log) {
 function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = () => [] }) {
   ownPorts = () => {
     const mine = [];
-    try { const u = new URL(OLLAMA_URL); mine.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch (e) { /* no address */ }
-    try { mine.push(...ports()); } catch (e) { /* none known */ }
+    try { const u = new URL(OLLAMA_URL); mine.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch { /* no address */ }
+    try { mine.push(...ports()); } catch { /* none known */ }
     return mine;
   };
   // a site that asks who the user is gets no certificate of Windows or macOS by itself (Electron would send the first one)
@@ -1733,7 +1702,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
 
   // a folder of an earlier run: asked once in this run
   async function folderConfirmed(folder) {
-    if (!readFolders().includes(folder) || unsuitableFolder(folder) || !fs.existsSync(folder)) return 'folder';
+    if (!readFolders().includes(folder) || unsuitableFolder(folder) || namesOtherPlace(folder) || !fs.existsSync(folder)) return 'folder';
     const real = fs.realpathSync(folder);
     if (unsuitableFolder(real)) return 'folder';
     if (foldersOfThisRun.has(real)) return '';
@@ -1777,7 +1746,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     let terminal = null;
     if (opts.folder) {
       const folder = String(opts.folder);
-      if (!fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
+      if (namesOtherPlace(folder) || !fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
       terminal = createTerminal({ root: folder, fs, run: runCommand, offline: () => getShared().isOffline() });
     }
     // fully offline: without a project folder there is nothing to do; with one, the folder only (no browser)
@@ -1798,24 +1767,27 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // A task works in a local tool only when the user's own words name its listed address: then in that tool only, with
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
-    current = { id, signal, sender, local };
+    const line = createLine({ changed: () => { if (current && current.line === line) sendBar(); } });
+    current = { id, signal, sender, local, line };
+    userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
       // the loop is waiting at its pause point (nothing of the task acts on the page now)
       if (current && current.id === id && (e.type === 'paused' || e.type === 'resumed')) current.atPause = e.type === 'paused';
-      if (['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
+      if (line.event(e) || ['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
     };
     let q = 0;
     const ask = (question) => new Promise((resolve) => {
       const qid = `${id}-q${++q}`;
-      pending.set(qid, resolve);
+      pending.set(qid, (v) => { resolve(v); if (question.type !== 'handoff') try { presentTask(); } catch { /* only the place */ } }); // answered: the task window on top again
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
-      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); }
+      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else try { presentTask(); chatToFront(false); } catch { /* placing windows never stops a task */ } // a card: seen, not focused; the chat above the window
       // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
     });
-    const language = taskLanguage(task) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
+    // a short follow-up ("ja", "weiter") has the language of the task before, not of the interface (MSI B1: English end text)
+    const language = taskLanguage(task) || (opts.previous && taskLanguage(String(opts.previous.task || ''))) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
     // what a task read in a local tool is not handed to a task on the internet, nor the other way round
     const prev = opts.previous && typeof opts.previous === 'object' && lastTaskLocal === local
@@ -1831,7 +1803,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+    runTask({ task, language, browser: line.watch(electronBrowser(null, signal)), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile, contextWindow: () => contextSizer().maxContext(model),
@@ -1852,6 +1824,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
           for (const resolve of pending.values()) resolve({ ok: false });
           pending.clear();
           nativeQuestions.clear();
+          // V1: the task's window goes away 5 s after the end (its last page seen), unless the user brought it up himself
+          setTimeout(() => { if (!current && !userShown) { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); chatPlace.restore(); } }, 5000);
         }
         send({ type: 'ended' });
         log(`web task ${id} ended`);
@@ -1887,7 +1861,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       const again = Boolean(answer.remember) && !q.deletes;
       try {
         ok = confirm ? (await confirm[q.type === 'command' ? 'runCommand' : 'changeFile']({ ...q, again }, wanted)) === true : false;
-      } catch (e) {
+      } catch {
         q.asking = false; // no answer was given: the question stays
         return { error: 'busy' };
       }
@@ -2015,7 +1989,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
   }));
 
   // the user's own use of StarkLLM's browser (the web task chip in the chat)
-  ipcMain.handle('webtask:open-browser', allowed(async () => (getShared().isOffline() ? { error: 'offline' } : openBrowserForUser())));
+  ipcMain.handle('webtask:open-browser', allowed(async (_event, url) => (getShared().isOffline() ? { error: 'offline' } : require('./user-page').show(url, { isWeb, hasTabs: () => tabs.count > 0, openWindow: openBrowserForUser, openPage: openForUser }))));
 
   // "Save the page to the workspace": the text the window shows now (also after a sign-in or a search), for the
   // engine to keep as a document. Only the page of StarkLLM's own window, only when no task runs.
@@ -2057,6 +2031,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     return { ok: true };
   }));
 
+  ipcMain.handle('webtask:theme', allowed(async (_e, theme) => titleBar.setTheme(theme)));
   ipcMain.handle('webtask:show', allowed(async () => {
     if (win && !win.isDestroyed()) { win.show(); win.focus(); return { ok: true }; }
     return { ok: false };
@@ -2099,8 +2074,9 @@ function stopForOffline() {
 
 // the switch is off again: the pages can be loaded again
 function setOffline(on) {
+  setImmediate(sendBar); // the start page says it
   if (on) return stopForOffline();
-  for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch (e) { /* as it is */ } }
+  for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch { /* as it is */ } }
   return undefined;
 }
 

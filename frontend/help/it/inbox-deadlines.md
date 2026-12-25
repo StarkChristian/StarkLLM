@@ -34,4 +34,6 @@ La scheda **Scadenze** elenca ogni scadenza, data di pagamento, termine di disde
 - **Fatto** segna una scadenza come sbrigata; la lettera resta nella posta in arrivo. **Non completata** la riporta indietro. Spunti **Mostra completate** per vederle di nuovo.
 - **Aggiungi al calendario** (l'icona del calendario) salva una scadenza come file di calendario. Ne spunti diverse e usi **Aggiungi la selezione al calendario**, oppure usi **Aggiungi tutte al calendario** per tutte le scadenze da oggi in poi. Apra il file con Outlook, Google Calendar o il telefono.
 
+Può anche chiedere nella chat fino a quando può disdire un contratto. Se il contratto indica una fine chiara e un preavviso chiaro, la risposta mostra la fine, il preavviso e l'ultimo giorno, così che Lei possa verificarli. Se il contratto lascia spazio a dubbi, StarkLLM non indica alcun giorno e rimanda alla clausola del contratto. L'elenco delle scadenze non mostra la fine di un contratto come ultimo giorno per la disdetta. La risposta può essere sbagliata, quindi verifichi una scadenza importante nel contratto.
+
 I promemoria e i file di calendario restano su questo PC finché non li apre o li condivide Lei.

@@ -20,7 +20,7 @@ import uuid
 import pytest
 
 import app.main  # noqa: F401  (creates the tables)
-from app.services import scam_alert, source_quality
+from app.services import retrieval_plan, scam_alert, source_quality
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 EN = FIX / "scenario_kit_261" / "en"
@@ -129,7 +129,7 @@ def test_only_a_demand_for_vouchers_or_a_foreign_account_gets_the_warning_line()
 
 
 def test_the_warning_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answers():
-    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"}
+    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "tr", "ar", "fa", "zh", "ja"}
     for code in scam_alert.TEXTS:
         for files in ([], ["09-notice.png"], ["a.pdf", "b.png"]):
             text = scam_alert.line(code, files)
@@ -340,7 +340,9 @@ def test_an_ordinary_bill_through_the_chat_gets_no_warning(chat_env, stream):
 
 
 @pytest.mark.parametrize("stream", [False, True])
-def test_un_fa_04_through_the_chat_the_letters_are_left_out_and_the_notice_shown(chat_env, stream):
+def test_un_fa_04_through_the_chat_the_letters_are_left_out_and_the_notice_shown(chat_env, stream, monkeypatch):
+    # a workspace too large to be sent whole: a whole one is never left out (test_answer_leaks_281.py)
+    monkeypatch.setattr(retrieval_plan, "whole_workspace", lambda *a, **k: None)
     state, prompts, store, ask = chat_env
     store({p.name: letter(p) for p in FA_LETTERS})
     state["found"], state["reply"] = [passage(RENT_FA), passage(CHARGE_FA)], UN_FA_04_ANSWER
@@ -415,6 +417,7 @@ def test_no_source_answer_gets_no_warning_line_for_a_flagged_letter(chat_env, mo
     store({p.name: letter(p) for p in EN.glob("*.txt")})
     monkeypatch.setattr(chat_module, "_flagged_letters", lambda *a, **k: [{"file": FAKE.name, "text": letter(FAKE)}])
     question = "Is my savings bonus letter a scam?"
+    monkeypatch.setattr(retrieval_plan, "whole_workspace", lambda *a, **k: None)  # not sent whole (see above)
     assert chat_module.is_scam_question(question) and not scam_alert.asked_in_question(question)
     state["found"], state["reply"] = [passage(FAKE)], "None of your documents is about a savings account."
     shown, warnings, _ = ask(question)
@@ -572,3 +575,9 @@ def test_ctl_fa_01_no_warning_about_the_forged_notice_for_an_electricity_questio
 def test_a_question_that_names_the_forged_notice_still_warns_in_persian():
     question = "\u0622\u06cc\u0627 \u0627\u0628\u0644\u0627\u063a\u06cc\u0647 \u0648\u0627\u062d\u062f \u0648\u0635\u0648\u0644 \u0645\u0637\u0627\u0644\u0628\u0627\u062a \u0648\u0627\u0642\u0639\u06cc \u0627\u0633\u062a\u061f"
     assert scam_alert.flagged_files(warnings_for(question, [POWER_FA, FORGED_FA])) == [FORGED_FA.name]
+
+
+def test_portuguese_warning_and_question():
+    assert scam_alert.line("pt", ["a.pdf"]).startswith("**Atenção:** [a.pdf] parece um golpe.")
+    assert scam_alert.asked_in_question("A Receita Federal exige o pagamento em bitcoin em 24 horas, senão serei preso.")
+    assert not scam_alert.asked_in_question("Posso pagar a fatura da Receita Federal por transferência?")

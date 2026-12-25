@@ -82,6 +82,16 @@ function taskLanguage(task) {
   return scores[0][0];
 }
 
+// The common words of each Latin-script language in a text, as counts (webtask-replies.js: an answer in English to a
+// task in another language, MSI round 8)
+// withLetters false: the common words alone (names like "Köln" or "Müller" say nothing about the prose around them)
+function wordScores(text, withLetters = true) {
+  const lower = String(text || '').toLowerCase();
+  const out = {};
+  for (const [lang, [words, letters]] of Object.entries(HINTS)) out[lang] = count(words, lower) + (letters && withLetters ? 2 * count(letters, lower) : 0);
+  return out;
+}
+
 // "Write your answer in Arabic", in Arabic (backend: NATIVE_REMINDERS and the reminders of api/chat.py)
 const NATIVE = {
   German: 'Antworten Sie auf Deutsch.',
@@ -99,4 +109,4 @@ const NATIVE = {
 };
 const nativeReminder = (language) => NATIVE[language] || '';
 
-module.exports = { taskLanguage, nativeReminder, scriptLanguage };
+module.exports = { taskLanguage, nativeReminder, scriptLanguage, wordScores };

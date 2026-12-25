@@ -105,8 +105,10 @@ def _row(name, sender, dates):
                       for d in dates]}
 
 
+# added: the letter names its days without a year; without this day they count from today, and the tests failed from
+# 19 December 2026 on (the 18th was then in the past)
 def test_a_deadline_to_hand_something_in_is_no_payment():
-    facts = document_facts({1: DE_WAV}, "10-elternabend-klassenfahrt.wav")
+    facts = document_facts({1: DE_WAV}, "10-elternabend-klassenfahrt.wav", added=date(2026, 11, 29))
     by_day = {d["value"]: d for d in facts["dates"]}
     assert by_day["2027-01-15"]["amount"] == "145 EUR"
     consent = {"date": "2026-12-18", "kind": "deadline", "amount": None, "text": by_day["2026-12-18"]["text"]}
@@ -116,7 +118,7 @@ def test_a_deadline_to_hand_something_in_is_no_payment():
 
 
 def test_december_block_counts_the_payments_it_lists():
-    wav = document_facts({1: DE_WAV}, "10-elternabend-klassenfahrt.wav")
+    wav = document_facts({1: DE_WAV}, "10-elternabend-klassenfahrt.wav", added=date(2026, 11, 29))
     rows = [
         _row("02-nordnetz-rechnung-november.pdf", "NordNetz", [{"value": "2026-12-07", "kind": "deadline", "amount": "49,18 EUR", "text": "zahlbar bis 07.12.2026"}]),
         _row("08-musikschule-mahnung.png", "Musikschule Klangwerk Musterstadt e. V.", [{"value": "2026-12-09", "kind": "deadline", "amount": "141,00 EUR", "text": "bis spätestens 09.12.2026"}]),
