@@ -1,10 +1,10 @@
 {
-  "_comment": "Fictional German letters for the action cards (names, addresses and numbers are made up). 'cards' is the exact list of cards the letter must bring, in order; 'inputs' are the dates the letter must yield (null: the letter leaves it open, so the card asks). Look-alike letters must bring no card at all.",
+  "_comment": "Fictional German letters for the action cards: every name, place, address, train and file number is made up, and no real letterhead is copied. 'cards' is the exact list of cards the letter must bring, in order; 'inputs' are the dates the letter must yield (null: the letter leaves it open, so the card asks). Look-alike letters must bring no card at all.",
   "letters": [
     {
       "id": "dismissal_ordinary",
       "letter_date": "2026-11-27",
-      "text": "Beispiel Metallbau GmbH · Industriestraße 12 · 44137 Dortmund\n\nHerrn\nMehmet Muster\nLindenallee 3\n44139 Dortmund\n\nDortmund, 27.11.2026\n\nKündigung Ihres Arbeitsverhältnisses\n\nSehr geehrter Herr Muster,\n\nhiermit kündigen wir das zwischen Ihnen und uns bestehende Arbeitsverhältnis ordentlich unter Einhaltung der vertraglichen Kündigungsfrist zum 31.01.2027.\n\nWir weisen Sie darauf hin, dass Sie verpflichtet sind, sich unverzüglich bei der Agentur für Arbeit arbeitsuchend zu melden.\n\nBitte geben Sie Ihren Dienstausweis und den Werkstattschlüssel bis zum 15.01.2027 in der Personalabteilung zurück.\n\nMit freundlichen Grüßen\nPersonalabteilung",
+      "text": "Beispiel Metallbau GmbH · Industriestraße 12 · 00137 Beispielstadt\n\nHerrn\nMehmet Muster\nLindenallee 3\n00139 Beispielstadt\n\nBeispielstadt, 27.11.2026\n\nKündigung Ihres Arbeitsverhältnisses\n\nSehr geehrter Herr Muster,\n\nhiermit kündigen wir das zwischen Ihnen und uns bestehende Arbeitsverhältnis ordentlich unter Einhaltung der vertraglichen Kündigungsfrist zum 31.01.2027.\n\nWir weisen Sie darauf hin, dass Sie verpflichtet sind, sich unverzüglich bei der Agentur für Arbeit arbeitsuchend zu melden.\n\nBitte geben Sie Ihren Dienstausweis und den Werkstattschlüssel bis zum 15.01.2027 in der Personalabteilung zurück.\n\nMit freundlichen Grüßen\nPersonalabteilung",
       "cards": [
         "de.sgb3.job_seeking",
         "de.sgb3.unemployment",
@@ -17,7 +17,7 @@
     {
       "id": "dismissal_month_name",
       "letter_date": "2026-12-04",
-      "text": "Café Beispiel KG\nHamburg, 4. Dezember 2026\n\nOrdentliche Kündigung\n\nSehr geehrte Frau Beispiel,\n\nwir sprechen Ihnen hiermit die ordentliche Kündigung Ihres Arbeitsvertrags aus. Das Arbeitsverhältnis endet am 31. März 2027.\n\nIhr Resturlaub wird bis dahin gewährt.\n\nFreundliche Grüße",
+      "text": "Café Beispiel KG\nMusterhausen, 4. Dezember 2026\n\nOrdentliche Kündigung\n\nSehr geehrte Frau Beispiel,\n\nwir sprechen Ihnen hiermit die ordentliche Kündigung Ihres Arbeitsvertrags aus. Das Arbeitsverhältnis endet am 31. März 2027.\n\nIhr Resturlaub wird bis dahin gewährt.\n\nFreundliche Grüße",
       "cards": [
         "de.sgb3.job_seeking",
         "de.sgb3.unemployment",
@@ -125,7 +125,7 @@
     {
       "id": "landlord_confirmation",
       "letter_date": "2026-12-01",
-      "text": "Wohnungsgeberbestätigung nach § 19 Bundesmeldegesetz\n\nWohnungsgeber: Hausverwaltung Beispiel GmbH\nAnschrift der Wohnung: Rosenweg 8, 2. OG links, 04109 Leipzig\nEinzugsdatum: 01.12.2026\nEingezogene Person: Ali Beispiel",
+      "text": "Wohnungsgeberbestätigung nach § 19 Bundesmeldegesetz\n\nWohnungsgeber: Hausverwaltung Beispiel GmbH\nAnschrift der Wohnung: Rosenweg 8, 2. OG links, 00109 Musterhausen\nEinzugsdatum: 01.12.2026\nEingezogene Person: Ali Beispiel",
       "cards": [
         "de.bmg.registration"
       ],
@@ -147,7 +147,7 @@
     {
       "id": "permit_appointment_only",
       "letter_date": "2026-12-05",
-      "text": "Landesamt für Einwanderung\n05.12.2026\n\nTermin zur Verlängerung Ihrer Aufenthaltserlaubnis\n\nIhr Termin ist am 20.01.2027 um 9:30 Uhr. Bitte bringen Sie Ihren Reisepass und ein biometrisches Foto mit.",
+      "text": "Amt für Einwanderung Musterhausen\n05.12.2026\n\nTermin zur Verlängerung Ihrer Aufenthaltserlaubnis\n\nIhr Termin ist am 20.01.2027 um 9:30 Uhr. Bitte bringen Sie Ihren Reisepass und ein biometrisches Foto mit.",
       "cards": [
         "de.aufenthg.renewal"
       ],
@@ -158,7 +158,7 @@
     {
       "id": "rail_delay",
       "letter_date": "2026-12-11",
-      "text": "DB Fernverkehr AG · Servicecenter Fahrgastrechte\n\nIhre Reise am 10.12.2026 von Köln Hbf nach Berlin Hbf mit ICE 1043.\nAnkunft mit einer Verspätung von 95 Minuten. Ihre Fahrkarte kostete 89,90 EUR.",
+      "text": "Beispielbahn AG · Fahrgastrechte\n\nIhre Reise am 10.12.2026 von Beispielstadt Hbf nach Musterhausen Hbf mit ICE 9901.\nAnkunft mit einer Verspätung von 95 Minuten. Ihre Fahrkarte kostete 89,90 EUR.",
       "cards": [
         "de.eu.rail_compensation"
       ],
