@@ -27,6 +27,25 @@ In the desktop app, installed models also show how well they suit web tasks.
 
 > **Note:** Downloading needs the privacy switch on **Connected**. Models that are already on this PC work in every mode. Only the administrator of this StarkLLM can install or delete models; other accounts choose among the installed ones.
 
+## Models that run in the cloud {#cloud}
+
+Next to the name of some models you see the mark **Cloud**. Point at it to read: “Runs on Ollama's servers, not on this PC”. Such a model does not answer on your PC: what you ask, with the text that goes with it, is sent to Ollama's servers. A model without the mark runs on this PC. The mark is shown in the Model Hub, in Settings, in the sidebar and in the system status. See also [the three privacy modes](help:privacy#levels).
+
+## Uncensored models {#uncensored}
+
+At the end of the Model Hub there is one closed entry, **Uncensored models**: “Models without refusals. The notes and the models are on a page of their own.” Nothing opens by itself. Press it to open the page **Uncensored** (“No filter. Your responsibility.”). It has these notes:
+
+- **What it is**: These are models whose refusals were removed by other people. They answer almost everything, also wrong, harmful or illegal things.
+- **Who made them**: Not StarkLLM. StarkLLM is only the program they run in. The maker is named on every card. Neither we nor the original maker check these models.
+- **The law**: These models are published openly, for example on Ollama and Hugging Face, under an open licence. That does not make every use legal. The law of your country decides what you may do with the answers.
+- **Your responsibility**: You decide what you ask and what you do with the answers.
+- **Adults only**: These models are for adults. They are not for homes where children use this PC.
+- **What stays on**: StarkLLM’s own questions before sending, paying and deleting stay switched on. The model runs on your PC.
+
+Under the notes, **The models** lists the models that fit this PC, each with its maker and our test. On a PC without a graphics card, or with less than 8 GB of graphics memory, the page says: “There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.”
+
+StarkLLM never chooses or recommends such a model by itself. A model of this kind carries the mark **uncensored**. To install one, press **Install Model**. StarkLLM then asks once more (“Install an uncensored model?”), shows the warning “Not for questions about health, medicine or driving: in our test such a model gave dangerous advice.” and installs the model only after you have ticked “I am an adult, I have read this, and I am responsible for what I do with it.” Afterwards you choose the model yourself.
+
 ## Model Settings {#settings}
 
 Open **Settings** > **Answers and AI model**.

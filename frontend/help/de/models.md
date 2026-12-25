@@ -27,6 +27,25 @@ In der Desktop-App zeigen installierte Modelle außerdem, wie gut sie sich für 
 
 > **Hinweis:** Zum Herunterladen muss der Datenschutz-Schalter auf **Verbunden** stehen. Modelle, die bereits auf diesem PC sind, funktionieren in jedem Modus. Nur der Administrator dieses StarkLLM kann Modelle installieren oder löschen; andere Konten wählen unter den installierten.
 
+## Modelle in der Cloud {#cloud}
+
+Neben dem Namen mancher Modelle steht die Marke **Cloud**. Zeigen Sie darauf, um zu lesen: „Läuft auf den Servern von Ollama, nicht auf diesem PC“. Ein solches Modell antwortet nicht auf Ihrem PC: Was Sie fragen, wird samt dem dazugehörigen Text an die Server von Ollama geschickt. Ein Modell ohne diese Marke läuft auf diesem PC. Die Marke steht in der Modellverwaltung, in den Einstellungen, in der Seitenleiste und im Systemstatus. Siehe auch [die drei Datenschutz-Modi](help:privacy#levels).
+
+## Unzensierte Modelle {#uncensored}
+
+Am Ende der Modellverwaltung steht ein geschlossener Eintrag, **Unzensierte Modelle**: „Modelle ohne Ablehnungen. Die Hinweise und die Modelle stehen auf einer eigenen Seite.“ Nichts öffnet sich von selbst. Klicken Sie darauf, um die Seite **Unzensiert** zu öffnen („Kein Filter. Ihre Verantwortung.“). Sie enthält diese Hinweise:
+
+- **Was das ist**: Das sind Modelle, deren Ablehnungen von anderen Personen entfernt wurden. Sie antworten auf fast alles, auch auf falsche, schädliche oder illegale Dinge.
+- **Wer sie gemacht hat**: Nicht StarkLLM. StarkLLM ist nur das Programm, in dem sie laufen. Der Hersteller steht auf jeder Karte. Weder wir noch der ursprüngliche Hersteller prüfen diese Modelle.
+- **Das Gesetz**: Diese Modelle werden offen veröffentlicht, zum Beispiel auf Ollama und Hugging Face, unter einer offenen Lizenz. Das macht nicht jede Nutzung rechtmäßig. Das Recht Ihres Landes entscheidet, was Sie mit den Antworten tun dürfen.
+- **Ihre Verantwortung**: Sie entscheiden, was Sie fragen und was Sie mit den Antworten tun.
+- **Nur für Erwachsene**: Diese Modelle sind für Erwachsene. Sie sind nicht für Haushalte, in denen Kinder diesen PC benutzen.
+- **Was eingeschaltet bleibt**: Die eigenen Rückfragen von StarkLLM vor dem Senden, Bezahlen und Löschen bleiben eingeschaltet. Das Modell läuft auf Ihrem PC.
+
+Unter den Hinweisen listet **Die Modelle** die Modelle auf, die zu diesem PC passen, jeweils mit ihrem Hersteller und unserem Test. Auf einem PC ohne Grafikkarte oder mit weniger als 8 GB Grafikspeicher steht auf der Seite: „Für PCs ohne Grafikkarte oder mit weniger als 8 GB Grafikspeicher gibt es hier kein solches Modell: Das kleine Modell, das wir getestet haben, gab lebensgefährliche Antworten.“
+
+StarkLLM wählt oder empfiehlt ein solches Modell nie von selbst. Ein Modell dieser Art trägt die Marke **unzensiert**. Zum Installieren klicken Sie auf **Modell installieren**. StarkLLM fragt dann noch einmal („Ein unzensiertes Modell installieren?“), zeigt die Warnung „Nicht für Fragen zu Gesundheit, Medizin oder Autofahren: In unserem Test hat ein solches Modell gefährliche Ratschläge gegeben.“ und installiert das Modell erst, wenn Sie „Ich bin erwachsen, habe das gelesen und bin selbst dafür verantwortlich, was ich damit tue.“ angehakt haben. Danach wählen Sie das Modell selbst aus.
+
 ## Modelleinstellungen {#settings}
 
 Öffnen Sie **Einstellungen** > **Antworten und KI-Modell**.

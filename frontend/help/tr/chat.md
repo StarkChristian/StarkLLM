@@ -23,7 +23,7 @@ Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yan
 
 Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar iptal edebilirim?” diye sorabilirsiniz. Sözleşme, bitiminden belirli bir süre önce bildirim istiyorsa StarkLLM bugünden değil, sözleşmedeki bitiş tarihinden geriye doğru sayar. Sözleşmede açık bir bitiş tarihi yoksa StarkLLM bir gün hesaplamaz: lütfen sözleşmeye kendiniz bakın.
 
-Bir yanıt aynı günü hem İran takvimine hem de miladi takvime göre yazıyor ve ikisi birbirini tutmuyorsa, İran takvimindeki tarih mesajlarınızda veya belgelerinizde geçiyorsa StarkLLM miladi tarihi çıkarır. İran takvimindeki tarihi hiçbir zaman değiştirmez.
+Bir yanıt bir günü hem İran takvimine hem miladi takvime göre yazıyorsa, ikisi aynı gündür. Miladi gün belgelerinizden, mesajınızdan veya StarkLLM'in bu soru için hesapladığı bir tarihten geliyorsa, yanındaki İran takvimi günü ona karşılık gelen gündür; miladi tarih olduğu gibi kalır. İran takvimindeki gün mesajlarınızdan veya belgelerinizden geliyor ve yanındaki miladi gün başka bir günse, StarkLLM miladi tarihi çıkarır.
 
 StarkLLM tarihleri kendisi hesaplar, bu işi yapay zekâ modeline bırakmaz: iki tarih arasındaki günler, bir tarihe kalan günler, "teslim alındıktan sonraki 14 gün içinde" gibi bir süre, iş günleri ve İran takvimindeki tarihler. Resmî tatilleri bilmez, bu yüzden onlar iş günü sayılır. Lütfen önemli bir tarihi mektupla karşılaştırarak kontrol edin.
 
