@@ -11,6 +11,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.starkllm.app.Answered
 import com.starkllm.app.R
 import com.starkllm.app.ui.HomeScreen
@@ -228,5 +231,49 @@ class HomeScreenTest : ScreenTest() {
         compose.onNodeWithTag("photo-letter").assertExists()
         assertEveryTapTargetIsLabelled()
         screenshot("home-cover-screen")
+    }
+
+    // ---- the notice ("The PC cannot be reached") and the date under it
+
+    /** a window in which Today is longer than the screen, at the largest text */
+    private val short = "pt-w339dp-h600dp-port-510dpi"
+    private val unreachable = com.starkllm.app.Notice(com.starkllm.app.data.Problem.UNREACHABLE, again = {})
+
+    private fun pageRange() = compose.onNodeWithTag("home-page").fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+    private fun movePage(by: Float) {
+        compose.onNodeWithTag("home-page").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, by) }
+        compose.waitForIdle()
+    }
+    /** from the notice's lower edge to the date's upper edge, where they are laid out (not where they are clipped) */
+    private fun fromNoticeToDate(): Float {
+        val notice = compose.onNodeWithTag("notice", useUnmergedTree = true).fetchSemanticsNode()
+        val date = compose.onNodeWithTag("today-date", useUnmergedTree = true).fetchSemanticsNode()
+        return date.positionInRoot.y - (notice.positionInRoot.y + notice.size.height)
+    }
+
+    /** Flip5, Portuguese, 24 Dec 2026: the notice stood still above the page and covered half of the date under it */
+    @Test
+    fun theNoticeMovesWithThePageAndNeverCoversTheDate() {
+        show(device = short, fontScale = LARGEST_TEXT) { a, vm -> HomeScreen(Demo.state(online = false).copy(notice = unreachable), vm, a, openDrawer = {}, focusAsk = 0) }
+        assertTrue("the page is longer than the window", pageRange().maxValue() > 0f)
+        val before = fromNoticeToDate()
+        assertTrue("the date is under the notice: $before", before > 0f)
+        movePage(40f)
+        assertTrue("the page was moved", pageRange().value() > 0f)
+        assertEquals(before, fromNoticeToDate(), 0.5f)
+        screenshot("home-notice-moved")
+    }
+
+    @Test
+    fun aNewNoticeIsShownFromTheTopOfThePage() {
+        var state by androidx.compose.runtime.mutableStateOf(Demo.state())
+        show(device = short, fontScale = LARGEST_TEXT) { a, vm -> HomeScreen(state, vm, a, openDrawer = {}, focusAsk = 0) }
+        movePage(300f)
+        assertTrue("the page was moved", pageRange().value() > 0f)
+        state = state.copy(notice = unreachable)
+        compose.waitForIdle()
+        assertEquals(0f, pageRange().value(), 0.5f)
+        compose.onNodeWithTag("notice", useUnmergedTree = true).assertIsDisplayed()
+        assertTrue(fromNoticeToDate() > 0f)
     }
 }

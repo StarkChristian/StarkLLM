@@ -56,7 +56,7 @@ def main():
         if not manifests:
             continue
         folder_version = os.path.basename(dirpath)
-        docs = {}
+        docs, extra_locales = {}, []
         for f in manifests:
             path = os.path.join(dirpath, f)
             with open(path, encoding="utf-8") as fh:
@@ -65,14 +65,28 @@ def main():
             errors = sorted(jsonschema.Draft7Validator(schema(kind, doc.get("ManifestVersion"))).iter_errors(doc), key=str)
             for e in errors:
                 problems.append(f"{path}: {'/'.join(map(str, e.path))}: {e.message}")
-            docs[kind] = doc
+            if kind == "locale":
+                # more languages (de-DE ...): any number, none of them the default one
+                extra_locales.append((path, doc))
+            else:
+                docs[kind] = doc
             checked += 1
             if doc.get("PackageVersion") != folder_version:
                 problems.append(f"{path}: PackageVersion {doc.get('PackageVersion')} but folder {folder_version}")
         if set(docs) != {"version", "installer", "defaultLocale"}:
             problems.append(f"{dirpath}: expected version, installer and defaultLocale manifests, found {sorted(docs)}")
             continue
-        ids = {d["PackageIdentifier"] for d in docs.values()}
+        ids = {d["PackageIdentifier"] for d in docs.values()} | {d.get("PackageIdentifier") for _, d in extra_locales}
+        seen = {docs["defaultLocale"]["PackageLocale"]}
+        if docs["version"].get("DefaultLocale") != docs["defaultLocale"]["PackageLocale"]:
+            problems.append(f"{dirpath}: DefaultLocale is not the locale of the defaultLocale manifest")
+        for path, d in extra_locales:
+            loc = d.get("PackageLocale")
+            if loc in seen:
+                problems.append(f"{path}: locale {loc} is there twice")
+            seen.add(loc)
+            if not path.endswith(f".locale.{loc}.yaml"):
+                problems.append(f"{path}: file name does not match PackageLocale {loc}")
         if len(ids) != 1:
             problems.append(f"{dirpath}: PackageIdentifier differs: {ids}")
         v = folder_version
