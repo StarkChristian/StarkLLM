@@ -10,9 +10,11 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 
 /**
  * A wide window (a tablet held sideways, an unfolded foldable, a large window on a desktop): the list and the page are
@@ -41,9 +43,10 @@ internal fun isWideWindow(): Boolean = LocalConfiguration.current.screenWidthDp 
 internal fun TwoPane(wide: Boolean, list: @Composable () -> Unit, page: @Composable () -> Unit) {
     Row(Modifier.fillMaxSize()) {
         if (wide) {
-            Box(Modifier.width(ListPaneWidth).fillMaxHeight().testTag("list-pane")) { list() }
+            // above the page: the page's closed drawer lies beside the page, over the list, and hid the list from TalkBack
+            Box(Modifier.width(ListPaneWidth).fillMaxHeight().zIndex(1f).testTag("list-pane")) { list() }
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
-        Box(Modifier.weight(1f).fillMaxHeight().testTag("page-pane")) { page() }
+        Box(Modifier.weight(1f).fillMaxHeight().clipToBounds().testTag("page-pane")) { page() }
     }
 }
