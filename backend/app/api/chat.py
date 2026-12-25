@@ -1716,8 +1716,8 @@ async def _call_prepare(ct):
         ct._notice = web_failed_notice.notice(ct.web_failed[0], ct._notice_code) + ct._notice
     ct._notice = reading_notice.notice(ct.reading_docs, ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
-    if ct.model_name != ct.wanted_model:
-        _line = model_route.notice_line(ct)  # another model of the tier, or the chosen one is not installed
+    if ct.model_name != ct.wanted_model or getattr(ct, "route_hint", None):
+        _line = model_route.notice_line(ct)  # another model of the tier, the chosen one is not installed, or a tip
         # once in a chat, not in front of every answer
         if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
                 models.Message.chat_id == ct.chat_obj.id, models.Message.role == "assistant")):

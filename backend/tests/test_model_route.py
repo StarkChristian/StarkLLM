@@ -118,3 +118,55 @@ def test_the_notice_in_every_language():
     fa = model_route.TEXTS["fa"]
     assert "\u0631\u0627\u06cc\u0627\u0646\u0647 " in fa and not re.search("\u0631\u0627\u06cc\u0627\u0646\u0647(\u0654|\u200c\u06cc)", fa)
     assert model_route.notice("a", "b", "fa").count("\u2066") == 2
+
+
+# ------------------------------------------------------------------------------------------------ the one-time tip
+
+def _hint_turn(message, settings="{}"):
+    ct = _turn(message, settings=settings)
+    saved = []
+    ct.db = SimpleNamespace(commit=lambda: saved.append(ct.current_user.chat_settings))
+    return ct, saved
+
+
+PERSIAN = ("\u0633\u0644\u0627\u0645\u060c \u0644\u0637\u0641\u0627\u064b \u0628\u0631\u0627\u06cc \u0635\u0627\u062d\u0628\u0020"
+           "\u062e\u0627\u0646\u0647 \u0646\u0627\u0645\u0647\u200c\u0627\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u06a9\u0647 "
+           "\u0627\u062c\u0627\u0631\u0647 \u0631\u0627 \u062f\u06cc\u0631\u062a\u0631 \u0645\u06cc\u200c\u067e\u0631\u062f\u0627\u0632\u0645.")
+
+
+def test_a_better_writer_that_is_not_installed_is_named_once_and_never_downloaded(monkeypatch):
+    import json
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda: SMALL_PC)
+    ct, saved = _hint_turn(PERSIAN)
+    assert model_route.for_turn(ct, [QWEN]) == "qwen3:4b-instruct" and ct.route_hint == "gemma3:4b"
+    ct.model_name = "qwen3:4b-instruct"
+    line = model_route.notice_line(ct)
+    assert line.startswith("Tipp:") and "gemma3:4b" in line and "qwen3:4b-instruct" in line
+    assert json.loads(saved[-1])["route_hints"] == ["fa"]
+    again, _ = _hint_turn(PERSIAN, settings=saved[-1])
+    assert model_route.for_turn(again, [QWEN]) == "qwen3:4b-instruct" and again.route_hint is None
+    again.model_name = "qwen3:4b-instruct"
+    assert model_route.notice_line(again) == ""
+
+
+@pytest.mark.parametrize("installed, settings", [([QWEN, GEMMA], "{}"), ([QWEN], '{"route_by_language": false}')])
+def test_no_tip_when_the_better_writer_is_installed_or_the_switch_is_off(monkeypatch, installed, settings):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda: SMALL_PC)
+    ct, saved = _hint_turn(PERSIAN, settings=settings)
+    model_route.for_turn(ct, installed)
+    assert ct.route_hint is None and saved == []
+
+
+def test_no_tip_for_a_model_the_user_picked_or_gemma3_4b():
+    for model in ("llama3.1:8b", "gemma3:4b"):
+        assert model_route.missing_better(model, [{"name": model, "size": 3 * GB}], SMALL_PC, "fa") is None
+
+
+@pytest.mark.parametrize("code", sorted(model_route.HINTS))
+def test_the_tip_is_in_every_language_and_leaves_the_answer_before_a_model_reads_it_again(code):
+    from app.services import replaced_notice
+    line = model_route.hint("qwen3:4b-instruct", "gemma3:4b", code)
+    assert "gemma3:4b" in line and "qwen3:4b-instruct" in line
+    assert replaced_notice.strip(line + "The letter.") == "The letter."
+    routed = model_route.notice("qwen3:4b-instruct", "gemma3:4b", code)
+    assert replaced_notice.strip(routed + "The letter.") == "The letter."

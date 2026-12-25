@@ -19,6 +19,7 @@ Off with the chat setting "route_by_language" (Settings > Chat). The choice is k
 Arabic script in escapes (docs/RULES.md, R2).
 """
 import logging
+import re
 import threading
 from typing import List, Optional
 
@@ -109,10 +110,16 @@ def for_turn(ct, installed: List[dict]) -> str:
         return model
     language = message_language(req.message, getattr(ct, "_chat_lang", None))   # a name ("Persian"): its code
     language = _LANGUAGE_CODES.get(language, language)
-    enabled = chat_settings.read(ct.current_user)["route_by_language"]
+    prefs = chat_settings.read(ct.current_user)
     tools_needed = bool(getattr(ct, "ext_tools", None)) or bool(getattr(ct, "tool_result_turn", False))
-    chosen = choose(model, installed, model_fit.detect_hardware(), language, ct.chat_obj.id, tools_needed, enabled)
+    hw = model_fit.detect_hardware()
+    chosen = choose(model, installed, hw, language, ct.chat_obj.id, tools_needed, prefs["route_by_language"])
     ct.routed_from = model if chosen != model else None
+    ct.route_hint = None
+    if chosen == model and language and language not in prefs["route_hints"]:
+        ct.route_hint = missing_better(model, installed, hw, language, prefs["route_by_language"])
+        if ct.route_hint:
+            _hinted(ct, prefs, language)
     return chosen
 
 
@@ -120,6 +127,8 @@ def notice_line(ct) -> str:
     """The line in front of the answer when another model than the chosen one answers."""
     if getattr(ct, "routed_from", None):
         return notice(ct.routed_from, ct.model_name, ct._notice_code)
+    if ct.model_name == ct.wanted_model:
+        return hint(ct.model_name, ct.route_hint, ct._notice_code) if getattr(ct, "route_hint", None) else ""
     return model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
 
 
@@ -153,3 +162,70 @@ def notice(wanted: str, model: str, language: Optional[str]) -> str:
     if code in ("ar", "fa"):  # a model name keeps its direction inside the sentence
         wanted, model = f"{_LRI}{wanted}{_PDI}", f"{_LRI}{model}{_PDI}"
     return this_computer.named(TEXTS[code]).format(wanted=wanted, model=model) + "\n\n"
+
+
+# A better writer of the message's language that the tier names and that is not installed: one tip per language and
+# account (chat_settings "route_hints"); the user installs it in the Model Hub or not. Never a download from here.
+HINTS = {
+    "en": "Tip: on this PC, {model} writes the language of this message better than {wanted}. You can install it in the Model Hub if you want; nothing is downloaded without you. This tip is shown only once.",
+    "de": "Tipp: Auf diesem PC schreibt {model} die Sprache dieser Nachricht besser als {wanted}. Sie können es in der Modellverwaltung installieren, wenn Sie möchten; ohne Sie wird nichts heruntergeladen. Dieser Tipp erscheint nur einmal.",
+    "fr": "Conseil : sur ce PC, {model} écrit la langue de ce message mieux que {wanted}. Vous pouvez l'installer dans la gestion des modèles si vous le souhaitez ; rien n'est téléchargé sans vous. Ce conseil n'apparaît qu'une fois.",
+    "es": "Consejo: en este PC, {model} escribe el idioma de este mensaje mejor que {wanted}. Puede instalarlo en la gestión de modelos si lo desea; no se descarga nada sin usted. Este consejo se muestra solo una vez.",
+    "it": "Suggerimento: su questo PC {model} scrive la lingua di questo messaggio meglio di {wanted}. Se vuole, può installarlo nella gestione dei modelli; senza di Lei non viene scaricato nulla. Questo suggerimento appare una sola volta.",
+    "pt": "Dica: neste PC, o {model} escreve a língua desta mensagem melhor do que o {wanted}. Você pode instalá-lo no gerenciamento de modelos, se quiser; nada é baixado sem você. Esta dica aparece só uma vez.",
+    "tr": "İpucu: bu bilgisayarda {model} bu mesajın dilini {wanted} modelinden daha iyi yazıyor. İsterseniz model yönetiminden kurabilirsiniz; siz istemeden hiçbir şey indirilmez. Bu ipucu yalnızca bir kez gösterilir.",
+    "ar": "\u0646\u0635\u064a\u062d\u0629: \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631 \u064a\u0643\u062a\u0628 {model} \u0644\u063a\u0629 \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0623\u0641\u0636\u0644 \u0645\u0646 {wanted}. \u064a\u0645\u0643\u0646\u0643 \u062a\u062b\u0628\u064a\u062a\u0647 \u0641\u064a \u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0646\u0645\u0627\u0630\u062c \u0625\u0646 \u0623\u0631\u062f\u062a\u061b \u0644\u0627 \u064a\u064f\u0646\u0632\u064e\u0651\u0644 \u0634\u064a\u0621 \u062f\u0648\u0646 \u0645\u0648\u0627\u0641\u0642\u062a\u0643. \u062a\u0638\u0647\u0631 \u0647\u0630\u0647 \u0627\u0644\u0646\u0635\u064a\u062d\u0629 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629 \u0641\u0642\u0637.",
+    "fa": "\u067e\u06cc\u0634\u0646\u0647\u0627\u062f: \u0631\u0648\u06cc \u0627\u06cc\u0646 \u0631\u0627\u06cc\u0627\u0646\u0647 {model} \u0632\u0628\u0627\u0646 \u0627\u06cc\u0646 \u067e\u06cc\u0627\u0645 \u0631\u0627 \u0628\u0647\u062a\u0631 \u0627\u0632 {wanted} \u0645\u06cc\u200c\u0646\u0648\u06cc\u0633\u062f. \u0627\u06af\u0631 \u0628\u062e\u0648\u0627\u0647\u06cc\u062f \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0622\u0646 \u0631\u0627 \u062f\u0631 \u0628\u062e\u0634 \u0645\u062f\u06cc\u0631\u06cc\u062a \u0645\u062f\u0644\u200c\u0647\u0627 \u0646\u0635\u0628 \u06a9\u0646\u06cc\u062f\u061b \u0628\u062f\u0648\u0646 \u0645\u0648\u0627\u0641\u0642\u062a \u0634\u0645\u0627 \u0686\u06cc\u0632\u06cc \u062f\u0627\u0646\u0644\u0648\u062f \u0646\u0645\u06cc\u200c\u0634\u0648\u062f. \u0627\u06cc\u0646 \u067e\u06cc\u0634\u0646\u0647\u0627\u062f \u0641\u0642\u0637 \u06cc\u06a9 \u0628\u0627\u0631 \u0646\u0634\u0627\u0646 \u062f\u0627\u062f\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+    "zh": "提示：在这台电脑上，{model} 写这条消息的语言比 {wanted} 更好。如果您愿意，可以在模型管理中安装它；未经您同意不会下载任何内容。此提示只显示一次。",
+    "ja": "ヒント：この PC では、{model} はこのメッセージの言語を {wanted} より上手に書きます。必要ならモデル管理でインストールできます。あなたの操作なしに何かがダウンロードされることはありません。このヒントは一度だけ表示されます。",
+}
+
+
+def missing_better(model: str, installed: List[dict], hw: dict, code: Optional[str], enabled: bool = True,
+                   tiers: list = None) -> Optional[str]:
+    """The model the tier names for this language when the chat uses the tier's own model and that one is not
+    installed (and would be allowed: local, not uncensored, not poor in the language), else None."""
+    if not enabled or not code or not model:
+        return None
+    tier = model_fit.choose_tier(hw or {}, tiers)
+    if not tier.get("text") or not model_choice.installed_name(model, [tier["text"]]):
+        return None
+    name = (tier.get("text_by_language") or {}).get(code)
+    names = [m["name"] for m in installed or [] if isinstance(m, dict) and m.get("name")]
+    if not name or model_choice.installed_name(name, names):
+        return None
+    if netguard.is_cloud_model(name) or model_list.is_uncensored(name) or model_languages.grade(name, code) == "poor":
+        return None
+    return name
+
+
+def hint(model: str, better: str, language: Optional[str]) -> str:
+    code = model_languages.code_of(language)
+    code = code if code in HINTS else "en"
+    if code in ("ar", "fa"):
+        model, better = f"{_LRI}{model}{_PDI}", f"{_LRI}{better}{_PDI}"
+    return this_computer.named(HINTS[code]).format(wanted=model, model=better) + "\n\n"
+
+
+def _hinted(ct, prefs: dict, code: str) -> None:
+    """The tip is given once per language and account."""
+    from app.services import chat_settings
+    db = getattr(ct, "db", None)
+    if db is None:
+        return
+    try:
+        chat_settings.save(db, ct.current_user, {**prefs, "route_hints": [*prefs["route_hints"], code]})
+    except Exception as e:  # pragma: no cover - the tip may come once more
+        logger.warning(f"model tip not remembered: {type(e).__name__}")
+
+
+def strip(answer: str) -> str:
+    """An earlier answer as a model may read it again: without the line in front of it."""
+    return _STRIP.sub("", answer or "")
+
+
+def _pattern(text: str) -> str:
+    return re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", this_computer.either(re.escape(text)))
+
+
+_STRIP = re.compile(r"\A(?:" + "|".join(_pattern(t) for t in [*TEXTS.values(), *HINTS.values()]) + r")\s*(?:\n+|\Z)")

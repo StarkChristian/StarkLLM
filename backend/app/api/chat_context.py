@@ -54,7 +54,8 @@ def get_settings(current_user: models.User = Depends(get_current_user)):
 @router.put("/settings")
 def put_settings(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     user = db.get(models.User, current_user.id)
-    return chat_settings.save(db, user, body)
+    # the tips already given (model_route) stay when the page sends the settings without them
+    return chat_settings.save(db, user, {"route_hints": chat_settings.read(user)["route_hints"], **(body or {})})
 
 
 @router.get("/trace")
