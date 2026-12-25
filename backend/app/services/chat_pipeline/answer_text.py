@@ -7,6 +7,7 @@ import logging
 import urllib.parse
 from datetime import date
 from fastapi import HTTPException
+from app.core.user_error import UserError
 from fastapi.responses import StreamingResponse
 from app.db import models
 from app.services import injected_names
@@ -291,7 +292,7 @@ def _chat_model(req, default_model: Optional[str]) -> str:
     try:
         elsewhere = netguard.is_phone_request() and (req.provider or "ollama") == "ollama" and netguard.model_host(name)
     except netguard.ModelHostUnknown:
-        raise HTTPException(status_code=502, detail="Could not reach Ollama. Make sure Ollama is installed and running on "
+        raise UserError("ollama_unreachable", status_code=502, detail="Could not reach Ollama. Make sure Ollama is installed and running on "
                             "this computer, then try again.")
     if elsewhere:
         if req.model:

@@ -3,7 +3,7 @@ import { Download, Upload, AlertTriangle, Loader, CheckCircle } from 'lucide-rea
 import styles from './Settings.module.css'; // Reusing standard Settings styles
 
 import { useToast } from './Toast';
-import { engineText } from '../utils/engineTexts';
+import { engineError } from '../utils/engineTexts';
 import { savedFileName } from '../utils/givenNames';
 import { sessionAfterRestore } from '../utils/renewSession';
 import { t } from '../i18n';
@@ -24,7 +24,7 @@ export default function BackupRestoreSettings({ token }) {
       
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(engineText(err.detail) || t('Backup failed'));
+        throw new Error(engineError(err, t('Backup failed')));
       }
 
       // Trigger download
@@ -76,7 +76,7 @@ export default function BackupRestoreSettings({ token }) {
       const data = await response.json().catch(() => ({}));
       
       if (!response.ok) {
-        throw new Error(engineText(data.detail) || t('Restore failed'));
+        throw new Error(engineError(data, t('Restore failed')));
       }
 
       await sessionAfterRestore(token);

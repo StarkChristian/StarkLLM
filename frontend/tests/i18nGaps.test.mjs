@@ -93,3 +93,38 @@ test('a catalog text without one of the UI languages is found', () => {
   assert.deepEqual(unlocalizedCatalog(catalog, ['en', 'de', 'fa']), ['entries/0/description: fa']);
   assert.deepEqual(unlocalizedCatalog(catalog, ['en', 'de']), []);
 });
+
+test('an English sentence the engine raises without a code is found; a code, a dict and a one-word answer are not', async () => {
+  const { plainEngineErrors, engineErrorCodes, knownEngineCodes } = await import('../scripts/i18n-gaps.mjs');
+  const py = [
+    'raise HTTPException(status_code=400, detail="The file is empty.")',
+    "raise HTTPException(409, f'Too many pins in {chat}.')",
+    'raise HTTPException(',
+    '    status_code=400,',
+    '    detail=f"File too large ({size} MB)."',
+    ')',
+    'raise HTTPException(status_code=409, detail="offline")',
+    'raise HTTPException(status_code=409, detail={"code": "scam"})',
+    'raise UserError("upload_empty", status_code=400, detail="Uploaded file is empty (0 bytes).")',
+    'raise UserError("file_too_large", status_code=413, detail=f"File too large ({s} MB).", params={"size": s})',
+  ].join('\n');
+  assert.deepEqual(plainEngineErrors(py), [{ line: 1, text: 'The file is empty.' }, { line: 2, text: 'Too many pins in' }, { line: 3, text: 'File too large (' }]);
+  assert.deepEqual(engineErrorCodes(py), ['upload_empty', 'file_too_large']);
+  assert.deepEqual(knownEngineCodes("const CODED = {\n  upload_empty: () => t('The file is empty (0 bytes).'),\n  file_too_large: (p) => t('x {size}', p),\n};\n"), ['upload_empty', 'file_too_large']);
+});
+
+test('every sentence of the engine has a code or stands in the list of those the user does not see, and every code has its sentence', async () => {
+  const fs = await import('node:fs'); const path = await import('node:path'); const { fileURLToPath } = await import('node:url');
+  const { plainEngineErrors, engineErrorCodes, knownEngineCodes } = await import('../scripts/i18n-gaps.mjs');
+  const front = fileURLToPath(new URL('..', import.meta.url));
+  const allowed = JSON.parse(fs.readFileSync(path.join(front, 'scripts', 'engine-errors-without-code.json'), 'utf8')).sentences;
+  const known = knownEngineCodes(fs.readFileSync(path.join(front, 'src', 'utils', 'engineTexts.js'), 'utf8'));
+  const plain = new Set(), codes = new Set();
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith('.py')) { const s = fs.readFileSync(f, 'utf8'); plainEngineErrors(s).forEach((x) => plain.add(x.text)); engineErrorCodes(s).forEach((c) => codes.add(c)); } } };
+  walk(path.join(front, '..', 'backend', 'app'));
+  assert.ok(codes.size > 80);
+  assert.deepEqual([...plain].filter((x) => !allowed.includes(x)), []);
+  assert.deepEqual(allowed.filter((x) => !plain.has(x)), [], 'a sentence that is gone leaves the list');
+  assert.deepEqual([...codes].filter((c) => !known.includes(c)), []);
+  assert.equal(new Set(known).size, known.length);
+});

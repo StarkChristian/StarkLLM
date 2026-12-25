@@ -7,6 +7,7 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -103,7 +104,7 @@ def edit_summary(chat_id: int, req: SummaryEdit, db: Session = Depends(get_db),
     """The user corrects the summary; the AI reads the corrected text from the next question on."""
     chat = get_chat_or_404(db, chat_id, current_user.id)
     if not (chat.summary or "").strip():
-        raise HTTPException(status_code=409, detail="This chat has no summary.")
+        raise UserError("summary_missing", status_code=409, detail="This chat has no summary.")
     chat_compaction.edit(db, chat, req.summary)
     return chat_compaction.state(db, chat)
 
@@ -132,10 +133,10 @@ def make_summary(chat_id: int, req: SummaryRequest, db: Session = Depends(get_db
     if not result.get("ok"):
         reason = result.get("reason")
         if reason == "nothing to summarise":
-            raise HTTPException(status_code=409, detail="There is nothing before this message to summarise.")
+            raise UserError("summary_nothing_before", status_code=409, detail="There is nothing before this message to summarise.")
         if reason == "running":
-            raise HTTPException(status_code=409, detail="A summary of this chat is being made already.")
-        raise HTTPException(status_code=503, detail="The summary could not be made. Please try again in a moment.")
+            raise UserError("summary_running", status_code=409, detail="A summary of this chat is being made already.")
+        raise UserError("summary_failed", status_code=503, detail="The summary could not be made. Please try again in a moment.")
     db.refresh(chat)
     return chat_compaction.state(db, chat)
 
@@ -150,7 +151,7 @@ def pin(chat_id: int, req: PinRequest, db: Session = Depends(get_db), current_us
         chat_pins.pin(db, chat, req.message_id, req.document_id)
     except chat_pins.PinRefused as e:
         if str(e) == "too many":
-            raise HTTPException(status_code=409, detail="Too many pins in this chat. Unpin one first.")
+            raise UserError("too_many_pins", status_code=409, detail="Too many pins in this chat. Unpin one first.")
         raise HTTPException(status_code=404, detail="Not found")
     return chat_compaction.state(db, chat)
 
@@ -169,7 +170,7 @@ def new_chat_from_summary(chat_id: int, req: NewChatRequest, db: Session = Depen
     chat = get_chat_or_404(db, chat_id, current_user.id)
     state = chat_compaction.state(db, chat)
     if not state["summary"]:
-        raise HTTPException(status_code=409, detail="This chat has no summary.")
+        raise UserError("summary_missing", status_code=409, detail="This chat has no summary.")
     new = models.Chat(workspace_id=chat.workspace_id, user_id=current_user.id,
                       title=(req.title or "").strip() or chat.title or "New Chat", folder_id=chat.folder_id,
                       summary=state["summary"], summary_upto=0, summary_auto=1)

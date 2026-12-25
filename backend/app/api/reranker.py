@@ -6,6 +6,7 @@ Settings page sends after the user clicked the button that shows the size."""
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 
 from app.api.auth import get_current_user
 from app.api.system import is_admin
@@ -39,7 +40,7 @@ def install(current_user: models.User = Depends(require_owner)):
     if reranker.installed():
         return {**reranker.status(), "offline": netguard.is_offline()}
     if netguard.is_offline():
-        raise HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy and permissions to download the model.")
+        raise UserError("offline_model", status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy and permissions to download the model.")
     reranker.start_download()
     return {**reranker.status(), "offline": False}
 

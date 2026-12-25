@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import { useToast } from './Toast';
 import { megabytes, downloadPercent } from '../utils/documentHealth';
 import { UI_LOCALE } from '../utils/locale';
+import { engineError } from '../utils/engineTexts';
 import { t } from '../i18n';
 
 // Settings > Document search: the optional multilingual reranker (engine: services/reranker.py). It is downloaded only
@@ -44,7 +45,7 @@ export default function RerankerSettings({ token }) {
       const res = await fetch(url, { method, headers });
       const body = await res.json().catch(() => ({}));
       if (res.status === 403) throw new Error(t('Only the PC owner (an administrator account) can download or remove the reranker.'));
-      if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : String(res.status));
+      if (!res.ok) throw new Error(engineError(body, String(res.status)));
       setInfo(body);
     } catch (err) {
       const text = t('The download could not be started: {error}', { error: err.message });

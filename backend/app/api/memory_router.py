@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -390,6 +391,6 @@ def delete_recall_index(
     from app.services import chat_recall
     ws = get_workspace_or_404(db, workspace_id, current_user.id)
     if chat_recall.settings_for(db.get(models.User, current_user.id), ws.id)["recall"]:
-        raise HTTPException(status_code=409, detail="Turn off \"Look into earlier chats\" first")
+        raise UserError("earlier_chats_on", status_code=409, detail="Turn off \"Look into earlier chats\" first")
     chat_recall.clear(ws.id, current_user.id)
     return {"status": "deleted"}

@@ -6,7 +6,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
 import { indexingError } from '../utils/indexingError';
-import { engineText } from '../utils/engineTexts';
+import { engineError } from '../utils/engineTexts';
 import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
 import DialogBox from './DialogBox';
 import { isolate, inputDirection } from '../utils/bidi';
@@ -87,7 +87,7 @@ function FolderBrowser({ token, onSelect }) {
       const res = await fetch(url, { headers: authHeaders });
       const data = await res.json();
       if (!res.ok) {
-        setBrowseError(data.detail || t('Failed to browse directory.'));
+        setBrowseError(engineError(data, t('Failed to browse directory.')));
       } else {
         setBrowseData(data);
         setSelectedPath(data.path);
@@ -412,7 +412,7 @@ function FolderRow({ folder, token, onRefresh }) {
         // Only trigger parent refresh (which causes full spinner) on manual sync
         if (!silent) onRefresh();
       } else {
-        if (!silent) showMsg('err', data.detail || t('Sync failed.'));
+        if (!silent) showMsg('err', engineError(data, t('Sync failed.')));
       }
     } catch {
       if (!silent) showMsg('err', t('Network error during sync.'));
@@ -446,7 +446,7 @@ function FolderRow({ folder, token, onRefresh }) {
         onRefresh();
         if (expanded) fetchDocs();
       } else {
-        showMsg('err', data.detail || t('Indexing failed.'));
+        showMsg('err', engineError(data, t('Indexing failed.')));
       }
     } catch {
       showMsg('err', t('Network error during indexing.'));
@@ -463,7 +463,7 @@ function FolderRow({ folder, token, onRefresh }) {
       });
       const data = await res.json();
       if (res.ok) showMsg('ok', data.message);
-      else showMsg('err', data.detail || t('Index failed.'));
+      else showMsg('err', engineError(data, t('Index failed.')));
       fetchDocs();
     } catch {
       showMsg('err', t('Network error.'));
@@ -486,7 +486,7 @@ function FolderRow({ folder, token, onRefresh }) {
         if (deletedLater(data)) window.alert(deletedLater(data));   // the card goes away: a message in it would not be seen
         onRefresh();
       } else {
-        showMsg('err', deleteProblem(res.status, data.detail, t('Delete failed.')));
+        showMsg('err', deleteProblem(res.status, data.code ? engineError(data) : data.detail, t('Delete failed.')));
         setScanning(false);
       }
     } catch {
@@ -706,7 +706,7 @@ export default function KnowledgeBase({ token }) {
         body: JSON.stringify({ folder_path: folderPath, folder_name: folderName }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(engineText(data.detail) || t('Failed to add folder.'));
+      if (!res.ok) throw new Error(engineError(data, t('Failed to add folder.')));
       setFolders(prev => [...prev, data]);
       setShowModal(false);
       return true;

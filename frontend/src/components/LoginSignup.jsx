@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import BrandMark from './BrandMark';
 import styles from './LoginSignup.module.css';
-import { engineText } from '../utils/engineTexts';
+import { engineText, engineError } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { accountError, LOCAL_FIRST } from '../utils/accountTexts';
 import { continueOnThisPc, forgetRestored, restoredNotice } from '../utils/renewSession';
@@ -72,7 +72,7 @@ export default function LoginSignup({ onLoginSuccess: signedIn }) {
         try {
           const errorData = await parseResponse(response);
           if (!isLogin && String(errorData.detail || '').startsWith(LOCAL_FIRST)) setLocalFirst(true);
-          errorMsg = engineText(accountError(errorData.detail)) || errorMsg;
+          errorMsg = (errorData.code ? engineError(errorData) : engineText(accountError(errorData.detail))) || errorMsg;
         } catch (parseErr) {
           errorMsg = parseErr.message || errorMsg;
         }
@@ -129,7 +129,7 @@ export default function LoginSignup({ onLoginSuccess: signedIn }) {
         body: JSON.stringify({ new_password: localPassword, current_password: '' })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : t('Failed to change password.'));
+      if (!res.ok) throw new Error(engineError(data, t('Failed to change password.')));
       setNewSession(data.access_token);   // the session of before has ended
       try { window.starkllmDesktop?.phoneLink?.setUserSession?.(data.access_token); } catch { /* not the desktop app */ }
       setLocalFirst(false);

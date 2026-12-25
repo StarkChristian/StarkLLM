@@ -25,6 +25,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from app.core.user_error import UserError
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -89,7 +90,7 @@ class StartIn(BaseModel):
 def start_recording(body: StartIn, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """Start a recording. Refused without the consent: a meeting is only recorded when everyone in it agreed."""
     if not body.consent:
-        raise HTTPException(status_code=400, detail="Please confirm that everyone in the meeting agreed to be recorded.")
+        raise UserError("meeting_needs_consent", status_code=400, detail="Please confirm that everyone in the meeting agreed to be recorded.")
     _workspace(db, current_user.id, body.workspace_id)
     sid = meetings.start_session(current_user.id, body.workspace_id, body.mime or "audio/webm", body.system_audio, body.language)
     return {"id": sid, "part_seconds": meetings.PART_SECONDS}
@@ -127,7 +128,7 @@ def stop_session(db, user_id: int, sid: str, title: Optional[str] = None) -> mod
     meta = _own_session(sid, user_id)
     _workspace(db, user_id, meta["workspace_id"])
     if not meetings.parts(sid):
-        raise HTTPException(status_code=400, detail="Nothing was recorded.")
+        raise UserError("meeting_empty", status_code=400, detail="Nothing was recorded.")
     started = meta.get("started") or datetime.now().isoformat(timespec="seconds")
     name = " ".join("".join(c for c in (title or "") if c not in '<>:"/\\|?*' and c >= " ").split()).strip(" .")
     name = (name or f"Meeting {started[:16].replace('T', ' ').replace(':', '.')}")[:120] + ".txt"
@@ -246,7 +247,7 @@ def delete_task(task_id: int, db: Session = Depends(get_db), current_user: model
 def get_audio(meeting_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     m = _own_meeting(db, current_user.id, meeting_id)
     if not m.audio_path or not os.path.exists(m.audio_path):
-        raise HTTPException(status_code=404, detail="The audio of this meeting was deleted.")
+        raise UserError("meeting_audio_deleted", status_code=404, detail="The audio of this meeting was deleted.")
     ext = os.path.splitext(m.audio_path)[1]
     return vault.file_response(m.audio_path, m.mime or "audio/webm", f"meeting-{m.id}{ext}")
 
@@ -256,7 +257,7 @@ def delete_audio(meeting_id: int, db: Session = Depends(get_db), current_user: m
     """Delete the recording; the transcript (the document) and the summary stay."""
     m = _own_meeting(db, current_user.id, meeting_id)
     if m.status == "transcribing":
-        raise HTTPException(status_code=409, detail="The meeting is still being written down.")
+        raise UserError("meeting_being_written", status_code=409, detail="The meeting is still being written down.")
     meetings.remove_audio(m.audio_path)
     m.audio_path = None
     db.commit()
@@ -272,7 +273,7 @@ def get_summary(meeting_id: int, db: Session = Depends(get_db), current_user: mo
 def _transcript(db, m) -> str:
     doc = db.get(models.Document, m.document_id)
     if not doc or not doc.filepath or not os.path.exists(doc.filepath):
-        raise HTTPException(status_code=409, detail="The meeting has not been written down yet.")
+        raise UserError("meeting_not_written", status_code=409, detail="The meeting has not been written down yet.")
     return vault.read_text(doc.filepath)
 
 
@@ -325,7 +326,7 @@ def decide_task(meeting_id: int, index: int, body: TaskDecisionIn, db: Session =
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     if task.get("status") == "added":
-        raise HTTPException(status_code=409, detail="The task is already in the list.")
+        raise UserError("meeting_task_exists", status_code=409, detail="The task is already in the list.")
     if body.action == "skip":
         task["status"] = "skipped"
         m.summary = json.dumps(summary)

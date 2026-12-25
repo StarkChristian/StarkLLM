@@ -20,7 +20,7 @@ import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
 import HelpButton from './HelpButton';
 import { indexingError, missingLanguages } from '../utils/indexingError';
-import { engineText } from '../utils/engineTexts';
+import { engineError } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 import { inputDirection } from '../utils/bidi';
 import { deleteForGood, moveToTrash, useTrashChanged } from '../utils/trash';
@@ -188,7 +188,7 @@ export default function DocumentManager({
         setActiveConnector(null);
       } else {
         const err = await res.json();
-        toast.error(t('Import failed: {error}', { error: engineText(err.detail) || t('Could not fetch URL') }));
+        toast.error(t('Import failed: {error}', { error: engineError(err, t('Could not fetch URL')) }));
       }
     } catch (err) {
       console.error("Error ingesting URL:", err);
@@ -217,7 +217,7 @@ export default function DocumentManager({
         setActiveConnector(null);
       } else {
         const err = await res.json();
-        toast.error(t('Import failed: {error}', { error: err.detail || t('Could not fetch YouTube transcript') }));
+        toast.error(t('Import failed: {error}', { error: engineError(err, t('Could not fetch YouTube transcript')) }));
       }
     } catch (err) {
       console.error("Error ingesting YouTube:", err);
@@ -246,7 +246,7 @@ export default function DocumentManager({
         setActiveConnector(null);
       } else {
         const err = await res.json();
-        toast.error(t('Import failed: {error}', { error: err.detail || t('Could not fetch GitHub repo') }));
+        toast.error(t('Import failed: {error}', { error: engineError(err, t('Could not fetch GitHub repo')) }));
       }
     } catch (err) {
       console.error("Error ingesting GitHub:", err);
@@ -279,7 +279,7 @@ export default function DocumentManager({
         setActiveConnector(null);
       } else {
         const err = await res.json();
-        toast.error(t('Import failed: {error}', { error: err.detail || t('Could not save note') }));
+        toast.error(t('Import failed: {error}', { error: engineError(err, t('Could not save note')) }));
       }
     } catch (err) {
       console.error("Error ingesting note:", err);
@@ -374,7 +374,7 @@ export default function DocumentManager({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(typeof body.detail === 'string' ? body.detail: t('Re-index failed'));
+        throw new Error(engineError(body, t('Re-index failed')));
       }
       setReindexSuccessIds(prev => new Set([...prev, docId]));
       setTimeout(() => setReindexSuccessIds(prev => { const s = new Set(prev); s.delete(docId); return s; }), 3000);

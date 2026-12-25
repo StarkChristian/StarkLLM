@@ -9,6 +9,7 @@ from typing import List, Optional
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from app.core.user_error import UserError
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -181,9 +182,9 @@ def browse_directory(
         raise HTTPException(status_code=403, detail=FOLDER_OF_ANOTHER)
 
     if not resolved.exists():
-        raise HTTPException(status_code=404, detail=f"Path '{path}' does not exist.")
+        raise UserError("kb_path_missing", status_code=404, detail=f"Path '{path}' does not exist.", params={"path": f'{path}'})
     if not resolved.is_dir():
-        raise HTTPException(status_code=400, detail=f"Path '{path}' is not a directory.")
+        raise UserError("kb_not_folder", status_code=400, detail=f"Path '{path}' is not a directory.", params={"path": f'{path}'})
 
     # Determine parent path (None if already at a root)
     parent_path: Optional[str] = None
@@ -202,7 +203,7 @@ def browse_directory(
                 continue
             entries.append(BrowseEntry(name=entry.name, is_dir=entry.is_dir()))
     except PermissionError:
-        raise HTTPException(status_code=403, detail=f"Permission denied reading '{path}'.")
+        raise UserError("kb_no_permission", status_code=403, detail=f"Permission denied reading '{path}'.", params={"path": f'{path}'})
 
     return BrowseResponse(
         path=str(resolved),
@@ -302,7 +303,7 @@ def register_folder(
         )
 
     if not os.path.isdir(folder_path_cleaned):
-        raise HTTPException(status_code=400, detail=f"'{folder_path_cleaned}' is a file, not a folder.")
+        raise UserError("kb_is_file", status_code=400, detail=f"'{folder_path_cleaned}' is a file, not a folder.", params={"path": f'{folder_path_cleaned}'})
 
     # a folder is one account's: what it indexes, others do not read through a folder around or inside it
     if any(_overlap(resolved, other) for other in _folders_of_others(db, current_user.id)):
@@ -322,7 +323,7 @@ def register_folder(
             db.commit()
             db.refresh(existing)
             return existing
-        raise HTTPException(
+        raise UserError("kb_folder_registered", 
             status_code=400,
             detail="This folder path is already registered."
         )
@@ -352,7 +353,7 @@ def delete_folder(
     try:
         success = kb_service.delete_folder(db=db, folder_id=folder_id, user_id=current_user.id)
         if not success:
-            raise HTTPException(status_code=400, detail="Failed to delete folder.")
+            raise UserError("kb_delete_refused", status_code=400, detail="Failed to delete folder.")
     except (HTTPException, ProtectionLocked):
         raise
     except IndexBusy as e:
@@ -360,7 +361,7 @@ def delete_folder(
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail="An error occurred while deleting the folder.")
+        raise UserError("kb_delete_failed", status_code=500, detail="An error occurred while deleting the folder.")
     return {"status": "deleted", "index": "later" if success == "later" else "deleted"}
 
 
@@ -427,7 +428,7 @@ async def scan_folder(
     except FileNotFoundError as fnf_err:
         raise HTTPException(status_code=400, detail=str(fnf_err))
     except Exception as err:
-        raise HTTPException(status_code=500, detail=f"Failed to scan folder: {str(err)}")
+        raise UserError("kb_scan_failed", status_code=500, detail=f"Failed to scan folder: {str(err)}", params={"error": f'{str(err)}'})
 
 
 @router.post("/folders/{folder_id}/sync", response_model=SyncFolderResponse)
@@ -463,7 +464,7 @@ async def sync_folder(
     except FileNotFoundError as fnf_err:
         raise HTTPException(status_code=400, detail=str(fnf_err))
     except Exception as err:
-        raise HTTPException(status_code=500, detail=f"Failed to sync folder: {str(err)}")
+        raise UserError("kb_sync_failed", status_code=500, detail=f"Failed to sync folder: {str(err)}", params={"error": f'{str(err)}'})
 
 
 @router.post("/documents/{document_id}/index", response_model=IndexDocumentResponse)
@@ -501,10 +502,10 @@ async def index_document(
     else:
         # Refetch document to retrieve failure error message
         db.refresh(doc)
-        raise HTTPException(
+        raise UserError("kb_document_failed", 
             status_code=500,
-            detail=f"Failed to index document: {doc.error_message or 'Unknown error'}"
-        )
+            detail=f"Failed to index document: {doc.error_message or 'Unknown error'}",
+            params={"error": f"{doc.error_message or 'Unknown error'}"})
 
 
 @router.get("/documents/{document_id}/preview")
@@ -574,7 +575,7 @@ async def index_folder(
             indexed_document_ids=indexed_ids
         )
     except Exception as err:
-        raise HTTPException(
+        raise UserError("kb_index_failed", 
             status_code=500,
-            detail=f"An error occurred during folder indexing: {str(err)}"
-        )
+            detail=f"An error occurred during folder indexing: {str(err)}",
+            params={"error": f'{str(err)}'})

@@ -3,6 +3,7 @@ a phone deletes goes into the trash of its account on the PC (desktop/phonelink.
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
@@ -14,7 +15,7 @@ from app.services import trash
 
 def not_by_phone():
     if netguard.is_phone_request():
-        raise HTTPException(status_code=403, detail="The trash is only on the PC.")
+        raise UserError("trash_pc_only", status_code=403, detail="The trash is only on the PC.")
 
 
 router = APIRouter(dependencies=[Depends(not_by_phone)])
@@ -36,7 +37,7 @@ def list_trash(db: Session = Depends(get_db), user: models.User = Depends(get_cu
 def restore(kind: Kind, item_id: int, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
     found = trash.find(db, user.id, kind, item_id)
     if not found:
-        raise HTTPException(status_code=404, detail="This is no longer in the trash.")
+        raise UserError("trash_gone", status_code=404, detail="This is no longer in the trash.")
     row, ws = found
     reading = False
     if kind == "chat":

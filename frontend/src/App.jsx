@@ -82,7 +82,7 @@ import { t, tIn, language, calendar, LANGUAGES } from './i18n';
 import { syncKeptLanguage } from './utils/keptLanguage';
 import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
-import { engineText } from './utils/engineTexts';
+import { engineText, engineError } from './utils/engineTexts';
 import { moveToTrash, useTrashChanged } from './utils/trash';
 import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
 
@@ -1629,7 +1629,7 @@ export default function App() {
         // Try to parse JSON detail from the backend
         const err = await response.json().catch(() => null);
         if (err && err.detail) {
-          errorMsg = err.detail;
+          errorMsg = engineError(err, err.detail);
         } else {
           // Fallback: try to read the raw text body for clues
           const rawText = err ? JSON.stringify(err) : await response.text().catch(() => '');
@@ -1720,7 +1720,7 @@ export default function App() {
       if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || `Server error ${res.status}`);
+        throw new Error(engineError(errData, `Server error ${res.status}`));
       }
       const made = await res.json();
       const newWs = { ...made, name: shownWorkspaceName(made.name, t) };

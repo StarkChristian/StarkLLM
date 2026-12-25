@@ -3,6 +3,7 @@ import json
 import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.db.session import get_db
@@ -101,7 +102,7 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
         ).all()
 
     if not docs:
-        raise HTTPException(
+        raise UserError("studio_no_documents", 
             status_code=400,
             detail="No documents found in this workspace. Upload documents before generating studio overviews."
         )
@@ -131,7 +132,7 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
             context_parts.append(f"=== Document: {doc.filename} ===\n{clean_text}\n")
 
     if not context_parts:
-        raise HTTPException(
+        raise UserError("studio_no_text", 
             status_code=400,
             detail="Unable to extract readable text from workspace documents."
         )
@@ -336,4 +337,4 @@ def synthesize_studio(
 
     except Exception as e:
         logger.error(f"Studio generation failed: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Studio synthesis failed: {str(e)}")
+        raise UserError("studio_failed", status_code=500, detail=f"Studio synthesis failed: {str(e)}", params={"error": f'{str(e)}'})

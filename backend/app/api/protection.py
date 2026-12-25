@@ -10,6 +10,7 @@ import threading
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
+from app.core.user_error import UserError
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -49,9 +50,9 @@ def unlock(req: SealedBody, call: AppCall = Depends(require_app)):
         from app.services import backup_service
         backup_service.key_arrived(base64.b64encode(key).decode())
     except crypto.WrongKey:
-        raise HTTPException(status_code=403, detail="This is not the key your protected data was locked with.")
+        raise UserError("key_wrong", status_code=403, detail="This is not the key your protected data was locked with.")
     except (binascii.Error, ValueError, KeyError, TypeError):
-        raise HTTPException(status_code=400, detail="The key is not valid.")
+        raise UserError("key_invalid", status_code=400, detail="The key is not valid.")
     return protection.status()
 
 
@@ -78,7 +79,7 @@ def migrate(req: MigrateRequest, current_user: models.User = Depends(require_adm
     if not checked["ok"]:
         raise HTTPException(status_code=409, detail=" ".join(checked["problems"]))
     if migration.busy():
-        raise HTTPException(status_code=409, detail="A migration is already running.")
+        raise UserError("migration_running", status_code=409, detail="A migration is already running.")
 
     def work():
         try:
@@ -116,7 +117,7 @@ def vectors_migrate(req: VectorRequest, current_user: models.User = Depends(requ
     if not checked["ok"]:
         raise HTTPException(status_code=409, detail=" ".join(checked["problems"]))
     if migration.busy():
-        raise HTTPException(status_code=409, detail="A migration is already running.")
+        raise UserError("migration_running", status_code=409, detail="A migration is already running.")
 
     def work():
         try:

@@ -8,6 +8,7 @@ import urllib.parse
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
+from app.core.user_error import UserError
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select
@@ -16,7 +17,6 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, small_cpu, summaries, trash, model_choice
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -32,7 +32,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
-from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
+from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time, engine_error, small_cpu, summaries, trash, model_choice
 from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
@@ -1915,7 +1915,7 @@ async def _call_json(ct):
             raise HTTPException(status_code=e.http_status, detail=ct.content)
         if isinstance(e, LLMBackendError):
             raise HTTPException(status_code=e.http_status, detail=engine_error.note(e, ct._answer_code) or str(e))
-        raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
+        raise UserError("ollama_failed", status_code=502, detail=f"The language model backend (Ollama) failed: {e}", params={"error": f'{e}'})
 
 
 async def _post_json(ct):
@@ -2065,10 +2065,10 @@ async def summarize_chat(
         summary = result.get("message", {}).get("content", "").strip()
     except Exception as e:
         logger.error(f"Summarize chat error: {e}")
-        raise HTTPException(status_code=500, detail=f"LLM summarization failed: {str(e)}")
+        raise UserError("chat_summary_failed", status_code=500, detail=f"LLM summarization failed: {str(e)}", params={"error": f'{str(e)}'})
 
     if not summary:
-        raise HTTPException(status_code=500, detail="LLM returned an empty summary.")
+        raise UserError("chat_summary_empty", status_code=500, detail="LLM returned an empty summary.")
 
     return {"summary": summary, "chat_id": chat_id, "title": chat_obj.title}
 

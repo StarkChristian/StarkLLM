@@ -15,7 +15,7 @@ import PrivacyPanel from './PrivacyPanel';
 import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
-import { engineText } from '../utils/engineTexts';
+import { engineError } from '../utils/engineTexts';
 import { useUpdateCheck, UpdateLines } from './UpdateCheck';
 import SettingsLook from './SettingsLook';
 import SettingsLanguages from './SettingsLanguages';
@@ -239,7 +239,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
       } else {
         const err = await res.json().catch(() => ({}));
         setPwMsg({ type: 'error', text: err.detail === 'The current password is not correct.'
-          ? t('The current password is not correct.') : (engineText(err.detail) || t('Failed to change password.')) });
+          ? t('The current password is not correct.') : (engineError(err, t('Failed to change password.'))) });
       }
     } catch {
       setPwMsg({ type: 'error', text: t('Network error. Please try again.') });

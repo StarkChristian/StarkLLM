@@ -5,6 +5,7 @@ import logging
 import threading
 import time
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from app.core.user_error import UserError
 from sqlalchemy.orm import Session
 from app.db.session import get_db, SessionLocal
 from app.db import models
@@ -379,10 +380,10 @@ def upload_document(
     ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {e.lstrip('.') for e in RECORDING_EXTENSIONS}
     ext = (file.filename.rsplit('.', 1)[-1] if '.' in file.filename else '').lower()
     if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
+        raise UserError("file_type_unsupported", 
             status_code=400,
-            detail=f"Unsupported file type '.{ext}'. Allowed types: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
-        )
+            detail=f"Unsupported file type '.{ext}'. Allowed types: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+            params={"type": f'{ext}', "allowed": f"{', '.join(sorted(ALLOWED_EXTENSIONS))}"})
 
     # Ensure upload directory exists
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -403,7 +404,7 @@ def upload_document(
         raise
     except Exception as e:
         logger.error(f"Failed to save uploaded file '{file.filename}': {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to save file to disk: {str(e)[:200]}")
+        raise UserError("file_save_failed", status_code=500, detail=f"Failed to save file to disk: {str(e)[:200]}", params={"error": f'{str(e)[:200]}'})
 
     # Validate file size after saving (100 MB; recordings 500 MB)
     is_recording = f".{ext}" in RECORDING_EXTENSIONS
@@ -412,13 +413,13 @@ def upload_document(
     if actual_size > MAX_FILE_SIZE:
         os.remove(file_path)
         size_mb = actual_size / (1024 * 1024)
-        raise HTTPException(
+        raise UserError("file_too_large", 
             status_code=413,
-            detail=f"File too large ({size_mb:.1f} MB). Maximum allowed size is {MAX_FILE_SIZE // (1024 * 1024)} MB."
-        )
+            detail=f"File too large ({size_mb:.1f} MB). Maximum allowed size is {MAX_FILE_SIZE // (1024 * 1024)} MB.",
+            params={"size": f'{size_mb:.1f}', "max": f'{MAX_FILE_SIZE // (1024 * 1024)}'})
     if actual_size == 0:
         os.remove(file_path)
-        raise HTTPException(status_code=400, detail="Uploaded file is empty (0 bytes).")
+        raise UserError("upload_empty", status_code=400, detail="Uploaded file is empty (0 bytes).")
 
     logger.info(f"File saved: '{file.filename}' ({actual_size} bytes) → {file_path}")
 
@@ -473,7 +474,7 @@ def ingest_url(
 
     target_url = req.url.strip()
     if not target_url.startswith("http://") and not target_url.startswith("https://"):
-        raise HTTPException(status_code=400, detail="Invalid URL. Must begin with http:// or https://")
+        raise UserError("url_invalid", status_code=400, detail="Invalid URL. Must begin with http:// or https://")
 
     # Fetch webpage content
     from urllib.parse import urlparse
@@ -487,7 +488,7 @@ def ingest_url(
         html_raw = page.content.decode("utf-8", errors="replace")
     except Exception as e:
         logger.error(f"Failed to fetch URL {target_url}: {e}")
-        raise HTTPException(status_code=400, detail=f"Could not fetch URL: {str(e)[:200]}")
+        raise UserError("url_fetch_failed", status_code=400, detail=f"Could not fetch URL: {str(e)[:200]}", params={"error": f'{str(e)[:200]}'})
 
     # Extract text and title
     page_title = _html_title(html_raw) or urlparse(target_url).netloc
@@ -502,7 +503,7 @@ def ingest_url(
         clean_text += "\n\n" + untrusted.hidden_marker(extractor.hidden)
 
     if not clean_text or len(clean_text) < 30:
-        raise HTTPException(status_code=400, detail="Webpage contains no indexable text content.")
+        raise UserError("webpage_no_text", status_code=400, detail="Webpage contains no indexable text content.")
 
     # Save to upload dir as Markdown
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -571,10 +572,10 @@ def ingest_page(
 
     target_url = req.url.strip()
     if not re.match(r"^https?://\S+$", target_url) or len(target_url) > 2000:
-        raise HTTPException(status_code=400, detail="Invalid URL. Must begin with http:// or https://")
+        raise UserError("url_invalid", status_code=400, detail="Invalid URL. Must begin with http:// or https://")
     clean_text = (req.text or "").strip()[:500000]
     if len(clean_text) < 30:
-        raise HTTPException(status_code=400, detail="The page contains no text to keep.")
+        raise UserError("page_no_text", status_code=400, detail="The page contains no text to keep.")
 
     from urllib.parse import urlparse
 
@@ -648,7 +649,7 @@ def ingest_youtube(
 
     video_id = _extract_youtube_id(req.url)
     if not video_id:
-        raise HTTPException(status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
+        raise UserError("youtube_address_invalid", status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
 
 
     # Fetch title & author via YouTube oEmbed
@@ -684,7 +685,7 @@ def ingest_youtube(
                         break
 
                 if not transcript:
-                    raise HTTPException(status_code=400, detail="No transcript or subtitles available for this YouTube video.")
+                    raise UserError("youtube_no_transcript", status_code=400, detail="No transcript or subtitles available for this YouTube video.")
                 return transcript, transcript.fetch()
 
             transcript, fetched = netguard.within(netguard.FETCH_SECONDS, read_transcript)
@@ -692,7 +693,7 @@ def ingest_youtube(
         raise
     except Exception as e:
         logger.error(f"Failed to fetch YouTube transcript for {video_id}: {e}")
-        raise HTTPException(status_code=400, detail=f"Could not extract transcript: {str(e)[:250]}")
+        raise UserError("transcript_failed", status_code=400, detail=f"Could not extract transcript: {str(e)[:250]}", params={"error": f'{str(e)[:250]}'})
 
     lines = []
     for snippet in fetched:
@@ -704,7 +705,7 @@ def ingest_youtube(
 
     full_transcript_text = "\n".join(lines).strip()
     if not full_transcript_text:
-        raise HTTPException(status_code=400, detail="Transcript is empty.")
+        raise UserError("transcript_empty", status_code=400, detail="Transcript is empty.")
 
     safe_title = re.sub(r'[\\/*?:"<>|]', "", video_title)[:60].strip() or f"youtube_{video_id}"
     safe_filename = f"{safe_title}.md"
@@ -799,7 +800,7 @@ def ingest_github(
 
     owner, repo_name = _parse_github_repo(req.repo_url)
     if not owner or not repo_name:
-        raise HTTPException(
+        raise UserError("github_address_invalid", 
             status_code=400,
             detail="Invalid GitHub repository. Format: https://github.com/owner/repo or owner/repo"
         )
@@ -817,14 +818,14 @@ def ingest_github(
     except requests.exceptions.HTTPError as he:
         code = he.response.status_code if he.response is not None else 0
         if code == 404:
-            raise HTTPException(status_code=404, detail=f"GitHub repository '{owner}/{repo_name}' not found or is private.")
+            raise UserError("github_not_found", status_code=404, detail=f"GitHub repository '{owner}/{repo_name}' not found or is private.", params={"owner": f'{owner}', "repo": f'{repo_name}'})
         elif code == 403:
-            raise HTTPException(status_code=429, detail="GitHub API rate limit exceeded. Please wait a moment and try again.")
+            raise UserError("github_rate_limit", status_code=429, detail="GitHub API rate limit exceeded. Please wait a moment and try again.")
         else:
-            raise HTTPException(status_code=400, detail=f"GitHub API error: HTTP {code}")
+            raise UserError("github_error", status_code=400, detail=f"GitHub API error: HTTP {code}", params={"status": f'{code}'})
     except Exception as e:
         logger.error(f"Failed to query GitHub API for {owner}/{repo_name}: {e}")
-        raise HTTPException(status_code=400, detail=f"Could not connect to GitHub: {str(e)[:200]}")
+        raise UserError("github_unreachable", status_code=400, detail=f"Could not connect to GitHub: {str(e)[:200]}", params={"error": f'{str(e)[:200]}'})
 
     default_branch = req.branch or meta.get("default_branch", "main")
     description = meta.get("description") or "No description provided."
@@ -838,11 +839,11 @@ def ingest_github(
         tree_data = _github_get(tree_url, headers, 15).json()
     except Exception as e:
         logger.error(f"Failed to fetch git tree for {owner}/{repo_name} ({default_branch}): {e}")
-        raise HTTPException(status_code=400, detail=f"Could not fetch file tree for branch '{default_branch}': {str(e)[:200]}")
+        raise UserError("github_tree_failed", status_code=400, detail=f"Could not fetch file tree for branch '{default_branch}': {str(e)[:200]}", params={"branch": f'{default_branch}', "error": f'{str(e)[:200]}'})
 
     raw_tree = tree_data.get("tree", [])
     if not raw_tree:
-        raise HTTPException(status_code=400, detail="Repository appears to be empty.")
+        raise UserError("github_empty", status_code=400, detail="Repository appears to be empty.")
 
     # 3. Filter files
     EXCLUDED_PREFIXES = (
@@ -877,7 +878,7 @@ def ingest_github(
                 candidate_files.append((p, size))
 
     if not candidate_files:
-        raise HTTPException(status_code=400, detail="No readable text or code files found in this repository.")
+        raise UserError("github_no_text", status_code=400, detail="No readable text or code files found in this repository.")
 
     def file_priority(item):
         path = item[0].lower()
@@ -909,7 +910,7 @@ def ingest_github(
             logger.warning(f"Could not fetch file {path}: {err}")
 
     if not file_sections:
-        raise HTTPException(status_code=400, detail="Failed to fetch contents of repository files.")
+        raise UserError("github_files_failed", status_code=400, detail="Failed to fetch contents of repository files.")
 
     # 5. Assemble Markdown
     tree_preview = "\n".join(f"- `{f}`" for f in file_tree_list[:30])
@@ -997,7 +998,7 @@ def ingest_note(
     title = req.title.strip() if req.title else "Untitled Note"
     content = req.content.strip()
     if not content:
-        raise HTTPException(status_code=400, detail="Note content cannot be empty.")
+        raise UserError("note_empty", status_code=400, detail="Note content cannot be empty.")
 
 
     safe_title = re.sub(r'[\\/*?:"<>|]', "", title)[:60].strip() or "note"
@@ -1181,7 +1182,7 @@ def reindex_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     if not doc.filepath or not os.path.exists(doc.filepath):
-        raise HTTPException(status_code=400, detail="The original file is no longer on this PC. Delete this entry and upload the file again.")
+        raise UserError("original_file_gone", status_code=400, detail="The original file is no longer on this PC. Delete this entry and upload the file again.")
 
     # Set status to EXTRACTING to let client know re-index started
     doc.status = DocStatus.EXTRACTING
@@ -1223,7 +1224,7 @@ async def delete_document(
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
     if not household.may_delete_document(db, ws, doc, current_user.id):
-        raise HTTPException(status_code=403, detail="In a shared workspace only the owner and the person who added a document can delete it.")
+        raise UserError("shared_delete_refused", status_code=403, detail="In a shared workspace only the owner and the person who added a document can delete it.")
 
     from app.services import trash
     for_good = forever and not netguard.is_phone_request()   # a phone never deletes for good (services/trash.py)
