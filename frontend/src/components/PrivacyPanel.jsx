@@ -13,6 +13,7 @@ import { webTaskBridge } from '../utils/webTask';
 import { terminalEnabled, setTerminalEnabled } from '../utils/terminalSetting';
 import ScheduledWebTasks from './ScheduledWebTasks';
 import AuditLogSettings from './AuditLogSettings';
+import RoutineSettings from './RoutineSettings';
 
 // Settings > Privacy and permissions (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
 // fully offline, Confidential) with the table of what each level blocks, and the list of every
@@ -379,6 +380,7 @@ export default function PrivacyPanel({ token }) {
       <p className={styles.fine}>
         <AlertTriangle size={13} /> {t('The list shows the host and the size, never the address path, a search term or a file name. It is kept on this PC only. Connections of other programs (Ollama itself, Docker, your browser) are not StarkLLM\'s: see docs/verify-privacy.md to check them with Windows tools.')}
       </p>
+      <RoutineSettings token={token} />
       <AuditLogSettings token={token} />
     </div>
   );
