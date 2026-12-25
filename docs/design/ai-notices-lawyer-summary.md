@@ -1,6 +1,6 @@
 # AI notices in StarkLLM: one page for a lawyer
 
-26 December 2026. Prepared for review by a lawyer. This page states facts about the program and open questions. It draws
+26 December 2026. Prepared for legal review. This page states facts about the program and open questions. It draws
 no conclusion about what the AI Act or any other law requires. Sources and the full design:
 [ai-notices.md](ai-notices.md); desk research of Line R (information, not advice from a lawyer).
 

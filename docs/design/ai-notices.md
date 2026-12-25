@@ -1,6 +1,6 @@
 # AI notices: where StarkLLM tells people that an AI is talking or writing
 
-Design of 26 December 2026 (Line S). **Prepared for review by a lawyer.** Nothing here is released, announced or described
+Design of 26 December 2026 (Line S). **Prepared for legal review.** Nothing here is released, announced or described
 as meeting the AI Act before a lawyer has read it. The sources are in the desk research of Line R
 (`eu-ai-act.md`, in the coordinator's notes folder; information, not advice from a lawyer). Article numbers below are quoted
 from that report; the lawyer checks them.
@@ -105,7 +105,7 @@ One record, the same in every format:
 ai_generated   true
 generator      StarkLLM <version>
 model          the name of the model that wrote the text, for example qwen3:8b (not for mixed or translated text)
-created        the time, ISO 8601, with the time zone
+created        the time in UTC (ISO 8601, ending in Z)
 kind           chat-answer | letter | summary | studio | audio
 ```
 
@@ -180,8 +180,8 @@ a translation and a paraphrase; (3) write the result as a short public file, wit
   Proposal: B (with D as a later step if users ask). The owner decides; the lawyer is asked whether A is enough
   (question in the summary). Nothing is built until both have answered.
 - **"Created with AI assistance".** Fits an answer that the user edits; for a text that is fully written by the model
-  "Written by AI" may be the more exact wording. Both exist in the wording file for the lawyer to choose; the first
-  pull requests keep the current line.
+  "Written by AI" may be the more exact wording. Only the first exists today; if the lawyer prefers
+  "Written by AI", we add it to the wording file in 11 languages and change the line.
 - **Read-aloud.** The report asks whether reading text aloud in a generic voice needs a mark, and whether live speech
   that is not saved is covered by the exception for content that is consumed at once. Until answered: label while
   speaking, mark on every saved audio file.
