@@ -1,0 +1,190 @@
+"""Filling in a PDF form (docs/design/pdf-forms.md, part 2): values only from the user's memories or typed by the
+user, personal numbers only to be checked, written by PDFium into a copy; the original stays as it was."""
+import uuid
+
+import pytest
+
+from app.services import pdf_form, pdf_form_fill, pdf_form_write
+from pdf_form_samples import form, radio_form
+
+
+def _file(tmp_path, data: bytes, name="form.pdf") -> str:
+    path = tmp_path / name
+    path.write_bytes(data)
+    return str(path)
+
+
+def _ids(path):
+    return {f["name"]: f["id"] for f in pdf_form.read(path)["fields"]}
+
+
+def _values(path):
+    return {f["name"]: f["value"] for f in pdf_form.read(path)["fields"]}
+
+
+def test_the_values_go_into_a_copy_and_the_original_stays_as_it_was(tmp_path):
+    path = _file(tmp_path, form())
+    original = open(path, "rb").read()
+    ids = _ids(path)
+    data, skipped = pdf_form_write.fill(path, {ids["street"]: "Lindenweg 7", ids["tax_no"]: "12/345/67890",
+                                               ids["married"]: True, ids["status"]: "married"})
+    assert skipped == []
+    assert open(path, "rb").read() == original, "the original file is only read"
+    assert data.startswith(original), "saved as an addition: the original bytes (and a signature in them) stay"
+    copy = _file(tmp_path, data, "copy.pdf")
+    values = _values(copy)
+    assert (values["street"], values["tax_no"], values["status"]) == ("Lindenweg 7", "12/345/67890", "married")
+    assert b"/AS/Yes" in data or b"/AS /Yes" in data, "the box is ticked in the copy"
+    assert b"Lindenweg 7" in data or b"/AP" in data[len(original):], "the box got the look of its value"
+
+
+def test_signature_read_only_wrong_choices_long_text_and_undrawable_letters_are_left_out(tmp_path):
+    path = _file(tmp_path, form())
+    ids = _ids(path)
+    data, skipped = pdf_form_write.fill(path, {
+        ids["sign"]: "Christian", ids["fixed"]: "999", ids["status"]: "divorced",
+        ids["street"]: "x" * 41, ids["tax_no"]: "\u062e\u06cc\u0627\u0628\u0627\u0646", "p9-f9": "?"})
+    reasons = {s["id"]: s["reason"] for s in skipped}
+    assert reasons == {ids["sign"]: "never", ids["fixed"]: "read_only", ids["status"]: "not_an_option",
+                       ids["street"]: "too_long", ids["tax_no"]: "letters", "p9-f9": "unknown"}
+    values = _values(_file(tmp_path, data, "copy.pdf"))
+    assert (values["street"], values["fixed"], values["tax_no"]) == ("Hauptstr. 1", "12345", "")
+
+
+def test_one_choice_of_a_radio_group_is_set_by_its_option(tmp_path):
+    path = _file(tmp_path, radio_form())
+    first = pdf_form.read(path)["fields"][0]["id"]
+    data, skipped = pdf_form_write.fill(path, {first: "bank"})
+    assert skipped == []
+    read = pdf_form.read(_file(tmp_path, data, "copy.pdf"))["fields"]
+    assert [(f["option"], f["value"]) for f in read] == [("cash", ""), ("bank", "bank")]
+    _, skipped = pdf_form_write.fill(path, {first: "card"})
+    assert skipped == [{"id": first, "reason": "not_an_option"}]
+
+
+def test_what_a_box_asks_for_in_several_languages():
+    k = pdf_form_fill.kind_of
+    assert k({"kind": "text", "label": "Vorname"}) == "first_name"
+    assert k({"kind": "text", "label": "Familienname, Vorname"}) == "last_name"
+    assert k({"kind": "text", "tooltip": "Straße und Hausnummer"}) == "street"
+    assert k({"kind": "text", "label": "Date of birth"}) == "birth_date"
+    assert k({"kind": "text", "label": "IBAN"}) == "iban"
+    assert k({"kind": "text", "label": "\u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u06cc"}) == "last_name"
+    assert k({"kind": "text", "label": "Doğum tarihi"}) == "birth_date"
+    assert k({"kind": "text", "label": "Bemerkungen"}) is None, "an unknown box gets no proposal"
+    assert k({"kind": "check", "label": "Vorname"}) is None
+    assert k({"kind": "text", "label": "Postanschrift", "name": "plz"}) == "postcode", "the name as last resort"
+
+
+def test_proposals_come_only_from_memories_and_personal_numbers_are_to_be_checked():
+    fields = [{"id": "a", "kind": "text", "label": "Straße"},
+              {"id": "b", "kind": "text", "label": "IBAN"},
+              {"id": "c", "kind": "text", "label": "E-Mail"},
+              {"id": "d", "kind": "text", "label": "Vorname"},
+              {"id": "e", "kind": "text", "label": "Bemerkungen"},
+              {"id": "f", "kind": "signature", "label": "Unterschrift"},
+              {"id": "g", "kind": "text", "label": "Postleitzahl", "max_len": 5}]
+    memories = [{"id": "m1", "content": "Meine Straße: Lindenweg 7, 48143 Münster"},
+                {"id": "m2", "content": "My IBAN is DE89 3704 0044 0532 0130 00"},
+                {"id": "m3", "content": "I write from lea@example.org"},
+                {"id": "m4", "content": "Postleitzahl: 481430"}]
+    lines = {p["id"]: p for p in pdf_form_fill.proposals(fields, memories)}
+    assert "f" not in lines, "a signature is never proposed"
+    assert (lines["a"]["value"], lines["a"]["source"]["id"], lines["a"]["check"]) == ("Lindenweg 7", "m1", False)
+    assert (lines["b"]["value"], lines["b"]["check"]) == ("DE89 3704 0044 0532 0130 00", True)
+    assert lines["c"]["value"] == "lea@example.org"
+    assert lines["d"]["value"] is None and lines["d"]["source"] is None, "no memory names it: nothing is guessed"
+    assert lines["e"]["kind"] is None and lines["e"]["value"] is None
+    assert lines["g"]["value"] is None, "a value longer than the box is not proposed"
+
+
+def test_an_iban_with_wrong_check_digits_is_not_proposed():
+    field = {"id": "b", "kind": "text", "label": "IBAN"}
+    assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")
+    assert not pdf_form_fill.iban_ok("DE88 3704 0044 0532 0130 00")
+    lines = pdf_form_fill.proposals([field], [{"id": "m", "content": "IBAN: DE88 3704 0044 0532 0130 00"}])
+    assert lines[0]["value"] is None
+
+
+def test_the_name_of_the_filled_copy():
+    from app.services.pdf_form_write import filled_name
+    assert filled_name("Antrag Kindergeld.pdf") == "Antrag Kindergeld (filled).pdf"
+    assert filled_name("..\\x/Form.PDF") == "Form (filled).pdf"
+
+
+# ---------------------------------------------------------------------------------------------------- endpoints
+
+@pytest.fixture
+def env(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from app.api import documents
+    from app.api.auth import create_access_token, get_password_hash
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.main import app
+    from app.services.memory_service import memory_service
+    name = f"fill_{uuid.uuid4().hex[:8]}"
+    path = _file(tmp_path, form())
+    db = SessionLocal()
+    try:
+        u = models.User(username=name, hashed_password=get_password_hash("x" * 12))
+        db.add(u)
+        db.commit()
+        ws = models.Workspace(name="Forms", user_id=u.id)
+        db.add(ws)
+        db.commit()
+        doc = models.Document(workspace_id=ws.id, filename="form.pdf", filepath=path, file_type="pdf")
+        db.add(doc)
+        db.commit()
+        ids = (ws.id, doc.id)
+    finally:
+        db.close()
+    monkeypatch.setattr(documents, "_index_document_background", lambda *a, **k: None)
+    monkeypatch.setattr(memory_service, "get_memories", lambda ws: [{"id": "m1", "content": "Meine Straße: Lindenweg 7"}])
+    client = TestClient(app)
+    headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
+    return client, headers, ids, path
+
+
+def test_proposals_and_the_filled_copy_as_a_new_document(env):
+    from app.db import models
+    from app.db.session import SessionLocal
+    client, headers, (ws_id, doc_id), path = env
+    original = open(path, "rb").read()
+    url = f"/api/v1/documents/{ws_id}/documents/{doc_id}/form"
+    r = client.get(url + "/proposals", headers=headers)
+    assert r.status_code == 200, r.text
+    street = next(p for p in r.json()["proposals"] if p["kind"] == "street")
+    assert street["value"] == "Lindenweg 7" and street["source"]["type"] == "memory"
+    r = client.post(url + "/fill", headers=headers, json={"values": {street["id"]: "Lindenweg 7", "p1-f5": "me"}})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["filename"] == "form (filled).pdf" and body["document_id"] != doc_id
+    assert body["skipped"] == [{"id": "p1-f5", "reason": "never"}]
+    assert open(path, "rb").read() == original
+    db = SessionLocal()
+    try:
+        copy = db.get(models.Document, body["document_id"])
+        assert copy.workspace_id == ws_id
+    finally:
+        db.close()
+
+
+def test_fill_is_not_for_another_user_or_when_forms_are_off(env, monkeypatch):
+    from app.api.auth import create_access_token, get_password_hash
+    from app.db import models
+    from app.db.session import SessionLocal
+    client, headers, (ws_id, doc_id), path = env
+    url = f"/api/v1/documents/{ws_id}/documents/{doc_id}/form"
+    other = f"other_{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    try:
+        db.add(models.User(username=other, hashed_password=get_password_hash("y" * 12)))
+        db.commit()
+    finally:
+        db.close()
+    stranger = {"Authorization": f"Bearer {create_access_token({'sub': other})}"}
+    assert client.get(url + "/proposals", headers=stranger).status_code == 404
+    assert client.post(url + "/fill", headers=stranger, json={"values": {}}).status_code == 404
+    monkeypatch.setenv("STARKLLM_PDF_FORMS", "off")
+    assert client.post(url + "/fill", headers=headers, json={"values": {}}).status_code == 404

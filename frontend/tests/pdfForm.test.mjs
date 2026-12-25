@@ -42,3 +42,42 @@ test('the explanation is always asked of the model of this PC', () => {
   assert.equal(body.provider, 'ollama');
   assert.equal(formUrl(3, 41), '/api/v1/documents/3/documents/41/form');
 });
+
+const more = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+
+test('fill rows: no signature or office box, one row per radio group, personal numbers wait for a check', () => {
+  const fields = [
+    { id: 'a', kind: 'text', name: 'street', value: '' },
+    { id: 'b', kind: 'text', name: 'iban', value: '' },
+    { id: 'c', kind: 'signature', name: 'sign' },
+    { id: 'd', kind: 'text', name: 'office', read_only: true },
+    { id: 'e', kind: 'radio', name: 'pay', option: 'cash', value: '' },
+    { id: 'f', kind: 'radio', name: 'pay', option: 'bank', value: 'bank' },
+    { id: 'g', kind: 'check', name: 'agree', value: '' },
+    { id: 'h', kind: 'button', name: 'print' },
+  ];
+  const proposals = [{ id: 'a', value: 'Lindenweg 7', check: false }, { id: 'b', value: 'DE89', check: true }];
+  const rows = more.fillRows(fields, proposals);
+  assert.deepEqual(rows.map((r) => r.id), ['a', 'b', 'e', 'g']);
+  assert.deepEqual(rows[2].options, ['cash', 'bank']);
+  assert.equal(rows[2].original, 'bank');
+  assert.equal(more.startValue(rows[0]), 'Lindenweg 7');
+  assert.equal(more.startValue(rows[1]), '', 'a personal number is never put in by itself');
+  assert.equal(more.startValue(rows[3]), false);
+});
+
+test('fill request: only the boxes the user changed', () => {
+  const rows = more.fillRows([
+    { id: 'a', kind: 'text', name: 'street', value: 'Hauptstr. 1' },
+    { id: 'g', kind: 'check', name: 'agree', value: '' },
+    { id: 'k', kind: 'text', name: 'city', value: '' },
+  ], []);
+  assert.deepEqual(more.fillRequest(rows, { a: 'Hauptstr. 1', g: true, k: '' }), { values: { g: true } });
+  assert.deepEqual(more.fillRequest(rows, { a: 'Lindenweg 7' }), { values: { a: 'Lindenweg 7' } });
+});
+
+test('every reason a box was not written has its own plain text', () => {
+  const reasons = ['never', 'read_only', 'not_an_option', 'too_long', 'letters'];
+  assert.equal(new Set(reasons.map(more.skipText)).size, reasons.length);
+  assert.equal(more.skipText('unknown'), more.skipText('unreadable'));
+});

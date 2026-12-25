@@ -1,10 +1,11 @@
-"""The fields of a PDF form and the explanation of one field (services/pdf_form.py, services/form_explain.py).
-Read from the file each time, on this PC; nothing is written into the form, nothing is kept, nothing is sent anywhere.
-The explanation is made by the model of this PC only."""
+"""The fields of a PDF form, the explanation of one field, proposed values and the filled copy (services/pdf_form.py,
+form_explain.py, pdf_form_fill.py, pdf_form_write.py). Everything happens on this PC and nothing is sent anywhere.
+The original file is never changed: a filled copy is a new document of the workspace. The explanation is made by the
+model of this PC only; proposals come from the user's own memories, without a model."""
 import asyncio
 import logging
 import os
-from typing import Optional
+from typing import Dict, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -24,9 +25,8 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-def _form(workspace_id: int, document_id: int, db: Session, user) -> dict:
-    """The form of a PDF document of a workspace the user may see."""
-    from app.services import pdf_form, pdf_reader
+def _document(workspace_id: int, document_id: int, db: Session, user):
+    """A document of a workspace the user may see, when forms are on."""
     if not form_explain.enabled():
         raise HTTPException(status_code=404, detail="Not found")
     ws = db.query(models.Workspace).filter(
@@ -37,6 +37,13 @@ def _form(workspace_id: int, document_id: int, db: Session, user) -> dict:
         models.Document.id == document_id, models.Document.workspace_id == workspace_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
+    return doc
+
+
+def _form(workspace_id: int, document_id: int, db: Session, user) -> dict:
+    """The form of a PDF document of a workspace the user may see."""
+    from app.services import pdf_form, pdf_reader
+    doc = _document(workspace_id, document_id, db, user)
     empty = {"fields": [], "pages": 0, "left_out": False, "unsupported": None, "title": ""}
     if (doc.file_type or "").lower().strip(".") != "pdf":
         return empty
@@ -112,3 +119,56 @@ async def explain_form_field(workspace_id: int, document_id: int, req: ExplainRe
             yield "\n\n⚠️ The field could not be explained."
 
     return StreamingResponse(answer(), media_type="text/plain; charset=utf-8")
+
+
+@router.get("/{workspace_id}/documents/{document_id}/form/proposals")
+def form_proposals(workspace_id: int, document_id: int, db: Session = Depends(get_db),
+                   current_user: models.User = Depends(get_current_user)):
+    """A proposed value for each box the rules know, from the user's memories of this workspace, with the memory as
+    its source. Nothing when memory is turned off for the workspace."""
+    from app.services import chat_recall, pdf_form_fill
+    form = _form(workspace_id, document_id, db, current_user)
+    memories = []
+    if chat_recall.settings_for(current_user, workspace_id)["memory"]:
+        try:
+            from app.services.memory_service import memory_service
+            memories = memory_service.get_memories(workspace_id)
+        except ProtectionLocked:
+            raise
+        except Exception as e:
+            logger.warning(f"memories for a form not read: {e}")
+    return {"proposals": pdf_form_fill.proposals(form["fields"], memories)}
+
+
+class FillRequest(BaseModel):
+    values: Dict[str, Union[str, bool]] = Field(default_factory=dict)
+
+    @field_validator("values")
+    @classmethod
+    def _small(cls, v: Dict) -> Dict:
+        if len(v) > 1000 or any(len(k) > 40 for k in v):
+            raise ValueError("too many values")
+        return v
+
+
+@router.post("/{workspace_id}/documents/{document_id}/form/fill")
+def fill_form(workspace_id: int, document_id: int, req: FillRequest, db: Session = Depends(get_db),
+              current_user: models.User = Depends(get_current_user)):
+    """Writes the values the user confirmed into a copy of the form; the copy becomes a new document of the workspace.
+    Boxes that could not take their value come back in `skipped` with the reason."""
+    from app.api.documents import store_document_bytes
+    from app.services import pdf_form_write, pdf_reader
+    doc = _document(workspace_id, document_id, db, current_user)
+    if (doc.file_type or "").lower().strip(".") != "pdf" or not doc.filepath or not os.path.exists(doc.filepath):
+        raise HTTPException(status_code=404, detail="File missing from disk")
+    try:
+        with vault.plain_path(doc.filepath) as readable:
+            data, skipped = pdf_form_write.fill(readable, req.values)
+    except ProtectionLocked:
+        raise
+    except pdf_reader.PdfBusy:
+        raise HTTPException(status_code=503, detail="Another PDF file is being read. Please try again in a moment.")
+    except ValueError:
+        raise HTTPException(status_code=422, detail="This form cannot be filled in here.")
+    copy, _ = store_document_bytes(db, workspace_id, current_user.id, pdf_form_write.filled_name(doc.filename), data)
+    return {"document_id": copy.id, "filename": copy.filename, "skipped": skipped}

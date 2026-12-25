@@ -1,0 +1,134 @@
+// Filling in a PDF form (docs/design/pdf-forms.md, part 2): one line per box in the order of the form, with what
+// StarkLLM proposes from the user's memory and where it comes from. Nothing is written until "Save filled copy";
+// then the engine writes a copy as a new document (backend services/pdf_form_write.py). The original stays as it was,
+// a signature box is never filled in, and a personal number is only put in after the user presses "Use".
+import React, { useEffect, useMemo, useState } from 'react';
+import { Save } from 'lucide-react';
+import styles from './FormFields.module.css';
+import { t } from '../i18n';
+import { fieldLabel, fillRequest, fillRows, formUrl, skipText, startValue } from '../utils/pdfForm';
+
+function Input({ row, value, onChange }) {
+  const f = row.field;
+  const label = fieldLabel(f);
+  if (f.kind === 'check') {
+    return <input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} aria-label={label} />;
+  }
+  if (f.kind === 'radio' || f.kind === 'choice') {
+    return (
+      <select value={value || ''} onChange={(e) => onChange(e.target.value)} aria-label={label} dir="auto">
+        <option value="">–</option>
+        {row.options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  }
+  return (
+    <input
+      type="text"
+      value={value ?? ''}
+      dir="auto"
+      maxLength={f.max_len || 500}
+      aria-label={label}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+
+export default function FormFill({ form, workspaceId, documentId, token }) {
+  const [proposals, setProposals] = useState(null);
+  const [values, setValues] = useState({});
+  const [state, setState] = useState('loading');   // loading | ready | saving | saved | failed
+  const [result, setResult] = useState(null);
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const rows = useMemo(() => fillRows(form?.fields, proposals), [form, proposals]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`${formUrl(workspaceId, documentId)}/proposals`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : { proposals: [] }))
+      .catch(() => ({ proposals: [] }))
+      .then((d) => {
+        if (!alive) return;
+        setProposals(d.proposals || []);
+        setState('ready');
+      });
+    return () => { alive = false; };
+  }, [workspaceId, documentId, token]);
+
+  useEffect(() => {
+    setValues(Object.fromEntries(rows.map((r) => [r.id, startValue(r)])));
+  }, [rows]);
+
+  const set = (id, value) => setValues((v) => ({ ...v, [id]: value }));
+
+  const save = async () => {
+    setState('saving');
+    try {
+      const res = await fetch(`${formUrl(workspaceId, documentId)}/fill`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(fillRequest(rows, values)),
+      });
+      if (!res.ok) throw new Error(`API error: ${res.status}`);
+      setResult(await res.json());
+      setState('saved');
+    } catch {
+      setState('failed');
+    }
+  };
+
+  if (state === 'loading') return <p className={styles.note} role="status">…</p>;
+  const labelOf = (id) => {
+    const row = rows.find((r) => r.id === id);
+    return row ? fieldLabel(row.field) : id;
+  };
+
+  return (
+    <div className={styles.fill}>
+      <p className={styles.hint}>{t('Nothing is written into the original. Signatures are never filled in.')}</p>
+      <ul className={styles.rows} aria-label={t('Boxes of this form')}>
+        {rows.map((row) => {
+          const p = row.proposal;
+          const value = values[row.id];
+          const empty = value === '' || value === undefined;
+          return (
+            <li key={row.id} className={styles.row}>
+              <span className={styles.label} dir="auto">{fieldLabel(row.field)}</span>
+              <Input row={row} value={value} onChange={(v) => set(row.id, v)} />
+              {p?.value && p.check && value !== p.value && (
+                <span className={styles.meta} dir="auto">
+                  {t('Please check: {value}', { value: p.value })}{' '}
+                  <button type="button" className={styles.askBtn} onClick={() => set(row.id, p.value)}>{t('Use')}</button>
+                </span>
+              )}
+              {p?.value && value === p.value && p.source?.type === 'memory' && (
+                <span className={styles.meta} dir="auto">{t('From your memory: {text}', { text: p.source.text })}</span>
+              )}
+              {p?.kind && !p.value && empty && row.field.kind === 'text' && (
+                <span className={styles.meta}>{t('Not known: please type it')}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className={styles.actions}>
+        <button type="button" className={styles.askBtn} onClick={save} disabled={state === 'saving'}>
+          <Save size={14} aria-hidden="true" /> {t('Save filled copy')}
+        </button>
+      </div>
+      {state === 'failed' && <p className={styles.failed} role="alert">{t('The filled copy could not be saved.')}</p>}
+      {state === 'saved' && result && (
+        <div role="status">
+          <p className={styles.value} dir="auto">{t('Saved as a new document: {name}', { name: result.filename })}</p>
+          {result.skipped?.length > 0 && (
+            <ul className={styles.skipped}>
+              {result.skipped.map((s) => (
+                <li key={s.id} dir="auto">{t('{label}: {reason}', { label: labelOf(s.id), reason: skipText(s.reason) })}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -46,3 +46,66 @@ export function explainRequest({ fieldId, question, model, language }) {
 export function formUrl(workspaceId, documentId) {
   return `/api/v1/documents/${workspaceId}/documents/${documentId}/form`;
 }
+
+// ---- Filling in (docs/design/pdf-forms.md, part 2) -------------------------------------------------------------
+
+// One row per box that can be written, in the order of the form; the buttons of a radio group share one row.
+// A proposal (from the user's memory) is put in only when it needs no check; a personal number waits for "Use".
+export function fillRows(fields, proposals) {
+  const byId = new Map((proposals || []).map((p) => [p.id, p]));
+  const rows = [];
+  const groups = new Map();
+  for (const f of listedFields({ fields })) {
+    if (f.kind === 'signature' || f.read_only) continue;
+    if (f.kind === 'radio') {
+      const row = groups.get(f.name);
+      if (row) {
+        if (f.option) row.options.push(f.option);
+        if (f.value) row.original = f.value;
+        continue;
+      }
+      const created = { id: f.id, field: f, options: f.option ? [f.option] : [], original: f.value || '', proposal: null };
+      groups.set(f.name, created);
+      rows.push(created);
+      continue;
+    }
+    const original = f.kind === 'check' ? Boolean(f.value) : f.value || '';
+    rows.push({ id: f.id, field: f, options: f.options || [], original, proposal: byId.get(f.id) || null });
+  }
+  return rows;
+}
+
+// The value a row starts with: what the form holds, else a proposal that needs no check.
+export function startValue(row) {
+  const p = row.proposal;
+  if (row.original !== '' && row.original !== false) return row.original;
+  if (p && p.value && !p.check) return p.value;
+  return row.original;
+}
+
+// The body of POST .../form/fill: only the boxes whose value differs from what the form holds.
+export function fillRequest(rows, values) {
+  const out = {};
+  for (const row of rows) {
+    const value = values[row.id];
+    if (value === undefined) continue;
+    if (row.field.kind === 'check') {
+      if (Boolean(value) !== Boolean(row.original)) out[row.id] = Boolean(value);
+    } else if (String(value) !== String(row.original)) {
+      out[row.id] = String(value);
+    }
+  }
+  return { values: out };
+}
+
+// Why a box was not written, in plain words.
+export function skipText(reason) {
+  switch (reason) {
+    case 'never': return t('StarkLLM never fills in this box.');
+    case 'read_only': return t('Filled in by the office');
+    case 'not_an_option': return t('This is not one of the choices.');
+    case 'too_long': return t('Too long for this box.');
+    case 'letters': return t('This form cannot take these letters.');
+    default: return t('This box could not be filled in.');
+  }
+}

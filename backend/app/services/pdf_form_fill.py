@@ -1,0 +1,169 @@
+"""Proposed values for the boxes of a PDF form (docs/design/pdf-forms.md, part 2), so the user does not type the same
+name, address and numbers again and again.
+
+Two steps, and no model in either, so no value is ever invented:
+
+1. What does the box ask for? `kind_of` matches the box's tooltip, printed label and name against short word lists
+   in the eleven languages (first name, street, IBAN, ...). A box it does not know gets no proposal.
+2. Where is a value of that kind? Only in the user's own memories (accepted facts, never suggestions): a memory that
+   names the kind and gives a value after ":" or "is" ("My street: Lindenweg 7"), or, for e-mail, IBAN and phone,
+   one that holds exactly one such value. The memory is named as the source.
+
+Every value is checked before it is proposed (IBAN check digits, e-mail shape, length of the box). Personal numbers
+(tax, social security, health insurance, ID card, IBAN) are proposed only to be checked by the user: `check` is True
+and the app never puts them in by itself.
+"""
+import re
+from typing import Dict, List, Optional
+
+from app.services import pdf_form_write
+
+PERSONAL = {"iban", "tax_number", "social_number", "health_number", "id_number"}
+
+# kind -> words for it (lower case; matched as the start of a word). The word that stands first in the label wins;
+# at the same place the kind listed first ("first name" before "name").
+_WORDS = [
+    ("email", ["e-mail", "email", "e‑mail", "courriel", "correo electr", "posta elettr", "e-posta", "eposta",
+               "邮箱", "电子邮件", "メール", "\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a", "\u0627\u06cc\u0645\u06cc\u0644", "\u067e\u0633\u062a \u0627\u0644\u06a9\u062a\u0631\u0648\u0646\u06cc\u06a9"]),
+    ("iban", ["iban"]),
+    ("bic", ["bic", "swift"]),
+    ("tax_number", ["steuernummer", "steuer-id", "steueridentifikationsnummer", "identifikationsnummer",
+                    "tax number", "tax id", "taxpayer", "numéro fiscal", "número de identificación fiscal", "nif",
+                    "codice fiscale", "vergi numara", "vergi kimlik", "納税者番号", "税号", "\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0636\u0631\u064a\u0628\u064a", "\u0634\u0645\u0627\u0631\u0647 \u0645\u0627\u0644\u06cc\u0627\u062a\u06cc"]),
+    ("social_number", ["sozialversicherungsnummer", "rentenversicherungsnummer", "social security", "national insurance",
+                       "sécurité sociale", "seguridad social", "previdenza", "sgk", "社会保障", "社会保险",
+                       "\u0627\u0644\u0636\u0645\u0627\u0646 \u0627\u0644\u0627\u062c\u062a\u0645\u0627\u0639\u064a", "\u062a\u0627\u0645\u06cc\u0646 \u0627\u062c\u062a\u0645\u0627\u0639\u06cc"]),
+    ("health_number", ["krankenversichertennummer", "versichertennummer", "health insurance number",
+                       "numéro d'assuré", "tarjeta sanitaria", "tessera sanitaria", "保険証番号", "医保"]),
+    ("id_number", ["personalausweisnummer", "ausweisnummer", "passnummer", "id card number", "passport number",
+                   "carte d'identité", "dni", "carta d'identità", "kimlik no", "tc kimlik", "身份证", "旅券番号",
+                   "\u0631\u0642\u0645 \u0627\u0644\u0647\u0648\u064a\u0629", "\u06a9\u062f \u0645\u0644\u06cc", "\u0634\u0645\u0627\u0631\u0647 \u0645\u0644\u06cc"]),
+    ("birth_date", ["geburtsdatum", "geboren am", "date of birth", "birth date", "date de naissance",
+                    "fecha de nacimiento", "data di nascita", "data de nascimento", "doğum tarihi", "生年月日",
+                    "出生日期", "\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064a\u0644\u0627\u062f", "\u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f"]),
+    ("birth_place", ["geburtsort", "place of birth", "lieu de naissance", "lugar de nacimiento", "luogo di nascita",
+                     "local de nascimento", "doğum yeri", "出生地", "\u0645\u0643\u0627\u0646 \u0627\u0644\u0645\u064a\u0644\u0627\u062f", "\u0645\u062d\u0644 \u062a\u0648\u0644\u062f"]),
+    ("first_name", ["vorname", "first name", "given name", "forename", "prénom", "nombre de pila", "nome proprio",
+                    "primeiro nome", "adı", "名（", "名前（名）", "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0623\u0648\u0644", "\u0646\u0627\u0645 \u06a9\u0648\u0686\u06a9"]),
+    ("last_name", ["familienname", "nachname", "family name", "last name", "surname", "nom de famille", "apellido",
+                   "cognome", "sobrenome", "soyadı", "soyad", "姓（", "\u0627\u0633\u0645 \u0627\u0644\u0639\u0627\u0626\u0644\u0629", "\u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u06cc"]),
+    ("street", ["straße", "strasse", "str.", "street", "rue", "calle", "via ", "rua", "sokak", "cadde", "通り",
+                "街道", "\u0627\u0644\u0634\u0627\u0631\u0639", "\u062e\u06cc\u0627\u0628\u0627\u0646"]),
+    ("postcode", ["postleitzahl", "plz", "postcode", "post code", "zip", "code postal", "código postal",
+                  "codice postale", "cap ", "posta kodu", "郵便番号", "邮编", "\u0627\u0644\u0631\u0645\u0632 \u0627\u0644\u0628\u0631\u064a\u062f\u064a", "\u06a9\u062f \u067e\u0633\u062a\u06cc"]),
+    ("city", ["wohnort", "ort", "city", "town", "ville", "ciudad", "città", "cidade", "şehir", "il ", "市区町村",
+              "城市", "\u0627\u0644\u0645\u062f\u064a\u0646\u0629", "\u0634\u0647\u0631"]),
+    ("phone", ["telefon", "phone", "téléphone", "teléfono", "telefono", "mobil", "handy", "電話", "电话",
+               "\u0627\u0644\u0647\u0627\u062a\u0641", "\u062a\u0644\u0641\u0646"]),
+    ("name", ["name", "nom", "nombre", "nome", "isim", "ad soyad", "氏名", "姓名", "\u0627\u0644\u0627\u0633\u0645", "\u0646\u0627\u0645"]),
+]
+# words a value starts after in a memory: "my street: ...", "meine Straße ist ...", "my IBAN is ..."
+_AFTER = r"\s*(?:[:=：]|\bis\b|\bist\b|\best\b|\bes\b|\bè\b|\bé\b)\s*"
+
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b")
+_PHONE = re.compile(r"(?<!\w)\+?\d[\d /().-]{6,}\d(?!\w)")
+
+
+def _norm(text: str) -> str:
+    return " " + " ".join(str(text or "").lower().replace("_", " ").split()) + " "
+
+
+def _first(text: str, words) -> Optional[int]:
+    """Where the first of the words starts a word in the text, or None."""
+    best = None
+    for word in words:
+        i = text.find(word)
+        while i >= 0:
+            if i == 0 or not text[i - 1].isalnum():
+                best = i if best is None else min(best, i)
+                break
+            i = text.find(word, i + 1)
+    return best
+
+
+def kind_of(field: Dict) -> Optional[str]:
+    """What the box asks for, from its tooltip, printed label and name; None when the rules do not know it."""
+    if field.get("kind") not in ("text", "choice"):
+        return None
+    for source in (field.get("tooltip"), field.get("printed") or field.get("label"), field.get("name")):
+        text = _norm(source)
+        found = [(_first(text, words), n, kind) for n, (kind, words) in enumerate(_WORDS)]
+        found = [f for f in found if f[0] is not None]
+        if found:
+            return min(found)[2]   # the word that comes first ("Familienname, Vorname" asks for the family name)
+    return None
+
+
+def iban_ok(text: str) -> bool:
+    s = re.sub(r"\s", "", str(text or "")).upper()
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", s):
+        return False
+    digits = "".join(str(int(ch, 36)) for ch in s[4:] + s[:4])
+    return int(digits) % 97 == 1
+
+
+def _valid(kind: str, value: str, field: Dict) -> bool:
+    if not value or not pdf_form_write.drawable(value):
+        return False
+    if field.get("max_len") and len(value) > field["max_len"]:
+        return False
+    if field.get("kind") == "choice" and value not in (field.get("options") or []):
+        return False
+    if kind == "email":
+        return bool(_EMAIL.fullmatch(value))
+    if kind == "iban":
+        return iban_ok(value)
+    if kind == "phone":
+        return len(re.sub(r"\D", "", value)) >= 6
+    return True
+
+
+def _labelled(content: str, kind: str) -> Optional[str]:
+    """The value after a word for the kind: "Meine Straße: Lindenweg 7" -> "Lindenweg 7"."""
+    low = content.lower()
+    for word in dict(_WORDS)[kind]:
+        word = word.strip()
+        for m in re.finditer(re.escape(word) + r"\w*" + _AFTER, low):
+            if m.start() and low[m.start() - 1].isalnum():
+                continue
+            value = re.split(r"[,;\n]| und | and | et | y | e ", content[m.end():], maxsplit=1)[0]
+            value = value.strip(" .\"'“”„")
+            if value:
+                return value[:200]
+    return None
+
+
+def _found(content: str, kind: str) -> Optional[str]:
+    """For kinds that look the same everywhere: the one such value a memory holds."""
+    pattern = {"email": _EMAIL, "iban": _IBAN, "phone": _PHONE}.get(kind)
+    if pattern is None:
+        return None
+    hits = {h.strip() for h in pattern.findall(content)}
+    return hits.pop() if len(hits) == 1 else None
+
+
+def value_from(memories: List[Dict], kind: str, field: Dict) -> Optional[Dict]:
+    """The first memory that gives a valid value of the kind, with its source."""
+    for memory in memories:
+        content = str(memory.get("content") or "")
+        for value in (_labelled(content, kind), _found(content, kind)):
+            if value and _valid(kind, value, field):
+                return {"value": value, "source": {"type": "memory", "id": memory.get("id"), "text": content[:200]}}
+    return None
+
+
+def proposals(fields: List[Dict], memories: List[Dict]) -> List[Dict]:
+    """One line per box that can be written: its kind, the proposed value with its source (or none), and whether the
+    user must check it before it goes in."""
+    out = []
+    for field in fields:
+        if field.get("kind") in ("signature", "button") or field.get("read_only"):
+            continue
+        kind = kind_of(field)
+        line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL}
+        found = value_from(memories, kind, field) if kind else None
+        if found:
+            line.update(found)
+        out.append(line)
+    return out
