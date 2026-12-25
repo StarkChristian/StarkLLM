@@ -317,6 +317,12 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     removePassphrase: (passphrase) => ipcRenderer.invoke('protection:remove-passphrase', passphrase),
     forgetKey: () => ipcRenderer.invoke('protection:forget-key'),
   },
+  // the app lock with Windows Hello / Touch ID (hello-lock.js); turning it on or off asks Windows Hello first
+  appLock: {
+    status: () => ipcRenderer.invoke('app-lock:status'),
+    setEnabled: (on) => ipcRenderer.invoke('app-lock:set-enabled', Boolean(on)),
+    setMinutes: (minutes) => ipcRenderer.invoke('app-lock:set-minutes', Number(minutes)),
+  },
 });
 
 // The start-up passphrase page (unlock.html) is a local file, not the app: it gets its own two calls and nothing else.

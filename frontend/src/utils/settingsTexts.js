@@ -67,6 +67,7 @@ export const SETTING_TEXT = {
   protection: [t('Protection'), t('encryption, lock documents, safe')],
   'recovery-key': [t('Your recovery key'), t('lost key, new PC, unlock')],
   passphrase: [t('Start-up passphrase'), t('password, ask at the start')],
+  'app-lock': [t('Lock StarkLLM with Windows Hello'), t('lock, face, fingerprint, PIN, away, hide chats')],
   'drive-encryption': [t('Windows drive encryption (recommended as well)'), t('disk, device encryption'), ON_MAC ? 'FileVault' : 'BitLocker'],
   'automatic-backup': [t('Automatic backup'), t('save everything, every week, copy, USB'), 'backup'],
   'make-backup': [t('Make a backup'), t('save everything, copy, file, export'), 'backup'],

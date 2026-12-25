@@ -3145,5 +3145,22 @@
   "Temporary chat": "Chat temporanea",
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Questa chat non viene salvata e non se ne ricorda nulla. Scompare quando viene chiusa.",
   "Turn on for a chat that is not saved and disappears when you close it.": "Attiva per una chat che non viene salvata e scompare quando viene chiusa.",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat temporanea: non salvata, non ricordata. Scompare quando viene chiusa."
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat temporanea: non salvata, non ricordata. Scompare quando viene chiusa.",
+  "Lock StarkLLM with Windows Hello": "Blocca StarkLLM con Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "blocco, volto, impronta, PIN, assente, nascondere le chat",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM chiede Windows Hello all'avvio e dopo un'assenza. Fino ad allora le chat restano nascoste e il telefono non può usare StarkLLM. StarkLLM non salva mai il PIN.",
+  "Windows Hello opens now. Confirm it to continue.": "Ora si apre Windows Hello. Confermi per continuare.",
+  "1 minute": "1 minuto",
+  "5 minutes": "5 minuti",
+  "15 minutes": "15 minuti",
+  "1 hour": "1 ora",
+  "Lock again after": "Blocca di nuovo dopo",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Conta finché il PC non viene usato o la finestra è ridotta a icona o chiusa. Quando il PC viene bloccato o va in sospensione, StarkLLM si blocca subito.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello non è configurato su questo PC. Lo configuri in Impostazioni di Windows > Account > Opzioni di accesso, poi attivi questa opzione.",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello non ha confermato. Non è stato cambiato nulla.",
+  "Busy. Try again in a moment.": "Occupato. Riprovi tra un momento.",
+  "Too many tries. Try again later.": "Troppi tentativi. Riprovi più tardi.",
+  "The lock is turned off on this PC by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo PC.",
+  "Unlock StarkLLM first.": "Prima sblocchi StarkLLM.",
+  "Something went wrong. Nothing was changed.": "Qualcosa non ha funzionato. Non è stato cambiato nulla."
 }

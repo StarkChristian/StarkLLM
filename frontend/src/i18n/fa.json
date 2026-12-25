@@ -3145,5 +3145,22 @@
   "Temporary chat": "گفتگوی موقت",
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "این گفتگو ذخیره نمی‌شود و چیزی از آن به خاطر سپرده نمی‌شود. با بستن آن ناپدید می‌شود.",
   "Turn on for a chat that is not saved and disappears when you close it.": "برای گفتگویی که ذخیره نمی‌شود و با بستن ناپدید می‌شود، روشن کنید.",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "گفتگوی موقت: ذخیره نمی‌شود و به خاطر سپرده نمی‌شود. با بستن آن ناپدید می‌شود."
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "گفتگوی موقت: ذخیره نمی‌شود و به خاطر سپرده نمی‌شود. با بستن آن ناپدید می‌شود.",
+  "Lock StarkLLM with Windows Hello": "قفل کردن StarkLLM با Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "قفل، چهره، اثر انگشت، PIN، دور از رایانه، پنهان کردن گفتگوها",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM هنگام شروع و پس از اینکه دور بودید Windows Hello را می‌خواهد. تا آن وقت گفتگوهای شما پنهان می‌مانند و گوشی شما نمی‌تواند از StarkLLM استفاده کند. StarkLLM هرگز PIN شما را ذخیره نمی‌کند.",
+  "Windows Hello opens now. Confirm it to continue.": "Windows Hello اکنون باز می‌شود. برای ادامه آن را تأیید کنید.",
+  "1 minute": "۱ دقیقه",
+  "5 minutes": "۵ دقیقه",
+  "15 minutes": "۱۵ دقیقه",
+  "1 hour": "۱ ساعت",
+  "Lock again after": "قفل دوباره پس از",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "وقتی رایانه استفاده نمی‌شود، یا پنجره کوچک یا بسته است، زمان شمرده می‌شود. وقتی رایانه قفل می‌شود یا به خواب می‌رود، StarkLLM بی‌درنگ قفل می‌شود.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello روی این رایانه راه‌اندازی نشده است. آن را در تنظیمات Windows > حساب‌ها > گزینه‌های ورود راه‌اندازی کنید و سپس این را روشن کنید.",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello تأیید نکرد. چیزی تغییر نکرد.",
+  "Busy. Try again in a moment.": "مشغول است. کمی بعد دوباره امتحان کنید.",
+  "Too many tries. Try again later.": "تلاش‌ها بیش از حد بود. بعداً دوباره امتحان کنید.",
+  "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
+  "Unlock StarkLLM first.": "اول قفل StarkLLM را باز کنید.",
+  "Something went wrong. Nothing was changed.": "مشکلی پیش آمد. چیزی تغییر نکرد."
 }
