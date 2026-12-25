@@ -36,7 +36,7 @@ function pinnedFetch({ pin = '', onPin = () => {}, connect } = {}) {
   let pinned = norm(pin);
   return async (url, opts = {}) => {
     const href = localUrl(url);
-    if (!href) throw new Error('only servers on this PC (127.0.0.1 or localhost)');
+    if (!href) throw new Error('only servers on this computer (127.0.0.1 or localhost)');
     const u = new URL(href);
     if (u.protocol !== 'https:') throw new Error('a pinned connection needs https');
     const host = u.hostname.replace(/^\[|\]$/g, '');

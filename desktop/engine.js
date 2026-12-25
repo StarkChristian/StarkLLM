@@ -191,10 +191,10 @@ async function ours(appUrl) {
   return (await trust.ours(apiUrl())) && (new URL(onThisPc(appUrl)).origin === new URL(apiUrl()).origin || (await trust.ours(onThisPc(appUrl))));
 }
 
-const notOurs = (port) => t('Another program on this PC answers at port {port}, and it is not the engine of this StarkLLM. Nothing was sent to it. Close that program or restart the PC, then press Retry.', { port });
+const notOurs = (port) => t('Another program on this computer answers at port {port}, and it is not the engine of this StarkLLM. Nothing was sent to it. Close that program or restart the computer, then press Retry.', { port });
 
 // the containers of the names StarkLLM uses exist already, from another copy of StarkLLM with a key of its own
-const otherCopy = () => t('The StarkLLM containers of Docker on this PC belong to another copy of StarkLLM (for example from its source code), which has a key of its own. Stop and remove them with "{command}", then press Retry. The documents of that copy stay in its own folder.', { command: `docker rm -f ${CONTAINERS.join(' ')}` });
+const otherCopy = () => t('The StarkLLM containers of Docker on this computer belong to another copy of StarkLLM (for example from its source code), which has a key of its own. Stop and remove them with "{command}", then press Retry. The documents of that copy stay in its own folder.', { command: `docker rm -f ${CONTAINERS.join(' ')}` });
 
 const exampleKey = () => t('The StarkLLM engine in Docker runs with a published example key. Set a SECRET_KEY of its own in the file .env next to docker-compose.yml, start it again, then press Retry.');
 
@@ -560,14 +560,14 @@ async function ensureOllama(status, progress, warnings) {
         log
       });
       if (gpu.turnedOn) {
-        warnings.push({ title: t('Faster answers with the graphics of this PC'), detail: t('StarkLLM turned on the integrated graphics of this PC ({gpu}) for the AI models, so answers come faster. To turn it off, use "Use the integrated graphics for AI" in the tray menu.', { gpu: gpu.turnedOn }) });
+        warnings.push({ title: t('Faster answers with the graphics of this computer'), detail: t('StarkLLM turned on the integrated graphics of this computer ({gpu}) for the AI models, so answers come faster. To turn it off, use "Use the integrated graphics for AI" in the tray menu.', { gpu: gpu.turnedOn }) });
       }
       models = (await ollamaModels()) || models;
     } catch (e) {
       log('integrated graphics: ' + e.message);
     }
   }
-  status('Looking at the AI models on this PC...');
+  status('Looking at the AI models on this computer...');
   const installed = (await ollamaDetails()) || [];
   const machine = await hardware(gpu.used);
   const hw = hardwareInfo.forModelChoice(machine);
@@ -594,7 +594,7 @@ async function ensureOllama(status, progress, warnings) {
     if (hasModel(models, name)) continue;
     if (getShared().isOffline()) {
       log(`pull ${name} skipped: the app is fully offline`);
-      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
+      warnings.push(t('The AI model {model} is not on this computer, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
       continue;
     }
     // the size is named before the download begins, with the model really chosen
@@ -663,7 +663,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   } catch (e) {
     log('engine package: ' + e.message);
     if (e && e.code === 'STARKLLM_OFFLINE') {
-      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.') };
+      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this computer yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.') };
     }
     if (e && e.code === 'STARKLLM_ENGINE_MISSING') {
       return { ok: false, native: true, stage: 'engine', detail: t('The engine files of this installation are missing or incomplete. Please install StarkLLM again over it. Your chats and documents stay as they are.') };
@@ -714,7 +714,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     if (blocked && IS_MAC) {
       detail = t('macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.', { file: blocked, log: logFile });
     } else if (blocked) {
-      detail = t('Windows blocked a program file of the StarkLLM engine ({file}). Smart App Control or another application control rule on this PC does not allow it. Please report this on the StarkLLM page on GitHub; a newer version of StarkLLM fixes it. The details are in {log}.', { file: blocked, log: logFile });
+      detail = t('Windows blocked a program file of the StarkLLM engine ({file}). Smart App Control or another application control rule on this computer does not allow it. Please report this on the StarkLLM page on GitHub; a newer version of StarkLLM fixes it. The details are in {log}.', { file: blocked, log: logFile });
     } else if (run.timedOut) {
       detail = t('The StarkLLM engine did not answer within {minutes} minutes. Its log is in {log}.', { minutes: Math.round(NATIVE_ANSWER_MS / 60000), log: logFile });
     } else {
@@ -905,7 +905,7 @@ async function startEngine(appUrl, onStatus) {
     }
     if (proven && skipFailedUpdate(readRollback(), fingerprint, running && running.build)) {
       log(`the update to engine build ${fingerprint} failed less than a day ago; using the previous engine`);
-      warnings.push({ title: t('Still using the previous engine'), detail: t('The engine of StarkLLM {version} did not start on this PC, so StarkLLM uses the previous engine. It tries the new engine again tomorrow. The details are in {log}.', { version: app.getVersion(), log: paths.log }) });
+      warnings.push({ title: t('Still using the previous engine'), detail: t('The engine of StarkLLM {version} did not start on this computer, so StarkLLM uses the previous engine. It tries the new engine again tomorrow. The details are in {log}.', { version: app.getVersion(), log: paths.log }) });
       return { ok: true, ollama, warnings };
     }
     log(`running engine ${(running && running.version) || 'unknown'} (build ${(running && running.build) || 'none'}), app ${app.getVersion()} (build ${fingerprint}): updating the engine`);
@@ -941,11 +941,11 @@ async function startEngine(appUrl, onStatus) {
   const noBuildUp = () => run(docker, offlineUpArgs(PROJECT, compose), { env, cwd: engineDir(), timeoutMs: 10 * 60 * 1000 });
   if (guard.isOffline()) {
     // no download, no build: only the engine files that are already on this PC
-    status('StarkLLM is fully offline: starting the engine from the files on this PC...');
+    status('StarkLLM is fully offline: starting the engine from the files on this computer...');
     up = await noBuildUp();
     if (up.code !== 0) {
       up.lines.slice(-8).forEach((l) => log('compose (offline): ' + l));
-      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
+      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this computer yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
     }
   } else if (usePrebuilt()) {
     const images = engineImages(app.getVersion());
@@ -975,7 +975,7 @@ async function startEngine(appUrl, onStatus) {
   }
   if (!up) {
     // building on this PC: Docker downloads the base image and packages
-    builds = ['registry-1.docker.io', 'pypi.org', 'deb.debian.org'].map((h) => guard.begin('engine_build', `https://${h}`, 'Build of the engine on this PC: Docker downloads the base image and packages'));
+    builds = ['registry-1.docker.io', 'pypi.org', 'deb.debian.org'].map((h) => guard.begin('engine_build', `https://${h}`, 'Build of the engine on this computer: Docker downloads the base image and packages'));
     status(updating
       ? 'Updating the StarkLLM engine to version {version} (a few minutes)...'
       : 'Starting the StarkLLM engine. The first start downloads and builds its components (10-20 minutes, needs internet)...', { version: app.getVersion() });
@@ -1036,7 +1036,7 @@ async function startEngine(appUrl, onStatus) {
   if (up.code !== 0) {
     const portBusy = up.lines.some((l) => /address already in use|port is already allocated|ports are not available/i.test(l));
     const detail = portBusy
-      ? t('Another program on this PC already uses port {ui} or {api}. Close it and press Retry.', { ui: process.env.STARKLLM_UI_PORT || 5173, api: process.env.STARKLLM_API_PORT || 8000 })
+      ? t('Another program on this computer already uses port {ui} or {api}. Close it and press Retry.', { ui: process.env.STARKLLM_UI_PORT || 5173, api: process.env.STARKLLM_API_PORT || 8000 })
       : t('The engine could not be started.');
     return { ok: false, stage: 'engine', detail, log: up.lines.slice(-8) };
   }

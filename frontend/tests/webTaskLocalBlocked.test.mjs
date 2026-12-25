@@ -13,7 +13,7 @@ const { webTaskErrorText, isLocalBlocked } = await import('data:text/javascript;
 
 const dict = (code) => JSON.parse(read(`i18n/${code}.json`));
 const CODES = ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
-const ENDED = 'The address http://127.0.0.1:5678 of this PC is blocked and was not opened.';
+const ENDED = 'The address http://127.0.0.1:5678 of this computer is blocked and was not opened.';
 const KEY = 'The address {address} is blocked: Lucy by StarkLLM does not open addresses of this computer, and an answer in the chat cannot allow it. You can allow a tool on this computer under Settings › {page} › “{section}”. Then start the task again and name the address.';
 
 test('the end of the task says where a tool is allowed and asks for no yes', () => {
@@ -26,7 +26,7 @@ test('the end of the task says where a tool is allowed and asks for no yes', () 
   assert.ok(!text.includes('?'), 'no question');
   // the core writes exactly the sentence the page knows
   const core = readFileSync(new URL('../../desktop/webtask-core.js', import.meta.url), 'utf8');
-  assert.ok(core.includes('`The address ${ownPc} of this PC is blocked and was not opened.`'));
+  assert.ok(core.includes('`The address ${ownPc} of this computer is blocked and was not opened.`'));
 });
 
 test('the text is in every language, with the address and the names of the page and the section', () => {

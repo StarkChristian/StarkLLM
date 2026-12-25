@@ -8,7 +8,7 @@ const { firstDownloadTotal, firstDownloadHere, inGb } = require('../first-downlo
 const { buildErrorPage } = require('../diagnostics');
 const modelTiers = require('../model-tiers');
 
-const KEY = 'With the AI models for this PC, the first start downloads about {size} in all.';
+const KEY = 'With the AI models for this computer, the first start downloads about {size} in all.';
 const TIERS = path.join(__dirname, '..', '..', 'backend', 'app', 'core', 'model_tiers.json');
 const sizes = { 'qwen3:8b': '5.2 GB', 'qwen2.5vl:7b': '6.0 GB', 'nomic-embed-text': '274 MB', 'gemma3:4b': '3.3 GB' };
 const sizeOf = (name) => sizes[name] || null;

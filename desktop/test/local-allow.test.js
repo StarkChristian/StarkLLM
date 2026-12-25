@@ -270,7 +270,7 @@ test('an address of this PC that is not allowed: the task ends and names it; nob
     const events = [];
     const r = await runTask({ task: 'Open my n8n and list the workflows', browser, llm, emit: (e) => events.push(e), ask: async (q) => { asked.push(q); return { ok: true, text: 'yes' }; } });
     assert.equal(r.status, 'error');
-    assert.equal(r.error, `The address ${new URL(url).origin} of this PC is blocked and was not opened.`);
+    assert.equal(r.error, `The address ${new URL(url).origin} of this computer is blocked and was not opened.`);
     assert.deepEqual(browser.opened, [], 'not opened');
     assert.deepEqual(asked, [], 'no question: an answer in the chat could not allow it');
     assert.equal(llm.seen.length, 1, 'the task ended at once');
@@ -279,7 +279,7 @@ test('an address of this PC that is not allowed: the task ends and names it; nob
   // a scheduled run goes on as before (it never uses a local tool and has no settings page to point to)
   const browser = toolBrowser(TOOL);
   const r = await runTask({ task: 'x', browser, llm: script(['open_url', { url: `${N8N}/` }], ['finish', { answer: 'x' }]), lookOnly: true, ask: async () => ({ ok: false }) });
-  assert.notEqual(r.error, `The address ${N8N} of this PC is blocked and was not opened.`);
+  assert.notEqual(r.error, `The address ${N8N} of this computer is blocked and was not opened.`);
   // the home network and the internet are not this rule's business
   const far = toolBrowser({ ...TOOL, 'https://example.org/': { title: 'Example', elements: [], text: 'x' } });
   const r2 = await runTask({ task: 'x', browser: far, llm: script(['open_url', { url: 'https://example.org/' }], ['finish', { answer: 'x' }]), ask: async () => ({ ok: true }) });
@@ -545,7 +545,7 @@ test('a task that does not name the tool stays on the internet: the address is n
     await until(() => events.some((e) => e.type === 'error') || did('open') || has('ask'), 'the end of the task');
     // no question in the chat (an answer there could not allow it): the task ends and names the address
     assert.ok(!has('ask') && !did('open'));
-    assert.equal(events.find((e) => e.type === 'error').text, `The address ${N8N} of this PC is blocked and was not opened.`);
+    assert.equal(events.find((e) => e.type === 'error').text, `The address ${N8N} of this computer is blocked and was not opened.`);
     assert.deepEqual(toolViews().map((v) => v.webContents.loaded.length), before, 'no tab of the tool was used');
     // and no ordinary tab loaded it either (there the network layer would refuse it: see the test of the ordinary storage above)
     assert.ok(!allViews.some((v) => v.partition !== local.partitionOf(N8N) && v.webContents.loaded.includes(`${N8N}/`)));
