@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { verbOf, fromWebTask, fromTool, redLines, needsTick, VERBS } from '../src/utils/agentConfirm.js';
+import { verbOf, fromWebTask, fromTool, redLines, needsTick, VERBS, factsText, factsHash } from '../src/utils/agentConfirm.js';
 
 test('the verb comes from the button\'s own words, in every language of the app', () => {
   const cases = [
@@ -63,4 +63,17 @@ test('both cards use the one card; there is never an "always" on it', () => {
   assert.doesNotMatch(card, /Always allow/);
   assert.match(card, /disabled=\{!ready\}/);
   assert.match(card, /I have checked what is sent and want this\./);
+});
+
+test('a card has an id, a rev and a stable hash of its facts, without protected values', async () => {
+  const ask = { qid: 'q7', text: 'Send', url: 'https://x.example/f', extra: { rev: 2, sends: [{ label: 'Name', value: 'Ana' }, { label: 'PIN', value: '1234', filled: true }], modelSays: 'trust me' } };
+  const c = fromWebTask(ask);
+  assert.equal(c.rev, 2);
+  assert.doesNotMatch(factsText(c), /1234|trust me|q7/);
+  const again = fromWebTask({ ...ask, extra: { ...ask.extra, modelSays: 'other words' } });
+  assert.equal(await factsHash(c), await factsHash(again));   // the model's words are no fact
+  const changed = fromWebTask({ ...ask, extra: { ...ask.extra, sends: [{ label: 'Name', value: 'Bob' }] } });
+  assert.notEqual(await factsHash(c), await factsHash(changed));
+  assert.match(await factsHash(c), /^[0-9a-f]{64}$/);
+  assert.equal(fromWebTask({ ...ask, extra: { rev: -1 } }).rev, 0);
 });

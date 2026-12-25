@@ -47,10 +47,12 @@ export function fromWebTask(ask) {
   const host = ['address', 'effect', 'search'].includes(x.how) ? String(x.host || '') : hostOf(ask && ask.url) || String(x.host || '');
   return {
     id: ask && ask.qid,
+    rev: Number.isInteger(x.rev) && x.rev >= 0 ? x.rev : 0,
     cls: 'outward',
     verb: VERBS.includes(x.verb) ? x.verb : verbOf(ask && ask.text, { how: x.how, pays: bool(ask && ask.element && ask.element.pays) }),
     where: { kind: 'site', name: host, host },
     label: String((ask && ask.text) || ''),
+    sends: Array.isArray(x.sends) ? x.sends.map((f) => ({ label: String(f.label || ''), value: f.filled ? '' : String(f.value || ''), filled: f.filled === true })) : [],
     notInTask: bool(x.notInTask),
     notInPlan: bool(x.notInPlan),
     pageToAI: bool(x.pageToAI),
@@ -66,10 +68,12 @@ export function fromTool({ toolName = '', label = '', place = '', policy = null 
   const tier = (policy && policy.tier) || '';
   return {
     id: toolName,
+    rev: 0,
     cls: CLASS_OF_TIER[tier] || 'outward',
     verb: tier === 'read' ? 'change' : verbOf(toolName.replace(/[_-]+/g, ' ')),
     where: { kind: 'connection', name: String(place || ''), host: '' },
     label: String(label || toolName),
+    sends: [],
     notInTask: false,
     notInPlan: false,
     pageToAI: false,
@@ -94,4 +98,22 @@ export function redLines(c) {
 export function needsTick(c) {
   if (!c) return false;
   return c.notInTask || c.notInPlan || c.pageToAI || (c.cls === 'outward' && c.where.kind === 'site' && Boolean(c.readOutside));
+}
+
+// The facts of a card as one stable text (sorted keys, no id, rev or reason of the model), and its SHA-256: an answer
+// names id, rev and factsHash, so a yes given to an older version of the card does not count (also for a later answer
+// from a paired phone, design 4.6). Values of protected fields are never part of it.
+const FACT_KEYS = ['cls', 'verb', 'where', 'label', 'sends', 'notInTask', 'notInPlan', 'pageToAI', 'readOutside'];
+function sorted(v) {
+  if (Array.isArray(v)) return v.map(sorted);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])]));
+  return v;
+}
+export function factsText(c) {
+  return JSON.stringify(sorted(Object.fromEntries(FACT_KEYS.map((k) => [k, c ? c[k] : undefined]))));
+}
+export async function factsHash(c, subtle = globalThis.crypto && globalThis.crypto.subtle) {
+  if (!subtle) return '';
+  const digest = await subtle.digest('SHA-256', new TextEncoder().encode(factsText(c)));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
