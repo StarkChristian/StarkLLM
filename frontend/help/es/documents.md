@@ -100,4 +100,4 @@ Para leer una carta entera en su idioma, ábrala en la vista previa y pulse **Tr
 
 **Copiar la traducción** copia la traducción; también puede guardarla como Word o PDF. Lleva la nota «Traducción automática con palabras sencillas. Vale el original.» **Traducir de nuevo** empieza de nuevo.
 
-Solo traduce un modelo que funciona en este ordenador, nunca un modelo en la nube. Sin uno, lee «Para traducir hace falta un modelo que funcione en este PC.» De la traducción no se guarda nada.
+Solo traduce un modelo que funciona en este ordenador, nunca un modelo en la nube. Sin uno, lee «Para traducir hace falta un modelo que funcione en este ordenador.» De la traducción no se guarda nada.

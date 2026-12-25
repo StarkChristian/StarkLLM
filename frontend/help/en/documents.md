@@ -100,4 +100,4 @@ To read a whole letter in your own language, open it in the preview and press **
 
 **Copy translation** copies the translation; you can also save it as Word or PDF. It carries the note “Machine translation in simple words. The original counts.” **Translate again** starts over.
 
-Only a model that runs on this computer translates, never a cloud model. Without one you read “Translation needs a model that runs on this PC.” Nothing of the translation is stored.
+Only a model that runs on this computer translates, never a cloud model. Without one you read “Translation needs a model that runs on this computer.” Nothing of the translation is stored.

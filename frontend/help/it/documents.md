@@ -100,4 +100,4 @@ Per leggere un’intera lettera nella Sua lingua, la apra nell’anteprima e pre
 
 **Copia la traduzione** copia la traduzione; può anche salvarla come Word o PDF. Porta la nota «Traduzione automatica con parole semplici. Vale l’originale.» **Traduci di nuovo** ricomincia.
 
-Traduce solo un modello che gira su questo computer, mai un modello nel cloud. Senza un modello così legge «Per tradurre serve un modello che funzioni su questo PC.» Della traduzione non si conserva nulla.
+Traduce solo un modello che gira su questo computer, mai un modello nel cloud. Senza un modello così legge «Per tradurre serve un modello che funzioni su questo computer.» Della traduzione non si conserva nulla.
