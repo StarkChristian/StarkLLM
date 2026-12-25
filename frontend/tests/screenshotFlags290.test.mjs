@@ -29,7 +29,7 @@ test('the side search fields have short placeholders and end in an ellipsis', ()
     }
   }
   assert.match(read('components/SettingsNav.module.css'), /\.searchInput \{ text-overflow: ellipsis; \}/);
-  assert.match(read('components/Sidebar.module.css'), /\.searchInput \{\s*text-overflow: ellipsis;/);
+  assert.match(read('components/Sidebar.module.css'), /\.searchInput \{[^}]*text-overflow: ellipsis;/);
   assert.match(read('components/ModelHubModal.module.css'), /\.customInput \{[^}]*text-overflow: ellipsis;/);
 });
 
