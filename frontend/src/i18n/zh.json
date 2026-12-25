@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Choose the model by the language of my message": "按我消息的语言选择模型",
+  "language, model, other model, Persian, Arabic, Japanese": "语言, 模型, 其他模型, 波斯语, 阿拉伯语, 日语",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "只在这台电脑上已有的 AI 模型之间选择。不会下载任何内容，您自己选择的模型会保留。"
 }

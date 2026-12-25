@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Choose the model by the language of my message": "اختيار النموذج حسب لغة رسالتي",
+  "language, model, other model, Persian, Arabic, Japanese": "اللغة, النموذج, نموذج آخر, الفارسية, العربية, اليابانية",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "فقط بين نماذج الذكاء الاصطناعي الموجودة على هذا الكمبيوتر. لا يُنزَّل أي شيء، ويبقى النموذج الذي اخترته بنفسك."
 }

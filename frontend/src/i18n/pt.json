@@ -3141,5 +3141,8 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Choose the model by the language of my message": "Escolher o modelo pelo idioma da minha mensagem",
+  "language, model, other model, Persian, Arabic, Japanese": "idioma, modelo, outro modelo, persa, árabe, japonês",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Só entre os modelos de IA que já estão neste PC. Nada é baixado, e um modelo que você mesmo escolheu é mantido."
 }

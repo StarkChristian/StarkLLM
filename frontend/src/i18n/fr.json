@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "Choose the model by the language of my message": "Choisir le modèle selon la langue de mon message",
+  "language, model, other model, Persian, Arabic, Japanese": "langue, modèle, autre modèle, persan, arabe, japonais",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Seulement entre les modèles d'IA déjà présents sur ce PC. Rien n'est téléchargé, et un modèle que vous avez choisi vous-même est conservé."
 }

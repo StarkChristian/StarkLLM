@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Choose the model by the language of my message": "Modeli mesajımın diline göre seç",
+  "language, model, other model, Persian, Arabic, Japanese": "dil, model, başka model, Farsça, Arapça, Japonca",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Yalnızca bu bilgisayarda zaten olan yapay zekâ modelleri arasında. Hiçbir şey indirilmez ve kendi seçtiğiniz model korunur."
 }

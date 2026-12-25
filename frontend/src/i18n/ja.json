@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Choose the model by the language of my message": "メッセージの言語でモデルを選ぶ",
+  "language, model, other model, Persian, Arabic, Japanese": "言語, モデル, 別のモデル, ペルシャ語, アラビア語, 日本語",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "この PC にすでにある AI モデルの中だけで選びます。何もダウンロードされず、自分で選んだモデルはそのまま使われます。"
 }
