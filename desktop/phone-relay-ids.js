@@ -11,7 +11,10 @@ function newRelayId() {
   return { id: crypto.randomBytes(16).toString('base64url'), key: crypto.randomBytes(32).toString('base64url') };
 }
 
-const validId = (r) => Boolean(r) && typeof r.id === 'string' && typeof r.key === 'string';
+// the same rules as the relay (relay/server.js): an entry that does not fit is never sent to the relay
+const ID = /^[A-Za-z0-9_-]{22,64}$/;
+const KEY = /^[A-Za-z0-9_-]{32,128}$/;
+const validId = (r) => Boolean(r) && typeof r.id === 'string' && typeof r.key === 'string' && ID.test(r.id) && KEY.test(r.key);
 
 /**
  * The relay ids this PC needs now: [{ id, key, device }], device being the phone's id, or null for the shared id of
@@ -19,13 +22,17 @@ const validId = (r) => Boolean(r) && typeof r.id === 'string' && typeof r.key ==
  */
 function wantedIds(shared, devices) {
   const out = [];
+  const seen = new Set();
   let older = false;
   for (const d of devices) {
     if (!d.away) continue;
-    if (validId(d.relay)) out.push({ id: d.relay.id, key: d.relay.key, device: d.id });
-    else older = true;
+    if (!validId(d.relay)) { older = true; continue; }
+    // an id listed twice (a damaged file) stays with its first phone; the other one is refused on it
+    if (seen.has(d.relay.id)) continue;
+    seen.add(d.relay.id);
+    out.push({ id: d.relay.id, key: d.relay.key, device: d.id });
   }
-  if (older && validId(shared)) out.push({ id: shared.id, key: shared.key, device: null });
+  if (older && validId(shared) && !seen.has(shared.id)) out.push({ id: shared.id, key: shared.key, device: null });
   return out;
 }
 
@@ -54,10 +61,12 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
   function start(w) {
     const entry = { client: null, device: w.device, state: 'off', ports: new Set() };
     entry.client = createRelay({ ...opts, id: w.id, key: w.key,
+      // a client that was stopped is no longer listened to, whatever it still reports
       onRelayed: (p, on) => {
+        if (clients.get(w.id) !== entry) return;
         if (on) { ports.set(p, entry.device); entry.ports.add(p); } else { ports.delete(p); entry.ports.delete(p); }
       },
-      onState: (s) => { entry.state = s; if (s === 'online') onRegistered(w.id); changed(); },
+      onState: (s) => { if (clients.get(w.id) !== entry) return; entry.state = s; if (s === 'online') onRegistered(w.id); changed(); },
       onDirect });
     clients.set(w.id, entry);
     endRegistering(w.id);
@@ -78,6 +87,7 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
     const r = { client: null, timer: null };
     r.client = createRelay({ ...opts, id: w.id, key: w.key, onRelayed: () => {}, onDirect: () => {},
       onState: (s) => {
+        if (registering.get(w.id) !== r) return;
         if (s === 'online') { onRegistered(w.id); endRegistering(w.id); } else if (s === 'refused') endRegistering(w.id);
       } });
     registering.set(w.id, r);
@@ -102,8 +112,15 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
       for (const w of wanted) if (!clients.has(w.id)) start(w);
       changed();
     },
-    // ids to register now ([{ id, key }]); those that already have a connection need none
-    register(list) { for (const w of list) register(w); },
+    // the ids to register now ([{ id, key }]); those that already have a connection need none, and a registration
+    // whose id is no longer in the list (phone removed, switch off, offline) ends at once
+    register(list) {
+      const want = list.filter(validId);
+      const ids = new Set(want.map((w) => w.id));
+      for (const id of Array.from(registering.keys())) if (!ids.has(id)) endRegistering(id);
+      for (const w of want) register(w);
+    },
+    registering: () => registering.size,
     stop() { for (const id of Array.from(registering.keys())) endRegistering(id); this.sync([]); },
     // undefined: not a relayed connection; null: the shared id (older pairings); else the phone the id belongs to
     deviceOf: (port) => ports.get(port),

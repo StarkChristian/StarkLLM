@@ -227,7 +227,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   function syncRelay() {
     const on = Boolean(server && state.away && relayUrl && createRelay && !guard.isOffline());
     relays.sync(on ? wantedIds(state.relay, state.devices) : []);
-    if (on) relays.register(state.devices.filter((d) => d.relay && !d.relay.registered).map((d) => d.relay));
+    relays.register(on ? state.devices.filter((d) => d.relay && !d.relay.registered).map((d) => d.relay) : []);
     syncDirect();
   }
 

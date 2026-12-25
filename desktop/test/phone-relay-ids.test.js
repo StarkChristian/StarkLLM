@@ -30,8 +30,14 @@ test('wanted ids: one per phone allowed away, the shared id only for older pairi
   assert.deepStrictEqual(wantedIds(shared, devices.filter((d) => d.id !== 'c')).map((w) => w.device), ['a']);
   // no shared id at all (a PC that never had one): older phones get nothing, nothing breaks
   assert.deepStrictEqual(wantedIds(null, devices).map((w) => w.device), ['a']);
-  // a damaged entry counts as an older pairing
+  // a damaged entry counts as an older pairing; so does one that does not fit the relay's rules
   assert.deepStrictEqual(wantedIds(shared, [{ id: 'e', away: true, relay: { id: 1 } }]).map((w) => w.device), [null]);
+  for (const relay of [{ id: '', key: '' }, { id: 'short', key: 'k'.repeat(43) }, { id: 'A'.repeat(22), key: 'k'.repeat(10) },
+    { id: 'A'.repeat(21) + '/', key: 'k'.repeat(43) }, { id: 'A'.repeat(65), key: 'k'.repeat(43) }]) {
+    assert.deepStrictEqual(wantedIds(shared, [{ id: 'e', away: true, relay }]).map((w) => w.device), [null], JSON.stringify(relay));
+  }
+  // a shared id that does not fit is not used either
+  assert.deepStrictEqual(wantedIds({ id: 'x', key: 'y' }, [{ id: 'c', away: true }]), []);
   assert.deepStrictEqual(wantedIds(shared, []), []);
 });
 
@@ -89,6 +95,12 @@ test('the pool starts one client per id, stops those no longer wanted, and tells
   assert.strictEqual(pool.size(), 1);
   assert.strictEqual(pool.state(), 'connecting');
 
+  // a stopped client that still reports something is not listened to
+  made[0].o.onRelayed(50009, true);
+  made[0].o.onState('online');
+  assert.strictEqual(pool.deviceOf(50009), undefined);
+  assert.strictEqual(pool.state(), 'connecting');
+
   pool.stop();
   assert.ok(made[1].stopped);
   assert.strictEqual(pool.size(), 0);
@@ -105,7 +117,7 @@ test('a pairing\'s id is registered with a short connection that ends once the r
   const B = { id: 'B'.repeat(22), key: 'b'.repeat(43) };
   const C = { id: 'C'.repeat(22), key: 'c'.repeat(43) };
   pool.register([A, B, C]);
-  pool.register([A]);                          // already under way: no second connection
+  pool.register([A, B, C]);                    // already under way: no second connection
   assert.strictEqual(made.length, 3);
   assert.ok(made.every((c) => c.started));
   assert.deepStrictEqual(made.map((c) => c.o.id), [A.id, B.id, C.id]);
@@ -130,4 +142,36 @@ test('a pairing\'s id is registered with a short connection that ends once the r
   pool.register([B]);
   assert.strictEqual(made.length, 5);
   pool.stop();
+});
+
+test('an id listed twice stays with its first phone, also when it is the shared id', () => {
+  const shared = { id: 'S'.repeat(22), key: 's'.repeat(43) };
+  const A = { id: 'A'.repeat(22), key: 'a'.repeat(43) };
+  assert.deepStrictEqual(wantedIds(shared, [{ id: 'a', away: true, relay: A }, { id: 'b', away: true, relay: { ...A } }]),
+    [{ ...A, device: 'a' }]);
+  // a phone whose own id equals the shared one keeps it; older phones are then refused on it rather than mixed in
+  assert.deepStrictEqual(wantedIds(shared, [{ id: 'a', away: true, relay: { ...shared } }, { id: 'c', away: true }]),
+    [{ ...shared, device: 'a' }]);
+});
+
+test('a registration ends at once when its id is no longer to be registered (phone removed, switch off, offline)', () => {
+  const { made, createRelay } = fakeRelays();
+  const registered = [];
+  const pool = createRelayPool({ createRelay, opts: { url: 'wss://relay.example' }, onRegistered: (id) => registered.push(id),
+    setTimer: () => ({}), clearTimer: () => {} });
+  const A = { id: 'A'.repeat(22), key: 'a'.repeat(43) };
+  const B = { id: 'B'.repeat(22), key: 'b'.repeat(43) };
+  pool.register([A, B]);
+  assert.strictEqual(pool.registering(), 2);
+  pool.register([B]);                          // phone A removed while its id was being registered
+  assert.ok(made[0].stopped && !made[1].stopped);
+  assert.strictEqual(pool.registering(), 1);
+  made[0].o.onState('online');                 // a late answer on the closed connection marks nothing
+  assert.deepStrictEqual(registered, []);
+  pool.register([]);                           // switch off or offline: nothing stays open
+  assert.ok(made[1].stopped);
+  assert.strictEqual(pool.registering(), 0);
+  // entries that do not fit the relay's rules are not sent
+  pool.register([{ id: 'short', key: 'k' }]);
+  assert.strictEqual(made.length, 2);
 });
