@@ -32,7 +32,8 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    (`desktop/phone-relay-ids.js`). Each pairing has a relay id of its own, a random 128-bit value made by the PC; it is
    in that pairing's QR code (`r=` relay address, `i=` id). A phone that is removed or no longer allowed away from home
    loses its relay connection at once, so the relay refuses it; one phone's id takes no other phone's token
-   (`wrong-device`). Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
+   (`wrong-device`). A pairing's id is registered at the relay when pairing (with a short connection, while "Phones away
+   from home" is on) or as soon as that switch goes on. Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
    allowed away from home ([design](design/phone-anywhere.md), 5.1). The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
    that registers an id keeps it).
 2. **A phone connects.** The phone opens `/v1/phone?id=…`. The relay tells the PC, the PC opens a second WebSocket for

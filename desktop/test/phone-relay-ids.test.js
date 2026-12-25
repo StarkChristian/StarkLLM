@@ -94,3 +94,40 @@ test('the pool starts one client per id, stops those no longer wanted, and tells
   assert.strictEqual(pool.size(), 0);
   assert.strictEqual(pool.state(), 'off');
 });
+
+test('a pairing\'s id is registered with a short connection that ends once the relay took it (or refused, or after a while)', () => {
+  const { made, createRelay } = fakeRelays();
+  const registered = [];
+  const timers = [];
+  const pool = createRelayPool({ createRelay, opts: { url: 'wss://relay.example' }, onRegistered: (id) => registered.push(id),
+    setTimer: (fn) => { timers.push(fn); return { unref() {} }; }, clearTimer: () => {} });
+  const A = { id: 'A'.repeat(22), key: 'a'.repeat(43) };
+  const B = { id: 'B'.repeat(22), key: 'b'.repeat(43) };
+  const C = { id: 'C'.repeat(22), key: 'c'.repeat(43) };
+  pool.register([A, B, C]);
+  pool.register([A]);                          // already under way: no second connection
+  assert.strictEqual(made.length, 3);
+  assert.ok(made.every((c) => c.started));
+  assert.deepStrictEqual(made.map((c) => c.o.id), [A.id, B.id, C.id]);
+  made[0].o.onState('connecting');
+  made[0].o.onState('online');                 // the relay took it: done, the connection closes
+  assert.deepStrictEqual(registered, [A.id]);
+  assert.ok(made[0].stopped);
+  made[1].o.onState('refused');                // not taken: closed, not marked
+  assert.ok(made[1].stopped);
+  timers[2]();                                 // no answer in time: closed, tried again at the next sync
+  assert.ok(made[2].stopped);
+  assert.deepStrictEqual(registered, [A.id]);
+  assert.strictEqual(pool.size(), 0, 'registering connections are not the ones that carry phones');
+  assert.strictEqual(pool.state(), 'off');
+
+  // an id that gets its lasting connection needs no registering one; its first "online" counts as registered too
+  pool.register([B]);
+  pool.sync([{ ...B, device: 'b' }]);
+  assert.ok(made[3].stopped, 'the registering connection gave way');
+  made[4].o.onState('online');
+  assert.deepStrictEqual(registered, [A.id, B.id]);
+  pool.register([B]);
+  assert.strictEqual(made.length, 5);
+  pool.stop();
+});

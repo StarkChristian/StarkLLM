@@ -182,6 +182,23 @@ test('relay ids per phone: a removed phone is refused at the relay, an id takes 
   assert.ok(await refusedAtRelay(b));
   assert.strictEqual((await hello(a)).status, 200);
 
+  // a pairing's id is registered at the relay right away (here "away" is on for the PC, but not yet for this phone):
+  // no other PC can take it later
+  const d = await pairPhone('Phone D');
+  const savedOf = () => JSON.parse(fs.readFileSync(path.join(dir, 'pc', 'phone-link.json'), 'utf8')).devices.find((x) => x.id === d.device);
+  assert.ok(await until(() => savedOf().relay.registered === true), 'registered when pairing');
+  const takeover = await new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${relayPort}/v1/pc?id=${d.id}`);
+    ws.on('open', () => ws.send(JSON.stringify({ type: 'auth', key: 'z'.repeat(43) })));
+    ws.on('message', () => { resolve('hello'); ws.close(); });
+    ws.on('close', (code) => resolve(code));
+  });
+  assert.strictEqual(takeover, 4403, 'the id belongs to this PC');
+  await assert.rejects(hello(d), (e) => e.status === 404, 'not reachable before the phone is allowed away from home');
+  link.setDeviceAway(d.device, true);
+  assert.ok(await until(async () => { try { return (await hello(d)).status === 200; } catch { return false; } }));
+  link.removeDevice(d.device);
+
   // an older pairing (before ids per phone): it uses the PC's shared id, which takes no phone with an id of its own
   const c = await pairPhone('Phone C');
   link.stop();

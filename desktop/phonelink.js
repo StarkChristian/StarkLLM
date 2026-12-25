@@ -215,6 +215,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   let relayAllowsDirect = true;
   const relays = createRelayPool({ createRelay: (o) => createRelay(o), opts: { url: relayUrl, localPort: () => port, guard, log },
     onState: () => onChange(),
+    onRegistered: (id) => { const d = state.devices.find((x) => x.relay && x.relay.id === id); if (d && !d.relay.registered) { d.relay.registered = true; save(); } },
     onDirect: (on) => {
       if (on === relayAllowsDirect) return;
       relayAllowsDirect = on;
@@ -226,6 +227,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   function syncRelay() {
     const on = Boolean(server && state.away && relayUrl && createRelay && !guard.isOffline());
     relays.sync(on ? wantedIds(state.relay, state.devices) : []);
+    if (on) relays.register(state.devices.filter((d) => d.relay && !d.relay.registered).map((d) => d.relay));
     syncDirect();
   }
 
@@ -443,7 +445,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     }
     state.devices.push(device);
     save();
-    if (replaced) syncRelay();
+    syncRelay();
     log(`phone link: "${device.name}" paired${replaced ? ' again (replaces its earlier pairing)' : ''}`);
     onChange();
     return send(res, 200, { device_id: device.id, token, pc_name: pcName, version, level: device.level });

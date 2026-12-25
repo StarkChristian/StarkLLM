@@ -2,7 +2,8 @@
 // into that pairing's QR code, and the PC keeps one connection to the relay per phone that is allowed away from home.
 // When a phone is removed or may no longer come from outside, its connection to the relay closes, and the relay refuses
 // that phone before anything reaches this PC. Phones paired before this change share the PC's older id; it stays open
-// only while one of them is allowed away from home.
+// only while one of them is allowed away from home. A pairing's id is registered at the relay when pairing (while
+// "Phones away from home" is on), or as soon as that switch goes on, even before the phone itself is allowed away.
 'use strict';
 const crypto = require('crypto');
 
@@ -30,13 +31,17 @@ function wantedIds(shared, devices) {
 
 // Which state the user sees for all connections together: the best one.
 const RANK = ['online', 'connecting', 'retrying', 'refused', 'offline', 'off'];
+const REGISTER_MS = 30000;   // a registration that gets no answer is given up (tried again at the next sync)
 
 /**
  * One relay client (phone-relay.js) per wanted id. createRelay(opts): makes a client; opts: what every client gets
- * (url, localPort, guard, log); onState(state): the state of all together changed; onDirect(allowed): the relay's switch.
+ * (url, localPort, guard, log); onState(state): the state of all together changed; onDirect(allowed): the relay's switch;
+ * onRegistered(id): the relay took this id (a client of the id was online once).
  */
-function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () => {} }) {
+function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () => {}, onRegistered = () => {},
+  setTimer = setTimeout, clearTimer = clearTimeout, registerMs = REGISTER_MS }) {
   const clients = new Map();   // relay id -> { client, device, state }
+  const registering = new Map(); // relay id -> { client, timer }: a short connection that only registers the id
   const ports = new Map();     // local port of a relayed connection -> device id or null (shared id)
   let shown = 'off';
 
@@ -52,10 +57,33 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
       onRelayed: (p, on) => {
         if (on) { ports.set(p, entry.device); entry.ports.add(p); } else { ports.delete(p); entry.ports.delete(p); }
       },
-      onState: (s) => { entry.state = s; changed(); },
+      onState: (s) => { entry.state = s; if (s === 'online') onRegistered(w.id); changed(); },
       onDirect });
     clients.set(w.id, entry);
+    endRegistering(w.id);
     entry.client.start();
+  }
+
+  function endRegistering(id) {
+    const r = registering.get(id);
+    if (!r) return;
+    registering.delete(id);
+    clearTimer(r.timer);
+    r.client.stop();
+  }
+
+  // connects once with this id and its secret, so that the relay keeps it for this PC, then closes again
+  function register(w) {
+    if (clients.has(w.id) || registering.has(w.id)) return;
+    const r = { client: null, timer: null };
+    r.client = createRelay({ ...opts, id: w.id, key: w.key, onRelayed: () => {}, onDirect: () => {},
+      onState: (s) => {
+        if (s === 'online') { onRegistered(w.id); endRegistering(w.id); } else if (s === 'refused') endRegistering(w.id);
+      } });
+    registering.set(w.id, r);
+    r.timer = setTimer(() => endRegistering(w.id), registerMs);
+    if (r.timer && r.timer.unref) r.timer.unref();
+    r.client.start();
   }
 
   function end(id) {
@@ -74,7 +102,9 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
       for (const w of wanted) if (!clients.has(w.id)) start(w);
       changed();
     },
-    stop() { this.sync([]); },
+    // ids to register now ([{ id, key }]); those that already have a connection need none
+    register(list) { for (const w of list) register(w); },
+    stop() { for (const id of Array.from(registering.keys())) endRegistering(id); this.sync([]); },
     // undefined: not a relayed connection; null: the shared id (older pairings); else the phone the id belongs to
     deviceOf: (port) => ports.get(port),
     isRelayedPort: (port) => ports.has(port),
