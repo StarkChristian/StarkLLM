@@ -3141,5 +3141,6 @@
   "Opens the list of what you can add to your message.": "Abre la lista de lo que puede añadir a su mensaje.",
   "Your next message is a normal question again.": "Su próximo mensaje vuelve a ser una pregunta normal.",
   "The next answer comes from one model only.": "La próxima respuesta viene de un solo modelo.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta."
+  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "La memoria está desactivada en este espacio de trabajo. Los datos de abajo se guardan, pero ninguna respuesta los usa hasta que la active."
 }

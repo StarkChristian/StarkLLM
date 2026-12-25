@@ -1,7 +1,9 @@
 """Look into earlier chats (memory step 2, option A on C-light), and the memory switches of a workspace.
 
 Two switches per workspace and account, kept in users.memory_settings as JSON {"<workspace id>": {...}}:
-* "memory": the saved memories (pinned and relevant ones) go with the questions. On by default, as before.
+* "memory": the saved memories (pinned and relevant ones) go with the questions. Off by default in a new workspace
+  (owner's decision: memory is off until the user turns it on); a workspace that existed before that keeps it on where
+  the account never chose (workspaces.memory_on_by_default, see default_memory).
 * "recall": "Look into earlier chats". Off by default. When the user asks about the past ("what did we say about the
   landlord last time") and it is off, the answer offers it once (a hint card); "hint_shown" notes that it was offered.
 
@@ -38,7 +40,7 @@ MAX_PER_SYNC = 400        # pieces embedded per background run; the next answer 
 STRONG = 0.30             # cosine distance: a match this close is used for any question
 PAST = 0.55               # a question about the past ("last time") takes matches up to this distance
 CHIP_CHARS = 160
-DEFAULTS = {"memory": True, "recall": False, "hint_shown": False}
+DEFAULTS = {"memory": False, "recall": False, "hint_shown": False}
 
 # The question refers to an earlier conversation. Arabic and Persian as escapes (scripts/check-languages.py).
 _PAST = re.compile(
@@ -89,11 +91,26 @@ def _all(user) -> dict:
         return {}
 
 
+def default_memory(user, workspace_id: int) -> bool:
+    """"Use memory" where the account never chose: the workspace's own default (on for workspaces of before the change,
+    off for new ones). Read through the session the account was loaded with; off when there is none or no workspace."""
+    from sqlalchemy.orm import object_session
+    session = object_session(user) if user is not None else None
+    if session is None or not workspace_id:
+        return DEFAULTS["memory"]
+    try:
+        ws = session.get(models.Workspace, int(workspace_id))
+    except (TypeError, ValueError):
+        return DEFAULTS["memory"]
+    return bool(getattr(ws, "memory_on_by_default", 0)) if ws is not None else DEFAULTS["memory"]
+
+
 def settings_for(user, workspace_id: int) -> dict:
     """{"memory", "recall", "hint_shown"} of one workspace; the defaults where nothing was chosen."""
     raw = _all(user).get(str(int(workspace_id or 0)))
     raw = raw if isinstance(raw, dict) else {}
-    return {k: raw[k] if isinstance(raw.get(k), bool) else v for k, v in DEFAULTS.items()}
+    defaults = {**DEFAULTS, "memory": default_memory(user, workspace_id)} if not isinstance(raw.get("memory"), bool) else DEFAULTS
+    return {k: raw[k] if isinstance(raw.get(k), bool) else v for k, v in defaults.items()}
 
 
 def save(db, user, workspace_id: int, changes: dict) -> dict:

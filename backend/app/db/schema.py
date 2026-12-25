@@ -58,6 +58,9 @@ ADDED_COLUMNS = (
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
+    # "Use memory" is off for new workspaces; the workspaces that exist when this column is added keep it on
+    # (services/chat_recall.py, docs/design/proactive.md 5.1)
+    ("workspaces", "memory_on_by_default", "INTEGER NOT NULL DEFAULT 1"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

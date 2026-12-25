@@ -3141,5 +3141,6 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "此工作区的记忆已关闭。下面的事实会保留，但在您打开之前，任何回答都不会使用它们。"
 }
