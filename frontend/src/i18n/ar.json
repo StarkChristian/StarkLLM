@@ -3166,5 +3166,11 @@
   "The web": "الويب",
   "Search the web": "البحث على الويب",
   "Read web pages": "قراءة صفحات الويب",
-  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "يُستخدم في البحث. تُعرض عليك كلمات البحث دائمًا قبل إرسال أي شيء، ولا يخرج شيء ما لم يكن StarkLLM متصلًا."
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "يُستخدم في البحث. تُعرض عليك كلمات البحث دائمًا قبل إرسال أي شيء، ولا يخرج شيء ما لم يكن StarkLLM متصلًا.",
+  "Morning brief": "ملخص الصباح",
+  "Routines": "الروتينات",
+  "deadlines": "المواعيد",
+  "new letters of the workspace": "الرسائل الجديدة في مساحة العمل",
+  "Nothing": "لا شيء",
+  "A routine never sends, pays or deletes.": "الروتين لا يرسل ولا يدفع ولا يحذف أبدًا."
 }

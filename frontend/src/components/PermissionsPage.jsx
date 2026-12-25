@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import styles from './PermissionsPage.module.css';
 import { t } from '../i18n';
+import PermissionsRoutines from './PermissionsRoutines';
 import { permissionsBridge, CLASSES, choicesFor, fixedWhy, hostFromText, rowsOf, WEB_SUBJECTS } from '../utils/permissions';
 
 // Settings > Privacy and permissions > "Who may do what" (docs/design/safe-agent.md, section 5): one table of what Lucy
@@ -80,7 +81,7 @@ function Table({ title, rows, onChange, onReset, empty, first }) {
   );
 }
 
-export default function PermissionsPage() {
+export default function PermissionsPage({ token }) {
   const bridge = permissionsBridge();
   const [list, setList] = useState({ rows: [], persistent: true, unreadable: false });
   const [connections, setConnections] = useState([]);
@@ -168,6 +169,7 @@ export default function PermissionsPage() {
       </form>
       <Table title={t('Connections')} rows={conns} onChange={change} onReset={reset} empty={t('No connection is set up.')} />
       {web.length > 0 && <WebTable rows={web} onChange={change} />}
+      <PermissionsRoutines token={token} />
     </section>
   );
 }

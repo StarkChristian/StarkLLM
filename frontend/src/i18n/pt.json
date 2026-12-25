@@ -3166,5 +3166,11 @@
   "The web": "A web",
   "Search the web": "Pesquisar na web",
   "Read web pages": "Ler páginas da web",
-  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Usado em pesquisas. As palavras da busca sempre são mostradas a você antes de qualquer envio, e nada sai se o StarkLLM não estiver conectado."
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Usado em pesquisas. As palavras da busca sempre são mostradas a você antes de qualquer envio, e nada sai se o StarkLLM não estiver conectado.",
+  "Morning brief": "Resumo da manhã",
+  "Routines": "Rotinas",
+  "deadlines": "prazos",
+  "new letters of the workspace": "novas cartas do espaço de trabalho",
+  "Nothing": "Nada",
+  "A routine never sends, pays or deletes.": "Uma rotina nunca envia, paga nem exclui."
 }

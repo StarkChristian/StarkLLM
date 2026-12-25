@@ -3166,5 +3166,11 @@
   "The web": "وب",
   "Search the web": "جست‌وجو در وب",
   "Read web pages": "خواندن صفحه‌های وب",
-  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "برای پژوهش. واژه‌های جست‌وجو همیشه پیش از فرستادن هر چیزی به شما نشان داده می‌شود و تا StarkLLM متصل نباشد چیزی بیرون نمی‌رود."
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "برای پژوهش. واژه‌های جست‌وجو همیشه پیش از فرستادن هر چیزی به شما نشان داده می‌شود و تا StarkLLM متصل نباشد چیزی بیرون نمی‌رود.",
+  "Morning brief": "خلاصهٔ صبح",
+  "Routines": "روال‌ها",
+  "deadlines": "مهلت‌ها",
+  "new letters of the workspace": "نامه‌های تازهٔ این فضای کاری",
+  "Nothing": "هیچ",
+  "A routine never sends, pays or deletes.": "روال هرگز چیزی نمی‌فرستد، نمی‌پردازد یا حذف نمی‌کند."
 }

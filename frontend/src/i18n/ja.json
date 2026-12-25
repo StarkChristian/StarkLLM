@@ -3166,5 +3166,11 @@
   "The web": "ウェブ",
   "Search the web": "ウェブを検索",
   "Read web pages": "ウェブページを読む",
-  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "調べものに使います。何かを送る前に検索語を必ずお見せします。StarkLLM が接続モードでないときは何も送られません。"
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "調べものに使います。何かを送る前に検索語を必ずお見せします。StarkLLM が接続モードでないときは何も送られません。",
+  "Morning brief": "朝のまとめ",
+  "Routines": "ルーティン",
+  "deadlines": "期日",
+  "new letters of the workspace": "ワークスペースの新しい手紙",
+  "Nothing": "なし",
+  "A routine never sends, pays or deletes.": "ルーティンが送信・支払い・削除をすることはありません。"
 }
