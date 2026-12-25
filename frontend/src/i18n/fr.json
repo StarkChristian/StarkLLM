@@ -3009,7 +3009,7 @@
   "This model needs a newer Ollama. Please update Ollama (ollama.com/download), then install the model again.": "Ce modèle nécessite une version plus récente d'Ollama. Veuillez mettre à jour Ollama (ollama.com/download), puis installer à nouveau le modèle.",
   "Uncensored": "Sans censure",
   "No filter. Your responsibility.": "Sans filtre. Votre responsabilité.",
-  "Back to the Model Hub": "Retour au Hub des modèles",
+  "Back to the Model Hub": "Retour au Hub de modèles",
   "Models without refusals. The notes and the models are on a page of their own.": "Des modèles sans refus. Les remarques et les modèles se trouvent sur une page à part.",
   "What it is": "De quoi il s’agit",
   "Who made them": "Qui les a faits",
