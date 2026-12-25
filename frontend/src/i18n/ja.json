@@ -3162,5 +3162,9 @@
   "Websites": "ウェブサイト",
   "Address of the website": "ウェブサイトのアドレス",
   "Add a website": "ウェブサイトを追加",
-  "No connection is set up.": "設定されている接続はありません。"
+  "No connection is set up.": "設定されている接続はありません。",
+  "The web": "ウェブ",
+  "Search the web": "ウェブを検索",
+  "Read web pages": "ウェブページを読む",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "調べものに使います。何かを送る前に検索語を必ずお見せします。StarkLLM が接続モードでないときは何も送られません。"
 }

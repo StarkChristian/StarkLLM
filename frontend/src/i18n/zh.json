@@ -3162,5 +3162,9 @@
   "Websites": "网站",
   "Address of the website": "网站地址",
   "Add a website": "添加网站",
-  "No connection is set up.": "尚未设置任何连接。"
+  "No connection is set up.": "尚未设置任何连接。",
+  "The web": "网络",
+  "Search the web": "在网上搜索",
+  "Read web pages": "阅读网页",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "用于调研。发送任何内容之前都会先向您显示搜索词；StarkLLM 未处于联网状态时不会发出任何内容。"
 }

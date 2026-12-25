@@ -666,3 +666,13 @@ class EndedSession(Base):
     __tablename__ = "ended_sessions"
     digest = Column(String, primary_key=True)
     ends = Column(Integer, nullable=False)          # when it would have run out (Unix time); then the row goes
+
+
+class WebAccess(Base):
+    """The rows "Search the web" and "Read web pages" of the desktop app's permissions page (services/web_access.py),
+    given to the engine by the desktop app for deep research. Absent: "ask"."""
+    __tablename__ = "web_access"
+    user_id    = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    search     = Column(String, nullable=False, default="ask")    # "allow", "ask" or "never"
+    read       = Column(String, nullable=False, default="ask")
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

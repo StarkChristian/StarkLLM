@@ -156,6 +156,8 @@ function initApp() {
   i18n.setPlatform(process.platform);
   i18n.init(app.getPath('userData'), app.getLocale());  // the language the user chose in Settings, else Windows's
   guard = initShared(app.getPath('userData'));
+  // the rows "Search the web" and "Read web pages" of the permissions page, kept by the engine for deep research
+  require('./permissions').setWebPush((account, web) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/privacy/web-access/desktop', method: 'PUT', body: { account, ...web }, fetchImpl: engineFetch('Web research permissions for the engine on this PC') }));
   guard.attachSession(session.defaultSession, {
     gate: engineGate,
     // a connection to the engine broke: it proves itself again before the next request

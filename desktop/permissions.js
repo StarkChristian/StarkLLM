@@ -11,6 +11,9 @@ let account = '';
 let current = null;
 let sealed = false;
 let hooks = { legacy: () => ({}), mirror: () => {} };
+// gives the two rows of the web to the engine on this PC (deep research reads them there): set by main.js
+let pushWeb = null;
+const tellEngine = () => { if (pushWeb && account) Promise.resolve().then(() => pushWeb(account, levels().web())).catch(() => {}); };
 
 const sealer = () => { try { return keychain.shared().sealer(); } catch { return null; } };
 
@@ -32,6 +35,12 @@ function setAccount(user) {
   if (next === account && current) return;
   account = next;
   current = null;
+  tellEngine();
+}
+
+function setWebPush(fn) {
+  pushWeb = typeof fn === 'function' ? fn : null;
+  tellEngine();
 }
 
 // a change from the settings page: a loosening asks in a dialog of the app first; another account signed in meanwhile
@@ -40,7 +49,7 @@ async function change(confirm, subject, cls, level) {
   const owner = account;
   let r = levels().set(subject, cls, level);
   if (r.needsConfirm) {
-    const where = subject && (subject.host || subject.origin || subject.name || subject.id) || '';
+    const where = subject && (subject.host || subject.origin || subject.name || subject.id || subject.what) || '';
     if (!confirm || !confirm.loosenPermission || (await confirm.loosenPermission({ where: String(where), cls, level: r.after })) !== true) return { error: 'cancelled' };
     if (account !== owner) return { error: 'cancelled' };
     r = levels().set(subject, cls, level, { confirmed: true });
@@ -78,14 +87,16 @@ function register(ipcMain, { allowed, confirm, log = () => {}, legacy, mirror })
     }
     if (!r.ok) return { error: r.error || 'invalid' };
     log('a permission was reset by the user');
+    tellEngine();
     return { ok: true, ...view() };
   }));
   ipcMain.handle('permissions:set', allowed(async (_event, subject, cls, level) => {
     const r = await change(confirm, subject, String(cls || ''), typeof level === 'string' ? level : 'invalid');
     if (!r.ok) return { error: r.error || 'invalid' };
     log(r.loosens ? 'a permission was widened by the user' : 'a permission was narrowed by the user');
+    tellEngine();
     return { ok: true, ...view() };
   }));
 }
 
-module.exports = { register, setAccount, levels, fromCard, siteRule };
+module.exports = { register, setAccount, setWebPush, levels, fromCard, siteRule };
