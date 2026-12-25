@@ -470,7 +470,7 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
     out = []
     try:
         for piece in llm_service.generate_chat(model, messages, stream=True, options=options, provider=provider or "ollama",
-                                               api_key=api_key, base_url=base_url):
+                                               api_key=api_key, base_url=base_url, allow_cloud=True):  # the chat's model
             if summaries._last_chat > started or (stopped is not None and stopped()):
                 logger.info("Chat summary given up: a new question came in")
                 return None
