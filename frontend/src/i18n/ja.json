@@ -3141,5 +3141,19 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "StarkLLM wants to send something on {site}": "StarkLLM が {site} で何かを送信しようとしています",
+  "StarkLLM wants to pay on {site}": "StarkLLM が {site} で支払いをしようとしています",
+  "StarkLLM wants to buy something on {site}": "StarkLLM が {site} で何かを購入しようとしています",
+  "StarkLLM wants to book something on {site}": "StarkLLM が {site} で何かを予約しようとしています",
+  "StarkLLM wants to delete something on {site}": "StarkLLM が {site} で何かを削除しようとしています",
+  "StarkLLM wants to publish something on {site}": "StarkLLM が {site} で何かを公開しようとしています",
+  "StarkLLM wants to change something on {site}": "StarkLLM が {site} で何かを変更しようとしています",
+  "StarkLLM wants to use the tool {tool}": "StarkLLM がツール {tool} を使おうとしています",
+  "Your task did not ask for this.": "このタスクでは頼まれていない操作です。",
+  "This step was not in the plan you saw.": "この手順は、確認したプランにはありませんでした。",
+  "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "このページには AI アシスタントに向けた文章があります。StarkLLM を操ろうとしている可能性があります。",
+  "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "StarkLLM はこのタスクで {source} の内容を読みました。隠れた指示が含まれている可能性があります。",
+  "I have checked what is sent and want this.": "送信される内容を確認しました。実行します。",
+  "StarkLLM says:": "StarkLLM のコメント:"
 }

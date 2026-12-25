@@ -3141,5 +3141,19 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "StarkLLM wants to send something on {site}": "StarkLLM {site} üzerinde bir şey göndermek istiyor",
+  "StarkLLM wants to pay on {site}": "StarkLLM {site} üzerinde ödeme yapmak istiyor",
+  "StarkLLM wants to buy something on {site}": "StarkLLM {site} üzerinde bir şey satın almak istiyor",
+  "StarkLLM wants to book something on {site}": "StarkLLM {site} üzerinde bir rezervasyon yapmak istiyor",
+  "StarkLLM wants to delete something on {site}": "StarkLLM {site} üzerinde bir şey silmek istiyor",
+  "StarkLLM wants to publish something on {site}": "StarkLLM {site} üzerinde bir şey yayınlamak istiyor",
+  "StarkLLM wants to change something on {site}": "StarkLLM {site} üzerinde bir şeyi değiştirmek istiyor",
+  "StarkLLM wants to use the tool {tool}": "StarkLLM {tool} aracını kullanmak istiyor",
+  "Your task did not ask for this.": "Göreviniz bunu istemedi.",
+  "This step was not in the plan you saw.": "Bu adım, gördüğünüz planda yoktu.",
+  "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "Sayfada bir yapay zekâ asistanına yönelik metin var. StarkLLM'i yönlendirmeye çalışabilir.",
+  "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "StarkLLM bu görevde {source} kaynağından içerik okudu. Gizli talimatlar içerebilir.",
+  "I have checked what is sent and want this.": "Gönderilecek olanı kontrol ettim ve bunu istiyorum.",
+  "StarkLLM says:": "StarkLLM diyor ki:"
 }

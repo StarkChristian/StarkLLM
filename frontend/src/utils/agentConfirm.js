@@ -1,0 +1,97 @@
+// The confirm card (docs/design/safe-agent.md, 4): one shape for every yes StarkLLM asks for, built only from what the
+// code knows (the page's own button text, the tool's tier, what was read before), never from what the model says.
+// AgentConfirmCard.jsx draws it; WebTaskCard.jsx and ToolCallCard.jsx build it with fromWebTask and fromTool.
+
+export const VERBS = ['pay', 'buy', 'book', 'delete', 'publish', 'send', 'change'];
+
+// The words of a button, by what it does. The first group that matches wins, so "Pay and order" counts as pay.
+// Latin words must start a word (with "!" they must also end it); the other scripts are matched anywhere in the label.
+const WORDS = {
+  pay: ['pay', 'payment', 'bezahl', 'zahlungspflichtig', 'pagar', 'pague', 'paga!', 'payer', 'paiement', 'pagare', 'öde!', 'ödeme'],
+  buy: ['buy', 'purchase', 'order!', 'checkout', 'check out', 'kaufen', 'kauf!', 'bestell', 'comprar', 'compra!', 'pedido', 'acheter', 'achat', 'commander', 'commande!', 'acquist', 'ordina', 'satın al', 'sipariş'],
+  book: ['book!', 'booking', 'reserv', 'réserv', 'buchen', 'prenot', 'rezerv'],
+  delete: ['delete', 'remove', 'lösch', 'entfern', 'elimin', 'borrar', 'supprim', 'effacer', 'cancella', 'excluir', 'exclua', 'sil!', 'silin'],
+  publish: ['publish', 'post!', 'veröffentlich', 'publicar', 'publique', 'publier', 'publiez', 'pubblic', 'yayınla'],
+  send: ['send', 'submit', 'absend', 'abschick', 'enviar', 'envie', 'envoy', 'soumet', 'invia', 'gönder'],
+};
+const OTHER_SCRIPTS = {
+  pay: ['支払', '付款', '支付', 'دفع', 'ادفع', 'پرداخت'],
+  buy: ['購入', '注文', '购买', '下单', '購買', 'شراء', 'اشتر', 'خرید', 'سفارش'],
+  book: ['予約', '预订', '预约', '預訂', 'احجز', 'حجز', 'رزرو'],
+  delete: ['削除', '删除', '刪除', 'حذف', 'احذف'],
+  publish: ['投稿', '公開', '发布', '發佈', 'نشر', 'انتشار'],
+  send: ['送信', '提交', '发送', '發送', 'إرسال', 'أرسل', 'ارسال', 'بفرست'],
+};
+const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const wordPattern = (w) => (w.endsWith('!') ? `${escape(w.slice(0, -1))}(?![\\p{L}\\p{N}])` : escape(w));
+const LATIN = Object.fromEntries(Object.entries(WORDS).map(([verb, words]) => [
+  verb, new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.map(wordPattern).join('|')})`, 'iu'),
+]));
+
+/** What a button does, from its own text and what the code saw (a held request sends; a pay flag pays). */
+export function verbOf(label, { how = '', pays = false } = {}) {
+  if (pays) return 'pay';
+  const text = String(label || '').normalize('NFC');
+  for (const verb of VERBS.slice(0, -1)) {
+    if (LATIN[verb].test(text) || OTHER_SCRIPTS[verb].some((w) => text.includes(w))) return verb;
+  }
+  return how === 'effect' || how === 'enter' ? 'send' : 'change';
+}
+
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+const bool = (v) => v === true;
+
+/** The card of a risky step of a web task (the question of desktop/webtask-core.js). */
+export function fromWebTask(ask) {
+  const x = (ask && ask.extra) || {};
+  const host = ['address', 'effect', 'search'].includes(x.how) ? String(x.host || '') : hostOf(ask && ask.url) || String(x.host || '');
+  return {
+    id: ask && ask.qid,
+    cls: 'outward',
+    verb: VERBS.includes(x.verb) ? x.verb : verbOf(ask && ask.text, { how: x.how, pays: bool(ask && ask.element && ask.element.pays) }),
+    where: { kind: 'site', name: host, host },
+    label: String((ask && ask.text) || ''),
+    notInTask: bool(x.notInTask),
+    notInPlan: bool(x.notInPlan),
+    pageToAI: bool(x.pageToAI),
+    readOutside: typeof x.readOutside === 'string' ? x.readOutside : '',
+    modelSays: typeof x.modelSays === 'string' ? x.modelSays.slice(0, 200) : '',
+  };
+}
+
+const CLASS_OF_TIER = { exec: 'outward', write: 'prepare', read: 'read' };
+
+/** The card of a tool call of a connection or a local tool (tool-policy.js gives tier and what was read before). */
+export function fromTool({ toolName = '', label = '', place = '', policy = null } = {}) {
+  const tier = (policy && policy.tier) || '';
+  return {
+    id: toolName,
+    cls: CLASS_OF_TIER[tier] || 'outward',
+    verb: tier === 'read' ? 'change' : verbOf(toolName.replace(/[_-]+/g, ' ')),
+    where: { kind: 'connection', name: String(place || ''), host: '' },
+    label: String(label || toolName),
+    notInTask: false,
+    notInPlan: false,
+    pageToAI: false,
+    readOutside: policy && policy.outside ? String(policy.taintedBy || '') : '',
+    modelSays: '',
+  };
+}
+
+/** The red lines of a card, in the order they are shown. */
+export function redLines(c) {
+  if (!c) return [];
+  return [
+    c.notInTask && 'notInTask',
+    c.notInPlan && 'notInPlan',
+    c.pageToAI && 'pageToAI',
+    c.readOutside && 'readOutside',
+  ].filter(Boolean);
+}
+
+/** With a red line the yes needs a second tick: "I have checked what is sent". Read outside alone needs it only for
+ * an outward step (the tool card has its own tick for that, tool-policy.js needsCheck). */
+export function needsTick(c) {
+  if (!c) return false;
+  return c.notInTask || c.notInPlan || c.pageToAI || (c.cls === 'outward' && c.where.kind === 'site' && Boolean(c.readOutside));
+}

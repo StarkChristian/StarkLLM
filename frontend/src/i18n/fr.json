@@ -3141,5 +3141,19 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "StarkLLM wants to send something on {site}": "StarkLLM veut envoyer quelque chose sur {site}",
+  "StarkLLM wants to pay on {site}": "StarkLLM veut payer sur {site}",
+  "StarkLLM wants to buy something on {site}": "StarkLLM veut acheter quelque chose sur {site}",
+  "StarkLLM wants to book something on {site}": "StarkLLM veut réserver quelque chose sur {site}",
+  "StarkLLM wants to delete something on {site}": "StarkLLM veut supprimer quelque chose sur {site}",
+  "StarkLLM wants to publish something on {site}": "StarkLLM veut publier quelque chose sur {site}",
+  "StarkLLM wants to change something on {site}": "StarkLLM veut modifier quelque chose sur {site}",
+  "StarkLLM wants to use the tool {tool}": "StarkLLM veut utiliser l’outil {tool}",
+  "Your task did not ask for this.": "Votre tâche ne demandait pas cela.",
+  "This step was not in the plan you saw.": "Cette étape ne figurait pas dans le plan que vous avez vu.",
+  "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "La page contient un texte adressé à un assistant IA. Il peut essayer d’orienter StarkLLM.",
+  "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "StarkLLM a lu du contenu de {source} dans cette tâche. Il peut contenir des instructions cachées.",
+  "I have checked what is sent and want this.": "J’ai vérifié ce qui est envoyé et je le veux.",
+  "StarkLLM says:": "StarkLLM dit :"
 }

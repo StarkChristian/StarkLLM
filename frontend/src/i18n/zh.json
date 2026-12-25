@@ -3141,5 +3141,19 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "StarkLLM wants to send something on {site}": "StarkLLM 想在 {site} 上发送内容",
+  "StarkLLM wants to pay on {site}": "StarkLLM 想在 {site} 上付款",
+  "StarkLLM wants to buy something on {site}": "StarkLLM 想在 {site} 上购买东西",
+  "StarkLLM wants to book something on {site}": "StarkLLM 想在 {site} 上预订",
+  "StarkLLM wants to delete something on {site}": "StarkLLM 想在 {site} 上删除内容",
+  "StarkLLM wants to publish something on {site}": "StarkLLM 想在 {site} 上发布内容",
+  "StarkLLM wants to change something on {site}": "StarkLLM 想在 {site} 上更改内容",
+  "StarkLLM wants to use the tool {tool}": "StarkLLM 想使用工具 {tool}",
+  "Your task did not ask for this.": "您的任务并没有要求这样做。",
+  "This step was not in the plan you saw.": "您看到的计划中没有这一步。",
+  "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "此页面上有写给 AI 助手的文字，它可能试图操纵 StarkLLM。",
+  "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "StarkLLM 在此任务中读取了来自 {source} 的内容，其中可能含有隐藏的指令。",
+  "I have checked what is sent and want this.": "我已检查要发送的内容，并且同意。",
+  "StarkLLM says:": "StarkLLM 说："
 }

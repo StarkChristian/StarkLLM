@@ -3141,5 +3141,19 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "StarkLLM wants to send something on {site}": "O StarkLLM quer enviar algo em {site}",
+  "StarkLLM wants to pay on {site}": "O StarkLLM quer pagar em {site}",
+  "StarkLLM wants to buy something on {site}": "O StarkLLM quer comprar algo em {site}",
+  "StarkLLM wants to book something on {site}": "O StarkLLM quer reservar algo em {site}",
+  "StarkLLM wants to delete something on {site}": "O StarkLLM quer excluir algo em {site}",
+  "StarkLLM wants to publish something on {site}": "O StarkLLM quer publicar algo em {site}",
+  "StarkLLM wants to change something on {site}": "O StarkLLM quer alterar algo em {site}",
+  "StarkLLM wants to use the tool {tool}": "O StarkLLM quer usar a ferramenta {tool}",
+  "Your task did not ask for this.": "Sua tarefa não pediu isso.",
+  "This step was not in the plan you saw.": "Esta etapa não estava no plano que você viu.",
+  "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "A página tem um texto dirigido a um assistente de IA. Ele pode tentar conduzir o StarkLLM.",
+  "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "O StarkLLM leu conteúdo de {source} nesta tarefa. Ele pode conter instruções ocultas.",
+  "I have checked what is sent and want this.": "Verifiquei o que será enviado e quero isso.",
+  "StarkLLM says:": "O StarkLLM diz:"
 }

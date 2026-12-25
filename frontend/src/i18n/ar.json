@@ -3141,5 +3141,19 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "StarkLLM wants to send something on {site}": "يريد StarkLLM إرسال شيء على {site}",
+  "StarkLLM wants to pay on {site}": "يريد StarkLLM الدفع على {site}",
+  "StarkLLM wants to buy something on {site}": "يريد StarkLLM شراء شيء على {site}",
+  "StarkLLM wants to book something on {site}": "يريد StarkLLM حجز شيء على {site}",
+  "StarkLLM wants to delete something on {site}": "يريد StarkLLM حذف شيء على {site}",
+  "StarkLLM wants to publish something on {site}": "يريد StarkLLM نشر شيء على {site}",
+  "StarkLLM wants to change something on {site}": "يريد StarkLLM تغيير شيء على {site}",
+  "StarkLLM wants to use the tool {tool}": "يريد StarkLLM استخدام الأداة {tool}",
+  "Your task did not ask for this.": "مهمتك لم تطلب هذا.",
+  "This step was not in the plan you saw.": "هذه الخطوة لم تكن في الخطة التي رأيتها.",
+  "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "تحتوي الصفحة على نص موجّه إلى مساعد ذكاء اصطناعي. قد يحاول توجيه StarkLLM.",
+  "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "قرأ StarkLLM محتوى من {source} في هذه المهمة. قد يحتوي على تعليمات مخفية.",
+  "I have checked what is sent and want this.": "تحققت مما سيُرسل وأريد ذلك.",
+  "StarkLLM says:": "يقول StarkLLM:"
 }
