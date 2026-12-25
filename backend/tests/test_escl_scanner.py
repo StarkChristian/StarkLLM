@@ -436,3 +436,36 @@ def test_the_network_features_are_documented():
     doc = open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "privacy-network.md"), encoding="utf-8").read()
     for feature in ("scanner", "scanner_search"):
         assert feature in netguard.FEATURES and f"`{feature}`" in doc
+
+
+def test_the_pretend_scanner_for_hand_tests_works_with_the_client(net, monkeypatch):
+    """tools/escl_mock_server.py (standard library only) is what a tester runs: the client reads it and gets PDF pages."""
+    import threading
+    from http.server import ThreadingHTTPServer
+    from tools import escl_mock_server as T
+    monkeypatch.setattr(C, "ALLOW_THIS_PC", True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), T.handler(T.Scanner(pages=2, empty=False, jam=False)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        s = Scanner(host="127.0.0.1", port=server.server_address[1])
+        caps = C.capabilities(s)
+        assert caps["duplex"] and caps["make_and_model"] == "Test Scanner (pretend)"
+        pages = C.scan(s, C.scan_settings(caps, source="Feeder", duplex=True))
+        assert len(pages) == 4 and all(kind == "application/pdf" and data.startswith(b"%PDF-") for kind, data in pages)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_a_scanner_on_this_pc_only_with_the_test_switch():
+    import os
+    import subprocess
+    import sys
+    code = "from app.services import escl_client as c; print(c.ALLOW_THIS_PC)"
+    env = {**os.environ, "SECRET_KEY": os.environ.get("SECRET_KEY", "tests-" + "0" * 58)}
+    env.pop("STARKLLM_SCANNER_ON_THIS_PC", None)
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    off = subprocess.run([sys.executable, "-c", code], env=env, cwd=here, capture_output=True, text=True)
+    on = subprocess.run([sys.executable, "-c", code], env={**env, "STARKLLM_SCANNER_ON_THIS_PC": "1"}, cwd=here,
+                        capture_output=True, text=True)
+    assert off.stdout.strip().endswith("False") and on.stdout.strip().endswith("True"), (off.stderr, on.stderr)

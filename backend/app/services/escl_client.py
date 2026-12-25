@@ -16,6 +16,7 @@ Nothing is stored here: the pages are returned to the caller.
 """
 import hashlib
 import ipaddress
+import os
 import socket
 import time
 import warnings
@@ -46,8 +47,9 @@ SOURCES = {"Platen": "scan:Platen/scan:PlatenInputCaps", "Feeder": "scan:Adf/sca
            "Camera": "scan:Camera/scan:CameraInputCaps"}
 COLOR_MODES = ("Grayscale8", "RGB24", "BlackAndWhite1")
 
-# Tests run the mock scanner on 127.0.0.1; an installed engine never talks to this PC as if it were a scanner.
-ALLOW_THIS_PC = False
+# The tests, and a tester with the pretend scanner of tools/escl_mock_server.py, run a scanner on this PC; otherwise the
+# engine never talks to this PC as if it were a scanner.
+ALLOW_THIS_PC = os.getenv("STARKLLM_SCANNER_ON_THIS_PC") == "1"
 
 
 class ScannerError(Exception):
