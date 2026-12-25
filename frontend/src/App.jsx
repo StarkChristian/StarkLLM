@@ -127,6 +127,12 @@ export default function App() {
     b.hasPendingBundle().then((r) => { if (r && r.pending) show(); }).catch(() => {});
     return b.onOpenBundle(show);
   }, []);
+  // "Settings" on the start-problem page of the desktop app (desktop/diagnostics.js): the app opens at that settings page
+  useEffect(() => {
+    const d = window.starkllmDesktop;
+    if (!d || !d.wantedSettings) return;
+    d.wantedSettings().then((section) => { if (section) { setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); } }).catch(() => {});
+  }, []);
   // number of new letters in the inbox, shown next to "Inbox" in the sidebar
   const [inboxCount, setInboxCount] = useState(0);
   const [showHousehold, setShowHousehold] = useState(false);
@@ -1890,7 +1896,7 @@ export default function App() {
 
         {activeView === 'chat' && (
           <div className="app-chat">
-            <OfflineBanner offline={offline} level={privacyLevel} />
+            <OfflineBanner offline={offline} level={privacyLevel} onOpenSettings={() => { setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />

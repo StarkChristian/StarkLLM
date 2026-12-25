@@ -218,6 +218,7 @@ function buildErrorPage(d) {
   <div class="actions">
     <a class="btn" href="starkllm-retry:">${esc(t('Retry'))}</a>
     ${d.engine.ok ? '<a class="link" href="starkllm-continue:">' + esc(t('Open StarkLLM anyway')) + '</a>' : ''}
+    ${d.engine.ok ? '<a class="link" href="starkllm-settings:">' + esc(t('Settings')) + '</a>' : ''}
     <a class="link" href="starkllm-update:">${esc(t('Check for updates'))}</a>
     <a class="link" href="${LINKS.guide}" target="_blank">${esc(t('Setup guide'))}</a>
   </div>

@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appRequest, EngineTrustError } = require('./engine-trust');
+const { t } = require('./i18n');
 
 const MAX_PASSWORD = 1024;
 
@@ -19,7 +20,7 @@ class MailSecretError extends Error {
 
 function accountKey(id) {
   const n = Number(id);
-  if (!Number.isInteger(n) || n <= 0) throw new MailSecretError('bad-account', 'Unknown e-mail account.');
+  if (!Number.isInteger(n) || n <= 0) throw new MailSecretError('bad-account', t('Unknown e-mail account.'));
   return String(n);
 }
 
@@ -53,8 +54,8 @@ class MailSecrets {
   set(id, password) {
     const key = accountKey(id);
     const text = String(password == null ? '' : password);
-    if (!text || text.length > MAX_PASSWORD) throw new MailSecretError('bad-password', 'Enter the password of the e-mail account.');
-    if (!this.available()) throw new MailSecretError('no-key-store', 'This PC has no safe place for the password (the Windows key store is not available).');
+    if (!text || text.length > MAX_PASSWORD) throw new MailSecretError('bad-password', t('Enter the password of the e-mail account.'));
+    if (!this.available()) throw new MailSecretError('no-key-store', t('This PC has no safe place for the password (the Windows key store is not available).'));
     const accounts = this.read();
     accounts[key] = this.keyStore.wrap(Buffer.from(text, 'utf8')).toString('base64');
     this.write(accounts);

@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
   setLanguage: (code, chosen) => ipcRenderer.send('desktop:set-language', String(code || ''), chosen === true),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+  // the settings page to open at once: the start-problem page has a link "Settings" (diagnostics.js); '' when none
+  wantedSettings: () => ipcRenderer.invoke('app:wanted-settings'),
   // a chat or an answer as PDF: printed by the desktop app, saved where the user chooses (docs/roadmap-2026-12.md, R1)
   exportPdf: (html, name) => ipcRenderer.invoke('export:pdf', String(html || ''), String(name || '')),
   // a file made by the chat page (Word ...), saved with the app's save dialog

@@ -2,6 +2,8 @@
 // The passphrase exists only in the call that carries it: it is turned into a key (scrypt), the key goes to the engine, nothing
 // is stored or logged. Wrong guesses are slowed down (250 ms, then twice as long each time, at most 8 s) on top of scrypt's cost.
 // The recovery key opens the data key without the passphrase and then switches the passphrase off (the user can set a new one).
+const { t } = require('./i18n');
+
 function createUnlockFlow({ keys, unlockEngine, onUnlocked = async () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), maxDelayMs = 8000 }) {
   let wrong = 0;
   const slow = () => sleep(Math.min(250 * 2 ** (wrong - 1), maxDelayMs));
@@ -10,7 +12,7 @@ function createUnlockFlow({ keys, unlockEngine, onUnlocked = async () => {}, sle
     attempts: () => wrong,
 
     async submit(passphrase) {
-      if (!passphrase) return { error: 'passphrase-needed', message: 'Enter your passphrase.' };
+      if (!passphrase) return { error: 'passphrase-needed', message: t('Enter your passphrase.') };
       const r = await unlockEngine(String(passphrase));
       if (r && r.ok) {
         wrong = 0;
@@ -22,7 +24,7 @@ function createUnlockFlow({ keys, unlockEngine, onUnlocked = async () => {}, sle
         await slow();
         return { ...r, attempts: wrong };
       }
-      return r || { error: 'failed', message: 'The engine did not answer.' };
+      return r || { error: 'failed', message: t('The engine did not answer.') };
     },
 
     async recover(recoveryKey) {
@@ -41,7 +43,7 @@ function createUnlockFlow({ keys, unlockEngine, onUnlocked = async () => {}, sle
         await onUnlocked();
         return { ok: true, passphraseOff: true };
       }
-      return r || { error: 'failed', message: 'The engine did not answer.' };
+      return r || { error: 'failed', message: t('The engine did not answer.') };
     }
   };
 }

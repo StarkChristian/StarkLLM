@@ -15,6 +15,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { appRequest, EngineTrustError } = require('./engine-trust');
+const { t } = require('./i18n');
 
 const KEY_BYTES = 32;
 const MIN_PASSPHRASE = 12;
@@ -195,17 +196,17 @@ class DataKeyManager {
 
   requireKeyStore() {
     if (!this.keyStore.isAvailable()) {
-      throw new DataKeyError('no-key-store', 'This PC has no safe place for the key (the Windows key store is not available).');
+      throw new DataKeyError('no-key-store', t('This PC has no safe place for the key (the Windows key store is not available).'));
     }
   }
 
   // New key: wrapped in the key store, plus a recovery key. The recovery key is returned once and never stored.
   create({ keepOld = false } = {}) {
     this.requireKeyStore();
-    if (this.status().hasKey) throw new DataKeyError('exists', 'There is already a key.');
+    if (this.status().hasKey) throw new DataKeyError('exists', t('There is already a key.'));
     // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A new
     // key only after the user said that the recovery key is lost (keepOld); the envelope is kept all the same (install).
-    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', 'The key of this PC is missing. Use your recovery key.');
+    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', t('The key of this PC is missing. Use your recovery key.'));
     return this.install(crypto.randomBytes(KEY_BYTES));
   }
 
@@ -279,10 +280,10 @@ class DataKeyManager {
   // The key, for handing to the engine. Throws DataKeyError('passphrase-needed') in passphrase mode.
   load(passphrase) {
     if (fs.existsSync(this.file('data-key.passphrase.json'))) {
-      if (passphrase == null) throw new DataKeyError('passphrase-needed', 'Enter your passphrase to unlock StarkLLM.');
+      if (passphrase == null) throw new DataKeyError('passphrase-needed', t('Enter your passphrase to unlock StarkLLM.'));
       const env = this.readJson('data-key.passphrase.json');
       const key = env && open(passphraseKek(passphrase, env.kdf), env);
-      if (!key) throw new DataKeyError('wrong-passphrase', 'The passphrase is not right.');
+      if (!key) throw new DataKeyError('wrong-passphrase', t('The passphrase is not right.'));
       // left by versions up to 2.7.0: locked as well, as soon as the passphrase is known
       try { this.lockPrevious(passphrase, key); } catch (e) { /* tried again next time */ }
       return key;
@@ -291,14 +292,14 @@ class DataKeyManager {
     try {
       wrapped = fs.readFileSync(this.file('data-key.wrapped'));
     } catch (e) {
-      throw new DataKeyError('no-key', 'There is no key on this PC.');
+      throw new DataKeyError('no-key', t('There is no key on this PC.'));
     }
     try {
       const key = this.keyStore.unwrap(wrapped);
       if (key.length !== KEY_BYTES) throw new Error('length');
       return key;
     } catch (e) {
-      throw new DataKeyError('key-store-failed', 'The key cannot be opened with this Windows account. Use your recovery key.');
+      throw new DataKeyError('key-store-failed', t('The key cannot be opened with this Windows account. Use your recovery key.'));
     }
   }
 
@@ -338,7 +339,7 @@ class DataKeyManager {
   // newer key replaced the envelope (the data it belongs to was locked before that).
   find(recoveryText) {
     const raw = parseRecoveryKey(recoveryText);
-    if (!raw) throw new DataKeyError('bad-recovery-key', 'The recovery key is not right. Check every character.');
+    if (!raw) throw new DataKeyError('bad-recovery-key', t('The recovery key is not right. Check every character.'));
     for (const file of ['data-key.recovery.json', ...this.kept('data-key.recovery')]) {
       const env = this.readJson(file);
       const key = env && env.salt && open(recoveryKek(raw, Buffer.from(env.salt, 'base64')), env);
@@ -346,7 +347,7 @@ class DataKeyManager {
       const t = file.match(/old-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/);
       return { key, source: t ? 'older' : 'current', file, keptAt: t ? `${t[1]}-${t[2]}-${t[3]}T${t[4]}:${t[5]}:${t[6]}Z` : null };
     }
-    throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this PC.');
+    throw new DataKeyError('wrong-recovery-key', t('This recovery key does not belong to the data on this PC.'));
   }
 
   // New PC or new Windows account: the recovery key opens the data key, which is then wrapped for this account. A key of
@@ -354,7 +355,7 @@ class DataKeyManager {
   recover(recoveryText) {
     this.requireKeyStore();
     const found = this.find(recoveryText);
-    if (found.source === 'older') throw new DataKeyError('older-data', 'This recovery key belongs to older data.');
+    if (found.source === 'older') throw new DataKeyError('older-data', t('This recovery key belongs to older data.'));
     this.write('data-key.wrapped', this.keyStore.wrap(found.key));
     this.remove('data-key.passphrase.json');
     return found.key;
@@ -378,7 +379,7 @@ class DataKeyManager {
   // Optional: also ask for a passphrase at every start. The key store copy is removed, so someone using the open
   // Windows session still cannot start StarkLLM's protected data without the passphrase.
   enablePassphrase(passphrase, currentKey) {
-    if (String(passphrase || '').length < MIN_PASSPHRASE) throw new DataKeyError('weak-passphrase', 'Use a passphrase of at least 12 characters.');
+    if (String(passphrase || '').length < MIN_PASSPHRASE) throw new DataKeyError('weak-passphrase', t('Use a passphrase of at least 12 characters.'));
     const kdf = { name: 'scrypt', ...this.scrypt, salt: b64(crypto.randomBytes(16)) };
     this.write('data-key.passphrase.json', JSON.stringify(seal(passphraseKek(passphrase, kdf), currentKey, { kdf })));
     this.remove('data-key.wrapped');

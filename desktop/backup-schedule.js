@@ -131,7 +131,7 @@ class BackupScheduler {
     if (!c.folder) throw new BackupError('no-folder', MESSAGES['no-folder']);   // check everything before storing anything
     if (passphrase) {
       if (String(passphrase).length < MIN_PASSPHRASE) throw new BackupError('weak-passphrase', MESSAGES['weak-passphrase']);
-      if (!this.keyStore.isAvailable()) throw new BackupError('no-key-store', 'This PC has no safe place for the passphrase (the Windows key store is not available).');
+      if (!this.keyStore.isAvailable()) throw new BackupError('no-key-store', t('This PC has no safe place for the passphrase (the Windows key store is not available).'));
       this.fs.mkdirSync(this.dir, { recursive: true });
       this.fs.writeFileSync(this.file('backup-passphrase.wrapped'), this.keyStore.wrap(Buffer.from(String(passphrase), 'utf8')), { mode: 0o600 });
     }
@@ -174,7 +174,7 @@ class BackupScheduler {
 
   // scheduled: a saved copy that could not be tested the last time is tested now; if it is good, that was the backup.
   async runNow({ scheduled = false } = {}) {
-    if (this.running) return { ok: false, code: 'running', message: 'A backup is already running.' };
+    if (this.running) return { ok: false, code: 'running', message: t('A backup is already running.') };
     this.running = true;
     const c = this.load();
     const settings = this.settingsChanged;

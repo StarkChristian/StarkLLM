@@ -2,6 +2,8 @@
 // envelope was kept when a newer key took its place. Says which data it opens. No Electron here.
 //   keys: DataKeyManager; unlockEngine(): hands the key of this PC to the engine -> { ok } or { error, message }
 //   deliver(key): hands this key to the engine -> { ok }; engineStatus(): { enabled, key_available } or null
+const { t } = require('./i18n');
+
 async function recoverWith({ keys, text, unlockEngine, deliver, engineStatus }) {
   let older;
   try {
@@ -27,7 +29,7 @@ async function recoverWith({ keys, text, unlockEngine, deliver, engineStatus }) 
     const r = await unlockEngine();
     return r && r.ok ? { ok: true, opens: 'older', keptAt } : r;
   }
-  return { error: 'older-data', keptAt, message: 'This recovery key belongs to older data.' };
+  return { error: 'older-data', keptAt, message: t('This recovery key belongs to older data.') };
 }
 
 module.exports = { recoverWith };

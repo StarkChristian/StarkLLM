@@ -29,6 +29,8 @@ function collectKeys() {
 }
 
 SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js');
+// what the keys, the unlock page and the mail passwords answer the page with (Settings > Protection shows these messages)
+SOURCES.push('data-key.js', 'key-recovery.js', 'unlock-flow.js', 'cloud-key.js', 'mail-secrets.js');
 
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 const CODES = i18n.LANGUAGES.filter((c) => c !== 'en');
@@ -130,4 +132,66 @@ test('the calendar of dates is the language\'s own until the user chooses one', 
   i18n.setCalendar('auto');
   i18n.setLanguage('en');
   assert.equal(i18n.dateLocale(), 'en');
+});
+
+// A message the screen shows is asked for with t(): the page shows the message of an answer ({ error, message }), the
+// start-problem page shows a warning, a notification shows its body. English written straight into such a place stays
+// English in every language (found in Settings > Protection, in the mail passwords and on the start-problem page).
+const FOR_THE_LOG = new Set(['The key must be 32 bytes.']); // a mistake of the program, never of the user
+function rawMessages(source) {
+  const found = [];
+  const sentence = String.raw`(['"\x60])([A-Z][a-z]+(?: (?:(?!\1).)*)?[.!?…])\1`;
+  const places = [new RegExp(String.raw`new \w*Error\(\s*'[\w-]+'\s*,\s*${sentence}`, 'g'), new RegExp(String.raw`\b(?:message|detail|body)\s*:\s*(?:[^,{}?]+\|\|\s*)?${sentence}`, 'g'), new RegExp(String.raw`\bwarnings\.push\(\s*${sentence}`, 'g')];
+  source.split('\n').forEach((line, i) => {
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+    for (const rx of places) for (const m of line.matchAll(rx)) if (!FOR_THE_LOG.has(m[2])) found.push({ line: i + 1, text: m[2] });
+  });
+  return found;
+}
+
+test('English written straight into a message is found, a text asked for with t() is not', () => {
+  const found = (...lines) => rawMessages(lines.join('\n')).map((h) => h.line);
+  assert.deepEqual(found(
+    "throw new DataKeyError('no-key', 'There is no key on this PC.');",
+    "return { error: 'failed', message: 'The engine did not answer.' };",
+    "return { error: 'engine-refused', message: r.detail || `The engine refused the key (${r.status}).` };",
+    'warnings.push(`The AI model ${name} could not be downloaded (${e.message}). Run "ollama pull ${name}" in a terminal.`);',
+    "new Notification({ title, body: 'The backup could not be made.' }).show();"
+  ), [1, 2, 3, 4, 5]);
+  assert.deepEqual(found(
+    "throw new DataKeyError('no-key', t('There is no key on this PC.'));",
+    "return { error: 'failed', message: t('The engine did not answer.') };",
+    "// message: 'The engine did not answer.'",
+    "return { error: 'not allowed', message: e.message, detail: r.detail };",
+    "throw new DataKeyError('bad-key', 'The key must be 32 bytes.');"
+  ), []);
+});
+
+test('no file of the desktop app that shows texts has English written straight into a message', () => {
+  // a file counts once it asks for texts (require('./i18n')), like the page's check (frontend/scripts/check-i18n.mjs)
+  const files = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js') && /require\('\.\/i18n'\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  for (const f of ['data-key.js', 'key-recovery.js', 'unlock-flow.js', 'cloud-key.js', 'mail-secrets.js', 'backup-schedule.js', 'engine.js', 'main.js']) assert.ok(files.includes(f), `${f} asks for its texts`);
+  const raw = files.flatMap((f) => rawMessages(fs.readFileSync(path.join(ROOT, f), 'utf8')).map((h) => `${f}:${h.line}: ${h.text}`));
+  assert.deepEqual(raw, []);
+});
+
+test('the start-problem page leads to Settings when the app can be opened, in the language of the app', () => {
+  const { buildErrorPage } = require('../diagnostics');
+  const d = (ok) => ({ docker: 'running', ollama: false, ollamaInstalled: true, missingModels: [], backend: ok, engine: { ok, stage: 'engine', logFile: 'engine.log', warnings: [] } });
+  assert.match(buildErrorPage(d(true)), /href="starkllm-settings:">Settings</);
+  assert.doesNotMatch(buildErrorPage(d(false)), /starkllm-settings:/); // the settings are a page of the engine: without it there is none
+  i18n.setLanguage('de');
+  try { assert.match(buildErrorPage(d(true)), /href="starkllm-settings:">Einstellungen</); } finally { i18n.setLanguage('en'); }
+  // the link opens the app at the settings of the AI model: the page asks for it once (preload.js, App.jsx)
+  const main = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+  assert.match(main, /what === 'settings'\) \{ wantedSettings = 'model'; showApp\(\); \}/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8'), /wantedSettings: \(\) => ipcRenderer\.invoke\('app:wanted-settings'\)/);
+});
+
+test('a download that failed is told in the language of the app on the start-problem page', () => {
+  i18n.setLanguage('fa');
+  try {
+    const text = i18n.t('The AI model {name} could not be downloaded ({error}). Run "ollama pull {name}" in a terminal.', { name: 'qwen2.5:7b', error: 'timeout' });
+    assert.ok(text.includes('ollama pull qwen2.5:7b') && text.includes('timeout') && !text.includes('could not be downloaded'), text);
+  } finally { i18n.setLanguage('en'); }
 });

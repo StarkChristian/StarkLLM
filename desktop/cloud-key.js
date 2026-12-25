@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appRequest } = require('./engine-trust');
+const { t } = require('./i18n');
 
 const KEY = /^[\x21-\x7e]{1,4096}$/; // what a request may carry
 const MAX_ADDRESS = 2000;
@@ -74,9 +75,9 @@ class CloudKeys {
   // -> 'store' (written and read back) or 'session' (no key store: until the app ends)
   set({ id, name }, key, address) {
     const text = String(key == null ? '' : key).trim();
-    if (!KEY.test(text)) throw new CloudKeyError('bad-key', 'This is not a key.');
+    if (!KEY.test(text)) throw new CloudKeyError('bad-key', t('This is not a key.'));
     const entry = { key: text, address: String(address || '').trim(), name }; // no address: the engine's default one
-    if (entry.address.length > MAX_ADDRESS) throw new CloudKeyError('bad-address', 'The address is too long.');
+    if (entry.address.length > MAX_ADDRESS) throw new CloudKeyError('bad-address', t('The address is too long.'));
     if (!this.available()) {
       this.session.set(id, entry);
       return 'session';
@@ -86,7 +87,7 @@ class CloudKeys {
     this.write(accounts);
     this.session.delete(id);
     const back = this.entry({ id, name });
-    if (!back || back.key !== entry.key || back.address !== entry.address) throw new CloudKeyError('not-saved', 'The key could not be saved.');
+    if (!back || back.key !== entry.key || back.address !== entry.address) throw new CloudKeyError('not-saved', t('The key could not be saved.'));
     return 'store';
   }
 
@@ -121,7 +122,7 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
     const token = String(session || '');
     if (!who.has(token)) {
       const a = await accountOf(token, `Which account is signed in, for the key of ${subject}`);
-      if (!a || !Number.isInteger(a.id)) throw new CloudKeyError('signed-out', 'Sign in first.');
+      if (!a || !Number.isInteger(a.id)) throw new CloudKeyError('signed-out', t('Sign in first.'));
       who.set(token, a);
     }
     return who.get(token);
