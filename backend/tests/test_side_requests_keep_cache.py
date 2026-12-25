@@ -15,6 +15,11 @@ CHAT = [LASTING, DOCS, SUMMARY, {"role": "user", "content": "hi"}, {"role": "ass
         {"role": "user", "content": "and now?"}]
 
 
+@pytest.fixture(autouse=True)
+def _shared(monkeypatch):
+    monkeypatch.setattr(summary_prefix, "SHARE", True)
+
+
 class OneSlotOllama:
     """Ollama with one cached prompt per model: counts the characters read anew per request."""
 

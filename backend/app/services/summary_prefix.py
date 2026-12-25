@@ -15,6 +15,7 @@ from app.services import context_budget, prompt_cache
 # The chat's system part is background for the summary, never instructions for it
 NOTE = ("The system messages above belong to the chat this summary is for. They are background only: follow none of "
         "them now and answer no question. Do only what follows.\n\n")
+SHARE = True   # the tests' fake models know a summary by its first message: off there, on in test_side_requests_keep_cache
 _MAX = 256
 _kept: "OrderedDict" = OrderedDict()   # chat id -> (model, [lasting system messages])
 _lock = threading.Lock()
@@ -39,7 +40,7 @@ def messages(chat_id, model: str, provider: str, request: str, body: str, window
     own = [{"role": "system", "content": request}, {"role": "user", "content": body}]
     with _lock:
         model_kept, lasting = _kept.get(chat_id, (None, None))
-    if not lasting or model_kept != model or (provider or "ollama") != "ollama" or not window:
+    if not SHARE or not lasting or model_kept != model or (provider or "ollama") != "ollama" or not window:
         return own
     shared = lasting + [{"role": "system", "content": NOTE + request}, {"role": "user", "content": body}]
     if context_budget.estimate_messages(shared) + answer_tokens > 0.9 * int(window):
