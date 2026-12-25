@@ -22,6 +22,9 @@ export function eventLabel(event) {
     export: t('Export'),
     grant_changed: t('Permission changed'),
     web_research: t('Researched on the web'),
+    routine_run: t('Routine ran'),
+    routine_changed: t('Routine changed'),
+    all_paused: t('All routines paused'),
   }[event] || event;
 }
 

@@ -556,6 +556,33 @@ class AuditSettings(Base):
     retention_days = Column(Integer, nullable=False, default=90)   # 30, 90, 365, or 0: kept with the account
 
 
+class Routine(Base):
+    """A routine of the user (services/routines.py, docs/design/safe-agent.md section 8): a ready-made kind with
+    fixed steps; the first and only kind is the morning brief. It runs while StarkLLM is open."""
+    __tablename__ = "routines"
+    id          = Column(Integer, primary_key=True, index=True)
+    user_id     = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind        = Column(String, nullable=False)                 # "morning_brief"
+    state       = Column(String, nullable=False, default="on")   # "on" or "paused"
+    at          = Column(String, nullable=False, default="first_start")  # "first_start" or "HH:MM" (engine's day)
+    notify      = Column(Boolean, nullable=False, default=False)  # a neutral notice when it is ready
+    created_at  = Column(DateTime, default=datetime.utcnow)
+    changed_at  = Column(DateTime, default=datetime.utcnow)
+    last_run_at = Column(DateTime, nullable=True)                # local time of the engine
+    __table_args__ = (UniqueConstraint("user_id", "kind", name="uq_routine_kind"),)
+
+
+class RoutineRun(Base):
+    """One run of a routine: what happened, never the content (that is shown on the card)."""
+    __tablename__ = "routine_runs"
+    id         = Column(Integer, primary_key=True, index=True)
+    routine_id = Column(Integer, ForeignKey("routines.id", ondelete="CASCADE"), nullable=False, index=True)
+    started_at = Column(DateTime, nullable=False)               # local time of the engine
+    cause      = Column(String, nullable=False)                 # "first_start", "time", "catch_up", "run_now"
+    outcome    = Column(String, nullable=False)                 # "done", "nothing_new", "failed"
+    parts      = Column(Integer, nullable=False, default=0)     # how many sections the result had
+
+
 # ---------------------------------------------------------------------------
 # Letters from e-mail (docs/mail-import.md): an IMAP account whose attachments become documents of a workspace.
 # The password is NOT here: it lives in the Windows key store of the desktop app and only in the engine's memory.
