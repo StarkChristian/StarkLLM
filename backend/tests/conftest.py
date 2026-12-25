@@ -10,6 +10,8 @@ import pytest
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
 # the tests run as on a PC with a graphics card, also on a small test machine (services/small_cpu.py)
 os.environ.setdefault("STARKLLM_SMALL_CPU", "0")
+# an eval build: the answer checks may be switched off one at a time (services/guard_registry.py); never in a package
+os.environ.setdefault("STARKLLM_EVAL_BUILD", "1")
 
 
 @pytest.fixture(autouse=True)
