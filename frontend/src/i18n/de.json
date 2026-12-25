@@ -3175,7 +3175,7 @@
   "This form cannot take these letters.": "Dieses Formular kann diese Schriftzeichen nicht aufnehmen.",
   "This box could not be filled in.": "Dieses Feld konnte nicht ausgefüllt werden.",
   "This box could not be explained.": "Dieses Feld konnte nicht erklärt werden.",
-  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Erklärt vom Modell auf diesem PC. Im Zweifel fragen Sie das Amt, das Ihnen das Formular geschickt hat.",
+  "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "Erklärt vom Modell auf diesem Computer. Im Zweifel fragen Sie das Amt, das Ihnen das Formular geschickt hat.",
   "This form cannot be read here. Please open it in a PDF program.": "Dieses Formular kann hier nicht gelesen werden. Bitte öffnen Sie es in einem PDF-Programm.",
   "This PDF has a password. Its boxes cannot be read.": "Diese PDF hat ein Passwort. Ihre Felder können nicht gelesen werden.",
   "Only the first {count} boxes are shown.": "Nur die ersten {count} Felder werden gezeigt."

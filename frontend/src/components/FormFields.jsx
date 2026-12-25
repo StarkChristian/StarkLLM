@@ -139,7 +139,7 @@ export default function FormFields({ form, workspaceId, documentId, token }) {
                 <div className={`bidi-text ${styles.answer}`} dir="auto">{answer || '…'}</div>
               )}
               {state === 'failed' && <p className={styles.failed} role="alert">{t('This box could not be explained.')}</p>}
-              {state === 'done' && <p className={styles.hint}>{t('Explained by the model on this PC. If in doubt, ask the office that sent the form.')}</p>}
+              {state === 'done' && <p className={styles.hint}>{t('Explained by the model on this computer. If in doubt, ask the office that sent the form.')}</p>}
             </section>
           )}
         </div>
