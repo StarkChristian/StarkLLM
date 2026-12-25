@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Öffnet die Liste dessen, was Sie Ihrer Nachricht hinzufügen können.",
   "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
   "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
-  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner."
+  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
+  "Lock StarkLLM with Windows Hello": "StarkLLM mit Windows Hello sperren",
+  "lock, face, fingerprint, PIN, away, hide chats": "sperren, Gesicht, Fingerabdruck, PIN, abwesend, Chats verbergen",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM fragt beim Start und nachdem Sie weg waren nach Windows Hello. Bis dahin bleiben Ihre Chats verborgen und Ihr Telefon kann StarkLLM nicht benutzen. StarkLLM speichert Ihre PIN nie.",
+  "Windows Hello opens now. Confirm it to continue.": "Windows Hello öffnet sich jetzt. Bestätigen Sie, um fortzufahren.",
+  "1 minute": "1 Minute",
+  "5 minutes": "5 Minuten",
+  "15 minutes": "15 Minuten",
+  "1 hour": "1 Stunde",
+  "Lock again after": "Wieder sperren nach",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Zählt, solange der PC nicht benutzt wird oder das Fenster minimiert oder geschlossen ist. Wird der PC gesperrt oder geht er in den Ruhezustand, sperrt sich StarkLLM sofort.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello ist auf diesem PC nicht eingerichtet. Richten Sie es in den Windows-Einstellungen unter Konten > Anmeldeoptionen ein und schalten Sie dies dann ein.",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello hat nicht bestätigt. Es wurde nichts geändert.",
+  "Busy. Try again in a moment.": "Gerade belegt. Versuchen Sie es gleich noch einmal.",
+  "Too many tries. Try again later.": "Zu viele Versuche. Versuchen Sie es später noch einmal.",
+  "The lock is turned off on this PC by your organisation.": "Die Sperre ist auf diesem PC von Ihrer Organisation abgeschaltet.",
+  "Unlock StarkLLM first.": "Entsperren Sie zuerst StarkLLM.",
+  "Something went wrong. Nothing was changed.": "Etwas ist schiefgegangen. Es wurde nichts geändert."
 }
