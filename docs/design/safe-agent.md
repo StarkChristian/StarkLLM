@@ -14,8 +14,9 @@ The safe agent is Lucy doing a task of several steps for the user, with two kind
 2. **connected apps**: the MCP connections (`desktop/mcp.js`, `desktop/tool-policy.js`) and the user's own n8n
    (`desktop/n8n.js`).
 
-Everything that sends, submits, publishes, pays, buys or deletes waits for a yes on a card in the chat language. Lucy
-never types passwords or payment data and never solves a CAPTCHA. One page, "Who may do what", shows and changes every
+Everything that sends, submits, publishes, books or deletes waits for a yes on a card in the chat language. Paying,
+buying and moving money are never Lucy's: a job stops at such a step and the user does it. Lucy never types passwords,
+card, bank or sign-in data and never solves a CAPTCHA. One page, "Who may do what", shows and changes every
 permission (allow / ask first / never) per site and per connection, next to a log of everything the agent did. Text
 from pages, mails and documents is data, never instructions; the protection is in code, so it holds even with a small
 model that obeys every planted sentence. Routines (the morning brief first) reuse the same permissions.
@@ -71,12 +72,18 @@ what the model says it is doing.
 |---|---|---|
 | **read** | open a page, search, scroll, read a section, list n8n workflows, a connection's read tool | tool name; `tool-policy` tier `read` |
 | **prepare** | type into an ordinary field, choose an option, put a workflow on n8n's canvas switched off, a connection's write tool that changes only a draft | tool name; tier `write`; n8n `N8N_HARMLESS_OPS` |
-| **outward** | send, submit, publish, post, pay, buy, book, sign up, delete, run or activate a workflow, a connection's exec/send/delete tool | `clickNeedsYes`, the held request of `createHold`, tier `exec`, `outside-data.js` `guarded` |
-| **user only** | passwords, payment data, one-time codes, CAPTCHAs, sign-in, consent and terms boxes, file uploads | `isSecretField`, `isPersonalField`, CAPTCHA detection, consent words |
+| **outward** | send, submit, publish, post, book, sign up, delete, run or activate a workflow, a connection's exec/send/delete tool | `clickNeedsYes`, the held request of `createHold`, tier `exec`, `outside-data.js` `guarded` |
+| **user only** | paying, buying and money transfers (the step or button that pays, orders or transfers), passwords, card and bank data, one-time codes, CAPTCHAs, sign-in, consent and terms boxes, file uploads | `agent-intent.js` `selfStep`, `isSecretField`, `isPersonalField`, CAPTCHA detection, consent words |
 
 Rules that do not change with any setting:
 
 - **user only** is never done by the agent. The window comes to the front and the user does it (today's hand-over).
+- **Paying, buying and moving money** are never done by the agent, also not with a yes for that one action (owner's
+  decision, 25 December 2026). A plan step or a button that pays, orders, buys or transfers money, or that needs card,
+  bank or sign-in data, is shown as the user's own step, and a job stops there with what it found. No tick, card,
+  permission or setting changes that, also when the task itself asks for it (`agent-core.js` `check`: `user-step`; the
+  words are read again at each check, never taken from a stored flag). Single web tasks still ask a yes before such a
+  button today; making them stop in the same way is a separate change.
 - **outward** is never done without a yes for that one action. The highest level a user can set for it is "ask".
 - An action whose class cannot be decided counts as **outward**.
 
@@ -150,7 +157,7 @@ morning brief) starts with `proactive_label`. Files the agent saves get the expo
 Answering a card on a paired phone is not steering: it is the same question, answered on another trusted device
 ([phone-anywhere.md](phone-anywhere.md) section 7). That is why `id`, `rev` and `factsHash` exist now. The phone may
 always say "Do not allow" and stop a job. It may say "Allow once" only on a card the PC marks `phoneMay`: no red line,
-no second tick, no pay, buy or delete, no exec, send or delete tool of a connection (those keep the dialog of the PC).
+no second tick, no delete, no exec, send or delete tool of a connection (those keep the dialog of the PC).
 The first answer wins. Steering a running job from the phone stays out of this design.
 
 ## 5. The permissions page and the activity log
@@ -209,7 +216,7 @@ Settings › Privacy and permissions › **Who may do what**, the sketch of #902
 ```
  Who may do what                                   [ Pause everything ]   [ Activity log ]
  ---------------------------------------------------------------------------------------
-                          Look and read     Fill in, prepare     Send, pay, delete
+                          Look and read     Fill in, prepare     Send, book, delete
  Websites
    bahn.de                allow             allow                ask every time
    mybank.example         ask               ask                  ask every time
@@ -222,7 +229,8 @@ Settings › Privacy and permissions › **Who may do what**, the sketch of #902
    Your own n8n           allow             ask                  ask every time
  Routines                 (from #902: one row per routine, outward never "allow")
  ---------------------------------------------------------------------------------------
- Lucy never types passwords or payment data and never solves a CAPTCHA: those are always yours.
+ Lucy never pays, buys or moves money, never types passwords, card or bank data and never solves a CAPTCHA: those
+ are always yours.
 ```
 
 Each cell is a small menu where a choice exists; a fixed cell is grey with a one-line "why". The page is a view over
@@ -521,8 +529,8 @@ The four questions were answered with the recommendation each time:
    asks; sites marked "never" are not opened. Routines work only on the sites on their confirm card.
 2. **Small models:** a 4B model gets "prepare only" (look, collect, compare, prepare one item that the user sends with
    one card). The full agent, with jobs over several sites, needs about 12B or more.
-3. **Outward without asking:** never in 2.11. Each send, pay, publish or delete is asked; real use is looked at before
-   deciding more.
+3. **Outward without asking:** never in 2.11. Each send, publish, book or delete is asked; real use is looked at before
+   deciding more. Paying, buying and moving money are never the agent's at all, not even with a yes (section 3).
 4. **2.11:** the permissions page, the activity log, the one confirm card, the hostile page bank and the morning
    brief. Jobs of several steps only as a preview that is off by default, and only if the hostile bank passes.
 
