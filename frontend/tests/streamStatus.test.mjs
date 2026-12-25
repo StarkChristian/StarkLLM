@@ -59,3 +59,32 @@ test('a note that the model thinks is no text, and every piece that arrives star
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(area, /streamStatus === 'thinking'/);
 });
+
+test('the page stops after ten minutes of loading notes without a word, and only then', async () => {
+  const { loadingWatch, LOADING_LIMIT_MS } = await import('../src/utils/streamStatus.js');
+  let clock = 0;
+  const watch = loadingWatch(() => clock);
+  assert.equal(LOADING_LIMIT_MS, 600000);
+  assert.equal(watch('summarizing', false), false);          // summarising first does not count
+  clock = 300000;
+  assert.equal(watch('model_loading', false), false);        // the loading begins here
+  clock = 300000 + LOADING_LIMIT_MS - 1;
+  assert.equal(watch('model_loading', false), false);
+  clock = 300000 + LOADING_LIMIT_MS;
+  assert.equal(watch('model_loading', false), true);
+});
+
+test('a word ends the watch, however long the loading took', async () => {
+  const { loadingWatch, LOADING_LIMIT_MS } = await import('../src/utils/streamStatus.js');
+  let clock = 0;
+  const watch = loadingWatch(() => clock);
+  watch('model_loading', false);
+  clock = LOADING_LIMIT_MS * 2;
+  assert.equal(watch('model_loading', true), false);
+});
+
+test('the chat stops a loading that never ends (App.jsx uses the watch)', () => {
+  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /loadingWatch\(\)/);
+  assert.match(app, /tooLongLoading\(streamStatus, Boolean\(fullText\.trim\(\)\)\)/);
+});
