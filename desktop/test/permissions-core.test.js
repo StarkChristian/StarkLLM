@@ -162,3 +162,51 @@ test('the list for the settings page shows the level in force and what the user 
   assert.deepEqual(rows['connection:files'].levels, { read: 'ask', prepare: 'ask', outward: 'never' });
   assert.equal(p.decide({ subject: site('mybank.de'), cls: 'outward' }).level, 'never', 'closed site: outward never too');
 });
+
+test('connections: reading may be allowed, changing asks at least in this version, closed means closed', () => {
+  const p = createPermissions({});
+  assert.equal(p.standing('files', 'read'), '', 'nothing set: the rules of tool-policy.js');
+  assert.deepEqual(p.set(conn('files'), 'prepare', 'allow', { confirmed: true }), { error: 'fixed' });
+  assert.equal(decideIn({ 'connection:files': { prepare: 'allow' } }, { subject: conn('files'), cls: 'prepare' }).level, 'ask');
+  p.set(conn('files'), 'read', 'allow', { confirmed: true });
+  assert.equal(p.standing('files', 'read'), 'allow');
+  assert.equal(p.standing('files', 'write'), '');
+  assert.equal(p.standing('files', 'exec'), '');
+  p.set(conn('files'), 'outward', 'never');
+  assert.equal(p.standing('files', 'exec'), 'never');
+  assert.equal(p.standing('files', 'blocked'), 'never');
+  p.set(conn('mail'), 'read', 'never');
+  for (const tier of ['read', 'write', 'exec']) assert.equal(p.standing('mail', tier), 'never', tier);
+});
+
+test('a web task\'s question before sending on a site closed for sending is answered no', () => {
+  const p = createPermissions({});
+  assert.equal(p.outwardClosed('https://shop.example/cart'), false);
+  p.set(site('shop.example'), 'outward', 'never');
+  assert.equal(p.outwardClosed('https://www.shop.example/cart'), true);
+  assert.equal(p.outwardClosed('https://other.example/'), false);
+  p.set(site('closed.example'), 'read', 'never');
+  assert.equal(p.outwardClosed('https://closed.example/x'), true);
+  assert.equal(p.outwardClosed('not a url'), false);
+  assert.equal(p.outwardClosed(''), false);
+});
+
+test('back to the defaults: one question when that widens anything; the levels of places not set', () => {
+  const mirrored = [];
+  const p = createPermissions({ mirror: (h, r) => mirrored.push([h, r]) });
+  p.set(site('shop.example'), 'outward', 'never');
+  assert.equal(p.reset(site('shop.example')).needsConfirm, true);
+  assert.equal(p.decide({ subject: site('shop.example'), cls: 'outward' }).level, 'never');
+  assert.deepEqual(p.reset(site('shop.example'), { confirmed: true }), { ok: true, loosens: true });
+  assert.equal(p.decide({ subject: site('shop.example'), cls: 'outward' }).level, 'ask');
+  p.set(site('bank.example'), 'read', 'allow', { confirmed: true });
+  assert.deepEqual(p.reset(site('bank.example')), { ok: true, loosens: false }, 'narrowing back needs no question');
+  assert.deepEqual(mirrored, [['bank.example', 'allow'], ['bank.example', null]]);
+  assert.deepEqual(p.reset(site('never-set.example')), { ok: true, loosens: false });
+  assert.deepEqual(p.reset({ kind: 'desktop' }), { error: 'invalid' });
+  const [a, b, c] = p.levelsOf([conn('files'), site('paypal.com'), { kind: 'x' }]);
+  assert.deepEqual(a, { key: 'connection:files', levels: { read: 'ask', prepare: 'ask', outward: 'ask' } });
+  assert.deepEqual(b.levels, { read: 'ask', prepare: 'allow', outward: 'ask' });
+  assert.deepEqual(c, { key: '', levels: null });
+  assert.equal(p.levelsOf('nope').length, 0);
+});

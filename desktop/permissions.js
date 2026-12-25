@@ -20,7 +20,9 @@ function levels() {
   if (!current) {
     const s = sealer();
     sealed = Boolean(s);
-    current = core.createPermissions({ dir: path.join(app.getPath('userData'), 'permissions'), account, seal: s && s.seal, unseal: s && s.unseal, legacy: hooks.legacy, mirror: hooks.mirror });
+    let dir = '';
+    try { dir = path.join(app.getPath('userData'), 'permissions'); } catch { dir = ''; } // no profile folder: this session only
+    current = core.createPermissions({ dir, account, seal: s && s.seal, unseal: s && s.unseal, legacy: hooks.legacy, mirror: hooks.mirror });
   }
   return current;
 }
@@ -64,6 +66,20 @@ function register(ipcMain, { allowed, confirm, log = () => {}, legacy, mirror })
   current = null;
   const view = () => { const p = levels(); return { persistent: p.persistent, unreadable: p.unreadable, rows: p.list() }; };
   ipcMain.handle('permissions:list', allowed(async () => view()));
+  ipcMain.handle('permissions:levels', allowed(async (_event, subjects) => ({ levels: levels().levelsOf(subjects) })));
+  ipcMain.handle('permissions:reset', allowed(async (_event, subject) => {
+    const owner = account;
+    let r = levels().reset(subject);
+    if (r.needsConfirm) {
+      const where = subject && (subject.host || subject.origin || subject.id) || '';
+      if (!confirm || !confirm.loosenPermission || (await confirm.loosenPermission({ where: String(where), cls: 'read', level: r.after })) !== true) return { error: 'cancelled' };
+      if (account !== owner) return { error: 'cancelled' };
+      r = levels().reset(subject, { confirmed: true });
+    }
+    if (!r.ok) return { error: r.error || 'invalid' };
+    log('a permission was reset by the user');
+    return { ok: true, ...view() };
+  }));
   ipcMain.handle('permissions:set', allowed(async (_event, subject, cls, level) => {
     const r = await change(confirm, subject, String(cls || ''), typeof level === 'string' ? level : 'invalid');
     if (!r.ok) return { error: r.error || 'invalid' };

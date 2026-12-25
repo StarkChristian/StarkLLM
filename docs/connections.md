@@ -111,6 +111,11 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   arguments in red and **never** offer "allow for the session". Tools of `.mcpb` bundles and of servers added by hand have
   no rules of the catalog: each of them counts as exec, whatever its name or the server's own hints say. Such a
   call is always asked in a dialog of Windows.
+* **Who may do what** (Settings › Privacy and permissions; `desktop/permissions-core.js`): per connection the user can
+  close its reading tools, its changing tools or its tools that run, send or delete ("Never"), and can let its reading
+  tools run without the card in every chat ("Allow"; still asked after content of another source). Changing tools ask
+  at least, and run, send and delete tools always ask. A widening is asked once more in a dialog of the app. A closed
+  tool is not offered to the model and is refused if called (`tool-policy.js` `standing`).
 * **Pins.** Name, description and input schema of each tool are hashed at the first start. If a later start finds a
   changed or new tool, that tool is switched
   off and marked "changed"; it can only be turned on again after "I have reviewed the changes" and

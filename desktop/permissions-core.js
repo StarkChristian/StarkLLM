@@ -9,7 +9,8 @@
 //  * 'outward' is never 'allow': the highest level is 'ask'; an unknown class counts as 'outward';
 //  * nobody there to answer (a routine, a scheduled run): 'ask' becomes 'never', and 'outward' is always 'never';
 //  * adult sites are never opened; a site whose reading is 'never' is closed for every class;
-//  * a local tool is used only when the user's own task names it (local-allow.js), and never unattended.
+//  * a local tool is used only when the user's own task names it (local-allow.js), and never unattended;
+//  * a connection's tools that change something ask at least (this version: no "allow" for them).
 // Only the user changes a level (the settings page, a card of the app). A change that loosens (never -> ask -> allow)
 // returns needsConfirm until the caller passes confirmed: true after the user's yes in a dialog of the app; a change
 // that tightens takes effect at once.
@@ -104,6 +105,7 @@ function decideIn(rows, { subject, cls, unattended = false, named = false } = {}
   const fixed = false;
   // a place that may not even be read is closed for everything
   if (c !== 'read' && levelOf('read') === 'never') { level = 'never'; why = 'closed'; }
+  if (c === 'prepare' && s.kind === 'connection' && level === 'allow') level = 'ask';
   if (c === 'outward') {
     if (level === 'allow') level = 'ask';
     if (unattended) return { level: 'never', fixed: true, why: 'unattended' };
@@ -186,7 +188,7 @@ function createPermissions({ dir = '', account = '', seal = null, unseal = null,
     const k = keyOf(subject);
     if (!k || !['read', 'prepare', 'outward'].includes(cls)) return { error: 'invalid' };
     if (level !== '' && !LEVELS.includes(level)) return { error: 'invalid' };
-    if (cls === 'outward' && level === 'allow') return { error: 'fixed' };
+    if (level === 'allow' && (cls === 'outward' || (cls === 'prepare' && k.startsWith('connection:')))) return { error: 'fixed' };
     if (!data.rows[k] && Object.keys(data.rows).length >= MAX_ROWS) return { error: 'too-many' };
     const before = current(subjectOf(k), cls);
     const after = level || defaultLevel(subjectOf(k), cls);
@@ -203,6 +205,31 @@ function createPermissions({ dir = '', account = '', seal = null, unseal = null,
       try { mirror(subjectOf(k).host, r === 'allow' ? 'allow' : r === 'never' ? 'block' : null); } catch { /* the newer file counts */ }
     }
     return { ok: true, before, after, loosens };
+  }
+
+  // back to the defaults for a place: one question when that lets Lucy do more in any kind of action
+  function reset(subject, { confirmed = false } = {}) {
+    const k = keyOf(subject);
+    if (!k) return { error: 'invalid' };
+    if (!data.rows[k]) return { ok: true, loosens: false };
+    const s = subjectOf(k);
+    const loosens = ['read', 'prepare', 'outward'].some((cl) => RANK[defaultLevel(s, cl)] > RANK[current(s, cl)]);
+    if (loosens && confirmed !== true) return { needsConfirm: true, before: current(s, 'read'), after: defaultLevel(s, 'read') };
+    const hadRead = Boolean(data.rows[k].read);
+    delete data.rows[k];
+    save();
+    if (hadRead && s.kind === 'site') { try { mirror(s.host, null); } catch { /* the newer file counts */ } }
+    return { ok: true, loosens };
+  }
+
+  // the levels in force for places the page shows (connections, a site just typed), whether set or not
+  function levelsOf(subjects) {
+    return (Array.isArray(subjects) ? subjects.slice(0, 200) : []).map((s) => {
+      const k = keyOf(s);
+      if (!k) return { key: '', levels: null };
+      const p = subjectOf(k);
+      return { key: k, levels: { read: current(p, 'read'), prepare: current(p, 'prepare'), outward: current(p, 'outward') } };
+    });
   }
 
   // the places the user set something for, for the settings page
@@ -233,7 +260,22 @@ function createPermissions({ dir = '', account = '', seal = null, unseal = null,
     return out;
   }
 
-  return { persistent, unreadable, decide, current, set, list, siteRule, siteRules, save };
+  // what a connection's tool of a tier ('read' | 'write' | 'exec' | 'blocked') may do: '' (the rules of tool-policy.js),
+  // 'allow' (reading without the card) or 'never' (closed)
+  function standing(serverId, tier) {
+    const cls = tier === 'read' ? 'read' : tier === 'write' ? 'prepare' : 'outward';
+    const d = decide({ subject: { kind: 'connection', id: String(serverId || '') }, cls });
+    return d.level === 'never' || (d.level === 'allow' && cls === 'read') ? d.level : '';
+  }
+
+  // a question of a web task before sending, paying or deleting on a site the user closed for that: answered "no" at once
+  function outwardClosed(url) {
+    let host = '';
+    try { host = new URL(String(url || '')).hostname; } catch { return false; }
+    return Boolean(host) && decide({ subject: { kind: 'site', host }, cls: 'outward' }).level === 'never';
+  }
+
+  return { persistent, unreadable, decide, current, set, reset, levelsOf, list, siteRule, siteRules, standing, outwardClosed, save };
 }
 
 module.exports = { CLASSES, LEVELS, KINDS, RANK, keyOf, subjectOf, defaultLevel, decideIn, createPermissions, fileOf };

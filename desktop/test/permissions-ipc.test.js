@@ -74,3 +74,18 @@ test('the site card of the chat is the user\'s yes; removing a "never" in Settin
   const never = await perms.siteRule(null, 'ads.example', 'block');
   assert.equal(never.rules['ads.example'], 'block');
 });
+
+test('levels of places not set, and back to the defaults with one question', async () => {
+  const s = setup({ answer: false });
+  const r = await s.call('permissions:levels', [{ kind: 'connection', id: 'files2' }, { kind: 'nope' }]);
+  assert.deepEqual(r.levels[0], { key: 'connection:files2', levels: { read: 'ask', prepare: 'ask', outward: 'ask' } });
+  assert.deepEqual(r.levels[1], { key: '', levels: null });
+  const shop = { kind: 'site', host: 'reset.example' };
+  await s.call('permissions:set', shop, 'outward', 'never');
+  assert.deepEqual(await s.call('permissions:reset', shop), { error: 'cancelled' });
+  assert.equal(s.asked.length, 1);
+  const t = setup({ answer: true });
+  const ok = await t.call('permissions:reset', shop);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.rows.some((x) => x.key === 'site:reset.example'), false);
+});
