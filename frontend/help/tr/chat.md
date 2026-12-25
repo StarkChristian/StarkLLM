@@ -92,7 +92,7 @@ Soru, bu bilgisayarda seçilen metne ve ekrandaki sohbete göre yanıtlanır; be
 
 ## Geçici sohbet {#temporary}
 
-Hiçbir şeyin saklamaması gereken bir soru için, örneğin borçlar veya sağlık hakkında, geçici sohbet kullanın.
+Hiçbir şeyin saklanmaması gereken bir soru için, örneğin borçlar veya sağlık hakkında, geçici sohbet kullanın.
 
 1. Henüz boş olan yeni bir sohbet açın. Bir çalışma alanının boş başlangıç sayfası da olur: yeni bir geçici sohbet açar.
 2. **Geçici sohbet** seçeneğini açın. İpucu şöyle der: “Kaydedilmeyen ve kapatıldığında kaybolan bir sohbet için açın.”
@@ -100,7 +100,7 @@ Hiçbir şeyin saklamaması gereken bir soru için, örneğin borçlar veya sağ
 
 İlk sorudan önce seçin: bir kez sorduktan sonra sohbet olduğu gibi kalır. Geçici sohbet sohbet listesinde, aramada, gösterge panelinde ve **Önceki sohbetlere bak** içinde görünmez. Belleği ne okur ne yazar; **Bunu hatırla** sunulmaz.
 
-Kapattığınızda (başka bir sohbet açmak, **+** düğmesine basmak, çalışma alanını değiştirmek, pencereyi kapatmak veya yenilemek) sohbet, mesajları ve yan soruları kalıcı olarak silinir; yazıp göndermediğiniz metin de silinir. **Çöp kutusu** içine girmez. Pencere ani kapatıldıysa sohbet StarkLLM'in sonraki açılışında silinir.
+Kapattığınızda (başka bir sohbet açmak, **+** düğmesine basmak, çalışma alanını değiştirmek, pencereyi kapatmak veya yenilemek) sohbet, mesajları ve yan soruları kalıcı olarak silinir; yazıp göndermediğiniz metin de silinir. **Çöp kutusu**na gitmez. Pencere ani kapatıldıysa sohbet StarkLLM'in sonraki açılışında silinir.
 
 Sohbet açıkken mesajları bu bilgisayarda yalnızca StarkLLM yanıt verebilsin diye durur; yedekler hiçbir zaman geçici sohbet içermez. Geçici bir sohbetten başlattığınız web görevi tarayıcı penceresinin geçmişinde sayfa bırakmaz ve sohbeti kapatmak görevi bitirir.
 
