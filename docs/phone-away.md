@@ -237,6 +237,8 @@ for tests). Two ways, both need the owner:
 
 - **On the home server behind the existing Cloudflare tunnel:** run the relay as a service on 127.0.0.1:8787 and add the
   public hostname `relay.starkllm.com` → `http://127.0.0.1:8787` to the tunnel in the Cloudflare Zero Trust dashboard.
+- **On a rented server in the EU** (decided 9 Dec 2026): the kit in `relay/deploy/` (sandboxed systemd service, Caddy
+  with its own certificate and no access log, a journal kept 7 days) and its checklist `relay/deploy/README.md`.
 - **As a Cloudflare Worker with a Durable Object** (no home server needed): a port of `server.js`; the Cloudflare login on
   the server can only write Pages, not Workers, so this needs the owner's permission or token.
 
