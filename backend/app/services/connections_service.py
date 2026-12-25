@@ -117,5 +117,7 @@ def check(authorization: Optional[str]) -> Dict:
                         if e.get("id") == entry.get("id"):
                             e["last_used"] = now
                     _save(fresh)
+            from app.core import request_account
+            request_account.set_account(entry.get("user_id"))
             return entry
     raise PermissionError("Unknown API key.")
