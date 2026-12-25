@@ -135,7 +135,7 @@ Rules, first match wins; an engine that is not shipped is used only after the us
 2. A graphics card or integrated graphics with Vulkan, ≥ 2 GB free beside the chat model (Ollama `/api/ps`), and the
    whisper.cpp helper present → Whisper large-v3-turbo on the graphics card (phase 3, every language).
 3. Arabic, Turkish, German, Chinese (and English) with nemotron streaming fetched and its licence cleared → nemotron.
-   NVIDIA's model never for Persian (it has no Persian); a community Persian fine-tune is a separate candidate (§4.3).
+   NVIDIA's model never for Persian (it has no Persian); Persian stays on Whisper (owner decision, §4.3).
 4. Otherwise faster-whisper on the processor, the model chosen by `speech_models.pick` as today (`small`, or `large`
    for Persian and Arabic on a strong PC).
 5. A weak PC (< 8 GB memory, < 4 cores, or `small` measured slower than 0.8 s per second of speech) → Vosk for the
@@ -178,8 +178,12 @@ them: subtitles and sound from YouTube videos (649 h and 261 h), films and serie
 one narrator's recordings (Mana-TTS, 64 h, also behind our Persian voice). The uploaders of the YouTube and film sets
 are not the owners of that sound, so whether MIT or CC0 can apply to it is open. Our rule for voices ("model and
 training data free for commercial use; unknown = no", [reading-aloud.md](../reading-aloud.md)) has not been applied to
-speech recognition so far: Whisper's training data is not published either. **Owner decision needed:** does the voice
-rule also apply to speech recognition models? If yes, the Persian fine-tune is out; if no, it is a candidate.
+speech recognition so far: Whisper's training data is not published either.
+
+**Owner decision (25 December):** for speech recognition models the licence must allow our use; the training data may
+be unknown (as with Whisper), but not clearly from pirated or streaming-service sources. So Whisper and NVIDIA's own
+nemotron model are allowed; the Persian fine-tune (YouTube and streaming-service sound) is **not used**, and Persian
+speech input stays on Whisper.
 
 **Runtime on Windows without a graphics card.**
 - NVIDIA's model ships a ready Q8_0 GGUF file (742 MB) for **NeMo-Speech.cpp**, NVIDIA's native runtime (Apache-2.0,
@@ -195,9 +199,9 @@ rule also apply to speech recognition models? If yes, the Persian fine-tune is o
 
 **What follows for J9:** NeMo-Speech.cpp as a helper program (like the whisper.cpp helper: one new optional
 download, its own process, through the network guard only for its model download); NVIDIA's GGUF for ar, tr, de, zh.
-Persian only after the owner's decision above, a conversion test on our build machine and a measurement on Topol
-(job J-T5: chunk time on the processor and on the graphics card, wrong words on our fa bank against Whisper large).
-No download before the owner's yes.
+No Persian nemotron (owner decision above). `LICENSE` and `NOTICE` stay next to the model files. Measured on Topol
+(job J-T5: chunk time on the processor and on the graphics card, wrong words on our ar, tr, de, zh banks against
+Whisper); the download there goes through Geek with the owner's yes.
 
 Arabic: the ClArTTS voice speaks classical Arabic with every ending; for answers in everyday Arabic that sounds formal.
 It is part of the Arabic listening test (§6).
@@ -299,13 +303,17 @@ Windows and macOS) and gets its own small pull request first.
 
 The Commission's guidelines ask voice systems for a spoken statement at the start, reminders in long sessions, and a
 truthful answer when the user asks whether they talk to a machine; a tone or a small label alone is not enough.
-Talk mode therefore:
-- speaks one short sentence when it opens, in the language of the app, before the first "Listening" (and shows it as
-  text in the panel); with no voice for the language the text is shown and the computer's voice reads it;
-- repeats it after a long pause or a long conversation (proposal: after 30 minutes or 20 turns), never mid-answer;
+Talk mode therefore (wording and rules from line S, draft PR #1006, `spoken_start` and `voice_badge`):
+- speaks "This is StarkLLM, an AI program on your computer." in the language of the app when a session starts,
+  before the first "Listening", and writes it in the panel; with no voice for the language it writes the sentence
+  and a short note instead;
+- says it again after about ten minutes without speaking, and when the window comes back from the background after
+  such a pause, never in the middle of an answer;
+- shows the label "AI voice" while any answer is spoken (a tone alone is not enough);
+- never uses a voice that sounds like a known person, and reads no feelings or intentions from the user's voice;
 - leaves the answer to "Are you a person?" to the chat model, whose system prompt already says it is an AI assistant
   (to be checked in the J6 scenario run).
-The exact sentences come from line Q (notices for the whole app) and go into all 11 languages; pull request J11.
+Pull request J11.
 
 ## 11. Privacy text
 
@@ -341,7 +349,7 @@ Each one small, a draft, with its tests; Geek merges.
 
 1. Persian voice: offer tiny-ava after the listening test, or wait for a better voice? (owner, after §6)
 2. Should "Interrupt by speaking" be on by default where echo cancellation is reported? (after the device test)
-3. nemotron: licence read and written down (§4.3). Open for the owner: does the voice rule on training data also
-   apply to speech recognition (decides the Persian fine-tune), and may StarkLLM host a converted model file?
+3. nemotron: licence read and written down (§4.3); owner decided the training-data rule for speech recognition
+   (NVIDIA's model yes, the Persian fine-tune no).
 4. Live text (J7) in 2.10 or 2.11? (The WebSocket dependency is agreed: `websockets`, BSD-3-Clause.)
 5. Talk mode in the unsaved chat by default? (line C's unsaved chat)
