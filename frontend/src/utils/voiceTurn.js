@@ -1,0 +1,89 @@
+// Talk mode (docs/design/live-voice.md): one conversation by voice. The steps are the same whatever hears and speaks
+// (today the chain speech to text, chat model, text to speech; later one speech-to-speech model):
+//   idle -> starting (the microphone opens) -> listening -> hearing (the speech is written down) -> thinking (the
+//   answer is being written, nothing is spoken yet) -> speaking -> idle
+// nextTurn(step, event, tap) -> [next step, what to do]. tap: "Tap to start and stop" instead of holding the button.
+// Pressing while the answer is spoken (or written) interrupts it and listens at once.
+
+export const STEPS = ['idle', 'starting', 'listening', 'hearing', 'thinking', 'speaking'];
+
+export function nextTurn(step, event, tap = false) {
+  switch (`${step}:${event}`) {
+    case 'idle:press': return ['starting', 'open'];
+    case 'thinking:press':
+    case 'speaking:press': return ['starting', 'interrupt'];
+    case 'starting:ready': return ['listening', null];
+    case 'starting:failed': return ['idle', null];
+    // let go before the microphone was open: nothing was said
+    case 'starting:release': return tap ? ['starting', null] : ['idle', 'discard'];
+    case 'listening:release': return tap ? ['listening', null] : ['hearing', 'stop'];
+    case 'listening:press': return tap ? ['hearing', 'stop'] : ['listening', null];
+    case 'listening:limit': return ['hearing', 'stop'];
+    case 'hearing:heard': return ['thinking', 'send'];
+    case 'hearing:empty':
+    case 'hearing:failed': return ['idle', null];
+    case 'thinking:speaks': return ['speaking', null];
+    case 'thinking:finished':
+    case 'speaking:finished': return ['idle', null];
+    default:
+      if (event === 'cancel') {
+        if (step === 'idle') return ['idle', null];
+        if (step === 'thinking' || step === 'speaking') return ['idle', 'interrupt'];
+        return ['idle', 'discard'];
+      }
+      return [step, null];
+  }
+}
+
+// a press shorter than this did not mean to speak (hold mode)
+export const SHORTEST_MS = 300;
+export const LONGEST_SECONDS = 120;       // the time the engine keeps a recording (dictation.HOLD_SECONDS)
+
+/** The text the panel shows for a step. t: the translation function. */
+export function stepText(step, t, tap = false) {
+  switch (step) {
+    case 'starting':
+    case 'listening': return tap ? t('Listening… Tap again when you are done.') : t('Listening… Let go when you are done.');
+    case 'hearing': return t('Writing down what you said…');
+    case 'thinking': return t('Thinking…');
+    case 'speaking': return t('Speaking… Press to interrupt.');
+    default: return tap ? t('Tap the button and speak.') : t('Hold the button (or the space bar) and speak.');
+  }
+}
+
+/** The answer to the message sent when the list had `base` messages: the first answer after it, or null. */
+export function answerAfter(messages, base) {
+  const list = Array.isArray(messages) ? messages : [];
+  for (let i = Math.max(0, base); i < list.length; i += 1) {
+    if (list[i] && list[i].role === 'assistant') return { index: i, content: String(list[i].content || '') };
+  }
+  return null;
+}
+
+const KEY = 'starkllm-talk';
+export const DEFAULT_SETTINGS = { tap: false, voice: true };
+
+/** Talk mode's own settings: tap instead of hold, answers read aloud or as text only. */
+export function talkSettings(store = globalThis.localStorage) {
+  try {
+    const saved = JSON.parse(store.getItem(KEY) || '{}');
+    return { tap: saved.tap === true, voice: saved.voice !== false };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveTalkSettings(settings, store = globalThis.localStorage) {
+  try { store.setItem(KEY, JSON.stringify({ tap: Boolean(settings.tap), voice: settings.voice !== false })); } catch { /* private window */ }
+}
+
+/** What GET /voice/engines says about a language, as a note for the panel, or ''. */
+export function engineNote(engines, code, t, languageName = (c) => c) {
+  const entry = (engines && engines.languages || []).find((l) => l.language === code);
+  if (!entry) return '';
+  if (entry.tts && entry.tts.engine === 'system' && entry.tts.offer) {
+    return t('There is no voice for {language} on this PC yet.', { language: languageName(code) });
+  }
+  if (entry.stt && entry.stt.poor) return t('The speech model in use makes many mistakes in this language.');
+  return '';
+}

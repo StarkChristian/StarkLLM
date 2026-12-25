@@ -1982,6 +1982,7 @@ export default function App() {
               activeWorkspace={activeWorkspace}
               chatId={activeChatId}
               onOpenKbSettings={() => setShowKbModal(true)}
+              messages={messages}
             />
           </div>
         )}

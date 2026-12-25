@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Listening… Tap again when you are done.": "聞いています… 終わったらもう一度タップしてください。",
+  "Listening… Let go when you are done.": "聞いています… 終わったら離してください。",
+  "Thinking…": "考えています…",
+  "Speaking… Press to interrupt.": "話しています… 押すと中断します。",
+  "Tap the button and speak.": "ボタンをタップして話してください。",
+  "Hold the button (or the space bar) and speak.": "ボタン（またはスペースキー）を押したまま話してください。",
+  "The speech model in use makes many mistakes in this language.": "使用中の音声モデルは、この言語では誤りが多くなります。",
+  "Hold the button while you speak.": "話している間はボタンを押したままにしてください。",
+  "Stop and send": "止めて送信",
+  "Let go to send": "離すと送信",
+  "Interrupt and speak": "中断して話す",
+  "Hold to speak": "押したまま話す",
+  "Talk": "会話",
+  "Tap to start and stop": "タップで開始・終了",
+  "Read answers aloud": "回答を読み上げる",
+  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "あなたの声はこのパソコンで文字にされ、保存されません。会話は入力したチャットと同じように保存されます。",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "StarkLLM と話す：ボタンを押したまま話すと、回答が読み上げられます。すべてこのパソコンの中で行われます。"
 }

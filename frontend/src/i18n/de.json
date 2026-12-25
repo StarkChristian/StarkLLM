@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Öffnet die Liste dessen, was Sie Ihrer Nachricht hinzufügen können.",
   "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
   "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
-  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner."
+  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
+  "Listening… Tap again when you are done.": "Ich höre zu … Tippen Sie noch einmal, wenn Sie fertig sind.",
+  "Listening… Let go when you are done.": "Ich höre zu … Lassen Sie los, wenn Sie fertig sind.",
+  "Thinking…": "Ich denke nach …",
+  "Speaking… Press to interrupt.": "Ich spreche … Drücken, um zu unterbrechen.",
+  "Tap the button and speak.": "Tippen Sie auf die Taste und sprechen Sie.",
+  "Hold the button (or the space bar) and speak.": "Halten Sie die Taste (oder die Leertaste) gedrückt und sprechen Sie.",
+  "The speech model in use makes many mistakes in this language.": "Das verwendete Sprachmodell macht in dieser Sprache viele Fehler.",
+  "Hold the button while you speak.": "Halten Sie die Taste gedrückt, solange Sie sprechen.",
+  "Stop and send": "Beenden und senden",
+  "Let go to send": "Loslassen zum Senden",
+  "Interrupt and speak": "Unterbrechen und sprechen",
+  "Hold to speak": "Zum Sprechen gedrückt halten",
+  "Talk": "Sprechen",
+  "Tap to start and stop": "Zum Starten und Beenden tippen",
+  "Read answers aloud": "Antworten vorlesen",
+  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "Ihre Stimme wird auf diesem PC aufgeschrieben und nicht aufbewahrt. Das Gespräch wird gespeichert wie ein getippter Chat.",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "Mit StarkLLM sprechen: eine Taste halten, sprechen und die Antwort hören. Alles bleibt auf diesem PC."
 }

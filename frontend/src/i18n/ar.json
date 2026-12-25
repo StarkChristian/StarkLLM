@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Listening… Tap again when you are done.": "أستمع… اضغط مرة أخرى عندما تنتهي.",
+  "Listening… Let go when you are done.": "أستمع… اترك الزر عندما تنتهي.",
+  "Thinking…": "أفكر…",
+  "Speaking… Press to interrupt.": "أتكلم… اضغط للمقاطعة.",
+  "Tap the button and speak.": "اضغط الزر وتكلّم.",
+  "Hold the button (or the space bar) and speak.": "اضغط مع الاستمرار على الزر (أو مفتاح المسافة) وتكلّم.",
+  "The speech model in use makes many mistakes in this language.": "نموذج الكلام المستخدم يخطئ كثيرًا في هذه اللغة.",
+  "Hold the button while you speak.": "استمر في الضغط على الزر أثناء الكلام.",
+  "Stop and send": "إيقاف وإرسال",
+  "Let go to send": "اترك الزر للإرسال",
+  "Interrupt and speak": "مقاطعة والتكلّم",
+  "Hold to speak": "اضغط مع الاستمرار للتكلّم",
+  "Talk": "محادثة صوتية",
+  "Tap to start and stop": "اضغط للبدء والإيقاف",
+  "Read answers aloud": "قراءة الإجابات بصوت عالٍ",
+  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "يُكتب صوتك على هذا الكمبيوتر ولا يُحفظ. تُحفظ المحادثة مثل محادثة مكتوبة.",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "تحدّث مع StarkLLM: اضغط مع الاستمرار على زر وتكلّم، واستمع إلى الإجابة. يبقى كل شيء على هذا الكمبيوتر."
 }

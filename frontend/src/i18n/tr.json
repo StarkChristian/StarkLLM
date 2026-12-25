@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Listening… Tap again when you are done.": "Dinliyorum… Bitirince yeniden dokunun.",
+  "Listening… Let go when you are done.": "Dinliyorum… Bitirince bırakın.",
+  "Thinking…": "Düşünüyorum…",
+  "Speaking… Press to interrupt.": "Konuşuyorum… Kesmek için basın.",
+  "Tap the button and speak.": "Düğmeye dokunun ve konuşun.",
+  "Hold the button (or the space bar) and speak.": "Düğmeyi (veya boşluk tuşunu) basılı tutun ve konuşun.",
+  "The speech model in use makes many mistakes in this language.": "Kullanılan konuşma modeli bu dilde çok hata yapıyor.",
+  "Hold the button while you speak.": "Konuşurken düğmeyi basılı tutun.",
+  "Stop and send": "Durdur ve gönder",
+  "Let go to send": "Göndermek için bırakın",
+  "Interrupt and speak": "Kes ve konuş",
+  "Hold to speak": "Konuşmak için basılı tutun",
+  "Talk": "Konuş",
+  "Tap to start and stop": "Başlatmak ve bitirmek için dokunun",
+  "Read answers aloud": "Yanıtları sesli oku",
+  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "Sesiniz bu bilgisayarda yazıya dökülür ve saklanmaz. Konuşma, yazılmış bir sohbet gibi kaydedilir.",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "StarkLLM ile konuşun: bir düğmeyi basılı tutun, konuşun ve yanıtı dinleyin. Her şey bu bilgisayarda kalır."
 }
