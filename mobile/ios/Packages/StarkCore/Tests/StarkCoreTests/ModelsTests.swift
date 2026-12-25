@@ -31,6 +31,12 @@ struct ModelsTests {
         // no PC up to 2.8.3 sends features: no web search for a phone
         #expect(!hello.searchesWeb)
         #expect(try decode(Hello.self, #"{"features":["something","web_search"]}"#).searchesWeb)
+        // the PC's own id at the relay (2.10); one that is no id is left out and the hello stays good
+        let id = String(repeating: "A", count: 22)
+        #expect(try decode(Hello.self, #"{"relay_id":"\#(id)"}"#).relayID == id)
+        for other in ["{}", #"{"relay_id":null}"#, #"{"relay_id":""}"#, #"{"relay_id":"a b"}"#, #"{"relay_id":5}"#] {
+            #expect(try decode(Hello.self, other).relayID == nil, "\(other)")
+        }
         // an older PC sends no level: "work"
         #expect(try decode(Hello.self, "{}").level == "work")
     }
