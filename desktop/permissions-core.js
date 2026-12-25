@@ -85,8 +85,6 @@ function defaultLevel(subject, cls) {
   return 'ask'; // connections: every tool asks until the user allows it (tool-policy.js adds its own rules)
 }
 
-const lower = (a, b) => (RANK[a] <= RANK[b] ? a : b);
-
 // The pure decision. rows: the stored levels by key.
 function decideIn(rows, { subject, cls, unattended = false, named = false } = {}) {
   const key = keyOf(subject);
@@ -192,7 +190,7 @@ function createPermissions({ dir = '', account = '', seal = null, unseal = null,
     const after = level || defaultLevel(subjectOf(k), cls);
     const loosens = RANK[after] > RANK[before];
     if (loosens && confirmed !== true) return { needsConfirm: true, before, after };
-    const row = { ...(data.rows[k] || {}) };
+    const row = { ...data.rows[k] };
     if (level) row[cls] = level; else delete row[cls];
     delete row.at;
     if (Object.keys(row).length) data.rows[k] = { ...row, at: now().toISOString() };
