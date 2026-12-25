@@ -59,3 +59,60 @@ test('the journal keeps a few days only', () => {
   assert.ok(j.includes('MaxRetentionSec=7day'));
   assert.ok(j.some((l) => /^SystemMaxUse=\d+M$/.test(l)));
 });
+
+test('the service and Caddy agree on the port, and Caddy passes exactly the paths the relay serves', () => {
+  const { env, keys } = unit();
+  const caddy = lines(read('Caddyfile'));
+  assert.ok(caddy.includes(`reverse_proxy 127.0.0.1:${env.PORT}`), 'Caddy forwards to the port the service listens on');
+  assert.strictEqual(keys.ExecStart, `/usr/bin/node ${keys.WorkingDirectory}/server.js`);
+  const source = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
+  const served = new Set([...source.matchAll(/(?:pathname|req\.url) === '(\/[a-z0-9/-]+)'/g)].map((m) => m[1]));
+  const passed = new Set(caddy.find((l) => l.startsWith('@relay path ')).split(/\s+/).slice(2));
+  assert.deepStrictEqual([...passed].sort(), [...served].sort());
+});
+
+test('what the relay writes to its log and its data file holds no caller address and no secret', async (t) => {
+  const os = require('os');
+  const WebSocket = require('ws');
+  const { createRelay } = require('./server');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-deploy-'));
+  const logged = [];
+  const relay = createRelay({ dataDir: dir, log: (m) => logged.push(String(m)), proxy: proxySettings(unit().env) });
+  await new Promise((r) => relay.server.listen(0, '127.0.0.1', r));
+  t.after(async () => { await new Promise((r) => relay.server.close(r)); fs.rmSync(dir, { recursive: true, force: true }); });
+  const port = relay.server.address().port;
+  const pcAddress = '203.0.113.77';
+  const phoneAddress = '198.51.100.88';
+  const id = 'Q'.repeat(10) + 'w'.repeat(12);
+  const key = 'k'.repeat(20) + 'K'.repeat(23);
+  const open = (p, from) => new WebSocket(`ws://127.0.0.1:${port}${p}`, { headers: { 'x-forwarded-for': from } });
+  const closed = (ws) => new Promise((r) => ws.on('close', (code) => r(code)));
+  const failed = (ws) => new Promise((r) => { ws.on('error', () => r()); ws.on('close', () => r()); });
+
+  const pc = open(`/v1/pc?id=${id}`, pcAddress);
+  pc.on('open', () => pc.send(JSON.stringify({ type: 'auth', key })));
+  const hello = await new Promise((r) => pc.once('message', (d) => r(JSON.parse(String(d)))));
+  assert.strictEqual(hello.type, 'hello');
+  const opened = new Promise((r) => pc.once('message', (d) => r(JSON.parse(String(d)))));
+  const phone = open(`/v1/phone?id=${id}`, phoneAddress);
+  assert.strictEqual((await opened).type, 'open');
+  phone.close();
+  await failed(phone);
+  const thief = open(`/v1/pc?id=${id}`, phoneAddress);   // the right id with a wrong secret
+  thief.on('open', () => thief.send(JSON.stringify({ type: 'auth', key: 'x'.repeat(43) })));
+  assert.strictEqual(await closed(thief), 4403);
+  pc.close();
+  await closed(pc);
+  await new Promise((r) => setTimeout(r, 50));
+  await relay.flush();
+
+  assert.ok(logged.some((l) => l.startsWith('pc online')) && logged.some((l) => l.startsWith('pc offline')), logged.join('\n'));
+  const stored = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  assert.ok(stored.length > 0, 'the id was stored');
+  for (const [what, text] of [['log', logged.join('\n')], ['data file', stored]]) {
+    for (const secret of [pcAddress, phoneAddress, '203.0.113', '198.51.100', key, 'x'.repeat(43)]) {
+      assert.ok(!text.includes(secret), `${what} holds ${secret}`);
+    }
+  }
+  assert.ok(!logged.join('\n').includes(id), 'the log shows at most the start of an id');
+});
