@@ -143,7 +143,7 @@ class StarkApi(
     private val client = Pinning.client(fingerprint, base, silenceMs)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
     private val relayIds: RelayIds? = relayId?.takeIf { Relay.validUrl(relayUrl) && Relay.ID.matches(it) }
-        ?.let { RelayIds(it, relayIdBefore?.takeIf(Relay.ID::matches), onRelayIds) }
+        ?.let { RelayIds(it, relayIdBefore?.takeIf(Relay.ID::matches), onChange = onRelayIds) }
     private val relayClient: OkHttpClient? =
         if (relayIds != null) {
             client.newBuilder()

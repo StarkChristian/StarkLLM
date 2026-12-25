@@ -56,6 +56,23 @@ class RelayIdsTest {
     }
 
     @Test
+    fun afterA404OnTheOwnIdTheSharedOneGoesFirstForTwoMinutes() {
+        var now = 1_000L
+        val ids = RelayIds(own, shared, clock = { now })
+        ids.notFound(shared)
+        assertEquals("a 404 on the shared id changes nothing", listOf(own, shared), ids.list())
+        ids.notFound(own)
+        assertEquals(listOf(shared, own), ids.list())
+        now += BEFORE_FIRST_MS - 1
+        assertEquals("still within the two minutes", listOf(shared, own), ids.list())
+        now += 1
+        assertEquals("then the own id is asked first again", listOf(own, shared), ids.list())
+        ids.notFound(own)
+        ids.worked(own)
+        assertEquals("the own id worked: the shared one is gone", listOf(own), ids.list())
+    }
+
+    @Test
     fun helloReadsTheId() {
         assertEquals(own, json.decodeFromString(Hello.serializer(), """{"pc_name":"GEEKOM","relay_id":"$own"}""").relayId)
         assertNull("a PC from before, or a phone that has its own id already", json.decodeFromString(Hello.serializer(), """{"pc_name":"GEEKOM"}""").relayId)
@@ -107,6 +124,20 @@ class RelayIdsTest {
         assertEquals(listOf(own, shared), askedIds())
         assertEquals("still moving", shared, ids.before)
         s.close()
+    }
+
+    @Test
+    fun theNextConnectionAsksTheSharedIdFirstAfterA404() {
+        refuse(404)
+        connectThePc()
+        connectThePc()
+        val ids = RelayIds(own, shared)
+        socket(ids).apply { connect(null, 5_000); close() }
+        val again = socket(ids)
+        again.connect(null, 5_000)
+        assertTrue(again.isConnected)
+        assertEquals("no second wait for the same refusal", listOf(own, shared, shared), askedIds())
+        again.close()
     }
 
     @Test

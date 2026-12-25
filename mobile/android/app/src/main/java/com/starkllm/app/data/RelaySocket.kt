@@ -72,7 +72,8 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
 
     /**
      * Opens the relay with the pairing's id; a relay that does not know it (404: the phone's own id is not registered
-     * yet, or no more) is asked with the id before it ([RelayIds]). When both are unknown, the first answer is the one.
+     * yet, or no more) is asked with the id before it ([RelayIds], which then puts that one first for 2 minutes). When both
+     * are unknown, the first answer is the one.
      */
     override fun connect(endpoint: SocketAddress?, timeout: Int) {
         val tries = ids.list()
@@ -85,6 +86,7 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
                 return
             } catch (e: RelayClosedException) {
                 if (e.status != 404) throw e
+                ids.notFound(id)
                 if (first == null) first = e
                 if (n == tries.lastIndex) throw first
             }
