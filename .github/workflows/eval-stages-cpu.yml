@@ -13,7 +13,7 @@ on:
         description: 'jobs at the same time (the account shares about 20 slots)'
         default: '3'
       runs:
-        description: 'which runs, as a JSON list (base A B R T C all)'
+        description: 'which runs, as a JSON list (base A B I R T F C all)'
         default: '["base","A","B","R","C","all"]'
 
 permissions:
@@ -70,6 +70,8 @@ jobs:
             B)    sw="STARKLLM_ANSWERABLE_CHECK=1" ;;                                       # #932 answerable check
             R)    sw="STARKLLM_ANSWER_REPAIR=on" ;;                                         # #934 second try
             T)    sw="STARKLLM_ANSWER_TEMPLATES=on" ;;                                      # #934 answer shapes
+            I)    sw="STARKLLM_SMALL_MODEL_CONTEXT=1" ;;                                    # #932 small-model context
+            F)    sw="STARKLLM_DOC_CARDS=on" ;;                                             # #939 document cards
             C)    sw="STARKLLM_EXTRACT_ANSWER=on" ;;                                        # #939 extract, then answer
             all)  sw="STARKLLM_ANSWER_VALUES=on STARKLLM_ANSWERABLE_CHECK=1 STARKLLM_SMALL_MODEL_CONTEXT=1 STARKLLM_ANSWER_REPAIR=on STARKLLM_ANSWER_TEMPLATES=on STARKLLM_DOC_CARDS=on STARKLLM_EXTRACT_ANSWER=on" ;;
           esac
@@ -85,7 +87,7 @@ jobs:
       - name: Ask the 30 dev questions of this language
         working-directory: eval/starkeval-1-public
         run: |
-          settle=0; [ "${{ matrix.run }}" = all ] && settle=180
+          settle=0; case "${{ matrix.run }}" in all|F) settle=180 ;; esac
           python3 -I tools/run_app.py --api http://127.0.0.1:8000 --ollama http://127.0.0.1:11434 --model "$MODEL" \
             --langs "${{ matrix.lang }}" --split dev --config "${{ matrix.run }}" --settle "$settle" \
             --out "runs/gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}.jsonl" 2>&1 | tee "runs-${{ matrix.run }}-${{ matrix.lang }}.log"
