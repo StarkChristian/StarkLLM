@@ -339,4 +339,5 @@
     <string name="share_ask">在新对话中就此提问</string>
     <string name="share_waits">已保留。电脑响应后，将打开带有这段文字的新对话。</string>
     <string name="share_as_document">作为文档发送到电脑</string>
+    <string name="ai_note">您正在与 AI 对话，而不是与真人对话。回答可能包含错误。</string>
 </resources>

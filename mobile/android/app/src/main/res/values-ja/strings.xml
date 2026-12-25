@@ -339,4 +339,5 @@
     <string name="share_ask">新しいチャットでこれについて質問</string>
     <string name="share_waits">保存しました。PC が応答すると、このテキストを入れた新しいチャットが開きます。</string>
     <string name="share_as_document">文書として PC に送信</string>
+    <string name="ai_note">これは AI との会話です。人ではありません。回答には間違いが含まれることがあります。</string>
 </resources>

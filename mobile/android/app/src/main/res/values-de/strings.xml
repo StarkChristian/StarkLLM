@@ -341,4 +341,5 @@
     <string name="share_ask">In einem neuen Chat dazu fragen</string>
     <string name="share_waits">Gemerkt. Ein neuer Chat mit diesem Text öffnet sich, sobald der PC antwortet.</string>
     <string name="share_as_document">Als Dokument an den PC senden</string>
+    <string name="ai_note">Sie sprechen mit einer KI, nicht mit einem Menschen. Antworten können Fehler enthalten.</string>
 </resources>
