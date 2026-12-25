@@ -1,6 +1,6 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database } from 'lucide-react';
+import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database, AudioLines } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
@@ -20,9 +20,14 @@ import { useDraft } from '../hooks/useDraft';
 import { draftKey } from '../utils/drafts';
 import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
+import useTalkMode from '../hooks/useTalkMode';
+import TalkPanel from './TalkPanel';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
+  // Talk mode: speak and hear the answer (TalkPanel.jsx)
+  const [talking, setTalking] = useState(false);
+  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast });
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
@@ -245,6 +250,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
 
   return (
     <div className={styles.container}>
+      {talking && <TalkPanel talk={talk} onClose={() => setTalking(false)} />}
       {cloudHost && (
         <div className={styles.aboveBox}>
           <button
@@ -406,6 +412,15 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </HintButton>
           <span className={styles.grow} />
           <div className={styles.actions}>
+            <HintButton
+              className={`${styles.iconBtn} ${talking ? styles.recordingBtn : ''}`}
+              onClick={() => setTalking(!talking)}
+              aria-expanded={talking}
+              name={t('Talk')}
+              text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.')}
+            >
+              <AudioLines size={22} />
+            </HintButton>
             {(isRecording || isTranscribing) && (
               <HintButton className={styles.iconBtn} onClick={cancelRecording} name={t('Cancel recording')}>
                 <X size={20} />

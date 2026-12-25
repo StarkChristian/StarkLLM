@@ -52,15 +52,15 @@ test('the icon buttons of the chat and of the sidebar footer explain themselves,
   assert.doesNotMatch(self, /title=/);
 });
 
-test('the buttons of the message box explain themselves: the two switches, the gear, record, stop and send', () => {
+test('the buttons of the message box explain themselves: the two switches, the gear, talk, record, stop and send', () => {
   const bar = read('components/InputBar.jsx');
   const row = bar.slice(bar.indexOf('<div className={styles.boxRow}>'), bar.indexOf('what a mode or a source that is on does'));
-  assert.equal(row.split('<HintButton').length - 1, 7);
+  assert.equal(row.split('<HintButton').length - 1, 8);
   assert.doesNotMatch(row, /<button\b/);
   // one text of the browser is left: a switched-off button gets no pointer events, so it says why it is off
   assert.deepEqual(row.match(/\btitle=\{[^}]*\}/g), ['title={offline ? webOff.reason : undefined}']);
   const sentences = [...row.matchAll(/ text=\{(?:isRecording \? undefined : )?t\('([^']+)'\)\}/g)].map((m) => m[1]);
-  assert.equal(sentences.length, 5, 'both switches, record, stop and send say in one sentence what they do');
+  assert.equal(sentences.length, 6, 'both switches, talk, record, stop and send say in one sentence what they do');
   assert.match(row, /name=\{t\('Configure Workspace Knowledge Base filters'\)\}\s+text=\{kbScope\.text\}/);
   assert.match(row, /onPointerEnter=\{lookForModel\} onFocus=\{lookForModel\} onClick=\{toggleRecording\}/);
   for (const lang of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {

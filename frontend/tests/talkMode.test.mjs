@@ -1,0 +1,119 @@
+// Talk mode (docs/design/live-voice.md): hold to speak, the answer is read aloud, pressing again interrupts it; the
+// steps cannot open a second microphone, Esc stops everything, a short press sends nothing; the panel says every step
+// in words and keeps nothing of the voice.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { nextTurn, stepText, answerAfter, talkSettings, saveTalkSettings, engineNote, STEPS } from '../src/utils/voiceTurn.js';
+
+const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
+const PANEL = read('../src/components/TalkPanel.jsx');
+const HOOK = read('../src/hooks/useTalkMode.js');
+const INPUT = read('../src/components/InputBar.jsx');
+
+const run = (events, tap = false) => {
+  let step = 'idle';
+  const actions = [];
+  for (const event of events) {
+    const [next, action] = nextTurn(step, event, tap);
+    step = next;
+    if (action) actions.push(action);
+  }
+  return { step, actions };
+};
+
+test('hold to speak: one turn from pressing to the end of the answer', () => {
+  const turn = run(['press', 'ready', 'release', 'heard', 'speaks', 'finished']);
+  assert.deepEqual(turn, { step: 'idle', actions: ['open', 'stop', 'send'] });
+});
+
+test('tap mode: a first tap starts, a second one stops; letting go does nothing', () => {
+  assert.deepEqual(run(['press', 'ready', 'release', 'press'], true), { step: 'hearing', actions: ['open', 'stop'] });
+  assert.deepEqual(run(['press', 'release', 'ready'], true), { step: 'listening', actions: ['open'] });
+});
+
+test('pressing while the answer is written or spoken interrupts it and listens', () => {
+  assert.deepEqual(run(['press', 'ready', 'release', 'heard', 'speaks', 'press']), { step: 'starting', actions: ['open', 'stop', 'send', 'interrupt'] });
+  assert.deepEqual(run(['press', 'ready', 'release', 'heard', 'press']), { step: 'starting', actions: ['open', 'stop', 'send', 'interrupt'] });
+});
+
+test('no second microphone: pressing while it opens or while the words are written does nothing', () => {
+  assert.deepEqual(nextTurn('starting', 'press'), ['starting', null]);
+  assert.deepEqual(nextTurn('hearing', 'press'), ['hearing', null]);
+  assert.deepEqual(nextTurn('hearing', 'release'), ['hearing', null]);
+});
+
+test('letting go before the microphone is open sends nothing', () => {
+  assert.deepEqual(run(['press', 'release']), { step: 'idle', actions: ['open', 'discard'] });
+});
+
+test('Esc stops everything: the recording is dropped, the voice and the answer stop', () => {
+  assert.deepEqual(nextTurn('listening', 'cancel'), ['idle', 'discard']);
+  assert.deepEqual(nextTurn('hearing', 'cancel'), ['idle', 'discard']);
+  assert.deepEqual(nextTurn('speaking', 'cancel'), ['idle', 'interrupt']);
+  assert.deepEqual(nextTurn('thinking', 'cancel'), ['idle', 'interrupt']);
+  assert.deepEqual(nextTurn('idle', 'cancel'), ['idle', null]);
+});
+
+test('nothing heard, or a failure: back to the start, no message', () => {
+  assert.deepEqual(run(['press', 'ready', 'release', 'empty']), { step: 'idle', actions: ['open', 'stop'] });
+  assert.deepEqual(run(['press', 'failed']), { step: 'idle', actions: ['open'] });
+  assert.deepEqual(nextTurn('listening', 'limit'), ['hearing', 'stop']);
+});
+
+test('every step has words of its own', () => {
+  const t = (s) => s;
+  const texts = STEPS.map((s) => stepText(s, t));
+  assert.equal(new Set(texts.slice(2)).size, 4);
+  assert.match(stepText('listening', t, true), /Tap again/);
+  assert.match(stepText('idle', t), /space bar/);
+});
+
+test('the answer is the first one after the message that was sent', () => {
+  const messages = [{ role: 'assistant', content: 'Hello' }, { role: 'user', content: 'Hi' }];
+  assert.equal(answerAfter(messages, 1), null);
+  messages.push({ role: 'assistant', content: 'Good day.' });
+  assert.deepEqual(answerAfter(messages, 1), { index: 2, content: 'Good day.' });
+  assert.equal(answerAfter(undefined, 0), null);
+});
+
+test('the settings are remembered and a broken entry gives the defaults', () => {
+  const store = new Map();
+  const box = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  assert.deepEqual(talkSettings(box), { tap: false, voice: true });
+  saveTalkSettings({ tap: true, voice: false }, box);
+  assert.deepEqual(talkSettings(box), { tap: true, voice: false });
+  store.set('starkllm-talk', '{broken');
+  assert.deepEqual(talkSettings(box), { tap: false, voice: true });
+});
+
+test('what the engine says about a language becomes a note', () => {
+  const t = (s, v) => (v ? s.replace('{language}', v.language) : s);
+  const engines = { languages: [
+    { language: 'fr', stt: { poor: null }, tts: { engine: 'system', offer: { language: 'fr', size: 1 } } },
+    { language: 'fa', stt: { poor: 'fa' }, tts: { engine: 'piper' } },
+    { language: 'de', stt: { poor: null }, tts: { engine: 'piper' } },
+  ] };
+  assert.match(engineNote(engines, 'fr', t, () => 'French'), /no voice for French/);
+  assert.match(engineNote(engines, 'fa', t), /many mistakes/);
+  assert.equal(engineNote(engines, 'de', t), '');
+  assert.equal(engineNote(null, 'de', t), '');
+});
+
+test('the panel says every step in words, has Esc and a tap mode, and states what happens to the voice', () => {
+  assert.match(PANEL, /aria-live="polite"/);
+  assert.match(PANEL, /aria-pressed=\{listening\}/);
+  assert.match(PANEL, /'Escape'/);
+  assert.match(PANEL, /Tap to start and stop/);
+  assert.match(PANEL, /dir="auto"/);
+  assert.match(PANEL, /is not kept/);
+  assert.match(INPUT, /<TalkPanel talk=\{talk\}/);
+});
+
+test('the recording goes only to this PC, is released after use, and the microphone asks for echo cancellation', () => {
+  assert.match(HOOK, /\/api\/v1\/voice\/transcribe/);
+  assert.match(HOOK, /\/api\/v1\/voice\/done/);
+  assert.match(HOOK, /echoCancellation: true/);
+  assert.doesNotMatch(HOOK, /https?:\/\//);
+  assert.doesNotMatch(HOOK, /localStorage\.setItem\([^)]*audio/i);
+});

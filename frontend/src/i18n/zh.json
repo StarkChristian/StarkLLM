@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Listening… Tap again when you are done.": "正在听… 说完后请再点一下。",
+  "Listening… Let go when you are done.": "正在听… 说完后请松开。",
+  "Thinking…": "正在思考…",
+  "Speaking… Press to interrupt.": "正在朗读… 按下可打断。",
+  "Tap the button and speak.": "点按按钮后开始说话。",
+  "Hold the button (or the space bar) and speak.": "按住按钮（或空格键）说话。",
+  "The speech model in use makes many mistakes in this language.": "当前使用的语音模型在这种语言上错误较多。",
+  "Hold the button while you speak.": "说话时请一直按住按钮。",
+  "Stop and send": "停止并发送",
+  "Let go to send": "松开即发送",
+  "Interrupt and speak": "打断并说话",
+  "Hold to speak": "按住说话",
+  "Talk": "对话",
+  "Tap to start and stop": "点按开始和结束",
+  "Read answers aloud": "朗读回答",
+  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "您的声音在这台电脑上转成文字，不会保留。对话会像打字的聊天一样保存。",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "与 StarkLLM 对话：按住按钮说话，然后听回答。一切都留在这台电脑上。"
 }
