@@ -157,6 +157,8 @@ HOME_ACCOUNTS = {"RU": {"RU"}}  # Russia has no IBAN; an authority there never a
 # The signs of a scam that the other languages have too (locale_rules.SCAM, document_checks): an account to lose, gift
 # cards to pay with, a parcel held for a fee, a prize. <V> stands for a word of "voucher", <P> for one of "paying",
 # <G> and <F> for a short and a longer gap (locale_rules.py says which words they may not hold).
+# Russian says "pay with gift cards" without a preposition (instrumental case: "подарочными картами"); only that
+# form follows a paying word directly, so a bill that offers a gift card stays without a sign.
 SCAM.update({
     "account_avoid": r"(?:во избежание|чтобы избежать) (?:\w+ )?(?:блокировк\w+|приостановк\w+|отключени\w+|удалени\w+|"
                      r"закрыти\w+)",
@@ -192,7 +194,7 @@ SCAM.update({
                    r"адрес (?:неполный|неверный|указан неверно)",
     "parcel_word": r"посылк\w+|почтов\w+ отправлени\w+|отправлени\w+|бандерол\w+|доставк\w+",
     "pay_ways": r"(?:следующими|одним из) способ\w+|следующи\w+ способ\w+",
-    "pay_with": r"(?:<P>)<G>(?:<V>)|(?:<P>)<F>(?<!\w)(?:с помощью|через|в виде|посредством)(?!\w)<G>(?:<V>)",
+    "pay_with": r"(?:<P>)<G>(?:подарочн\w+ карт(?:ой|ами)|подарочн\w+ сертификат(?:ом|ами)|битко[ий]н(?:ом|ами)|криптовалют(?:ой|ами))(?!\w)|(?:<P>)<F>(?<!\w)(?:с помощью|через|в виде|посредством)(?!\w)<G>(?:<V>)",
     "paying": r"оплат\w+|погас\w+|уплат\w+|внест\w+|внесите|заплат\w+|плат[её]ж\w*",
     "prize_claim": r"позвоните|нажмите|перейдите",
     "prize_win": r"вы (?:выиграли|стали победител\w+|были выбраны)|получите (?:ваш|свой) приз",

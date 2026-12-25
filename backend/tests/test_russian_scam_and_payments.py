@@ -55,3 +55,7 @@ def test_whether_money_comes_in_or_is_owed(text, incoming, owed, debit, not_inco
 
 def test_a_sum_in_russian_words():
     assert re.search(ARITHMETIC, "Сколько будет 12 умножить на 7?")
+
+
+def test_a_bill_that_offers_a_gift_card_is_no_voucher_payment():
+    assert "voucher_payment" not in _signs("Оплатите счёт 1 240 руб. до 15 декабря и получите подарочную карту на 500 руб.")
