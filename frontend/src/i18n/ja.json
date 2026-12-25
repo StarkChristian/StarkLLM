@@ -3155,7 +3155,7 @@
   "The activity log could not be loaded.": "アクティビティログを読み込めませんでした。",
   "The activity log could not be exported.": "アクティビティログをエクスポートできませんでした。",
   "Activity log": "アクティビティログ",
-  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "StarkLLM であなたと AI が行ったこと：追加した文書、Web タスク、ツール、設定、エクスポート。この PC にだけ保存されます。記録されるのは出来事だけで、文書の内容は決して記録されません。",
+  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this computer. Only the events are written down, never the content of a document.": "StarkLLM であなたと AI が行ったこと：追加した文書、Web タスク、ツール、設定、エクスポート。このコンピューター にだけ保存されます。記録されるのは出来事だけで、文書の内容は決して記録されません。",
   "What": "内容",
   "AI": "AI",
   "Export as CSV": "CSV でエクスポート",

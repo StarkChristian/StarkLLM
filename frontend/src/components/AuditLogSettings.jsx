@@ -90,7 +90,7 @@ export default function AuditLogSettings({ token }) {
         <h2>{t('Activity log')}</h2>
       </div>
       <p className={styles.hint}>
-        <Lock size={12} /> {t('What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.')}
+        <Lock size={12} /> {t('What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this computer. Only the events are written down, never the content of a document.')}
       </p>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 12 }}>

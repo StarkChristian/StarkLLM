@@ -3155,7 +3155,7 @@
   "The activity log could not be loaded.": "گزارش فعالیت بارگذاری نشد.",
   "The activity log could not be exported.": "از گزارش فعالیت خروجی گرفته نشد.",
   "Activity log": "گزارش فعالیت",
-  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "کارهایی که شما و هوش مصنوعی در StarkLLM انجام دادید: سندهای افزوده، کارهای وب، ابزارها، تنظیمات و خروجی‌ها. فقط روی همین رایانه نگه داشته می‌شود. فقط رویدادها نوشته می‌شوند، هرگز محتوای یک سند.",
+  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this computer. Only the events are written down, never the content of a document.": "کارهایی که شما و هوش مصنوعی در StarkLLM انجام دادید: سندهای افزوده، کارهای وب، ابزارها، تنظیمات و خروجی‌ها. فقط روی همین رایانه نگه داشته می‌شود. فقط رویدادها نوشته می‌شوند، هرگز محتوای یک سند.",
   "What": "چه چیزی",
   "AI": "هوش مصنوعی",
   "Export as CSV": "خروجی CSV",

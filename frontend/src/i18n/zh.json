@@ -3155,7 +3155,7 @@
   "The activity log could not be loaded.": "无法加载活动日志。",
   "The activity log could not be exported.": "无法导出活动日志。",
   "Activity log": "活动日志",
-  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "您和 AI 在 StarkLLM 中做过的事：添加的文档、网页任务、工具、设置和导出。只保存在这台电脑上。只记录事件，从不记录文档内容。",
+  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this computer. Only the events are written down, never the content of a document.": "您和 AI 在 StarkLLM 中做过的事：添加的文档、网页任务、工具、设置和导出。只保存在这台电脑上。只记录事件，从不记录文档内容。",
   "What": "内容",
   "AI": "AI",
   "Export as CSV": "导出为 CSV",

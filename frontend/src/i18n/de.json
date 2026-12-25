@@ -3155,7 +3155,7 @@
   "The activity log could not be loaded.": "Das Aktivitätsprotokoll konnte nicht geladen werden.",
   "The activity log could not be exported.": "Das Aktivitätsprotokoll konnte nicht exportiert werden.",
   "Activity log": "Aktivitätsprotokoll",
-  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "Was Sie und die KI in StarkLLM getan haben: hinzugefügte Dokumente, Web-Aufgaben, Werkzeuge, Einstellungen und Exporte. Nur auf diesem PC gespeichert. Es werden nur die Ereignisse notiert, nie der Inhalt eines Dokuments.",
+  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this computer. Only the events are written down, never the content of a document.": "Was Sie und die KI in StarkLLM getan haben: hinzugefügte Dokumente, Web-Aufgaben, Werkzeuge, Einstellungen und Exporte. Nur auf diesem Computer gespeichert. Es werden nur die Ereignisse notiert, nie der Inhalt eines Dokuments.",
   "What": "Was",
   "AI": "KI",
   "Export as CSV": "Als CSV exportieren",

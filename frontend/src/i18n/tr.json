@@ -3155,7 +3155,7 @@
   "The activity log could not be loaded.": "Etkinlik günlüğü yüklenemedi.",
   "The activity log could not be exported.": "Etkinlik günlüğü dışa aktarılamadı.",
   "Activity log": "Etkinlik günlüğü",
-  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "Sizin ve yapay zekânın StarkLLM'de yaptıkları: eklenen belgeler, web görevleri, araçlar, ayarlar ve dışa aktarmalar. Yalnızca bu bilgisayarda saklanır. Yalnızca olaylar yazılır, bir belgenin içeriği asla yazılmaz.",
+  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this computer. Only the events are written down, never the content of a document.": "Sizin ve yapay zekânın StarkLLM'de yaptıkları: eklenen belgeler, web görevleri, araçlar, ayarlar ve dışa aktarmalar. Yalnızca bu bilgisayarda saklanır. Yalnızca olaylar yazılır, bir belgenin içeriği asla yazılmaz.",
   "What": "Ne",
   "AI": "Yapay zekâ",
   "Export as CSV": "CSV olarak dışa aktar",
