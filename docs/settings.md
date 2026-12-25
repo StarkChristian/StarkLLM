@@ -122,6 +122,7 @@ of the repository.
 | `STARKLLM_SIGN_COUNT_FILE` | Where release-sign.js counts the signatures made (set by it). |
 | `STARKLLM_SIGN_BACKEND` | Which signing backend the signing steps use (build/signature.js; tests). |
 | `STARKLLM_TEST_CA` | The test certificate that a dry run trusts (tests). |
+| `STARKLLM_TEST_IDENTITY`, `STARKLLM_TEST_KEYCHAIN` | Update test on a Mac runner: the self-made certificate that signs the test app, and the keychain it is in (`update-test-config.js`). |
 | `STARKLLM_PACK_CMD` | Replaces the electron-builder command in release-sign.js (the Linux dry run). |
 
 ## Passed between the app's own processes (not settings)
