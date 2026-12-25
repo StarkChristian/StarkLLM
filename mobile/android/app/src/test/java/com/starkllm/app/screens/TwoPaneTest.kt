@@ -82,6 +82,14 @@ class TwoPaneTest : ScreenTest() {
      */
     @Test
     fun talkBackSeesTheListBesideThePage() {
+        // as with TalkBack on: Compose builds its accessibility tree only while a screen reader is running
+        val manager = ApplicationProvider.getApplicationContext<Application>()
+            .getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        org.robolectric.Shadows.shadowOf(manager).apply {
+            setEnabled(true)
+            setTouchExplorationEnabled(true)
+            setEnabledAccessibilityServiceList(listOf(android.accessibilityservice.AccessibilityServiceInfo()))
+        }
         start(SIDEWAYS)
         val view = generateSequence(listOf(activity.window.decorView)) { level ->
             level.flatMap { v -> if (v is android.view.ViewGroup) (0 until v.childCount).map(v::getChildAt) else emptyList() }.ifEmpty { null }
