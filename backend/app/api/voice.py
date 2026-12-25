@@ -140,6 +140,20 @@ def prepare(ui_language: Optional[str] = None, db: Session = Depends(get_db), cu
             "download": speech_models.downloading()}
 
 
+@router.get("/engines")
+def engines(ui_language: Optional[str] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """Talk mode: which engines would hear and speak each of the user's languages on this PC, the kind of PC and the
+    time aimed at from the end of speech to the first sound (services/speech_engines.py). Loads and fetches nothing."""
+    from app.services import model_fit, speech_engines
+    profile = dictation.read_profile(db, current_user.id)
+    mine = candidates(db, current_user.id, profile, ui_language)
+    try:
+        hw = model_fit.detect_hardware()
+    except Exception:
+        hw = {}
+    return speech_engines.capabilities(mine, hw, profile["model"])
+
+
 @router.get("/progress")
 def progress(current_user: models.User = Depends(get_current_user)):
     """How far the dictation of this account is, and a download of a speech model."""
