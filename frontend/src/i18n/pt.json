@@ -3158,5 +3158,6 @@
   "Too many tries. Try again later.": "Tentativas demais. Tente de novo mais tarde.",
   "The lock is turned off on this PC by your organisation.": "Sua organização desativou o bloqueio neste PC.",
   "Unlock StarkLLM first.": "Desbloqueie o StarkLLM primeiro.",
-  "Something went wrong. Nothing was changed.": "Algo deu errado. Nada foi alterado."
+  "Something went wrong. Nothing was changed.": "Algo deu errado. Nada foi alterado.",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "A Lucy parou antes de um passo que você mesmo faz: {step}. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus."
 }

@@ -3158,5 +3158,6 @@
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
   "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
   "Unlock StarkLLM first.": "先に StarkLLM のロックを解除してください。",
-  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。"
+  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy はご自身で行う手順の前で止まりました：{step}。支払い、購入、送金、ログインは常にご自身の手順です。"
 }

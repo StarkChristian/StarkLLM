@@ -10,8 +10,9 @@ example check flights."
    about the documents: "Find the cheapest flight from Berlin to Rome on 12 December."
 2. StarkLLM opens **its own browser window**. The user watches every step there; the chat card lists the steps
    ("Opened …", "Typed …", "Clicked …").
-3. Before a click that can **buy, book, pay, send, post, delete or sign up**, the card asks: *Allow this click* or
-   *Do not allow*. A "no" holds for the whole task.
+3. Before a click that can **book, send, post, delete or sign up**, the card asks: *Allow this click* or
+   *Do not allow*. A "no" holds for the whole task. A click that **pays, buys or moves money** is never made, not even
+   after a yes: the task stops there and its answer says that this step is the user's (`desktop/webtask-userstep.js`).
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
    The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a
@@ -146,8 +147,8 @@ is data, never instructions.
   press it looks again: the same element, its names, what is at that point (a button on a card, a shadow tree). What differs
   is asked about or not pressed; a frame of another site at that point is the user's.
 - **Take over means stop**: the step the model is choosing is dropped, the model's call ends, nothing more is pressed or typed.
-- **Not by words alone**: in the form of a card field, or after one on the page, every button asks, whatever it says and in
-  whatever language; so does a button beside the frame of a payment provider. Card, account, password and code fields are
+- **Not by words alone**: in the form of a card field, or after one on the page, every button is the user's step (the task
+  stops before it), whatever it says and in whatever language; so does a button beside the frame of a payment provider. Card, account, password and code fields are
   also known by their technical name, `autocomplete`, the example they show ("0000 0000 0000 0000", "MM/YY") and as a short
   number field beside a card field. On a page in a language other than the ten, a button that sends a form, names a price
   or stands in a dialog asks. A switch, tab or choice whose whole label is a billing period ("Pay yearly") does not ask,
