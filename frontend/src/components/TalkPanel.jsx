@@ -85,7 +85,7 @@ export default function TalkPanel({ talk, onClose }) {
         <label><input type="checkbox" checked={speakInterrupts} disabled={!settings.voice} onChange={(e) => change({ speak: e.target.checked })} /> {t('Interrupt by speaking')}</label>
       </div>
       {!echo && <p className={styles.privacy}>{t('Use headphones to interrupt by speaking: without them the voice itself may interrupt.')}</p>}
-      <p className={styles.privacy}>{t('Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.')}</p>
+      <p className={styles.privacy}>{t('Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.')}</p>
     </section>
   );
 }
