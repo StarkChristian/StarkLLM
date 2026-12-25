@@ -17,7 +17,7 @@ export const addDays = (iso, days) => isoOf(parse(iso) + days * DAY_MS);
 export function calendarOf(locale) {
   try {
     return new Intl.DateTimeFormat(locale).resolvedOptions().calendar || 'gregory';
-  } catch (_) {
+  } catch {
     return 'gregory';
   }
 }
@@ -78,7 +78,7 @@ export function firstDayOfWeek(locale) {
     const loc = new Intl.Locale(locale);
     const info = typeof loc.getWeekInfo === 'function' ? loc.getWeekInfo() : loc.weekInfo;
     if (info && info.firstDay) return info.firstDay % 7;  // Intl: 1 = Monday ... 7 = Sunday
-  } catch (_) {
+  } catch {
     // an old engine without week information: Monday
   }
   return 1;
