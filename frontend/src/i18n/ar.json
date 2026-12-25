@@ -3157,8 +3157,8 @@
   "Talk": "محادثة صوتية",
   "Tap to start and stop": "اضغط للبدء والإيقاف",
   "Read answers aloud": "قراءة الإجابات بصوت عالٍ",
-  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "يُكتب صوتك على هذا الكمبيوتر ولا يُحفظ. تُحفظ المحادثة مثل محادثة مكتوبة.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "تحدّث مع StarkLLM: اضغط مع الاستمرار على زر وتكلّم، واستمع إلى الإجابة. يبقى كل شيء على هذا الكمبيوتر.",
+  "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "يُكتب صوتك على هذا الكمبيوتر ولا يُحفظ. تُحفظ المحادثة مثل محادثة مكتوبة.",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "تحدّث مع StarkLLM: اضغط مع الاستمرار على زر وتكلّم، واستمع إلى الإجابة. يبقى كل شيء على هذا الكمبيوتر.",
   "Interrupt by speaking": "المقاطعة بالكلام",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "استخدم سماعات الرأس للمقاطعة بالكلام: بدونها قد يقاطع الصوت نفسه.",
   "Speaking… Speak or press to interrupt.": "أتكلم… تكلّم أو اضغط للمقاطعة."

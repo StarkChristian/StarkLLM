@@ -3157,8 +3157,8 @@
   "Talk": "Hablar",
   "Tap to start and stop": "Tocar para empezar y terminar",
   "Read answers aloud": "Leer las respuestas en voz alta",
-  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "Su voz se escribe en este PC y no se guarda. La conversación se guarda como un chat escrito.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "Hable con StarkLLM: mantenga pulsado un botón, hable y escuche la respuesta. Todo se queda en este PC.",
+  "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Su voz se escribe en este ordenador y no se guarda. La conversación se guarda como un chat escrito.",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "Hable con StarkLLM: mantenga pulsado un botón, hable y escuche la respuesta. Todo se queda en este ordenador.",
   "Interrupt by speaking": "Interrumpir hablando",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Use auriculares para interrumpir hablando: sin ellos, la propia voz puede interrumpir.",
   "Speaking… Speak or press to interrupt.": "Hablando… Hable o pulse para interrumpir."
