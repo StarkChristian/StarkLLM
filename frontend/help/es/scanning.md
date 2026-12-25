@@ -8,11 +8,11 @@ Hay tres maneras de traer una carta en papel a StarkLLM. Todas terminan en la **
 
 1. **Escanear una carta** en la **Bandeja de entrada**: un escáner de su red doméstica escanea directamente en StarkLLM, sin instalar ningún controlador.
 2. **Cartas desde una carpeta**: su escáner, o su propia aplicación, guarda en una carpeta, y StarkLLM recoge allí las cartas.
-3. **Una foto con el teléfono**: la aplicación StarkLLM para Android envía la foto a este PC.
+3. **Una foto con el teléfono**: la aplicación StarkLLM para Android envía la foto a este ordenador.
 
 ## Escanear con el botón de escaneo {#scan}
 
-Muchos escáneres de red e impresoras multifunción de los últimos diez años pueden escanear directamente en StarkLLM. El escáner y este PC deben estar en la misma red doméstica, y el interruptor de privacidad debe estar en **Conectado**.
+Muchos escáneres de red e impresoras multifunción de los últimos diez años pueden escanear directamente en StarkLLM. El escáner y este ordenador deben estar en la misma red doméstica, y el interruptor de privacidad debe estar en **Conectado**.
 
 1. Abra la **Bandeja de entrada** y elija **Escanear una carta**.
 2. StarkLLM busca escáneres en su red doméstica durante unos segundos. Elija el suyo de la lista. La primera vez, un escáner encontrado en la red se añade a la lista para la próxima vez.
@@ -27,7 +27,7 @@ Si cierra la ventana antes de **Añadir a la bandeja de entrada**, las páginas 
 
 Algunos escáneres no responden a la búsqueda, o su red doméstica no la transmite. Entonces escriba la dirección del escáner en **Dirección del escáner, por ejemplo 192.168.1.40** y elija **Añadir escáner**. La dirección aparece en la pantalla del escáner o en su página de red, o en la lista de dispositivos de su router. Si su escáner usa otro puerto, añádalo después de dos puntos, por ejemplo `192.168.1.40:8080`.
 
-Compruebe también que el escáner está encendido y conectado a la misma red que este PC, y que no es una red de invitados. Si su escáner no puede escanear por la red, use en su lugar [Cartas desde una carpeta](help:letters-in#folder).
+Compruebe también que el escáner está encendido y conectado a la misma red que este ordenador, y que no es una red de invitados. Si su escáner no puede escanear por la red, use en su lugar [Cartas desde una carpeta](help:letters-in#folder).
 
 Solo el administrador de este StarkLLM (su primera cuenta) puede añadir un escáner o quitarlo de la lista con **Quitar escáner** (la papelera junto a su nombre). Todos pueden escanear con un escáner que está en la lista.
 
@@ -39,19 +39,19 @@ Solo el administrador de este StarkLLM (su primera cuenta) puede añadir un esc�
 - **El escáner no responde**: puede estar apagado, en reposo o en otra red. Actívelo e inténtelo de nuevo.
 - **El escáner se identifica de forma distinta a antes**: si cambió el escáner o lo restableció, quítelo de la lista y añádalo de nuevo. Si no, pregunte a quien se ocupa de su red antes de continuar.
 
-> **Nota:** el botón de escaneo solo habla con el escáner de su red doméstica. Sus páginas van del escáner a este PC y a ningún otro sitio. StarkLLM rechaza las direcciones de internet. En **Sin conexión** y **Confidencial** el botón de escaneo está desactivado; cambie a **Conectado** para usarlo.
+> **Nota:** el botón de escaneo solo habla con el escáner de su red doméstica. Sus páginas van del escáner a este ordenador y a ningún otro sitio. StarkLLM rechaza las direcciones de internet. En **Sin conexión** y **Confidencial** el botón de escaneo está desactivado; cambie a **Conectado** para usarlo.
 
 ## Escanear a una carpeta {#folder}
 
-Casi todos los escáneres pueden guardar en una carpeta, ya sea con sus propios botones («escanear a carpeta» o «escanear a PC») o con el programa o la aplicación que venía con él. Configúrelo para guardar archivos PDF en una carpeta de este PC, abra después **Ajustes** > **Documentos y cartas** > **Cartas desde una carpeta** y añada esa carpeta. Cada escaneo nuevo que haya en ella aparece solo en la **Bandeja de entrada**. Vea [Cartas desde una carpeta](help:letters-in#folder).
+Casi todos los escáneres pueden guardar en una carpeta, ya sea con sus propios botones («escanear a carpeta» o «escanear a PC») o con el programa o la aplicación que venía con él. Configúrelo para guardar archivos PDF en una carpeta de este ordenador, abra después **Ajustes** > **Documentos y cartas** > **Cartas desde una carpeta** y añada esa carpeta. Cada escaneo nuevo que haya en ella aparece solo en la **Bandeja de entrada**. Vea [Cartas desde una carpeta](help:letters-in#folder).
 
 ## Fotografiar una carta con el teléfono {#phone}
 
-Con la aplicación StarkLLM para Android vinculada a este PC, puede fotografiar una carta y enviarla. El PC lee la foto; vea [Enviar una foto o un documento](help:phone#phone).
+Con la aplicación StarkLLM para Android vinculada a este ordenador, puede fotografiar una carta y enviarla. El ordenador lee la foto; vea [Enviar una foto o un documento](help:phone#phone).
 
 ## Páginas que se leen bien {#tips}
 
-StarkLLM lee cada palabra en este PC. Cuanto mejor es la página, menos errores hay en nombres, importes y fechas.
+StarkLLM lee cada palabra en este ordenador. Cuanto mejor es la página, menos errores hay en nombres, importes y fechas.
 
 - Escanee en gris a 300 dpi. El color solo hace falta para formularios en color; hace el archivo más grande sin leerse mejor.
 - Escanee la página entera con un pequeño margen blanco, plana y sin pliegues sobre el texto.

@@ -8,11 +8,11 @@ Ci sono tre modi per portare una lettera cartacea in StarkLLM. Ognuno finisce ne
 
 1. **Scansiona una lettera** nella **Posta in arrivo**: uno scanner della Sua rete domestica scansiona direttamente in StarkLLM, senza installare alcun driver.
 2. **Lettere da una cartella**: il Suo scanner, o la sua app, salva in una cartella e StarkLLM raccoglie le lettere da lì.
-3. **Una foto con il telefono**: l'app StarkLLM per Android invia la foto a questo PC.
+3. **Una foto con il telefono**: l'app StarkLLM per Android invia la foto a questo computer.
 
 ## Scansionare con il pulsante di scansione {#scan}
 
-Molti scanner di rete e stampanti multifunzione degli ultimi dieci anni possono scansionare direttamente in StarkLLM. Lo scanner e questo PC devono trovarsi nella stessa rete domestica e l'interruttore della privacy deve essere su **Connesso**.
+Molti scanner di rete e stampanti multifunzione degli ultimi dieci anni possono scansionare direttamente in StarkLLM. Lo scanner e questo computer devono trovarsi nella stessa rete domestica e l'interruttore della privacy deve essere su **Connesso**.
 
 1. Apra **Posta in arrivo** e scelga **Scansiona una lettera**.
 2. StarkLLM cerca per alcuni secondi gli scanner nella Sua rete domestica. Scelga il Suo dall'elenco. La prima volta, uno scanner trovato nella rete viene aggiunto all'elenco per le volte successive.
@@ -27,7 +27,7 @@ Se chiude la finestra prima di **Aggiungi alla posta in arrivo**, le pagine veng
 
 Alcuni scanner non rispondono alla ricerca, oppure la rete domestica non la inoltra. In tal caso digiti l'indirizzo dello scanner in **Indirizzo dello scanner, ad esempio 192.168.1.40** e scelga **Aggiungi scanner**. L'indirizzo è indicato sul display dello scanner o nella sua pagina di rete, oppure nell'elenco dei dispositivi del router di casa. Se il Suo scanner usa un'altra porta, la aggiunga dopo i due punti, ad esempio `192.168.1.40:8080`.
 
-Controlli anche che lo scanner sia acceso e collegato alla stessa rete di questo PC e che non si tratti di una rete per gli ospiti. Se il Suo scanner non può scansionare tramite la rete, usi invece [Lettere da una cartella](help:letters-in#folder).
+Controlli anche che lo scanner sia acceso e collegato alla stessa rete di questo computer e che non si tratti di una rete per gli ospiti. Se il Suo scanner non può scansionare tramite la rete, usi invece [Lettere da una cartella](help:letters-in#folder).
 
 Solo l'amministratore di questo StarkLLM (il suo primo account) può aggiungere uno scanner o rimuoverlo dall'elenco con **Rimuovi scanner** (il cestino accanto al suo nome). Tutti possono scansionare con uno scanner presente nell'elenco.
 
@@ -39,19 +39,19 @@ Solo l'amministratore di questo StarkLLM (il suo primo account) può aggiungere 
 - **Lo scanner non risponde**: potrebbe essere spento, in standby o in un'altra rete. Lo riattivi e riprovi.
 - **Lo scanner si presenta in modo diverso da prima**: se ha sostituito lo scanner o lo ha ripristinato, lo rimuova dall'elenco e lo aggiunga di nuovo. Se non lo ha fatto, chieda a chi si occupa della Sua rete prima di proseguire.
 
-> **Nota:** Il pulsante di scansione parla solo con lo scanner della Sua rete domestica. Le Sue pagine vanno dallo scanner a questo PC e da nessun'altra parte. StarkLLM rifiuta gli indirizzi su Internet. In **Offline** e **Riservato** il pulsante di scansione è disattivato; passi a **Connesso** per usarlo.
+> **Nota:** Il pulsante di scansione parla solo con lo scanner della Sua rete domestica. Le Sue pagine vanno dallo scanner a questo computer e da nessun'altra parte. StarkLLM rifiuta gli indirizzi su Internet. In **Offline** e **Riservato** il pulsante di scansione è disattivato; passi a **Connesso** per usarlo.
 
 ## Scansionare in una cartella {#folder}
 
-Quasi ogni scanner può salvare in una cartella, con i propri pulsanti («scansione su cartella» o «scansione su PC») oppure con il programma o l'app in dotazione. Lo imposti in modo che salvi i file PDF in una cartella di questo PC, poi apra **Impostazioni** > **Documenti e lettere** > **Lettere da una cartella** e aggiunga quella cartella. Ogni nuova scansione al suo interno compare da sola nella **Posta in arrivo**. Veda [Lettere da una cartella](help:letters-in#folder).
+Quasi ogni scanner può salvare in una cartella, con i propri pulsanti («scansione su cartella» o «scansione su PC») oppure con il programma o l'app in dotazione. Lo imposti in modo che salvi i file PDF in una cartella di questo computer, poi apra **Impostazioni** > **Documenti e lettere** > **Lettere da una cartella** e aggiunga quella cartella. Ogni nuova scansione al suo interno compare da sola nella **Posta in arrivo**. Veda [Lettere da una cartella](help:letters-in#folder).
 
 ## Fotografare una lettera con il telefono {#phone}
 
-Con l'app StarkLLM per Android associata a questo PC può fotografare una lettera e inviarla. Il PC legge la foto; veda [Inviare una foto o un documento](help:phone#phone).
+Con l'app StarkLLM per Android associata a questo computer può fotografare una lettera e inviarla. Il computer legge la foto; veda [Inviare una foto o un documento](help:phone#phone).
 
 ## Pagine che si leggono bene {#tips}
 
-StarkLLM legge ogni parola su questo PC. Quanto migliore è la pagina, tanti meno sono gli errori in nomi, importi e date.
+StarkLLM legge ogni parola su questo computer. Quanto migliore è la pagina, tanti meno sono gli errori in nomi, importi e date.
 
 - Scansioni in grigio a 300 dpi. Il colore serve solo per i moduli colorati: rende il file più grande senza migliorare la lettura.
 - Scansioni tutta la pagina con un piccolo margine bianco, ben distesa, senza pieghe sul testo.

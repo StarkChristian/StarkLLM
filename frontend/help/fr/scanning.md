@@ -8,11 +8,11 @@ Il y a trois façons d'amener un courrier papier dans StarkLLM. Chacune se termi
 
 1. **Numériser un courrier** dans la **Boîte de réception** : un scanner de votre réseau domestique numérise directement dans StarkLLM, sans pilote à installer.
 2. **Courriers depuis un dossier** : votre scanner, ou sa propre application, enregistre dans un dossier, et StarkLLM y récupère les courriers.
-3. **Une photo avec votre téléphone** : l'application StarkLLM pour Android envoie la photo à ce PC.
+3. **Une photo avec votre téléphone** : l'application StarkLLM pour Android envoie la photo à cet ordinateur.
 
 ## Numériser avec le bouton de numérisation {#scan}
 
-Beaucoup de scanners réseau et d'imprimantes multifonctions des dix dernières années peuvent numériser directement dans StarkLLM. Le scanner et ce PC doivent être sur le même réseau domestique, et le sélecteur de confidentialité doit être sur **Connecté**.
+Beaucoup de scanners réseau et d'imprimantes multifonctions des dix dernières années peuvent numériser directement dans StarkLLM. Le scanner et cet ordinateur doivent être sur le même réseau domestique, et le sélecteur de confidentialité doit être sur **Connecté**.
 
 1. Ouvrez la **Boîte de réception** et choisissez **Numériser un courrier**.
 2. StarkLLM cherche pendant quelques secondes les scanners de votre réseau domestique. Choisissez le vôtre dans la liste. La première fois, un scanner trouvé sur le réseau est ajouté à la liste pour la prochaine fois.
@@ -27,7 +27,7 @@ Si vous fermez la fenêtre avant **Ajouter à la boîte de réception**, les pag
 
 Certains scanners ne répondent pas à la recherche, ou votre réseau domestique ne la transmet pas. Saisissez alors l'adresse du scanner dans **Adresse du scanner, par exemple 192.168.1.40** et choisissez **Ajouter un scanner**. L'adresse est indiquée sur l'écran du scanner ou sur sa page réseau, ou dans la liste des appareils de votre box. Si votre scanner utilise un autre port, ajoutez-le après deux-points, par exemple `192.168.1.40:8080`.
 
-Vérifiez aussi que le scanner est allumé et connecté au même réseau que ce PC, et qu'il ne s'agit pas d'un réseau invité. Si votre scanner ne peut pas numériser par le réseau, utilisez plutôt [Courriers depuis un dossier](help:letters-in#folder).
+Vérifiez aussi que le scanner est allumé et connecté au même réseau que cet ordinateur, et qu'il ne s'agit pas d'un réseau invité. Si votre scanner ne peut pas numériser par le réseau, utilisez plutôt [Courriers depuis un dossier](help:letters-in#folder).
 
 Seul l'administrateur de ce StarkLLM (son premier compte) peut ajouter un scanner ou le retirer de la liste avec **Retirer le scanner** (la corbeille à côté de son nom). Tout le monde peut numériser avec un scanner qui figure dans la liste.
 
@@ -39,19 +39,19 @@ Seul l'administrateur de ce StarkLLM (son premier compte) peut ajouter un scanne
 - **Le scanner ne répond pas** : il est peut-être éteint, en veille ou sur un autre réseau. Réveillez-le et réessayez.
 - **Le scanner se présente autrement qu'avant** : si vous avez remplacé ou réinitialisé le scanner, retirez-le de la liste et ajoutez-le à nouveau. Sinon, demandez à la personne qui s'occupe de votre réseau avant de continuer.
 
-> **Remarque :** le bouton de numérisation ne communique qu'avec le scanner de votre réseau domestique. Vos pages vont du scanner à ce PC et nulle part ailleurs. StarkLLM refuse les adresses sur internet. En mode **Hors ligne** et **Confidentiel**, le bouton de numérisation est désactivé ; passez à **Connecté** pour l'utiliser.
+> **Remarque :** le bouton de numérisation ne communique qu'avec le scanner de votre réseau domestique. Vos pages vont du scanner à cet ordinateur et nulle part ailleurs. StarkLLM refuse les adresses sur internet. En mode **Hors ligne** et **Confidentiel**, le bouton de numérisation est désactivé ; passez à **Connecté** pour l'utiliser.
 
 ## Numériser dans un dossier {#folder}
 
-Presque tous les scanners peuvent enregistrer dans un dossier, soit avec leurs propres boutons (« numériser vers un dossier » ou « numériser vers le PC »), soit avec le programme ou l'application fournis. Réglez-le pour enregistrer des fichiers PDF dans un dossier de ce PC, puis ouvrez **Paramètres** > **Documents et lettres** > **Courriers depuis un dossier** et ajoutez ce dossier. Chaque nouvelle numérisation qui s'y trouve apparaît d'elle-même dans la **Boîte de réception**. Voir [Courriers depuis un dossier](help:letters-in#folder).
+Presque tous les scanners peuvent enregistrer dans un dossier, soit avec leurs propres boutons (« numériser vers un dossier » ou « numériser vers le PC »), soit avec le programme ou l'application fournis. Réglez-le pour enregistrer des fichiers PDF dans un dossier de cet ordinateur, puis ouvrez **Paramètres** > **Documents et lettres** > **Courriers depuis un dossier** et ajoutez ce dossier. Chaque nouvelle numérisation qui s'y trouve apparaît d'elle-même dans la **Boîte de réception**. Voir [Courriers depuis un dossier](help:letters-in#folder).
 
 ## Photographier un courrier avec votre téléphone {#phone}
 
-Avec l'application StarkLLM pour Android associée à ce PC, vous pouvez photographier un courrier et l'envoyer. Le PC lit la photo ; voir [Envoyer une photo ou un document](help:phone#phone).
+Avec l'application StarkLLM pour Android associée à cet ordinateur, vous pouvez photographier un courrier et l'envoyer. L'ordinateur lit la photo ; voir [Envoyer une photo ou un document](help:phone#phone).
 
 ## Des pages bien lisibles {#tips}
 
-StarkLLM lit chaque mot sur ce PC. Plus la page est bonne, moins il y a d'erreurs dans les noms, les montants et les dates.
+StarkLLM lit chaque mot sur cet ordinateur. Plus la page est bonne, moins il y a d'erreurs dans les noms, les montants et les dates.
 
 - Numérisez en gris à 300 dpi. La couleur n'est utile que pour les formulaires en couleur ; elle alourdit le fichier sans améliorer la lecture.
 - Numérisez la page entière avec une petite marge blanche, à plat, sans pli sur le texte.
