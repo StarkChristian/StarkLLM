@@ -14,7 +14,7 @@ Ouvrez le **Centre d'aide** avec le bouton **?** ou `F1`. Tant qu'aucun article 
 - Si votre modèle d'IA fonctionne sur cet ordinateur, elle rédige aussi une réponse courte à partir de ces passages. Elle n'utilise que l'aide et ce que l'application sait d'elle-même (par exemple, qui l'a créée) : si l'aide ne répond pas à la question, elle affiche le texte de l'aide lui-même.
 - Si l'aide ne dit rien à ce sujet, elle répond **Je n'ai rien trouvé à ce sujet dans l'aide.** et propose **Contacter l'assistance** et **Proposer une amélioration**.
 
-Votre question ne quitte jamais cet ordinateur. Lucy fonctionne dans tous les modes de confidentialité, y compris Hors ligne et Confidentiel, et n'utilise jamais de fournisseur d'IA en ligne ni de modèle cloud.
+StarkLLM n'envoie jamais votre question hors de cet ordinateur. Lucy fonctionne dans tous les modes de confidentialité, y compris Hors ligne et Confidentiel, et n'utilise jamais de fournisseur d'IA en ligne ni de modèle cloud.
 
 ## Envoyer une question ou une suggestion {#support}
 

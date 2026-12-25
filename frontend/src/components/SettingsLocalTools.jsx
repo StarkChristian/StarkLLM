@@ -46,7 +46,7 @@ export default function SettingsLocalTools({ token }) {
             <SettingRow id="tool-host" note={note('tool-host')} hint={t('Every call waits for your yes in the chat, where you see and can change what is asked. These tools only read.')}>
               <Switch checked={config.enabled} onChange={(on) => change('tool-host', { enabled: on })} label={nameOf('tool-host')} />
             </SettingRow>
-            <SettingRow id="builtin-tools" note={note('builtin-tools')} hint={t('They run inside StarkLLM; nothing leaves this computer.')} below={(
+            <SettingRow id="builtin-tools" note={note('builtin-tools')} hint={t('They run inside StarkLLM and send nothing out of this computer.')} below={(
               <div className={parts.inner}>
                 {TOOLS.map(([id, name, hint]) => (
                   <SettingRow key={id} id={id} name={name} technical={id} hint={hint}>

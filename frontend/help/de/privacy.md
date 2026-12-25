@@ -4,15 +4,15 @@ summary: Wählen Sie Verbunden, Offline oder Vertraulich, sehen Sie, was jeder M
 keywords: Datenschutz, Privatsphäre, offline, vollständig offline, vertraulich, verbunden, Internet, Netzwerk, Verbindungen, Telemetrie, Cookies, Website-Regeln, lokale Werkzeuge, Netzwerkprotokoll, Export
 ---
 
-StarkLLM stellt keine Verbindung zum Internet her, solange Sie keine Funktion einschalten, die eine braucht. Mit dem Datenschutz-Schalter in der oberen Leiste trennen Sie alle Verbindungen auf einmal, und **Einstellungen** > **Datenschutz und Erlaubnisse** zeigt jede Verbindung, die die App hergestellt hat.
+StarkLLM sendet nichts, solange Sie keine Online-Funktion einschalten. Die wenigen Ausnahmen stehen hier: die Modell-Downloads beim ersten Start, die Update-Prüfung (wenn Sie sie erlauben), Web-Aufgaben, die Sie starten, und die Telefonverbindung unterwegs über das StarkLLM-Relay. Mit dem Datenschutz-Schalter in der oberen Leiste trennen Sie alle Verbindungen auf einmal, und **Einstellungen** > **Datenschutz und Erlaubnisse** zeigt jede Verbindung, die die App hergestellt hat.
 
 ## Die drei Datenschutz-Modi {#levels}
 
 Der Schalter sitzt auf jeder Seite am Ende der oberen Leiste. Er hat drei Stellungen:
 
 - **Verbunden**: Die Internetfunktionen, die Sie eingeschaltet haben, sind erlaubt, zum Beispiel Websuche, Web-Aufgaben, Updates, Modell-Downloads, Online-KI-Anbieter und die Telefonverbindung.
-- **Offline**: Nichts geht ins Internet. Websuche, Web-Aufgaben, Updates, Downloads, Online-KI-Anbieter, Werkzeug-Server und die Telefonverbindung sind aus. Alles auf diesem Computer funktioniert weiter: Chat, Dokumente, Suche und das KI-Modell.
-- **Vertraulich**: wie Offline; zusätzlich führt StarkLLM keine Aufgaben in einem Projektordner aus, und seine Kopier-Schaltflächen legen nichts in die Zwischenablage. Ihre Dokumente verlassen diesen Computer nie.
+- **Offline**: StarkLLM sendet nichts ins Internet. Websuche, Web-Aufgaben, Updates, Downloads, Online-KI-Anbieter, Werkzeug-Server und die Telefonverbindung sind aus. Alles auf diesem Computer funktioniert weiter: Chat, Dokumente, Suche und das KI-Modell.
+- **Vertraulich**: wie Offline; zusätzlich führt StarkLLM keine Aufgaben in einem Projektordner aus, und seine Kopier-Schaltflächen legen nichts in die Zwischenablage. StarkLLM sendet Ihre Dokumente nie aus diesem Computer hinaus.
 
 Halten Sie den Mauszeiger über eine Stellung, um zu lesen, was sie erlaubt. Ein privaterer Modus wird sofort eingestellt. Ein weniger privater Modus fragt zuerst: Wählen Sie **Zu „Verbunden“ wechseln** (oder **Zu „Offline“ wechseln**), um zu bestätigen, oder **Privat bleiben**, um den aktuellen Modus zu behalten. Offline und Vertraulich beenden auch, was in diesem Moment läuft: Downloads und Online-Antworten stoppen sofort. Zwei Ausnahmen: Eine Websuche, die schon läuft, kann noch einige Sekunden dauern, und mit Docker läuft ein schon begonnener Download der Engine selbst bis zum Ende.
 

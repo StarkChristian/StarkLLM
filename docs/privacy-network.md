@@ -1,6 +1,8 @@
 # Every outgoing connection of StarkLLM
 
-StarkLLM's promise: nothing leaves the PC unless the user turns on an optional online feature. This page lists **every
+StarkLLM's promise: StarkLLM sends nothing unless you turn on an online feature. The exceptions are named here: the
+model downloads at the first start, the update check (if you allow it), web tasks you start and the phone link away
+from home through the StarkLLM relay. This page lists **every
 way the app, its engine and the programs it starts can reach the network** (state of this branch, roadmap phase 3), and
 how each one is recorded and switched off. Settings > Privacy and permissions shows the same connections live, and the
 "Fully offline" switch there refuses all of them. How to check all this yourself: [verify-privacy.md](verify-privacy.md).

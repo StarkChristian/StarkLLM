@@ -449,11 +449,11 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
 
                 <p className={styles.aboutText}>
                   {t('StarkLLM is')} <strong>{t('free')}</strong> {t('and')} <strong>{t('open source')}</strong> {t('under the')} <strong>{t('Apache License 2.0')}</strong>. 
-                  {' '}{t('It is built local-first: your data stays on your computer.')}
+                  {' '}{t('StarkLLM sends nothing unless you turn on an online feature. Your documents and chats stay on your computer.')}
                 </p>
 
                 <p className={styles.aboutText}>
-                  {t('Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself: downloads (the engine, AI models, speech and OCR files), an online AI model, web search, imports from the web (web pages, YouTube, GitHub), the live prices widget and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy and permissions lists every connection.')}
+                  {t('Because the code is open, you can check what the app sends over the network. StarkLLM sends nothing unless you turn on an online feature or ask for it yourself: the downloads at the first start (the engine and AI models) and later ones (speech and OCR files), an online AI model, web search, web tasks, imports from the web (web pages, YouTube, GitHub), the live prices widget, the phone link away from home through the StarkLLM relay and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy and permissions lists every connection.')}
                 </p>
 
                 <div className={styles.aboutGrid}>
