@@ -104,9 +104,24 @@ def ensure_schema(engine, tries: int = TRIES, pause: float = PAUSE_SECONDS) -> l
     if missing or error is not None:
         raise SchemaFailed(f"The database could not be brought up to date ({', '.join(missing) or error}): {error}")
     _unique_names(engine)
+    _append_only(engine)
     if added:
         logger.info("Added to the database: %s", ", ".join(added))
     return added
+
+
+AUDIT_TRIGGER = ("CREATE TRIGGER IF NOT EXISTS audit_log_append_only BEFORE UPDATE ON audit_log "
+                 "BEGIN SELECT RAISE(ABORT, 'the activity log is append-only'); END")
+
+
+def _append_only(engine) -> None:
+    """The trigger that refuses changes to rows of the activity log (services/audit_log.py), at every start and also
+    in a restored older database."""
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(AUDIT_TRIGGER))
+    except Exception as e:
+        logger.warning("The activity log could not be made append-only: %s", e)
 
 
 def _unique_names(engine) -> None:
