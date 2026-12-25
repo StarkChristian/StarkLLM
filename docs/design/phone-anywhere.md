@@ -188,10 +188,17 @@ that phone on the PC (off by default; turning it on is a loosening and needs the
 Away from home only for a phone that is allowed away from home. Removing the phone or turning the switch off takes
 effect at once, also for cards that are open.
 
-**What the phone may answer.** "Do not allow" and "Stop the job" always (they only tighten). "Allow once" only for a
-card that the PC marks `phoneMay: true`: no red line (`notInTask`, `notInPlan`, `pageToAI`), no verb `pay`, `buy` or
-`delete`, and no action that also needs the system dialog on the PC (`native-confirm.js`). Every other card says on the
-phone "Answer this on the PC" and shows its facts.
+**What the phone may answer** (agreed with Line I). "Do not allow" and "Stop the job" always (they only tighten).
+"Allow once" only for a card that the PC marks `phoneMay: true`. Never `phoneMay`:
+
+- a card with a red line (`notInTask`, `notInPlan`, `pageToAI`), so any card that needs the tick "I have checked what is
+  sent" (that tick means the user looked at it on the PC);
+- the verbs `pay`, `buy` and `delete`;
+- an exec, send or delete tool of a connection (the system dialog on the PC, `native-confirm.js`, follows the card);
+- loosening a permission (only in a dialog of the app on the PC).
+
+Routines and unattended runs show no cards at all (they prepare waiting items, safe-agent.md 8), so there is nothing to
+answer on the phone for them. Every other card says on the phone "Answer this on the PC" and shows its facts.
 
 **Messages** (phone link, JSON; texts are app texts chosen on the phone from keys, values are shown isolated as on the
 PC):
@@ -207,8 +214,11 @@ POST /phone/v1/agent/stop           { job }  -> 200
 ```
 
 - One card, one answer: the first answer from the PC or from any phone counts; later ones get `already-answered`.
-- The answer names `factsHash` (SHA-256 over the facts as the phone showed them) and `rev`: a card whose facts changed
-  in between is refused (`changed`), so a yes is never given to something the user did not see.
+- The answer names `factsHash` and `rev`: a card whose facts changed in between is refused (`changed`), so a yes is
+  never given to something the user did not see. `rev` rises when any fact changes; `factsHash` is the SHA-256 (hex) of
+  `JSON.stringify` of the fact fields with sorted keys and no secret values (protected fields only as "filled by you"),
+  computed the same way by the desktop and the app window (Line I, #985 and #1012). The phone checks the hash of what it
+  shows before it sends a yes.
 - A card nobody answers is a no after its time (safe-agent.md 4.4), on the phone as on the PC.
 - The activity log records the answer with "who: phone <name>" and the way (home, direct, relay).
 
