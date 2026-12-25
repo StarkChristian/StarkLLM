@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "Heure du point du matin",
   "Pause all routines": "Mettre en pause toutes les routines",
   "Last runs": "Dernières exécutions",
-  "New letter": "Nouvelle lettre"
+  "New letter": "Nouvelle lettre",
+  "Tell me with a notice when it is ready": "Me prévenir par une notification quand il est prêt",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "La notification dit seulement que le point est prêt : ni noms, ni jours, ni montants, ni nombres, car elle peut être vue sur l’écran de verrouillage."
 }

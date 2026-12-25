@@ -428,5 +428,6 @@
   "StarkLLM tells you here": "StarkLLM vous prévient ici",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS demande si StarkLLM peut utiliser sa clé dans le trousseau (« StarkLLM Safe Storage »). Répondez à cette question, puis réessayez. En attendant, StarkLLM ne peut ni ouvrir ni enregistrer les mots de passe et les clés.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM n’a pas été autorisé à utiliser sa clé dans le trousseau de macOS (« StarkLLM Safe Storage »). Il ne peut donc ni ouvrir ni enregistrer les mots de passe et les clés. Rien n’a été enregistré. Réessayez, ou fermez StarkLLM et ouvrez-le de nouveau, et choisissez « Autoriser » quand macOS le demande.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS pose une question sur le trousseau. Vous pouvez répondre maintenant ou plus tard."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS pose une question sur le trousseau. Vous pouvez répondre maintenant ou plus tard.",
+  "Your morning brief is ready.": "Votre point du matin est prêt."
 }

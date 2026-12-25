@@ -428,5 +428,6 @@
   "StarkLLM tells you here": "StarkLLM size burada haber verir",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS, StarkLLM’in Anahtar Zinciri’ndeki anahtarını (“StarkLLM Safe Storage”) kullanıp kullanamayacağını soruyor. Lütfen bu soruyu yanıtlayın ve yeniden deneyin. O zamana kadar StarkLLM parolaları ve anahtarları açamaz ve kaydedemez.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM’in macOS Anahtar Zinciri’ndeki anahtarını (“StarkLLM Safe Storage”) kullanmasına izin verilmedi; bu yüzden parolaları ve anahtarları açamıyor ve kaydedemiyor. Hiçbir şey kaydedilmedi. Yeniden deneyin ya da StarkLLM’i kapatıp yeniden açın ve macOS sorduğunda “İzin Ver”i seçin.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS Anahtar Zinciri için soruyor. Şimdi ya da sonra yanıtlayabilirsiniz."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS Anahtar Zinciri için soruyor. Şimdi ya da sonra yanıtlayabilirsiniz.",
+  "Your morning brief is ready.": "Sabah özetiniz hazır."
 }

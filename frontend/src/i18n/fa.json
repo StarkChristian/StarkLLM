@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "ساعت خلاصهٔ صبح",
   "Pause all routines": "توقف همهٔ روال‌ها",
   "Last runs": "آخرین اجراها",
-  "New letter": "نامهٔ تازه"
+  "New letter": "نامهٔ تازه",
+  "Tell me with a notice when it is ready": "وقتی آماده شد، با یک اعلان به من خبر داده شود",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "اعلان فقط می‌گوید خلاصه آماده است: بدون نام، روز، مبلغ یا عدد، چون ممکن است روی صفحهٔ قفل دیده شود."
 }

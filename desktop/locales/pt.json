@@ -428,5 +428,6 @@
   "StarkLLM tells you here": "O StarkLLM avisa você aqui",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "O macOS pergunta se o StarkLLM pode usar a chave dele nas Chaves do macOS (“StarkLLM Safe Storage”). Responda a essa pergunta e tente de novo. Até lá o StarkLLM não consegue abrir nem salvar senhas e chaves.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "O StarkLLM não recebeu permissão para usar a chave dele nas Chaves do macOS (“StarkLLM Safe Storage”), por isso não consegue abrir nem salvar senhas e chaves. Nada foi salvo. Tente de novo, ou feche o StarkLLM e abra-o outra vez, e escolha “Permitir” quando o macOS perguntar.",
-  "macOS is asking for the Keychain. You can answer now or later.": "O macOS pergunta pelas Chaves. Você pode responder agora ou mais tarde."
+  "macOS is asking for the Keychain. You can answer now or later.": "O macOS pergunta pelas Chaves. Você pode responder agora ou mais tarde.",
+  "Your morning brief is ready.": "Seu resumo da manhã está pronto."
 }

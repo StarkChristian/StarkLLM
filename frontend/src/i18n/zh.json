@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "晨间简报的时间",
   "Pause all routines": "暂停所有例行任务",
   "Last runs": "最近运行",
-  "New letter": "新信件"
+  "New letter": "新信件",
+  "Tell me with a notice when it is ready": "准备好后用通知告诉我",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "通知只说明简报已准备好，不含姓名、日期、金额或数量，因为它可能显示在锁屏上。"
 }
