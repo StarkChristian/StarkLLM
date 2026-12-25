@@ -44,7 +44,7 @@ Model Merkezi'nin sonunda kapalı bir giriş vardır, **Sansürsüz modeller**: 
 
 Notların altında **Modeller**, bu bilgisayara uyan modelleri üreticisiyle ve bizim testimizle birlikte listeler. Ekran kartı olmayan veya 8 GB'tan az ekran belleği olan bir bilgisayarda sayfa şunu der: “Ekran kartı olmayan veya 8 GB'tan az ekran belleği olan bilgisayarlar için burada böyle bir model yok: denediğimiz küçük model, hayatı tehlikeye atabilecek yanıtlar verdi.”
 
-StarkLLM böyle bir modeli kendiliğinden asla seçmez ve önermez. Bu türden bir modelin yanında **sansürsüz** işareti bulunur. Birini kurmak için **Modeli Kur**'e basın. StarkLLM bir kez daha sorar (“Sansürsüz bir model kurulsun mu?”), “Sağlık, tıp veya araba kullanma soruları için uygun değildir: testimizde böyle bir model tehlikeli öneriler verdi.” uyarısını gösterir ve modeli ancak “Yetişkinim, bunu okudum ve bununla yaptığım her şeyden ben sorumluyum.” kutusunu işaretledikten sonra kurar. Sonrasında modeli kendiniz seçersiniz.
+StarkLLM böyle bir modeli kendiliğinden asla seçmez ve önermez. Bu türden bir modelin yanında **sansürsüz** işareti bulunur. Birini kurmak için **Modeli Kur**'a basın. StarkLLM bir kez daha sorar (“Sansürsüz bir model kurulsun mu?”), “Sağlık, tıp veya araba kullanma soruları için uygun değildir: testimizde böyle bir model tehlikeli öneriler verdi.” uyarısını gösterir ve modeli ancak “Yetişkinim, bunu okudum ve bununla yaptığım her şeyden ben sorumluyum.” kutusunu işaretledikten sonra kurar. Sonrasında modeli kendiniz seçersiniz.
 
 ## Model Ayarları {#settings}
 

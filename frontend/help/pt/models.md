@@ -29,7 +29,7 @@ No aplicativo para desktop, os modelos instalados também mostram o quanto são 
 
 ## Modelos na nuvem {#cloud}
 
-Ao lado do nome de alguns modelos você vê a marca **Nuvem**. Passe o ponteiro sobre ela para ler: “Funciona nos servidores do Ollama, não neste PC”. Um modelo assim não responde no seu PC: o que você pergunta, junto com o texto que o acompanha, é enviado aos servidores da Ollama. Um modelo sem a marca roda neste PC. A marca aparece na Central de modelos, nas configurações, na barra lateral e no status do sistema. Veja também [os três modos de privacidade](help:privacy#levels).
+Ao lado do nome de alguns modelos você vê a marca **Nuvem**. Passe o ponteiro sobre ela para ler: “Funciona nos servidores do Ollama, não neste PC”. Um modelo assim não responde no seu PC: o que você pergunta, junto com o texto que o acompanha, é enviado aos servidores do Ollama. Um modelo sem a marca roda neste PC. A marca aparece na Central de modelos, nas configurações, na barra lateral e no status do sistema. Veja também [os três modos de privacidade](help:privacy#levels).
 
 ## Modelos sem censura {#uncensored}
 

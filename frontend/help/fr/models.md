@@ -29,7 +29,7 @@ Dans l'application de bureau, les modèles installés indiquent aussi dans quell
 
 ## Modèles dans le cloud {#cloud}
 
-À côté du nom de certains modèles se trouve la marque **Cloud**. Pointez-la pour lire : « Fonctionne sur les serveurs d'Ollama, pas sur ce PC ». Un tel modèle ne répond pas sur votre PC : ce que vous demandez, avec le texte qui l'accompagne, est envoyé aux serveurs d'Ollama. Un modèle sans cette marque fonctionne sur ce PC. La marque apparaît dans le Hub de modèles, dans les paramètres, dans la barre latérale et dans l'état du système. Voir aussi [les trois modes de confidentialité](help:privacy#levels).
+À côté du nom de certains modèles se trouve la marque **Cloud**. Placez le pointeur dessus pour lire : « Fonctionne sur les serveurs d'Ollama, pas sur ce PC ». Un tel modèle ne répond pas sur votre PC : ce que vous demandez, avec le texte qui l'accompagne, est envoyé aux serveurs d'Ollama. Un modèle sans cette marque fonctionne sur ce PC. La marque apparaît dans le Hub de modèles, dans les paramètres, dans la barre latérale et dans l'état du système. Voir aussi [les trois modes de confidentialité](help:privacy#levels).
 
 ## Modèles sans censure {#uncensored}
 
