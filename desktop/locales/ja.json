@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM はバックアップフォルダーに書き込めません。別のフォルダーを選ぶか、アクセス権を確認してください。",
   "There is not enough free space in the backup folder.": "バックアップフォルダーの空き容量が足りません。",
   "Use a passphrase of at least 12 characters.": "12 文字以上のパスフレーズを使ってください。",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "この PC ではバックアップのパスフレーズを利用できません。設定でもう一度入力してください。",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "このパソコンではバックアップのパスフレーズを利用できません。設定でもう一度入力してください。",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM の準備がまだできていません。バックアップは後で再試行されます。",
   "Documents are still being processed. The backup will be tried again later.": "ドキュメントの処理がまだ終わっていません。バックアップは後で再試行されます。",
   "The search index is in use right now. The backup will be tried again later.": "検索インデックスは現在使用中です。バックアップは後で再試行されます。",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "この PC では Windows Hello が設定されていません。Windows の設定 > アカウント > サインイン オプションで設定してください。",
   "Busy. Try again in a moment.": "処理中です。少ししてからもう一度お試しください。",
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
-  "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
+  "The lock is turned off on this computer by your organisation.": "このパソコンでは、組織によってロックがオフにされています。",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID を使えないため、ロックをオフにしました。データは引き続き Mac のアカウントで保護されています。",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "試行回数が多すぎたため Touch ID は使えなくなっています。Mac の画面をロックし (Ctrl+Cmd+Q)、Mac のパスワードでロックを解除するか、Touch ID 付きキーボードを接続し直してから、もう一度お試しください。"
 }

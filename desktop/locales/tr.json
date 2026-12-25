@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM yedek klasörüne yazamıyor. Başka bir klasör seçin veya izinlerini kontrol edin.",
   "There is not enough free space in the backup folder.": "Yedek klasöründe yeterli boş alan yok.",
   "Use a passphrase of at least 12 characters.": "En az 12 karakterlik bir parola kullanın.",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "Yedek parolası bu PC'de bulunmuyor. Ayarlar'da yeniden girin.",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "Yedek parolası bu bilgisayarda bulunmuyor. Ayarlar'da yeniden girin.",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM henüz hazır değil. Yedek daha sonra yeniden denenecek.",
   "Documents are still being processed. The backup will be tried again later.": "Belgeler hâlâ işleniyor. Yedek daha sonra yeniden denenecek.",
   "The search index is in use right now. The backup will be tried again later.": "Arama dizini şu anda kullanılıyor. Yedek daha sonra yeniden denenecek.",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello bu bilgisayarda kurulu değil. Windows Ayarlar > Hesaplar > Oturum açma seçenekleri bölümünden kurun.",
   "Busy. Try again in a moment.": "Meşgul. Birazdan yeniden deneyin.",
   "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
-  "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
+  "The lock is turned off on this computer by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID kullanılamıyor, bu yüzden kilit kapatıldı. Mac hesabınız verilerinizi korumaya devam ediyor.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID çok fazla denemeden sonra engellendi. Mac ekranınızı kilitleyin (Ctrl+Cmd+Q) ve Mac parolanızla kilidini açın ya da Touch ID'li klavyeyi yeniden bağlayın, sonra yeniden deneyin."
 }
