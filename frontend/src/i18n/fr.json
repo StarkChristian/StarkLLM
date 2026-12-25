@@ -3156,7 +3156,7 @@
   "Another question about this box": "Une autre question sur cette case",
   "(label uncertain)": "(libellé incertain)",
   "This box could not be explained.": "Cette case n'a pas pu être expliquée.",
-  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Expliqué par le modèle de ce PC. En cas de doute, demandez à l'administration qui vous a envoyé le formulaire.",
+  "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "Expliqué par le modèle de cet ordinateur. En cas de doute, demandez à l'administration qui vous a envoyé le formulaire.",
   "This form cannot be read here. Please open it in a PDF program.": "Ce formulaire ne peut pas être lu ici. Ouvrez-le dans un programme PDF.",
   "This PDF has a password. Its boxes cannot be read.": "Ce PDF a un mot de passe. Ses cases ne peuvent pas être lues.",
   "Only the first {count} boxes are shown.": "Seules les {count} premières cases sont affichées."

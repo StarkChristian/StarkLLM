@@ -3156,7 +3156,7 @@
   "Another question about this box": "Bu kutu hakkında başka bir soru",
   "(label uncertain)": "(etiket belirsiz)",
   "This box could not be explained.": "Bu kutu açıklanamadı.",
-  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Bu PC'deki model açıkladı. Emin değilseniz formu size gönderen kuruma sorun.",
+  "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "Bu bilgisayardaki model açıkladı. Emin değilseniz formu size gönderen kuruma sorun.",
   "This form cannot be read here. Please open it in a PDF program.": "Bu form burada okunamıyor. Lütfen bir PDF programında açın.",
   "This PDF has a password. Its boxes cannot be read.": "Bu PDF'in parolası var. Kutuları okunamıyor.",
   "Only the first {count} boxes are shown.": "Yalnızca ilk {count} kutu gösteriliyor."

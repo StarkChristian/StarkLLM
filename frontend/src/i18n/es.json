@@ -3156,7 +3156,7 @@
   "Another question about this box": "Otra pregunta sobre esta casilla",
   "(label uncertain)": "(etiqueta no segura)",
   "This box could not be explained.": "No se pudo explicar esta casilla.",
-  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "Lo explica el modelo de este PC. Si tiene dudas, pregunte a la oficina que le envió el formulario.",
+  "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "Lo explica el modelo de este ordenador. Si tiene dudas, pregunte a la oficina que le envió el formulario.",
   "This form cannot be read here. Please open it in a PDF program.": "Este formulario no se puede leer aquí. Ábralo en un programa de PDF.",
   "This PDF has a password. Its boxes cannot be read.": "Este PDF tiene contraseña. No se pueden leer sus casillas.",
   "Only the first {count} boxes are shown.": "Solo se muestran las primeras {count} casillas."

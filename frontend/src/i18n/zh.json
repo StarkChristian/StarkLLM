@@ -3156,7 +3156,7 @@
   "Another question about this box": "关于这个填写框的其他问题",
   "(label uncertain)": "（标签不确定）",
   "This box could not be explained.": "无法解释这个填写框。",
-  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "由这台电脑上的模型解释。如有疑问，请询问寄来表格的机构。",
+  "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "由这台电脑上的模型解释。如有疑问，请询问寄来表格的机构。",
   "This form cannot be read here. Please open it in a PDF program.": "这里无法读取这份表格。请用 PDF 程序打开它。",
   "This PDF has a password. Its boxes cannot be read.": "这个 PDF 有密码，无法读取其中的填写框。",
   "Only the first {count} boxes are shown.": "只显示前 {count} 个填写框。"

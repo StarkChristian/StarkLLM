@@ -3156,7 +3156,7 @@
   "Another question about this box": "پرسش دیگری دربارهٔ این خانه",
   "(label uncertain)": "(برچسب مطمئن نیست)",
   "This box could not be explained.": "توضیح این خانه ممکن نشد.",
-  "Explained by the model on this PC. If in doubt, ask the office that sent the form.": "این توضیح را مدل روی این رایانه داده است. اگر مطمئن نیستید، از اداره‌ای که فرم را فرستاده بپرسید.",
+  "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "این توضیح را مدل روی این رایانه داده است. اگر مطمئن نیستید، از اداره‌ای که فرم را فرستاده بپرسید.",
   "This form cannot be read here. Please open it in a PDF program.": "این فرم اینجا خوانده نمی‌شود. لطفاً آن را در یک برنامهٔ PDF باز کنید.",
   "This PDF has a password. Its boxes cannot be read.": "این PDF رمز دارد. خانه‌های آن خوانده نمی‌شود.",
   "Only the first {count} boxes are shown.": "فقط {count} خانهٔ اول نشان داده می‌شود."
