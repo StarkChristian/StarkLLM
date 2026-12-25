@@ -135,7 +135,7 @@ Rules, first match wins; an engine that is not shipped is used only after the us
 2. A graphics card or integrated graphics with Vulkan, ≥ 2 GB free beside the chat model (Ollama `/api/ps`), and the
    whisper.cpp helper present → Whisper large-v3-turbo on the graphics card (phase 3, every language).
 3. Arabic, Turkish, German, Chinese (and English) with nemotron streaming fetched and its licence cleared → nemotron.
-   Never for Persian.
+   NVIDIA's model never for Persian (it has no Persian); a community Persian fine-tune is a separate candidate (§4.3).
 4. Otherwise faster-whisper on the processor, the model chosen by `speech_models.pick` as today (`small`, or `large`
    for Persian and Arabic on a strong PC).
 5. A weak PC (< 8 GB memory, < 4 cores, or `small` measured slower than 0.8 s per second of speech) → Vosk for the
@@ -159,6 +159,45 @@ Rules, first match wins; an engine that is not shipped is used only after the us
 | fa | tiny-ava "mana" (`speak_persian.py`) | built, **not offered** until the owner chooses; the Persian test (§6) decides |
 | ja | none of our own (needs OpenJTalk) | the computer's voice (Windows: Haruka/Ayumi; macOS: Kyoko) |
 | pt | none yet | candidates pt_PT and pt_BR Piper voices after a licence check; meanwhile the computer's voice |
+
+### 4.3 nemotron: licence and runtime check (25 December, read only, nothing downloaded)
+
+Models read: `nvidia/nemotron-3.5-asr-streaming-0.6b` (NVIDIA, 40 locales incl. ar, tr, de, zh; no Persian) and
+`mehdi-hf/nemotron-asr-streaming-farsi` (a community fine-tune for Persian, FLEURS-fa 9.0 % wrong words at 0.32 s
+look-ahead, 8.8 % at 1.12 s, against 26 % for Whisper large on our own fa bank; the card's scoring treats ZWNJ as a
+space, so our scenario bank must measure it again).
+
+**Licence (OpenMDW-1.1, both models, read in full).** Use, change and pass on, also commercially, with no limit on
+what the model writes. Conditions: whoever passes the files on includes the licence text and the notices (the Persian
+model's `NOTICE` names NVIDIA and its four data sets); the rights end for anyone who sues over a patent or copyright in
+the model. No warranty, and the licence puts on the user the duty to clear the rights of others in the model and its
+data. For StarkLLM: allowed, with `LICENSE` and `NOTICE` kept next to the files and a row in `THIRD-PARTY.md`.
+
+**Training data of the Persian model.** The card lists four sets, all marked MIT or CC0 by the people who uploaded
+them: subtitles and sound from YouTube videos (649 h and 261 h), films and series from a streaming service (207 h) and
+one narrator's recordings (Mana-TTS, 64 h, also behind our Persian voice). The uploaders of the YouTube and film sets
+are not the owners of that sound, so whether MIT or CC0 can apply to it is open. Our rule for voices ("model and
+training data free for commercial use; unknown = no", [reading-aloud.md](../reading-aloud.md)) has not been applied to
+speech recognition so far: Whisper's training data is not published either. **Owner decision needed:** does the voice
+rule also apply to speech recognition models? If yes, the Persian fine-tune is out; if no, it is a candidate.
+
+**Runtime on Windows without a graphics card.**
+- NVIDIA's model ships a ready Q8_0 GGUF file (742 MB) for **NeMo-Speech.cpp**, NVIDIA's native runtime (Apache-2.0,
+  prebuilt for Windows, CPU, Vulkan, Metal, CUDA; no Python). NVIDIA reports 27 ms per 160 ms chunk on a processor,
+  about 6× faster than real time, for the English sibling model. It also converts Silero VAD.
+- The Persian fine-tune ships only `.nemo` and Transformers weights (2.5 GB each), no GGUF or ONNX. NeMo-Speech.cpp's
+  converter (`convert_model.py`, Python with NeMo, run once by us, not on the user's PC) reads custom checkpoints
+  with their own tokenizer; whether this one (new Persian tokenizer, new decoder) converts and streams correctly is
+  not verified. The result (about 750 MB) would have to be hosted by StarkLLM with its licence files.
+- Transformers or NeMo inside the engine is no option: neither PyTorch nor Transformers is in the engine today, and
+  together they would add well over 1 GB.
+- Community ONNX and sherpa-onnx exports exist for NVIDIA's model only, from single authors; not used.
+
+**What follows for J9:** NeMo-Speech.cpp as a helper program (like the whisper.cpp helper: one new optional
+download, its own process, through the network guard only for its model download); NVIDIA's GGUF for ar, tr, de, zh.
+Persian only after the owner's decision above, a conversion test on our build machine and a measurement on Topol
+(job J-T5: chunk time on the processor and on the graphics card, wrong words on our fa bank against Whisper large).
+No download before the owner's yes.
 
 Arabic: the ClArTTS voice speaks classical Arabic with every ending; for answers in everyday Arabic that sounds formal.
 It is part of the Arabic listening test (§6).
@@ -256,6 +295,18 @@ Windows and macOS) and gets its own small pull request first.
   numbers stay in place.
 - The voice speed (existing setting per voice) applies.
 
+### 10.1 "You are talking to an AI" (EU AI Act, Art. 50(1))
+
+The Commission's guidelines ask voice systems for a spoken statement at the start, reminders in long sessions, and a
+truthful answer when the user asks whether they talk to a machine; a tone or a small label alone is not enough.
+Talk mode therefore:
+- speaks one short sentence when it opens, in the language of the app, before the first "Listening" (and shows it as
+  text in the panel); with no voice for the language the text is shown and the computer's voice reads it;
+- repeats it after a long pause or a long conversation (proposal: after 30 minutes or 20 turns), never mid-answer;
+- leaves the answer to "Are you a person?" to the chat model, whose system prompt already says it is an AI assistant
+  (to be checked in the J6 scenario run).
+The exact sentences come from line Q (notices for the whole app) and go into all 11 languages; pull request J11.
+
 ## 11. Privacy text
 
 For Settings > Voice and the help page (all 11 languages):
@@ -284,11 +335,13 @@ Each one small, a draft, with its tests; Geek merges.
 | J8 | Persian and Arabic listening test: sentences, workflow, listening sheet | – |
 | J9 | phase 3 engines: whisper.cpp helper (Vulkan, Metal), Vosk, nemotron (after its licence check is written down), as optional downloads | J2, owner's yes |
 | J10 | Silero VAD for speech start and end, and smart-turn v3 to tell the end of a turn from a pause (hands-free turns, better interrupting); both ONNX, on the processor, optional download | J5, J7 |
+| J11 | spoken "you are talking to an AI" notice at the start and in long sessions (§10.1), strings from line Q | J3, line Q |
 
 ## 13. Open questions
 
 1. Persian voice: offer tiny-ava after the listening test, or wait for a better voice? (owner, after §6)
 2. Should "Interrupt by speaking" be on by default where echo cancellation is reported? (after the device test)
-3. nemotron's OpenMDW licence: read in full and written down before J9.
+3. nemotron: licence read and written down (§4.3). Open for the owner: does the voice rule on training data also
+   apply to speech recognition (decides the Persian fine-tune), and may StarkLLM host a converted model file?
 4. Live text (J7) in 2.10 or 2.11? (The WebSocket dependency is agreed: `websockets`, BSD-3-Clause.)
 5. Talk mode in the unsaved chat by default? (line C's unsaved chat)
