@@ -3142,5 +3142,10 @@
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
   "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
-  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "このワークスペースでは記憶がオフです。下の事実は保存されたままですが、オンにするまでどの回答にも使われません。"
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "このワークスペースでは記憶がオフです。下の事実は保存されたままですが、オンにするまでどの回答にも使われません。",
+  "What StarkLLM knows about you": "StarkLLM があなたについて知っていること",
+  "Used in all your workspaces": "すべてのワークスペースで使われます",
+  "Change in Settings": "設定で変更",
+  "Not set": "未設定",
+  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "ここには保存されません。文書とチャットはそれぞれの場所にあります。期限のお知らせは手紙を読み、このページは読みません。"
 }

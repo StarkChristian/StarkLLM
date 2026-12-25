@@ -3142,5 +3142,10 @@
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
   "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
-  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "حافظه در این فضای کاری خاموش است. نکته‌های زیر نگه داشته می‌شوند، اما تا وقتی آن را روشن نکنید هیچ پاسخی از آن‌ها استفاده نمی‌کند."
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "حافظه در این فضای کاری خاموش است. نکته‌های زیر نگه داشته می‌شوند، اما تا وقتی آن را روشن نکنید هیچ پاسخی از آن‌ها استفاده نمی‌کند.",
+  "What StarkLLM knows about you": "آنچه StarkLLM دربارهٔ شما می‌داند",
+  "Used in all your workspaces": "در همهٔ فضاهای کاری شما به کار می‌رود",
+  "Change in Settings": "تغییر در تنظیمات",
+  "Not set": "تعیین نشده",
+  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "اینجا نگه داشته نمی‌شود: سندها و گفت‌وگوهای شما در جای خودشان می‌مانند. یادآوری مهلت‌ها نامه‌های شما را می‌خواند، هرگز این صفحه را."
 }

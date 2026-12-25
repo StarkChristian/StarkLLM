@@ -3142,5 +3142,10 @@
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
   "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
-  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "La memoria è spenta in questo spazio di lavoro. I fatti qui sotto restano salvati, ma nessuna risposta li usa finché non la accende."
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "La memoria è spenta in questo spazio di lavoro. I fatti qui sotto restano salvati, ma nessuna risposta li usa finché non la accende.",
+  "What StarkLLM knows about you": "Che cosa sa StarkLLM di Lei",
+  "Used in all your workspaces": "Usato in tutti i Suoi spazi di lavoro",
+  "Change in Settings": "Cambia nelle impostazioni",
+  "Not set": "Non indicato",
+  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "Non conservato qui: i Suoi documenti e le Sue chat restano al loro posto. I promemoria delle scadenze leggono le Sue lettere, mai questa pagina."
 }

@@ -3142,5 +3142,10 @@
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
   "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
-  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "Bu çalışma alanında hafıza kapalı. Aşağıdaki bilgiler saklanır, ama siz açana kadar hiçbir yanıt onları kullanmaz."
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "Bu çalışma alanında hafıza kapalı. Aşağıdaki bilgiler saklanır, ama siz açana kadar hiçbir yanıt onları kullanmaz.",
+  "What StarkLLM knows about you": "StarkLLM'in sizin hakkınızda bildikleri",
+  "Used in all your workspaces": "Tüm çalışma alanlarınızda kullanılır",
+  "Change in Settings": "Ayarlarda değiştir",
+  "Not set": "Belirtilmedi",
+  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "Burada tutulmaz: belgeleriniz ve sohbetleriniz kendi yerlerinde kalır. Son tarih hatırlatmaları mektuplarınızı okur, bu sayfayı asla okumaz."
 }

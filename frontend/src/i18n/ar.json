@@ -3142,5 +3142,10 @@
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
   "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
-  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه. تبقى الحقائق أدناه محفوظة، لكن لا تستخدمها أي إجابة حتى تشغّلها."
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه. تبقى الحقائق أدناه محفوظة، لكن لا تستخدمها أي إجابة حتى تشغّلها.",
+  "What StarkLLM knows about you": "ما يعرفه StarkLLM عنك",
+  "Used in all your workspaces": "يُستخدم في كل مساحات عملك",
+  "Change in Settings": "التغيير في الإعدادات",
+  "Not set": "غير محدد",
+  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "لا يُحفظ هنا: تبقى مستنداتك ومحادثاتك في أماكنها. تقرأ تذكيرات المواعيد النهائية رسائلك، ولا تقرأ هذه الصفحة أبدًا."
 }
