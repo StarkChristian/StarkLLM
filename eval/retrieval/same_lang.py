@@ -25,7 +25,11 @@ Run it in the engine image, one container with its own Ollama (the server's rule
       -e OLLAMA_MODELS=/ollama/models -w /repo/eval/retrieval <engine image> \
       sh -c "ollama serve & sleep 3; python same_lang.py --models nomic-embed-text,bge-m3 --name before"
 
-Results: `<out>/<name>.json` and `<out>/<name>.md` (not committed; the numbers are in README.md).
+Embedding models of the 2.10 test (Topol job K-T4): `--models nomic-embed-text,embeddinggemma,embeddinggemma+p,
+qwen3-embedding:0.6b,qwen3-embedding:0.6b+p` ("+p": with the prefixes of the model card, see PROMPTS). The summary also
+gives per model the seconds to index all packs, to embed one question, and the size Ollama loaded it with.
+
+Results: `<out>/<name>.json`, `<out>/<name>-costs.json` and `<out>/<name>.md` (not committed; the numbers are in README.md).
 """
 import argparse
 import json
@@ -42,11 +46,56 @@ REPO = HERE.parents[1]
 PACKS = HERE / "packs"
 sys.path.insert(0, str(REPO / "backend"))
 
-LANGS = ["en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it"]   # by speakers, as the app's pickers
+LANGS = ["en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it"]   # by speakers, as the app's pickers
+LANGS = [lang for lang in LANGS if (PACKS / lang).is_dir()]
+# The prefixes the model cards of the newer embedding models ask for, as (question, passage). The engine sends none
+# (2.10 embedding test, docs/design/speed-and-routing-2.10.md section 6): "<model>+p" in --models runs a model with
+# them, the plain name without, so the test shows what the prefixes are worth before the engine would add them.
+PROMPTS = {
+    "embeddinggemma": ("task: search result | query: ", "title: none | text: "),
+    "qwen3-embedding": ("Instruct: Given a question, retrieve the passages of documents that answer it\nQuery: ", ""),
+    "nomic-embed-text": ("search_query: ", "search_document: "),
+}
 DOCS = ["01-contract.md", "02-law-summary.md", "03-letter.md", "04-sms.md"]
 # question language > document language, the questions whose wording does not depend on the pack's own facts
 CROSS = ["fa>de:P9", "fa>de:P7", "zh>en:P9", "zh>en:P10", "ar>fr:P9", "ar>fr:P7", "en>ja:P9", "en>ja:P10",
          "de>fa:P9", "tr>es:P9"]
+
+
+def prompts_of(model: str):
+    """(name for Ollama, question prefix, passage prefix) of a --models entry."""
+    if not model.endswith("+p"):
+        return model, "", ""
+    base = model[:-2]
+    family = next((f for f in PROMPTS if base.split(":")[0].split("/")[-1].startswith(f)), None)
+    if family is None:
+        raise SystemExit(f"no prefixes known for {base}: one of {', '.join(PROMPTS)}")
+    return (base, *PROMPTS[family])
+
+
+def with_prompts(llm_service) -> None:
+    """The engine's embedding calls with the prefixes of a "+p" model, for this test only."""
+    one, many = llm_service.generate_embeddings, llm_service.generate_embeddings_batch
+
+    def embed(model, prompt, *a, **k):
+        base, question, _ = prompts_of(model)
+        return one(base, question + prompt, *a, **k)
+
+    def batch(model, prompts):
+        base, _, passage = prompts_of(model)
+        return many(base, [passage + p for p in prompts])
+    llm_service.generate_embeddings, llm_service.generate_embeddings_batch = embed, batch
+
+
+def loaded_size(llm_service, model: str):
+    """The size Ollama has the model loaded with (memory and graphics memory), in GB, or None."""
+    from app.core import netguard
+    try:
+        running = netguard.get(f"{llm_service.base_url}/api/ps", feature="ollama", timeout=5).json().get("models") or []
+        found = next((m for m in running if (m.get("name") or "").split(":")[0] == prompts_of(model)[0].split(":")[0]), None)
+        return round((found.get("size") or 0) / 1e9, 2) if found else None
+    except Exception:
+        return None
 
 
 def norm(text: str) -> str:
@@ -123,6 +172,7 @@ def main():
     rag_service.embedding_model = "nomic-embed-text"
     from app.services.llm_service import llm_service
     llm_service.generate_embeddings("nomic-embed-text", "ready?")  # fails here, not as a silent chunking fallback
+    with_prompts(llm_service)
     corpora = {lang: chunk_pack(rag_service, lang, out) for lang in doc_langs}
     needs = {lang: needed(lang, corpora[lang]) for lang in doc_langs}
 
@@ -152,7 +202,7 @@ def main():
 
     cases = [(lang, lang, qid) for lang in langs for qid in sorted(needs[lang], key=lambda x: int(x[1:]))]
     cases += [(c.split(">")[0], c.split(":")[0].split(">")[1], c.split(":")[1]) for c in cross]
-    rows = []
+    rows, costs = [], []
     for mi, model in enumerate([m for m in args.models.split(",") if m]):
         rag_service.embedding_model = model
         t = time.time()
@@ -164,6 +214,10 @@ def main():
                 c = corpora[lang]
                 rag_service._embed_and_store(col, c["chunks"], [dict(m) for m in c["metas"]], c["ids"], lang)
         print(f"{model}: indexed in {time.time() - t:.0f} s", flush=True)
+        t1 = time.perf_counter()
+        llm_service.generate_embeddings(model, "Wann muss ich die Miete spätestens bezahlen?")
+        costs.append({"model": model, "indexed_seconds": round(time.time() - t, 1),
+                      "question_seconds": round(time.perf_counter() - t1, 2), "loaded_gb": loaded_size(llm_service, model)})
         for qlang, dlang, qid in cases:
             q = json.loads((PACKS / qlang / "questions.json").read_text(encoding="utf-8"))[qid]
             captured.clear()
@@ -195,10 +249,11 @@ def main():
             print(f"{model} {qlang}>{dlang} {qid}: {got}/{len(pieces)} needed sent of {len(sent)}/{rows[-1]['total']}"
                   f" ranks {[p['rank'] for p in pieces]}", flush=True)
     (out / f"{args.name}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-    write_summary(out / f"{args.name}.md", rows)
+    (out / f"{args.name}-costs.json").write_text(json.dumps(costs, indent=1), encoding="utf-8")
+    write_summary(out / f"{args.name}.md", rows, costs)
 
 
-def write_summary(path: pathlib.Path, rows):
+def write_summary(path: pathlib.Path, rows, costs=None):
     models = list(dict.fromkeys(r["model"] for r in rows))
     langs = [lang for lang in LANGS if any(r["qlang"] == lang == r["dlang"] for r in rows)]
     lines = ["# Same-language retrieval: needed pieces sent at k=24", "",
@@ -220,6 +275,9 @@ def write_summary(path: pathlib.Path, rows):
             lines.append(f"| {m}{label} | " + " | ".join(cell([r for r in same if r["qlang"] == lang], key)
                                                          for lang in langs)
                          + f" | {cell(same, key)} | {cell(cross, key)} |")
+    if costs:
+        lines += ["", "| model | all packs indexed, s | one question, s | loaded size, GB |", "|---|---|---|---|"]
+        lines += [f"| {c['model']} | {c['indexed_seconds']} | {c['question_seconds']} | {c['loaded_gb']} |" for c in costs]
     lines += ["", "## Missed pieces (rank in the search's list)", ""]
     for r in rows:
         miss = [p for p in r["pieces"] if not p["sent"]]
