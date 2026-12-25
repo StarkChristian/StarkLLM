@@ -28,6 +28,16 @@ Les instructions s'appliquent à tous les nouveaux messages de cet espace de tra
 
 Si aucun espace de travail n'est actif, la page vous demande d'abord d'en choisir un.
 
+## Mes mots {#glossary}
+
+Vos propres traductions de mots de vos courriers, par exemple « Nebenkosten » = « charges locatives ». StarkLLM les utilise quand un tel mot figure dans votre question ou dans le document, aussi quand il traduit.
+
+**Paramètres** > **Réponses et modèle d'IA** > **Mes mots**: **Mot du courrier**, **Votre traduction**, **Ajouter**. **Charger depuis un fichier** / **Enregistrer dans un fichier**.
+
+Vous pouvez aussi le dire dans la discussion : « Traduis toujours Nebenkosten par charges locatives ». StarkLLM demande avant d'enregistrer.
+
+Enregistré uniquement sur ce PC, et chiffré lorsque la protection est activée (Paramètres, Protection).
+
 ## Modèles de prompts {#templates}
 
 Un modèle de prompt est un texte que vous utilisez souvent, enregistré pour pouvoir l'insérer en deux clics.

@@ -26,6 +26,7 @@ import { Experts } from './SettingsParts';
 import SettingsShortcuts from './SettingsShortcuts';
 import SettingsAnswers from './SettingsAnswers';
 import { InstructionsPanel, WorkspaceInstructionsPanel } from './SettingsInstructions';
+import GlossaryPanel from './GlossaryPanel';
 import { currentCloudHost } from '../utils/cloud';
 import { t } from '../i18n';
 import { SettingsList, SettingsPick, Results, Row, Rows } from './SettingsNav';
@@ -57,6 +58,7 @@ const SECTIONS = [
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), desc: t('All shortcuts at a glance') },
   { id: 'instructions', label: t('About you and how to answer'), desc: t('Answer language, how StarkLLM calls you, and what it should know about you') },
   { id: 'workspace-prompt', label: t('Instructions for this workspace'), desc: t('Only for the workspace you are in') },
+  { id: 'glossary', label: t('My words'), desc: t('Your own translations of words') },
   { id: 'ocr', label: t('Reading photos and scans'), desc: t('Which languages StarkLLM can read on paper') },
   { id: 'kb', label: t('Knowledge Base'), desc: t('Which files StarkLLM can read') },
   { id: 'watch', label: t('Letters from a folder'), desc: t('For example the folder your scanner saves to') },
@@ -394,6 +396,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {place.page === 'answers' && !shown && <SettingsAnswers token={token} currentModel={currentModel} onModel={onModel} activeWorkspace={activeWorkspace} onOpen={(id) => open(id, 'row')} />}
           {shown === 'instructions' && <InstructionsPanel token={token} />}
           {shown === 'workspace-prompt' && <WorkspaceInstructionsPanel token={token} activeWorkspace={activeWorkspace} />}
+          {shown === 'glossary' && <GlossaryPanel token={token} />}
 
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
           {/* ───── Watched folders for letters ───── */}

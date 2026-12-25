@@ -33,7 +33,7 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
+from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter, glossary  # glossary: My words (for_chat)
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
@@ -1511,7 +1511,7 @@ TODAY
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
-{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
+{memory_block}{glossary.for_chat(ct)}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
 """
 
 
@@ -1555,7 +1555,7 @@ async def _fit_messages(ct):
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
     ct._instructions = instructions_only(ct.system_prompt, [ct.ws_block, ct.ws_context, ct.kb_context, ct.kb_section, ct.kb_file_list_section,
                                                       ct.ws_file_list, ct.kb_file_list, ct.web_section, ct.web_context, ct.memory_context,
-                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time] + date_tool.quotable(ct))
+                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time, getattr(ct, "glossary_section", "")] + date_tool.quotable(ct))
     # the fixed notes of StarkLLM about current information are instructions, not data, although they stand in
     # missing_section: an answer that copies one is caught like any echo of the instructions (rc2 N1: a summary of
     # real web results came back as the instruction itself)

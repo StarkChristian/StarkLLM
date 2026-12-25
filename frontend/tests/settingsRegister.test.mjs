@@ -136,7 +136,7 @@ test('no entry of the old Settings is lost: each has its place, and its text is 
     assert.ok(missing(id) || PANELS.includes(`t('${now}'`) || (SETTING_NAMES[id] === now && drawn(id)), `"${now}" is not shown anywhere any more`);
   }
   const mapped = new Set(OLD.map((o) => o[2]));
-  const added = ['search-key', 'answer-language', 'call-me', 'font'];   // settings that came after 2.8.2
+  const added = ['search-key', 'answer-language', 'call-me', 'font', 'glossary'];   // settings that came after 2.8.2
   assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id) && !added.includes(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
 });
 

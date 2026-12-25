@@ -28,6 +28,16 @@ As instruções valem para todas as novas mensagens neste espaço de trabalho. S
 
 Se nenhum espaço de trabalho estiver ativo, a página pede que você mude para um primeiro.
 
+## Minhas palavras {#glossary}
+
+Suas próprias traduções de palavras das suas cartas, por exemplo “Nebenkosten” = “despesas extras”. O StarkLLM as usa quando essa palavra está na sua pergunta ou no documento, também ao traduzir.
+
+**Configurações** > **Respostas e modelo de IA** > **Minhas palavras**: **Palavra na carta**, **Sua tradução**, **Adicionar**. **Carregar de arquivo** / **Salvar como arquivo**.
+
+Você também pode dizer no chat: “Traduza sempre Nebenkosten como despesas extras”. O StarkLLM pergunta antes de salvar.
+
+Armazenado somente neste PC e criptografado quando a proteção está ativada (Configurações, Proteção).
+
 ## Modelos de prompt {#templates}
 
 Um modelo de prompt é um texto que você usa com frequência, salvo para ser inserido com dois cliques.

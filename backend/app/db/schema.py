@@ -55,6 +55,7 @@ ADDED_COLUMNS = (
     # the answer language and the form of address (services/answer_persona.py)
     ("users", "answer_language", "TEXT"),
     ("users", "call_me", "TEXT"),
+    ("users", "glossary", "TEXT"),   # My words (services/glossary.py)
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),

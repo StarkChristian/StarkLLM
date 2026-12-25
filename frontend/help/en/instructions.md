@@ -28,6 +28,16 @@ The instructions apply to all new messages in this workspace. Your custom instru
 
 If no workspace is active, the page asks you to switch to one first.
 
+## My words {#glossary}
+
+Your own translations of words in your letters, for example “Nebenkosten” = “service charges”. StarkLLM uses them when such a word is in your question or in the document, also when it translates.
+
+**Settings** > **Answers and AI model** > **My words**: **Word in the letter**, **Your translation**, **Add**. **Load from file** / **Save as file**.
+
+You can also say in the chat: “Always translate Nebenkosten as service charges”. StarkLLM then asks before it saves.
+
+Stored only on this PC, and encrypted when protection is on (Settings, Protection).
+
 ## Prompt templates {#templates}
 
 A prompt template is a text you use often, saved so you can insert it with two clicks.

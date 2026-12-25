@@ -64,6 +64,7 @@
     { "id": "settings.account", "help": "account-protection#account" },
     { "id": "settings.instructions", "help": "instructions#instructions" },
     { "id": "settings.workspace-prompt", "help": "instructions#workspace" },
+    { "id": "settings.glossary", "help": "instructions#glossary" },
     { "id": "settings.model", "help": "models#settings" },
     { "id": "settings.rag", "help": "document-search#rag" },
     { "id": "settings.kb", "help": "knowledge-base#settings" },

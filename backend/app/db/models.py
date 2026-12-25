@@ -26,6 +26,7 @@ class User(Base):
     # Settings > Answers: a fixed answer language (a code; empty: the question's) and how to call the user (answer_persona.py)
     answer_language = Column(ProtectedText("users.answer_language", locked_value=None), nullable=True)
     call_me = Column(ProtectedText("users.call_me", locked_value=None), nullable=True)
+    glossary = Column(ProtectedText("users.glossary", locked_value=None), nullable=True)   # My words, JSON (services/glossary.py)
     default_model = Column(String, nullable=True)
     temperature = Column(Float, nullable=True)
     top_p = Column(Float, nullable=True)

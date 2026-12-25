@@ -28,6 +28,16 @@ Le istruzioni valgono per tutti i nuovi messaggi in quest'area di lavoro. Anche 
 
 Se nessuna area di lavoro è attiva, la pagina Le chiede di passare prima a una di esse.
 
+## Le mie parole {#glossary}
+
+Le Sue traduzioni di parole delle Sue lettere, per esempio «Nebenkosten» = «spese accessorie». StarkLLM le usa quando una tale parola è nella Sua domanda o nel documento, anche quando traduce.
+
+**Impostazioni** > **Risposte e modello di IA** > **Le mie parole**: **Parola nella lettera**, **La Sua traduzione**, **Aggiungi**. **Carica da file** / **Salva come file**.
+
+Può anche dirlo nella chat: «Traduci sempre Nebenkosten come spese accessorie». StarkLLM chiede prima di salvare.
+
+Salvato solo su questo PC e cifrato quando la protezione è attiva (Impostazioni, Protezione).
+
 ## Modelli di prompt {#templates}
 
 Un modello di prompt è un testo che usa spesso, salvato in modo da poterlo inserire con due clic.
