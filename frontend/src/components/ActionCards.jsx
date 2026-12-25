@@ -50,17 +50,22 @@ function DateLine({ label, iso }) {
 }
 
 function MissingDate({ card, labels, onCount }) {
-  const [value, setValue] = useState('');
-  // the day the letter arrived, or for the withdrawal card the day the goods arrived (card.asks)
-  const name = card.missing || card.asks || 'received';
+  const [values, setValues] = useState({});
+  // the day the letter arrived, or the days the card asks for (card.asks: for the withdrawal card the day the goods
+  // arrived and the day the contract was made); only the days filled in are sent
+  const names = card.missing ? [card.missing] : (card.asks || ['received']);
+  const filled = Object.fromEntries(Object.entries(values).filter(([, v]) => v));
+  const hint = card.missing ? labels.missing : (labels[`${names[0]}_hint`] || labels.received_hint);
   return (
-    <form className={styles.missing} onSubmit={(e) => { e.preventDefault(); if (value) onCount({ [name]: value }); }}>
-      <span>{card.missing ? labels.missing : (labels[`${name}_hint`] || labels.received_hint)}</span>
-      <label>
-        {labels[`input_${name}`]}
-        <input type="date" value={value} onChange={(e) => setValue(e.target.value)} />
-      </label>
-      <button type="submit" className="btn-secondary" disabled={!value}>{labels.count}</button>
+    <form className={styles.missing} onSubmit={(e) => { e.preventDefault(); if (Object.keys(filled).length) onCount(filled); }}>
+      <span>{hint}</span>
+      {names.map((name) => (
+        <label key={name}>
+          {labels[`input_${name}`]}
+          <input type="date" value={values[name] || ''} onChange={(e) => setValues((v) => ({ ...v, [name]: e.target.value }))} />
+        </label>
+      ))}
+      <button type="submit" className="btn-secondary" disabled={!Object.keys(filled).length}>{labels.count}</button>
     </form>
   );
 }

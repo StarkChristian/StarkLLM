@@ -269,7 +269,7 @@ def test_goods_day_typed_by_the_user_starts_the_withdrawal_period():
     """§ 356 Abs. 2 Nr. 1 BGB: for goods the 14 days start on the day they arrived. The card asks for that day, counts
     from it, says so, and the draft fills "Erhalten am" with it."""
     plain = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY)[0]
-    assert plain["asks"] == "goods" and plain["deadline"]["due"] == "2026-12-26"      # from the letter date: earlier
+    assert plain["asks"] == ["goods", "contract"] and plain["deadline"]["due"] == "2026-12-26"  # letter date: earlier
     card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY,
                     overrides={"goods": "2026-12-18"})[0]
     # 1 Jan 2027 is a holiday and a Friday, then the weekend: by law the last day moves to Monday
@@ -284,6 +284,30 @@ def test_goods_day_typed_by_the_user_starts_the_withdrawal_period():
     for lang in catalog.LANGS:
         for key in ("goods_hint", "input_goods", "basis_fourteen_days_goods"):
             assert catalog.text(lang, key) != catalog.text("en", key) or lang == "en", (lang, key)
+
+
+def test_contract_day_typed_by_the_user_starts_the_withdrawal_period_for_services():
+    """§ 355 Abs. 2 Satz 2 BGB: for services the 14 days start on the day the contract was made, which is often days
+    before the confirmation letter. The card asks for that day too, counts from it, says so, and the draft fills
+    "Bestellt am" with it. For goods the day they arrived still wins (§ 356 Abs. 2 Nr. 1 BGB)."""
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG"), "de", TODAY,
+                    overrides={"contract": "2026-12-05"})[0]
+    # 19 Dec 2026 is a Saturday: by law the last day moves to Monday 21 Dec, the card asks to act by the 19th
+    assert card["deadline"]["due"] == "2026-12-19" and card["deadline"]["legal_due"] == "2026-12-21"
+    assert card["deadline_text"] == catalog.text("de", "basis_fourteen_days_contract")
+    assert "Bestellt am: 05.12.2026" in card["draft"]["text"] and "Erhalten am: [Datum]" in card["draft"]["text"]
+    both = ac.build(ORDER, facts("2026-12-12"), "de", TODAY,
+                    overrides={"contract": "2026-12-05", "goods": "2026-12-18"})[0]
+    assert both["deadline"]["due"] == "2027-01-01" and both["deadline_text"] == catalog.text("de",
+                                                                                            "basis_fourteen_days_goods")
+    assert "Bestellt am: 05.12.2026  /  Erhalten am: 18.12.2026" in both["draft"]["text"]
+    # only the user's own entry counts: a date the model read is never taken as the contract day
+    by_model = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, model_answer={"dates": {"contract": D("2026-12-01")}})[0]
+    assert by_model["deadline"]["due"] == "2026-12-26" and "Bestellt am: [Datum]" in by_model["draft"]["text"]
+    for lang in catalog.LANGS:
+        for key in ("input_contract", "basis_fourteen_days_contract"):
+            assert catalog.text(lang, key) != catalog.text("en", key) or lang == "en", (lang, key)
+        assert catalog.text(lang, "goods_hint") != catalog.text(lang, "received_hint")
 
 
 def test_a_passed_day_is_flagged():
@@ -463,6 +487,7 @@ def test_api_is_off_without_the_switch(monkeypatch):
     assert client.get("/api/v1/action-cards/ws/999999", headers=headers).status_code == 404
     assert client.get("/api/v1/action-cards/ws/1?end=tomorrow", headers=headers).status_code == 422
     assert client.get("/api/v1/action-cards/ws/1?goods=soon", headers=headers).status_code == 422
+    assert client.get("/api/v1/action-cards/ws/1?contract=soon", headers=headers).status_code == 422
 
 
 # ---------------------------------------------------------------- independent legal review, 24 Dec 2026
