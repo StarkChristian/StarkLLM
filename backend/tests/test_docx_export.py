@@ -165,3 +165,22 @@ def test_the_word_file_has_a_visible_ai_note_in_the_users_language():
 def test_the_word_file_without_a_known_version():
     doc = _doc([{"role": "assistant", "content": "Hello"}], version="")
     assert doc.core_properties.author == "StarkLLM (AI-generated content)"
+
+
+def test_the_word_file_names_model_time_and_kind_whichever_model_wrote():
+    """docs/design/ai-notices.md, section 4: the same mark in every format, and a model that cannot break the file."""
+    import re
+    for model in ("qwen3:8b", "gemma3:12b"):
+        data = chat_to_docx("Bills", [{"role": "assistant", "content": "Hello"}], labels={"model": model, "kind": "chat-answer"},
+                            version="2.9.0")
+        custom = _parts(data)["docProps/custom.xml"].decode("utf-8")
+        assert f'name="model"><vt:lpwstr>{model}</vt:lpwstr>' in custom
+        assert re.search(r'name="created"><vt:lpwstr>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ</vt:lpwstr>', custom)
+        assert 'name="kind"><vt:lpwstr>chat-answer</vt:lpwstr>' in custom
+        assert 'name="ai_generated"><vt:bool>true</vt:bool>' in custom
+    # no model known: no model field; a letter is a letter; a wrong kind is a chat; markup in a name does not get in
+    custom = _parts(chat_to_docx("L", [{"role": "assistant", "content": "x"}], letter=True))["docProps/custom.xml"].decode("utf-8")
+    assert 'name="model"' not in custom and 'name="kind"><vt:lpwstr>letter<' in custom
+    custom = _parts(chat_to_docx("L", [{"role": "assistant", "content": "x"}],
+                                 labels={"model": "a</vt:lpwstr><b>", "kind": "evil"}))["docProps/custom.xml"].decode("utf-8")
+    assert "<b>" not in custom and 'name="kind"><vt:lpwstr>chat<' in custom

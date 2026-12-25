@@ -35,10 +35,23 @@ function withPageFooter(html) {
   };
 }
 
-/** The document information of an exported PDF (machine-readable marking of AI-generated content). */
-function aiPdfInfo(version) {
+/** The mark of the page (meta starkllm-model, -created, -kind): model, time and kind of the text (docs/design/ai-notices.md). */
+function aiMarkOf(html) {
+  const get = (name) => {
+    const m = new RegExp(`<meta name="${name}" content="([^"]*)">`).exec(String(html));
+    return m ? unescapeHtml(m[1]).trim().slice(0, 100) : '';
+  };
+  return { model: get('starkllm-model'), created: get('starkllm-created'), kind: get('starkllm-kind') };
+}
+
+/** The document information of an exported PDF (machine-readable marking of AI-generated content). mark: aiMarkOf(). */
+function aiPdfInfo(version, mark = {}) {
   const generator = `StarkLLM${version ? ` ${version}` : ''} (AI-generated content)`;
-  return { Producer: generator, Creator: generator, Keywords: 'AI-generated', Subject: 'AI-generated content, created with StarkLLM' };
+  const parts = ['AI-generated content, created with StarkLLM'];
+  if (mark.model) parts.push(`model: ${mark.model}`);
+  if (mark.created) parts.push(`created: ${mark.created}`);
+  if (mark.kind) parts.push(`kind: ${mark.kind}`);
+  return { Producer: generator, Creator: generator, Keywords: 'AI-generated', Subject: parts.join('; ') };
 }
 
 const pages = new Set(); // the addresses of the pages that are printed now
@@ -80,7 +93,7 @@ async function htmlToPdf(html) {
       printBackground: true, pageSize: 'A4', margins: { marginType: 'default' },
       displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: page.footerTemplate,
     });
-    return setPdfInfo(pdf, aiPdfInfo(app.getVersion()));
+    return setPdfInfo(pdf, aiPdfInfo(app.getVersion(), aiMarkOf(html)));
   } finally {
     win.destroy();
     pages.delete(address);
@@ -134,4 +147,4 @@ function register(ipcMain, { fromApp }) {
   });
 }
 
-module.exports = { allowedUrl, pages, register, safeName, htmlToPdf, withPageFooter, aiNoteOf, aiPdfInfo, AI_NOTE };
+module.exports = { allowedUrl, pages, register, safeName, htmlToPdf, withPageFooter, aiNoteOf, aiPdfInfo, aiMarkOf, AI_NOTE };

@@ -33,7 +33,7 @@ test('Markdown: front matter ai_generated: true and the note', () => {
   const { content, ext, mimeType } = buildChatExport(MESSAGES, 'Bills "2026"', 'md', opts);
   assert.equal(ext, 'md');
   assert.equal(mimeType, 'text/markdown');
-  assert.ok(content.startsWith('---\ntitle: "Bills \\"2026\\""\ngenerator: StarkLLM\nai_generated: true\n---\n\n# Bills'));
+  assert.ok(content.startsWith('---\ntitle: "Bills \\"2026\\""\ngenerator: StarkLLM\nai_generated: true\ncreated: "2026-11-28T12:00:00.000Z"\nkind: "chat"\n---\n\n# Bills'));
   assert.ok(content.includes(`> ${DE_NOTE}`));
   assert.ok(!content.includes('Uploading'));
 });

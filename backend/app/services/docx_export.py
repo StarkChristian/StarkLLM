@@ -8,6 +8,7 @@ as text, never as raw Markdown symbols where they can be avoided.
 import io
 import re
 import unicodedata
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
 from docx import Document
@@ -221,9 +222,23 @@ def generator_name(version: str = "") -> str:
     return f"StarkLLM {version} (AI-generated content)" if version else "StarkLLM (AI-generated content)"
 
 
-def _mark_ai_generated(doc, version: str):
+MARK_KINDS = ("chat", "chat-answer", "letter", "summary", "studio", "audio")
+
+
+def mark_fields(model: str = "", kind: str = "chat", now: Optional[datetime] = None) -> Dict[str, str]:
+    """The fields of the mark of an AI-made file besides the generator (docs/design/ai-notices.md, section 4):
+    model (when known), created (ISO 8601, UTC) and kind. They hold no personal data."""
+    name = re.sub(r"[^\w.:\-/@+]", "", str(model or ""))[:80]
+    moment = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    fields = {"model": name} if name else {}
+    fields.update({"created": moment, "kind": kind if kind in MARK_KINDS else "chat"})
+    return fields
+
+
+def _mark_ai_generated(doc, version: str, model: str = "", kind: str = "chat", now: Optional[datetime] = None):
     """Machine-readable marking of AI-generated content (EU AI Act, Article 50(2)): the core properties (creator,
-    keywords, comments), the application in docProps/app.xml, and a custom property ai_generated=true."""
+    keywords, comments), the application in docProps/app.xml, and custom properties: ai_generated=true, generator,
+    and (mark_fields) model, created and kind."""
     from xml.sax.saxutils import escape
 
     from docx.opc.constants import RELATIONSHIP_TYPE as RT
@@ -247,7 +262,9 @@ def _mark_ai_generated(doc, version: str):
         f'<Properties xmlns="{_CUSTOM_PROPS_NS}" xmlns:vt="{_VT_NS}">'
         f'<property fmtid="{_CUSTOM_PROP_FMTID}" pid="2" name="ai_generated"><vt:bool>true</vt:bool></property>'
         f'<property fmtid="{_CUSTOM_PROP_FMTID}" pid="3" name="generator"><vt:lpwstr>{escape(generator)}</vt:lpwstr></property>'
-        "</Properties>"
+        + "".join(f'<property fmtid="{_CUSTOM_PROP_FMTID}" pid="{4 + n}" name="{name}"><vt:lpwstr>{escape(value)}</vt:lpwstr></property>'
+                  for n, (name, value) in enumerate(mark_fields(model, kind, now).items()))
+        + "</Properties>"
     ).encode("utf-8")
     custom = Part(PackURI("/docProps/custom.xml"), _CUSTOM_PROPS_CT, xml, package)
     package.relate_to(custom, RT.CUSTOM_PROPERTIES)
@@ -384,7 +401,7 @@ def chat_to_docx(title: str, messages: List[Dict], labels: Optional[Dict[str, st
     normal.font.name = "Calibri"
     normal.font.size = Pt(11)
     doc.core_properties.title = _clean(title)[:200]
-    _mark_ai_generated(doc, _clean(version)[:40])
+    _mark_ai_generated(doc, _clean(version)[:40], model=words.get("model", ""), kind=words.get("kind", "letter" if letter else "chat"))
     _ai_footer(doc, words["ai_note"])
     _set_language(doc, lang)
     if letter:

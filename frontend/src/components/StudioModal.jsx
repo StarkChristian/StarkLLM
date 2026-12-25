@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
+import { aiMark, markFrontMatter } from '../utils/aiMark';
 import HelpButton from './HelpButton';
 import { speechLanguage, pageVoice, listVoices } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
@@ -197,7 +198,8 @@ export default function StudioModal({
 
   const handleDownloadMarkdown = (content, filename) => {
     // EU AI Act Art. 50(2): the saved file says in a machine-readable way that it was made by AI
-    const marked = `---\ngenerator: StarkLLM Studio\nai_generated: true\ncreated: ${new Date().toISOString()}\n---\n\n${content}`;
+    // and for people: the visible line after the head (docs/design/ai-notices.md)
+    const marked = `---\n${markFrontMatter(aiMark({ kind: 'studio' }))}\n---\n\n> ${t('Created with AI assistance (StarkLLM)')}\n\n${content}`;
     const blob = new Blob([marked], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
