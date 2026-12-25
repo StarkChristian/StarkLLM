@@ -1401,7 +1401,7 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Вы разговариваете с ИИ, а не с человеком. В ответах могут быть ошибки."
           }
         },
