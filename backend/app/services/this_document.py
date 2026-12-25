@@ -241,6 +241,22 @@ def names_other(message: str) -> bool:
     return bool(_OTHER.search(_THIS.sub(" ", (message or "").strip())))
 
 
+def says_this(message: str) -> bool:
+    """The question says "this letter" ("cette lettre", "dieser Brief", "this invoice" ...) and names no other
+    document, kind of letter or several letters. Also with words points_at_one does not know ("... uniquement")."""
+    return bool(_THIS.search(message or "")) and not names_other(message)
+
+
+def subject(message: str) -> str:
+    """The words of the question outside its "this letter" and the little words of a question about "it": what could
+    tell one letter from another ("Combien dois-je payer pour cette lettre ?" has none)."""
+    rest = _THIS.sub(" ", message or "")
+    if _CJK.search(rest):
+        return rest
+    allowed = _allowed()
+    return " ".join(w for w in re.findall(r"[^\W_]+", rest) if not _known(_fold(w), allowed))
+
+
 def fresh_documents(db, chat_id: Optional[int], workspace_id: int, user_id: int, ids: Optional[Iterable[int]],
                     now: Optional[datetime] = None) -> List[tuple]:
     """[(filename, filepath)] of the documents added to this chat after its last answer: of ids (the uploads the page

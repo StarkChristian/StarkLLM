@@ -63,6 +63,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
+| `STARKLLM_THIS_LETTER_ASK` | `1` | `0`: a question about "this letter" with no letter attached is answered as before 2.9.0: the answer does not ask which letter is meant and does not name the letter it used. |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |

@@ -37,7 +37,7 @@ from app.services import answer_persona, chat_recall, injected_names, untrusted,
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
+from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, which_letter, whole_text
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
@@ -835,7 +835,7 @@ async def _retrieve_documents(ct):
                 ct.replaced_named[_citation_filename(r.get("metadata") or {})] = (r["replaced_by"], r["replaced_text"])
         ws_res = _judged_letter_only([r for r in ws_res if not r.get("replaced_by")], req.message,
                                      req.workspace_id, current_user.id)
-        ws_res = one_letter.narrow(ct, ws_res, lambda rs: _document_heads(rs, req.workspace_id, current_user.id), _citation_filename)  # one letter: the others are not sent along
+        ws_res, kb_res = which_letter.narrow(ct, one_letter.narrow(ct, ws_res, lambda rs: _document_heads(rs, req.workspace_id, current_user.id), _citation_filename), kb_res, lambda ws, kb: _document_heads(list(ws) + list(kb), req.workspace_id, current_user.id, kb), _citation_filename)  # one letter: the others are not sent along; "this letter", none attached: which_letter.py
         # only a letter the question names gets the notice in front of the answer (services/replaced_notice.py)
         for file in set(ct.replaced_named) - named_files.named(
                 req.message, set(ct.replaced_named) | {_citation_filename(r.get("metadata") or {}) for r in ws_res}):
@@ -991,10 +991,10 @@ async def _retrieve(ct):
     (rag_data, web_data, (ct.memory_context, ct.memory_sources)) = await asyncio.gather(
         _retrieve_documents(ct), _retrieve_web(ct), fetch_memory()
     )
-        
-    # Unpack RAG
-    ct.ws_results, ct.kb_results, ct.ws_context, ct.kb_context = rag_data
-
+    ct.ws_results, ct.kb_results, ct.ws_context, ct.kb_context = rag_data  # unpack the passages
+    if asked := which_letter.question(ct):  # "this letter" with none attached, several fit: which one? (services/which_letter.py)
+        ct.handed_over = ct.run is not None
+        return _rule_answer(request, response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id, *asked, ct.chat_renamed, bool(req.compare))
     # No passage answers the question well (best reranker score or similarity under the threshold of
     # services/source_quality.py): the answer must not guess from them. The passages are left out, so neither the
     # model nor the source chips use them, the model is told to say so, and the app shows a notice with what the
@@ -1714,7 +1714,7 @@ async def _call_prepare(ct):
         ct._notice = web_off_notice.notice(ct._web_off_level, ct._notice_code) + ct._notice
     if ct.web_empty and ct.web_failed[0]:
         ct._notice = web_failed_notice.notice(ct.web_failed[0], ct._notice_code) + ct._notice
-    ct._notice = reading_notice.notice(ct.reading_docs, ct._notice_code) + ct._notice
+    ct._notice = reading_notice.notice(ct.reading_docs, ct._notice_code) + which_letter.notice(ct, ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
     if ct.model_name != ct.wanted_model:
         _line = model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)

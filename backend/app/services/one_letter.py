@@ -27,7 +27,7 @@ Only the workspace's passages are chosen; the personal knowledge base is not tou
 import logging
 from typing import Callable, Dict, Iterable, List, Set
 
-from app.services import meant_letter, named_files, this_document
+from app.services import chat_pins, meant_letter, named_files, this_document, which_letter
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +92,7 @@ def prepare(ct, previous: Callable[[], List[str]]) -> None:
     """Sets ct.focus_names (the files the turn is about, or none), ct.focus_sure and ct.focus_paths (files the search
     prefers). previous(): the files of the documents the answer before used."""
     ct.focus_names, ct.focus_sure, ct.focus_paths, ct.focus_kept = set(), False, [], set()
+    ct.unclear_this, ct.which_letters, ct.guessed_letter = False, [], ""
     req = ct.req
     message = req.message or ""
     if (getattr(ct, "tool_result_turn", False) or getattr(ct, "no_documents", False)
@@ -120,14 +121,15 @@ def prepare(ct, previous: Callable[[], List[str]]) -> None:
             ct.focus_names = {name for name, _ in fresh}
             ct.focus_paths = [path for _, path in fresh]
             return
-        pointing = this_document.points_at_one(message)
+        says_this = which_letter.enabled() and this_document.says_this(message)  # STARKLLM_THIS_LETTER_ASK
+        pointing = says_this or this_document.points_at_one(message)
         continued = list(getattr(ct, "matched_filepaths", None) or [])
-        if chat_obj is None or not (pointing or continued):
-            return
-        paths = [p for p in dict.fromkeys(continued or previous()) if p in by_path]
-        if len(paths) != 1:
-            return
-        ct.focus_names, ct.focus_sure, ct.focus_paths = {by_path[paths[0]]}, pointing, paths
+        paths = ([p for p in dict.fromkeys(continued or previous()) if p in by_path]
+                 if chat_obj is not None and (pointing or continued) else [])
+        if len(paths) == 1:
+            ct.focus_names, ct.focus_sure, ct.focus_paths = {by_path[paths[0]]}, pointing, paths
+        elif says_this and not chat_pins.document_paths(ct.db, chat_obj):
+            ct.unclear_this = True  # "this letter", and no letter is the one in front of the user (which_letter.py)
     except Exception as e:  # never blocks the answer
         logger.warning(f"one letter not prepared: {e}")
         ct.focus_names, ct.focus_sure, ct.focus_paths = set(), False, []
