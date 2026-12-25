@@ -102,7 +102,7 @@ La scelga prima della prima domanda: una volta fatta una domanda, la chat resta 
 
 Quando la chiude (apre un’altra chat, preme **+**, cambia area di lavoro, oppure chiude o ricarica la finestra), la chat, i suoi messaggi e le sue domande a margine vengono rimossi per sempre, come anche il testo scritto ma non inviato. Non va nel **Cestino**. Se la finestra è stata chiusa di colpo, la chat viene rimossa al prossimo avvio di StarkLLM.
 
-Finché la chat è aperta, i suoi messaggi stanno su questo PC solo perché StarkLLM possa rispondere; i backup non contengono mai una chat temporanea. Un’attività web avviata da una chat temporanea non lascia nessuna pagina nella cronologia della finestra del browser, e chiudendo la chat l’attività termina.
+Finché la chat è aperta, i suoi messaggi stanno su questo computer solo perché StarkLLM possa rispondere; i backup non contengono mai una chat temporanea. Un’attività web avviata da una chat temporanea non lascia nessuna pagina nella cronologia della finestra del browser, e chiudendo la chat l’attività termina.
 
 ## Tornare indietro in una chat {#rewind}
 

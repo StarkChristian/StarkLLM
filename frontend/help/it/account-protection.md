@@ -45,14 +45,14 @@ Se **Protezione** mostra **Bloccato**, clicchi su **Sblocca con l'archivio chiav
 
 ## Bloccare StarkLLM con Windows Hello {#app-lock}
 
-Nell’app per il desktop può bloccare StarkLLM stesso, così le Sue chat e i Suoi documenti restano nascosti quando qualcun altro si siede al Suo PC. È disattivato in origine.
+Nell’app per il desktop può bloccare StarkLLM stesso, così le Sue chat e i Suoi documenti restano nascosti quando qualcun altro si siede al Suo computer. È disattivato in origine.
 
 1. Apra **Impostazioni** > **Protezione e backup** > **Protezione**.
 2. Attivi **Blocca StarkLLM con Windows Hello**. Si apre Windows Hello e Le chiede di confermare. Anche per disattivarlo serve una conferma.
 3. Sotto **Blocca di nuovo dopo** scelga **1 minuto**, **5 minuti**, **15 minuti** oppure **1 ora**.
 
-StarkLLM chiede Windows Hello all’avvio e dopo che Lei si è assentato: quando non ha usato il PC per il tempo scelto o la finestra era ridotta a icona o chiusa. Quando il PC viene bloccato o va in stop, StarkLLM si blocca subito. Finché non conferma, StarkLLM resta bloccato; il pulsante nella pagina di blocco lo chiede di nuovo.
+StarkLLM chiede Windows Hello all’avvio e dopo che Lei si è assentato: quando non ha usato il computer per il tempo scelto o la finestra era ridotta a icona o chiusa. Quando il computer viene bloccato o va in stop, StarkLLM si blocca subito. Finché non conferma, StarkLLM resta bloccato; il pulsante nella pagina di blocco lo chiede di nuovo.
 
-Finché StarkLLM è bloccato, una pagina con il titolo «StarkLLM è bloccato» copre tutta la finestra: «Chat e documenti restano nascosti fino allo sblocco.» Prema **Sblocca con Windows Hello** per proseguire. L’app continua a funzionare sotto la pagina e nulla di ciò che ha scritto va perso. Il telefono abbinato in questo tempo non può usare StarkLLM: segnala che StarkLLM sul PC è bloccato e che va sbloccato lì, e conserva una domanda in attesa.
+Finché StarkLLM è bloccato, una pagina con il titolo «StarkLLM è bloccato» copre tutta la finestra: «Chat e documenti restano nascosti fino allo sblocco.» Prema **Sblocca con Windows Hello** per proseguire. L’app continua a funzionare sotto la pagina e nulla di ciò che ha scritto va perso. Il telefono abbinato in questo tempo non può usare StarkLLM: segnala che StarkLLM sul computer è bloccato e che va sbloccato lì, e conserva una domanda in attesa.
 
-StarkLLM non conserva mai il Suo PIN, la Sua password o la Sua impronta; è Windows Hello a chiedere. Se Windows Hello non è impostato su questo PC, l’impostazione spiega come farlo e resta disattivata. Questo blocco nasconde StarkLLM e tiene fuori il telefono; non cifra nulla. La cifratura dei Suoi dati è la **Protezione** descritta sopra.
+StarkLLM non conserva mai il Suo PIN, la Sua password o la Sua impronta; è Windows Hello a chiedere. Se Windows Hello non è impostato su questo computer, l’impostazione spiega come farlo e resta disattivata. Questo blocco nasconde StarkLLM e tiene fuori il telefono; non cifra nulla. La cifratura dei Suoi dati è la **Protezione** descritta sopra.

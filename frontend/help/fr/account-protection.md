@@ -45,14 +45,14 @@ Si **Protection** affiche **Verrouillé**, cliquez sur **Déverrouiller avec le 
 
 ## Verrouiller StarkLLM avec Windows Hello {#app-lock}
 
-Dans l’application de bureau, vous pouvez verrouiller StarkLLM lui-même, pour que vos conversations et vos documents restent cachés quand quelqu’un d’autre s’assoit à votre PC. Cette option est désactivée par défaut.
+Dans l’application de bureau, vous pouvez verrouiller StarkLLM lui-même, pour que vos conversations et vos documents restent cachés quand quelqu’un d’autre s’assoit à votre ordinateur. Cette option est désactivée par défaut.
 
 1. Ouvrez **Paramètres** > **Protection et sauvegarde** > **Protection**.
 2. Activez **Verrouiller StarkLLM avec Windows Hello**. Windows Hello s’ouvre et vous demande de confirmer. Pour la désactiver, il faut aussi confirmer.
 3. Sous **Verrouiller à nouveau après**, choisissez **1 minute**, **5 minutes**, **15 minutes** ou **1 heure**.
 
-StarkLLM demande Windows Hello au démarrage et après votre absence : quand vous n’avez pas utilisé le PC pendant la durée choisie, ou que la fenêtre était réduite ou fermée. Quand le PC est verrouillé ou se met en veille, StarkLLM se verrouille aussitôt. Tant que vous ne confirmez pas, StarkLLM reste verrouillé ; le bouton de la page de verrouillage redemande.
+StarkLLM demande Windows Hello au démarrage et après votre absence : quand vous n’avez pas utilisé l’ordinateur pendant la durée choisie, ou que la fenêtre était réduite ou fermée. Quand l’ordinateur est verrouillé ou se met en veille, StarkLLM se verrouille aussitôt. Tant que vous ne confirmez pas, StarkLLM reste verrouillé ; le bouton de la page de verrouillage redemande.
 
-Tant que StarkLLM est verrouillé, une page intitulée « StarkLLM est verrouillé » couvre toute la fenêtre : « Vos discussions et documents restent cachés jusqu'au déverrouillage. » Appuyez sur **Déverrouiller avec Windows Hello** pour continuer. L’application continue de tourner sous la page, et rien de ce que vous avez saisi n’est perdu. Votre téléphone associé ne peut pas utiliser StarkLLM pendant ce temps : il indique que StarkLLM sur le PC est verrouillé et qu’il faut le déverrouiller là-bas, et il garde une question en attente.
+Tant que StarkLLM est verrouillé, une page intitulée « StarkLLM est verrouillé » couvre toute la fenêtre : « Vos discussions et documents restent cachés jusqu'au déverrouillage. » Appuyez sur **Déverrouiller avec Windows Hello** pour continuer. L’application continue de tourner sous la page, et rien de ce que vous avez saisi n’est perdu. Votre téléphone associé ne peut pas utiliser StarkLLM pendant ce temps : il indique que StarkLLM sur l’ordinateur est verrouillé et qu’il faut le déverrouiller là-bas, et il garde une question en attente.
 
-StarkLLM ne conserve jamais votre code PIN, votre mot de passe ni votre empreinte ; c’est Windows Hello qui demande. Si Windows Hello n’est pas configuré sur ce PC, le réglage explique comment le faire et reste désactivé. Ce verrou masque StarkLLM et bloque votre téléphone ; il ne chiffre rien. Le chiffrement de vos données est la **Protection** décrite plus haut.
+StarkLLM ne conserve jamais votre code PIN, votre mot de passe ni votre empreinte ; c’est Windows Hello qui demande. Si Windows Hello n’est pas configuré sur cet ordinateur, le réglage explique comment le faire et reste désactivé. Ce verrou masque StarkLLM et bloque votre téléphone ; il ne chiffre rien. Le chiffrement de vos données est la **Protection** décrite plus haut.

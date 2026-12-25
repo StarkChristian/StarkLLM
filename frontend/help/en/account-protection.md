@@ -45,14 +45,14 @@ If **Protection** shows **Locked**, click **Unlock with the Windows key store**.
 
 ## Lock StarkLLM with Windows Hello {#app-lock}
 
-In the desktop app you can lock StarkLLM itself, so that your chats and documents stay hidden when someone else sits at your PC. It is off by default.
+In the desktop app you can lock StarkLLM itself, so that your chats and documents stay hidden when someone else sits at your computer. It is off by default.
 
 1. Open **Settings** > **Protection and backup** > **Protection**.
 2. Turn on **Lock StarkLLM with Windows Hello**. Windows Hello opens and asks you to confirm. Turning it off asks for a confirmation too.
 3. Under **Lock again after** choose **1 minute**, **5 minutes**, **15 minutes** or **1 hour**.
 
-StarkLLM asks for Windows Hello when it starts and after you were away: when you did not use the PC, or the window was minimised or closed, for the time you chose. When the PC is locked or goes to sleep, StarkLLM locks at once. Until you confirm, StarkLLM stays locked; the button on the lock page asks again.
+StarkLLM asks for Windows Hello when it starts and after you were away: when you did not use the computer, or the window was minimised or closed, for the time you chose. When the computer is locked or goes to sleep, StarkLLM locks at once. Until you confirm, StarkLLM stays locked; the button on the lock page asks again.
 
-While StarkLLM is locked, a page with the title “StarkLLM is locked” covers the whole window: “Your chats and documents stay hidden until you unlock.” Press **Unlock with Windows Hello** to go on. The app keeps running under the page, and nothing you typed is lost. Your paired phone cannot use StarkLLM in this time: it says that StarkLLM on the PC is locked and that you unlock it there, and it keeps a question that is waiting.
+While StarkLLM is locked, a page with the title “StarkLLM is locked” covers the whole window: “Your chats and documents stay hidden until you unlock.” Press **Unlock with Windows Hello** to go on. The app keeps running under the page, and nothing you typed is lost. Your paired phone cannot use StarkLLM in this time: it says that StarkLLM on the computer is locked and that you unlock it there, and it keeps a question that is waiting.
 
-StarkLLM never stores your PIN, password or fingerprint; Windows Hello does the asking. If Windows Hello is not set up on this PC, the setting says how to set it up and stays off. This lock hides StarkLLM and shuts out your phone; it does not encrypt anything. Encrypting your data is the separate **Protection** described above.
+StarkLLM never stores your PIN, password or fingerprint; Windows Hello does the asking. If Windows Hello is not set up on this computer, the setting says how to set it up and stays off. This lock hides StarkLLM and shuts out your phone; it does not encrypt anything. Encrypting your data is the separate **Protection** described above.

@@ -102,7 +102,7 @@ Choose it before the first question: once you have asked, the chat stays what it
 
 When you close it (open another chat, press **+**, change the workspace, or close or reload the window), the chat, its messages and its side questions are removed for good, and so is the text you had typed but not sent. It does not go to the **Trash**. If the window was closed hard, the chat is removed when StarkLLM starts the next time.
 
-While the chat is open, its messages are kept on this PC only so that StarkLLM can answer; backups never contain a temporary chat. A web task that you start from a temporary chat leaves no page in the history of the browser window, and closing the chat ends the task.
+While the chat is open, its messages are kept on this computer only so that StarkLLM can answer; backups never contain a temporary chat. A web task that you start from a temporary chat leaves no page in the history of the browser window, and closing the chat ends the task.
 
 ## Go back in a chat {#rewind}
 

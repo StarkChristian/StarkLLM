@@ -100,4 +100,4 @@ Um einen ganzen Brief in Ihrer eigenen Sprache zu lesen, öffnen Sie ihn in der 
 
 **Übersetzung kopieren** kopiert die Übersetzung; Sie können sie auch als Word oder PDF speichern. Sie trägt den Hinweis „Maschinelle Übersetzung in einfachen Worten. Es gilt das Original.“ **Neu übersetzen** beginnt von vorn.
 
-Nur ein Modell, das auf diesem PC läuft, übersetzt, nie ein Cloud-Modell. Ohne ein solches lesen Sie „Zum Übersetzen braucht es ein Modell, das auf diesem PC läuft.“ Von der Übersetzung wird nichts gespeichert.
+Nur ein Modell, das auf diesem Computer läuft, übersetzt, nie ein Cloud-Modell. Ohne ein solches lesen Sie „Zum Übersetzen braucht es ein Modell, das auf diesem PC läuft.“ Von der Übersetzung wird nichts gespeichert.

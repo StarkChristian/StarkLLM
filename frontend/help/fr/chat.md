@@ -102,7 +102,7 @@ Choisissez-la avant la première question : une fois que vous avez posé une que
 
 Quand vous la fermez (ouvrir une autre conversation, appuyer sur **+**, changer d’espace de travail, fermer ou recharger la fenêtre), la conversation, ses messages et ses questions en marge sont supprimés définitivement, de même que le texte saisi mais non envoyé. Elle ne va pas dans la **Corbeille**. Si la fenêtre a été fermée brutalement, la conversation est supprimée au prochain démarrage de StarkLLM.
 
-Tant que la conversation est ouverte, ses messages ne restent sur ce PC que pour que StarkLLM puisse répondre ; les sauvegardes ne contiennent jamais de conversation temporaire. Une tâche web lancée depuis une conversation temporaire ne laisse aucune page dans l’historique de la fenêtre du navigateur, et fermer la conversation met fin à la tâche.
+Tant que la conversation est ouverte, ses messages ne restent sur cet ordinateur que pour que StarkLLM puisse répondre ; les sauvegardes ne contiennent jamais de conversation temporaire. Une tâche web lancée depuis une conversation temporaire ne laisse aucune page dans l’historique de la fenêtre du navigateur, et fermer la conversation met fin à la tâche.
 
 ## Revenir en arrière dans une conversation {#rewind}
 

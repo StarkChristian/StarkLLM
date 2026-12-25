@@ -102,7 +102,7 @@ Escolha antes da primeira pergunta: depois que você perguntou, o chat continua 
 
 Quando você o fecha (abrir outro chat, tocar em **+**, trocar de espaço de trabalho, ou fechar ou recarregar a janela), o chat, suas mensagens e suas perguntas à parte são removidos para sempre, e também o texto que você digitou e não enviou. Ele não vai para a **Lixeira**. Se a janela foi fechada à força, o chat é removido na próxima vez que o StarkLLM iniciar.
 
-Enquanto o chat está aberto, suas mensagens ficam neste PC só para que o StarkLLM possa responder; os backups nunca contêm um chat temporário. Uma tarefa web iniciada de um chat temporário não deixa nenhuma página no histórico da janela do navegador, e fechar o chat encerra a tarefa.
+Enquanto o chat está aberto, suas mensagens ficam neste computador só para que o StarkLLM possa responder; os backups nunca contêm um chat temporário. Uma tarefa web iniciada de um chat temporário não deixa nenhuma página no histórico da janela do navegador, e fechar o chat encerra a tarefa.
 
 ## Voltar atrás em um chat {#rewind}
 

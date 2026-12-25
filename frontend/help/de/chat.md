@@ -102,7 +102,7 @@ Wählen Sie ihn vor der ersten Frage: Sobald Sie gefragt haben, bleibt der Chat,
 
 Wenn Sie ihn schließen (anderen Chat öffnen, **+** drücken, den Arbeitsbereich wechseln oder das Fenster schließen oder neu laden), werden der Chat, seine Nachrichten und seine Nebenfragen endgültig entfernt, ebenso der Text, den Sie getippt, aber nicht gesendet hatten. Er kommt nicht in den **Papierkorb**. Wurde das Fenster hart geschlossen, wird der Chat beim nächsten Start von StarkLLM entfernt.
 
-Solange der Chat offen ist, liegen seine Nachrichten nur deshalb auf diesem PC, damit StarkLLM antworten kann; Sicherungen enthalten nie einen temporären Chat. Eine Webaufgabe, die Sie aus einem temporären Chat starten, hinterlässt keine Seite im Verlauf des Browserfensters, und mit dem Schließen des Chats endet die Aufgabe.
+Solange der Chat offen ist, liegen seine Nachrichten nur deshalb auf diesem Computer, damit StarkLLM antworten kann; Sicherungen enthalten nie einen temporären Chat. Eine Webaufgabe, die Sie aus einem temporären Chat starten, hinterlässt keine Seite im Verlauf des Browserfensters, und mit dem Schließen des Chats endet die Aufgabe.
 
 ## In einem Chat zurückgehen {#rewind}
 

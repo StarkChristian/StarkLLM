@@ -100,4 +100,4 @@ Pour lire toute une lettre dans votre langue, ouvrez-la dans l’aperçu et appu
 
 **Copier la traduction** copie la traduction ; vous pouvez aussi l’enregistrer en Word ou en PDF. Elle porte la note « Traduction automatique en mots simples. C’est l’original qui compte. » **Traduire à nouveau** recommence.
 
-Seul un modèle qui tourne sur ce PC traduit, jamais un modèle dans le cloud. Sans un tel modèle, vous lisez « Pour traduire, il faut un modèle qui fonctionne sur ce PC. » Rien de la traduction n’est conservé.
+Seul un modèle qui tourne sur cet ordinateur traduit, jamais un modèle dans le cloud. Sans un tel modèle, vous lisez « Pour traduire, il faut un modèle qui fonctionne sur ce PC. » Rien de la traduction n’est conservé.
