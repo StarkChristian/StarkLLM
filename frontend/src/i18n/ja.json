@@ -3170,7 +3170,7 @@
   "Scan": "スキャン",
   "Add to inbox": "受信箱に追加",
   "This address is not on your home network.": "このアドレスは家庭内ネットワークにありません。",
-  "The scanner does not answer. Is it switched on and on the same network as this computer?": "スキャナーが応答しません。電源が入っていて、この PC と同じネットワークにつながっていますか?",
+  "The scanner does not answer. Is it switched on and on the same network as this computer?": "スキャナーが応答しません。電源が入っていて、このパソコンと同じネットワークにつながっていますか?",
   "The scanner took too long to answer.": "スキャナーの応答に時間がかかりすぎました。",
   "The scanner is busy. Please try again in a moment.": "スキャナーは使用中です。少し待ってからもう一度お試しください。",
   "Paper jam in the scanner.": "スキャナーで紙が詰まっています。",
