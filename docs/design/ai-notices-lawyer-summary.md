@@ -46,6 +46,7 @@ are being read by native speakers.
 2. **Text marking.** Is a watermark "technically feasible" for a local app with user-chosen open-weight models? Is metadata
    in exported files plus a documented feasibility note enough while no standard exists?
 3. **Copied text.** Is a note at the message box plus marked exports enough, or must copied text carry a line?
+   (Options A to D in the design, section 6; the owner has not chosen yet.)
 4. **Reading aloud and live voice.** Does reading text aloud in a generic voice need a mark? Does live speech that is not
    saved fall under the exception for content that is consumed at once? Is one spoken sentence at the start, repeated after
    a pause, and a visible label enough?
