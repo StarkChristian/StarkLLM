@@ -172,8 +172,55 @@ By hand, on real networks (only through Geek, who reaches the test PC, the Mac a
 3. 5.2, the deployment kit for the EU server (draft PR; deployment only with the owner and Geek).
 4. The job list of 5.5 for Geek, run when a phone and the test PC are free.
 5. Later, with Lines E/F: the phones take a new relay id from `hello`; the IPv6 way and the NAT64 check on iOS.
+6. After the safe agent (Line I): approving an agent step from the phone (section 7).
 
-## 7. Not planned
+## 7. Later use case: approve an agent step from the phone
+
+Agreed with the coordinator on 25 Dec 2026, for a version after the safe agent (Line I, [safe-agent.md](safe-agent.md),
+draft #985). Other apps offer this only with an account of their own; StarkLLM needs none: the phone answers over the
+link it already has (home network, direct or relay), inside the pinned TLS, with its device token. The relay sees
+encrypted bytes as for every other request. The message format below is a proposal to be agreed with Line I; the confirm
+card itself (`AgentConfirm`, safe-agent.md 4.2) stays theirs.
+
+**Who may.** Only a phone at the level "manage", and only after the user turned on "May answer Lucy's questions" for
+that phone on the PC (off by default; turning it on is a loosening and needs the dialog of the app, safe-agent.md 5.2).
+Away from home only for a phone that is allowed away from home. Removing the phone or turning the switch off takes
+effect at once, also for cards that are open.
+
+**What the phone may answer.** "Do not allow" and "Stop the job" always (they only tighten). "Allow once" only for a
+card that the PC marks `phoneMay: true`: no red line (`notInTask`, `notInPlan`, `pageToAI`), no verb `pay`, `buy` or
+`delete`, and no action that also needs the system dialog on the PC (`native-confirm.js`). Every other card says on the
+phone "Answer this on the PC" and shows its facts.
+
+**Messages** (phone link, JSON; texts are app texts chosen on the phone from keys, values are shown isolated as on the
+PC):
+
+```
+GET  /phone/v1/agent/cards          -> { cards: [ { id, rev, facts, factsHash, phoneMay, expiresAt } ] }
+                                       facts: the AgentConfirm fields (cls, verb, where, label, sends, from, notInTask,
+                                       notInPlan, readOutside, pageToAI, modelSays), never a secret field's value
+POST /phone/v1/agent/answer         { id, rev, factsHash, answer: 'allow' | 'deny', checked: bool }
+                                    -> 200 { done: true } | 409 { error: 'already-answered' | 'changed' | 'expired' }
+                                       | 403 { error: 'answer-on-pc' | 'not-allowed' }
+POST /phone/v1/agent/stop           { job }  -> 200
+```
+
+- One card, one answer: the first answer from the PC or from any phone counts; later ones get `already-answered`.
+- The answer names `factsHash` (SHA-256 over the facts as the phone showed them) and `rev`: a card whose facts changed
+  in between is refused (`changed`), so a yes is never given to something the user did not see.
+- A card nobody answers is a no after its time (safe-agent.md 4.4), on the phone as on the PC.
+- The activity log records the answer with "who: phone <name>" and the way (home, direct, relay).
+
+**Being told.** No push service: Google's and Apple's push servers would learn when the PC needs the user, and they
+need accounts and keys of ours. The phone asks for open cards while the app is open and with the background runs it
+already has (Android reminders, iOS background fetch); a content-free push may be studied later as an option, off by
+default.
+
+**Tests.** Phone link tests: level and switch, `phoneMay`, `already-answered` from PC and phone at once, `changed`,
+`expired`, removal while a card is open; the same requests through the relay in `relay/e2e.test.js` (the relay sees no
+card text); Android and iOS show "Answer this on the PC" for a card without `phoneMay`.
+
+## 8. Not planned
 
 - Our own STUN or TURN server, WebRTC or QUIC (reasons in [phone-away.md](../phone-away.md), "Why a stream of its own").
 - Pairing from outside the home network.
