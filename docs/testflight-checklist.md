@@ -1,6 +1,7 @@
 # TestFlight, for the owner only: checklist
 
-Prepared 24 Dec 2026. Build 2 was uploaded the same day with the owner's OK; nothing has been sent to App Review. This is about
+Prepared 24 Dec 2026. Build 2 was uploaded the same day with the owner's OK. Build 3 was made on 25 Dec 2026 and waits for his OK;
+nothing has been sent to App Review. This is about
 **internal** testing: the owner alone, on his own iPhone and iPad. The store page comes later (`app-store-answers.md`).
 
 ## What the first build is
@@ -8,7 +9,7 @@ Prepared 24 Dec 2026. Build 2 was uploaded the same day with the owner's OK; not
 | | |
 |---|---|
 | App | StarkLLM, `com.starkllm.app`, with the widget and the share extension |
-| Version | 1.0.0 (2). The version stays 1.0.0 until the App Store; every upload gets the next build number |
+| Version | 1.0.0 (2), then 1.0.0 (3). The version stays 1.0.0 until the App Store; every upload gets the next build number |
 | Build number | given when the archive is made (`CURRENT_PROJECT_VERSION=2`), so no commit is needed for an upload. The number and the commit of each upload go into the table at the end |
 | Runs on | iOS and iPadOS 17 or later |
 | Languages | en, de, es, fr, it, tr, ar, fa, zh-Hans, ja |
@@ -32,7 +33,9 @@ For each new build:
 
 7. `mac-check.sh` green on the commit, then `ios-archive-check.sh` with the next number. Never from a pull request branch.
 8. Signed archive (`xcodebuild archive -allowProvisioningUpdates`), then `xcodebuild -exportArchive` with the method
-   `app-store-connect` and `testFlightInternalTestingOnly`. Such a build cannot go to outside testers or the App Store.
+   `app-store-connect` and `testFlightInternalTestingOnly`. Such a build cannot go to outside testers or the App Store. The Mac's
+   screen must be unlocked for the export: with a locked screen Xcode cannot read its Apple account and says "No Accounts" and
+   "No signing certificate".
 9. Answer the encryption questions again, as long as `ITSAppUsesNonExemptEncryption` is not set.
 10. On the iPhone: the list "What to test".
 
@@ -97,6 +100,13 @@ What to test, build 2:
 > 5. Turn Wi-Fi off and ask on mobile data.
 > 6. Add the deadlines widget, and share a PDF from Files.
 
+What to test, build 3, besides the list above:
+
+> 1. On the Mac: open the app, hide its window, work in another app for a few minutes, open it again. It must not have been
+>    closed ("quit unexpectedly").
+> 2. Later, with a desktop app that has the new lock (Settings > Protection): while StarkLLM is locked on the PC, the phone says
+>    so and keeps the question.
+
 Feedback address: the owner's choice.
 
 ## Pictures
@@ -122,13 +132,13 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 - App Store Connect says that apps with AI need a declaration and a security assessment for mainland China. The owner decided on
   24 Dec 2026 to leave mainland China out and to file nothing there. Chinese stays as a language of the app.
 
-- Amounts from letters in the app's language (#954) is finished and goes in after 2.9.0. It is not in build 2.
+- Amounts from letters in the app's language (#954) is finished but not merged. It is not in builds 2 and 3.
 - The iPhone app stays available on Macs with Apple silicon (owner, 24 Dec 2026). There it is `/Applications/StarkLLM.app`, the
   same name as the desktop app: to be solved before the App Store.
 - Build 2 on a Mac (macOS 27.2.1): the system ends it with `0xdead10cc` each time it pauses it, 30 to 75 seconds after its
   window is hidden and another app is in front. Cause (24 Dec 2026): Metal keeps its cache file `archiveUsage.db/lock.mdb`
   locked without the mark that allows a pause; with the mark the app survives. No file of the app is locked, and iPhones were
-  not affected in a short test. A fix comes in a pull request of its own; it is not in build 2.
+  not affected in a short test. The fix (#976) is in build 3; it was tried with a local test build, not yet with build 3 itself.
 - Texts marked `needs_review`: 74 or 75 of 323 in each of es, fr, it, tr, ar, fa, zh-Hans and ja, and three of the four permission
   texts. No obstacle for the owner's own test, but one for the App Store.
 - M05, M09 and M15 have not been done by hand on a real iPhone.
@@ -138,6 +148,7 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 | Build | Commit | Date | Result |
 |---|---|---|---|
 | 1.0.0 (2) | `b66f1e53` | 24 Dec 2026 | accepted, "Ready to test", internal only, 90 days; owner invited |
+| 1.0.0 (3) | `cb8d7415` | made 25 Dec 2026 | **not uploaded**, waits for the owner's OK. `mac-check.sh` passed on this commit; the exported file was checked (versions, ten languages, privacy manifests, distribution signature) |
 
 ## Where Apple says it
 
