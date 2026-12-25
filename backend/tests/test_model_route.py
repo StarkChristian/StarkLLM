@@ -1,6 +1,7 @@
 """The chat model chosen by the language of the message (services/model_route.py, section 5 of
 docs/design/speed-and-routing-2.10.md): only among the PC's tier models of model_tiers.json, only installed ones, never
-a cloud or uncensored model, never in place of a model the user picked, and a chat keeps its model."""
+a cloud or uncensored model, only away from the tier's own model (never one the user picked or gemma3:4b they chat
+with), and a chat keeps its model."""
 import re
 from types import SimpleNamespace
 
@@ -32,9 +33,11 @@ def test_german_menus_and_a_persian_message_get_the_better_persian_writer_when_i
     assert choose("qwen3:4b-instruct", [QWEN, GEMMA], "de") == "qwen3:4b-instruct"
 
 
-def test_persian_menus_and_an_english_message_go_back_to_the_tiers_own_model():
-    assert choose("gemma3:4b", [QWEN, GEMMA], "en") == "qwen3:4b-instruct"
-    assert choose("gemma3:4b", [GEMMA], "en") == "gemma3:4b"
+def test_whoever_chats_with_gemma3_4b_keeps_it_in_every_language():
+    """Owner's decision of 25 Dec 2026: a model the user has is never changed; routing only leaves the tier's own model."""
+    for code in ("en", "ar", "ja", "de", "fa"):
+        assert choose("gemma3:4b", [QWEN, GEMMA], code) == "gemma3:4b", code
+
 
 
 def test_a_model_the_user_picked_is_never_replaced():

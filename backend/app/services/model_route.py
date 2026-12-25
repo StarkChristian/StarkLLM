@@ -73,9 +73,8 @@ def _choose(model, installed, hw, code, chat_id, tools_needed, enabled, tiers) -
     if not enabled or not model:
         return model
     tier = model_fit.choose_tier(hw or {}, tiers)
-    mine = tier_models(tier)
-    if not any(model_choice.installed_name(model, [n]) for n in mine):
-        return model                                    # a model the user picked: never replaced
+    if not tier.get("text") or not model_choice.installed_name(model, [tier["text"]]):
+        return model     # only away from the tier's own model: one the user picked, or gemma3:4b they have, is kept
     kept = _chats.get(chat_id) if chat_id else None
     if not code:                                        # the language cannot be told: the chat keeps its model
         return (kept and _usable(kept["model"], installed, hw, kept["code"], tools_needed)) or model
@@ -85,7 +84,7 @@ def _choose(model, installed, hw, code, chat_id, tools_needed, enabled, tiers) -
             kept["other"] = code
         if kept["count"] < SWITCH_AFTER:
             return _usable(kept["model"], installed, hw, kept["code"], tools_needed) or model
-    candidate = (tier.get("text_by_language") or {}).get(code) or tier.get("text")
+    candidate = (tier.get("text_by_language") or {}).get(code) or tier["text"]   # a language not named: the tier's own
     chosen = (_usable(candidate, installed, hw, code, tools_needed) if candidate else None) or model
     if chat_id:
         with _lock:
