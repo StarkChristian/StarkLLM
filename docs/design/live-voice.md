@@ -51,6 +51,14 @@ Each stage keeps what works today:
 - **Text to speech**: the Piper voice for the language of the answer (`voice_for_text`), Persian through
   `speak_persian.py`, Chinese through `speak_chinese.py`; else the voice of the computer, as reading aloud does today.
 
+### 2.0 Why a chain and not one speech-to-speech model (line N, 25 December)
+
+Line N looked at the open full-duplex speech models: none speaks Persian or Arabic today, the few with an acceptable
+licence speak only a few languages, they need 12 to 16 GB of graphics memory, and none can answer from the user's
+documents. Decision: keep the chain, and add to it what makes it feel live: streaming, a voice activity detector
+(Silero VAD) and a detector for the end of a turn (smart-turn v3, BSD-2-Clause), next to interrupting. The engine
+interface below stays, so a talker-plus-backend design (as AmphionLive) can plug in later.
+
 ### 2.1 One interface, swappable engines
 
 A full-duplex speech-to-speech model (Moshi-like, line N researches them) will one day replace the whole chain. So the
@@ -274,12 +282,13 @@ Each one small, a draft, with its tests; Geek merges.
 | J6 | spoken answers: the Talk-mode instruction, measured with `backend/scenarios` before and after | J3 |
 | J7 | WebSocket dependency, then live text phase 1 (§9) | J2 |
 | J8 | Persian and Arabic listening test: sentences, workflow, listening sheet | – |
-| J9 | phase 3 engines: whisper.cpp helper (Vulkan, Metal), Vosk, nemotron (after the licence), as optional downloads | J2, owner's yes |
+| J9 | phase 3 engines: whisper.cpp helper (Vulkan, Metal), Vosk, nemotron (after its licence check is written down), as optional downloads | J2, owner's yes |
+| J10 | Silero VAD for speech start and end, and smart-turn v3 to tell the end of a turn from a pause (hands-free turns, better interrupting); both ONNX, on the processor, optional download | J5, J7 |
 
 ## 13. Open questions
 
 1. Persian voice: offer tiny-ava after the listening test, or wait for a better voice? (owner, after §6)
 2. Should "Interrupt by speaking" be on by default where echo cancellation is reported? (after the device test)
-3. nemotron's OpenMDW licence: to be read in full before J9.
-4. Live text (J7) in 2.10 or 2.11? It needs the new WebSocket dependency.
+3. nemotron's OpenMDW licence: read in full and written down before J9.
+4. Live text (J7) in 2.10 or 2.11? (The WebSocket dependency is agreed: `websockets`, BSD-3-Clause.)
 5. Talk mode in the unsaved chat by default? (line C's unsaved chat)
