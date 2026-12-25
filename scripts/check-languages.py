@@ -28,8 +28,10 @@ TRANSLATIONS = re.compile(
     r"|mobile/android/app/src/main/res/values-(ar|fa)(-sw600dp)?/strings\.xml"  # also the tablet wording (\"device\" for \"phone\")
     r"|mobile/android/app/src/test/java/com/starkllm/app/screens/SiteShotsTest\.kt"  # made-up letters of the website's phone pictures
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
+    r"|mobile/android/play/(ar|fa)/[\w-]+\.txt"  # the Google Play listing texts in Arabic and Persian
     r"|mobile/ios/store/ar-SA/\w+\.txt|mobile/ios/store-extra/fa/\w+\.txt"  # the App Store listing (and Persian, for the website)
     r"|backend/app/services/deadlines_service\.py"
+    r"|backend/app/services/action_cards/(cards/)?[\w.-]+\.json"  # the action cards and their words in every UI language
     # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
     r"|backend/app/services/locale_data/(ar|fa)\.json"
