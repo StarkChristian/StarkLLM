@@ -102,13 +102,14 @@ def for_turn(ct, installed: List[dict]) -> str:
     installed (model_choice.for_request), else the tier's better writer of the message's language. Sets ct.routed_from
     to the model it replaces when it chose by language."""
     from app.services import chat_settings
-    from app.services.chat_pipeline.answer_text import message_language
+    from app.services.chat_pipeline.answer_text import _LANGUAGE_CODES, message_language
     req = ct.req
     model = model_choice.for_request(ct.wanted_model, installed, language=req.language)
     ct.routed_from = None
     if model != ct.wanted_model:            # the chosen model is not installed: that notice, no second choice on top
         return model
-    language = message_language(req.message, getattr(ct, "_chat_lang", None))
+    language = message_language(req.message, getattr(ct, "_chat_lang", None))   # a name ("Persian"): its code
+    language = _LANGUAGE_CODES.get(language, language)
     enabled = chat_settings.read(ct.current_user)["route_by_language"]
     tools_needed = bool(getattr(ct, "ext_tools", None)) or bool(getattr(ct, "tool_result_turn", False))
     chosen = choose(model, installed, model_fit.detect_hardware(), language, ct.chat_obj.id, tools_needed, enabled)
