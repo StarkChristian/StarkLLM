@@ -3141,5 +3141,15 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Replied": "返信済み",
+  "Waiting": "返事待ち",
+  "Paid": "支払済み",
+  "No status": "ステータスなし",
+  "Overdue since {day}": "{day} から期限切れ",
+  "Due {day}": "期限 {day}",
+  "The status could not be saved.": "ステータスを保存できませんでした。",
+  "Letter status": "手紙のステータス",
+  "Remove due date": "期限を削除",
+  "With a due date": "期限あり"
 }

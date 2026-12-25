@@ -3141,5 +3141,15 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Replied": "Yanıtlandı",
+  "Waiting": "Bekliyor",
+  "Paid": "Ödendi",
+  "No status": "Durum yok",
+  "Overdue since {day}": "{day} tarihinden beri gecikmede",
+  "Due {day}": "Son gün {day}",
+  "The status could not be saved.": "Durum kaydedilemedi.",
+  "Letter status": "Mektup durumu",
+  "Remove due date": "Son tarihi kaldır",
+  "With a due date": "Son tarihi olanlar"
 }

@@ -3141,5 +3141,15 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Replied": "已回复",
+  "Waiting": "等待中",
+  "Paid": "已付款",
+  "No status": "无状态",
+  "Overdue since {day}": "自 {day} 起已逾期",
+  "Due {day}": "到期 {day}",
+  "The status could not be saved.": "无法保存状态。",
+  "Letter status": "信件状态",
+  "Remove due date": "移除到期日",
+  "With a due date": "有到期日"
 }

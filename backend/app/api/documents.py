@@ -1064,6 +1064,8 @@ def get_documents(
 
     added = household.names(db, [d.added_by for d in docs]) if ws.shared else {}
     names = {d.id: d.filename for d in docs}   # "Attachment of <mail>"
+    from app.services import letter_status
+    marks = letter_status.of_workspace(db, ws, current_user.id, [d.id for d in docs])
     result = []
     for d in docs:
         exists = os.path.exists(d.filepath) if d.filepath else False
@@ -1092,6 +1094,8 @@ def get_documents(
             "added_by": added.get(d.added_by),   # shared workspace: who added it
             "parent_id": d.parent_id if d.parent_id in names else None,
             "parent_name": names.get(d.parent_id) if d.parent_id else None,
+            "letter_status": (marks.get(d.id) or {}).get("status"),   # replied, waiting, paid (the user's mark)
+            "due_date": (marks.get(d.id) or {}).get("due_date"),
         })
 
     return result

@@ -3141,5 +3141,15 @@
   "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
-  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
+  "Replied": "Risposta inviata",
+  "Waiting": "In attesa",
+  "Paid": "Pagata",
+  "No status": "Nessuno stato",
+  "Overdue since {day}": "Scaduta dal {day}",
+  "Due {day}": "Scade il {day}",
+  "The status could not be saved.": "Non è stato possibile salvare lo stato.",
+  "Letter status": "Stato della lettera",
+  "Remove due date": "Rimuovi la scadenza",
+  "With a due date": "Con una scadenza"
 }

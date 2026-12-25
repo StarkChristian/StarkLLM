@@ -3141,5 +3141,15 @@
   "Opens the list of what you can add to your message.": "فهرست چیزهایی را که می‌توانید به پیام خود اضافه کنید باز می‌کند.",
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
-  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند."
+  "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
+  "Replied": "پاسخ داده شد",
+  "Waiting": "در انتظار",
+  "Paid": "پرداخت شد",
+  "No status": "بدون وضعیت",
+  "Overdue since {day}": "گذشته از مهلت از {day}",
+  "Due {day}": "مهلت: {day}",
+  "The status could not be saved.": "وضعیت ذخیره نشد.",
+  "Letter status": "وضعیت نامه",
+  "Remove due date": "حذف مهلت",
+  "With a due date": "دارای مهلت"
 }

@@ -14,8 +14,8 @@ import AddReadingLanguage from './AddReadingLanguage';
 import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
-import { serverDate } from '../utils/time';
-import { UI_LOCALE, bytes } from '../utils/locale';
+import { bytes } from '../utils/locale';
+import { formatRelativeDate, formatDateFull } from '../utils/documentDates';
 import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
 import HelpButton from './HelpButton';
@@ -24,26 +24,8 @@ import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 import { inputDirection } from '../utils/bidi';
 import { deleteForGood, moveToTrash, useTrashChanged } from '../utils/trash';
-
-/* --- Formatting Helpers --- */
-
-function formatRelativeDate(isoString) {
-  if (!isoString) return t('Unknown');
-  const date = serverDate(isoString);
-  const now = new Date();
-  const diffHours = (now - date) / (1000 * 60 * 60);
-  
-  if (diffHours < 24) return t('Today');
-  if (diffHours < 48) return t('Yesterday');
-  return t('{count} days ago', { count: Math.floor(diffHours / 24) });
-}
-
-function formatDateFull(isoString) {
-  if (!isoString) return t('Unknown');
-  return serverDate(isoString).toLocaleString(UI_LOCALE, { 
-    dateStyle: 'medium', timeStyle: 'short' 
-  });
-}
+import { LetterStatusBadge, LetterStatusEditor, LetterStatusFilter } from './LetterStatus';
+import { matchesStatus, withMark } from '../utils/letterStatus';
 
 /* --- Status Badge --- */
 const STATUS_CONFIG = {
@@ -168,6 +150,7 @@ export default function DocumentManager({
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('any'); // letter status: replied, waiting, paid, none, due
 
   const handleIngestUrl = async (e) => {
     e.preventDefault();
@@ -398,6 +381,7 @@ export default function DocumentManager({
   };
 
   const filteredDocuments = documents.filter(doc => {
+    if (!matchesStatus(doc, statusFilter)) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const name = (doc.filename || '').toLowerCase();
@@ -790,12 +774,13 @@ export default function DocumentManager({
                   </button>
                 ))}
               </div>
+              <LetterStatusFilter value={statusFilter} onChange={setStatusFilter} />
             </div>
 
             {filteredDocuments.length === 0 ? (
               <div className={styles.emptyList}>
                 <FileText size={32} className={styles.emptyListIcon} />
-                <p>{searchQuery || filterType !== 'all' ? t('No matching documents found.') : t('No documents uploaded yet.')}</p>
+                <p>{searchQuery || filterType !== 'all' || statusFilter !== 'any' ? t('No matching documents found.') : t('No documents uploaded yet.')}</p>
               </div>
             ) : (
               filteredDocuments.map(doc => {
@@ -828,6 +813,7 @@ export default function DocumentManager({
                             </span>
                           </>
                         )}
+                        <LetterStatusBadge doc={doc} />
                         {isInProgress(doc) && (
                           <>
                             <span className={styles.metaDot}>•</span>
@@ -962,6 +948,11 @@ export default function DocumentManager({
                     {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…{readingPage(selectedDoc)}
                     {' '}{t('The preview and answers from this document are available once indexing is complete.')}
                   </div>
+                )}
+
+                {/* Letter status: replied, waiting, paid, and a due date (owner 29 Nov) */}
+                {!isInProgress(selectedDoc) && (
+                  <LetterStatusEditor doc={selectedDoc} token={token} onSaved={(mark) => { setSelectedDoc(withMark(mark)); onDocumentsChanged?.(); }} />
                 )}
 
                 {/* Metadata Grid */}
