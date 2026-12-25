@@ -28,9 +28,12 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
                     (encrypted only)                                                          levels, accounts
 ```
 
-1. **Introduction.** The PC keeps one WebSocket to the relay (`/v1/pc`) while at least one phone may be used away from
-   home. Its relay id is a random 128-bit value made by the PC; it is in the pairing QR code (`r=` relay address,
-   `i=` id). The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
+1. **Introduction.** The PC keeps one WebSocket to the relay (`/v1/pc`) per phone that may be used away from home
+   (`desktop/phone-relay-ids.js`). Each pairing has a relay id of its own, a random 128-bit value made by the PC; it is
+   in that pairing's QR code (`r=` relay address, `i=` id). A phone that is removed or no longer allowed away from home
+   loses its relay connection at once, so the relay refuses it; one phone's id takes no other phone's token
+   (`wrong-device`). Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
+   allowed away from home ([design](design/phone-anywhere.md), 5.1). The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
    that registers an id keeps it).
 2. **A phone connects.** The phone opens `/v1/phone?id=…`. The relay tells the PC, the PC opens a second WebSocket for
    this phone (`/v1/pc-stream`) and connects it to its own phone-link server on 127.0.0.1. The relay pipes the two.

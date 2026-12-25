@@ -25,6 +25,7 @@ const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
 const phoneChat = require('./phone-chat');
+const { newRelayId, wantedIds, createRelayPool } = require('./phone-relay-ids');
 const { isCloudModel } = phoneChat;
 
 const FIRST_PORT = 47615;
@@ -206,43 +207,25 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   const sockets = new Map();     // open TLS connection -> device id (once it showed a token)
   const rawSockets = new Set();  // every open connection, also during the handshake (closed by stop())
   const failures = new Map();    // address -> { count, until }
-  // phones away from home: the connection to the relay, and the local ports of the connections it brings in
-  let relay = null;
-  let relayState = 'off';
-  const relayedPorts = new Set();
-  function relayIdentity() {
-    if (!state.relay) {
-      state.relay = { id: crypto.randomBytes(16).toString('base64url'), key: crypto.randomBytes(32).toString('base64url') };
-      save();
-    }
-    return state.relay;
-  }
-  const relayedSockets = new WeakSet();
+  // phones away from home: one connection to the relay per phone allowed away from home (phone-relay-ids.js); the
+  // local port of a connection it brings in says which phone's id it came on (null: the shared id of older pairings)
+  const relayedSockets = new WeakMap();
   // the relay's switch for direct connections (relay/relay-direct): when off, no new direct way is offered or accepted;
   // connections that are up stay up, and the phones use the relay for everything new. Kept until the relay says otherwise.
   let relayAllowsDirect = true;
-  const fromRelay = (socket) => Boolean(socket) && ['127.0.0.1', '::1'].includes(plainAddress(socket.remoteAddress)) && relayedPorts.has(socket.remotePort);
+  const relays = createRelayPool({ createRelay: (o) => createRelay(o), opts: { url: relayUrl, localPort: () => port, guard, log },
+    onState: () => onChange(),
+    onDirect: (on) => {
+      if (on === relayAllowsDirect) return;
+      relayAllowsDirect = on;
+      log(`phone direct: ${on ? 'allowed again by the relay' : 'turned off by the relay (new phone connections go through the relay)'}`);
+      onChange();
+    } });
+  const fromRelay = (socket) => Boolean(socket) && ['127.0.0.1', '::1'].includes(plainAddress(socket.remoteAddress)) && relays.isRelayedPort(socket.remotePort);
   const isRelayed = (socket) => Boolean(socket) && relayedSockets.has(socket);
   function syncRelay() {
-    const wanted = Boolean(server && state.away && relayUrl && createRelay && state.devices.some((d) => d.away) && !guard.isOffline());
-    if (wanted && !relay) {
-      const r = relayIdentity();
-      relay = createRelay({ url: relayUrl, id: r.id, key: r.key, localPort: () => port, guard, log,
-        onRelayed: (p, on) => { if (on) relayedPorts.add(p); else relayedPorts.delete(p); },
-        onState: (s) => { relayState = s; onChange(); },
-        onDirect: (on) => {
-          if (on === relayAllowsDirect) return;
-          relayAllowsDirect = on;
-          log(`phone direct: ${on ? 'allowed again by the relay' : 'turned off by the relay (new phone connections go through the relay)'}`);
-          onChange();
-        } });
-      relay.start();
-    } else if (!wanted && relay) {
-      relay.stop();
-      relay = null;
-      relayState = 'off';
-      relayedPorts.clear();
-    }
+    const on = Boolean(server && state.away && relayUrl && createRelay && !guard.isOffline());
+    relays.sync(on ? wantedIds(state.relay, state.devices) : []);
     syncDirect();
   }
 
@@ -437,6 +420,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     }
     const user = pairing.user || '';
     const session = pairing.session || '';
+    const relayId = pairing.relay;
     pairing = null;
     const replacing = typeof body.replaces === 'string' && typeof body.replaces_token === 'string' && deviceFor(body.replaces_token);
     if (state.devices.length >= MAX_DEVICES && !(replacing && replacing.id === body.replaces)) {
@@ -450,7 +434,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     const at = new Date(now()).toISOString();
     const device = { id: crypto.randomBytes(8).toString('hex'), name: cleanName(body.name) || 'Phone', created: at, lastSeen: at,
       tokenHash: hash(token).toString('hex'), level: replaced ? levelOf(replaced) : DEFAULT_LEVEL, ...(user ? { user } : {}),
-      ...(replaced && replaced.away ? { away: true } : {}) };
+      ...(replaced && replaced.away ? { away: true } : {}), ...(relayId ? { relay: relayId } : {}) };
     keepSession(device, session);
     if (replaced) {
       state.devices = state.devices.filter((d) => d.id !== replaced.id);
@@ -661,8 +645,10 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       if (!viaDirect) probed(address);
       return send(res, 401, { error: 'not-paired' });
     }
-    // the key of a direct connection belongs to one phone: another phone's token on it is refused, and the connection closed
-    if (viaDirect && viaDirect.deviceId !== device.id) {
+    // a direct key, and a relay id of a pairing, belong to one phone: another phone's token on it is refused and the
+    // connection closed; the shared relay id of older pairings takes only phones without an id of their own
+    const relayFor = viaRelay ? relayedSockets.get(req.socket) : undefined;
+    if ((viaDirect && viaDirect.deviceId !== device.id) || (viaRelay && (relayFor ? relayFor !== device.id : Boolean(device.relay)))) {
       send(res, 403, { error: 'wrong-device' });
       req.socket.destroy();
       return undefined;
@@ -761,7 +747,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
         raw.on('close', () => rawSockets.delete(raw));
       });
       s.on('secureConnection', (socket) => {
-        if (fromRelay(socket)) relayedSockets.add(socket);
+        if (fromRelay(socket)) relayedSockets.set(socket, relays.deviceOf(socket.remotePort));
         const viaDirect = directPeers.get(peerKey(socket));
         if (viaDirect) directSockets.set(socket, viaDirect);
         sockets.set(socket, null);
@@ -821,7 +807,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
 
   function stop() {
     pairing = null;
-    if (relay) { relay.stop(); relay = null; relayState = 'off'; relayedPorts.clear(); }
+    relays.stop();
     if (direct) { direct.stop(); direct = null; }
     syncPortMap();
     if (!server) return;
@@ -850,7 +836,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       error: lastError,
       pairing: pairing ? { expiresAt: pairing.expires } : null,
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
-      away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState },
+      away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relays.state() },
       direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
         udp: Boolean(direct && direct.udpAvailable && direct.udpAvailable()), relayAllows: relayAllowsDirect,
         portMap: { available: Boolean(portMapper), enabled: Boolean(state.portMap), state: mapState } }
@@ -876,8 +862,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       if (!addresses.length) return { error: 'no-network' };
       if (state.devices.length >= MAX_DEVICES) return { error: 'too-many-devices' };
       pairing = { code: crypto.randomBytes(16).toString('base64url'), expires: now() + PAIR_MS, user: String(opts.user || '').slice(0, 200),
-        session: typeof opts.session === 'string' ? opts.session : '' };
-      return { uri: pairingUri({ pcName, addresses, port, fingerprint, code: pairing.code, relay: relayUrl && createRelay ? { url: relayUrl, id: relayIdentity().id } : null }), expiresAt: pairing.expires, addresses, port };
+        session: typeof opts.session === 'string' ? opts.session : '', relay: newRelayId() };
+      return { uri: pairingUri({ pcName, addresses, port, fingerprint, code: pairing.code, relay: relayUrl && createRelay ? { url: relayUrl, id: pairing.relay.id } : null }), expiresAt: pairing.expires, addresses, port };
     },
     cancelPairing() {
       pairing = null;
