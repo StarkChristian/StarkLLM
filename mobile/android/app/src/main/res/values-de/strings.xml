@@ -162,7 +162,7 @@
     <string name="app_lock_hint">Beim Öffnen nach Fingerabdruck, Gesicht oder PIN fragen</string>
     <string name="app_lock_unavailable">Richten Sie zuerst eine Bildschirmsperre auf dem Telefon ein</string>
     <string name="reminders">Erinnerungen an Fristen</string>
-    <string name="reminders_hint">Wenn das Telefon zu Hause ist, fragt es alle paar Stunden den Computer. Kein Cloud-Dienst.</string>
+    <string name="reminders_hint">Wenn das Telefon zu Hause ist, fragt es alle paar Stunden den Computer. Kein Cloud-Konto.</string>
     <string name="shortcuts">Schnellzugriff</string>
     <string name="shortcuts_hint">Fügen Sie die Kachel „StarkLLM fragen“ zu den Schnelleinstellungen und das Widget „StarkLLM-Fristen“ zum Startbildschirm hinzu. Teilen Sie PDFs und Fotos aus anderen Apps an StarkLLM.</string>
     <string name="about">Über</string>
@@ -218,7 +218,7 @@
     <string name="lucy">Lucy, der StarkLLM-Roboter</string>
     <string name="help_hello">Hallo, ich bin Lucy! Hier steht alles, was die App kann. Tippen Sie auf ein Thema.</string>
     <string name="intro1_title">Ihre Dokumente bleiben zu Hause</string>
-    <string name="intro1_body">StarkLLM läuft auf Ihrem Computer. Diese App ist sein Fenster auf dem Telefon: Sie fragen, Ihr Computer liest und antwortet. Keine Cloud.</string>
+    <string name="intro1_body">StarkLLM läuft auf Ihrem Computer. Diese App ist sein Fenster auf dem Telefon: Sie fragen, Ihr Computer liest und antwortet. Kein Cloud-Konto.</string>
     <string name="intro2_title">Fragen, fotografieren, im Blick behalten</string>
     <string name="intro2_body">Fragen Sie Ihre Briefe und Bücher, fotografieren Sie einen neuen Brief für Ihren Computer, diktieren Sie eine Frage und lassen Sie sich an Fristen erinnern.</string>
     <string name="intro3_title">Einmal verbinden</string>
@@ -239,7 +239,7 @@
     <string name="help_pcs_title">Computer und was ein Telefon darf</string>
     <string name="help_pcs">• Auf dem Computer legt Einstellungen &gt; Telefon für jedes Telefon fest: nur fragen, fragen und Dokumente senden oder auch den Computer verwalten.\n• „Dieser Computer“ zeigt Modell, Sicherung und Schutz und bietet bei „verwalten“ Jetzt sichern und Vollständig offline schalten, jeweils nach Ihrem Fingerabdruck.\n• Mehrere Computer: im Menü wechseln.</string>
     <string name="help_privacy_title">Datenschutz und Sicherheit</string>
-    <string name="help_privacy">• Dokumente und KI-Modell verlassen nie Ihren Computer. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.\n• Die Verbindung ist verschlüsselt, und das Telefon vertraut nur dem Computer, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Telefons liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.\n• Die Liste der auf Ihrem Telefon eingestellten Sprachen geht mit der Aufnahme an Ihren Computer, damit er Ihre Sprache erkennt. Ihr Computer speichert die Liste nicht.</string>
+    <string name="help_privacy">• Ihre Dokumente und das KI-Modell bleiben auf Ihrem Computer; nur die Antworten, um die Sie bitten, kommen auf dieses Gerät. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.\n• Die Verbindung ist verschlüsselt, und das Telefon vertraut nur dem Computer, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Telefons liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.\n• Die Liste der auf Ihrem Telefon eingestellten Sprachen geht mit der Aufnahme an Ihren Computer, damit er Ihre Sprache erkennt. Ihr Computer speichert die Liste nicht.</string>
     <string name="help_trouble_title">Wenn etwas nicht klappt</string>
     <string name="help_trouble">• „Computer nicht erreichbar“: Ist der Computer an, läuft StarkLLM, ist das Telefon im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte Computer“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der Computer erlaubt das nicht“: die Stufe auf dem Computer unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: die Verbindung auf dem Computer unter Einstellungen &gt; Datenschutz und Erlaubnisse wieder einschalten.</string>
     <string name="camera_unavailable">Die Kamera lässt sich gerade nicht nutzen (das Telefon hat keine, oder eine andere App verwendet sie). Schließen Sie andere Kamera-Apps und versuchen Sie es erneut.</string>
@@ -318,7 +318,7 @@
     <string name="nav_documents">Dokumente</string>
     <string name="nav_privacy">Privatsphäre</string>
     <string name="privacy_open_hint">Wie privat StarkLLM auf dem Computer ist</string>
-    <string name="privacy_intro">Wie privat StarkLLM auf Ihrem Computer gerade ist. Ihre Dokumente und das KI-Modell verlassen den Computer nie.</string>
+    <string name="privacy_intro">Wie privat StarkLLM auf Ihrem Computer gerade ist. Ihre Dokumente und das KI-Modell bleiben auf dem Computer; nur die Antworten, um die Sie bitten, kommen auf dieses Gerät.</string>
     <string name="mode_connected_hint">Der Computer antwortet diesem Telefon zu Hause und, wenn Sie es erlaubt haben, unterwegs.</string>
     <string name="mode_offline">Vollständig offline</string>
     <string name="mode_offline_hint">StarkLLM auf dem Computer lehnt jede Verbindung ab, auch die dieses Telefons.</string>

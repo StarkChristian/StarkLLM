@@ -164,7 +164,7 @@
     <string name="app_lock_hint">Pedir a digital, o rosto ou o PIN quando o app abrir</string>
     <string name="app_lock_unavailable">Primeiro configure um bloqueio de tela no celular</string>
     <string name="reminders">Lembretes de prazos</string>
-    <string name="reminders_hint">Quando o celular está em casa, ele consulta o computador a cada poucas horas. Nenhum serviço de nuvem.</string>
+    <string name="reminders_hint">Quando o celular está em casa, ele consulta o computador a cada poucas horas. Sem conta na nuvem.</string>
     <string name="shortcuts">Atalhos</string>
     <string name="shortcuts_hint">Adicione o bloco \"Perguntar ao StarkLLM\" às Configurações rápidas e o widget \"Prazos do StarkLLM\" à tela inicial. Compartilhe PDFs e fotos de outros apps com o StarkLLM.</string>
     <string name="about">Sobre</string>
@@ -220,7 +220,7 @@
     <string name="lucy">Lucy, a robô do StarkLLM</string>
     <string name="help_hello">Oi, eu sou a Lucy! Aqui está tudo o que o app sabe fazer. Toque em um tema.</string>
     <string name="intro1_title">Seus documentos ficam em casa</string>
-    <string name="intro1_body">O StarkLLM roda no seu computador. Este app é a janela dele no seu celular: você pergunta, o seu computador lê e responde. Sem nuvem.</string>
+    <string name="intro1_body">O StarkLLM roda no seu computador. Este app é a janela dele no seu celular: você pergunta, o seu computador lê e responde. Sem conta na nuvem.</string>
     <string name="intro2_title">Pergunte, fotografe, acompanhe</string>
     <string name="intro2_body">Pergunte sobre suas cartas e livros, fotografe uma carta nova para o seu computador, dite uma pergunta e receba lembretes de prazos.</string>
     <string name="intro3_title">Conecte uma vez</string>
@@ -241,7 +241,7 @@
     <string name="help_pcs_title">Computadores e o que um celular pode fazer</string>
     <string name="help_pcs">• No computador, Configurações &gt; Celular define para cada celular: só perguntar, perguntar e enviar documentos, ou também gerenciar o computador.\n• \"Este computador\" mostra o modelo, o backup e a proteção e, com \"gerenciar\", oferece Fazer backup agora e Ficar totalmente offline, cada um depois da sua digital.\n• Vários computadores: troque no menu.</string>
     <string name="help_privacy_title">Privacidade e segurança</string>
-    <string name="help_privacy">• Os documentos e o modelo de IA nunca saem do seu computador. Este aparelho também guarda seus espaços de trabalho, prazos e perguntas em espera, criptografados.\n• A conexão é criptografada, e o celular só confia no computador cujo código QR ele leu.\n• A chave do celular fica trancada no Android Keystore; o app não tem backup na nuvem, anúncios nem rastreamento.\n• Configurações &gt; Bloqueio do app pede a sua digital quando o app abre.\n• A lista de idiomas configurados no seu celular vai com a gravação para o seu computador, para que ele reconheça o seu idioma. O seu computador não guarda a lista.</string>
+    <string name="help_privacy">• Seus documentos e o modelo de IA ficam no seu computador; só as respostas que você pede chegam a este aparelho. Este aparelho também guarda seus espaços de trabalho, prazos e perguntas em espera, criptografados.\n• A conexão é criptografada, e o celular só confia no computador cujo código QR ele leu.\n• A chave do celular fica trancada no Android Keystore; o app não tem backup na nuvem, anúncios nem rastreamento.\n• Configurações &gt; Bloqueio do app pede a sua digital quando o app abre.\n• A lista de idiomas configurados no seu celular vai com a gravação para o seu computador, para que ele reconheça o seu idioma. O seu computador não guarda a lista.</string>
     <string name="help_trouble_title">Se algo não funcionar</string>
     <string name="help_trouble">• \"Não é possível acessar o computador\": o computador está ligado, o StarkLLM está aberto, o celular está no mesmo Wi-Fi e o Windows permitiu redes privadas?\n• \"Não é o computador pareado\": o StarkLLM foi reinstalado ou o certificado dele é novo; pareie de novo com um novo código QR.\n• \"O computador não permite isso\": mude o nível no computador em Configurações &gt; Celular.\n• \"Totalmente offline\": ative a conexão outra vez no computador em Configurações &gt; Privacidade e permissões.</string>
     <string name="camera_unavailable">Não é possível usar a câmera agora (este celular não tem câmera, ou outro app está usando). Feche outros apps de câmera e tente de novo.</string>
@@ -321,7 +321,7 @@
     <string name="nav_documents">Documentos</string>
     <string name="nav_privacy">Privacidade</string>
     <string name="privacy_open_hint">Quão privado é o StarkLLM no computador</string>
-    <string name="privacy_intro">Quão privado o StarkLLM do seu computador está agora. Seus documentos e o modelo de IA nunca saem do computador.</string>
+    <string name="privacy_intro">Quão privado o StarkLLM do seu computador está agora. Seus documentos e o modelo de IA ficam no computador; só as respostas que você pede chegam a este aparelho.</string>
     <string name="mode_connected_hint">O computador responde a este celular em casa e, se você permitiu, fora de casa.</string>
     <string name="mode_offline">Totalmente offline</string>
     <string name="mode_offline_hint">O StarkLLM do computador recusa todas as conexões, inclusive a deste celular.</string>
