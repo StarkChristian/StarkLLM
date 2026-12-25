@@ -3149,7 +3149,6 @@
   "The letter was added to the inbox. StarkLLM is reading it now.": "Der Brief wurde in den Posteingang gelegt. StarkLLM liest ihn gerade.",
   "found on the network": "im Netzwerk gefunden",
   "Searching for scanners…": "Suche nach Scannern …",
-  "No scanner found. The scanner and this computer must be on the same home network.": "Kein Scanner gefunden. Der Scanner und dieser Computer müssen im selben Heimnetz sein.",
   "Search again": "Erneut suchen",
   "Address of the scanner, for example 192.168.1.40": "Adresse des Scanners, zum Beispiel 192.168.1.40",
   "Add scanner": "Scanner hinzufügen",
@@ -3170,7 +3169,6 @@
   "Scan more pages": "Weitere Seiten scannen",
   "Scan": "Scannen",
   "Add to inbox": "In den Posteingang legen",
-  "StarkLLM is fully offline. Switch to Connected to use the scanner on your home network.": "StarkLLM ist vollständig offline. Wechseln Sie zu „Verbunden“, um den Scanner in Ihrem Heimnetz zu nutzen.",
   "This address is not on your home network.": "Diese Adresse gehört nicht zu Ihrem Heimnetz.",
   "The scanner does not answer. Is it switched on and on the same network as this computer?": "Der Scanner antwortet nicht. Ist er eingeschaltet und im selben Netzwerk wie dieser Computer?",
   "The scanner took too long to answer.": "Der Scanner hat zu lange nicht geantwortet.",
@@ -3182,9 +3180,12 @@
   "A page was too large.": "Eine Seite war zu groß.",
   "This scan has the most pages a letter can have. Add it first.": "Dieser Scan hat bereits die größte Seitenzahl, die ein Brief haben kann. Fügen Sie ihn zuerst hinzu.",
   "The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.": "Der Scanner meldet sich anders als zuvor. Wenn Sie ihn ersetzt oder zurückgesetzt haben, entfernen Sie ihn und fügen Sie ihn erneut hinzu.",
-  "Only the administrator of this StarkLLM can add a scanner.": "Nur der Administrator dieses StarkLLM kann einen Scanner hinzufügen.",
   "This scan has ended. Please start again.": "Dieser Scan ist beendet. Bitte beginnen Sie von vorn.",
   "The scanner sent an answer StarkLLM cannot use.": "Der Scanner hat eine Antwort geschickt, die StarkLLM nicht verwenden kann.",
   "Scan {date} {time}": "Scan {date} {time}",
-  "Pages scanned: {count}": "Gescannte Seiten: {count}"
+  "Pages scanned: {count}": "Gescannte Seiten: {count}",
+  "Remove scanner": "Scanner entfernen",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "Nur der Administrator dieses StarkLLM kann einen Scanner hinzufügen oder entfernen.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM steht auf „Offline“ oder „Vertraulich“. Wechseln Sie zu „Verbunden“, um den Scanner in Ihrem Heimnetz zu nutzen.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "Kein Scanner gefunden. Prüfen Sie, ob der Scanner eingeschaltet und im selben Heimnetz ist, oder geben Sie unten seine Adresse ein."
 }

@@ -37,6 +37,7 @@
 .footer { border-top: 1px solid var(--border-color); flex-wrap: wrap; }
 
 .title {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -117,6 +118,19 @@
 
 .device:hover,
 .device:focus-visible { border-color: var(--accent-bright); }
+
+.savedRow { display: flex; gap: 6px; align-items: stretch; }
+.forget {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.forget:hover,
+.forget:focus-visible { border-color: var(--danger, #c0392b); color: var(--danger, #c0392b); }
 
 .address { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 14px 0 6px; }
 .address label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); color: var(--text-secondary); flex: 1 1 260px; }

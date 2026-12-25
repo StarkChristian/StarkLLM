@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { UI_LOCALE } from './locale';
 
 const ERROR_TEXT = {
-  offline: () => t('StarkLLM is fully offline. Switch to Connected to use the scanner on your home network.'),
+  offline: () => t('StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.'),
   not_home_network: () => t('This address is not on your home network.'),
   unreachable: () => t('The scanner does not answer. Is it switched on and on the same network as this computer?'),
   timeout: () => t('The scanner took too long to answer.'),
@@ -16,7 +16,7 @@ const ERROR_TEXT = {
   too_large: () => t('A page was too large.'),
   too_many_pages: () => t('This scan has the most pages a letter can have. Add it first.'),
   certificate_changed: () => t('The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.'),
-  admin: () => t('Only the administrator of this StarkLLM can add a scanner.'),
+  admin: () => t('Only the administrator of this StarkLLM can add or remove a scanner.'),
   ended: () => t('This scan has ended. Please start again.'),
 };
 

@@ -3149,7 +3149,6 @@
   "The letter was added to the inbox. StarkLLM is reading it now.": "手紙を受信箱に追加しました。StarkLLM が今読み取っています。",
   "found on the network": "ネットワーク上で見つかりました",
   "Searching for scanners…": "スキャナーを探しています…",
-  "No scanner found. The scanner and this computer must be on the same home network.": "スキャナーが見つかりません。スキャナーとこの PC は同じ家庭内ネットワークにつながっている必要があります。",
   "Search again": "もう一度探す",
   "Address of the scanner, for example 192.168.1.40": "スキャナーのアドレス (例: 192.168.1.40)",
   "Add scanner": "スキャナーを追加",
@@ -3170,7 +3169,6 @@
   "Scan more pages": "さらにページをスキャン",
   "Scan": "スキャン",
   "Add to inbox": "受信箱に追加",
-  "StarkLLM is fully offline. Switch to Connected to use the scanner on your home network.": "StarkLLM は完全オフラインです。家庭内ネットワークのスキャナーを使うには、[接続] に切り替えてください。",
   "This address is not on your home network.": "このアドレスは家庭内ネットワークにありません。",
   "The scanner does not answer. Is it switched on and on the same network as this computer?": "スキャナーが応答しません。電源が入っていて、この PC と同じネットワークにつながっていますか?",
   "The scanner took too long to answer.": "スキャナーの応答に時間がかかりすぎました。",
@@ -3182,9 +3180,12 @@
   "A page was too large.": "大きすぎるページがありました。",
   "This scan has the most pages a letter can have. Add it first.": "このスキャンは、手紙に入れられる最大のページ数に達しています。先に追加してください。",
   "The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.": "スキャナーの識別情報が以前と変わっています。交換またはリセットした場合は、いったん削除してからもう一度追加してください。",
-  "Only the administrator of this StarkLLM can add a scanner.": "スキャナーを追加できるのは、この StarkLLM の管理者だけです。",
   "This scan has ended. Please start again.": "このスキャンは終了しました。最初からやり直してください。",
   "The scanner sent an answer StarkLLM cannot use.": "スキャナーから StarkLLM が使えない応答が届きました。",
   "Scan {date} {time}": "スキャン {date} {time}",
-  "Pages scanned: {count}": "スキャンしたページ: {count}"
+  "Pages scanned: {count}": "スキャンしたページ: {count}",
+  "Remove scanner": "スキャナーを削除",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "スキャナーを追加または削除できるのは、この StarkLLM の管理者だけです。",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM は [オフライン] または [機密] に設定されています。家庭内ネットワークのスキャナーを使うには、[接続] に切り替えてください。",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "スキャナーが見つかりません。スキャナーの電源が入っていて、同じ家庭内ネットワークにつながっているかを確認するか、下にアドレスを入力してください。"
 }

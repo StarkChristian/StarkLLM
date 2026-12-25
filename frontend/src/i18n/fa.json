@@ -3149,7 +3149,6 @@
   "The letter was added to the inbox. StarkLLM is reading it now.": "نامه به صندوق ورودی افزوده شد. StarkLLM اکنون آن را می‌خواند.",
   "found on the network": "در شبکه پیدا شد",
   "Searching for scanners…": "در حال جستجوی اسکنر…",
-  "No scanner found. The scanner and this computer must be on the same home network.": "اسکنری پیدا نشد. اسکنر و این رایانه باید در یک شبکهٔ خانگی باشند.",
   "Search again": "جستجوی دوباره",
   "Address of the scanner, for example 192.168.1.40": "نشانی اسکنر، برای نمونه 192.168.1.40",
   "Add scanner": "افزودن اسکنر",
@@ -3170,7 +3169,6 @@
   "Scan more pages": "اسکن صفحه‌های بیشتر",
   "Scan": "اسکن",
   "Add to inbox": "افزودن به صندوق ورودی",
-  "StarkLLM is fully offline. Switch to Connected to use the scanner on your home network.": "StarkLLM کاملاً آفلاین است. برای استفاده از اسکنر شبکهٔ خانگی‌تان به حالت «متصل» بروید.",
   "This address is not on your home network.": "این نشانی در شبکهٔ خانگی شما نیست.",
   "The scanner does not answer. Is it switched on and on the same network as this computer?": "اسکنر پاسخ نمی‌دهد. آیا روشن است و در همان شبکهٔ این رایانه قرار دارد؟",
   "The scanner took too long to answer.": "اسکنر خیلی دیر پاسخ داد.",
@@ -3182,9 +3180,12 @@
   "A page was too large.": "یک صفحه بیش از اندازه بزرگ بود.",
   "This scan has the most pages a letter can have. Add it first.": "این اسکن بیشترین تعداد صفحه‌ای را دارد که یک نامه می‌تواند داشته باشد. نخست آن را اضافه کنید.",
   "The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.": "اسکنر خودش را به شکل دیگری از قبل معرفی می‌کند. اگر آن را عوض یا بازنشانی کرده‌اید، آن را بردارید و دوباره اضافه کنید.",
-  "Only the administrator of this StarkLLM can add a scanner.": "فقط مدیر این StarkLLM می‌تواند اسکنر اضافه کند.",
   "This scan has ended. Please start again.": "این اسکن به پایان رسیده است. لطفاً دوباره از اول شروع کنید.",
   "The scanner sent an answer StarkLLM cannot use.": "اسکنر پاسخی فرستاد که StarkLLM نمی‌تواند از آن استفاده کند.",
   "Scan {date} {time}": "اسکن {date} {time}",
-  "Pages scanned: {count}": "صفحه‌های اسکن‌شده: {count}"
+  "Pages scanned: {count}": "صفحه‌های اسکن‌شده: {count}",
+  "Remove scanner": "برداشتن اسکنر",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "فقط مدیر این StarkLLM می‌تواند اسکنر اضافه کند یا آن را بردارد.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM روی «آفلاین» یا «محرمانه» است. برای استفاده از اسکنر شبکهٔ خانگی‌تان به حالت «متصل» بروید.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "اسکنری پیدا نشد. بررسی کنید که اسکنر روشن و در یک شبکهٔ خانگی با این رایانه باشد، یا نشانی آن را پایین بنویسید."
 }

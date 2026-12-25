@@ -3149,7 +3149,6 @@
   "The letter was added to the inbox. StarkLLM is reading it now.": "Mektup gelen kutusuna eklendi. StarkLLM şu anda onu okuyor.",
   "found on the network": "ağda bulundu",
   "Searching for scanners…": "Belge tarayıcılar aranıyor…",
-  "No scanner found. The scanner and this computer must be on the same home network.": "Belge tarayıcı bulunamadı. Belge tarayıcı ile bu bilgisayar aynı ev ağında olmalıdır.",
   "Search again": "Yeniden ara",
   "Address of the scanner, for example 192.168.1.40": "Belge tarayıcının adresi, örneğin 192.168.1.40",
   "Add scanner": "Belge tarayıcı ekle",
@@ -3170,7 +3169,6 @@
   "Scan more pages": "Daha fazla sayfa tara",
   "Scan": "Tara",
   "Add to inbox": "Gelen kutusuna ekle",
-  "StarkLLM is fully offline. Switch to Connected to use the scanner on your home network.": "StarkLLM tamamen çevrimdışı. Ev ağınızdaki belge tarayıcıyı kullanmak için “Bağlı” moduna geçin.",
   "This address is not on your home network.": "Bu adres ev ağınızda değil.",
   "The scanner does not answer. Is it switched on and on the same network as this computer?": "Belge tarayıcı yanıt vermiyor. Açık mı ve bu bilgisayarla aynı ağda mı?",
   "The scanner took too long to answer.": "Belge tarayıcı çok geç yanıt verdi.",
@@ -3182,9 +3180,12 @@
   "A page was too large.": "Bir sayfa çok büyüktü.",
   "This scan has the most pages a letter can have. Add it first.": "Bu taramada bir mektubun alabileceği en çok sayfa var. Önce onu ekleyin.",
   "The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.": "Belge tarayıcı kendini daha önce olduğundan farklı tanıtıyor. Değiştirdiyseniz veya sıfırladıysanız, onu kaldırıp yeniden ekleyin.",
-  "Only the administrator of this StarkLLM can add a scanner.": "Belge tarayıcıyı yalnızca bu StarkLLM'in yöneticisi ekleyebilir.",
   "This scan has ended. Please start again.": "Bu tarama sona erdi. Lütfen baştan başlayın.",
   "The scanner sent an answer StarkLLM cannot use.": "Belge tarayıcı, StarkLLM'in kullanamayacağı bir yanıt gönderdi.",
   "Scan {date} {time}": "Tarama {date} {time}",
-  "Pages scanned: {count}": "Taranan sayfa: {count}"
+  "Pages scanned: {count}": "Taranan sayfa: {count}",
+  "Remove scanner": "Belge tarayıcıyı kaldır",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "Belge tarayıcıyı yalnızca bu StarkLLM'in yöneticisi ekleyebilir veya kaldırabilir.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM “Çevrimdışı” veya “Gizli” moduna ayarlı. Ev ağınızdaki belge tarayıcıyı kullanmak için “Bağlı” moduna geçin.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "Belge tarayıcı bulunamadı. Belge tarayıcının açık ve aynı ev ağında olduğunu kontrol edin ya da adresini aşağıya yazın."
 }
