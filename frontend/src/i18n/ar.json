@@ -3141,5 +3141,6 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "توقفت Lucy قبل خطوة تقوم بها أنت بنفسك: {step}. الدفع والشراء وتحويل الأموال وتسجيل الدخول هي دائمًا خطواتك أنت."
 }

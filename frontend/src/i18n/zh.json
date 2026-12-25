@@ -3141,5 +3141,6 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了：{step}。付款、购买、转账和登录始终由您自己完成。"
 }

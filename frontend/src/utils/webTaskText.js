@@ -105,7 +105,11 @@ const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' &&
 export function webTaskFactLines(facts, tr = t) {
   if (!facts || typeof facts !== 'object') return [];
   const out = [];
-  // first: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
+  // the task stopped at a step that is always the user's (desktop/webtask-userstep.js): paying, buying, money transfers,
+  // card, bank or sign-in data
+  const userStep = facts.userStep && typeof facts.userStep.text === 'string' ? plain(facts.userStep.text) : '';
+  if (userStep) out.push(tr('Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.', { step: quoted([userStep]) }));
+  // then: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
   if (facts.answer === 'incomplete') out.push(tr('Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.'));
   // then: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
   if (facts.saved === 'unconfirmed') out.push(tr('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
@@ -133,7 +137,7 @@ export function webTaskFactLines(facts, tr = t) {
 const ABOVE = ['unconfirmed', 'notsent', 'nosuccess'];
 export function webTaskFactParts(facts, tr = t) {
   const lines = webTaskFactLines(facts, tr);
-  const first = facts ? (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
+  const first = facts ? (facts.userStep && typeof facts.userStep.text === 'string' && plain(facts.userStep.text) ? 1 : 0) + (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
   return { above: lines.splice(0, first).map((line) => `${line}\n\n`).join(''), lines };
 }
 
