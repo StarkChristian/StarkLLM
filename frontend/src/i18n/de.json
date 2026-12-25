@@ -3166,5 +3166,8 @@
   "Keep events for": "Ereignisse aufbewahren für",
   "Older events are removed for good. Events cannot be changed.": "Ältere Ereignisse werden endgültig entfernt. Ereignisse können nicht geändert werden.",
   "Permission changed": "Berechtigung geändert",
-  "Researched on the web": "Im Web recherchiert"
+  "Researched on the web": "Im Web recherchiert",
+  "Routine ran": "Routine ausgeführt",
+  "Routine changed": "Routine geändert",
+  "All routines paused": "Alle Routinen angehalten"
 }

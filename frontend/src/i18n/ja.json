@@ -3166,5 +3166,8 @@
   "Keep events for": "イベントの保存期間",
   "Older events are removed for good. Events cannot be changed.": "古いイベントは完全に削除されます。イベントは変更できません。",
   "Permission changed": "許可を変更しました",
-  "Researched on the web": "ウェブで調べました"
+  "Researched on the web": "ウェブで調べました",
+  "Routine ran": "ルーティンを実行しました",
+  "Routine changed": "ルーティンを変更しました",
+  "All routines paused": "すべてのルーティンを一時停止しました"
 }

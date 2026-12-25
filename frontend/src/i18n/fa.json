@@ -3166,5 +3166,8 @@
   "Keep events for": "نگه‌داشتن رویدادها به مدت",
   "Older events are removed for good. Events cannot be changed.": "رویدادهای قدیمی‌تر برای همیشه حذف می‌شوند. رویدادها را نمی‌توان تغییر داد.",
   "Permission changed": "اجازه تغییر کرد",
-  "Researched on the web": "جست‌وجو در وب"
+  "Researched on the web": "جست‌وجو در وب",
+  "Routine ran": "روال اجرا شد",
+  "Routine changed": "روال تغییر کرد",
+  "All routines paused": "همهٔ روال‌ها متوقف شدند"
 }

@@ -3166,5 +3166,8 @@
   "Keep events for": "الاحتفاظ بالأحداث لمدة",
   "Older events are removed for good. Events cannot be changed.": "تُحذف الأحداث الأقدم نهائيًا. لا يمكن تعديل الأحداث.",
   "Permission changed": "تم تغيير إذن",
-  "Researched on the web": "بحث على الويب"
+  "Researched on the web": "بحث على الويب",
+  "Routine ran": "تم تشغيل الروتين",
+  "Routine changed": "تم تغيير الروتين",
+  "All routines paused": "تم إيقاف كل الروتينات مؤقتًا"
 }

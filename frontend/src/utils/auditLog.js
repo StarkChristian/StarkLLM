@@ -1,6 +1,6 @@
 // The activity log (owner 29 Nov): the page reports what only it sees (a setting of the page changed, a chat saved as
 // a file) to the engine's log on this PC. Only a short code, never content. A failed report changes nothing for the user.
-export const AUDIT_EVENTS = ['document_added', 'document_deleted', 'web_task_run', 'tool_used', 'settings_changed', 'export', 'grant_changed', 'web_research'];
+export const AUDIT_EVENTS = ['document_added', 'document_deleted', 'web_task_run', 'tool_used', 'settings_changed', 'export', 'grant_changed', 'web_research', 'routine_run', 'routine_changed', 'all_paused'];
 const PAGE_EVENTS = ['settings_changed', 'export', 'grant_changed'];
 export const RETENTION_CHOICES = [30, 90, 365, 0];
 

@@ -3166,5 +3166,8 @@
   "Keep events for": "事件保留时间",
   "Older events are removed for good. Events cannot be changed.": "较早的事件会被永久删除。事件无法更改。",
   "Permission changed": "权限已更改",
-  "Researched on the web": "已在网上调研"
+  "Researched on the web": "已在网上调研",
+  "Routine ran": "例行任务已运行",
+  "Routine changed": "例行任务已更改",
+  "All routines paused": "所有例行任务已暂停"
 }

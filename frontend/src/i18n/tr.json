@@ -3166,5 +3166,8 @@
   "Keep events for": "Olayları saklama süresi",
   "Older events are removed for good. Events cannot be changed.": "Daha eski olaylar kalıcı olarak silinir. Olaylar değiştirilemez.",
   "Permission changed": "İzin değiştirildi",
-  "Researched on the web": "Web'de araştırıldı"
+  "Researched on the web": "Web'de araştırıldı",
+  "Routine ran": "Rutin çalıştı",
+  "Routine changed": "Rutin değiştirildi",
+  "All routines paused": "Tüm rutinler duraklatıldı"
 }

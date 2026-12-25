@@ -3166,5 +3166,8 @@
   "Keep events for": "Conserva gli eventi per",
   "Older events are removed for good. Events cannot be changed.": "Gli eventi più vecchi vengono rimossi definitivamente. Gli eventi non possono essere modificati.",
   "Permission changed": "Permesso modificato",
-  "Researched on the web": "Ricerca sul web"
+  "Researched on the web": "Ricerca sul web",
+  "Routine ran": "Routine eseguita",
+  "Routine changed": "Routine modificata",
+  "All routines paused": "Tutte le routine in pausa"
 }
