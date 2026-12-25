@@ -233,13 +233,25 @@ request, after the owner has seen the numbers.
 Models needed on the test PC: `embeddinggemma` (about 0.3 GB) and `qwen3-embedding:0.6b` (about 0.6 GB). A download on
 the test PC needs the owner's yes first.
 
-## 7. The T2 finding (owner decision, no change here)
+## 7. The T2 finding and the owner's decision
 
 The everyday-kit run T2 on the 8 GB sandbox found qwen3:4b-instruct writing better letters than gemma3:4b in Arabic,
-Japanese and German (+14 to +20 points). German already gets qwen3:4b-instruct; Arabic and Japanese are mapped to
-gemma3:4b in `text_by_language`. `model_tiers.json` is not changed by this line. A short decision note with options
-goes to the owner through the coordinator; whatever is decided becomes one small change of the tiers file, and the
-routing of section 5 follows it without code changes.
+Japanese and German (+14 to +20 points). German already got qwen3:4b-instruct; Arabic and Japanese were mapped to
+gemma3:4b in `text_by_language`.
+
+**Decision (owner, 25 Dec 2026): option 1.** On small PCs (tiers cpu, gpu_8, unified) new installs in Arabic and
+Japanese get qwen3:4b-instruct: `ar` and `ja` leave `text_by_language`, and qwen3:4b-instruct's Arabic grade becomes
+usable, with the T2 result in its reading (`eval/model-languages/reading.json`). Whoever has gemma3:4b keeps it (a model
+the user has is never changed). Persian, Turkish, Portuguese, Hindi and Indonesian stay on gemma3:4b.
+
+Release check before 2.10 (job K-R1): one long Arabic and one long Japanese chat on the final 2.10 build with
+qwen3:4b-instruct, long-chat recall included. If either clearly forgets more than gemma3:4b did, the owner decides
+again before the release.
+
+The routing of section 5 follows the tiers file: with `ar` and `ja` gone from `text_by_language`, their candidate is the
+tier's own model. For a user who has both models and whose chats use gemma3:4b, an Arabic message would then move to
+qwen3:4b-instruct; to keep "whoever has gemma3:4b keeps it" also there, routing acts only for the languages named in
+`text_by_language`, and only away from the tier's own model (change in K7).
 
 ## 8. Order of the pull requests
 
