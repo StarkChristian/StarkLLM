@@ -4,6 +4,7 @@ import time
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from app.core import config
 from app.core.config import settings
 logger = logging.getLogger(__name__)
@@ -218,7 +219,11 @@ async def phone_requests(request: Request, call_next):
     request_account.begin()   # get_current_user names the account; records kept per account use it
     netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
                                or is_phone_session(request.headers.get("authorization", "")))
-    return await call_next(request)
+    response = await call_next(request)
+    from app.services import audit_routes   # the activity log: a line for what succeeded (services/audit_routes.py)
+    await run_in_threadpool(audit_routes.after, request.method, request.url.path, response.status_code,
+                            request_account.current(), settings.API_V1_STR)
+    return response
 
 
 from app.core.body_limit import BodyLimit
