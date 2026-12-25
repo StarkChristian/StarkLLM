@@ -26,7 +26,7 @@ QUESTIONS = {      # a question of about five seconds, as a user would ask it (A
     "tr": "Vergi dairesinden gelen mektuba ne zamana kadar cevap vermem gerektiğini söyler misin?",
     "ar": "\u0647\u0644 \u064a\u0645\u0643\u0646\u0643 \u0623\u0646 \u062a\u062e\u0628\u0631\u0646\u064a \u0645\u062a\u0649 \u064a\u062c\u0628 \u0623\u0646 \u0623\u0631\u062f \u0639\u0644\u0649 \u0631\u0633\u0627\u0644\u0629 \u0645\u0643\u062a\u0628 \u0627\u0644\u0636\u0631\u0627\u0626\u0628\u061f",
     "fa": "\u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc \u0628\u0647 \u0645\u0646 \u0628\u06af\u0648\u06cc\u06cc \u062a\u0627 \u06a9\u06cc \u0628\u0627\u06cc\u062f \u0628\u0647 \u0646\u0627\u0645\u0647\u0654 \u0627\u062f\u0627\u0631\u0647\u0654 \u0645\u0627\u0644\u06cc\u0627\u062a \u062c\u0648\u0627\u0628 \u0628\u062f\u0647\u0645\u061f",
-    "zh": "你能告诉我，我必须在什么时候之前回复税务局的来信吗？",
+    "zh": "\u4f60\u80fd\u544a\u8bc9\u6211\uff0c\u6211\u5fc5\u987b\u5728\u4ec0\u4e48\u65f6\u5019\u4e4b\u524d\u56de\u590d\u7a0e\u52a1\u5c40\u7684\u6765\u4fe1\u5417\uff1f",
 }
 
 
@@ -84,7 +84,7 @@ def first_words(url, model, language, repeat):
                 if piece and first is None:
                     first = time.perf_counter() - start
                 written += piece
-                if sentence is None and any(m in written for m in (". ", "? ", "! ", "。", "？", "؟")):
+                if sentence is None and any(m in written for m in (". ", "? ", "! ", "\u3002", "\uff1f", "\u061f")):
                     sentence = time.perf_counter() - start
                     break
         firsts.append(first or 0.0)
