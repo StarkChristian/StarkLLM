@@ -172,15 +172,16 @@ By hand, on real networks (only through Geek, who reaches the test PC, the Mac a
 3. 5.2, the deployment kit for the EU server (draft PR; deployment only with the owner and Geek).
 4. The job list of 5.5 for Geek, run when a phone and the test PC are free.
 5. Later, with Lines E/F: the phones take a new relay id from `hello`; the IPv6 way and the NAT64 check on iOS.
-6. After the safe agent (Line I): approving an agent step from the phone (section 7).
+6. After 2.11: approving an agent step from the phone (section 7).
 
-## 7. Later use case: approve an agent step from the phone
+## 7. Later use case: approve an agent step from the phone (after 2.11)
 
-Agreed with the coordinator on 25 Dec 2026, for a version after the safe agent (Line I, [safe-agent.md](safe-agent.md),
-draft #985). Other apps offer this only with an account of their own; StarkLLM needs none: the phone answers over the
+Agreed with the coordinator on 25 Dec 2026, for a version after 2.11 (2.11 brings the safe agent's permissions page,
+activity log, confirm card and morning brief; Line I, [safe-agent.md](safe-agent.md), draft #985). Answering a card on
+the phone is the same question on a trusted device, not steering a job; steering from the phone stays out. Other apps offer this only with an account of their own; StarkLLM needs none: the phone answers over the
 link it already has (home network, direct or relay), inside the pinned TLS, with its device token. The relay sees
-encrypted bytes as for every other request. The message format below is a proposal to be agreed with Line I; the confirm
-card itself (`AgentConfirm`, safe-agent.md 4.2) stays theirs.
+encrypted bytes as for every other request. The confirm card itself (`AgentConfirm`, safe-agent.md 4.2) stays Line I's; it gets a
+stable `id`, `rev` and `factsHash` already in 2.11, so that the phone can use it later without changing it.
 
 **Who may.** Only a phone at the level "manage", and only after the user turned on "May answer Lucy's questions" for
 that phone on the PC (off by default; turning it on is a loosening and needs the dialog of the app, safe-agent.md 5.2).
