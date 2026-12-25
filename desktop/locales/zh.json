@@ -428,5 +428,12 @@
   "StarkLLM tells you here": "StarkLLM 会在这里通知您",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS 正在询问是否允许 StarkLLM 使用它在钥匙串中的密钥（“StarkLLM Safe Storage”）。请回答这个问题，然后再试一次。在此之前，StarkLLM 无法打开或保存密码和密钥。",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM 没有获准使用它在 macOS 钥匙串中的密钥（“StarkLLM Safe Storage”），所以无法打开或保存密码和密钥。没有保存任何内容。请再试一次，或者关闭 StarkLLM 后重新打开，并在 macOS 询问时选择“允许”。",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS 正在询问钥匙串。您可以现在回答，也可以稍后回答。"
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS 正在询问钥匙串。您可以现在回答，也可以稍后回答。",
+  "Let Lucy do more here?": "要允许 Lucy 在这里做更多事吗？",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM 在这里将能做比以前更多的事。只有当您刚刚在设置中亲自更改了这一项时才同意。",
+  "Look and read": "查看和阅读",
+  "Fill in and prepare": "填写和准备",
+  "Send, pay and delete": "发送、付款和删除",
+  "Ask first": "先询问",
+  "Never": "从不"
 }

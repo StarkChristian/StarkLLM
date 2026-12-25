@@ -193,6 +193,13 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: fieldText(origin),
       button: t('Allow')
     }),
+    // a permission that lets Lucy do more than before (permissions.js): the place, what kind of action and the new level
+    loosenPermission: ({ where, cls, level }) => ask({
+      message: t('Let Lucy do more here?'),
+      intro: t('Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.'),
+      body: `${fieldText(oneLine(where))}\n${{ read: t('Look and read'), prepare: t('Fill in and prepare'), outward: t('Send, pay and delete') }[cls] || ''}: ${{ allow: t('Allow'), ask: t('Ask first'), never: t('Never') }[level] || ''}`,
+      button: t('Allow')
+    }),
     // what the settings page asks for, but a script in it must not decide alone (backup, protection, phones)
     newBackupPassphrase: ({ folder }) => ask({
       message: t('Use a new passphrase for the automatic backup?'),

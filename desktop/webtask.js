@@ -40,11 +40,12 @@ const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no pass
 const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
 const { PAGE_SCRIPT, pageCall, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
-const { ruleFor, plainHost } = require('./webtask-rules');
+const { plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
 const { modelProfile, visionInstalled, suitableInstalled, readToldSmall, rememberToldSmall, readModelSettings, plannerOf, suitabilityOf, adviceFor } = require('./webtask-model');
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
+const perms = require('./permissions');
 const { featureOn } = require('./platform-features');
 const { t, language, dateLocale } = require('./i18n');
 const contextSize = require('./context-size');
@@ -132,6 +133,7 @@ function setAccount(user) {
   if (next !== account && win && !win.isDestroyed()) win.close();
   if (next !== account) icons.clear();
   account = next;
+  perms.setAccount(next);
   profile = null;
   localCache = null;
 }
@@ -289,7 +291,7 @@ function refuseFrame(details) {
   if (details.resourceType !== 'mainFrame' && details.resourceType !== 'subFrame') return false;
   if (details.webContentsId === undefined || details.webContentsId !== taskContents()) return false;
   const host = hostOf(details.url);
-  if (ruleFor(readRules(), host) !== 'block') return false;
+  if (perms.levels().siteRule(host) !== 'block') return false;
   if (details.resourceType === 'mainFrame') { leftSite = host; remember(details.url); }
   return true;
 }
@@ -1609,11 +1611,10 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   let url = '';
   let result;
   try {
-    const rules = readRules();
     const r = await runTask({
       task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow, signal), llm: ollamaChat(s.model, current),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
-      siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
+      siteRule: (host) => perms.levels().siteRule(host), saveSiteRule: () => {},
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, contextWindow: () => contextSizer().maxContext(s.model), cookies: readSettings(settingsFile(), fs).cookies,
       planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
@@ -1802,10 +1803,9 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     }
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
-    const rules = readRules();
     runTask({ task, language, browser: line.watch(electronBrowser(null, signal)), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
-      siteRule: (host) => ruleFor(rules, host),
-      saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
+      siteRule: (host) => perms.levels().siteRule(host), // permissions.js: the user's levels per account
+      saveSiteRule: (host, rule) => { perms.fromCard(host, rule); },
       terminal, browserOn, offline, localTool: local, model: profile, contextWindow: () => contextSizer().maxContext(model),
       // a larger model of this PC that plans for a small one (only when the setting says so)
       planner: profile && profile.planner ? ollamaChat(profile.planner, current) : null,
@@ -1941,11 +1941,10 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
   startScheduler(log);
 
   // Settings: the user's site rules, to see and remove them
-  ipcMain.handle('webtask:sites', allowed(async () => ({ rules: readRules() })));
-  ipcMain.handle('webtask:site-rule', allowed(async (_event, host, rule) => {
-    const ok = writeRule(host, rule === 'allow' || rule === 'block' ? rule : null);
-    return ok ? { ok: true, rules: readRules() } : { error: 'invalid' };
-  }));
+  // (permissions.js keeps them per account now; removing a "never" asks in a dialog of the app)
+  perms.register(ipcMain, { allowed, confirm, log, legacy: readRules, mirror: writeRule });
+  ipcMain.handle('webtask:sites', allowed(async () => ({ rules: perms.levels().siteRules() })));
+  ipcMain.handle('webtask:site-rule', allowed(async (_event, host, rule) => perms.siteRule(confirm, host, rule)));
 
   // Settings: the user's choice for cookie banners ('accept' | 'necessary' | '' = not decided, ask at the next banner);
   // it holds from the next task on

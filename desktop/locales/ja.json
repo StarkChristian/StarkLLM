@@ -428,5 +428,12 @@
   "StarkLLM tells you here": "StarkLLM はここでお知らせします",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS が、StarkLLM がキーチェーンの自分の鍵（「StarkLLM Safe Storage」）を使ってよいか確認しています。その質問に答えてから、もう一度お試しください。それまで StarkLLM はパスワードや鍵を開くことも保存することもできません。",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM は macOS のキーチェーンにある自分の鍵（「StarkLLM Safe Storage」）を使う許可を得られなかったため、パスワードや鍵を開くことも保存することもできません。何も保存されていません。もう一度試すか、StarkLLM を閉じて開き直し、macOS に聞かれたら「許可」を選んでください。",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS がキーチェーンについて確認しています。今でも後でも答えられます。"
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS がキーチェーンについて確認しています。今でも後でも答えられます。",
+  "Let Lucy do more here?": "ここで Lucy にもっと許可しますか？",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM はここでこれまでより多くのことができるようになります。たった今ご自身で設定を変更した場合だけ許可してください。",
+  "Look and read": "見て読む",
+  "Fill in and prepare": "入力して準備する",
+  "Send, pay and delete": "送信・支払い・削除",
+  "Ask first": "先に確認する",
+  "Never": "許可しない"
 }
