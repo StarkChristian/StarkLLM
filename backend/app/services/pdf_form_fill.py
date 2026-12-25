@@ -63,6 +63,7 @@ _AFTER = r"\s*(?:[:=：]|\bis\b|\bist\b|\best\b|\bes\b|\bè\b|\bé\b)\s*"
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b")
 _PHONE = re.compile(r"(?<!\w)\+?\d[\d /().-]{6,}\d(?!\w)")
+_DATE = re.compile(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2}")
 
 
 def _norm(text: str) -> str:
@@ -115,7 +116,7 @@ def _valid(kind: str, value: str, field: Dict) -> bool:
     if kind == "iban":
         return iban_ok(value)
     if kind == "phone":
-        return len(re.sub(r"\D", "", value)) >= 6
+        return len(re.sub(r"\D", "", value)) >= 6 and not _DATE.fullmatch(value.strip())
     return True
 
 
@@ -140,6 +141,8 @@ def _found(content: str, kind: str) -> Optional[str]:
     if pattern is None:
         return None
     hits = {h.strip() for h in pattern.findall(content)}
+    if kind == "phone":  # a number with nothing that marks it as a phone number may be a date, a tax or an ID number
+        hits = {h for h in hits if not _DATE.fullmatch(h) and (h.startswith("+") or re.search(r"[ /()-]", h))}
     return hits.pop() if len(hits) == 1 else None
 
 

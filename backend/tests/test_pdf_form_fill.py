@@ -98,6 +98,18 @@ def test_proposals_come_only_from_memories_and_personal_numbers_are_to_be_checke
     assert lines["g"]["value"] is None, "a value longer than the box is not proposed"
 
 
+def test_a_birth_date_or_a_tax_number_is_never_proposed_as_a_phone_number():
+    phone = [{"id": "p", "kind": "text", "label": "Telefon"}]
+    memories = [{"id": "m1", "content": "Mein Geburtsdatum: 12.08.1964"},
+                {"id": "m2", "content": "Meine Steuer-ID: 12345678995"},
+                {"id": "m3", "content": "Erreichbar unter +49 221 1234567"}]
+    line = pdf_form_fill.proposals(phone, memories)[0]
+    assert (line["value"], line["source"]["id"]) == ("+49 221 1234567", "m3")
+    assert pdf_form_fill.proposals(phone, memories[:2])[0]["value"] is None
+    assert pdf_form_fill.proposals(phone, [{"id": "m", "content": "Telefon: 2024-03-01"}])[0]["value"] is None
+    assert pdf_form_fill.proposals(phone, [{"id": "m", "content": "Telefon: 0221 98765"}])[0]["value"] == "0221 98765"
+
+
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
     field = {"id": "b", "kind": "text", "label": "IBAN"}
     assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")
