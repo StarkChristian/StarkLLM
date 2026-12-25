@@ -310,6 +310,19 @@ def test_contract_day_typed_by_the_user_starts_the_withdrawal_period_for_service
         assert catalog.text(lang, "goods_hint") != catalog.text(lang, "received_hint")
 
 
+def test_the_early_start_day_is_a_tip_not_advice():
+    """General information, not legal advice: the early start day is worded as a general tip, never as "our advice"
+    for the user's case (wording review 25 Dec 2026)."""
+    own_advice = {"en": "our advice", "de": "unser rat", "es": "nuestro consejo", "fr": "notre conseil",
+                  "it": "nostro consiglio", "pt": "nosso conselho", "tr": "tavsiyemiz", "zh": "\u6211\u4eec\u7684\u5efa\u8bae",
+                  "ar": "\u0646\u0635\u064a\u062d\u062a\u0646\u0627", "fa": "\u067e\u06cc\u0634\u0646\u0647\u0627\u062f \u0645\u0627"}
+    for lang in catalog.LANGS:
+        words = " ".join(catalog.texts()[lang].values()).lower()
+        assert own_advice.get(lang, "\0") not in words, lang
+    assert catalog.text("en", "start_from").startswith("Tip:")
+    assert catalog.text("de", "start_from").startswith("Tipp:")
+
+
 def test_a_passed_day_is_flagged():
     by_id = {c["id"]: c for c in ac.build(DISMISSAL, facts("2026-12-15"), "en", TODAY)}
     assert by_id["de.sgb3.job_seeking"]["deadline"]["due"] == "2026-12-18"

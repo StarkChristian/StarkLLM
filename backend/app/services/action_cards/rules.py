@@ -12,7 +12,7 @@ against a dismissal (§ 222 Abs. 2 ZPO, § 193 BGB) and the job-seeking duty (§
 both days and asks the user to act by the earlier one. For the other periods no move is made: the earlier day.
 
 A rule returns a dict: due (the day to act by, ISO), legal_due (only when § 193 moves it later), earliest (the first
-day the step is possible), start_from (our advice, not law), basis (which part of the rule applied). Every value is
+day the step is possible), start_from (a tip, not law), basis (which part of the rule applied). Every value is
 None when the dates it needs are missing: the card then says what to check instead of guessing.
 """
 import calendar
