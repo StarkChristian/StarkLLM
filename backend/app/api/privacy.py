@@ -87,7 +87,7 @@ def put_level_desktop(body: LevelSwitch, _app=Depends(require_app)):
 
 @router.get("/network-log")
 def get_network_log(limit: int = Query(500, ge=1, le=5000), current_user: models.User = Depends(get_current_user)):
-    return {"status": netguard.status(), "features": netguard.FEATURES, "entries": netguard.entries(limit)}
+    return {"status": netguard.status(), "features": netguard.FEATURES, "entries": netguard.entries(limit, account=current_user.id)}
 
 
 @router.delete("/network-log")
@@ -102,7 +102,7 @@ def delete_network_log(current_user: models.User = Depends(get_current_user), db
 
 @router.get("/network-log/export")
 def export_network_log(format: str = Query("csv", pattern="^(csv|json)$"), current_user: models.User = Depends(get_current_user)):
-    rows = netguard.entries(5000)
+    rows = netguard.entries(5000, account=current_user.id)
     if format == "json":
         import json
         return Response(json.dumps(rows, ensure_ascii=False, indent=1), media_type="application/json",

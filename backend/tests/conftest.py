@@ -29,3 +29,13 @@ def _no_model_always_thinks(monkeypatch):
     from app.services import always_thinks
     monkeypatch.setattr(always_thinks, "_seen", {})
     monkeypatch.setattr(always_thinks, "template_of", lambda model: "")
+
+
+@pytest.fixture(autouse=True)
+def _where_models_run(monkeypatch):
+    """The tests have no Ollama to ask where a model runs (llm_service.host_of): by its name only, as before. The tests
+    of that check (test_local_models_only.py) put the real one back."""
+    from app.core import netguard
+    from app.services import llm_service
+    monkeypatch.setattr(llm_service, "_local_seen", {})
+    monkeypatch.setattr(llm_service, "host_of", lambda model: "ollama.com" if netguard.is_cloud_model(model) else "")
