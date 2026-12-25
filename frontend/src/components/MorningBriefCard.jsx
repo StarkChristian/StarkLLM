@@ -15,8 +15,16 @@ const TITLES = {
 };
 
 // note_key of the brief: an app label t() translates; the one of a new letter is named here so it is in every language
-const NOTES = { 'New letter': () => t('New letter') };
-const note = (key) => (NOTES[key] ? NOTES[key]() : t(key));
+const NOTES = {
+  'New letter': () => t('New letter'),
+  // the hint kinds of line M (#1024) shown with the deadline labels the app already has
+  notice_ahead: () => t('Last day to give notice'),
+  objection_ahead: () => t('Objection deadline'),
+  payment_ahead: () => t('Payment'),
+  appointment_ahead: () => t('Appointment'),
+  overdue: () => t('Deadline'),
+};
+const note = (key) => (Object.prototype.hasOwnProperty.call(NOTES, key) ? NOTES[key]() : t(key));
 
 function when(item) {
   if (!item || !item.date) return '';

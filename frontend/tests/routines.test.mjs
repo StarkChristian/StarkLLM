@@ -46,5 +46,6 @@ test('wired into the app and Settings; the card says what it did not use', () =>
   assert.match(src('App.jsx'), /<RoutineRunner token=\{token\}/);
   assert.match(src('components/PrivacyPanel.jsx'), /<RoutineSettings token=\{token\} \/>/);
   assert.match(src('components/MorningBriefCard.jsx'), /Not used: memory, the internet, an AI model\./);
+  for (const k of ['notice_ahead', 'objection_ahead', 'payment_ahead', 'appointment_ahead']) assert.match(src('components/MorningBriefCard.jsx'), new RegExp(`${k}: \\(\\) => t\\('`));
   assert.doesNotMatch(src('components/RoutineRunner.jsx'), /title|filename/);   // the report carries no content
 });
