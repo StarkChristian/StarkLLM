@@ -3155,7 +3155,7 @@
   "The activity log could not be loaded.": "Non è stato possibile caricare il registro attività.",
   "The activity log could not be exported.": "Non è stato possibile esportare il registro attività.",
   "Activity log": "Registro attività",
-  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "Ciò che tu e l'IA avete fatto in StarkLLM: documenti aggiunti, attività web, strumenti, impostazioni ed esportazioni. Conservato solo su questo PC. Vengono annotati solo gli eventi, mai il contenuto di un documento.",
+  "What you and the AI did in StarkLLM: documents added, web tasks, tools, settings and exports. Kept only on this PC. Only the events are written down, never the content of a document.": "Le azioni Sue e dell'IA in StarkLLM: documenti aggiunti, attività web, strumenti, impostazioni ed esportazioni. Conservato solo su questo PC. Vengono annotati solo gli eventi, mai il contenuto di un documento.",
   "What": "Cosa",
   "AI": "IA",
   "Export as CSV": "Esporta come CSV",

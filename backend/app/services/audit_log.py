@@ -3,13 +3,11 @@ deleted, web tasks, tools, settings, exports and changes on the "Who may do what
 short code (a file kind, a tool's name, a setting's name). No document content, no file name, no question, no web
 address. On this PC only; the user sees, filters and exports it in Settings and chooses how long it is kept.
 
-Append-only: rows are never changed (a trigger in the database refuses an UPDATE); they are removed only when they
+Append-only: rows are never changed (a trigger in the database refuses an UPDATE, db/schema.py); they are removed only when they
 are older than the user's retention, or with the account."""
 import logging
 import re
 from datetime import datetime, timedelta
-
-from sqlalchemy import text
 
 from app.db import models
 from app.db.session import SessionLocal
@@ -24,19 +22,6 @@ PAGE_EVENTS = ("settings_changed", "export", "grant_changed")
 RETENTION_CHOICES = (30, 90, 365, 0)   # days; 0: kept until the user deletes the account
 DEFAULT_RETENTION = 90
 _TARGET = re.compile(r"^[A-Za-z0-9_.:-]{1,60}$")
-
-TRIGGER = ("CREATE TRIGGER IF NOT EXISTS audit_log_append_only BEFORE UPDATE ON audit_log "
-           "BEGIN SELECT RAISE(ABORT, 'the activity log is append-only'); END")
-
-
-def ensure_append_only(engine) -> None:
-    """The trigger that refuses changes to rows of the log (at every start, also in a restored older database)."""
-    try:
-        with engine.begin() as conn:
-            conn.execute(text(TRIGGER))
-    except Exception as e:
-        logger.warning("The activity log could not be made append-only: %s", e)
-
 
 def clean_target(target) -> str | None:
     """A short code, or nothing: free text (a file name, a question, an address) is never stored."""
