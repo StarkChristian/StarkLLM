@@ -437,7 +437,19 @@ adds only how they meet the agent:
 - **The morning brief first** (#418): read only, no model, no web, no connection. It gives the routine list, the
   permissions row and the activity log their first real user. The content of the brief (letters due, new documents,
   open tasks) is shared with line M (memory and proactive reminders); line I owns the routine runner and the
-  permissions, line M the brief's facts. To be agreed with Geek.
+  permissions, line M the brief's facts (#982, section 6). Agreed with line M on 25 December 2026:
+  - Line M builds `GET /api/v1/brief` (`api/brief.py`) returning `{generated_at, today, sections: [{kind, count,
+    items}]}`. `kind` is `overdue`, `due_soon`, `hint` or `new_documents` (more later, such as `open_tasks`: the
+    brief shows a kind it does not know in a plain way). An item has `id` (the deadline key that
+    `/dashboard/deadlines` uses), `title`, `date`, `days`, `kind_of_date`, `amount`, `note_key` (a fixed English UI
+    key, never letter text), `source` (`scope` "ws" or "kb", `document_id`, `workspace_id`, `filename`, `page`,
+    `line`) and `action` (null or a reply-letter kind such as "cancel"). The engine uses its own local day;
+    `?today=` is for tests only; `since=` (ISO time) limits `new_documents`.
+  - The brief reads deadlines, hints and the inbox count only: no memory, no model, no network. Its permissions row:
+    reads "deadlines, inbox of the workspace", prepares nothing, outward never.
+  - Its notice is the neutral text "Your morning brief is ready." with no kind, day, sender, amount or count, as the
+    owner decided for every notice that can stand on a lock screen (#943, 24 December 2026).
+  - Hints are not a routine: line M computes them when a page is opened.
 - Routines never use an uncensored model, the terminal, payments, sign-ins, the trash or a permission change (#902 7).
 
 ## 9. How it is tested
