@@ -140,6 +140,14 @@ test('mcp.js: the tool is offered, asks, runs and is logged; a tool error is an 
     const log = (await ipc('mcp:audit', 10)).entries;
     assert.deepEqual(log.slice(0, 4).map((e) => [e.tool, e.outcome]), [['edit_file', 'error'], ['search_file_contents', 'error'], ['search_file_contents', 'ok'], ['search_file_contents', 'refused']]);
     assert.match(log[0].error, /^Could not find exact match/);
+    // a path on another computer never reaches a connection: refused as text before the call (no server, no file system)
+    for (const p of ['\\\\attacker.example\\s\\x.txt', 'file://attacker.example/s/x.txt', '//attacker.example/s']) {
+      const unc = await ipc('mcp:call', 'ext__c1__read_text_file', { path: p }, { confirmed: true, chatId: '7' });
+      assert.ok(unc.ok && unc.invalid && /another computer/.test(unc.result), p);
+    }
+    assert.deepEqual((await ipc('mcp:audit', 1)).entries.map((e) => [e.tool, e.outcome]), [['read_text_file', 'invalid']]);
+    const local = await ipc('mcp:call', 'ext__c1__read_text_file', { path: path.join(root, 'liste.txt') }, { confirmed: true, chatId: '7' });
+    assert.ok(local.ok && !local.invalid);
     // switched off by the user: off, also with the reading tools on
     await ipc('mcp:set-tool', 'c1', 'search_file_contents', false);
     const left = (await ipc('mcp:enabled-tools', {})).tools;

@@ -113,6 +113,11 @@ def test_ollama_gets_more_than_16384_only_when_the_prompt_needs_it(monkeypatch):
 
     monkeypatch.setattr(mod.requests, "post", lambda url, json=None, timeout=None, **kw: sent.append(json) or Answer())
     monkeypatch.setattr(cb, "max_context", lambda model: looked_up.append(model) or 32768)
+    from app.services import model_window
+    # a chat test elsewhere may have left a smallest window for a model of the same name ("big:latest")
+    monkeypatch.setattr(model_window, "_smallest", {})
+    monkeypatch.setattr(model_window, "_chosen", {})
+    monkeypatch.setattr(model_window, "_loaded", {})
     mod._context_used.clear()
     mod.llm_service.generate_chat("big", [{"role": "user", "content": "Hallo"}])
     assert sent[-1]["options"]["num_ctx"] == 4096 and looked_up == []
