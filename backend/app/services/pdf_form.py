@@ -243,6 +243,7 @@ def read(path: str) -> Dict:
                 page = c.FPDF_LoadPage(pdf.raw, number)
                 if not page:
                     continue
+                c.FORM_OnAfterLoadPage(page, form.raw)   # without it, ticked boxes and their values are not seen
                 try:
                     for i in range(c.FPDFPage_GetAnnotCount(page)):
                         if len(fields) + len(found) >= MAX_FIELDS or widgets >= MAX_WIDGETS:
@@ -260,6 +261,7 @@ def read(path: str) -> Dict:
                         finally:
                             c.FPDFPage_CloseAnnot(annot)
                 finally:
+                    c.FORM_OnBeforeClosePage(page, form.raw)
                     c.FPDF_ClosePage(page)
             if found:
                 lines = _page_lines(doc, number, [f["rect"] for f in found])

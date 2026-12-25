@@ -5,7 +5,7 @@ import uuid
 import pytest
 
 from app.services import form_explain, pdf_form, untrusted
-from pdf_form_samples import form, plain
+from pdf_form_samples import form, plain, radio_form
 
 
 def _file(tmp_path, data: bytes, name="form.pdf") -> str:
@@ -254,3 +254,11 @@ def test_the_measured_forms_are_read_as_they_were_written(tmp_path):
         names[file_name] = {f["name"] for f in read["fields"]}
     for q in FORM_QUESTIONS:
         assert q["field"] in names[q["form"]], q["id"]
+
+
+def test_a_ticked_box_and_a_chosen_radio_button_show_their_value(tmp_path):
+    ticked = "/FT /Btn /T (agree) /Rect [200 600 214 614] /V /Yes /AS /Yes /AP << /N << /Yes 9 0 R /Off 9 0 R >> >>"
+    read = pdf_form.read(_file(tmp_path, form([ticked], [(50, 605, "I agree")])))["fields"]
+    assert (read[0]["option"], read[0]["value"]) == ("Yes", "Yes")
+    read = pdf_form.read(_file(tmp_path, radio_form(), "radio.pdf"))["fields"]
+    assert [(f["option"], f["value"]) for f in read] == [("cash", ""), ("bank", "")]

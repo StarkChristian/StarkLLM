@@ -72,3 +72,25 @@ def plain() -> bytes:
         f"<< /Length {len(content)} >>\nstream\n{content}\nendstream",
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ])
+
+
+def radio_form(options=("cash", "bank")) -> bytes:
+    """A one-page form with one radio group "pay" (a parent field whose kids are the buttons)."""
+    content = _text([(50, 705, "Payment")])
+    kids = " ".join(f"{8 + i} 0 R" for i in range(len(options)))
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [7 0 R] /DA (/Helv 0 Tf 0 g) "
+        "/DR << /Font << /Helv 5 0 R >> >> >> >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
+        f"/Resources << /Font << /F1 5 0 R >> >> /Annots [{kids}] >>",
+        f"<< /Length {len(content)} >>\nstream\n{content}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+        "<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 0 >>\nstream\n\nendstream",
+        f"<< /FT /Btn /Ff 49152 /T (pay) /V /Off /Kids [{kids}] >>",
+    ]
+    for i, value in enumerate(options):
+        x = 200 + 100 * i
+        objects.append(f"<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent 7 0 R /F 4 /Rect [{x} 700 {x + 14} 714] "
+                       f"/AS /Off /AP << /N << /{value} 6 0 R /Off 6 0 R >> >> >>")
+    return _pdf(objects)
