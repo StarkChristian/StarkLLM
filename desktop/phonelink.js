@@ -66,7 +66,7 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
-  ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'],
+  ['POST', /^\/api\/v1\/documents\/\d+\/upload(-pages)?$/, 'work'], // upload-pages: the photos of one letter as one PDF
   ['PUT', /^\/api\/v1\/dashboard\/deadlines\/done$/, 'work']
 ];
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
@@ -75,7 +75,7 @@ const CHAT = /^\/api\/v1\/chat\/?$/;
 const STOP = /^\/api\/v1\/chat\/stop$/;
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
-const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
+const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload(-pages)?$/;
 const VOICE = /^\/api\/v1\/voice\/transcribe$/;
 // the session is the one of this PC for that phone, never one the phone sends; the length is the one of what was read
 const FORWARDED_HEADERS = ['content-type', 'accept', 'accept-language', 'x-starkllm-calendar'];

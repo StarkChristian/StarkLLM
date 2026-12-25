@@ -640,6 +640,8 @@ test('levels of the allow-list', () => {
   assert.strictEqual(neededLevel('PUT', '/api/v1/voice/languages'), null);
   assert.strictEqual(neededLevel('DELETE', '/api/v1/voice/languages'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/documents/3/upload'), 'work');
+  assert.strictEqual(neededLevel('POST', '/api/v1/documents/3/upload-pages'), 'work');
+  assert.strictEqual(neededLevel('GET', '/api/v1/documents/3/upload-pages'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/save-partial'), 'work');
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/models/pull'), null);
   assert.strictEqual(neededLevel('GET', '/api/v1/system/backup'), null);
@@ -697,6 +699,8 @@ test('the engine is told that a request comes from a phone; the phone cannot tak
 
 test('requests through the phone link have size limits', async (t) => {
   assert.strictEqual(bodyLimit('/api/v1/documents/3/upload'), 110 * 1024 * 1024);
+  assert.strictEqual(bodyLimit('/api/v1/documents/3/upload-pages'), 110 * 1024 * 1024);
+  assert.strictEqual(bodyLimit('/api/v1/documents/3/upload-pages/x'), 1024 * 1024);
   assert.strictEqual(bodyLimit('/api/v1/voice/transcribe'), 25 * 1024 * 1024);
   assert.strictEqual(bodyLimit('/api/v1/dashboard/deadlines/done'), 1024 * 1024);
   const s = await paired(t);
