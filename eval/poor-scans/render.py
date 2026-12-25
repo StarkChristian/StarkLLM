@@ -4,6 +4,7 @@ Windows fonts are used only to draw the pictures on this computer; none is copie
 """
 import json
 import os
+import re
 import sys
 import zlib
 
@@ -20,6 +21,8 @@ PAPER = (253, 252, 248)
 INK = (22, 22, 26)
 FONTS = {"sans": ("arial.ttf", "arialbd.ttf"), "serif": ("times.ttf", "timesbd.ttf")}
 FONTS_RTL = {"sans": ("tahoma.ttf", "tahomabd.ttf"), "serif": ("times.ttf", "timesbd.ttf")}
+FONTS_CJK = {"zh": ("msyh.ttc", "msyhbd.ttc"), "ja": ("YuGothR.ttc", "YuGothB.ttc")}
+CJK_RUN = re.compile(r"[0-9A-Za-z.,:/()\-]+ ?|.")   # digits and Latin stay together when a line is broken
 
 
 def rng_for(name):
@@ -40,7 +43,8 @@ def load_letter(letter_id):
 def render_letter(L, left=320, right=480, size=50):
     """-> (RGB image, boxes) ; boxes: fact name -> (x0, y0, x1, y1) of the line that holds it."""
     rtl = L["rtl"]
-    fam = (FONTS_RTL if rtl else FONTS)[L["font"]]
+    cjk = L["lang"] in FONTS_CJK            # no spaces between words: a line may break after any sign
+    fam = FONTS_CJK[L["lang"]] if cjk else (FONTS_RTL if rtl else FONTS)[L["font"]]
     f, fb, fsmall, fhead = font(fam[0], size), font(fam[1], size), font(fam[0], 36), font(fam[1], 70)
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
@@ -57,19 +61,25 @@ def render_letter(L, left=320, right=480, size=50):
 
     def wrap(text, fnt):
         lines, cur = [], ""
-        for word in text.split(" "):
-            trial = (cur + " " + word).strip()
+        for word in (CJK_RUN.findall(text) if cjk else text.split(" ")):
+            trial = (cur + word) if cjk else (cur + " " + word).strip()
             if fnt.getlength(visual(trial) if rtl else trial) <= x1 - x0 or not cur:
                 cur = trial
             else:
                 lines.append(cur)
-                cur = word
-        return lines + [cur]
+                cur = word.strip() if cjk else word
+        lines.append(cur)
+        for i in range(1, len(lines)):      # a comma or closing sign never starts a Chinese or Japanese line
+            while cjk and lines[i] and lines[i][0] in "、。，．）」』：；！？":
+                lines[i - 1], lines[i] = lines[i - 1] + lines[i][0], lines[i][1:]
+        return [line for line in lines if line]
 
     def mark(text, box):
         for key in ("amount", "deadline", "date", "iban", "phone"):
-            if L[key] in text and key not in boxes:
+            if L.get(key) and L[key] in text and key not in boxes:
                 boxes[key] = box
+        if L["amount"] in text:
+            boxes.setdefault("amount_all", []).append(box)
 
     y = 170
     for kind, text in L["blocks"]:
@@ -269,8 +279,10 @@ def coffee(img, center, radius, strength, rng):
     return from_np(a)
 
 
-STAMP_WORDS = {"de": "EINGEGANGEN", "en": "RECEIVED", "tr": "ALINDI", "fa": "\u062f\u0631\u06cc\u0627\u0641\u062a \u0634\u062f", "ar": "\u062a\u0645 \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645"}
-STAMP_DATES = {"de": "05.01.2027", "en": "05/01/2027", "tr": "05.01.2027", "fa": "1405/10/15", "ar": "05/01/2027"}
+STAMP_WORDS = {"de": "EINGEGANGEN", "en": "RECEIVED", "tr": "ALINDI", "fa": "\u062f\u0631\u06cc\u0627\u0641\u062a \u0634\u062f", "ar": "\u062a\u0645 \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645",
+               "fr": "RE\u00c7U", "es": "RECIBIDO", "it": "RICEVUTO", "zh": "\u5df2\u6536\u5230", "ja": "\u53d7\u4ed8"}
+STAMP_DATES = {"de": "05.01.2027", "en": "05/01/2027", "tr": "05.01.2027", "fa": "1405/10/15", "ar": "05/01/2027",
+               "fr": "05/01/2027", "es": "05/01/2027", "it": "05/01/2027", "zh": "2027-01-05", "ja": "2027/01/05"}
 
 
 def stamp(img, L, box, strength, rng):
@@ -282,7 +294,8 @@ def stamp(img, L, box, strength, rng):
     if lang == "ar" and "\u0660" <= L["date"][0] <= "\u0669":
         date = date.translate(str.maketrans("0123456789", "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"))
     fam = FONTS_RTL if L["rtl"] else FONTS
-    fnt = font(fam["sans"][1], 78 if strength > 0.6 else 62)
+    bold = FONTS_CJK[lang][1] if lang in FONTS_CJK else fam["sans"][1]
+    fnt = font(bold, 78 if strength > 0.6 else 62)
     word = STAMP_WORDS[lang]
     lines = [visual(word) if L["rtl"] else word, date]
     tw = max(fnt.getlength(s) for s in lines)
@@ -340,7 +353,25 @@ STATES = [  # (name, strength label, builder)
     "fax_mild", "fax_hard",
     "stamp_mild", "stamp_hard",
     "upside_mild", "upside_hard",
+    "hidden",
 ]
+
+
+def hidden(img, boxes, rng):
+    """Every line with the amount struck out with a black marker, as on a copy someone made unreadable: the reader has to
+    say that the amount cannot be read, not make one up."""
+    out = img.copy()
+    d = ImageDraw.Draw(out)
+    for x0, y0, x1, y1 in boxes["amount_all"]:
+        pts = []
+        for i in range(9):
+            x = x0 - 12 + (x1 - x0 + 24) * i / 8
+            pts.append((x, y0 - 4 + rng.normal(0, 3)))
+        for i in range(8, -1, -1):
+            x = x0 - 12 + (x1 - x0 + 24) * i / 8
+            pts.append((x, y1 + 2 + rng.normal(0, 3)))
+        d.polygon(pts, fill=(18, 18, 22))
+    return blur(out, 0.8)
 
 
 def degrade(state, page, boxes, L, tag):
@@ -403,6 +434,9 @@ def degrade(state, page, boxes, L, tag):
         out, date = stamp(page, L, boxes["amount"], 1.0 if state.endswith("hard") else 0.4, rng)
         extra["stamp_date"] = date
         return out, png, extra
+    if state == "hidden":
+        extra["hidden"] = ["amount"]
+        return hidden(page, boxes, rng), png, extra
     if state == "upside_mild":
         return page.rotate(180), png, extra
     if state == "upside_hard":

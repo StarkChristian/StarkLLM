@@ -1,0 +1,134 @@
+{
+ "id": "es2",
+ "lang": "es",
+ "font": "serif",
+ "rtl": false,
+ "kind": "water payment reminder",
+ "sender": "Aguas del Valle Claro S.A.",
+ "amount": "67,85 EUR",
+ "date": "12/01/2027",
+ "deadline": "26/01/2027",
+ "iban": "ES91 3058 0113 2827 3000 4567",
+ "phone": "910 555 387",
+ "others": [
+  "CT-440291",
+  "F-2026-88317",
+  "01/10/2026",
+  "31/12/2026",
+  "5,00 EUR"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Aguas del Valle Claro S.A."
+  ],
+  [
+   "small",
+   "Atención al abonado · Avenida del Río 40 · 46999 Villaejemplo"
+  ],
+  [
+   "addr",
+   "D. Javier Ejemplo Torres\nCalle Mayor 12, 2.º B\n46999 Villaejemplo"
+  ],
+  [
+   "date",
+   "Villaejemplo, 12/01/2027"
+  ],
+  [
+   "subject",
+   "Recordatorio de pago de su factura de agua"
+  ],
+  [
+   "kv",
+   "Número de contrato: CT-440291"
+  ],
+  [
+   "p",
+   "Estimado Sr. Ejemplo:"
+  ],
+  [
+   "p",
+   "Según nuestros registros, la factura F-2026-88317, del periodo del 01/10/2026 al 31/12/2026, sigue pendiente de pago. Si ya la ha pagado, ignore este aviso."
+  ],
+  [
+   "kv",
+   "Importe pendiente: 67,85 EUR"
+  ],
+  [
+   "kv",
+   "Fecha límite de pago: 26/01/2027"
+  ],
+  [
+   "p",
+   "Abone el importe por transferencia antes del 26/01/2027. Pasada esa fecha se añadirá un recargo de 5,00 EUR a su próxima factura."
+  ],
+  [
+   "kv",
+   "IBAN: ES91 3058 0113 2827 3000 4567"
+  ],
+  [
+   "p",
+   "Si necesita ayuda, llame al 910 555 387, de lunes a viernes de 8 a 15 horas."
+  ],
+  [
+   "p",
+   "Atentamente,"
+  ],
+  [
+   "p",
+   "Aguas del Valle Claro S.A."
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "¿De quién es esta carta y qué quiere?",
+   "fact": "sender",
+   "accept": [
+    "Valle Claro",
+    "Aguas"
+   ],
+   "also": [
+    "agua",
+    "pago",
+    "recordatorio"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "¿Qué importe tengo pendiente?",
+   "fact": "amount",
+   "accept": [
+    "67,85",
+    "67.85"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "¿Cuál es el plazo para pagar?",
+   "fact": "deadline",
+   "accept": [
+    "26/01/2027",
+    "26 de enero de 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "¿A qué número puedo llamar si necesito ayuda?",
+   "fact": "phone",
+   "accept": [
+    "910 555 387"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "¿Cuántos metros cúbicos consumí en el último trimestre?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

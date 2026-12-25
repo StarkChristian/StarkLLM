@@ -1,0 +1,134 @@
+{
+ "id": "it1",
+ "lang": "it",
+ "font": "sans",
+ "rtl": false,
+ "kind": "condominium fees",
+ "sender": "Studio Amministrazioni Bellaria S.r.l.",
+ "amount": "412,50 EUR",
+ "date": "15/01/2027",
+ "deadline": "29/01/2027",
+ "iban": "IT29 B030 6909 6061 0000 0067 890",
+ "phone": "06 5555 0142",
+ "others": [
+  "COND-0231",
+  "01/01/2027",
+  "31/03/2027",
+  "137,50 EUR",
+  "35,00 EUR"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Studio Amministrazioni Bellaria S.r.l."
+  ],
+  [
+   "small",
+   "Amministrazione condominiale · Via Roma 24 · 00999 Esempiopoli"
+  ],
+  [
+   "addr",
+   "Sig.ra Lucia Esempio\nVia dei Pioppi 18, scala B\n00999 Esempiopoli"
+  ],
+  [
+   "date",
+   "Esempiopoli, 15/01/2027"
+  ],
+  [
+   "subject",
+   "Richiesta rata condominiale – primo trimestre 2027"
+  ],
+  [
+   "kv",
+   "Codice condomino: COND-0231"
+  ],
+  [
+   "p",
+   "Gentile Signora Esempio,"
+  ],
+  [
+   "p",
+   "Le ricordiamo che è in scadenza la rata del periodo dal 01/01/2027 al 31/03/2027, con quota mensile di 137,50 EUR. In caso di ritardo si applicano interessi di mora e 35,00 EUR di spese di sollecito."
+  ],
+  [
+   "kv",
+   "Importo da versare: 412,50 EUR"
+  ],
+  [
+   "kv",
+   "Scadenza: 29/01/2027"
+  ],
+  [
+   "p",
+   "Può pagare con bonifico bancario entro il 29/01/2027, indicando nella causale il codice condomino."
+  ],
+  [
+   "kv",
+   "IBAN: IT29 B030 6909 6061 0000 0067 890"
+  ],
+  [
+   "p",
+   "Per informazioni può telefonare al 06 5555 0142, dal lunedì al venerdì dalle 9 alle 13."
+  ],
+  [
+   "p",
+   "Cordiali saluti"
+  ],
+  [
+   "p",
+   "Studio Amministrazioni Bellaria S.r.l."
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Chi ha scritto questa lettera e di cosa si tratta?",
+   "fact": "sender",
+   "accept": [
+    "Bellaria",
+    "Studio Amministrazioni"
+   ],
+   "also": [
+    "condominiale",
+    "rata",
+    "condominio"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Quanto devo pagare?",
+   "fact": "amount",
+   "accept": [
+    "412,50",
+    "412.50"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Entro quando devo pagare?",
+   "fact": "deadline",
+   "accept": [
+    "29/01/2027",
+    "29 gennaio 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "A quale numero di telefono posso chiamare per informazioni?",
+   "fact": "phone",
+   "accept": [
+    "06 5555 0142"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Qual è il saldo del mio conto condominiale dell'anno scorso?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

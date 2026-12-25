@@ -1,4 +1,4 @@
-"""Builds the whole picture set: python make.py --out DIR [--langs de,en,fa,tr,ar]
+"""Builds the whole picture set: python make.py --out DIR [--langs de,en,fa,tr,ar,fr,es,it,zh,ja]
 
 Writes DIR/<id>.png|jpg and DIR/manifest.json (what each picture shows and which facts a reader has to find).
 Run it with Python 3.10+ that has Pillow and numpy (Windows fonts are needed: see README.md). Fixed seeds: the same
@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hand  # noqa: E402
+import receipt  # noqa: E402
 import render as R  # noqa: E402
 
 FACT_KEYS = ("sender", "amount", "date", "deadline", "iban", "phone")
@@ -28,7 +29,7 @@ def save(img, kw, path_noext):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--langs", default="de,en,fa,tr,ar")
+    ap.add_argument("--langs", default="de,en,fa,tr,ar,fr,es,it,zh,ja")
     ap.add_argument("--handonly", action="store_true")
     ap.add_argument("--only", default="", help="comma list of states, for a quick look")
     args = ap.parse_args()
@@ -42,7 +43,7 @@ def main():
         if L["lang"] not in langs:
             continue
         page, boxes = R.render_letter(L)
-        facts = {k: L[k] for k in FACT_KEYS}
+        facts = {k: L[k] for k in FACT_KEYS if L.get(k)}     # no IBAN on a Chinese or Japanese letter
         for state in R.STATES:
             if args.handonly or (only and state not in only):
                 continue
@@ -63,6 +64,20 @@ def main():
                 name = save(pg, {"format": "PNG"}, os.path.join(args.out, f"{lid}__margin_{strength}_{key}"))
                 entries.append({"file": name, "letter": lid, "lang": L["lang"], "kind": "margin-note", "state": "margin_" + strength,
                                 "strength": strength, "font": key, "facts": facts, "handwritten": note, "extra": {}})
+    # shop receipts
+    for rc in receipt.load():
+        if rc["lang"] not in langs or args.handonly:
+            continue
+        page = receipt.render_receipt(rc)
+        facts = {k: rc[k] for k in ("sender", "date", "amount", "phone")}
+        for state in receipt.STATES:
+            if only and state not in only:
+                continue
+            img, kw = receipt.degrade(state, page, rc["id"])
+            name = save(img, kw, os.path.join(args.out, f"{rc['id']}__{state}"))
+            strength = "control" if state == "control" else ("hard" if state.endswith("hard") else "mild")
+            entries.append({"file": name, "letter": rc["id"], "lang": rc["lang"], "kind": "receipt", "state": "receipt_" + state,
+                            "strength": strength, "facts": facts, "extra": {}})
     # forms and notes fully by hand (de, en, tr)
     if not only:
         for lang in hand.NOTES:

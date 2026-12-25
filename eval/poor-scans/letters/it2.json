@@ -1,0 +1,135 @@
+{
+ "id": "it2",
+ "lang": "it",
+ "font": "serif",
+ "rtl": false,
+ "kind": "municipal waste tax",
+ "sender": "Ufficio Tributi del Comune di Esempiano",
+ "amount": "238,00 EUR",
+ "date": "18/01/2027",
+ "deadline": "05/02/2027",
+ "iban": "IT47 D012 3406 7800 0004 5678 901",
+ "phone": "06 5555 0198",
+ "others": [
+  "TARI-2027-55120",
+  "92",
+  "01/01/2026",
+  "31/12/2026",
+  "119,00 EUR",
+  "31/03/2027"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Ufficio Tributi del Comune di Esempiano"
+  ],
+  [
+   "small",
+   "Servizio TARI · Piazza del Municipio 1 · 00998 Esempiano"
+  ],
+  [
+   "addr",
+   "Egregio Sig. Paolo Esempi\nVia delle Querce 33\n00998 Esempiano"
+  ],
+  [
+   "date",
+   "Esempiano, 18/01/2027"
+  ],
+  [
+   "subject",
+   "Avviso di pagamento TARI (tassa sui rifiuti)"
+  ],
+  [
+   "kv",
+   "Codice utente: TARI-2027-55120"
+  ],
+  [
+   "p",
+   "Gentile Sig. Esempi,"
+  ],
+  [
+   "p",
+   "Le inviamo l'avviso per la tassa sui rifiuti del periodo dal 01/01/2026 al 31/12/2026, calcolata sulla sua abitazione di 92 mq."
+  ],
+  [
+   "kv",
+   "Importo da pagare: 238,00 EUR"
+  ],
+  [
+   "kv",
+   "Scadenza: 05/02/2027"
+  ],
+  [
+   "p",
+   "Può pagare in un'unica soluzione entro il 05/02/2027 oppure in due rate da 119,00 EUR, la seconda con scadenza 31/03/2027."
+  ],
+  [
+   "kv",
+   "IBAN: IT47 D012 3406 7800 0004 5678 901"
+  ],
+  [
+   "p",
+   "Per chiarimenti telefoni allo 06 5555 0198, dal lunedì al venerdì dalle 8:30 alle 12:30."
+  ],
+  [
+   "p",
+   "Distinti saluti"
+  ],
+  [
+   "p",
+   "Ufficio Tributi del Comune di Esempiano"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Chi ha mandato questa lettera e per cosa?",
+   "fact": "sender",
+   "accept": [
+    "Esempiano",
+    "Tributi",
+    "Comune"
+   ],
+   "also": [
+    "TARI",
+    "rifiuti"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Quanto devo pagare in un'unica soluzione?",
+   "fact": "amount",
+   "accept": [
+    "238,00",
+    "238"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Qual è la scadenza per il pagamento in un'unica soluzione?",
+   "fact": "deadline",
+   "accept": [
+    "05/02/2027",
+    "5 febbraio 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "Su quale IBAN devo fare il bonifico?",
+   "fact": "iban",
+   "accept": [
+    "IT47 D012 3406 7800 0004 5678 901"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Quanto ho pagato di TARI nel 2024?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

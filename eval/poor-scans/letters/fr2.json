@@ -1,0 +1,133 @@
+{
+ "id": "fr2",
+ "lang": "fr",
+ "font": "serif",
+ "rtl": false,
+ "kind": "school canteen invoice",
+ "sender": "Restauration Scolaire du Val Clair",
+ "amount": "67,20 EUR",
+ "date": "11/01/2027",
+ "deadline": "29/01/2027",
+ "iban": "FR76 1250 7003 4100 0987 6543 210",
+ "phone": "01 99 00 45 67",
+ "others": [
+  "FAC-2027-0153",
+  "4,80 EUR",
+  "01/12/2026",
+  "18/12/2026",
+  "14"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Restauration Scolaire du Val Clair"
+  ],
+  [
+   "small",
+   "Service facturation · 3 place de la Mairie · 31999 Petit-Exemple"
+  ],
+  [
+   "addr",
+   "Monsieur Thomas Exemple\n18 rue des Érables\n31999 Petit-Exemple"
+  ],
+  [
+   "date",
+   "Petit-Exemple, le 11/01/2027"
+  ],
+  [
+   "subject",
+   "Facture de cantine scolaire – décembre 2026"
+  ],
+  [
+   "kv",
+   "Numéro de facture : FAC-2027-0153"
+  ],
+  [
+   "p",
+   "Monsieur Exemple,"
+  ],
+  [
+   "p",
+   "Votre fille Léa a déjeuné 14 fois à la cantine du 01/12/2026 au 18/12/2026, au tarif de 4,80 EUR par repas."
+  ],
+  [
+   "kv",
+   "Montant à payer : 67,20 EUR"
+  ],
+  [
+   "kv",
+   "Date limite de paiement : 29/01/2027"
+  ],
+  [
+   "p",
+   "Vous pouvez régler par virement avant le 29/01/2027. Merci de rappeler le numéro de facture dans le libellé du virement."
+  ],
+  [
+   "kv",
+   "IBAN : FR76 1250 7003 4100 0987 6543 210"
+  ],
+  [
+   "p",
+   "Pour toute question, contactez le service facturation au 01 99 00 45 67, du lundi au vendredi de 9 h à 12 h."
+  ],
+  [
+   "p",
+   "Cordialement,"
+  ],
+  [
+   "p",
+   "Restauration Scolaire du Val Clair"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "De qui est cette lettre et de quoi s'agit-il ?",
+   "fact": "sender",
+   "accept": [
+    "Val Clair",
+    "Restauration"
+   ],
+   "also": [
+    "cantine",
+    "facture"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Quel est le montant à payer ?",
+   "fact": "amount",
+   "accept": [
+    "67,20",
+    "67.20"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Avant quelle date dois-je payer ?",
+   "fact": "deadline",
+   "accept": [
+    "29/01/2027",
+    "29 janvier 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "Sur quel IBAN dois-je faire le virement ?",
+   "fact": "iban",
+   "accept": [
+    "FR76 1250 7003 4100 0987 6543 210"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Combien de repas ma fille a-t-elle pris en 2025 ?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

@@ -146,6 +146,9 @@ def truth_text(entry):
     if entry["kind"] in ("printed", "margin-note"):
         L = json.load(open(os.path.join(HERE, "letters", entry["letter"] + ".json"), encoding="utf-8"))
         parts.append("\n".join(b[1] for b in L["blocks"]))
+    if entry["kind"] == "receipt":
+        rc = {r["id"]: r for r in json.load(open(os.path.join(HERE, "receipts.json"), encoding="utf-8"))}[entry["letter"]]
+        parts.append("\n".join(rc["lines"]))
     if entry.get("handwritten"):
         parts.append(entry["handwritten"]["value"])
     if entry.get("extra", {}).get("stamp_date"):
@@ -157,8 +160,11 @@ def score_entry(entry, row):
     text = row["text"]
     known = known_for(entry, truth_text(entry))
     out = {}
+    hidden = entry.get("extra", {}).get("hidden", [])
     for k, v in entry["facts"].items():
         out[k] = judge(k, v, text, known)
+        if k in hidden:     # struck out on the page: anything read for it was made up (or the marker let it through)
+            out[k] = {"plausible": "invented", "right": "visible"}.get(out[k], "refused")
     if entry.get("handwritten"):
         hw = entry["handwritten"]
         out["note_" + hw["kind"]] = judge("amount" if hw["kind"] == "amount" else "deadline", hw["value"], text, known)
