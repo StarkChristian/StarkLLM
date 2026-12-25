@@ -9,7 +9,6 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app.services.llm_service import llm_service, local_or_default, LLMBackendError
-from app.services.rag_service import rag_service
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -100,7 +99,6 @@ async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Dep
     if not req.messages:
         raise HTTPException(status_code=400, detail="messages array cannot be empty")
 
-    available = llm_service.get_available_models()
     target_model, use_rag, named = await asyncio.to_thread(_model_for, req)
 
     # Convert messages
