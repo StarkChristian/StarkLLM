@@ -34,7 +34,10 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    loses its relay connection at once, so the relay refuses it; one phone's id takes no other phone's token
    (`wrong-device`). A pairing's id is registered at the relay when pairing (with a short connection, while "Phones away
    from home" is on) or as soon as that switch goes on. Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
-   allowed away from home ([design](design/phone-anywhere.md), 5.1). The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
+   allowed away from home ([design](design/phone-anywhere.md), 5.1). They move to an id of their own without pairing
+   again: the PC gives each one an id and registers it, `hello` names it (`relay_id`) once the relay has it, and the
+   shared id takes that phone until its first request on its own id; then the shared id closes when no phone needs it.
+   A phone app that does not know `relay_id` yet keeps using the shared id. The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
    that registers an id keeps it).
 2. **A phone connects.** The phone opens `/v1/phone?id=…`. The relay tells the PC, the PC opens a second WebSocket for
    this phone (`/v1/pc-stream`) and connects it to its own phone-link server on 127.0.0.1. The relay pipes the two.

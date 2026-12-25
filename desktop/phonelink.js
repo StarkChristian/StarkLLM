@@ -25,7 +25,7 @@ const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
 const phoneChat = require('./phone-chat');
-const { newRelayId, wantedIds, createRelayPool } = require('./phone-relay-ids');
+const { newRelayId, wantedIds, createRelayPool, giveOwnIds, relayCheck, relayIdToTell } = require('./phone-relay-ids');
 const { isCloudModel } = phoneChat;
 
 const FIRST_PORT = 47615;
@@ -207,11 +207,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   const sockets = new Map();     // open TLS connection -> device id (once it showed a token)
   const rawSockets = new Set();  // every open connection, also during the handshake (closed by stop())
   const failures = new Map();    // address -> { count, until }
-  // phones away from home: one connection to the relay per phone allowed away from home (phone-relay-ids.js); the
-  // local port of a connection it brings in says which phone's id it came on (null: the shared id of older pairings)
-  const relayedSockets = new WeakMap();
+  const relayedSockets = new WeakMap();   // relayed socket -> the phone whose relay id it came on (phone-relay-ids.js)
   // the relay's switch for direct connections (relay/relay-direct): when off, no new direct way is offered or accepted;
-  // connections that are up stay up, and the phones use the relay for everything new. Kept until the relay says otherwise.
+  // connections that are up stay up, and the phones use the relay for everything new, until the relay says otherwise
   let relayAllowsDirect = true;
   const relays = createRelayPool({ createRelay: (o) => createRelay(o), opts: { url: relayUrl, localPort: () => port, guard, log },
     onState: () => onChange(),
@@ -226,6 +224,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   const isRelayed = (socket) => Boolean(socket) && relayedSockets.has(socket);
   function syncRelay() {
     const on = Boolean(server && state.away && relayUrl && createRelay && !guard.isOffline());
+    if (on && giveOwnIds(state.devices)) save();
     relays.sync(on ? wantedIds(state.relay, state.devices) : []);
     relays.register(on ? state.devices.filter((d) => d.relay && !d.relay.registered).map((d) => d.relay) : []);
     syncDirect();
@@ -647,10 +646,10 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       if (!viaDirect) probed(address);
       return send(res, 401, { error: 'not-paired' });
     }
-    // a direct key, and a relay id of a pairing, belong to one phone: another phone's token on it is refused and the
-    // connection closed; the shared relay id of older pairings takes only phones without an id of their own
-    const relayFor = viaRelay ? relayedSockets.get(req.socket) : undefined;
-    if ((viaDirect && viaDirect.deviceId !== device.id) || (viaRelay && (relayFor ? relayFor !== device.id : Boolean(device.relay)))) {
+    // a direct key and a relay id belong to one phone (phone-relay-ids.js, relayCheck): any other is refused, closed
+    const relayed = viaRelay ? relayCheck(device, relayedSockets.get(req.socket)) : null;
+    if (relayed === 'moved') { save(); syncRelay(); }
+    if ((viaDirect && viaDirect.deviceId !== device.id) || relayed === 'wrong') {
       send(res, 403, { error: 'wrong-device' });
       req.socket.destroy();
       return undefined;
@@ -671,7 +670,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
-        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
+        relay_id: state.away && device.away ? relayIdToTell(device) : undefined });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key

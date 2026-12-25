@@ -214,8 +214,25 @@ test('relay ids per phone: a removed phone is refused at the relay, an id takes 
   assert.strictEqual((await hello(a)).status, 200);
   const other = await hello(a, shared.id).then((r) => r.status, (e) => e.message);
   assert.ok(other === 403 || /closed|socket|ECONNRESET/.test(String(other)), `a phone with its own id is refused on the shared id: ${other}`);
-  // the last older phone leaves: the shared id closes too
+
+  // the older pairing moves to an id of its own without pairing again: hello names it once the relay has it, the shared
+  // id takes the phone until it comes on its own id, then the shared id takes it no more and closes
+  const savedC = () => JSON.parse(fs.readFileSync(file, 'utf8')).devices.find((x) => x.id === c.device);
+  let told;
+  assert.ok(await until(async () => { try { told = (await hello(c, shared.id)).json.relay_id; return Boolean(told); } catch { return false; } }), 'hello names its own id');
+  assert.strictEqual(told, savedC().relay.id);
+  assert.notStrictEqual(told, shared.id);
+  assert.strictEqual(savedC().relay.moving, true);
+  assert.strictEqual((await hello(a)).json.relay_id, undefined, 'a phone that has its own id is told nothing');
+  const onOwn = await hello(c, told);
+  assert.strictEqual(onOwn.status, 200);
+  assert.strictEqual(onOwn.json.relay_id, undefined, 'moved: nothing more to tell');
+  assert.ok(await until(() => savedC().relay.moving === undefined), 'the move is over');
+  assert.ok(await refusedAtRelay(c, shared.id), 'no older phone left: the shared id is closed');
+  assert.strictEqual((await hello(c, told)).status, 200);
+  assert.strictEqual((await hello(a)).status, 200);
+  // the phone leaves: its own id closes as for any pairing
   link.setDeviceAway(c.device, false);
-  assert.ok(await refusedAtRelay(c, shared.id), 'the shared id is closed');
+  assert.ok(await refusedAtRelay(c, told), 'its own id is closed');
   assert.strictEqual((await hello(a)).status, 200);
 });

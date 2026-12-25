@@ -2,7 +2,7 @@
 // relay is in relay/e2e.test.js.
 const test = require('node:test');
 const assert = require('node:assert');
-const { newRelayId, wantedIds, createRelayPool } = require('../phone-relay-ids');
+const { newRelayId, wantedIds, createRelayPool, giveOwnIds, relayCheck, relayIdToTell } = require('../phone-relay-ids');
 
 test('a new relay id is random and fits the relay rules', () => {
   const a = newRelayId();
@@ -174,4 +174,39 @@ test('a registration ends at once when its id is no longer to be registered (pho
   // entries that do not fit the relay's rules are not sent
   pool.register([{ id: 'short', key: 'k' }]);
   assert.strictEqual(made.length, 2);
+});
+
+test('older pairings move to an id of their own: given, registered, told in hello, ended on the first request with it', () => {
+  const shared = { id: 'S'.repeat(22), key: 's'.repeat(43) };
+  const own = { id: 'A'.repeat(22), key: 'a'.repeat(43) };
+  const devices = [{ id: 'a', away: true, relay: { ...own } }, { id: 'c', away: true }, { id: 'e', away: false, relay: { id: 1 } }];
+  assert.strictEqual(giveOwnIds(devices), true);
+  assert.deepStrictEqual(devices[0].relay, own, 'a phone with an id keeps it');
+  const c = devices[1];
+  assert.match(c.relay.id, /^[A-Za-z0-9_-]{22,64}$/);
+  assert.strictEqual(c.relay.moving, true);
+  assert.strictEqual(devices[2].relay.moving, true, 'a damaged entry gets a new id too');
+  assert.strictEqual(giveOwnIds(devices), false, 'nothing to do the second time');
+  // while c moves, both its own id and the shared one are open
+  assert.deepStrictEqual(wantedIds(shared, devices).map((w) => w.device), ['a', 'c', null]);
+
+  // told in hello only once the relay has the id
+  assert.strictEqual(relayIdToTell(c), undefined);
+  c.relay.registered = true;
+  assert.strictEqual(relayIdToTell(c), c.relay.id);
+  assert.strictEqual(relayIdToTell(devices[0]), undefined, 'not moving: nothing to tell');
+
+  // on the shared id: a moving phone yes, a phone with its own id no; another phone's id: never
+  assert.strictEqual(relayCheck(c, null), null);
+  assert.strictEqual(relayCheck(devices[0], null), 'wrong');
+  assert.strictEqual(relayCheck(c, 'a'), 'wrong');
+  assert.strictEqual(relayCheck({ id: 'old' }, null), null, 'a phone without any id: the shared id');
+  assert.strictEqual(relayCheck({ id: 'old' }, 'old'), null);
+  // the first request on its own id ends the move; then the shared id takes it no more and closes
+  assert.strictEqual(relayCheck(c, 'c'), 'moved');
+  assert.strictEqual(c.relay.moving, undefined);
+  assert.strictEqual(relayCheck(c, 'c'), null);
+  assert.strictEqual(relayCheck(c, null), 'wrong');
+  assert.strictEqual(relayIdToTell(c), undefined);
+  assert.deepStrictEqual(wantedIds(shared, devices.slice(0, 2)).map((w) => w.device), ['a', 'c']);
 });

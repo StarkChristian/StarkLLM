@@ -27,6 +27,7 @@ function wantedIds(shared, devices) {
   for (const d of devices) {
     if (!d.away) continue;
     if (!validId(d.relay)) { older = true; continue; }
+    if (d.relay.moving) older = true;   // still on the shared id until the phone comes on its own one
     // an id listed twice (a damaged file) stays with its first phone; the other one is refused on it
     if (seen.has(d.relay.id)) continue;
     seen.add(d.relay.id);
@@ -35,6 +36,32 @@ function wantedIds(shared, devices) {
   if (older && validId(shared) && !seen.has(shared.id)) out.push({ id: shared.id, key: shared.key, device: null });
   return out;
 }
+
+// Older pairings move to an id of their own without pairing again: the PC gives each one an id ("moving"), registers it,
+// and tells the phone in hello (relay_id) once the relay has it. Until the phone comes on that id, the shared id still
+// takes it; the first request on its own id ends the move, and the shared id closes when no phone needs it any more.
+
+/** gives every phone without an id of its own a new one that is still moving; true when something changed */
+function giveOwnIds(devices) {
+  let changed = false;
+  for (const d of devices) if (!validId(d.relay)) { d.relay = { ...newRelayId(), moving: true }; changed = true; }
+  return changed;
+}
+
+/**
+ * A request that came through the relay: relayFor is the phone its id belongs to (null: the shared id). 'wrong': not
+ * this phone's id; 'moved': the phone came on its own id for the first time (the move is over); null: fine.
+ */
+function relayCheck(device, relayFor) {
+  const own = validId(device.relay);
+  if (relayFor === null) return own && !device.relay.moving ? 'wrong' : null;
+  if (relayFor !== device.id) return 'wrong';
+  if (own && device.relay.moving) { delete device.relay.moving; return 'moved'; }
+  return null;
+}
+
+/** the id to tell the phone in hello: only while it is moving, and only once the relay has it */
+const relayIdToTell = (device) => (validId(device.relay) && device.relay.moving && device.relay.registered ? device.relay.id : undefined);
 
 // Which state the user sees for all connections together: the best one.
 const RANK = ['online', 'connecting', 'retrying', 'refused', 'offline', 'off'];
@@ -130,4 +157,4 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
   };
 }
 
-module.exports = { newRelayId, wantedIds, createRelayPool };
+module.exports = { newRelayId, wantedIds, createRelayPool, giveOwnIds, relayCheck, relayIdToTell };
