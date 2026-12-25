@@ -3157,6 +3157,6 @@
   "Talk": "语音对话",
   "Tap to start and stop": "点按开始和结束",
   "Read answers aloud": "朗读回答",
-  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "您的声音在这台电脑上转成文字，不会保留。对话会像打字的聊天一样保存。",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "与 StarkLLM 对话：按住按钮说话，然后听回答。一切都留在这台电脑上。"
+  "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "您的声音在这台电脑上转成文字，不会保留。对话会像打字的聊天一样保存。",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "与 StarkLLM 对话：按住按钮说话，然后听回答。一切都留在这台电脑上。"
 }

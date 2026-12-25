@@ -80,7 +80,7 @@ export default function TalkPanel({ talk, onClose }) {
         <label><input type="checkbox" checked={settings.tap} onChange={(e) => change({ tap: e.target.checked })} /> {t('Tap to start and stop')}</label>
         <label><input type="checkbox" checked={settings.voice} onChange={(e) => change({ voice: e.target.checked })} /> {t('Read answers aloud')}</label>
       </div>
-      <p className={styles.privacy}>{t('Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.')}</p>
+      <p className={styles.privacy}>{t('Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.')}</p>
     </section>
   );
 }

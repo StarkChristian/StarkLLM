@@ -3157,6 +3157,6 @@
   "Talk": "会話",
   "Tap to start and stop": "タップで開始・終了",
   "Read answers aloud": "回答を読み上げる",
-  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "あなたの声はこの PCで文字にされ、保存されません。会話は入力したチャットと同じように保存されます。",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "StarkLLM と話す：ボタンを押したまま話すと、回答が読み上げられます。すべてこの PCの中で行われます。"
+  "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "あなたの声はこのパソコンで文字にされ、保存されません。会話は入力したチャットと同じように保存されます。",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "StarkLLM と話す：ボタンを押したまま話すと、回答が読み上げられます。すべてこのパソコンの中で行われます。"
 }

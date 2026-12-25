@@ -417,7 +417,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
               onClick={() => setTalking(!talking)}
               aria-expanded={talking}
               name={t('Talk')}
-              text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.')}
+              text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.')}
             >
               <AudioLines size={22} />
             </HintButton>

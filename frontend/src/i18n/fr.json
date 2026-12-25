@@ -3157,6 +3157,6 @@
   "Talk": "Parler",
   "Tap to start and stop": "Toucher pour commencer et arrêter",
   "Read answers aloud": "Lire les réponses à voix haute",
-  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "Votre voix est transcrite sur ce PC et n’est pas conservée. La conversation est enregistrée comme un chat écrit.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "Parlez avec StarkLLM : maintenez un bouton, parlez et écoutez la réponse. Tout reste sur ce PC."
+  "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Votre voix est transcrite sur cet ordinateur et n’est pas conservée. La conversation est enregistrée comme un chat écrit.",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "Parlez avec StarkLLM : maintenez un bouton, parlez et écoutez la réponse. Tout reste sur cet ordinateur."
 }
