@@ -3166,5 +3166,11 @@
   "The web": "Web",
   "Search the web": "Web'de ara",
   "Read web pages": "Web sayfalarını oku",
-  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Araştırmalar için. Arama sözcükleri bir şey gönderilmeden önce size her zaman gösterilir ve StarkLLM bağlı değilken hiçbir şey dışarı çıkmaz."
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Araştırmalar için. Arama sözcükleri bir şey gönderilmeden önce size her zaman gösterilir ve StarkLLM bağlı değilken hiçbir şey dışarı çıkmaz.",
+  "Morning brief": "Sabah özeti",
+  "Routines": "Rutinler",
+  "deadlines": "son tarihler",
+  "new letters of the workspace": "çalışma alanının yeni mektupları",
+  "Nothing": "Hiçbir şey",
+  "A routine never sends, pays or deletes.": "Bir rutin asla göndermez, ödemez ve silmez."
 }
