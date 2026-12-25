@@ -215,6 +215,115 @@ class LLMBackendError(requests.exceptions.RequestException):
         self.http_status = http_status
 
 
+class CloudModelRefused(LLMBackendError):
+    """The model does not run on this PC (an Ollama cloud model, also under another name made with `ollama cp`, or an
+    online service), and the part of the app that asked may use only models on this PC (generate_chat allow_cloud)."""
+
+    def __init__(self, model: str, host: str = ""):
+        super().__init__(f"Model '{model}' runs online, not on your PC. This part of StarkLLM uses only models on this PC. "
+                         f"Choose a model on this PC, then try again.", "cloud_refused", 403)
+        self.model, self.host = model, host
+
+
+class NoLocalModel(LLMBackendError):
+    """Neither the model asked for nor the engine's own model runs on this PC (local_or_default)."""
+
+    def __init__(self, model: str):
+        super().__init__(f"Model '{model}' runs online, not on your PC, and no model on this PC is set up for this. "
+                         f"Choose a model on this PC (in the chat's model list or in Models), then try again.",
+                         "no_local_model", 409)
+        self.model = model
+
+
+# what this PC's Ollama said a model is local: asked once per request (generate_chat), kept a few seconds so the many
+# calls of one job (a summary of a big document) do not ask before each call. A model elsewhere is never kept.
+LOCAL_SECONDS = 10.0
+_local_seen: dict = {}
+_local_lock = threading.Lock()
+
+
+def _local_key(model: str):
+    return (settings.OLLAMA_BASE_URL, netguard._model_key(model))
+
+
+def host_of(model: str) -> str:
+    """The other computer the model runs on ("ollama.com"), "" when this PC's Ollama runs it itself. Ollama is asked
+    (netguard.model_host, ask_now): a cloud model can have any name (`ollama cp`). Raises netguard.ModelHostUnknown
+    when Ollama does not say."""
+    if not (model or "").strip():
+        return ""
+    key = _local_key(model)
+    with _local_lock:
+        at = _local_seen.get(key)
+    if at is not None and time.monotonic() - at < LOCAL_SECONDS and not netguard.is_cloud_model(model):
+        return ""
+    host = netguard.model_host(model, ask_now=True)
+    with _local_lock:
+        if host:
+            _local_seen.pop(key, None)
+        else:
+            _local_seen[key] = time.monotonic()
+    return host
+
+
+def answer_host(provider: str, base_url: str = None, model: str = None):
+    """The computer on the internet that writes an answer of the chat, for the line under it ("Answered by ... (cloud)"),
+    else None: the online service (cloud_host), or the servers a model of this PC's Ollama runs on ("ollama.com" for
+    Ollama's cloud models, host_of). None while such a model is not used at all (fully offline, a question from the
+    phone), when Ollama does not say where it runs, and for a computer at home."""
+    host = cloud_host(provider, base_url)
+    if host or uses_openai_compatible(provider, base_url) or not (model or "").strip():
+        return host
+    if netguard.is_offline() or netguard.is_phone_request():
+        return None
+    try:
+        at = host_of(model)
+    except Exception:   # Ollama did not say: nothing is claimed
+        return None
+    return at if at and netguard.classify(at) == "internet" else None
+
+
+def runs_here(model: str) -> bool:
+    """Whether this PC's Ollama runs the model itself (host_of)."""
+    return bool((model or "").strip()) and not host_of(model)
+
+
+def require_local(model: str) -> None:
+    """Raises CloudModelRefused when the model does not run on this PC, an LLMBackendError ("unreachable") when Ollama
+    does not say where it runs. Nothing has been sent at that point."""
+    try:
+        host = host_of(model)
+    except netguard.ModelHostUnknown as e:
+        raise _transport_error(model, e) from e
+    if not host:
+        return
+    if netguard.is_offline() or netguard.is_phone_request():
+        try:   # the stricter rule says it in its own words (fully offline, a question from the phone)
+            netguard.check_model(model)
+        except (netguard.OfflineBlocked, netguard.ModelHostUnknown) as e:
+            raise _transport_error(model, e) from e
+    netguard.record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="only models on this PC")
+    raise CloudModelRefused(model, host)
+
+
+def local_or_default(name: str = None) -> str:
+    """The model for a part of the app that the user did not give a model in the same view (a file question, Studio,
+    summaries, memories, OCR, ...): the name when it runs on this PC, else the engine's own model
+    (settings.DEFAULT_TEXT_MODEL) when that runs on this PC, else NoLocalModel. Ollama not answering: LLMBackendError."""
+    fallback = settings.DEFAULT_TEXT_MODEL
+    name = (name or "").strip() or fallback
+    unknown = None
+    for candidate in dict.fromkeys(m for m in (name, fallback) if m):
+        try:
+            if runs_here(candidate):
+                return candidate
+        except netguard.ModelHostUnknown as e:
+            unknown = e
+    if unknown is not None:
+        raise _transport_error(name, unknown) from unknown
+    raise NoLocalModel(name)
+
+
 _OUT_OF_MEMORY = re.compile(
     r"more system memory|out of memory|signal: killed|unable to allocate|cudamalloc|insufficient memory|failed to allocate|cannot allocate",
     re.I,
@@ -400,12 +509,22 @@ class LLMService:
         base_url: str = None,
         on_status=None,
         once=None,
+        allow_cloud: bool = False,
     ):
-        """once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        """Local only by default: a model that does not run on this PC (an Ollama cloud model under any name, an online
+        OpenAI-compatible service) is refused before anything is sent (CloudModelRefused), unless allow_cloud. Only a
+        view where the user picked the model passes allow_cloud=True (the chat, its summaries, a picture
+        question); every other part of the app takes local_or_default(name).
+        once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
         from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
+            online = None if allow_cloud else cloud_host(provider, target_base)
+            if online and netguard.is_offline():   # the stricter rule says it in its own words
+                raise _openai_compatible_error(netguard.OfflineBlocked(online, "cloud_llm"))
+            if online:
+                raise CloudModelRefused(model, online)
             if stream:
                 return strip_role_marker_stream(self._stream_openai_again(once, target_base, api_key, model, messages, options))
             try:
@@ -416,6 +535,8 @@ class LLMService:
                 return self._generate_openai_compatible(target_base, api_key, model, once.messages(), options)
 
         # Default: Local Ollama
+        if not allow_cloud:
+            require_local(model)
         try:
             netguard.check_model(model)  # a ":cloud" model leaves this PC: it obeys the offline switch and is logged
         except (netguard.OfflineBlocked, netguard.ModelHostUnknown) as e:
@@ -445,7 +566,13 @@ class LLMService:
         streamed so that it can be given up: when cancelled() says so (the user asks a question in the chat) the
         connection is closed and Ollama stops. Raises Cancelled, TimeoutError, or the errors of generate_chat."""
         from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
-        if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
+        if not on_this_pc(self.base_url):
+            raise CloudRefused(f"'{model}' does not run on this PC.")
+        try:
+            here = runs_here(model)
+        except netguard.ModelHostUnknown as e:
+            raise CloudRefused(f"Ollama did not say where '{model}' runs.") from e
+        if not here:
             raise CloudRefused(f"'{model}' does not run on this PC.")
         size = request_window(model, messages, ANSWER_TOKENS)
         payload = one_system.for_model(ollama_payload(model, messages, schema, size, stream=True))
