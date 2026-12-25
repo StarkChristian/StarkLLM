@@ -21,6 +21,7 @@ export function eventLabel(event) {
     settings_changed: t('Setting changed'),
     export: t('Export'),
     grant_changed: t('Permission changed'),
+    web_research: t('Researched on the web'),
   }[event] || event;
 }
 

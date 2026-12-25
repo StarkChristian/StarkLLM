@@ -3165,5 +3165,6 @@
   "The newest {shown} of {total} events are shown; the CSV file has all of them.": "São mostrados os {shown} eventos mais recentes de {total}; o arquivo CSV tem todos.",
   "Keep events for": "Manter eventos por",
   "Older events are removed for good. Events cannot be changed.": "Os eventos mais antigos são removidos definitivamente. Os eventos não podem ser alterados.",
-  "Permission changed": "Permissão alterada"
+  "Permission changed": "Permissão alterada",
+  "Researched on the web": "Pesquisa na web"
 }

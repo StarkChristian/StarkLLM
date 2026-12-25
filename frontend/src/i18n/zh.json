@@ -3165,5 +3165,6 @@
   "The newest {shown} of {total} events are shown; the CSV file has all of them.": "显示 {total} 个事件中最新的 {shown} 个；CSV 文件包含全部事件。",
   "Keep events for": "事件保留时间",
   "Older events are removed for good. Events cannot be changed.": "较早的事件会被永久删除。事件无法更改。",
-  "Permission changed": "权限已更改"
+  "Permission changed": "权限已更改",
+  "Researched on the web": "已在网上调研"
 }

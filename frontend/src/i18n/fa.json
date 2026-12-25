@@ -3165,5 +3165,6 @@
   "The newest {shown} of {total} events are shown; the CSV file has all of them.": "{shown} رویداد تازه از {total} رویداد نشان داده می‌شود؛ فایل CSV همه را دارد.",
   "Keep events for": "نگه‌داشتن رویدادها به مدت",
   "Older events are removed for good. Events cannot be changed.": "رویدادهای قدیمی‌تر برای همیشه حذف می‌شوند. رویدادها را نمی‌توان تغییر داد.",
-  "Permission changed": "اجازه تغییر کرد"
+  "Permission changed": "اجازه تغییر کرد",
+  "Researched on the web": "جست‌وجو در وب"
 }

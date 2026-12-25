@@ -19,7 +19,7 @@ test('the query has only the filters that are set', () => {
   assert.equal(auditQuery({}), '');
   assert.equal(auditQuery({ event: 'export', actor: '' }), 'event=export');
   assert.equal(auditQuery({ actor: 'ai', since: '2026-12-01' }), 'actor=ai&since=2026-12-01');
-  assert.equal(AUDIT_EVENTS.length, 7);
+  assert.equal(AUDIT_EVENTS.length, 8);
 });
 
 test('Privacy and permissions shows the activity log, with times in the user\'s calendar', () => {
