@@ -55,6 +55,7 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
@@ -857,10 +858,12 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
-  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
-  const chooseModel = (modelName) => {
+  // the model of the chat from now on (the Model Hub, Settings, and "Use {model}" in the hints and for web tasks). It is
+  // saved to the account too, so help, letters and the other parts follow it. Settings saves it itself (saved: true).
+  const chooseModel = (modelName, { saved = false } = {}) => {
     setCurrentModel(modelName);
     localStorage.setItem('default_model', modelName);
+    if (!saved && token) saveChatModel(token, modelName).then((ok) => { if (!ok) toast.error(t('The setting could not be saved.')); });
   };
 
   const handleWebTaskReply = async (qid, answer) => {
@@ -1892,7 +1895,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={chooseModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
         )}
 
         {activeView === 'chat' && (
