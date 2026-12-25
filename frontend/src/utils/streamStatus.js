@@ -33,3 +33,20 @@ export function streamAnswer() {
   let raw = '';
   return (piece) => splitStreamStatus((raw += piece));
 }
+
+// How long the page waits while the engine only says "the model is loading" (2.10, finding S1 of
+// docs/design/speed-and-routing-2.10.md): every note keeps the page from giving up, and the engine sends one every 20 s
+// and asks the model a second time after its own limit, so on a slow PC the page could wait 20 minutes. After
+// LOADING_LIMIT_MS of loading notes without a word (the engine's longest wait for a first word, 600 s) the answer is
+// stopped like one that took too long. Time spent summarising before the answer does not count.
+export const LOADING_LIMIT_MS = 600000;
+
+// a watch for one answer: give it the last status and whether a word was written; true when the page should stop
+export function loadingWatch(now = () => Date.now()) {
+  let since = null;
+  return (status, wrote) => {
+    if (wrote || status !== 'model_loading') { since = null; return false; }
+    if (since === null) since = now();
+    return now() - since >= LOADING_LIMIT_MS;
+  };
+}
