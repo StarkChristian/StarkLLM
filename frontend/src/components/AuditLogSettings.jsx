@@ -7,6 +7,7 @@ import { day } from '../utils/locale';
 import { UI_LOCALE } from '../utils/locale';
 import { localDay, serverDate } from '../utils/time';
 import { downloadFile } from '../utils/download';
+import { savedFileName } from '../utils/givenNames';
 import { AUDIT_EVENTS, RETENTION_CHOICES, auditQuery } from '../utils/auditLog';
 
 // The activity log (owner 29 Nov): what you and the AI did, on this PC only, append-only. Only events are kept (what,
@@ -76,7 +77,7 @@ export default function AuditLogSettings({ token }) {
 
   const exportCsv = async () => {
     const q = auditQuery(filters);
-    const ok = await downloadFile(`/api/v1/audit/export.csv${q ? `?${q}` : ''}`, headers, 'starkllm-activity.csv');
+    const ok = await downloadFile(`/api/v1/audit/export.csv${q ? `?${q}` : ''}`, headers, savedFileName(t('Activity log'), 'csv', new Date().toISOString().slice(0, 10)));
     if (!ok) toast.error(t('The activity log could not be exported.'));
     else load();
   };
