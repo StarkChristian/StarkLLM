@@ -76,6 +76,25 @@ class TwoPaneTest : ScreenTest() {
         screenshot("two-pane-home-fa")
     }
 
+    /**
+     * Tablet check of 2.9.0 (25 Dec 2026): TalkBack did not see the list; its items were 2 px wide in the accessibility
+     * tree, because the page's closed drawer lay over the list. Each item is now there at its full width.
+     */
+    @Test
+    fun talkBackSeesTheListBesideThePage() {
+        start(SIDEWAYS)
+        val view = generateSequence(listOf(activity.window.decorView)) { level ->
+            level.flatMap { v -> if (v is android.view.ViewGroup) (0 until v.childCount).map(v::getChildAt) else emptyList() }.ifEmpty { null }
+        }.flatten().first { it.javaClass.simpleName == "AndroidComposeView" }
+        val provider = androidx.core.view.ViewCompat.getAccessibilityNodeProvider(view)
+        assertTrue("the window has an accessibility tree", provider != null)
+        val item = compose.onAllNodes(hasTestTag("drawer-new-chat")).fetchSemanticsNodes().single()
+        val info = provider!!.createAccessibilityNodeInfo(item.id)
+        assertTrue("New chat in the list is in the accessibility tree", info != null)
+        val shown = android.graphics.Rect().also { info!!.getBoundsInScreen(it) }
+        assertTrue("New chat in the list is ${shown.width()} px wide for TalkBack, not cut by the page: $shown", shown.width() > item.boundsInRoot.width * 0.9f)
+    }
+
     @Test
     fun aPlaceOpensBesideTheList() {
         start(SIDEWAYS) { it.go(Screen.Settings) }
