@@ -214,6 +214,8 @@ async def phone_requests(request: Request, call_next):
     """Requests of a paired phone are marked: the desktop app says so when it passes one on, and a phone's own session
     says so too. Their questions are answered only by models on this PC (netguard.check_model)."""
     from app.api.auth import is_phone_session
+    from app.core import request_account
+    request_account.begin()   # get_current_user names the account; records kept per account use it
     netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
                                or is_phone_session(request.headers.get("authorization", "")))
     return await call_next(request)
