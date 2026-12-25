@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
   "Your next message is a normal question again.": "您的下一条消息重新成为普通提问。",
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
-  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。"
+  "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
+  "Hints before deadlines": "截止日期前的提示",
+  "The last day to give notice to {name} is {date} ({when}).": "向{name}提出解约的最后一天是{date}（{when}）。",
+  "The last day to object to the letter from {name} is {date} ({when}).": "对{name}来信提出异议的最后一天是{date}（{when}）。",
+  "A payment to {name} is due on {date} ({when}).": "向{name}的一笔付款于{date}到期（{when}）。",
+  "You have an appointment with {name} on {date} ({when}).": "您于{date}与{name}有预约（{when}）。",
+  "A deadline from {name} has passed: {date} ({when}).": "{name}来信中的一个截止日期已过：{date}（{when}）。",
+  "A cancellation letter can be prepared from this letter.": "可以根据这封信准备一封解约信。",
+  "An objection letter can be prepared from this letter.": "可以根据这封信准备一封异议信。",
+  "Prepare cancellation letter": "准备解约信",
+  "Prepare objection letter": "准备异议信",
+  "Open the letter": "打开这封信",
+  "Hide this hint until the date comes closer": "在日期临近之前隐藏此提示",
+  "No more hints for this deadline": "此截止日期不再提示",
+  "Not for this letter": "这封信不再提示",
+  "Show hints before deadlines": "在截止日期前显示提示",
+  "Hints are off for {count} letters.": "已对 {count} 封信关闭提示。",
+  "Turn them back on": "重新开启"
 }

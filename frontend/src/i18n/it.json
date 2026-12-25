@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
-  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
+  "Hints before deadlines": "Avvisi prima delle scadenze",
+  "The last day to give notice to {name} is {date} ({when}).": "L'ultimo giorno per dare disdetta a {name} è il {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "L'ultimo giorno per fare ricorso contro la lettera di {name} è il {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "Un pagamento a {name} scade il {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "Lei ha un appuntamento con {name} il {date} ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "Una scadenza della lettera di {name} è passata: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "Da questa lettera si può preparare una lettera di disdetta.",
+  "An objection letter can be prepared from this letter.": "Da questa lettera si può preparare un ricorso.",
+  "Prepare cancellation letter": "Prepara la lettera di disdetta",
+  "Prepare objection letter": "Prepara il ricorso",
+  "Open the letter": "Apri la lettera",
+  "Hide this hint until the date comes closer": "Nascondi questo avviso finché la data non si avvicina",
+  "No more hints for this deadline": "Nessun altro avviso per questa scadenza",
+  "Not for this letter": "Non per questa lettera",
+  "Show hints before deadlines": "Mostra avvisi prima delle scadenze",
+  "Hints are off for {count} letters.": "Gli avvisi sono disattivati per {count} lettere.",
+  "Turn them back on": "Riattivarli"
 }

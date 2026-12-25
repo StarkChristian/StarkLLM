@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "Hints before deadlines": "期限前のお知らせ",
+  "The last day to give notice to {name} is {date} ({when}).": "{name}への解約を申し出る最終日は{date}です（{when}）。",
+  "The last day to object to the letter from {name} is {date} ({when}).": "{name}からの手紙に不服を申し立てる最終日は{date}です（{when}）。",
+  "A payment to {name} is due on {date} ({when}).": "{name}への支払いの期日は{date}です（{when}）。",
+  "You have an appointment with {name} on {date} ({when}).": "{date}に{name}との予約があります（{when}）。",
+  "A deadline from {name} has passed: {date} ({when}).": "{name}からの手紙の期限が過ぎました：{date}（{when}）。",
+  "A cancellation letter can be prepared from this letter.": "この手紙から解約の手紙を用意できます。",
+  "An objection letter can be prepared from this letter.": "この手紙から不服申立ての手紙を用意できます。",
+  "Prepare cancellation letter": "解約の手紙を用意する",
+  "Prepare objection letter": "不服申立ての手紙を用意する",
+  "Open the letter": "手紙を開く",
+  "Hide this hint until the date comes closer": "日付が近づくまでこのお知らせを隠す",
+  "No more hints for this deadline": "この期限のお知らせはもう表示しない",
+  "Not for this letter": "この手紙には表示しない",
+  "Show hints before deadlines": "期限前にお知らせを表示する",
+  "Hints are off for {count} letters.": "{count} 通の手紙でお知らせがオフです。",
+  "Turn them back on": "もう一度オンにする"
 }

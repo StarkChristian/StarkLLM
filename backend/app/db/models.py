@@ -18,6 +18,7 @@ class User(Base):
     hashed_password = Column(String)
     chat_settings = Column(String, nullable=True)   # Settings > Chat as JSON (services/chat_settings.py)
     memory_settings = Column(String, nullable=True)   # memory switches per workspace as JSON (services/chat_recall.py)
+    hint_settings = Column(String, nullable=True)   # "Show hints before deadlines" as JSON (services/hints_service.py)
     own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
     # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
     own_password_for = Column(String, nullable=True)
@@ -359,6 +360,22 @@ class DeadlineReminder(Base):
     days_before  = Column(Integer, nullable=False)                # 0 = on the day
     acknowledged = Column(Integer, default=0, nullable=False)     # 1 once the user confirmed the reminder
     created_at   = Column(DateTime, default=datetime.utcnow)
+
+
+class HintState(Base):
+    """What the user chose for a hint before a deadline (docs/design/proactive.md, 4.5): "later" (Not now) hides it until
+    its next stage, "never" (Not for this letter) hides every hint of that deadline. The deadline is identified by its
+    key (deadlines_service.deadline_key), like a reminder, so the choice survives re-indexing. Nothing leaves the PC."""
+    __tablename__ = "hint_states"
+    __table_args__ = (UniqueConstraint("user_id", "deadline_key", "kind", name="uq_hint_state"),)
+
+    id           = Column(Integer, primary_key=True, index=True)
+    user_id      = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    deadline_key = Column(String, nullable=False)                 # "ws:12:2027-01-31:deadline"
+    kind         = Column(String, nullable=False)                 # "notice_ahead", ... ("*" for never)
+    stage        = Column(Integer, nullable=True)                 # the stage it was put off at (30, 14, 3, ...)
+    state        = Column(String, nullable=False)                 # "later" or "never"
+    changed_at   = Column(DateTime, default=datetime.utcnow)
 
 
 class DeadlineDone(Base):

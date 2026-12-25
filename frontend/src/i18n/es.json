@@ -3141,5 +3141,22 @@
   "Opens the list of what you can add to your message.": "Abre la lista de lo que puede añadir a su mensaje.",
   "Your next message is a normal question again.": "Su próximo mensaje vuelve a ser una pregunta normal.",
   "The next answer comes from one model only.": "La próxima respuesta viene de un solo modelo.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta."
+  "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta.",
+  "Hints before deadlines": "Avisos antes de los plazos",
+  "The last day to give notice to {name} is {date} ({when}).": "El último día para dar el aviso de baja a {name} es el {date} ({when}).",
+  "The last day to object to the letter from {name} is {date} ({when}).": "El último día para reclamar contra la carta de {name} es el {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "Un pago a {name} vence el {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "Usted tiene una cita con {name} el {date} ({when}).",
+  "A deadline from {name} has passed: {date} ({when}).": "Ha vencido un plazo de la carta de {name}: {date} ({when}).",
+  "A cancellation letter can be prepared from this letter.": "Se puede preparar una carta de baja a partir de esta carta.",
+  "An objection letter can be prepared from this letter.": "Se puede preparar una reclamación a partir de esta carta.",
+  "Prepare cancellation letter": "Preparar carta de baja",
+  "Prepare objection letter": "Preparar reclamación",
+  "Open the letter": "Abrir la carta",
+  "Hide this hint until the date comes closer": "Ocultar este aviso hasta que se acerque la fecha",
+  "No more hints for this deadline": "No mostrar más avisos para este plazo",
+  "Not for this letter": "No para esta carta",
+  "Show hints before deadlines": "Mostrar avisos antes de los plazos",
+  "Hints are off for {count} letters.": "Los avisos están desactivados para {count} cartas.",
+  "Turn them back on": "Volver a activarlos"
 }

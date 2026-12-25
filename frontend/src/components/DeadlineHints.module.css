@@ -1,0 +1,25 @@
+/* Hints before deadlines (DeadlineHints.jsx): the look of the reminder card on the start page */
+.card {
+  background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--radius-lg);
+  padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; margin-bottom: 12px;
+}
+.head { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-primary); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hint { display: flex; flex-direction: column; gap: 4px; }
+.hint + .hint { border-top: 1px solid var(--border-color); padding-top: 10px; }
+.text { margin: 0; color: var(--text-primary); font-size: 0.92rem; }
+.offer { margin: 0; color: var(--text-secondary); font-size: 0.88rem; }
+.source { margin: 0; color: var(--text-muted); font-size: 0.8rem; }
+.muted { color: var(--text-muted); font-size: 0.82rem; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.button, .primary {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; cursor: pointer; font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+}
+.button { background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary); }
+.button:hover { background: var(--bg-hover); color: var(--text-primary); }
+.primary { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent, #fff); font-weight: 600; }
+.primary:hover { background: var(--accent-hover); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--text-secondary); }
+.switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.link { background: none; border: none; padding: 0; cursor: pointer; color: var(--accent-bright); font-size: inherit; text-decoration: underline; }

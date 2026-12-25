@@ -56,6 +56,7 @@ ADDED_COLUMNS = (
     ("users", "answer_language", "TEXT"),
     ("users", "call_me", "TEXT"),
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
+    ("users", "hint_settings", "TEXT"),   # "Show hints before deadlines" (services/hints_service.py)
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
 )
