@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
+import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2, ScanLine } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
 import { dueAmounts, replyActionFor, replyModalKey } from '../utils/replyLetter';
@@ -7,6 +7,7 @@ import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
+import ScanDialog from './ScanDialog';
 import MeetingTasks from './MeetingTasks';
 import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { KIND_LABEL } from '../utils/letterKinds';
@@ -80,6 +81,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
   const [editing, setEditing] = useState(null); // { key, title }
   const [openCase, setOpenCase] = useState(null);
   const [taxPack, setTaxPack] = useState(false); // the yearly package for the tax advisor
+  const [scanning, setScanning] = useState(false); // the Scan window (a scanner on the home network)
   const [replying, setReplying] = useState(null); // the letter a reply letter is written for
 
   const load = async () => {
@@ -284,6 +286,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           {newDocs.length > 1 && tab === 'new' && (
             <button className="btn-secondary" onClick={allDone}><Check size={15} /> {t('Mark all as done')}</button>
           )}
+          <button className="btn-secondary" onClick={() => setScanning(true)}><ScanLine size={15} /> {t('Scan a letter')}</button>
           <button className="btn-secondary" onClick={() => setTaxPack(true)}><Briefcase size={15} /> {t('Export for my tax advisor')}</button>
         </div>
       </header>
@@ -368,6 +371,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       {data && tab !== 'deadlines' && <p className={styles.hint}>{t('Found by fixed rules, word for word in your documents. Check the letter before you act on it.')}</p>}
 
       {taxPack && <TaxPackDialog token={token} onClose={() => setTaxPack(false)} />}
+      {scanning && <ScanDialog token={token} workspace={workspace} onClose={() => setScanning(false)} onAdded={() => load()} />}
       {replying && (
         <ReplyLetterModal
           key={replyModalKey(replying)}

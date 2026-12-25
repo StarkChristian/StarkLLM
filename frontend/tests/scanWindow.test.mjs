@@ -1,0 +1,48 @@
+// The Scan window (components/ScanDialog.jsx, docs/design/eyes.md 2.2): error codes of the engine, the starting
+// choices for a scanner, moving pages, and a text for every error code the engine can give.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { errorCode, startChoices, moved, POLL_MS } from '../src/utils/scanWindow.js';
+
+const root = new URL('../..', import.meta.url);
+const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
+
+test('the error code comes from the engine, else from the HTTP status', () => {
+  assert.equal(errorCode(502, { detail: { code: 'jam' } }), 'jam');
+  assert.equal(errorCode(400, { detail: { code: 'not_home_network' } }), 'not_home_network');
+  assert.equal(errorCode(403, { detail: 'Only the administrator ...' }), 'admin');
+  assert.equal(errorCode(404, { detail: 'This scan has ended.' }), 'ended');
+  assert.equal(errorCode(500, null), 'bad_answer');
+});
+
+test('a scanner with a feeder starts with the feeder, in grey, one-sided', () => {
+  assert.deepEqual(startChoices({ flatbed: true, feeder: true, two_sided: true }), { source: 'Feeder', color: 'Grayscale8', duplex: false });
+  assert.deepEqual(startChoices({ flatbed: true, feeder: false }), { source: 'Platen', color: 'Grayscale8', duplex: false });
+  assert.equal(startChoices(null).source, 'Platen');
+});
+
+test('a page moves one place, and not past the ends', () => {
+  assert.deepEqual(moved(['a', 'b', 'c'], 'b', -1), ['b', 'a', 'c']);
+  assert.deepEqual(moved(['a', 'b', 'c'], 'b', 1), ['a', 'c', 'b']);
+  assert.deepEqual(moved(['a', 'b', 'c'], 'a', -1), ['a', 'b', 'c']);
+  assert.deepEqual(moved(['a', 'b', 'c'], 'c', 1), ['a', 'b', 'c']);
+  assert.deepEqual(moved(['a', 'b'], 'x', 1), ['a', 'b']);
+  assert.ok(POLL_MS >= 500);
+});
+
+test('every error code of the engine has its own sentence', () => {
+  const client = read('backend/app/services/escl_client.py');
+  const doc = client.match(/class ScannerError[\s\S]*?"""([\s\S]*?)"""/)[1];
+  const codes = doc.split(/code:/)[1].split('.')[0].split(',').map((c) => c.trim()).filter(Boolean);
+  const texts = read('frontend/src/utils/scanTexts.js');
+  assert.ok(codes.length >= 10, codes.join(' '));
+  for (const code of codes.filter((c) => c !== 'bad_answer')) assert.match(texts, new RegExp(`\\b${code}: \\(\\) => t\\(`), code);
+  for (const code of ['too_many_pages', 'admin', 'ended']) assert.match(texts, new RegExp(`\\b${code}: \\(\\) => t\\(`), code);
+});
+
+test('the Inbox opens the Scan window', () => {
+  const inbox = read('frontend/src/components/Inbox.jsx');
+  assert.match(inbox, /<ScanDialog token=\{token\}/);
+  assert.match(inbox, /t\('Scan a letter'\)/);
+});
