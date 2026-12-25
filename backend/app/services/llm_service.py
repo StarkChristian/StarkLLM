@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system, model_window
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -743,7 +743,7 @@ class LLMService:
         try:
             response = netguard.post(url, feature="ollama", json=payload, timeout=timeout or EMBED_TIMEOUT)
             response.raise_for_status()
-            return response.json().get("embedding", [])
+            return model_window.note_embed(model, 1, response.json()).get("embedding", [])
         except requests.exceptions.RequestException as e:
             logger.error(f"LLM Embeddings API Error: {e}")
             raise
@@ -776,7 +776,7 @@ class LLMService:
         try:
             response = netguard.post(url, feature="ollama", json=body, timeout=EMBED_TIMEOUT)
             response.raise_for_status()
-            embeddings = response.json().get("embeddings", [])
+            embeddings = model_window.note_embed(model, len(group), response.json(), "embed_batch").get("embeddings", [])
             if len(embeddings) != len(group):
                 raise ValueError(f"Ollama returned {len(embeddings)} embeddings for {len(group)} passages")
             return embeddings

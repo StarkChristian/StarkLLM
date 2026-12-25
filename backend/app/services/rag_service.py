@@ -1256,7 +1256,9 @@ class RAGService :
             return None
 
         def chat (m ,messages ,options ):
-            response =llm_service .generate_chat (m ,messages ,stream =False ,options =options )
+            from app.services import model_window
+            with model_window.request_kind("bridge"):  # counted apart from the answers (eval/long-chat)
+                response =llm_service .generate_chat (m ,messages ,stream =False ,options =options )
             return (response .get ("message")or {}).get ("content")or ""
 
         return query_bridge .translate (query_text ,target ,model ,chat )

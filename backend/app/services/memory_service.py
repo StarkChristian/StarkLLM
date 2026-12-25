@@ -478,8 +478,9 @@ The user's messages:
         room = model_window.room_for(model, [{"role": "user", "content": prompt.replace(user_messages, "")}])
         if context_budget.estimate_tokens(user_messages) > room:
             prompt = prompt.replace(user_messages, context_budget.cut_to_tokens(user_messages, max(200, room), keep_tail=0.6))
-        response = llm_service.generate_chat(model, [{"role": "user", "content": prompt}],
-                                             stream=False, options={"temperature": 0.1})
+        with model_window.request_kind("suggest"):  # counted apart from the answers (eval/long-chat)
+            response = llm_service.generate_chat(model, [{"role": "user", "content": prompt}],
+                                                 stream=False, options={"temperature": 0.1})
         content = (response.get("message", {}).get("content", "") or "").strip()
         content = re.sub(r"^```(?:json)?", "", content).strip()
         content = re.sub(r"```$", "", content).strip()
