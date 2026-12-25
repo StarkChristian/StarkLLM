@@ -146,6 +146,10 @@ find the bright page on a darker background, map its four corners to a rectangle
 `QUAD`), then the usual turn by Tesseract's orientation. This is phase E5 below; it is measured with the test bank
 before it is turned on, and the original photo is kept when the found corners are not sure.
 
+Rejected by the owner on 25 Dec 2026, together with making the light of a photo even: both read more facts on shadowed
+or angled photos, but also more values that look right and are wrong (eval/poor-scans/results/straighten-E5.md,
+even-light-E5.md). The engine keeps photos as they are; the measurement code stays in eval/poor-scans.
+
 ## 3. A photo of a letter from the phone
 
 Line E owns the Android code and line F the iPhone; this section is the contract only.
@@ -157,7 +161,7 @@ documents.
 `POST /api/v1/documents/{ws}/upload-pages`, multipart, fields `page` (1 to 50 pictures, JPEG, PNG or WebP, in
 order), `name` (optional), `source` (optional, e.g. `phone`). The engine checks each picture (format, at most 25 MB
 and 80 megapixels, at most 60 MB in all), turns it by EXIF, makes it at most A4 at 300 dpi as a new JPEG without the
-camera's metadata (straightened when phase E5 is on), writes one PDF and stores it like an upload
+camera's metadata (not straightened: E5 was rejected), writes one PDF and stores it like an upload
 (`backend/app/services/page_pdf.py`, `backend/app/api/document_pages.py`). Answer: `document_id`, `filename`,
 `duplicate`, and `pages[]` with `width`, `height` and `blank` of each page, so the phone can offer "Take page 2
 again" before the user leaves (the photo check joins `pages[]` once it is merged). Errors: 404 workspace, 400
@@ -169,7 +173,7 @@ as single uploads, as today.
 - a "Letter with several pages" mode: take page, preview, "Next page" / "Done", reorder and retake before sending;
 - a frame on the camera picture and the hints of 2.1 (light, flat, whole page);
 - on iPhone the system document camera (VisionKit `VNDocumentCameraViewController`) finds edges and straightens
-  pages on the device and is part of iOS; on Android the edge finding is either left to the PC (E5) or done on the
+  pages on the device and is part of iOS; on Android the edge finding is done on the
   device with a library whose licence line E checks first;
 - photos deleted on the phone after sending, as today.
 
@@ -249,7 +253,7 @@ Small draft PRs, one topic each, each with its tests:
 | E2 | scan sessions: pages, one PDF, into the inbox; Scan dialog in the app (eleven languages, a11y) | E1; the photo check of #946 when merged |
 | E3 | help page "Scanning letters" (app and website text) | - (can go first) |
 | E4 | `upload-pages` for the phone, phone link allow-list | E2 (PDF making) |
-| E5 | straightening of photographed pages, measured with the test bank | E4 |
+| E5 | straightening of photographed pages, measured with the test bank: rejected by the owner (25 Dec 2026) | E4 |
 | E6 | test set extension and vision model measurement | owner's "yes" for downloads; Topol and Mac through Geek |
 
 Line C owns the PDF form explanation (#964, #969). Scans of forms end in the same inbox and are explained by that
