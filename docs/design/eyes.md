@@ -67,6 +67,9 @@ Duplex only when the feeder offers it, then blank back pages are dropped (near-w
 - **What the system offers**: macOS `dns-sd -B _uscan._tcp` (part of macOS) answers even when a firewall would stop
   our own question; on Windows the system's DNS-SD service (`DnsServiceBrowse`, Windows 10 1809 and later). Which of
   the two ways finds more scanners is measured on Topol and the Mac before the second one is added.
+  First look on Topol (25 Dec 2026): a program of its own got no mDNS answers there, because the Windows firewall
+  lets them through only for system services and browsers. So on Windows the own question may find nothing until the
+  system's DNS-SD service is used; the Scan window then says so and points to the address field.
 - **Typed address**: "192.168.1.40" or "scanner.local", for networks where mDNS does not pass (guest Wi-Fi, an engine
   in Docker, some mesh systems).
 - **Saved scanners**: the chosen scanner (name, UUID, address, http/https) is kept per installation; the next scan
@@ -151,12 +154,16 @@ Line E owns the Android code and line F the iPhone; this section is the contract
 documents.
 
 **New engine route (this line builds it):**
-`POST /api/v1/documents/{ws}/upload-pages`, multipart, fields `page` (2 to 50 pictures, in order), `name` (optional),
-`source=phone`. The engine checks each picture (format, size, the photo check), turns it by EXIF, straightens it when
-phase E5 is on, makes one PDF and hands it to `store_document_bytes`. Answer as the upload: `document_id`,
-`duplicate`, and `pages[]` with the photo check of each page, so the phone can offer "Take page 2 again" before the
-user leaves. Added to `desktop/phonelink.js` `ALLOWED` at level "work" (streamed body like `upload`, at most 60 MB).
-An older PC without the route answers 404: the phone then sends the pages as single uploads, as today.
+`POST /api/v1/documents/{ws}/upload-pages`, multipart, fields `page` (1 to 50 pictures, JPEG, PNG or WebP, in
+order), `name` (optional), `source` (optional, e.g. `phone`). The engine checks each picture (format, at most 25 MB
+and 80 megapixels, at most 60 MB in all), turns it by EXIF, makes it at most A4 at 300 dpi as a new JPEG without the
+camera's metadata (straightened when phase E5 is on), writes one PDF and stores it like an upload
+(`backend/app/services/page_pdf.py`, `backend/app/api/document_pages.py`). Answer: `document_id`, `filename`,
+`duplicate`, and `pages[]` with `width`, `height` and `blank` of each page, so the phone can offer "Take page 2
+again" before the user leaves (the photo check joins `pages[]` once it is merged). Errors: 404 workspace, 400
+`page_count`, 413 `too_large`, 415 `not_a_picture`, each as `{"code", "page"}`. Allowed in `desktop/phonelink.js`
+at level "work", streamed like `upload`. An older PC without the route answers 404: the phone then sends the pages
+as single uploads, as today.
 
 **What the phone does (for lines E and F to decide and build):**
 - a "Letter with several pages" mode: take page, preview, "Next page" / "Done", reorder and retake before sending;
