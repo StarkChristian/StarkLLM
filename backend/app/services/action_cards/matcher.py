@@ -83,7 +83,7 @@ _LANDLORD_NOTICE = _rx(r"Eigenbedarf", r"k[üu]ndigen\s+wir", r"k[üu]ndige\s+ic
 # the words of the sentence a needed date stands in
 _END_WORDS = _rx(r"zum" + _END, r"endet", r"enden", r"Ende[sn]?" + _END, r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Ablauf",
                  r"Austritt")
-_BIRTH_WORDS = _rx(r"geboren", r"Geburt", r"Geburtsdatum", r"Geburtstag")
+_BIRTH_WORDS = _rx(r"geboren", r"Geburt(?!surkunde|sbescheinigung)", r"Geburtsdatum", r"Geburtstag")
 _MOVE_WORDS = _rx(r"Einzug", r"eingezogen", r"Einzugsdatum", r"bezogen", r"Einzugstermin")
 _EXPIRY_WORDS = _PERMIT_EXPIRY
 # the words that say a date is the end itself (the job's, the permit's), not only near it
@@ -118,12 +118,14 @@ def all_dates(text: str) -> List[Tuple[date, str]]:
     return out
 
 
-def _date_near(text: str, words, after: Optional[date] = None, last: bool = False) -> Optional[date]:
-    """The first (or last) date written in a sentence with one of the words; with after, only a later day."""
+def _date_near(text: str, words, after: Optional[date] = None, last: bool = False,
+               earliest: bool = False) -> Optional[date]:
+    """The first (or last, or earliest) date written in a sentence with one of the words; with after, only a later
+    day."""
     found = [d for d, sentence in all_dates(text) if words.search(sentence) and (after is None or d > after)]
     if not found:
         return None
-    return max(found) if last else found[0]
+    return max(found) if last else min(found) if earliest else found[0]
 
 
 def _sure_date(text: str, words, sure, after: Optional[date], skip=None) -> Optional[date]:
@@ -193,8 +195,9 @@ def inputs(text: str, letter_date: Optional[date]) -> Dict[str, Optional[date]]:
         "known": letter_date,
         "end": _sure_date(text, _END_WORDS, _END_SURE, after=letter_date),
         "start": letter_date,
-        "birth": _date_near(text, _BIRTH_WORDS),
-        "moved_in": _date_near(text, _MOVE_WORDS),
+        # the earliest day near the words: a later one (the day a paper was issued) would give a late deadline
+        "birth": _date_near(text, _BIRTH_WORDS, earliest=True),
+        "moved_in": _date_near(text, _MOVE_WORDS, earliest=True),
         "expiry": _sure_date(text, _EXPIRY_WORDS, _EXPIRY_SURE, after=letter_date, skip=_NOT_PERMIT),
         "period_end": _sure_date(text, _PERIOD_WORDS, _PERIOD_SURE, after=letter_date),
     }

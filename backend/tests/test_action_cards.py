@@ -289,7 +289,7 @@ def test_goods_day_typed_by_the_user_starts_the_withdrawal_period():
 def test_contract_day_typed_by_the_user_starts_the_withdrawal_period_for_services():
     """§ 355 Abs. 2 Satz 2 BGB: for services the 14 days start on the day the contract was made, which is often days
     before the confirmation letter. The card asks for that day too, counts from it, says so, and the draft fills
-    "Bestellt am" with it. For goods the day they arrived still wins (§ 356 Abs. 2 Nr. 1 BGB)."""
+    "Bestellt am" with it. With both days typed the earlier one counts (second agent review, W3)."""
     card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG"), "de", TODAY,
                     overrides={"contract": "2026-12-05"})[0]
     # 19 Dec 2026 is a Saturday: by law the last day moves to Monday 21 Dec, the card asks to act by the 19th
@@ -298,8 +298,8 @@ def test_contract_day_typed_by_the_user_starts_the_withdrawal_period_for_service
     assert "Bestellt am: 05.12.2026" in card["draft"]["text"] and "Erhalten am: [Datum]" in card["draft"]["text"]
     both = ac.build(ORDER, facts("2026-12-12"), "de", TODAY,
                     overrides={"contract": "2026-12-05", "goods": "2026-12-18"})[0]
-    assert both["deadline"]["due"] == "2027-01-01" and both["deadline_text"] == catalog.text("de",
-                                                                                            "basis_fourteen_days_goods")
+    assert both["deadline"]["due"] == "2026-12-19" and both["deadline_text"] == catalog.text("de",
+                                                                                            "basis_fourteen_days_contract")
     assert "Bestellt am: 05.12.2026  /  Erhalten am: 18.12.2026" in both["draft"]["text"]
     # only the user's own entry counts: a date the model read is never taken as the contract day
     by_model = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, model_answer={"dates": {"contract": D("2026-12-01")}})[0]
@@ -572,3 +572,37 @@ def test_card_texts_after_the_legal_review():
     assert "Grundsicherungsgeld" in sgb2["de"]["title"] and "Grundsicherungsgeld" in sgb2["en"]["title"]  # § 19 SGB II
     assert "Ersten des Monats" in sgb2["de"]["why"]                                                   # § 37 Abs. 2 S. 2
     assert "Grundsicherungsgeld" in drafts.broadcast_exemption({}, None, [], TODAY)
+
+
+# ---------------------------------------------------------------- second agent review, 25 Dec 2026: no later day
+def test_birth_and_moving_in_day_are_never_the_issue_day():
+    """K6, R2: "Geburtsurkunde, ausgestellt am ..." is no birth date and the day a confirmation was issued is no
+    moving-in day. A later day would give a deadline that is too late; of the days near the words the earliest counts."""
+    birth = matcher.inputs("Geburtsurkunde, ausgestellt am 10.06.2026.\nDas Kind ist geboren am 28.05.2026.", None)
+    assert birth["birth"] == D("2026-05-28")
+    assert matcher.inputs("Geburtsurkunde, ausgestellt am 10.06.2026.", None)["birth"] is None
+    moved = matcher.inputs("Wohnungsgeberbestätigung\nDatum des Einzugs: 1. Dezember 2026, ausgestellt am 05.12.2026",
+                           None)
+    assert moved["moved_in"] == D("2026-12-01")
+
+
+def test_withdrawal_counts_from_the_earlier_typed_day():
+    """W3: a service sold with a device (internet line and router) starts on the contract day. When the user types both
+    days, the card counts from the earlier one and says so."""
+    both = ac.build(ORDER, facts("2026-12-12"), "de", TODAY,
+                    overrides={"contract": "2026-12-05", "goods": "2026-12-18"})[0]
+    assert both["deadline"]["due"] == "2026-12-19"
+    assert both["deadline_text"] == catalog.text("de", "basis_fourteen_days_contract")
+    assert "Bestellt am: 05.12.2026  /  Erhalten am: 18.12.2026" in both["draft"]["text"]
+    goods = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, overrides={"goods": "2026-12-18"})[0]
+    assert goods["deadline"]["due"] == "2027-01-01"
+
+
+def test_withdrawal_texts_name_subscriptions_and_earlier_contracts():
+    """W9: for regular deliveries (a subscription) the 14 days start at the first delivery. W4: without a typed day the
+    card counts from the letter date, and says that an earlier contract day gives an earlier day."""
+    for lang in catalog.LANGS:
+        assert catalog.text(lang, "goods_hint") != catalog.text("en", "goods_hint") or lang == "en"
+    assert "first" in catalog.text("en", "goods_hint") and "die erste" in catalog.text("de", "goods_hint")
+    assert "earlier" in catalog.text("en", "basis_fourteen_days")
+    assert "früher" in catalog.text("de", "basis_fourteen_days")

@@ -55,10 +55,12 @@ def _inputs(text: str, facts: Dict, overrides: Dict, model_dates: Dict) -> Dict[
             found[name] = day
     if found.get("received"):  # the day the letter (or the goods) arrived is when the user knew and when 14 days start
         found["known"] = found["start"] = found["received"]
-    if found.get("contract"):  # for services the 14 days start on the day the contract was made (§ 355 Abs. 2 BGB)
-        found["start"] = found["contract"]
-    if found.get("goods"):  # for goods the 14 days start on the day they arrived (§ 356 Abs. 2 Nr. 1 BGB)
-        found["start"] = found["goods"]
+    # withdrawal: for goods the 14 days start on the day they arrived (§ 356 Abs. 2 Nr. 1 BGB), for services on the day
+    # the contract was made (§ 355 Abs. 2 BGB); a service sold with a device is still a service, so with both days
+    # typed the earlier one counts
+    typed = [found[k] for k in ("goods", "contract") if found.get(k)]
+    if typed:
+        found["start"] = min(typed)
     return found
 
 
@@ -74,11 +76,13 @@ def _draft(card: Dict, facts: Dict, profile: Dict, today: date, lang: str, dates
 
 def _basis_text(lang: str, basis: Optional[str], values: Dict) -> Optional[str]:
     """How the day was counted; once the user typed in the day the letter or the goods arrived, or the day the
-    contract was made, the text says so (the same order as in _inputs: goods before contract before letter)."""
+    contract was made, the text says so (the day _inputs counts from: the earlier of goods and contract)."""
     if not basis:
         return None
     key = "basis_" + basis
-    for typed in ("goods", "contract", "received"):
+    goods, contract = values.get("goods"), values.get("contract")
+    order = ("contract", "goods") if contract and (not goods or contract <= goods) else ("goods", "contract")
+    for typed in order + ("received",):
         if values.get(typed) and key + "_" + typed in catalog.texts()["en"]:
             return catalog.text(lang, key + "_" + typed)
     return catalog.text(lang, key)
