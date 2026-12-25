@@ -398,6 +398,25 @@ struct LanguageOffer: View {
     }
 }
 
+/// "You are talking to an AI": always in sight under the question field, in full. It is the law's note, so nothing hides or
+/// cuts it; with very large text it grows less than the page, else the chat would have no room beside it.
+struct AINote: View {
+    @Environment(\.verticalSizeClass) private var height
+
+    var body: some View {
+        Text("ai_note")
+            .appFont(.caption)
+            .foregroundStyle(Brand.quiet)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .dynamicTypeSize(...(height == .compact ? .large : .accessibility1))
+            .accessibilityIdentifier("ai_note")
+            .accessibilityShowsLargeContentViewer()
+    }
+}
+
 /// The question field with Send, or Stop while the answer comes in
 struct InputBar: View {
     @Environment(\.appTheme) private var theme
@@ -435,6 +454,7 @@ struct InputBar: View {
             // with very large text its buttons stand in the page, see `cardsInPage`
             if !size.isAccessibilitySize { LanguageOffer(dictation: dictation, pc: pc, text: $text) }
             field
+            AINote()
         }
         .alert("permission_title", isPresented: $dictation.denied) {
             Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
@@ -455,6 +475,7 @@ struct InputBar: View {
             TextField("message_hint", text: $text,
                       prompt: Text(verbatim: ""), axis: .vertical)
                 .accessibilityLabel(Text("message_hint"))
+                .accessibilityHint(Text("ai_note"))
                 .focused($typing)
                 .onAppear { if typesAtOnce { typing = true } }
                 // an iPhone in landscape has no room for more

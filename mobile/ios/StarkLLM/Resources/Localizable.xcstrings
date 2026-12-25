@@ -1341,6 +1341,78 @@
         }
       }
     },
+    "ai_note": {
+      "comment": "The legal note under the question field of every chat, word for word from chat_note in docs/design/ai-notices-wording.json: a change is made there first.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت تتحدث إلى ذكاء اصطناعي وليس إلى شخص. قد تحتوي الإجابات على أخطاء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie sprechen mit einer KI, nicht mit einem Menschen. Antworten können Fehler enthalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are talking to an AI, not to a person. Answers can contain mistakes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está hablando con una IA, no con una persona. Las respuestas pueden contener errores."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شما با یک هوش مصنوعی صحبت می‌کنید، نه با یک انسان. پاسخ‌ها ممکن است اشتباه داشته باشند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous parlez à une IA, pas à une personne. Les réponses peuvent contenir des erreurs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta parlando con un'IA, non con una persona. Le risposte possono contenere errori."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは AI との会話です。相手は人ではありません。回答には間違いが含まれることがあります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você está falando com uma IA, não com uma pessoa. As respostas podem conter erros."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir yapay zekâyla konuşuyorsunuz, bir insanla değil. Yanıtlar hata içerebilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您正在与 AI 对话，而不是与真人对话。回答可能包含错误。"
+          }
+        }
+      }
+    },
     "answer_failed": {
       "extractionState": "manual",
       "localizations": {
