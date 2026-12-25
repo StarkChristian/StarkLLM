@@ -308,7 +308,7 @@
   "Saved": "ذخیره شد",
   "Save languages": "ذخیرهٔ زبان‌ها",
   "Only the administrator of this StarkLLM can add languages.": "فقط مدیر این StarkLLM می‌تواند زبان اضافه کند.",
-  "Only the administrator of this StarkLLM (its first account) can add languages or choose which ones are read. Please ask them.": "فقط مدیر این StarkLLM (نخستین حساب آن) می‌تواند زبان اضافه کند یا تعیین کند کدام زبان‌ها خوانده شوند. لطفاً از او بخواهید.",
+  "Only the administrator of this StarkLLM (its first account) can add languages or choose which ones are read. Please ask them.": "فقط مدیر این StarkLLM (اولین حساب آن) می‌تواند زبان اضافه کند یا تعیین کند کدام زبان‌ها خوانده شوند. لطفاً از او بخواهید.",
   "Fully offline mode is on, so no language can be downloaded now. You can turn it off in Settings > Privacy and permissions.": "حالت کاملاً آفلاین روشن است، بنابراین اکنون نمی‌توان زبانی را دانلود کرد. می‌توانید آن را در تنظیمات > حریم خصوصی و اجازه‌ها خاموش کنید.",
   "A chosen language is not installed yet. Download it first.": "یکی از زبان‌های انتخاب‌شده هنوز نصب نشده است. ابتدا آن را دانلود کنید.",
   "The language could not be downloaded ({error}). Check the internet connection and try again.": "زبان دانلود نشد ({error}). اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
