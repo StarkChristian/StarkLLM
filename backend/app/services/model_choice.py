@@ -4,8 +4,8 @@ The best installed model is taken, by the list of core/model_ranking.json and th
 as desktop/models.js chooseModels, which chooses at the start of the app (both are tested with
 tests/model_choice_cases.json). A chosen model that is installed is never replaced. Never chosen: search (embedding)
 models, models that only describe images, Ollama's cloud models, and community copies whose safety training was removed.
-A model too large for this computer comes last; one that is poor
-in the user's language (model_languages.py) comes after the others that fit. Nothing is saved: the choice of the user counts again as soon as that
+A model the user made from another one (`ollama create`) is taken only when no other chat model fits. A model too large
+for this computer comes last; one that is poor in the user's language (model_languages.py) comes after the others that fit. Nothing is saved: the choice of the user counts again as soon as that
 model is installed, and the user is told (the toast of the web UI, notice() in front of an answer).
 
 The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
@@ -21,6 +21,9 @@ from app.services import model_fit, model_languages, model_list
 GIB = 1024 ** 3
 POOR_IN_LANGUAGE = 2000  # more than the graphics card counts (1000); the same number in desktop/models.js
 TINY_B = 3  # models below 3 billion parameters answer too poorly from documents
+# a model the user made from another one (`ollama create`): the list knows its family, not its name. Never taken by the
+# app while another chat model fits (2.9.0-beta.1: such a model, the newest one, became the chat model). As in models.js.
+OWN_MODEL = 5000
 _RULES = json.loads((Path(__file__).resolve().parent.parent / "core" / "model_ranking.json").read_text(encoding="utf-8"))
 _RANK = [(re.compile(pattern), score) for pattern, score in _RULES["text_rank"]]
 _VISION_ONLY = re.compile(_RULES["vision_only"], re.I)
@@ -55,6 +58,12 @@ def _can_chat(m: dict) -> bool:
     return not (netguard.is_cloud_model(name) or is_modified(name) or _VISION_ONLY.search(name)
                 or _EMBEDDING.search(f"{name} {details(m).get('family') or ''}")
                 or (capabilities and ("completion" not in capabilities or "embedding" in capabilities)))
+
+
+def own_model(m: dict) -> bool:
+    """A model made by the user from another one: its family is in the ranking, its name is not."""
+    known = lambda text: any(pattern.search(text) for pattern, _score in _RANK)
+    return not known(m["name"].lower()) and known(str(details(m).get("family") or "").lower())
 
 
 def params_b(m: dict) -> float:
@@ -100,7 +109,8 @@ def best_chat_model(installed: List[dict], hw: dict, language: Optional[str] = N
         params = params_b(m)
         score = (next((s for pattern, s in _RANK if pattern.search(key)), 10) * 10 + min(params, 40) * 3
                  + (1000 if card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
-                 - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0))
+                 - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0)
+                 - (OWN_MODEL if own_model(m) else 0))
         # too large for this computer: after all others, the smallest of them first
         ranked.append(((1, score) if fits else (0, -size), m["name"]))
     return max(ranked, key=lambda r: r[0])[1] if ranked else None

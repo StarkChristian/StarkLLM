@@ -23,6 +23,7 @@ from typing import Callable, Dict, List, Optional
 
 from app.core import netguard
 from app.core.config import settings
+from app.services import ocr_pack_pins
 
 logger = logging.getLogger(__name__)
 
@@ -58,8 +59,9 @@ MAX_PACK_BYTES = 80 * 1024 * 1024
 MIN_PACK_BYTES = 50 * 1024
 MAX_LANGUAGES = 4  # more languages at once make reading slow and less sure
 
-# official "fast" language data of the Tesseract project; OCR_PACK_URL can point to a mirror ({code} is replaced)
-PACK_URL = os.getenv("OCR_PACK_URL", "https://github.com/tesseract-ocr/tessdata_fast/raw/main/{code}.traineddata")
+# official "fast" language data of the Tesseract project at a fixed commit; OCR_PACK_URL can point to a mirror ({code}
+# is replaced). Wherever it comes from, a pack is used only when it is exactly the pinned file (ocr_pack_pins).
+PACK_URL = os.getenv("OCR_PACK_URL", ocr_pack_pins.URL)
 
 
 def data_dir() -> str:
@@ -163,9 +165,49 @@ def save(languages) -> List[str]:
     return codes
 
 
+_verified: Dict[str, tuple] = {}   # path -> (size, mtime_ns) of a pack file that matched its pin
+
+
+def _pack_is_pinned(code: str, path: str) -> bool:
+    """Checked before every use, not only after the download: a pack that is not exactly the pinned file (one from an
+    older version that took the newest file, or one changed on the disk later) is never read. Measured once per file
+    and date (size, time of the last change)."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return False
+    stamp = (st.st_size, st.st_mtime_ns)
+    if _verified.get(path) == stamp:
+        return True
+    pin = ocr_pack_pins.PINS.get(code)
+    if pin is None or st.st_size != pin[0]:
+        return False
+    try:
+        with open(path, "rb") as f:
+            ok = ocr_pack_pins.matches(code, f.read(MAX_PACK_BYTES + 1))
+    except OSError:
+        return False
+    if ok:
+        _verified[path] = stamp
+    return ok
+
+
 def downloaded() -> List[str]:
-    """Packs the user asked for (their files are in data_dir())."""
-    names = [c for c in clean(_read_json(_manifest_file(), [])) if os.path.exists(os.path.join(data_dir(), c + ".traineddata"))]
+    """Packs the user asked for (their files are in data_dir()), each the exact pinned file. A file that does not match
+    is removed: Tesseract would otherwise still read it from this folder (it can be downloaded again)."""
+    names = []
+    for c in clean(_read_json(_manifest_file(), [])):
+        path = os.path.join(data_dir(), c + ".traineddata")
+        if not os.path.exists(path) or os.path.islink(path):
+            continue
+        if _pack_is_pinned(c, path):
+            names.append(c)
+            continue
+        logger.warning(f"OCR: language pack {c} is not the expected file and is not used")
+        try:
+            os.remove(path)
+        except OSError:
+            pass
     return names
 
 
@@ -229,6 +271,8 @@ def install(code: str, fetcher: Optional[Callable[[str], bytes]] = None) -> str:
     data = (fetcher or fetch)(PACK_URL.format(code=code))
     if not (MIN_PACK_BYTES <= len(data) <= MAX_PACK_BYTES):
         raise RuntimeError("The download did not give a language file (wrong size).")
+    if not ocr_pack_pins.matches(code, data):
+        raise RuntimeError("The download is not the expected language file (size or checksum).")
     folder = data_dir()
     os.makedirs(folder, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=folder, suffix=".part")

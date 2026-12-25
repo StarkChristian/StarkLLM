@@ -34,6 +34,18 @@ def _pack(size=200_000):
     return b"\0" * size
 
 
+@pytest.fixture(autouse=True)
+def pinned(monkeypatch):
+    """The stand-in packs of these tests are the pinned files (the real pins are checked in the test below)."""
+    def pin(code, data):
+        monkeypatch.setitem(L.ocr_pack_pins.PINS, code, (len(data), L.ocr_pack_pins.git_object_id(data)))
+        monkeypatch.delitem(L.ocr_pack_pins.SHA256, code, raising=False)
+        return data
+    for code in ("fra", "tur"):
+        pin(code, _pack())
+    return pin
+
+
 def test_the_default_is_english_and_german(folder):
     assert L.configured() == ["eng", "deu"]
 
@@ -54,13 +66,52 @@ def test_the_choice_is_kept_and_limited(folder):
 def test_a_pack_is_downloaded_only_when_asked_and_checked(folder):
     asked = []
     assert L.install("fra", lambda url: (asked.append(url), _pack())[1]) == "fra"
-    assert asked == ["https://github.com/tesseract-ocr/tessdata_fast/raw/main/fra.traineddata"]
+    assert asked == ["https://github.com/tesseract-ocr/tessdata_fast/raw/87416418657359cb625c412a48b6e1d6d41c29bd/fra.traineddata"]
     assert L.downloaded() == ["fra"] and (folder / "fra.traineddata").exists()
     with pytest.raises(RuntimeError):
         L.install("spa", lambda url: b"<html>not found</html>")  # an error page is not a language file
     with pytest.raises(ValueError):
         L.install("../evil", lambda url: _pack())
     assert not (folder / "spa.traineddata").exists() and L.downloaded() == ["fra"]
+
+
+def test_a_pack_that_is_not_the_pinned_file_is_never_put_in_place(folder):
+    other = b"\1" * 200_000                                   # right size range, other bytes (a changed or swapped file)
+    for data in (other, _pack(200_001), _pack()[:-1]):
+        with pytest.raises(RuntimeError, match="expected language file"):
+            L.install("fra", lambda url: data)
+    assert not (folder / "fra.traineddata").exists() and L.downloaded() == []
+    with pytest.raises(RuntimeError):
+        L.install("spa", lambda url: _pack())                  # the real pin of Spanish is not this file
+
+
+def test_a_pack_on_the_disk_is_checked_before_every_use(folder):
+    """A pack already in the folder (from an older version, or changed later) is used only when it is the pinned file."""
+    L.install("fra", lambda url: _pack())
+    L.install("tur", lambda url: _pack())
+    assert L.downloaded() == ["fra", "tur"]
+    (folder / "tur.traineddata").write_bytes(b"\1" * 200_000)   # same size, other bytes
+    assert L.downloaded() == ["fra"]
+    assert not (folder / "tur.traineddata").exists(), "Tesseract cannot read it from the folder either"
+    (folder / "fra.traineddata").write_bytes(_pack(200_001))
+    assert L.downloaded() == []
+
+
+def test_every_offered_language_has_a_pin_at_a_fixed_commit():
+    pins = L.ocr_pack_pins
+    assert set(L.CATALOG) <= set(pins.PINS) and re.fullmatch(r"[0-9a-f]{40}", pins.COMMIT)
+    assert "/main/" not in L.PACK_URL and pins.COMMIT in L.PACK_URL
+    assert all(L.MIN_PACK_BYTES <= size <= L.MAX_PACK_BYTES and re.fullmatch(r"[0-9a-f]{40}", oid)
+               for size, oid in pins.PINS.values())
+    assert pins.git_object_id(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"   # what git hash-object says
+    assert set(pins.SHA256) <= set(pins.PINS) and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in pins.SHA256.values())
+
+
+def test_a_known_sha256_is_checked_too(folder, pinned, monkeypatch):
+    data = pinned("fra", _pack())
+    monkeypatch.setitem(L.ocr_pack_pins.SHA256, "fra", "0" * 64)
+    with pytest.raises(RuntimeError, match="expected language file"):
+        L.install("fra", lambda url: data)
 
 
 def test_a_removed_pack_leaves_the_choice_valid(folder):
@@ -73,13 +124,13 @@ def test_a_removed_pack_leaves_the_choice_valid(folder):
 
 
 @needs_tesseract
-def test_a_downloaded_pack_does_not_break_the_bundled_languages(folder):
+def test_a_downloaded_pack_does_not_break_the_bundled_languages(folder, pinned):
     base = L.bundled_dir(ocr_service_cmd())
     assert base and os.path.exists(os.path.join(base, "eng.traineddata"))
     before = os.path.getsize(os.path.join(base, "eng.traineddata"))
     # stand in for a Dutch pack with the English data (a real one is a download of a few MB)
     with open(os.path.join(base, "eng.traineddata"), "rb") as f:
-        L.install("nld", lambda url: f.read())
+        L.install("nld", lambda url: pinned("nld", f.read()))
     ocr = OcrService("eng+deu+nld")
     status = ocr.status()
     assert {"eng", "deu", "nld"} <= set(status["languages"]) and status["orientation"]
@@ -128,7 +179,7 @@ def admin(accounts):
     acting(owner)
 
 
-def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkeypatch):
+def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkeypatch, pinned):
     listing = client.get("/api/v1/ocr/languages").json()
     codes = {c["code"]: c for c in listing["catalog"]}
     assert listing["wanted"] == ["eng", "deu"] and codes["nld"]["installed"] is False and codes["eng"]["bundled"] is True
@@ -139,7 +190,7 @@ def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkey
     assert client.post("/api/v1/ocr/languages/../install").status_code in (404, 405)
     assert client.post("/api/v1/ocr/languages/klingon/install").status_code == 404
     if ocr_service.available:
-        monkeypatch.setattr(L, "fetch", lambda url: _pack())
+        monkeypatch.setattr(L, "fetch", lambda url: pinned("pol", _pack()))   # the stand-in is the pinned Polish pack
         assert client.post("/api/v1/ocr/languages/pol/install").status_code == 200
         r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "pol"]})
         assert r.status_code == 200 and r.json()["wanted"] == ["eng", "pol"]

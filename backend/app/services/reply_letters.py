@@ -683,7 +683,11 @@ def local_model(name: Optional[str]) -> Optional[str]:
     name = (name or "").strip()
     if not name or name.endswith(":cloud") or name.endswith("-cloud"):
         return None
-    return name
+    from app.services import llm_service
+    try:   # Ollama is asked: a cloud model can have any name (ollama cp)
+        return name if llm_service.runs_here(name) else None
+    except Exception:
+        return None
 
 
 def model_body(kind: str, lang: str, facts: Dict, template: str, letter_text: str, profile: Dict, model: str,

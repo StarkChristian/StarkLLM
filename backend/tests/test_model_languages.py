@@ -247,7 +247,7 @@ def test_the_old_default_model_is_kept_but_the_hint_names_a_better_one_for_persi
 def test_the_other_models_of_a_tier_are_in_the_model_hub_and_fit():
     sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
     lowest = {"cpu": (8, 0, ""), "gpu_8": (16, 6, "discrete"), "gpu_12": (16, 11, "discrete"), "gpu_24": (32, 20, "discrete"),
-              "unified": (8, 0, "unified"), "unified_16": (16, 0, "unified"), "unified_32": (32, 0, "unified")}
+              "unified": (8, 0, "unified"), "unified_24": (20, 0, "unified"), "unified_32": (32, 0, "unified")}
     for tier in model_fit.load_tiers():
         ram, vram, kind = lowest[tier["id"]]
         vram = vram or (ram * 2 / 3 if kind == "unified" else 0)

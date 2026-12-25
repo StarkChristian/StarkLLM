@@ -1,0 +1,148 @@
+name: "Release published: winget pull request"
+
+# When the owner publishes a final release (not a draft, not a pre-release), this writes the winget manifests for that
+# version from the GitHub release (packaging/winget/update.sh), checks them (validate.py --online, winget validate) and
+# opens the pull request to microsoft/winget-pkgs with Microsoft's own tool wingetcreate. After Microsoft has merged
+# it, "winget install StarkChristian.StarkLLM" installs that version (docs/install-terminal.md).
+#
+# OFF until the secret exists. The secret WINGET_TOKEN is made by the owner: a classic token of the StarkChristian
+# account with the scope "public_repo" only (wingetcreate needs it to fork microsoft/winget-pkgs and to open the pull
+# request; a fine-grained token cannot do that). Without the secret this workflow does nothing and says so.
+# Steps for the owner: packaging/winget/README.md.
+#
+# Started by hand it does the same for one version, e.g. after a failed run (Actions tab, "Run workflow").
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to send to winget, e.g. 2.9.0 (must be a published final release)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winget-submit
+  cancel-in-progress: false
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+      version: ${{ steps.gate.outputs.version }}
+      title: ${{ steps.gate.outputs.title }}
+    steps:
+      - name: Is there anything to do?
+        id: gate
+        env:
+          # only "true" or "false" reaches this job, never the token
+          HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          DRAFT: ${{ github.event.release.draft }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          echo "go=false" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = release ]; then
+            if [ "$PRERELEASE" = true ] || [ "$DRAFT" = true ]; then
+              echo "::notice::$TAG is a pre-release or draft: nothing is sent to winget."
+              exit 0
+            fi
+            version="${TAG#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+          if ! echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::\"$version\" is not a version like 2.9.0: nothing is sent to winget."
+            exit 0
+          fi
+          if [ "$HAS_TOKEN" != true ]; then
+            echo "::notice::WINGET_TOKEN is not set: no winget pull request for v$version (packaging/winget/README.md)."
+            { echo "### winget pull request not opened"; echo; echo "WINGET_TOKEN is not set (packaging/winget/README.md)."; } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # what microsoft/winget-pkgs already has (public, no token)
+          api=https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/s/StarkChristian/StarkLLM
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.github+json' "$api/$version")
+          if [ "$code" = 200 ]; then
+            echo "::notice::winget already has StarkLLM $version: nothing to do."
+            exit 0
+          fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.github+json' "$api")
+          case "$code" in
+            200) title="New version: StarkChristian.StarkLLM version $version" ;;
+            404) title="New package: StarkChristian.StarkLLM version $version" ;;
+            *) echo "::error::microsoft/winget-pkgs answered $code"; exit 1 ;;
+          esac
+          { echo "version=$version"; echo "title=$title"; echo "go=true"; } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.gate.outputs.go == 'true'
+
+      - name: Write and check the manifests from the release
+        if: steps.gate.outputs.go == 'true'
+        env:
+          VERSION: ${{ steps.gate.outputs.version }}
+        run: |
+          python3 -m pip install --quiet pyyaml jsonschema
+          sh packaging/winget/update.sh "$VERSION"
+          python3 packaging/winget/validate.py --online
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.gate.outputs.go == 'true'
+        with:
+          name: winget-manifests
+          path: packaging/winget/manifests/s/StarkChristian/StarkLLM/${{ steps.gate.outputs.version }}/
+          if-no-files-found: error
+
+  submit:
+    needs: manifests
+    if: needs.manifests.outputs.go == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: winget-manifests
+          path: manifests/s/StarkChristian/StarkLLM/${{ needs.manifests.outputs.version }}
+
+      - name: winget validates the manifests
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.manifests.outputs.version }}
+        run: |
+          winget --version
+          winget validate --manifest "manifests\s\StarkChristian\StarkLLM\$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { throw "winget validate failed ($LASTEXITCODE)" }
+
+      - name: Get wingetcreate from Microsoft
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          $sig = Get-AuthenticodeSignature .\wingetcreate.exe
+          "signature: $($sig.Status), $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') {
+            throw 'wingetcreate.exe is not signed by Microsoft Corporation'
+          }
+          .\wingetcreate.exe --version
+
+      - name: Open the pull request to microsoft/winget-pkgs
+        shell: pwsh
+        env:
+          # wingetcreate reads the token from this variable; it is not on any command line
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          VERSION: ${{ needs.manifests.outputs.version }}
+          TITLE: ${{ needs.manifests.outputs.title }}
+        run: |
+          .\wingetcreate.exe submit --prtitle "$env:TITLE" "manifests\s\StarkChristian\StarkLLM\$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { throw "wingetcreate submit failed ($LASTEXITCODE)" }
+          @("### winget pull request opened for v$env:VERSION", '',
+            'See https://github.com/microsoft/winget-pkgs/pulls?q=StarkChristian.StarkLLM',
+            'The first pull request asks the owner to accept the Microsoft Contributor License Agreement (a comment by a bot).') |
+            Out-File -Append $env:GITHUB_STEP_SUMMARY

@@ -21,6 +21,7 @@ import contextlib
 import contextvars
 import imaplib
 import ipaddress
+import itertools
 import json
 import logging
 import os
@@ -272,6 +273,10 @@ def _this_pc_ips() -> set:
     return ips
 
 
+from app.core.addresses import (  # noqa: E402,F401  (re-exported: netguard.FetchLimit, netguard.within, ...)
+    NOT_ON_THE_INTERNET, FetchLimit, NotOnTheInternet, Page, _number_spelling, _through_users_proxy, is_internet_ip, within)
+
+
 def classify(host: str) -> str:
     """"this_pc" (never counted as outgoing), "lan" (another device on the local network) or "internet"."""
     h = (host or "").strip("[]").lower()
@@ -280,7 +285,10 @@ def classify(host: str) -> str:
     try:
         ip = ipaddress.ip_address(h.split("%")[0])
     except ValueError:
-        return "lan" if h.endswith((".local", ".lan", ".internal", ".home.arpa")) else "internet"
+        ip = _number_spelling(h)
+        if ip is None:
+            return "lan" if h.rstrip(".").endswith((".local", ".lan", ".internal", ".home.arpa")) else "internet"
+        h = str(ip)
     if ip.is_loopback or h in _this_pc_ips():
         return "this_pc"
     if ip.is_private or ip.is_link_local:
@@ -293,6 +301,7 @@ def classify(host: str) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 _local_counts: Dict[str, int] = {}
 _ctx: contextvars.ContextVar = contextvars.ContextVar("starkllm_network_ctx", default=None)
+_internet_only: contextvars.ContextVar = contextvars.ContextVar("starkllm_internet_only", default=None)
 
 
 def _now() -> str:
@@ -343,13 +352,15 @@ def record(feature: str, host: str, *, purpose: str = "", scheme: str = "", port
         "zone": zone, "outcome": outcome, "bytes_out": bytes_out, "bytes_in": bytes_in, "status": status,
         "error": error[:200], "via": via,
     }
+    if request_account.current() is not None:   # each account sees its own connections and the PC's own work
+        entry["account"] = request_account.current()
     _append(entry)
     return entry
 
 
-def entries(limit: int = 1000) -> List[Dict]:
+def entries(limit: int = 1000, account: Optional[int] = None) -> List[Dict]:
     """The newest entries first. A line that is written again later with the same id (a stream that finished) replaces
-    the earlier one."""
+    the earlier one. With account: only that account's connections and those of no account (the PC's own work)."""
     with _lock:
         by_id: Dict[str, Dict] = {}
         order: List[str] = []
@@ -357,7 +368,10 @@ def entries(limit: int = 1000) -> List[Dict]:
             if e.get("id") not in by_id:
                 order.append(e.get("id"))
             by_id[e.get("id")] = e
-    return [by_id[i] for i in reversed(order)][:limit]
+    rows = (by_id[i] for i in reversed(order))
+    if account is not None:
+        rows = (e for e in rows if e.get("account") in (None, account))
+    return list(itertools.islice(rows, limit))
 
 
 def clear_log() -> None:
@@ -515,52 +529,35 @@ FETCH_SECONDS = 60               # ... in total, however slowly the server sends
 MAX_REDIRECTS = 10
 
 
-class FetchLimit(requests.exceptions.RequestException):
-    """An answer that is too large or takes too long; the message is shown to the user."""
-
-
-class Page:
-    """What :func:`fetch` read."""
-
-    def __init__(self, url: str, status_code: int, content: bytes, encoding: str = ""):
-        self.url, self.status_code, self.content, self.encoding = url, status_code, content, encoding
-
-    def json(self):
-        return json.loads(self.content.decode("utf-8", errors="replace"))
-
-
-def within(seconds: float, fn):
-    """fn() in a thread of its own; FetchLimit when it takes longer (the thread is left to its own time limits)."""
-    done: Dict = {}
-    ctx = contextvars.copy_context()
-
-    def run():
-        try:
-            done["value"] = ctx.run(fn)
-        except BaseException as e:
-            done["error"] = e
-
-    worker = threading.Thread(target=run, daemon=True)
-    worker.start()
-    worker.join(seconds)
-    if worker.is_alive():
-        raise FetchLimit(f"The server did not finish its answer within {int(seconds)} seconds.")
-    if "error" in done:
-        raise done["error"]
-    return done["value"]
-
-
 def fetch(url: str, *, feature: str, purpose: str = "", headers: Optional[Dict] = None, timeout: float = 20,
-          max_bytes: Optional[int] = None, seconds: Optional[float] = None) -> Page:
+          max_bytes: Optional[int] = None, seconds: Optional[float] = None, internet_only: bool = True) -> Page:
     """A page or file the user asked to import, with limits on its size and on the whole time. Redirects are followed
-    one by one, each through :func:`request` (recorded, refused while offline) and without reading their bodies."""
-    max_bytes = FETCH_BYTES if max_bytes is None else max_bytes
-    seconds = FETCH_SECONDS if seconds is None else seconds
+    one by one, each through :func:`request` (recorded, refused while offline) and without reading their bodies.
+    internet_only: every connection (first address, each redirect) must go to an internet address, else FetchLimit."""
+    max_bytes, seconds = (FETCH_BYTES if max_bytes is None else max_bytes), (FETCH_SECONDS if seconds is None else seconds)
     stop = threading.Event()
 
     def read() -> Page:
+        refused: Dict = {}   # _guard_address notes the addresses it refused here ("ips"), and the user's proxy ("allow")
+        token = _internet_only.set(refused if internet_only else None)
+        try:
+            return hops(refused)
+        except (FetchLimit, OfflineBlocked):
+            raise
+        except Exception as e:
+            if refused.get("ips"):
+                raise FetchLimit(NOT_ON_THE_INTERNET) from e
+            raise
+        finally:
+            _internet_only.reset(token)
+
+    def hops(refused: Dict) -> Page:
         target, sent = url, dict(headers or {})
         for _ in range(MAX_REDIRECTS):
+            if internet_only and classify(urlparse(target).hostname or "") != "internet":
+                raise FetchLimit(NOT_ON_THE_INTERNET)
+            if internet_only and not is_offline():   # the user's own proxy may be in the home network
+                _through_users_proxy(target, refused)
             resp = request("GET", target, feature=feature, purpose=purpose, headers=sent, timeout=timeout, stream=True,
                            allow_redirects=False)
             try:
@@ -803,6 +800,10 @@ def _guard_address(sock, address) -> None:
     if sock.family not in (socket.AF_INET, socket.AF_INET6) or not isinstance(address, tuple):
         return
     host = str(address[0])
+    refused = _internet_only.get()   # set by fetch: only the internet, checked on the address itself (no DNS change)
+    if refused is not None and host not in refused.get("allow", ()) and not is_internet_ip(host):
+        refused.setdefault("ips", []).append(host)
+        raise NotOnTheInternet(_names.get(host, host))
     if classify(host) == "this_pc":
         return
     name = _names.get(host, host)
@@ -885,4 +886,4 @@ def uninstall() -> None:
     _installed = False
 
 
-from app.core import transfers  # noqa: E402  (last: it uses this module)
+from app.core import request_account, transfers  # noqa: E402  (last: it uses this module)

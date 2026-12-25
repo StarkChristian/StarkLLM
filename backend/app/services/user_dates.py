@@ -222,6 +222,18 @@ def _matter(text: str, code: str) -> set:
     return out
 
 
+def _worked_out(text: str) -> str:
+    """The lines of a text of the prompt that the program worked out for this turn: the DATE FACTS block
+    (date_facts.section) and the sums of date_tool.py ("- ... (2027-02-04)")."""
+    from app.services import date_tool
+    lines, block = [], False
+    for line in text.split("\n"):
+        block = line.startswith("DATE FACTS (") or (block and line.startswith(("- ", "month ", "  ")))
+        if block or date_tool._OWN_LINE.fullmatch(line):
+            lines.append(line)
+    return "\n".join(lines)
+
+
 class UserDates:
     """The dates the user wrote in this chat, and what the model was given besides (see the head of this file).
     said: what the user wrote, the question last. given: every text of the prompt. sources: the documents."""
@@ -230,7 +242,7 @@ class UserDates:
         self.code = (language or "").lower().split("-")[0]
         self.said = [normalize_digits(t or "") for t in said] if self.code in _OTHER else []
         self._given, self.sources = given, normalize_digits(sources or "")
-        self._known = self._days = None
+        self._known = self._days = self._worked = None
         self.wrong = {}  # a date of the answer -> the user's date it stands for, once it is sure
         self.places = []  # (date, number of the message, what stands around it, its sentence)
         for n, text in enumerate(self.said):
@@ -359,7 +371,9 @@ class UserDates:
 
     def _one_day(self, text: str) -> str:
         """A day written in two calendars that are two days, "29 Ordibehesht 1404 (26 January 2025)": when the user or a
-        document wrote the Persian date, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5."""
+        document wrote the Persian date, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5. When they
+        wrote the Gregorian date, or the program worked it out for this turn, the Persian half is put right and the
+        Gregorian one stays."""
         from app.services import chat_values, date_pairs
         try:
             if not text or not date_pairs.pairs(text):
@@ -367,7 +381,9 @@ class UserDates:
             if self._days is None:
                 self._days = [v.key[1] for t in (*self.said, self.sources) for v in chat_values.values(t)
                               if v.kind == "date" and v.key[0] == "day"]
-            return "\n".join(date_pairs.mend(line, self._days, answer=True) for line in text.split("\n"))
+                self._worked = [v.key[1] for t in self._given if isinstance(t, str) for v in chat_values.values(_worked_out(t))
+                                if v.kind == "date" and v.key[0] == "day"]
+            return "\n".join(date_pairs.mend(line, self._days, answer=True, worked=self._worked) for line in text.split("\n"))
         except Exception:  # a check of its own may never cost the answer
             return text
 

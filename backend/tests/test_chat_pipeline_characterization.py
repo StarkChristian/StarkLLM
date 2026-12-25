@@ -97,7 +97,7 @@ class FakeModel:
     def __call__(self, model_name, messages, stream=False, options=None, provider=None, api_key=None, base_url=None,
                  **kwargs):
         self.calls.append({"model": model_name, "stream": stream, "options": dict(options or {}),
-                           "provider": provider, "base_url": base_url, "extra": sorted(kwargs),
+                           "provider": provider, "base_url": base_url, "extra": sorted(k for k in kwargs if k != "allow_cloud"),   # test_local_models_only.py
                            "messages": [dict(m) for m in messages]})
         if self.fail:
             raise self.fail
