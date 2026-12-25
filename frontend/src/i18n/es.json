@@ -3157,5 +3157,22 @@
   "{title} (removed part)": "{title} (parte quitada)",
   "Gone back to this point. The removed messages are in the trash.": "Ha vuelto a este punto. Los mensajes quitados están en la papelera.",
   "{title} (copy)": "{title} (copia)",
-  "A new chat starts from here. The old chat stays as it was.": "Un chat nuevo empieza desde aquí. El chat anterior queda como estaba."
+  "A new chat starts from here. The old chat stays as it was.": "Un chat nuevo empieza desde aquí. El chat anterior queda como estaba.",
+  "Lock StarkLLM with Windows Hello": "Bloquear StarkLLM con Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "bloquear, cara, huella, PIN, ausente, ocultar chats",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM pide Windows Hello al iniciarse y después de una ausencia. Hasta entonces, sus chats permanecen ocultos y su teléfono no puede usar StarkLLM. StarkLLM nunca guarda su PIN.",
+  "Windows Hello opens now. Confirm it to continue.": "Windows Hello se abre ahora. Confírmelo para continuar.",
+  "1 minute": "1 minuto",
+  "5 minutes": "5 minutos",
+  "15 minutes": "15 minutos",
+  "1 hour": "1 hora",
+  "Lock again after": "Volver a bloquear después de",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Cuenta mientras el PC no se usa o la ventana está minimizada o cerrada. Cuando el PC se bloquea o entra en suspensión, StarkLLM se bloquea al momento.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello no está configurado en este PC. Configúrelo en Configuración de Windows > Cuentas > Opciones de inicio de sesión y luego active esta opción.",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello no lo ha confirmado. No se ha cambiado nada.",
+  "Busy. Try again in a moment.": "Ocupado. Inténtelo de nuevo en un momento.",
+  "Too many tries. Try again later.": "Demasiados intentos. Inténtelo más tarde.",
+  "The lock is turned off on this PC by your organisation.": "Su organización ha desactivado el bloqueo en este PC.",
+  "Unlock StarkLLM first.": "Desbloquee primero StarkLLM.",
+  "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada."
 }

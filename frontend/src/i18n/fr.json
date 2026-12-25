@@ -3157,5 +3157,22 @@
   "{title} (removed part)": "{title} (partie retirée)",
   "Gone back to this point. The removed messages are in the trash.": "Retour à ce point. Les messages retirés sont dans la corbeille.",
   "{title} (copy)": "{title} (copie)",
-  "A new chat starts from here. The old chat stays as it was.": "Un nouveau chat commence à partir d'ici. L'ancien chat reste tel qu'il était."
+  "A new chat starts from here. The old chat stays as it was.": "Un nouveau chat commence à partir d'ici. L'ancien chat reste tel qu'il était.",
+  "Lock StarkLLM with Windows Hello": "Verrouiller StarkLLM avec Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "verrouiller, visage, empreinte, PIN, absent, cacher les discussions",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM demande Windows Hello au démarrage et après une absence. D'ici là, vos discussions restent cachées et votre téléphone ne peut pas utiliser StarkLLM. StarkLLM n'enregistre jamais votre code PIN.",
+  "Windows Hello opens now. Confirm it to continue.": "Windows Hello s'ouvre maintenant. Confirmez pour continuer.",
+  "1 minute": "1 minute",
+  "5 minutes": "5 minutes",
+  "15 minutes": "15 minutes",
+  "1 hour": "1 heure",
+  "Lock again after": "Verrouiller à nouveau après",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Compte tant que le PC n'est pas utilisé ou que la fenêtre est réduite ou fermée. Quand le PC est verrouillé ou se met en veille, StarkLLM se verrouille aussitôt.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "Windows Hello n'est pas configuré sur ce PC. Configurez-le dans Paramètres Windows > Comptes > Options de connexion, puis activez ceci.",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello n'a pas confirmé. Rien n'a été modifié.",
+  "Busy. Try again in a moment.": "Occupé. Réessayez dans un instant.",
+  "Too many tries. Try again later.": "Trop d'essais. Réessayez plus tard.",
+  "The lock is turned off on this PC by your organisation.": "Votre organisation a désactivé le verrouillage sur ce PC.",
+  "Unlock StarkLLM first.": "Déverrouillez d'abord StarkLLM.",
+  "Something went wrong. Nothing was changed.": "Un problème est survenu. Rien n'a été modifié."
 }
