@@ -306,7 +306,7 @@
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM は、ペアリング済みの電話のためにご自宅のルーターのポートを開きます。",
   "Say yes only if you chose this yourself just now in Settings.": "たった今ご自身で設定で選んだ場合だけ許可してください。",
   "Nothing was changed.": "何も変更されませんでした。",
-  "Confidential: on (documents never leave this computer)": "機密: オン (文書がこのパソコンの外に出ることはありません)",
+  "Confidential: on (StarkLLM sends no documents out of this computer)": "機密: オン (StarkLLM はこのパソコンの外に文書を送信しません)",
   "Make StarkLLM less private?": "StarkLLM のプライバシーを弱めますか?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM は、オンにした機能のためにまたインターネットを使えるようになります: Web 検索、Web タスク、更新、モデルのダウンロード、スマートフォン連携。",
   "Stay private": "このままにする",

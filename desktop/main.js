@@ -1076,7 +1076,7 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isConfidential() ? t('Confidential: on (documents never leave this computer)')
+      label: guard && guard.isConfidential() ? t('Confidential: on (StarkLLM sends no documents out of this computer)')
         : guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
