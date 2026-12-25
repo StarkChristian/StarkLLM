@@ -3158,5 +3158,8 @@
   "Tap to start and stop": "Toucher pour commencer et arrêter",
   "Read answers aloud": "Lire les réponses à voix haute",
   "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "Votre voix est transcrite sur ce PC et n’est pas conservée. La conversation est enregistrée comme un chat écrit.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "Parlez avec StarkLLM : maintenez un bouton, parlez et écoutez la réponse. Tout reste sur ce PC."
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "Parlez avec StarkLLM : maintenez un bouton, parlez et écoutez la réponse. Tout reste sur ce PC.",
+  "Interrupt by speaking": "Interrompre en parlant",
+  "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Utilisez un casque pour interrompre en parlant : sans casque, la voix elle-même peut interrompre.",
+  "Speaking… Speak or press to interrupt.": "Je parle… Parlez ou appuyez pour interrompre."
 }
