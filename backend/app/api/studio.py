@@ -9,7 +9,7 @@ from app.db.session import get_db
 from app.db import models
 from app.core.config import settings
 from app.api.auth import get_current_user
-from app.services.llm_service import llm_service
+from app.services.llm_service import llm_service, local_or_default, LLMBackendError
 from app.services.language_detect import language_of
 from app.services.locale_rules import language_name, LANGUAGE_NAMES
 from app.services import vault
@@ -170,6 +170,15 @@ def _ground_rules(language: Optional[str]) -> str:
             "unreadable, leave it out without comment.")
 
 
+def _local_model(name: Optional[str]) -> str:
+    """"Made by AI on this PC": the whole workspace goes only to a model of this PC, not to an Ollama cloud model the
+    user may have picked in the chat (the account's model)."""
+    try:
+        return local_or_default(name or settings.DEFAULT_TEXT_MODEL)
+    except LLMBackendError as e:
+        raise HTTPException(status_code=e.http_status, detail=str(e))
+
+
 @router.post("/{workspace_id}/synthesize")
 def synthesize_studio(
     workspace_id: int,
@@ -189,9 +198,9 @@ def synthesize_studio(
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
 
+    target_model = _local_model(req.model or current_user.default_model)
     context_corpus = _extract_workspace_context(db, workspace_id, current_user.id)
     data = untrusted.data_block(context_corpus)
-    target_model = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
 
     request_note = _request_note(req.focus)
     write_in = _request_language(req.focus, req.language)

@@ -1,3 +1,4 @@
+import asyncio
 import time
 import uuid
 import json
@@ -7,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from app.services.llm_service import llm_service
+from app.services.llm_service import llm_service, local_or_default, LLMBackendError
 from app.services.rag_service import rag_service
 from app.core.config import settings
 
@@ -78,6 +79,18 @@ async def list_models():
     return {"object": "list", "data": model_list}
 
 
+def _model_for(req) -> tuple:
+    """(the model, whether the account's documents go with the question, whether the calling program named the model
+    itself). A model the program named may be any model of Ollama; the documents (starkllm-rag) and the engine's own
+    model (starkllm-default) go only to a model of this PC."""
+    if req.model and req.model not in ("starkllm-rag", "starkllm-default"):
+        return req.model, False, True
+    try:
+        return local_or_default(settings.DEFAULT_TEXT_MODEL), req.model == "starkllm-rag", False
+    except LLMBackendError as e:
+        raise HTTPException(status_code=e.http_status, detail=str(e))
+
+
 @router.post("/chat/completions")
 async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Depends(require_key)):
     """
@@ -87,16 +100,8 @@ async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Dep
     if not req.messages:
         raise HTTPException(status_code=400, detail="messages array cannot be empty")
 
-    # Resolve target model
-    target_model = req.model
-    use_rag = False
     available = llm_service.get_available_models()
-
-    if target_model == "starkllm-rag":
-        use_rag = True
-        target_model = settings.DEFAULT_TEXT_MODEL
-    elif target_model == "starkllm-default":
-        target_model = settings.DEFAULT_TEXT_MODEL
+    target_model, use_rag, named = await asyncio.to_thread(_model_for, req)
 
     # Convert messages
     formatted_messages = [{"role": m.role, "content": m.content} for m in req.messages]
@@ -134,7 +139,8 @@ async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Dep
                 model=target_model,
                 messages=formatted_messages,
                 stream=False,
-                options=options
+                options=options,
+                allow_cloud=named,
             )
             content = warning + res.get("message", {}).get("content", "")
             prompt_len = sum(len(m["content"]) for m in formatted_messages) // 4
@@ -171,7 +177,8 @@ async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Dep
                 model=target_model,
                 messages=formatted_messages,
                 stream=True,
-                options=options
+                options=options,
+                allow_cloud=named,
             )
             if warning:
                 yield "data: " + json.dumps({"id": completion_id, "object": "chat.completion.chunk", "created": created_ts, "model": req.model,

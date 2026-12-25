@@ -21,7 +21,7 @@ import { draftKey } from '../utils/drafts';
 import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
@@ -32,6 +32,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
   const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
+  const [modelPlaces, setModelPlaces] = useState({});   // where each of them runs (utils/modelPlace.js)
   const openComparePicker = async () => {
     setComparePicking(true);
     try {
@@ -39,6 +40,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       const j = await res.json();
       // chat models only: no embedding models
       setInstalledModels((j.models || []).filter(m => !/embed|bge-|nomic|clip/i.test(m)));
+      setModelPlaces(j.places || {});
     } catch {
       setInstalledModels([]);
     }
@@ -257,6 +259,22 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
 
+      {/* the chat's model is one of Ollama's cloud models: the same line as for an online AI provider */}
+      {!cloudHost && cloudModel && (
+        <div className={styles.aboveBox}>
+          <button
+            type="button"
+            className={styles.cloudBadge}
+            onClick={onOpenSettings}
+            title={t("Runs on Ollama's servers, not on this PC")}
+            data-testid="cloud-model-badge"
+          >
+            <Cloud size={14} />
+            {t('Cloud: {host} receives your question and document passages', { host: 'ollama.com' })}
+          </button>
+        </div>
+      )}
+
       {pendingImage && (
         <div className={styles.imageChip} role="status">
           <img src={pendingImage.url} alt="" />
@@ -278,7 +296,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
           useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
-          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels}
+          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels} modelPlaces={modelPlaces}
           useTerminal={useTerminal} terminalFolder={terminalFolder}
           onClearTerminalFolder={() => { onClearTerminalFolder(); if (useTerminal) onToggleTerminal(); }}
         />
