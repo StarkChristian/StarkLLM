@@ -172,8 +172,9 @@ two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no 
 
 The program brings Tesseract with the ten languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
 to four languages. A language that is not installed has a Download button: it fetches that one language file (a few MB,
-from the official `tessdata_fast` data of the Tesseract project; `OCR_PACK_URL` can point to a mirror) into
-`data/tessdata`. Only the language file is requested, nothing about the user or the documents is sent. The bundled
+from the official `tessdata_fast` data of the Tesseract project at one fixed commit; `OCR_PACK_URL` can point to a mirror) into
+`data/tessdata`. A file is used only when its size and checksum are those in `backend/app/services/ocr_pack_pins.py`;
+a new language needs its entry there. Only the language file is requested, nothing about the user or the documents is sent. The bundled
 data are never replaced: when a downloaded language is used, Tesseract reads from the data folder,
 which also holds links to the bundled files.
 
