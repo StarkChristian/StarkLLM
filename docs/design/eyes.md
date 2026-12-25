@@ -189,8 +189,8 @@ before a recommendation):
 | olmOCR-2 7B | 8.3 B | Apache-2.0 | page reader; English |
 
 Models already in `vision_rank` (qwen4, qwen3.x, gemma4, inkling-2, gemma3) are measured again in the same run, but
-are recommended only when their licence is Apache-2.0 on that day. MIT-licensed readers are not taken without the
-owner's decision (open question 3). No model is downloaded for this without a "yes" from the owner; downloads on
+are recommended only when their licence is Apache-2.0 on that day. MIT-licensed readers may be measured, marked as
+such, but are not recommended without the owner's decision (open question 3). No model is downloaded for this without a "yes" from the owner; downloads on
 Topol go through Geek.
 
 ### 4.2 Sizes per graphics card (to be confirmed by the measurement)
@@ -249,6 +249,10 @@ Line C owns the PDF form explanation (#964, #969). Scans of forms end in the sam
 feature; nothing here changes how a PDF form is read.
 
 ## 6. Open questions for the owner
+
+Until the owner answers, these interim choices hold (coordinator, 25 Dec 2026): the scanner is refused while fully
+offline; the Brother ADS-1800W is described only as "should work" until it is tested; MIT-licensed readers may be
+measured but are marked as such in the results and not recommended; no second runtime for now.
 
 1. **Scanner while "fully offline":** refused like every home-network device (today's rule), or allowed because the
    scanner is in the home? Proposal: keep the rule; the Scan dialog says why and how to switch.
