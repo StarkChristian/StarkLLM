@@ -3141,5 +3141,11 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "What to bring": "Yanınızda götürmeniz gerekenler",
+  "The letter asks for:": "Mektupta istenenler:",
+  "The letter does not say what to bring.": "Mektup yanınızda ne götürmeniz gerektiğini söylemiyor.",
+  "General hints, not from the letter:": "Genel öneriler, mektuptan değil:",
+  "An ID card or passport": "Kimlik kartı ya da pasaport",
+  "This letter": "Bu mektup"
 }

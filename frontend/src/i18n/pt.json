@@ -3141,5 +3141,11 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "What to bring": "O que levar",
+  "The letter asks for:": "A carta pede:",
+  "The letter does not say what to bring.": "A carta não diz o que levar.",
+  "General hints, not from the letter:": "Dicas gerais, não da carta:",
+  "An ID card or passport": "Documento de identidade ou passaporte",
+  "This letter": "Esta carta"
 }

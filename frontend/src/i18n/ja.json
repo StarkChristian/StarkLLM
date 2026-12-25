@@ -3141,5 +3141,11 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "What to bring": "持ち物",
+  "The letter asks for:": "手紙で求められているもの：",
+  "The letter does not say what to bring.": "手紙には持ち物が書かれていません。",
+  "General hints, not from the letter:": "一般的なヒント（手紙の内容ではありません）：",
+  "An ID card or passport": "身分証明書またはパスポート",
+  "This letter": "この手紙"
 }

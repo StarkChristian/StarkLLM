@@ -11,11 +11,11 @@ from typing import Dict, List, Optional
 
 from app.core.text_cache import TextCache
 from app.services.dates_service import (
-    AMOUNT, DATE_PATTERNS, OLD_BEFORE, ORGANISATION, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
+    AMOUNT, DATE_PATTERNS, OLD_BEFORE, ORGANISATION, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
     letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
-from app.services import locale_rules
+from app.services import locale_rules, what_to_bring
 
 # Kinds of documents, most specific first: a "Mahnung" from an "Inkassobüro" is debt collection, a
 # "Kündigungsbestätigung" is a confirmation and not a contract, a "Beitragsrechnung" of an insurer is an invoice.
@@ -552,6 +552,8 @@ def document_facts(pages: Dict[int, str], filename: Optional[str] = None, added=
     if not facts["letter"]:
         facts["sender"] = None
     facts["case"] = case_key(facts)
+    # an appointment letter: what to bring, from the letter itself plus marked general hints (services/what_to_bring.py)
+    facts["bring"] = what_to_bring.checklist(pages, facts)
     return facts
 
 

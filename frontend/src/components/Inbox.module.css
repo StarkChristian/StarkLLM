@@ -142,3 +142,14 @@
 }
 .replyBtn:hover { background: var(--bg-hover); border-color: var(--accent-bright); }
 .scamNote { margin: 0; font-size: 0.82rem; line-height: calc(1.45 * var(--lh-scale, 1)); color: var(--danger); }
+
+/* What to bring to an appointment (BringList.jsx) */
+.bring { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 0.88rem; }
+.bringTitle { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 0.9rem; color: var(--text-primary); }
+.bringLabel { margin: 6px 0 4px; color: var(--text-secondary); }
+.bringList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.bringRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bringRow label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-primary); overflow-wrap: anywhere; }
+.bringTicked { text-decoration: line-through; color: var(--text-muted); }
+.bringSource { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px dotted var(--text-muted); }
+.bringSource:hover { color: var(--accent-bright); border-bottom-color: var(--accent-bright); }

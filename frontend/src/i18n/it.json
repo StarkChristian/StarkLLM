@@ -3141,5 +3141,11 @@
   "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
-  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
+  "What to bring": "Cosa portare",
+  "The letter asks for:": "La lettera chiede:",
+  "The letter does not say what to bring.": "La lettera non dice cosa portare.",
+  "General hints, not from the letter:": "Consigli generali, non dalla lettera:",
+  "An ID card or passport": "Carta d'identità o passaporto",
+  "This letter": "Questa lettera"
 }
