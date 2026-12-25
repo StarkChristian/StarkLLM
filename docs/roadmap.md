@@ -165,7 +165,7 @@ owner has read the design.
 
 **Items:**
 
-- [design] One page for all permissions (allow, ask first, never) with the activity log (#414).
+- [design] One page for all permissions (allow, ask first, never) with the activity log (#414). The list of local addresses stays: the web task opens an address on this PC or in the home network, such as n8n, only if the user listed it.
 - [design] The multi-step agent in StarkLLM's own browser, with confirmation before each sending, payment and deletion. First the web
   task of today is extended, then the connected apps.
 - [design] Routines: tasks that run by themselves on the PC with the result on the phone; the morning brief first (#418), with a Windows
