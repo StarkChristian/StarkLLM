@@ -65,7 +65,7 @@ export default function MorningBriefCard({ sections, onClose, onOpenDocument }) 
           {s.count > s.items.length && <p className={styles.muted}>{t('{count} more', { count: s.count - s.items.length })}</p>}
         </div>
       ))}
-      <p className={styles.footer}>{t('Used: deadlines and new letters on this PC. Not used: memory, the internet, an AI model.')}</p>
+      <p className={styles.footer}>{t('Used: deadlines and new letters on this computer. Not used: memory, the internet, an AI model.')}</p>
     </section>
   );
 }
