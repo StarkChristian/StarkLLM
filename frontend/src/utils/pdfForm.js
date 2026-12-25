@@ -119,3 +119,10 @@ export function formPages(rows) {
 export function previewRequest(rows, values, page) {
   return { ...fillRequest(rows, values), page: Number(page) || 1 };
 }
+
+// Which document the viewer shows: the filled copy once the user opened it from the fill list (from its first page),
+// else the document it was opened with.
+export function viewerDocument({ openedId, documentId, initialPage }) {
+  if (openedId) return { id: openedId, page: 1 };
+  return { id: documentId, page: initialPage || 1 };
+}

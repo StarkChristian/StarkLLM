@@ -17,7 +17,7 @@ function localModel() {
   }
 }
 
-export default function FormFields({ form, workspaceId, documentId, token }) {
+export default function FormFields({ form, workspaceId, documentId, token, onOpen }) {
   const fields = listedFields(form);
   const [chosen, setChosen] = useState(fields[0]?.id || null);
   const [question, setQuestion] = useState('');
@@ -74,7 +74,7 @@ export default function FormFields({ form, workspaceId, documentId, token }) {
         </div>
       )}
       {filling && fields.length > 0 && (
-        <FormFill form={form} workspaceId={workspaceId} documentId={documentId} token={token} />
+        <FormFill form={form} workspaceId={workspaceId} documentId={documentId} token={token} onOpen={onOpen} />
       )}
       {!filling && fields.length > 0 && (
         <div className={styles.layout}>

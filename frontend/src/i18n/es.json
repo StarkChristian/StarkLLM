@@ -3168,6 +3168,7 @@
   "Page {page} with your values": "Página {page} con sus datos",
   "The filled copy could not be saved.": "No se pudo guardar la copia rellenada.",
   "Saved as a new document: {name}": "Guardado como documento nuevo: {name}",
+  "Open the filled copy": "Abrir la copia rellenada",
   "{label}: {reason}": "{label}: {reason}",
   "StarkLLM never fills in this box.": "StarkLLM nunca rellena esta casilla.",
   "This is not one of the choices.": "No es una de las opciones.",

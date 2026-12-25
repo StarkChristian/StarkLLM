@@ -3,7 +3,7 @@
 // then the engine writes a copy as a new document (backend services/pdf_form_write.py). The original stays as it was,
 // a signature box is never filled in, and a personal number is only put in after the user presses "Use".
 import React, { useEffect, useMemo, useState } from 'react';
-import { Save } from 'lucide-react';
+import { FileText, Save } from 'lucide-react';
 import styles from './FormFields.module.css';
 import FormPreview from './FormPreview';
 import { t } from '../i18n';
@@ -35,7 +35,7 @@ function Input({ row, value, onChange }) {
   );
 }
 
-export default function FormFill({ form, workspaceId, documentId, token }) {
+export default function FormFill({ form, workspaceId, documentId, token, onOpen }) {
   const [proposals, setProposals] = useState(null);
   const [values, setValues] = useState({});
   const [state, setState] = useState('loading');   // loading | ready | saving | saved | failed
@@ -122,6 +122,11 @@ export default function FormFill({ form, workspaceId, documentId, token }) {
       {state === 'saved' && result && (
         <div role="status">
           <p className={styles.value} dir="auto">{t('Saved as a new document: {name}', { name: result.filename })}</p>
+          {onOpen && result.document_id && (
+            <button type="button" className={styles.askBtn} onClick={() => onOpen(result.document_id)}>
+              <FileText size={14} aria-hidden="true" /> {t('Open the filled copy')}
+            </button>
+          )}
           {result.skipped?.length > 0 && (
             <ul className={styles.skipped}>
               {result.skipped.map((s) => (

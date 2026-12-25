@@ -93,3 +93,9 @@ test('preview: the pages with boxes, in order, and the same values as for saving
   assert.deepEqual(more.previewRequest(rows, { a: 'Lindenweg 7' }, 2), { values: { a: 'Lindenweg 7' }, page: 2 });
   assert.equal(more.previewRequest(rows, {}, undefined).page, 1);
 });
+
+test('the viewer shows the filled copy from its first page once it is opened, else the document it was opened with', () => {
+  assert.deepEqual(more.viewerDocument({ openedId: 42, documentId: 7, initialPage: 3 }), { id: 42, page: 1 });
+  assert.deepEqual(more.viewerDocument({ openedId: null, documentId: 7, initialPage: 3 }), { id: 7, page: 3 });
+  assert.deepEqual(more.viewerDocument({ documentId: 7 }), { id: 7, page: 1 });
+});

@@ -3168,6 +3168,7 @@
   "Page {page} with your values": "填好您信息的第 {page} 页",
   "The filled copy could not be saved.": "无法保存填好的副本。",
   "Saved as a new document: {name}": "已另存为新文档：{name}",
+  "Open the filled copy": "打开填好的副本",
   "{label}: {reason}": "{label}：{reason}",
   "StarkLLM never fills in this box.": "StarkLLM 从不填写这个方框。",
   "This is not one of the choices.": "这不是可选项之一。",
