@@ -46,7 +46,7 @@ test('a second answer of the same chat takes the place of the first notice', () 
 
 test('only the own page may ask for it; Windows knows the app by the name of its Start menu entry', () => {
   const p = parts(); let heard; const ids = [];
-  let allow; const ipcMain = { on: (name, f) => { if (name === 'answer:allow') allow = f; else { assert.equal(name, 'answer:ready'); heard = f; } } };
+  let allow; let brief; const ipcMain = { on: (name, f) => { if (name === 'answer:allow') allow = f; else if (name === 'brief:ready') brief = f; else { assert.equal(name, 'answer:ready'); heard = f; } } };
   register(ipcMain, { ...p, app: { setAppUserModelId: (id) => ids.push(id) }, platform: 'win32', fromApp: (e) => e.own });
   heard({ own: false }, { workspaceId: 1, chatId: 2 });
   assert.equal(p.shown.length, 0);
@@ -57,6 +57,10 @@ test('only the own page may ask for it; Windows knows the app by the name of its
   allow({ own: true });
   assert.equal(p.shown.length, 2);
   assert.equal(p.shown[1].opts.title, 'StarkLLM tells you here');
+  brief({ own: false });
+  assert.equal(p.shown.length, 2);
+  brief({ own: true });
+  assert.equal(p.shown.length, 3);
   register(ipcMain, { ...p, app: { setAppUserModelId: (id) => ids.push(id) }, platform: 'darwin', fromApp: () => true });
   assert.deepEqual(ids, [APP_ID]);
   assert.equal(APP_ID, require('../package.json').build.appId);
@@ -73,4 +77,23 @@ test('the notice is in the language of the interface, and the preload hands over
   }
   const preload = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
   assert.match(preload, /send\('answer:ready', \{ workspaceId: Number\([^}]*\) \|\| 0, chatId: Number\([^}]*\) \|\| 0 \}\)/);
+});
+
+test('the morning brief notice: one fixed text, no content, only while the window is not in front', () => {
+  assert.equal(createAnswerNotice(parts({ focused: true })).brief(), false);
+  assert.equal(createAnswerNotice(parts({ supported: false })).brief(), false);
+  const p = parts();
+  const n = createAnswerNotice(p);
+  assert.equal(n.brief('Rundfunkbeitrag, 3 overdue'), true);           // whatever is passed, the text is fixed
+  assert.deepEqual(p.shown[0].opts, { title: i18n.t('Your morning brief is ready.') });
+  n.brief();
+  assert.equal(p.shown[0].closed, true);                                // one notice at a time
+  p.shown[1].click();
+  assert.equal(p.opened(), 1);
+  assert.deepEqual(p.sent, []);
+  const handlers = {};
+  register({ on: (name, f) => { handlers[name] = f; } }, { app: { setAppUserModelId() {} }, fromApp: () => true, platform: 'linux', ...parts() });
+  assert.equal(typeof handlers['brief:ready'], 'function');
+  const preload = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
+  assert.match(preload, /briefReady: \(\) => ipcRenderer\.send\('brief:ready'\)/);
 });

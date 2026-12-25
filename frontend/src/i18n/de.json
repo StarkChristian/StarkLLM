@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "Uhrzeit der Morgenübersicht",
   "Pause all routines": "Alle Routinen anhalten",
   "Last runs": "Letzte Läufe",
-  "New letter": "Neuer Brief"
+  "New letter": "Neuer Brief",
+  "Tell me with a notice when it is ready": "Mit einer Mitteilung melden, wenn sie fertig ist",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "Die Mitteilung sagt nur, dass die Übersicht fertig ist: keine Namen, Tage, Beträge oder Zahlen, weil sie auf dem Sperrbildschirm zu sehen sein kann."
 }

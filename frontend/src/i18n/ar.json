@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "وقت ملخص الصباح",
   "Pause all routines": "إيقاف كل الروتينات مؤقتًا",
   "Last runs": "آخر مرات التشغيل",
-  "New letter": "رسالة جديدة"
+  "New letter": "رسالة جديدة",
+  "Tell me with a notice when it is ready": "أخبرني بإشعار عندما يكون جاهزًا",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "يقول الإشعار فقط إن الملخص جاهز: بلا أسماء أو أيام أو مبالغ أو أعداد، لأنه قد يظهر على شاشة القفل."
 }

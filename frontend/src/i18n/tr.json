@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "Sabah özetinin saati",
   "Pause all routines": "Tüm rutinleri duraklat",
   "Last runs": "Son çalışmalar",
-  "New letter": "Yeni mektup"
+  "New letter": "Yeni mektup",
+  "Tell me with a notice when it is ready": "Hazır olunca bir bildirimle haber ver",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "Bildirim yalnızca özetin hazır olduğunu söyler: ad, gün, tutar ya da sayı yoktur, çünkü kilit ekranında görülebilir."
 }

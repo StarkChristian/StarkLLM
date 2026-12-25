@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "朝のまとめの時刻",
   "Pause all routines": "すべてのルーティンを一時停止",
   "Last runs": "最近の実行",
-  "New letter": "新しい手紙"
+  "New letter": "新しい手紙",
+  "Tell me with a notice when it is ready": "できたら通知で知らせる",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "通知はまとめができたことだけを伝えます。ロック画面に表示されることがあるため、名前・日付・金額・件数は含みません。"
 }

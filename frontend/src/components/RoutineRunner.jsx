@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import MorningBriefCard from './MorningBriefCard';
-import { CHECK_MS, briefQuery, briefSections, dueBrief, runReport } from '../utils/routines';
+import { CHECK_MS, briefNotice, briefQuery, briefSections, dueBrief, runReport, wantsNotice } from '../utils/routines';
 
 // Runs the routines while StarkLLM is open (docs/design/safe-agent.md section 8). Once a minute it asks the engine
 // whether one is due; the morning brief then reads GET /api/v1/brief, shows its card and reports the run (cause,
@@ -25,9 +25,12 @@ export default function RoutineRunner({ token, workspaceId, onOpenDocument }) {
       if (!brief.ok) return; // an engine without the brief: nothing ran, nothing is reported
       const shown = briefSections(await brief.json());
       setSections(shown);
+      const report = runReport(forced ? 'run_now' : routine.due, shown);
+      const notice = briefNotice();
+      if (!forced && notice && wantsNotice(routine, report)) notice.briefReady(); // the text is fixed in the desktop app
       await fetch(`/api/v1/routines/${routine.id}/runs`, {
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify(runReport(forced ? 'run_now' : routine.due, shown)),
+        body: JSON.stringify(report),
       });
     } catch (_) {
       // the engine is not ready yet: the next check

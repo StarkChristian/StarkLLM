@@ -3194,5 +3194,7 @@
   "Time of the morning brief": "Orario del riepilogo del mattino",
   "Pause all routines": "Metti in pausa tutte le routine",
   "Last runs": "Ultime esecuzioni",
-  "New letter": "Nuova lettera"
+  "New letter": "Nuova lettera",
+  "Tell me with a notice when it is ready": "Avvisarmi con una notifica quando è pronto",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "La notifica dice solo che il riepilogo è pronto: niente nomi, giorni, importi o numeri, perché può essere vista sulla schermata di blocco."
 }
