@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { withShownNames } from '../utils/givenNames';
 import { useEscape } from '../utils/useEscape';
 import { count } from '../utils/locale';
-import { errorCode, startChoices, moved, POLL_MS } from '../utils/scanWindow';
+import { errorCode, startChoices, moved, parseAddress, POLL_MS } from '../utils/scanWindow';
 import { errorText, defaultName } from '../utils/scanTexts';
 import styles from './ScanDialog.module.css';
 
@@ -100,7 +100,7 @@ export default function ScanDialog({ token, workspace = null, onClose, onAdded }
     setBusy(true);
     setError('');
     try {
-      const body = device ? { host: device.host, port: device.port, https: device.https, rs: device.rs } : { host: address.trim() };
+      const body = device ? { host: device.host, port: device.port, https: device.https, rs: device.rs } : parseAddress(address);
       const r = await call('/devices', { method: 'POST', body: JSON.stringify(body) });
       setDevices((d) => ({ ...(d || {}), saved: [...((d && d.saved) || []), r.scanner], found: ((d && d.found) || []).filter((f) => f !== device) }));
       setBusy(false);

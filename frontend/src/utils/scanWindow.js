@@ -32,4 +32,24 @@ export function moved(ids, id, delta) {
   return out;
 }
 
+/** What the user typed as the scanner's address, for the engine: "192.168.1.40", "scanner.local:8080", "[fe80::1]:443"
+ *  or "http://192.168.1.40:8080/eSCL" give { host, port?, https?, rs? }; anything else is passed on as the host and the
+ *  engine says whether it is a home-network address. */
+export function parseAddress(text) {
+  const raw = String(text || '').trim();
+  const url = raw.match(/^(https?):\/\/(\[[^\]]+\]|[^/:?#\s]+)(?::(\d{1,5}))?(\/[^?#\s]*)?$/i);
+  if (url) {
+    const https = url[1].toLowerCase() === 'https';
+    const out = { host: url[2].replace(/^\[|\]$/g, ''), port: url[3] ? Number(url[3]) : (https ? 443 : 80), https };
+    const rs = (url[4] || '').replace(/^\/+|\/+$/g, '');
+    if (rs) out.rs = rs;
+    return out;
+  }
+  const v6 = raw.match(/^\[([^\]]+)\](?::(\d{1,5}))?$/);
+  if (v6) return v6[2] ? { host: v6[1], port: Number(v6[2]) } : { host: v6[1] };
+  const hostPort = raw.match(/^([^:\s/[\]]+):(\d{1,5})$/);
+  if (hostPort) return { host: hostPort[1], port: Number(hostPort[2]) };
+  return { host: raw };
+}
+
 export const POLL_MS = 1000;

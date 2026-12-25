@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { errorCode, startChoices, moved, POLL_MS } from '../src/utils/scanWindow.js';
+import { errorCode, startChoices, moved, parseAddress, POLL_MS } from '../src/utils/scanWindow.js';
 
 const root = new URL('../..', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
@@ -45,4 +45,15 @@ test('the Inbox opens the Scan window', () => {
   const inbox = read('frontend/src/components/Inbox.jsx');
   assert.match(inbox, /<ScanDialog token=\{token\}/);
   assert.match(inbox, /t\('Scan a letter'\)/);
+});
+
+test('a typed address may carry a port, brackets or a whole link', () => {
+  assert.deepEqual(parseAddress(' 192.168.1.40 '), { host: '192.168.1.40' });
+  assert.deepEqual(parseAddress('scanner.local:8080'), { host: 'scanner.local', port: 8080 });
+  assert.deepEqual(parseAddress('127.0.0.1:8765'), { host: '127.0.0.1', port: 8765 });
+  assert.deepEqual(parseAddress('[fe80::1]:443'), { host: 'fe80::1', port: 443 });
+  assert.deepEqual(parseAddress('[fd00::5]'), { host: 'fd00::5' });
+  assert.deepEqual(parseAddress('http://192.168.1.40:8080/eSCL/'), { host: '192.168.1.40', port: 8080, https: false, rs: 'eSCL' });
+  assert.deepEqual(parseAddress('https://printer.local'), { host: 'printer.local', port: 443, https: true });
+  assert.deepEqual(parseAddress('fe80::1'), { host: 'fe80::1' });   // a bare IPv6 address is not host:port
 });
