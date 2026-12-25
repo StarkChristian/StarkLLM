@@ -443,8 +443,11 @@ adds only how they meet the agent:
     brief shows a kind it does not know in a plain way). An item has `id` (the deadline key that
     `/dashboard/deadlines` uses), `title`, `date`, `days`, `kind_of_date`, `amount`, `note_key` (a fixed English UI
     key, never letter text), `source` (`scope` "ws" or "kb", `document_id`, `workspace_id`, `filename`, `page`,
-    `line`) and `action` (null or a reply-letter kind such as "cancel"). The engine uses its own local day;
-    `?today=` is for tests only; `since=` (ISO time) limits `new_documents`.
+    `line`) and `action` (null or a reply-letter kind such as "cancel"). The engine uses its own local day (there is
+    no day parameter); `since=` (ISO time) limits `new_documents`. Sections come in the order overdue, due_soon,
+    hint, new_documents; empty ones are left out; at most 5 items each, `count` is the whole number. `note_key` is an
+    app label that `t()` translates (a deadline's label, a hint kind, "New letter"). Built in #1024
+    (`services/brief_service.py`).
   - The brief reads deadlines, hints and the inbox count only: no memory, no model, no network. Its permissions row:
     reads "deadlines, inbox of the workspace", prepares nothing, outward never.
   - Its notice is the neutral text "Your morning brief is ready." with no kind, day, sender, amount or count, as the
