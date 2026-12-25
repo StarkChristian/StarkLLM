@@ -603,7 +603,7 @@ def state(db, chat) -> dict:
     rep = last_report(chat.id)
     window = rep.get("window") or 0
     used = (rep.get("fixed_tokens") or 0) + (rep.get("tokens") or 0)
-    return {
+    out = {
         "summary": chat.summary if valid else "",
         "upto_message_id": upto,
         "summarised_messages": folded,
@@ -620,6 +620,10 @@ def state(db, chat) -> dict:
         "trigger_percent": rep.get("trigger_percent"),
         "pins": _pins_state(db, chat),
     }
+    from app.services import long_chat   # the offer of a new chat with the summary, and the link back (long_chat.py)
+    out["long"] = long_chat.is_long(out)
+    out["continued_from"] = long_chat.continued_from(db, chat)
+    return out
 
 
 def _pins_state(db, chat) -> dict:

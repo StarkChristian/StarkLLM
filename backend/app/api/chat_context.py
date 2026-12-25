@@ -165,14 +165,15 @@ def unpin(chat_id: int, req: PinRequest, db: Session = Depends(get_db), current_
 @router.post("/{chat_id:int}/summary/new-chat")
 def new_chat_from_summary(chat_id: int, req: NewChatRequest, db: Session = Depends(get_db),
                           current_user: models.User = Depends(get_current_user)):
-    """A new, empty chat in the same workspace that starts with this chat's summary (the old chat stays as it is)."""
+    """A new, empty chat in the same workspace that starts with this chat's summary (the old chat stays as it is). The
+    summary is copied as it stands, with the user's own corrections; the new chat links back to this one."""
     chat = get_chat_or_404(db, chat_id, current_user.id)
     state = chat_compaction.state(db, chat)
     if not state["summary"]:
         raise HTTPException(status_code=409, detail="This chat has no summary.")
     new = models.Chat(workspace_id=chat.workspace_id, user_id=current_user.id,
                       title=(req.title or "").strip() or chat.title or "New Chat", folder_id=chat.folder_id,
-                      summary=state["summary"], summary_upto=0, summary_auto=1)
+                      summary=state["summary"], summary_upto=0, summary_auto=1, continued_from=chat.id)
     db.add(new)
     db.commit()
     db.refresh(new)

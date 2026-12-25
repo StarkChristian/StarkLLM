@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "メッセージに追加できるものの一覧を開きます。",
   "Your next message is a normal question again.": "次のメッセージは通常の質問に戻ります。",
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
-  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。"
+  "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
+  "This chat is getting long. A new chat that starts with a summary of it often answers better.": "このチャットは長くなってきました。その要約から始める新しいチャットのほうが、うまく答えられることがよくあります。",
+  "Start a new chat with a summary": "要約で新しいチャットを始める",
+  "This chat continues “{title}”. The AI starts with its summary.": "このチャットは「{title}」の続きです。AIはその要約から始めます。",
+  "This chat starts with the summary of an earlier chat.": "このチャットは、以前のチャットの要約から始まります。",
+  "Open the earlier chat": "以前のチャットを開く"
 }

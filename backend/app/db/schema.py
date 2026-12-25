@@ -46,6 +46,7 @@ ADDED_COLUMNS = (
     ("chats", "summary_prev_upto", "INTEGER"),
     ("chats", "summary_auto", "INTEGER"),
     ("users", "chat_settings", "TEXT"),   # Settings > Chat (services/chat_settings.py)
+    ("chats", "continued_from", "INTEGER"),   # the chat a new chat continues (its summary was the start)
     ("chats", "pins", "TEXT"),   # pinned messages and documents of a chat (services/chat_pins.py)
     # the trash (services/trash.py)
     ("chats", "trashed_at", "DATETIME"),

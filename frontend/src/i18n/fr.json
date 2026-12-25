@@ -3141,5 +3141,10 @@
   "Opens the list of what you can add to your message.": "Ouvre la liste de ce que vous pouvez ajouter à votre message.",
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
-  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier."
+  "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "This chat is getting long. A new chat that starts with a summary of it often answers better.": "Cette conversation devient longue. Une nouvelle conversation qui commence par son résumé répond souvent mieux.",
+  "Start a new chat with a summary": "Commencer une nouvelle conversation avec un résumé",
+  "This chat continues “{title}”. The AI starts with its summary.": "Cette conversation continue « {title} ». L’IA commence avec son résumé.",
+  "This chat starts with the summary of an earlier chat.": "Cette conversation commence par le résumé d’une conversation précédente.",
+  "Open the earlier chat": "Ouvrir la conversation précédente"
 }
