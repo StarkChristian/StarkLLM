@@ -1330,7 +1330,7 @@ export default function App() {
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text, fresh_document_ids: freshIds,
+            message: text, fresh_document_ids: freshIds, talk: !!(given && given.talk), // Talk mode: short, speakable answers
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,

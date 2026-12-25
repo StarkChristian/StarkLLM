@@ -268,7 +268,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       if (body.id) fetch('/api/v1/voice/done', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: body.id, kept: true }) }).catch(() => {});
       if (go('heard') !== 'send') return;
       const base = (shown.current.messages || []).length;
-      onSendMessage(text);
+      onSendMessage(text, { talk: true });   // the engine asks the model for short, speakable answers
       speakAnswer(base);
     } catch {
       if (controller.signal.aborted) return;
