@@ -41,12 +41,15 @@ _END = r"(?![\wÄÖÜäöüß])"
 
 _JOB = _rx(r"Arbeitsverh[äa]ltnis", r"Arbeitsvertrag", r"Besch[äa]ftigungsverh[äa]ltnis", r"Anstellungsvertrag",
            r"(?:Berufs)?ausbildungsverh[äa]ltnis")
-_JOB_END = _rx(r"K[üu]ndigung", r"k[üu]ndigen", r"Aufhebungsvertrag", r"Auflösungsvertrag", r"befristet", r"endet",
-               r"Beendigung")
+_JOB_END = _rx(r"K[üu]ndigung", r"k[üu]ndigen", r"Aufhebungsvertrag", r"Auflösungsvertrag", r"Beendigung")
+# "befristet" and "endet" count only in a sentence about the job itself that does not extend it: "Ihre Probezeit
+# endet" or "wir verlängern Ihren befristeten Vertrag" end no job
+_JOB_END_WEAK = _rx(r"befristet", r"endet")
+_JOB_GOES_ON = _rx(r"verl[äa]nger", r"Entfristung", r"[üu]bernehmen\s+wir", r"[üu]bernommen")
 _EMPLOYER_NOTICE = _rx(r"k[üu]ndigen\s+wir", r"wir\s+k[üu]ndigen", r"hiermit\s+(?:\w+\s+){0,4}k[üu]ndig",
                        r"ordentliche\s+K[üu]ndigung", r"fristlose\s+K[üu]ndigung", r"au[ßs]erordentliche\s+K[üu]ndigung",
                        r"sprechen\s+(?:wir\s+)?(?:\w+\s+){0,3}die\s+K[üu]ndigung")
-_OWN_NOTICE = _rx(r"Ihre[rn]?\s+K[üu]ndigung", r"Eigenk[üu]ndigung", r"K[üu]ndigungsbest[äa]tigung")
+_OWN_NOTICE = _rx(r"Ihre[rn]?\s+K[üu]ndigung" + _END, r"Eigenk[üu]ndigung", r"K[üu]ndigungsbest[äa]tigung")
 # a plain "Ausbildungsverhältnis" may be a school one, which has the duty: the card stays for it
 _COMPANY_TRAINING = _rx(r"Berufsausbildungsverh[äa]ltnis", r"betriebliche[sn]?\s+Ausbildungsverh[äa]ltnis")
 _CONSUMER = _rx(r"verl[äa]ngert\s+sich", r"Vertragsverl[äa]ngerung", r"Mindestlaufzeit", r"Vertragslaufzeit",
@@ -71,11 +74,11 @@ _PERMIT = _rx(r"Aufenthaltstitel", r"Aufenthaltserlaubnis", r"Niederlassungserla
 _PERMIT_EXPIRY = _rx(r"g[üu]ltig\s+bis", r"l[äa]uft\s+(?:\w+\s+){0,6}ab", r"abl[äa]uft", r"Ablauf", r"G[üu]ltigkeit",
                      r"Verl[äa]ngerung")
 _RAIL = _rx(r"Fahrgastrechte", r"Versp[äa]tung", r"Zugausfall")
-_RAIL_CONTEXT = _rx(r"Deutsche\s+Bahn", r"DB\s+Fernverkehr", r"DB\s+Regio", r"Fahrkarte", r"Z[üu]g(?:es|s|e)?" + _END, r"ICE" + _END, r"Bahnhof",
+_RAIL_CONTEXT = _rx(r"Deutsche\s+Bahn", r"DB\s+Fernverkehr", r"DB\s+Regio", r"Fahrkarte", r"(?<!im\s)Z[üu]g(?:es|s|e)?" + _END, r"ICE" + _END, r"Bahnhof",
                     r"Servicecenter\s+Fahrgastrechte")
 _TENANCY = _rx(r"Mietverh[äa]ltnis", r"Mietvertrag", r"Wohnung")
 _LANDLORD_NOTICE = _rx(r"Eigenbedarf", r"k[üu]ndigen\s+wir", r"k[üu]ndige\s+ich", r"hiermit\s+(?:\w+\s+){0,4}k[üu]ndig",
-                       r"R[äa]umung")
+                       r"R[äa]umungs(?:klage|frist|aufforderung|urteil)", r"R[äa]umung\s+(?:der|Ihrer)\s+Wohnung")
 
 # the words of the sentence a needed date stands in
 _END_WORDS = _rx(r"zum" + _END, r"endet", r"enden", r"Ende[sn]?" + _END, r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Ablauf",
@@ -134,11 +137,17 @@ def _sure_date(text: str, words, sure, after: Optional[date], skip=None) -> Opti
     return days.pop() if len(days) == 1 else None
 
 
+def _job_ends_by_term(text: str) -> bool:
+    """A sentence names the job and says it ends or is fixed-term, and does not extend it."""
+    return any(_JOB.search(s) and _JOB_END_WEAK.search(s) and not _JOB_GOES_ON.search(s)
+               for s in _SENTENCE_END.split(text))
+
+
 def situations(text: str) -> List[str]:
     """The situations of the closed list the letter's words show, in the order of SITUATIONS."""
     t = text or ""
     found = []
-    if _JOB.search(t) and _JOB_END.search(t):
+    if _JOB.search(t) and (_JOB_END.search(t) or _job_ends_by_term(t)):
         found.append("job_end")
         if _EMPLOYER_NOTICE.search(t) and not _OWN_NOTICE.search(t):
             found.append("employer_dismissal")
@@ -148,7 +157,7 @@ def situations(text: str) -> List[str]:
         found.append("distance_contract")
     if _BENEFIT.search(t) and _DECISION.search(t) and not _NO_GRANT.search(t):
         found.append("benefit_decision")
-    if _PERIOD_END.search(t) and _JOBCENTER.search(t):
+    if _PERIOD_END.search(t) and _JOBCENTER.search(t) and not _NO_GRANT.search(t):
         found.append("benefit_period_end")
     if _BIRTH.search(t):
         found.append("birth")

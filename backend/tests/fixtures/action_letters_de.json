@@ -1,0 +1,269 @@
+{
+  "_comment": "Fictional German letters for the action cards (names, addresses and numbers are made up). 'cards' is the exact list of cards the letter must bring, in order; 'inputs' are the dates the letter must yield (null: the letter leaves it open, so the card asks). Look-alike letters must bring no card at all.",
+  "letters": [
+    {
+      "id": "dismissal_ordinary",
+      "letter_date": "2026-11-27",
+      "text": "Beispiel Metallbau GmbH · Industriestraße 12 · 44137 Dortmund\n\nHerrn\nMehmet Muster\nLindenallee 3\n44139 Dortmund\n\nDortmund, 27.11.2026\n\nKündigung Ihres Arbeitsverhältnisses\n\nSehr geehrter Herr Muster,\n\nhiermit kündigen wir das zwischen Ihnen und uns bestehende Arbeitsverhältnis ordentlich unter Einhaltung der vertraglichen Kündigungsfrist zum 31.01.2027.\n\nWir weisen Sie darauf hin, dass Sie verpflichtet sind, sich unverzüglich bei der Agentur für Arbeit arbeitsuchend zu melden.\n\nBitte geben Sie Ihren Dienstausweis und den Werkstattschlüssel bis zum 15.01.2027 in der Personalabteilung zurück.\n\nMit freundlichen Grüßen\nPersonalabteilung",
+      "cards": [
+        "de.sgb3.job_seeking",
+        "de.sgb3.unemployment",
+        "refer.de.dismissal"
+      ],
+      "inputs": {
+        "end": "2027-01-31"
+      }
+    },
+    {
+      "id": "dismissal_month_name",
+      "letter_date": "2026-12-04",
+      "text": "Café Beispiel KG\nHamburg, 4. Dezember 2026\n\nOrdentliche Kündigung\n\nSehr geehrte Frau Beispiel,\n\nwir sprechen Ihnen hiermit die ordentliche Kündigung Ihres Arbeitsvertrags aus. Das Arbeitsverhältnis endet am 31. März 2027.\n\nIhr Resturlaub wird bis dahin gewährt.\n\nFreundliche Grüße",
+      "cards": [
+        "de.sgb3.job_seeking",
+        "de.sgb3.unemployment",
+        "refer.de.dismissal"
+      ],
+      "inputs": {
+        "end": "2027-03-31"
+      }
+    },
+    {
+      "id": "fixed_term_end",
+      "letter_date": "2026-12-01",
+      "text": "Stadtbibliothek Beispielstadt\n01.12.2026\n\nEnde Ihres befristeten Arbeitsvertrags\n\nSehr geehrte Frau Muster,\n\nwie vereinbart endet Ihr befristetes Arbeitsverhältnis mit Ablauf des 28.02.2027. Eine Verlängerung ist leider nicht möglich.\n\nWir danken Ihnen für Ihre Arbeit.",
+      "cards": [
+        "de.sgb3.job_seeking",
+        "de.sgb3.unemployment"
+      ],
+      "inputs": {
+        "end": "2027-02-28"
+      }
+    },
+    {
+      "id": "own_notice_confirmed",
+      "letter_date": "2026-12-10",
+      "text": "Beispiel Software AG\n10.12.2026\n\nBestätigung Ihrer Kündigung\n\nSehr geehrter Herr Beispiel,\n\nwir bestätigen den Eingang Ihrer Kündigung vom 05.12.2026. Ihr Arbeitsverhältnis endet damit zum 31.01.2027. Ihr letzter Arbeitstag ist der 31.01.2027.",
+      "cards": [
+        "de.sgb3.job_seeking",
+        "de.sgb3.unemployment"
+      ],
+      "inputs": {
+        "end": "2027-01-31"
+      }
+    },
+    {
+      "id": "company_training_ends",
+      "letter_date": "2026-12-08",
+      "text": "Elektro Beispiel GmbH\n08.12.2026\n\nKündigung des Berufsausbildungsverhältnisses\n\nhiermit kündigen wir das Berufsausbildungsverhältnis fristlos aus wichtigem Grund. Das Berufsausbildungsverhältnis endet am 08.12.2026.",
+      "cards": [
+        "de.sgb3.unemployment",
+        "refer.de.dismissal"
+      ],
+      "inputs": {
+        "end": null
+      }
+    },
+    {
+      "id": "online_order",
+      "letter_date": "2026-12-14",
+      "text": "Beispiel Versand GmbH\nIhre Bestellung Nr. 2026-88123 vom 14.12.2026\n\nVielen Dank für Ihre Bestellung!\n\n1 × Wasserkocher, 34,99 EUR\nVoraussichtliche Lieferung: 17.12.2026\n\nWiderrufsbelehrung\nWiderrufsrecht: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie die Waren in Besitz genommen haben.",
+      "cards": [
+        "de.bgb.withdrawal"
+      ],
+      "inputs": {}
+    },
+    {
+      "id": "gym_contract_extends",
+      "letter_date": "2026-12-02",
+      "text": "FitBeispiel Studios\n02.12.2026\n\nIhre Mitgliedschaft Nr. 55120\n\nSehr geehrte Frau Beispiel,\n\nIhre Mindestlaufzeit endet am 28.02.2027. Wenn Sie nicht kündigen, verlängert sich Ihre Mitgliedschaft auf unbestimmte Zeit und ist dann monatlich kündbar.",
+      "cards": [
+        "de.bgb.contract_cancel"
+      ],
+      "inputs": {}
+    },
+    {
+      "id": "price_increase_energy",
+      "letter_date": "2026-11-20",
+      "text": "Stadtwerke Beispiel\n20.11.2026\n\nPreisanpassung zum 01.01.2027\n\nSehr geehrter Kunde,\n\nwir passen den Arbeitspreis für Strom zum 01.01.2027 an. Sie haben im Fall einer Preiserhöhung ein Sonderkündigungsrecht.",
+      "cards": [
+        "de.bgb.contract_cancel"
+      ],
+      "inputs": {}
+    },
+    {
+      "id": "bafoeg_granted",
+      "letter_date": "2026-10-15",
+      "text": "Studierendenwerk Beispielstadt · Amt für Ausbildungsförderung\n15.10.2026\n\nBescheid über Ausbildungsförderung nach dem BAföG\n\nIhnen wird für den Bewilligungszeitraum 10/2026 bis 09/2027 Ausbildungsförderung in Höhe von monatlich 855 EUR bewilligt.",
+      "cards": [
+        "de.rundfunk.exemption"
+      ],
+      "inputs": {}
+    },
+    {
+      "id": "grundsicherungsgeld_period",
+      "letter_date": "2026-12-03",
+      "text": "Jobcenter Beispielstadt\n03.12.2026\n\nBewilligungsbescheid\n\nSehr geehrte Frau Muster,\n\nauf Ihren Antrag werden Ihnen Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) bewilligt. Der Bewilligungszeitraum endet am 31.05.2027.\n\nBitte teilen Sie uns jede Änderung Ihrer Verhältnisse unverzüglich mit.",
+      "cards": [
+        "de.rundfunk.exemption",
+        "de.sgb2.renewal"
+      ],
+      "inputs": {
+        "period_end": "2027-05-31"
+      }
+    },
+    {
+      "id": "birth_certificate",
+      "letter_date": "2026-12-09",
+      "text": "Standesamt Beispielstadt\n09.12.2026\n\nGeburtsurkunde\n\nName des Kindes: Lina Beispiel\ngeboren am 02.12.2026 in Beispielstadt\nMutter: Sara Beispiel",
+      "cards": [
+        "de.estg.child_benefit"
+      ],
+      "inputs": {
+        "birth": "2026-12-02"
+      }
+    },
+    {
+      "id": "landlord_confirmation",
+      "letter_date": "2026-12-01",
+      "text": "Wohnungsgeberbestätigung nach § 19 Bundesmeldegesetz\n\nWohnungsgeber: Hausverwaltung Beispiel GmbH\nAnschrift der Wohnung: Rosenweg 8, 2. OG links, 04109 Leipzig\nEinzugsdatum: 01.12.2026\nEingezogene Person: Ali Beispiel",
+      "cards": [
+        "de.bmg.registration"
+      ],
+      "inputs": {
+        "moved_in": "2026-12-01"
+      }
+    },
+    {
+      "id": "permit_expires",
+      "letter_date": "2026-12-05",
+      "text": "Ausländerbehörde Beispielstadt\n05.12.2026\n\nIhr Aufenthaltstitel\n\nSehr geehrter Herr Beispiel,\n\nIhre Aufenthaltserlaubnis ist gültig bis 15.04.2027. Bitte beantragen Sie die Verlängerung rechtzeitig vor dem Ablauf. Ihr Reisepass ist gültig bis 30.09.2031.",
+      "cards": [
+        "de.aufenthg.renewal"
+      ],
+      "inputs": {
+        "expiry": "2027-04-15"
+      }
+    },
+    {
+      "id": "permit_appointment_only",
+      "letter_date": "2026-12-05",
+      "text": "Landesamt für Einwanderung\n05.12.2026\n\nTermin zur Verlängerung Ihrer Aufenthaltserlaubnis\n\nIhr Termin ist am 20.01.2027 um 9:30 Uhr. Bitte bringen Sie Ihren Reisepass und ein biometrisches Foto mit.",
+      "cards": [
+        "de.aufenthg.renewal"
+      ],
+      "inputs": {
+        "expiry": null
+      }
+    },
+    {
+      "id": "rail_delay",
+      "letter_date": "2026-12-11",
+      "text": "DB Fernverkehr AG · Servicecenter Fahrgastrechte\n\nIhre Reise am 10.12.2026 von Köln Hbf nach Berlin Hbf mit ICE 1043.\nAnkunft mit einer Verspätung von 95 Minuten. Ihre Fahrkarte kostete 89,90 EUR.",
+      "cards": [
+        "de.eu.rail_compensation"
+      ],
+      "inputs": {}
+    },
+    {
+      "id": "landlord_own_use",
+      "letter_date": "2026-11-30",
+      "text": "Peter Beispiel\nBeispielstadt, 30.11.2026\n\nKündigung des Mietverhältnisses wegen Eigenbedarfs\n\nSehr geehrte Frau Muster,\n\nhiermit kündige ich das Mietverhältnis über die Wohnung Kastanienweg 4, 1. OG, fristgemäß zum 31.08.2027. Ich benötige die Wohnung für meine Tochter.\n\nSie können der Kündigung widersprechen. Der Widerspruch muss schriftlich erklärt werden.",
+      "cards": [
+        "refer.de.tenancy"
+      ],
+      "inputs": {}
+    },
+    {
+      "id": "dismissal_names_notice_period",
+      "letter_date": "2026-12-01",
+      "text": "Beispiel GmbH\n01.12.2026\n\nKündigung\n\nSehr geehrte Frau Muster,\n\nhiermit kündigen wir das Arbeitsverhältnis ordentlich zum 28.02.2027. Ihre Kündigungsfrist beträgt nach § 622 BGB zwei Monate zum Monatsende.\n\nMit freundlichen Grüßen",
+      "cards": [
+        "de.sgb3.job_seeking",
+        "de.sgb3.unemployment",
+        "refer.de.dismissal"
+      ],
+      "inputs": {
+        "end": "2027-02-28"
+      }
+    },
+    {
+      "id": "landlord_names_notice_period",
+      "letter_date": "2026-12-01",
+      "text": "Peter Beispiel\n01.12.2026\n\nhiermit kündige ich das Mietverhältnis über die Wohnung Rosenweg 8 wegen Eigenbedarfs zum 31.08.2027. Ihre Kündigungsfrist beträgt neun Monate.",
+      "cards": [
+        "refer.de.tenancy"
+      ],
+      "inputs": {}
+    }
+  ],
+  "look_alikes": [
+    {
+      "id": "invoice",
+      "text": "Stadtwerke Beispiel\nRechnung Nr. 2026-4471 vom 01.12.2026\nBitte zahlen Sie 84,20 EUR bis zum 15.12.2026."
+    },
+    {
+      "id": "dunning",
+      "text": "Inkasso Beispiel GmbH\n03.12.2026\nZahlungserinnerung\nTrotz Mahnung ist Ihre Rechnung vom 01.10.2026 noch offen. Bitte überweisen Sie 120,00 EUR bis zum 17.12.2026."
+    },
+    {
+      "id": "rental_payment_reminder",
+      "text": "Hausverwaltung Beispiel\n02.12.2026\nMiete Dezember\nFür Ihre Wohnung Rosenweg 8 ist die Miete für Dezember noch nicht eingegangen. Bitte überweisen Sie 750 EUR."
+    },
+    {
+      "id": "rent_increase",
+      "text": "Hausverwaltung Beispiel\n01.12.2026\nMieterhöhung nach § 558 BGB\nWir bitten um Ihre Zustimmung zur Erhöhung der Miete für die Wohnung Rosenweg 8 ab dem 01.03.2027."
+    },
+    {
+      "id": "tenant_notice_confirmed",
+      "text": "Hausverwaltung Beispiel\n01.12.2026\nBestätigung Ihrer Kündigung\nWir bestätigen Ihre Kündigung des Mietverhältnisses über die Wohnung Rosenweg 8 zum 28.02.2027."
+    },
+    {
+      "id": "bafoeg_refused",
+      "text": "Amt für Ausbildungsförderung\n10.11.2026\nBescheid\nIhr Antrag auf Ausbildungsförderung nach dem BAföG wird abgelehnt."
+    },
+    {
+      "id": "jobcenter_repayment",
+      "text": "Jobcenter Beispielstadt\n05.12.2026\nAufhebungs- und Erstattungsbescheid\nDie Bewilligung von Bürgergeld wird für November 2026 aufgehoben. Sie haben 312,00 EUR zu erstatten."
+    },
+    {
+      "id": "wohngeld_granted",
+      "text": "Wohngeldbehörde Beispielstadt\n01.12.2026\nWohngeldbescheid\nIhnen wird Wohngeld in Höhe von 210 EUR monatlich bewilligt."
+    },
+    {
+      "id": "train_ad",
+      "text": "Winterangebot\nJetzt mit dem Sparpreis ab 17,99 EUR in die Berge. Fahrkarte online buchen, Sitzplatz inklusive."
+    },
+    {
+      "id": "passport_reminder",
+      "text": "Bürgeramt Beispielstadt\n01.12.2026\nIhr Personalausweis läuft am 31.03.2027 ab. Bitte beantragen Sie rechtzeitig einen neuen Ausweis."
+    },
+    {
+      "id": "newsletter_order_word",
+      "text": "Newsletter Dezember\nNeu im Shop: Wintermode. Ihre nächste Bestellung ist ab 50 EUR versandkostenfrei."
+    },
+    {
+      "id": "tax_notice",
+      "text": "Finanzamt Beispielstadt\n01.12.2026\nEinkommensteuerbescheid 2025\nDie Einkommensteuer wird auf 1.240 EUR festgesetzt. Gegen diesen Bescheid ist der Einspruch innerhalb eines Monats zulässig."
+    },
+    {
+      "id": "job_contract_extended",
+      "text": "Beispiel GmbH\n01.12.2026\nVerlängerung Ihres Arbeitsvertrags\nWir freuen uns, Ihren befristeten Arbeitsvertrag bis zum 31.12.2027 zu verlängern."
+    },
+    {
+      "id": "probation_ends",
+      "text": "Beispiel GmbH\n01.12.2026\nGehaltsanpassung\nIm Rahmen Ihres Arbeitsverhältnisses erhöhen wir Ihr Gehalt ab Januar. Die Probezeit endet am 31.01.2027."
+    },
+    {
+      "id": "im_zuge_delay",
+      "text": "Familienkasse Beispiel\n01.12.2026\nIm Zuge der Umstellung unseres Systems kann es zu einer Verspätung bei der Auszahlung kommen."
+    },
+    {
+      "id": "winter_service",
+      "text": "Hausverwaltung Beispiel\n01.12.2026\nWinterdienst\nDie Räumung und Streuung des Gehwegs vor Ihrer Wohnung übernimmt ab sofort die Firma Beispiel."
+    },
+    {
+      "id": "renewal_refused",
+      "text": "Jobcenter Beispielstadt\n01.12.2026\nIhr Antrag auf Weiterbewilligung von Bürgergeld wird abgelehnt."
+    }
+  ]
+}
