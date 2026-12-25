@@ -16,6 +16,7 @@ from sqlalchemy import func
 
 from app.api.auth import LOCAL_USERNAME, get_current_user
 from app.api.system import is_admin
+from app.core import model_place
 from app.db import models as db_models
 from app.db.session import get_db
 from app.services.llm_service import llm_service, RECOMMENDED_MODELS
@@ -55,9 +56,11 @@ class PullModelRequest(BaseModel):
 
 @router.get("/models")
 def get_models():
-    """Return available models from Ollama."""
+    """Return available models from Ollama. places: where each one runs ("local", "cloud" or "unknown",
+    core/model_place.py), for the mark "Cloud" next to a model that runs on Ollama's servers."""
     models = llm_service.get_available_models()
-    return {"models": models}
+    known = model_place.places(llm_service.get_detailed_models())
+    return {"models": models, "places": {m: known.get(m, "unknown") for m in models}}
 
 
 def _catalog_sizes() -> dict:
@@ -74,6 +77,7 @@ def get_detailed_models(language: Optional[str] = None):
         if isinstance(m, dict):
             m["fit"] = model_fit.assess(m.get("size") or 0, hw, installed=True)
             m["language_grade"] = model_languages.grade(m.get("name") or "", language)
+            m["place"] = model_place.place(m)   # "cloud": it runs on Ollama's servers, the app marks it
     # best_chat: the model used when the chosen one is not installed (one rule for the web UI and the chat)
     return {"models": models, "best_chat": model_choice.best_chat_model(models, hw, language)}
 
