@@ -104,7 +104,16 @@ test('a switch between billing periods pays nothing; another name of the element
 
 test('webtask.js runs every task, also a scheduled one, through withUserSteps', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'webtask.js'), 'utf8');
-  assert.match(src, /\nconst runTask = require\('\.\/webtask-userstep'\)\.withUserSteps\(require\('\.\/webtask-core'\)\.runTask\);\n/);
+  assert.match(src, /\nconst runTask = require\('\.\/webtask-userstep'\)\.withUserSteps\(require\('\.\/webtask-core'\)\.runTask\);\r?\n/);
   assert.equal((src.match(/require\('\.\/webtask-core'\)/g) || []).length, 2);
   assert.ok(!/\{[^}]*\brunTask\b[^}]*\} = require\('\.\/webtask-core'\)/.test(src), 'the unwrapped runTask is not taken out');
+});
+
+test('every question before a press goes the same way: the click card, the card of a held request, Enter in a field', () => {
+  // webtask-core.js: the click loop (how: risky / pay / unnamed), effectOf (how: effect), typing with Enter (how: enter)
+  for (const how of ['', 'effect', 'enter', 'unnamed']) {
+    assert.deepEqual(userStepOf({ type: 'confirm', text: 'Pay now', element: { label: 'Pay now' }, extra: { how } }), { text: 'Pay now' }, how);
+    assert.deepEqual(userStepOf({ type: 'confirm', text: 'x', element: { label: 'Card number', pays: true }, extra: { how } }), { text: 'Card number' }, how);
+    assert.equal(userStepOf({ type: 'confirm', text: 'Send', element: { label: 'Send' }, extra: { how } }), null, how);
+  }
 });
