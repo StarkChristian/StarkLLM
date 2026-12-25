@@ -1,9 +1,11 @@
 # StarkLLM roadmap
 
-Updated 23 December 2026. This is the one roadmap. It replaces the version of 20 December 2026. Versions 2.8.1 to 2.8.5 are published
+Updated 24 December 2026. This is the one roadmap. It replaces the version of 20 December 2026. Versions 2.8.1 to 2.8.5 are published
 (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here.
 
 The next version is 2.9.0. It is published for Windows together with the first public Mac version (owner, 22 December 2026).
+[work] 2.9.0-beta.2 is tested now; after it passes, 2.9.0 is released together with the first Mac version.
+After 2.9.0 come, in this order: quality (2.9.x), then version 2.10, then the new ideas below (owner, 23 December 2026).
 Order of the platforms: Windows 2.9.0 with the first Mac version → Android → iOS. Each device keeps testing and preparing in the meantime.
 No invitations to real users, campaigns or public posts until the owner says so.
 
@@ -32,7 +34,7 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
   a "keep this" card at the end of a chat; answer language and form of address are remembered. Only the user writes to it.
 - [main] Slow computers: a long answer is not cut off while the model is still thinking, and an answer that takes too long is not lost.
   Shorter prompts for knowledge-base questions on small PCs. [work] Such questions no longer swap models back and forth (#894).
-- [planned] Lucy suggests a new chat with a summary when a chat gets long.
+- [work] Lucy suggests a new chat with a summary when a chat gets long (#920).
 - [main] StarkLLM knows who made it and who made the model that is running. The facts are updated with every version.
 - [main] A safety line when a pasted message asks for money, a code or a click.
 - [main] Deadlines: notice before the end of a contract. [planned] A last day written as a date, more plain contracts, the Persian
@@ -87,13 +89,13 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - [main] Portuguese as the 11th language of the app.
 - [main] Long documents show their progress, a letter can be saved on its own, the chat window comes back after a web task.
 - [main] Help and "what is new" in ten languages. Every version updates the guide; documents and chats are explained first.
-  [work] Guide and help for 2.9.0 (#917), release notes and the list of third-party parts (#910).
-- [planned] Every option in every language, including the notifications of the backup. The offline page leads to Settings.
+  [main] Guide and help for 2.9.0 (#917). [work] Release notes and the list of third-party parts (#910).
+- [work] Every option in every language, including the notifications of the backup. The offline page leads to Settings (#921).
 - [planned] "Lucy by StarkLLM" as the one wording in the app and on the website. One button for privacy with three levels that says what each
   level turns off. Check the small findings of 2.8.1 again (deleting a workspace, cut titles, direction of source labels).
 - [main] Stay signed in on this PC after a restored backup (#843, merged with #849). An encrypted backup can be saved by hand.
-- [planned] Long chats stay fast while an answer is written (#741). Reading long documents no longer loads the model for every page.
-- [planned] Backup: the right number of documents; a new workspace opens while a backup runs.
+- [work] Long chats stay fast while an answer is written (#741, #926). Reading long documents no longer loads the model for every page (#928).
+- [work] Backup: the right number of documents (#923). [main] A workspace opened while a backup runs no longer spoils it (#922).
 - [main] The search index is built again before new text is added when most of it was deleted.
 
 ### Connections, n8n and web tasks
@@ -119,6 +121,73 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - [work] Installation from the terminal with 2.9.0 (owner, 22 Dec): `winget install` on Windows and `brew install --cask` on the Mac (#904).
   Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`). The submission itself
   happens after the owner's OK.
+
+## After 2.9.0: quality first (2.9.x)
+
+Small models must give correct, honest answers on real letters. We measure first, then change.
+Every new step can be switched off, so the test can compare with and without it.
+
+### StarkEval-1: our own test set
+
+- [planned] Test questions on letters in German, Persian and English first, then the other languages of the app.
+- [planned] The right answers are checked by code, not by a model.
+- [planned] A hidden part of the test set that is never used while we build, only to check.
+- [planned] Small 4B models (`qwen3:4b`, `gemma3:4b`) are measured with it first, then the larger ones.
+
+### What around the model helps small models
+
+- [work] Every amount, date, account number and code in an answer is checked against the text that was read (#933).
+- [work] Switches for the test: each step can be turned off on its own, to see what it really brings (#933).
+- [work] Before answering, the model must name the exact sentence that answers the question; the program checks that the sentence
+  is really there. No sentence found: the app says it found no good source (#932).
+- [work] Fewer pieces of text for models of 4B or smaller, the best piece first (#932).
+- [work] One second try when a check finds a mistake; the second try names the mistake (#934).
+- [work] Which letter is meant: when it is not clear, the app asks instead of guessing (#931).
+- [work] Answer shapes per kind of question, e.g. who, what, how much, by when, what you can do (#934).
+- [work] A short card for every document, used when a question is about many documents (#939, off by default).
+- [work] First take the facts out of the letter, then write the answer from the checked facts (#939, off by default).
+- [work] One list of all answer checks, in a fixed order, with one shared second try (#951); done together with the split of `chat.py`.
+- [work] A model made with `ollama create` never becomes the chat model by itself (#929). The model hub saves the chosen model
+  to the account, like Settings (#930).
+- [planned] Summaries of documents and chats are made with the user's own chat model.
+
+## Version 2.10
+
+- [work] Temporary chat: kept only while it is open (#936).
+- [work] A warning before a password, PIN, code, card number or IBAN is sent in chat (#941).
+- [planned] Lock the app with Windows Hello.
+- [work] Translate a document side by side, in plain words (#935).
+- [work] Go back to a message ("rewind to here", with undo) and start a new chat from here (#940).
+- [planned] Then: fill in a PDF form, and explain one field of a form.
+- [work] New language of the app: Russian (#883).
+
+## New ideas after 2.10, in this order
+
+1. [work] Check a photo before reading it (sharp, straight, whole page), and say what to do better (#946).
+2. [work] A personal word list: words the user wants explained the same way every time (#945).
+3. [work] For a letter about an appointment: a checklist of what to bring (#947).
+4. [work] A Windows notification for deadlines: 3 days before and on the day (desktop app, can be switched off) (#943).
+5. [planned] Reminders that come step by step (first reminder, second reminder, collection) shown as one line of steps.
+6. [planned] Waiting for a reply: a reminder when an answer is late (#404).
+7. [planned] All earlier letters of the same sender, in one place.
+8. [planned] This year's bill next to last year's bill.
+
+Also in work, with its place in this order still open: cards for official letters (what the letter asks, the deadline, the next step),
+German law first, information and not legal advice, off by default (#948).
+
+Later:
+
+- [planned] A short speed test of the model at the first start.
+- [planned] "Bad answer": the user can save the question, the answer and the pieces read into one local file, to send it only if they want.
+- [planned] Short cards for newcomers that explain things like the tax ID, the health insurance or the registration of an address.
+- [planned] Careful hints that a benefit may exist ("you could ask about …"), never a promise.
+- [planned] Profiles for family members in one app.
+
+## Training our own model: only after measuring
+
+- Decided only after the StarkEval-1 measurements show where the gaps are.
+- Training data only from local models with the Apache licence, and every example read by a person.
+- No Hugging Face work (jobs, data sets, training) until the owner decides.
 
 ## Step 2: Android
 
@@ -159,7 +228,8 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 ## Step 5: the versions after 2.9.0 (design first, then the code)
 
-- [design] Tasks that run by themselves on the PC, the result on the phone; the morning brief first (#418), with a Windows notification for due dates.
+- [design] Tasks that run by themselves on the PC, the result on the phone; the morning brief first (#418). The Windows notification for
+  deadlines comes earlier, as a small step of its own (see "New ideas after 2.10").
   The design for these helpers, their visible memory and their permissions is open (#902).
 - "What StarkLLM knows about me" is built and in main (see step 1).
 - [design] One page for all permissions (allow, ask first, never) with the activity log (#414).
@@ -167,14 +237,14 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
   Documents first. Websites stay signed in, Lucy asks once for each site.
   The user chooses the lock (Windows Hello first), the model sees only the document that is handed to the chat, the app offers to keep a document
   only when it is sure of its kind, and the phone shows it with a Share button.
-- [design] Versions of an answer, "simpler, shorter, another language" under an answer, new chat from here, a chat that is not saved,
-  a quick window (#737).
+- [design] Versions of an answer, "simpler, shorter, another language" under an answer, a quick window (#737). A chat that is not saved
+  and a new chat from here come with 2.10 (#936, #940).
 - [planned] Connections: the new MCP revision beside the old one, sign-in to internet services (off by default), several reading steps with one
   permission, tool choice for small models, an API with tools, images and embeddings (#174).
 - [planned] Documents from more places: Obsidian (#410: the vault as a source, answers saved as notes,
   the daily note after a preview, writing off by default), then Logseq and a Notion export (a live connection to Notion only later, off by default);
   letters marked as replied, waiting or paid (#404); the second reader of letters (#353); court and legal letters.
-- [work] The next languages of the app, one with each update: Russian first, after 2.9.0 (#883), then Hindi (#890), then Indonesian (#907).
+- [work] The next languages of the app, one with each update: Russian with 2.10 (#883), then Hindi (#890), then Indonesian (#907).
 - [planned] Steer a running web task, and jobs that survive a restart.
 - [planned] The complete user guide, the same text in the app, on the website and for printing.
 - [work] Every old pull request is reviewed one by one. Done: #406, #409 and #415 are merged; #369 and #370 are closed, because main
@@ -216,7 +286,7 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - The release gate: one source for the version, notes and the website's changelog checked by CI, checksum and size only from the published release,
   every download page checked after a deploy. What is still done by hand is moved into it step by step.
 - Lint is binding for new and changed files. A security review before a release, not after.
-- A study of open data sets and of training a model further, with a small pilot (#905); nothing is decided.
+- A study of open data sets and of training a model further, with a small pilot (#905); nothing is decided (see "Training our own model").
 
 ## Deliberately not built
 
