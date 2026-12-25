@@ -89,3 +89,15 @@ Die Aufnahme wird alle 15 Sekunden gespeichert. Wurde sie unterbrochen, bietet d
 Wählen Sie die Besprechung in **Dokumente verwalten** aus und drücken Sie auf **Besprechung zusammenfassen**, um **Entscheidungen**, **Offene Punkte** und **Aufgaben** zu erhalten. Prüfen Sie jede Aufgabe und drücken Sie auf **In die Liste aufnehmen**, um sie in die Fristenliste des Posteingangs zu übernehmen, oder auf **Überspringen**. **Aufnahme löschen, Text behalten** entfernt die Aufnahme, behält aber den Text.
 
 > **Hinweis:** Alles bleibt auf diesem PC: die Aufnahme, der Text und die Zusammenfassung.
+
+## Einen Brief übersetzen {#translate}
+
+Um einen ganzen Brief in Ihrer eigenen Sprache zu lesen, öffnen Sie ihn in der Vorschau und drücken **Übersetzen**. Das Original und eine Übersetzung in einfachen Worten, in der Sprache von StarkLLM, stehen nebeneinander, Absatz für Absatz. Für Persisch und Arabisch läuft die Übersetzung von rechts nach links.
+
+- Ein langer Text geht in Teilen an das Modell. Ein Balken zeigt, wie viele fertig sind, zum Beispiel „Übersetze: 3 von 8 Teilen“. **Stoppen** oder das Schließen der Ansicht beendet es; was übersetzt ist, bleibt.
+- Nach jedem Teil prüft StarkLLM jeden Absatz: Beträge, Daten, Uhrzeiten, IBANs, Aktenzeichen, Namen nach einem Titel, Firmennamen mit Rechtsform, E-Mail- und Webadressen müssen in der Übersetzung stehen wie im Original. Ein Absatz, der durchfällt oder den das Modell ausgelassen hat, wird einmal einzeln neu gefragt. Ist er dann noch falsch, steht darunter „Bitte im Original prüfen: …“ mit den Werten. Es wird nichts geraten.
+- Eine Zeile ohne Wörter, etwa eine Kontonummer, wird ohne das Modell kopiert.
+
+**Übersetzung kopieren** kopiert die Übersetzung; Sie können sie auch als Word oder PDF speichern. Sie trägt den Hinweis „Maschinelle Übersetzung in einfachen Worten. Es gilt das Original.“ **Neu übersetzen** beginnt von vorn.
+
+Nur ein Modell, das auf diesem PC läuft, übersetzt, nie ein Cloud-Modell. Ohne ein solches lesen Sie „Zum Übersetzen braucht es ein Modell, das auf diesem PC läuft.“ Von der Übersetzung wird nichts gespeichert.

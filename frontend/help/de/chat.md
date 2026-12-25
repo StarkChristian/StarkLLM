@@ -90,4 +90,29 @@ Mit einer Nebenfrage fragen Sie zu einer einzelnen Textstelle, ohne den Chat zu 
 
 Die Antwort entsteht auf diesem PC aus dem markierten Text und dem Chat auf dem Bildschirm; Ihre Dokumente werden nicht erneut durchsucht. Nebenfragen werden mit dem Chat gespeichert, und StarkLLM erfährt mit Ihrer nächsten Nachricht davon. Drücken Sie `Esc`, um den Bereich zu schließen.
 
+## Temporärer Chat {#temporary}
+
+Für eine Frage, die nichts behalten soll, zum Beispiel zu Schulden oder zur Gesundheit, gibt es den temporären Chat.
+
+1. Öffnen Sie einen neuen Chat, der noch leer ist. Auch die leere Startseite eines Arbeitsbereichs geht: Sie legt einen neuen temporären Chat an.
+2. Schalten Sie **Temporärer Chat** ein. Der Hinweis dazu lautet: „Einschalten für einen Chat, der nicht gespeichert wird und beim Schließen verschwindet.“
+3. Stellen Sie Ihre Fragen. Ein Hinweis über dem Chat sagt: „Temporärer Chat: nicht gespeichert, nicht gemerkt. Er verschwindet beim Schließen.“
+
+Wählen Sie ihn vor der ersten Frage: Sobald Sie gefragt haben, bleibt der Chat, was er ist. Ein temporärer Chat steht nicht in der Chatliste, nicht in der Suche, nicht auf der Übersicht und nicht bei **In früheren Chats nachsehen**. Er liest und schreibt das Gedächtnis nicht, und **Merken** wird nicht angeboten.
+
+Wenn Sie ihn schließen (anderen Chat öffnen, **+** drücken, den Arbeitsbereich wechseln oder das Fenster schließen oder neu laden), werden der Chat, seine Nachrichten und seine Nebenfragen endgültig entfernt, ebenso der Text, den Sie getippt, aber nicht gesendet hatten. Er kommt nicht in den **Papierkorb**. Wurde das Fenster hart geschlossen, wird der Chat beim nächsten Start von StarkLLM entfernt.
+
+Solange der Chat offen ist, liegen seine Nachrichten nur deshalb auf diesem PC, damit StarkLLM antworten kann; Sicherungen enthalten nie einen temporären Chat. Eine Webaufgabe, die Sie aus einem temporären Chat starten, hinterlässt keine Seite im Verlauf des Browserfensters, und mit dem Schließen des Chats endet die Aufgabe.
+
+## In einem Chat zurückgehen {#rewind}
+
+Unter jeder Frage und jeder ganzen Antwort gibt es ein Menü, „Zurückgehen oder von hier einen neuen Chat beginnen“, mit zwei Möglichkeiten.
+
+- **Bis hierhin zurückspulen**: Die späteren Nachrichten verlassen den Chat. Bei einer Frage geht auch die Frage, und ihr Text kommt zurück ins Eingabefeld, damit Sie ihn ändern können. Nichts geht verloren: Die entfernten Nachrichten wandern als eigener Chat in den **Papierkorb**.
+- **Neuer Chat ab hier**: ein neuer Chat im selben Arbeitsbereich und Ordner, mit Kopien der Nachrichten bis hier samt ihren Quellen sowie der Nebenfragen und angehefteten Nachrichten darunter. Sein Titel ist „… (Kopie)“. Der alte Chat bleibt, wie er ist.
+
+Nach dem Zurückspulen zeigt der Chat den Hinweis „Hier wurden Nachrichten entfernt. Sie liegen im Papierkorb.“ mit der Schaltfläche **Zurückholen**. Haben Sie schon etwas Neues gefragt, steht dort „Der Chat ist inzwischen weitergegangen. Die entfernten Nachrichten liegen im Papierkorb.“ Dann können Sie sie im **Papierkorb** als eigenen Chat wiederherstellen oder endgültig löschen.
+
+Was zu den entfernten Nachrichten gehörte (Nebenfragen, angeheftete Nachrichten, Vorschläge fürs Gedächtnis), geht mit ihnen und kommt mit ihnen zurück. **In früheren Chats nachsehen** findet den entfernten Teil nie.
+
 > **Hinweis:** Antworten werden von einer KI erzeugt und können Fehler enthalten. Prüfen Sie wichtige Angaben im Originaldokument.

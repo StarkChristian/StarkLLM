@@ -89,3 +89,15 @@ L'enregistrement est sauvegardé toutes les 15 secondes. S'il a été interrompu
 Sélectionnez la réunion dans **Gérer les documents** et appuyez sur **Résumer la réunion** pour obtenir les **Décisions**, les **Points en suspens** et les **Tâches**. Vérifiez chaque tâche et appuyez sur **Ajouter à la liste** pour l'ajouter à la liste des échéances de la boîte de réception, ou sur **Passer**. **Supprimer l'audio, garder le texte** supprime l'enregistrement mais conserve le texte.
 
 > **Note :** Tout reste sur ce PC : l'enregistrement, le texte et le résumé.
+
+## Traduire une lettre {#translate}
+
+Pour lire toute une lettre dans votre langue, ouvrez-la dans l’aperçu et appuyez sur **Traduire**. L’original et une traduction en mots simples, dans la langue de StarkLLM, se trouvent côte à côte, paragraphe par paragraphe. Pour le persan et l’arabe, la traduction va de droite à gauche.
+
+- Un long texte part au modèle par parties. Une barre montre combien sont faites, par exemple « Traduction : 3 sur 8 parties ». **Arrêter**, ou la fermeture de l’affichage, y met fin ; ce qui est traduit reste.
+- Après chaque partie, StarkLLM vérifie chaque paragraphe : montants, dates, heures, IBAN, numéros de référence, noms après un titre, noms d’entreprise avec leur forme juridique, adresses e-mail et web doivent figurer dans la traduction comme dans l’original. Un paragraphe qui échoue, ou que le modèle a omis, est redemandé une fois, seul. S’il est encore faux, une ligne dessous dit « Vérifiez dans l’original : … » et montre les valeurs. Rien n’est deviné.
+- Une ligne sans mots, comme un numéro de compte, est copiée sans le modèle.
+
+**Copier la traduction** copie la traduction ; vous pouvez aussi l’enregistrer en Word ou en PDF. Elle porte la note « Traduction automatique en mots simples. C’est l’original qui compte. » **Traduire à nouveau** recommence.
+
+Seul un modèle qui tourne sur ce PC traduit, jamais un modèle dans le cloud. Sans un tel modèle, vous lisez « Pour traduire, il faut un modèle qui fonctionne sur ce PC. » Rien de la traduction n’est conservé.

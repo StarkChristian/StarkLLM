@@ -89,3 +89,15 @@ The recording is saved every 15 seconds. If it was interrupted, the window offer
 Select the meeting in **Manage Documents** and press **Summarize the meeting** to get **Decisions**, **Open points** and **Tasks**. Check each task and press **Add to the list** to put it into the deadline list of the inbox, or **Skip**. **Delete audio, keep text** removes the recording but keeps the text.
 
 > **Note:** Everything stays on this PC: the recording, the text and the summary.
+
+## Translate a letter {#translate}
+
+To read a whole letter in your own language, open it in the preview and press **Translate**. The original and a translation in plain words, in the language of StarkLLM, stand side by side, paragraph by paragraph. For Persian and Arabic the translation runs from right to left.
+
+- A long text goes to the model in parts. A bar shows how many are done, for example “Translating: 3 of 8 parts”. **Stop**, or closing the view, ends it; what is translated stays.
+- After each part, StarkLLM checks every paragraph: amounts, dates, times, IBANs, reference codes, names after a title, company names with their legal form, e-mail and web addresses must stand in the translation as in the original. A paragraph that fails, or that the model left out, is asked once more on its own. If it is still wrong, a line under it says “Please check in the original: …” and shows the values. Nothing is guessed.
+- A line without words, such as an account number, is copied without the model.
+
+**Copy translation** copies the translation; you can also save it as Word or PDF. It carries the note “Machine translation in simple words. The original counts.” **Translate again** starts over.
+
+Only a model that runs on this PC translates, never a cloud model. Without one you read “Translation needs a model that runs on this PC.” Nothing of the translation is stored.

@@ -45,8 +45,8 @@ Uma frase no topo explica o que é a memória. As memórias fixadas vêm primeir
 
 Cada espaço de trabalho tem dois interruptores. Eles ficam no topo da memória e em **Configurações > Instruções para este espaço de trabalho**. Valem só para você, também em um espaço de trabalho compartilhado.
 
-- **Usar memória** (ativada, a menos que você a desative): suas memórias salvas acompanham as suas perguntas. Quando está desativada, nenhuma delas é usada, a partir da próxima pergunta. A lista continua lá, e você pode ativá-la de novo.
-- **Consultar chats anteriores** (desativada, a menos que você a ative): veja abaixo.
+- **Usar memória**: suas memórias salvas acompanham as suas perguntas. Num espaço de trabalho novo ela fica **desativada** até você ativar; um espaço que já existia continua com ela ativada onde você nunca escolheu. A sua escolha sempre vale. Quando está desativada, nenhuma memória é usada a partir da próxima pergunta, e o StarkLLM não faz sugestões nem mostra o cartão no fim do chat nesse espaço. A lista continua lá, e a memória diz: “A memória está desligada neste espaço de trabalho. Os fatos abaixo ficam guardados, mas nenhuma resposta os usa até você ligá-la.”
+- **Consultar chats anteriores** (desativada, a menos que você a ative): veja abaixo. Ativar só este ajuste não ativa **Usar memória**.
 
 ## Consultar chats anteriores {#earlier-chats}
 

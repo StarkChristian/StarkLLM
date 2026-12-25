@@ -45,8 +45,8 @@ Une phrase en haut explique ce qu’est la mémoire. Les entrées épinglées vi
 
 Chaque espace de travail a deux interrupteurs. Vous les trouvez en haut de la mémoire et dans **Paramètres > Instructions pour cet espace de travail**. Ils ne valent que pour vous, aussi dans un espace de travail partagé.
 
-- **Utiliser la mémoire** (activé tant que vous ne le désactivez pas) : vos entrées enregistrées accompagnent vos questions. Désactivé, aucune n’est utilisée dès la question suivante. La liste reste et vous pouvez le réactiver.
-- **Consulter les conversations précédentes** (désactivé tant que vous ne l’activez pas) : voir ci-dessous.
+- **Utiliser la mémoire** : vos entrées enregistrées accompagnent vos questions. Dans un nouvel espace de travail, c’est **désactivé** tant que vous ne l’activez pas ; un espace qui existait déjà le garde activé là où vous n’avez jamais choisi. Votre propre choix l’emporte toujours. Désactivé, aucune entrée n’est utilisée dès la question suivante, et StarkLLM ne fait aucune suggestion et n’affiche pas de carte en fin de conversation dans cet espace. La liste reste, et la mémoire dit : « La mémoire est désactivée dans cet espace de travail. Les faits ci-dessous sont gardés, mais aucune réponse ne les utilise tant que vous ne l’activez pas. »
+- **Consulter les conversations précédentes** (désactivé tant que vous ne l’activez pas) : voir ci-dessous. Activer seulement ce réglage n’active pas **Utiliser la mémoire**.
 
 ## Consulter les conversations précédentes {#earlier-chats}
 

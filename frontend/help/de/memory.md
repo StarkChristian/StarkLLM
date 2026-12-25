@@ -45,8 +45,8 @@ Ein Satz oben sagt, was das Gedächtnis ist. Angeheftete Einträge stehen zuerst
 
 Jeder Arbeitsbereich hat zwei Schalter. Sie finden sie oben im Gedächtnis und unter **Einstellungen > Anweisungen für diesen Arbeitsbereich**. Sie gelten nur für Sie, auch in einem geteilten Arbeitsbereich.
 
-- **Gedächtnis verwenden** (eingeschaltet, solange Sie es nicht ausschalten): Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. Ist es aus, wird ab der nächsten Frage keiner verwendet. Die Liste bleibt, und Sie können es wieder einschalten.
-- **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten.
+- **Gedächtnis verwenden**: Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. In einem neuen Arbeitsbereich ist es **aus**, bis Sie es einschalten; ein Arbeitsbereich, den es schon gab, behält es an, wo Sie nie gewählt haben. Ihre eigene Wahl gilt immer. Ist es aus, wird ab der nächsten Frage kein Eintrag verwendet, und StarkLLM macht in diesem Arbeitsbereich keine Vorschläge und zeigt keine Karte am Chat-Ende. Die Liste bleibt, und das Gedächtnis sagt: „Das Gedächtnis ist in diesem Arbeitsbereich aus. Die Fakten unten bleiben gespeichert, aber keine Antwort nutzt sie, bis Sie es einschalten.“
+- **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten. Wenn Sie nur diesen Schalter einschalten, ist **Gedächtnis verwenden** dadurch nicht an.
 
 ## In früheren Chats nachsehen {#earlier-chats}
 

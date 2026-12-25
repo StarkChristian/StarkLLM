@@ -45,8 +45,8 @@ A sentence at the top says what memory is. Pinned memories come first, then the 
 
 Each workspace has two switches. You find them at the top of the memory and in **Settings > Instructions for this workspace**. They apply to you only, also in a shared workspace.
 
-- **Use memory** (on unless you turn it off): your saved memories go with your questions. When it is off, none of them is used, from the next question on. The list stays, and you can turn it on again.
-- **Look into earlier chats** (off unless you turn it on): see below.
+- **Use memory**: your saved memories go with your questions. In a new workspace it is **off** until you turn it on; a workspace that existed before keeps it on where you never chose. Your own choice always wins. When it is off, none of the memories is used, from the next question on, and StarkLLM makes no suggestions and shows no end-of-chat card in that workspace. The list stays, and the memory says: “Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.”
+- **Look into earlier chats** (off unless you turn it on): see below. Turning on only this switch does not turn on **Use memory**.
 
 ## Look into earlier chats {#earlier-chats}
 

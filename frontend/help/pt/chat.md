@@ -90,4 +90,29 @@ Uma pergunta à parte permite perguntar sobre um trecho sem alterar o chat.
 
 Ela é respondida neste PC a partir do texto selecionado e do chat na tela; seus documentos não são pesquisados de novo. As perguntas à parte ficam guardadas com o chat, e o StarkLLM fica sabendo delas na sua próxima mensagem. Pressione `Esc` para fechar o painel.
 
+## Chat temporário {#temporary}
+
+Para uma pergunta que nada deve guardar, por exemplo sobre dívidas ou saúde, use um chat temporário.
+
+1. Abra um chat novo ainda vazio. A página inicial vazia de um espaço de trabalho também serve: ela cria um chat temporário novo.
+2. Ative **Chat temporário**. A dica dele diz: “Ativar para um chat que não é salvo e desaparece ao ser fechado.”
+3. Faça suas perguntas. Uma nota acima do chat diz: “Chat temporário: não é salvo nem lembrado. Desaparece ao ser fechado.”
+
+Escolha antes da primeira pergunta: depois que você perguntou, o chat continua sendo o que é. Um chat temporário não aparece na lista de chats, na busca, no painel nem em **Consultar chats anteriores**. Ele não lê nem escreve a memória, e **Lembrar isto** não é oferecido.
+
+Quando você o fecha (abrir outro chat, tocar em **+**, trocar de espaço de trabalho, ou fechar ou recarregar a janela), o chat, suas mensagens e suas perguntas à parte são removidos para sempre, e também o texto que você digitou e não enviou. Ele não vai para a **Lixeira**. Se a janela foi fechada à força, o chat é removido na próxima vez que o StarkLLM iniciar.
+
+Enquanto o chat está aberto, suas mensagens ficam neste PC só para que o StarkLLM possa responder; os backups nunca contêm um chat temporário. Uma tarefa web iniciada de um chat temporário não deixa nenhuma página no histórico da janela do navegador, e fechar o chat encerra a tarefa.
+
+## Voltar atrás em um chat {#rewind}
+
+Sob cada pergunta e cada resposta inteira há um menu, “Voltar ou começar um novo chat a partir daqui”, com duas opções.
+
+- **Voltar até aqui**: as mensagens seguintes saem do chat. Numa pergunta, a pergunta também sai e o texto dela volta para a caixa de mensagem, para você poder alterá-lo. Nada se perde: as mensagens removidas vão, como um chat à parte, para a **Lixeira**.
+- **Novo chat a partir daqui**: um chat novo no mesmo espaço de trabalho e pasta, com cópias das mensagens até aqui, com suas fontes, e das perguntas à parte e das mensagens fixadas entre elas. O título dele é “… (cópia)”. O chat antigo fica como está.
+
+Depois de voltar atrás, o chat mostra a nota “Algumas mensagens foram removidas aqui. Elas estão na Lixeira.” com o botão **Trazer de volta**. Quando você já perguntou algo novo, a nota diz “O chat continuou desde então. As mensagens removidas estão na Lixeira.” Aí você pode restaurá-las da **Lixeira** como um chat à parte ou apagá-las para sempre.
+
+O que pertencia às mensagens removidas (perguntas à parte, mensagens fixadas, sugestões para a memória) vai com elas e volta com elas. **Consultar chats anteriores** nunca encontra a parte removida.
+
 > **Observação:** As respostas são geradas por IA e podem conter erros. Confira detalhes importantes no documento original.

@@ -14,7 +14,13 @@
    [36, "**Windows drive encryption (recommended as well)**: turn on BitLocker or Device encryption in Windows Settings.", "**FileVault, the disk encryption of macOS (recommended as well)**: turn on FileVault in System Settings > Privacy & Security."],
    [40, "Unlock with the Windows key store", "Unlock with the Keychain"],
    [40, "a new Windows account", "in a new user account"],
-   [42, "your Windows account", "your account on this Mac"]
+   [42, "your Windows account", "your account on this Mac"],
+   [46, null, "## Lock StarkLLM with Touch ID {#app-lock}"],
+   [48, null, "In the desktop app you can lock StarkLLM itself, so that your chats and documents stay hidden when someone else sits at your Mac. It is off by default."],
+   [51, null, "2. Turn on **Lock StarkLLM with Touch ID**. Touch ID opens and asks you to confirm. Turning it off asks for a confirmation too."],
+   [54, null, "StarkLLM asks for Touch ID when it starts and after you were away: when you did not use the Mac, or the window was minimised or closed, for the time you chose. When the Mac is locked or goes to sleep, StarkLLM locks at once. Until you confirm, StarkLLM stays locked; the button on the lock page asks again."],
+   [56, null, "While StarkLLM is locked, a page with the title “StarkLLM is locked” covers the whole window: “Your chats and documents stay hidden until you unlock.” Press **Unlock with Touch ID** to go on. The app keeps running under the page, and nothing you typed is lost. Your paired phone cannot use StarkLLM in this time: it says that StarkLLM on the Mac is locked and that you unlock it there, and it keeps a question that is waiting."],
+   [58, null, "StarkLLM never stores your PIN, password or fingerprint; Touch ID does the asking. If Touch ID is not set up on this Mac, the setting says how to set it up and stays off. This lock hides StarkLLM and shuts out your phone; it does not encrypt anything. Encrypting your data is the separate **Protection** described above."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -64,7 +70,13 @@
    [36, "**Windows-Laufwerksverschlüsselung (zusätzlich empfohlen)**: Schalten Sie in den Windows-Einstellungen BitLocker oder die Geräteverschlüsselung ein.", "**FileVault, die Festplattenverschlüsselung von macOS (zusätzlich empfohlen)**: Schalten Sie FileVault in den Systemeinstellungen > Datenschutz & Sicherheit ein."],
    [40, "Mit dem Windows-Schlüsselspeicher entsperren", "Mit dem Schlüsselbund entsperren"],
    [40, "in einem neuen Windows-Konto", "in einem neuen Benutzerkonto"],
-   [42, "Ihr Windows-Konto", "Ihr Konto auf diesem Mac"]
+   [42, "Ihr Windows-Konto", "Ihr Konto auf diesem Mac"],
+   [46, null, "## StarkLLM mit Touch ID sperren {#app-lock}"],
+   [48, null, "In der Desktop-App können Sie StarkLLM selbst sperren, damit Ihre Chats und Dokumente verborgen bleiben, wenn jemand anderes an Ihrem Mac sitzt. Standardmäßig ist das aus."],
+   [51, null, "2. Schalten Sie **StarkLLM mit Touch ID sperren** ein. Touch ID öffnet sich und bittet um Bestätigung. Auch zum Ausschalten ist eine Bestätigung nötig."],
+   [54, null, "StarkLLM fragt beim Start und nachdem Sie weg waren nach Touch ID: wenn Sie den Mac die gewählte Zeit nicht benutzt haben oder das Fenster minimiert oder geschlossen war. Wird der Mac gesperrt oder geht in den Ruhezustand, sperrt StarkLLM sofort. Bis Sie bestätigen, bleibt StarkLLM gesperrt; die Schaltfläche auf der Sperrseite fragt erneut."],
+   [56, null, "Solange StarkLLM gesperrt ist, deckt eine Seite mit dem Titel „StarkLLM ist gesperrt“ das ganze Fenster ab: „Ihre Chats und Dokumente bleiben verborgen, bis Sie entsperren.“ Mit **Mit Touch ID entsperren** geht es weiter. Die App läuft unter der Seite weiter, und nichts von dem, was Sie getippt haben, geht verloren. Ihr gekoppeltes Telefon kann StarkLLM in dieser Zeit nicht benutzen: Es meldet, dass StarkLLM auf dem Mac gesperrt ist und dass Sie es dort entsperren, und es behält eine wartende Frage."],
+   [58, null, "StarkLLM speichert nie Ihre PIN, Ihr Passwort oder Ihren Fingerabdruck; Touch ID fragt. Ist Touch ID auf diesem Mac nicht eingerichtet, sagt die Einstellung, wie das geht, und bleibt aus. Diese Sperre verbirgt StarkLLM und hält Ihr Telefon aus; sie verschlüsselt nichts. Das Verschlüsseln Ihrer Daten ist der **Schutz**, der oben beschrieben ist."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -114,7 +126,13 @@
    [36, "**Chiffrement du lecteur Windows (également recommandé)** : activez BitLocker ou le chiffrement de l'appareil dans les paramètres de Windows.", "**FileVault, le chiffrement du disque de macOS (également recommandé)** : activez FileVault dans Réglages Système > Confidentialité et sécurité."],
    [40, "Déverrouiller avec le magasin de clés Windows", "Déverrouiller avec le Trousseau"],
    [40, "un nouveau compte Windows", "un nouveau compte utilisateur"],
-   [42, "votre compte Windows", "votre compte sur ce Mac"]
+   [42, "votre compte Windows", "votre compte sur ce Mac"],
+   [46, null, "## Verrouiller StarkLLM avec Touch ID {#app-lock}"],
+   [48, null, "Dans l’application de bureau, vous pouvez verrouiller StarkLLM lui-même, pour que vos conversations et vos documents restent cachés quand quelqu’un d’autre s’assoit à votre Mac. Cette option est désactivée par défaut."],
+   [51, null, "2. Activez **Verrouiller StarkLLM avec Touch ID**. Touch ID s’ouvre et vous demande de confirmer. Pour la désactiver, il faut aussi confirmer."],
+   [54, null, "StarkLLM demande Touch ID au démarrage et après votre absence : quand vous n’avez pas utilisé le Mac pendant la durée choisie, ou que la fenêtre était réduite ou fermée. Quand le Mac est verrouillé ou se met en veille, StarkLLM se verrouille aussitôt. Tant que vous ne confirmez pas, StarkLLM reste verrouillé ; le bouton de la page de verrouillage redemande."],
+   [56, null, "Tant que StarkLLM est verrouillé, une page intitulée « StarkLLM est verrouillé » couvre toute la fenêtre : « Vos discussions et documents restent cachés jusqu'au déverrouillage. » Appuyez sur **Déverrouiller avec Touch ID** pour continuer. L’application continue de tourner sous la page, et rien de ce que vous avez saisi n’est perdu. Votre téléphone associé ne peut pas utiliser StarkLLM pendant ce temps : il indique que StarkLLM sur le Mac est verrouillé et qu’il faut le déverrouiller là-bas, et il garde une question en attente."],
+   [58, null, "StarkLLM ne conserve jamais votre code PIN, votre mot de passe ni votre empreinte ; c’est Touch ID qui demande. Si Touch ID n’est pas configuré sur ce Mac, le réglage explique comment le faire et reste désactivé. Ce verrou masque StarkLLM et bloque votre téléphone ; il ne chiffre rien. Le chiffrement de vos données est la **Protection** décrite plus haut."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -164,7 +182,13 @@
    [36, "**Cifrado de unidad de Windows (también recomendado)**: active BitLocker o el Cifrado de dispositivo en la Configuración de Windows.", "**FileVault, el cifrado de disco de macOS (también recomendado)**: active FileVault en Ajustes del Sistema > Privacidad y seguridad."],
    [40, "Desbloquear con el almacén de claves de Windows", "Desbloquear con el Llavero"],
    [40, "una cuenta de Windows nueva", "una cuenta de usuario nueva"],
-   [42, "su cuenta de Windows", "su cuenta en este Mac"]
+   [42, "su cuenta de Windows", "su cuenta en este Mac"],
+   [46, null, "## Bloquear StarkLLM con Touch ID {#app-lock}"],
+   [48, null, "En la aplicación de escritorio puede bloquear el propio StarkLLM, para que sus chats y documentos queden ocultos cuando otra persona se siente ante su Mac. Viene desactivado."],
+   [51, null, "2. Active **Bloquear StarkLLM con Touch ID**. Se abre Touch ID y le pide que confirme. Para desactivarlo también hay que confirmar."],
+   [54, null, "StarkLLM pide Touch ID al arrancar y después de que usted se haya ausentado: cuando no ha usado el Mac durante el tiempo elegido o la ventana estaba minimizada o cerrada. Cuando el Mac se bloquea o pasa a suspensión, StarkLLM se bloquea de inmediato. Hasta que confirme, StarkLLM sigue bloqueado; el botón de la página de bloqueo vuelve a pedirlo."],
+   [56, null, "Mientras StarkLLM está bloqueado, una página con el título «StarkLLM está bloqueado» cubre toda la ventana: «Los chats y documentos permanecen ocultos hasta que se desbloquee.» Pulse **Desbloquear con Touch ID** para seguir. La aplicación sigue funcionando bajo la página y no se pierde nada de lo que había escrito. Su teléfono emparejado no puede usar StarkLLM durante ese tiempo: avisa de que StarkLLM en el Mac está bloqueado y de que debe desbloquearlo allí, y conserva una pregunta en espera."],
+   [58, null, "StarkLLM nunca guarda su PIN, su contraseña ni su huella; quien pregunta es Touch ID. Si Touch ID no está configurado en este Mac, el ajuste explica cómo hacerlo y sigue desactivado. Este bloqueo oculta StarkLLM y deja fuera al teléfono; no cifra nada. El cifrado de sus datos es la **Protección** descrita más arriba."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -214,7 +238,13 @@
    [36, "**Crittografia delle unità di Windows (consigliata anche questa)**: attivi BitLocker o la crittografia del dispositivo nelle Impostazioni di Windows.", "**FileVault, la crittografia del disco di macOS (consigliata anche questa)**: attivi FileVault in Impostazioni di Sistema > Privacy e sicurezza."],
    [40, "Sblocca con l'archivio chiavi di Windows", "Sblocca con il Portachiavi"],
    [40, "un nuovo account Windows", "un nuovo account utente"],
-   [42, "il Suo account Windows", "il Suo account su questo Mac"]
+   [42, "il Suo account Windows", "il Suo account su questo Mac"],
+   [46, null, "## Bloccare StarkLLM con Touch ID {#app-lock}"],
+   [48, null, "Nell’app per il desktop può bloccare StarkLLM stesso, così le Sue chat e i Suoi documenti restano nascosti quando qualcun altro si siede al Suo Mac. È disattivato in origine."],
+   [51, null, "2. Attivi **Blocca StarkLLM con Touch ID**. Si apre Touch ID e Le chiede di confermare. Anche per disattivarlo serve una conferma."],
+   [54, null, "StarkLLM chiede Touch ID all’avvio e dopo che Lei si è assentato: quando non ha usato il Mac per il tempo scelto o la finestra era ridotta a icona o chiusa. Quando il Mac viene bloccato o va in stop, StarkLLM si blocca subito. Finché non conferma, StarkLLM resta bloccato; il pulsante nella pagina di blocco lo chiede di nuovo."],
+   [56, null, "Finché StarkLLM è bloccato, una pagina con il titolo «StarkLLM è bloccato» copre tutta la finestra: «Chat e documenti restano nascosti fino allo sblocco.» Prema **Sblocca con Touch ID** per proseguire. L’app continua a funzionare sotto la pagina e nulla di ciò che ha scritto va perso. Il telefono abbinato in questo tempo non può usare StarkLLM: segnala che StarkLLM sul Mac è bloccato e che va sbloccato lì, e conserva una domanda in attesa."],
+   [58, null, "StarkLLM non conserva mai il Suo PIN, la Sua password o la Sua impronta; è Touch ID a chiedere. Se Touch ID non è impostato su questo Mac, l’impostazione spiega come farlo e resta disattivata. Questo blocco nasconde StarkLLM e tiene fuori il telefono; non cifra nulla. La cifratura dei Suoi dati è la **Protezione** descritta sopra."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -264,7 +294,13 @@
    [36, "**Criptografia de unidade do Windows (também recomendada)**: ative o BitLocker ou a Criptografia do dispositivo nas Configurações do Windows.", "**FileVault, a criptografia de disco do macOS (também recomendada)**: ative o FileVault em Ajustes do Sistema > Privacidade e Segurança."],
    [40, "Destrancar com o repositório de chaves do Windows", "Destrancar com o Porta-Chaves"],
    [40, "uma nova conta do Windows", "uma nova conta de usuário"],
-   [42, "sua conta do Windows", "sua conta neste Mac"]
+   [42, "sua conta do Windows", "sua conta neste Mac"],
+   [46, null, "## Trancar o StarkLLM com Touch ID {#app-lock}"],
+   [48, null, "No aplicativo para computador você pode trancar o próprio StarkLLM, para que seus chats e documentos fiquem ocultos quando outra pessoa se sentar ao seu Mac. Vem desativado."],
+   [51, null, "2. Ative **Bloquear o StarkLLM com o Touch ID**. O Touch ID abre e pede que você confirme. Para desativar também é preciso confirmar."],
+   [54, null, "O StarkLLM pede o Touch ID ao iniciar e depois que você esteve ausente: quando você não usou o Mac pelo tempo escolhido ou a janela estava minimizada ou fechada. Quando o Mac é bloqueado ou entra em suspensão, o StarkLLM tranca na hora. Até você confirmar, o StarkLLM fica trancado; o botão da página de bloqueio pede de novo."],
+   [56, null, "Enquanto o StarkLLM está trancado, uma página com o título “O StarkLLM está bloqueado” cobre a janela inteira: “Suas conversas e documentos ficam ocultos até você desbloquear.” Toque em **Desbloquear com Touch ID** para continuar. O aplicativo continua funcionando sob a página e nada do que você digitou se perde. O celular pareado não pode usar o StarkLLM nesse tempo: ele avisa que o StarkLLM no Mac está trancado e que você o destranca lá, e guarda uma pergunta que está esperando."],
+   [58, null, "O StarkLLM nunca guarda seu PIN, sua senha ou sua impressão digital; quem pergunta é o Touch ID. Se o Touch ID não está configurado neste Mac, o ajuste diz como configurar e fica desativado. Este bloqueio oculta o StarkLLM e deixa o celular de fora; ele não criptografa nada. A criptografia dos seus dados é a **Proteção** descrita acima."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -314,7 +350,13 @@
    [36, "**Windows sürücü şifrelemesi (ayrıca önerilir)**: Windows Ayarları'nda BitLocker'ı veya Cihaz şifrelemesini açın.", "**FileVault, macOS'in disk şifrelemesi (ayrıca önerilir)**: Sistem Ayarları > Gizlilik ve Güvenlik bölümünde FileVault'u açın."],
    [40, "Windows anahtar deposuyla kilidi aç", "Anahtar Zinciri ile kilidi aç"],
    [40, "Yeni bir bilgisayarda veya yeni bir Windows hesabında", "Yeni bir Mac'te veya yeni bir kullanıcı hesabında"],
-   [42, "ve Windows hesabınız olmadan", "ve bu Mac'teki hesabınız olmadan"]
+   [42, "ve Windows hesabınız olmadan", "ve bu Mac'teki hesabınız olmadan"],
+   [46, null, "## StarkLLM'i Touch ID ile kilitleyin {#app-lock}"],
+   [48, null, "Masaüstü uygulamasında StarkLLM'in kendisini kilitleyebilirsiniz; böylece başka biri Mac'inizin başına geçtiğinde sohbetleriniz ve belgeleriniz gizli kalır. Varsayılan olarak kapalıdır."],
+   [51, null, "2. **StarkLLM'i Touch ID ile kilitle** seçeneğini açın. Touch ID açılır ve onay ister. Kapatmak için de onay gerekir."],
+   [54, null, "StarkLLM başlarken ve siz uzaktayken Touch ID ister: seçtiğiniz süre boyunca Mac'i kullanmadığınızda ya da pencere küçültülmüş veya kapalıyken. Mac kilitlendiğinde veya uykuya geçtiğinde StarkLLM hemen kilitlenir. Onaylayana kadar StarkLLM kilitli kalır; kilit sayfasındaki düğme yeniden sorar."],
+   [56, null, "StarkLLM kilitliyken, “StarkLLM kilitli” başlıklı bir sayfa tüm pencereyi örter: “Sohbetleriniz ve belgeleriniz, kilidi açana kadar gizli kalır.” Devam etmek için **Touch ID ile kilidi aç** düğmesine basın. Uygulama sayfanın altında çalışmaya devam eder ve yazdığınız hiçbir şey kaybolmaz. Eşleştirilmiş telefonunuz bu sürede StarkLLM'i kullanamaz: Mac'teki StarkLLM'in kilitli olduğunu ve orada kilidi açmanız gerektiğini söyler, bekleyen bir soruyu da saklar."],
+   [58, null, "StarkLLM PIN'inizi, parolanızı veya parmak izinizi asla saklamaz; soran Touch ID'dir. Touch ID bu Mac'te kurulu değilse ayar nasıl kurulacağını söyler ve kapalı kalır. Bu kilit StarkLLM'i gizler ve telefonunuzu dışarıda tutar; hiçbir şeyi şifrelemez. Verilerinizin şifrelenmesi, yukarıda anlatılan ayrı **Koruma**'dır."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -364,7 +406,13 @@
    [36, "**تشفير محرك الأقراص في Windows (يوصى به أيضًا)**: شغّل BitLocker أو تشفير الجهاز من إعدادات Windows.", "**FileVault، تشفير القرص في macOS (يوصى به أيضًا)**: شغّل FileVault من إعدادات النظام > الخصوصية والأمان."],
    [40, "إلغاء القفل باستخدام مخزن مفاتيح Windows", "إلغاء القفل باستخدام سلسلة المفاتيح"],
    [40, "وعلى كمبيوتر جديد أو حساب Windows جديد", "وعلى جهاز Mac جديد أو حساب مستخدم جديد"],
-   [42, "حساب Windows الخاص بك", "حسابك على هذا الـ Mac"]
+   [42, "حساب Windows الخاص بك", "حسابك على هذا الـ Mac"],
+   [46, null, "## قفل StarkLLM باستخدام Touch ID {#app-lock}"],
+   [48, null, "في تطبيق سطح المكتب يمكنك قفل StarkLLM نفسه، فتبقى محادثاتك ومستنداتك مخفية إذا جلس شخص آخر أمام Mac. هذا الخيار متوقف افتراضيًا."],
+   [51, null, "2. شغّل **قفل StarkLLM باستخدام Touch ID**. يفتح Touch ID ويطلب منك التأكيد. إيقافه يتطلب تأكيدًا أيضًا."],
+   [54, null, "يطلب StarkLLM Touch ID عند البدء وبعد غيابك: عندما لا تستخدم Mac طوال المدة التي اخترتها، أو تكون النافذة مصغّرة أو مغلقة. وعندما يُقفل Mac أو ينام يُقفل StarkLLM فورًا. وما لم تؤكّد يبقى StarkLLM مقفلًا؛ والزر في صفحة القفل يطلب التأكيد من جديد."],
+   [56, null, "ما دام StarkLLM مقفلًا، تغطي النافذةَ كلها صفحةٌ عنوانها «StarkLLM مقفل»: «تبقى محادثاتك ومستنداتك مخفية حتى تفتح القفل.» اضغط **فتح القفل باستخدام Touch ID** لتتابع. يواصل التطبيق العمل تحت الصفحة ولا يضيع شيء مما كتبته. لا يستطيع هاتفك المقترن استخدام StarkLLM في هذه المدة: يقول إن StarkLLM على Mac مقفل وإن عليك فتحه هناك، ويحتفظ بسؤال ينتظر."],
+   [58, null, "لا يحفظ StarkLLM أبدًا رمز PIN ولا كلمة المرور ولا بصمتك؛ الذي يسأل هو Touch ID. وإذا لم يكن Touch ID مُعدًّا على Mac هذا، يشرح الإعداد كيف يُعدّ ويبقى متوقفًا. يخفي هذا القفل StarkLLM ويُبعد هاتفك؛ ولا يشفّر شيئًا. أما تشفير بياناتك فهو **الحماية** المنفصلة الموصوفة أعلاه."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -414,7 +462,13 @@
    [36, "**رمزگذاری درایو Windows (این هم توصیه می‌شود)**: BitLocker یا Device encryption را در تنظیمات Windows روشن کنید.", "**FileVault، رمزگذاری دیسک macOS (این هم توصیه می‌شود)**: در تنظیمات سیستم مک، FileVault را در Privacy & Security روشن کنید."],
    [40, "باز کردن قفل با انبار کلید Windows", "باز کردن قفل با Keychain"],
    [40, "روی رایانه‌ای جدید یا در حساب Windows جدید", "روی مک جدید یا در حساب کاربری جدید"],
-   [42, "حساب Windows شما", "حساب شما روی این مک"]
+   [42, "حساب Windows شما", "حساب شما روی این مک"],
+   [46, null, "## قفل کردن StarkLLM با Touch ID {#app-lock}"],
+   [48, null, "در برنامه‌ی رومیزی می‌توانید خود StarkLLM را قفل کنید تا اگر کسی دیگر پشت مک شما نشست، گفتگوها و اسنادتان پنهان بماند. این گزینه به‌طور پیش‌فرض خاموش است."],
+   [51, null, "2. **قفل کردن StarkLLM با Touch ID** را روشن کنید. Touch ID باز می‌شود و از شما تأیید می‌خواهد. برای خاموش کردن هم تأیید لازم است."],
+   [54, null, "StarkLLM هنگام شروع و پس از دوری شما Touch ID را می‌خواهد: وقتی به اندازه‌ی زمانی که انتخاب کرده‌اید از مک استفاده نکرده‌اید، یا پنجره کوچک یا بسته بوده است. وقتی مک قفل می‌شود یا به خواب می‌رود، StarkLLM بی‌درنگ قفل می‌شود. تا تأیید نکنید، StarkLLM قفل می‌ماند؛ دکمه‌ی صفحه‌ی قفل دوباره می‌پرسد."],
+   [56, null, "تا وقتی StarkLLM قفل است، صفحه‌ای با عنوان «StarkLLM قفل است» تمام پنجره را می‌پوشاند: «گفتگوها و اسناد شما تا وقتی قفل را باز کنید پنهان می‌مانند.» برای ادامه **باز کردن قفل با Touch ID** را بزنید. برنامه زیر صفحه به کار ادامه می‌دهد و چیزی از آنچه نوشته‌اید از بین نمی‌رود. تلفن جفت‌شده‌ی شما در این مدت نمی‌تواند از StarkLLM استفاده کند: می‌گوید StarkLLM روی مک قفل است و باید آنجا بازش کنید، و پرسشی را که منتظر است نگه می‌دارد."],
+   [58, null, "StarkLLM هرگز پین، گذرواژه یا اثر انگشت شما را نگه نمی‌دارد؛ این Touch ID است که می‌پرسد. اگر Touch ID روی این مک راه‌اندازی نشده باشد، تنظیم می‌گوید چگونه راه‌اندازی شود و خاموش می‌ماند. این قفل StarkLLM را پنهان می‌کند و تلفن شما را بیرون نگه می‌دارد؛ چیزی را رمزگذاری نمی‌کند. رمزگذاری داده‌هایتان همان **محافظت** جداگانه‌ای است که در بالا آمده است."]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -464,7 +518,13 @@
    [36, "**Windows 驱动器加密（同样推荐）**：在 Windows 设置中开启 BitLocker 或设备加密。", "**FileVault，macOS 的磁盘加密（同样推荐）**：在“系统设置 > 隐私与安全性”中开启 FileVault。"],
    [40, "使用 Windows 密钥存储解锁", "使用钥匙串解锁"],
    [40, "在新电脑或新的 Windows 账户上", "在新 Mac 或新用户账户上"],
-   [42, "您的 Windows 账户", "您在这台 Mac 上的账户"]
+   [42, "您的 Windows 账户", "您在这台 Mac 上的账户"],
+   [46, null, "## 用 Touch ID 锁定 StarkLLM {#app-lock}"],
+   [48, null, "在桌面版应用里，您可以锁定 StarkLLM 本身，这样别人坐到您的Mac前时，您的聊天和文档仍然是隐藏的。此功能默认关闭。"],
+   [51, null, "2. 打开 **用触控 ID 锁定 StarkLLM**。Touch ID 会打开并请您确认。关闭时也需要确认。"],
+   [54, null, "StarkLLM 在启动时以及您离开之后会要求 Touch ID：即您在所选时间内没有使用Mac，或窗口被最小化或关闭时。Mac被锁定或进入睡眠时，StarkLLM 会立即锁定。在您确认之前，StarkLLM 保持锁定；锁定页上的按钮会再次询问。"],
+   [56, null, "StarkLLM 被锁定期间，一个标题为“StarkLLM 已锁定”的页面会盖住整个窗口：“解锁之前，您的聊天和文档会一直隐藏。” 按 **用触控 ID 解锁** 继续。应用会在页面下面继续运行，您输入的内容不会丢失。这段时间里，配对的手机不能使用 StarkLLM：它会说Mac上的 StarkLLM 已锁定，需要在那里解锁，并保留一个等待中的问题。"],
+   [58, null, "StarkLLM 从不保存您的 PIN、密码或指纹；提问的是 Touch ID。如果这台Mac上没有设置 Touch ID，设置项会说明如何设置，并保持关闭。这个锁会隐藏 StarkLLM 并把手机挡在外面；它不加密任何东西。加密您的数据是上文所述单独的**保护**。"]
   ],
   "appearance": [
    [28, "Windows", "macOS"],
@@ -514,7 +574,13 @@
    [36, "**Windows のドライブ暗号化 (併用をおすすめします)**: Windows の設定で BitLocker またはデバイスの暗号化をオンにしてください。", "**FileVault、macOS のディスク暗号化 (併用をおすすめします)**: 「システム設定 > プライバシーとセキュリティ」で FileVault をオンにしてください。"],
    [40, "Windows キーストアでロック解除", "キーチェーンでロック解除"],
    [40, "新しい Windows アカウント", "新しいユーザアカウント"],
-   [42, "あなたの Windows アカウント", "この Mac のあなたのアカウント"]
+   [42, "あなたの Windows アカウント", "この Mac のあなたのアカウント"],
+   [46, null, "## Touch ID で StarkLLM をロックする {#app-lock}"],
+   [48, null, "デスクトップアプリでは、StarkLLM 自体をロックできます。ほかの人があなたのMacの前に座っても、チャットとドキュメントは隠れたままです。初期設定ではオフです。"],
+   [51, null, "2. **Touch ID で StarkLLM をロック** をオンにします。Touch ID が開き、確認を求めます。オフにするときも確認が必要です。"],
+   [54, null, "StarkLLM は、起動したときと、席を離れたあとに Touch ID を求めます。選んだ時間のあいだMacを使わなかったとき、またはウィンドウが最小化されたり閉じられたりしているときです。Macがロックされたりスリープしたりすると、StarkLLM はすぐにロックされます。確認するまで StarkLLM はロックされたままで、ロック画面のボタンでもう一度尋ねます。"],
+   [56, null, "StarkLLM がロックされているあいだは、「StarkLLM はロックされています」 というタイトルの画面がウィンドウ全体を覆います。「ロックを解除するまで、チャットと文書は表示されません。」 続けるには **Touch ID でロックを解除** を押します。アプリはその画面の下で動き続け、入力した内容は失われません。この間、ペアリングした電話は StarkLLM を使えません。Macの StarkLLM がロックされていて、そこで解除するよう表示し、待っている質問は保持します。"],
+   [58, null, "StarkLLM は PIN、パスワード、指紋を保存しません。尋ねるのは Touch ID です。このMacで Touch ID が設定されていないときは、設定の欄に設定のしかたが表示され、オフのままです。このロックは StarkLLM を隠し、電話を締め出しますが、何も暗号化しません。データの暗号化は、上で説明した別の**保護**です。"]
   ],
   "appearance": [
    [28, "Windows", "macOS"],

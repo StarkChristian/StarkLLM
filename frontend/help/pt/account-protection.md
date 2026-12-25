@@ -42,3 +42,17 @@ Se **Proteção** mostrar **Trancado**, clique em **Destrancar com o repositóri
 > **Observação:** Sem a chave de recuperação e sem sua conta do Windows, ninguém consegue abrir os documentos protegidos.
 
 **Desativar a proteção** grava seus documentos e chats de volta como arquivos e texto comuns.
+
+## Trancar o StarkLLM com Windows Hello {#app-lock}
+
+No aplicativo para computador você pode trancar o próprio StarkLLM, para que seus chats e documentos fiquem ocultos quando outra pessoa se sentar ao seu PC. Vem desativado.
+
+1. Abra **Configurações** > **Proteção e backup** > **Proteção**.
+2. Ative **Bloquear o StarkLLM com o Windows Hello**. O Windows Hello abre e pede que você confirme. Para desativar também é preciso confirmar.
+3. Em **Bloquear de novo depois de** escolha **1 minuto**, **5 minutos**, **15 minutos** ou **1 hora**.
+
+O StarkLLM pede o Windows Hello ao iniciar e depois que você esteve ausente: quando você não usou o PC pelo tempo escolhido ou a janela estava minimizada ou fechada. Quando o PC é bloqueado ou entra em suspensão, o StarkLLM tranca na hora. Até você confirmar, o StarkLLM fica trancado; o botão da página de bloqueio pede de novo.
+
+Enquanto o StarkLLM está trancado, uma página com o título “O StarkLLM está bloqueado” cobre a janela inteira: “Suas conversas e documentos ficam ocultos até você desbloquear.” Toque em **Desbloquear com Windows Hello** para continuar. O aplicativo continua funcionando sob a página e nada do que você digitou se perde. O celular pareado não pode usar o StarkLLM nesse tempo: ele avisa que o StarkLLM no PC está trancado e que você o destranca lá, e guarda uma pergunta que está esperando.
+
+O StarkLLM nunca guarda seu PIN, sua senha ou sua impressão digital; quem pergunta é o Windows Hello. Se o Windows Hello não está configurado neste PC, o ajuste diz como configurar e fica desativado. Este bloqueio oculta o StarkLLM e deixa o celular de fora; ele não criptografa nada. A criptografia dos seus dados é a **Proteção** descrita acima.

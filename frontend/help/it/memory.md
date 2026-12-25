@@ -45,8 +45,8 @@ Una frase in alto spiega che cos’è la memoria. Prima vengono le voci fissate,
 
 Ogni area di lavoro ha due interruttori. Li trova in alto nella memoria e in **Impostazioni > Istruzioni per questa area di lavoro**. Valgono solo per lei, anche in un’area di lavoro condivisa.
 
-- **Usa la memoria** (attivo finché non lo disattiva): le voci salvate accompagnano le sue domande. Se è disattivato, nessuna viene usata dalla domanda successiva. L’elenco resta e può riattivarlo.
-- **Consulta le chat precedenti** (disattivato finché non lo attiva): vedi sotto.
+- **Usa la memoria**: le voci salvate accompagnano le Sue domande. In una nuova area di lavoro è **disattivato** finché non lo attiva; un’area che esisteva già lo tiene attivo dove non ha mai scelto. La Sua scelta vale sempre. Se è disattivato, dalla domanda successiva non viene usata nessuna voce, e StarkLLM non fa suggerimenti e non mostra la scheda a fine chat in quell’area. L’elenco resta, e la memoria dice: «La memoria è spenta in questo spazio di lavoro. I fatti qui sotto restano salvati, ma nessuna risposta li usa finché non la accende.»
+- **Consulta le chat precedenti** (disattivato finché non lo attiva): vedi sotto. Attivare solo questa opzione non attiva **Usa la memoria**.
 
 ## Consultare le chat precedenti {#earlier-chats}
 

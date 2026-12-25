@@ -45,8 +45,8 @@ Una frase arriba explica qué es la memoria. Primero aparecen las entradas fijad
 
 Cada espacio de trabajo tiene dos interruptores. Están arriba en la memoria y en **Ajustes > Instrucciones para este espacio de trabajo**. Solo valen para usted, también en un espacio de trabajo compartido.
 
-- **Usar la memoria** (activado salvo que lo desactive): sus entradas guardadas acompañan a sus preguntas. Si está desactivado, no se usa ninguna a partir de la siguiente pregunta. La lista se conserva y puede volver a activarlo.
-- **Consultar chats anteriores** (desactivado salvo que lo active): vea abajo.
+- **Usar la memoria**: sus entradas guardadas acompañan a sus preguntas. En un espacio de trabajo nuevo está **desactivado** hasta que lo active; un espacio que ya existía lo conserva activado donde nunca eligió. Su propia elección siempre gana. Si está desactivado, no se usa ninguna entrada a partir de la siguiente pregunta, y StarkLLM no hace sugerencias ni muestra la tarjeta al final del chat en ese espacio. La lista se conserva, y la memoria dice: «La memoria está desactivada en este espacio de trabajo. Los datos de abajo se guardan, pero ninguna respuesta los usa hasta que la active.»
+- **Consultar chats anteriores** (desactivado salvo que lo active): vea abajo. Activar solo este ajuste no activa **Usar la memoria**.
 
 ## Consultar chats anteriores {#earlier-chats}
 

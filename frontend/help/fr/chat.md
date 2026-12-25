@@ -90,4 +90,29 @@ Une question en marge vous permet de poser une question sur un passage sans modi
 
 La réponse est produite sur ce PC à partir du texte sélectionné et de la conversation affichée ; vos documents ne sont pas parcourus à nouveau. Les questions en marge sont conservées avec la conversation, et StarkLLM en prend connaissance avec votre message suivant. Appuyez sur `Esc` pour fermer le panneau.
 
+## Conversation temporaire {#temporary}
+
+Pour une question que rien ne doit conserver, par exemple sur des dettes ou la santé, utilisez une conversation temporaire.
+
+1. Ouvrez une nouvelle conversation encore vide. La page d’accueil vide d’un espace de travail convient aussi : elle crée une nouvelle conversation temporaire.
+2. Activez **Conversation temporaire**. Son indication dit : « Activer pour une conversation qui n'est pas enregistrée et disparaît à sa fermeture. »
+3. Posez vos questions. Une note au-dessus de la conversation dit : « Conversation temporaire : ni enregistrée, ni mémorisée. Elle disparaît à sa fermeture. »
+
+Choisissez-la avant la première question : une fois que vous avez posé une question, la conversation reste ce qu’elle est. Une conversation temporaire n’apparaît ni dans la liste des conversations, ni dans la recherche, ni dans le tableau de bord, ni dans **Consulter les conversations précédentes**. Elle ne lit ni n’écrit la mémoire, et **Mémoriser** n’est pas proposé.
+
+Quand vous la fermez (ouvrir une autre conversation, appuyer sur **+**, changer d’espace de travail, fermer ou recharger la fenêtre), la conversation, ses messages et ses questions en marge sont supprimés définitivement, de même que le texte saisi mais non envoyé. Elle ne va pas dans la **Corbeille**. Si la fenêtre a été fermée brutalement, la conversation est supprimée au prochain démarrage de StarkLLM.
+
+Tant que la conversation est ouverte, ses messages ne restent sur ce PC que pour que StarkLLM puisse répondre ; les sauvegardes ne contiennent jamais de conversation temporaire. Une tâche web lancée depuis une conversation temporaire ne laisse aucune page dans l’historique de la fenêtre du navigateur, et fermer la conversation met fin à la tâche.
+
+## Revenir en arrière dans une conversation {#rewind}
+
+Sous chaque question et chaque réponse entière, il y a un menu, « Revenir en arrière ou commencer un nouveau chat à partir d'ici », avec deux choix.
+
+- **Revenir jusqu'ici** : les messages suivants quittent la conversation. Pour une question, la question part aussi et son texte revient dans la zone de saisie, pour que vous puissiez le modifier. Rien n’est perdu : les messages retirés vont, comme conversation à part, dans la **Corbeille**.
+- **Nouveau chat à partir d'ici** : une nouvelle conversation dans le même espace de travail et le même dossier, avec des copies des messages jusqu’ici, avec leurs sources, ainsi que des questions en marge et des messages épinglés parmi eux. Son titre est « … (copie) ». L’ancienne conversation reste telle quelle.
+
+Après un retour en arrière, la conversation affiche la note « Des messages ont été retirés ici. Ils sont dans la corbeille. » avec le bouton **Les récupérer**. Quand vous avez posé entre-temps une nouvelle question, la note dit « Le chat a continué depuis. Les messages retirés sont dans la corbeille. » Vous pouvez alors les restaurer depuis la **Corbeille** comme conversation à part, ou les supprimer définitivement.
+
+Ce qui appartenait aux messages retirés (questions en marge, messages épinglés, suggestions pour la mémoire) part avec eux et revient avec eux. **Consulter les conversations précédentes** ne trouve jamais la partie retirée.
+
 > **Note :** Les réponses sont générées par une IA et peuvent contenir des erreurs. Vérifiez les détails importants dans le document original.

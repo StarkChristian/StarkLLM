@@ -89,3 +89,15 @@ A gravação é salva a cada 15 segundos. Se ela foi interrompida, a janela ofer
 Selecione a reunião em **Gerenciar documentos** e clique em **Resumir a reunião** para obter **Decisões**, **Pontos em aberto** e **Tarefas**. Confira cada tarefa e clique em **Adicionar à lista** para colocá-la na lista de prazos da caixa de entrada, ou em **Pular**. **Excluir áudio, manter texto** remove a gravação, mas mantém o texto.
 
 > **Observação:** Tudo fica neste PC: a gravação, o texto e o resumo.
+
+## Traduzir uma carta {#translate}
+
+Para ler uma carta inteira no seu idioma, abra-a na pré-visualização e toque em **Traduzir**. O original e uma tradução em palavras simples, no idioma do StarkLLM, ficam lado a lado, parágrafo por parágrafo. Em persa e árabe, a tradução corre da direita para a esquerda.
+
+- Um texto longo vai ao modelo em partes. Uma barra mostra quantas estão prontas, por exemplo “Traduzindo: 3 de 8 partes”. **Parar**, ou fechar a visualização, encerra; o que já foi traduzido fica.
+- Depois de cada parte, o StarkLLM confere cada parágrafo: valores, datas, horas, IBANs, números de referência, nomes depois de um título, nomes de empresas com a forma jurídica, endereços de e-mail e web precisam estar na tradução como no original. Um parágrafo que falha, ou que o modelo deixou de fora, é pedido mais uma vez, sozinho. Se ainda estiver errado, uma linha embaixo diz “Confira no original: …” e mostra os valores. Nada é adivinhado.
+- Uma linha sem palavras, como um número de conta, é copiada sem o modelo.
+
+**Copiar a tradução** copia a tradução; você também pode salvá-la como Word ou PDF. Ela leva a nota “Tradução automática em palavras simples. Vale o original.” **Traduzir de novo** recomeça.
+
+Só um modelo que roda neste PC traduz, nunca um modelo na nuvem. Sem um, você lê “Para traduzir é preciso um modelo que funcione neste PC.” Nada da tradução é guardado.

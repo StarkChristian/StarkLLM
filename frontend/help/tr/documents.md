@@ -89,3 +89,15 @@ Kayıt her 15 saniyede bir kaydedilir. Kayıt yarıda kesildiyse pencere bir son
 **Belgeleri Yönet** içinde toplantıyı seçin ve **Kararlar**, **Açık konular** ve **Görevler** almak için **Toplantıyı özetle** düğmesine basın. Her görevi kontrol edin ve onu gelen kutusunun son tarih listesine koymak için **Listeye ekle** düğmesine ya da **Atla** düğmesine basın. **Sesi sil, metni koru** kaydı siler ancak metni korur.
 
 > **Not:** Kayıt, metin ve özet; her şey bu bilgisayarda kalır.
+
+## Bir mektubu çevirmek {#translate}
+
+Bir mektubun tamamını kendi dilinizde okumak için önizlemede açın ve **Çevir** düğmesine basın. Orijinal ile StarkLLM'in dilinde sade sözlerle bir çeviri, paragraf paragraf yan yana durur. Farsça ve Arapçada çeviri sağdan sola akar.
+
+- Uzun bir metin modele parça parça gider. Bir çubuk kaçının bittiğini gösterir, örneğin “Çevriliyor: 8 bölümden 3”. **Durdur** veya görünümü kapatmak bunu durdurur; çevrilenler kalır.
+- Her parçadan sonra StarkLLM her paragrafı denetler: tutarlar, tarihler, saatler, IBAN'lar, referans numaraları, bir unvandan sonraki adlar, hukuki biçimiyle şirket adları, e-posta ve web adresleri çeviride orijinaldeki gibi yer almalıdır. Denetimi geçemeyen veya modelin atladığı paragraf bir kez tek başına yeniden istenir. Hâlâ yanlışsa altında “Lütfen asıl metinde kontrol edin: …” diyen bir satır ve değerler görünür. Hiçbir şey tahmin edilmez.
+- Hesap numarası gibi sözcüksüz bir satır modelsiz kopyalanır.
+
+**Çeviriyi kopyala** çeviriyi kopyalar; Word veya PDF olarak da kaydedebilirsiniz. Şu notu taşır: “Basit kelimelerle makine çevirisi. Geçerli olan asıl metindir.” **Yeniden çevir** baştan başlar.
+
+Yalnızca bu bilgisayarda çalışan bir model çevirir, hiçbir zaman bulut modeli değil. Böyle bir model yoksa “Çeviri için bu bilgisayarda çalışan bir model gerekir.” yazısını görürsünüz. Çeviriden hiçbir şey saklanmaz.

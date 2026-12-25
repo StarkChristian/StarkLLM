@@ -90,4 +90,29 @@ Una pregunta al margen le permite preguntar por un fragmento sin cambiar la conv
 
 Se responde en este PC a partir del texto seleccionado y de la conversación que hay en pantalla; no se vuelve a buscar en sus documentos. Las preguntas al margen se guardan con la conversación, y StarkLLM las conoce con su siguiente mensaje. Pulse `Esc` para cerrar el panel.
 
+## Chat temporal {#temporary}
+
+Para una pregunta que nada debe conservar, por ejemplo sobre deudas o salud, use un chat temporal.
+
+1. Abra un chat nuevo que aún esté vacío. También sirve la página de inicio vacía de un espacio de trabajo: crea un chat temporal nuevo.
+2. Active **Chat temporal**. Su indicación dice: «Activar para un chat que no se guarda y desaparece al cerrarlo.»
+3. Haga sus preguntas. Una nota sobre el chat dice: «Chat temporal: no se guarda ni se recuerda. Desaparece al cerrarlo.»
+
+Elíjalo antes de la primera pregunta: una vez que ha preguntado, el chat sigue siendo lo que es. Un chat temporal no aparece en la lista de chats, en la búsqueda, en el panel ni en **Consultar chats anteriores**. No lee ni escribe la memoria, y no se ofrece **Recordar esto**.
+
+Cuando lo cierra (abrir otro chat, pulsar **+**, cambiar de espacio de trabajo, o cerrar o recargar la ventana), el chat, sus mensajes y sus preguntas al margen se eliminan para siempre, y también el texto que había escrito pero no enviado. No va a la **Papelera**. Si la ventana se cerró de golpe, el chat se elimina en el siguiente arranque de StarkLLM.
+
+Mientras el chat está abierto, sus mensajes están en este PC solo para que StarkLLM pueda responder; las copias de seguridad nunca contienen un chat temporal. Una tarea web que inicie desde un chat temporal no deja ninguna página en el historial de la ventana del navegador, y al cerrar el chat termina la tarea.
+
+## Volver atrás en un chat {#rewind}
+
+Bajo cada pregunta y cada respuesta completa hay un menú, «Volver atrás o empezar un chat nuevo desde aquí», con dos opciones.
+
+- **Volver hasta aquí**: los mensajes posteriores salen del chat. En una pregunta, también se va la pregunta y su texto vuelve al cuadro de mensaje para que pueda cambiarlo. No se pierde nada: los mensajes retirados pasan, como un chat aparte, a la **Papelera**.
+- **Chat nuevo desde aquí**: un chat nuevo en el mismo espacio de trabajo y carpeta, con copias de los mensajes hasta aquí, con sus fuentes, y de las preguntas al margen y los mensajes fijados entre ellos. Su título es «… (copia)». El chat antiguo se queda como está.
+
+Tras volver atrás, el chat muestra la nota «Aquí se quitaron mensajes. Están en la papelera.» con el botón **Recuperarlos**. Cuando ya ha preguntado algo nuevo, la nota dice «El chat ha seguido desde entonces. Los mensajes quitados están en la papelera.» Entonces puede restaurarlos desde la **Papelera** como un chat aparte, o eliminarlos para siempre.
+
+Lo que pertenecía a los mensajes retirados (preguntas al margen, mensajes fijados, sugerencias para la memoria) se va con ellos y vuelve con ellos. **Consultar chats anteriores** nunca encuentra la parte retirada.
+
 > **Nota:** Las respuestas las genera una IA y pueden contener errores. Compruebe los datos importantes en el documento original.

@@ -45,8 +45,8 @@ Bir yanıt bir bellek kaydı kullandığında altında bir **Bellek** satırı g
 
 Her çalışma alanında iki anahtar vardır. Bunları belleğin üst kısmında ve **Ayarlar > Bu çalışma alanı için talimatlar** bölümünde bulursunuz. Paylaşılan bir çalışma alanında da yalnızca sizin için geçerlidir.
 
-- **Belleği kullan** (siz kapatmadıkça açık): kayıtlı bilgileriniz sorularınızla birlikte gönderilir. Kapalıyken bir sonraki sorudan itibaren hiçbiri kullanılmaz. Liste kalır ve yeniden açabilirsiniz.
-- **Önceki sohbetlere bak** (siz açmadıkça kapalı): aşağıya bakın.
+- **Belleği kullan**: kayıtlı bilgileriniz sorularınızla birlikte gönderilir. Yeni bir çalışma alanında siz açana kadar **kapalıdır**; önceden var olan bir çalışma alanı, hiç seçim yapmadığınız yerde açık kalır. Kendi seçiminiz her zaman geçerlidir. Kapalıyken bir sonraki sorudan itibaren hiçbiri kullanılmaz; StarkLLM o çalışma alanında öneri yapmaz ve sohbet sonunda kart göstermez. Liste kalır ve bellek şunu söyler: “Bu çalışma alanında hafıza kapalı. Aşağıdaki bilgiler saklanır, ama siz açana kadar hiçbir yanıt onları kullanmaz.”
+- **Önceki sohbetlere bak** (siz açmadıkça kapalı): aşağıya bakın. Yalnızca bu anahtarı açmak **Belleği kullan** seçeneğini açmaz.
 
 ## Önceki sohbetlere bakma {#earlier-chats}
 

@@ -42,3 +42,17 @@ Zeigt **Schutz** den Zustand **Gesperrt**, klicken Sie auf **Mit dem Windows-Sch
 > **Hinweis:** Ohne den Wiederherstellungsschlüssel und ohne Ihr Windows-Konto kann niemand die geschützten Dokumente öffnen.
 
 **Schutz ausschalten** schreibt Ihre Dokumente und Chats wieder als gewöhnliche Dateien und gewöhnlichen Text zurück.
+
+## StarkLLM mit Windows Hello sperren {#app-lock}
+
+In der Desktop-App können Sie StarkLLM selbst sperren, damit Ihre Chats und Dokumente verborgen bleiben, wenn jemand anderes an Ihrem PC sitzt. Standardmäßig ist das aus.
+
+1. Öffnen Sie **Einstellungen** > **Schutz und Sicherung** > **Schutz**.
+2. Schalten Sie **StarkLLM mit Windows Hello sperren** ein. Windows Hello öffnet sich und bittet um Bestätigung. Auch zum Ausschalten ist eine Bestätigung nötig.
+3. Wählen Sie unter **Wieder sperren nach** **1 Minute**, **5 Minuten**, **15 Minuten** oder **1 Stunde**.
+
+StarkLLM fragt beim Start und nachdem Sie weg waren nach Windows Hello: wenn Sie den PC die gewählte Zeit nicht benutzt haben oder das Fenster minimiert oder geschlossen war. Wird der PC gesperrt oder geht in den Ruhezustand, sperrt StarkLLM sofort. Bis Sie bestätigen, bleibt StarkLLM gesperrt; die Schaltfläche auf der Sperrseite fragt erneut.
+
+Solange StarkLLM gesperrt ist, deckt eine Seite mit dem Titel „StarkLLM ist gesperrt“ das ganze Fenster ab: „Ihre Chats und Dokumente bleiben verborgen, bis Sie entsperren.“ Mit **Mit Windows Hello entsperren** geht es weiter. Die App läuft unter der Seite weiter, und nichts von dem, was Sie getippt haben, geht verloren. Ihr gekoppeltes Telefon kann StarkLLM in dieser Zeit nicht benutzen: Es meldet, dass StarkLLM auf dem PC gesperrt ist und dass Sie es dort entsperren, und es behält eine wartende Frage.
+
+StarkLLM speichert nie Ihre PIN, Ihr Passwort oder Ihren Fingerabdruck; Windows Hello fragt. Ist Windows Hello auf diesem PC nicht eingerichtet, sagt die Einstellung, wie das geht, und bleibt aus. Diese Sperre verbirgt StarkLLM und hält Ihr Telefon aus; sie verschlüsselt nichts. Das Verschlüsseln Ihrer Daten ist der **Schutz**, der oben beschrieben ist.

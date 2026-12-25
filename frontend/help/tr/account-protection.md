@@ -42,3 +42,17 @@ StarkLLM kilitlemeden önce verilerinin bir **Güvenlik kopyası** alır. Sohbet
 > **Not:** Kurtarma anahtarı ve Windows hesabınız olmadan korunan belgeleri hiç kimse açamaz.
 
 **Korumayı kapat**, belgelerinizi ve sohbetlerinizi yeniden sıradan dosyalar ve metinler olarak yazar.
+
+## StarkLLM'i Windows Hello ile kilitleyin {#app-lock}
+
+Masaüstü uygulamasında StarkLLM'in kendisini kilitleyebilirsiniz; böylece başka biri bilgisayarınızın başına geçtiğinde sohbetleriniz ve belgeleriniz gizli kalır. Varsayılan olarak kapalıdır.
+
+1. **Ayarlar** > **Koruma ve yedekleme** > **Koruma** bölümünü açın.
+2. **StarkLLM'i Windows Hello ile kilitle** seçeneğini açın. Windows Hello açılır ve onay ister. Kapatmak için de onay gerekir.
+3. **Yeniden kilitleme süresi** altında **1 dakika**, **5 dakika**, **15 dakika** veya **1 saat** seçin.
+
+StarkLLM başlarken ve siz uzaktayken Windows Hello ister: seçtiğiniz süre boyunca bilgisayarı kullanmadığınızda ya da pencere küçültülmüş veya kapalıyken. bilgisayar kilitlendiğinde veya uykuya geçtiğinde StarkLLM hemen kilitlenir. Onaylayana kadar StarkLLM kilitli kalır; kilit sayfasındaki düğme yeniden sorar.
+
+StarkLLM kilitliyken, “StarkLLM kilitli” başlıklı bir sayfa tüm pencereyi örter: “Sohbetleriniz ve belgeleriniz, kilidi açana kadar gizli kalır.” Devam etmek için **Windows Hello ile kilidi aç** düğmesine basın. Uygulama sayfanın altında çalışmaya devam eder ve yazdığınız hiçbir şey kaybolmaz. Eşleştirilmiş telefonunuz bu sürede StarkLLM'i kullanamaz: bilgisayartaki StarkLLM'in kilitli olduğunu ve orada kilidi açmanız gerektiğini söyler, bekleyen bir soruyu da saklar.
+
+StarkLLM PIN'inizi, parolanızı veya parmak izinizi asla saklamaz; soran Windows Hello'dir. Windows Hello bu bilgisayarta kurulu değilse ayar nasıl kurulacağını söyler ve kapalı kalır. Bu kilit StarkLLM'i gizler ve telefonunuzu dışarıda tutar; hiçbir şeyi şifrelemez. Verilerinizin şifrelenmesi, yukarıda anlatılan ayrı **Koruma**'dır.
