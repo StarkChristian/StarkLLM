@@ -3152,11 +3152,11 @@
   "Hold the button while you speak.": "تا وقتی حرف می‌زنید دکمه را نگه دارید.",
   "Stop and send": "توقف و ارسال",
   "Let go to send": "برای ارسال رها کنید",
-  "Interrupt and speak": "قطع کن و حرف بزن",
+  "Interrupt and speak": "قطع کردن و حرف زدن",
   "Hold to speak": "برای حرف زدن نگه دارید",
-  "Talk": "گفت‌وگوی صوتی",
+  "Talk": "گفتگوی صوتی",
   "Tap to start and stop": "برای شروع و پایان بزنید",
   "Read answers aloud": "خواندن پاسخ‌ها با صدا",
-  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "صدای شما روی این رایانه به نوشته تبدیل می‌شود و نگه داشته نمی‌شود. گفت‌وگو مثل گفت‌وگوی تایپ‌شده ذخیره می‌شود.",
+  "Your voice is written down on this PC and is not kept. The conversation is saved like a typed chat.": "صدای شما روی این رایانه به نوشته تبدیل می‌شود و نگه داشته نمی‌شود. گفتگو مثل گفتگوی تایپ‌شده ذخیره می‌شود.",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "با StarkLLM حرف بزنید: دکمه‌ای را نگه دارید، حرف بزنید و پاسخ را بشنوید. همه‌چیز روی این رایانه می‌ماند."
 }
