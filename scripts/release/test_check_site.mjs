@@ -1,7 +1,7 @@
 // Tests for scripts/release/check_site.mjs (no network): node --test scripts/release/test_check_site.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkDownload, checkChangelog, installerOf, normalize, siteDate } from './check_site.mjs';
+import { checkDownload, checkChangelog, installerOf, langsFor, normalize, siteDate } from './check_site.mjs';
 
 const SHA = 'c456aacbacc923f615c6bcbfd4ee5eb5' + '0123456789abcdef0123456789abcdef';
 const URL = 'https://github.com/StarkChristian/StarkLLM/releases/download/v2.8.2/StarkLLM-v2.8.2-Setup.exe';
@@ -60,4 +60,12 @@ test('a pre-release or a missing digest is refused', () => {
   assert.throws(() => installerOf({ ...RELEASE, prerelease: true }));
   assert.throws(() => installerOf({ ...RELEASE, assets: [{ ...RELEASE.assets[0], digest: undefined }] }));
   assert.throws(() => installerOf({ ...RELEASE, assets: [{ ...RELEASE.assets[0], digest: 'sha256:' + '0'.repeat(64) }] }));
+});
+
+test('Portuguese is checked from 2.9.0 on, not for older releases', () => {
+  const langs = (v) => langsFor(v).map(([l]) => l);
+  assert.equal(langs('2.8.5').length, 10);
+  assert.ok(!langs('2.8.5').includes('pt'));
+  assert.equal(langs('2.9.0').length, 11);
+  assert.deepEqual(langsFor('2.10.0').find(([l]) => l === 'pt'), ['pt', 'pt-PT']);
 });

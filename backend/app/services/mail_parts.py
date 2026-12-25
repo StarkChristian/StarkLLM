@@ -49,21 +49,33 @@ def safe_filename(name: Optional[str], ext: str, when: Optional[datetime]) -> st
 
 
 MAX_NESTED_MAILS = 3   # a forwarded mail inside a mail is opened; deeper than this its parts are left out
+MAX_PARTS_DEEP = 30    # parts inside parts: real mails have a handful of levels
+MAX_PARTS = 500        # parts of one mail that are looked at
 
 
-def _leaves(part, in_related: bool = False, nested: int = 0):
-    """The parts of a mail that are no containers. A mail attached to the mail (message/rfc822, a forwarded one) is
-    opened too, up to MAX_NESTED_MAILS deep, so a file of mails inside mails cannot make the reading go on and on."""
-    if part.get_content_type() == "message/rfc822":
-        nested += 1
-        if nested > MAX_NESTED_MAILS:
-            return
-    if part.is_multipart():
-        related = in_related or part.get_content_subtype() == "related"
-        for sub in part.iter_parts():
-            yield from _leaves(sub, related, nested)
-    else:
-        yield part, in_related
+class MailTooComplex(ValueError):
+    """A mail with parts nested deeper, or more parts, than any real mail has."""
+
+
+def _leaves(top, in_related: bool = False, nested: int = 0):
+    """The parts of a mail that are no containers, in order, with whether they sit inside multipart/related. A mail
+    attached to the mail (message/rfc822, a forwarded one) is opened too, up to MAX_NESTED_MAILS deep. Walked without
+    recursion and with limits on depth and number of parts (MailTooComplex)."""
+    stack, seen = [(top, in_related, nested, 0)], 0
+    while stack:
+        part, related, mails, depth = stack.pop()
+        seen += 1
+        if depth > MAX_PARTS_DEEP or seen > MAX_PARTS:
+            raise MailTooComplex("mail_too_complex")
+        if part.get_content_type() == "message/rfc822":
+            mails += 1
+            if mails > MAX_NESTED_MAILS:
+                continue
+        if part.is_multipart():
+            inner = related or part.get_content_subtype() == "related"
+            stack.extend((sub, inner, mails, depth + 1) for sub in reversed(list(part.iter_parts())))
+        else:
+            yield part, related
 
 
 def attachments(msg, extensions=None) -> Iterator[Tuple[str, str, bytes]]:

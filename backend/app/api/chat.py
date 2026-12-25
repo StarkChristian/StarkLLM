@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select
 from app.db.session import get_db
 from app.db import models
-from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
+from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
 from app.services import engine_error, small_cpu, summaries, trash, model_choice, doc_cards, extract_answer
@@ -350,17 +350,17 @@ async def image_question(
                        or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
     msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen))
+    cloud = "" if about_question.beside_image(message, chosen) else await run_in_threadpool(answer_host, "ollama", None, chosen) or ""   # a cloud model of Ollama reads it: the answer says so
 
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
                                                      request_id=request_id))
-
 
     def answer(run):
         ready = about_question.beside_image(message, chosen)  # an answer of the app: nothing was read from the picture
         try:
             if not ready and picture_model.hardly_reads(chosen):
                 run.emit(picture_model.notice(chosen, better["name"], answer_code))
-            for chunk in run.read(lambda: ready or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
+            for chunk in run.read(lambda: ready or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2}, allow_cloud=True)):
                 run.emit(chunk)
         except LLMBackendError as e:
             if not run.stopped:
@@ -368,7 +368,7 @@ async def image_question(
                 run.emit(f"\n\n⚠️ {engine_error.note(e, answer_code) or e}")
         finally:
             answer_runs.save(run, run.text.strip(), json.dumps({
-                "language": answer_code, "photo_check": [] if ready or run.failed else photo_check.of_image(picture_model.strip(run.text), image_b64, name)}))
+                "language": answer_code, **({"cloud": cloud} if cloud and not ready and not run.failed else {}), "photo_check": [] if ready or run.failed else photo_check.of_image(picture_model.strip(run.text), image_b64, name)}))
 
     if run.stopped:
         answer_runs.save(run, "")
@@ -377,7 +377,7 @@ async def image_question(
         run.start(answer)
     return StreamingResponse(run.relay(request), media_type="text/plain; charset=utf-8",
                              headers={"X-Chat-ID": str(the_chat), "X-Question-ID": str(question_id),
-                                      "X-Image-Model": urllib.parse.quote(chosen), "X-Answer-Language": answer_code})
+                                      "X-Image-Model": urllib.parse.quote(chosen), "X-Answer-Language": answer_code, "X-Cloud-Provider": cloud})
 
 
 class KeepAnswerRequest(BaseModel):
@@ -1139,6 +1139,7 @@ async def _retrieve_checks(ct):
     # (Mac hand test, 22 Dec 2026: "Sie müssen 128,40 EUR bezahlen." was shown without any source).
     ct.sources_mode = ("documents" if (ct.is_rag_intent or ct.matched_filepaths or ct.fresh_names)
                     else "maybe" if ct.docs_available else "none")
+    ct.cloud = await asyncio.to_thread(answer_host, req.provider or "ollama", req.base_url, ct.model_name) or ""   # who writes the answer, when not this PC
     ct.sources_json = json.dumps({
         "mode": ct.sources_mode,
         "kb_used": bool(req.use_knowledge_base and ct.kb_results),
@@ -1147,10 +1148,9 @@ async def _retrieve_checks(ct):
         "evidence": evidence,
         "warnings": ct.warnings, "waiting_warnings": ct.waiting_warnings,
         **own_search.saved(ct),
-        "cloud": cloud_host(req.provider or "ollama", req.base_url),
+        "cloud": ct.cloud or None,
         "memory": ct.memory_sources,
     })
-    ct.cloud = cloud_host(req.provider or "ollama", req.base_url) or ""
 
 
 async def _fit_sections(ct):
@@ -1789,7 +1789,7 @@ async def _call_streamed(ct):
                 api_key=req.api_key,
                 base_url=req.base_url,
                 **({"on_status": loading} if req.stream_status else {}),
-                **({"once": once} if once else {}),
+                **({"once": once} if once else {}), allow_cloud=True,   # the model the user picked in the chat
             ), req.provider, req.base_url, loading if req.stream_status else None), speed), once, ct.model_name))
         try:
             used = ct.messages = chat_compaction.in_time(ct, loading if req.stream_status else None)
@@ -1873,7 +1873,7 @@ async def _call_json(ct):
     def _ask(msgs):
         once = ct._once(msgs)
         return empty_answer.checked(llm_service.generate_chat(ct.model_name, msgs, False, ct.options, req.provider or "ollama",
-                                                              req.api_key, req.base_url, **({"once": once} if once else {})), once, ct.model_name)
+                                                              req.api_key, req.base_url, **({"once": once} if once else {}), allow_cloud=True), once, ct.model_name)
     try:
         llm_response = await asyncio.to_thread(odd_answer.whole(_ask, ct), ct.messages)  # one odd word: once more
 
@@ -2060,7 +2060,7 @@ async def summarize_chat(
             model_name,
             summarize_messages,
             False,
-            {},
+            {}, allow_cloud=bool(req.model),   # the chat's own model; without one only a model on this PC
         )
         summary = result.get("message", {}).get("content", "").strip()
     except Exception as e:
