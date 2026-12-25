@@ -118,10 +118,11 @@ it) and from the switch Quick / Thorough.
 | notes per source | 2 | 3 | 3 |
 | second search for gaps | no | Thorough only | yes |
 | time budget (Quick / Thorough) | 5 / 8 min | 6 / 10 min | 6 / 12 min |
-| model calls at most | 1 + 9 + 3 = 13 | about 25 | about 40 |
+| model calls at most (Quick / Thorough) | 9 / 13 | 16 / 31 | 31 / 49 |
 
-- **Time budget**: when it is used up, the run goes straight to step 5 with what it has; step 5 has its own reserve
-  (one call per section, 90 s each at most). On a PC without a graphics card (`small_cpu.active`) the budget is the
+- **Time budget**: searching and reading may use 70 % of it; then the run goes straight to step 5 with what it has.
+  Step 5 always gets one call per section with notes (60 or 90 s each at most). The first source of a run is always
+  read, so a slow plan never leaves an empty report. On a PC without a graphics card (`small_cpu.active`) the budget is the
   Thorough value and the profile is the small one, whatever the model.
 - **Step budget**: a fixed maximum of model calls per profile, so a model that answers fast but badly cannot loop.
 - **Each call**: `generate_json` with a timeout (60 s small, 90 s otherwise), `ANSWER_TOKENS` limited per step, thinking
