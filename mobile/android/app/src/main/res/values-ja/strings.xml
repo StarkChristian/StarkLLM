@@ -38,6 +38,7 @@
     <string name="error_too_many">この PC にはすでに 10 台のスマートフォンがペアリングされています。先に PC で 1 台削除してください (設定 &gt; スマートフォン)。</string>
     <string name="error_unpaired">このスマートフォンは PC とのペアリングが解除されています。もう一度ペアリングしてください。</string>
     <string name="error_pc_offline">PC の StarkLLM は完全オフラインのため、現在スマートフォンを受け付けていません。</string>
+    <string name="error_pc_locked">PC の StarkLLM はロックされています。PC でロックを解除してから、もう一度お試しください。</string>
     <string name="error_server">PC の StarkLLM はこの操作を実行できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_sent">PC に送信した後で接続が切れました。二重に送信されることはありません。PC に再び接続できたら、届いているか確認してください。</string>
     <string name="several_accounts">PC の StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
@@ -340,4 +341,5 @@
     <string name="share_waits">保存しました。PC が応答すると、このテキストを入れた新しいチャットが開きます。</string>
     <string name="share_as_document">文書として PC に送信</string>
     <string name="ai_note">これは AI との会話です。相手は人ではありません。回答には間違いが含まれることがあります。</string>
+    <string name="update_available">新しいバージョンがあります。Google Play またはウェブサイトから入手してください</string>
 </resources>

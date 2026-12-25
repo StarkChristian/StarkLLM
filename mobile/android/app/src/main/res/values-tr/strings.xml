@@ -38,6 +38,7 @@
     <string name="error_too_many">Bu bilgisayarla zaten on telefon eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>
     <string name="error_unpaired">Bu telefon artık bilgisayarla eşli değil. Yeniden eşleyin.</string>
     <string name="error_pc_offline">Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda telefonu kabul etmiyor.</string>
+    <string name="error_pc_locked">Bilgisayardaki StarkLLM kilitli. Kilidini bilgisayarda açın, sonra yeniden deneyin.</string>
     <string name="error_server">Bilgisayardaki StarkLLM bunu yapamadı. Birazdan tekrar deneyin.</string>
     <string name="error_sent">Bu bilgisayara gönderildikten sonra bağlantı koptu. İkinci kez gönderilmez; bilgisayara yeniden ulaşılabildiğinde ulaşıp ulaşmadığını kontrol edin.</string>
     <string name="several_accounts">Bilgisayardaki StarkLLM’de bu telefon için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken telefonu yeniden eşleyin.</string>
@@ -343,4 +344,5 @@
     <string name="share_waits">Saklandı. Bilgisayar yanıt verince bu metinle yeni bir sohbet açılır.</string>
     <string name="share_as_document">Bilgisayara belge olarak gönder</string>
     <string name="ai_note">Bir yapay zekâyla konuşuyorsunuz, bir insanla değil. Yanıtlar hata içerebilir.</string>
+    <string name="update_available">Yeni bir sürüm var — Google Play\'den veya web sitesinden alın</string>
 </resources>

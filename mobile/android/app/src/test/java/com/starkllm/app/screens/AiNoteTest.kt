@@ -42,6 +42,11 @@ class AiNoteTest : ScreenTest() {
             assertNotEquals("$language is translated", english, textIn(Locale.forLanguageTag(language)))
         }
         assertEquals("You are talking to an AI, not to a person. Answers can contain mistakes.", english)
+        assertEquals(
+            "Portugal has its own wording",
+            "Está a falar com uma IA, não com uma pessoa. As respostas podem conter erros.",
+            textIn(Locale.forLanguageTag("pt-PT")),
+        )
     }
 
     private fun textIn(locale: Locale): String {

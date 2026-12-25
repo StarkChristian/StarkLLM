@@ -1,0 +1,107 @@
+.wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heading {
+  font-size: 0.95rem;
+  margin: 4px 0 0;
+}
+
+.card {
+  border: 1px solid var(--border-color, #d0d7de);
+  border-inline-start: 4px solid var(--accent-color, #2563eb);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg-secondary, transparent);
+}
+
+.card h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.card p {
+  margin: 4px 0;
+}
+
+.refer {
+  border-inline-start-color: var(--warning-color, #b45309);
+}
+
+.why,
+.basis {
+  color: var(--text-secondary, #57606a);
+  font-size: 0.88rem;
+}
+
+.referNote,
+.byModel {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.dateLine {
+  margin: 6px 0 2px;
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 0.88rem;
+}
+
+.missing label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.links {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+
+.links li {
+  margin: 2px 0;
+}
+
+.draft {
+  margin-top: 8px;
+}
+
+.draft pre {
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+  padding: 8px;
+  border: 1px dashed var(--border-color, #d0d7de);
+  border-radius: 6px;
+  text-align: start;
+}
+
+.aiNote {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.disclaimer {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #57606a);
+}
+
+.pastDue {
+  color: var(--error-text, #b91c1c);
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin: 2px 0 6px;
+}
