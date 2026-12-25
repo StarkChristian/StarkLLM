@@ -172,6 +172,7 @@ async function main() {
     console.log(`${sha256(f)}  ${path.basename(f)}  (${fs.statSync(f).size} bytes)`);
   }
   console.log(`\nUpload these four files from ${outDir} to the draft GitHub release: the three above and SHA256SUMS.`);
+  console.log('With a Mac dmg in the release, first: node build/join-sums.js <this SHA256SUMS> <SHA256SUMS-mac>');
 }
 
 main().catch((e) => { console.error(`\nFAILED: ${e.message}`); process.exit(1); });
