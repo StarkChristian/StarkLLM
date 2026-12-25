@@ -88,6 +88,7 @@ def ollama(monkeypatch):
     monkeypatch.setattr(models_router.llm_service, "pull_model_stream", lambda name: calls.append(("pull", name)) or iter(['{"status":"success"}\n']))
     monkeypatch.setattr(models_router.llm_service, "delete_model", lambda name: calls.append(("delete", name)) or True)
     monkeypatch.setattr(models_router.llm_service, "get_available_models", lambda: ["qwen3:8b"])
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: [{"name": "qwen3:8b"}])
     return calls
 
 
@@ -101,7 +102,7 @@ def test_an_ordinary_account_neither_installs_nor_deletes(headers, ollama, monke
 
 def test_an_ordinary_account_still_sees_and_chooses_models(headers, ollama, monkeypatch):
     monkeypatch.setattr(models_router, "can_manage_models", lambda user, db: False)
-    assert client.get(API, headers=headers).json() == {"models": ["qwen3:8b"]}
+    assert client.get(API, headers=headers).json() == {"models": ["qwen3:8b"], "places": {"qwen3:8b": "local"}}
     assert client.get(f"{API}/hardware", headers=headers).json()["can_manage"] is False
 
 

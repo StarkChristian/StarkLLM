@@ -239,6 +239,7 @@ export default function App() {
   // Empty until the user picks a model: then fetchMe() shows the server's default (DEFAULT_TEXT_MODEL, the one the
   // desktop app downloads). A hard-coded name here made every chat on a fresh install ask for a model that is not installed.
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
+  const [modelPlace, setModelPlace] = useState('unknown');   // 'cloud': the chat's model runs on Ollama's servers
 
   // Generation state (for stop button)
   const [, setAnswersChanged] = useState(0);
@@ -443,7 +444,7 @@ export default function App() {
   };
 
   useInstalledModel({
-    token, model: currentModel, hubOpen: showModelHub, getHeaders,
+    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
     onReplace: (wanted, model) => {
       setCurrentModel(model);
       toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
@@ -1161,6 +1162,7 @@ export default function App() {
       const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : answer.chatId;
       const used = decodeURIComponent(res.headers.get('X-Image-Model') || '');
       const answerLanguage = res.headers.get('X-Answer-Language') || null;
+      const imageCloudHost = res.headers.get('X-Cloud-Provider') || null;   // a cloud model of Ollama read the picture
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let full = '';
@@ -1173,7 +1175,7 @@ export default function App() {
         setAnswer(full);
       }
       if (answer.stopped) return;
-      setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}) });
+      setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}), ...(full && imageCloudHost ? { cloudHost: imageCloudHost } : {}) });
       if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
@@ -1848,6 +1850,7 @@ export default function App() {
         onDeleteFolder={handleDeleteFolder}
         onMoveChat={handleMoveChat}
         currentModel={currentModel}
+        modelPlace={modelPlace}
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
         writingChatIds={answers.all().map((a) => a.chatId).filter(Boolean)}
@@ -1970,6 +1973,7 @@ export default function App() {
               onChooseTerminalFolder={handleChooseTerminalFolder}
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
+              cloudModel={modelPlace === 'cloud'}
               // the cloud badge: the model provider is chosen on Settings › Model settings
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}
