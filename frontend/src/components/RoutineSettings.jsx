@@ -50,7 +50,7 @@ export default function RoutineSettings({ token }) {
       {brief && (
         <>
           <h3>{t('Morning brief')}</h3>
-          <p className={styles.hint}>{t('Reads deadlines and new letters on this PC. Prepares nothing, sends nothing, uses no AI model, no memory and no internet.')}</p>
+          <p className={styles.hint}>{t('Reads deadlines and new letters on this computer. Prepares nothing, sends nothing, uses no AI model, no memory and no internet.')}</p>
           <label className={styles.formGroup}>
             <span><input type="checkbox" checked={brief.state === 'on'} onChange={(e) => change({ state: e.target.checked ? 'on' : 'paused' })} /> {t('Show the morning brief')}</span>
           </label>
