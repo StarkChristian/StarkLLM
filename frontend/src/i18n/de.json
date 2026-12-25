@@ -3157,6 +3157,6 @@
   "No more hints for this deadline": "Keine Hinweise mehr zu dieser Frist",
   "Not for this letter": "Nicht für dieses Schreiben",
   "Show hints before deadlines": "Hinweise vor Fristen anzeigen",
-  "Hints are off for {count} letters.": "Hinweise sind für {count} Schreiben aus.",
+  "Hints are off for {count} letters.": "Hinweise sind für {count} Schreiben ausgeschaltet.",
   "Turn them back on": "Wieder einschalten"
 }
