@@ -232,3 +232,12 @@ def test_a_workspace_of_another_account_cannot_be_scanned_into(api, mock):
     sid = api.client.post("/api/v1/scanner/devices", json={"host": "127.0.0.1", "port": m.port}, headers=api.headers).json()["scanner"]["id"]
     r = api.client.post("/api/v1/scanner/sessions", json={"scanner_id": sid, "workspace_id": 999_999}, headers=api.headers)
     assert r.status_code == 404
+
+
+def test_a_pdf_page_of_the_pretend_scanner_becomes_a_page():
+    """A scanner that sends PDF (as tools/escl_mock_server.py does): the page is drawn as a picture."""
+    from tools.escl_mock_server import pdf_page
+    s = _session()
+    assert S.add_pages(s, [("application/pdf", pdf_page(1))]) == 1
+    assert s.pages[0].image.size[1] > s.pages[0].image.size[0] > 2000     # A4 at 300 dpi, upright
+    assert not S.blank(s.pages[0].image)
