@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, small_cpu, summaries, trash, model_choice
+from app.services import engine_error, small_cpu, summaries, trash, model_choice, model_route
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -649,9 +649,9 @@ async def _gather_turn(ct):
     ct.model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
     ct.wanted_model = ct.model_name
     if not req.compare and (req.provider or "ollama") == "ollama" and not req.base_url:
-        # the chosen model is not installed (any more): the best installed one answers, and the answer says so
-        ct.model_name = await asyncio.to_thread(
-            lambda: model_choice.for_request(ct.wanted_model, llm_service.get_detailed_models(), language=req.language))
+        # the chosen model is not installed (any more): the best installed one answers, and the answer says so; the
+        ct.model_name = await asyncio.to_thread(  # tier's better writer of the message's language answers (model_route.py)
+            lambda: model_route.for_turn(ct, llm_service.get_detailed_models()))
 
 
 async def _gather_documents(ct):
@@ -1717,7 +1717,7 @@ async def _call_prepare(ct):
     ct._notice = reading_notice.notice(ct.reading_docs, ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
     if ct.model_name != ct.wanted_model:
-        _line = model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
+        _line = model_route.notice_line(ct)  # another model of the tier, or the chosen one is not installed
         # once in a chat, not in front of every answer
         if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
                 models.Message.chat_id == ct.chat_obj.id, models.Message.role == "assistant")):

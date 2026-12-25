@@ -1,0 +1,155 @@
+"""The chat model chosen by the language of the message (2.10, section 5 of docs/design/speed-and-routing-2.10.md).
+
+The first start chooses the chat model by the language of the app's menus (model_tiers.json, "text_by_language").
+Someone with German menus who writes Persian then gets the model that writes Persian worse. Here, for every chat
+question, the model is chosen again by the language the message is written in, under these rules (owner, 25 Dec 2026):
+
+- only when the chosen model is one the app chose for this PC: a model of the PC's tier in model_tiers.json (its own
+  text model, its "text_also" and "text_by_language" models). A model the user picked themselves is never replaced;
+- the candidate is the tier's "text_by_language" model of that language, else the tier's own text model; nothing
+  outside the tier's list is ever a candidate;
+- only an installed model: nothing is ever downloaded. Never a cloud model, never a community copy whose safety
+  training was removed (model_list.is_uncensored), never one graded "poor" in that language, never one too large;
+- a turn with the user's own tools (MCP) or a tool result keeps a model that has tools;
+- once per chat: a chat keeps its model until the user writes SWITCH_AFTER messages in a row in another language. On a
+  slow PC a change of model costs a load of the model (and with 8 GB the other one leaves the memory).
+
+Off with the chat setting "route_by_language" (Settings > Chat). The choice is kept in memory only.
+
+Arabic script in escapes (docs/RULES.md, R2).
+"""
+import logging
+import threading
+from typing import List, Optional
+
+from app.core import netguard, this_computer
+from app.services import model_choice, model_fit, model_languages, model_list
+
+logger = logging.getLogger(__name__)
+
+SWITCH_AFTER = 2       # messages in a row in another language before a chat changes its model
+MAX_CHATS = 500
+
+_lock = threading.Lock()
+_chats: dict = {}      # chat id -> {"model", "code", "other", "count"}
+
+
+def tier_models(tier: dict) -> List[str]:
+    """The chat models of a tier: its own, then the others it names, without repeats."""
+    names = [tier.get("text"), *(tier.get("text_also") or []), *(tier.get("text_by_language") or {}).values()]
+    return list(dict.fromkeys(n for n in names if n))
+
+
+def _usable(name: str, installed: List[dict], hw: dict, code: str, tools_needed: bool) -> Optional[str]:
+    """The installed name of the candidate when it may answer this question, else None."""
+    entry = next((m for m in installed or [] if isinstance(m, dict) and m.get("name")
+                  and model_choice.installed_name(name, [m["name"]])), None)
+    if entry is None:
+        return None
+    real = entry["name"]
+    if netguard.is_cloud_model(real) or model_list.is_uncensored(real):
+        return None
+    if model_languages.grade(real, code) == "poor":
+        return None
+    if tools_needed and model_languages.tools(real) is False:
+        return None
+    if model_fit.assess(entry.get("size") or 0, hw, installed=True)["fit"] == "no":
+        return None
+    return real
+
+
+def choose(model: str, installed: List[dict], hw: dict, language: Optional[str], chat_id=None,
+           tools_needed: bool = False, enabled: bool = True, tiers: list = None) -> str:
+    """The model that answers this question: model itself, or the tier's better writer of the message's language.
+    language: the language of the message ("fa"), None when it cannot be told. Never raises."""
+    try:
+        return _choose(model, installed, hw, model_languages.code_of(language), chat_id, tools_needed, enabled, tiers)
+    except Exception as e:  # pragma: no cover - the choice must never cost the answer
+        logger.warning(f"model by language not chosen: {type(e).__name__}: {e}")
+        return model
+
+
+def _choose(model, installed, hw, code, chat_id, tools_needed, enabled, tiers) -> str:
+    if not enabled or not model:
+        return model
+    tier = model_fit.choose_tier(hw or {}, tiers)
+    mine = tier_models(tier)
+    if not any(model_choice.installed_name(model, [n]) for n in mine):
+        return model                                    # a model the user picked: never replaced
+    kept = _chats.get(chat_id) if chat_id else None
+    if not code:                                        # the language cannot be told: the chat keeps its model
+        return (kept and _usable(kept["model"], installed, hw, kept["code"], tools_needed)) or model
+    if kept and kept["code"] != code:
+        with _lock:
+            kept["count"] = kept["count"] + 1 if kept.get("other") == code else 1
+            kept["other"] = code
+        if kept["count"] < SWITCH_AFTER:
+            return _usable(kept["model"], installed, hw, kept["code"], tools_needed) or model
+    candidate = (tier.get("text_by_language") or {}).get(code) or tier.get("text")
+    chosen = (_usable(candidate, installed, hw, code, tools_needed) if candidate else None) or model
+    if chat_id:
+        with _lock:
+            _chats[chat_id] = {"model": chosen, "code": code, "other": None, "count": 0}
+            while len(_chats) > MAX_CHATS:
+                _chats.pop(next(iter(_chats)))
+    if chosen != model:
+        logger.info(f"Chat model by the language of the message ({code}): {chosen} instead of {model}")
+    return chosen
+
+
+def for_turn(ct, installed: List[dict]) -> str:
+    """The model of this chat question (api/chat.py): the chosen one, else the best installed one when it is not
+    installed (model_choice.for_request), else the tier's better writer of the message's language. Sets ct.routed_from
+    to the model it replaces when it chose by language."""
+    from app.services import chat_settings
+    from app.services.chat_pipeline.answer_text import message_language
+    req = ct.req
+    model = model_choice.for_request(ct.wanted_model, installed, language=req.language)
+    ct.routed_from = None
+    if model != ct.wanted_model:            # the chosen model is not installed: that notice, no second choice on top
+        return model
+    language = message_language(req.message, getattr(ct, "_chat_lang", None))
+    enabled = chat_settings.read(ct.current_user)["route_by_language"]
+    tools_needed = bool(getattr(ct, "ext_tools", None)) or bool(getattr(ct, "tool_result_turn", False))
+    chosen = choose(model, installed, model_fit.detect_hardware(), language, ct.chat_obj.id, tools_needed, enabled)
+    ct.routed_from = model if chosen != model else None
+    return chosen
+
+
+def notice_line(ct) -> str:
+    """The line in front of the answer when another model than the chosen one answers."""
+    if getattr(ct, "routed_from", None):
+        return notice(ct.routed_from, ct.model_name, ct._notice_code)
+    return model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
+
+
+def forget(chat_id) -> None:
+    with _lock:
+        _chats.pop(chat_id, None)
+
+
+# ------------------------------------------------------------------------------------------------ the notice
+
+TEXTS = {
+    "en": "This answer is by {model}, which writes the language of this message better than {wanted} on this PC.",
+    "de": "Diese Antwort kommt von {model}, das die Sprache dieser Nachricht auf diesem PC besser schreibt als {wanted}.",
+    "fr": "Cette réponse vient de {model}, qui écrit la langue de ce message mieux que {wanted} sur ce PC.",
+    "es": "Esta respuesta es de {model}, que escribe el idioma de este mensaje mejor que {wanted} en este PC.",
+    "it": "Questa risposta è di {model}, che su questo PC scrive la lingua di questo messaggio meglio di {wanted}.",
+    "pt": "Esta resposta é do {model}, que neste PC escreve a língua desta mensagem melhor do que o {wanted}.",
+    "tr": "Bu yanıtı {model} verdi: bu bilgisayarda bu mesajın dilini {wanted} modelinden daha iyi yazıyor.",
+    "ar": "\u0647\u0630\u0647 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u0646 {model}\u060c \u0641\u0647\u0648 \u064a\u0643\u062a\u0628 \u0644\u063a\u0629 \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631 \u0623\u0641\u0636\u0644 \u0645\u0646 {wanted}.",
+    "fa": "\u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u0627\u0632 {model} \u0627\u0633\u062a \u06a9\u0647 \u0632\u0628\u0627\u0646 \u0627\u06cc\u0646 \u067e\u06cc\u0627\u0645 \u0631\u0627 \u0631\u0648\u06cc \u0627\u06cc\u0646 \u0631\u0627\u06cc\u0627\u0646\u0647 \u0628\u0647\u062a\u0631 \u0627\u0632 {wanted} \u0645\u06cc\u200c\u0646\u0648\u06cc\u0633\u062f.",
+    "zh": "此回答由 {model} 生成：在这台电脑上，它写这条消息的语言比 {wanted} 更好。",
+    "ja": "この回答は {model} によるものです。この PC では、このメッセージの言語を {wanted} より上手に書きます。",
+}
+_LRI, _PDI = "\u2066", "\u2069"
+
+
+def notice(wanted: str, model: str, language: Optional[str]) -> str:
+    """The line in front of the first answer of a chat that another model of the tier wrote (also read on the phone)."""
+    code = model_languages.code_of(language)
+    code = code if code in TEXTS else "en"
+    if code in ("ar", "fa"):  # a model name keeps its direction inside the sentence
+        wanted, model = f"{_LRI}{wanted}{_PDI}", f"{_LRI}{model}{_PDI}"
+    return this_computer.named(TEXTS[code]).format(wanted=wanted, model=model) + "\n\n"
