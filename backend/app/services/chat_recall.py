@@ -95,7 +95,10 @@ def default_memory(user, workspace_id: int) -> bool:
     """"Use memory" where the account never chose: the workspace's own default (on for workspaces of before the change,
     off for new ones). Read through the session the account was loaded with; off when there is none or no workspace."""
     from sqlalchemy.orm import object_session
-    session = object_session(user) if user is not None else None
+    try:
+        session = object_session(user) if user is not None else None
+    except Exception:   # not an account of the database (a test double, a detached copy)
+        session = None
     if session is None or not workspace_id:
         return DEFAULTS["memory"]
     try:
