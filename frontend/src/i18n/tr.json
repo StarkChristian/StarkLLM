@@ -3154,7 +3154,7 @@
   "This part could not be translated.": "Bu bölüm çevrilemedi.",
   "Please check in the original: {values}": "Lütfen asıl metinde kontrol edin: {values}",
   "Translation is turned off.": "Çeviri kapalı.",
-  "Translation needs a model that runs on this PC.": "Çeviri için bu bilgisayarda çalışan bir model gerekir.",
+  "Translation needs a model that runs on this computer.": "Çeviri için bu bilgisayarda çalışan bir model gerekir.",
   "There is no text to translate.": "Çevrilecek metin yok.",
   "The translation stopped.": "Çeviri durdu.",
   "Only the first part was translated. The text is very long.": "Yalnızca ilk bölüm çevrildi. Metin çok uzun.",

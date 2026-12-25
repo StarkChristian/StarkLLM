@@ -15,7 +15,7 @@ import styles from './TranslateView.module.css';
 
 const REFUSALS = {
   off: t('Translation is turned off.'),
-  'no-local-model': t('Translation needs a model that runs on this PC.'),
+  'no-local-model': t('Translation needs a model that runs on this computer.'),
   empty: t('There is no text to translate.'),
   error: t('The translation stopped.'),
 };

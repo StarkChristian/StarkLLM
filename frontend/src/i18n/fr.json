@@ -3154,7 +3154,7 @@
   "This part could not be translated.": "Cette partie n’a pas pu être traduite.",
   "Please check in the original: {values}": "Vérifiez dans l’original : {values}",
   "Translation is turned off.": "La traduction est désactivée.",
-  "Translation needs a model that runs on this PC.": "Pour traduire, il faut un modèle qui fonctionne sur ce PC.",
+  "Translation needs a model that runs on this computer.": "Pour traduire, il faut un modèle qui fonctionne sur cet ordinateur.",
   "There is no text to translate.": "Il n’y a pas de texte à traduire.",
   "The translation stopped.": "La traduction s’est arrêtée.",
   "Only the first part was translated. The text is very long.": "Seule la première partie a été traduite. Le texte est très long.",

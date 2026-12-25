@@ -3154,7 +3154,7 @@
   "This part could not be translated.": "تعذّرت ترجمة هذا الجزء.",
   "Please check in the original: {values}": "يُرجى التحقق في النص الأصلي: {values}",
   "Translation is turned off.": "الترجمة متوقفة.",
-  "Translation needs a model that runs on this PC.": "تحتاج الترجمة إلى نموذج يعمل على هذا الكمبيوتر.",
+  "Translation needs a model that runs on this computer.": "تحتاج الترجمة إلى نموذج يعمل على هذا الكمبيوتر.",
   "There is no text to translate.": "لا يوجد نص للترجمة.",
   "The translation stopped.": "توقفت الترجمة.",
   "Only the first part was translated. The text is very long.": "تُرجم الجزء الأول فقط. النص طويل جدًا.",
