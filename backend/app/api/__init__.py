@@ -6,6 +6,7 @@ from app.api import (
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, mail, household, engine_proof,
     side_questions, help, chat_context, trash, file_questions, web_pages, voice_packages, ui_language,
     translate,
+    action_cards,
 )
 
 api_router = APIRouter()
@@ -40,6 +41,8 @@ api_router.include_router(watch_folders.router, prefix="/watch-folders", tags=["
 api_router.include_router(tax_pack.router, prefix="/taxpack", tags=["tax package"])
 api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"])
 api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
+# law & services phase 1: answers {"enabled": false} unless STARKLLM_ACTION_CARDS=on
+api_router.include_router(action_cards.router, prefix="/action-cards", tags=["action cards"])
 api_router.include_router(mail.router, prefix="/mail", tags=["mail"])
 api_router.include_router(cloud_key.router, prefix="/cloud-key", tags=["cloud-key"])
 api_router.include_router(search_key.router, prefix="/search-key", tags=["search-key"])

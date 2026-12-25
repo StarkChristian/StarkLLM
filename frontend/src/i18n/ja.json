@@ -3157,5 +3157,22 @@
   "Translation needs a model that runs on this PC.": "翻訳には、この PC で動くモデルが必要です。",
   "There is no text to translate.": "翻訳する文章がありません。",
   "The translation stopped.": "翻訳が止まりました。",
-  "Only the first part was translated. The text is very long.": "最初の部分だけを翻訳しました。文章がとても長いためです。"
+  "Only the first part was translated. The text is very long.": "最初の部分だけを翻訳しました。文章がとても長いためです。",
+  "Lock StarkLLM with Windows Hello": "Windows Hello で StarkLLM をロック",
+  "lock, face, fingerprint, PIN, away, hide chats": "ロック, 顔, 指紋, PIN, 離席, チャットを隠す",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM は起動時と離席後に Windows Hello を求めます。それまでチャットは表示されず、スマートフォンからも StarkLLM を使えません。StarkLLM が PIN を保存することはありません。",
+  "Windows Hello opens now. Confirm it to continue.": "Windows Hello が開きます。確認して続けてください。",
+  "1 minute": "1 分",
+  "5 minutes": "5 分",
+  "15 minutes": "15 分",
+  "1 hour": "1 時間",
+  "Lock again after": "再びロックするまでの時間",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "PC が使われていない間、またはウィンドウが最小化されているか閉じられている間に数えます。PC がロックされるかスリープすると、StarkLLM はすぐにロックされます。",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "この PC では Windows Hello が設定されていません。Windows の設定 > アカウント > サインイン オプションで設定してから、これをオンにしてください。",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello で確認されませんでした。何も変更されていません。",
+  "Busy. Try again in a moment.": "処理中です。少ししてからもう一度お試しください。",
+  "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
+  "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
+  "Unlock StarkLLM first.": "先に StarkLLM のロックを解除してください。",
+  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。"
 }

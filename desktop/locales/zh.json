@@ -428,5 +428,21 @@
   "StarkLLM tells you here": "StarkLLM 会在这里通知您",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS 正在询问是否允许 StarkLLM 使用它在钥匙串中的密钥（“StarkLLM Safe Storage”）。请回答这个问题，然后再试一次。在此之前，StarkLLM 无法打开或保存密码和密钥。",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM 没有获准使用它在 macOS 钥匙串中的密钥（“StarkLLM Safe Storage”），所以无法打开或保存密码和密钥。没有保存任何内容。请再试一次，或者关闭 StarkLLM 后重新打开，并在 macOS 询问时选择“允许”。",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS 正在询问钥匙串。您可以现在回答，也可以稍后回答。"
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS 正在询问钥匙串。您可以现在回答，也可以稍后回答。",
+  "Unlock StarkLLM": "解锁 StarkLLM",
+  "unlock StarkLLM": "解锁 StarkLLM",
+  "StarkLLM is locked": "StarkLLM 已锁定",
+  "Your chats and documents stay hidden until you unlock.": "解锁之前，您的聊天和文档会一直隐藏。",
+  "Unlock with Touch ID": "用触控 ID 解锁",
+  "Unlock with Windows Hello": "用 Windows Hello 解锁",
+  "Waiting for Touch ID...": "正在等待触控 ID...",
+  "Waiting for Windows Hello...": "正在等待 Windows Hello...",
+  "Not unlocked. Try again.": "未能解锁。请再试一次。",
+  "Touch ID is not set up on this Mac.": "这台 Mac 上没有设置触控 ID。",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "这台电脑上没有设置 Windows Hello。请在 Windows 设置 > 帐户 > 登录选项中设置。",
+  "Busy. Try again in a moment.": "正忙。请稍后再试。",
+  "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
+  "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "触控 ID 不可用，所以锁定已关闭。您的 Mac 帐户仍在保护您的数据。",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "尝试次数过多，触控 ID 已被停用。请锁定 Mac 屏幕（Ctrl+Cmd+Q）并用 Mac 密码解锁，或重新连接带触控 ID 的键盘，然后再试。"
 }
