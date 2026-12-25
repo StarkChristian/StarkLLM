@@ -346,6 +346,7 @@
 }
 
 .searchInput {
+  text-overflow: ellipsis;
   flex: 1;
   text-overflow: ellipsis;
   background: transparent;
