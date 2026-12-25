@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
-  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
+  "Tell me about deadlines": "Avvisarmi delle scadenze",
+  "deadline, reminder, notification, due date, letter": "scadenza, promemoria, notifica, termine, lettera",
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.": "Un breve avviso del Suo computer 3 giorni prima di una scadenza nelle Sue lettere e il giorno stesso. Dice solo che una scadenza è vicina. Il resto lo vede in StarkLLM."
 }

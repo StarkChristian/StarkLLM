@@ -3141,5 +3141,8 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Tell me about deadlines": "نبّهني إلى المواعيد النهائية",
+  "deadline, reminder, notification, due date, letter": "موعد نهائي, تذكير, إشعار, استحقاق, رسالة",
+  "A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.": "إشعار قصير من حاسوبك قبل 3 أيام من موعد نهائي في رسائلك، وفي اليوم نفسه. يقول فقط إن لديك موعدًا نهائيًا قريبًا. ترى الباقي في StarkLLM."
 }

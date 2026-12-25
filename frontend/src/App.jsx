@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
+import { useDeadlineNotice } from './hooks/useDeadlineNotice';
 import { freshUploadIds } from './utils/freshUploads';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
@@ -129,6 +130,7 @@ export default function App() {
   }, []);
   // number of new letters in the inbox, shown next to "Inbox" in the sidebar
   const [inboxCount, setInboxCount] = useState(0);
+  const [inboxKey, setInboxKey] = useState(0); // a new inbox: a deadline notice opens it on the deadlines tab
   const [showHousehold, setShowHousehold] = useState(false);
   const [householdInvites, setHouseholdInvites] = useState(0);   // invitations to a shared workspace
   useEffect(() => {
@@ -1746,6 +1748,7 @@ export default function App() {
     setActiveView('chat');
     setChatSearchQuery('');
   };
+  useDeadlineNotice({ show: setActiveView, again: () => setInboxKey((k) => k + 1), select: handleSelectWorkspace, workspaces, activeWorkspaceId: activeWorkspace?.id ?? null });
 
   // A new user starts in a workspace "My documents" instead of a page that asks to create one.
   const autoWorkspaceRef = useRef(false);
@@ -1877,7 +1880,7 @@ export default function App() {
         )}
 
         {activeView === 'inbox' && (
-          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
+          <Inbox key={inboxKey} token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
         )}
 
         {activeView === 'knowledge-base' && (

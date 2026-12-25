@@ -273,6 +273,7 @@ function initApp() {
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
   require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
+  require('./deadline-notice').register(ipcMain, { Notification, fromApp, dir: app.getPath('userData'), getApi: engineApi, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
@@ -708,6 +709,10 @@ function lockEngineOnQuit() {
   });
 }
 
+async function engineApi() { // the engine of this PC with the local user's session, or null while it is not there or not trusted
+  const token = local.current();
+  return token && (await trust.current(apiUrl())) ? { url: apiUrl(), token } : null;
+}
 // Automatic encrypted backup (backup-schedule.js): the desktop app drives it because the engine may not see the user's folders.
 let scheduler = null;
 function backupScheduler() {
@@ -715,10 +720,7 @@ function backupScheduler() {
     scheduler = new BackupScheduler({
       dir: path.join(app.getPath('userData'), 'protection'),
       keyStore: keyManager().keyStore,
-      getApi: async () => {
-        const token = local.current();
-        return token && (await trust.current(apiUrl())) ? { url: apiUrl(), token } : null;
-      },
+      getApi: engineApi,
       notify: (title, body) => {
         try {
           if (Notification.isSupported()) new Notification({ title, body }).show();

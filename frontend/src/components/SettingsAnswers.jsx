@@ -15,6 +15,7 @@ import SearchKeyRow from './SearchKeyRow';
 import { useGeneration, USUAL } from '../hooks/useGeneration';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import { LONG_MS, answerNotice, noticeBridge, noticeOn } from '../utils/answerReady';
+import { deadlineBridge } from '../utils/deadlineNotice';
 import { modelSettings, withContextSize } from '../utils/chatMemory';
 import { cloudHostFor } from '../utils/cloud';
 import { placeOf, withPlace } from '../utils/modelPlace';
@@ -141,6 +142,12 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
   const gen = useGeneration(token, currentModel, onModel);
   const chat = useChatSettings(token, gen.model);
   const [notice, setNotice] = useState(() => noticeOn());
+  const [deadlineNotice, setDeadlineNotice] = useState(null); // kept by the desktop app (desktop/deadline-notice.js)
+  useEffect(() => {
+    let live = true;
+    deadlineBridge()?.get().then((on) => { if (live && typeof on === 'boolean') setDeadlineNotice(on); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
   const saved = useSaved();
   const { later, save, note } = saved;
   const [hasWsText, setHasWsText] = useState(null);
@@ -195,6 +202,11 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
           <SettingRow id="answer-notice" hint={t('A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.', { seconds: count(LONG_MS / 1000) })}>
             <Switch checked={notice} onChange={(on) => { answerNotice(on); setNotice(on); }} label={nameOf('answer-notice')} />
           </SettingRow>
+          {deadlineNotice !== null && (
+            <SettingRow id="deadline-notice" hint={t('A short notice of your computer 3 days before a deadline of your letters, and on the day. It only says that a deadline is near. You see the rest in StarkLLM.')}>
+              <Switch checked={deadlineNotice} onChange={(on) => { setDeadlineNotice(on); deadlineBridge()?.set(on).catch(() => {}); }} label={nameOf('deadline-notice')} />
+            </SettingRow>
+          )}
         </Card>
       )}
       {me && (

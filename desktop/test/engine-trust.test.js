@@ -418,6 +418,9 @@ test('the automatic backup and the phone link ask for the proof before they use 
   await assert.rejects(() => s.engine('/api/v1/x'), (e) => e.code === 'engine-not-ready');
   assert.deepEqual(sent, []);
   const main = code('main.js');
-  assert.match(main, /getApi: async \(\) => \{\n\s+const token = local\.current\(\);\n\s+return token && \(await trust\.current\(apiUrl\(\)\)\) \?/);
+  // one function gives the session to the backup and the deadline notice: only with the proof
+  assert.match(main, /async function engineApi\(\) \{[^\n]*\n\s+const token = local\.current\(\);\n\s+return token && \(await trust\.current\(apiUrl\(\)\)\) \?/);
+  assert.match(main, /new BackupScheduler\(\{[^}]*getApi: engineApi,/);
+  assert.match(main, /require\('\.\/deadline-notice'\)\.register\([^\n]*getApi: engineApi,/);
   assert.match(main, /engineReady: \(\) => trust\.current\(apiUrl\(\)\)/);
 });
