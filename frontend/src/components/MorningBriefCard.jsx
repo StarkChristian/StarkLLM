@@ -14,6 +14,10 @@ const TITLES = {
   new_documents: () => t('New letters'),
 };
 
+// note_key of the brief: an app label t() translates; the one of a new letter is named here so it is in every language
+const NOTES = { 'New letter': () => t('New letter') };
+const note = (key) => (NOTES[key] ? NOTES[key]() : t(key));
+
 function when(item) {
   if (!item || !item.date) return '';
   const d = day(item.date);
@@ -42,7 +46,7 @@ export default function MorningBriefCard({ sections, onClose, onOpenDocument }) 
             {s.items.map((it, i) => (
               <li key={it.id || i} className={s.kind === 'overdue' ? styles.passed : undefined}>
                 <bdi dir="auto" className={styles.itemTitle}>{it.title || (it.source && it.source.filename) || ''}</bdi>
-                {it.note_key && <span className={styles.note}>{t(it.note_key)}</span>}
+                {it.note_key && <span className={styles.note}>{note(it.note_key)}</span>}
                 {when(it) && <span className={styles.when}>{when(it)}</span>}
                 {onOpenDocument && it.source && it.source.document_id && (
                   <button type="button" className={styles.link} onClick={() => onOpenDocument(it.source)}>{t('Open')}</button>
