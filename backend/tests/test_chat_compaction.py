@@ -96,3 +96,17 @@ def test_a_new_question_stops_the_summary(monkeypatch):
         yield "STANDING INSTRUCTIONS:\n- none"
     monkeypatch.setattr(llm_service, "generate_chat", model)
     assert cc._ask_model("m", "ollama", None, None, "", ["User: hi"], time.time() - 1) is None
+
+
+def test_the_summary_reads_a_stopped_loop_once():
+    """gcase, Arabic, 24 Dec 2026: the loops the app had stopped were read whole for every summary, the same pieces
+    again and again beside the facts of the user."""
+    from datetime import datetime
+
+    from app.services import endless_answer
+    loop = "Read crime novels. Read short stories. " * 120 + "\n\n" + endless_answer.TEXTS["ar"][endless_answer.REPEATS]
+    rows = [SimpleNamespace(id=1, role="user", content="My name is Mara Keller. Which books do you suggest?", created_at=datetime(2026, 12, 24), sources=None),
+            SimpleNamespace(id=2, role="assistant", content=loop, created_at=datetime(2026, 12, 24), sources=None)]
+    lines = [line for line, _turn, _id in cc._turn_lines(rows)]
+    assert "Mara Keller" in lines[0]
+    assert lines[1].count("Read short stories.") == 1 and endless_answer.TEXTS["ar"][endless_answer.REPEATS] not in lines[1]
