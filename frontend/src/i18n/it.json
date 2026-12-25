@@ -3141,5 +3141,7 @@
   "Opens the list of what you can add to your message.": "Apre l’elenco di ciò che può aggiungere al Suo messaggio.",
   "Your next message is a normal question again.": "Il Suo prossimo messaggio è di nuovo una domanda normale.",
   "The next answer comes from one model only.": "La prossima risposta viene da un solo modello.",
-  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella."
+  "StarkLLM no longer works in this folder.": "StarkLLM non lavora più in questa cartella.",
+  "Scanner": "Scanner",
+  "Search for scanners": "Ricerca di scanner"
 }
