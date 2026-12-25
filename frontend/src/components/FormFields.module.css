@@ -196,6 +196,30 @@
   font-size: 0.85rem;
 }
 
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.preview select {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #fff;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+}
+
+.page {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
 @media (max-width: 640px) {
   .row {
     grid-template-columns: 1fr;

@@ -8,7 +8,7 @@ import os
 from typing import Dict, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -172,3 +172,27 @@ def fill_form(workspace_id: int, document_id: int, req: FillRequest, db: Session
         raise HTTPException(status_code=422, detail="This form cannot be filled in here.")
     copy, _ = store_document_bytes(db, workspace_id, current_user.id, pdf_form_write.filled_name(doc.filename), data)
     return {"document_id": copy.id, "filename": copy.filename, "skipped": skipped}
+
+
+class PreviewRequest(FillRequest):
+    page: int = Field(default=1, ge=1, le=10_000)
+
+
+@router.post("/{workspace_id}/documents/{document_id}/form/preview")
+def preview_form(workspace_id: int, document_id: int, req: PreviewRequest, db: Session = Depends(get_db),
+                 current_user: models.User = Depends(get_current_user)):
+    """A picture of one page with the values in place, before anything is saved. Nothing is written to disk."""
+    from app.services import pdf_form_preview, pdf_reader
+    doc = _document(workspace_id, document_id, db, current_user)
+    if (doc.file_type or "").lower().strip(".") != "pdf" or not doc.filepath or not os.path.exists(doc.filepath):
+        raise HTTPException(status_code=404, detail="File missing from disk")
+    try:
+        with vault.plain_path(doc.filepath) as readable:
+            picture = pdf_form_preview.preview(readable, req.values, req.page)
+    except ProtectionLocked:
+        raise
+    except pdf_reader.PdfBusy:
+        raise HTTPException(status_code=503, detail="Another PDF file is being read. Please try again in a moment.")
+    except (ValueError, pdf_reader.PdfError):
+        raise HTTPException(status_code=422, detail="This page cannot be shown.")
+    return Response(content=picture, media_type="image/png", headers={"Cache-Control": "no-store"})

@@ -81,3 +81,15 @@ test('every reason a box was not written has its own plain text', () => {
   assert.equal(new Set(reasons.map(more.skipText)).size, reasons.length);
   assert.equal(more.skipText('unknown'), more.skipText('unreadable'));
 });
+
+test('preview: the pages with boxes, in order, and the same values as for saving', () => {
+  const rows = more.fillRows([
+    { id: 'a', kind: 'text', name: 'street', value: '', page: 2 },
+    { id: 'b', kind: 'text', name: 'city', value: '', page: 1 },
+    { id: 'c', kind: 'text', name: 'zip', value: '', page: 2 },
+  ], []);
+  assert.deepEqual(more.formPages(rows), [1, 2]);
+  assert.deepEqual(more.formPages([]), []);
+  assert.deepEqual(more.previewRequest(rows, { a: 'Lindenweg 7' }, 2), { values: { a: 'Lindenweg 7' }, page: 2 });
+  assert.equal(more.previewRequest(rows, {}, undefined).page, 1);
+});

@@ -5,6 +5,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Save } from 'lucide-react';
 import styles from './FormFields.module.css';
+import FormPreview from './FormPreview';
 import { t } from '../i18n';
 import { fieldLabel, fillRequest, fillRows, formUrl, skipText, startValue } from '../utils/pdfForm';
 
@@ -111,6 +112,7 @@ export default function FormFill({ form, workspaceId, documentId, token }) {
           );
         })}
       </ul>
+      <FormPreview rows={rows} values={values} workspaceId={workspaceId} documentId={documentId} token={token} />
       <div className={styles.actions}>
         <button type="button" className={styles.askBtn} onClick={save} disabled={state === 'saving'}>
           <Save size={14} aria-hidden="true" /> {t('Save filled copy')}

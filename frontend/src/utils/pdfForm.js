@@ -109,3 +109,13 @@ export function skipText(reason) {
     default: return t('This box could not be filled in.');
   }
 }
+
+// The pages that have a box to write in, from 1, in order: the preview can show each of them.
+export function formPages(rows) {
+  return [...new Set((rows || []).map((r) => Number(r.field?.page) || 1))].sort((a, b) => a - b);
+}
+
+// The body of POST .../form/preview: the same values as for saving, and the page to draw.
+export function previewRequest(rows, values, page) {
+  return { ...fillRequest(rows, values), page: Number(page) || 1 };
+}
