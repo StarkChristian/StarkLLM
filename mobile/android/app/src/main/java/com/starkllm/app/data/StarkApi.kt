@@ -549,6 +549,19 @@ class StarkApi(
         check(res).use { json.decodeFromString(UploadResult.serializer(), it.body.string()) }
     }
 
+    /**
+     * A small copy of a photo of a letter, looked at by the PC before the photo itself is sent (services/photo_quality.py):
+     * "dark", "bright", "blurry", "small", "tilted", the weightiest first. width and height: of the photo itself.
+     */
+    suspend fun photoProblems(jpeg: ByteArray, width: Int, height: Int): List<String> = withContext(Dispatchers.IO) {
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("file", "photo.jpg", jpeg.toRequestBody("image/jpeg".toMediaType()))
+            .addFormDataPart("width", width.toString())
+            .addFormDataPart("height", height.toString())
+            .build()
+        check(execute("POST", "/api/v1/photo-quality/check", form)).use { json.decodeFromString(PhotoLook.serializer(), it.body.string()).problems }
+    }
+
     /** whether the PC has read a document that was sent */
     suspend fun documentStatus(workspaceId: Int, documentId: Int): UploadResult =
         get("/api/v1/documents/$workspaceId/documents/$documentId/status", UploadResult.serializer())

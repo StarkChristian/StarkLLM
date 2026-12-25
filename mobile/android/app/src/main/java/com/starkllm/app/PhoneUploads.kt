@@ -16,13 +16,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.RequestBody
+import java.io.File
 
 /** the engine refuses more (documents.py, MAX_FILE_SIZE): said before half an hour of sending */
 internal const val MAX_UPLOAD_BYTES = 100L * 1024 * 1024
 /** how often, and for how long, the PC is asked whether it has read the document (as the iPhone app) */
 private const val READ_ASK_MS = 2_000L
 private const val READ_TRIES = 300
+/** the look at a photo before it is sent: longer, and the photo goes out without it */
+private const val PHOTO_LOOK_MS = 8_000L
 
 /** Documents and photos on their way to the PC, the part of [AppViewModel] for it: one after the other, with Cancel */
 internal class PhoneUploads(
@@ -66,6 +70,25 @@ internal class PhoneUploads(
         }
         jobs += job
         job.start()
+    }
+
+    /**
+     * A quick look of the PC at a photo before it is sent (backend services/photo_quality.py), with a small copy: its
+     * problems, the weightiest first. None when the PC cannot tell (an older PC, no connection, too slow): the photo is
+     * then simply sent, as before.
+     */
+    suspend fun problems(file: File): List<String> {
+        val a = api() ?: return emptyList()
+        return try {
+            withTimeoutOrNull(PHOTO_LOOK_MS) {
+                val copy = withContext(Dispatchers.Default) { PhotoCopy.of(file) } ?: return@withTimeoutOrNull emptyList()
+                a.photoProblems(copy.jpeg, copy.width, copy.height)
+            } ?: emptyList()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     /** The PC reads the document after it arrived (text, OCR, search index): asked until it has, at most ten minutes */

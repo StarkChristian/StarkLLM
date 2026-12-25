@@ -3141,5 +3141,13 @@
   "Opens the list of what you can add to your message.": "Öffnet die Liste dessen, was Sie Ihrer Nachricht hinzufügen können.",
   "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
   "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
-  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner."
+  "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
+  "Check the photo": "Foto prüfen",
+  "Use anyway": "Trotzdem verwenden",
+  "Choose another": "Anderes wählen",
+  "The photo is too dark. Please take it again in more light.": "Das Foto ist zu dunkel. Bitte machen Sie es noch einmal bei mehr Licht.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "Das Foto ist zu hell, die Schrift ist blass. Bitte machen Sie es noch einmal ohne Blitz und ohne starkes Licht.",
+  "The photo is blurry. Please hold the phone still and take it again.": "Das Foto ist unscharf. Bitte halten Sie das Handy ruhig und machen Sie es noch einmal.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "Das Foto ist sehr klein, manche Wörter sind vielleicht nicht lesbar. Bitte nehmen Sie ein größeres Foto oder gehen Sie näher heran.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "Die Seite ist auf dem Foto sehr schief. Bitte halten Sie das Handy gerade über die Seite."
 }

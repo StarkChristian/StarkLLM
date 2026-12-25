@@ -341,4 +341,12 @@
     <string name="share_ask">In einem neuen Chat dazu fragen</string>
     <string name="share_waits">Gemerkt. Ein neuer Chat mit diesem Text öffnet sich, sobald der PC antwortet.</string>
     <string name="share_as_document">Als Dokument an den PC senden</string>
+    <string name="photo_check_title">Foto prüfen</string>
+    <string name="photo_use_anyway">Trotzdem verwenden</string>
+    <string name="photo_take_again">Neu aufnehmen</string>
+    <string name="photo_dark">Das Foto ist zu dunkel. Bitte machen Sie es noch einmal bei mehr Licht.</string>
+    <string name="photo_bright">Das Foto ist zu hell, die Schrift ist blass. Bitte machen Sie es noch einmal ohne Blitz und ohne starkes Licht.</string>
+    <string name="photo_blurry">Das Foto ist unscharf. Bitte halten Sie die Kamera ruhig und machen Sie es noch einmal.</string>
+    <string name="photo_small">Das Foto ist sehr klein, manche Wörter sind vielleicht nicht lesbar. Bitte gehen Sie näher heran.</string>
+    <string name="photo_tilted">Die Seite ist auf dem Foto sehr schief. Bitte halten Sie die Kamera gerade über die Seite.</string>
 </resources>

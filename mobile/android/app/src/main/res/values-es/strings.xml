@@ -342,4 +342,12 @@
     <string name="share_ask">Preguntar sobre esto en una conversación nueva</string>
     <string name="share_waits">Guardado. Se abrirá una conversación nueva con este texto cuando el PC responda.</string>
     <string name="share_as_document">Enviar al PC como documento</string>
+    <string name="photo_check_title">Revise la foto</string>
+    <string name="photo_use_anyway">Usar de todos modos</string>
+    <string name="photo_take_again">Hacer otra</string>
+    <string name="photo_dark">La foto está demasiado oscura. Hágala de nuevo con más luz.</string>
+    <string name="photo_bright">La foto está demasiado clara y el texto se ve pálido. Hágala de nuevo sin flash ni luz fuerte.</string>
+    <string name="photo_blurry">La foto está borrosa. Mantenga la cámara quieta y hágala de nuevo.</string>
+    <string name="photo_small">La foto es muy pequeña y puede que algunas palabras no se lean. Acérquese más.</string>
+    <string name="photo_tilted">La página sale muy torcida en la foto. Sostenga la cámara recta encima de la página.</string>
 </resources>

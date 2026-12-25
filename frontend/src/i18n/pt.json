@@ -3141,5 +3141,13 @@
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
   "The next answer comes from one model only.": "A próxima resposta vem de apenas um modelo.",
-  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta."
+  "StarkLLM no longer works in this folder.": "O StarkLLM não trabalha mais nesta pasta.",
+  "Check the photo": "Confira a foto",
+  "Use anyway": "Usar mesmo assim",
+  "Choose another": "Escolher outra",
+  "The photo is too dark. Please take it again in more light.": "A foto está escura demais. Tire de novo com mais luz.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "A foto está clara demais e o texto está fraco. Tire de novo sem flash e sem luz forte.",
+  "The photo is blurry. Please hold the phone still and take it again.": "A foto está tremida. Segure o celular firme e tire de novo.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "A foto é muito pequena e algumas palavras podem não ser lidas. Use uma foto maior ou tire mais de perto.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "A página está muito torta na foto. Segure o celular reto sobre a página."
 }

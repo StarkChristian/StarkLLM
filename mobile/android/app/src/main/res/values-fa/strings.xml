@@ -341,4 +341,12 @@
     <string name="share_ask">در گفتگوی جدید دربارهٔ آن بپرسید</string>
     <string name="share_waits">نگه داشته شد. وقتی رایانه پاسخ دهد، گفتگوی جدیدی با این متن باز می‌شود.</string>
     <string name="share_as_document">ارسال به رایانه به‌صورت سند</string>
+    <string name="photo_check_title">عکس را بررسی کنید</string>
+    <string name="photo_use_anyway">همین را استفاده کنید</string>
+    <string name="photo_take_again">دوباره عکس بگیرید</string>
+    <string name="photo_dark">عکس خیلی تاریک است. لطفاً آن را در نور بیشتر دوباره بگیرید.</string>
+    <string name="photo_bright">عکس خیلی روشن است و نوشته‌ها کم‌رنگ‌اند. لطفاً آن را بدون فلاش و نور شدید دوباره بگیرید.</string>
+    <string name="photo_blurry">عکس تار است. لطفاً دوربین را ثابت نگه دارید و دوباره عکس بگیرید.</string>
+    <string name="photo_small">عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً از نزدیک‌تر عکس بگیرید.</string>
+    <string name="photo_tilted">صفحه در عکس خیلی کج است. لطفاً دوربین را صاف بالای صفحه نگه دارید.</string>
 </resources>

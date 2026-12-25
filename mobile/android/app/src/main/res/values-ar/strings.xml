@@ -350,4 +350,12 @@
     <string name="share_ask">اسأل عن هذا في محادثة جديدة</string>
     <string name="share_waits">تم الحفظ. ستُفتح محادثة جديدة بهذا النص عندما يستجيب الكمبيوتر.</string>
     <string name="share_as_document">إرسال إلى الكمبيوتر كمستند</string>
+    <string name="photo_check_title">تحقق من الصورة</string>
+    <string name="photo_use_anyway">استخدامها على أي حال</string>
+    <string name="photo_take_again">التقاط مرة أخرى</string>
+    <string name="photo_dark">الصورة مظلمة جدًا. يرجى التقاطها مرة أخرى في ضوء أكثر.</string>
+    <string name="photo_bright">الصورة فاتحة جدًا والنص باهت. يرجى التقاطها مرة أخرى بدون فلاش أو ضوء قوي.</string>
+    <string name="photo_blurry">الصورة غير واضحة. يرجى تثبيت الكاميرا والتقاطها مرة أخرى.</string>
+    <string name="photo_small">الصورة صغيرة جدًا، وقد لا تُقرأ بعض الكلمات. يرجى التصوير من مسافة أقرب.</string>
+    <string name="photo_tilted">الصفحة مائلة جدًا في الصورة. يرجى إمساك الكاميرا بشكل مستقيم فوق الصفحة.</string>
 </resources>

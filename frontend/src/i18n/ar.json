@@ -3141,5 +3141,13 @@
   "Opens the list of what you can add to your message.": "يفتح قائمة ما يمكنك إضافته إلى رسالتك.",
   "Your next message is a normal question again.": "رسالتك التالية تعود سؤالًا عاديًا.",
   "The next answer comes from one model only.": "الإجابة التالية تأتي من نموذج واحد فقط.",
-  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن."
+  "StarkLLM no longer works in this folder.": "لن يعمل StarkLLM في هذا المجلد بعد الآن.",
+  "Check the photo": "تحقق من الصورة",
+  "Use anyway": "استخدامها على أي حال",
+  "Choose another": "اختيار صورة أخرى",
+  "The photo is too dark. Please take it again in more light.": "الصورة مظلمة جدًا. يرجى التقاطها مرة أخرى في ضوء أكثر.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "الصورة فاتحة جدًا والنص باهت. يرجى التقاطها مرة أخرى بدون فلاش أو ضوء قوي.",
+  "The photo is blurry. Please hold the phone still and take it again.": "الصورة غير واضحة. يرجى تثبيت الهاتف والتقاطها مرة أخرى.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "الصورة صغيرة جدًا، وقد لا تُقرأ بعض الكلمات. يرجى استخدام صورة أكبر أو التصوير من مسافة أقرب.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "الصفحة مائلة جدًا في الصورة. يرجى إمساك الهاتف بشكل مستقيم فوق الصفحة."
 }
