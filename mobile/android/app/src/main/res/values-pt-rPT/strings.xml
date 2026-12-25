@@ -147,4 +147,5 @@
     <string name="upload_too_large">Este ficheiro tem mais de 100 MB, por isso o PC não o aceita.</string>
     <string name="answer_stopping">A parar…</string>
     <string name="share_ask">Perguntar sobre isso num novo chat</string>
+    <string name="ai_note">Está a falar com uma IA, não com uma pessoa. As respostas podem conter erros.</string>
 </resources>

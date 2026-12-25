@@ -318,6 +318,9 @@ internal fun InputBar(
                 }
             }
         }
+        // always under the message box (EU AI Act Art. 50(1)): plain text that TalkBack reads with the field, never a pop-up
+        Text(stringResource(R.string.ai_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 4.dp).testTag("ai-note"))
     }
     if (sheet) AttachSheet(state, vm, target, onClose = { sheet = false })
     if (micDenied) PermissionDialog(stringResource(R.string.permission_mic)) { micDenied = false }

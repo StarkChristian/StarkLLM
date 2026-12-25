@@ -343,5 +343,6 @@
     <string name="share_ask">Yeni bir sohbette bununla ilgili soru sor</string>
     <string name="share_waits">Saklandı. Bilgisayar yanıt verince bu metinle yeni bir sohbet açılır.</string>
     <string name="share_as_document">Bilgisayara belge olarak gönder</string>
+    <string name="ai_note">Bir yapay zekâyla konuşuyorsunuz, bir insanla değil. Yanıtlar hata içerebilir.</string>
     <string name="update_available">Yeni bir sürüm var — Google Play\'den veya web sitesinden alın</string>
 </resources>

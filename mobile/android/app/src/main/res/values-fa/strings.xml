@@ -342,5 +342,6 @@
     <string name="share_ask">در گفتگوی جدید دربارهٔ آن بپرسید</string>
     <string name="share_waits">نگه داشته شد. وقتی رایانه پاسخ دهد، گفتگوی جدیدی با این متن باز می‌شود.</string>
     <string name="share_as_document">ارسال به رایانه به‌صورت سند</string>
+    <string name="ai_note">شما با یک هوش مصنوعی صحبت می‌کنید، نه با یک انسان. پاسخ‌ها ممکن است اشتباه داشته باشند.</string>
     <string name="update_available">نسخهٔ تازه آماده است — آن را از Google Play یا وب‌سایت بگیرید</string>
 </resources>

@@ -343,5 +343,6 @@
     <string name="share_ask">Poser une question à ce sujet dans une nouvelle conversation</string>
     <string name="share_waits">Gardé. Une nouvelle conversation avec ce texte s\'ouvrira quand le PC répondra.</string>
     <string name="share_as_document">Envoyer au PC comme document</string>
+    <string name="ai_note">Vous parlez à une IA, pas à une personne. Les réponses peuvent contenir des erreurs.</string>
     <string name="update_available">Une nouvelle version est disponible — téléchargez-la sur Google Play ou sur le site web</string>
 </resources>

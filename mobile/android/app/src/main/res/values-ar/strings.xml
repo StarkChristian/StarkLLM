@@ -351,5 +351,6 @@
     <string name="share_ask">اسأل عن هذا في محادثة جديدة</string>
     <string name="share_waits">تم الحفظ. ستُفتح محادثة جديدة بهذا النص عندما يستجيب الكمبيوتر.</string>
     <string name="share_as_document">إرسال إلى الكمبيوتر كمستند</string>
+    <string name="ai_note">أنت تتحدث إلى ذكاء اصطناعي وليس إلى شخص. قد تحتوي الإجابات على أخطاء.</string>
     <string name="update_available">يتوفر إصدار جديد — احصل عليه من Google Play أو من الموقع الإلكتروني</string>
 </resources>
