@@ -70,7 +70,7 @@ The exact words are in [ai-notices-wording.json](ai-notices-wording.json), in 11
 ### Surface by surface
 
 **1. Chat (PC and phones).** The note stays at the message box (always seen when typing). The start screen keeps its
-sentence. On the phones the same note goes under the message field (Lines E and F, one string in the phone files).
+sentence. On the phones the same note goes under the message field (Line E for Android, strings below; iOS later through the coordinator, one string in the phone files).
 New: the system prompt asks the model to say plainly that it is an AI program when the user asks whether it is a
 person; this changes how answers are made, so it is measured with `backend/scenarios` before and after (AGENTS.md
 rule 7) and is not part of the first pull request.
@@ -167,9 +167,18 @@ a translation and a paraphrase; (3) write the result as a short public file, wit
 
 ## 6. Open points
 
-- **Clipboard.** A copied answer carries no mark. A visible line added to every copy would annoy users and break
-  letters pasted into a mail. Proposal: no line on copy; the note at the message box and the marked exports are the
-  measures. For the lawyer to decide.
+- **Clipboard (owner decides; not built).** Today a copied answer carries no mark. A visible line added to every copy
+  would annoy users and break letters pasted into a mail. Options:
+
+  | Option | What the user sees | Cost |
+  |---|---|---|
+  | A. Plain copy stays plain (today) | Nothing changes | The measures are the note at the message box and the marked exports |
+  | B. Plain copy stays plain, plus a second entry "Copy with AI note" | One extra menu entry; the copy ends with the line "Created with AI assistance (StarkLLM)" | One string in 11 languages; the user chooses |
+  | C. Every copy ends with the line | Always a line | Breaks letters and mails; users delete it |
+  | D. Setting "Add the AI note when I copy" (off by default) | A switch in Settings | One setting and its text in 11 languages |
+
+  Proposal: B (with D as a later step if users ask). The owner decides; the lawyer is asked whether A is enough
+  (question in the summary). Nothing is built until both have answered.
 - **"Created with AI assistance".** Fits an answer that the user edits; for a text that is fully written by the model
   "Written by AI" may be the more exact wording. Both exist in the wording file for the lawyer to choose; the first
   pull requests keep the current line.
