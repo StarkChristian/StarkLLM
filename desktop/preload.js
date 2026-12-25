@@ -4,6 +4,8 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const localToken = () => ipcRenderer.sendSync('desktop:local-token') || null;
+// a place of the permissions page as plain values: { kind, host | origin | id }
+const plainSubject = (s) => ({ kind: String((s && s.kind) || ''), host: String((s && s.host) || ''), origin: String((s && s.origin) || ''), id: String((s && s.id) || '') });
 
 try {
   const t = localToken();
@@ -233,6 +235,13 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   },
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
   // question for the user and the answer come as events; the page answers questions with reply().
+  // Who may do what (permissions.js): the user's levels per site and connection; widening asks in a dialog of the app
+  permissions: {
+    list: () => ipcRenderer.invoke('permissions:list'),
+    levels: (subjects) => ipcRenderer.invoke('permissions:levels', Array.isArray(subjects) ? subjects.slice(0, 200).map(plainSubject) : []),
+    set: (subject, cls, level) => ipcRenderer.invoke('permissions:set', plainSubject(subject), String(cls || ''), typeof level === 'string' ? level : ''),
+    reset: (subject) => ipcRenderer.invoke('permissions:reset', plainSubject(subject)),
+  },
   webTask: {
     // off on macOS (platform-features.js, which the sandboxed preload cannot load; webtask.js refuses anyway)
     available: process.platform !== 'darwin',

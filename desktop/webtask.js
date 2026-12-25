@@ -1778,7 +1778,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       if (line.event(e) || ['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
     };
     let q = 0;
-    const ask = (question) => new Promise((resolve) => {
+    const ask = (question) => (question.type === 'confirm' && perms.levels().outwardClosed(question.url) ? Promise.resolve({ ok: false }) : new Promise((resolve) => { // "never" on the permissions page
       const qid = `${id}-q${++q}`;
       pending.set(qid, (v) => { resolve(v); if (question.type !== 'handoff') try { presentTask(); } catch { /* only the place */ } }); // answered: the task window on top again
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
@@ -1786,7 +1786,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else try { presentTask(); chatToFront(false); } catch { /* placing windows never stops a task */ } // a card: seen, not focused; the chat above the window
       // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
-    });
+    }));
     // a short follow-up ("ja", "weiter") has the language of the task before, not of the interface (MSI B1: English end text)
     const language = taskLanguage(task) || (opts.previous && taskLanguage(String(opts.previous.task || ''))) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)

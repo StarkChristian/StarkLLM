@@ -11,6 +11,7 @@ const client = require('./mcp-client');
 const core = require('./connections-core');
 const { t } = require('./i18n');
 const { createPolicy } = require('./tool-policy');
+const perms = require('./permissions');
 const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
@@ -240,7 +241,7 @@ function enabledTools(opts = {}) {
     if (!c || !c.conn) continue;
     const on = fileSearch.enabledNames(s);
     for (const t of c.tools) {
-      if (on.includes(t.name) && !toolLocked(s, t.name)) {
+      if (on.includes(t.name) && !toolLocked(s, t.name) && perms.levels().standing(s.id, toolTier(s, t.name)) !== 'never') {
         const names = fileSearch.hasSearch(s) && t.name === 'search_files' ? `${fileSearch.NAMES_ONLY} ${on.includes(fileSearch.NAME) ? `For a word inside files use ${client.externalName(s.id, fileSearch.NAME)}.` : 'For a word inside files read the files.'} ` : '';
         // tier: the engine tells a tool that only reads from one that can change something (services/change_claims.py)
         out.push({ name: client.externalName(s.id, t.name), description: `${names}${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters, roots: core.rootsOf(s), tier: toolTier(s, t.name) });
@@ -270,7 +271,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   isOffline = offline;
   log = logFn;
   confirm = ask;
-  policy = createPolicy({ auditFile, taintFile });
+  policy = createPolicy({ auditFile, taintFile, standing: (id, tier) => perms.levels().standing(id, tier) }); // permissions.js
   n8n.useAudit((entry) => policy.audit(entry)); // restores from Settings › Your own n8n are in the call log too
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
