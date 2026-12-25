@@ -26,7 +26,7 @@ SITUATIONS: Dict[str, Tuple[str, ...]] = {
     "landlord_termination": ("refer.de.tenancy",),
 }
 # what the user can be asked for when the letter does not say it (also what the model may extract)
-INPUTS = ("end", "known", "received", "start", "birth", "moved_in", "expiry", "period_end", "letter_date")
+INPUTS = ("end", "known", "received", "goods", "start", "birth", "moved_in", "expiry", "period_end", "letter_date")
 
 _I = re.IGNORECASE
 

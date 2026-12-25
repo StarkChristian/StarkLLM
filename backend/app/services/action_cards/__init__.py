@@ -48,13 +48,15 @@ def _inputs(text: str, facts: Dict, overrides: Dict, model_dates: Dict) -> Dict[
     for name, day in (model_dates or {}).items():
         if found.get(name) is None:
             found[name] = day
-    found["received"] = None
+    found["received"] = found["goods"] = None
     for name, value in (overrides or {}).items():
         day = _day(value)
         if name in matcher.INPUTS and day:
             found[name] = day
     if found.get("received"):  # the day the letter (or the goods) arrived is when the user knew and when 14 days start
         found["known"] = found["start"] = found["received"]
+    if found.get("goods"):  # for goods the 14 days start on the day they arrived (§ 356 Abs. 2 Nr. 1 BGB)
+        found["start"] = found["goods"]
     return found
 
 
@@ -68,12 +70,14 @@ def _draft(card: Dict, facts: Dict, profile: Dict, today: date, lang: str, dates
             "note": catalog.text(lang, "draft_note")}
 
 
-def _basis_text(lang: str, basis: Optional[str], received: bool) -> Optional[str]:
-    """How the day was counted; once the user typed in the day the letter (or the goods) arrived, the text says so."""
+def _basis_text(lang: str, basis: Optional[str], received: bool, goods: bool = False) -> Optional[str]:
+    """How the day was counted; once the user typed in the day the letter or the goods arrived, the text says so."""
     if not basis:
         return None
     key = "basis_" + basis
-    if received and key + "_received" in catalog.texts()["en"]:
+    if goods and key + "_goods" in catalog.texts()["en"]:
+        key += "_goods"
+    elif received and key + "_received" in catalog.texts()["en"]:
         key += "_received"
     return catalog.text(lang, key)
 
@@ -104,7 +108,8 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
             "id": card["id"], "version": card["version"], "checked_on": card["checked_on"], "mode": card["mode"],
             "found_by": found_by, "title": texts["title"], "do": texts["do"], "why": texts["why"],
             "deadline": deadline,
-            "deadline_text": _basis_text(lang, deadline.get("basis"), bool(values.get("received"))),
+            "deadline_text": _basis_text(lang, deadline.get("basis"), bool(values.get("received")), bool(values.get("goods"))),
+            "asks": "goods" if card["rule"] == "withdrawal" else None,  # which day the card's date box asks for
             "missing": needs if needs and not deadline.get("due") else None,
             "sources": card["sources"], "official": card.get("official"), "refer_to": card.get("refer_to") or [],
             "draft": _draft(card, facts, profile, today, lang, values),

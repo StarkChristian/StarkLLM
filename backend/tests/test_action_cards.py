@@ -265,6 +265,27 @@ def test_withdrawal_draft_names_the_letter_and_the_day_it_arrived():
     assert "Bestellt am: [Datum]" in card["draft"]["text"]          # the order day is not in the letter for sure
 
 
+def test_goods_day_typed_by_the_user_starts_the_withdrawal_period():
+    """§ 356 Abs. 2 Nr. 1 BGB: for goods the 14 days start on the day they arrived. The card asks for that day, counts
+    from it, says so, and the draft fills "Erhalten am" with it."""
+    plain = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY)[0]
+    assert plain["asks"] == "goods" and plain["deadline"]["due"] == "2026-12-26"      # from the letter date: earlier
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY,
+                    overrides={"goods": "2026-12-18"})[0]
+    # 1 Jan 2027 is a holiday and a Friday, then the weekend: by law the last day moves to Monday
+    assert card["deadline"]["due"] == "2027-01-01" and card["deadline"]["legal_due"] == "2027-01-04"
+    assert card["deadline_text"] == catalog.text("de", "basis_fourteen_days_goods")
+    assert "Erhalten am: 18.12.2026" in card["draft"]["text"]
+    assert "Bestellt am: [Datum]" in card["draft"]["text"]
+    # only the user's own entry counts: a date the model read is never taken as the day the goods arrived
+    by_model = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, model_answer={"dates": {"goods": D("2026-12-30")}})[0]
+    assert by_model["deadline"]["due"] == "2026-12-26" and "Erhalten am: [Datum]" in by_model["draft"]["text"]
+    assert all(c["asks"] is None for c in ac.build(DISMISSAL, facts("2026-12-15"), "de", TODAY))
+    for lang in catalog.LANGS:
+        for key in ("goods_hint", "input_goods", "basis_fourteen_days_goods"):
+            assert catalog.text(lang, key) != catalog.text("en", key) or lang == "en", (lang, key)
+
+
 def test_a_passed_day_is_flagged():
     by_id = {c["id"]: c for c in ac.build(DISMISSAL, facts("2026-12-15"), "en", TODAY)}
     assert by_id["de.sgb3.job_seeking"]["deadline"]["due"] == "2026-12-18"
@@ -441,6 +462,7 @@ def test_api_is_off_without_the_switch(monkeypatch):
     assert body["enabled"] is True and body["cards"] == {} and body["labels"]["do_by"] == "Erledigen bis"
     assert client.get("/api/v1/action-cards/ws/999999", headers=headers).status_code == 404
     assert client.get("/api/v1/action-cards/ws/1?end=tomorrow", headers=headers).status_code == 422
+    assert client.get("/api/v1/action-cards/ws/1?goods=soon", headers=headers).status_code == 422
 
 
 # ---------------------------------------------------------------- independent legal review, 24 Dec 2026

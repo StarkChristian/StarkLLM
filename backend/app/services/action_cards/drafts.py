@@ -30,13 +30,13 @@ def _foot(profile: Dict) -> List[str]:
 def withdrawal(profile: Dict, recipient: Optional[str], refs: List[str], today: date,
                dates: Optional[Dict] = None) -> str:
     dates = dates or {}
-    # "Erhalten am" is the day the goods arrived; the day the user typed in is the day this letter arrived, so it stays open
-    letter = _de(dates.get("letter_date"))
+    # "Erhalten am" is the day the goods arrived: filled only when the user typed in exactly that day
+    letter, goods = _de(dates.get("letter_date")), _de(dates.get("goods"))
     body = ["hiermit widerrufe ich den von mir abgeschlossenen Vertrag über [Ware oder Dienstleistung]."]
     if letter:
         body += ["", f"Ihr Schreiben vom: {letter}"]
     body += ["",
-             "Bestellt am: [Datum]  /  Erhalten am: [Datum]",
+             f"Bestellt am: [Datum]  /  Erhalten am: {goods or '[Datum]'}",
              "",
              "Bitte bestätigen Sie mir den Eingang dieses Widerrufs und erstatten Sie mir die gezahlten Beträge."]
     return "\n".join(_head(profile, recipient, today, "Widerruf", refs) + body + _foot(profile))

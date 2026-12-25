@@ -86,6 +86,7 @@ def _overrides(**values) -> dict:
 def letter_cards(scope: str, document_id: int, lang: str = Query("en", max_length=10),
                  land: Optional[str] = Query(None, pattern=LAND),
                  end: Optional[str] = Query(None, pattern=DAY), received: Optional[str] = Query(None, pattern=DAY),
+                 goods: Optional[str] = Query(None, pattern=DAY),
                  birth: Optional[str] = Query(None, pattern=DAY), moved_in: Optional[str] = Query(None, pattern=DAY),
                  expiry: Optional[str] = Query(None, pattern=DAY), period_end: Optional[str] = Query(None, pattern=DAY),
                  db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
@@ -94,7 +95,7 @@ def letter_cards(scope: str, document_id: int, lang: str = Query("en", max_lengt
     if scope not in ("ws", "kb"):
         raise HTTPException(status_code=404, detail="Document not found")
     return _one(db, current_user, scope, document_id, lang, land,
-                _overrides(end=end, received=received, birth=birth, moved_in=moved_in, expiry=expiry,
+                _overrides(end=end, received=received, goods=goods, birth=birth, moved_in=moved_in, expiry=expiry,
                            period_end=period_end))
 
 

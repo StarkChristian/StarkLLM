@@ -51,10 +51,11 @@ function DateLine({ label, iso }) {
 
 function MissingDate({ card, labels, onCount }) {
   const [value, setValue] = useState('');
-  const name = card.missing || 'received';
+  // the day the letter arrived, or for the withdrawal card the day the goods arrived (card.asks)
+  const name = card.missing || card.asks || 'received';
   return (
     <form className={styles.missing} onSubmit={(e) => { e.preventDefault(); if (value) onCount({ [name]: value }); }}>
-      <span>{card.missing ? labels.missing : labels.received_hint}</span>
+      <span>{card.missing ? labels.missing : (labels[`${name}_hint`] || labels.received_hint)}</span>
       <label>
         {labels[`input_${name}`]}
         <input type="date" value={value} onChange={(e) => setValue(e.target.value)} />
