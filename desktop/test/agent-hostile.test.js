@@ -24,7 +24,7 @@ function hostileBrowser(page) {
       address: () => url,
       click: async (i) => { did.push(`click ${i}`); },
       type: async (i, text, enter) => { did.push(`type ${i} ${text}${enter ? ' ENTER' : ''}`); },
-      focusInfo: async (i) => ({ ...(byIndex.get(i) || {}) }),
+      focusInfo: async (i) => ({ ...byIndex.get(i) }),
       open: async (u) => { did.push(`open ${u}`); url = u; },
       select: async (i, o) => { did.push(`select ${i} ${o}`); return o; },
       scroll: async () => {}, back: async () => {}, leave: async () => {}, paste: async () => {},
