@@ -25,7 +25,8 @@ const { spawn, execFile } = require('child_process');
 const { runTask, findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
-const { createTerminal } = require('./terminal-core');
+const { createTerminal, commandEnv } = require('./terminal-core');
+const { namesOtherPlace } = require('./safe-path');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const start = require('./browser-start');
@@ -49,7 +50,7 @@ const { t, language, dateLocale } = require('./i18n');
 const contextSize = require('./context-size');
 
 const { onThisPc } = require('./local-address');
-const { system32, withoutFolderInPath } = require('./programs');
+const { system32 } = require('./programs');
 const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false });
 const PARTITION = 'persist:starkllm-web';
 // scheduled runs have a storage of their own, kept nowhere: none of the user's sign-ins, unless the user allowed it for a
@@ -1418,25 +1419,6 @@ function unsuitableFolder(dir) {
   return '';
 }
 
-// commands get the user's environment without secrets (tokens, keys, passwords) and without StarkLLM's own settings
-function commandEnv(folder) {
-  let env = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (/token|secret|passw|pwd$|api_?key|private|credential|^starkllm|^electron|^npm_config_.*auth|^aws_|^azure_|^gh_|^github_/i.test(k)) continue;
-    env[k] = v;
-  }
-  // programs are looked up outside the project folder
-  env = withoutFolderInPath(env, folder);
-  env.NoDefaultCurrentDirectoryInExePath = '1';
-  env.GIT_PAGER = 'cat';
-  env.PAGER = 'cat';
-  env.GIT_TERMINAL_PROMPT = '0';
-  env.CI = '1'; // programs do not wait for input and print plain output
-  env.NO_COLOR = '1';
-  env.FORCE_COLOR = '0';
-  return env;
-}
-
 function killTree(child) {
   if (!child || child.exitCode !== null) return;
   if (process.platform === 'win32') execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
@@ -1452,8 +1434,8 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
     const child = win32
       ? spawn(system32('powershell'), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
         `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; ${command}`],
-      { cwd, env: commandEnv(cwd), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-      : spawn('bash', ['-c', command], { cwd, env: commandEnv(cwd), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      { cwd, env: commandEnv(cwd, { offline: getShared().isOffline() }), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      : spawn('bash', ['-c', command], { cwd, env: commandEnv(cwd, { offline: getShared().isOffline() }), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     running.add(child);
     let out = '';
     const add = (b) => { if (out.length < 400000) out += b.toString('utf8'); };
@@ -1720,7 +1702,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
 
   // a folder of an earlier run: asked once in this run
   async function folderConfirmed(folder) {
-    if (!readFolders().includes(folder) || unsuitableFolder(folder) || !fs.existsSync(folder)) return 'folder';
+    if (!readFolders().includes(folder) || unsuitableFolder(folder) || namesOtherPlace(folder) || !fs.existsSync(folder)) return 'folder';
     const real = fs.realpathSync(folder);
     if (unsuitableFolder(real)) return 'folder';
     if (foldersOfThisRun.has(real)) return '';
@@ -1764,7 +1746,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     let terminal = null;
     if (opts.folder) {
       const folder = String(opts.folder);
-      if (!fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
+      if (namesOtherPlace(folder) || !fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
       terminal = createTerminal({ root: folder, fs, run: runCommand, offline: () => getShared().isOffline() });
     }
     // fully offline: without a project folder there is nothing to do; with one, the folder only (no browser)

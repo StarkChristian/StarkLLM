@@ -87,6 +87,13 @@ Get-AuthenticodeSignature $s | Format-List Status, SignerCertificate, TimeStampe
 Get-FileHash $s, "$s.blockmap", release-work\out\latest.yml -Algorithm SHA256
 ```
 
+With a Mac version in the release (2.9.0 and later), first put the line of the dmg into `SHA256SUMS`, from
+`SHA256SUMS-mac` in the artifact of `desktop-release-mac.yml` (only the dmg line is taken; it stops when there is none):
+
+```powershell
+node desktop\build\join-sums.js release-work\out\SHA256SUMS <folder of the Mac artifact>\SHA256SUMS-mac
+```
+
 Upload to the **draft** GitHub release (do not publish before the test below):
 
 ```powershell
