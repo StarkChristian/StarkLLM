@@ -7,10 +7,11 @@ import styles from './TalkPanel.module.css';
 
 // Talk mode above the message box (hooks/useTalkMode.js): hold the button or the space bar and speak; the answer is
 // written in the chat and read aloud. Every step is said in words (aria-live) and not only shown by colour; Esc
-// stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key.
+// stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key. The session's "AI program"
+// sentence stays written at the top, and "AI voice" is shown whenever StarkLLM's voice speaks (utils/aiNotice.js).
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, note, engines, opened, press, release, cancel, speakInterrupts, echo } = talk;
+  const { step, settings, change, heard, note, engines, opened, press, release, cancel, speakInterrupts, echo, announcing, noticeShown } = talk;
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
 
@@ -67,6 +68,8 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
+          {noticeShown && <p className={styles.notice} dir="auto">{t('This is StarkLLM, an AI program on your computer.')}</p>}
+          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('AI voice')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}

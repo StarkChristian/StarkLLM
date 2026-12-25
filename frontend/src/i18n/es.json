@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "Hable con StarkLLM: mantenga pulsado un botón, hable y escuche la respuesta. Todo se queda en este PC.",
   "Interrupt by speaking": "Interrumpir hablando",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Use auriculares para interrumpir hablando: sin ellos, la propia voz puede interrumpir.",
-  "Speaking… Speak or press to interrupt.": "Hablando… Hable o pulse para interrumpir."
+  "Speaking… Speak or press to interrupt.": "Hablando… Hable o pulse para interrumpir.",
+  "This is StarkLLM, an AI program on your computer.": "Le habla StarkLLM, un programa de IA en su ordenador.",
+  "AI voice": "Voz de IA"
 }

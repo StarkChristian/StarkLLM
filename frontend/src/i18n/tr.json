@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "StarkLLM ile konuşun: bir düğmeyi basılı tutun, konuşun ve yanıtı dinleyin. Her şey bu bilgisayarda kalır.",
   "Interrupt by speaking": "Konuşarak kes",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Konuşarak kesmek için kulaklık kullanın: kulaklık olmadan sesin kendisi kesebilir.",
-  "Speaking… Speak or press to interrupt.": "Konuşuyorum… Kesmek için konuşun veya basın."
+  "Speaking… Speak or press to interrupt.": "Konuşuyorum… Kesmek için konuşun veya basın.",
+  "This is StarkLLM, an AI program on your computer.": "Ben StarkLLM, bilgisayarınızdaki bir yapay zekâ programıyım.",
+  "AI voice": "Yapay zekâ sesi"
 }

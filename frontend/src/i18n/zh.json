@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "与 StarkLLM 对话：按住按钮说话，然后听回答。一切都留在这台电脑上。",
   "Interrupt by speaking": "说话即可打断",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "要通过说话打断，请使用耳机：没有耳机时，朗读的声音本身可能会触发打断。",
-  "Speaking… Speak or press to interrupt.": "正在朗读… 说话或按下即可打断。"
+  "Speaking… Speak or press to interrupt.": "正在朗读… 说话或按下即可打断。",
+  "This is StarkLLM, an AI program on your computer.": "这里是 StarkLLM，您电脑上的 AI 程序。",
+  "AI voice": "AI 语音"
 }

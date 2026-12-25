@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "تحدّث مع StarkLLM: اضغط مع الاستمرار على زر وتكلّم، واستمع إلى الإجابة. يبقى كل شيء على هذا الكمبيوتر.",
   "Interrupt by speaking": "المقاطعة بالكلام",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "استخدم سماعات الرأس للمقاطعة بالكلام: بدونها قد يقاطع الصوت نفسه.",
-  "Speaking… Speak or press to interrupt.": "أتكلم… تكلّم أو اضغط للمقاطعة."
+  "Speaking… Speak or press to interrupt.": "أتكلم… تكلّم أو اضغط للمقاطعة.",
+  "This is StarkLLM, an AI program on your computer.": "هنا StarkLLM، برنامج ذكاء اصطناعي على جهاز الكمبيوتر لديك.",
+  "AI voice": "صوت ذكاء اصطناعي"
 }

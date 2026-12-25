@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this PC.": "StarkLLM と話す：ボタンを押したまま話すと、回答が読み上げられます。すべてこのパソコンの中で行われます。",
   "Interrupt by speaking": "話して中断する",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "話して中断するにはヘッドホンを使ってください。ヘッドホンがないと、読み上げの声そのもので中断されることがあります。",
-  "Speaking… Speak or press to interrupt.": "話しています… 話すか押すと中断します。"
+  "Speaking… Speak or press to interrupt.": "話しています… 話すか押すと中断します。",
+  "This is StarkLLM, an AI program on your computer.": "こちらは StarkLLM です。お使いのコンピューター上で動く AI プログラムです。",
+  "AI voice": "AI の音声"
 }
