@@ -9,7 +9,7 @@ import json
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
-# The values the owner may still change are all here (design section 11).
+# The owner's values, all here (design section 11, decided 25 December 2026: 30, 14 and 3 days; on by default).
 STAGES = {                          # days before the date at which each kind of hint is shown again
     "notice_ahead": (30, 14, 3),    # the last day to give notice (cancel a contract, refuse a renewal)
     "objection_ahead": (14, 3),     # an objection or appeal deadline
