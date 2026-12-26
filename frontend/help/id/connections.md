@@ -17,6 +17,8 @@ StarkLLM dapat bekerja sama dengan program lain di komputer ini. Ada tiga halama
 
 Saat AI ingin memakai sebuah alat dalam chat, AI bertanya kepada Anda lebih dulu. Alat yang hanya membaca dapat diizinkan untuk satu sesi. Alat yang mengubah, menjalankan, mengirim, atau menghapus bertanya setiap kali dan menampilkan semua yang akan dikirimnya. Kata sandi dan kunci disimpan di Windows Credential Manager.
 
+Jika sebuah jawaban di chat menggunakan dokumen Anda, halaman web, atau pencarian web, StarkLLM bertanya lebih hati-hati di chat itu: alat yang mengubah, menjalankan, mengirim, atau menghapus sesuatu juga memerlukan centang di kotak **Saya sudah memeriksa argumennya dan ingin ini dijalankan.**, dan alat yang hanya membaca bertanya lagi, meskipun Anda sudah mengizinkannya untuk sesi ini. Sejak versi 2.9.1 hal ini juga berlaku untuk jawaban yang baru saja Anda terima, bukan hanya untuk chat yang Anda buka lagi nanti.
+
 Anda juga dapat menginstal koneksi dalam bentuk paket (file .mcpb) dengan **Pilih file .mcpb…** atau dengan meletakkannya di halaman. StarkLLM menampilkan isinya lebih dulu; instal hanya jika Anda memercayai asalnya.
 
 **Tampilkan log panggilan** mencantumkan setiap panggilan alat. **Hentikan semua koneksi** mengakhiri semua koneksi yang berjalan sekaligus dan melupakan alat yang Anda izinkan untuk sesi ini.

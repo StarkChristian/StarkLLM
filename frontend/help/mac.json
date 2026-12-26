@@ -430,9 +430,9 @@
   "connections": [
    [11, "", " Belum tersedia di Mac: koneksi yang menginstal atau menjalankan program, dan koneksi dalam bentuk paket (file .mcpb). Koneksi ke sebuah alamat berfungsi."],
    [18, "Kata sandi dan kunci disimpan di Windows Credential Manager.", "Kata sandi dan kunci disimpan di Mac ini, terenkripsi; kunci untuk membukanya ada di Rantai Kunci."],
-   [20, null, ""],
-   [29, "", " Di Mac, untuk saat ini hanya pilihan kedua yang berfungsi."],
-   [58, "Token disimpan di Windows Credential Manager.", "Token disimpan di Mac ini, terenkripsi; kunci untuk membukanya ada di Rantai Kunci."]
+   [22, null, ""],
+   [31, "", " Di Mac, untuk saat ini hanya pilihan kedua yang berfungsi."],
+   [60, "Token disimpan di Windows Credential Manager.", "Token disimpan di Mac ini, terenkripsi; kunci untuk membukanya ada di Rantai Kunci."]
   ],
   "documents": [
    [17, null, "- Seret file dari Finder ke jendela StarkLLM."],

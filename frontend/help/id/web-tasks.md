@@ -16,7 +16,9 @@ Selama AI bekerja, bingkai ungu mengelilingi halaman dan klik Anda tidak sampai 
 
 StarkLLM bertanya sebelum bertindak:
 
-- Sebelum klik yang dapat membeli, memesan, membayar, mengirim atau menghapus, kartu meminta Anda memilih **Izinkan klik ini** atau **Jangan izinkan**.
+- Sebelum klik yang dapat memesan, mengirim, atau menghapus, kartu meminta Anda memilih **Izinkan klik ini** atau **Jangan izinkan**.
+- Membayar, membeli, transfer uang, dan masuk ke akun selalu menjadi langkah Anda sendiri. StarkLLM tidak pernah menekan tombol yang membayar, membeli, atau memindahkan uang, bahkan setelah Anda menjawab ya: tugas berhenti sebelumnya dan memberi tahu langkah mana yang tersisa untuk Anda.
+- StarkLLM juga melihat halamannya sendiri, dan jika ragu, ia bertanya alih-alih berhenti. Jika beberapa tanda pembayaran muncul bersamaan (misalnya halaman checkout dengan kolom untuk kartu, atau formulir untuk nomor rekening dan jumlah uang), ia tidak menekan tombol apa pun yang menjalankan sesuatu dan tidak mengirim apa pun dari formulir itu, apa pun tulisan di tombolnya; tugas berhenti di sana dan memberi tahu langkah mana yang tersisa untuk Anda. Jika hanya ada satu tanda (misalnya kartu yang tersimpan, atau total dengan cara membayar), ia bertanya kepada Anda lebih dulu. Pilih **Izinkan klik ini** hanya jika klik itu tidak membayar, tidak membeli, dan tidak masuk ke akun; jika tidak, pilih **Jangan izinkan** dan lakukan sendiri. Tombol yang seluruh namanya adalah kata pembayaran, seperti “Beli sekarang”, tetap menghentikan tugas.
 - StarkLLM tidak pernah mengetik kata sandi, data pembayaran atau kode, tidak pernah menjawab pemeriksaan bahwa Anda manusia, dan tidak pernah mencentang kotak yang menyetujui syarat dan ketentuan. Lakukan langkah-langkah ini sendiri di jendelanya, lalu tekan **Lanjutkan** (atau **Lewati**).
 - Sebelum bekerja di situs bank, pembayaran, kesehatan atau pemerintah, StarkLLM bertanya: **Izinkan untuk tugas ini**, **Selalu izinkan situs ini**, **Nanti saja** atau **Jangan pernah di situs ini**. Situs dewasa diblokir.
 - Pada pemberitahuan cookie pertama, StarkLLM bertanya satu kali apakah Anda memilih **Terima** cookie atau **Hanya yang diperlukan**, dan mengingat jawaban Anda untuk semua situs web.
@@ -35,7 +37,7 @@ Browser nonaktif dalam mode **Offline** dan **Rahasia**.
 
 ## Tugas web terjadwal {#scheduled}
 
-Setelah sebuah tugas web selesai, pilih **Ulangi tugas ini**, pilih **setiap hari** atau **setiap minggu**, hari dan waktunya, lalu klik **Jadwalkan**. Tugas terjadwal berjalan dengan sendirinya selama StarkLLM sedang berjalan dan online. Tugas ini hanya melihat: setiap pertanyaan dijawab dengan “tidak”, jadi tidak pernah membeli, memesan atau mengirim apa pun. Tugas ini hanya menggunakan data masuk Anda jika Anda mencentang **Boleh menggunakan sesi masuk Anda di Lucy by StarkLLM**. Sebuah notifikasi muncul saat jawabannya berubah.
+Setelah sebuah tugas web selesai, pilih **Ulangi tugas ini**, pilih **setiap hari** atau **setiap minggu**, hari dan waktunya, lalu klik **Jadwalkan**. Tugas terjadwal berjalan dengan sendirinya selama StarkLLM sedang berjalan dan online. Tugas ini hanya melihat: setiap pertanyaan dijawab dengan “tidak”, jadi tidak pernah membeli, memesan atau mengirim apa pun. Tugas ini hanya menggunakan data masuk Anda jika Anda mencentang **Boleh menggunakan sesi masuk Anda di Lucy by StarkLLM**. Sebuah notifikasi muncul saat jawabannya berubah. Jika suatu jalannya tugas berhenti sebelum langkah yang menjadi milik Anda, tugas itu tidak dihitung selesai: jawaban terakhir tetap seperti sebelumnya.
 
 Kelola tugas-tugas ini di **Pengaturan** > **Privasi dan izin**, di bawah **Tugas web terjadwal**: **Jalankan sekarang**, **Jeda**, **Hapus**, dan **Jawaban terakhir**.
 

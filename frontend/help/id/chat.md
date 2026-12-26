@@ -63,7 +63,7 @@ Dua tombol kecil di kotak pesan menentukan dari mana jawaban berasal:
 
 Di bawah **Mode**, menu **+** juga menawarkan cara kerja. Mode yang aktif tampil sebagai chip berwarna di kotak pesan; tanda **x** mematikannya:
 
-- **Tugas web** dan **Terminal**: di aplikasi desktop di Windows, StarkLLM bekerja di situs web dalam browsernya sendiri, atau di folder proyek yang Anda pilih. StarkLLM bertanya kepada Anda sebelum membeli, memesan, atau mengirim apa pun, dan sebelum setiap perintah atau perubahan file. **Terminal** ada di menu hanya setelah Anda mengaktifkan **Tampilkan terminal di menu +** di **Pengaturan** > **Privasi dan izin**. Lihat [Tugas web](help:web-tasks#start).
+- **Tugas web** dan **Terminal**: di aplikasi desktop di Windows, StarkLLM bekerja di situs web dalam browsernya sendiri, atau di folder proyek yang Anda pilih. StarkLLM bertanya kepada Anda sebelum memesan atau mengirim apa pun, dan sebelum setiap perintah atau perubahan file. Membayar, membeli, transfer uang, dan masuk ke akun selalu menjadi langkah Anda sendiri. **Terminal** ada di menu hanya setelah Anda mengaktifkan **Tampilkan terminal di menu +** di **Pengaturan** > **Privasi dan izin**. Lihat [Tugas web](help:web-tasks#start).
 - **Bandingkan model**: ajukan pertanyaan yang sama kepada model kedua di komputer ini. Anda lalu memilih **Pertahankan jawaban pertama** atau **Pertahankan jawaban kedua**.
 
 Jika penyedia cloud dipilih di Pengaturan, sebuah pemberitahuan menyebutkan layanan mana yang menerima pertanyaan Anda.
