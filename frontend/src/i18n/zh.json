@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "网页任务和终端目前在 Mac 上尚不可用。",
   "Connections that start a program are not available on the Mac yet.": "需要启动程序的连接目前在 Mac 上尚不可用。",
   "Web task": "网页任务",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM 会打开自己的浏览器 Lucy by StarkLLM 并在网站上操作。在预订或发送任何内容之前，它会先询问您。付款、购买、转账和登录始终由您自己完成：任务会在那里停下。",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops when it recognizes one.": "StarkLLM 会打开自己的浏览器 Lucy by StarkLLM 并在网站上操作。在预订或发送任何内容之前，它会先询问您。付款、购买、转账和登录始终由您自己完成：任务一旦识别出这类步骤就会停下。",
   "Opened {page}": "已打开 {page}",
   "Searched for “{words}”": "已搜索“{words}”",
   "Clicked {element}": "已点击 {element}",
@@ -3147,5 +3147,5 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM 想要点击“{label}”。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
+  "Paying is always your own step. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "付款始终由您自己完成。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
 }
