@@ -18,7 +18,8 @@ import useLiveDictation from './useLiveDictation';
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
 // A session starts with the spoken "Hello, this is StarkLLM. I am a computer voice, not a person. ..." and the written
 // "You are talking to a computer program (AI). ..." (utils/aiNotice.js); after a long pause or a time in the background
-// "This is still StarkLLM, a computer program." is said and written. No setting turns this off.
+// "This is still StarkLLM, a computer program." is said and written, and also after half an hour of unbroken talk.
+// No setting turns this off.
 // With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
 // same microphone); they are only a preview: what is sent is the text written down once the button is let go.
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false, reach = {} }) {

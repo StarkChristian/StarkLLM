@@ -87,7 +87,7 @@ test('"Send when I stop speaking" says why it is greyed out, in every language',
 
 test('"Computer voice" and "Microphone on" each have their own picture, hidden from screen readers', () => {
   assert.match(PANEL, /import \{[^}]*\bVolume2\b[^}]*\} from 'lucide-react';/);
-  assert.match(PANEL, /<span className=\{styles\.badge\}><Volume2 size=\{14\} aria-hidden="true" \/>/);
+  assert.match(PANEL, /<span className=\{styles\.badge\} role="note" aria-label=\{t\("StarkLLM's AI voice is speaking"\)\}><Volume2 size=\{14\} aria-hidden="true" \/>/);
   assert.match(PANEL, /<span className=\{styles\.mic\}><Mic size=\{14\} aria-hidden="true" \/>/);
   const css = fs.readFileSync(new URL('../src/components/TalkPanel.module.css', import.meta.url), 'utf8');
   for (const rule of ['.badge', '.mic']) {
