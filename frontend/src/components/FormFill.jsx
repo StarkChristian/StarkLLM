@@ -149,7 +149,8 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
               )}
               {unknown && (
                 <span className={styles.meta} id={metaId}>
-                  {p.other_person ? t('About another person: please type it') : t('Not known: please type it')}
+                  {/* asked again: a later name box that does not say whose it is, so it is only not known */}
+                  {p.other_person && !p.asked_again ? t('About another person: please type it') : t('Not known: please type it')}
                 </span>
               )}
             </li>

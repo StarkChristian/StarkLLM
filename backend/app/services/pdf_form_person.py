@@ -9,7 +9,9 @@ birth date and address belong only in the boxes about the user. `about` tells th
 3. The technical name of the box names another person ("Vorname-Partner", "Name-and-Person", "HHM3"), or the text
    printed right around it opens a section about others ("Angaben zu den Kindern"): another person.
 4. The whole form is about a child (the "Anlage Kind" of the Familienkasse): another person.
-5. Else: the user.
+5. Else: the user. But a form asks for the user's own name and birth once: a later box of the same kind that does
+   not say it is the applicant's ("Familienname" in a table of the household's income) is not sure (`says_self`,
+   used by pdf_form_fill.proposals), so it counts as another person's.
 
 When it is not sure, a box counts as another person's: then no value is proposed and the user types it, which is
 safer than the user's own data in the wrong box.
@@ -153,6 +155,11 @@ def names_a_person(text: str) -> bool:
     """True when the text names the person who applies ("Name des Antragstellers") or another person ("des Kindes")."""
     words = _words(text)
     return bool(_SELF_RE.search(words) or _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words))
+
+
+def says_self(field: Dict) -> bool:
+    """True when the words of the box name the person who applies ("Vorname der antragstellenden Person")."""
+    return bool(_SELF_RE.search(_words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")))
 
 
 def about(field: Dict, about_child: bool = False) -> str:

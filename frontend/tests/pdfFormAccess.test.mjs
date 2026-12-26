@@ -53,3 +53,8 @@ test('a choice in the list is the current one, and a button whose words change i
   assert.ok(!/aria-pressed/.test(fields));
   assert.ok(!/aria-pressed=\{showForm\}/.test(read('DocumentViewerModal.jsx')));
 });
+
+test('a name box asked again later is "not known", not said to be about another person', () => {
+  const fill = read('FormFill.jsx');
+  assert.match(fill, /p\.other_person && !p\.asked_again \? t\('About another person: please type it'\) : t\('Not known: please type it'\)/);
+});

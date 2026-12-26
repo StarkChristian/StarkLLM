@@ -21,6 +21,7 @@ from typing import Dict, List, Optional, Tuple
 from app.services import pdf_form_person, pdf_form_write
 
 PERSONAL = {"iban", "tax_number", "social_number", "health_number", "id_number"}
+ONCE = {"last_name", "first_name", "birth_date", "birth_place"}   # asked once about the user (pdf_form_person, 5.)
 
 # kind -> words for it (lower case; matched as the start of a word). The word that stands first in the label wins;
 # at the same place the kind listed first ("first name" before "name").
@@ -304,15 +305,20 @@ def proposals(fields: List[Dict], memories: List[Dict], guessed: Optional[Dict[s
     know (pdf_form_kinds); such a line says `guessed` and always needs a check."""
     out = []
     about_child = pdf_form_person.child_form(fields)
+    asked = set()   # the kinds of ONCE already asked about the user
     for field in fields:
+        again = False
         if field.get("kind") in ("signature", "button") or field.get("read_only"):
             continue
         kind = kind_of(field)
         by_model = kind is None and (guessed or {}).get(field["id"]) in KINDS and guessed[field["id"]] not in PERSONAL
         kind = guessed[field["id"]] if by_model else kind
         other = kind is not None and pdf_form_person.about(field, about_child) == "other"
+        if kind in ONCE and not other:
+            other = again = kind in asked and not pdf_form_person.says_self(field)
+            asked.add(kind)
         line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL or by_model,
-                "other_person": other, "guessed": by_model}
+                "other_person": other, "guessed": by_model, "asked_again": again}
         found = value_from(memories, kind, field) if kind and not other else None
         if found:
             line.update(found)
@@ -331,7 +337,8 @@ def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[
     for field in fields:
         line = by_id.get(field.get("id"))
         value = values.get(field.get("id"))
-        if not line or line.get("other_person") or not isinstance(value, str) or _secret_box(field):
+        again = bool(line and line.get("asked_again"))   # whose it is was not sure: counted below, never offered
+        if not line or (line.get("other_person") and not again) or not isinstance(value, str) or _secret_box(field):
             continue
         value = " ".join(value.split())
         found = _match(field)
@@ -339,6 +346,8 @@ def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[
             continue
         kind, word = found
         typed.setdefault(kind, set()).add(value)
+        if again:
+            continue
         text = f"{word[:1].upper()}{word[1:]}: {value}"
         if value == line.get("value") or len(value) > 200 or not _valid(kind, value, dict(field, max_len=None)):
             continue

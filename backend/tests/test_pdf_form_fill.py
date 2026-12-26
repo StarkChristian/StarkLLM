@@ -136,6 +136,24 @@ def test_boxes_about_a_child_a_partner_or_other_people_get_none_of_the_users_own
     assert lines["child"]["other_person"] and not lines["me"]["other_person"]
 
 
+def test_the_users_name_is_asked_once_and_a_plain_name_box_later_is_someone_elses():
+    # as a housing form: the applicant's boxes first, later tables of the household's income or of a member who died
+    # ask "Familienname" / "Vorname(n)" again, with nothing printed that says whose
+    fields = [{"id": "last", "kind": "text", "printed": "Familienname", "name": "PersAngFamilienname"},
+              {"id": "first", "kind": "text", "printed": "Vorname(n)", "name": "PersAngVornamen"},
+              {"id": "born", "kind": "text", "printed": "Geburtsdatum", "name": "PersAngGeburtsdatum"},
+              {"id": "income", "kind": "text", "printed": "Familienname", "name": "EinnahmeHHM1Familienname"},
+              {"id": "died", "kind": "text", "printed": "Vorname(n)", "name": "VerändHHMTodVorname"},
+              {"id": "keep", "kind": "text", "printed": "Geburtsdatum", "name": "UnterhHHM1FürGeburtsdatum"},
+              {"id": "signed", "kind": "text", "printed": "Familienname der antragstellenden Person"}]
+    lines = {line["id"]: line for line in pdf_form_fill.proposals(fields, MINE)}
+    assert [lines[i]["value"] is not None for i in ("last", "first", "born")] == [True, True, True]
+    assert [lines[i]["other_person"] for i in ("income", "died", "keep")] == [True, True, True]
+    assert [lines[i]["value"] for i in ("income", "died", "keep")] == [None, None, None]
+    assert lines["income"]["asked_again"] and not lines["last"]["asked_again"]   # the app says "Not known" there
+    assert lines["signed"]["value"] is not None and not lines["signed"]["other_person"]   # it says whose
+
+
 def test_a_row_of_a_household_table_named_by_the_tables_key_is_about_that_member():
     fields = [{"id": "me", "kind": "text", "printed": "Antragsteller/in: Familienname"},
               {"id": "member", "kind": "text", "printed": "2. Haushaltsmitglied: Familienname"},
