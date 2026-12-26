@@ -329,7 +329,7 @@ def decline(db, workspace_id: int, user_id: int):
 
 def _forget_member_data(db, ws: models.Workspace, user_id: int):
     """What a member kept privately in the shared workspace goes when they leave: their chats and messages, chat
-    folders, memories and reminders. The shared letters and decisions stay with the workspace."""
+    folders, memories, reminders and hint choices. The shared letters and decisions stay with the workspace."""
     chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id, models.Chat.user_id == user_id)
                 .execution_options(**models.WITH_TRASH)]
     # letters of the workspace in the member's trash go to the owner's: they belong to the household
@@ -342,9 +342,9 @@ def _forget_member_data(db, ws: models.Workspace, user_id: int):
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id,
                                        models.ChatFolder.user_id == user_id).delete(synchronize_session=False)
     doc_ids = select(models.Document.id).where(models.Document.workspace_id == ws.id)
-    db.query(models.DeadlineReminder).filter(models.DeadlineReminder.user_id == user_id,
-                                             models.DeadlineReminder.scope == "ws",
-                                             models.DeadlineReminder.document_id.in_(doc_ids)).delete(synchronize_session=False)
+    for own in (models.DeadlineReminder, models.HintState):     # reminders and hint choices are the member's own
+        db.query(own).filter(own.user_id == user_id, own.scope == "ws", own.document_id.in_(doc_ids)) \
+            .delete(synchronize_session=False)
     try:
         from app.services.memory_service import memory_service
         memory_service.clear_memories(memory_scope(ws, user_id))
