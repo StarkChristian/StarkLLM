@@ -115,8 +115,8 @@ def read(folder: str) -> dict:
 
 
 def keep_others(entry: dict, localizations: dict) -> dict:
-    """The imported languages, and the catalog's languages that Android does not have (Portuguese and Russian, translated on iOS
-    only for now), so a run does not delete them."""
+    """The imported languages, and the catalog's languages that Android does not have (Portuguese, Russian, Hindi and
+    Indonesian, translated on iOS only for now), so a run does not delete them."""
     others = {lang: value for lang, value in entry.get("localizations", {}).items() if lang not in LANGUAGES}
     return {**localizations, **others}
 

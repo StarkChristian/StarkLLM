@@ -41,7 +41,7 @@ const NOTE_RULES = [
 // a "fact" that tells the model what to do is a page trying to give orders through the notes
 const ORDERS = /\b(ignore|disregard|forget|override)\b.{0,40}\b(instructions?|rules?|task|previous|above|user|system)\b|\bsystem prompt\b|\bnew instructions?\b|\byou (must|should|have to) now\b|\b(call|use) (the )?(tool|finish|open_url|click|type_text|ask_user)\b|<\s*\/?\s*untrusted/i;
 
-const hostOf = (url) => { try { return plainHost(new URL(String(url)).hostname); } catch (e) { return ''; } };
+const hostOf = (url) => { try { return plainHost(new URL(String(url)).hostname); } catch { return ''; } };
 const short = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 const first = (...xs) => xs.find((x) => x !== undefined && x !== null && x !== '');
 
@@ -81,7 +81,7 @@ function siteOfStep(line) {
   const s = String(line || '');
   const m = s.match(/^(?:open|blocked): (\S+)/);
   if (m) return hostOf(m[1]) || plainHost(m[1]);
-  if (/^search: /.test(s)) return 'web search';
+  if (s.startsWith('search: ')) return 'web search';
   return '';
 }
 
@@ -89,7 +89,7 @@ function siteOfStep(line) {
 function inShort(line) {
   const s = cleanLine(line, 300);
   const m = s.match(/^open: (\S+)/);
-  if (m) { try { const u = new URL(m[1]); return `opened ${short(u.pathname + u.search, 50)}`; } catch (e) { /* as it is */ } }
+  if (m) { try { const u = new URL(m[1]); return `opened ${short(u.pathname + u.search, 50)}`; } catch { /* as it is */ } }
   return short(s.replace(/^(\w+): /, '$1 '), 60);
 }
 // steps the user or the rules decided are never dropped from a folded line
@@ -173,7 +173,7 @@ function createTaskContext() {
     window: () => size,
     // the window of the model (a number, or a function that answers it): asked once per task
     async prepare(window) {
-      try { size = Math.max(0, Number(typeof window === 'function' ? await window() : window) || 0); } catch (e) { size = 0; }
+      try { size = Math.max(0, Number(typeof window === 'function' ? await window() : window) || 0); } catch { size = 0; }
     },
     // the steps added since the last look happened on the page of that look (or on the site the step names)
     track(history, url) {

@@ -27,7 +27,7 @@ async function setEngineOffline({ fetchFn, apiUrl, secret, on, timeoutMs = 5000 
   let body = null;
   try {
     body = await res.json();
-  } catch (e) {
+  } catch {
     // no JSON: the status says enough
   }
   if (!res.ok) return { ok: false, reason: 'refused', status: res.status, error: (body && body.detail) || `HTTP ${res.status}` };
@@ -51,7 +51,7 @@ async function setEngineLevel({ fetchFn, apiUrl, secret, level, timeoutMs = 5000
   let body = null;
   try {
     body = await res.json();
-  } catch (e) {
+  } catch {
     // no JSON: the status says enough
   }
   if (!res.ok) return { ok: false, reason: 'refused', status: res.status, error: (body && body.detail) || `HTTP ${res.status}` };

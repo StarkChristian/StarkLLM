@@ -3,7 +3,7 @@
 //   STARKLLM_OLLAMA_URL=http://127.0.0.1:11434 electron tools/webtask-electron-try.js "the task" [model] [allow]
 // Writes every event as one line "EVENT {...}" and "RESULT {...}" at the end; also checks that a web page of the
 // window cannot reach this PC.
-const { app, ipcMain } = require('electron');
+const { app } = require('electron');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');

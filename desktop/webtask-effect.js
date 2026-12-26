@@ -5,8 +5,8 @@
 const { readsOnly, sameSite, plainHost } = require('./webtask-rules');
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
-const hostOf = (url) => { try { return plainHost(new URL(url).hostname); } catch (e) { return ''; } };
-const pathOf = (url) => { try { return new URL(url).pathname; } catch (e) { return ''; } };
+const hostOf = (url) => { try { return plainHost(new URL(url).hostname); } catch { return ''; } };
+const pathOf = (url) => { try { return new URL(url).pathname; } catch { return ''; } };
 
 function bodyOf(details) {
   let out = '';
@@ -27,7 +27,7 @@ function createHold() {
     step = mine;
     return {
       // waits for a question that is open
-      settled: async () => { while (mine.busy > 0) { try { await mine.answer; } catch (e) { /* a no */ } await new Promise((r) => setImmediate(r)); } return { asked: mine.asked, refused: mine.refused }; },
+      settled: async () => { while (mine.busy > 0) { try { await mine.answer; } catch { /* a no */ } await new Promise((r) => setImmediate(r)); } return { asked: mine.asked, refused: mine.refused }; },
       end() { if (step === mine) step = null; },
     };
   }

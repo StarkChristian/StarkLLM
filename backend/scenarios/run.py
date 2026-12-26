@@ -50,6 +50,8 @@ LANG_WORDS = {
     "de": r"\b(und|der|die|das|ist|sie|nicht|bis|ihr|ihre|ich|bin|du|dein|dir|dich|was|kann|für|mit|bei)\b",
     "en": r"\b(the|and|you|your|is|to|of)\b",
     "tr": r"\b(ve|bir|bu|için|randevu|saat|olarak|değil|ile)\b",
+    # Persian (in \u escapes, docs/RULES.md R2): va, in, ra, dar, be, ast, ya
+    "fa": "(?<![\u0600-\u06ff])(\u0648|\u0627\u06cc\u0646|\u0631\u0627|\u062f\u0631|\u0628\u0647|\u0627\u0633\u062a|\u06cc\u0627)(?![\u0600-\u06ff])",
 }
 
 
@@ -66,7 +68,7 @@ class Api:
         text = "\n".join(("starkllm-app-request-v1", method, path, challenge, nonce, hashlib.sha256(b"").hexdigest()))
         return {"X-StarkLLM-App": f"{challenge}.{nonce}.{hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()}"}
 
-    def call(self, method, path, body=None, headers=None, raw=None, content_type=None, timeout=900):
+    def call(self, method, path, body=None, headers=None, raw=None, content_type=None, timeout=900, raw_text=False):
         h = dict(headers or {})
         if getattr(self, "token", None) and "Authorization" not in h:
             h["Authorization"] = f"Bearer {self.token}"
@@ -80,6 +82,8 @@ class Api:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 text = r.read().decode()
+                if raw_text:   # a streamed text answer (form explanation, side question)
+                    return text
                 return json.loads(text) if text else None
         except urllib.error.HTTPError as e:
             raise RuntimeError(f"{method} {path}: {e.code} {e.read().decode()[:300]}") from None

@@ -74,7 +74,7 @@ test('the short list: at most about 40 elements, fields and buttons before links
   const all = many(100);
   const shown = small.shortList(all);
   assert.strictEqual(shown.length, 40);
-  assert.deepStrictEqual(shown.map((e) => e.i), [...shown.map((e) => e.i)].sort((a, b) => a - b), 'page order');
+  assert.deepStrictEqual(shown.map((e) => e.i), shown.map((e) => e.i).sort((a, b) => a - b), 'page order');
   // every field and every button the window shows is there; the rest are links from the top; nothing from below
   for (const e of all.filter((x) => x.role !== 'link' && !x.below)) assert.ok(shown.includes(e), `${e.role} ${e.i}`);
   assert.ok(shown.every((e) => !e.below));

@@ -147,7 +147,7 @@ jobs:
           python3 scripts/release/release_notes.py --remote
       - name: Every feature and settings page has a help article in every UI language
         run: python3 scripts/check-help.py
-      - name: Every iOS text in every language of the catalogs, also the ones not shipped yet (Portuguese, Russian)
+      - name: Every iOS text in every language of the catalogs, also the ones not shipped yet (Portuguese, Russian, Hindi, Indonesian)
         run: python3 mobile/ios/scripts/check-catalogs.py
       - name: The app icons are the gold mark, at the sizes and with the alpha each platform wants
         run: python3 scripts/check-icons.py
@@ -190,6 +190,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: File and function size budgets, layer rules
         run: python3 scripts/check-architecture.py
+      - name: Workflows stop their older pull request runs (scripts/check-workflows.py)
+        run: |
+          python3 scripts/check-workflows.py --self-test
+          python3 scripts/check-workflows.py
       - name: The release issue template is made from RELEASE_CHECKLIST.md
         run: |
           python3 scripts/release/test_release_issue.py

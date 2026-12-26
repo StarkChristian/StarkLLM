@@ -48,14 +48,14 @@ export function savedTheme(storage) {
     raw = storage.getItem('ui_theme');
     moveDone = storage.getItem(MOVE_MARKER) === 'true';
     chosen = storage.getItem(CHOSEN_MARKER) === 'true';
-  } catch (_) { /* no storage */ }
+  } catch { /* no storage */ }
   let id = raw ? migrateTheme(raw) : DEFAULT_DARK;
   if (!moveDone) {
     if (raw === OLD_DEFAULT && !chosen) id = DEFAULT_DARK;
-    try { storage.setItem(MOVE_MARKER, 'true'); } catch (_) { /* no storage */ }
+    try { storage.setItem(MOVE_MARKER, 'true'); } catch { /* no storage */ }
   }
   if (raw && raw !== id) {
-    try { storage.setItem('ui_theme', id); } catch (_) { /* no storage */ }
+    try { storage.setItem('ui_theme', id); } catch { /* no storage */ }
   }
   return id;
 }

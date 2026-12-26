@@ -5,15 +5,15 @@ export const GUIDE_KEY = 'starkllm_lucy_guide_done';
 export const CHANGE_EVENT = 'starkllm-lucy';
 
 const storageOf = () => {
-  try { return globalThis.localStorage; } catch (_) { return null; }
+  try { return globalThis.localStorage; } catch { return null; }
 };
 
 function read(key, storage = storageOf()) {
-  try { return storage?.getItem(key) === '1'; } catch (_) { return false; }
+  try { return storage?.getItem(key) === '1'; } catch { return false; }
 }
 
 function write(key, value, storage = storageOf()) {
-  try { storage?.setItem(key, value ? '1' : '0'); } catch (_) { /* storage may be blocked: she shows again next time */ }
+  try { storage?.setItem(key, value ? '1' : '0'); } catch { /* storage may be blocked: she shows again next time */ }
 }
 
 export const isHidden = (storage) => read(HIDDEN_KEY, storage);
@@ -21,12 +21,12 @@ export const guideDone = (storage) => read(GUIDE_KEY, storage);
 
 export function setHidden(hidden, storage) {
   write(HIDDEN_KEY, hidden, storage);
-  try { globalThis.dispatchEvent?.(new Event(CHANGE_EVENT)); } catch (_) { /* not in a browser */ }
+  try { globalThis.dispatchEvent?.(new Event(CHANGE_EVENT)); } catch { /* not in a browser */ }
 }
 
 export function setGuideDone(done, storage) {
   write(GUIDE_KEY, done, storage);
-  try { globalThis.dispatchEvent?.(new Event(CHANGE_EVENT)); } catch (_) { /* not in a browser */ }
+  try { globalThis.dispatchEvent?.(new Event(CHANGE_EVENT)); } catch { /* not in a browser */ }
 }
 
 /** The pose of a guide step, in order: she waves, points, then explains. */
@@ -48,11 +48,11 @@ export function stepAfter(index, total, direction) {
 export const WELCOME_KEY = 'starkllm_lucy_welcome';
 
 function readText(key, storage = storageOf()) {
-  try { return storage?.getItem(key) || ''; } catch (_) { return ''; }
+  try { return storage?.getItem(key) || ''; } catch { return ''; }
 }
 function writeText(key, value, storage = storageOf()) {
-  try { storage?.setItem(key, value); } catch (_) { /* blocked storage: no welcome rather than a broken page */ }
-  try { globalThis.dispatchEvent?.(new Event(CHANGE_EVENT)); } catch (_) { /* not in a browser */ }
+  try { storage?.setItem(key, value); } catch { /* blocked storage: no welcome rather than a broken page */ }
+  try { globalThis.dispatchEvent?.(new Event(CHANGE_EVENT)); } catch { /* not in a browser */ }
 }
 
 export const welcomeState = (storage) => readText(WELCOME_KEY, storage);

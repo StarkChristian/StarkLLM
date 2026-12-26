@@ -27,7 +27,7 @@ export default function LetterProfileSettings({ token }) {
         const res = await fetch('/api/v1/letters/profile', { headers });
         if (!res.ok) throw new Error(String(res.status));
         setProfile(await res.json());
-      } catch (_) {
+      } catch {
         toast.error(t('Your details for letters could not be loaded.'));
         setProfile({});
       }
@@ -46,7 +46,7 @@ export default function LetterProfileSettings({ token }) {
       if (!res.ok) throw new Error(String(res.status));
       setProfile(await res.json());
       setSaved(true);
-    } catch (_) {
+    } catch {
       toast.error(t('Your details for letters could not be saved.'));
     } finally {
       setSaving(false);

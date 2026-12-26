@@ -29,7 +29,7 @@ const LOCAL_TOOLS = [
 // "http://127.0.0.1:5678" for an address of this PC, else ''. Only this PC: no home network, no other host.
 function loopbackOrigin(url) {
   let u;
-  try { u = new URL(String(url)); } catch (e) { return ''; }
+  try { u = new URL(String(url)); } catch { return ''; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
   const h = u.hostname.toLowerCase();
   if (h !== '127.0.0.1' && h !== 'localhost' && h !== '[::1]') return '';

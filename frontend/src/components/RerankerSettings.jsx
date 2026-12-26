@@ -21,7 +21,7 @@ export default function RerankerSettings({ token }) {
       const res = await fetch('/api/v1/reranker', { headers });
       if (!res.ok) throw new Error(String(res.status));
       setInfo(await res.json());
-    } catch (_) {
+    } catch {
       setInfo(null);
     }
   };
