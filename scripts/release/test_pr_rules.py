@@ -4,6 +4,7 @@
     python3 scripts/release/test_pr_rules.py        (from the repository root; exit 1 when a test fails)
 """
 import os
+import subprocess
 import sys
 import unittest
 
@@ -16,6 +17,7 @@ PATTERNS = pr_rules.load_patterns(pr_rules.PATHS_FILE.read_text(encoding="utf-8"
 TRAILER = "Co-" + "Authored-By: Someone <a@b.c>"
 CREDIT = "Generated " + "with a tool"
 SKIP = "[skip" + " ci]"
+WIDE = "".join(chr(ord(c) + 0xFEE0) if c != " " else "\u3000" for c in "Generated with") + " a tool"  # full-width
 
 
 def check(commits=(("a" * 40, "Fix the date line"),), title="Fix", body="Why: ...", files=("frontend/src/App.jsx",),
@@ -44,6 +46,12 @@ class Messages(unittest.TestCase):
 
     def test_similar_words_pass(self):
         self.assertEqual(check(body="the generated letter, with a date; skip the CI wait"), [])
+        self.assertEqual(check(body="embeddings regenerated within the engine; co-author of the plan"), [])
+
+    def test_disguised_forms_fail(self):
+        for text in ("Co\u200b-Authored-By: x", "co authored by x", "co\u2013authored\u2013by x", WIDE, "generated\n  with x",
+                     "[ skip  ci ]", "skip-checks:true", "SKIP-CHECKS :  TRUE", "[no\u00a0ci]"):
+            self.assertTrue(check(body=text), repr(text))
 
     def test_empty_description_passes(self):
         self.assertEqual(check(body=None), [])
@@ -71,6 +79,19 @@ class SecondReview(unittest.TestCase):
         for path in ("frontend/src/App.jsx", "desktop/models.js", "backend/app/services/date_check.py",
                      "backend/tests/test_vault.py", "docs/RULES.md", "mobile/android/app/build.gradle"):
             self.assertEqual(check(files=[path]), [], path)
+
+    def test_paths_match_in_any_case(self):
+        self.assertTrue(check(files=["Desktop/Main.JS"]))
+
+    def test_every_pattern_matches_a_file(self):
+        root = os.path.dirname(os.path.dirname(HERE))
+        try:
+            out = subprocess.run(["git", "-C", root, "ls-files"], check=True, capture_output=True, text=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("not in a git checkout")
+        tracked = out.splitlines()
+        for pattern in PATTERNS:
+            self.assertTrue(pr_rules.sensitive(tracked, [pattern]), f"{pattern} matches no file of the repository")
 
     def test_unknown_file_list_needs_the_label(self):
         self.assertTrue(check(files=None))

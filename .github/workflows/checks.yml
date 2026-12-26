@@ -302,6 +302,14 @@ jobs:
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"] | join(", ")')
           if [ -n "$bad" ]; then echo "::error::not passed: $bad"; exit 1; fi
           echo "all needed jobs passed or were skipped"
+      # the rules as they are on the base branch: a pull request cannot change the rules it is checked by
+      - name: The pull request rules of the base branch
+        if: (success() || failure()) && github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
       - name: Pull request rules (messages, second review)
         if: (success() || failure()) && github.event_name == 'pull_request'
         env:
@@ -309,5 +317,12 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          python3 scripts/release/test_pr_rules.py
-          python3 scripts/release/pr_rules.py --pr "$PR"
+          rules=base/scripts/release
+          if [ ! -f "$rules/pr_rules.py" ]; then
+            # only until the rules are on the base branch (the pull request that adds them)
+            echo "::notice::the base branch has no pull request rules yet: this pull request's own copy is used"
+            rules=scripts/release
+          fi
+          python3 scripts/release/test_pr_rules.py   # this pull request's copy (it can only add failures)
+          python3 "$rules/test_pr_rules.py"
+          python3 "$rules/pr_rules.py" --pr "$PR"

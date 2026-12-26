@@ -31,8 +31,9 @@ Thank you for helping. StarkLLM keeps people's private letters and documents, so
 - **Second review.** A pull request that changes a path listed in `scripts/release/second-review-paths.txt` (asking
   the user first, web tasks, n8n, connections, phone link, keys, the local session, updates, the window bridge, sign-in,
   encryption, the vault, untrusted text, the workflows) needs the label `second-review-ok`. The coordinator adds it after
-  a second review. Adding or removing it, or editing the title or description, runs the gate again
-  (`pr-rules-refresh.yml`). To change which paths count, edit that one file; that change needs a second review too.
+  a second review. A new push removes the label again, so new commits need a new review. Adding or removing it, or
+  editing the title or description, runs the gate again (`pr-rules-refresh.yml`). The gate uses the rules and the
+  path list of the base branch. To change which paths count, edit that one file; that change needs a second review too.
 
 ## Running the tests
 

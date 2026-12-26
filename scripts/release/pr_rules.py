@@ -12,21 +12,30 @@ Rules
      (pr-rules-refresh.yml).
 
 Everything is read from the GitHub API when the gate runs, so a re-run sees the current labels, title and text.
+The gate runs this file and second-review-paths.txt as they are on the base branch, not the pull request's copy.
+Text is compared after NFKC normalisation, without zero-width characters and with runs of white space as one space.
 """
 import argparse
 import fnmatch
 import json
 import os
+import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PATHS_FILE = HERE / "second-review-paths.txt"
 LABEL = "second-review-ok"
-# written in pieces so that this file's own history never trips the rule
-FORBIDDEN = ("co-authored" + "-by", "generated " + "with", "[skip" + " ci]", "[ci" + " skip]", "[no" + " ci]",
-             "[skip" + " actions]", "[actions" + " skip]", "skip-checks" + ": true")
+# what no message may hold (after normalise()); written so that this file's own history never trips the rule
+FORBIDDEN = (
+    re.compile(r"co[\s_\u2010-\u2015-]*authored[\s_\u2010-\u2015-]*by", re.I),
+    re.compile(r"\bgenerated\s+with\b", re.I),
+    re.compile(r"\[\s*(skip\s+ci|ci\s+skip|no\s+ci|skip\s+actions|actions\s+skip)\s*\]", re.I),
+    re.compile(r"skip-checks\s*:\s*true", re.I),
+)
+ZERO_WIDTH = re.compile("[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 MAX_FILES = 3000    # the pull request files API lists at most this many
 MAX_COMMITS = 250   # the pull request commits API lists at most this many
 
@@ -36,13 +45,19 @@ def load_patterns(text):
 
 
 def sensitive(files, patterns):
-    """The changed files that need a second review."""
-    return [f for f in files if any(fnmatch.fnmatchcase(f, p) for p in patterns)]
+    """The changed files that need a second review (any case)."""
+    low = [p.lower() for p in patterns]
+    return [f for f in files if any(fnmatch.fnmatchcase(f.lower(), p) for p in low)]
+
+
+def normalise(text):
+    text = ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", text or ""))
+    return re.sub(r"\s+", " ", text)
 
 
 def message_problems(where, text):
-    low = (text or "").lower()
-    return [f"{where} contains \"{word}\"" for word in FORBIDDEN if word in low]
+    plain = normalise(text)
+    return [f"{where} contains \"{m.group(0)}\"" for rx in FORBIDDEN if (m := rx.search(plain))]
 
 
 def problems(commits, title, body, files, labels, patterns):
@@ -79,9 +94,11 @@ def main():
     repo = os.environ["REPO"]
     pr = gh(f"repos/{repo}/pulls/{args.pr}")
     commits = [(c["sha"], c["commit"]["message"]) for c in gh(f"repos/{repo}/pulls/{args.pr}/commits?per_page=100")]
-    files = [f["filename"] for f in gh(f"repos/{repo}/pulls/{args.pr}/files?per_page=100")]
+    listed = gh(f"repos/{repo}/pulls/{args.pr}/files?per_page=100")
+    # a renamed file counts with its old path too
+    files = [name for f in listed for name in (f["filename"], f.get("previous_filename")) if name]
     labels = {label["name"] for label in pr.get("labels", [])}
-    found = problems(commits, pr.get("title"), pr.get("body"), None if len(files) >= MAX_FILES else files, labels,
+    found = problems(commits, pr.get("title"), pr.get("body"), None if len(listed) >= MAX_FILES else files, labels,
                      load_patterns(PATHS_FILE.read_text(encoding="utf-8")))
     for line in found:
         print(f"::error::{line}")

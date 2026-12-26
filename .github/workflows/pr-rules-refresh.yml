@@ -1,30 +1,52 @@
 name: Pull request rules, again
 
-# The gate of Checks reads the pull request rules (scripts/release/pr_rules.py) when it runs. When the label
-# second-review-ok is added or removed, or the title or description is edited, this runs that gate job again for the
-# pull request's head, so the required check shows the current answer. Nothing else of Checks runs again: the gate
-# keeps the results of the jobs it needs. While Checks is still running for the head, its own gate will read the
-# current state, so nothing is done.
+# The gate of Checks reads the pull request rules (scripts/release/pr_rules.py) when it runs.
+#   - A new push to a pull request removes the label second-review-ok: a second review covers the commits it saw,
+#     so new commits need a new one.
+#   - When the label is added or removed, or the title or description is edited, the gate job of the latest Checks
+#     run for the pull request's head runs again, so the required check shows the current answer. Nothing else of
+#     Checks runs again: the gate keeps the results of the jobs it needs. While Checks is still running, this waits
+#     for it (up to about 4 minutes).
+# pull_request_target: this file runs as it is on the base branch, never from the pull request, and it checks out no
+# code; it only calls the GitHub API.
 
 on:
-  pull_request:
-    types: [labeled, unlabeled, edited]
+  pull_request_target:
+    types: [synchronize, labeled, unlabeled, edited]
 
 permissions:
-  actions: write    # run the gate job again
+  actions: write          # run the gate job again
+  pull-requests: write    # remove the label after a new push
   contents: read
 
 concurrency:
-  group: pr-rules-refresh-${{ github.event.pull_request.number }}
+  group: pr-rules-refresh-${{ github.event.pull_request.number }}-${{ github.event.action == 'synchronize' }}
   cancel-in-progress: true
 
 jobs:
-  gate-again:
+  new-push:
     if: >-
-      github.event.label.name == 'second-review-ok' ||
-      (github.event.action == 'edited' && (github.event.changes.title != null || github.event.changes.body != null))
+      github.event.action == 'synchronize' &&
+      contains(github.event.pull_request.labels.*.name, 'second-review-ok')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    steps:
+      - name: Remove second-review-ok (new commits need a new second review)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api -X DELETE "repos/$REPO/issues/$PR/labels/second-review-ok" > /dev/null
+          echo "label second-review-ok removed after a new push"
+
+  gate-again:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        (github.event.action != 'synchronize' && github.event.label.name == 'second-review-ok') ||
+        (github.event.action == 'edited' && (github.event.changes.title != null || github.event.changes.body != null)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Run the gate of the latest Checks run for this head again
         env:
@@ -32,10 +54,16 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          run=$(gh api "repos/$REPO/actions/workflows/checks.yml/runs?head_sha=$SHA&event=pull_request&per_page=1" \
-            --jq '.workflow_runs[0] | select(.status == "completed") | .id')
-          if [ -z "$run" ]; then
-            echo "Checks has not finished for $SHA yet: its gate reads the current labels and text when it runs"
+          for try in $(seq 1 9); do
+            latest=$(gh api "repos/$REPO/actions/workflows/checks.yml/runs?head_sha=$SHA&event=pull_request&per_page=1" \
+              --jq '.workflow_runs[0] // empty | "\(.id) \(.status)"' || true)
+            run=${latest%% *}; status=${latest#* }
+            [ "$status" = completed ] && break
+            echo "Checks run ${run:-none} for $SHA is ${status:-not there yet}; waiting"
+            sleep 30
+          done
+          if [ "$status" != completed ]; then
+            echo "Checks has not finished for $SHA: its own gate reads the current labels and text when it runs"
             exit 0
           fi
           job=$(gh api "repos/$REPO/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.name == "gate") | .id' | head -n 1)
