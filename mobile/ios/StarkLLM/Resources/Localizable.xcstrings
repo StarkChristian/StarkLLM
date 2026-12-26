@@ -8821,6 +8821,84 @@
         }
       }
     },
+    "error_pc_locked_ios": {
+      "comment": "StarkLLM on the PC is locked with Windows Hello (app lock). Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM على الكمبيوتر مقفل. افتح قفله على الكمبيوتر، ثم حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM auf dem PC ist gesperrt. Entsperren Sie es am PC und versuchen Sie es dann noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM on the PC is locked. Unlock it on the PC, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM en el PC está bloqueado. Desbloquéelo en el PC y vuelva a intentarlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM روی رایانه قفل است. قفل آن را روی رایانه باز کنید و سپس دوباره امتحان کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM sur le PC est verrouillé. Déverrouillez-le sur le PC, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM sul PC è bloccato. Lo sblocchi sul PC, poi riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC の StarkLLM はロックされています。PC でロックを解除してから、もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O StarkLLM no PC está bloqueado. Desbloqueie-o no PC e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM на компьютере заблокирован. Разблокируйте его на компьютере и попробуйте снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayardaki StarkLLM kilitli. Kilidini bilgisayarda açın, sonra yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑上的 StarkLLM 已锁定。请在电脑上解锁后再试。"
+          }
+        }
+      }
+    },
     "error_pc_offline_ios": {
       "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",

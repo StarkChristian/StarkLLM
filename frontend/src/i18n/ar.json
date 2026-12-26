@@ -3146,5 +3146,22 @@
   "Previous month": "الشهر السابق",
   "Next month": "الشهر التالي",
   "No deadlines on this day.": "لا توجد مواعيد نهائية في هذا اليوم.",
-  "Show the deadlines as a list or as a calendar": "عرض المواعيد النهائية كقائمة أو كتقويم"
+  "Show the deadlines as a list or as a calendar": "عرض المواعيد النهائية كقائمة أو كتقويم",
+  "Lock StarkLLM with Windows Hello": "قفل StarkLLM باستخدام Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "قفل، وجه، بصمة، رمز PIN، بعيد، إخفاء المحادثات",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "يطلب StarkLLM استخدام Windows Hello عند بدء التشغيل وبعد غيابك. حتى ذلك الحين تبقى محادثاتك مخفية ولا يستطيع هاتفك استخدام StarkLLM. لا يحفظ StarkLLM رمز PIN الخاص بك أبدًا.",
+  "Windows Hello opens now. Confirm it to continue.": "يُفتح Windows Hello الآن. أكّد للمتابعة.",
+  "1 minute": "دقيقة واحدة",
+  "5 minutes": "5 دقائق",
+  "15 minutes": "15 دقيقة",
+  "1 hour": "ساعة واحدة",
+  "Lock again after": "القفل مرة أخرى بعد",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "يُحسب الوقت عندما لا يُستخدم الكمبيوتر، أو تكون النافذة مصغرة أو مغلقة. عندما يُقفل الكمبيوتر أو يدخل في وضع السكون، يُقفل StarkLLM فورًا.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "لم يتم إعداد Windows Hello على هذا الكمبيوتر. أعدّه من إعدادات Windows > الحسابات > خيارات تسجيل الدخول، ثم شغّل هذا الخيار.",
+  "Windows Hello did not confirm. Nothing was changed.": "لم يؤكد Windows Hello. لم يتغير شيء.",
+  "Busy. Try again in a moment.": "مشغول. حاول مرة أخرى بعد لحظة.",
+  "Too many tries. Try again later.": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
+  "The lock is turned off on this PC by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
+  "Unlock StarkLLM first.": "افتح قفل StarkLLM أولًا.",
+  "Something went wrong. Nothing was changed.": "حدث خطأ ما. لم يتغير شيء."
 }
