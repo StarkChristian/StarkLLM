@@ -2,7 +2,8 @@
 // order of the form; choosing one shows what the form says about it and "What do I put here?", answered by the model
 // of this PC (backend services/form_explain.py). Nothing is written into the form and nothing is kept.
 import React, { useEffect, useRef, useState } from 'react';
-import { HelpCircle, Send, Square } from 'lucide-react';
+import { HelpCircle, PenLine, Send, Square } from 'lucide-react';
+import FormFill from './FormFill';
 import styles from './FormFields.module.css';
 import { t, language } from '../i18n';
 import { readStream } from '../utils/sideQuestion';
@@ -16,12 +17,13 @@ function localModel() {
   }
 }
 
-export default function FormFields({ form, workspaceId, documentId, token }) {
+export default function FormFields({ form, workspaceId, documentId, token, onOpen }) {
   const fields = listedFields(form);
   const [chosen, setChosen] = useState(fields[0]?.id || null);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [state, setState] = useState('idle');   // idle | running | done | failed
+  const [filling, setFilling] = useState(false);
   const abortRef = useRef(null);
   const field = fields.find((f) => f.id === chosen) || null;
   const note = formNote(form, fields.length);
@@ -65,6 +67,16 @@ export default function FormFields({ form, workspaceId, documentId, token }) {
     <div className={styles.form}>
       {note && <p className={styles.note} role="status">{note}</p>}
       {fields.length > 0 && (
+        <div className={styles.actions}>
+          <button type="button" className={styles.askBtn} aria-pressed={filling} onClick={() => setFilling((v) => !v)}>
+            <PenLine size={14} aria-hidden="true" /> {filling ? t('Back to the boxes') : t('Fill in')}
+          </button>
+        </div>
+      )}
+      {filling && fields.length > 0 && (
+        <FormFill form={form} workspaceId={workspaceId} documentId={documentId} token={token} onOpen={onOpen} />
+      )}
+      {!filling && fields.length > 0 && (
         <div className={styles.layout}>
           <ul className={styles.list} aria-label={t('Boxes of this form')}>
             {fields.map((f) => (

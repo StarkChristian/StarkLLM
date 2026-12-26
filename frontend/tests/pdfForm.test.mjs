@@ -42,3 +42,83 @@ test('the explanation is always asked of the model of this PC', () => {
   assert.equal(body.provider, 'ollama');
   assert.equal(formUrl(3, 41), '/api/v1/documents/3/documents/41/form');
 });
+
+const more = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+
+test('fill rows: no signature or office box, one row per radio group, personal numbers wait for a check', () => {
+  const fields = [
+    { id: 'a', kind: 'text', name: 'street', value: '' },
+    { id: 'b', kind: 'text', name: 'iban', value: '' },
+    { id: 'c', kind: 'signature', name: 'sign' },
+    { id: 'd', kind: 'text', name: 'office', read_only: true },
+    { id: 'e', kind: 'radio', name: 'pay', option: 'cash', value: '' },
+    { id: 'f', kind: 'radio', name: 'pay', option: 'bank', value: 'bank' },
+    { id: 'g', kind: 'check', name: 'agree', value: '' },
+    { id: 'h', kind: 'button', name: 'print' },
+  ];
+  const proposals = [{ id: 'a', value: 'Lindenweg 7', check: false }, { id: 'b', value: 'DE89', check: true }];
+  const rows = more.fillRows(fields, proposals);
+  assert.deepEqual(rows.map((r) => r.id), ['a', 'b', 'e', 'g']);
+  assert.deepEqual(rows[2].options, ['cash', 'bank']);
+  assert.equal(rows[2].original, 'bank');
+  assert.equal(more.startValue(rows[0]), 'Lindenweg 7');
+  assert.equal(more.startValue(rows[1]), '', 'a personal number is never put in by itself');
+  assert.equal(more.startValue(rows[3]), false);
+});
+
+test('fill request: only the boxes the user changed', () => {
+  const rows = more.fillRows([
+    { id: 'a', kind: 'text', name: 'street', value: 'Hauptstr. 1' },
+    { id: 'g', kind: 'check', name: 'agree', value: '' },
+    { id: 'k', kind: 'text', name: 'city', value: '' },
+  ], []);
+  assert.deepEqual(more.fillRequest(rows, { a: 'Hauptstr. 1', g: true, k: '' }), { values: { g: true } });
+  assert.deepEqual(more.fillRequest(rows, { a: 'Lindenweg 7' }), { values: { a: 'Lindenweg 7' } });
+});
+
+test('every reason a box was not written has its own plain text', () => {
+  const reasons = ['never', 'read_only', 'not_an_option', 'too_long', 'letters'];
+  assert.equal(new Set(reasons.map(more.skipText)).size, reasons.length);
+  assert.equal(more.skipText('unknown'), more.skipText('unreadable'));
+});
+
+test('preview: the pages with boxes, in order, and the same values as for saving', () => {
+  const rows = more.fillRows([
+    { id: 'a', kind: 'text', name: 'street', value: '', page: 2 },
+    { id: 'b', kind: 'text', name: 'city', value: '', page: 1 },
+    { id: 'c', kind: 'text', name: 'zip', value: '', page: 2 },
+  ], []);
+  assert.deepEqual(more.formPages(rows), [1, 2]);
+  assert.deepEqual(more.formPages([]), []);
+  assert.deepEqual(more.previewRequest(rows, { a: 'Lindenweg 7' }, 2), { values: { a: 'Lindenweg 7' }, page: 2 });
+  assert.equal(more.previewRequest(rows, {}, undefined).page, 1);
+});
+
+test('the viewer shows the filled copy from its first page once it is opened, else the document it was opened with', () => {
+  assert.deepEqual(more.viewerDocument({ openedId: 42, documentId: 7, initialPage: 3 }), { id: 42, page: 1 });
+  assert.deepEqual(more.viewerDocument({ openedId: null, documentId: 7, initialPage: 3 }), { id: 7, page: 3 });
+  assert.deepEqual(more.viewerDocument({ documentId: 7 }), { id: 7, page: 1 });
+});
+
+test('remember for the next form: all offered lines ticked at first, only the ticked ones are sent, one each', () => {
+  const lines = [{ id: 'p1-f1', text: 'Straße: Lindenweg 7' }, { id: 'p1-f2', text: 'Geburtsdatum: 12.08.1964' }];
+  assert.deepEqual(more.rememberStart(lines), { 'p1-f1': true, 'p1-f2': true });
+  assert.deepEqual(more.rememberBodies(lines, { 'p1-f1': true, 'p1-f2': false }), [{ content: 'Straße: Lindenweg 7' }]);
+  assert.deepEqual(more.rememberBodies(lines, {}), []);
+  assert.deepEqual(more.rememberStart(undefined), {});
+});
+
+test('the model is asked about unknown boxes only with memory on; its guess never overwrites what the user typed', () => {
+  const fields = [{ id: 'a', kind: 'text', label: 'Straße' }, { id: 'b', kind: 'text', label: 'Anschrift' },
+    { id: 'c', kind: 'check', label: 'ledig' }];
+  assert.equal(more.shouldGuess({ memory: true, proposals: [{ id: 'a', kind: 'street' }, { id: 'b', kind: null }] }, fields), true);
+  assert.equal(more.shouldGuess({ memory: false, proposals: [{ id: 'b', kind: null }] }, fields), false);
+  assert.equal(more.shouldGuess({ memory: true, proposals: [{ id: 'c', kind: null }] }, fields), false);
+  const first = more.fillRows(fields, [{ id: 'a', kind: 'street', value: 'Lindenweg 7', check: false }, { id: 'b', kind: null }]);
+  const typed = { a: 'Hauptstr. 9', b: '', c: false };
+  const second = more.fillRows(fields, [{ id: 'a', kind: 'street', value: 'Lindenweg 7', check: false },
+    { id: 'b', kind: 'street', value: 'Lindenweg 7', check: true, guessed: true }]);
+  assert.deepEqual(more.nextValues(typed, first, second), { a: 'Hauptstr. 9', b: '', c: false });
+  const untouched = { a: 'Lindenweg 7', b: '', c: false };
+  assert.deepEqual(more.nextValues(untouched, first, second), { a: 'Lindenweg 7', b: '', c: false }, 'a guess waits for "Use"');
+});

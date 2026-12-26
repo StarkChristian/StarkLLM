@@ -10,7 +10,7 @@ import { moveToTrash, useTrashChanged } from '../utils/trash';
 import { downloadFile } from '../utils/download';
 import { columnName, citedTable, TABLE_PREVIEW_ROWS } from '../utils/docTables';
 import FormFields from './FormFields';
-import { formUrl, listedFields } from '../utils/pdfForm';
+import { formUrl, listedFields, viewerDocument } from '../utils/pdfForm';
 
 export default function DocumentViewerModal({
   isOpen,
@@ -36,6 +36,8 @@ export default function DocumentViewerModal({
   // the boxes of a PDF form (backend services/pdf_form.py) and "What do I put here?"
   const [form, setForm] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [openedId, setOpenedId] = useState(null);   // the filled copy of a form, opened from the fill list
+  useEffect(() => { setOpenedId(null); }, [documentId, isOpen]);
   useEscape(onClose, isOpen);
   useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document' && id === docData?.id) onClose(); });
 
@@ -83,7 +85,8 @@ export default function DocumentViewerModal({
 
     const fetchDoc = async () => {
       try {
-        let activeDocId = documentId;
+        const shown = viewerDocument({ openedId, documentId, initialPage });
+        let activeDocId = shown.id;
 
         // If no documentId was passed but filename was passed, lookup documentId
         if (!activeDocId && initialFilename) {
@@ -115,8 +118,8 @@ export default function DocumentViewerModal({
         const data = await res.json();
         if (isMounted) {
           setDocData(data);
-          if (initialPage && initialPage <= (data.page_count || 1)) {
-            setCurrentPage(initialPage);
+          if (shown.page && shown.page <= (data.page_count || 1)) {
+            setCurrentPage(shown.page);
           } else {
             setCurrentPage(1);
           }
@@ -137,7 +140,7 @@ export default function DocumentViewerModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, workspaceId, documentId, initialFilename, initialPage, token]);
+  }, [isOpen, workspaceId, documentId, openedId, initialFilename, initialPage, token]);
 
   const totalPages = docData?.pages?.length || 1;
   const currentText = docData?.pages?.find(p => p.page === currentPage)?.text || docData?.full_text || '';
@@ -312,7 +315,7 @@ export default function DocumentViewerModal({
               {error}
             </div>
           ) : showForm ? (
-            <FormFields form={form} workspaceId={workspaceId} documentId={docData.id} token={token} />
+            <FormFields form={form} workspaceId={workspaceId} documentId={docData.id} token={token} onOpen={setOpenedId} />
           ) : showTables ? (
             <div className={styles.tables}>
               {tables.length > 1 && (
