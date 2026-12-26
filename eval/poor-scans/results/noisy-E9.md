@@ -46,3 +46,21 @@ grainy page that could not be read (one that would otherwise wait for the pictur
 
 Every fact: `scored-E9.json`. To repeat: `measure.py --only list.txt` (the second look is on) and
 `--second-look off` (as before).
+
+## Are the wrong values marked? (26 Dec 2026, later)
+
+The app names a number that was hard to read under every answer that uses it (`ocr_numbers.check`: a word read with
+low confidence, Arabic-Indic digits on an Arabic page, two kinds of digits in one number, an impossible date, wrong
+check digits of an IBAN). The score above does not look at these marks. Measured again with the marks written down
+(`measure.py` now writes `unsure`): the 44 pictures of E9 and the 46 pictures of the bank with a plausible-but-wrong
+fact.
+
+- All four plausible-but-wrong values of the second look are marked: the Arabic deadline and the Persian amount and
+  phone (Arabic-script digits, low confidence) and the Italian IBAN (its check digits are wrong with an 8 for the B).
+- On all 90 pictures: 39 of 54 plausible-but-wrong values are marked (72%), and 46 of 310 right values are marked too
+  (15%; these are hard pages).
+- Of the 15 that are not marked, most are one digit read with high confidence (an amount 312,99 for 312,90, a phone
+  number 210 for 910) or a number that the score took for another fact (a phone number for an amount); nothing cheap
+  tells them apart from right ones. One can be caught: a Persian deadline 1405/11/06 read as 1305/21/06. A date that
+  begins with its year has its month in the middle; of the 511 such dates read in the bank, this is the only one with a
+  middle number above 12 (own small change, `feat/ocr-date-month`).

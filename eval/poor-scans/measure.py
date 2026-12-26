@@ -90,6 +90,7 @@ def main():
             again = page is not None and page.method == "ocr" and r is not None and page.text != r.text
             text = page.text if again else (r.text if r else "")
             row = {"file": entry["file"], "outcome": outcome, "error": err, "text": text, "second_look": again,
+                   "unsure": list(page.unsure) if page is not None and page.method == "ocr" else [],
                    "confidence": page.confidence if again else (r.confidence if r else None), "rotated": r.rotated if r else None,
                    "script": r.script if r else None, "languages": (r.languages or st["languages"]) if r else None,
                    "readable": r.readable if r else False, "little_text": len(text.strip()) < document_health.LITTLE_TEXT_CHARS,
