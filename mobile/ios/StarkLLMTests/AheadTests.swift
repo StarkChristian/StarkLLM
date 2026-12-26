@@ -176,6 +176,14 @@ struct AheadTests {
         #expect(n.planned.isEmpty, "the new one is done")
     }
 
+    @Test func noKeyIsStoredAsItIs() async {
+        let r = await on()
+        await r.planAhead { DeadlinesAhead([.init(key: "ws:12:2026-11-28:deadline:96.00EUR", older: ["old:96.00EUR"], date: "2026-11-28", remindOn: ["2026-12-05"])]) }
+        let stored = prefs.dictionary(forKey: "remindersOverdue") as? [String: String]
+        #expect(stored?.count == 1 && stored?.values.first == "2026-12-01" && stored?.keys.first?.count == 64)
+        #expect(!"\(prefs.dictionaryRepresentation())".contains("96.00EUR"))
+    }
+
     @Test func anOverdueDeadlineBeforeNineComesToday() async {
         let r = await on()
         r.now = { Self.at(8) }

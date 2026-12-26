@@ -1,4 +1,5 @@
 import BackgroundTasks
+import CryptoKit
 import Foundation
 import Observation
 import StarkCore
@@ -182,15 +183,19 @@ final class Reminders {
     }
 
     /// A deadline that is over and still open is reminded of once more, at the next nine o'clock, and never again: its day is
-    /// kept with its key for as long as the PC has it open.
+    /// kept for as long as the PC has it open, with the SHA-256 of its key: a key can hold an amount.
     private func overdueDays(_ open: [DeadlinesAhead.Entry], next: String) -> [String] {
         let before = prefs.dictionary(forKey: Self.overdueKey) as? [String: String] ?? [:]
         var days: [String: String] = [:]
         for d in open where !d.key.isEmpty && isoDay(d.date) != nil && d.date < today {
-            days[d.key] = ([d.key] + d.older).lazy.compactMap { before[$0] }.first ?? next
+            days[Self.hash(d.key)] = ([d.key] + d.older).lazy.compactMap { before[Self.hash($0)] }.first ?? next
         }
         prefs.set(days, forKey: Self.overdueKey)
         return Array(days.values)
+    }
+
+    static func hash(_ key: String) -> String {
+        SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private var tomorrow: Date { Calendar(identifier: .gregorian).date(byAdding: .day, value: 1, to: now()) ?? now() + 86_400 }
