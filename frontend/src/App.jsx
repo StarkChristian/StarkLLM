@@ -1408,7 +1408,7 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
+        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus, loadingMinutes: tooLongLoading.minutes() }));
       }
       if (answer.stopped) return;
 

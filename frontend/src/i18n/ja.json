@@ -1870,6 +1870,7 @@
   "This answer is still being written.": "この回答はまだ作成中です。",
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
   "The model is loading…": "モデルを読み込んでいます…",
+  "The model is loading… ({minutes} min so far)": "モデルを読み込んでいます…（{minutes} 分経過）",
   "Starting Ollama (the local AI runtime)…": "Ollama（ローカルの AI 実行環境）を起動しています…",
   "Answer: {answer}": "回答: {answer}",
   "To the newest": "最新へ移動",

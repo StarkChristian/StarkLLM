@@ -1870,6 +1870,7 @@
   "This answer is still being written.": "Esta resposta ainda está sendo escrita.",
   "StarkLLM is writing the answer…": "O StarkLLM está escrevendo a resposta…",
   "The model is loading…": "O modelo está carregando…",
+  "The model is loading… ({minutes} min so far)": "O modelo está carregando… (há {minutes} min)",
   "Starting Ollama (the local AI runtime)…": "Iniciando o Ollama (o ambiente local de IA)…",
   "Answer: {answer}": "Resposta: {answer}",
   "To the newest": "Ir para a mais recente",

@@ -41,12 +41,15 @@ export function streamAnswer() {
 // stopped like one that took too long. Time spent summarising before the answer does not count.
 export const LOADING_LIMIT_MS = 600000;
 
-// a watch for one answer: give it the last status and whether a word was written; true when the page should stop
+// a watch for one answer: give it the last status and whether a word was written; true when the page should stop.
+// watch.minutes(): whole minutes of loading so far, for the loading note (0 under a minute and when nothing loads)
 export function loadingWatch(now = () => Date.now()) {
   let since = null;
-  return (status, wrote) => {
+  const watch = (status, wrote) => {
     if (wrote || status !== 'model_loading') { since = null; return false; }
     if (since === null) since = now();
     return now() - since >= LOADING_LIMIT_MS;
   };
+  watch.minutes = () => (since === null ? 0 : Math.max(0, Math.floor((now() - since) / 60000)));
+  return watch;
 }

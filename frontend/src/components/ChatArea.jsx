@@ -124,7 +124,10 @@ answerDirections(md);
 
 // what the engine does before the first word of the answer (utils/streamStatus.js); null: it is only writing
 function waitingFor(msg, t) {
-  if (msg.streamStatus === 'model_loading') return t('The model is loading…');
+  // after a minute it says how long it has been loading: the page waits up to ten (utils/streamStatus.js, 2.10 S1)
+  if (msg.streamStatus === 'model_loading') {
+    return msg.loadingMinutes >= 1 ? t('The model is loading… ({minutes} min so far)', { minutes: msg.loadingMinutes }) : t('The model is loading…');
+  }
   // the older messages are summarised first, when they would leave what the model reads (long chats)
   if (msg.streamStatus === 'summarizing') return t('Summarizing… This takes about as long as an answer.');
   // Ollama stopped while the app was open: the engine starts it once and asks again (backend ollama_restart.py)

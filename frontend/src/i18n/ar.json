@@ -1870,6 +1870,7 @@
   "This answer is still being written.": "لا تزال هذه الإجابة قيد الكتابة.",
   "StarkLLM is writing the answer…": "StarkLLM يكتب الإجابة…",
   "The model is loading…": "يجري تحميل النموذج…",
+  "The model is loading… ({minutes} min so far)": "يجري تحميل النموذج… (منذ {minutes} دقيقة)",
   "Starting Ollama (the local AI runtime)…": "جارٍ بدء Ollama (محرك الذكاء الاصطناعي المحلي)…",
   "Answer: {answer}": "الإجابة: {answer}",
   "To the newest": "إلى الأحدث",
