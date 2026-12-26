@@ -86,3 +86,27 @@ def test_words_of_the_language_review():
     assert not any("oposición" in v or "opposition" in v for c in cards.values() for lang in ("es", "fr")
                    for v in c["texts"][lang].values())
     assert "\u7FCC\u3005\u6708" in cards["de.bgb.rent_increase"]["texts"]["ja"]["do"]
+
+
+def test_scope_of_the_agent_legal_check():
+    # Line O, 26 Dec 2026: only offices whose decisions go to the social courts (§ 51 SGG, § 13 BEEG) get the
+    # Widerspruch card; BAföG, Wohngeld and Unterhaltsvorschuss can have other rules. The rent card fits only a request
+    # for consent under § 558 BGB, not an increase after modernisation (§ 559 BGB) or subsidised housing
+    w = "Gegen diesen Bescheid können Sie innerhalb eines Monats Widerspruch einlegen."
+    assert matcher.situations("Stadt Beispielstadt, Sozialamt. Bescheid über Hilfe zum Lebensunterhalt. " + w) == [
+        "social_decision"]
+    assert matcher.situations("Elterngeldstelle Beispielkreis. Bescheid über Elterngeld. " + w) == ["social_decision"]
+    for other in ("Sozialamt Beispielstadt. Wohngeldbescheid. ", "Amt für Ausbildungsförderung. BAföG-Bescheid. ",
+                  "Sozialamt Beispielstadt. Bescheid über Unterhaltsvorschuss. "):
+        assert "social_decision" not in matcher.situations(other + w), other   # (BAföG may bring the fee card)
+    up = ("Mieterhöhung auf die ortsübliche Vergleichsmiete. Wir bitten Sie, der Erhöhung zuzustimmen. ")
+    assert matcher.situations(up) == ["rent_increase"]
+    for other in ("Mieterhöhung nach § 559 BGB. Bitte stimmen Sie zu, die Zustimmung ist erbeten. ",
+                  "Ihre Sozialwohnung: Mieterhöhung. Bitte stimmen Sie der Zustimmung zu. "):
+        assert matcher.situations(other) == [], other
+    cards = catalog.cards()
+    for lang in catalog.LANGS:
+        assert "Elterngeld" in cards["de.sgg.objection"]["texts"][lang]["do"], lang
+        assert "BAföG" in cards["de.sgg.objection"]["texts"][lang]["do"], lang
+        assert "§ 558 BGB" in cards["de.bgb.rent_increase"]["texts"][lang]["do"], lang
+    assert "übernächsten Monats" in cards["de.bgb.rent_increase"]["texts"]["de"]["why"]

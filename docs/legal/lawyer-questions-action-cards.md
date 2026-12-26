@@ -100,7 +100,8 @@ side: more neutral wording or an earlier day.
 
 ## Teil C / Part C: drei neue Karten (K14–K16) / three new cards (K14–K16)
 
-Noch ohne Agentenprüfung; Wortlaut in Abschnitt 4a des Kurzpakets. / Not yet checked by an agent; wording in section
+Agentenprüfung 26.12.2026: Fristen richtig; Geltungsbereich danach eingeengt. Wortlaut in Abschnitt 4a des Kurzpakets. /
+Agent check 26 Dec 2026: deadlines correct; scope narrowed afterwards. Wording in section
 4a of the short pack.
 
 **C1. Zählen ab Briefdatum / Counting from the letter date (K14, K15)**
@@ -124,6 +125,8 @@ Noch ohne Agentenprüfung; Wortlaut in Abschnitt 4a des Kurzpakets. / Not yet ch
 - EN: "Often the decision is not carried out until the objection is decided, but not always: for example not when the
   job centre cancels, withdraws or reduces a benefit." Accurate enough, also for contribution decisions of a health
   insurance fund?
+- DE: Elterngeld: Widerspruch hat keine aufschiebende Wirkung (§ 13 Abs. 2 BEEG). Reicht das „nicht immer“ der Karte?
+- EN: Parental allowance: an objection has no suspensive effect (§ 13(2) BEEG). Is the card's "not always" enough?
 
 **C4. Familienkasse und Zahlung / Familienkasse and payment (K14)**
 - DE: K14 gilt auch für Bescheide der Familienkasse (Kindergeld nach dem EStG, Einspruch nach der AO). Richtig? Und:
@@ -146,3 +149,13 @@ Noch ohne Agentenprüfung; Wortlaut in Abschnitt 4a des Kurzpakets. / Not yet ch
   erscheinen?
 - EN: Do these three cards stay general information in the sense of question B1, although they appear on a specific
   decision?
+
+**C7. Geltungsbereich / Scope (K15, K16)**
+- DE: K15 erscheint nur bei Jobcenter, Agentur für Arbeit, Kranken-/Pflegekasse, Rentenversicherung, Sozialamt und
+  Elterngeldstelle (§ 51 SGG, § 13 BEEG), nicht bei Wohngeld, BAföG oder Unterhaltsvorschuss; die Karte nennt das und
+  verweist auf die Rechtsbehelfsbelehrung. K16 erscheint nicht bei § 559, Staffel-/Indexmiete und gefördertem Wohnraum
+  und sagt das. Sind weitere Fälle auszunehmen (z. B. Unfallversicherung, Versorgungsamt)?
+- EN: K15 only for the job centre, employment agency, health/care insurance, pension insurance, social welfare office
+  and parental allowance office; not for housing benefit, BAföG or maintenance advance; the card says so and points to
+  the information on legal remedies. K16 not for § 559, stepped/index rent or subsidised housing, and it says so. Any
+  further cases to exclude?

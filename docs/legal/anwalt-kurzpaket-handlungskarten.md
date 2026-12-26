@@ -184,7 +184,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 - **Rechtsgrundlagen:** [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html)
 - **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)
 
-## 4a. Drei neue Karten (26.12.2026, noch ohne Agentenprüfung)
+## 4a. Drei neue Karten (26.12.2026; Agentenprüfung: Fristen richtig, Geltungsbereich danach eingeengt)
 
 Für die Briefe, die Menschen am häufigsten bekommen. Alle drei sind „nur Anleitung“ ohne Briefentwurf; der Tag hat
 einen eigenen, neutralen Namen statt „Erledigen bis“. Wie die anderen Karten: allgemeine Information, keine
@@ -203,12 +203,12 @@ Rechtsberatung; standardmäßig aus.
 - **Offizielle Seite:** [ELSTER](https://www.elster.de)
 - **Beratung:** Lohnsteuerhilfeverein; Steuerberaterin oder Steuerberater
 
-### K15. Wenn Sie einen Bescheid vom Jobcenter, der Krankenkasse oder einer anderen Sozialleistungsstelle für falsch halten (Widerspruch)
+### K15. Wenn Sie einen Bescheid vom Jobcenter, von der Kranken- oder Pflegekasse oder der Rentenversicherung für falsch halten (Widerspruch)
 
 `de.sgg.objection` · nur Anleitung · geprüft am 2026-12-26
 
-- **Wann:** Jobcenter, Agentur für Arbeit, Kranken- oder Pflegekasse, Rentenversicherung: Bescheid mit Widerspruch (nicht: Widerspruchsbescheid)
-- **Was tun (Text der Karte):** Ein Widerspruch ist innerhalb eines Monats möglich: schriftlich an die Stelle, die den Bescheid erlassen hat, elektronisch, wo sie das anbietet, oder dort persönlich zur Niederschrift. Nennen Sie den Bescheid (Datum, Aktenzeichen). Das Gesetz verlangt keine Begründung. Lesen Sie die Rechtsbehelfsbelehrung am Ende des Bescheids.
+- **Wann:** Jobcenter, Agentur für Arbeit, Kranken- oder Pflegekasse, Rentenversicherung, Sozialamt, Elterngeldstelle: Bescheid mit Widerspruch (nicht: Widerspruchsbescheid; nicht bei Wohngeld, BAföG, Unterhaltsvorschuss)
+- **Was tun (Text der Karte):** Ein Widerspruch ist innerhalb eines Monats möglich: schriftlich an die Stelle, die den Bescheid erlassen hat, elektronisch, wo sie das anbietet, oder dort persönlich zur Niederschrift. Nennen Sie den Bescheid (Datum, Aktenzeichen). Das Gesetz verlangt keine Begründung. Lesen Sie die Rechtsbehelfsbelehrung am Ende des Bescheids. Das gilt für Bescheide vom Jobcenter, von der Agentur für Arbeit, einer Kranken- oder Pflegekasse, der Rentenversicherung, dem Sozialamt oder der Elterngeldstelle. Bei anderen Stellen (zum Beispiel für BAföG oder Wohngeld) können andere Regeln gelten: Maßgeblich ist die Rechtsbehelfsbelehrung im Bescheid.
 - **Warum (Text der Karte):** Die Frist beginnt mit der Bekanntgabe: bei einem Brief mit der Post am vierten Tag nach der Aufgabe zur Post. Oft wird der Bescheid bis zur Entscheidung über den Widerspruch nicht umgesetzt (aufschiebende Wirkung), aber nicht immer: zum Beispiel nicht, wenn das Jobcenter eine Leistung aufhebt, zurücknimmt oder mindert. StarkLLM beurteilt nicht, ob der Bescheid richtig ist.
 - **Name des Tages:** „Letzter Tag für einen Widerspruch (falls Sie widersprechen wollen)“; am letzten Tag „Heute ist der letzte Tag für einen Widerspruch.“
 - **Frist im Programm:** Ein Monat, gezählt ab dem Datum des Briefs. Nach dem Gesetz beginnt die Frist etwas später (ein Brief mit der Post gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben), dieser Tag ist also der frühere. Wochenende/Feiertag: verschobener Tag zusätzlich, die Karte rät zum früheren.
@@ -219,9 +219,9 @@ Rechtsberatung; standardmäßig aus.
 
 `de.bgb.rent_increase` · nur Anleitung · geprüft am 2026-12-26
 
-- **Wann:** Mieterhöhung mit Bitte um Zustimmung (nicht: Modernisierung, Staffel- oder Indexmiete)
-- **Was tun (Text der Karte):** Sie müssen nicht sofort zustimmen: Sie haben Zeit bis zum Ende des zweiten Kalendermonats nach Eingang des Schreibens. Prüfen Sie die Begründung im Schreiben (zum Beispiel den Mietspiegel). Ob die Erhöhung zulässig ist, kann ein Mieterverein prüfen.
-- **Warum (Text der Karte):** Stimmen Sie zu, schulden Sie die höhere Miete ab Beginn des dritten Kalendermonats nach Eingang des Schreibens. Stimmen Sie nicht rechtzeitig zu, kann der Vermieter auf Zustimmung klagen. Die Miete muss bei Beginn der Erhöhung seit 15 Monaten unverändert sein und darf in 3 Jahren um höchstens 20 % steigen (in manchen Gebieten 15 %). Nach einem solchen Schreiben haben Sie außerdem ein Sonderkündigungsrecht. StarkLLM beurteilt nicht, ob die Erhöhung zulässig ist.
+- **Wann:** Mieterhöhung mit Bitte um Zustimmung (nicht: Modernisierung/§ 559, Staffel- oder Indexmiete, geförderter Wohnraum)
+- **Was tun (Text der Karte):** Sie müssen nicht sofort zustimmen: Sie haben Zeit bis zum Ende des zweiten Kalendermonats nach Eingang des Schreibens. Prüfen Sie die Begründung im Schreiben (zum Beispiel den Mietspiegel). Ob die Erhöhung zulässig ist, kann ein Mieterverein prüfen. Diese Karte gilt für die Bitte um Zustimmung zur ortsüblichen Vergleichsmiete (§ 558 BGB). Eine Erhöhung nach Modernisierung braucht keine Zustimmung; für Staffel- und Indexmiete und für geförderten Wohnraum gelten eigene Regeln.
+- **Warum (Text der Karte):** Stimmen Sie zu, schulden Sie die höhere Miete ab Beginn des dritten Kalendermonats nach Eingang des Schreibens. Stimmen Sie nicht rechtzeitig zu, kann der Vermieter auf Zustimmung klagen. Die Miete muss bei Beginn der Erhöhung seit 15 Monaten unverändert sein und darf in 3 Jahren um höchstens 20 % steigen (in manchen Gebieten 15 %). Nach einem solchen Schreiben können Sie außerdem bis zum Ende des zweiten Monats nach Eingang zum Ende des übernächsten Monats kündigen; die Erhöhung tritt dann nicht ein. StarkLLM beurteilt nicht, ob die Erhöhung zulässig ist.
 - **Name des Tages:** „Bedenkzeit bis“; am letzten Tag „Heute ist der letzte Tag der Bedenkzeit.“
 - **Frist im Programm:** Bis zum Ende des zweiten Kalendermonats nach Eingang des Schreibens (gezählt ab dem Datum des Schreibens). Wochenende/Feiertag: verschobener Tag zusätzlich, die Karte rät zum früheren.
 - **Rechtsgrundlagen:** [§ 558 BGB](https://www.gesetze-im-internet.de/bgb/__558.html); [§ 558a BGB](https://www.gesetze-im-internet.de/bgb/__558a.html); [§ 558b BGB](https://www.gesetze-im-internet.de/bgb/__558b.html); [§ 561 BGB](https://www.gesetze-im-internet.de/bgb/__561.html)

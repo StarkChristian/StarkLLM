@@ -105,8 +105,12 @@ _LANDLORD_NOTICE = _rx(r"Eigenbedarf", r"k[üu]ndigen\s+wir", r"k[üu]ndige\s+ic
 # Familienkasse, § 355 AO). A decision ON an objection is the next step (court), not this card
 _DECISION_ANY = _rx(r"[\wÄÖÜäöüß]*bescheid" + _END, r"[\wÄÖÜäöüß]*bescheides", r"[\wÄÖÜäöüß]*bescheids")
 _AFTER_OBJECTION = _rx(r"Widerspruchsbescheid", r"Einspruchsentscheidung")
+# only offices whose decisions go to the social courts (§ 51 SGG); BAföG, Wohngeld and Unterhaltsvorschuss go to the
+# administrative courts, where some Länder have no Widerspruch at all, so their letters get no card even from a Sozialamt
 _SOCIAL_OFFICE = _rx(r"Jobcenter", r"Agentur\s+f[üu]r\s+Arbeit", r"[\wÄÖÜäöüß]*krankenkasse", r"Pflegekasse",
-                     r"AOK" + _END, r"BKK" + _END, r"IKK" + _END, r"Rentenversicherung")
+                     r"AOK" + _END, r"BKK" + _END, r"IKK" + _END, r"Rentenversicherung", r"Sozialamt",
+                     r"Elterngeldstelle")
+_NOT_SGG = _rx(r"Wohngeld", r"BAf[öo]G", r"Ausbildungsf[öo]rderung", r"Unterhaltsvorschuss")
 _WIDERSPRUCH = _rx(r"Widerspruch" + _END, r"widersprechen")
 _TAX_OFFICE = _rx(r"Finanzamt", r"Familienkasse")
 _EINSPRUCH = _rx(r"Einspruch" + _END)
@@ -114,7 +118,8 @@ _EINSPRUCH = _rx(r"Einspruch" + _END)
 # stepped or index rents need no consent and are not this card
 _RENT_UP = _rx(r"Mieterh[öo]hung", r"Erh[öo]hung\s+(?:der|Ihrer)\s+(?:Netto|Grund|Kalt)?miete", r"orts[üu]bliche[n]?\s+Vergleichsmiete")
 _CONSENT = _rx(r"Zustimmung", r"zuzustimmen", r"zustimmen")
-_NO_CONSENT_RENT = _rx(r"Modernisierung", r"Staffelmiete", r"Indexmiete", r"Verbraucherpreisindex")
+_NO_CONSENT_RENT = _rx(r"Modernisierung", r"§\s*559", r"Staffelmiete", r"Indexmiete", r"Verbraucherpreisindex",
+                       r"Sozialwohnung", r"[öo]ffentlich\s+gef[öo]rdert", r"Wohnberechtigungsschein", r"Kostenmiete")
 
 # the words of the sentence a needed date stands in
 _END_WORDS = _rx(r"zum" + _END, r"endet", r"enden", r"Ende[sn]?" + _END, r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Ablauf",
@@ -208,7 +213,7 @@ def situations(text: str) -> List[str]:
     if _TENANCY.search(t) and _LANDLORD_NOTICE.search(t) and not _JOB.search(t) and not _OWN_NOTICE.search(t):
         found.append("landlord_termination")
     if _DECISION_ANY.search(t) and not _AFTER_OBJECTION.search(t):
-        if _SOCIAL_OFFICE.search(t) and _WIDERSPRUCH.search(t):
+        if _SOCIAL_OFFICE.search(t) and _WIDERSPRUCH.search(t) and not _NOT_SGG.search(t):
             found.append("social_decision")
         if _TAX_OFFICE.search(t) and _EINSPRUCH.search(t):
             found.append("tax_decision")
