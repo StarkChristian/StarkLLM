@@ -6,7 +6,7 @@ name: Desktop app (Windows)
 
 on:
   push:
-    branches: [main, 'ci/**']
+    branches: [main]
     paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]

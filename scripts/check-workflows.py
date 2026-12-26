@@ -16,6 +16,9 @@ Rules:
   drafts   The heavy Windows and macOS workflows (HEAVY) do not run for draft pull requests: every job without
            `needs:` has the draft condition, and `ready_for_review` is among the pull request types, so marking a
            draft as ready starts them. Checks (and with it the required gate) runs for drafts as before.
+  push     A `push:` trigger names its branches one by one (main, or one named branch); no pattern such as 'ci/**'.
+           Work branches are checked by their pull request; a pattern would run the same workflows a second time
+           for every push to a matching branch.
 
 Only the few keys the rules need are read, with plain text matching (no YAML library on every machine).
 """
@@ -115,6 +118,24 @@ def skips_drafts(text):
     return f"jobs without the draft condition: {', '.join(bad)}" if bad else None
 
 
+def push_patterns(text):
+    """The branch names with a pattern character under `on: push: branches:` (flow or block list)."""
+    block = "\n".join(top_block(text, "on") or []) + "\n"
+    m = re.search(r"^  push:\n((?:    .*\n|      .*\n)*)", block, re.M)
+    if not m:
+        return []
+    body = m.group(1)
+    names = []
+    flow = re.search(r"^    branches:\s*\[([^\]]*)\]", body, re.M)
+    if flow:
+        names = [n.strip().strip("'\"") for n in flow.group(1).split(",") if n.strip()]
+    else:
+        lst = re.search(r"^    branches:\s*\n((?:      - .*\n)*)", body, re.M)
+        if lst:
+            names = [re.sub(r"\s*#.*$", "", l.split("- ", 1)[1]).strip().strip("'\"") for l in lst.group(1).splitlines()]
+    return [n for n in names if any(c in n for c in "*?[!")]
+
+
 def cancels_on_pull_requests(text):
     block = top_block(text, "concurrency")
     if not block:
@@ -137,6 +158,11 @@ def problems(files):
         if "pull_request" in on and not cancels_on_pull_requests(text):
             out.append(f"{name}: starts on pull requests but does not stop its older run on a newer push "
                        "(add concurrency with cancel-in-progress for pull requests)")
+    for name, text in sorted(files.items()):
+        pats = push_patterns(text)
+        if pats:
+            out.append(f"{name}: runs on pushes to every branch matching {', '.join(pats)} "
+                       "(name the branches; work branches are checked by their pull request)")
     for name in sorted(HEAVY & files.keys()):
         missing = skips_drafts(files[name])
         if missing:
@@ -196,6 +222,14 @@ jobs: {}
     no_if = heavy_ok.replace(f"    if: {DRAFT_IF}   # drafts\n", "")
     found = problems({"windows-trust.yml": no_type, "native-engine.yml": no_if, "other.yml": no_if})
     assert len(found) == 2 and "ready_for_review" in found[1] and "build" in found[0], found
+
+    ci_push = "on:\n  push:\n    branches: [main, 'ci/**']\n    paths: ['desktop/**']\n  workflow_dispatch:\n"
+    block_push = "on:\n  push:\n    branches:\n      - main\n      - 'feat/*'   # x\n"
+    named = "on:\n  push:\n    branches: [main, feat/read-aloud-voices]\n  release:\n    types: [published]\n"
+    assert push_patterns(ci_push) == ["ci/**"] and push_patterns(block_push) == ["feat/*"]
+    assert push_patterns(named) == [] and push_patterns(no_pr) == []
+    found = problems({"a.yml": ci_push, "b.yml": block_push, "c.yml": named})
+    assert [f.split(":")[0] for f in found] == ["a.yml", "b.yml"], found
     print("self-test passed")
 
 

@@ -13,9 +13,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: ['desktop/**', '.github/workflows/windows-trust.yml']
-  push:
-    branches: ['ci/**']
-    paths: ['desktop/**', '.github/workflows/windows-trust.yml']
   workflow_dispatch:
 
 # a newer push to the same pull request stops the run of the older one; runs on main all finish
