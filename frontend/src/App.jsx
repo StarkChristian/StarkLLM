@@ -1989,6 +1989,7 @@ export default function App() {
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
               cloudModel={modelPlace === 'cloud'}
+              modelUnsure={modelPlace === 'unknown'}
               // the cloud badge: the model provider is chosen on Settings › Model settings
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}

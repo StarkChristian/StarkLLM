@@ -195,3 +195,53 @@ test('no Talk text claims that everything stays on this computer: with an online
     assert.doesNotMatch(source, /Everything stays on this computer|What you say stays on this computer/);
   }
 });
+
+test('the tools of other apps the user connected are named when any is on', async () => {
+  const { toolsOn } = await import('../src/utils/aiNotice.js');
+  const t = (key) => key;
+  const names = (where) => onlineDestinations(where).map((p) => p.host || p.kind);
+  assert.deepEqual(names({ tools: true }), ['tools'], 'a local model with an MCP server or n8n turned on');
+  assert.deepEqual(names({ tools: false }), []);
+  assert.equal(destinationList(onlineDestinations({ tools: true }), t, 'en'), 'the tools you connected');
+  assert.equal(answerMadeOnline({ tools: true }), false, 'a tool does not make the answer');
+  assert.equal(toolsOn({ tools: [{ name: 'ext__notes__add' }] }), true);
+  for (const none of [{ tools: [] }, {}, null, { tools: 'x' }]) assert.equal(toolsOn(none), false, JSON.stringify(none));
+  const hook = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
+  // the same source and the same rule as App.jsx, which sends the tools with every question only with Ollama
+  assert.match(hook, /if \(!bridge \|\| currentProvider\(\) !== 'ollama'\) \{ setTools\(false\); return; \}/);
+  assert.match(hook, /bridge\.enabledTools\(\{ model: '' \}\)\)\.then\(\(answer\) => setTools\(toolsOn\(answer\)\)\)/);
+  assert.match(hook, /const opened = \(\) => \{\s*lookTools\(\);/, 'looked up when the panel opens');
+  assert.match(hook, /held\.current = true;\s*lookTools\(\);/, 'and again on every press');
+  assert.match(hook, /const reachAll = \{ \.\.\.reach, tools \};/);
+  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /const r = await b\.enabledTools\(\{ model: effectiveModel \|\| '' \}\); extraTools = \(r && r\.tools\) \|\| \[\];/);
+});
+
+test('a chat model whose place the engine cannot tell is named as maybe online, on the safe side', () => {
+  const t = (key) => key;
+  const names = (where) => onlineDestinations(where).map((p) => p.host || p.kind);
+  assert.deepEqual(names({ modelUnsure: true }), ['unsure']);
+  assert.deepEqual(names({ modelUnsure: true, webSearch: true }), ['unsure', 'search'], 'the chat model first');
+  assert.deepEqual(names({ modelUnsure: true, cloudHost: 'api.openai.com' }), ['api.openai.com'], 'a known place wins');
+  assert.deepEqual(names({ modelUnsure: true, cloudModel: true }), ['ollama.com']);
+  assert.equal(destinationList(onlineDestinations({ modelUnsure: true }), t, 'en'), 'an AI service that may be online');
+  assert.equal(answerMadeOnline({ modelUnsure: true }), true, 'the spoken start does not say "on your computer" then');
+  const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.match(inputBar, /modelUnsure: Boolean\(modelUnsure\) && currentProvider\(\) === 'ollama',/);
+  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /modelUnsure=\{modelPlace === 'unknown'\}/);
+});
+
+test('the new list texts are in every language', () => {
+  for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']) {
+    const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    for (const key of ['the tools you connected', 'an AI service that may be online', 'Microphone on']) {
+      assert.ok(words[key] && words[key] !== key, `${code}: ${key}`);
+    }
+  }
+});
+
+test('"Microphone on" stands right beside "Computer voice"', () => {
+  const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /\{t\('Computer voice'\)\}<\/span>\}\s*\{micOn && <span className=\{styles\.mic\} role="status">\{t\('Microphone on'\)\}<\/span>\}/);
+});

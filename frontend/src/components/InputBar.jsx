@@ -25,7 +25,7 @@ import useTalkMode from '../hooks/useTalkMode';
 import TalkPanel from './TalkPanel';
 import { currentProvider } from '../utils/cloud';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, compareCloud = false, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, compareCloud = false, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, modelUnsure = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
   // Talk mode: speak and hear the answer (TalkPanel.jsx)
   const [talking, setTalking] = useState(false);
@@ -33,6 +33,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
   const reach = {
     // where the engine says the comparison model runs (a cloud model can have another name); App.jsx compares only with Ollama
     compareCloud: Boolean(compareModel) && Boolean(compareCloud) && currentProvider() === 'ollama',
+    // the engine cannot tell where the chat's model runs (Ollama at a host that is neither here nor a known service)
+    modelUnsure: Boolean(modelUnsure) && currentProvider() === 'ollama',
     imageCloudHost: imageFollowUp ? imageFollowUpCloud || null : null,
     webSearch: Boolean(useWebSearch) && !offline,
     webTask: Boolean(useWebTask) && Boolean(webTaskAvailable) && !offline,

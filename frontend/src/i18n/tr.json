@@ -3198,5 +3198,7 @@
   "Your words go to {list} and the answers come from there.": "Sözleriniz şuraya gider: {list}. Yanıtlar oradan gelir.",
   "a web search service": "bir web arama hizmeti",
   "the websites of the web task": "web görevinin web siteleri",
-  "Microphone on": "Mikrofon açık"
+  "Microphone on": "Mikrofon açık",
+  "the tools you connected": "bağladığınız araçlar",
+  "an AI service that may be online": "çevrimiçi olabilecek bir yapay zekâ hizmeti"
 }

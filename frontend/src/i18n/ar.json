@@ -3198,5 +3198,7 @@
   "Your words go to {list} and the answers come from there.": "تذهب كلماتك إلى {list}، ومن هناك تأتي الإجابات.",
   "a web search service": "خدمة بحث على الويب",
   "the websites of the web task": "مواقع مهمة الويب",
-  "Microphone on": "الميكروفون يعمل"
+  "Microphone on": "الميكروفون يعمل",
+  "the tools you connected": "الأدوات التي ربطتها",
+  "an AI service that may be online": "خدمة ذكاء اصطناعي قد تكون عبر الإنترنت"
 }

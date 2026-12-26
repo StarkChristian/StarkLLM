@@ -3198,5 +3198,7 @@
   "Your words go to {list} and the answers come from there.": "あなたの言葉は {list} に送られ、回答はそこから届きます。",
   "a web search service": "Web 検索サービス",
   "the websites of the web task": "Web タスクの Web サイト",
-  "Microphone on": "マイクがオン"
+  "Microphone on": "マイクがオン",
+  "the tools you connected": "接続したツール",
+  "an AI service that may be online": "オンラインの可能性がある AI サービス"
 }

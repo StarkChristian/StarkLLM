@@ -3198,5 +3198,7 @@
   "Your words go to {list} and the answers come from there.": "Sus palabras van a {list} y las respuestas vienen de allí.",
   "a web search service": "un servicio de búsqueda web",
   "the websites of the web task": "los sitios web de la tarea web",
-  "Microphone on": "Micrófono activado"
+  "Microphone on": "Micrófono activado",
+  "the tools you connected": "las herramientas que ha conectado",
+  "an AI service that may be online": "un servicio de IA que puede estar en línea"
 }

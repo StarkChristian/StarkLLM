@@ -5,8 +5,9 @@ import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } 
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered, waitsForPause } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
-import { currentCloudHost } from '../utils/cloud';
+import { answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
+import { mcpBridge } from '../utils/mcpBridge';
+import { currentCloudHost, currentProvider } from '../utils/cloud';
 import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
@@ -47,7 +48,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
   const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
-  shown.current = { messages, isGenerating, settings, cloudModel, turns, reach };
+  const [tools, setTools] = useState(false);   // tools of other apps (MCP servers, n8n) are on: a question can reach them
+  const reachAll = { ...reach, tools };
+  shown.current = { messages, isGenerating, settings, cloudModel, turns, reach: reachAll };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
@@ -164,7 +167,15 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   })[result] || t('The text could not be written down. Please try again.');
 
   // the panel opens: the speech model is loaded now, and the engines for the user's languages are looked up
+  // whether tools of other apps are on: App.jsx sends them with every question (with Ollama), so the notice names them
+  const lookTools = () => {
+    const bridge = mcpBridge();
+    if (!bridge || currentProvider() !== 'ollama') { setTools(false); return; }
+    Promise.resolve(bridge.enabledTools({ model: '' })).then((answer) => setTools(toolsOn(answer))).catch(() => setTools(false));
+  };
+
   const opened = () => {
+    lookTools();
     const query = `ui_language=${encodeURIComponent(language())}`;
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
@@ -403,6 +414,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
 
   const press = async () => {
     held.current = true;
+    lookTools();         // turned on or off since the panel opened
     // after a long pause or a time in the background the session starts again with the sentence
     if (stepRef.current === 'idle' && !saying.current && noticeDue(notice.current, Date.now())) {
       const mine = closings.current;
@@ -473,6 +485,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, leave, micOn, announcing, noticeShown, cloudModel, reach, turns, pauseLost,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, leave, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }
