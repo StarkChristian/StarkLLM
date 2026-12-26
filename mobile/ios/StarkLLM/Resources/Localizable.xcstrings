@@ -6669,7 +6669,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il **conguaglio** è di 52,40 euro.\n\n- da pagare entro il *%1$@*\n- nuova rata mensile: 81,00 euro\n\n> Si prega di bonificare l’importo entro 14 giorni."
+            "value": "Il **conguaglio** è di 52,40 euro.\n\n- scadenza: *%1$@*\n- nuova rata mensile: 81,00 euro\n\n> Si prega di bonificare l’importo entro 14 giorni."
           }
         },
         "ja": {

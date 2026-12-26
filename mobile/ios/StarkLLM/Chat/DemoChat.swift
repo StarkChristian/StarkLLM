@@ -40,8 +40,8 @@ struct DemoChatService: ChatService {
     /// the sample answer about the electricity bill, with the due date of its deadline (`billDays`) written as the
     /// deadlines page writes it
     let answer = latin ? latinAnswer : L.format("demo_answer", Dates.deadline(day(billDays)))
-    /// the 52.40 of the electricity bill are due in this many days: the letter came yesterday and gives 14 days
-    static let billDays = 13
+    /// the 52.40 of the electricity bill are due in this many days, the 14 days that its letter gives
+    static let billDays = 14
     /// the version the demo's PC shows
     static let pcVersion = "2.9.0"
     /// an amount in euros as the app's language writes it ("52,40 \u{20AC}")
