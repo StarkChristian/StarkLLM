@@ -127,3 +127,95 @@ test('another PC cannot take an id that is registered', async (t) => {
   assert.strictEqual(await connect('z'.repeat(43)), 4403);
   assert.strictEqual(await connect('k'.repeat(43)), 'hello');
 });
+
+// docs/design/phone-anywhere.md 5.1: every pairing has a relay id of its own; older pairings share the PC's older id
+test('relay ids per phone: a removed phone is refused at the relay, an id takes only its own phone', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-'));
+  const engine = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":true}'); });
+  await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay') });
+  await new Promise((r) => relayServer.listen(0, '127.0.0.1', r));
+  const relayPort = relayServer.address().port;
+  const makeLink = () => createPhoneLink({
+    dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
+  });
+  let link = makeLink();
+  t.after(() => { link.stop(); relayServer.close(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  await link.setEnabled(true);
+  const https = require('https');
+  const pairPhone = async (name) => {
+    const q = new URL(link.startPairing().uri).searchParams;
+    const paired = await new Promise((resolve, reject) => {
+      const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
+        let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
+      });
+      req.on('error', reject);
+      req.end(JSON.stringify({ code: q.get('c'), name }));
+    });
+    return { id: q.get('i'), pin: q.get('f'), device: paired.device_id, headers: { [DEVICE_HEADER]: paired.token } };
+  };
+  const a = await pairPhone('Phone A');
+  const b = await pairPhone('Phone B');
+  assert.notStrictEqual(a.id, b.id, 'each pairing has its own relay id');
+  link.setAway(true);
+  link.setDeviceAway(a.device, true);
+  link.setDeviceAway(b.device, true);
+  const hello = (phone, id = phone.id) => phoneRequest(relayPort, id, phone.pin, { path: '/phone/v1/hello', headers: phone.headers });
+  const refusedAtRelay = (phone, id) => until(async () => {
+    try { await hello(phone, id); return false; } catch (e) { return e.status === 404; }
+  }, 15000);
+  assert.ok(await until(async () => { try { return (await hello(a)).status === 200 && (await hello(b)).status === 200; } catch { return false; } }));
+  assert.strictEqual((await hello(a)).json.via, 'relay');
+
+  // A's id with B's token: refused on the PC, and the connection closed
+  const wrong = await hello(b, a.id).then((r) => r.status, (e) => e.message);
+  assert.ok(wrong === 403 || /closed|socket|ECONNRESET/.test(String(wrong)), `refused: ${wrong}`);
+
+  // B may no longer come from outside: its id is gone from the relay at once; A keeps working
+  link.setDeviceAway(b.device, false);
+  assert.ok(await refusedAtRelay(b), 'B is refused at the relay');
+  assert.strictEqual((await hello(a)).status, 200);
+  // B is removed for good: nothing changes for A
+  link.removeDevice(b.device);
+  assert.ok(await refusedAtRelay(b));
+  assert.strictEqual((await hello(a)).status, 200);
+
+  // a pairing's id is registered at the relay right away (here "away" is on for the PC, but not yet for this phone):
+  // no other PC can take it later
+  const d = await pairPhone('Phone D');
+  const savedOf = () => JSON.parse(fs.readFileSync(path.join(dir, 'pc', 'phone-link.json'), 'utf8')).devices.find((x) => x.id === d.device);
+  assert.ok(await until(() => savedOf().relay.registered === true), 'registered when pairing');
+  const takeover = await new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${relayPort}/v1/pc?id=${d.id}`);
+    ws.on('open', () => ws.send(JSON.stringify({ type: 'auth', key: 'z'.repeat(43) })));
+    ws.on('message', () => { resolve('hello'); ws.close(); });
+    ws.on('close', (code) => resolve(code));
+  });
+  assert.strictEqual(takeover, 4403, 'the id belongs to this PC');
+  await assert.rejects(hello(d), (e) => e.status === 404, 'not reachable before the phone is allowed away from home');
+  link.setDeviceAway(d.device, true);
+  assert.ok(await until(async () => { try { return (await hello(d)).status === 200; } catch { return false; } }));
+  link.removeDevice(d.device);
+
+  // an older pairing (before ids per phone): it uses the PC's shared id, which takes no phone with an id of its own
+  const c = await pairPhone('Phone C');
+  link.stop();
+  const file = path.join(dir, 'pc', 'phone-link.json');
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const shared = { id: 'SharedOlderPairingId_x', key: 'k'.repeat(43) };
+  saved.relay = shared;
+  for (const d of saved.devices) if (d.id === c.device) { delete d.relay; d.away = true; }
+  fs.writeFileSync(file, JSON.stringify(saved));
+  link = makeLink();
+  await link.setEnabled(true);
+  assert.ok(await until(async () => { try { return (await hello(c, shared.id)).status === 200; } catch { return false; } }), 'the older pairing works on the shared id');
+  assert.strictEqual((await hello(a)).status, 200);
+  const other = await hello(a, shared.id).then((r) => r.status, (e) => e.message);
+  assert.ok(other === 403 || /closed|socket|ECONNRESET/.test(String(other)), `a phone with its own id is refused on the shared id: ${other}`);
+  // the last older phone leaves: the shared id closes too
+  link.setDeviceAway(c.device, false);
+  assert.ok(await refusedAtRelay(c, shared.id), 'the shared id is closed');
+  assert.strictEqual((await hello(a)).status, 200);
+});
