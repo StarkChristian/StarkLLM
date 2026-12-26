@@ -28,7 +28,7 @@ from typing import List, Optional, Tuple
 
 from app.core.collection_names import ALSO_REBUILT
 from app.db import models
-from app.services import context_budget, household, untrusted
+from app.services import context_budget, household, idle_work, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -412,7 +412,8 @@ def for_answer(question: str, workspace_id: int, scope, user_id: int, chat_id: O
             if snippets:
                 text = "\n\n".join(p for p in (text, prompt_text(snippets)) if p)
                 sources = sources + chips(snippets)
-            start_sync(user_id, workspace_id)
+            if not idle_work.later(("recall", user_id, workspace_id), sync, user_id, workspace_id):   # small PC: when quiet
+                start_sync(user_id, workspace_id)
         elif not prefs["hint_shown"] and user is not None and is_about_past(question) and _has_other_chats(db, user_id, workspace_id, chat_id):
             save(db, user, workspace_id, {"hint_shown": True})
             sources = sources + [{"kind": "recall_offer", "id": "recall-offer", "text": ""}]

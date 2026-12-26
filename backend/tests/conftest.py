@@ -37,3 +37,15 @@ def _where_models_run(monkeypatch):
     from app.services import llm_service
     monkeypatch.setattr(llm_service, "_local_seen", {})
     monkeypatch.setattr(llm_service, "host_of", lambda model: "ollama.com" if netguard.is_cloud_model(model) else "")
+
+
+@pytest.fixture(autouse=True)
+def _no_chat_prefix_or_waiting_work_kept(monkeypatch):
+    """The summary's shared prefix and the work waiting for a quiet chat belong to one test (F1). The fake models of the
+    tests know a summary request by its first message (chat_compaction.MARKER), so the summary keeps its own prompt
+    there; test_side_requests_keep_cache.py turns the shared prefix on."""
+    from app.services import idle_work, summary_prefix
+    monkeypatch.setattr(summary_prefix, "SHARE", False)
+    yield
+    summary_prefix.forget()
+    idle_work.clear()

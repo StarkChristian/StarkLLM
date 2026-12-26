@@ -29,7 +29,7 @@ import time
 from datetime import datetime
 from types import SimpleNamespace
 
-from app.services import context_budget, summary_sections, summary_tidy, untrusted
+from app.services import context_budget, small_cpu, summary_prefix, summary_sections, summary_tidy, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -217,6 +217,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     out = prompt_cache.arrange(out, getattr(chat, "id", None))
     out = earlier_messages.add(out, found, window)
     if chat is not None:
+        summary_prefix.remember(chat.id, model, out)   # the summary goes after this, in the model's cache (F1)
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
         if background_tasks is not None:
             chat._catch_up = _catch_up_of(messages, numbers, model, chat)
@@ -245,6 +246,9 @@ def in_time(ct, tell=None) -> list:
     any error, or when another question comes in, the prompt stays as it is. Never raises."""
     todo, messages = getattr(ct.chat_obj, "_catch_up", None), ct.messages
     if not todo:
+        return messages
+    if small_cpu.active(ct.req.provider, ct.req.base_url):   # a small PC: the summary is made after the answer (schedule); the older turns stay reachable
+        ct.chat_obj._catch_up = None
         return messages
     ct.chat_obj._catch_up, written = None, threading.Event()
     stopped = lambda: bool(getattr(getattr(ct, "run", None), "stopped", False))
@@ -455,7 +459,8 @@ def _chunks(lines: list, limit: int) -> list:
     return chunks + ([(texts, turns, upto)] if texts else [])
 
 
-def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list, started: float, window=None, stopped=None) -> str:
+def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list, started: float, window=None, stopped=None,
+               chat_id=None) -> str:
     """One summary call; None when a chat question came in meanwhile (the user's answer goes first) or it failed."""
     from app.services import summaries, summary_language
     from app.services.language_detect import language_of
@@ -465,8 +470,8 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
             + untrusted.data_block("\n\n".join(lines)) + summary_language.wish(spoken))
     length = min(SUMMARY_TOKENS, summary_sections.room(window))     # a small window gets a shorter summary
     request = REQUEST.replace(f"At most {SUMMARY_TOKENS} tokens", f"At most {length} tokens")
-    messages = [{"role": "system", "content": request}, {"role": "user", "content": body}]
     options = {"temperature": 0.2, "num_predict": length + length // 3}
+    messages = summary_prefix.messages(chat_id, model, provider, request, body, window, options["num_predict"])
     out = []
     try:
         for piece in llm_service.generate_chat(model, messages, stream=True, options=options, provider=provider or "ollama",
@@ -552,7 +557,7 @@ def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manua
         told = _user_texts(db, chat_id)
         summary, done, reason = old or "", None, ""
         for chunk, turns, upto_id in _chunks(_turn_lines(fold, limit), limit):
-            text = _ask_model(model, provider, base_url, api_key, summary, chunk, started, window, stopped)
+            text = _ask_model(model, provider, base_url, api_key, summary, chunk, started, window, stopped, chat_id)
             text = None if text is None else clean_summary(text)
             if not text:
                 reason = "interrupted" if text is None else "empty"

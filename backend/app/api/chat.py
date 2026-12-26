@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, small_cpu, summaries, trash, model_choice
+from app.services import engine_error, idle_work, small_cpu, summaries, trash, model_choice
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -1546,10 +1546,10 @@ async def _fit_messages(ct):
     total_messages = db.query(models.Message).filter(models.Message.chat_id == ct.chat_obj.id).count()
     # (2.8) only *suggestions* from the user's own messages: the user accepts or dismisses them in the memory panel
     if not req.compare and total_messages % 5 == 0 and total_messages > 0:
-        background_tasks.add_task(memory_service.suggest_from_conversation,
-                                  [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
-                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None,
-                                  owner=(current_user.id, ct.ws.id if ct.ws else 0))
+        idle_work.add(background_tasks, ("suggest", ct.chat_obj.id), memory_service.suggest_from_conversation,  # small PC: when quiet
+                      [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
+                      ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None,
+                      owner=(current_user.id, ct.ws.id if ct.ws else 0))
 
     # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
