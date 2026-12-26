@@ -36,6 +36,8 @@ OK: **owner to decide** which test computer (for example a StarkLLM on a spare a
 These pictures are compared with A side by side and are not uploaded. No phone status bar with notifications, no names,
 no addresses, no QR code, no pairing code on any picture.
 
+**Decided 26 Dec 2026 (owner, "A"):** the test computer for B is the Topol sandbox with made-up letters, held until the owner types his yes in Topol's chat (job: `JOB-line-e-play-screenshots-topol.md` in the shared notes). The CI pictures (A, `PlayShotsTest`) stay the fallback.
+
 ## Order of work
 
 1. `PlayShotsTest` + caption texts (12 languages, Line D review), on a branch; CI makes the pictures.

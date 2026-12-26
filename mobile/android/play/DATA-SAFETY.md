@@ -1,6 +1,8 @@
 # Google Play Data safety: draft answers (not submitted)
 
-Draft for the closed test. Nothing here is entered in the Play Console until the owner says so. Each answer is checked
+Draft for the closed test. Nothing here is entered in the Play Console until the owner says so. Owner decision
+(26 Dec 2026, "A"): the IP address is declared as **shared**, and the privacy policy names the relay and Cloudflare's
+STUN server. Each answer is checked
 against the code of `mobile/android` and `relay/` on the day of the draft (26 Dec 2026); check again before you submit if
 the app changed. Play Console: Policy and programs > **App content** > **Data safety**.
 
@@ -34,9 +36,8 @@ the app, or uninstalling the app, deletes it from the phone.
 **Data types**: tick only
 - **Device or other IDs** (IP address). If the form's help puts IP addresses under **Location > Approximate location**,
   tick that one instead; the answers stay the same.
-  - Collected: **Yes**. Shared: **Yes, with Cloudflare** only if the form counts the STUN request as sharing; owner to
-    decide with the form's wording (the older sheet said "Shared: No"; Play says data sent to a service provider that
-    processes it on your behalf is not sharing, and the STUN server is not ours). Flagged for the owner.
+  - Collected: **Yes**. Shared: **Yes** (owner decision A: Cloudflare's public STUN server sees the address; it is not
+    our service provider, so the careful answer is "shared"). Purpose of the sharing: **App functionality**.
   - Processed ephemerally: **Yes**.
   - Required or optional: **Optional** (only when the user turns on use away from home).
   - Purpose: **App functionality**.
@@ -44,11 +45,10 @@ the app, or uninstalling the app, deletes it from the phone.
 Nothing else: no personal info, financial info, health, messages, photos and videos, audio, files and docs, calendar,
 contacts, app activity, web browsing, app info and performance.
 
-## Owner to decide before submitting
+## Before submitting
 
-1. "Shared" for the STUN request (above).
-2. The privacy policy at `https://www.starkllm.com/privacy-policy` must name the relay and the STUN request in the same
-   words; check that it does.
-3. If a later version turns on "Send to StarkLLM" for answer reports (opt-in, text shown before sending), this form
+1. The privacy policy at `https://www.starkllm.com/privacy-policy` names the relay and the STUN request (draft
+   paragraph for Line G: `PRIVACY-PARAGRAPH-phone.md` in this folder). Submit the form only after that text is live.
+2. If a later version turns on "Send to StarkLLM" for answer reports (opt-in, text shown before sending), this form
    changes: **App activity > Other user-generated content** or **Messages**, collected, optional, purpose app
    functionality / developer communications. Not in this version.
