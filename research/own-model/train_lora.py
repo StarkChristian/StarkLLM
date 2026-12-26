@@ -84,6 +84,8 @@ def encode(tokenizer, messages: list, max_tokens: int) -> dict:
 
 def app_messages(row: dict, prompt: dict) -> list:
     """The exchange as the app sends it: its instructions around the letter, the question, the reminder of the language."""
+    if row.get("kind") == "chat":  # v3: a general exchange from outside data (mix_v3.py) keeps its own turns, short format
+        return row["messages"]
     if row.get("kind") == "write":  # v2: a letter to write gets the app's chat prompt; a pasted letter goes under the request
         c = prompt.get(row["qlang"], {}).get("chat")
         if not c:  # a language without the app's prompt here (Portuguese): the short format

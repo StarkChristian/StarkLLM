@@ -201,6 +201,7 @@ jobs:
           python3 research/own-model/generate.py
           python3 research/own-model/tests/test_generate.py
           python3 research/own-model/tests/test_eval.py
+          python3 research/own-model/tests/test_mix_v3.py
 
   style:
     # code style, REPORT ONLY for now (owner decision 9 Dec 2026): ruff for Python (ruff.toml), oxlint for the
