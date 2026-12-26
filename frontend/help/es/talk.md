@@ -31,7 +31,7 @@ El panel tiene estas opciones debajo del botón:
 La voz de StarkLLM es una voz de ordenador, y Hablar lo dice:
 
 - Cuando empieza una sesión, la voz dice: «Hola, le habla StarkLLM. Soy una voz de ordenador, no una persona. Funciono en su ordenador.»
-- El panel escribe durante toda la sesión: «Está hablando con un programa de ordenador (IA). Su voz se queda en este ordenador.» Si eligió un proveedor en la nube en los Ajustes, también dice que sus palabras van a ese servicio.
+- El panel escribe durante toda la sesión: «Está hablando con un programa de ordenador (IA). Su voz se queda en este ordenador.» Si eligió un servicio de IA en internet en los Ajustes, la frase de inicio dice que las respuestas vienen de ese servicio y el panel añade que sus palabras van a él.
 - **Voz de ordenador** se muestra siempre que habla la voz de StarkLLM.
 - Después de una pausa de unos diez minutos, o después de que la ventana haya estado en segundo plano, StarkLLM dice y escribe «Le sigue hablando StarkLLM, un programa de ordenador.» antes de volver a hablar.
 - Si pregunta si está hablando con una persona, StarkLLM está configurado para responder con la verdad: es un programa de ordenador.

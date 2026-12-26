@@ -31,7 +31,7 @@ Il pannello ha queste opzioni sotto il pulsante:
 La voce di StarkLLM è una voce computerizzata, e Parla lo dice:
 
 - Quando inizia una sessione, la voce dice: «Salve, qui parla StarkLLM. Sono una voce computerizzata, non una persona. Funziono sul Suo computer.»
-- Il pannello scrive per tutta la sessione: «Sta parlando con un programma per computer (IA). La Sua voce resta su questo computer.» Se nelle Impostazioni ha scelto un provider cloud, dice anche che le Sue parole vanno a quel servizio.
+- Il pannello scrive per tutta la sessione: «Sta parlando con un programma per computer (IA). La Sua voce resta su questo computer.» Se nelle Impostazioni ha scelto un servizio di IA su internet, la frase iniziale dice che le risposte arrivano da quel servizio e il pannello aggiunge che le Sue parole vengono inviate a esso.
 - **Voce computerizzata** viene mostrato ogni volta che parla la voce di StarkLLM.
 - Dopo una pausa di circa dieci minuti, o dopo che la finestra è stata in secondo piano, StarkLLM dice e scrive «Qui parla ancora StarkLLM, un programma per computer.» prima di parlare di nuovo.
 - Se chiede se sta parlando con una persona, StarkLLM è impostato per rispondere sinceramente: è un programma per computer.

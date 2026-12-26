@@ -31,7 +31,7 @@ O painel tem estas opções abaixo do botão:
 A voz do StarkLLM é uma voz de computador, e o Falar diz isso:
 
 - Quando uma sessão começa, a voz diz: "Olá, aqui é o StarkLLM. Sou uma voz de computador, não uma pessoa. Funciono no seu computador."
-- O painel escreve durante toda a sessão: "Você está falando com um programa de computador (IA). Sua voz fica neste computador." Se você escolheu um provedor na nuvem nas Configurações, ele também diz que suas palavras vão para esse serviço.
+- O painel escreve durante toda a sessão: "Você está falando com um programa de computador (IA). Sua voz fica neste computador." Se você escolheu um serviço de IA na internet nas Configurações, a frase de início diz que as respostas vêm desse serviço, e o painel acrescenta que suas palavras vão para ele.
 - **Voz de computador** aparece sempre que a voz do StarkLLM fala.
 - Depois de uma pausa de cerca de dez minutos, ou depois de a janela ter ficado em segundo plano, o StarkLLM diz e escreve "Quem fala ainda é o StarkLLM, um programa de computador." antes de falar de novo.
 - Se você perguntar se está falando com uma pessoa, o StarkLLM está configurado para responder com a verdade: é um programa de computador.
