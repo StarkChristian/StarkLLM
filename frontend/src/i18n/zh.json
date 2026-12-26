@@ -3180,5 +3180,7 @@
   "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
   "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
   "Unlock StarkLLM first.": "请先解锁 StarkLLM。",
-  "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。"
+  "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。",
+  "No answer came. Please try again.": "没有收到回答。请再试一次。",
+  "An answer is still being written. Ask again when it is finished.": "回答还在生成中。请等它完成后再问。"
 }

@@ -3180,5 +3180,7 @@
   "Too many tries. Try again later.": "تلاش‌ها بیش از حد بود. بعداً دوباره امتحان کنید.",
   "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
   "Unlock StarkLLM first.": "اول قفل StarkLLM را باز کنید.",
-  "Something went wrong. Nothing was changed.": "مشکلی پیش آمد. چیزی تغییر نکرد."
+  "Something went wrong. Nothing was changed.": "مشکلی پیش آمد. چیزی تغییر نکرد.",
+  "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
+  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید."
 }

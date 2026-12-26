@@ -3180,5 +3180,7 @@
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
   "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
   "Unlock StarkLLM first.": "先に StarkLLM のロックを解除してください。",
-  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。"
+  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。",
+  "No answer came. Please try again.": "回答が届きませんでした。もう一度お試しください。",
+  "An answer is still being written. Ask again when it is finished.": "まだ回答を書いています。終わってからもう一度聞いてください。"
 }

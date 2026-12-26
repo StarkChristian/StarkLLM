@@ -3180,5 +3180,7 @@
   "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
   "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
   "Unlock StarkLLM first.": "Önce StarkLLM'in kilidini açın.",
-  "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi."
+  "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi.",
+  "No answer came. Please try again.": "Yanıt gelmedi. Lütfen yeniden deneyin.",
+  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun."
 }

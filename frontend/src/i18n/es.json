@@ -3180,5 +3180,7 @@
   "Too many tries. Try again later.": "Demasiados intentos. Inténtelo más tarde.",
   "The lock is turned off on this PC by your organisation.": "Su organización ha desactivado el bloqueo en este PC.",
   "Unlock StarkLLM first.": "Desbloquee primero StarkLLM.",
-  "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada."
+  "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada.",
+  "No answer came. Please try again.": "No llegó ninguna respuesta. Inténtelo de nuevo.",
+  "An answer is still being written. Ask again when it is finished.": "Todavía se está escribiendo una respuesta. Vuelva a preguntar cuando termine."
 }
