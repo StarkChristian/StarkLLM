@@ -116,14 +116,17 @@ function makeSchedule({ task, rule, model, language, workspaceId, signedIn }, no
 }
 
 // The result of a run kept with the schedule: the last answer, whether it changed, and the last ten runs
-function recordRun(schedule, { status, answer, url }, now = Date.now()) {
+// userStep: the run stopped at a step that is the user's (paying, buying, signing in); the list says so
+function recordRun(schedule, { status, answer, url, userStep }, now = Date.now()) {
   const change = status === 'done' ? changeOf(schedule.lastAnswer, answer) : null;
   const isChange = change !== null;
-  const runs = [{ at: now, status, answer: String(answer || '').slice(0, 4000), url: String(url || ''), changed: isChange }, ...(schedule.runs || [])].slice(0, 10);
+  const step = status === 'stopped' && userStep === true;
+  const runs = [{ at: now, status, answer: String(answer || '').slice(0, 4000), url: String(url || ''), changed: isChange, ...(step ? { userStep: true } : {}) }, ...(schedule.runs || [])].slice(0, 10);
   return {
     ...schedule,
     lastRun: now,
     lastStatus: status,
+    lastStep: step,
     lastAnswer: status === 'done' ? String(answer || '').slice(0, 4000) : schedule.lastAnswer,
     changedAt: isChange ? now : schedule.changedAt,
     runs,
