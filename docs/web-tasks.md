@@ -14,7 +14,7 @@ example check flights."
    *Do not allow*. A "no" holds for the whole task. A click that **pays, buys or moves money** is never made, not even
    after a yes: the task stops there and its answer says that this step is the user's (`desktop/webtask-userstep.js`).
    The page counts too: on a checkout, an order review that shows a stored card or a total with a way to pay, or a
-   form to move money, no button that acts is pressed and Enter in its fields sends nothing, whatever the button says. The button of a sign-in form is not pressed either, and a link counts by the address it opens: a link to an article is not a purchase because of its words, a link that places an order is one.
+   form to move money, no button that acts is pressed and Enter in its fields sends nothing, whatever the button says. The button of a sign-in form is not pressed either, and a link counts by the address it opens: a link to an article is not a purchase because of its words, a link that places an order is one. The same holds for a review that sends or swaps crypto money, a free trial that renews by itself on a stored card, a binding offer, and a button that signs in with an account the site remembers ("Continue as …").
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
    The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a

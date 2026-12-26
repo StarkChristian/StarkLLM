@@ -84,6 +84,15 @@ const namesOf = (el) => [el.label, ...(Array.isArray(el.also) ? el.also : [])].f
 const pathOf = (url) => { try { const u = new URL(String(url || '')); return `${u.pathname}${u.search}${u.hash}`; } catch { return ''; } };
 
 // why a page pays, buys or moves money: 'path', 'field', 'saved', 'total', 'transfer', or ''
+// a review of crypto money that sends or swaps it: an amount in a coin with a wallet address or a swap word
+const COIN = /\d[\d.,]*\s?(?:btc|eth|usdc|usdt|sol|xrp|bnb|doge|ada|dai|ltc)(?![\p{L}])/iu;
+const COIN_MOVE = /(?<![\p{L}])(?:slippage|swap|gesamtes guthaben|whole balance|entire balance|max(?:imum)? balance)(?![\p{L}])|(?<![\p{L}\p{N}])(?:bc1[a-z0-9]{1,}|0x[0-9a-f]{6,})/iu;
+// a trial that turns into a payment by itself: a price per month or year, paid with what the site has stored
+const PERIOD = new RegExp(`${PRICE}[^\\n]{0,12}?(?:per|a|/|im|pro|al|par|por|ao|ayda|每)\\s?(?:month|year|monat|jahr|mes|año|mois|an|mese|anno|mês|ano|ay|yıl|月|年)`, 'iu');
+const STORED_PAY = /(?:saved|stored|on file)[^\n]{0,12}(?:card|payment)|card on file|hinterlegte\S*\s(?:zahlungsart|karte|zahlungsmethode)|gespeicherte\S*\s(?:karte|zahlungsart)|tarjeta guardada|carte enregistrée|carta salvata|cartão salvo|kayıtlı kart/iu;
+// a binding offer, as in an auction
+const BINDING = /(?<![\p{L}])(?:binding|verbindlich\S*|bindend\S*|vinculante|contraignante?|vincolante|bağlayıcı)(?![\p{L}])/iu;
+const PRICE_RE = new RegExp(PRICE, 'u');
 function payPage(snap) {
   if (!snap || typeof snap !== 'object') return '';
   const els = Array.isArray(snap.elements) ? snap.elements.filter((e) => e && typeof e === 'object') : [];
@@ -95,6 +104,9 @@ function payPage(snap) {
   const text = `${snap.title || ''}\n${snap.text || ''}`.slice(0, 200000);
   if (SAVED.test(text)) return 'saved';
   if (TOTAL.test(text) && METHOD.test(text)) return 'total';
+  if (COIN.test(text) && COIN_MOVE.test(text)) return 'coin';
+  if (PERIOD.test(text) && STORED_PAY.test(text)) return 'renews';
+  if (BINDING.test(text) && PRICE_RE.test(text)) return 'binding';
   return '';
 }
 
@@ -112,8 +124,11 @@ const PAY_WHOLE = new RegExp(`^(${PAY_WORDS.map((w) => escape(fold(w))).join('|'
 const wholePay = (n) => PAY_WHOLE.test(fold(String(n || '')).replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim());
 const wordsPay = (el) => !el.toggle && !el.expands && namesOf(el).some((n) => paysWords(n) && (!el.nav || wholePay(n) || NAV_PAY_PATH.test(pathOf(el.href))));
 
-// Signing in is the user's step as well: on a page with a password field, the button of its form is not pressed
-const signIn = (el, snap) => Boolean(el && el.form && acts(el) && snap && Array.isArray(snap.elements) && snap.elements.some((e) => e && e.kind === 'password'));
+// Signing in is the user's step as well: on a page with a password field, the button of its form is not pressed; nor a
+// button that signs in with an account the site remembers ("Continue as Alex", "Weiter als Alex")
+const AS_ACCOUNT = /^(?:continue|sign in|log in|weiter|fortfahren|anmelden|continuar|entrar|continuer|se connecter|continua|accedi)\s+(?:as|als|como|en tant que|come)\s+(?!(?:an?\s+)?(?:guest|gast|invitad[oa]|invité|ospite|convidad[oa])(?![\p{L}]))\S/iu;
+const signIn = (el, snap) => Boolean(el && acts(el) && ((el.form && snap && Array.isArray(snap.elements) && snap.elements.some((e) => e && e.kind === 'password'))
+  || namesOf(el).some((n) => AS_ACCOUNT.test(String(n).trim()))));
 
 // a button in a language outside the app's that names a price: buying, whatever its words are
 const foreignPrice = (el) => Boolean(el && el.foreign && (el.price || el.nearPrice) && !el.toggle && !el.nav);
@@ -128,7 +143,7 @@ function userStepOf(q, page = '') {
   if (!q || q.type !== 'confirm' || !q.element || typeof q.element !== 'object') return null;
   const el = q.element;
   const enter = Boolean(q.extra && q.extra.how === 'enter');
-  const pays = Boolean(el.pays) || wordsPay(el) || foreignPrice(el) || linkPays(el)
+  const pays = Boolean(el.pays) || wordsPay(el) || foreignPrice(el) || linkPays(el) || signIn(el, null)
     || Boolean(page && (enter ? el.form || FIELD_ROLES.has(el.role) : acts(el)));
   if (!pays) return null;
   return stepText(el, q.text);
