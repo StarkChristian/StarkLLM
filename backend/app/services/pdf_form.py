@@ -244,6 +244,38 @@ def disagree(tooltip: str, printed: str) -> bool:
     return bool(a and b and not a & b)
 
 
+def _shared(a: str, b: str) -> int:
+    return len({w[:5].lower() for w in _WORD.findall(a or "")} & {w[:5].lower() for w in _WORD.findall(b or "")})
+
+
+def _copied_answers(found: List[Dict], lines, rtl: bool) -> None:
+    """Boxes to tick printed "Ja"/"Nein" on several rows (several questions) that all carry one help text: it belongs
+    to the row whose question shares the most words with it ("Ja, mein letzter Antrag war ein Kurzantrag." and "Mein
+    letzter Antrag ... war ein Kurzantrag?"). On the other rows it was copied there by the form program and says
+    something else, so it is left out; the box is then labelled by what is printed ("Ja") and its question."""
+    groups: Dict[str, List[Dict]] = {}
+    for field in found:
+        if field["kind"] in ("check", "radio") and field["tooltip"] and pdf_form_question.is_answer(field["printed"]):
+            groups.setdefault(field["tooltip"], []).append(field)
+    taken = {f["printed"] for f in found if f["kind"] in ("text", "choice") and f["printed"]}
+    for tooltip, group in groups.items():
+        rows = {round(f["rect"][1] / 4) for f in group}
+        if len(rows) < 2:
+            continue
+        score = {}
+        for field in group:
+            asked = pdf_form_question.question(field["rect"], lines, rtl, taken) or ""
+            row = round(field["rect"][1] / 4)
+            score[row] = max(score.get(row, 0), _shared(tooltip, asked))
+        best = max(score.values())
+        if best < 2:
+            continue
+        for field in group:
+            if score[round(field["rect"][1] / 4)] < best:
+                field["tooltip"] = ""
+                field["label"] = field["printed"]
+
+
 def _mark_unsure(found: List[Dict], lines) -> None:
     """`label_unsure`: the form gives one help text to several boxes of this page; on one of them it matches the text
     printed around it, and this box has a printed label of its own that shares no word with it. Then the help text
@@ -339,6 +371,7 @@ def read(path: str) -> Dict:
                 _from_column(found)
                 for field in found:
                     field["label"] = field["tooltip"] or field["printed"] or field["name"]
+                _copied_answers(found, lines, rtl)
                 _mark_unsure(found, lines)
                 _with_question(found, lines, rtl)
                 found.sort(key=lambda f: (-round(f["rect"][3] / 4), f["rect"][2] * -1 if rtl else f["rect"][0]))

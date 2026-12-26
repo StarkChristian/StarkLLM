@@ -23,6 +23,7 @@ MAX_LINES = 4         # lines of one question
 _SAME_LEFT = 14.0     # the lines of one question start about here (the first may carry its number further left)
 _ENDS = ("?", ":")
 _UNITS = {"euro", "eur", "betrag"}
+_BULLET = re.compile(r"^\s*(\u2022|\u00b7|-|\u2013|[a-z]\)|\d{1,2}[.)])\s")   # a line that starts one item of a list
 
 
 def is_answer(text: str) -> bool:
@@ -72,7 +73,7 @@ def _next(line: Line, lines: List[Line], up: bool) -> Optional[Line]:
     for other in lines:
         _o_text, (o_left, o_b, _o_r, o_t) = other
         gap = (o_b - t) if up else (b - o_t)
-        if -1 <= gap <= 0.9 * height and abs(o_left - left) <= _SAME_LEFT and other != line:
+        if -0.4 * height <= gap <= 0.9 * height and abs(o_left - left) <= _SAME_LEFT and other != line:
             near.append((gap, other))
     return min(near, key=lambda n: n[0])[1] if near else None
 
@@ -80,14 +81,21 @@ def _next(line: Line, lines: List[Line], up: bool) -> Optional[Line]:
 def _whole(line: Line, lines: List[Line]) -> str:
     """A question printed over several lines, from its first line to the one that ends it."""
     parts = [line]
-    while len(parts) < MAX_LINES:
+    while len(parts) < MAX_LINES and not _BULLET.match(parts[0][0]):
         up = _next(parts[0], lines, up=True)
         if not up or up[0].rstrip().endswith(_ENDS) or _not_a_question(up[0]) or up in parts:
             break
         parts.insert(0, up)
     while len(parts) < MAX_LINES and not parts[-1][0].rstrip().endswith(_ENDS):
         down = _next(parts[-1], lines, up=False)
-        if not down or _not_a_question(down[0]) or down in parts:
+        if not down or _not_a_question(down[0]) or down in parts or _BULLET.match(down[0]):
             break
         parts.append(down)
-    return " ".join(text.strip() for text, _box in parts)
+    out = ""
+    for text, _box in parts:
+        text = text.strip()
+        if out.endswith(("-", "­")) and text[:1].islower():   # a word broken at the end of a line: "Kranken-" / "geld"
+            out = out[:-1] + text
+        else:
+            out = f"{out} {text}".strip()
+    return out

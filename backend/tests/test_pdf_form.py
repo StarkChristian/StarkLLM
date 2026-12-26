@@ -94,6 +94,29 @@ def test_a_box_to_tick_labelled_only_yes_or_no_gets_the_question_it_answers():
     assert [f["label"] for f in found] == [f"{asked}: Ja", "Name", "nein", "verheiratet"]
 
 
+def test_one_help_text_copied_onto_the_yes_no_boxes_of_other_questions_stays_only_on_its_own_row():
+    # as a child supplement form: every "Ja" box carries the help text of the last question
+    lines = [("\u2022 sich die Gr\u00f6\u00dfe meiner Familie ge\u00e4ndert hat", (77, 571, 370, 584)),
+             ("\u2022 sich die H\u00f6he des Verm\u00f6gens ver\u00e4ndert hat, dass Verm\u00f6gen vorliegt", (77, 558, 448, 571)),
+             ("bzw. nicht mehr vorliegt", (85, 547, 188, 560)),   # the lines of one item overlap a little
+             ("\u2022 sich das Gesamtnettoeinkommen (dazu z\u00e4hlen auch Kranken-", (77, 535, 469, 548)),
+             ("geld) meiner Familie erh\u00f6ht hat", (85, 524, 448, 537)),
+             ("Mein letzter Antrag auf Kinderzuschlag war ein Kurzantrag?", (62, 489, 318, 502))]
+    help_text = "Ja, mein letzter Antrag war ein Kurzantrag."
+    found = [{"kind": "check", "tooltip": help_text, "printed": "Ja", "rect": (488, y, 498, y + 10)}
+             for y in (572, 549, 526, 490)]
+    for field in found:
+        field["label"] = field["tooltip"]
+    pdf_form._copied_answers(found, lines, False)
+    pdf_form._with_question(found, lines, False)
+    assert [f["tooltip"] for f in found] == ["", "", "", help_text]
+    assert [f["label"] for f in found] == [
+        "\u2022 sich die Gr\u00f6\u00dfe meiner Familie ge\u00e4ndert hat: Ja",   # one item of the list, not the next
+        "\u2022 sich die H\u00f6he des Verm\u00f6gens ver\u00e4ndert hat, dass Verm\u00f6gen vorliegt bzw. nicht mehr vorliegt: Ja",
+        "\u2022 sich das Gesamtnettoeinkommen (dazu z\u00e4hlen auch Krankengeld) meiner Familie erh\u00f6ht hat: Ja",
+        help_text]
+
+
 def test_no_form_an_xfa_form_and_a_broken_file(tmp_path):
     assert pdf_form.read(_file(tmp_path, plain()))["fields"] == []
     xfa = pdf_form.read(_file(tmp_path, form(fields=[], xfa=True), "xfa.pdf"))
