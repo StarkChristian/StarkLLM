@@ -98,6 +98,84 @@ test('native-engine.js reports an engine that ends by itself, not one it stopped
   }
 });
 
+// ---- an engine that hangs: the ping
+const { EventEmitter: Emitter } = require('events');
+function pinged(answers, extra = {}) {
+  const seen = { stops: 0, restarts: 0, asked: [], lines: [] };
+  const native = { runningEngine: () => ({}), stopNative: () => { seen.stops += 1; }, ...extra.native };
+  const monitor = new Emitter();
+  const w = createEngineWatch({
+    native, power: () => monitor, every: () => {}, pause: async () => {}, log: (l) => seen.lines.push(l),
+    restart: async () => { seen.restarts += 1; return { ok: true }; },
+    askAlive: async (ms) => { seen.asked.push(ms); const a = answers.shift(); if (a !== 'answer') throw new Error('no answer in time'); },
+    ...extra.watch
+  });
+  return { w, seen, monitor };
+}
+const rounds = async (w, n) => { for (let i = 0; i < n; i++) await w.ping(); };
+
+test('an engine that answers the ping is left alone; three misses are not yet a hang', async () => {
+  const { w, seen } = pinged(['answer', 'miss', 'miss', 'miss', 'answer', 'miss', 'miss', 'miss']);
+  w.started({ fresh: true });
+  await rounds(w, 8);
+  assert.deepStrictEqual([seen.stops, seen.restarts], [0, 0]);
+  assert.deepStrictEqual(seen.asked, Array(8).fill(10000));          // 10 s to answer
+});
+
+test('four misses in a row: the engine is stopped and started again, and the phone hears "not ready" from the second', async () => {
+  const { w, seen } = pinged(['miss', 'miss', 'miss', 'miss']);
+  w.started({ fresh: true });
+  await w.ping();
+  assert.strictEqual(w.up(), true);
+  await w.ping();
+  assert.strictEqual(w.up(), false);                                  // the phone link's hello says not ready
+  await rounds(w, 2);
+  assert.deepStrictEqual([seen.stops, seen.restarts], [1, 1]);
+  assert.strictEqual(w.state(), 'running');
+  assert.strictEqual(w.up(), true);
+});
+
+test('a hang and a crash share the three tries', async () => {
+  let t = 0;
+  const { w, seen } = pinged(Array(12).fill('miss'), { watch: { now: () => t } });
+  w.started({ fresh: true });
+  await rounds(w, 4);                                                  // a hang: try 1
+  t += 1000; await w.lost(1);                                          // a crash: try 2
+  t += 1000; await rounds(w, 4);                                       // a hang: try 3
+  t += 1000; await w.lost(1);                                          // no try left
+  assert.strictEqual(seen.restarts, 3);
+  assert.strictEqual(w.state(), 'stopped');
+});
+
+test('no pings while the computer sleeps, and after waking up the count starts anew', async () => {
+  const { w, seen, monitor } = pinged(['miss', 'miss', 'miss', 'miss', 'miss', 'miss']);
+  w.started({ fresh: true });
+  await rounds(w, 3);
+  monitor.emit('suspend');
+  await rounds(w, 5);
+  assert.strictEqual(seen.asked.length, 3);
+  monitor.emit('resume');
+  await w.ping();                                                      // the first round after waking up waits
+  assert.strictEqual(seen.asked.length, 3);
+  await rounds(w, 3);
+  assert.deepStrictEqual([seen.asked.length, seen.stops], [6, 0]);     // three misses again, not six
+});
+
+test('no pings during a start, after giving up, or for an engine that is not the app\'s own', async () => {
+  const { w, seen } = pinged(['miss'], { native: { runningEngine: () => null } });
+  await w.ping();                                                      // idle
+  w.started({ fresh: true });
+  await rounds(w, 5);                                                  // Docker or left behind: not ours
+  assert.strictEqual(seen.asked.length, 0);
+});
+
+test('an older engine without /alive answers 404, and that counts as an answer', async () => {
+  const { w, seen } = pinged([], { watch: { askAlive: async () => ({ ok: false, status: 404 }) } });
+  w.started({ fresh: true });
+  await rounds(w, 6);
+  assert.strictEqual(seen.stops, 0);
+});
+
 test('stopping a process group never signals the app\'s own group or every process', () => {
   const { stopGroup } = require('../native-engine');
   const sent = [];
@@ -114,5 +192,6 @@ test('the app wires it: restart, Retry, and the phone link asks the watch', () =
   assert.match(main, /engineWatch\.stop\(\);/);
   assert.match(main, /if \(result\.ok\) engineWatch\.started\(\{ fresh: true \}\);/);
   assert.match(main, /engineReady: async \(\) => engineWatch\.up\(\) && trust\.current\(apiUrl\(\)\)/);
+  assert.match(main, /askAlive: \(ms\) => localFetch\(`\$\{apiUrl\(\)\}\/alive`, \{ timeoutMs: ms \}\), power: \(\) => require\('electron'\)\.powerMonitor/);
   assert.match(main, /t\('The StarkLLM engine stopped and could not be started again\. Its log is in \{log\}\.'/);
 });

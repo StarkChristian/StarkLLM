@@ -270,6 +270,13 @@ async def generic_exception_handler(request: Request, exc: Exception):
     )
 
 
+@app.get("/alive", include_in_schema=False)
+async def alive():
+    """The desktop app's ping (desktop/engine-watch-core.js): answered by the event loop itself, never by the threads that
+    read documents, so it fails only when the engine cannot answer at all. Nothing else is read or said."""
+    return {"ok": True}
+
+
 @app.get("/health")
 def health_check():
     from app.services.ocr_service import ocr_service
@@ -575,7 +582,7 @@ if _STATIC_DIR and os.path.isfile(os.path.join(_STATIC_DIR, "index.html")):
     from fastapi.responses import FileResponse as _FileResponse
 
     _STATIC_ROOT = os.path.realpath(_STATIC_DIR)
-    _NOT_UI = ("api/", "v1/", "launcher/", "health")
+    _NOT_UI = ("api/", "v1/", "launcher/", "health", "alive")
     # the files of the built UI, listed once: no text of a request becomes a path (core/local_paths.py)
     _UI_FILES = {}
     for _dir, _, _names in os.walk(_STATIC_ROOT):
