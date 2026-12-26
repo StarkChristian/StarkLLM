@@ -1,7 +1,11 @@
 """Runs the scenarios against a running StarkLLM engine and scores every answer.
 
     python3 backend/scenarios/run.py --docs <folder from make_documents> --out results.json
-        [--api http://127.0.0.1:18000] [--secret <engine SECRET_KEY>] [--model qwen2.5:3b] [--only id,id]
+        [--api http://127.0.0.1:18000] [--secret <engine SECRET_KEY>] [--model qwen2.5:3b] [--only id,id] [--talk]
+
+--talk asks as Talk mode does (spoken answers, services/talk_answers.py): every answer must still have its facts, and
+must also be short and speakable (no table, list, heading, link or code). Run once without and once with it to see
+what Talk mode changes (rule R4).
 
 Signs in like the desktop app (it knows the engine's SECRET_KEY), puts all documents into a new
 workspace, waits until they are read, checks the dates the document home finds, then asks every question and checks
@@ -93,9 +97,27 @@ class Api:
                          content_type=f"multipart/form-data; boundary={boundary}")
 
 
-def check(question, answer, sources, warnings=()):
+# Talk mode: what a voice cannot read, and how long a spoken answer may be (the rule asks for about 80 words)
+UNSPEAKABLE = {
+    "table": r"^\s*\|.*\|", "heading": r"^\s*#{1,6}\s", "list": r"^\s*(?:[-*\u2022]|\d+[.)])\s+",
+    "bold": r"\*\*|__", "code": r"```", "link": r"\]\(|https?://",
+}
+TALK_WORDS = 120
+
+
+def spoken(answer):
+    """What makes an answer hard to listen to: [] when it is fine."""
     a = answer or ""
-    failed, notes = [], []
+    failed = [f"not speakable: {name}" for name, p in UNSPEAKABLE.items() if re.search(p, a, re.MULTILINE)]
+    words = len(re.findall(r"\w+", a))
+    if words > TALK_WORDS:
+        failed.append(f"too long to listen to: {words} words")
+    return failed
+
+
+def check(question, answer, sources, warnings=(), talk=False):
+    a = answer or ""
+    failed, notes = (spoken(a) if talk and not question.get("keep_form") else []), []
     shown = [f"{w.get('kind')}:{w.get('file') or w.get('sender')}" for w in warnings]
     for want in question.get("warn", []):
         if not any(x.startswith(want) or want in x for x in shown):
@@ -135,10 +157,11 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--only")
     ap.add_argument("--workspace", type=int, help="reuse a workspace that already holds the documents")
+    ap.add_argument("--talk", action="store_true", help="ask as Talk mode does: short, speakable answers")
     args = ap.parse_args()
 
     api = Api(args.api, args.secret)
-    report = {"model": args.model, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "documents": [], "dates": {},
+    report = {"model": args.model, "talk": args.talk, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "documents": [], "dates": {},
               "answers": []}
 
     # ---- documents
@@ -186,7 +209,11 @@ def main():
     for q in QUESTIONS:
         if only and q["id"] not in only and not (q.get("after") in only):
             continue
+        if q.get("talk") and not args.talk:
+            continue
         body = {"workspace_id": ws_id, "message": q["q"], "stream": False}
+        if args.talk:
+            body["talk"] = True
         if args.model:
             body["model"] = args.model
         if q.get("after") in chats:
@@ -210,7 +237,7 @@ def main():
                     warnings = list(src.get("warnings") or [])
                 except (ValueError, AttributeError):
                     pass
-        failed, notes = check(q, answer, sources, warnings)
+        failed, notes = check(q, answer, sources, warnings, args.talk)
         report["answers"].append({"id": q["id"], "tests": q["tests"], "q": q["q"], "answer": answer,
                                   "sources": sources, "warnings": warnings, "seconds": seconds, "ok": not failed, "failed": failed,
                                   "notes": notes})

@@ -124,3 +124,9 @@ test('opening the panel with answers read aloud loads the voice in advance, and 
   assert.match(opening, /language: language\(\)/);
   assert.match(opening, /\.catch\(\(\) => \{\}\)/, 'an engine without it changes nothing');
 });
+
+test('the Talk button promises only what is always true: the voice stays on this computer', () => {
+  const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.ok(inputBar.includes("t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')"));
+  assert.doesNotMatch(inputBar, /Everything stays on this computer/, 'with an online AI the words leave it');
+});
