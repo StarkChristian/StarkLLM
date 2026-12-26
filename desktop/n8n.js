@@ -354,8 +354,8 @@ async function call(name, args, approval, policy, sourceName) {
 
 // The user's message asked to run the new workflow now (Topol film v4, 17 Dec 2026: "… und führe ihn einmal aus" ended
 // in "Möchtest du, dass ich den Workflow jetzt ausführe?"): StarkLLM runs it once, as run_workflow would, after the
-// same policy check (auto, or the yes/tick the create got; after content of other sources the tick), never activates
-// it, and adds what the run gave. When it cannot, the model is told to run it without asking again.
+// same policy check, never activates it, and adds what the run gave. A run asks for its own yes (owner, 26 Dec 2026, for
+// 2.9.2): the yes of the create does not count for it, so the model is told to call run_workflow, which shows the card.
 const bare = (text) => String(text || '').split(`\n${words.NO_TOOL_NAMES}`).join('');
 async function runOnceAsked(connector, created, a, policy) {
   const runTool = state.tools.find((t) => t.name === 'run_workflow');
@@ -364,7 +364,7 @@ async function runOnceAsked(connector, created, a, policy) {
   const args = { workflowId: created.workflowId };
   const d = decide(runTool, policy, a.chatId, args);
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: runTool.name, tier: runTool.tier, args };
-  if ((!d.auto && a.confirmed !== true) || (d.needsCheck && a.checked !== true)) {
+  if (!d.auto || (d.needsCheck && a.checked !== true)) {
     policy.audit({ ...base, outcome: 'refused', error: d.needsCheck ? 'needs-check' : 'needs-approval' });
     return { ...created, text: `${bare(created.text)}${ask}` };
   }

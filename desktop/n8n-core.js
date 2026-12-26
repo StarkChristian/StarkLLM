@@ -5,9 +5,10 @@
 // What the user can rely on:
 //  * the address is this PC or the home network (private addresses), or a host the user added (then https only);
 //    never an address of StarkLLM itself; the access token is sent only there and never written to a log;
-//  * listing, explaining, creating (from simple steps or a template, n8n-simple.js, or from code), editing and test runs
-//    (manual or with test data) and restoring a backup (the undo) run without a question; switching a workflow on
-//    (activate) and deleting it (n8n archives it) wait for the user's yes in the chat (a restore from Settings asks);
+//  * listing, explaining, creating (from simple steps or a template, n8n-simple.js, or from code), editing and restoring
+//    a backup (the undo) run without a question; running a workflow (by hand or with test data), switching it on
+//    (activate) and deleting it (n8n archives it) wait for the user's yes in the chat every time (owner, 26 Dec 2026, for
+//    2.9.2: "always ask before running or testing a workflow"); a restore from Settings asks;
 //  * before every edit, delete or restore, the workflow is exported as JSON into StarkLLM's data folder (the last KEEP of
 //    each workflow are kept), and the chat or Settings can restore it; a deleted workflow comes back as a new workflow
 //    written from its backup (n8n-import.js);
@@ -292,11 +293,11 @@ const TOOLS = [
   { name: 'set_workflow_schedule', tier: 'write', mode: 'auto', needs: ['update_workflow', 'get_workflow_details'],
     description: 'Change the time of day a workflow\'s Schedule Trigger runs at, e.g. from 8:00 to 7:30: {"workflowId":"…","time":"07:30"}. Use it instead of update_workflow for a schedule\'s time. StarkLLM sets the hour and minute on the trigger, backs the workflow up first and reads it back.',
     parameters: { type: 'object', properties: { ...WF, time: { type: 'string', description: 'The new time, 24-hour "HH:MM" (e.g. "07:30")' }, nodeName: { type: 'string', description: 'The Schedule Trigger node (only when the workflow has more than one)' } }, required: ['workflowId', 'time'] } },
-  { name: 'test_workflow', tier: 'write', mode: 'auto', needs: ['test_workflow', 'prepare_workflow_pin_data'],
-    description: 'Test-run a workflow with test data: triggers, nodes with credentials and HTTP requests get test data instead of reaching outside services. Without pinData StarkLLM prepares it; when n8n needs sample data, you get its shape and call again with pinData.',
+  { name: 'test_workflow', tier: 'write', mode: 'confirm', needs: ['test_workflow', 'prepare_workflow_pin_data'],
+    description: 'Test-run a workflow with test data: triggers, nodes with credentials and HTTP requests get test data instead of reaching outside services. Without pinData StarkLLM prepares it; when n8n needs sample data, you get its shape and call again with pinData. The user confirms each test run in the chat.',
     parameters: { type: 'object', properties: { ...WF, pinData: { type: 'object', description: 'Node name -> [{"json":{...}}] (optional)' }, triggerNodeName: { type: 'string' } }, required: ['workflowId'] } },
-  { name: 'run_workflow', tier: 'write', mode: 'auto', needs: ['execute_workflow', 'get_workflow_execution'],
-    description: 'Run a workflow once by hand (manual run, the current draft), with real services. For a run without outside services use test_workflow. Returns how the run ended and the output of its last step, to show the user.',
+  { name: 'run_workflow', tier: 'write', mode: 'confirm', needs: ['execute_workflow', 'get_workflow_execution'],
+    description: 'Run a workflow once by hand (manual run, the current draft), with real services. For a run without outside services use test_workflow. Returns how the run ended and the output of its last step, to show the user. The user confirms each run in the chat.',
     parameters: { type: 'object', properties: { ...WF, triggerNodeName: { type: 'string' }, inputs: { type: 'object', description: 'Input of the trigger, if it needs one' } }, required: ['workflowId'] } },
   { name: 'get_execution', tier: 'read', mode: 'auto', needs: ['get_workflow_execution'], passthrough: 'get_workflow_execution',
     description: 'How a run of a workflow went (status; with includeData the output of the nodes).' },

@@ -85,13 +85,18 @@ test('the tools are offered first, as ext__n8n__*', async () => {
   assert.ok(tools.every((t) => t.name.startsWith('ext__n8n__') && t.description.length < 600));
 });
 
-test('list, create, edit and test run without a question; activate and delete wait for the yes', async () => {
+test('list, create and edit run without a question; runs, test runs, activate and delete wait for the yes', async () => {
   const chat = 'chat-1';
-  for (const tool of ['list_workflows', 'create_workflow', 'update_workflow', 'test_workflow', 'run_workflow', 'deactivate_workflow', 'restore_backup']) {
+  for (const tool of ['list_workflows', 'create_workflow', 'update_workflow', 'deactivate_workflow', 'restore_backup']) {
     const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
     assert.strictEqual(c.sessionAllowed, true, tool);
     assert.strictEqual(c.ask, false, tool);
     assert.strictEqual(c.canAllowSession, false, tool);
+  }
+  // every run and test run waits for the yes, each time (owner, 26 Dec 2026, for 2.9.2)
+  for (const tool of ['run_workflow', 'test_workflow']) {
+    const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
+    assert.deepStrictEqual([c.sessionAllowed, c.ask, c.canAllowSession, c.n8n.mode], [false, true, false, 'confirm'], tool);
   }
   for (const tool of ['activate_workflow', 'delete_workflow']) {
     const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
@@ -133,7 +138,7 @@ test('arguments that do not fit the schema of an n8n tool never reach n8n; the m
   assert.match(op.result, /argument "operations\[0\]\.type" must be one of: /);
   const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { name: 'No code' }, { confirmed: false, chatId: chat });
   assert.match(made.result, /did not run the tool ext__n8n__create_workflow: argument "code" is missing/);
-  const id = await ipc('mcp:call', 'ext__n8n__test_workflow', { workflowId: 7 }, { confirmed: false, chatId: chat });
+  const id = await ipc('mcp:call', 'ext__n8n__test_workflow', { workflowId: 7 }, { confirmed: true, chatId: chat });
   assert.match(id.result, /argument "workflowId" must be a string/);
   assert.strictEqual(fake.calls.length, n, 'nothing reached n8n');
 });

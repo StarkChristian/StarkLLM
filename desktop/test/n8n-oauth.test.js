@@ -221,7 +221,7 @@ test('registration refused: a clear message, and the access token method keeps w
 test('a protected n8n: the change is refused with a clear line for the model; Settings shows it; reading still works', async () => {
   fake.faults.protected = true;
   try {
-    const r = await ipc('mcp:call', 'ext__n8n__run_workflow', { workflowId: '1' }, { confirmed: false, chatId: 'c-prot' });
+    const r = await ipc('mcp:call', 'ext__n8n__run_workflow', { workflowId: '1' }, { confirmed: true, chatId: 'c-prot' });
     assert.strictEqual(r.ok, true, JSON.stringify(r));
     assert.strictEqual(r.n8n.protected, true);
     assert.strictEqual(r.n8n.verified, false);
@@ -296,7 +296,7 @@ test('a step that cannot reach n8n opens the page the user needs: n8n, its MCP s
 
 // Topol film v4, 17 Dec 2026: "… und führe ihn einmal aus" was created, then the model asked "Möchtest du, dass ich den
 // Workflow jetzt ausführe?". A run asked for in the message runs once right after the create (never activated)
-test('a create whose message asks to run it now runs it once and returns the headlines; no run without that, never an activation', async () => {
+test('a create whose message asks to run it now: the run waits for its own yes, then returns the headlines; never an activation', async () => {
   const FILM = 'Erstelle mir einen n8n-Workflow TEST-Morgennachrichten, der mir jeden Morgen um 7 Uhr die Schlagzeilen der Tagesschau zeigt, und führe ihn einmal aus.';
   const RECORDED = { name: 'TEST-Morgennachrichten', template: 'schedule_rss_text', fields: {} };
   const count = (name) => fake.calls.filter((c) => c.name === name).length;
@@ -307,7 +307,12 @@ test('a create whose message asks to run it now runs it once and returns the hea
   assert.match(r.result, /^Created and read back from n8n/);
   assert.strictEqual(r.result.split('Never name a tool').length, 2, 'the rule once, at the end');
   assert.match(r.result, /\nNever name a tool[^\n]*$/);
-  assert.match(r.result, /StarkLLM ran it once because the user asked \(not switched on\): Manual run of workflow \S+: execution \d+ ended: success[\s\S]*Output of the last step "Headlines as text"[\s\S]*- First headline/);
+  // every run asks (owner, 26 Dec 2026, for 2.9.2): the yes of the create does not count; the model calls run_workflow,
+  // whose card asks, and does not ask again in words
+  assert.match(r.result, /\nRun it now with run_workflow; the user already asked \u2014 do not ask again\.\nNever name a tool[^\n]*$/);
+  assert.strictEqual(count('execute_workflow'), runs0, 'not run with the yes of the create');
+  const ran = await ipc('mcp:call', 'ext__n8n__run_workflow', { workflowId: r.n8n.workflowId }, { confirmed: true, chatId: 'c-run' });
+  assert.match(ran.result, /^Manual run of workflow \S+: execution \d+ ended: success[\s\S]*Output of the last step "Headlines as text"[\s\S]*- First headline/);
   assert.strictEqual(count('execute_workflow'), runs0 + 1);
   assert.strictEqual([...fake.calls].reverse().find((c) => c.name === 'execute_workflow').args.executionMode, 'manual');
   // the run's output (the feed's headlines) is outside data: the next create in this chat waits for the yes (outside-data.js)
@@ -317,19 +322,17 @@ test('a create whose message asks to run it now runs it once and returns the hea
     assert.match(x.result, /^Created and read back from n8n/, asked);
     assert.ok(!/StarkLLM ran it once|Run it now/.test(x.result), asked);
   }
-  assert.strictEqual(count('execute_workflow'), runs0 + 1, 'no run without the ask');
+  assert.strictEqual(count('execute_workflow'), runs0 + 1, 'no run without the yes');
   assert.strictEqual(count('publish_workflow'), pubs0, 'never switched on');
-  assert.ok(logs.some((l) => /run_workflow \(asked in the message of the create\)/.test(l)));
-  // written without umlauts (Topol): runs too
+  // written without umlauts (Topol): the same
   const ascii = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: false, chatId: 'c-run-ascii', asked: FILM.replace('TEST-Morgennachrichten', 'TEST-Ascii').replace('führe', 'fuehre') });
-  assert.match(ascii.result, /StarkLLM ran it once because the user asked/);
+  assert.match(ascii.result, /Run it now with run_workflow/);
   assert.match(ascii.result, /the user switches it on: they say "activate it"/);
-  // the run fails: the model is told to run it without asking again
-  fake.faults.executeFails = true;
-  const f = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: false, chatId: 'c-run-fail', asked: 'Make an n8n workflow TEST-Fail that shows me the BBC headlines every morning at 7am, and run it once.' });
-  fake.faults.executeFails = false;
-  assert.match(f.result, /StarkLLM tried to run it once because the user asked, and the run did not succeed[\s\S]*\nRun it now with run_workflow; the user already asked \u2014 do not ask again\.\nNever name a tool \(such as activate_workflow or run_workflow\) to the user[^\n]*$/);
-  assert.strictEqual(f.result.split('Never name a tool').length, 2, 'the rule once');
+  // also when the create itself got the yes (after outside data), the run asks for its own
+  const yes = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: true, chatId: 'c-run-yes', asked: 'Make an n8n workflow TEST-Yes that shows me the BBC headlines every morning at 7am, and run it once.' });
+  assert.match(yes.result, /Run it now with run_workflow/);
+  assert.strictEqual(count('execute_workflow'), runs0 + 1);
+  assert.strictEqual(yes.result.split('Never name a tool').length, 2, 'the rule once');
 });
 
 test('Disconnect revokes the sign-in at n8n and forgets it; no token reached a log, the call log or a file', async () => {

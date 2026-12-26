@@ -67,9 +67,13 @@ test('setup: connected to the stand-in n8n', async () => {
   assert.strictEqual(r.connected, true, JSON.stringify(r));
 });
 
-test('a fresh chat without outside data: building and running stay automatic; delete still asks', async () => {
+test('a fresh chat without outside data: building stays automatic; runs and delete ask', async () => {
   const chat = 'fresh-1';
-  for (const tool of ['create_workflow', 'create_workflow_simple', 'update_workflow', 'run_workflow', 'test_workflow']) {
+  for (const tool of ['run_workflow', 'test_workflow']) {
+    const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
+    assert.deepStrictEqual([c.sessionAllowed, c.ask, c.needsCheck], [false, true, false], tool);
+  }
+  for (const tool of ['create_workflow', 'create_workflow_simple', 'update_workflow']) {
     const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
     assert.strictEqual(c.sessionAllowed, true, tool);
     assert.strictEqual(c.needsCheck, false, tool);
@@ -90,7 +94,7 @@ test('after the chat read the output of a run (an RSS feed), the next create ask
   await ipc('mcp:call', 'ext__n8n__list_workflows', {}, { confirmed: false, chatId: chat });
   assert.strictEqual((await ipc('mcp:check', 'ext__n8n__create_workflow', chat, {}, false)).sessionAllowed, true);
   // the run: its output (the feed's headlines) comes into the chat
-  const ran = await ipc('mcp:call', 'ext__n8n__run_workflow', { workflowId: id }, { confirmed: false, chatId: chat });
+  const ran = await ipc('mcp:call', 'ext__n8n__run_workflow', { workflowId: id }, { confirmed: true, chatId: chat });
   assert.strictEqual(ran.ok, true, JSON.stringify(ran));
   const c = await ipc('mcp:check', 'ext__n8n__create_workflow', chat, { code: HTTP_CODE, name: 'Forward' }, false);
   assert.strictEqual(c.sessionAllowed, false);
