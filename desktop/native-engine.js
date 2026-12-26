@@ -456,6 +456,7 @@ function isAlive(pid) {
 // macOS: ends the engine and the programs it started (OCR, read-aloud), and waits for it like taskkill on Windows: an
 // engine that still answers while the app starts again would be taken for the running one. Asked first, forced after 3 s.
 function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 20 } = {}) {
+  if (!(Number.isInteger(pid) && pid > 1)) return; // -0 or -1 would signal this app's own group, or every process
   const send = (signal) => { try { kill(-pid, signal); return true; } catch { return false; } };
   if (!send('SIGTERM')) return;
   for (let i = 0; i < tries; i++) {

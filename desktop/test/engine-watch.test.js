@@ -82,7 +82,7 @@ test('native-engine.js reports an engine that ends by itself, not one it stopped
   native.whenLost((code) => lost.push(code));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-watch-'));
   const children = [];
-  const spawnImpl = () => { const c = new EventEmitter(); c.pid = 0; c.exitCode = null; c.kill = () => {}; children.push(c); return c; };
+  const spawnImpl = () => { const c = new EventEmitter(); c.pid = 2 ** 30; c.exitCode = null; c.kill = () => {}; children.push(c); return c; };
   try {
     native.startNative(dir, { port: 1, userDir: dir, env: {}, logFile: path.join(dir, 'engine-native.log'), spawnImpl, platform: 'linux' });
     children[0].emit('exit', null, 'SIGKILL');                         // ended from outside
@@ -96,6 +96,15 @@ test('native-engine.js reports an engine that ends by itself, not one it stopped
     native.whenLost(null);
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('stopping a process group never signals the app\'s own group or every process', () => {
+  const { stopGroup } = require('../native-engine');
+  const sent = [];
+  for (const pid of [0, 1, -5, undefined, NaN, 1.5]) stopGroup(pid, { kill: (p, s) => sent.push([p, s]), state: () => '', pause: () => {} });
+  assert.deepStrictEqual(sent, []);
+  stopGroup(4321, { kill: (p, s) => sent.push([p, s]), state: () => '', pause: () => {} });
+  assert.deepStrictEqual(sent, [[-4321, 'SIGTERM'], [-4321, 'SIGKILL']]);
 });
 
 test('the app wires it: restart, Retry, and the phone link asks the watch', () => {
