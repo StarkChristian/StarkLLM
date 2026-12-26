@@ -34,7 +34,7 @@ FAR = 400  # days from today: a date further away is history, not for counting
 _DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 # "today" in the ten languages (Arabic and Persian escaped)
-_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|сегодня|bug[üu]n)(?!\w)|今天|今日|本日|(?<![\u0900-\u0963\u0971-\u097f])आज(?![\u0900-\u0963\u0971-\u097f])|"
+_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|сегодня|bug[üu]n|hari\s+ini)(?!\w)|今天|今日|本日|(?<![\u0900-\u0963\u0971-\u097f])आज(?![\u0900-\u0963\u0971-\u097f])|"
                     "\u0627\u0644\u064a\u0648\u0645|\u0627\u0645\u0631\u0648\u0632", re.IGNORECASE)
 # a word that makes the date behind "today" the other end of a span ("from today until 1 February", "between today and
 # ..."), not the day the question calls today (Topol, 22 Dec 2026: the end of the span was taken for today)
@@ -106,10 +106,20 @@ def _data_rules():
 
 
 _LATIN = _latin_rule()
+# Indonesian, a rule of its own: its number words stand only before its own units ("Lima" is a city, "dua" and "tiga"
+# words of other languages). "30 (tiga puluh) hari", "dua minggu", "1 bulan"; "sebulan", "seminggu" and "sehari" (one
+# month, week, day) only before "sebelum" (before): "tiga kali sehari" is three times a day.
+_ID_NUMBERS = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7, "delapan": 8, "sembilan": 9,
+               "sepuluh": 10, "sebelas": 11, "dua belas": 12, "empat belas": 14, "lima belas": 15, "dua puluh": 20,
+               "tiga puluh": 30, "enam puluh": 60, "sembilan puluh": 90}
+_ID_WORD = "|".join(sorted(_ID_NUMBERS, key=len, reverse=True)).replace(" ", r"\s+")
+_ID = re.compile(rf"(?<![\w.,/])(?:(?P<n>\d{{1,3}}|{_ID_WORD})(?:\s*\((?:\d{{1,3}}|{_ID_WORD})\))?[\s\-]+"
+                 r"(?:(?P<days>hari(?:\s+kalender)?)|(?P<weeks>minggu|pekan)|(?P<months>bulan))|"
+                 r"(?:(?P<days_1>sehari)|(?P<weeks_1>seminggu|sepekan)|(?P<months_1>sebulan))(?=\s+sebelum))(?!\w)", re.IGNORECASE)
 _DATA = _data_rules()
 # a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter; one
 # the question itself asks about is counted by date_tool.py, with the weekend of the language and without holidays
-_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|рабоч|i[sş] g[üu]n|工作日|営業日|कार्य|कामकाजी|वर्किंग|"
+_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|рабоч|i[sş] g[üu]n|\bkerja\b|工作日|営業日|कार्य|कामकाजी|वर्किंग|"
                       "\u0639\u0645\u0644|\u06a9\u0627\u0631\u06cc", re.IGNORECASE)
 
 
@@ -118,6 +128,8 @@ def _number(text: str, numbers: dict) -> Optional[int]:
     if text.isdigit():
         return int(text)
     from app.services.cjk_dates import small_number
+    if numbers is _ID_NUMBERS:
+        return _ID_NUMBERS.get(" ".join(text.split()))
     return (_WORDS.get(text) or numbers.get(locale_rules._ar_key(text)) or numbers.get(text)
             or small_number(text.replace("两", "二")))
 
@@ -146,15 +158,15 @@ def period_spans(text: str) -> List[Tuple[int, int, int, str]]:
     """(start, stop, number, unit) of every period of the text, in order."""
     text = normalize_digits(text or "")
     found = []
-    for rx, numbers in [(_LATIN, {})] + [(rx, numbers) for _, rx, numbers in _DATA]:
+    for rx, numbers in [(_LATIN, {}), (_ID, _ID_NUMBERS)] + [(rx, numbers) for _, rx, numbers in _DATA]:
         for m in rx.finditer(text):
             if _WORKING.search(text[m.end():m.end() + 12]) or _WORKING.search(m.group(0)):
                 continue
             unit = next((k for k, v in m.groupdict().items() if v and k != "n"), None)
             if not unit or m.group(unit) == "月":  # "3月" is March; three months are "三个月", "3か月"
                 continue
-            n = 2 if unit.endswith("_2") else _number(m.group("n") or "", numbers)
-            unit = unit[:-2] if unit.endswith("_2") else unit
+            n = int(unit[-1]) if unit[-2:] in ("_1", "_2") else _number(m.group("n") or "", numbers)
+            unit = unit[:-2] if unit[-2:] in ("_1", "_2") else unit
             if n and 0 < n <= 400 and (m.start(), m.end(), n, unit) not in found:
                 found.append((m.start(), m.end(), n, unit))
     return sorted(found)

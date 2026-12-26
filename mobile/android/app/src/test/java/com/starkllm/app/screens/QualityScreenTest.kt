@@ -179,7 +179,7 @@ class QualityScreenTest : ScreenTest() {
     fun everyPlaceOfASourceIsInTheLanguageOfTheApp() {
         val places = mapOf("Slide 3" to R.string.src_slide, "Section: 'ABC' (chunk 2)" to R.string.src_section, "Section: 'ABC' Chunk 2" to R.string.src_section,
             "Chapter: 'ABC' (chunk 4)" to R.string.src_chapter, "Chapter: 'ABC'" to R.string.src_chapter, "Sheet 'ABC' (chunk 1)" to R.string.src_sheet)
-        for (language in listOf("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt", "ru", "hi")) {
+        for (language in listOf("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt", "ru", "hi", "in")) {
             show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f) { _, _ ->
                 androidx.compose.foundation.layout.Column { places.keys.forEach { Text(readableSource("plan.pptx ($it)")) } }
             }
@@ -188,7 +188,7 @@ class QualityScreenTest : ScreenTest() {
                 val words = activity.getString(text, "|").substringBefore("|").trim()
                 assertTrue("$language: $place", nodesWithText(words).isNotEmpty())
                 if (language != "en") assertTrue("$language: $place is not English", words != activity.createConfigurationContext(
-                    android.content.res.Configuration(activity.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }).getString(text, "|").substringBefore("|").trim() || language == "fr" || (language == "pt" && text == R.string.src_slide))
+                    android.content.res.Configuration(activity.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }).getString(text, "|").substringBefore("|").trim() || language == "fr" || (language in setOf("pt", "in") && text == R.string.src_slide))
             }
             close()
         }

@@ -162,7 +162,7 @@ def test_prompt_note_and_reminder():
     assert scam_premise.reminder([], Q22["es"]) == []
 
 
-@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "ar", "fa", "zh", "ja"])
+@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
 def test_the_warning_in_ten_languages_is_taken_out_of_earlier_answers(code):
     line = scam_premise.line(code, [FAKE])
     assert line.startswith(f"**{scam_alert.TEXTS[code][0]}**") and FAKE in line and line.endswith("\n\n")

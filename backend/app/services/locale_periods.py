@@ -47,4 +47,6 @@ CONTRACT_START = (r"(?:contract|agreement|lease|tenancy|policy|membership|subscr
                   r"|inicio del contrato|fecha de inicio|el contrato (?:comienza|empieza|entra en vigor)"
                   r"|inizio del contratto|data di inizio|il contratto (?:inizia|decorre)|decorrenza del contratto"
                   r"|s[öo]zle[sş]me ba[sş]lang[ıi][cç]|ba[sş]lang[ıi][cç] tarihi|s[öo]zle[sş]me .{0,20}ba[sş]lar"
-                  "|" + locale_ru.CONTRACT_START + "|" + locale_hi.CONTRACT_START)
+                  "|" + locale_ru.CONTRACT_START + "|" + locale_hi.CONTRACT_START
+                  # Indonesian: "Masa sewa adalah satu tahun, mulai tanggal 1 Januari 2027", "Perjanjian ini berlaku sejak ..."
+                  + r"|(?:masa sewa|masa kontrak|kontrak|perjanjian|polis)\b[^.\n]{0,30}?\b(?:mulai|dimulai|berlaku sejak|berlaku mulai)|tanggal mulai (?:sewa|kontrak|perjanjian)")

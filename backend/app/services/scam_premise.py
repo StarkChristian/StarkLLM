@@ -18,7 +18,7 @@ So, for the documents of the answer that have a scam_signs finding:
 * genuine_claim.py takes a sentence out of the answer that calls such a document genuine (#617).
 
 The line is plain text of the answer, like scam_alert.line(), and taken out of earlier answers a model reads again
-(strip(), through scam_alert.strip). The texts in fr, es, it, pt, ru, hi, tr, ar, fa, zh and ja are drafts. Arabic script in
+(strip(), through scam_alert.strip). The texts in fr, es, it, pt, ru, hi, id, tr, ar, fa, zh and ja are drafts. Arabic script in
 escapes (docs/RULES.md, R2).
 """
 import re
@@ -51,6 +51,9 @@ REST = {
           "नए खाते में भुगतान नहीं माँगतीं; कंपनी से ऐसे फ़ोन नंबर या वेबसाइट से पूछ लें जिसे आप पहले से जानते हैं।",
     "ru": "Не платите и не пользуйтесь указанными там банковским счетом, ссылкой или номером телефона. Настоящие компании не "
           "требуют срочно платить на новый счет; проверьте это в компании по телефону или на сайте, которые вы уже знаете.",
+    "id": "Jangan membayarnya dan jangan gunakan rekening bank, tautan atau nomor telepon di dalamnya. Perusahaan resmi tidak "
+          "meminta Anda membayar ke rekening baru secara mendadak; tanyakan kepada perusahaan itu melalui nomor telepon atau "
+          "situs web yang sudah Anda kenal.",
     "tr": "Ödeme yapmayın ve içindeki hesabı, bağlantıyı veya telefon numarasını kullanmayın. Gerçek şirketler kısa "
           "sürede yeni bir hesaba ödeme istemez; şirketle zaten bildiğiniz bir telefon numarası veya web sitesi "
           "üzerinden kontrol edin.",
@@ -87,6 +90,7 @@ _LEADING = re.compile(
     r"\b(?:giusto|vero|corretto|no|non è vero|è così)\s*\?|"
     r"\b(?:certo|né|n[ãa]o [ée]|n[ãa]o|verdade|correto|n[ãa]o [ée] mesmo|[ée] isso)\s*\?|"
     r"\b(?:верно|правда|правильно|так|да|нет|не так ли|не правда ли|так ведь|ведь так)\s*\?|"
+    r"\b(?:kan|bukan|betul|benar|bener|iya|toh|bukankah begitu)\s*\?|,\s*ya\s*\?|\bbukankah\b|"
     r"(?<![\u0900-\u0963\u0971-\u097f])(?:है|हैं|हूँ|हूं|था|थी|थे|होगा|होगी) ?ना?\s*[?？]|,\s*(?:सही|ठीक|हाँ|हां)\s*[?？]|"
     r"(?<![\u0900-\u0963\u0971-\u097f])(?:सही|ठीक) (?:है|कहा|समझा)(?: ना?)?\s*[?？]|"
     r"\b(?:değil mi|öyle mi|doğru mu|di mi)\b|"
@@ -107,6 +111,7 @@ _AGREES = re.compile(_LEAD + (
     r"(?:sì|esatto|esattamente|corretto|giusto)\b|si,|proprio così\b|ha ragione\b|"
     r"(?:sim|exatamente|isso mesmo|correto|certo)\b(?!\s+(?:que não|que nao))|[ée] isso\b|(?:voc[êe] )?tem raz[ãa]o\b|"
     r"(?:да|верно|именно|точно|совершенно верно|правильно|конечно)\b(?!\s+(?:не|нет)\b)|вы правы\b|это так\b|так и есть\b|"
+    r"(?:iya|betul|benar|tepat)(?: sekali)?\b(?!-)(?!\s+(?:tidak|bukan)\b)|ya,\s+(?:itu|ini|anda|benar|betul|tepat)\b|anda benar\b|itu (?:benar|betul)\b|"
     r"(?:जी हाँ|जी हां|हाँ|हां|जी|बिल्कुल|बिलकुल|सही कहा|आप सही (?:हैं|कह रहे)|यह सही है|सही है|ठीक है|सही[,\u0964!]|ठीक[,\u0964!])(?![\u0900-\u0963\u0971-\u097f])(?!,?\s+(?:नहीं|यह सही नहीं))|"
     r"(?:evet|aynen|kesinlikle)\b|doğru(?:dur)?[,.!]|haklısınız\b|"
     r"\u0646\u0639\u0645|\u0623\u062c\u0644|\u0628\u0627\u0644\u0636\u0628\u0637|\u0645\u0639\u0643 \u062d\u0642|\u0647\u0630\u0627 \u0635\u062d\u064a\u062d|\u0635\u062d\u064a\u062d[\u060c,.!]|"
@@ -135,6 +140,9 @@ _GENUINE = {
     "ru": r"настоящ(?:ее|ий|ая|ие)(?=\s*(?:\?|,?\s*или\b))|подлинн\w+|достоверн\w+(?=\s*\?)|над[её]жн\w+(?=\s*\?)|"
           r"(?:это|не) (?:мошенничество|мошенники|обман|развод|фишинг)|правда(?=\s*\?)|можно (?:ли )?(?:этому |ему )?(?:доверять|верить)",
     "tr": r"gerçek mi|gerçek(?:\s+bir)?\s+\w+\s+mi|resmi mi|meşru mu|güvenilir mi|orijinal mi",
+    "id": r"asli(?:kah)?(?=\s*(?:\?|,?\s*(?:atau|apa)\b))|palsu(?:kah)?(?=\s*\?)|resmi(?:kah)?(?=\s*\?)|(?:tepercaya|terpercaya|dipercaya)(?=\s*\?)|"
+          r"(?:bisa|dapat|boleh) (?:saya |kita )?(?:dipercaya|percaya)|(?:ini|itu|apakah|termasuk|bukan) (?:\w+ ){0,2}?(?:penipuan|tipuan|phishing|hoaks)|"
+          r"(?:penipuan|tipuan)(?:kah)?(?=\s*(?:\?|,?\s*(?:atau|bukan)\b))|(?:benar|benarkah|benaran|beneran|sungguhan)(?=\s*\?)",
 }
 GENUINE_QUESTION = re.compile(bounded("|".join(list(_GENUINE.values()) + [rule("genuine_question")])), re.IGNORECASE)
 # Hindi: its own rule, as \b does not stand behind a vowel sign ("असली है?", "नक़ली तो नहीं?", "क्या इस पर भरोसा कर सकते हैं?")

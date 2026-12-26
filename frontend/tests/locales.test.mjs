@@ -20,7 +20,7 @@ test('English is first (most speakers) and the other languages are named by the 
 
 test('the languages are offered by their total number of speakers, largest first (owner, 2 Dec 2026)', () => {
   const codes = (list) => languageList(list).map((l) => l.code);
-  assert.deepEqual(codes(FILES), ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'de', 'ja', 'tr', 'fa', 'it']);
+  assert.deepEqual(codes(FILES), ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'id', 'de', 'ja', 'tr', 'fa', 'it']);
   assert.deepEqual(codes(['it', 'fa', 'de', 'zh']), ['en', 'zh', 'de', 'fa', 'it'], 'whatever the order of the files');
   // a language without a figure yet comes after the others, by its English name
   assert.deepEqual(codes(['sv', 'it', 'nl']), ['en', 'it', 'nl', 'sv']);

@@ -14,7 +14,7 @@ from typing import Dict
 
 from app.services import locale_rules
 
-LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa")
+LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa")
 CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
 
 CATEGORY_NAMES = {
@@ -26,6 +26,7 @@ CATEGORY_NAMES = {
     "pt": {"tax": "Impostos", "insurance": "Seguros", "housing": "Moradia", "work": "Trabalho", "health": "Saúde", "other": "Outros"},
     "ru": {"tax": "Налоги", "insurance": "Страхование", "housing": "Жилье", "work": "Работа", "health": "Здоровье", "other": "Прочее"},
     "hi": {"tax": "टैक्स", "insurance": "बीमा", "housing": "घर और किराया", "work": "नौकरी", "health": "सेहत", "other": "अन्य"},
+    "id": {"tax": "Pajak", "insurance": "Asuransi", "housing": "Tempat tinggal", "work": "Pekerjaan", "health": "Kesehatan", "other": "Lainnya"},
     "tr": {"tax": "Vergi", "insurance": "Sigorta", "housing": "Konut", "work": "Çalışma", "health": "Sağlık", "other": "Diğer"},
 }
 
@@ -85,6 +86,13 @@ KIND_NAMES = {
            "medical": "मेडिकल पत्र", "price_change": "शर्तों में बदलाव",
            "payment_notice": "ऑटो-डेबिट की सूचना", "notice": "सरकारी नोटिस", "insurance": "बीमा",
            "prize": "इनाम की सूचना", "message": "SMS", "receipt": "रसीद", None: "दस्तावेज़"},
+    "id": {"debt_collection": "Penagihan utang", "reminder": "Surat peringatan pembayaran", "fine": "Denda",
+           "tax_notice": "Surat pajak", "payslip": "Slip gaji", "rent_increase": "Kenaikan sewa",
+           "termination": "Pengakhiran kontrak", "statement": "Rekening koran",
+           "invoice": "Tagihan", "job_offer": "Tawaran kerja", "contract": "Kontrak", "invitation": "Undangan",
+           "medical": "Surat medis", "price_change": "Perubahan ketentuan",
+           "payment_notice": "Pemberitahuan autodebet", "notice": "Surat resmi", "insurance": "Asuransi",
+           "prize": "Pemberitahuan hadiah", "message": "SMS", "receipt": "Kuitansi", None: "Dokumen"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
            "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
            "termination": "Fesih bildirimi",
@@ -271,6 +279,32 @@ TEXTS = {
                        "next_year": "अंतिम तारीख़ {due}: {next} के पैकेज में आता है (भुगतान अगले साल)"},
            "made": "{date} को बनाया गया। दस्तावेज़: {count}।",
            "mixed": "अलग-अलग मुद्राओं की राशियाँ अलग-अलग जोड़ी जाती हैं।"},
+    # Indonesian has no plural: one form for every number
+    "id": {"columns": ["Tanggal", "Pengirim", "Jenis", "Kategori", "Jumlah", "Mata uang", "Jatuh tempo", "Status",
+                       "Nama file", "Halaman", "File asli"],
+           "refund": "pengembalian dana", "refunds": "Pengembalian dana (uang diterima)", "income": "Gaji (uang diterima)",
+           "same_bill": "tagihan yang sama dengan {file}, dihitung satu kali", "possibly_same": "mungkin tagihan yang sama dengan {file}",
+           "bill_note": "Surat tentang tagihan yang sama (tagihan dan surat peringatannya) dijumlahkan satu kali. Surat yang hanya mungkin sama dijumlahkan semuanya: mohon periksa.",
+           "status": {"paid": "sudah dibayar", "done": "selesai", "open": "belum dibayar", "": "belum ditandai"},
+           "package": "Dokumen_pajak_{year}", "overview": "Ikhtisar_{year}", "summary_file": "Ringkasan_{year}",
+           "sheet": "Dokumen", "totals_sheet": "Total",
+           "title": "Dokumen untuk konsultan pajak {year}", "ai": "Dibantu AI",
+           "ai_note": "Dibuat oleh StarkLLM di komputer ini. Jenis, jumlah, dan tanggal dibaca dari dokumen dengan aturan "
+                      "tetap; kategori berasal dari seperangkat aturan{model}, dan daftar ini diperiksa sebelum diekspor. "
+                      "Mohon periksa setiap nilai dengan dokumen aslinya.",
+           "model_note": ", dengan saran dari model AI lokal untuk beberapa dokumen",
+           "totals": "Total per kategori", "category": "Kategori", "count": "Dokumen", "total": "Total",
+           "no_amount": "{count} tanpa jumlah", "left_out": "Tidak disertakan",
+           "left_scam": "{count} dengan tanda penipuan", "left_duplicate": "{count} duplikat",
+           "left_user": "{count} Anda keluarkan", "left_missing": "{count} file tidak dapat dibaca",
+           "left_replaced": "{count} digantikan oleh surat yang lebih baru", "left_not_financial": "{count} bukan tentang uang",
+           "left_next_year": "{count} jatuh tempo tahun depan (dalam paket {next})", "left_items": "Dokumen yang tidak disertakan",
+           "reasons": {"scam": "tanda penipuan", "duplicate": "surat yang sama dengan dokumen lain",
+                       "replaced": "digantikan oleh surat yang lebih baru", "not_financial": "bukan tentang uang",
+                       "user": "Anda keluarkan", "missing": "file tidak dapat dibaca",
+                       "next_year": "jatuh tempo {due}: termasuk paket {next} (dibayar tahun depan)"},
+           "made": "Dibuat pada {date}. {count} dokumen.",
+           "mixed": "Jumlah dalam mata uang yang berbeda dijumlahkan secara terpisah."},
     # Russian has several plural forms and the texts one form each: the number stands behind a colon
     "ru": {"columns": ["Дата", "Отправитель", "Тип", "Категория", "Сумма", "Валюта", "Срок оплаты", "Статус",
                        "Имя файла", "Страница", "Исходный файл"],
@@ -348,19 +382,20 @@ TEXTS_ONE = {
            "left_not_financial": "{count} não trata de dinheiro",
            "left_next_year": "{count} vence no próximo ano (no pacote {next})"},
     "hi": {},  # one form for every number (TEXTS)
+    "id": {},  # no plural (TEXTS)
     "ru": {},  # one form for every number (TEXTS)
     "tr": {},
 }
 
 
 # the languages written in Latin letters: their names are used for files and folders; "," as the decimal sign
-LATIN = ("en", "de", "es", "fr", "it", "pt", "tr")
-COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "ru", "tr")
+LATIN = ("en", "de", "es", "fr", "it", "pt", "id", "tr")
+COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "ru", "id", "tr")
 # how a date is written in the overview (day.month.year, day/month/year, year/month/day; else ISO)
 DATE_FORMS = {"de": "{d}.{m}.{y}", "tr": "{d}.{m}.{y}", "es": "{d}/{m}/{y}", "fr": "{d}/{m}/{y}", "it": "{d}/{m}/{y}",
-              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "hi": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
+              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "hi": "{d}/{m}/{y}", "id": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
 EXCEL_DATE_FORMS = {"de": "DD.MM.YYYY", "tr": "DD.MM.YYYY", "es": "DD/MM/YYYY", "fr": "DD/MM/YYYY", "it": "DD/MM/YYYY",
-                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "hi": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
+                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "hi": "DD/MM/YYYY", "id": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
 
 # the words of the categories, receipts and totals in the languages of other scripts and in Portuguese (tax_pack._RULES
 # has the others), in the accent-free lower case text tax_pack reads (locale_rules.strip_accents)
@@ -386,6 +421,18 @@ WORDS: Dict[str, Dict[str, str]] = {
         "housing": "किराया|किराए|मकान मालिक|बिजली बिल|बिजली का बिल|पानी का बिल|गैस बिल|गैस का बिल|रखरखाव शुल्क|मेंटेनेंस|होम लोन|गृह ऋण",
         "receipt": "रसीद|पावती|भुगतान की पुष्टि",
         "total": "कुल राशि|कुल देय|देय राशि|कुल योग|कुल भुगतान|शुद्ध वेतन",
+    },
+    # Indonesian; not "premi" alone (Italian: prizes), not "klinik" alone (German)
+    "id": {
+        "tax": r"\bpajak\b|\bnpwp\b|\bdjp\b|\bspt (?:tahunan|masa|pph)\b|\be-?spt\b|\bpph (?:pasal )?\d|pajak bumi dan bangunan|"
+               r"\bsppt\b|\bsamsat\b|bukti potong|kantor pelayanan pajak|\bkpp pratama\b",
+        "work": r"slip gaji|\bgaji\b|\bupah\b|pemberi kerja|bpjs ketenagakerjaan|tunjangan hari raya|surat keterangan kerja",
+        "insurance": r"\basuransi\b|nomor polis|premi asuransi|pembayaran premi",
+        "health": r"bpjs kesehatan|rumah sakit|\bpuskesmas\b|\bapotek\b|\bdokter\b|klinik (?:pratama|utama|gigi)|biaya pengobatan",
+        "housing": r"\bsewa\b|\bkontrakan\b|uang kos|tagihan listrik|rekening listrik|token listrik|\bpln\b|\bpdam\b|tagihan air|"
+                   r"\bkpr\b|iuran pengelolaan lingkungan|pemilik rumah",
+        "receipt": r"\bku[iw]tansi\b|bukti pembayaran|bukti transfer|struk (?:pembayaran|belanja|pembelian)|tanda terima",
+        "total": r"total tagihan|total pembayaran|total bayar|jumlah tagihan|jumlah total|(?:jumlah|total) yang harus dibayar|gaji bersih",
     },
     # Russian in the text tax_pack reads: strip_accents writes "и" for "й" and "е" for "ё", so the endings are \w
     "ru": {

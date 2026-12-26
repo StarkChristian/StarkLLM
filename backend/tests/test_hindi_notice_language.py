@@ -6,7 +6,7 @@ from app.services.language_wish import asked_languages
 
 
 def test_hindi_is_an_app_language():
-    assert "hi" in APP_LANGUAGES and len(APP_LANGUAGES) == 13
+    assert "hi" in APP_LANGUAGES and len(APP_LANGUAGES) == 14
     assert set(current_info.APP_LANGUAGES) == set(APP_LANGUAGES)
 
 

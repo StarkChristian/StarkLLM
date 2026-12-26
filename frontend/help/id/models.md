@@ -1,0 +1,57 @@
+---
+title: Model AI
+summary: Pilih, unduh dan hapus model AI di Pusat Model, lihat model mana yang cocok untuk komputer ini, dan atur cara jawaban dibuat.
+keywords: model, model AI, pusat model, unduh model, instal, hapus model, ganti model, ollama, cloud, kunci API, temperatur, kartu grafis, GPU, memori, RAM, direkomendasikan
+---
+
+StarkLLM menjawab dengan model AI yang berjalan di komputer ini. Pada saat pertama dibuka, aplikasi desktop memilih model yang sesuai dengan perangkat keras Anda, dan dasbor menjelaskan pilihan itu satu kali. Anda dapat mengganti model kapan saja.
+
+## Pusat Model {#hub}
+
+Buka Pusat Model dengan tombol **Model AI** di dekat bagian bawah bilah sisi (tombol ini menampilkan model yang sedang digunakan), atau tekan `Ctrl+K` dan pilih **Pusat Model & Pengalih Model**.
+
+Di bagian atas, Pusat Model menampilkan **Komputer ini** (memori, kartu grafis, ruang disk kosong) dan model mana yang direkomendasikan StarkLLM untuknya, beserta alasannya. Pusat Model juga dapat menyebutkan sebuah model **Untuk pertanyaan tentang gambar**.
+
+Di komputer dengan memori sedikit, model yang direkomendasikan juga bergantung pada bahasa Anda, karena sebagian model kecil menulis beberapa bahasa lebih baik daripada yang lain.
+
+Pusat Model punya dua tab:
+
+- **Model yang Direkomendasikan**: model yang dapat Anda unduh. Saring menurut kategori (misalnya **Pemrograman**, **Gambar** atau **Ringkas**). Setiap kartu menampilkan ukuran unduhannya dan apakah model itu cocok untuk komputer ini: **Berjalan lancar**, **Pas-pasan (lebih lambat)** atau **Tidak akan berjalan**, dengan alasannya dalam satu baris. Yang terbaik diberi tanda **Direkomendasikan untuk komputer ini**.
+- **Model Lokal Terinstal**: model yang sudah ada di komputer ini. Model yang sedang digunakan ditandai **Aktif**.
+
+Untuk mengunduh sebuah model, pilih **Instal Model** pada kartunya. Sebuah bilah menunjukkan kemajuannya dan, setelah beberapa detik, sisa waktunya. Anda juga dapat mengetik nama model Ollama apa pun di kotak di bagian atas dan memilih **Unduh Model**.
+
+Untuk berganti model, pilih **Pilih sebagai Aktif** (tab pertama) atau **Gunakan Model Ini** (tab kedua). Untuk mengosongkan ruang disk, pilih **Hapus** pada model yang terinstal dan konfirmasikan.
+
+Di aplikasi desktop, model terinstal juga menunjukkan seberapa cocok model itu untuk tugas web.
+
+> **Catatan:** Mengunduh memerlukan mode privasi pada **Online**. Model yang sudah ada di komputer ini berfungsi di setiap mode. Hanya administrator StarkLLM ini yang dapat menginstal atau menghapus model; akun lain memilih di antara model yang terinstal.
+
+## Pengaturan model {#settings}
+
+Buka **Pengaturan** > **Jawaban dan model AI**.
+
+Pilih model di bawah **Model AI**; daftarnya menunjukkan seberapa cocok setiap model untuk komputer ini.
+
+Semua yang lain ada di bagian **Untuk ahli**, yang awalnya tertutup. Di bawah **Penyedia AI** pilih:
+
+- **Di komputer ini**: model berjalan di komputer ini.
+- **Online atau lainnya**: layanan online atau program lain yang berbicara dengan bahasa yang sama. Masukkan **Alamat**, **Kunci** dan **Model**, atau mulai dari salah satu **Preset Cepat**. Jika alamatnya tidak berada di komputer ini, StarkLLM memperingatkan bahwa pertanyaan Anda dan kutipan dokumen yang ditemukan untuknya dikirim ke layanan tersebut, dan chat menampilkan hal ini selama layanan itu aktif. Layanan online tidak berfungsi selama [mode privasi](help:privacy#levels) berada pada Offline atau Rahasia. Aplikasi desktop menyimpan kunci di penyimpanan kunci terlindung komputer ini dan tidak pernah menampilkannya lagi; kunci itu bukan bagian dari cadangan. Tidak ada yang berubah sebelum Anda memilih **Simpan dan gunakan AI ini**.
+
+Di bawahnya Anda dapat menyetel jawaban dengan lebih halus:
+
+- **Kreativitas**: nilai yang lebih tinggi membuat jawaban lebih kreatif, nilai yang lebih rendah membuatnya lebih mudah ditebak.
+- **Variasi kata**: mengatur seberapa bervariasi pilihan katanya.
+- **Jawaban terpanjang**: jawaban terpanjang yang diizinkan. Biarkan kosong untuk menggunakan batas dari model itu sendiri.
+
+Perubahan nilai-nilai ini langsung disimpan. **Atur ulang** mengembalikan nilai yang biasa.
+
+## Pencarian web dengan kunci Anda sendiri {#web-search-key}
+
+Untuk pengguna berpengalaman, juga di bagian **Untuk ahli** dan hanya di aplikasi desktop. Anda dapat membiarkan layanan pencarian resmi menjawab [pencarian web](help:chat#options) Anda: **Brave Search** atau **Mojeek**. Anda memerlukan kunci dari layanan itu; tautan ke halamannya ada di pengaturan.
+
+- Saat **Pencarian Web** aktif, StarkLLM bertanya ke layanan ini lebih dulu. Jika kuncinya salah atau sudah habis, atau layanan itu tidak menjawab, chat memberi tahu Anda dan StarkLLM mencari di web tanpa kunci Anda, seperti sebelumnya.
+- Layanan itu menerima pertanyaan Anda dan kunci Anda, tetapi tidak menerima dokumen dan tidak menerima bagian lain dari chat. Layanan itu mungkin mengenakan biaya kepada Anda. StarkLLM tidak mendapat penghasilan apa pun darinya.
+- Halaman yang ditemukan tercantum di bawah jawaban. Layanan-layanan itu tidak mengizinkan halaman tersebut disimpan: saat Anda membuka chat lagi nanti, hanya jawabannya yang ada. Ekspor chat juga tidak memuatnya.
+- Kunci disimpan di penyimpanan kunci terlindung komputer ini. Kunci tidak pernah ditampilkan lagi dan bukan bagian dari cadangan. **Hapus kunci** menghapusnya.
+- **Uji kunci** melakukan satu pencarian untuk kata “test”. Tidak ada yang dikirim selama [mode privasi](help:privacy#levels) berada pada Offline atau Rahasia.

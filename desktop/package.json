@@ -104,7 +104,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "StarkLLM",
       "multiLanguageInstaller": true,
-      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "ru_RU", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "ru_RU", "id_ID", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",

@@ -399,6 +399,56 @@
    [23, "ट्रे मेनू", "मेनू बार में StarkLLM का मेनू"]
   ]
  },
+ "id": {
+  "about": [
+   [19, null, "3. Jika ada versi baru, StarkLLM memberi tahu Anda dan menawarkan **Buka halaman unduhan**. Di Mac, StarkLLM belum dapat menginstal pembaruan sendiri."],
+   [20, null, "4. Keluar dari StarkLLM, buka file yang diunduh, lalu seret StarkLLM ke folder Aplikasi."],
+   [22, null, "Chat dan dokumen Anda tetap ada."],
+   [24, "Belum ada pembaruan untuk versi Mac. Di Windows, Anda juga dapat memeriksa dari ikon StarkLLM di area notifikasi bilah tugas: ", "Anda juga dapat memeriksa dari ikon StarkLLM di bilah menu: "],
+   [28, null, ""]
+  ],
+  "account-protection": [
+   [18, "Kuncinya disimpan di penyimpanan kunci Windows akun Anda", "Kuncinya tetap berada di Mac ini, dikunci dengan Rantai Kunci akun Anda"],
+   [23, "jika Anda menginstal ulang Windows atau pindah ke komputer baru", "jika Anda menghapus Mac ini atau pindah ke Mac baru"],
+   [34, "akun Windows Anda yang sedang terbuka", "akun Anda yang sedang terbuka di Mac ini"],
+   [36, "**Enkripsi drive Windows (juga disarankan)**: aktifkan BitLocker atau Enkripsi perangkat di Pengaturan Windows.", "**FileVault, enkripsi disk macOS (juga disarankan)**: aktifkan FileVault di Pengaturan Sistem > Privasi & Keamanan."],
+   [40, "Buka kunci dengan penyimpanan kunci Windows", "Buka kunci dengan Rantai Kunci"],
+   [40, "akun Windows baru", "di akun pengguna baru"],
+   [42, "akun Windows Anda", "akun Anda di Mac ini"]
+  ],
+  "appearance": [
+   [28, "Windows", "macOS"],
+   [41, "pengaturan Windows Anda", "pengaturan macOS Anda"]
+  ],
+  "backup": [
+   [29, "Frasa sandi disimpan terkunci di penyimpanan kunci Windows akun Anda", "Frasa sandi disimpan di Mac ini, dikunci dengan Rantai Kunci akun Anda"],
+   [29, "setelah menginstal ulang Windows atau di komputer lain", "setelah menghapus Mac ini atau di Mac lain"]
+  ],
+  "chat": [
+   [66, null, "- **Tugas web** dan **Terminal**: belum tersedia di Mac."]
+  ],
+  "connections": [
+   [11, "", " Belum tersedia di Mac: koneksi yang menginstal atau menjalankan program, dan koneksi dalam bentuk paket (file .mcpb). Koneksi ke sebuah alamat berfungsi."],
+   [18, "Kata sandi dan kunci disimpan di Windows Credential Manager.", "Kata sandi dan kunci disimpan di Mac ini, terenkripsi; kunci untuk membukanya ada di Rantai Kunci."],
+   [20, null, ""],
+   [29, "", " Di Mac, untuk saat ini hanya pilihan kedua yang berfungsi."],
+   [58, "Token disimpan di Windows Credential Manager.", "Token disimpan di Mac ini, terenkripsi; kunci untuk membukanya ada di Rantai Kunci."]
+  ],
+  "documents": [
+   [17, null, "- Seret file dari Finder ke jendela StarkLLM."],
+   [60, null, "Membuka surat dengan **Buka dengan** di Finder belum tersedia di Mac. Sebagai gantinya, seret file ke jendela StarkLLM."],
+   [83, null, "3. Merekam suara Mac itu sendiri (panggilan online) belum tersedia di Mac: hanya mikrofon yang direkam."]
+  ],
+  "letters-in": [
+   [40, "yang menyimpan kata sandi di penyimpanan kunci Windows", "yang menyimpan kata sandi di Mac ini, dikunci dengan Rantai Kunci"]
+  ],
+  "phone": [
+   [13, "Jika Windows bertanya apakah StarkLLM boleh dijangkau di jaringan, izinkan hanya untuk jaringan pribadi (rumah Anda).", "macOS mungkin bertanya apakah StarkLLM boleh menerima koneksi masuk atau menemukan perangkat di jaringan lokal. Izinkan, agar ponsel Anda dapat menjangkau Mac ini."]
+  ],
+  "privacy": [
+   [23, "menu baki sistem", "menu StarkLLM di bilah menu"]
+  ]
+ },
  "tr": {
   "about": [
    [19, null, "3. Yeni bir sürüm varsa StarkLLM bunu size bildirir ve **İndirme sayfasını aç** seçeneğini sunar. Güncellemeyi kendiliğinden kurma özelliği Mac'te henüz yok."],

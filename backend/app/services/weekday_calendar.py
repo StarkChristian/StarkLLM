@@ -73,6 +73,14 @@ LOCAL_WEEKDAYS = {
               "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621 \u0627\u0644\u062e\u0645\u064a\u0633 "
               "\u0627\u0644\u062c\u0645\u0639\u0629 \u0627\u0644\u0633\u0628\u062a \u0627\u0644\u0623\u062d\u062f",
 }
+# Indonesian, apart from LOCAL_WEEKDAYS: whoever reads those names as plain words in any text (date_check, summary_tidy)
+# would take the Turkish "senin" (your) for Monday and "minggu" (week) for Sunday; date_check reads them by its own rule
+ID_WEEKDAYS = "Senin Selasa Rabu Kamis Jumat Sabtu Minggu"
+
+
+def local_names(language: Optional[str]) -> List[str]:
+    """The seven weekday names of a language by its English name ("German", "Indonesian"), [] when it has none here."""
+    return (ID_WEEKDAYS if language == "Indonesian" else LOCAL_WEEKDAYS.get(language or "") or "").split()
 LOCAL_RULE = "- WEEKDAYS: write a weekday only as the list below gives it for its date, never translate or work it out.\n"
 
 
@@ -185,7 +193,7 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     if wished and language_of(question or "") not in wished:
         return ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
-    names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
+    names = _persian_weekdays() if solar else local_names(language_of(question or ""))
     if not names and language_of(question or "") == "English" and _asks_weekday(question):
         names = list(WEEKDAYS)  # #633: the weekday asked for, from the list (en Q11/Q15 got it wrong from the CALENDAR)
     if len(names) != 7:

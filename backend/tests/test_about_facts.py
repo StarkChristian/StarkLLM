@@ -12,7 +12,7 @@ from app.services.llm_service import RECOMMENDED_MODELS
 from test_external_tools_chat import env  # noqa: F401  (the fixture: the whole way of the chat with a made-up model)
 
 ROOT = Path(__file__).resolve().parents[2]
-CODES = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa")
+CODES = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa")
 QWEN = about_facts.model_info("qwen3:8b")
 MAKER_QUESTION = {code: json.loads((Path(__file__).parent / "fixtures" / "knows_itself" / f"{code}.json").read_text(
     encoding="utf-8"))["ask"][0][1] for code in CODES}
@@ -122,6 +122,7 @@ WRONG = {
     "pt": "Fui criado pela Alibaba Cloud. Sou um grande modelo de linguagem chamado Qwen.",
     "ru": "Меня создала компания Alibaba Cloud. Я — большая языковая модель под названием Qwen.",
     "hi": "मुझे Alibaba Cloud ने बनाया है। मैं Qwen नाम का एक बड़ा भाषा मॉडल हूँ।",
+    "id": "Saya dibuat oleh Alibaba Cloud. Saya adalah model bahasa besar bernama Qwen.",
     "tr": "Ben Alibaba Cloud tarafından geliştirildim. Qwen adlı büyük bir dil modeliyim.",
     "zh": "我是由阿里云开发的大型语言模型，我叫通义千问。",
     "ja": "私はアリババクラウドによって開発された大規模言語モデル、Qwenです。",

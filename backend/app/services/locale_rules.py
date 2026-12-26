@@ -289,10 +289,12 @@ SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
     "pt": {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12},
 }
 SHORT_MONTH_NAMES["ru"] = dict(locale_ru.SHORT_MONTHS)
+SHORT_MONTH_NAMES.update({c: d["short_months"] for c, d in DATA.items() if d.get("short_months")})  # "14 Des 2026", "20 Agt 2027"
 SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
                 for spelling in (name, strip_accents(name))}
 # short names that are words of their own: never read in a date without a year
 _SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett", "out", "mai"}
+_SHORT_WORDS |= {w for d in DATA.values() for w in d.get("short_month_words") or ()}  # "des" is a French word
 
 
 def _longest_first(names) -> str:
@@ -452,6 +454,16 @@ _CODE_BY_WORD = {}
 for _code, _words in CURRENCY_WORDS.items():
     for _w in _words.split("|"):
         _CODE_BY_WORD[re.sub(r"[\\ ?]", "", _w).lower().replace(".", "")] = _code
+# what a fragment with a condition is written as ("Rp" only counts in front of a number), and the scale words behind a
+# number ("Rp 1,5 juta", "250 ribu rupiah"), of the languages of locale_data
+_CODE_BY_WORD.update({w: iso for d in DATA.values() for iso, ws in (d.get("currency_written") or {}).items() for w in ws})
+SCALE_WORDS: Dict[str, int] = {w: n for d in DATA.values() for w, n in (d.get("scales") or {}).items()}
+# "Contact Center PLN 123", "aplikasi PLN 2": Indonesia's electricity company and a number, not Polish zloty
+_PLN_COMPANY = re.compile(r"(?:contact center|call center|hubungi|layanan|kantor|aplikasi|telepon|\bPT)\s*$", re.IGNORECASE)
+
+
+def not_zloty(before: str, sign: Optional[str]) -> bool:
+    return (sign or "").upper() == "PLN" and bool(_PLN_COMPANY.search(before))
 
 
 def currency_code(written: str) -> str:

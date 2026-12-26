@@ -1,0 +1,227 @@
+{
+ "aliases": {},
+ "words": {
+  "thou": "(?:kamu|anda|kau|engkau|kalian|lu|lo|elu)",
+  "to": "(?:mu| <thou>)",
+  "app": "(?:starkllm|aplikasi starkllm|(?:aplikasi|app|program|perangkat lunak|software|asisten|chat ?bot|bot|ai|alat) ini)",
+  "did": "(?:membuat|buat|bikin|membikin|menciptakan|ciptakan|mengembangkan|kembangkan|memprogram|membangun|merancang|mendesain|menulis|melatih|memproduksi|mendirikan)",
+  "done": "(?:dibuat|dibikin|diciptakan|dikembangkan|diprogram|dibangun|dirancang|didesain|ditulis|dilatih|diproduksi|didirikan)",
+  "who": "(?:siapa(?:kah)?(?: sih)?(?: yang| yg)?|(?:perusahaan|orang|pengembang|programmer|tim) (?:mana|apa)(?: yang| yg)?)",
+  "maker": "(?:pendiri|pembuat|pencipta|pengembang|developer|programmer|pemrogram|perancang|penulis|pemilik|bos)",
+  "model": "(?:model|llm|ai)(?: (?:bahasa|ai|kecerdasan buatan))?",
+  "which": "(?:apa|mana|yang mana)",
+  "l": "(?:(?:ber)?bahasa )?<lang>"
+ },
+ "to_you": "\\b(?:kamu|anda|kau|engkau|kalian|lu|lo|elu|dirimu|kepadamu|denganmu|(?:membuat|bikin|menciptakan|mengembangkan|memprogram|membangun|merancang|melatih|menghubungi|pembuat|pencipta|pengembang|pendiri|pemilik|nama|versi|model|harga|asal|email|kemampuan)mu)\\b",
+ "patterns": {
+  "maker": [
+   "<who> <did><to>",
+   "<who> <did> <app>",
+   "(?:<thou> |<app> )?<done> (?:oleh )?siapa",
+   "oleh siapa (?:<thou> |<app> )?<done>",
+   "<who> (?:ada |berada )?di (?:balik|belakang)(?:mu| <thou>| <app>)",
+   "(?:siapa(?:kah)?(?: sih)? (?:nama )?)?<maker>(?:mu| <thou>| <app>)(?: (?:itu )?siapa| siapa namanya)?",
+   "(?:apakah |apa )?<co>(?: yang| yg)? <did><to>",
+   "(?:apakah |apa )?(?:<thou> )?<done> (?:oleh )?<co>",
+   "<thou> (?:berasal |asalnya )?dari mana",
+   "dari mana (?:<thou> berasal|asal<to>)",
+   "asal<to> dari mana",
+   "(?:<thou>|<app>)(?: ini| itu)? (?:buatan|bikinan|ciptaan) (?:siapa|<co>)",
+   "(?:buatan|bikinan|ciptaan) siapa (?:<thou>|<app>)(?: ini)?"
+  ],
+  "who": [
+   "siapa(?:kah)? (?:sih )?<thou>(?: ini| sebenarnya)?",
+   "<thou>(?: ini| itu)? siapa(?: sih| ya)?",
+   "<thou>(?: ini| itu)? apa(?: sih)?",
+   "(?:saya|aku|gue|gw) (?:sedang |lagi )?(?:bicara|berbicara|ngobrol|mengobrol|chat|chatting|ngomong) (?:dengan|sama) siapa(?: ini| nih)?",
+   "dengan siapa (?:saya|aku|gue|gw) (?:sedang |lagi )?(?:bicara|berbicara|ngobrol|mengobrol|chat|chatting|ngomong)",
+   "(?:tolong |coba )?perkenalkan diri(?:mu| anda| kamu)?",
+   "siapa(?:kah)? nama<to>",
+   "nama<to> siapa",
+   "<thou> namanya siapa",
+   "apa (?:itu|sih) <app>(?: itu)?",
+   "<app> itu apa(?: sih)?",
+   "(?:apakah |apa )?<thou>(?: ini| itu)? (?:benar benar |sungguh |beneran |memang )?(?:sebuah |seorang )?(?:ai|bot|robot|manusia|orang|mesin|nyata|asli|kecerdasan buatan)(?: (?:atau|bukan|sungguhan|asli|ai|bot|robot|manusia|orang|mesin|kecerdasan buatan))*",
+   "(?:ceritakan|cerita|jelaskan)(?: dong| sedikit| lebih banyak)? tentang (?:diri(?:mu| anda| kamu)|<thou>|<app>)"
+  ],
+  "other": [
+   "(?:apakah |apa )?(?:<thou>|ini)(?: ini| itu)?(?: adalah| benar| memang| sebenarnya)? <bot>(?: bukan| kan| ya)?",
+   "(?:apakah |apa )?<app>(?: itu| adalah)* <bot>(?: bukan| kan| ya)?",
+   "(?:apakah |apa )?(?:saya|aku|gue|gw) (?:sedang |lagi )?(?:bicara|berbicara|ngobrol|mengobrol|chat|chatting) (?:dengan|sama) <bot>"
+  ],
+  "model": [
+   "<model> <which> (?:yang |yg )?(?:<thou> |<app> )?(?:pakai|pake|gunakan|digunakan|dipakai|jalankan|dijalankan|berjalan|menulis jawaban(?:nya)?)(?: (?:oleh|<thou>|<app>|di sini|sekarang))*",
+   "<thou>(?: ini| itu)? (?:pakai |pake |menggunakan |memakai |adalah )?<model> <which>",
+   "<app> (?:pakai |pake |menggunakan |memakai )<model> <which>",
+   "<model> <which> <thou>(?: ini)?",
+   "apa <model><to>",
+   "<model><to>(?: itu)? apa",
+   "(?:<thou>|<app>) (?:berbasis|didasarkan pada|berdasarkan|berjalan (?:di|dengan|pakai)) <model> <which>",
+   "<who> <did> (?:model bahasa|llm|model ai)(?:nya| ini| itu)?"
+  ],
+  "version": [
+   "(?:<thou>|<app>)(?: ini)? versi (?:berapa|<which>)(?: (?:yang|yg|saya|aku|punya|pakai|gunakan|miliki|terinstal|terpasang|ini|sekarang|di sini))*",
+   "versi (?:berapa|<which>) (?:<thou>|<app>)(?: (?:yang|yg|saya|aku|punya|pakai|gunakan|miliki|terinstal|terpasang|ini|sekarang|di sini))*",
+   "(?:saya|aku|gue|gw) (?:punya|pakai|menggunakan|memakai) <app> versi (?:berapa|<which>)",
+   "(?:berapa |apa )?versi(?:mu| <thou>| <app>)(?: (?:berapa|apa|yang mana))?"
+  ],
+  "free": [
+   "(?:apakah |apa )?<app>(?: itu| ini)?(?: benar benar| memang| sepenuhnya| sungguh)? (?:gratis|berbayar|bayar|open source|sumber terbuka|bersumber terbuka|cuma cuma)(?: (?:dan|atau|open source|sumber terbuka|bersumber terbuka|berbayar|gratis|bayar|tidak|bukan|ya|kan))*",
+   "(?:apakah |apa )?<thou>(?: itu| ini)? (?:gratis|berbayar|open source|sumber terbuka|bersumber terbuka)(?: (?:atau|berbayar|gratis|tidak|bukan|ya|kan))*",
+   "berapa (?:harga|biaya)(?:nya)? <app>",
+   "(?:harga|biaya) <app>(?: itu)? berapa",
+   "<app> (?:harganya |biayanya )?berapa(?: harganya| biayanya)?",
+   "berapa harga<to>",
+   "<thou> harganya berapa",
+   "(?:apakah |apa )?(?:saya|aku|gue|gw) (?:harus|perlu|mesti|wajib) (?:mem)?bayar (?:untuk )?(?:(?:pakai|memakai|menggunakan) )?<app>",
+   "(?:apa lisensi|lisensi apa)(?: yang| yg)?(?: (?:dipakai|digunakan|dimiliki))? <app>",
+   "<app> (?:pakai |menggunakan |memakai |punya )?(?:ber)?lisensi apa",
+   "lisensi <app>(?: itu)? apa"
+  ],
+  "contact": [
+   "(?:bagaimana|gimana)(?: cara(?:nya)?)?(?: (?:saya|aku|kami))?(?: (?:bisa|dapat|boleh))? (?:(?:menghubungi|hubungi|mengontak)mu|(?:menghubungi|hubungi|mengontak|menulis (?:ke|kepada)|berbicara dengan|bicara dengan|mengirim (?:email|e mail|pesan) (?:ke|kepada))(?: (?:<thou>|<maker>(?:nya|mu)?|tim|dukungan|<app>))+)",
+   "(?:apa|berapa|mana) (?:alamat )?(?:email|e mail|situs|situs web|website|kontak)(?:mu| <thou>| <app>)",
+   "(?:alamat )?(?:email|e mail|situs|situs web|website|kontak)(?:mu| <thou>| <app>)(?: itu)? (?:apa|berapa|mana)"
+  ],
+  "person": [
+   "siapa(?:kah)? (?:sih )?(?:itu )?christian stark(?: itu)?",
+   "christian stark(?: itu)? siapa(?: sih)?",
+   "berapa (?:umur|usia)(?:nya)? christian stark",
+   "(?:umur|usia) christian stark berapa",
+   "christian stark (?:umurnya|usianya|umur|usia) berapa",
+   "(?:di ?mana|kapan|dari mana) christian stark (?:tinggal|lahir|bekerja|kerja|berasal)",
+   "christian stark (?:tinggal|lahir|bekerja|kerja|berasal) (?:di ?mana|kapan|dari mana)",
+   "(?:apakah |apa )?christian stark (?:sudah )?(?:menikah|berkeluarga|punya anak|punya keluarga|punya istri)",
+   "(?:ceritakan|cerita|jelaskan)(?: dong| sedikit| lebih banyak)? tentang christian stark",
+   "apa yang (?:<thou> )?(?:tahu|ketahui) tentang christian stark",
+   "<thou> tahu apa tentang christian stark"
+  ],
+  "what": [
+   "apa (?:saja )?(?:yang|yg) (?:bisa|dapat) (?:<thou>|<app>) (?:lakukan|kerjakan|bantu)(?: (?:untuk saya|untukku|buat saya))?",
+   "apa (?:saja )?(?:yang|yg) (?:bisa|dapat) (?:dilakukan|dikerjakan)(?: oleh)? (?:<thou>|<app>)",
+   "(?:<thou>|<app>) (?:bisa|dapat) (?:apa(?: saja| aja)?|melakukan apa(?: saja| aja)?|ngapain(?: saja| aja)?)",
+   "apa (?:saja )?(?:kemampuan|fungsi|kegunaan)(?:mu| <thou>| <app>)",
+   "(?:<thou>|<app>)(?: itu)? (?:untuk apa|buat apa|gunanya apa)",
+   "untuk apa <app>(?: itu)?"
+  ],
+  "languages": [
+   "(?:<thou>|<app>) (?:bisa|dapat|mampu|mengerti|menguasai|paham|mendukung|berbicara|bicara|ngomong)(?: bicara| berbicara| ngomong)?(?: dalam| pakai)? (?:berapa bahasa|(?:ber)?bahasa (?:lain )?(?:apa|mana)(?: saja| aja)?)",
+   "(?:berapa bahasa|bahasa (?:lain )?(?:apa|mana)(?: saja| aja)?) (?:yang |yg )?(?:bisa |dapat )?(?:<thou> |<app> )?(?:bisa|dapat|kuasai|mengerti|pahami|dukung|gunakan|pakai|bicarakan|didukung|dikuasai)(?: (?:oleh )?(?:<thou>|<app>))?",
+   "(?:apakah |apa )?(?:<thou> |<app> )?(?:bisa|dapat|mampu|mengerti|menguasai|paham|mendukung|berbicara|bicara|ngomong)(?: juga| hanya| cuma| lancar| bicara| berbicara| ngomong| menulis| dalam| pakai)* (?:ber)?bahasa <lang>(?:(?: atau| dan)? <l>)*(?: juga| dengan baik)?(?: (?:tidak|nggak|gak|kan|ya))?",
+   "(?:apakah |apa )?(?:<thou> |<app> )?(?:bisa|berbicara|bicara|ngomong)(?: juga| bicara| berbicara| ngomong)* <lang>(?:(?: atau| dan)? <l>)*(?: juga)?(?: (?:tidak|nggak|gak|kan|ya))?",
+   "(?:(?:bisakah|bolehkah|dapatkah|apakah|apa|boleh|bisa) )?(?:kita|saya|aku) (?:juga )?(?:bisa |boleh |dapat )?(?:bicara|berbicara|ngobrol|mengobrol|chat|menulis|tulis|lanjut|melanjutkan|berkomunikasi)(?: (?:kepadamu|denganmu|padamu|(?:kepada|ke|dengan|sama) <thou>))?(?: (?:dalam|pakai|dengan|menggunakan))? <l>(?: juga)?",
+   "(?:<thou> )?(?:bisa|menguasai|mengerti|paham) (?:juga )?(?:bahasa (?:bahasa )?lain|banyak bahasa|beberapa bahasa|lebih dari satu bahasa)(?: juga)?",
+   "(?:apakah |apa )?(?:<thou>|<app>) (?:multibahasa|poliglot|multilingual)",
+   "(?:kenapa|mengapa|napa) (?:<thou> )?(?:tidak|nggak|gak|ga|tak) (?:bisa|mengerti|paham|berbicara|bicara)(?: bicara| berbicara)? <l>",
+   "(?:(?:bisakah|dapatkah|apakah|apa) )?(?:<thou> )?(?:bisa |dapat |mau )?(?:juga )?(?:bicara|berbicara|ngobrol|mengobrol|menulis|berkomunikasi|chat) (?:dengan saya|denganku|sama saya|sama aku|dengan aku) (?:(?:dalam|pakai|dengan|menggunakan) )?<l>(?: juga)?"
+  ]
+ },
+ "follow": {
+  "glue": "(?:siapa|apa|apakah|berapa|yang|yg|mana|itu|ini|kalau|bagaimana|gimana|dengan|adalah|membuat|buat|bikin|dibuat|mengembangkan|dikembangkan|oleh|dari|di|punya|perusahaan|bisa|balik|belakang|sama)",
+  "model": "(?:model bahasa|model|llm)(?:nya)?",
+  "maker": "(?:app|aplikasi|program|software|pembuat|pengembang)(?:nya)?|starkllm",
+  "version": "versi(?:nya)?",
+  "free": "(?:gratis|berbayar|harga|biaya|lisensi)(?:nya)?|open source|sumber terbuka",
+  "contact": "(?:kontak|e ?mail|situs|situs web|website)(?:nya)?",
+  "person": "(?:berapa (?:umur|usia)(?:nya| dia| beliau)|(?:umur|usia)(?:nya| dia| beliau) berapa|(?:dia|beliau) (?:tinggal|bekerja|kerja) di ?mana|di ?mana (?:dia|beliau) (?:tinggal|bekerja|kerja)|kapan (?:dia|beliau) lahir|(?:dia|beliau) lahir kapan|siapa (?:dia|beliau)|(?:dia|beliau) siapa|(?:apakah |apa )?(?:dia|beliau) (?:sudah )?(?:menikah|berkeluarga|punya anak|punya keluarga)|apa pekerjaan(?:nya| dia| beliau)|(?:dia|beliau) kerja apa)",
+  "languages": "(?:(?:dan|atau|kalau|bagaimana dengan|gimana dengan|dalam|pakai|juga|bukan|tidak) )*(?:(?:ber)?bahasa )?<lang>(?:(?: atau| dan)? (?:bahasa )?<lang>)*(?: (?:juga|tidak|bisa|boleh|ok|gimana|bagaimana))*|(?:dan )?(?:yang |bahasa )?(?:lain|lainnya)(?: apa)?|(?:hanya|cuma) itu(?: saja| aja)?"
+ },
+ "lead": "(?:halo|hai|hei|hey|ok|oke|jadi|dan|tapi|tetapi|nah|eh|oh|tolong|mohon|coba|permisi|maaf|apakah|katakan(?: pada saya| padaku)?|beri tahu saya|kasih tahu(?: saya| aku)?|bisakah anda memberi tahu saya|boleh tahu|saya ingin tahu|aku ingin tahu|saya mau tahu|aku mau tahu|mau tanya|saya mau tanya|numpang tanya|sebenarnya|omong omong|ngomong ngomong|sekarang|lucy|satu pertanyaan|pertanyaan|selamat pagi|selamat siang|selamat sore|selamat malam|juga)",
+ "tail": "(?:sebenarnya|sih|ya|dong|deh|nih|tolong|sekarang|di sini|jadi|terima kasih|makasih|awalnya|aslinya|sungguh|beneran|atau apa|hari ini|juga|kan)",
+ "check": {
+  "model": "\\b(?:model|llm)\\b",
+  "app": "\\b(?:app|aplikasi|program|perangkat lunak|software)\\b",
+  "me": "\\b(?:(?:saya|aku) (?:adalah|dibuat|diciptakan|dikembangkan|dilatih|dirancang|dibangun)|(?:membuat|menciptakan|mengembangkan|melatih|merancang) (?:saya|aku)|(?:pembuat|pencipta|pengembang) (?:saya|aku)|(?:pembuat|pencipta|pengembang)ku)\\b",
+  "uses": "\\b(?:berbasis|berdasarkan|didasarkan|menggunakan|memakai|pakai|gunakan|berjalan|dijalankan|bukan|tidak)\\b",
+  "yes": "^(?:ya|iya|benar|betul|tepat)\\b"
+ },
+ "texts": {
+  "model_known": "Di sini jawaban ditulis oleh model bahasa (LLM): {model}, buatan {maker}.",
+  "model_based": "Di sini jawaban ditulis oleh model bahasa (LLM): {model}, buatan {maker} berdasarkan {base}.",
+  "model_unknown": "Di sini jawaban ditulis oleh model bahasa (LLM) bernama {model}; aplikasi ini tidak tahu siapa pembuatnya.",
+  "model_online": "Di sini jawaban ditulis oleh model online {model} dari {provider}, penyedia yang dipilih di Pengaturan.",
+  "app": "StarkLLM, aplikasi tempat model ini berjalan, dibuat oleh Christian Stark.",
+  "more": "StarkLLM gratis dan bersumber terbuka, dan berjalan di PC Anda sendiri.",
+  "who": "Ini StarkLLM, asisten pribadi untuk surat dan dokumen Anda.",
+  "not_that": "Bukan, ini bukan {name}.",
+  "what": "StarkLLM adalah asisten pribadi untuk surat dan dokumen Anda: aplikasi ini membaca PDF, file Word, foto, dan hasil pindai, menjawab pertanyaan tentang isinya, serta mendaftar tenggat dan jumlah uang.",
+  "version": "Anda menggunakan StarkLLM versi {version}. Untuk memeriksa pembaruan, buka Pengaturan > Pembaruan dan tentang.",
+  "free": "Ya, StarkLLM gratis dan bersumber terbuka, dengan lisensi Apache License 2.0. Kodenya ada di GitHub.",
+  "contact": "Anda bisa menulis kepada StarkLLM di info@starkllm.com. Situs webnya https://starkllm.com, dan alamat posnya ada di aplikasi, di Pengaturan > Pembaruan dan tentang.",
+  "person": "Christian Stark membuat StarkLLM, aplikasi yang Anda gunakan. Aplikasi ini tidak tahu apa-apa lagi tentang orang ini; pertanyaan dapat Anda kirim ke info@starkllm.com.",
+  "person_docs": "Christian Stark adalah nama pembuat StarkLLM, aplikasi yang Anda gunakan.",
+  "languages": "Aplikasi ini tersedia dalam empat belas bahasa: {langs}. Anda bisa menulis kepada saya dalam bahasa mana pun di antaranya, dan saya menjawab dalam bahasa yang Anda gunakan. Mutu jawaban bergantung pada model bahasa ({model}): tidak semua model menulis sama baiknya dalam setiap bahasa.",
+  "language_one": "Ya, Anda bisa menulis kepada saya dalam bahasa {lang}, dan saya menjawab dalam bahasa {lang}. Mutunya bergantung pada model bahasa ({model}).",
+  "language_go_on": "Tulis saja pesan Anda berikutnya dalam bahasa {lang}, dan kita lanjutkan dalam bahasa itu.",
+  "language_other": "Aplikasinya sendiri tersedia dalam empat belas bahasa: {langs}. Bahasa yang Anda tanyakan tidak termasuk di antaranya. Anda tetap bisa menulis kepada saya dalam bahasa itu: mutu jawaban bergantung pada model bahasa ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "inggris",
+    "name": "Inggris"
+   },
+   "zh": {
+    "find": "mandarin|tionghoa|cina|china",
+    "name": "Mandarin"
+   },
+   "hi": {
+    "find": "hindi",
+    "name": "Hindi"
+   },
+   "es": {
+    "find": "spanyol",
+    "name": "Spanyol"
+   },
+   "ar": {
+    "find": "arab",
+    "name": "Arab"
+   },
+   "fr": {
+    "find": "prancis|perancis",
+    "name": "Prancis"
+   },
+   "pt": {
+    "find": "portugis",
+    "name": "Portugis"
+   },
+   "ru": {
+    "find": "rusia",
+    "name": "Rusia"
+   },
+   "id": {
+    "find": "indonesia",
+    "name": "Indonesia"
+   },
+   "de": {
+    "find": "jerman",
+    "name": "Jerman"
+   },
+   "ja": {
+    "find": "jepang",
+    "name": "Jepang"
+   },
+   "tr": {
+    "find": "turki",
+    "name": "Turki"
+   },
+   "fa": {
+    "find": "persia|farsi|parsi",
+    "name": "Persia"
+   },
+   "it": {
+    "find": "italia",
+    "name": "Italia"
+   }
+  },
+  "others": "belanda|polandia|ukraina|korea|kurdi|urdu|bengali|benggala|vietnam|swedia|yunani|rumania|ceko|hungaria|ibrani|serbia|kroasia|albania|denmark|norwegia|finlandia|bulgaria|thai|thailand|pashto|latin|melayu|malaysia|jawa|sunda|madura|batak|bugis|minang|betawi|tagalog|swahili|tamil",
+  "lead": "(?:tidak|bukan|ya|maaf|mohon maaf|sayangnya|sayang sekali|tapi|tetapi|namun|sebagai (?:ai|model bahasa|asisten|asisten ai)|halo|hai|saat ini|sekarang|untuk saat ini|saya|aku)",
+  "deny": [
+   "(?:saya |aku )?(?:tidak|tak|belum) (?:(?:bisa|dapat|mampu|mengerti|menguasai|memahami|paham|mendukung|berbicara|bicara|fasih)(?: berbicara| bicara| menulis| menjawab| membalas| berkomunikasi| mengobrol)?(?: (?:dengan|kepada) anda)?(?: dalam| menggunakan| pakai)?(?: (?:ber)?bahasa)?|berbahasa) <lang>",
+   "(?:bahasa )?<lang> (?:tidak|belum) (?:didukung|tersedia|termasuk (?:dalam )?bahasa(?: bahasa)? (?:saya|yang saya (?:kuasai|dukung)))"
+  ],
+  "stop": "dan|atau|tapi|tetapi|karena|sebab|namun|meskipun|walaupun|dengan|masih|saat ini|sekarang|hanya|sama sekali",
+  "only": "(?:saya |aku )?(?:(?:hanya|cuma) (?:bisa|dapat|mengerti|berbicara|bicara|menjawab|menulis)(?: berbicara| bicara| menjawab| menulis)?|(?:bisa|berbicara|menjawab|menulis) (?:hanya|cuma))(?: dalam| menggunakan)?(?: (?:ber)?bahasa)? <lang>.*",
+  "no": "\\b(?:tidak|tak|bukan|nggak|gak|ga|belum)\\b"
+ }
+}

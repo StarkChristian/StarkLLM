@@ -49,6 +49,11 @@ _CLAIMS = {
     "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(?:असली|वास्तविक|सच्च[ाी]|प्रामाणिक|वैध|भरोसेमंद|विश्वसनीय|सुरक्षित|जायज़|जायज)\s+(?:ही\s+)?"
           r"(?:है|हैं|लगत[ाी]|लग\s+रह[ाी]|दिखत[ाी]|दिख\s+रह[ाी]|मालूम\s+(?:होत[ाी]|पड़त[ाी])|प्रतीत\s+होत[ाी])(?![\u0900-\u0963\u0971-\u097f])(?!\s+या\s+नहीं)|"
           r"(?<![\u0900-\u0963\u0971-\u097f])(?:धोखाधड़ी|ठगी|फ़िशिंग|फिशिंग|स्कैम|फ़र्ज़ी|फर्जी|नकली|जाली)\s+नहीं\s+(?:है|हैं|लगत[ाी]|लग\s+रह[ाी])(?![\u0900-\u0963\u0971-\u097f])",
+    # Indonesian has no "is": "Email ini asli."; "resmi" and "asli" are Turkish words too, so they need an Indonesian word in front
+    "id": r"(?<!\btidak )(?<!\btak )(?<!\bbelum )\b(?:adalah|merupakan|memang|tampaknya|nampaknya|kelihatannya|sepertinya|terlihat|tampak|kelihatan)\s+"
+          r"(?:memang\s+|benar-benar\s+|cukup\s+|sangat\s+)?(?:(?:email|e-mail|surel|pesan|surat|tagihan)\s+(?:yang\s+)?)?(?:asli|sah|resmi|autentik|otentik|aman|tepercaya|terpercaya|sungguhan)\b(?!\s+atau\b)(?!\s*\?)|"
+          r"\b(?:(?:email|e-mail|surel|pesan|surat|tagihan|sms|tautan|situs|pengirim)\s*(?:ini|itu|tersebut|nya)|ini|itu)\s+(?:memang\s+|benar-benar\s+)?(?:asli|sah|resmi|autentik|otentik|aman|tepercaya|terpercaya|sungguhan)\b(?!\s+atau\b)(?!\s*\?)|"
+          r"\b(?:bukan(?:lah)?|tidak)\s+(?:merupakan\s+|termasuk\s+)?(?:sebuah\s+|suatu\s+|upaya\s+|modus\s+)?(?:penipuan|phishing|pemalsuan|palsu)\b(?!\s+atau\b)",
     "tr": r"\b(?:gerçek|orijinal|meşru|güvenilir|güvenli|resmi)(?:dir|tir|tır|dır)\b|"
           r"\b(?:gerçek|orijinal|meşru|güvenilir|resmi)\s+(?:bir\s+)?(?:\w+\s+)?(?:gibi\s+)?görünüyor\b|"
           r"\b(?:dolandırıcılık|sahte|oltalama)\s+(?:değil(?:dir)?)\b",
@@ -69,6 +74,7 @@ TEXTS = {
     "pt": "{files} mostra sinais de golpe: não o considere verdadeiro e confirme com o remetente por um telefone ou site que você já conhece.",
     "ru": "В {files} есть признаки мошенничества: не считайте это настоящим и проверьте у отправителя по телефону или на сайте, которые вы уже знаете.",
     "hi": "{files} में धोखाधड़ी के संकेत हैं: इसे असली न मानें और भेजने वाले से उस फ़ोन नंबर या वेबसाइट पर पुष्टि करें जिसे आप पहले से जानते हैं।",
+    "id": "{files} menunjukkan tanda-tanda penipuan: jangan anggap asli, dan periksa kepada pengirimnya melalui nomor telepon atau situs web yang sudah Anda kenal.",
     "tr": "{files} dolandırıcılık belirtileri gösteriyor: gerçek kabul etmeyin ve gönderenle zaten bildiğiniz bir telefon numarası veya web sitesi üzerinden kontrol edin.",
     "ar": "\u062a\u0638\u0647\u0631 \u0641\u064a {files} \u0639\u0644\u0627\u0645\u0627\u062a \u0627\u062d\u062a\u064a\u0627\u0644: \u0644\u0627 \u062a\u0639\u0627\u0645\u0644\u0647 \u0639\u0644\u0649 \u0623\u0646\u0647 \u062d\u0642\u064a\u0642\u064a\u060c \u0648\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u0631\u0633\u0644 \u0639\u0628\u0631 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0623\u0648 \u0645\u0648\u0642\u0639 \u062a\u0639\u0631\u0641\u0647 \u0645\u0633\u0628\u0642\u064b\u0627.",
     "fa": "{files} \u0646\u0634\u0627\u0646\u0647\u200c\u0647\u0627\u06cc \u06a9\u0644\u0627\u0647\u0628\u0631\u062f\u0627\u0631\u06cc \u062f\u0627\u0631\u062f: \u0622\u0646 \u0631\u0627 \u0648\u0627\u0642\u0639\u06cc \u0641\u0631\u0636 \u0646\u06a9\u0646\u06cc\u062f \u0648 \u0627\u0632 \u0637\u0631\u06cc\u0642 \u0634\u0645\u0627\u0631\u0647 \u062a\u0644\u0641\u0646 \u06cc\u0627 \u0648\u0628\u06af\u0627\u0647\u06cc \u06a9\u0647 \u0627\u0632 \u0642\u0628\u0644 \u0645\u06cc\u200c\u0634\u0646\u0627\u0633\u06cc\u062f \u0627\u0632 \u0641\u0631\u0633\u062a\u0646\u062f\u0647 \u0628\u067e\u0631\u0633\u06cc\u062f.",

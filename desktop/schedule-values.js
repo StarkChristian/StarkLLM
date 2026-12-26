@@ -3,8 +3,9 @@
 // the alert compares what an answer says, not its sentences: amounts with a currency, dates, times, percentages and a
 // few words of status (sold out, cancelled, ...). Without any of those, plain numbers; without those either, the text.
 // Persian, Arabic and full-width digits, the Arabic decimal sign and decimal commas read like ASCII ("71,50" = "71.50").
-// The words in Arabic script are in schedule-words/ (fa.json, ar.json), like webtask-risky/; so are the Hindi ones (hi.json).
-const WORDS = [require('./schedule-words/fa.json'), require('./schedule-words/ar.json'), require('./schedule-words/hi.json')];
+// The words in Arabic script are in schedule-words/ (fa.json, ar.json), like webtask-risky/; so are the Hindi ones (hi.json)
+// and the status words of Indonesian (id.json).
+const WORDS = [require('./schedule-words/fa.json'), require('./schedule-words/ar.json'), require('./schedule-words/hi.json'), require('./schedule-words/id.json')];
 
 function asciiDigits(text) {
   return String(text || '')
@@ -58,6 +59,8 @@ const CURRENCIES = [
   ['SAR', String.raw`\bsar\b`],
   ['AED', String.raw`\baed\b`],
   ['INR', String.raw`₹|\binr\b|\brs\b\.?|\brupees?\b`],
+  // Indonesian rupiah: "Rp 1.500.000", "Rp1.500.000,00" (no space), "Rp. 1.500", "IDR", "rupiah"
+  ['IDR', String.raw`\brp\.?(?![a-z])|\bidr\b|\brupiah\b`],
 ].map(([code, re]) => [code, [re, ...fromData('currencies', code).map(escapeRe)].join('|')]);
 const CUR = CURRENCIES.map(([, re]) => re).join('|');
 const currencyOf = (word) => (CURRENCIES.find(([, re]) => new RegExp(`^(?:${re})$`, 'iu').test(word)) || [''])[0];
@@ -113,6 +116,7 @@ function valuesOf(answer) {
   take(new RegExp(`(?:(${CUR})\\s?([-+]?(?:${NUM}))|(?<![\\d.,])(${NUM})\\s?(${CUR}))`, 'giu'), (m, c1, n1, n2, c2) => {
     const code = currencyOf((c1 || c2 || '').trim());
     const n = numberOf(n1 || n2);
+    if (code === 'IDR' && /^RP\d+$/.test(m)) return ''; // a model name ("RP2040"), not rupiah: read as before
     return code && n != null ? `money:${code}:${n}` : '';
   });
   for (const [key, re] of STATUS_RE) take(re, () => `status:${key}`);

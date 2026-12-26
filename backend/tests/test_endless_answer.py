@@ -191,13 +191,15 @@ def test_the_user_reads_why_under_the_answer(env, monkeypatch, stream):
 
 
 def test_the_line_in_ten_languages():
-    assert set(endless_answer.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa"}
+    assert set(endless_answer.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa"}
     assert all(endless_answer.note(why, code).startswith("\n\n") and "StarkLLM" in endless_answer.note(why, code)
                for code in endless_answer.TEXTS for why in (REPEATS, LONG))
     assert endless_answer.note(None, "fa") == ""
     assert "parou esta resposta" in endless_answer.note(REPEATS, "pt") and "continue" in endless_answer.note(LONG, "pt-BR")
     assert "остановил этот ответ" in endless_answer.note(REPEATS, "ru") and "слишком длинным" in endless_answer.note(LONG, "ru-RU")
     assert "यह जवाब रोक दिया" in endless_answer.note(REPEATS, "hi") and "बहुत लंबा" in endless_answer.note(LONG, "hi-IN")
+    assert "menghentikan jawaban ini" in endless_answer.note(REPEATS, "id") and "“lanjutkan”" in endless_answer.note(LONG, "id-ID")
+    assert endless_answer._MANY.search("Tulis seratus nama") and endless_answer._MANY.search("ribuan baris") and not endless_answer._MANY.search("Tulis tiga nama")
 
 
 # gemma3:4b, Arabic long chat (gcase, Topol, 24 Dec 2026): the loop of turn 39, as it stood in the chat

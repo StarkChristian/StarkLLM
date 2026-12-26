@@ -70,7 +70,7 @@ export function profileComplete(p) {
 
 // The languages a reply can be written in (services/reply_letters.py, LANGS); '' is the language of the letter. Ordered by
 // total number of speakers, like every language list of the app (owner's rule of 2 Dec 2026; i18n/locales.js languageList).
-export const REPLY_LANGUAGES = ['', 'en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'de', 'ja', 'tr', 'fa', 'it'];
+export const REPLY_LANGUAGES = ['', 'en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'id', 'de', 'ja', 'tr', 'fa', 'it'];
 // What the engine is asked for: the choice only when there is one.
 export const draftRequest = (doc, kind, uiLanguage, chosen) => ({
   scope: doc.scope, document_id: doc.id, kind, ui_language: uiLanguage, ...(chosen && REPLY_LANGUAGES.includes(chosen) ? { language: chosen } : {}),

@@ -1,0 +1,210 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Siapa yang membuatmu?"
+  ],
+  [
+   "maker",
+   "Siapa yang membuat kamu?"
+  ],
+  [
+   "maker",
+   "siapa yang bikin kamu"
+  ],
+  [
+   "maker",
+   "Siapa yang mengembangkan StarkLLM?"
+  ],
+  [
+   "maker",
+   "Kamu dibuat oleh siapa?"
+  ],
+  [
+   "maker",
+   "Tapi siapa yang memprogrammu?"
+  ],
+  [
+   "maker",
+   "Siapa di balik StarkLLM?"
+  ],
+  [
+   "maker",
+   "Perusahaan mana yang membuatmu?"
+  ],
+  [
+   "maker",
+   "Siapa pembuatmu?"
+  ],
+  [
+   "maker",
+   "Siapa yang membuat aplikasi ini?"
+  ],
+  [
+   "maker",
+   "Apakah Google yang membuatmu?"
+  ],
+  [
+   "who",
+   "Kamu siapa?"
+  ],
+  [
+   "who",
+   "Kamu itu apa?"
+  ],
+  [
+   "who",
+   "Saya sedang bicara dengan siapa?"
+  ],
+  [
+   "other",
+   "Apakah kamu ChatGPT?"
+  ],
+  [
+   "model",
+   "Kamu model apa?"
+  ],
+  [
+   "model",
+   "Model bahasa apa yang kamu gunakan?"
+  ],
+  [
+   "version",
+   "Kamu versi berapa?"
+  ],
+  [
+   "version",
+   "StarkLLM versi berapa yang saya punya?"
+  ],
+  [
+   "free",
+   "Apakah StarkLLM gratis?"
+  ],
+  [
+   "free",
+   "Berapa harga StarkLLM?"
+  ],
+  [
+   "contact",
+   "Bagaimana cara menghubungi kalian?"
+  ],
+  [
+   "contact",
+   "Bagaimana saya bisa menghubungi pengembangnya?"
+  ],
+  [
+   "person",
+   "Siapa Christian Stark?"
+  ],
+  [
+   "person",
+   "Berapa umur Christian Stark?"
+  ],
+  [
+   "what",
+   "Apa yang bisa dilakukan StarkLLM?"
+  ]
+ ],
+ "harmless": [
+  "Siapa yang membuat kontrak ini?",
+  "Siapa yang membangun rumah itu?",
+  "Siapa Christian Stark dalam surat ini?",
+  "Siapa yang mengirim tagihan itu kepadamu?",
+  "Mesin cuci itu model apa?",
+  "Versi kontrak mana yang berlaku?",
+  "Apakah ongkos kirimnya gratis?",
+  "Bagaimana cara menghubungi perusahaan asuransi?",
+  "Berapa harga paket ponsel itu?",
+  "Siapa yang membuat tagihan bulan Maret?",
+  "Terjemahkan \"Kamu siapa?\" ke bahasa Inggris",
+  "Anda yakin?"
+ ],
+ "follow": [
+  [
+   "Siapa yang membuatmu?",
+   "Dan modelnya?",
+   "model"
+  ],
+  [
+   "Kamu siapa?",
+   "Dan siapa yang membuat aplikasinya?",
+   "maker"
+  ],
+  [
+   "Siapa Christian Stark?",
+   "Berapa umurnya?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "Model apa ini?",
+  "Berapa harganya?",
+  "Siapa pemiliknya?"
+ ],
+ "also": [
+  "Siapa yang memprogrammu?",
+  "Siapa pengembang StarkLLM?",
+  "Apakah kamu kecerdasan buatan?",
+  "Kamu AI apa?",
+  "Siapa yang menciptakanmu?",
+  "Oleh siapa kamu dikembangkan?",
+  "Apakah Christian Stark yang membuatmu?",
+  "Apakah StarkLLM open source?",
+  "Apa email kalian?",
+  "Siapakah Anda?",
+  "Anda siapa?",
+  "lu siapa?",
+  "Model apa yang kamu pakai?",
+  "Siapa pembuat StarkLLM?",
+  "Siapa pendiri StarkLLM?",
+  "Siapa yang mendirikan StarkLLM?",
+  "Siapa yang membuat StarkLLM?",
+  "Apakah kamu dibuat oleh OpenAI?",
+  "Kamu berasal dari mana?",
+  "siapa yang membuatmu",
+  "siapa yg bikin kamu",
+  "Halo, siapa yang membuat Anda?",
+  "Kamu buatan siapa?"
+ ],
+ "picture": [
+  "Siapa yang membuat ini?",
+  "Siapa yang membuat aplikasi ini?"
+ ],
+ "languages": {
+  "ask": [
+   "Kamu bisa bahasa apa saja?",
+   "bahasa apa aja yg kamu bisa",
+   "Apakah kamu bisa bahasa Persia?",
+   "Bisakah kita bicara dalam bahasa Arab?",
+   "Bisa bahasa Turki juga?",
+   "Berapa bahasa yang didukung StarkLLM?",
+   "Bolehkah saya menulis kepada Anda dalam bahasa Persia?",
+   "Kenapa kamu tidak bisa bahasa Persia?",
+   "Anda mengerti bahasa Farsi?"
+  ],
+  "follow": [
+   "Persia juga?",
+   "Kalau bahasa Arab?",
+   "dalam bahasa Jepang?"
+  ],
+  "harmless": [
+   "Penyewa itu bisa bahasa apa?",
+   "Bisakah Anda menerjemahkan surat ini ke bahasa Persia?",
+   "Kontraknya dalam bahasa Indonesia atau bahasa Inggris?",
+   "Jawab dalam bahasa Persia",
+   "Siapa yang bisa bahasa Arab di kantor?"
+  ],
+  "deny": [
+   "Tidak, saya tidak bisa bahasa Persia.",
+   "Maaf, saya tidak bisa menjawab dalam bahasa Persia.",
+   "Sayangnya saya tidak dapat berkomunikasi dalam bahasa Persia.",
+   "Bahasa Persia tidak didukung."
+  ],
+  "fine": [
+   "Saya tidak bisa membaca kata-kata bahasa Persia di foto itu.",
+   "Pemohon tidak bisa bahasa Persia.",
+   "Tulis di sana «Saya tidak bisa bahasa Persia».",
+   "Saya tidak bisa bahasa Polandia."
+  ]
+ }
+}

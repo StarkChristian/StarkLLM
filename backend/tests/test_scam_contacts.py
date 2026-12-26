@@ -102,7 +102,7 @@ def test_a_scam_sms_pasted_into_the_question():
 
 
 def test_every_language_has_both_texts():
-    for code in ("en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "fa", "ar", "zh", "ja"):
+    for code in ("en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "fa", "ar", "zh", "ja"):
         mark, sentence = sc.TEXTS[code]
         assert mark.startswith("[") and mark.endswith("]") and len(sentence) > 30, code
     assert sc.scrub_answer("Call 0171 3920051.", {"tel:1713920051"}, "xx").endswith(sc.TEXTS["en"][1])
