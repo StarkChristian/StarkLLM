@@ -275,15 +275,15 @@ test('3: a masked number needs a word for a card or an account next to it', () =
   for (const text of ['Visa •••• 4242', 'Karte endet auf 1234', 'PayPal: j***@mail.example', '**** 1234 (Mastercard)']) assert.equal(payPage(at('https://a.example/x', text)), 'saved', text);
 });
 
-test('4: only the button of the sign-in form itself, and signing up still asks as before', () => {
+test('4: only the button of the sign-in form itself; signing up asks', () => {
   const side = at('https://shop.example/lamp', 'Desk lamp 64,00 €', [{ i: 1, role: 'textbox', label: 'Passwort', kind: 'password', form: true, signin: true },
     { i: 2, role: 'button', label: 'Anmelden', form: true, submits: true, signin: true }, { i: 3, role: 'button', label: 'In den Warenkorb', form: true, submits: true }]);
   assert.equal(level(side.elements[2], side), '');
   assert.equal(level(side.elements[1], side), 'stop');
   const signup = at('https://site.example/join', '', [{ i: 1, role: 'textbox', label: 'Password', kind: 'password', form: true, signin: true },
     { i: 2, role: 'button', label: 'Create account', form: true, submits: true, signin: true }]);
-  assert.equal(level(signup.elements[1], signup), '');
-  assert.equal(level({ i: 3, role: 'textbox', label: 'E-mail', form: true, signin: true }, signup, true), '');
+  assert.equal(level(signup.elements[1], signup), 'ask');
+  assert.equal(level({ i: 3, role: 'textbox', label: 'E-mail', form: true, signin: true }, signup, true), 'ask');
 });
 
 test('5: on a page in another language a price next to a button asks; only a price in its own name stops', () => {

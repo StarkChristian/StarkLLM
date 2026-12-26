@@ -20,8 +20,11 @@ example check flights."
    sign alone (a checkout address, a stored card, a total with a way to pay) asks first, also for a button that would
    not ask otherwise. A word that also means something else ("Transfer files", "Purchase history") asks; a paying
    phrase as the whole name ("Buy now", "Transfer") stops. A link counts by the address it opens, and an address that
-   places an order is not opened. The button of a sign-in form, Enter in its fields and "Continue as …" are the
-   user's steps; signing up still asks.
+   places an order is not opened. The sending button of a sign-in form (one password field, or a button that says it
+   signs in, also with a number and a PIN), Enter in its fields and "Continue as …" are the user's steps; signing up,
+   "Forgot password?" and a "Log in" button without a password field ask. A page after the order ("Thank you for your
+   order") and a refund claim only ask; on a page that ends the task, a button that only downloads, prints, shares,
+   filters or signs out asks. A scheduled run that stops at such a step says so in its list.
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
    The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a
