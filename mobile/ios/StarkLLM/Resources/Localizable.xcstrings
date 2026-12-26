@@ -23232,6 +23232,83 @@
         }
       }
     },
+    "reminders_ahead_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يخطط هذا الجهاز أيضًا لتذكيرات تصل إلى 30 يومًا مقدمًا. تصل في الساعة 9:00 حتى دون اتصال، ولا تعرض أبدًا أسماء أو مبالغ أو نصوصًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät plant auch Erinnerungen für bis zu 30 Tage im Voraus. Sie kommen um 9:00 Uhr, auch ohne Verbindung, und zeigen nie Namen, Beträge oder Text."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device also plans reminders for up to 30 days ahead. They come at 9:00, even without a connection, and never show names, amounts or text."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este dispositivo también programa recordatorios con hasta 30 días de antelación. Llegan a las 9:00, incluso sin conexión, y nunca muestran nombres, importes ni texto."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏این دستگاه یادآورهای تا ۳۰ روز آینده را هم از پیش برنامه‌ریزی می‌کند. آنها ساعت ۹:۰۰ حتی بدون اتصال می‌آیند و هرگز نام، مبلغ یا متنی نشان نمی‌دهند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet appareil prévoit aussi des rappels jusqu'à 30 jours à l'avance. Ils arrivent à 9 h 00, même sans connexion, et n'affichent jamais de noms, de montants ni de texte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo dispositivo programma anche promemoria fino a 30 giorni in anticipo. Arrivano alle 9:00, anche senza connessione, e non mostrano mai nomi, importi o testo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスは、最大 30 日先までのリマインダーも前もって設定します。接続がなくても 9:00 に届き、名前、金額、本文は表示しません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este dispositivo também programa lembretes com até 30 dias de antecedência. Eles chegam às 9:00, mesmo sem conexão, e nunca mostram nomes, valores ou texto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Это устройство также планирует напоминания на срок до 30 дней вперед. Они приходят в 9:00, даже без подключения, и никогда не показывают имена, суммы и текст."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihaz ayrıca 30 gün sonrasına kadar hatırlatıcılar planlar. Bunlar bağlantı olmasa da saat 9.00'da gelir ve hiçbir zaman ad, tutar veya metin göstermez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "这台设备还会提前安排最多 30 天内的提醒。提醒在 9:00 出现，即使没有连接也会出现，并且绝不显示姓名、金额或内容。"
+          }
+        }
+      }
+    },
     "reminders_hint_ios": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",

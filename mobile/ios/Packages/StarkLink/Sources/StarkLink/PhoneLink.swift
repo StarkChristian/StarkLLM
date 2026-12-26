@@ -511,6 +511,11 @@ public actor PhoneLink {
 
     public func deadlines() async throws -> Deadlines { try await get("/api/v1/dashboard/deadlines") }
 
+    /// the reminder days of the next 30 days, without contents; nil from an older PC (404 `not-available-on-phone`)
+    public func deadlinesAhead() async throws -> DeadlinesAhead? {
+        do { return try await get("/api/v1/brief/ahead") } catch let error as APIError where error.detail.hasPrefix("404 ") { return nil }
+    }
+
     public func home() async throws -> Home { try await get("/api/v1/dashboard/home") }
 
     public func inboxCount() async throws -> Int { try await get("/api/v1/dashboard/inbox/count", as: InboxCount.self).newCount }

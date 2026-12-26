@@ -179,6 +179,10 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .forbidden, #"{"error":"not-paired"}"#)
         case "/api/v1/dashboard/inbox/count":
             send(context, .ok, #"{"new_count":3}"#)
+        case "/api/v1/brief/ahead":
+            // an older PC does not have this for phones
+            if head.headers.first(name: deviceHeader) == "OLDER" { return send(context, .notFound, #"{"error":"not-available-on-phone"}"#) }
+            send(context, .ok, #"{"deadlines":[{"key":"a","date":"2027-01-21","done":false,"remind_on":["2027-01-18"]}],"hints":[]}"#)
         case "/api/v1/dashboard/home":
             send(context, .ok, #"{"today":"t","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"asked_amount":"148.90 GBP"}],"dates":[]}"#)
         case "/api/v1/chat/message/7/report":

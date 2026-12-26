@@ -314,6 +314,7 @@ class FakeChat: ChatService, @unchecked Sendable {
         if let deadlinesFail { throw APIError(deadlinesFail) }
         return try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
     }
+    func deadlinesAhead() async throws -> DeadlinesAhead? { nil }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
         lock.withLock { _uploaded.append("\(workspaceID) \(fileName) \(mimeType)") }

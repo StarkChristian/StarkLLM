@@ -104,6 +104,16 @@ struct PhoneLinkTests {
         } throws: { ($0 as? APIError)?.problem == .notAllowed }
     }
 
+    @Test func theReminderDaysAheadAndAnOlderPCWithoutThem() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.deadlinesAhead() == DeadlinesAhead(remindOn: ["2027-01-18"]))
+        #expect(pc.requests.last?.method == .GET && pc.requests.last?.uri == "/api/v1/brief/ahead")
+        let older = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "OLDER")
+        #expect(try await older.deadlinesAhead() == nil)
+    }
+
     @Test func aQuestionThatWentOutIsNeverSentTwice() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }

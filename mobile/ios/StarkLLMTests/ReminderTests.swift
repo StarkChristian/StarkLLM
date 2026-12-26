@@ -175,4 +175,21 @@ final class FakeNotifier: Notifier, @unchecked Sendable {
     var removed: [String] = []
     func remove(_ ids: [String]) { removed += ids }
     func clear() { cleared += 1 }
+    /// what waits in iOS now, the texts it was planned with, and what was taken from the screen
+    private var _planned: [String] = []
+    var planned: [String] { lock.withLock { _planned } }
+    var texts: [String] = []
+    var unshown: [String] = []
+    /// runs once while iOS is still taking a plan
+    var whilePlanning: (@Sendable () async -> Void)?
+    func plan(_ days: [String], title: String, body: String) async {
+        if let work = whilePlanning {
+            whilePlanning = nil
+            await work()
+        }
+        lock.withLock { _planned = days }
+        texts = [title, body]
+    }
+    func removePlanned(shown days: [String]) { unshown += days }
+    func cancelPlanned() { lock.withLock { _planned = [] } }
 }

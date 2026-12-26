@@ -16,6 +16,8 @@ protocol ChatService: Sendable {
     /// marks an answer as reported on the PC; nil takes the report back
     func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported
     func deadlines() async throws -> Deadlines
+    /// the reminder days of the next 30 days; nil from an older PC, which does not know them
+    func deadlinesAhead() async throws -> DeadlinesAhead?
     func setDeadlineDone(key: String, done: Bool) async throws
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult
