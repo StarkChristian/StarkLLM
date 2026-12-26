@@ -169,3 +169,18 @@ test('turning reading aloud off while the answer is spoken stops the voice at on
   assert.match(HOOK, /if \(next\.voice === false && stepRef\.current === 'speaking'\) \{ silence\(\); go\('finished'\); \}/);
   assert.deepEqual(nextTurn('speaking', 'finished'), ['idle', null]);
 });
+
+test('another chat opened before the first answer came: its old answers are not read aloud', async () => {
+  const { askedHere } = await import('../src/utils/voiceTurn.js');
+  const sent = [{ role: 'user', content: 'What is due?' }, { role: 'assistant', content: '84 EUR.' }];
+  assert.equal(askedHere(sent, 0, 'What is due?'), true);
+  assert.equal(askedHere([{ role: 'assistant', greeting: true }, ...sent].filter((m) => !m.greeting), 1, 'What is due?'), true, 'a greeting was dropped');
+  const other = [{ role: 'user', content: 'Old question' }, { role: 'assistant', content: 'Old answer.' }];
+  assert.equal(askedHere(other, 0, 'What is due?'), false, 'another chat: not this question');
+  assert.equal(askedHere(undefined, 0, 'x'), false);
+  const speak = HOOK.slice(HOOK.indexOf('const speakAnswer'), HOOK.indexOf('const writeDown'));
+  assert.match(speak, /const latest = \(\) => \{\s*if \(!here\(\)\) return \{ content: '', writing: true \};/, 'nothing is read from a chat without the question');
+  assert.match(speak, /if \(left\(\)\) \{ clearInterval\(watch\); stopped\.abort\(\); done\(\); return; \}/, 'the turn ends once the question is gone');
+  assert.match(speak, /const left = \(\) => !here\(\) && seen;/, 'not before the question was shown once (it shows a moment after sending)');
+  assert.match(HOOK, /speakAnswer\(base, text\);/);
+});
