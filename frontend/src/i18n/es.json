@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM quiere hacer clic en «{label}». Este clic podría pagar, comprar o iniciar sesión.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM quiere hacer clic en un botón sin nombre. Este clic podría pagar, comprar o iniciar sesión.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM quiere escribir este texto en un campo y pulsar Intro. Esto podría pagar, comprar o iniciar sesión.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM nunca paga por usted. Si esto paga, compra o inicia sesión, pulse «No permitir» y hágalo usted mismo."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM nunca paga por usted. Si esto paga, compra o inicia sesión, pulse «No permitir» y hágalo usted mismo.",
+  "Report": "Notificar",
+  "Reported": "Notificada",
+  "Report this answer": "Notificar esta respuesta",
+  "Offensive or harmful": "Ofensiva o dañina",
+  "Wrong or misleading": "Incorrecta o engañosa",
+  "Something else": "Otra cosa",
+  "Note (optional)": "Nota (opcional)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "La respuesta se marca en su ordenador. No se envía nada a ningún otro sitio.",
+  "Take back the report": "Retirar la notificación",
+  "Thank you. The answer is marked on your computer.": "Gracias. La respuesta está marcada en su ordenador.",
+  "The report is taken back.": "La notificación se ha retirado.",
+  "The report could not be saved. Please try again.": "No se pudo guardar la notificación. Inténtelo de nuevo."
 }

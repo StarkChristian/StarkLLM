@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur « {label} ». Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur un bouton sans nom. Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM veut écrire ce texte dans un champ et appuyer sur Entrée. Cela pourrait payer, acheter ou vous connecter.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même.",
+  "Report": "Signaler",
+  "Reported": "Signalée",
+  "Report this answer": "Signaler cette réponse",
+  "Offensive or harmful": "Offensante ou nuisible",
+  "Wrong or misleading": "Fausse ou trompeuse",
+  "Something else": "Autre chose",
+  "Note (optional)": "Note (facultatif)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "La réponse est marquée sur votre ordinateur. Rien n'est envoyé ailleurs.",
+  "Take back the report": "Retirer le signalement",
+  "Thank you. The answer is marked on your computer.": "Merci. La réponse est marquée sur votre ordinateur.",
+  "The report is taken back.": "Le signalement est retiré.",
+  "The report could not be saved. Please try again.": "Le signalement n'a pas pu être enregistré. Veuillez réessayer."
 }

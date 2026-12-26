@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM 想要点击“{label}”。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
+  "Report": "举报",
+  "Reported": "已举报",
+  "Report this answer": "举报这条回答",
+  "Offensive or harmful": "冒犯或有害",
+  "Wrong or misleading": "错误或误导",
+  "Something else": "其他",
+  "Note (optional)": "备注（可选）",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "这条回答会在您的电脑上标记，不会发送到其他任何地方。",
+  "Take back the report": "撤回举报",
+  "Thank you. The answer is marked on your computer.": "谢谢。这条回答已在您的电脑上标记。",
+  "The report is taken back.": "举报已撤回。",
+  "The report could not be saved. Please try again.": "无法保存举报。请重试。"
 }

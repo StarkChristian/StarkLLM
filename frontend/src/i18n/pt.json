@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "O StarkLLM quer clicar em “{label}”. Este clique pode pagar, comprar ou entrar na conta.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "O StarkLLM quer clicar em um botão sem nome. Este clique pode pagar, comprar ou entrar na conta.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "O StarkLLM quer digitar este texto em um campo e pressionar Enter. Isso pode pagar, comprar ou entrar na conta.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "O StarkLLM nunca paga por você. Se isso pagar, comprar ou entrar na conta, pressione “Não permitir” e faça isso você mesmo."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "O StarkLLM nunca paga por você. Se isso pagar, comprar ou entrar na conta, pressione “Não permitir” e faça isso você mesmo.",
+  "Report": "Relatar problema",
+  "Reported": "Problema relatado",
+  "Report this answer": "Relatar um problema nesta resposta",
+  "Offensive or harmful": "Ofensiva ou prejudicial",
+  "Wrong or misleading": "Errada ou enganosa",
+  "Something else": "Outra coisa",
+  "Note (optional)": "Nota (opcional)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "A resposta é marcada no seu computador. Nada é enviado para nenhum outro lugar.",
+  "Take back the report": "Retirar o relato",
+  "Thank you. The answer is marked on your computer.": "Obrigado. A resposta está marcada no seu computador.",
+  "The report is taken back.": "O relato foi retirado.",
+  "The report could not be saved. Please try again.": "Não foi possível guardar o relato. Tente novamente."
 }

@@ -1,0 +1,18 @@
+/* ReportAnswer: the flag under an answer and its dialog (the box itself is ConfirmDialog's). */
+.reported { color: var(--danger); }
+.tag { margin-inline-start: 4px; font-size: 0.75rem; }
+.quote {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  max-height: 7.5em;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.reasons { border: 0; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.reason { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.noteLabel { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px; }
+.note { width: 100%; box-sizing: border-box; resize: vertical; margin-bottom: 10px; }
+.error { color: var(--danger); margin: 0 0 10px; }

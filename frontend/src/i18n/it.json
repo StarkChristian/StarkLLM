@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su «{label}». Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su un pulsante senza nome. Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM vuole scrivere questo testo in un campo e premere Invio. Questo potrebbe pagare, acquistare o eseguire un accesso.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei.",
+  "Report": "Segnala",
+  "Reported": "Segnalata",
+  "Report this answer": "Segnala questa risposta",
+  "Offensive or harmful": "Offensiva o dannosa",
+  "Wrong or misleading": "Sbagliata o fuorviante",
+  "Something else": "Altro",
+  "Note (optional)": "Nota (facoltativa)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "La risposta viene contrassegnata sul Suo computer. Non viene inviato nulla altrove.",
+  "Take back the report": "Ritira la segnalazione",
+  "Thank you. The answer is marked on your computer.": "Grazie. La risposta è contrassegnata sul Suo computer.",
+  "The report is taken back.": "La segnalazione è stata ritirata.",
+  "The report could not be saved. Please try again.": "Non è stato possibile salvare la segnalazione. Riprova."
 }

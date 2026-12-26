@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی «{label}» کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی دکمه‌ای بی‌نام کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید.",
+  "Report": "گزارش",
+  "Reported": "گزارش شد",
+  "Report this answer": "گزارش این پاسخ",
+  "Offensive or harmful": "توهین‌آمیز یا آسیب‌زا",
+  "Wrong or misleading": "نادرست یا گمراه‌کننده",
+  "Something else": "چیز دیگر",
+  "Note (optional)": "یادداشت (اختیاری)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "این پاسخ روی رایانه شما علامت می‌خورد. هیچ چیز به جای دیگری فرستاده نمی‌شود.",
+  "Take back the report": "پس گرفتن گزارش",
+  "Thank you. The answer is marked on your computer.": "سپاس. این پاسخ روی رایانه شما علامت خورد.",
+  "The report is taken back.": "گزارش پس گرفته شد.",
+  "The report could not be saved. Please try again.": "گزارش ذخیره نشد. لطفاً دوباره امتحان کنید."
 }

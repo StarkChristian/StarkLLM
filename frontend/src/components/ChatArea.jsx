@@ -32,6 +32,7 @@ import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey, withTimeoutEnd } from '../utils/chatTurn';
 import { tookTooLong } from '../utils/slowAnswer';
 import HintButton from './HoverHint';
+import ReportAnswer from './ReportAnswer';
 import { TOOL_RESULT_HEADINGS, lastAskedOf, malformedOf, toolResultAt, toolRunsOf } from '../utils/toolTurns';
 import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
@@ -584,6 +585,7 @@ const ChatMessageRenderer = React.memo(({
                   >
                     <ThumbsDown size={14} />
                   </HintButton>
+                  <ReportAnswer msg={msg} token={token} className={styles.actionBtn} />
                 </>
               )}
               

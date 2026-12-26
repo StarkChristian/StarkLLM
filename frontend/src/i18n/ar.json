@@ -3191,5 +3191,17 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "يريد StarkLLM النقر على “{label}”. قد تؤدي هذه النقرة إلى دفع أو شراء أو تسجيل دخول.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "يريد StarkLLM النقر على زر بلا اسم. قد تؤدي هذه النقرة إلى دفع أو شراء أو تسجيل دخول.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "يريد StarkLLM كتابة هذا النص في حقل والضغط على Enter. قد يؤدي ذلك إلى دفع أو شراء أو تسجيل دخول.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "لا يدفع StarkLLM عنك أبدًا. إذا كانت هذه الخطوة تدفع أو تشتري أو تسجّل الدخول، فاضغط على “عدم السماح” وقم بها بنفسك."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "لا يدفع StarkLLM عنك أبدًا. إذا كانت هذه الخطوة تدفع أو تشتري أو تسجّل الدخول، فاضغط على “عدم السماح” وقم بها بنفسك.",
+  "Report": "إبلاغ",
+  "Reported": "تم الإبلاغ",
+  "Report this answer": "الإبلاغ عن هذه الإجابة",
+  "Offensive or harmful": "مسيئة أو ضارة",
+  "Wrong or misleading": "خاطئة أو مضللة",
+  "Something else": "شيء آخر",
+  "Note (optional)": "ملاحظة (اختيارية)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "توضع علامة على الإجابة في الكمبيوتر الخاص بك. لا يُرسل أي شيء إلى أي مكان آخر.",
+  "Take back the report": "سحب البلاغ",
+  "Thank you. The answer is marked on your computer.": "شكرًا. وُضعت علامة على الإجابة في الكمبيوتر الخاص بك.",
+  "The report is taken back.": "تم سحب البلاغ.",
+  "The report could not be saved. Please try again.": "تعذّر حفظ البلاغ. يُرجى المحاولة مرة أخرى."
 }
