@@ -161,7 +161,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
             throw e
         }
-        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false) }
+        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false, tooManyTries = false) }
         return hello
     }
 
@@ -193,7 +193,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (a !== api || !_state.value.mayRecheck) return        // something newer asks the PC, or another PC is used
         val hello = answer.getOrElse { e -> return noHello(e as? Exception ?: throw e) }
         val back = hello.signedIn && (_state.value.hello == null || !_state.value.workspacesRead)
-        _state.update { it.copy(hello = hello, silent = false, engineDown = false) }
+        _state.update { it.copy(hello = hello, silent = false, engineDown = false, tooManyTries = false) }
         if (back) refreshAll()
     }
 
@@ -589,7 +589,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val a = api ?: break
                 // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
                 val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
-                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false) }
+                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false, tooManyTries = false) }
                 refreshAll()
             }
         }
