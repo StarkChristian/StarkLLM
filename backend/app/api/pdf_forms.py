@@ -121,23 +121,33 @@ async def explain_form_field(workspace_id: int, document_id: int, req: ExplainRe
     return StreamingResponse(answer(), media_type="text/plain; charset=utf-8")
 
 
+def _my_memories(workspace_id: int, db: Session, user) -> Optional[list]:
+    """The user's own memories for this workspace (in a shared workspace: this account's) and for all workspaces,
+    the same ones the memory panel shows and "Remember" adds to. None when memory is turned off here."""
+    from app.services import chat_recall
+    if not chat_recall.settings_for(user, workspace_id)["memory"]:
+        return None
+    try:
+        from app.api.memory_router import _both
+        from app.services.memory_service import memory_service
+        ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id).first()
+        return [m for scope in _both(ws, user) for m in memory_service.get_memories(scope)]
+    except ProtectionLocked:
+        raise
+    except Exception as e:
+        logger.warning(f"memories for a form not read: {e}")
+        return []
+
+
 @router.get("/{workspace_id}/documents/{document_id}/form/proposals")
 def form_proposals(workspace_id: int, document_id: int, db: Session = Depends(get_db),
                    current_user: models.User = Depends(get_current_user)):
-    """A proposed value for each box the rules know, from the user's memories of this workspace, with the memory as
-    its source. Nothing when memory is turned off for the workspace."""
-    from app.services import chat_recall, pdf_form_fill
+    """A proposed value for each box the rules know, from the user's own memories, with the memory as its source.
+    Nothing when memory is turned off for the workspace; `memory` says whether it is on."""
+    from app.services import pdf_form_fill
     form = _form(workspace_id, document_id, db, current_user)
-    memories = []
-    if chat_recall.settings_for(current_user, workspace_id)["memory"]:
-        try:
-            from app.services.memory_service import memory_service
-            memories = memory_service.get_memories(workspace_id)
-        except ProtectionLocked:
-            raise
-        except Exception as e:
-            logger.warning(f"memories for a form not read: {e}")
-    return {"proposals": pdf_form_fill.proposals(form["fields"], memories)}
+    memories = _my_memories(workspace_id, db, current_user)
+    return {"proposals": pdf_form_fill.proposals(form["fields"], memories or []), "memory": memories is not None}
 
 
 class FillRequest(BaseModel):
@@ -171,7 +181,22 @@ def fill_form(workspace_id: int, document_id: int, req: FillRequest, db: Session
     except ValueError:
         raise HTTPException(status_code=422, detail="This form cannot be filled in here.")
     copy, _ = store_document_bytes(db, workspace_id, current_user.id, pdf_form_write.filled_name(doc.filename), data)
-    return {"document_id": copy.id, "filename": copy.filename, "skipped": skipped}
+    return {"document_id": copy.id, "filename": copy.filename, "skipped": skipped,
+            "remember": _remember(workspace_id, document_id, req.values, db, current_user)}
+
+
+def _remember(workspace_id: int, document_id: int, values: Dict, db: Session, user) -> list:
+    """The lines the app offers to remember for the next form (pdf_form_fill.remember_lines); none when memory is off.
+    Nothing is saved here."""
+    from app.services import pdf_form_fill
+    memories = _my_memories(workspace_id, db, user)
+    if memories is None:
+        return []
+    try:
+        fields = _form(workspace_id, document_id, db, user)["fields"]
+        return pdf_form_fill.remember_lines(fields, values, pdf_form_fill.proposals(fields, memories))
+    except HTTPException:
+        return []
 
 
 class PreviewRequest(FillRequest):

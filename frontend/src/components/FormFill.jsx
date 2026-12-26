@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FileText, Save } from 'lucide-react';
 import styles from './FormFields.module.css';
 import FormPreview from './FormPreview';
+import FormRemember from './FormRemember';
 import { t } from '../i18n';
 import { fieldLabel, fillRequest, fillRows, formUrl, skipText, startValue } from '../utils/pdfForm';
 
@@ -129,6 +130,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
               <FileText size={14} aria-hidden="true" /> {t('Open the filled copy')}
             </button>
           )}
+          <FormRemember lines={result.remember} workspaceId={workspaceId} token={token} />
           {result.skipped?.length > 0 && (
             <ul className={styles.skipped}>
               {result.skipped.map((s) => (

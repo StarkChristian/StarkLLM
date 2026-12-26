@@ -16,7 +16,7 @@ Every value is checked before it is proposed (IBAN check digits, e-mail shape, l
 and the app never puts them in by itself.
 """
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from app.services import pdf_form_person, pdf_form_write
 
@@ -89,8 +89,8 @@ def _first(text: str, words) -> Optional[int]:
     return best
 
 
-def kind_of(field: Dict) -> Optional[str]:
-    """What the box asks for, from its tooltip, printed label and name; None when the rules do not know it."""
+def _match(field: Dict) -> Optional[Tuple[str, str]]:
+    """(what the box asks for, the word of the form that says so: "Geburtsdatum"), or None."""
     if field.get("kind") not in ("text", "choice"):
         return None
     # the form's own help text, when there is one, says what the box asks for: the printed text near it may belong to
@@ -101,10 +101,19 @@ def kind_of(field: Dict) -> Optional[str]:
         found = [(_first(text, words), n, kind) for n, (kind, words) in enumerate(_WORDS)]
         found = [f for f in found if f[0] is not None]
         if found:
-            return min(found)[2]   # the word that comes first ("Familienname, Vorname" asks for the family name)
+            at, _, kind = min(found)   # the word that comes first ("Familienname, Vorname" asks for the family name)
+            plain = " ".join(str(source).replace("_", " ").split())
+            word = re.match(r"[^\s:,;(/]+", plain[max(at - 1, 0):])
+            return kind, (word.group(0) if word else kind)
         if source is not field.get("name") and _first(text, _NEVER) is not None:
             return None
     return None
+
+
+def kind_of(field: Dict) -> Optional[str]:
+    """What the box asks for, from its tooltip, printed label and name; None when the rules do not know it."""
+    found = _match(field)
+    return found[0] if found else None
 
 
 def iban_ok(text: str) -> bool:
@@ -183,4 +192,32 @@ def proposals(fields: List[Dict], memories: List[Dict]) -> List[Dict]:
         if found:
             line.update(found)
         out.append(line)
+    return out
+
+
+def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[Dict]:
+    """What the user typed into the form that the next form could take from memory: one short line per value, in
+    the words of the form ("Geburtsdatum: 12.08.1964"), so that `proposals` finds it again. Only boxes about the user,
+    of a kind the rules know; never a personal number (tax, social security, ID card, IBAN), never a value that came
+    from memory or is already proposed. Nothing is saved here: the app saves a line
+    through the memory route when the user ticks it and presses the button."""
+    by_id = {line["id"]: line for line in lines}
+    out, seen = [], set()
+    for field in fields:
+        line = by_id.get(field.get("id"))
+        value = values.get(field.get("id"))
+        if not line or line.get("other_person") or not isinstance(value, str):
+            continue
+        value = " ".join(value.split())
+        found = _match(field)
+        if not found or found[0] in PERSONAL or not value or value == line.get("value"):
+            continue
+        kind, word = found
+        text = f"{word[:1].upper()}{word[1:]}: {value}"
+        if kind in seen or len(value) > 200 or not _valid(kind, value, dict(field, max_len=None)):
+            continue
+        if _labelled(text, kind) != value:   # the line must give the value back to the next form
+            continue
+        seen.add(kind)
+        out.append({"id": field["id"], "kind": kind, "text": text})
     return out

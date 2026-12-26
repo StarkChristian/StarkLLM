@@ -163,6 +163,27 @@ def test_a_box_labelled_fax_gets_no_email_even_when_its_name_says_email():
     assert k({"kind": "text", "printed": "", "name": "EMail"}) == "email", "without a label the name counts"
 
 
+def test_what_the_user_typed_is_offered_for_the_next_form_in_the_words_of_the_form():
+    fields = [{"id": "a", "kind": "text", "printed": "Straße und Hausnummer"},
+              {"id": "b", "kind": "text", "tooltip": "Geburtsdatum der antragstellenden Person"},
+              {"id": "c", "kind": "text", "printed": "IBAN"},
+              {"id": "d", "kind": "text", "tooltip": "Vorname des Kindes"},
+              {"id": "e", "kind": "text", "printed": "Familienname"},
+              {"id": "f", "kind": "check", "printed": "ledig"},
+              {"id": "g", "kind": "text", "printed": "Bemerkungen"},
+              {"id": "h", "kind": "text", "printed": "Wohnort"}]
+    memories = [{"id": "m1", "content": "Mein Familienname: Mustermann"}]
+    values = {"a": "Lindenweg  7", "b": "12.08.1964", "c": "DE02120300000000202051", "d": "Lena",
+              "e": "Mustermann", "f": True, "g": "nichts", "h": "Köln, Ehrenfeld"}
+    lines = pdf_form_fill.proposals(fields, memories)
+    offered = pdf_form_fill.remember_lines(fields, values, lines)
+    assert [o["text"] for o in offered] == ["Straße: Lindenweg 7", "Geburtsdatum: 12.08.1964"]
+    # the next form finds them again
+    again = {p["id"]: p["value"] for p in pdf_form_fill.proposals(
+        fields, [{"id": "n1", "content": offered[0]["text"]}, {"id": "n2", "content": offered[1]["text"]}])}
+    assert again["a"] == "Lindenweg 7" and again["b"] == "12.08.1964"
+
+
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
     field = {"id": "b", "kind": "text", "label": "IBAN"}
     assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")
@@ -233,6 +254,46 @@ def test_proposals_and_the_filled_copy_as_a_new_document(env):
         assert copy.workspace_id == ws_id
     finally:
         db.close()
+
+
+def test_the_filled_copy_offers_typed_values_to_remember_and_saves_none_of_them(env, monkeypatch):
+    from app.services import chat_recall
+    from app.services.memory_service import memory_service
+    client, headers, (ws_id, doc_id), path = env
+    added = []
+    monkeypatch.setattr(memory_service, "add_memory", lambda *a, **k: added.append(a))
+    url = f"/api/v1/documents/{ws_id}/documents/{doc_id}/form"
+    ids = _ids(path)
+    r = client.post(url + "/fill", headers=headers,
+                    json={"values": {ids["street"]: "Hauptstr. 9", ids["tax_no"]: "12/345/67890"}})
+    assert r.status_code == 200, r.text
+    assert [o["text"] for o in r.json()["remember"]] == ["Street: Hauptstr. 9"], "never a personal number"
+    assert added == [], "nothing is saved without the user's click"
+    on = chat_recall.settings_for
+    monkeypatch.setattr(chat_recall, "settings_for", lambda *a, **k: {**on(*a, **k), "memory": False})
+    r = client.post(url + "/fill", headers=headers, json={"values": {ids["street"]: "Hauptstr. 9"}})
+    assert r.json()["remember"] == [], "memory off: nothing to remember"
+    assert client.get(url + "/proposals", headers=headers).json()["memory"] is False
+
+
+def test_proposals_read_the_users_own_memories_in_a_shared_workspace(env, monkeypatch):
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.services.memory_service import memory_service
+    client, headers, (ws_id, doc_id), path = env
+    db = SessionLocal()
+    try:
+        ws = db.get(models.Workspace, ws_id)
+        ws.shared = 1
+        db.commit()
+        user_id = ws.user_id
+    finally:
+        db.close()
+    scopes = []
+    monkeypatch.setattr(memory_service, "get_memories", lambda scope: scopes.append(scope) or [])
+    r = client.get(f"/api/v1/documents/{ws_id}/documents/{doc_id}/form/proposals", headers=headers)
+    assert r.status_code == 200, r.text
+    assert f"shared-{ws_id}-user-{user_id}" in scopes and ws_id not in scopes, "not the memories of other members"
 
 
 def test_fill_is_not_for_another_user_or_when_forms_are_off(env, monkeypatch):

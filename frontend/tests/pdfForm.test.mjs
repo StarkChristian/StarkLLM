@@ -99,3 +99,11 @@ test('the viewer shows the filled copy from its first page once it is opened, el
   assert.deepEqual(more.viewerDocument({ openedId: null, documentId: 7, initialPage: 3 }), { id: 7, page: 3 });
   assert.deepEqual(more.viewerDocument({ documentId: 7 }), { id: 7, page: 1 });
 });
+
+test('remember for the next form: all offered lines ticked at first, only the ticked ones are sent, one each', () => {
+  const lines = [{ id: 'p1-f1', text: 'Straße: Lindenweg 7' }, { id: 'p1-f2', text: 'Geburtsdatum: 12.08.1964' }];
+  assert.deepEqual(more.rememberStart(lines), { 'p1-f1': true, 'p1-f2': true });
+  assert.deepEqual(more.rememberBodies(lines, { 'p1-f1': true, 'p1-f2': false }), [{ content: 'Straße: Lindenweg 7' }]);
+  assert.deepEqual(more.rememberBodies(lines, {}), []);
+  assert.deepEqual(more.rememberStart(undefined), {});
+});

@@ -126,3 +126,13 @@ export function viewerDocument({ openedId, documentId, initialPage }) {
   if (openedId) return { id: openedId, page: 1 };
   return { id: documentId, page: initialPage || 1 };
 }
+
+// "Remember for the next form": the lines the engine offers after saving (backend pdf_form_fill.remember_lines),
+// all ticked at first. Only the ticked ones become memories, each through the memory route, on the user's click.
+export function rememberStart(lines) {
+  return Object.fromEntries((lines || []).map((l) => [l.id, true]));
+}
+
+export function rememberBodies(lines, ticked) {
+  return (lines || []).filter((l) => ticked?.[l.id] && l.text).map((l) => ({ content: l.text }));
+}

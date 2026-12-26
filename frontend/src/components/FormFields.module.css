@@ -229,3 +229,17 @@
     grid-column: 1;
   }
 }
+
+.remember {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.remember label {
+  font-size: 0.9em;
+}

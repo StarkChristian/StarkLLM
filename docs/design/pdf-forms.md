@@ -140,9 +140,11 @@ as every chat about a document (what the user set for cloud models); filling in 
 ## What is stored
 
 - The filled copy, as a new document of the workspace (so search, backup, protection at rest and delete cover it).
-- The values the user confirmed, per workspace, with the field kind: so the next form can propose them as "typed by
-  you" (shown and deletable in the memory panel, and deleted with the workspace). Personal numbers are stored
-  only if the user ticks "Remember for the next form".
+- What the user typed into boxes about themselves, only when they tick it under "Remember for the next form?" after
+  saving: one memory line each, in the words of the form ("Geburtsdatum: 12.08.1964"), saved through the memory
+  route like "Remember this", so it is shown and deletable in the memory panel and the next form proposes it.
+  Personal numbers (tax, social security, health insurance, ID card, IBAN), boxes about another person and values
+  that came from memory are not offered; nothing is offered when memory is off for the workspace.
 - Nothing in a temporary chat and nothing from it (2.10, #936).
 
 ## Tests
