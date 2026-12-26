@@ -69,8 +69,8 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          {noticeShown && <p className={styles.notice} dir="auto">{t('This is StarkLLM, an AI program on your computer.')}</p>}
-          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('AI voice')}</span>}
+          {noticeShown && <p className={styles.notice} role="note" dir="auto">{t('This is StarkLLM, an AI program on your computer, not a person.')}</p>}
+          {(announcing || step === 'speaking') && <span className={styles.badge} role="note" aria-label={t("StarkLLM's AI voice is speaking")}>{t('AI voice')}</span>}
           {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}

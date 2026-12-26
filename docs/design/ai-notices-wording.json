@@ -15,18 +15,18 @@
     "fa": "شما با یک هوش مصنوعی صحبت می‌کنید، نه با یک انسان. پاسخ‌ها ممکن است اشتباه داشته باشند."
   },
   "spoken_start": {
-    "_where": "Spoken once when a live voice session starts, in the language of the app, and again after a pause of about ten minutes (Line J)",
-    "en": "This is StarkLLM, an AI program on your computer.",
-    "de": "Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer.",
-    "es": "Le habla StarkLLM, un programa de IA en su ordenador.",
-    "fr": "Vous parlez à StarkLLM, un programme d'IA sur votre ordinateur.",
-    "it": "Qui parla StarkLLM, un programma di IA sul Suo computer.",
-    "pt": "Aqui é o StarkLLM, um programa de IA no seu computador.",
-    "tr": "Ben StarkLLM, bilgisayarınızdaki bir yapay zekâ programıyım.",
-    "ja": "こちらは StarkLLM です。お使いのコンピューター上で動く AI プログラムです。",
-    "zh": "这里是 StarkLLM，您电脑上的 AI 程序。",
-    "ar": "هنا StarkLLM، برنامج ذكاء اصطناعي على جهاز الكمبيوتر الخاص بك.",
-    "fa": "این StarkLLM است، یک برنامهٔ هوش مصنوعی روی رایانه شما."
+    "_where": "Spoken once when a live voice session starts, in the language of the app, and again after a pause of about ten minutes, after a time in the background, or after 30 minutes of unbroken talk (Line J)",
+    "en": "This is StarkLLM, an AI program on your computer, not a person.",
+    "de": "Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer, kein Mensch.",
+    "es": "Le habla StarkLLM, un programa de IA en su ordenador, no una persona.",
+    "fr": "Vous parlez à StarkLLM, un programme d'IA sur votre ordinateur, pas à une personne.",
+    "it": "Qui parla StarkLLM, un programma di IA sul Suo computer, non una persona.",
+    "pt": "Aqui é o StarkLLM, um programa de IA no seu computador, não uma pessoa.",
+    "tr": "Ben StarkLLM, bilgisayarınızdaki bir yapay zekâ programıyım, bir insan değilim.",
+    "ja": "こちらは StarkLLM です。お使いのコンピューター上で動く AI プログラムで、人ではありません。",
+    "zh": "这里是 StarkLLM，您电脑上的 AI 程序，不是真人。",
+    "ar": "هنا StarkLLM، برنامج ذكاء اصطناعي على جهاز الكمبيوتر الخاص بك، وليس إنسانًا.",
+    "fa": "این StarkLLM است، یک برنامهٔ هوش مصنوعی روی رایانه شما، نه یک انسان."
   },
   "voice_badge": {
     "_where": "Visible label while the voice speaks (Line J); never only a tone",
