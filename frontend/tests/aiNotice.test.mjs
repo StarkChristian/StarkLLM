@@ -135,3 +135,11 @@ test('the provider is set apart from the sentence around it, so right-to-left te
     assert.equal(shown.match(/\u2069/g).length, 1, code);
   }
 });
+
+test('no Talk text claims that everything stays on this computer: with an online AI the words leave it', () => {
+  const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.ok(inputBar.includes("t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')"));
+  for (const source of [HOOK, PANEL, inputBar]) {
+    assert.doesNotMatch(source, /Everything stays on this computer|What you say stays on this computer/);
+  }
+});
