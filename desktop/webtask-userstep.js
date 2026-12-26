@@ -320,7 +320,7 @@ function withUserSteps(runTask) {
       if (step) { stopAt(step); return { ok: false }; }
       const doubt = q && q.type === 'confirm' && q.element && typeof q.element === 'object'
         && judge(q.element, snap, Boolean(q.extra && q.extra.how === 'enter')).level === 'ask';
-      const res = await args.ask(doubt ? { ...q, extra: { ...(q.extra || {}), pay: 'note' } } : q);
+      const res = await args.ask(doubt ? { ...q, extra: { ...q.extra, pay: 'note' } } : q);
       if (res && res.ok && q && q.element) said.add(keyOf(q.element));
       return res;
     };
