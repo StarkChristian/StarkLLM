@@ -68,7 +68,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
       {note && <p className={styles.note} role="status">{note}</p>}
       {fields.length > 0 && (
         <div className={styles.actions}>
-          <button type="button" className={styles.askBtn} aria-pressed={filling} onClick={() => setFilling((v) => !v)}>
+          <button type="button" className={styles.askBtn} onClick={() => setFilling((v) => !v)}>
             <PenLine size={14} aria-hidden="true" /> {filling ? t('Back to the boxes') : t('Fill in')}
           </button>
         </div>
@@ -84,7 +84,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
                 <button
                   type="button"
                   className={`${styles.item} ${f.id === chosen ? styles.itemOn : ''}`}
-                  aria-pressed={f.id === chosen}
+                  aria-current={f.id === chosen ? 'true' : undefined}
                   onClick={() => choose(f.id)}
                 >
                   <span className={styles.label} dir="auto">{fieldLabel(f)}</span>
@@ -97,7 +97,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
             ))}
           </ul>
           {field && (
-            <section className={styles.detail} aria-live="polite">
+            <section className={styles.detail}>
               <h4 className={styles.title} dir="auto">{fieldLabel(field)}</h4>
               <p className={styles.meta}>
                 {kindText(field.kind)} · {t('Page {page}', { page: field.page })}
@@ -109,7 +109,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
                 <p className={styles.value} dir="auto">{t('Choices: {choices}', { choices: field.options.join(', ') })}</p>
               )}
               <div className={styles.actions}>
-                <button type="button" className={styles.askBtn} onClick={() => explain('')} disabled={state === 'running'}>
+                <button type="button" className={styles.askBtn} onClick={() => explain('')} aria-disabled={state === 'running'}>
                   <HelpCircle size={14} aria-hidden="true" /> {t('What do I put here?')}
                 </button>
                 {state === 'running' && (
@@ -131,7 +131,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
                   aria-label={t('Another question about this box')}
                   onChange={(e) => setQuestion(e.target.value)}
                 />
-                <button type="submit" className={styles.askBtn} disabled={!question.trim() || state === 'running'} aria-label={t('Ask')}>
+                <button type="submit" className={styles.askBtn} aria-disabled={!question.trim() || state === 'running'} aria-label={t('Ask')}>
                   <Send size={14} aria-hidden="true" />
                 </button>
               </form>
@@ -139,6 +139,8 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
                 <div className={`bidi-text ${styles.answer}`} dir="auto">{answer || '…'}</div>
               )}
               {state === 'failed' && <p className={styles.failed} role="alert">{t('This box could not be explained.')}</p>}
+              {/* the answer is read once, when it is complete, not word by word while it comes */}
+              <p className="sr-only" role="status">{state === 'done' ? answer : ''}</p>
               {state === 'done' && <p className={styles.hint}>{t('Explained by the model on this computer. If in doubt, ask the office that sent the form.')}</p>}
             </section>
           )}
