@@ -254,6 +254,16 @@ def test_drafts_are_marked_as_ai_and_invent_no_date():
         assert "[" in make({}, None, [], TODAY), name                  # unknown parts stay for the user
 
 
+def test_every_copied_draft_ends_with_the_ai_mark():
+    """The copied letter itself says it was made with AI, as reply letters do, not only the note on the screen."""
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "en", TODAY)[0]
+    assert card["draft"]["text"].endswith("\n\nMit KI-Unterstützung erstellt (StarkLLM)")
+    for kind in drafts.DRAFTS:
+        text = ac._draft({"draft": kind}, facts("2026-12-12"), {}, TODAY, "fa", {})["text"]
+        assert text.endswith("\n\nMit KI-Unterstützung erstellt (StarkLLM)"), kind   # the letter's language, German
+        assert text.count("Mit KI-Unterstützung erstellt") == 1, kind
+
+
 def test_withdrawal_draft_names_the_letter_and_the_day_it_arrived():
     card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY)[0]
     assert "Ihr Schreiben vom: 12.12.2026" in card["draft"]["text"]
