@@ -1,0 +1,60 @@
+/* Deadline calendar: a month and the chosen day beside it. Colours come from the theme tokens only. */
+.wrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+
+.calendar, .side {
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 12px 14px;
+}
+.head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.title { flex: 1; margin: 0; font-size: 1rem; text-align: center; color: var(--text-primary); }
+.nav {
+  background: none; border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);
+  width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.nav:hover { background: var(--bg-hover); }
+
+.grid { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.grid th { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); padding: 2px 0; }
+.grid td { padding: 0; }
+.empty { background: transparent; }
+.day {
+  width: 100%; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 3px; padding: 4px 2px; background: var(--bg-active); border: 2px solid transparent; border-radius: var(--radius-md);
+  color: var(--text-primary); cursor: pointer; font: inherit;
+}
+.day:hover { background: var(--bg-hover); }
+.day:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 1px; }
+.today { border-color: var(--accent-bright); }
+.selected { background: color-mix(in srgb, var(--accent-bright) 18%, var(--bg-active)); }
+.number { font-size: 0.9rem; font-weight: 600; }
+
+.mark {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 10px; height: 10px; padding: 0 3px;
+  border-radius: 999px; font-size: 0.65rem; line-height: 1; color: var(--bg-card);
+}
+.mark:not(:empty) { height: 16px; min-width: 16px; }
+.markDue { background: var(--info); }
+.markOverdue { background: var(--danger); }
+/* the last day to give notice: a diamond, not only another colour */
+.markNotice { background: var(--warning, var(--danger)); border-radius: 2px; transform: rotate(45deg); }
+.markNotice:not(:empty) { transform: none; border-radius: 4px; }
+.markDone { background: var(--text-muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; font-size: 0.78rem; color: var(--text-secondary); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+
+.sideTitle { margin: 0 0 8px; font-size: 0.95rem; color: var(--text-primary); }
+.gregorian { color: var(--text-secondary); font-weight: 400; font-size: 0.82rem; }
+.none { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+.entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.entry { border-top: 1px solid var(--border-color); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.entry:first-child { border-top: none; padding-top: 0; }
+.entryDone .who, .entryDone .meta { text-decoration: line-through; color: var(--text-muted); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--text-secondary); }
+.who { font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.source {
+  background: none; border: none; padding: 0; text-align: start; cursor: pointer; color: var(--text-muted);
+  font-size: 0.8rem; border-bottom: 1px dotted var(--text-muted); align-self: flex-start; overflow-wrap: anywhere;
+}
+.source:hover { color: var(--accent-bright); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
