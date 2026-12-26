@@ -37,3 +37,18 @@ Birçok mektup için **Yanıt mektubu** düğmesi görünür. Mektubun ne yapmas
 Bir sözleşmeyi ne zamana kadar feshedebileceğinizi sohbette de sorabilirsiniz. Sözleşme tek ve açık bir bitiş tarihi ile tek ve açık bir fesih süresi belirtiyorsa yanıt bitişi, süreyi ve son günü kontrol edebilmeniz için gösterir. Sözleşme kuşkuya yer bırakıyorsa StarkLLM hiçbir gün söylemez ve sözleşmedeki maddeyi gösterir. Süreler listesi sözleşmenin bitişini fesih için son gün olarak göstermez. Yanıt yanlış olabilir, bu yüzden önemli bir süreyi sözleşmeden kontrol edin.
 
 Hatırlatıcılar ve takvim dosyaları, siz kendiniz açana veya paylaşana kadar bu bilgisayarda kalır.
+
+## Mektubumu kontrol et {#check-letter}
+
+**Mektubumu kontrol et**, kendinizin yazdığı veya yapıştırdığı bir mektubu göndermeden önce gözden geçirir. Yalnızca yeniden bakılacak yerleri gösterir: mektubunuzu asla değiştirmez ve bir mektubun doğru olduğunu asla söylemez.
+
+1. Gelen kutusunda **Mektubumu kontrol et** düğmesine tıklayın.
+2. Mektubunuzu kutuya yapıştırın veya yazın.
+3. Mektubunuz gelen kutunuzdaki bir mektuba yanıtsa, onu **Yanıtladığınız mektup** altında seçin. **Hiçbiri: yalnızca haftanın günleri kontrol edilir** seçiliyken StarkLLM yalnızca her gün adının tarihine uyup uymadığına bakar.
+4. **Mektubu kontrol et** düğmesine tıklayın. Tıklamadan önce hiçbir şey kontrol edilmez.
+
+**İkinci kontrol** paneli bakılacak yerleri sıralar: yanıtladığınız mektupta olmayan bir tarih, tutar, IBAN veya numara ya da tarihine uymayan bir gün adı. Her yerin iki düğmesi vardır. **Göster**, onun sözcüklerini mektubunuzda seçer. **Kontrol ettim** yalnızca ipucunu gizler; StarkLLM bir metnin doğru olduğunu asla onaylamaz. Hiçbir şey bulunmazsa panel bunun her şeyin doğru olduğu anlamına gelmediğini söyler.
+
+**Bir kez daha oku**, bu bilgisayardaki bir yapay zekâ modeliyle ikinci bir okuma ekler. Fark ettiği şey "İkinci okumada bu fark edildi; lütfen kontrol edin." diye işaretlenir. Mektup çok uzunsa, bilgisayar çok yavaşsa veya hiçbir model bunu yapamıyorsa panel bunu söyler ve hızlı kontrolü korur.
+
+Aynı ipuçları bir [yanıt mektubunun](help:inbox-deadlines#inbox) taslağının altında da görünür.

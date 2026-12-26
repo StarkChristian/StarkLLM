@@ -1,0 +1,52 @@
+---
+title: Falar
+summary: Fale com o StarkLLM e ouça a resposta. A voz é uma voz de computador e funciona no seu computador.
+keywords: falar, voz, microfone, ler em voz alta, resposta em voz alta, voz de computador, interromper, tocar, barra de espaço, enviar quando eu parar de falar, mãos livres
+---
+
+Com **Falar** você fala com o StarkLLM e ouve a resposta. Você diz o que quer, o StarkLLM escreve, responde no chat e lê a resposta em voz alta enquanto ela é escrita. A conversa é salva como um chat digitado.
+
+## Ter uma conversa {#start}
+
+1. Abra um chat e clique em **Falar** (o ícone de ondas sonoras abaixo da caixa de mensagem). O painel Falar abre acima da caixa de mensagem.
+2. Mantenha pressionado **Segure para falar**, ou a barra de espaço enquanto o botão está selecionado, e fale. O painel informa que está ouvindo. Solte quando terminar; um toque curto demais é ignorado.
+3. O StarkLLM escreve o que você disse, envia e responde. A resposta aparece no chat e é lida em voz alta.
+
+Cada fala pode durar até dois minutos. Com **Mostrar as palavras enquanto falo** você vê suas palavras enquanto fala; quando você para, toda a gravação é escrita mais uma vez, e esse texto é enviado.
+
+No Falar, as respostas são curtas e simples: poucas frases, sem tabelas nem listas, porque uma voz não consegue lê-las. Se você pedir uma carta ou um e-mail para guardar, o StarkLLM escreve por inteiro, como em um chat digitado.
+
+## Escolher como funciona {#options}
+
+O painel tem estas opções abaixo do botão:
+
+- **Tocar para começar e parar**: toque uma vez para começar e outra para enviar, em vez de segurar. Ajuda quando você não consegue manter uma tecla pressionada.
+- **Enviar quando eu parar de falar**: desativada por padrão, e funciona junto com **Tocar para começar e parar**. Quando está ativada, o StarkLLM envia sua mensagem assim que percebe que você terminou, sem um segundo toque. Deixe desativada se você gosta de fazer pausas enquanto pensa: assim você decide quando enviar. Se você segura o botão, soltá-lo sempre encerra sua vez.
+- **Ler as respostas em voz alta**: ativada por padrão. Desative para receber as respostas só como texto.
+- **Interromper falando**: permite parar a voz falando. Use fones de ouvido: sem eles, a própria voz pode interromper. Ela só vem ativada por padrão onde o computador consegue evitar que a voz se ouça.
+- **Mostrar as palavras enquanto falo**: a mesma configuração de quando você [dita](help:chat#dictation).
+
+## Você sempre sabe que é um computador {#computer-voice}
+
+A voz do StarkLLM é uma voz de computador, e o Falar diz isso:
+
+- Quando uma sessão começa, a voz diz: "Olá, aqui é o StarkLLM. Sou uma voz de computador, não uma pessoa. Funciono no seu computador."
+- O painel escreve durante toda a sessão: "Você está falando com um programa de computador (IA). O que você diz fica neste computador."
+- **Voz de computador** aparece sempre que a voz do StarkLLM fala.
+- Depois de uma pausa de cerca de dez minutos, ou depois de a janela ter ficado em segundo plano, o StarkLLM diz e escreve "Quem fala ainda é o StarkLLM, um programa de computador." antes de falar de novo.
+- Se você perguntar se está falando com uma pessoa, o StarkLLM está configurado para responder com a verdade: é um programa de computador.
+
+Esses avisos não podem ser desativados.
+
+## Parar {#stop}
+
+- Pressione `Esc` para parar o que está acontecendo: ouvir, pensar ou falar. Pressione `Esc` de novo, ou clique no **x**, para fechar o painel.
+- Enquanto a voz fala, pressione o botão (**Interromper e falar**) para pará-la e falar na hora. Com **Interromper falando**, também basta falar.
+- No modo de toque, **Parar e enviar** encerra sua vez.
+- Mudar para outro chat também interrompe o Falar.
+
+## O que fica no seu computador {#privacy}
+
+- Sua voz é escrita neste computador e não é guardada. O modelo de fala e a voz funcionam neste computador.
+- As palavras que você disse viram texto no chat, como uma mensagem digitada. Elas vão para onde iria uma mensagem digitada: para o modelo que você escolheu e, se você escolheu um provedor na nuvem nas Configurações, para esse serviço. Um aviso diz qual. Com a **Pesquisa na web** ligada, a pergunta vai para o serviço de pesquisa.
+- Se o modelo de fala comete muitos erros no seu idioma, o painel avisa; em [Ditar](help:chat#dictation) você vê como obter um melhor. Se ainda não há voz para o seu idioma, a resposta só é escrita.

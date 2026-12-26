@@ -37,3 +37,18 @@ Der Reiter **Fristen** listet jede Frist, jeden Zahlungstermin, jede Kündigungs
 Sie können auch im Chat fragen, bis wann Sie einen Vertrag kündigen können. Nennt der Vertrag ein klares Ende und eine klare Kündigungsfrist, zeigt die Antwort Ende, Frist und letzten Tag, damit Sie sie prüfen können. Lässt der Vertrag Raum für Zweifel, nennt StarkLLM keinen Tag und verweist auf die Klausel im Vertrag. Die Liste der Fristen zeigt das Vertragsende nicht als letzten Tag für die Kündigung. Die Antwort kann falsch sein, prüfen Sie eine wichtige Frist deshalb im Vertrag.
 
 Erinnerungen und Kalenderdateien bleiben auf diesem PC, bis Sie sie selbst öffnen oder weitergeben.
+
+## Meinen Brief prüfen {#check-letter}
+
+**Meinen Brief prüfen** sieht einen Brief durch, den Sie selbst schreiben oder einfügen, bevor Sie ihn abschicken. Es zeigt nur auf Stellen, die Sie noch einmal ansehen sollten: Es ändert Ihren Brief nie und sagt nie, dass ein Brief richtig ist.
+
+1. Klicken Sie im Posteingang auf **Meinen Brief prüfen**.
+2. Fügen Sie Ihren Brief in das Feld ein oder schreiben Sie ihn dort.
+3. Wenn Ihr Brief auf einen Brief in Ihrem Posteingang antwortet, wählen Sie diesen unter **Der Brief, auf den Sie antworten**. Bei **Keiner: nur die Wochentage werden geprüft** sieht StarkLLM nur nach, ob jeder Wochentag zu seinem Datum passt.
+4. Klicken Sie auf **Brief prüfen**. Vor dem Klick wird nichts geprüft.
+
+Das Feld **Zweite Prüfung** listet die Stellen auf: ein Datum, einen Betrag, eine IBAN oder eine Nummer, die nicht im Brief steht, auf den Sie antworten, oder einen Wochentag, der nicht zu seinem Datum passt. Jede Stelle hat zwei Tasten. **Anzeigen** markiert ihre Worte in Ihrem Brief. **Ich habe es geprüft** blendet nur den Hinweis aus; StarkLLM bestätigt nie, dass ein Text richtig ist. Wird nichts gefunden, steht im Feld, dass das nicht heißt, dass alles stimmt.
+
+**Noch einmal lesen** fügt ein zweites Lesen durch ein KI-Modell auf diesem Computer hinzu. Was es bemerkt, ist mit „Beim zweiten Lesen ist das aufgefallen; bitte prüfen Sie es.“ gekennzeichnet. Ist der Brief zu lang, der Computer zu langsam oder kann kein Modell es, sagt das Feld das und behält die schnelle Prüfung.
+
+Dieselben Hinweise erscheinen auch unter dem Entwurf eines [Antwortbriefs](help:inbox-deadlines#inbox).
