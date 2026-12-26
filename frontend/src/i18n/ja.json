@@ -3149,5 +3149,6 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM が「{label}」をクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM が名前のないボタンをクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM がこの文字を入力欄に入力して Enter キーを押そうとしています。これで支払い、購入、ログインが行われる可能性があります。",
-  "Paying is always your own step. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "支払いは常にご自身の手順です。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。"
+  "Paying is always your own step. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "支払いは常にご自身の手順です。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。",
+  "Restarting the engine…": "エンジンを再起動しています…"
 }

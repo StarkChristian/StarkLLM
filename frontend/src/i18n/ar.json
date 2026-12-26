@@ -3149,5 +3149,6 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "يريد StarkLLM النقر على “{label}”. قد تؤدي هذه النقرة إلى دفع أو شراء أو تسجيل دخول.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "يريد StarkLLM النقر على زر بلا اسم. قد تؤدي هذه النقرة إلى دفع أو شراء أو تسجيل دخول.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "يريد StarkLLM كتابة هذا النص في حقل والضغط على Enter. قد يؤدي ذلك إلى دفع أو شراء أو تسجيل دخول.",
-  "Paying is always your own step. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "الدفع دائمًا خطوتك أنت. إذا كانت هذه الخطوة تدفع أو تشتري أو تسجّل الدخول، فاضغط على “عدم السماح” وقم بها بنفسك."
+  "Paying is always your own step. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "الدفع دائمًا خطوتك أنت. إذا كانت هذه الخطوة تدفع أو تشتري أو تسجّل الدخول، فاضغط على “عدم السماح” وقم بها بنفسك.",
+  "Restarting the engine…": "جارٍ إعادة تشغيل المحرك…"
 }
