@@ -97,7 +97,10 @@ export function saveTalkSettings(settings, store = globalThis.localStorage) {
 
 /** "Send when I stop speaking": with "Tap to start and stop", the turn ends when the engine hears that the speaker
  *  is done (backend services/turn_detection.py) instead of a second tap. Holding the button always ends with letting go. */
-export const endsOnPause = (settings) => Boolean(settings && settings.tap && settings.ends);
+/** engine: the engine said it sends those events (GET /voice/live answered {"turns": true}); without that the turn
+ *  ends with a tap, and the option is not offered. */
+export const endsOnPause = (settings, engine) => Boolean(engine && settings && settings.tap && settings.ends);
+export const turnsOffered = (answer) => Boolean(answer && answer.turns === true);
 
 /** What GET /voice/engines says about a language, as a note for the panel, or ''. */
 export function engineNote(engines, code, t, languageName = (c) => c) {

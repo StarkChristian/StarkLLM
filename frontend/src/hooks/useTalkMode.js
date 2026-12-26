@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 import { currentCloudHost } from '../utils/cloud';
@@ -25,6 +25,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
   const [engines, setEngines] = useState(null);
+  const [turns, setTurns] = useState(false);      // the engine can say where a turn ends (GET /voice/live)
   const [announcing, setAnnouncing] = useState(false);
   const [noticeShown, setNoticeShown] = useState(false);
   const notice = useRef(freshNotice(Date.now()));
@@ -44,7 +45,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
-  shown.current = { messages, isGenerating, settings, cloudModel };
+  shown.current = { messages, isGenerating, settings, cloudModel, turns };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
@@ -151,6 +152,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
       .then((r) => (r.ok ? r.json() : null)).then((found) => setEngines(found)).catch(() => {});
+    fetch('/api/v1/voice/live', { headers: auth })
+      .then((r) => (r.ok ? r.json() : null)).then((answer) => setTurns(turnsOffered(answer))).catch(() => setTurns(false));
     // answers read aloud: StarkLLM's voice for the language is loaded now, so the first sentence is heard sooner
     if (shown.current.settings.voice) {
       fetch('/api/v1/voice/speak/prepare', {
@@ -348,9 +351,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       r.start();
       // live words if the user turned them on; with "Send when I stop speaking" the engine says when the turn is over
       liveText.start(media, {
-        turns: endsOnPause(shown.current.settings),
+        turns: endsOnPause(shown.current.settings, shown.current.turns),
         onSpeech: (event) => {
-          if (event.state === 'end' && endsOnPause(shown.current.settings) && go('silence') === 'stop') stopRecording();
+          if (event.state === 'end' && endsOnPause(shown.current.settings, shown.current.turns) && go('silence') === 'stop') stopRecording();
         },
       });
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
@@ -435,6 +438,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (next) => { const merged = { ...shown.current.settings, ...next }; saveTalkSettings(merged); setSettings(merged); };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown, cloudModel,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown, cloudModel, turns,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }

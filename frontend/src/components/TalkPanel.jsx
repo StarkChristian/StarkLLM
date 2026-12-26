@@ -18,7 +18,7 @@ import styles from './TalkPanel.module.css';
 // "Show the words while I speak" is the same setting as for dictating in the message box.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, speakInterrupts, echo, announcing, noticeShown } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, speakInterrupts, echo, announcing, noticeShown, turns } = talk;
   const online = answeredOnline(currentCloudHost(), talk.cloudModel);    // where the answer comes from, for the notice
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
@@ -82,7 +82,7 @@ export default function TalkPanel({ talk, onClose }) {
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
-            : listening && endsOnPause(settings) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
+            : listening && endsOnPause(settings, turns) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}
@@ -94,7 +94,7 @@ export default function TalkPanel({ talk, onClose }) {
       </div>
       <div className={styles.options}>
         <label><input type="checkbox" checked={settings.tap} onChange={(e) => change({ tap: e.target.checked })} /> {t('Tap to start and stop')}</label>
-        <label><input type="checkbox" checked={endsOnPause(settings)} disabled={!settings.tap} onChange={(e) => change({ ends: e.target.checked })} /> {t('Send when I stop speaking')}</label>
+        {turns && <label><input type="checkbox" checked={endsOnPause(settings, turns)} disabled={!settings.tap} onChange={(e) => change({ ends: e.target.checked })} /> {t('Send when I stop speaking')}</label>}
         <label><input type="checkbox" checked={settings.voice} onChange={(e) => change({ voice: e.target.checked })} /> {t('Read answers aloud')}</label>
         <label><input type="checkbox" checked={speakInterrupts} disabled={!settings.voice} onChange={(e) => change({ speak: e.target.checked })} /> {t('Interrupt by speaking')}</label>
         <label><input type="checkbox" checked={liveOn} onChange={(e) => { setLiveTextEnabled(e.target.checked); setLiveOn(e.target.checked); }} /> {t('Show the words while I speak')}</label>
