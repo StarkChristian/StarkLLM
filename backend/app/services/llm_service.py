@@ -8,6 +8,7 @@ from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
 from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
+from app.services import question_embed
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -726,6 +727,7 @@ class LLMService:
         if netguard.is_phone_request() or netguard.is_offline():
             netguard.check_model(model)
 
+    @question_embed.shared     # the documents, the memories and the earlier chats share one request (question_embed.py)
     def generate_embeddings(self, model: str, prompt: str, timeout=None, keep_alive=None) -> list[float]:
         """One embedding. The embedding of a question keeps Ollama's normal keep_alive (keep_alive=None): when the
         embedding model and the chat model both fit on the graphics card, both stay loaded and nothing is swapped. When
@@ -734,10 +736,7 @@ class LLMService:
         model to every question on the PCs where both fit."""
         self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
-        payload = {
-            "model": model,
-            "prompt": prompt
-        }
+        payload = {"model": model, "prompt": prompt}
         if keep_alive is not None:
             payload["keep_alive"] = keep_alive
         try:

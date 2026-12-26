@@ -22,6 +22,15 @@ def _the_docker_engines_code_runner(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_question_embedding_kept():
+    """Every test asks Ollama itself: no embedding of an earlier test is used again (services/question_embed.py)."""
+    from app.services import question_embed
+    question_embed.clear()
+    yield
+    question_embed.clear()
+
+
+@pytest.fixture(autouse=True)
 def _no_model_always_thinks(monkeypatch):
     """The tests have no Ollama to ask for a model's template (test_always_thinks.py gives the real ones)."""
     from app.services import always_thinks
