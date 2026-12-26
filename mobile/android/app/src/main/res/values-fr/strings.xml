@@ -360,5 +360,5 @@
     <string name="contact_text">Des questions ou un problème avec une réponse ? Écrivez à %1$s. Nous répondons sous %2$d jours.</string>
     <string name="report_send_also">Envoyer aussi ce signalement à StarkLLM</string>
     <string name="report_send_question">Inclure ma question</string>
-    <string name="report_send_preview">Exactement ce texte est envoyé :</string>
+    <string name="report_send_preview">Voici exactement le texte envoyé :</string>
 </resources>
