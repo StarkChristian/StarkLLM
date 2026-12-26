@@ -190,9 +190,14 @@ def _message(msg: Dict, talk) -> Optional[str]:
     return "stop" if kind == "stop" else None
 
 
-async def _ticks(ws: WebSocket, talk) -> None:
+async def _ticks(ws: WebSocket, talk, stopping: asyncio.Event) -> None:
+    """A pass every TICK_SECONDS. Once `stopping` is set no new pass starts; a pass that runs ends and is sent."""
     while True:
-        await asyncio.sleep(live_dictation.TICK_SECONDS)
+        try:
+            await asyncio.wait_for(stopping.wait(), live_dictation.TICK_SECONDS)
+            return
+        except asyncio.TimeoutError:
+            pass
         if talk.has_new():
             for event in await asyncio.to_thread(talk.tick):
                 await _send(ws, event)
@@ -203,9 +208,16 @@ def _error_code(e: Exception) -> str:
 
 
 async def _run(ws: WebSocket, talk, user: int, session: str) -> None:
+    stopping = asyncio.Event()
     receiver = asyncio.create_task(_receive(ws, talk, user, session))
-    ticker = asyncio.create_task(_ticks(ws, talk))
+    ticker = asyncio.create_task(_ticks(ws, talk, stopping))
     done, _ = await asyncio.wait({receiver, ticker}, return_when=asyncio.FIRST_COMPLETED)
+    if receiver in done and receiver.exception() is None and receiver.result() in ("stop", "too_long"):
+        # the words of a pass that runs now are sent before the last pass, or they would be lost
+        stopping.set()
+        await asyncio.wait({ticker})
+        if isinstance(ticker.exception(), _Gone):
+            return
     ticker.cancel()
     if receiver not in done:
         receiver.cancel()

@@ -4,6 +4,7 @@ and a whole session gives the written text and "done". The speech engine is a fa
 import asyncio
 import inspect
 import json
+import threading
 import uuid
 
 import numpy as np
@@ -211,6 +212,49 @@ def test_a_page_that_leaves_while_a_pass_is_sent_ends_the_session_quietly(monkey
         asyncio.run(asyncio.wait_for(R._run(ws, TickingTalk(), 1, "s"), 5))   # returns, raises nothing
     assert ws.sent == [{"type": "partial", "seg": 0, "text": "x"}], "no error or done is sent to a page that has gone"
     assert not [r for r in caplog.records if r.levelname == "ERROR"], "a normal close is not logged as a failure"
+
+
+class StopSocket:
+    """A page that says "stop" while a pass is still running."""
+
+    def __init__(self, talk):
+        self.talk, self.sent, self.closed = talk, [], False
+
+    async def receive(self):
+        await asyncio.to_thread(self.talk.started.wait, 5)
+        threading.Timer(0.05, self.talk.release.set).start()   # the pass ends only after "stop" has arrived
+        return {"type": "websocket.receive", "text": json.dumps({"type": "stop"})}
+
+    async def send_json(self, event):
+        self.sent.append(event)
+
+    async def close(self, code=1000):
+        self.closed = True
+
+
+class SlowTalk:
+    def __init__(self):
+        self.started, self.release, self.asked = threading.Event(), threading.Event(), 0
+
+    def has_new(self):
+        self.asked += 1
+        return self.asked == 1
+
+    def tick(self):
+        self.started.set()
+        self.release.wait(5)
+        return [{"type": "commit", "seg": 0, "text": "w1"}]
+
+    def finish(self):
+        return [{"type": "commit", "seg": 1, "text": "w2"}]
+
+
+def test_the_words_of_a_pass_that_runs_when_the_page_says_stop_are_not_lost(monkeypatch):
+    monkeypatch.setattr(L, "TICK_SECONDS", 0.001)
+    talk = SlowTalk()
+    ws = StopSocket(talk)
+    asyncio.run(asyncio.wait_for(R._run(ws, talk, 1, "s"), 5))
+    assert [e.get("text") for e in ws.sent] == ["w1", "w2", None] and ws.sent[-1] == {"type": "done"} and ws.closed
 
 
 def test_sending_to_a_closed_page_is_a_normal_end_and_closing_it_again_is_harmless():
