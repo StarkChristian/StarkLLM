@@ -75,9 +75,10 @@ class ReportAnswerApiTest {
     @Test
     fun aLongNoteIsCutAtAWholeCharacter() {
         assertEquals(500, com.starkllm.app.AnswerReports.cut("a".repeat(600)).length)
-        // an emoji across the 500th place is left out whole, not cut in half
+        // counted in code points, as on the iPhone and the computer: an emoji is one, and never cut in half
         val cut = com.starkllm.app.AnswerReports.cut("a".repeat(499) + "\uD83D\uDE00" + "b")
-        assertEquals("a".repeat(499), cut)
+        assertEquals("a".repeat(499) + "\uD83D\uDE00", cut)
+        assertEquals(500, com.starkllm.app.AnswerReports.cut("\uD83D\uDE00".repeat(600)).codePointCount(0, 1000))
         assertEquals("short", com.starkllm.app.AnswerReports.cut("short"))
     }
 

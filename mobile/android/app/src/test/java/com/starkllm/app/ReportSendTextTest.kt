@@ -32,7 +32,9 @@ class ReportSendTextTest {
         val long = "a".repeat(AnswerReports.ANSWER_MAX - 1) + "\uD83D\uDE00" + "tail"
         val text = AnswerReports.sendText(long, "wrong", "", "1")
         val answer = text.substringAfter("answer: ").substringBefore("\napp:")
-        assertEquals(AnswerReports.ANSWER_MAX - 1, answer.length)
+        // 8000 code points: the emoji counts as one and stays whole
+        assertEquals(AnswerReports.ANSWER_MAX, answer.codePointCount(0, answer.length))
+        assertTrue(answer.endsWith("\uD83D\uDE00"))
         assertFalse(answer.last().isHighSurrogate())
         assertTrue(text.endsWith("app: StarkLLM for Android 1"))
     }

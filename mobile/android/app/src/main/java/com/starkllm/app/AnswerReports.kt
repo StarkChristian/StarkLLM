@@ -61,15 +61,18 @@ internal class AnswerReports(
 
     companion object {
         val REASONS = listOf("offensive", "wrong", "other")
-        /** the longest note the phone sends (the PC takes no more) */
+        /** the longest note the phone sends, in code points (the PC takes no more) */
         const val NOTE_MAX = 500
 
-        /** at most [NOTE_MAX] characters, never half of one (an emoji is two chars in Kotlin) */
-        fun cut(note: String): String {
-            if (note.length <= NOTE_MAX) return note
-            val end = if (Character.isHighSurrogate(note[NOTE_MAX - 1])) NOTE_MAX - 1 else NOTE_MAX
-            return note.substring(0, end)
-        }
+        /** at most [NOTE_MAX] characters, never half of one */
+        fun cut(note: String): String = whole(note, NOTE_MAX)
+
+        /**
+         * At most [max] characters counted as Unicode code points (an emoji is one, as on the iPhone and in Python on the
+         * computer), so every side counts the same; never half of one.
+         */
+        fun whole(s: String, max: Int): String =
+            if (s.codePointCount(0, s.length) <= max) s else s.substring(0, s.offsetByCodePoints(0, max))
         /**
          * Also send a report to StarkLLM, after the user saw the exact text and chose it. Off until a server receives
          * reports; it then needs its row in docs/privacy-network.md, the Data safety and App Privacy answers and the
@@ -77,11 +80,8 @@ internal class AnswerReports(
          */
         const val SEND_TO_STARKLLM = false
 
-        /** the longest answer (and question) that goes with a report sent to StarkLLM */
+        /** the longest answer (and question) that goes with a report sent to StarkLLM, in code points */
         const val ANSWER_MAX = 8000
-
-        private fun whole(s: String, max: Int): String =
-            if (s.length <= max) s else s.substring(0, if (Character.isHighSurrogate(s[max - 1])) max - 1 else max)
 
         /**
          * The text a report sent to StarkLLM would carry, exactly as the sheet shows it before the user sends: the
