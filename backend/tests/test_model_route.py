@@ -40,6 +40,26 @@ def test_whoever_chats_with_gemma3_4b_keeps_it_in_every_language():
 
 
 
+@pytest.mark.parametrize("code", ["ar", "ja", "ja-JP"])
+def test_arabic_and_japanese_stay_on_the_model_with_tools_on_a_small_pc(code):
+    """Owner's decision of 25 Dec 2026 (model_tiers.json): the tier's own model writes them, so no routing away from it."""
+    assert choose("qwen3:4b-instruct", [QWEN, GEMMA], code) == "qwen3:4b-instruct"
+    assert model_route.missing_better("qwen3:4b-instruct", [QWEN], SMALL_PC, code) is None
+
+
+@pytest.mark.parametrize("code", ["fa", "tr", "pt", "hi", "id", "ru"])
+def test_the_languages_the_tier_gives_gemma3_4b_go_to_it_when_it_is_installed(code):
+    assert choose("qwen3:4b-instruct", [QWEN, GEMMA], code) == "gemma3:4b"
+    assert choose("qwen3:4b-instruct", [QWEN], code) == "qwen3:4b-instruct"           # never downloaded
+
+
+def test_the_notice_and_the_tip_in_russian():
+    line = model_route.notice("qwen3:4b-instruct", "gemma3:4b", "ru-RU")
+    assert line.startswith("\u042d\u0442\u043e\u0442 \u043e\u0442\u0432\u0435\u0442") and "gemma3:4b" in line
+    assert "\u041f\u041a" not in line                       # "computer", right on a PC and on a Mac
+    assert model_route.hint("qwen3:4b-instruct", "gemma3:4b", "ru").startswith("\u0421\u043e\u0432\u0435\u0442:")
+
+
 def test_a_model_the_user_picked_is_never_replaced():
     llama = {"name": "llama3.1:8b", "size": int(4.9 * GB)}
     assert choose("llama3.1:8b", [llama, QWEN, GEMMA], "fa") == "llama3.1:8b"
