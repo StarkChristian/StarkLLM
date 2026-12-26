@@ -19,7 +19,8 @@ SAMPLES = {
     "tr": ("Yar\u0131n geliyorum.", "Yar\u0131n geliyorum ama."),
     "fa": ("\u0641\u0631\u062f\u0627 \u0645\u06cc\u200c\u0622\u06cc\u0645.",
            "\u0641\u0631\u062f\u0627 \u0645\u06cc\u200c\u0622\u06cc\u0645 \u0648\u0644\u06cc."),
-    "ar": ("\u0633\u0622\u062a\u064a \u063a\u062f\u0627\u061f", "\u0633\u0622\u062a\u064a \u063a\u062f\u0627 \u0644\u0643\u0646."),
+    "ar": ("\u0633\u0622\u062a\u064a \u063a\u062f\u0627\u061f",
+           "\u0633\u0622\u062a\u064a \u063a\u062f\u0627 \u0644\u0643\u0646."),
     "ja": ("\u660e\u65e5\u884c\u304d\u307e\u3059\u3002", "\u660e\u65e5\u884c\u304d\u307e\u3059\u3051\u3069\u3002"),
     "zh": ("\u6211\u660e\u5929\u53bb\u3002", "\u6211\u660e\u5929\u53bb\uff0c\u4f46\u662f\u3002"),
 }
@@ -103,5 +104,16 @@ def test_the_live_session_reads_the_committed_and_the_partial_words():
     assert talk.heard_text() == "Ich komme morgen."
     assert talk.turns.ender(None) == 1.0
     model = lambda audio: 0.2
-    assert L.LiveSession(object(), ["de"], speech=lambda audio: [], turns=T.TurnTracker(_scripted(), model)).turns.ender is model, \
-        "an end-of-turn model, once there, is kept"
+    kept = L.LiveSession(object(), ["de"], speech=lambda audio: [], turns=T.TurnTracker(_scripted(), model))
+    assert kept.turns.ender is model, "an end-of-turn model, once there, is kept"
+
+
+def test_words_that_often_end_a_real_sentence_do_not_keep_the_turn_open():
+    """Line D's review: these end real sentences, so they are not in the lists; articles and particles are."""
+    wait_ja = "\u3061\u3087\u3063\u3068\u5f85\u3063\u3066\u3002"      # "wait a moment."
+    for text, code in [("What then?", "en"), ("I like that.", "en"), ("Wo ist er denn?", "de"), ("E ent\u00e3o?", "pt"),
+                       ("Gel ya.", "tr"), ("Bilmem ki.", "tr"), (wait_ja, "ja"), ("\u662f\u6211\u7684\u3002", "zh")]:
+        assert X.finished(text, code) == 1.0, (code, text)
+    for text, code in [("Give it to the.", "en"), ("Ich gehe mit der.", "de"),
+                       ("\u0627\u06cc\u0646 \u0631\u0627.", "fa"), ("\u6587\u66f8\u3092\u3002", "ja")]:
+        assert X.finished(text, code) == 0.0, (code, text)
