@@ -71,15 +71,15 @@ def _title(marker: Box, lines: List[Line], first: str) -> str:
     """The title of the block of rows the marker belongs to: the lines printed sideways left of the row letters,
     between the block's first letter and the first letter of the next block."""
     left, _b, _r, top = marker
-    starts = sorted((t for text, (l, _b2, _r2, t) in lines
-                     if abs(l - left) <= _SAME_X and _MARKER.match(text) and _MARKER.match(text).group(1) == first),
+    starts = sorted((t for text, (x0, _b2, _r2, t) in lines
+                     if abs(x0 - left) <= _SAME_X and _MARKER.match(text) and _MARKER.match(text).group(1) == first),
                     reverse=True)
     above = [t for t in starts if t >= top - 1]
     below = [t for t in starts if t < top - 1]
     upper = min(above) + 1 if above else float("inf")
     lower = max(below) if below else float("-inf")
-    titles = [(l, text) for text, (l, b, r, t) in lines
-              if (t - b) > 2 * (r - l) and r <= left + 1 and left - r <= _TITLE_LEFT
+    titles = [(x0, text) for text, (x0, b, r, t) in lines
+              if (t - b) > 2 * (r - x0) and r <= left + 1 and left - r <= _TITLE_LEFT
               and min(t, upper) - max(b, lower) > 0.5 * (t - b) and _WORDS.search(text)]
     return " ".join(text for _l, text in sorted(titles))
 
