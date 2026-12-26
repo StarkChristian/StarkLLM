@@ -63,6 +63,9 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
     /** the try in progress: what an earlier WebSocket still says is not heard */
     @Volatile private var attempt = 0
     @Volatile private var ws: WebSocket? = null
+    /** the relay id this socket was opened with: the PC's answers over it are told to [RelayIds.answered] */
+    @Volatile var openedWith: String? = null
+        private set
     @Volatile private var failure: IOException? = null
     @Volatile private var connected = false
     @Volatile private var closed = false
@@ -72,8 +75,8 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
 
     /**
      * Opens the relay with the pairing's id; a relay that does not know it (404: the phone's own id is not registered
-     * yet, or no more) is asked with the id before it ([RelayIds], which then puts that one first for 2 minutes). When both
-     * are unknown, the first answer is the one.
+     * yet) is asked once with the id before it ([RelayIds]). Any other answer is final for this try. When both are
+     * unknown, the first answer is the one.
      */
     override fun connect(endpoint: SocketAddress?, timeout: Int) {
         val tries = ids.list()
@@ -81,12 +84,11 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
         for ((n, id) in tries.withIndex()) {
             try {
                 open(id, timeout)
-                ids.worked(id)
+                openedWith = id
                 connected = true
                 return
             } catch (e: RelayClosedException) {
                 if (e.status != 404) throw e
-                ids.notFound(id)
                 if (first == null) first = e
                 if (n == tries.lastIndex) throw first
             }

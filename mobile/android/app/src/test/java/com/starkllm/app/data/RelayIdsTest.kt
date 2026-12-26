@@ -18,7 +18,7 @@ import java.net.InetAddress
 
 /**
  * Phones paired before 2.10 move from the PC's shared relay id to one of their own (docs/phone-away.md): hello names it,
- * the phone keeps it and opens the relay with it, with the shared id only while the relay does not know its own (404).
+ * the phone keeps it and opens the relay with it, with the shared id once when the relay does not know its own (404).
  */
 class RelayIdsTest {
     private val shared = "S".repeat(22)
@@ -32,9 +32,12 @@ class RelayIdsTest {
         assertTrue(ids.moveTo(own))
         assertEquals("its own id first, the shared one after it", listOf(own, shared), ids.list())
         assertFalse("named again: nothing new", ids.moveTo(own))
-        ids.worked(shared)
-        assertEquals("a connection on the shared id does not end the move", shared, ids.before)
-        ids.worked(own)
+        assertFalse("the shared id named again: nothing new", ids.moveTo(shared))
+        ids.answered(shared, 200, false)
+        assertEquals("an answer on the shared id does not end the move", shared, ids.before)
+        ids.answered(own, 403, true)
+        assertEquals("a refusal on the own id does not end it", shared, ids.before)
+        ids.answered(own, 200, false)
         assertNull(ids.before)
         assertEquals(listOf(own), ids.list())
         assertEquals(listOf(own to shared, own to null), kept)
@@ -56,26 +59,22 @@ class RelayIdsTest {
     }
 
     @Test
-    fun afterA404OnTheOwnIdTheSharedOneGoesFirstForTwoMinutes() {
-        var now = 1_000L
-        val ids = RelayIds(own, shared, clock = { now })
-        ids.notFound(shared)
-        assertEquals("a 404 on the shared id changes nothing", listOf(own, shared), ids.list())
-        ids.notFound(own)
-        assertEquals(listOf(shared, own), ids.list())
-        now += BEFORE_FIRST_MS - 1
-        assertEquals("still within the two minutes", listOf(shared, own), ids.list())
-        now += 1
-        assertEquals("then the own id is asked first again", listOf(own, shared), ids.list())
-        ids.notFound(own)
-        ids.worked(own)
-        assertEquals("the own id worked: the shared one is gone", listOf(own), ids.list())
+    fun aWrongDeviceOnTheSharedIdEndsTheMove() {
+        val ids = RelayIds(own, shared)
+        ids.answered(shared, 403, false)
+        assertEquals("a 403 without wrong-device changes nothing", shared, ids.before)
+        ids.answered(shared, 403, true)
+        assertNull(ids.before)
+        assertEquals(listOf(own), ids.list())
     }
 
     @Test
     fun helloReadsTheId() {
         assertEquals(own, json.decodeFromString(Hello.serializer(), """{"pc_name":"GEEKOM","relay_id":"$own"}""").relayId)
         assertNull("a PC from before, or a phone that has its own id already", json.decodeFromString(Hello.serializer(), """{"pc_name":"GEEKOM"}""").relayId)
+        val odd = json.decodeFromString(Hello.serializer(), """{"pc_name":"GEEKOM","relay_id":12345}""")
+        assertEquals("a number there does not spoil the hello", "GEEKOM", odd.pcName)
+        assertNull(odd.relayId)
     }
 
     // ---- the relay's answer on each id (a fake relay)
@@ -102,14 +101,15 @@ class RelayIdsTest {
     private fun askedIds() = List(relay.requestCount) { relay.takeRequest().url.queryParameter("id") }
 
     @Test
-    fun theOwnIdIsUsedAndEndsTheMove() {
+    fun theOwnIdIsUsedFirst() {
         connectThePc()
         val ids = RelayIds(own, shared)
         val s = socket(ids)
         s.connect(null, 5_000)
         assertTrue(s.isConnected)
         assertEquals(listOf(own), askedIds())
-        assertNull("the shared id is not needed any more", ids.before)
+        assertEquals(own, s.openedWith)
+        assertEquals("the move ends with the PC's answer, not with the relay's", shared, ids.before)
         s.close()
     }
 
@@ -122,21 +122,23 @@ class RelayIdsTest {
         s.connect(null, 5_000)
         assertTrue(s.isConnected)
         assertEquals(listOf(own, shared), askedIds())
+        assertEquals(shared, s.openedWith)
         assertEquals("still moving", shared, ids.before)
         s.close()
     }
 
     @Test
-    fun theNextConnectionAsksTheSharedIdFirstAfterA404() {
+    fun everyConnectionAsksTheOwnIdFirst() {
         refuse(404)
         connectThePc()
+        refuse(404)
         connectThePc()
         val ids = RelayIds(own, shared)
         socket(ids).apply { connect(null, 5_000); close() }
         val again = socket(ids)
         again.connect(null, 5_000)
         assertTrue(again.isConnected)
-        assertEquals("no second wait for the same refusal", listOf(own, shared, shared), askedIds())
+        assertEquals(listOf(own, shared, own, shared), askedIds())
         again.close()
     }
 

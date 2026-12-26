@@ -40,8 +40,11 @@ data class Hello(
     /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
     val features: List<String> = emptyList(),
     /** this phone's own relay id, while it moves to it from the PC's shared one of older pairings (RelayIds.kt, 2.10) */
-    @SerialName("relay_id") val relayId: String? = null,
-)
+    // read as it comes: a number or a list there is ignored, not a reason to fail the whole hello (relay-id-move.json)
+    @SerialName("relay_id") private val relayIdSent: JsonElement? = null,
+) {
+    val relayId: String? get() = (relayIdSent as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+}
 
 /** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
 const val FEATURE_WEB_SEARCH = "web_search"

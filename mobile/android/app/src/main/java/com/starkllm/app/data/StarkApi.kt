@@ -151,8 +151,18 @@ class StarkApi(
                 .proxy(java.net.Proxy.NO_PROXY)
                 .socketFactory(RelaySocketFactory(relayUrl!!, relayIds, base.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
                 .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .addNetworkInterceptor { chain -> chain.proceed(chain.request()).also { answered(chain.connection()?.socket(), it) } }
                 .build()
         } else null
+
+    /** the PC's answer on a relay connection may end the move to this phone's own relay id (RelayIds.kt) */
+    private fun answered(tls: java.net.Socket?, response: Response) {
+        val ids = relayIds ?: return
+        val id = RelayUnder.of(tls)?.openedWith ?: return
+        if (ids.before == null) return
+        val wrongDevice = response.code == 403 && runCatching { response.peekBody(4096).string().contains("\"wrong-device\"") }.getOrDefault(false)
+        ids.answered(id, response.code, wrongDevice)
+    }
     // away from home, directly (Direct.kt): the same pinned TLS over a direct connection, when the PC offered one that worked
     @Volatile private var direct: DirectPlan? = null
     @Volatile private var directClient: OkHttpClient? = null
