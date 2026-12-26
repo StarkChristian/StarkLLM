@@ -139,11 +139,27 @@ def real(hw, language):
     return model_fit.recommendation(hw, sizes, language=language)["text"]
 
 
-@pytest.mark.parametrize("language", ["fa", "tr", "ar", "ja"])
+@pytest.mark.parametrize("language", ["fa", "tr"])
 def test_a_small_pc_gets_the_model_that_writes_the_language_better_and_is_told_the_one_with_tools(language):
     rec = real(SMALL, language)
     assert (rec["name"], rec["grade"], rec["instead_of"]) == ("gemma3:4b", "usable", "qwen3:4b-instruct")
     assert rec["tool_model"] == {"name": "qwen3:4b-instruct", "size_bytes": 2_500_000_000} and rec["fit"] != "no"
+
+
+@pytest.mark.parametrize("tier", ["cpu", "gpu_8", "unified"])
+@pytest.mark.parametrize("language", ["ar", "ja", "ja-JP"])
+def test_arabic_and_japanese_get_the_model_with_tools_on_a_new_small_pc(tier, language):
+    """Owner's decision of 25 Dec 2026 (T2: its letters 14 to 20 points above gemma3:4b): for new installs only."""
+    sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
+    text = model_fit.recommendation(SMALL_PCS[tier], sizes, language=language)["text"]
+    assert (text["name"], text["grade"]) == ("qwen3:4b-instruct", "usable")
+    assert "instead_of" not in text and "tool_model" not in text
+
+
+def test_whoever_has_gemma3_4b_keeps_it_for_arabic_and_japanese():
+    mine = [{"name": "gemma3:4b", "size": int(3.3e9)}, {"name": "nomic-embed-text", "size": int(2.7e8)}]
+    for language in ("ar", "ja"):
+        assert model_choice.for_request("gemma3:4b", mine, SMALL, language) == "gemma3:4b"
 
 
 def test_the_other_languages_keep_the_model_with_tools_on_a_small_pc():
@@ -151,8 +167,7 @@ def test_the_other_languages_keep_the_model_with_tools_on_a_small_pc():
         assert real(SMALL, language)["name"] == "qwen3:4b-instruct" and "tool_model" not in real(SMALL, language)
 
 
-BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b",
-               "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b"}
+BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "pt": "gemma3:4b", "hi": "gemma3:4b", "id": "gemma3:4b"}
 SMALL_PCS = {"cpu": SMALL, "gpu_8": {"ram_total": 16 * GIB, "disk_free": None, "gpus": [{"kind": "discrete", "vram_total": 8 * GIB}]},
              "unified": {"ram_total": 8 * GIB, "disk_free": None, "gpus": [{"kind": "unified", "vram_total": int(5.3 * GIB)}]}}
 
@@ -163,7 +178,7 @@ def test_the_small_tiers_name_the_model_measured_as_the_better_writer_and_the_la
 
 
 @pytest.mark.parametrize("tier", sorted(SMALL_PCS))
-@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ar", "ja", "ja-JP"])
+@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr"])
 def test_a_small_pc_gets_the_model_measured_as_the_better_writer_of_the_language(tier, language):
     sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
     rec = model_fit.recommendation(SMALL_PCS[tier], sizes, language=language)
