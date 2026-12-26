@@ -21,7 +21,7 @@ In Talk, answers are short and plain: a few sentences, without tables or lists, 
 The panel has these options under the button:
 
 - **Tap to start and stop**: tap once to start and once to send, instead of holding. This helps when you cannot hold a key.
-- **Send when I stop speaking**: off by default, and it works together with **Tap to start and stop**. When it is on, StarkLLM sends your message when it hears that you are done, so you need no second tap. Leave it off if you like to pause while you think: then you decide when it is sent. If you hold the button, letting go always ends your turn.
+- **Send when I stop speaking**: off by default, and it works only together with **Tap to start and stop**. When it is on, StarkLLM sends your message when it hears that you are done, so you need no second tap. Leave it off if you like to pause while you think: then you decide when it is sent. If you hold the button, letting go always ends your turn.
 - **Read answers aloud**: on by default. Turn it off to get the answers only as text.
 - **Interrupt by speaking**: lets you stop the voice by speaking. Use headphones: without them the voice itself may interrupt. It is on by default only where the computer can keep the voice from hearing itself.
 - **Show the words while I speak**: the same setting as when you [dictate](help:chat#dictation).

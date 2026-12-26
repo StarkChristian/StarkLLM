@@ -21,7 +21,7 @@ No Falar, as respostas são curtas e simples: poucas frases, sem tabelas nem lis
 O painel tem estas opções abaixo do botão:
 
 - **Tocar para começar e parar**: toque uma vez para começar e outra para enviar, em vez de segurar. Ajuda quando você não consegue manter uma tecla pressionada.
-- **Enviar quando eu parar de falar**: desativada por padrão, e funciona junto com **Tocar para começar e parar**. Quando está ativada, o StarkLLM envia sua mensagem assim que percebe que você terminou, sem um segundo toque. Deixe desativada se você gosta de fazer pausas enquanto pensa: assim você decide quando enviar. Se você segura o botão, soltá-lo sempre encerra sua vez.
+- **Enviar quando eu parar de falar**: desativada por padrão, e funciona só junto com **Tocar para começar e parar**. Quando está ativada, o StarkLLM envia sua mensagem assim que percebe que você terminou, sem um segundo toque. Deixe desativada se você gosta de fazer pausas enquanto pensa: assim você decide quando enviar. Se você segura o botão, soltá-lo sempre encerra sua vez.
 - **Ler as respostas em voz alta**: ativada por padrão. Desative para receber as respostas só como texto.
 - **Interromper falando**: permite parar a voz falando. Use fones de ouvido: sem eles, a própria voz pode interromper. Ela só vem ativada por padrão onde o computador consegue evitar que a voz se ouça.
 - **Mostrar as palavras enquanto falo**: a mesma configuração de quando você [dita](help:chat#dictation).

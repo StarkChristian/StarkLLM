@@ -21,7 +21,7 @@ Dans Parler, les réponses sont courtes et simples : quelques phrases, sans tabl
 Le panneau propose ces options sous le bouton :
 
 - **Toucher pour commencer et arrêter** : touchez une fois pour commencer et une fois pour envoyer, au lieu de maintenir. C'est utile si vous ne pouvez pas maintenir une touche.
-- **Envoyer quand j’arrête de parler** : désactivée par défaut, et utilisable seulement avec **Toucher pour commencer et arrêter**. Quand elle est activée, StarkLLM envoie votre message dès qu'il entend que vous avez fini, sans second contact. Laissez-la désactivée si vous aimez faire des pauses en réfléchissant : vous décidez alors du moment de l'envoi. Si vous maintenez le bouton, le relâcher termine toujours votre tour.
+- **Envoyer quand j’arrête de parler** : désactivée par défaut, et utilisable seulement avec **Toucher pour commencer et arrêter**. Quand elle est activée, StarkLLM envoie votre message dès qu'il entend que vous avez fini, sans second toucher. Laissez-la désactivée si vous aimez faire des pauses en réfléchissant : vous décidez alors du moment de l'envoi. Si vous maintenez le bouton, le relâcher termine toujours votre tour.
 - **Lire les réponses à voix haute** : activée par défaut. Désactivez-la pour recevoir les réponses seulement en texte.
 - **Interrompre en parlant** : permet d'arrêter la voix en parlant. Utilisez un casque : sans casque, la voix peut s'interrompre elle-même. Elle n'est activée par défaut que là où l'ordinateur peut empêcher la voix de s'entendre elle-même.
 - **Afficher les mots pendant que je parle** : le même réglage que pour [dicter](help:chat#dictation).

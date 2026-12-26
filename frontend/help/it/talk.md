@@ -21,7 +21,7 @@ In Parla le risposte sono brevi e semplici: poche frasi, senza tabelle né elenc
 Il pannello ha queste opzioni sotto il pulsante:
 
 - **Tocca per iniziare e finire**: tocchi una volta per iniziare e una volta per inviare, invece di tenere premuto. È utile se non può tenere premuto un tasto.
-- **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. La lasci disattivata se le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.
+- **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona solo insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. La lasci disattivata se Le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.
 - **Leggi le risposte ad alta voce**: attiva in modo predefinito. La disattivi per avere le risposte solo come testo.
 - **Interrompere parlando**: permette di fermare la voce parlando. Usi le cuffie: senza, la voce può interrompersi da sola. È attiva in modo predefinito solo dove il computer può evitare che la voce senta se stessa.
 - **Mostra le parole mentre parlo**: la stessa impostazione di quando [detta](help:chat#dictation).

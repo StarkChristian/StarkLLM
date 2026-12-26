@@ -21,7 +21,7 @@ Sesli sohbette yanıtlar kısa ve sadedir: birkaç cümle, tablo ve liste olmada
 Panelde düğmenin altında şu seçenekler vardır:
 
 - **Başlatmak ve bitirmek için dokunun**: basılı tutmak yerine başlatmak için bir kez, göndermek için bir kez dokunun. Bir tuşu basılı tutamıyorsanız yardımcı olur.
-- **Konuşmayı bitirdiğimde gönder**: varsayılan olarak kapalıdır ve **Başlatmak ve bitirmek için dokunun** ile birlikte çalışır. Açıkken StarkLLM konuşmayı bitirdiğinizi duyunca mesajınızı gönderir; ikinci bir dokunuşa gerek kalmaz. Düşünürken ara vermeyi seviyorsanız kapalı bırakın: o zaman ne zaman gönderileceğine siz karar verirsiniz. Düğmeyi basılı tutuyorsanız, bırakmak her zaman konuşmanızı bitirir.
+- **Konuşmayı bitirdiğimde gönder**: varsayılan olarak kapalıdır ve yalnızca **Başlatmak ve bitirmek için dokunun** ile birlikte çalışır. Açıkken StarkLLM konuşmayı bitirdiğinizi duyunca mesajınızı gönderir; ikinci bir dokunuşa gerek kalmaz. Düşünürken ara vermeyi seviyorsanız kapalı bırakın: o zaman ne zaman gönderileceğine siz karar verirsiniz. Düğmeyi basılı tutuyorsanız, bırakmak her zaman konuşmanızı bitirir.
 - **Yanıtları sesli oku**: varsayılan olarak açıktır. Yanıtları yalnızca metin olarak almak için kapatın.
 - **Konuşarak kes**: sesi konuşarak durdurmanızı sağlar. Kulaklık kullanın: kulaklık yoksa ses kendi kendini kesebilir. Varsayılan olarak yalnızca bilgisayarın sesin kendini duymasını önleyebildiği yerlerde açıktır.
 - **Konuşurken kelimeleri göster**: [dikte ederken](help:chat#dictation) kullandığınız ayarın aynısıdır.
