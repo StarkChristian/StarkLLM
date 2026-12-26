@@ -145,6 +145,19 @@ test('one microphone at a time: Talk and dictating into the message box do not r
   assert.match(inputBar, /onClick=\{toggleRecording\}\s*disabled=\{isTranscribing \|\| talking\}/);
 });
 
+test('closing the panel while the opening sentence plays never opens the microphone afterwards', () => {
+  const press = HOOK.slice(HOOK.indexOf('const press = async'), HOOK.indexOf('const release ='));
+  assert.match(press, /const mine = closings\.current;\s*saying\.current = true;\s*silence\(\);\s*await sayNotice\(\);\s*saying\.current = false;\s*if \(closings\.current !== mine\) return;/);
+  const cancel = HOOK.slice(HOOK.indexOf('const cancel = () =>'), HOOK.indexOf('act(go(\'cancel\'))', HOOK.indexOf('const cancel = () =>')));
+  assert.match(cancel, /closings\.current \+= 1;\s*held\.current = false;\s*if \(stepRef\.current === 'idle'\) silence\(\);/);
+  const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /return \(\) => cancel\(\);/, 'the panel cancels when it closes');
+});
+
+test('leaving the window while the opening sentence plays counts as letting go: no microphone afterwards', () => {
+  assert.match(HOOK, /function leave\(\) \{\s*if \(!shown\.current\.settings\.tap\) held\.current = false;/);
+});
+
 test('leaving the window while the button is held drops the recording instead of sending it', () => {
   assert.deepEqual(run(['press', 'ready', 'left']), { step: 'idle', actions: ['open', 'discard'] });
   assert.deepEqual(run(['press', 'left']), { step: 'idle', actions: ['open', 'discard'] }, 'also while the microphone opens');

@@ -5,18 +5,27 @@ import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } 
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
+import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
+// A session starts with "This is StarkLLM, an AI program on your computer." (utils/aiNotice.js), written in the panel
+// and spoken when answers are read aloud; it is said again after a long pause or a time in the background.
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
   const [engines, setEngines] = useState(null);
+  const [announcing, setAnnouncing] = useState(false);
+  const [noticeShown, setNoticeShown] = useState(false);
+  const notice = useRef(freshNotice(Date.now()));
+  const held = useRef(false);
+  const saying = useRef(false);      // the sentence is being said for a press: letting go waits for it
+  const closings = useRef(0);       // counts closings of the panel (and Esc): a press from before one is over
   const stepRef = useRef('idle');
   const stream = useRef(null);
   const recorder = useRef(null);
@@ -150,6 +159,75 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
       .then((r) => (r.ok ? r.json() : null)).then((found) => setEngines(found)).catch(() => {});
+    if (noticeDue(notice.current, Date.now())) sayNotice();
+  };
+
+  // StarkLLM's voice for the language of the text, else the computer's voice for it
+  const voiceFor = async (text) => {
+    const code = textLanguage(text, language());
+    const { voices } = await fetch('/api/v1/voice/voices', { headers: auth }).then((r) => (r.ok ? r.json() : { voices: [] }));
+    const voice = pickVoice(voices, text, language());
+    const own = !voice && code !== UNKNOWN && synth ? localVoice(await listVoices(synth), code) : null;
+    return { voice, own, code };
+  };
+  const players = (voice, own, code) => ({
+    make: voice
+      ? async (part, signal) => {
+        const response = await fetch('/api/v1/voice/synthesize', {
+          method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: part, voice, language: code }), signal,
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        return response.blob();
+      }
+      : async (part) => part,
+    play: voice
+      ? async (blob, signal) => {
+        const url = URL.createObjectURL(blob);
+        const sound = new Audio(url);
+        audio.current = sound;
+        try {
+          await new Promise((resolve, reject) => {
+            sound.onended = resolve;
+            sound.onerror = () => reject(new Error('audio'));
+            signal.addEventListener('abort', resolve);
+            sound.play().catch(reject);
+          });
+        } finally { URL.revokeObjectURL(url); }
+      }
+      : (part, signal) => new Promise((resolve) => {
+        const utterance = new SpeechSynthesisUtterance(part);
+        utterance.voice = own;
+        utterance.lang = own.lang;
+        utterance.onend = resolve;
+        utterance.onerror = resolve;
+        signal.addEventListener('abort', resolve);
+        synth.speak(utterance);
+      }),
+  });
+
+  // "This is StarkLLM, an AI program on your computer.": always written in the panel, spoken when answers are read
+  // aloud; with no voice for the language the sentence stays written and a short note says why it is not heard
+  const sayNotice = async () => {
+    notice.current = noticeSaid(notice.current, Date.now());
+    setNoticeShown(true);
+    if (!shown.current.settings.voice) return;
+    const text = t('This is StarkLLM, an AI program on your computer.');
+    const stopped = new AbortController();
+    speaking.current = stopped;
+    setAnnouncing(true);
+    try {
+      const { voice, own, code } = await voiceFor(text);
+      if (stopped.signal.aborted) return;
+      if (!voice && !own) { setNote(t('There is no voice on this PC for the language of this text.')); return; }
+      const { make, play } = players(voice, own, code);
+      await play(await make(text, stopped.signal), stopped.signal);
+    } catch {
+      /* the sentence stays written in the panel */
+    } finally {
+      if (speaking.current === stopped) speaking.current = null;
+      setAnnouncing(false);
+    }
   };
 
   const speakAnswer = async (base, question) => {
@@ -170,7 +248,10 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       return { content: answer ? answer.content : '', writing: !answer || Boolean(shown.current.isGenerating) };
     };
     const partAt = partsOf(latest, stopped.signal);
-    const done = () => { if (speaking.current === stopped) { speaking.current = null; go('finished'); } };
+    const done = () => {
+      notice.current = talked(notice.current, Date.now());
+      if (speaking.current === stopped) { speaking.current = null; go('finished'); }
+    };
     // no answer comes when the chat did not take the question: stop waiting and say so
     let quiet = null;
     const watch = setInterval(() => {
@@ -189,50 +270,15 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       if (stopped.signal.aborted) return;
       if (first === undefined || !shown.current.settings.voice) { done(); return; }
       const text = spokenText(latest().content);
-      const code = textLanguage(text, language());
-      const { voices } = await fetch('/api/v1/voice/voices', { headers: auth }).then((r) => (r.ok ? r.json() : { voices: [] }));
+      const { voice, own, code } = await voiceFor(text);
       if (stopped.signal.aborted) return;
-      const voice = pickVoice(voices, text, language());
-      const own = !voice && code !== UNKNOWN && synth ? localVoice(await listVoices(synth), code) : null;
       if (!voice && !own) {
         setNote(t('There is no voice on this PC for the language of this text.'));
         done();
         return;
       }
       go('speaks');
-      const make = voice
-        ? async (part, signal) => {
-          const response = await fetch('/api/v1/voice/synthesize', {
-            method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: part, voice, language: code }), signal,
-          });
-          if (!response.ok) throw new Error(String(response.status));
-          return response.blob();
-        }
-        : async (part) => part;
-      const play = voice
-        ? async (blob, signal) => {
-          const url = URL.createObjectURL(blob);
-          const sound = new Audio(url);
-          audio.current = sound;
-          try {
-            await new Promise((resolve, reject) => {
-              sound.onended = resolve;
-              sound.onerror = () => reject(new Error('audio'));
-              signal.addEventListener('abort', resolve);
-              sound.play().catch(reject);
-            });
-          } finally { URL.revokeObjectURL(url); }
-        }
-        : (part, signal) => new Promise((resolve) => {
-          const utterance = new SpeechSynthesisUtterance(part);
-          utterance.voice = own;
-          utterance.lang = own.lang;
-          utterance.onend = resolve;
-          utterance.onerror = resolve;
-          signal.addEventListener('abort', resolve);
-          synth.speak(utterance);
-        });
+      const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
       done();
     } catch (error) {
@@ -264,6 +310,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }
       const text = body.text.trim();
       setHeard(text);
+      notice.current = talked(notice.current, Date.now());
       // the text is sent as it is: the engine may drop the recording, and the language counts as used
       if (body.id) fetch('/api/v1/voice/done', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: body.id, kept: true }) }).catch(() => {});
       if (shown.current.isGenerating) {      // one answer at a time in a chat: the question would not be taken
@@ -327,8 +374,28 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     else if (action === 'discard') discard();
   };
 
-  const press = () => { pressedAt.current = Date.now(); act(go('press')); };
+  const press = async () => {
+    held.current = true;
+    // after a long pause or a time in the background the session starts again with the sentence
+    if (stepRef.current === 'idle' && !saying.current && noticeDue(notice.current, Date.now())) {
+      const mine = closings.current;
+      saying.current = true;
+      silence();
+      await sayNotice();
+      saying.current = false;
+      if (closings.current !== mine) return;                          // closed or cancelled during the sentence: no recording
+      if (!shown.current.settings.tap && !held.current) return;     // let go during the sentence: nothing to send
+    } else if (saying.current) {
+      return;
+    }
+    if (stepRef.current === 'idle') silence();     // the opening sentence may still be playing: talking stops it
+    notice.current = talked(notice.current, Date.now());
+    pressedAt.current = Date.now();
+    act(go('press'));
+  };
   const release = () => {
+    held.current = false;
+    if (saying.current) return;
     // a short press in hold mode did not mean to speak
     if (!shown.current.settings.tap && stepRef.current === 'listening' && Date.now() - pressedAt.current < SHORTEST_MS) {
       discard();
@@ -339,7 +406,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
     act(go('release'));
   };
-  const cancel = () => act(go('cancel'));
+  // closing the panel or Esc: a press still waiting for the opening sentence never opens the microphone
+  const cancel = () => {
+    closings.current += 1;
+    held.current = false;
+    if (stepRef.current === 'idle') silence();       // the opening sentence stops with the panel
+    act(go('cancel'));
+  };
+  useEffect(() => {
+    const away = () => { if (document.hidden) notice.current = wentAway(notice.current); };
+    document.addEventListener('visibilitychange', away);
+    return () => document.removeEventListener('visibilitychange', away);
+  }, []);
   // the voice plays: listen for the user speaking over it, if that is on
   useEffect(() => {
     if (step !== 'speaking' || !speakingInterrupts(settings)) return undefined;
@@ -352,6 +430,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
   // the window or the button was left while held: dropped, not sent
   function leave() {
+    if (!shown.current.settings.tap) held.current = false;     // also during the opening sentence
     if (stepRef.current !== 'starting' && stepRef.current !== 'listening') return;
     if (go('left') !== 'discard') return;
     discard();
@@ -367,6 +446,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn,
+  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, announcing, noticeShown,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }
