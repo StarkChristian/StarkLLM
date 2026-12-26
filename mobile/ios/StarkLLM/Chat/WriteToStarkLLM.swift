@@ -106,6 +106,23 @@ extension View {
     }
 }
 
+/// a list with a `MailDesk`: the address that comes in under a tap is scrolled into sight
+struct ShowsAddress: ViewModifier {
+    let desk: MailDesk
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { scroll in
+            content.onChange(of: desk.noAccount) { _, shown in
+                guard shown else { return }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(100))     // its row is laid out first
+                    withAnimation { scroll.scrollTo(NoMailAccount.id, anchor: .bottom) }
+                }
+            }
+        }
+    }
+}
+
 /// "Questions, or a problem with an answer? Write to info@starkllm.com. ...": the address is a link to an email
 struct ContactLine: View {
     let desk: MailDesk
@@ -118,6 +135,8 @@ struct ContactLine: View {
                 return .handled
             })
             .accessibilityIdentifier("contact_text")
+            // larger, the address has no room on one line of an iPhone and is broken with a hyphen
+            .textSizeLimit(...DynamicTypeSize.accessibility3)
     }
 
     static var text: AttributedString {
@@ -132,13 +151,16 @@ struct ContactLine: View {
 
 /// Without a mail account: the address to read, select and copy
 struct NoMailAccount: View {
+    static let id = "no_mail_account"
     let desk: MailDesk
     @State private var copied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("report_no_mail").appFont(.footnote)
+            // on one line: broken with a hyphen it would be read as another address
             Text(verbatim: Letter.address).appFont(.body, weight: .semibold).textSelection(.enabled)
+                .lineLimit(1).minimumScaleFactor(0.5)
                 .environment(\.layoutDirection, .leftToRight)
                 .accessibilityIdentifier("report_address")
             Button {
@@ -156,5 +178,6 @@ struct NoMailAccount: View {
                 copied = false
             }
         }
+        .id(Self.id)
     }
 }

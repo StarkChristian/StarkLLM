@@ -141,10 +141,16 @@ struct ReportTests {
         for done in [nil, AnswerReport(reason: "wrong")] {
             let sheet = ReportSheet(chat: chat, pc: pc, line: chat.lines[1], done: done, desk: MailDesk { false })
                 .dynamicTypeSize(large ? .accessibility5 : .large).environment(\.layoutDirection, direction)
-            let host = UIHostingController(rootView: sheet)
-            host.view.frame = CGRect(x: 0, y: 0, width: 320, height: 568)
-            host.view.layoutIfNeeded()
-            #expect(!host.view.subviews.isEmpty)
+            let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: 0, width: 320, height: 568)
+            window.rootViewController = UIHostingController(rootView: sheet)
+            window.isHidden = false
+            defer { window.isHidden = true }
+            // the rows of the list are there
+            func rows(_ view: UIView) -> Int { (view as? UICollectionView)?.visibleCells.count ?? view.subviews.map(rows).max() ?? 0 }
+            for _ in 0..<20 where rows(window) == 0 { try await Task.sleep(for: .milliseconds(100)) }
+            #expect(rows(window) > 0, "\(done == nil ? "choose" : "done")")
         }
     }
 }

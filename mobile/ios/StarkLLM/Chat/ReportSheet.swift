@@ -54,6 +54,10 @@ struct ReportSheet: View {
                 Section { ContactLine(desk: desk) }.themedRows()
                 if desk.noAccount { Section { NoMailAccount(desk: desk) }.themedRows() }
             }
+            .labelStyle(RowLabelStyle())
+            // the second page starts at its top, wherever the first was scrolled to
+            .id(done == nil)
+            .modifier(ShowsAddress(desk: desk))
             .themedScreen()
             .navigationTitle(Text("report_title"))
             .navigationBarTitleDisplayMode(.inline)

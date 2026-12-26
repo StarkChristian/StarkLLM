@@ -28,7 +28,9 @@ final class ReportAnswerTests: XCTestCase {
         shot("1-choose")
         let wrong = app.buttons["report_wrong"]
         reach(wrong).tap()
-        XCTAssert(wrong.isSelected && !app.buttons["report_other"].isSelected, "VoiceOver is not told which reason is chosen")
+        // with the largest text the last reason can be below the screen, where a list has no row yet
+        let other = app.buttons["report_other"]
+        XCTAssert(wrong.isSelected && !(other.exists && other.isSelected), "VoiceOver is not told which reason is chosen")
         XCTAssert(send.isEnabled)
         let note = app.descendants(matching: .any)["report_note"].firstMatch
         reach(note).tap()
@@ -43,8 +45,11 @@ final class ReportAnswerTests: XCTestCase {
         sleep(1)
         shot("3-done")
         // the Simulator has no mail account
-        reach(app.buttons["report_write"]).tap()
-        XCTAssert(app.staticTexts["report_write_hint"].exists && !app.staticTexts["report_where"].exists, "\"nothing is sent\" beside the email")
+        let write = reach(app.buttons["report_write"])
+        XCTAssertFalse(app.staticTexts["report_where"].exists, "\"nothing is sent\" beside the email")
+        XCTAssert(reach(app.staticTexts["report_write_hint"]).exists, "it does not say what the email holds")
+        for _ in 0..<4 where !write.exists || !write.isHittable { app.swipeDown(velocity: .slow) }
+        write.tap()
         let copy = app.buttons["report_copy_address"]
         XCTAssert(reach(copy).exists, "no address to copy")
         XCTAssert(app.staticTexts["report_address"].exists)
@@ -69,19 +74,23 @@ final class ReportAnswerTests: XCTestCase {
     func testTheContactLineInSettings() {
         continueAfterFailure = false
         app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         app.launch()
         app.openMenu()
         app.go(to: .settings)
         let line = app.descendants(matching: .any)["contact_text"].firstMatch
-        for _ in 0..<8 where !line.exists || !line.isHittable { app.swipeUp(velocity: .slow) }
+        for _ in 0..<20 where !line.exists || !line.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssert(line.exists, "no contact in Settings")
         app.swipeUp()
         sleep(1)
         shot("7-settings")
         let link = app.links.firstMatch
         XCTAssert(link.waitForExistence(timeout: 3), "the address is not a link")
-        link.tap()
+        // in Arabic and Persian the address starts the second line, and the frame of the link is that of both lines
+        if ["ar", "fa"].contains(language) { link.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.75)).tap() } else { link.tap() }
         XCTAssert(app.buttons["report_copy_address"].waitForExistence(timeout: 5), "no address to copy")
+        sleep(1)
+        XCTAssert(app.buttons["report_copy_address"].isHittable, "the address is out of sight")
         shot("8-settings-no-mail")
     }
 

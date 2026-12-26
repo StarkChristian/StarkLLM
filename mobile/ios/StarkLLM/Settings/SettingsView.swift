@@ -98,6 +98,7 @@ struct SettingsView: View {
             }
             .themedRows()
         }
+        .modifier(ShowsAddress(desk: desk))
         .labelStyle(RowLabelStyle())
         .navigationTitle(Text("nav_settings"))
         .modifier(TitleSize())
