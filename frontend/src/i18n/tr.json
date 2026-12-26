@@ -3158,5 +3158,5 @@
   "Tap to start and stop": "Başlatmak ve bitirmek için dokunun",
   "Read answers aloud": "Yanıtları sesli oku",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Sesiniz bu bilgisayarda yazıya dökülür ve saklanmaz. Konuşma, yazılmış bir sohbet gibi kaydedilir.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "StarkLLM ile konuşun: bir düğmeyi basılı tutun, konuşun ve yanıtı dinleyin. Her şey bu bilgisayarda kalır."
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "StarkLLM ile konuşun: bir düğmeyi basılı tutun, konuşun ve yanıtı dinleyin. Sesiniz bu bilgisayarda kalır."
 }

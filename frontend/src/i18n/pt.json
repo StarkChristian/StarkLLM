@@ -3158,5 +3158,5 @@
   "Tap to start and stop": "Tocar para começar e parar",
   "Read answers aloud": "Ler as respostas em voz alta",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Sua voz é escrita neste computador e não é guardada. A conversa é salva como um chat digitado.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "Fale com o StarkLLM: segure um botão, fale e ouça a resposta. Tudo fica neste computador."
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Fale com o StarkLLM: segure um botão, fale e ouça a resposta. Sua voz fica neste computador."
 }
