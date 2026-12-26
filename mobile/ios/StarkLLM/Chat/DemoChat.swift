@@ -37,7 +37,19 @@ struct DemoChatService: ChatService {
 
         Please transfer the amount within 14 days.
         """
-    let answer = latin ? latinAnswer : String(localized: "demo_answer")
+    /// the sample answer about the electricity bill, with the due date of its deadline (`billDays`) written as the
+    /// deadlines page writes it
+    let answer = latin ? latinAnswer : L.format("demo_answer", Dates.deadline(day(billDays)))
+    /// the 52.40 of the electricity bill are due in this many days: the letter came yesterday and gives 14 days
+    static let billDays = 13
+    /// the version the demo's PC shows
+    static let pcVersion = "2.9.0"
+    /// an amount in euros as the app's language writes it ("52,40 \u{20AC}")
+    static func euros(_ amount: Decimal, locale: Locale = .current) -> String {
+        amount.formatted(.currency(code: "EUR").locale(locale))
+    }
+    /// `-StarkDemoHour 9`: the greeting of this hour, whatever the clock says (the store pictures' status bar shows 9:41)
+    static var hour: Int? { isOn ? UserDefaults.standard.string(forKey: "StarkDemoHour").flatMap(Int.init) : nil }
     private var full: String { UserDefaults.standard.bool(forKey: "StarkDemoTable") ? answer + table : answer }
 
     /// `-StarkDemoTable YES`: the answer ends with a table, one row in Persian (escaped: only the catalogs hold Arabic script)
@@ -45,7 +57,7 @@ struct DemoChatService: ChatService {
 
         | Item | Amount | Due |
         |:-----|-------:|:---:|
-        | Additional payment | 52.40 EUR | 15.12.2026 |
+        | Additional payment | 52.40 EUR | \(Dates.show(day(billDays))) |
         | New monthly amount | 81.00 EUR | from January |
         | \u{067E}\u{0631}\u{062F}\u{0627}\u{062E}\u{062A} \u{0627}\u{0636}\u{0627}\u{0641}\u{0647} | 52.40 EUR | \u{0628}\u{0647} \u{0632}\u{0648}\u{062F}\u{06CC} |
         """
@@ -77,7 +89,7 @@ struct DemoChatService: ChatService {
         }
         return answered
     }
-    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home",
+    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: Self.pcVersion, signedIn: true, level: level, via: "home",
                                           features: ["answer_reports"] + (UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : [])) }
     func workspaces() async throws -> [Workspace] { sampleWorkspaces }
     var sampleWorkspaces: [Workspace] {
@@ -86,7 +98,7 @@ struct DemoChatService: ChatService {
     }
     func models() async throws -> [String] { ["llama3.2:3b", "qwen3:8b"] }
     func chats(workspaceID: Int) async throws -> [ChatSummary] {
-        workspaceID == 1 ? [ChatSummary(id: 42, title: title, createdAt: day(-1))] : []
+        workspaceID == 1 ? [ChatSummary(id: 42, title: title, createdAt: Self.day(-1))] : []
     }
     func session(chatID: Int) async throws -> ChatSession {
         // `-StarkDemoWriting YES`: the answer is still being written
@@ -150,10 +162,10 @@ struct DemoChatService: ChatService {
 
     func home() async throws -> Home {
         try JSONDecoder().decode(Home.self, from: Data(#"""
-        {"today":"\#(day(0))","recent":[
+        {"today":"\#(Self.day(0))","recent":[
         {"id":1,"filename":"reminder.pdf","sender":"Global Debt Recovery Services","letter_kind":"reminder","asked_amount":"148.90 GBP","suspicious":true},
-        {"id":2,"filename":"water.png","sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_water"))","letter_kind":"invoice","letter_amount":"63.40 EUR","ai_note":true},
-        {"id":3,"filename":"rent.pdf","sender":"\#(Self.json("demo_sender_housing"))","letter_kind":"rent_increase","letter_amount":"812.40 EUR"}]}
+        {"id":2,"filename":"water.png","sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_water"))","letter_kind":"invoice","letter_amount":"\#(Self.euros(63.40))","ai_note":true},
+        {"id":3,"filename":"rent.pdf","sender":"\#(Self.json("demo_sender_housing"))","letter_kind":"rent_increase","letter_amount":"\#(Self.euros(812.40))"}]}
         """#.utf8))
     }
     func inboxCount() async throws -> Int { 3 }
@@ -162,7 +174,7 @@ struct DemoChatService: ChatService {
         if UserDefaults.standard.bool(forKey: "StarkDemoPCOffline") { throw APIError(.pcOffline) }
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
-        {"version":"2.8.1","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
+        {"version":"\#(Self.pcVersion)","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
         """#.utf8))
     }
     func engineStatus() async throws -> EngineStatus {
@@ -178,7 +190,7 @@ struct DemoChatService: ChatService {
     }
 
     /// a day counted from today, as the PC writes it (yyyy-MM-dd): the demo's deadlines are always near
-    private func day(_ offset: Int) -> String {
+    static func day(_ offset: Int) -> String {
         let date = Calendar(identifier: .gregorian).date(byAdding: .day, value: offset, to: Date()) ?? Date()
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -193,12 +205,12 @@ struct DemoChatService: ChatService {
     }
     func sampleDeadlines() throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"""
-        {"today":"\#(day(0))","deadlines":[
-        {"key":"a","date":"\#(day(-10))","state":"overdue","days":-10,"sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_city"))","amount":"35.00 EUR","text":"\#(Self.json("demo_deadline_fine"))","filename":"fine.pdf"},
-        {"key":"b","date":"\#(day(0))","state":"today","days":0,"title":"\#(Self.json("demo_deadline_contract_title"))","text":"\#(Self.json("demo_deadline_contract"))"},
-        {"key":"c","date":"\#(day(3))","state":"soon","days":3,"sender":"\#(Self.json("demo_sender_tax"))","text":"\#(Self.json("demo_deadline_tax"))","filename":"tax.pdf"},
-        {"key":"d","date":"\#(day(15))","state":"upcoming","days":15,"sender":"\#(Self.json("demo_sender_power"))","amount":"52.40 EUR","text":"\#(Self.json("demo_deadline_power"))","filename":"electricity.pdf"},
-        {"key":"e","date":"\#(day(-29))","state":"overdue","days":-29,"sender":"\#(Self.json("demo_sender_library"))","text":"\#(Self.json("demo_deadline_library"))","done":true}]}
+        {"today":"\#(Self.day(0))","deadlines":[
+        {"key":"a","date":"\#(Self.day(-10))","state":"overdue","days":-10,"sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_city"))","amount":"\#(Self.euros(35.00))","text":"\#(Self.json("demo_deadline_fine"))","filename":"fine.pdf"},
+        {"key":"b","date":"\#(Self.day(0))","state":"today","days":0,"title":"\#(Self.json("demo_deadline_contract_title"))","text":"\#(Self.json("demo_deadline_contract"))"},
+        {"key":"c","date":"\#(Self.day(3))","state":"soon","days":3,"sender":"\#(Self.json("demo_sender_tax"))","text":"\#(Self.json("demo_deadline_tax"))","filename":"tax.pdf"},
+        {"key":"d","date":"\#(Self.day(Self.billDays))","state":"upcoming","days":\#(Self.billDays),"sender":"\#(Self.json("demo_sender_power"))","amount":"\#(Self.euros(52.40))","text":"\#(Self.json("demo_deadline_power"))","filename":"electricity.pdf"},
+        {"key":"e","date":"\#(Self.day(-29))","state":"overdue","days":-29,"sender":"\#(Self.json("demo_sender_library"))","text":"\#(Self.json("demo_deadline_library"))","done":true}]}
         """#.utf8))
     }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
