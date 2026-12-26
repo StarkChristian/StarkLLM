@@ -102,7 +102,9 @@ def test_scope_of_the_agent_legal_check():
     up = ("Mieterhöhung auf die ortsübliche Vergleichsmiete. Wir bitten Sie, der Erhöhung zuzustimmen. ")
     assert matcher.situations(up) == ["rent_increase"]
     for other in ("Mieterhöhung nach § 559 BGB. Bitte stimmen Sie zu, die Zustimmung ist erbeten. ",
-                  "Ihre Sozialwohnung: Mieterhöhung. Bitte stimmen Sie der Zustimmung zu. "):
+                  "Ihre Sozialwohnung: Mieterhöhung. Bitte stimmen Sie der Zustimmung zu. ",
+                  "Mieterhöhung laut Staffelmiete ab 1. März. Ihre Zustimmung ist nicht nötig. ",
+                  "Mieterhöhung wegen Indexmiete (Verbraucherpreisindex). Zustimmung nicht erforderlich. "):
         assert matcher.situations(other) == [], other
     cards = catalog.cards()
     for lang in catalog.LANGS:
