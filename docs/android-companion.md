@@ -75,6 +75,13 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    pose as the PC. A device with another certificate at one address is skipped (nothing is sent to it) and the next
    address is tried; when none has the pinned certificate the app says that another device answered and keeps the
    pairing. Only the PC's own `not-paired` answer over the pinned connection removes the pairing on the phone.
+   **Renewal without pairing again** (`desktop/pin-rollover.js`): a certificate is planned for 2 years. 104 days
+   before that, the PC makes the next one and `hello` over the current certificate names it: `next_pin` (its
+   fingerprint) and `pin_switch` (the latest date, 90 days later). The app keeps it next to its pin, accepts both,
+   and sends it back as `X-StarkLLM-Next-Pin` on `hello` to say it is ready. The PC switches once every phone in use
+   is ready, at the latest on that date; the app takes the new fingerprint as its pin only after the first `hello`
+   answered 200 with its token over the new certificate. A phone that missed the notice is listed in Settings > Phone
+   as needing to pair again. The rules and cases both apps follow: `desktop/test/fixtures/pin-rollover.json`.
 5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.

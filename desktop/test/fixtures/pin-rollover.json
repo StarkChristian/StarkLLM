@@ -1,0 +1,304 @@
+{
+  "about": "How a phone takes this computer's next certificate fingerprint without pairing again (desktop/pin-rollover.js). Read by the desktop tests (desktop/test/pin-rollover.test.js) and copied unchanged by the Android and iPhone apps. The connect cases test acceptance and promotion only; what a hello body says about next_pin is covered by the hello cases.",
+  "rules": [
+    "The link keeps id (its own, never changes; links made before: id = their fingerprint), pin and nextPin (null when none). The token, waiting questions and settings stay under id.",
+    "A fingerprint is valid only if it is 43 characters of A-Z, a-z, 0-9, '_' and '-' (base64url SHA-256, like f= in the QR code).",
+    "hello: only a hello answered over a connection that passed pin counts for next_pin (home, direct, UDP or relay: all end in the same pinned TLS).",
+    "hello over pin: a valid next_pin that differs from pin becomes nextPin (a newer one replaces an older nextPin); next_pin equal to pin, or not valid, changes nothing; no next_pin withdraws nextPin (null).",
+    "hello: pin_switch is information only. The phone never decides by its own clock.",
+    "connect: a certificate whose fingerprint is pin or nextPin is accepted; any other is refused as another device (nothing is sent to it), as today.",
+    "promote: the first hello answered 200 with the phone's token over a connection that passed nextPin makes nextPin the pin and nextPin null. A certificate match alone, or any other answer, promotes nothing; until promoted both stay accepted.",
+    "ready mark: while it holds a nextPin, the phone sends it in the header X-StarkLLM-Next-Pin on hello. Old apps send nothing.",
+    "PC: the certificate lasts 2 years. The next one is made 90 days before the current one would be switched, and hello names it (next_pin, pin_switch) from then on. A device counts as ready after a hello whose X-StarkLLM-Next-Pin equals the next fingerprint.",
+    "PC: it switches once every paired phone is ready, and at the latest on the fixed date (announcement + 90 days), always before the current certificate expires. Phones not ready by then are listed in Settings > Phone as needing to pair again.",
+    "Scope: a planned change only. After a stolen key there is no rollover: new certificate, phones pair again.",
+    "The iPhone share extension reads the list only: it accepts pin and nextPin and never promotes."
+  ],
+  "hello": [
+    {
+      "name": "no next_pin, none stored: nothing changes",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "hello": {},
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "next_pin announced: stored as nextPin",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "hello": {
+        "next_pin": "NextCertificatePin_________________________",
+        "pin_switch": "2028-12-01"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    },
+    {
+      "name": "same next_pin again: nothing changes",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "hello": {
+        "next_pin": "NextCertificatePin_________________________"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    },
+    {
+      "name": "a newer next_pin replaces the older nextPin",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "hello": {
+        "next_pin": "NewerCertificatePin________________________"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NewerCertificatePin________________________"
+      }
+    },
+    {
+      "name": "next_pin equal to pin: nothing changes",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "hello": {
+        "next_pin": "CurrentCertificatePin______________________"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "next_pin not valid (too short): nothing changes",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "hello": {
+        "next_pin": "short"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "next_pin not valid (characters): nothing changes",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "hello": {
+        "next_pin": "Bad+Chars/_________________________________"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "no next_pin over pin withdraws nextPin",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "hello": {},
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "pin_switch in the past: still information only, nothing promoted",
+      "via": "pin",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "hello": {
+        "next_pin": "NextCertificatePin_________________________",
+        "pin_switch": "2020-01-01"
+      },
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    }
+  ],
+  "connect": [
+    {
+      "name": "current certificate: accepted",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "certificate": "CurrentCertificatePin______________________",
+      "answer": "200",
+      "accepted": true,
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    },
+    {
+      "name": "next certificate, hello 200 with the token: accepted and promoted",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "certificate": "NextCertificatePin_________________________",
+      "answer": "200",
+      "accepted": true,
+      "then": {
+        "id": "link-1",
+        "pin": "NextCertificatePin_________________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "next certificate, hello not answered: accepted, not promoted",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "certificate": "NextCertificatePin_________________________",
+      "answer": "timeout",
+      "accepted": true,
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    },
+    {
+      "name": "next certificate, hello 401: accepted, not promoted",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "certificate": "NextCertificatePin_________________________",
+      "answer": "401",
+      "accepted": true,
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    },
+    {
+      "name": "another device's certificate: refused, nothing sent, nothing changes",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "certificate": "SomeOtherDevicePin_________________________",
+      "answer": null,
+      "accepted": false,
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      }
+    },
+    {
+      "name": "next certificate without a stored nextPin (missed the notice): refused",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "certificate": "NextCertificatePin_________________________",
+      "answer": null,
+      "accepted": false,
+      "then": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      }
+    },
+    {
+      "name": "after promotion the old certificate is refused",
+      "link": {
+        "id": "link-1",
+        "pin": "NextCertificatePin_________________________",
+        "nextPin": null
+      },
+      "certificate": "CurrentCertificatePin______________________",
+      "answer": null,
+      "accepted": false,
+      "then": {
+        "id": "link-1",
+        "pin": "NextCertificatePin_________________________",
+        "nextPin": null
+      }
+    }
+  ],
+  "ready": [
+    {
+      "name": "holds a nextPin: sends it on hello",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": "NextCertificatePin_________________________"
+      },
+      "header": "NextCertificatePin_________________________"
+    },
+    {
+      "name": "no nextPin: sends no header",
+      "link": {
+        "id": "link-1",
+        "pin": "CurrentCertificatePin______________________",
+        "nextPin": null
+      },
+      "header": null
+    }
+  ]
+}

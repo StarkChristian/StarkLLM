@@ -3252,5 +3252,6 @@
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید.",
   "Restarting the engine…": "موتور دوباره راه‌اندازی می‌شود…",
-  "Not used for half a year: pair this phone again to use it.": "نیم سال استفاده نشده است: برای استفاده، این گوشی را دوباره جفت کنید."
+  "Not used for half a year: pair this phone again to use it.": "نیم سال استفاده نشده است: برای استفاده، این گوشی را دوباره جفت کنید.",
+  "This computer renewed its secure connection and this phone did not follow in time: pair it again to use it.": "این رایانه اتصال امن خود را تازه کرد و این گوشی به‌موقع به‌روز نشد: برای استفاده، آن را دوباره جفت کنید."
 }

@@ -22,7 +22,8 @@ const crypto = require('crypto');
 const http = require('http');
 const https = require('https');
 const net = require('net');
-const { loadCertificate, idleExpired, sessionDue } = require('./phone-keep');
+const { idleExpired, sessionDue } = require('./phone-keep');
+const { createCertKeeper } = require('./pin-rollover');
 const { classify } = require('./netguard');
 const phoneChat = require('./phone-chat');
 const { isCloudModel } = phoneChat;
@@ -194,9 +195,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     state = { enabled: saved.enabled === true, port: Number(saved.port) || null, devices: Array.isArray(saved.devices) ? saved.devices : [],
       away: saved.away === true, relay: saved.relay && typeof saved.relay.id === 'string' ? saved.relay : null,
       direct: saved.direct !== false, portMap: saved.portMap === true, directPort: Number(saved.directPort) || null };
-  } catch {
-    // first use: off
-  }
+  } catch { /* first use: off */ }
   let server = null;
   let port = null;
   let fingerprint = null;
@@ -357,8 +356,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     }
   }
 
-  // the key sealed by the key store of the computer where it has one (phone-keep.js)
-  const certificate = () => loadCertificate({ dir, seal, unseal, log });
+  // the key sealed by the key store of the computer where it has one (phone-keep.js); renewed without pairing again (pin-rollover.js)
+  const keys = createCertKeeper({ dir, seal, unseal, log, now, devices: () => state.devices, onSwitch: () => { if (server) { stop(); start(); } } });
 
   const blocked = (address) => {
     const f = failures.get(address);
@@ -682,7 +681,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     const level = levelOf(device);
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {   // an engine that does not run: not "Connected"
       const api = apiFor(device); if (!api.url || !(await engineReady())) return send(res, 503, { error: 'engine-not-ready', pc_name: pcName, version });
-      return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
+      return send(res, 200, { ...keys.hello(device, req), pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
         via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
@@ -786,7 +785,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     if (server) return;
     let tls;
     try {
-      tls = certificate();
+      tls = keys.current();
     } catch (e) {
       lastError = 'certificate';
       log(`phone link: no certificate (${e.message})`);
@@ -849,7 +848,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       offline: guard.isOffline(),
       error: lastError,
       pairing: pairing ? { expiresAt: pairing.expires } : null,
-      devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away), expired: idleExpired(d, now()) })),
+      devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away), expired: idleExpired(d, now()), repair: keys.behind(d) })),
       away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState },
       direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
         udp: Boolean(direct && direct.udpAvailable && direct.udpAvailable()), relayAllows: relayAllowsDirect,

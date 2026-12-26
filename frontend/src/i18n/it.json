@@ -3252,5 +3252,6 @@
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM vuole scrivere questo testo in un campo e premere Invio. Questo potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei.",
   "Restarting the engine…": "Riavvio del motore…",
-  "Not used for half a year: pair this phone again to use it.": "Non usato da sei mesi: associ di nuovo questo telefono per usarlo."
+  "Not used for half a year: pair this phone again to use it.": "Non usato da sei mesi: associ di nuovo questo telefono per usarlo.",
+  "This computer renewed its secure connection and this phone did not follow in time: pair it again to use it.": "Questo computer ha rinnovato la sua connessione sicura e questo telefono non si è aggiornato in tempo: lo associ di nuovo per usarlo."
 }
