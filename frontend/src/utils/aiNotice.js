@@ -8,13 +8,13 @@
 import { isolate } from './bidi.js';
 
 export const NOTICE_WORDING = {
-  spoken_start: 'Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.',
-  talk_panel: 'You are talking to a computer program (AI). Your voice stays on this computer.',      // always true: speech is written down here
+  spoken_start: 'Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.',
+  talk_panel: 'You are talking to a computer program (AI), not a person. Your voice stays on this computer.',      // always true: speech is written down here
   talk_reminder: 'This is still StarkLLM, a computer program.',
   voice_badge: 'Computer voice',
   // with an online AI provider chosen in the settings (utils/cloud.js): speech is still written down and spoken on
   // this computer, but the answer comes from that provider, as for a typed message
-  spoken_start_online: 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.',
+  spoken_start_online: 'Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.',
   talk_panel_online: 'Your words go to {list} and the answers come from there.',      // shown after talk_panel
 };
 
