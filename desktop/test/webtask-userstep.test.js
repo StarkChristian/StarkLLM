@@ -214,3 +214,19 @@ test('the question on a page that pays: every acting element and Enter in its fi
   }
   for (const w of ['Zahlung bestätigen', 'Auftrag freigeben', 'Sell now', 'Place bet', 'vorbestellen', 'Jetzt verkaufen']) assert.ok(paysWords(w), w);
 });
+
+test('pressStep: a script link on a paying page, a link that places the order, a sign-in button; not a link to the blog', () => {
+  const { pressStep } = require('../webtask-userstep');
+  const checkout = { url: 'https://shop.example/checkout/step-3', title: '', text: '', elements: [] };
+  assert.ok(pressStep({ role: 'link', label: 'Next', href: 'https://shop.example/checkout/step-3#' }, checkout), 'a script link of a checkout');
+  const cart = { url: 'https://shop.example/cart', title: '', text: '', elements: [] };
+  assert.ok(pressStep({ role: 'link', label: 'Continue', nav: true, href: 'https://shop.example/checkout/place?confirm=1' }, cart), 'an address that places the order');
+  assert.equal(pressStep({ role: 'link', label: 'Continue', nav: true, href: 'https://shop.example/checkout' }, cart), null, 'to the checkout is not yet paying');
+  const signin = { url: 'https://bank.example/anmelden', title: '', text: '', elements: [{ i: 1, role: 'textbox', label: 'Passwort', kind: 'password', form: true }] };
+  assert.ok(pressStep({ role: 'button', label: 'Weiter', form: true, submits: true }, signin), 'the button of a sign-in form');
+  const home = { url: 'https://shop.example/', title: '', text: '', elements: [] };
+  assert.equal(pressStep({ role: 'link', label: 'Check out our blog', nav: true, href: 'https://shop.example/blog' }, home), null);
+  assert.equal(pressStep({ role: 'link', label: 'Airport transfer timetable', nav: true, href: 'https://hotel.example/getting-here/shuttle' }, home), null);
+  assert.equal(userStepOf({ type: 'confirm', text: 'Check out our blog', element: { role: 'link', label: 'Check out our blog', nav: true, href: 'https://shop.example/blog' } }), null);
+  assert.ok(pressStep({ role: 'link', label: 'Buy now', nav: true, href: 'https://shop.example/buy/123' }, home), 'a link with buying words to a buying address');
+});
