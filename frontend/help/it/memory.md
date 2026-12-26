@@ -43,7 +43,7 @@ Una frase in alto spiega che cos’è la memoria. Prima vengono le voci fissate,
 
 ### Che cosa sa StarkLLM di Lei {#about-you}
 
-La finestra della memoria si chiama **Che cosa sa StarkLLM di Lei**. Oltre alle Sue voci, mostra sotto **Usato in tutti i Suoi spazi di lavoro** che cosa StarkLLM usa su di Lei in ogni area di lavoro:
+La finestra della memoria si chiama **Che cosa sa StarkLLM di Lei**. Oltre alle Sue voci, mostra sotto **Usato in tutte le Sue aree di lavoro** che cosa StarkLLM usa su di Lei in ogni area di lavoro:
 
 - **Su di Lei e come rispondere**: la **Lingua delle risposte**, come vuole essere chiamato o chiamata (**Come chiamarmi**) e il breve testo su di Lei.
 - **I Suoi dati per le lettere**: i dati che finiscono nelle Sue lettere, per esempio il Suo indirizzo.

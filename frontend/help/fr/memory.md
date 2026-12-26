@@ -48,7 +48,7 @@ La fenêtre de la mémoire s’appelle **Ce que StarkLLM sait de vous**. En plus
 - **À propos de vous et comment répondre** : la **Langue des réponses**, la façon dont vous voulez qu’on s’adresse à vous (**M’appeler**) et le court texte sur vous.
 - **Vos coordonnées pour les courriers** : les informations qui vont dans vos courriers, par exemple votre adresse.
 
-Ce qui n’est pas renseigné affiche « Non renseigné ». Rien n’est modifié ici : appuyez sur **Modifier dans les réglages** à côté d’un bloc pour le changer là où il se trouve. Vos documents et vos conversations ne sont pas gardés sur cette page, et les rappels d’échéances lisent vos courriers, jamais cette page.
+Ce qui n’est pas renseigné affiche « Non renseigné ». Rien n’est modifié ici : appuyez sur **Modifier dans les paramètres** à côté d’un bloc pour le changer là où il se trouve. Vos documents et vos conversations ne sont pas gardés sur cette page, et les rappels d’échéances lisent vos courriers, jamais cette page.
 
 ## Activer ou désactiver la mémoire {#memory-switches}
 
