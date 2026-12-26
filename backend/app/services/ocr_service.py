@@ -21,7 +21,7 @@ from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
-from app.services import garbled_ocr, ocr_languages, ocr_numbers, picture_text, vault
+from app.services import garbled_ocr, ocr_languages, ocr_marks, ocr_numbers, picture_text, vault
 
 logger = logging.getLogger(__name__)
 
@@ -308,6 +308,11 @@ class OcrService:
                 again = self._read(prepared, latin)
                 if again.readable and again.confidence >= result.confidence - 2:
                     result = again
+        if result.lines:  # a logo on a heading's line can hide the heading (ocr_marks.py)
+            languages = result.languages
+            lines = ocr_marks.lines_beside_marks(prepared, result.lines, lambda band: self._read(band, languages).lines)
+            if lines is not result.lines:
+                result.lines, result.text = lines, ocr_numbers.text_of(lines)
         if result.readable and result.lines:
             result.unsure = ocr_numbers.check(result.lines)
         result.rotated = turn
