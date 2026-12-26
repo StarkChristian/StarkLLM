@@ -53,5 +53,5 @@ desktop/build/runtime/
 *.keystore
 *.p12
 !mobile/android/app/debug.keystore
-# output of mobile/android/play/sign-apk.ps1 and prepare-github-apk.ps1
+# output of mobile/android/play/prepare-github-apk.ps1
 github-release/

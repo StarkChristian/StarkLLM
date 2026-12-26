@@ -193,27 +193,19 @@ Each release:
 
 ## APK for a GitHub release (prepared; publishing needs the owner's OK)
 
-For phones and tablets without Google Play, a released version is also offered as an APK on GitHub Releases, signed
-with the owner's release key. The key is created and kept on the owner's PC like the upload key (never in the
-repository, CI or the cloud); CI builds the APK unsigned.
+For phones and tablets without Google Play, a released version is also offered as an APK on GitHub Releases. It is the
+"signed, universal APK" that Google Play makes from the released bundle, so it has the same app identity as the app from
+Google Play: Android updates one with the other, and no key of our own is used for it.
 
-1. CI builds the release APK for every change on `main` (artifact `starkllm-android-release-apk`:
-   `app-release-unsigned.apk` and its SHA-256 in `app-release-unsigned.apk.sha256`; the job summary shows the SHA-256
-   too). Anyone can build the same commit and compare the unsigned APK's SHA-256.
-2. On the owner's PC (needs the Android SDK build-tools and `ANDROID_HOME`): download that artifact for the release
-   commit, then
-   `powershell -ExecutionPolicy Bypass -File mobile\android\play\sign-apk.ps1 -Apk .\app-release-unsigned.apk -Keystore C:\Keys\starkllm-release.jks -ExpectedVersion 0.4.0`
-   It checks that the APK is the one CI built (SHA-256), that it is `com.starkllm.app` and no debug build, and the
-   version; aligns and signs it (`apksigner` asks for the password) and verifies the signature. It writes
-   `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and `release-notes.md` to `github-release\`. It publishes
-   nothing.
-3. The owner looks at the signed APK and the notes; the GitHub release is published only with the owner's OK.
-
-The APK and the app from Google Play are signed with different keys (Google Play signs with the app signing key that
-Google keeps), so Android does not update one with the other: a user keeps to one of them, and the release notes say
-so. To offer the same app identity as Google Play instead, `mobile/android/play/prepare-github-apk.ps1` prepares the
-signed universal APK that Google Play makes from a released bundle (Play Console: App bundle explorer > Downloads),
-checked against the app signing key's certificate.
+1. Release the bundle on Google Play (see above). In Play Console: Test and release > App bundle explorer > the version >
+   Downloads > Signed, universal APK. Note the app signing key's certificate fingerprint from Test and release >
+   App integrity > App signing ("SHA-256 certificate fingerprint").
+2. On the owner's PC (needs the Android SDK build-tools, a JDK and `ANDROID_HOME`):
+   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <fingerprint> -ExpectedVersion 0.4.0`
+   It checks that the APK is `com.starkllm.app`, no debug build, the expected version, and signed only with the app
+   signing key's certificate. It writes `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and `release-notes.md` to
+   `github-release\`. It publishes nothing.
+3. The owner looks at the APK, its SHA-256 and the notes; the GitHub release is published only with the owner's OK.
 
 Data safety form: no data collected, none shared (the app talks only to the user's own PC and, when the user allows it,
 directly or through the end-to-end encrypted relay; addresses for the direct way are exchanged inside that encryption and
