@@ -94,7 +94,7 @@ Select the meeting in **Manage Documents** and press **Summarize the meeting** t
 
 Open a PDF form in the viewer: its boxes are listed under **Boxes of this form**. Choose a box and press **What do I put here?** to have it explained in plain words. The explanation is made by the model on this computer; if in doubt, ask the office that sent the form.
 
-Press **Fill in** to let StarkLLM propose values. It proposes a value only where it has one from your own memory or documents, and it says where it comes from, for example “From your memory: …”. Where it knows nothing, the box says “Not known: please type it”. Tax, insurance, ID and bank numbers are never put in by themselves: they show “Please check: …”, and you press **Use** to take one over. A box about another person says “About another person: please type it”. You can change every value. Nothing is written into the original, signatures are never filled in, and nothing is sent anywhere. **Save filled copy** saves the result as a new document, and **Open the filled copy** shows it.
+Press **Fill in** to let StarkLLM propose values. It proposes a value only where it has one from your own memory or documents, and it says where it comes from, for example “From your memory: …”. Where it knows nothing, the box says “Not known: please type it”. Tax, insurance, ID and bank numbers are never put in by themselves: they show “Please check: …”, and you press **Use** to take one over. A box about another person says “About another person: please type it”. You can change every value. Nothing is written into the original, and signatures are never filled in. **Save filled copy** saves the result as a new document, and **Open the filled copy** shows it.
 
 ### Remember for the next form {#form-memory}
 
