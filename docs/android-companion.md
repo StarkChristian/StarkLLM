@@ -191,6 +191,25 @@ Each release:
 4. For a personal developer account: a closed test with at least 12 testers for 14 days before production; then
    promote the tested release to production.
 
+## APK for a GitHub release (prepared; publishing needs the owner's OK)
+
+For phones and tablets without Google Play, a released version can also be offered as an APK on GitHub Releases. It is
+the APK that Google Play itself makes from the released bundle and signs with the app's signing key, so it is the same
+app as the Google Play version and either one updates the other. No further key is created, and CI signs nothing.
+
+1. Release the version on Google Play first (above), at least in a test track.
+2. Play Console: Test and release > App bundle explorer > the version > Downloads > "Signed, universal APK".
+3. On the owner's PC (needs the Android SDK build-tools and `ANDROID_HOME`), with the app signing key's certificate
+   fingerprint from Play Console: Test and release > App integrity > App signing:
+   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <SHA-256> -ExpectedVersion 0.4.0`
+   It checks the package (`com.starkllm.app`), that it is not a debug build, the version, and that the APK is signed
+   with exactly that certificate, then writes `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and
+   `release-notes.md` to `github-release\`. It publishes nothing.
+4. Publishing the GitHub release (and with it the APK) is the owner's decision, made by the owner.
+
+The other way, an APK signed with a separate key of the project's own, would be a second app identity: it could not
+update the Google Play version or be updated by it. It is not planned.
+
 Data safety form: no data collected, none shared (the app talks only to the user's own PC and, when the user allows it,
 directly or through the end-to-end encrypted relay; addresses for the direct way are exchanged inside that encryption and
 never stored; for the UDP way the app sends one STUN request to Cloudflare's public STUN server for its own public
