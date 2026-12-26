@@ -19,6 +19,10 @@ export function nextTurn(step, event, tap = false) {
     case 'listening:failed': return ['idle', null];     // the recorder could not start on the microphone already open
     // let go before the microphone was open: nothing was said
     case 'starting:release': return tap ? ['starting', null] : ['idle', 'discard'];
+    // the window or the button was left while held (another window, Tab): the letting go never arrives, so nothing
+    // is sent; in tap mode the second tap still ends it
+    case 'starting:left':
+    case 'listening:left': return tap ? [step, null] : ['idle', 'discard'];
     case 'listening:release': return tap ? ['listening', null] : ['hearing', 'stop'];
     case 'listening:press': return tap ? ['hearing', 'stop'] : ['listening', null];
     case 'listening:limit':
@@ -46,6 +50,10 @@ export const NO_ANSWER_MS = 8000;
 /** When the quiet began (null while an answer is there or being written); busy: answer there or being written. */
 export const quietSince = (since, busy, now) => (busy ? null : (since ?? now));
 export const noAnswerYet = (since, now) => since != null && now - since >= NO_ANSWER_MS;
+
+/** A new chat gets its id with the first answer: that is the same conversation, and the answer being waited for
+ * is still read aloud. Any other change of chat ends what goes on. */
+export const sameConversation = (before, after, waiting) => before == null && after != null && Boolean(waiting);
 
 // a press shorter than this did not mean to speak (hold mode)
 export const SHORTEST_MS = 300;

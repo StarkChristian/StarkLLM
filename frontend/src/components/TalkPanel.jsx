@@ -17,7 +17,7 @@ import styles from './TalkPanel.module.css';
 // "Show the words while I speak" is the same setting as for dictating in the message box.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, speakInterrupts, echo, announcing, noticeShown, turns } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, speakInterrupts, echo, announcing, noticeShown, turns } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -53,6 +53,7 @@ export default function TalkPanel({ talk, onClose }) {
     onPointerDown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); press(); },
     onPointerUp: () => release(),
     onPointerCancel: () => release(),
+    onBlur: () => leave(),
   };
   const tapping = settings.tap ? { onClick: () => press() } : {};
   const mine = (engines && engines.languages && engines.languages[0] && engines.languages[0].language) || language();

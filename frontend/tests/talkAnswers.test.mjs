@@ -16,3 +16,9 @@ test('the chat request carries the flag only when the caller gives it', () => {
   assert.match(APP, /const handleSendMessage = async \(text, given = null\)/);
   assert.match(APP, /talk: !!\(given && given\.talk\)/);
 });
+
+test('a spoken follow-up question about a picture is sent with the talk flag too', () => {
+  assert.match(APP, /const handleImageQuestion = async \(text, file, followUp = null, talk = false\)/);
+  assert.match(APP, /if \(talk\) form\.append\('talk', 'true'\);/);
+  assert.match(APP, /await handleImageQuestion\(text, f\.file, \{ question: f\.question, answer: f\.answer \}, Boolean\(given && given\.talk\)\);/);
+});
