@@ -3207,7 +3207,7 @@
   "I have checked what is sent and want this.": "Я проверил(а), что будет отправлено, и хочу этого.",
   "You are talking to an AI, not to a person. Answers can contain mistakes.": "Вы общаетесь с ИИ, а не с человеком. В ответах могут быть ошибки.",
   "Report": "Пожаловаться",
-  "Reported": "Жалоба отмечена",
+  "Reported": "Жалоба сохранена",
   "Report this answer": "Пожаловаться на этот ответ",
   "Offensive or harmful": "Оскорбительный или вредный",
   "Wrong or misleading": "Неверный или вводящий в заблуждение",
@@ -3217,5 +3217,5 @@
   "Take back the report": "Отозвать жалобу",
   "Thank you. The answer is marked on your computer.": "Спасибо. Ответ отмечен на вашем компьютере.",
   "The report is taken back.": "Жалоба отозвана.",
-  "The report could not be saved. Please try again.": "Не удалось сохранить жалобу. Попробуйте еще раз."
+  "The report could not be saved. Please try again.": "Не удалось сохранить жалобу. Попробуйте ещё раз."
 }
