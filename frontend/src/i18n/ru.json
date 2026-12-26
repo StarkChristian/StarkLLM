@@ -3247,5 +3247,7 @@
   "a web search service": "сервис веб-поиска",
   "the websites of the web task": "сайты веб-задачи",
   "the tools you connected": "подключенные вами инструменты",
-  "an AI service that may be online": "ИИ-сервис, который может работать через интернет"
+  "an AI service that may be online": "ИИ-сервис, который может работать через интернет",
+  "Ctrl+Shift+Space": "Ctrl+Shift+Пробел",
+  "Talk with StarkLLM": "Говорить со StarkLLM"
 }
