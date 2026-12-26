@@ -3251,5 +3251,7 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
-  "Restarting the engine…": "正在重新启动引擎…"
+  "Restarting the engine…": "正在重新启动引擎…",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "此框中有写给 AI 助手的文字。真正的表格不需要这种文字，因此解释时不使用它。如有疑问，请询问寄来表格的机构。",
+  "Unusual text": "不寻常的文字"
 }

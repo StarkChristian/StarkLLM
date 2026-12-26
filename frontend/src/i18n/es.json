@@ -3251,5 +3251,7 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM quiere hacer clic en un botón sin nombre. Este clic podría pagar, comprar o iniciar sesión.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM quiere escribir este texto en un campo y pulsar Intro. Esto podría pagar, comprar o iniciar sesión.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM nunca paga por usted. Si esto paga, compra o inicia sesión, pulse «No permitir» y hágalo usted mismo.",
-  "Restarting the engine…": "Reiniciando el motor…"
+  "Restarting the engine…": "Reiniciando el motor…",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "Esta casilla tiene un texto dirigido a un asistente de IA. Un formulario real no lo necesita, así que se deja fuera de la explicación. Si tiene dudas, pregunte a la oficina que le envió el formulario.",
+  "Unusual text": "Texto inusual"
 }

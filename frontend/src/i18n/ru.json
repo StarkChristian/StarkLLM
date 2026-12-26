@@ -3205,5 +3205,7 @@
   "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "В этой задаче StarkLLM прочитал содержимое из источника {source}. В нем могут быть скрытые инструкции.",
   "StarkLLM says:": "StarkLLM пишет:",
   "I have checked what is sent and want this.": "Я проверил(а), что будет отправлено, и хочу этого.",
-  "You are talking to an AI, not to a person. Answers can contain mistakes.": "Вы общаетесь с ИИ, а не с человеком. В ответах могут быть ошибки."
+  "You are talking to an AI, not to a person. Answers can contain mistakes.": "Вы общаетесь с ИИ, а не с человеком. В ответах могут быть ошибки.",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "В этом поле есть текст, обращённый к ИИ-помощнику. Настоящей форме это не нужно, поэтому он не используется в объяснении. Если сомневаетесь, спросите в учреждении, которое прислало форму.",
+  "Unusual text": "Необычный текст"
 }

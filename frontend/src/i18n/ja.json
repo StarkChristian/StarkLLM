@@ -3251,5 +3251,7 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM が名前のないボタンをクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM がこの文字を入力欄に入力して Enter キーを押そうとしています。これで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM が代わりに支払うことはありません。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。",
-  "Restarting the engine…": "エンジンを再起動しています…"
+  "Restarting the engine…": "エンジンを再起動しています…",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "この欄には AI アシスタントに向けた文があります。本物の書類には必要ないため、説明では使いません。迷ったときは、書類を送ってきた窓口に問い合わせてください。",
+  "Unusual text": "普通でない文"
 }
