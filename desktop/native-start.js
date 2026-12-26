@@ -8,7 +8,8 @@ const SLOW_MS = 30000;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // start(): one engine process; answers(run): true when this very engine answers (it counts run.otherKey);
-// readLog(): the last lines of this run's log. Returns { exited, otherKey, timedOut } of the last start.
+// readLog(): the last lines of this run's log. Returns { exited, otherKey, timedOut } of the last start; exited is the
+// exit code, or the signal's name (a string) for an engine that was killed or crashed by a signal (no exit code then).
 async function startWithRetry({ native, dir, start, answers, waitFor, answerMs, readLog, status, slowText, log,
   retryPauseMs = RETRY_PAUSE_MS, slowMs = SLOW_MS }) {
   const run = { exited: null, otherKey: 0, timedOut: false };
@@ -17,7 +18,7 @@ async function startWithRetry({ native, dir, start, answers, waitFor, answerMs, 
     Object.assign(run, { exited: null, otherKey: 0, timedOut: false });
     const child = start();
     current = child;
-    child.on('exit', (code) => { if (current === child) run.exited = code; });
+    child.on('exit', (code, signal) => { if (current === child) run.exited = code === null ? (signal || 'signal') : code; });
     const slow = setTimeout(() => status(slowText), slowMs);
     if (!(await waitFor(async () => run.exited !== null || (await answers(run)) || run.otherKey > 1, answerMs))) {
       run.timedOut = run.exited === null;
