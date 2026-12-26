@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "As tarefas na web e o terminal ainda não estão disponíveis no Mac.",
   "Connections that start a program are not available on the Mac yet.": "As conexões que iniciam um programa ainda não estão disponíveis no Mac.",
   "Web task": "Tarefa na web",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "O StarkLLM abre o próprio navegador, o Lucy by StarkLLM, e trabalha em sites. Ele pergunta a você antes de comprar, reservar ou enviar qualquer coisa.",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "O StarkLLM abre o próprio navegador, o Lucy by StarkLLM, e trabalha em sites. Ele pergunta a você antes de reservar ou enviar qualquer coisa. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus: a tarefa para ali.",
   "Opened {page}": "Abriu {page}",
   "Searched for “{words}”": "Pesquisou “{words}”",
   "Clicked {element}": "Clicou em {element}",

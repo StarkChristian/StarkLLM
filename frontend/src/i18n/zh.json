@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "网页任务和终端目前在 Mac 上尚不可用。",
   "Connections that start a program are not available on the Mac yet.": "需要启动程序的连接目前在 Mac 上尚不可用。",
   "Web task": "网页任务",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "StarkLLM 会打开自己的浏览器 Lucy by StarkLLM 并在网站上操作。在购买、预订或发送任何内容之前，它会先询问您。",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM 会打开自己的浏览器 Lucy by StarkLLM 并在网站上操作。在预订或发送任何内容之前，它会先询问您。付款、购买、转账和登录始终由您自己完成：任务会在那里停下。",
   "Opened {page}": "已打开 {page}",
   "Searched for “{words}”": "已搜索“{words}”",
   "Clicked {element}": "已点击 {element}",
