@@ -5,6 +5,7 @@ import { useToast } from './Toast';
 import { t, language } from '../i18n';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { languageLabel } from '../utils/dictation';
+import { liveTextEnabled, setLiveTextEnabled } from '../utils/liveSegments';
 
 const MODEL_NAMES = () => ({
   base: t('Standard: small and fast'),
@@ -75,6 +76,7 @@ export default function DictationLanguages({ token }) {
   const ui = language();
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [liveOn, setLiveOn] = useState(() => liveTextEnabled());
 
   const call = async (method, path, body, failed) => {
     setBusy(true);
@@ -151,6 +153,12 @@ export default function DictationLanguages({ token }) {
       <SpeechModel state={state} busy={busy} headers={headers}
         onChoose={(model) => call('PUT', 'languages', { model }, t('Your languages could not be saved.'))}
         onFetched={() => call('GET', 'languages', null, t('Your languages could not be loaded.'))} />
+
+      <label className={styles.label} style={{ display: 'flex', alignItems: 'center', gap: 8, textTransform: 'none' }}>
+        <input type="checkbox" checked={liveOn} onChange={(e) => { setLiveTextEnabled(e.target.checked); setLiveOn(e.target.checked); }} />
+        {t('Show the words while I speak')}
+      </label>
+      <p className={styles.hint}>{t('Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.')}</p>
 
       <p className={styles.hint}><Lock size={12} /> {t('Stored only on this PC: language codes and counters, never sound or text. A recording stays in memory for at most two minutes, so that it can be written down again in another language, and is never saved.')}</p>
       <button type="button" className="btn-secondary" disabled={busy || state.failed}

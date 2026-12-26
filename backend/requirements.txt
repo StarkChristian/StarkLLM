@@ -1,5 +1,8 @@
 fastapi==0.168.3
 uvicorn==0.58.0
+# WebSockets for uvicorn: live voice streams the microphone to the engine on this PC (docs/design/live-voice.md, section 9).
+# Was already installed through another package; named here so it cannot go missing.
+websockets==17.4
 pydantic==2.14.4
 pydantic-settings==2.16.4
 sqlalchemy==2.1.10

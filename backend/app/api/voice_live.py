@@ -1,0 +1,192 @@
+"""Live text while speaking (docs/design/live-voice.md section 9).
+
+POST /voice/live (a logged-in user, like every voice route) gives {"session", "ticket"}. The ticket can be used once,
+within TICKET_SECONDS. The page opens WS /voice/live/{session} and sends {"ticket": "..."} as its first message: a
+browser cannot send the login with a WebSocket, and the ticket never goes into the address. After that:
+- page -> engine: binary messages of 16 kHz mono PCM16 sound (100 ms each); text {"type": "stop"} when the speaker is done.
+- engine -> page: {"type": "ready"}, {"type": "language", ...}, {"type": "partial", "seg", "text"},
+  {"type": "commit", "seg", "text", "space", "words", "lang"}, {"type": "lagging"}, {"type": "error", "code"},
+  {"type": "done"}.
+One live session per account: a new ticket ends the older session. The sound stays in memory (live_dictation.py) and
+is let go when the session ends; neither sound nor text is written or logged here."""
+import asyncio
+import hmac
+import json
+import logging
+import secrets
+import threading
+import time
+from typing import Dict, Optional
+
+from fastapi import APIRouter, Depends, WebSocket
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app.api.auth import get_current_user
+from app.core.local_hosts import local_request
+from app.db import models
+from app.db.session import get_db
+from app.services import dictation, dictation_names, live_dictation, live_engines, speech_models
+from app.services.dictation_candidates import candidates
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+TICKET_SECONDS = 10.0
+FIRST_MESSAGE_SECONDS = 5.0
+MAX_MESSAGE_BYTES = 64 * 1024       # one message of sound is 3.2 KB
+POLICY = 1008                       # WebSocket close codes
+TOO_BIG = 1009
+
+_tickets: Dict[str, Dict] = {}      # session -> {"ticket", "user", "until", "config"}
+_current: Dict[int, str] = {}       # account -> its live session
+_lock = threading.Lock()
+
+
+class LiveIn(BaseModel):
+    languages: Optional[str] = None     # "auto" (the user's languages) or codes like "de,fa"
+    language: Optional[str] = None      # one language, chosen by the user for this session
+    ui_language: Optional[str] = None
+    workspace_id: Optional[int] = None  # its names help the speech model (dictation_names.py)
+
+
+def _purge(now: float) -> None:
+    for key, entry in list(_tickets.items()):
+        if now > entry["until"]:
+            _tickets.pop(key, None)
+
+
+@router.post("/live")
+def start_live(body: LiveIn, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    profile = dictation.read_profile(db, current_user.id)
+    fixed = dictation.code_of(body.language)
+    if fixed:
+        mine = [fixed]
+    else:
+        sent = [] if (body.languages or "").strip().lower() in ("", "auto") else dictation.codes_of(body.languages)
+        mine = sent or candidates(db, current_user.id, profile, body.ui_language)
+    name = live_engines.live_model(speech_models.pick(profile["model"], mine))
+    names = dictation_names.hint(dictation_names.workspace_names(db, current_user.id, body.workspace_id))
+    session, ticket = secrets.token_urlsafe(16), secrets.token_urlsafe(32)
+    now = time.monotonic()
+    with _lock:
+        _purge(now)
+        for key, entry in list(_tickets.items()):
+            if entry["user"] == current_user.id:
+                _tickets.pop(key, None)
+        _tickets[session] = {"ticket": ticket, "user": current_user.id, "until": now + TICKET_SECONDS,
+                             "config": {"languages": mine, "fixed": fixed, "recent": profile["used"], "model": name,
+                                        "names": names}}
+        _current[current_user.id] = session
+    return {"session": session, "ticket": ticket, "model": name, "languages": mine,
+            "rate": live_dictation.RATE, "frame_ms": 100, "ticket_seconds": TICKET_SECONDS}
+
+
+def redeem(session: str, ticket, now: Optional[float] = None) -> Optional[Dict]:
+    """The ticket's session, once: a ticket is gone after its first use, right or wrong."""
+    now = time.monotonic() if now is None else now
+    with _lock:
+        entry = _tickets.pop(session, None)
+    if not entry or now > entry["until"] or not isinstance(ticket, str):
+        return None
+    if not hmac.compare_digest(entry["ticket"].encode(), ticket.encode("utf-8", "replace")):
+        return None
+    return entry
+
+
+async def _first_ticket(ws: WebSocket):
+    try:
+        msg = await asyncio.wait_for(ws.receive(), FIRST_MESSAGE_SECONDS)
+        return json.loads(msg.get("text") or "{}").get("ticket")
+    except Exception:
+        return None
+
+
+@router.websocket("/live/{session}")
+async def live(ws: WebSocket, session: str):
+    # the "http" request filters of main.py do not see a WebSocket: this PC and its own pages only, here too
+    if not local_request(ws.headers.get("host", ""), ws.headers.get("origin", "")):
+        await ws.close(code=POLICY)
+        return
+    await ws.accept()
+    entry = redeem(session, await _first_ticket(ws))
+    if entry is None:
+        await ws.close(code=POLICY)
+        return
+    cfg, user = entry["config"], entry["user"]
+    talk = live_dictation.LiveSession(live_engines.WhisperWindow(cfg["model"]), cfg["languages"], cfg["recent"],
+                                      cfg["fixed"], cfg["names"])
+    try:
+        await ws.send_json({"type": "ready", "model": cfg["model"], "languages": cfg["languages"]})
+        await _run(ws, talk, user, session)
+    finally:
+        talk.close()
+        with _lock:
+            if _current.get(user) == session:
+                _current.pop(user, None)
+
+
+async def _receive(ws: WebSocket, talk, user: int, session: str) -> str:
+    while True:
+        msg = await ws.receive()
+        if msg["type"] == "websocket.disconnect":
+            return "gone"
+        data = msg.get("bytes")
+        if data is not None:
+            if len(data) > MAX_MESSAGE_BYTES:
+                return "too_big"
+            talk.feed(data)
+            if talk.too_long():
+                return "too_long"
+        else:
+            try:
+                kind = json.loads(msg.get("text") or "{}").get("type")
+            except (ValueError, AttributeError):
+                kind = None
+            if kind == "stop":
+                return "stop"
+        if _current.get(user) != session:
+            return "replaced"
+
+
+async def _ticks(ws: WebSocket, talk) -> None:
+    while True:
+        await asyncio.sleep(live_dictation.TICK_SECONDS)
+        if talk.has_new():
+            for event in await asyncio.to_thread(talk.tick):
+                await ws.send_json(event)
+
+
+def _error_code(e: Exception) -> str:
+    return "no_model" if isinstance(e, (speech_models.NoModel, ImportError, OSError)) else "failed"
+
+
+async def _run(ws: WebSocket, talk, user: int, session: str) -> None:
+    receiver = asyncio.create_task(_receive(ws, talk, user, session))
+    ticker = asyncio.create_task(_ticks(ws, talk))
+    done, _ = await asyncio.wait({receiver, ticker}, return_when=asyncio.FIRST_COMPLETED)
+    ticker.cancel()
+    if receiver not in done:            # a pass failed (no speech model, a library that cannot load)
+        receiver.cancel()
+        e = ticker.exception()
+        logger.error(f"Live text: a pass failed ({type(e).__name__})")
+        await ws.send_json({"type": "error", "code": _error_code(e)})
+        await ws.close()
+        return
+    reason = receiver.result()
+    if reason == "gone":
+        return
+    if reason == "too_big":
+        await ws.close(code=TOO_BIG)
+        return
+    if reason in ("stop", "too_long"):
+        try:
+            for event in await asyncio.to_thread(talk.finish):
+                await ws.send_json(event)
+        except Exception as e:
+            logger.error(f"Live text: the last pass failed ({type(e).__name__})")
+            await ws.send_json({"type": "error", "code": _error_code(e)})
+    if reason != "stop":
+        await ws.send_json({"type": "error", "code": reason})
+    await ws.send_json({"type": "done"})
+    await ws.close()

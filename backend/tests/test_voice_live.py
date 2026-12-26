@@ -1,0 +1,174 @@
+"""The live text route (api/voice_live.py): a logged-in user gets a ticket, the ticket goes in the first message (never
+in the address), works once and only for a few seconds, only this PC's pages may connect, one session per account,
+and a whole session gives the written text and "done". The speech engine is a fake: no model is loaded."""
+import inspect
+import json
+import uuid
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from app.api import voice_live as R
+from app.api.auth import create_access_token, get_password_hash
+from app.db import models
+from app.db.session import SessionLocal
+from app.main import app
+from app.services import dictation as D
+from app.services import live_dictation as L
+from app.services import live_engines as E
+from app.services import speech_models as S
+
+client = TestClient(app)
+RATE = L.RATE
+
+
+class FakeWindow:
+    """One word per second of sound: " w0" in the first second, " w1" in the next, and so on."""
+    fail = None
+
+    def __init__(self, name="base"):
+        self.name = name
+
+    def words(self, audio, language, prompt="", names=""):
+        if FakeWindow.fail:
+            raise FakeWindow.fail
+        return [L.Word(f" w{i}", float(i), i + 0.5) for i in range(int(len(audio) / RATE))]
+
+    def language(self, audio, languages, recent=None, seconds=0.0):
+        return {"language": languages[0], "uncertain": False, "alternatives": languages[1:], "outside": False}
+
+
+@pytest.fixture(autouse=True)
+def fake(monkeypatch):
+    FakeWindow.fail = None
+    monkeypatch.setattr(E, "WhisperWindow", FakeWindow)
+    monkeypatch.setattr(D, "_speech", lambda audio: [(0, len(audio))] if len(audio) and np.any(audio) else [])
+    monkeypatch.setattr(S, "here", lambda name: name == "base")
+    monkeypatch.setattr(L, "TICK_SECONDS", 0.01)
+
+
+def _user():
+    name = f"live_{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    try:
+        db.add(models.User(username=name, hashed_password=get_password_hash("x" * 12)))
+        db.commit()
+    finally:
+        db.close()
+    return {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
+
+
+def _ticket(headers, **body):
+    r = client.post("/api/v1/voice/live", headers=headers, json={"languages": "de", **body})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _second():
+    return np.full(RATE, 1000, dtype="<i2").tobytes()
+
+
+def _refused(session, ticket, **connect):
+    with pytest.raises(WebSocketDisconnect) as e:
+        with client.websocket_connect(f"/api/v1/voice/live/{session}", **connect) as ws:
+            ws.send_text(json.dumps({"ticket": ticket}))
+            ws.receive_json()
+    return e.value.code
+
+
+def test_a_ticket_needs_a_logged_in_user():
+    assert client.post("/api/v1/voice/live", json={}).status_code == 401
+    t = _ticket(_user())
+    assert t["session"] and t["ticket"] and t["languages"] == ["de"] and t["model"] == "base" and t["rate"] == 16000
+    assert any(p.endswith("/voice/live") for p in app.openapi()["paths"])
+
+
+def test_a_whole_session_gives_the_text_once_and_done():
+    t = _ticket(_user())
+    with client.websocket_connect(f"/api/v1/voice/live/{t['session']}") as ws:
+        ws.send_text(json.dumps({"ticket": t["ticket"]}))
+        assert ws.receive_json()["type"] == "ready"
+        for _ in range(3):
+            ws.send_bytes(_second())
+        ws.send_text(json.dumps({"type": "stop"}))
+        events = []
+        while not events or events[-1]["type"] != "done":
+            events.append(ws.receive_json())
+    commits = [e for e in events if e["type"] == "commit"]
+    assert " ".join(c["text"] for c in commits) == "w0 w1 w2"
+    assert [c["seg"] for c in commits] == list(range(len(commits)))
+    assert not [e for e in events if e["type"] == "error"]
+
+
+def test_a_ticket_works_once():
+    t = _ticket(_user())
+    with client.websocket_connect(f"/api/v1/voice/live/{t['session']}") as ws:
+        ws.send_text(json.dumps({"ticket": t["ticket"]}))
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_text(json.dumps({"type": "stop"}))
+        while ws.receive_json()["type"] != "done":
+            pass
+    assert _refused(t["session"], t["ticket"]) == R.POLICY
+
+
+def test_a_wrong_ticket_is_refused_and_the_right_one_is_gone_too():
+    t = _ticket(_user())
+    assert _refused(t["session"], "not-the-ticket") == R.POLICY
+    assert _refused(t["session"], t["ticket"]) == R.POLICY
+
+
+def test_an_old_ticket_is_refused(monkeypatch):
+    monkeypatch.setattr(R, "TICKET_SECONDS", -1.0)
+    t = _ticket(_user())
+    assert _refused(t["session"], t["ticket"]) == R.POLICY
+
+
+def test_another_web_site_cannot_connect():
+    t = _ticket(_user())
+    assert _refused(t["session"], t["ticket"], headers={"origin": "http://example.com"}) == R.POLICY
+
+
+def test_a_new_ticket_ends_the_older_one():
+    h = _user()
+    old = _ticket(h)
+    new = _ticket(h)
+    assert _refused(old["session"], old["ticket"]) == R.POLICY
+    with client.websocket_connect(f"/api/v1/voice/live/{new['session']}") as ws:
+        ws.send_text(json.dumps({"ticket": new["ticket"]}))
+        assert ws.receive_json()["type"] == "ready"
+
+
+def test_the_ticket_is_never_read_from_the_address():
+    source = inspect.getsource(R)
+    assert "query_params" not in source and "Query(" not in source
+
+
+def test_a_message_too_large_closes_the_session():
+    t = _ticket(_user())
+    with pytest.raises(WebSocketDisconnect) as e:
+        with client.websocket_connect(f"/api/v1/voice/live/{t['session']}") as ws:
+            ws.send_text(json.dumps({"ticket": t["ticket"]}))
+            ws.receive_json()
+            ws.send_bytes(b"\0" * (R.MAX_MESSAGE_BYTES + 2))
+            while True:
+                ws.receive_json()
+    assert e.value.code == R.TOO_BIG
+
+
+def test_without_a_speech_model_the_page_hears_why():
+    FakeWindow.fail = S.NoModel("small")
+    t = _ticket(_user())
+    with client.websocket_connect(f"/api/v1/voice/live/{t['session']}") as ws:
+        ws.send_text(json.dumps({"ticket": t["ticket"]}))
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_bytes(_second())
+        assert ws.receive_json() == {"type": "error", "code": "no_model"}
+
+
+def test_nothing_of_the_sound_or_the_text_is_written_or_logged():
+    for module in (R, L, E):
+        source = inspect.getsource(module)
+        assert "open(" not in source and "tempfile" not in source
+    assert "logger.info" not in inspect.getsource(R)

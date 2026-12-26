@@ -1,0 +1,32 @@
+.live {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-secondary, transparent);
+  border: 1px solid var(--border-color, var(--text-muted));
+  max-height: 9em;
+  overflow-y: auto;
+}
+
+.text {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.committed,
+.partial {
+  unicode-bidi: isolate;
+}
+
+.partial {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.note {
+  margin: 4px 0 0;
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
