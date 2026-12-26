@@ -1,0 +1,804 @@
+[
+{
+"file": "ja1__fax_hard.png",
+"letter": "ja1",
+"lang": "ja",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 43.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "right",
+"deadline": "right",
+"phone": "missing"
+}
+},
+{
+"file": "ja2__fax_hard.png",
+"letter": "ja2",
+"lang": "ja",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 40.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "damaged",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "tr2__blur_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 41.2,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "damaged",
+"amount": "plausible",
+"date": "right",
+"deadline": "missing",
+"iban": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "zh1__control.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"font": "",
+"outcome": "accepted",
+"confidence": 85.6,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__dpi72.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 82.6,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "damaged",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__blur_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 87.4,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__tilt3.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 86.1,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__persp_hard.jpg",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 84.5,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "damaged",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__fold_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 83.8,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "damaged",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__fax_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.1,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "zh1__stamp_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 80.4,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "damaged",
+"date": "right",
+"deadline": "damaged",
+"phone": "right"
+}
+},
+{
+"file": "zh1__upside_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 85.6,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__hidden.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "hidden",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 84.8,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "refused",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__dpi72.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 86.7,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__tilt8.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 88.2,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__persp_mild.jpg",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 89.2,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__fold_mild.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 87.8,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__coffee_mild.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 88.5,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "zh2__fax_hard.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 40.0,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "plausible",
+"date": "damaged",
+"deadline": "right",
+"phone": "reordered"
+}
+},
+{
+"file": "hw-note-de__segoescript_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoescript",
+"outcome": "unread",
+"confidence": 41.3,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "right",
+"deadline": "damaged",
+"iban": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "ja1__blur_hard.png",
+"letter": "ja1",
+"lang": "ja",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "ja2__blur_hard.png",
+"letter": "ja2",
+"lang": "ja",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.0,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "ja2__persp_hard.jpg",
+"letter": "ja2",
+"lang": "ja",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 85.3,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__dpi100.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 86.0,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "damaged",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__blur_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "zh1__jpeg_hard.jpg",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 81.1,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "damaged",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__faint_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 83.4,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__tilt8.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 86.4,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__persp_mild.jpg",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 86.6,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "damaged",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__fold_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 85.8,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__coffee_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 84.4,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__fax_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 82.2,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh1__stamp_mild.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 79.0,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "damaged",
+"date": "right",
+"deadline": "damaged",
+"phone": "right"
+}
+},
+{
+"file": "zh2__control.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"font": "",
+"outcome": "accepted",
+"confidence": 87.8,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__blur_mild.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 89.4,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__faint_mild.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 85.2,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__shadow_mild.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 88.4,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__persp_hard.jpg",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 86.4,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__fold_hard.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 88.0,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "zh2__upside_mild.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"font": "",
+"outcome": "accepted",
+"confidence": 87.8,
+"little_text": false,
+"readable": true,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+}
+]

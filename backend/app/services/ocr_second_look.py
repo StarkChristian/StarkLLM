@@ -11,10 +11,12 @@ taken.
 Only a grainy picture that could not be read is looked at again: every page that is read today is read exactly as
 before, and a clean page that cannot be read goes to the picture model as before.
 
-Measured on the invented test pictures of eval/poor-scans (results/noisy-E9.md).
+Measured on the invented test pictures of eval/poor-scans (results/noisy-E9.md, results/other-script-E10.md).
 """
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
+
+from app.services.picture_text import SCRIPT_LANGUAGES, SCRIPT_LETTERS
 
 # How grainy the paper is: the middle difference (0-255) between a pixel of the paper and the median of its 3 x 3
 # neighbours, on the picture at most SAMPLE_SIDE pixels long. Clean scans and photos of the test pictures: 0-2; grainy
@@ -46,3 +48,23 @@ def grainy(img: Image.Image) -> bool:
 
 def without_grain(img: Image.Image) -> Image.Image:
     return ImageOps.exif_transpose(img).convert("L").filter(ImageFilter.MedianFilter(MEDIAN))
+
+
+# A page of writing that Tesseract took for another script: a blurred or low-resolution Chinese or Japanese letter, whose
+# script osd names Latin, Fraktur, Arabic, Korean or Telugu, was read with English and German and gave only signs. Before
+# the picture model is asked, such a page is read with each installed reading file of the Han script (with English), and
+# the most confident reading that counts as text and is plainly in that script is taken. Only a page whose first reading
+# found many signs is looked at so (a page of writing, not a photo of a scene or of grain).
+MIN_SIGNS = 100     # signs of the first reading (without spaces)
+MIN_HAN = 20        # Han or kana characters a reading in the Han script needs
+
+
+HAN_LANGUAGES = SCRIPT_LANGUAGES["Han"]
+
+
+def han_letters(text: str) -> int:
+    return len(SCRIPT_LETTERS["Han"].findall(text or ""))
+
+
+def many_signs(text: str) -> bool:
+    return len("".join((text or "").split())) >= MIN_SIGNS

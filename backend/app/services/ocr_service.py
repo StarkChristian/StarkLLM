@@ -291,8 +291,8 @@ class OcrService:
             raise RuntimeError("OCR is not available: Tesseract is not installed")
         return self._read_prepared(self.prepare(img))
 
-    def _read_prepared(self, prepared: Image.Image, options: str = "", flip: bool = False) -> OcrResult:
-        """Read a prepared picture: turned upright, straightened, in its own script; flip turns it upside down once more."""
+    def _upright(self, prepared: Image.Image, flip: bool = False) -> tuple:
+        """The prepared picture turned upright and straightened, osd's guess and the degrees it was turned."""
         osd = self._osd(prepared)
         turn = (self._turn(osd) + (180 if flip else 0)) % 360
         if turn:
@@ -300,6 +300,11 @@ class OcrService:
         tilt = self.skew_angle(prepared)
         if tilt:
             prepared = prepared.rotate(tilt, expand=True, fillcolor=255, resample=Image.BICUBIC)
+        return prepared, osd, turn
+
+    def _read_prepared(self, prepared: Image.Image, options: str = "", flip: bool = False) -> OcrResult:
+        """Read a prepared picture: turned upright, straightened, in its own script; flip turns it upside down once more."""
+        prepared, osd, turn = self._upright(prepared, flip)
         script = self._script(osd)
         own = self.script_languages(script)
         result = self._read_with(prepared, own, options)
@@ -419,7 +424,7 @@ class OcrService:
                 script = result.script
                 reading = result.languages or self.status()["languages"]  # what the page was read with
                 missing, garbled = self._garbled(result, reading)
-                again = None if result.readable and not garbled else self._second_look(img, label)
+                again = None if result.readable and not garbled else self._second_look(img, label, result)
                 if again:
                     result, missing, garbled = again, None, False
                 if result.readable and not garbled:
@@ -465,8 +470,13 @@ class OcrService:
         missing = garbled_ocr.foreign_script(result.text, result.confidence, result.script, reading)
         return missing, result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
 
-    def _second_look(self, img: Image.Image, label: str) -> Optional[OcrResult]:
-        """A grainy photo that could not be read, once more without the grain (ocr_second_look.py); None otherwise."""
+    def _second_look(self, img: Image.Image, label: str, first: OcrResult) -> Optional[OcrResult]:
+        """A page that could not be read, once more (ocr_second_look.py): in the Han script when the first reading found
+        many signs, without the grain when it is grainy; None when that does not read it either."""
+        if ocr_second_look.many_signs(first.text):
+            again = self._han_script(img, label, first.languages or self.status()["languages"])
+            if again:
+                return again
         if not ocr_second_look.grainy(img):
             return None
         prepared = self.prepare(ocr_second_look.without_grain(img))
@@ -478,6 +488,28 @@ class OcrService:
                                 f"confidence {result.confidence:.0f})")
                     return result
         return None
+
+    def _han_script(self, img: Image.Image, label: str, tried: List[str]) -> Optional[OcrResult]:
+        """The most confident reading with an installed reading file of the Han script that counts as text and is plainly
+        in that script; None when there is none."""
+        installed = set(self.status().get("installed") or [])
+        codes = [c for c in ocr_second_look.HAN_LANGUAGES if c in installed and c not in tried]
+        if not codes:
+            return None
+        page, _, turn = self._upright(self.prepare(img))
+        best = None
+        for code in codes:
+            result = self._read(page, [code] + (["eng"] if "eng" in installed else []))
+            result.script = "Han"
+            if (result.readable and ocr_second_look.han_letters(result.text) >= ocr_second_look.MIN_HAN
+                    and not self._garbled(result, result.languages)[1] and (best is None or result.confidence > best.confidence)):
+                best = result
+        if best:
+            best.rotated = turn
+            best.unsure = ocr_numbers.check(best.lines) if best.lines else []
+            logger.info(f"OCR: read {label} in the Han script at the second look ({best.languages[0]}, confidence "
+                        f"{best.confidence:.0f})")
+        return best
 
     def _describe(self, img: Image.Image, prompt: str) -> str:
         from app.services.vision_service import vision_service
