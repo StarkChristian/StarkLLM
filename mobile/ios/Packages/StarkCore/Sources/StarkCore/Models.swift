@@ -58,7 +58,7 @@ public struct PairResponse: Decodable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         deviceID = try c.decode(String.self, forKey: .deviceID)
         token = try c.decode(String.self, forKey: .token)
-        pcName = try c.value(.pcName, "")
+        pcName = PairingInfo.cleanName(try c.value(.pcName, ""))
         version = try c.value(.version, "")
         level = try c.value(.level, "work")
     }
