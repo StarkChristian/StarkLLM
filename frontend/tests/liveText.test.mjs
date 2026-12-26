@@ -113,6 +113,5 @@ test('the Docker web app hands the live text WebSocket on to the engine (nginx.c
   assert.match(block, /proxy_set_header\s+Upgrade\s+\$http_upgrade;/);
   assert.match(block, /proxy_set_header\s+Connection\s+"upgrade";/);
   assert.match(block, /proxy_set_header\s+Host\s+\$http_host;/, 'the engine accepts only this computer\'s own pages');
-  const live = fs.readFileSync(new URL('../src/hooks/useLiveDictation.js', import.meta.url), 'utf8');
-  assert.match(live, /\/api\/v1\/voice\/live\//, 'the page connects under that path');
+  assert.match(liveAddress({ protocol: 'http:', host: 'localhost:3000' }, 'abc'), /^ws:\/\/localhost:3000\/api\/v1\/voice\/live\/abc$/, 'the page connects under that path');
 });
