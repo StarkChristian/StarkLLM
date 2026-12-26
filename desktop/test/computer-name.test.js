@@ -9,7 +9,8 @@ const mac = (name, host = 'localhost') => computerName({ platform: 'darwin', hos
 test('a Mac without a host name of its own shows the name from System Settings, not "localhost"', () => {
   assert.strictEqual(mac('MacBook von Anna\n'), 'MacBook von Anna');
   assert.strictEqual(mac('Anna’s MacBook Pro\n', 'annas-mbp.local'), 'Anna’s MacBook Pro');
-  assert.strictEqual(mac('مک‌بوک آنا\n'), 'مک‌بوک آنا');
+  // a Persian name with a half-space, written as codes: the repository holds only English and German
+  assert.strictEqual(mac('\u0645\u06a9\u200c\u0628\u0648\u06a9 \u0622\u0646\u0627\n'), '\u0645\u06a9\u200c\u0628\u0648\u06a9 \u0622\u0646\u0627');
 });
 
 test('without that name a Mac shows its host name, without ".local", else "Mac"', () => {
