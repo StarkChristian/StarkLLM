@@ -16,7 +16,8 @@ Pendant que l'IA travaille, un cadre violet entoure la page et vos clics ne l'at
 
 StarkLLM vous demande avant d'agir :
 
-- Avant un clic qui peut acheter, réserver, payer, envoyer ou supprimer, la carte vous demande de choisir **Autoriser ce clic** ou **Ne pas autoriser**.
+- Avant un clic qui peut réserver, envoyer ou supprimer, la carte vous demande de choisir **Autoriser ce clic** ou **Ne pas autoriser**.
+- Payer, acheter, faire des virements et se connecter sont toujours vos propres étapes. StarkLLM n'appuie jamais sur un bouton qui paie, achète ou déplace de l'argent, même après un oui : la tâche s'arrête avant et vous indique l'étape qui vous reste.
 - StarkLLM ne saisit jamais de mots de passe, de données de paiement ni de codes, ne répond jamais à une vérification destinée à prouver que vous êtes une personne et ne coche jamais une case qui accepte des conditions. Faites ces étapes vous-même dans la fenêtre, puis appuyez sur **Continuer** (ou **Passer**).
 - Avant de travailler sur un site de banque, de paiement, de santé ou d'administration, il demande : **Autoriser pour cette tâche**, **Toujours autoriser ce site**, **Pas maintenant** ou **Jamais sur ce site**. Les sites pour adultes sont bloqués.
 - Au premier bandeau de cookies, il vous demande une seule fois si vous voulez **Accepter** les cookies ou **Uniquement les nécessaires**, et retient votre réponse pour tous les sites web.

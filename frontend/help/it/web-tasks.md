@@ -16,7 +16,8 @@ Mentre l'IA lavora, una cornice viola circonda la pagina e i Suoi clic non la ra
 
 StarkLLM chiede prima di agire:
 
-- Prima di un clic che può acquistare, prenotare, pagare, inviare o eliminare, la scheda Le chiede di scegliere **Permetti questo clic** o **Non permettere**.
+- Prima di un clic che può prenotare, inviare o eliminare, la scheda Le chiede di scegliere **Permetti questo clic** o **Non permettere**.
+- Pagare, comprare, fare bonifici e accedere sono sempre passi Suoi. StarkLLM non preme mai un pulsante che paga, compra o sposta denaro, nemmeno dopo un sì: l'attività si ferma prima e Le dice quale passo resta a Lei.
 - StarkLLM non digita mai password, dati di pagamento o codici, non risponde mai a un controllo che verifica che Lei sia una persona e non spunta mai una casella che accetta condizioni. Svolga questi passaggi Lei stesso nella finestra, poi prema **Continua** (o **Salta**).
 - Prima di lavorare su un sito di banche, pagamenti, salute o pubblica amministrazione, chiede: **Consenti per questa attività**, **Consenti sempre questo sito**, **Non ora** o **Mai su questo sito**. I siti per adulti sono bloccati.
 - Al primo banner dei cookie, chiede una volta se **Accetta** i cookie o vuole **Solo i necessari**, e ricorda la Sua risposta per tutti i siti web.

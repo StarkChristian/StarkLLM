@@ -3159,5 +3159,5 @@
   "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
   "Unlock StarkLLM first.": "اول قفل StarkLLM را باز کنید.",
   "Something went wrong. Nothing was changed.": "مشکلی پیش آمد. چیزی تغییر نکرد.",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از مرحله‌ای که خودتان انجام می‌دهید ایستاد: {step}. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست."
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از گامی که باید خودتان انجام دهید متوقف شد: {step}. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست."
 }

@@ -3159,5 +3159,5 @@
   "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
   "Unlock StarkLLM first.": "Önce StarkLLM'in kilidini açın.",
   "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi.",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, sizin kendiniz yaptığınız bir adımdan önce durdu: {step}. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır."
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu: {step}. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır."
 }
