@@ -25,7 +25,8 @@ const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
 const phoneChat = require('./phone-chat');
-const { newRelayId, wantedIds, createRelayPool, giveOwnIds, relayCheck, relayIdToTell } = require('./phone-relay-ids');
+const { newRelayId, wantedIds, createRelayPool, giveOwnIds, relayCheck, relayTell, renewRefused } = require('./phone-relay-ids');
+const { pairingUri } = require('./pairing-uri');
 const { isCloudModel } = phoneChat;
 
 const FIRST_PORT = 47615;
@@ -135,12 +136,6 @@ function homeAddresses(interfaces = os.networkInterfaces()) {
   return out.sort((x, y) => rank(x) - rank(y)).slice(0, MAX_ADDRESSES);
 }
 
-function pairingUri({ pcName, addresses, port, fingerprint, code, relay = null }) {
-  const q = new URLSearchParams({ v: '1', n: pcName, a: addresses.join(','), p: String(port), f: fingerprint, c: code });
-  if (relay && relay.url && relay.id) { q.set('r', relay.url); q.set('i', relay.id); }
-  return `starkllm://pair?${q.toString()}`;
-}
-
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -214,6 +209,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   const relays = createRelayPool({ createRelay: (o) => createRelay(o), opts: { url: relayUrl, localPort: () => port, guard, log },
     onState: () => onChange(),
     onRegistered: (id) => { const d = state.devices.find((x) => x.relay && x.relay.id === id); if (d && !d.relay.registered) { d.relay.registered = true; save(); } },
+    onRefused: (id) => { if (renewRefused(state.devices, id)) { log('phone relay: a phone gets a new relay id'); save(); setTimeout(syncRelay, 0); } },
     onDirect: (on) => {
       if (on === relayAllowsDirect) return;
       relayAllowsDirect = on;
@@ -222,8 +218,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     } });
   const fromRelay = (socket) => Boolean(socket) && ['127.0.0.1', '::1'].includes(plainAddress(socket.remoteAddress)) && relays.isRelayedPort(socket.remotePort);
   const isRelayed = (socket) => Boolean(socket) && relayedSockets.has(socket);
+  const relayOn = () => Boolean(server && state.away && relayUrl && createRelay && !guard.isOffline());
   function syncRelay() {
-    const on = Boolean(server && state.away && relayUrl && createRelay && !guard.isOffline());
+    const on = relayOn();
     if (on && giveOwnIds(state.devices)) save();
     relays.sync(on ? wantedIds(state.relay, state.devices) : []);
     relays.register(on ? state.devices.filter((d) => d.relay && !d.relay.registered).map((d) => d.relay) : []);
@@ -671,7 +668,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
         via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
-        relay_id: state.away && device.away ? relayIdToTell(device) : undefined });
+        ...relayTell(device, state.away && device.away, relayUrl) });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key
@@ -864,9 +861,11 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       if (!addresses.length) return { error: 'no-network' };
       if (state.devices.length >= MAX_DEVICES) return { error: 'too-many-devices' };
       pairing = { code: crypto.randomBytes(16).toString('base64url'), expires: now() + PAIR_MS, user: String(opts.user || '').slice(0, 200),
-        session: typeof opts.session === 'string' ? opts.session : '', relay: newRelayId() };
-      return { uri: pairingUri({ pcName, addresses, port, fingerprint, code: pairing.code, relay: relayUrl && createRelay ? { url: relayUrl, id: pairing.relay.id } : null }), expiresAt: pairing.expires, addresses, port };
+        session: typeof opts.session === 'string' ? opts.session : '', relay: opts.relay && opts.relay.registered ? opts.relay : null };
+      return { uri: pairingUri({ pcName, addresses, port, fingerprint, code: pairing.code, relay: pairing.relay && relayUrl ? { url: relayUrl, id: pairing.relay.id } : null }), expiresAt: pairing.expires, addresses, port };
     },
+    // as startPairing, but with "Phones away from home" on the QR code also names a relay id, once the relay keeps it
+    async preparePairing(opts = {}) { const r = relayOn() ? newRelayId() : null; return this.startPairing({ ...opts, relay: r && (await relays.registerNow(r)) ? { ...r, registered: true } : null }); },
     cancelPairing() {
       pairing = null;
       return status();
