@@ -10,7 +10,7 @@ StarkLLM se puede usar sin ratón y con un lector de pantalla. Esta página dice
 
 - `Tab` y `Shift+Tab` recorren los botones y los campos. El que tiene el foco aparece enmarcado.
 - Una ventana se queda delante mientras está abierta: `Tab` no sale de ella. `Esc` cierra solo la ventana de arriba, y el foco vuelve al botón que usó.
-- Mientras se graba una reunión, `Esc` no hace nada: la grabación continúa, y el grabador y la ventana de Documentos que hay debajo siguen abiertos. Pause o detenga con los botones del grabador.
+- Mientras se graba una reunión, `Esc` no hace nada: la grabación continúa, y el grabador y la ventana de Documentos que hay debajo siguen abiertos. Para pausar o detener, use los botones del grabador.
 - En **Buscar en todo** (`Ctrl+K`), `Enter` sobre un resultado al que llegó con `Tab` abre ese resultado.
 - Después de cambiar el nombre, mover, marcar como hecha o tirar una conversación o una carta, el foco pasa a esa fila o a la contigua, para que pueda seguir desde ahí.
 - Cuando una tarea web le hace una pregunta, la pregunta recibe el foco (no uno de sus botones, para que un `Enter` pensado para el cuadro de mensaje no la responda por error). Tras su respuesta, el foco sigue al cuadro de mensaje. `Esc` cancela la edición de un mensaje enviado.

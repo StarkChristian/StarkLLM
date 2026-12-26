@@ -8,7 +8,7 @@ StarkLLM lässt sich ohne Maus und mit einem Screenreader benutzen. Diese Seite 
 
 ## Nur mit der Tastatur {#keyboard}
 
-- `Tab` und `Shift+Tab` bewegen durch Schaltflächen und Felder. Was den Fokus hat, ist umrandet.
+- Mit `Tab` und `Shift+Tab` springen Sie von Schaltfläche zu Schaltfläche und von Feld zu Feld. Was den Fokus hat, ist umrandet.
 - Ein Fenster bleibt vorn, solange es offen ist: `Tab` verlässt es nicht. `Esc` schließt nur das oberste Fenster, und der Fokus geht zurück zu der Schaltfläche, die Sie benutzt haben.
 - Während eine Besprechung aufgenommen wird, tut `Esc` nichts: Die Aufnahme läuft weiter, und das Aufnahmefenster sowie das Dokumentenfenster darunter bleiben offen. Pausieren oder beenden Sie mit den Schaltflächen des Aufnahmefensters.
 - In **Überall suchen** (`Ctrl+K`) öffnet `Enter` auf einem Ergebnis, das Sie mit `Tab` erreicht haben, dieses Ergebnis.

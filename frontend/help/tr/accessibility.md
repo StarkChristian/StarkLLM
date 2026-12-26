@@ -8,7 +8,7 @@ StarkLLM fare olmadan ve bir ekran okuyucuyla kullanılabilir. Bu sayfa neler be
 
 ## Yalnızca klavyeyle {#keyboard}
 
-- `Tab` ve `Shift+Tab` düğmeler ve alanlar arasında gezdirir. Odağı olan çerçevelenir.
+- `Tab` ve `Shift+Tab` ile düğmeler ve alanlar arasında gezinirsiniz. Odağı olan çerçevelenir.
 - Bir pencere açık kaldığı sürece önde durur: `Tab` ondan çıkmaz. `Esc` yalnızca üstteki pencereyi kapatır ve odak kullandığınız düğmeye döner.
 - Bir toplantı kaydedilirken `Esc` hiçbir şey yapmaz: kayıt sürer, kaydedici ve altındaki Belgeler penceresi açık kalır. Kaydedicinin düğmeleriyle duraklatın veya durdurun.
 - **Her yerde ara** (`Ctrl+K`) içinde, `Tab` ile ulaştığınız bir sonuçta `Enter` o sonucu açar.
