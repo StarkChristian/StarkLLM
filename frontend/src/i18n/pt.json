@@ -3174,6 +3174,6 @@
   "Computer voice": "Voz de computador",
   "Send when I stop speaking": "Enviar quando eu parar de falar",
   "Listening… It is sent when you stop speaking.": "Ouvindo… Será enviado quando você parar de falar.",
-  "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Olá, aqui fala o StarkLLM. Sou uma voz de computador, não uma pessoa. As minhas respostas vêm de um serviço de IA na internet.",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Olá, aqui fala o StarkLLM. Sou uma voz de computador, não uma pessoa. Minhas respostas vêm de um serviço de IA na internet.",
   "Your words go to {provider}, like a typed message.": "Suas palavras vão para {provider}, como uma mensagem digitada."
 }
