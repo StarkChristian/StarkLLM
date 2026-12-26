@@ -116,3 +116,199 @@ test('what the relay writes to its log and its data file holds no caller address
   }
   assert.ok(!logged.join('\n').includes(id), 'the log shows at most the start of an id');
 });
+
+test('Caddy speaks HTTP/1.1 and HTTP/2 only, so the firewall opens no UDP port for it', () => {
+  const caddy = lines(read('Caddyfile'));
+  assert.ok(caddy.includes('protocols h1 h2'));
+});
+
+test('the firewall lets in TCP 22, 80, 443 and a limited UDP 3478 only, logs nothing and forwards nothing', () => {
+  const nft = lines(read('nftables.conf'));
+  const input = nft.slice(nft.indexOf('chain input {'), nft.indexOf('chain forward {'));
+  assert.ok(input.includes('type filter hook input priority filter; policy drop;'));
+  assert.ok(nft.includes('type filter hook forward priority filter; policy drop;'));
+  assert.ok(!nft.some((l) => /\blog\b/.test(l)), 'no log rule');
+  const udp = input.filter((l) => /\budp\b/.test(l));
+  assert.ok(udp.every((l) => l.startsWith('udp dport 3478 ')), 'no UDP port but STUN');
+  assert.deepStrictEqual(udp.map((l) => l.split(' ').pop()), ['drop', 'drop', 'drop', 'drop', 'accept'], 'the limits come before the accept');
+  assert.ok(udp.includes('udp dport 3478 udp sport < 1024 drop'), 'no answer to low source ports');
+  assert.ok(udp.some((l) => /add @stun_v4 \{ ip saddr limit rate over \d+\/second/.test(l)), 'per IPv4 address');
+  assert.ok(udp.some((l) => /add @stun_v6 \{ ip6 saddr limit rate over \d+\/second/.test(l)), 'per IPv6 address');
+  assert.ok(udp.some((l) => /^udp dport 3478 limit rate over \d+\/second drop$/.test(l)), 'and in all');
+  assert.ok(nft.includes('udp dport 3478 notrack') && nft.includes('udp sport 3478 notrack'),
+    'STUN is not tracked, so a repeated request never counts as an established connection that skips the limits');
+  assert.ok(input.indexOf('ct state established,related accept') < input.indexOf('udp dport 3478 accept'));
+  const opened = new Set();
+  for (const l of input.filter((x) => /\baccept$/.test(x) && /tcp dport/.test(x))) {
+    for (const p of /tcp dport (?:\{ ([^}]+) \}|(\d+))/.exec(l).slice(1).filter(Boolean)[0].split(',')) opened.add(Number(p));
+  }
+  assert.deepStrictEqual([...opened].sort((a, b) => a - b), [22, 80, 443]);
+  for (const set of ['ssh_v4', 'ssh_v6', 'stun_v4', 'stun_v6']) assert.ok(nft.includes(`set ${set} {`), set);
+  assert.strictEqual(nft.filter((l) => l === 'timeout 1m').length, 4, 'each counted address is forgotten after a minute');
+  assert.ok(lines(read('install.sh')).some((l) => l.includes('nft -c -f')), 'install.sh checks the rules before loading them');
+});
+
+test('the journal starts a new file each day, so 7 days are kept and not more', () => {
+  assert.ok(lines(read('journald-starkllm-relay.conf')).includes('MaxFileSec=1day'));
+});
+
+test('the health check, the update and install.sh agree with the service and Caddy on names, ports and paths', () => {
+  const { env, keys } = unit();
+  const health = read('health-check.sh');
+  const update = read('update.sh');
+  const install = read('install.sh');
+  const caddy = lines(read('Caddyfile'));
+  assert.ok(health.includes(`PORT="\${RELAY_PORT:-${env.PORT}}"`), 'the health check asks the port the relay listens on');
+  const site = caddy.find((l) => /^[a-z0-9-]+(\.[a-z0-9-]+)+ \{$/.test(l)).split(' ')[0];
+  assert.ok(health.includes(`NAME="\${RELAY_NAME:-${site}}"`), 'and the name Caddy has the certificate for');
+  assert.ok(update.includes(`HEALTH_URL="\${RELAY_HEALTH_URL:-http://127.0.0.1:${env.PORT}/health}"`));
+  const prefix = /PREFIX="\$\{RELAY_PREFIX:-([^}]+)\}"/.exec(update)[1];
+  assert.strictEqual(keys.WorkingDirectory, `${prefix}/current`, 'the service runs the release update.sh points to');
+  const healthUnit = lines(read('starkllm-relay-health.service'));
+  const exec = healthUnit.find((l) => l.startsWith('ExecStart=')).slice('ExecStart='.length).split(' ')[0];
+  assert.ok(install.includes(`"$here/health-check.sh" ${exec}`), 'install.sh puts the health check where its unit starts it');
+  assert.ok(install.includes('"$here/update.sh" /usr/local/sbin/starkllm-relay-update'));
+  for (const f of ['starkllm-relay.service', 'starkllm-relay-health.service', 'starkllm-relay-health.timer', 'Caddyfile', 'nftables.conf', 'journald-starkllm-relay.conf', 'stun-server.js', 'starkllm-stun.service']) {
+    assert.ok(install.includes(`"$here/${f}"`), `install.sh installs ${f}`);
+  }
+  assert.ok(lines(read('starkllm-relay-health.timer')).includes('OnUnitActiveSec=1min'));
+  assert.ok(!/systemctl\S* restart caddy|restart "\$CADDY/.test(health), 'the health check never restarts Caddy');
+});
+
+const linux = process.platform === 'linux';
+
+test('the shell scripts parse', { skip: !linux && 'bash scripts are checked on Linux' }, () => {
+  const { spawnSync } = require('child_process');
+  for (const f of ['update.sh', 'health-check.sh', 'install.sh']) {
+    const r = spawnSync('bash', ['-n', path.join(__dirname, 'deploy', f)], { encoding: 'utf8' });
+    assert.strictEqual(r.status, 0, `${f}: ${r.stderr}`);
+  }
+});
+
+test('update.sh switches to a new release, goes back when it does not answer, and keeps three', { skip: !linux && 'needs Linux' }, async (t) => {
+  const os = require('os');
+  const http = require('http');
+  const { spawn } = require('child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-update-'));
+  let answer = 'ok';
+  const server = http.createServer((req, res) => res.end(answer));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  const bin = path.join(dir, 'bin');
+  fs.mkdirSync(bin);
+  const calls = path.join(dir, 'calls');
+  fs.writeFileSync(path.join(bin, 'systemctl'), `#!/bin/sh\necho "$@" >> ${calls}\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\nmkdir -p node_modules\n', { mode: 0o755 });
+  const prefix = path.join(dir, 'opt');
+  const env = {
+    ...process.env, PATH: `${bin}:${process.env.PATH}`, RELAY_PREFIX: prefix, RELAY_WAIT: '2', NODE: process.execPath,
+    RELAY_HEALTH_URL: `http://127.0.0.1:${server.address().port}/health`,
+  };
+  const run = (...args) => new Promise((resolve) => {
+    const p = spawn('bash', [path.join(__dirname, 'deploy', 'update.sh'), ...args], { env });
+    let out = '';
+    p.stdout.on('data', (d) => { out += d; });
+    p.stderr.on('data', (d) => { out += d; });
+    p.on('close', (code) => resolve({ code, out }));
+  });
+  const current = () => path.basename(fs.realpathSync(path.join(prefix, 'current')));
+  const releases = () => fs.readdirSync(path.join(prefix, 'releases')).sort();
+  const pause = () => new Promise((r) => setTimeout(r, 1100));
+
+  const first = await run(__dirname);
+  assert.strictEqual(first.code, 0, first.out);
+  const one = current();
+  assert.match(one, /^local-\d{8}-\d{6}-\d+$/);
+  for (const f of ['server.js', 'package.json', 'package-lock.json', 'relay-direct']) assert.ok(fs.existsSync(path.join(prefix, 'current', f)), f);
+  assert.ok(fs.statSync(path.join(prefix, 'current', 'relay-direct')).mode & 0o111, 'relay-direct can be run');
+  assert.deepStrictEqual(fs.readFileSync(calls, 'utf8').trim().split('\n'), ['restart starkllm-relay']);
+
+  await pause();
+  answer = 'not yet';   // the new release does not answer: back to the one before
+  const bad = await run(__dirname);
+  assert.notStrictEqual(bad.code, 0);
+  assert.match(bad.out, /back to local-/);
+  assert.strictEqual(current(), one);
+  assert.strictEqual(fs.readFileSync(calls, 'utf8').trim().split('\n').length, 3, 'restarted on the new one and on the old one');
+
+  answer = 'ok';
+  for (let i = 0; i < 3; i += 1) { await pause(); assert.strictEqual((await run(__dirname)).code, 0); }
+  assert.strictEqual(releases().length, 3, releases().join(' '));
+  assert.ok(releases().includes(current()));
+
+  const odd = await run('v1.2.3;true');
+  assert.notStrictEqual(odd.code, 0, 'neither a release name nor a folder');
+  const empty = fs.mkdtempSync(path.join(dir, 'empty-'));
+  const missing = await run(empty);
+  assert.match(missing.out, /server\.js is missing/);
+  assert.ok(releases().includes(current()), 'a refused update changes nothing');
+});
+
+test('the STUN service runs the responder install.sh puts in place, on the port the firewall opens, in the sandbox', () => {
+  const keys = {};
+  const env = {};
+  for (const l of lines(read('starkllm-stun.service'))) {
+    const m = /^([A-Za-z]+)=(.*)$/.exec(l);
+    if (!m) continue;
+    if (m[1] === 'Environment') { const [k, ...v] = m[2].split('='); env[k] = v.join('='); } else keys[m[1]] = m[2];
+  }
+  const target = keys.ExecStart.split(' ')[1];
+  assert.ok(read('install.sh').includes(`"$here/stun-server.js" ${target}`));
+  assert.strictEqual(env.STUN_PORT, '3478');
+  for (const [k, v] of Object.entries({ DynamicUser: 'yes', NoNewPrivileges: 'yes', ProtectSystem: 'strict', CapabilityBoundingSet: '', PrivateTmp: 'yes' })) {
+    assert.strictEqual(keys[k], v, k);
+  }
+  assert.strictEqual(keys.StateDirectory, undefined, 'it stores nothing');
+});
+
+test('the STUN responder answers the apps\' own binding request with their address, and limits per address', async (t) => {
+  const dgram = require('dgram');
+  const { createStun, answer, keyOf } = require('./deploy/stun-server');
+  const { stunRequest, stunParse } = require('../desktop/udp-direct');
+  let now = 1_000_000;
+  const stun = createStun({ port: 0, hosts: ['127.0.0.1'], now: () => now });
+  await stun.ready;
+  const client = dgram.createSocket('udp4');
+  await new Promise((r) => client.bind(0, '127.0.0.1', r));
+  t.after(() => { stun.close(); client.close(); });
+  const port = stun.ports()[0];
+  const ask = (req, wait = 300) => new Promise((resolve) => {
+    const timer = setTimeout(() => { client.off('message', on); resolve(null); }, wait);
+    const on = (b) => { clearTimeout(timer); client.off('message', on); resolve(b); };
+    client.on('message', on);
+    client.send(req, port, '127.0.0.1');
+  });
+
+  const tid = Buffer.alloc(12, 7);
+  const reply = await ask(stunRequest(tid));
+  assert.deepStrictEqual(stunParse(reply, tid), { address: '127.0.0.1', port: client.address().port }, 'the desktop app reads it');
+  assert.ok(reply.length <= 44);
+  assert.strictEqual(await ask(Buffer.from('not stun at all, but long enough!')), null, 'other datagrams get no answer');
+  const odd = stunRequest(tid); odd.writeUInt16BE(0x0003, 0);
+  assert.strictEqual(await ask(odd), null, 'only binding requests');
+
+  let answered = 1;
+  for (let i = 0; i < 30; i += 1) if (await ask(stunRequest(), 100)) answered += 1;
+  assert.strictEqual(answered, 20, 'a burst of 20, then nothing more in the same instant');
+  now += 1000;
+  assert.ok(await ask(stunRequest()), 'more after a second');
+  assert.ok(stun.counts.dropped >= 10);
+
+  assert.strictEqual(answer(stunRequest(), '192.0.2.1', 1023 + 1).length, 32);
+  const v6 = answer(stunRequest(tid), '2001:db8::1', 50000);
+  assert.strictEqual(v6.length, 44);
+  assert.strictEqual(v6[25], 0x02, 'IPv6 family');
+  assert.strictEqual(keyOf('2001:db8:1:2:3:4:5:6'), keyOf('2001:db8:1:2::9'), 'one limit per IPv6 /64');
+  assert.strictEqual(keyOf('::ffff:192.0.2.1'), '192.0.2.1');
+});
+
+test('the STUN responder never answers a low source port', () => {
+  const { createStun } = require('./deploy/stun-server');
+  const { stunRequest } = require('../desktop/udp-direct');
+  const stun = createStun({ port: 0, hosts: [] });
+  for (const port of [0, 19, 53, 123, 1000, 1023]) {
+    assert.strictEqual(stun.reply(stunRequest(), { address: '192.0.2.1', port }), null, `port ${port}`);
+  }
+  assert.ok(stun.reply(stunRequest(), { address: '192.0.2.1', port: 1024 }));
+  stun.close();
+});

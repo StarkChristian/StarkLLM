@@ -2,8 +2,13 @@
 # relay's name by itself, passes the relay's paths to the relay on 127.0.0.1 and answers everything else with 404.
 # There is deliberately no "log" directive: Caddy then writes no access log, so no address of a PC or a phone is
 # stored. relay/deploy.test.js checks this file.
+# "admin off": no control port, so a changed Caddyfile needs "systemctl restart caddy" (reload uses that port).
+# "protocols h1 h2": no HTTP/3, which would need UDP 443; the firewall (nftables.conf) opens TCP 80 and 443 only.
 {
 	admin off
+	servers {
+		protocols h1 h2
+	}
 }
 
 relay.starkllm.com {

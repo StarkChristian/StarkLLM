@@ -1,6 +1,7 @@
 # The StarkLLM relay on a rented server (docs/design/phone-anywhere.md, 5.2; checklist in README.md). A system service
 # with its own throw-away user and systemd's sandbox: it may write only its data folder, it takes connections only
 # from the proxy on this server (Caddy, Caddyfile) and it connects to nothing. relay/deploy.test.js checks these lines.
+# The release in use is /opt/starkllm-relay/current; update.sh installs a new one next to it and switches over.
 [Unit]
 Description=StarkLLM relay (phones away from home; passes encrypted bytes only)
 After=network-online.target
@@ -11,7 +12,7 @@ Type=simple
 DynamicUser=yes
 StateDirectory=starkllm-relay
 StateDirectoryMode=0700
-WorkingDirectory=/opt/starkllm-relay
+WorkingDirectory=/opt/starkllm-relay/current
 Environment=PORT=8787
 Environment=HOST=127.0.0.1
 Environment=RELAY_DATA=/var/lib/starkllm-relay
@@ -19,7 +20,7 @@ Environment=RELAY_DATA=/var/lib/starkllm-relay
 Environment=RELAY_PROXIES=127.0.0.1,::1
 Environment=RELAY_CLIENT_HEADER=x-forwarded-for
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node /opt/starkllm-relay/server.js
+ExecStart=/usr/bin/node /opt/starkllm-relay/current/server.js
 Restart=always
 RestartSec=3
 # room for the relay's own caps (10,000 connections), and ceilings so it can never take the server
