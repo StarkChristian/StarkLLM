@@ -103,3 +103,16 @@ test('the worklet keeps no sound and registers only in the audio thread', () => 
   assert.doesNotMatch(worklet, /indexedDB|localStorage|fetch\(/);
   assert.match(read('../src/hooks/useLiveDictation.js'), /pcm-worklet\.js\?url&no-inline'/, 'a file of its own, not a data: address');
 });
+
+test('the Docker web app hands the live text WebSocket on to the engine (nginx.conf)', () => {
+  const conf = fs.readFileSync(new URL('../nginx.conf', import.meta.url), 'utf8');
+  const block = conf.slice(conf.indexOf('location /api/v1/voice/live/ {'), conf.indexOf('}', conf.indexOf('location /api/v1/voice/live/ {')));
+  assert.ok(block.length > 0, 'a location for the live text path');
+  assert.match(block, /proxy_pass\s+http:\/\/backend:8000;/);
+  assert.match(block, /proxy_http_version 1\.1;/);
+  assert.match(block, /proxy_set_header\s+Upgrade\s+\$http_upgrade;/);
+  assert.match(block, /proxy_set_header\s+Connection\s+"upgrade";/);
+  assert.match(block, /proxy_set_header\s+Host\s+\$http_host;/, 'the engine accepts only this computer\'s own pages');
+  const live = fs.readFileSync(new URL('../src/hooks/useLiveDictation.js', import.meta.url), 'utf8');
+  assert.match(live, /\/api\/v1\/voice\/live\//, 'the page connects under that path');
+});
