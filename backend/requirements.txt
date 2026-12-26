@@ -1,3 +1,7 @@
+# The engine's own packages, one pinned version each. Builds install requirements.lock instead: these packages and every
+# package they need, each with the hashes of its files (pip install --require-hashes). After a change here, make the lock
+# again and commit both (tests/test_requirements_lock.py checks that they agree):
+#   uv pip compile requirements.txt --universal --python-version 3.11 --generate-hashes --no-header -o requirements.lock
 fastapi==0.168.3
 uvicorn==0.58.0
 pydantic==2.14.4

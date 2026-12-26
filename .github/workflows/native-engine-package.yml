@@ -84,7 +84,8 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --quiet --upgrade pip
-          python -m pip install --quiet --no-compile --target "$env:PKG\runtime\Lib\site-packages" -r backend/requirements.txt
+          # every package and every package it needs, each with its hashes (backend/requirements.lock, made from requirements.txt)
+          python -m pip install --quiet --no-compile --require-hashes --target "$env:PKG\runtime\Lib\site-packages" -r backend/requirements.lock
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
           # scripts (uvicorn.exe, ...) are not used: the engine starts with serve_native.py
           Remove-Item -Recurse -Force "$env:PKG\runtime\Lib\site-packages\bin" -ErrorAction SilentlyContinue

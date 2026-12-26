@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: backend/requirements.lock
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -38,7 +38,7 @@ jobs:
         run: |
           python -m venv "$env:RUNNER_TEMP\runtime"
           & "$env:RUNNER_TEMP\runtime\Scripts\python.exe" -m pip install --quiet --upgrade pip
-          & "$env:RUNNER_TEMP\runtime\Scripts\python.exe" -m pip install --quiet -r backend/requirements.txt
+          & "$env:RUNNER_TEMP\runtime\Scripts\python.exe" -m pip install --quiet --require-hashes -r backend/requirements.lock
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
           $mb = [math]::Round(((Get-ChildItem "$env:RUNNER_TEMP\runtime" -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)
           "runtime size: $mb MB"
@@ -124,7 +124,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: backend/requirements.lock
 
       - name: Install the backend
         shell: pwsh
@@ -132,7 +132,9 @@ jobs:
           python -m venv "$env:RUNNER_TEMP\runtime"
           $py = "$env:RUNNER_TEMP\runtime\Scripts\python.exe"
           & $py -m pip install --quiet --upgrade pip
-          & $py -m pip install --quiet -r backend/requirements.txt pytest
+          & $py -m pip install --quiet --require-hashes -r backend/requirements.lock
+          if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
+          & $py -m pip install --quiet pytest
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
 
       - name: Search reranker model for the tests

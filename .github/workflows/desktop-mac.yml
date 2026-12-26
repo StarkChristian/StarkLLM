@@ -10,6 +10,7 @@ on:
     paths:
       - 'desktop/**'
       - 'backend/requirements.txt'
+      - 'backend/requirements.lock'
       - 'backend/serve_native.py'
       - 'packaging/macos/**'
       - '.github/scripts/mac-*'

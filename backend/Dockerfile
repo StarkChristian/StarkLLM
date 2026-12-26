@@ -28,9 +28,10 @@ RUN apt-get update && apt-get install -y \
 # onnxruntime reports nothing to its maker (app/core/onnx_quiet.py), also while the image is built
 ENV ORT_DISABLE_TELEMETRY=1
 
-# Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install Python dependencies: every package and every package it needs, each checked against its hashes
+# (requirements.lock is made from requirements.txt; see the head of requirements.txt)
+COPY requirements.txt requirements.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 
 # The search reranker's model ships inside the image: it is not fetched from the internet on the user's PC at first
 # start (no network connection the user did not ask for, and search works offline from the first minute)

@@ -38,7 +38,7 @@ export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 
 echo "== backend packages (wheels only: a package without an arm64 wheel stops the build)"
 # the wheels for the minimum, macOS 15 (or older), whatever Mac builds: on a newer one pip prefers wheels that need more
-"$PY" -m pip install --quiet --disable-pip-version-check --no-compile --only-binary=:all:   --platform macosx_15_0_arm64 --python-version 3.11 --implementation cp --abi cp311 --abi abi3 --abi none   --target "$PKG/runtime/lib/python3.11/site-packages" -r "$REPO/backend/requirements.txt"
+"$PY" -m pip install --quiet --disable-pip-version-check --no-compile --only-binary=:all:   --platform macosx_15_0_arm64 --python-version 3.11 --implementation cp --abi cp311 --abi abi3 --abi none   --require-hashes --target "$PKG/runtime/lib/python3.11/site-packages" -r "$REPO/backend/requirements.lock"
 
 echo "== leave out what the engine never loads"
 "$PY" -I -B "$HERE/slim_runtime.py" "$PKG/runtime"

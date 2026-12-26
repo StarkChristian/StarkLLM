@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - 'backend/requirements.txt'
+      - 'backend/requirements.lock'
       - 'backend/serve_native.py'
       - 'packaging/macos/**'
       - '.github/workflows/engine-package-mac.yml'
