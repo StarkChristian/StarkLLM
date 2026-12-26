@@ -3252,8 +3252,8 @@
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "O StarkLLM quer digitar este texto em um campo e pressionar Enter. Isso pode pagar, comprar ou entrar na conta.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "O StarkLLM nunca paga por você. Se isso pagar, comprar ou entrar na conta, pressione “Não permitir” e faça isso você mesmo.",
   "A phone wants to connect": "Um celular quer se conectar",
-  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "\"{name}\" quer se conectar a este computador. Permita somente se o seu celular mostrar o mesmo código:",
-  "“{name}” wants to connect to this computer.": "\"{name}\" quer se conectar a este computador.",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” quer se conectar a este computador. Permita somente se o seu celular mostrar o mesmo código:",
+  "“{name}” wants to connect to this computer.": "“{name}” quer se conectar a este computador.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Este celular não mostra nenhum código. Permita somente se você estiver pareando agora.",
   "It may ask questions and read. You can allow more below.": "Ele pode fazer perguntas e ler. Você pode permitir mais abaixo."
 }
