@@ -67,7 +67,7 @@ test('paths stay inside the project folder, also through a link', async () => {
   const root = project();
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-out-'));
   fs.writeFileSync(path.join(outside, 'private.txt'), 'private');
-  try { fs.symlinkSync(outside, path.join(root, 'link')); } catch (e) { /* no links on this system */ }
+  try { fs.symlinkSync(outside, path.join(root, 'link')); } catch { /* no links on this system */ }
   const term = createTerminal({ root, fs, run: fakeRun() });
   const ask = async () => ({ ok: true });
   for (const p of ['../x', '/etc/passwd', path.join(outside, 'private.txt'), 'link/private.txt']) {

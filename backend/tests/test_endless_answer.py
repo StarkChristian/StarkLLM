@@ -191,11 +191,12 @@ def test_the_user_reads_why_under_the_answer(env, monkeypatch, stream):
 
 
 def test_the_line_in_ten_languages():
-    assert set(endless_answer.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "tr", "zh", "ja", "ar", "fa"}
+    assert set(endless_answer.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa"}
     assert all(endless_answer.note(why, code).startswith("\n\n") and "StarkLLM" in endless_answer.note(why, code)
                for code in endless_answer.TEXTS for why in (REPEATS, LONG))
     assert endless_answer.note(None, "fa") == ""
     assert "parou esta resposta" in endless_answer.note(REPEATS, "pt") and "continue" in endless_answer.note(LONG, "pt-BR")
+    assert "остановил этот ответ" in endless_answer.note(REPEATS, "ru") and "слишком длинным" in endless_answer.note(LONG, "ru-RU")
 
 
 # gemma3:4b, Arabic long chat (gcase, Topol, 24 Dec 2026): the loop of turn 39, as it stood in the chat

@@ -40,6 +40,18 @@
             "value": "StarkLLM n'utilise l'appareil photo que lorsque vous touchez : pour lire le code QR de votre ordinateur ou photographier un courrier pour votre ordinateur. Rien n'est enregistré en arrière-plan."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM कैमरे का इस्तेमाल सिर्फ़ तब करता है जब आप टैप करें: आपके कंप्यूटर का QR कोड पढ़ने के लिए या आपके कंप्यूटर के लिए किसी पत्र की फ़ोटो खींचने के लिए। पीछे कुछ भी रिकॉर्ड नहीं होता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM memakai kamera hanya saat Anda mengetuk: untuk membaca kode QR komputer Anda atau memotret surat untuk komputer Anda. Tidak ada yang direkam di latar belakang."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -116,6 +128,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM utilise Face ID pour déverrouiller l'app lorsque vous activez le verrouillage de l'app."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब आप ऐप लॉक चालू करते हैं, तो StarkLLM ऐप अनलॉक करने के लिए Face ID का इस्तेमाल करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM memakai Face ID untuk membuka kunci aplikasi saat Anda mengaktifkan kunci aplikasi."
           }
         },
         "it": {
@@ -196,6 +220,18 @@
             "value": "StarkLLM se connecte à StarkLLM sur votre ordinateur dans votre réseau domestique. Il n'accède qu'à l'ordinateur que vous avez associé."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM आपके घर के नेटवर्क में आपके कंप्यूटर पर चल रहे StarkLLM से जुड़ता है। यह सिर्फ़ उसी कंप्यूटर तक पहुँचता है जिसे आपने जोड़ा है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM terhubung ke StarkLLM di komputer Anda di jaringan rumah Anda. Aplikasi ini hanya menjangkau komputer yang Anda sandingkan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -272,6 +308,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM n'utilise le microphone que pendant que vous enregistrez avec le bouton du microphone. L'enregistrement va à votre ordinateur, qui écrit ce que vous avez dit."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM माइक्रोफ़ोन का इस्तेमाल सिर्फ़ तब करता है जब आप माइक्रोफ़ोन बटन से रिकॉर्ड करते हैं। रिकॉर्डिंग आपके कंप्यूटर पर जाती है, जो आपकी कही बात लिख देता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM memakai mikrofon hanya saat Anda merekam dengan tombol mikrofon. Rekamannya dikirim ke komputer Anda, yang menuliskan apa yang Anda ucapkan."
           }
         },
         "it": {
