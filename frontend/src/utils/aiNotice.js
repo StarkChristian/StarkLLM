@@ -1,6 +1,7 @@
 // "You are talking to an AI" in Talk mode (EU AI Act Art. 50(1); docs/design/live-voice.md §10.1, wording from
 // the AI Act notes for 2.10, 26 December): the whole sentence is said when a Talk session starts, a short reminder when
-// the user talks after a pause of about ten minutes or after the window was in the background. Pure, so it can be tested.
+// the user talks after a pause of about ten minutes, after the window was in the background, or after half an hour of
+// unbroken talk (a reminder in long sessions). Pure, so it can be tested.
 
 // The texts under their names in docs/design/ai-notices-wording.json (line S), so both say the same in every language
 // (tests/aiNotice.test.mjs compares them). The hook and the panel write each of them out in a t() call for the language check.
@@ -76,12 +77,13 @@ export function destinationList(items, t, lang) {
 export const answeredOnline = (cloudHost, cloudModel = false) => cloudHost || (cloudModel ? 'ollama.com' : null);
 
 export const NOTICE_PAUSE_MS = 10 * 60 * 1000;
+export const NOTICE_REPEAT_MS = 30 * 60 * 1000;
 
 // said: when the sentence was last said (null: not yet in this session); active: the last talk (press, answer heard
 // or spoken); away: the window went to the background since then.
 export function noticeDue({ said, active, away }, now) {
   if (said == null || away) return true;
-  return now - active >= NOTICE_PAUSE_MS;
+  return now - active >= NOTICE_PAUSE_MS || now - said >= NOTICE_REPEAT_MS;
 }
 
 // the whole sentence when a session starts, the short reminder when it comes again after a pause or the background

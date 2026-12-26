@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { isolate } from '../src/utils/bidi.js';
-import { NOTICE_PAUSE_MS, NOTICE_WORDING, answerMadeOnline, answeredOnline, destinationList, onlineDestinations, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
+import { NOTICE_PAUSE_MS, NOTICE_REPEAT_MS, NOTICE_WORDING, answerMadeOnline, answeredOnline, destinationList, onlineDestinations, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
@@ -22,9 +22,9 @@ test('a new session says the sentence first', () => {
   assert.equal(noticeDue(freshNotice(1000), 1000), true);
 });
 
-test('said once, it is not repeated while the user keeps talking', () => {
+test('said once, it is not repeated while the user keeps talking, for half an hour', () => {
   let state = noticeSaid(freshNotice(0), 0);
-  for (let minute = 1; minute <= 30; minute += 1) {
+  for (let minute = 1; minute < 30; minute += 1) {
     const now = minute * 60 * 1000;
     assert.equal(noticeDue(state, now), false, `minute ${minute}`);
     state = talked(state, now);
@@ -36,6 +36,16 @@ test('after about ten minutes without talking it is said again', () => {
   assert.equal(noticeDue(state, 60 * 1000 + NOTICE_PAUSE_MS - 1), false);
   assert.equal(noticeDue(state, 60 * 1000 + NOTICE_PAUSE_MS), true);
   assert.equal(NOTICE_PAUSE_MS, 10 * 60 * 1000);
+});
+
+test('in a long session without a pause it is said again every half hour', () => {
+  let state = noticeSaid(freshNotice(0), 0);
+  for (let minute = 1; minute < 30; minute += 1) state = talked(state, minute * 60 * 1000);
+  assert.equal(noticeDue(state, NOTICE_REPEAT_MS - 1), false);
+  assert.equal(noticeDue(state, NOTICE_REPEAT_MS), true);
+  assert.equal(NOTICE_REPEAT_MS, 30 * 60 * 1000);
+  state = noticeSaid(state, NOTICE_REPEAT_MS);
+  assert.equal(noticeDue(talked(state, NOTICE_REPEAT_MS + 60 * 1000), NOTICE_REPEAT_MS + 60 * 1000), false);
 });
 
 test('back from the background it is said again, and only once', () => {
@@ -63,20 +73,20 @@ test('the notice is always written and turned off nowhere; it is spoken whenever
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('setNoticeShown(kind)') < say.indexOf('if (!shown.current.settings.voice) return;'));
   assert.match(say, /There is no voice on this PC for the language of this text\./);
-  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays/);
-  assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
+  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays/);
+  assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
   assert.doesNotMatch(HOOK + PANEL, /settings\.(notice|announce)/, 'no setting for it');
 });
 
 test('"Computer voice" is shown while the sentence or an answer is spoken', () => {
-  assert.match(PANEL, /\(announcing \|\| step === 'speaking'\) && <span className=\{styles\.badge\}>\{t\('Computer voice'\)\}<\/span>/);
+  assert.match(PANEL, /\(announcing \|\| step === 'speaking'\) && <span className=\{styles\.badge\} role="note" aria-label=\{t\("StarkLLM's AI voice is speaking"\)\}>\{t\('Computer voice'\)\}<\/span>/);
   assert.doesNotMatch(PANEL, /t\('AI voice'\)/);
 });
 
 test('the texts are in every language, and Persian writes "computer" in the plain form', () => {
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
-    for (const text of TEXTS) assert.ok(words[text] && words[text] !== text, `${code}: ${text}`);
+    for (const text of [...TEXTS, "StarkLLM's AI voice is speaking"]) assert.ok(words[text] && words[text] !== text, `${code}: ${text}`);
   }
   const fa = JSON.parse(fs.readFileSync(new URL('../src/i18n/fa.json', import.meta.url), 'utf8'));
   const computer = '\u0631\u0627\u06cc\u0627\u0646\u0647';
