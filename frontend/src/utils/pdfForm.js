@@ -136,3 +136,22 @@ export function rememberStart(lines) {
 export function rememberBodies(lines, ticked) {
   return (lines || []).filter((l) => ticked?.[l.id] && l.text).map((l) => ({ content: l.text }));
 }
+
+// The values after new proposals came (the model's guess for unknown boxes, asked after the first ones): a box the
+// user changed keeps what they typed; every other box starts again from its row.
+export function nextValues(prev, oldRows, newRows) {
+  const before = new Map((oldRows || []).map((r) => [r.id, r]));
+  return Object.fromEntries((newRows || []).map((r) => {
+    const old = before.get(r.id);
+    const touched = old && prev && r.id in prev && prev[r.id] !== startValue(old);
+    return [r.id, touched ? prev[r.id] : startValue(r)];
+  }));
+}
+
+// Whether to ask the model of this computer about the boxes the rules do not know: only with memory on (a value can
+// only come from there) and when there is such a box to write in.
+export function shouldGuess(data, fields) {
+  if (!data?.memory) return false;
+  const text = new Set((fields || []).filter((f) => f.kind === 'text').map((f) => f.id));
+  return (data.proposals || []).some((p) => !p.kind && text.has(p.id));
+}

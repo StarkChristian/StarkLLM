@@ -89,6 +89,9 @@ def _first(text: str, words) -> Optional[int]:
     return best
 
 
+KINDS = [kind for kind, _ in _WORDS]
+
+
 def _match(field: Dict) -> Optional[Tuple[str, str]]:
     """(what the box asks for, the word of the form that says so: "Geburtsdatum"), or None."""
     if field.get("kind") not in ("text", "choice"):
@@ -176,18 +179,21 @@ def value_from(memories: List[Dict], kind: str, field: Dict) -> Optional[Dict]:
     return None
 
 
-def proposals(fields: List[Dict], memories: List[Dict]) -> List[Dict]:
+def proposals(fields: List[Dict], memories: List[Dict], guessed: Optional[Dict[str, str]] = None) -> List[Dict]:
     """One line per box that can be written: its kind, the proposed value with its source (or none), and whether the
-    user must check it before it goes in."""
+    user must check it before it goes in. guessed: {box id: kind} from the local model for boxes the rules do not
+    know (pdf_form_kinds); such a line says `guessed` and always needs a check."""
     out = []
     about_child = pdf_form_person.child_form(fields)
     for field in fields:
         if field.get("kind") in ("signature", "button") or field.get("read_only"):
             continue
         kind = kind_of(field)
+        by_model = kind is None and (guessed or {}).get(field["id"]) in KINDS and guessed[field["id"]] not in PERSONAL
+        kind = guessed[field["id"]] if by_model else kind
         other = kind is not None and pdf_form_person.about(field, about_child) == "other"
-        line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL,
-                "other_person": other}
+        line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL or by_model,
+                "other_person": other, "guessed": by_model}
         found = value_from(memories, kind, field) if kind and not other else None
         if found:
             line.update(found)

@@ -3164,6 +3164,8 @@
   "From your memory: {text}": "Aus Ihrem Gedächtnis: {text}",
   "Not known: please type it": "Nicht bekannt: bitte eintippen",
   "About another person: please type it": "Gehört zu einer anderen Person: bitte eintippen",
+  "Asking the model on this computer about the other boxes…": "Das Modell auf diesem Computer wird zu den übrigen Feldern gefragt…",
+  "The model on this computer thinks this box asks for this.": "Das Modell auf diesem Computer meint, dass dieses Feld danach fragt.",
   "Remember for the next form?": "Für das nächste Formular merken?",
   "Remember the ticked ones": "Angekreuzte merken",
   "Saved in your memory for the next form.": "Für das nächste Formular in Ihrem Gedächtnis gespeichert.",

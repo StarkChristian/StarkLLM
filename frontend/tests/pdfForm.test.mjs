@@ -107,3 +107,18 @@ test('remember for the next form: all offered lines ticked at first, only the ti
   assert.deepEqual(more.rememberBodies(lines, {}), []);
   assert.deepEqual(more.rememberStart(undefined), {});
 });
+
+test('the model is asked about unknown boxes only with memory on; its guess never overwrites what the user typed', () => {
+  const fields = [{ id: 'a', kind: 'text', label: 'Straße' }, { id: 'b', kind: 'text', label: 'Anschrift' },
+    { id: 'c', kind: 'check', label: 'ledig' }];
+  assert.equal(more.shouldGuess({ memory: true, proposals: [{ id: 'a', kind: 'street' }, { id: 'b', kind: null }] }, fields), true);
+  assert.equal(more.shouldGuess({ memory: false, proposals: [{ id: 'b', kind: null }] }, fields), false);
+  assert.equal(more.shouldGuess({ memory: true, proposals: [{ id: 'c', kind: null }] }, fields), false);
+  const first = more.fillRows(fields, [{ id: 'a', kind: 'street', value: 'Lindenweg 7', check: false }, { id: 'b', kind: null }]);
+  const typed = { a: 'Hauptstr. 9', b: '', c: false };
+  const second = more.fillRows(fields, [{ id: 'a', kind: 'street', value: 'Lindenweg 7', check: false },
+    { id: 'b', kind: 'street', value: 'Lindenweg 7', check: true, guessed: true }]);
+  assert.deepEqual(more.nextValues(typed, first, second), { a: 'Hauptstr. 9', b: '', c: false });
+  const untouched = { a: 'Lindenweg 7', b: '', c: false };
+  assert.deepEqual(more.nextValues(untouched, first, second), { a: 'Lindenweg 7', b: '', c: false }, 'a guess waits for "Use"');
+});

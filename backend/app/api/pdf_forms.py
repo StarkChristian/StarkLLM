@@ -140,14 +140,38 @@ def _my_memories(workspace_id: int, db: Session, user) -> Optional[list]:
 
 
 @router.get("/{workspace_id}/documents/{document_id}/form/proposals")
-def form_proposals(workspace_id: int, document_id: int, db: Session = Depends(get_db),
+def form_proposals(workspace_id: int, document_id: int, guess: bool = False, db: Session = Depends(get_db),
                    current_user: models.User = Depends(get_current_user)):
     """A proposed value for each box the rules know, from the user's own memories, with the memory as its source.
-    Nothing when memory is turned off for the workspace; `memory` says whether it is on."""
+    Nothing when memory is turned off for the workspace; `memory` says whether it is on. guess=true: the model of this
+    computer is also asked what the boxes ask for that the rules do not know (only when there are memories to take a
+    value from); `guessed` says how many it named."""
     from app.services import pdf_form_fill
     form = _form(workspace_id, document_id, db, current_user)
     memories = _my_memories(workspace_id, db, current_user)
-    return {"proposals": pdf_form_fill.proposals(form["fields"], memories or []), "memory": memories is not None}
+    lines = pdf_form_fill.proposals(form["fields"], memories or [])
+    guessed = _guessed(form["fields"], lines, current_user) if guess and memories else {}
+    if guessed:
+        lines = pdf_form_fill.proposals(form["fields"], memories, guessed)
+    return {"proposals": lines, "memory": memories is not None, "guessed": len(guessed)}
+
+
+def _guessed(fields: list, lines: list, user) -> Dict[str, str]:
+    """{box id: kind} from the model of this computer (pdf_form_kinds); nothing when no local model answers."""
+    from app.services import pdf_form_kinds
+    from app.services.llm_service import llm_service, local_or_default
+
+    def ask(messages):
+        model = local_or_default(user.default_model)
+        answer = llm_service.generate_chat(model, messages, stream=False, options={"temperature": 0})
+        return (answer.get("message") or {}).get("content") or ""
+    try:
+        return pdf_form_kinds.guess(fields, lines, ask)
+    except ProtectionLocked:
+        raise
+    except Exception as e:
+        logger.warning(f"form boxes not sorted by the model: {type(e).__name__}")
+        return {}
 
 
 class FillRequest(BaseModel):

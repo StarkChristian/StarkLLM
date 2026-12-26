@@ -2,13 +2,13 @@
 // StarkLLM proposes from the user's memory and where it comes from. Nothing is written until "Save filled copy";
 // then the engine writes a copy as a new document (backend services/pdf_form_write.py). The original stays as it was,
 // a signature box is never filled in, and a personal number is only put in after the user presses "Use".
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Save } from 'lucide-react';
 import styles from './FormFields.module.css';
 import FormPreview from './FormPreview';
 import FormRemember from './FormRemember';
 import { t } from '../i18n';
-import { fieldLabel, fillRequest, fillRows, formUrl, skipText, startValue } from '../utils/pdfForm';
+import { fieldLabel, fillRequest, fillRows, formUrl, nextValues, shouldGuess, skipText } from '../utils/pdfForm';
 
 function Input({ row, value, onChange }) {
   const f = row.field;
@@ -41,24 +41,38 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
   const [values, setValues] = useState({});
   const [state, setState] = useState('loading');   // loading | ready | saving | saved | failed
   const [result, setResult] = useState(null);
+  const [guessing, setGuessing] = useState(false);   // the model of this computer is asked about unknown boxes
+  const shownRows = useRef([]);
+  const fields = useRef(form?.fields);
+  fields.current = form?.fields;
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   const rows = useMemo(() => fillRows(form?.fields, proposals), [form, proposals]);
 
   useEffect(() => {
     let alive = true;
-    fetch(`${formUrl(workspaceId, documentId)}/proposals`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-      .then((r) => (r.ok ? r.json() : { proposals: [] }))
-      .catch(() => ({ proposals: [] }))
-      .then((d) => {
+    const load = (query) => fetch(`${formUrl(workspaceId, documentId)}/proposals${query}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    load('').then((d) => {
+      if (!alive) return;
+      setProposals(d?.proposals || []);
+      setState('ready');
+      if (!shouldGuess(d, fields.current)) return;
+      // the boxes the rules do not know: the model of this computer says what they ask for (a value still comes
+      // only from memory, and such a box waits for "Use")
+      setGuessing(true);
+      load('?guess=true').then((g) => {
         if (!alive) return;
-        setProposals(d.proposals || []);
-        setState('ready');
+        setGuessing(false);
+        if (g?.guessed) setProposals(g.proposals || []);
       });
+    });
     return () => { alive = false; };
   }, [workspaceId, documentId, token]);
 
   useEffect(() => {
-    setValues(Object.fromEntries(rows.map((r) => [r.id, startValue(r)])));
+    setValues((prev) => nextValues(prev, shownRows.current, rows));
+    shownRows.current = rows;
   }, [rows]);
 
   const set = (id, value) => setValues((v) => ({ ...v, [id]: value }));
@@ -88,6 +102,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
   return (
     <div className={styles.fill}>
       <p className={styles.hint}>{t('Nothing is written into the original. Signatures are never filled in.')}</p>
+      {guessing && <p className={styles.note} role="status">{t('Asking the model on this computer about the other boxes…')}</p>}
       <ul className={styles.rows} aria-label={t('Boxes of this form')}>
         {rows.map((row) => {
           const p = row.proposal;
@@ -99,6 +114,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
               <Input row={row} value={value} onChange={(v) => set(row.id, v)} />
               {p?.value && p.check && value !== p.value && (
                 <span className={styles.meta} dir="auto">
+                  {p.guessed && <>{t('The model on this computer thinks this box asks for this.')}{' '}</>}
                   {t('Please check: {value}', { value: p.value })}{' '}
                   <button type="button" className={styles.askBtn} onClick={() => set(row.id, p.value)}>{t('Use')}</button>
                 </span>

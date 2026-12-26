@@ -107,7 +107,9 @@ list. pypdf covers what we need with less. Either way the new library goes into 
    social security number, health insurance and member number, date, place and date, amount, a yes/no question, free
    text, signature. Rules first (field name, tooltip, label in the eleven languages, `max_len`, a comb field of 11
    boxes); the local model only for labels the rules do not know, with the label and its neighbours as quoted data and
-   the list of kinds as the only allowed answers.
+   the list of kinds as the only allowed answers (`services/pdf_form_kinds.py`). It is asked once, after the first
+   proposals, only when memory holds something to propose, about at most 60 boxes about the user; personal numbers
+   are not on its list, and a box whose kind it guessed is always "please check".
 2. **Where is a value of that kind?** In this order: values the user typed earlier in a form (kept per workspace, see
    "What is stored"), the user's memory (`services/memory_service.py`: only accepted facts, never suggestions), then
    facts read from the user's own documents with their source (`facts_service`, `chat_values`, the date and amount
