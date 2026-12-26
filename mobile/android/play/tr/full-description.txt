@@ -1,11 +1,11 @@
 Belgelerinizi telefonunuzdan sorun. Telefon sorar, bilgisayarınız yanıtlar: belgeler, arama dizini ve yapay zekâ modeli Windows bilgisayarınızda kalır.
 
-Bu uygulama, Windows için ücretsiz ve gizlilik odaklı belge asistanı StarkLLM’in telefon tamamlayıcısıdır. Bilgisayarınızda StarkLLM 2.4.0 veya üstü gerekir: www.starkllm.com
+Bu uygulama, Windows için ücretsiz belge asistanı StarkLLM’in telefon tamamlayıcısıdır. Bilgisayarınızda StarkLLM 2.4.0 veya üstü gerekir: www.starkllm.com
 
 NASIL ÇALIŞIR
 • Bilgisayarda açın: Windows bilgisayarınızdaki StarkLLM’de Ayarlar > Telefon’u açın ve telefon bağlantısını etkinleştirin. Varsayılan olarak kapalıdır.
 • QR koduyla eşleştirin: Bilgisayarda “QR kodunu göster”i seçin ve uygulamayla bir kez tarayın. Birden çok bilgisayarı eşleştirebilirsiniz, örneğin evdekini ve ofistekini.
-• Evde ve dışarıda: Evde telefon bilgisayara ev ağınızda ulaşır. Evin dışında, yalnızca bilgisayarda bu telefon için açarsanız (StarkLLM 2.6.0 veya üstü), bilgisayara doğrudan ya da StarkLLM aktarıcısı üzerinden, uçtan uca şifreli olarak ulaşır: aktarıcı sorularınızı ve belgelerinizi okuyamaz. Bağlantı, telefonun sabitlediği bilgisayarın kendi sertifikasıyla şifrelenir; böylece kimse bilgisayarınız gibi davranamaz.
+• Evde ve dışarıda: Evde telefon bilgisayara ev ağınızda ulaşır. Evin dışında, yalnızca bilgisayarda bu telefon için açarsanız (StarkLLM 2.6.0 veya üstü), bilgisayara doğrudan ya da StarkLLM aktarıcısı üzerinden, uçtan uca şifreli olarak ulaşır: aktarıcı sorularınızı ve belgelerinizi okuyamaz. Bağlantı, bilgisayarın kendi sertifikasıyla şifrelenir; telefon bu sertifikayı bir kez, bilgisayarınızda gösterilen eşleştirme koduyla alır.
 
 UYGULAMA NELER YAPAR
 • Belgeleriniz hakkında sorular: Sorular bilgisayarınızdaki StarkLLM’e gider; yanıt, kullandığı belgelerle birlikte akarak gelir.

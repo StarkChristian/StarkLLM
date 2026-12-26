@@ -1,29 +1,29 @@
-Ask your documents from your phone. The phone asks, your PC answers: documents, the search index and the AI model stay on your Windows PC.
+Ask your documents from your phone. The phone asks, your computer answers: documents, the search index and the AI model stay on your Windows computer.
 
-This app is the phone companion of StarkLLM, the free private document assistant for Windows. It needs StarkLLM 2.4.0 or later on your PC: www.starkllm.com
+This app is the phone companion of StarkLLM, the free document assistant for Windows. It needs StarkLLM 2.4.0 or later on your computer: www.starkllm.com
 
 HOW IT WORKS
-• Turn it on at the PC: In StarkLLM on your Windows PC, open Settings > Phone and turn the phone link on. It is off by default.
-• Pair with a QR code: Choose "Show QR code" on the PC and scan it once with the app. You can pair several PCs, for example at home and in the office.
-• At home and away: At home the phone reaches the PC in your home network. Away from home, only if you switch it on for this phone on the PC (StarkLLM 2.6.0 or later), it reaches the PC directly or through the StarkLLM relay, end-to-end encrypted: the relay cannot read your questions or documents. The connection is encrypted with the PC's own certificate, which the phone pins, so nobody can pose as your PC.
+• Turn it on at the computer: In StarkLLM on your Windows computer, open Settings > Phone and turn the phone link on. It is off by default.
+• Pair with a QR code: Choose "Show QR code" on the computer and scan it once with the app. You can pair several computers, for example at home and in the office.
+• At home and away: At home the phone reaches the computer in your home network. Away from home, only if you switch it on for this phone on the computer (StarkLLM 2.6.0 or later), it reaches the computer directly or through the StarkLLM relay, end-to-end encrypted: the relay cannot read your questions or documents. The connection is encrypted with the computer's own certificate; the phone gets it once, from the pairing code shown on your computer.
 
 WHAT THE APP DOES
-• Ask about your documents: Questions go to StarkLLM on your PC; the answer streams in, with the documents it used.
-• Send letters and files: Take a photo of a letter, pick photos or files (PDF, EPUB, Word, PowerPoint, text, images) or use "Share" in other apps. The PC reads them, also the text in photos; photos are deleted on the phone after sending.
-• Dictation: Hold the microphone button. The speech model on your PC turns it into text, not an online service.
-• Deadlines: Overdue, today, this week and later, as on the PC. Optional reminders check the PC while the phone is at home, and a home-screen widget shows the next three.
-• Three levels per phone: On the PC you choose what each phone may do: ask only; also send documents; also start a backup now and switch StarkLLM fully offline, each confirmed with your fingerprint on the phone.
+• Ask about your documents: Questions go to StarkLLM on your computer; the answer streams in, with the documents it used.
+• Send letters and files: Take a photo of a letter, pick photos or files (PDF, EPUB, Word, PowerPoint, text, images) or use "Share" in other apps. The computer reads them, also the text in photos; photos are deleted on the phone after sending.
+• Dictation: Hold the microphone button. The speech model on your computer turns it into text, not an online service.
+• Deadlines: Overdue, today, this week and later, as on the computer. Optional reminders check the computer while the phone is at home, and a home-screen widget shows the next three.
+• Three levels per phone: On the computer you choose what each phone may do: ask only; also send documents; also start a backup now and switch StarkLLM fully offline, each confirmed with your fingerprint on the phone.
 • App lock, themes, languages: App lock with your fingerprint, 25 themes, and the eleven languages of StarkLLM: English, German, Spanish, French, Italian, Turkish, Portuguese, Arabic, Persian, Japanese and Chinese.
 
-YOUR DOCUMENTS STAY ON YOUR PC
-• Documents, the search index and the AI model stay on the PC. The phone also keeps your workspaces, deadlines and waiting questions, encrypted, as well as the paired PCs and its settings.
+YOUR DOCUMENTS STAY ON YOUR COMPUTER
+• Documents, the search index and the AI model stay on the computer. The phone also keeps your workspaces, deadlines and waiting questions, encrypted, as well as the paired computers and its settings.
 • No account, no cloud storage, no push service, no analytics.
 • A question from the phone never goes online: no web search and no cloud models.
 
 REQUIREMENTS
 • Phone: Android 10 or later
-• PC: StarkLLM 2.4.0 or later on Windows 10 or 11
-• Network: phone and PC in the same home network; away from home with StarkLLM 2.6.0 or later, switched on for each phone
-Not in this first version: signing in from the phone when StarkLLM on the PC has several accounts.
+• Computer: StarkLLM 2.4.0 or later on Windows 10 or 11
+• Network: phone and computer in the same home network; away from home with StarkLLM 2.6.0 or later, switched on for each phone
+Not in this first version: signing in from the phone when StarkLLM on the computer has several accounts.
 
 Free and open source. No account, no ads, no in-app purchases.

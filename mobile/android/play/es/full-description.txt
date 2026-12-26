@@ -1,29 +1,29 @@
-Pregunta a tus documentos desde el móvil. El móvil pregunta y tu PC responde: los documentos, el índice de búsqueda y el modelo de IA se quedan en tu PC con Windows.
+Pregunta a tus documentos desde el móvil. El móvil pregunta y tu ordenador responde: los documentos, el índice de búsqueda y el modelo de IA se quedan en tu ordenador con Windows.
 
-Esta aplicación acompaña en el móvil a StarkLLM, el asistente de documentos privado y gratuito para Windows. Necesita StarkLLM 2.4.0 o posterior en tu PC: www.starkllm.com
+Esta aplicación acompaña en el móvil a StarkLLM, el asistente de documentos gratuito para Windows. Necesita StarkLLM 2.4.0 o posterior en tu ordenador: www.starkllm.com
 
 CÓMO FUNCIONA
-• Actívalo en el PC: En StarkLLM en tu PC con Windows, abre Ajustes > Teléfono y activa la conexión con el móvil. Viene desactivada.
-• Empareja con un código QR: Elige «Mostrar código QR» en el PC y escanéalo una vez con la aplicación. Puedes emparejar varios PC, por ejemplo el de casa y el de la oficina.
-• En casa y fuera: En casa, el móvil llega al PC dentro de tu red doméstica. Fuera de casa, solo si lo activas para este móvil en el PC (StarkLLM 2.6.0 o posterior), llega al PC directamente o a través del relé de StarkLLM, con cifrado de extremo a extremo: el relé no puede leer tus preguntas ni tus documentos. La conexión está cifrada con el certificado propio del PC, que el móvil fija, así que nadie puede hacerse pasar por tu PC.
+• Actívalo en el ordenador: En StarkLLM en tu ordenador con Windows, abre Ajustes > Teléfono y activa la conexión con el móvil. Viene desactivada.
+• Empareja con un código QR: Elige «Mostrar código QR» en el ordenador y escanéalo una vez con la aplicación. Puedes emparejar varios ordenadores, por ejemplo el de casa y el de la oficina.
+• En casa y fuera: En casa, el móvil llega al ordenador dentro de tu red doméstica. Fuera de casa, solo si lo activas para este móvil en el ordenador (StarkLLM 2.6.0 o posterior), llega al ordenador directamente o a través del relé de StarkLLM, con cifrado de extremo a extremo: el relé no puede leer tus preguntas ni tus documentos. La conexión está cifrada con el certificado propio del ordenador; el móvil lo recibe una vez con el código de emparejamiento que muestra tu ordenador.
 
 QUÉ HACE LA APLICACIÓN
-• Preguntas sobre tus documentos: Las preguntas van a StarkLLM en tu PC; la respuesta llega poco a poco, con los documentos que ha usado.
-• Enviar cartas y archivos: Haz una foto de una carta, elige fotos o archivos (PDF, EPUB, Word, PowerPoint, texto, imágenes) o usa «Compartir» en otras aplicaciones. El PC los lee, también el texto de las fotos; las fotos se borran del móvil tras enviarlas.
-• Dictado: Mantén pulsado el botón del micrófono. El modelo de voz de tu PC lo convierte en texto, no un servicio en línea.
-• Plazos: Vencidos, hoy, esta semana y más adelante, como en el PC. Los recordatorios opcionales consultan el PC mientras el móvil está en casa, y un widget en la pantalla de inicio muestra los tres próximos.
-• Tres niveles por móvil: En el PC eliges qué puede hacer cada móvil: solo preguntar; también enviar documentos; también hacer una copia de seguridad ahora y poner StarkLLM totalmente sin conexión, cada vez confirmado con tu huella en el móvil.
+• Preguntas sobre tus documentos: Las preguntas van a StarkLLM en tu ordenador; la respuesta llega poco a poco, con los documentos que ha usado.
+• Enviar cartas y archivos: Haz una foto de una carta, elige fotos o archivos (PDF, EPUB, Word, PowerPoint, texto, imágenes) o usa «Compartir» en otras aplicaciones. El ordenador los lee, también el texto de las fotos; las fotos se borran del móvil tras enviarlas.
+• Dictado: Mantén pulsado el botón del micrófono. El modelo de voz de tu ordenador lo convierte en texto, no un servicio en línea.
+• Plazos: Vencidos, hoy, esta semana y más adelante, como en el ordenador. Los recordatorios opcionales consultan el ordenador mientras el móvil está en casa, y un widget en la pantalla de inicio muestra los tres próximos.
+• Tres niveles por móvil: En el ordenador eliges qué puede hacer cada móvil: solo preguntar; también enviar documentos; también hacer una copia de seguridad ahora y poner StarkLLM totalmente sin conexión, cada vez confirmado con tu huella en el móvil.
 • Bloqueo, temas e idiomas: Bloqueo de la aplicación con tu huella, 25 temas y los once idiomas de StarkLLM: inglés, alemán, español, francés, italiano, turco, portugués, árabe, persa, japonés y chino.
 
-TUS DOCUMENTOS SE QUEDAN EN TU PC
-• Los documentos, el índice de búsqueda y el modelo de IA se quedan en el PC. El móvil también guarda los espacios de trabajo, los plazos y las preguntas en espera, todo cifrado, además de los PC emparejados y sus ajustes.
+TUS DOCUMENTOS SE QUEDAN EN TU ORDENADOR
+• Los documentos, el índice de búsqueda y el modelo de IA se quedan en el ordenador. El móvil también guarda los espacios de trabajo, los plazos y las preguntas en espera, todo cifrado, además de los ordenadores emparejados y sus ajustes.
 • Sin cuenta, sin almacenamiento en la nube, sin servicio de notificaciones push, sin analítica.
 • Una pregunta desde el móvil nunca sale a internet: ni búsqueda web ni modelos en la nube.
 
 REQUISITOS
 • Móvil: Android 10 o posterior
-• PC: StarkLLM 2.4.0 o posterior en Windows 10 u 11
-• Red: El móvil y el PC en la misma red doméstica; fuera de casa con StarkLLM 2.6.0 o posterior, activado para cada móvil
-Aún no en esta primera versión: iniciar sesión desde el móvil cuando StarkLLM en el PC tiene varias cuentas.
+• Ordenador: StarkLLM 2.4.0 o posterior en Windows 10 u 11
+• Red: El móvil y el ordenador en la misma red doméstica; fuera de casa con StarkLLM 2.6.0 o posterior, activado para cada móvil
+Aún no en esta primera versión: iniciar sesión desde el móvil cuando StarkLLM en el ordenador tiene varias cuentas.
 
 Gratis y de código abierto. Sin cuenta, sin anuncios, sin compras dentro de la aplicación.
