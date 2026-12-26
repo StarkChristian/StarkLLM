@@ -141,15 +141,18 @@ def polite_rule(language_name: str) -> str:
 
 
 def messages_for(question: str, image_b64: str, language_name: str,
-                 previous: Optional[Tuple[str, str]] = None, rule: str = RULE) -> List[Dict]:
+                 previous: Optional[Tuple[str, str]] = None, rule: str = RULE, spoken: str = "") -> List[Dict]:
     """rule: another wording of RULE, to compare two of them (eval/picture-notes). previous: (question, answer) of the question about the same image just before, for a follow-up question
-    ("and the date at the bottom?"): the model sees what was asked and answered, and the image again."""
+    ("and the date at the bottom?"): the model sees what was asked and answered, and the image again. spoken: the rule
+    for answers read aloud in Talk mode (talk_answers.rule), at the end of the system prompt as in every chat."""
     polite = polite_rule(language_name)
     system = (
         this_computer.named("You are StarkLLM, a private assistant on the user's own PC. ") + "The user asks about the attached image. "
         "Look at the image carefully and answer only from what you see; say when something cannot be read or is not "
         f"in the image. {rule} Answer in {language_name}. {polite}"
     )
+    if spoken:
+        system += "\n\n" + spoken.strip()
     question_turn = f"{question}\n\n(Image rules: {rule} Answer in {language_name}. {polite})"
     msgs: List[Dict] = [{"role": "system", "content": system}]
     if previous and (previous[0] or "").strip() and (previous[1] or "").strip():
