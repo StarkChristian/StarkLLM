@@ -147,12 +147,12 @@ def test_a_small_pc_gets_the_model_that_writes_the_language_better_and_is_told_t
 
 
 def test_the_other_languages_keep_the_model_with_tools_on_a_small_pc():
-    for language in ("en", "de", "ru", "es", "fr", "it", "zh", None):
+    for language in ("en", "de", "es", "fr", "it", "zh", None):
         assert real(SMALL, language)["name"] == "qwen3:4b-instruct" and "tool_model" not in real(SMALL, language)
 
 
 BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b",
-               "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b"}
+               "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b", "ru": "gemma3:4b"}
 SMALL_PCS = {"cpu": SMALL, "gpu_8": {"ram_total": 16 * GIB, "disk_free": None, "gpus": [{"kind": "discrete", "vram_total": 8 * GIB}]},
              "unified": {"ram_total": 8 * GIB, "disk_free": None, "gpus": [{"kind": "unified", "vram_total": int(5.3 * GIB)}]}}
 
@@ -163,7 +163,7 @@ def test_the_small_tiers_name_the_model_measured_as_the_better_writer_and_the_la
 
 
 @pytest.mark.parametrize("tier", sorted(SMALL_PCS))
-@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ar", "ja", "ja-JP"])
+@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ar", "ja", "ja-JP", "ru", "ru-RU"])
 def test_a_small_pc_gets_the_model_measured_as_the_better_writer_of_the_language(tier, language):
     sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
     rec = model_fit.recommendation(SMALL_PCS[tier], sizes, language=language)
@@ -191,7 +191,7 @@ def test_the_model_hub_marks_the_model_of_the_language_as_recommended(monkeypatc
     monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
     monkeypatch.setattr(models_router.ollama_version, "installed", lambda: "")
     marked = lambda language: [i["name"] for i in models_router.get_model_catalog(language=language)["catalog"] if i["recommended"] == "text"]
-    assert marked("pt") == ["gemma3:4b"] and marked("de") == ["qwen3:4b-instruct"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
+    assert marked("pt") == ["gemma3:4b"] and marked("ru") == ["gemma3:4b"] and marked("de") == ["qwen3:4b-instruct"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
 
 
 def test_whoever_has_a_model_keeps_it_in_a_language_with_a_measured_model():

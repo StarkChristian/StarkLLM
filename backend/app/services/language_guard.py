@@ -15,21 +15,23 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
   translation, or an earlier message asked for answers in
   one and the user has not gone back since ("OK, back to English please", long chat L03). A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
 
-Rules only; the ten languages of the app. Text from documents never decides anything but "does not count".
+Rules only; the twelve languages of the app (a Ukrainian or Bulgarian answer is not taken for Russian:
+language_detect.cyrillic_language). Text from documents never decides anything but "does not count".
 """
 import logging
 import re
 from typing import Iterable, List, Optional, Tuple
 
 from app.services import answer_reminders
-from app.services.language_detect import _ARABIC, _PERSIAN, apart, hint_scores, language_of, script_language, script_weights, words_apart
+from app.services.language_detect import _ARABIC, _PERSIAN, apart, hint_scores, language_of, script_weights, words_apart
+from app.services.language_detect import written_language as script_language  # with Russian for Cyrillic text
 from app.services.language_wish import _NAMES, asked_languages
 from app.services.refused_calls import TOOL_CALL
 
 logger = logging.getLogger(__name__)
 
 LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish", "Portuguese")
-LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese")
+LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese", "Russian")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong
 MIN_HINTS_WHOLE = 3   # ... for a whole short answer, when not one word is of the expected language

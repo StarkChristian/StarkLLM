@@ -122,10 +122,10 @@
   "contact": "Sie erreichen StarkLLM per E-Mail unter info@starkllm.com. Die Website ist https://starkllm.com, und die Postanschrift steht in der App unter Einstellungen > Updates und Info.",
   "person": "Christian Stark hat StarkLLM entwickelt, die App, die Sie gerade benutzen. Mehr weiß die App über diese Person nicht; Fragen können Sie an info@starkllm.com schicken.",
   "person_docs": "Christian Stark heißt der Entwickler von StarkLLM, der App, die Sie gerade benutzen.",
-  "languages": "Die App gibt es in elf Sprachen: {langs}. Sie können mir in jeder davon schreiben, und ich antworte in der Sprache, in der Sie schreiben. Wie gut die Antworten sind, hängt vom Sprachmodell ab ({model}): Nicht jedes Modell schreibt jede Sprache gleich gut.",
+  "languages": "Die App gibt es in zwölf Sprachen: {langs}. Sie können mir in jeder davon schreiben, und ich antworte in der Sprache, in der Sie schreiben. Wie gut die Antworten sind, hängt vom Sprachmodell ab ({model}): Nicht jedes Modell schreibt jede Sprache gleich gut.",
   "language_one": "Ja, Sie können mir auf {lang} schreiben, und ich antworte auf {lang}. Wie gut das gelingt, hängt vom Sprachmodell ab ({model}).",
   "language_go_on": "Schreiben Sie Ihre nächste Nachricht einfach auf {lang}, dann machen wir so weiter.",
-  "language_other": "Die App selbst gibt es in elf Sprachen: {langs}. Die Sprache, nach der Sie fragen, gehört nicht dazu. Sie können mir trotzdem in ihr schreiben: Wie gut die Antwort ist, hängt vom Sprachmodell ab ({model})."
+  "language_other": "Die App selbst gibt es in zwölf Sprachen: {langs}. Die Sprache, nach der Sie fragen, gehört nicht dazu. Sie können mir trotzdem in ihr schreiben: Wie gut die Antwort ist, hängt vom Sprachmodell ab ({model})."
  },
  "languages": {
   "names": {
@@ -153,6 +153,10 @@
     "find": "portugiesisch\\w*",
     "name": "Portugiesisch"
    },
+   "ru": {
+    "find": "russisch\\w*",
+    "name": "Russisch"
+   },
    "de": {
     "find": "deutsch\\w*",
     "name": "Deutsch"
@@ -174,7 +178,7 @@
     "name": "Italienisch"
    }
   },
-  "others": "russisch|hindi|niederlandisch|hollandisch|polnisch|ukrainisch|koreanisch|kurdisch|urdu|bengalisch|vietnamesisch|schwedisch|griechisch|rumanisch|tschechisch|ungarisch|hebraisch|indonesisch|serbisch|kroatisch|albanisch|danisch|norwegisch|finnisch|bulgarisch|thailandisch|paschtu|latein",
+  "others": "hindi|niederlandisch|hollandisch|polnisch|ukrainisch|koreanisch|kurdisch|urdu|bengalisch|vietnamesisch|schwedisch|griechisch|rumanisch|tschechisch|ungarisch|hebraisch|indonesisch|serbisch|kroatisch|albanisch|danisch|norwegisch|finnisch|bulgarisch|thailandisch|paschtu|latein",
   "lead": "(?:nein|ja|leider|tut mir leid|es tut mir leid|entschuldigung|aber|ich|dass|als (?:ki|sprachmodell|ki sprachmodell|ki assistent|assistent)|hallo|derzeit|aktuell|momentan|verzeihung)",
   "deny": [
    "(?:ich )?(?:spreche|verstehe|beherrsche|kann|schreibe|unterstutze)(?: ich)?(?: leider| derzeit| aktuell| momentan)* (?:kein|keine|nicht(?: auf| in)?) <lang>",

@@ -31,6 +31,7 @@ LABELS: Dict[str, str] = {
     "es": "El mensaje de su pregunta",
     "it": "Il messaggio della sua domanda",
     "pt": "A mensagem da sua pergunta",
+    "ru": "Сообщение из вашего вопроса",
     "tr": "Sorunuzdaki mesaj",
     "ar": "\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0641\u064a \u0633\u0624\u0627\u0644\u0643",
     "fa": "\u067e\u06cc\u0627\u0645 \u062f\u0627\u062e\u0644 \u067e\u0631\u0633\u0634 \u0634\u0645\u0627",

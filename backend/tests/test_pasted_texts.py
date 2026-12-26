@@ -109,3 +109,11 @@ def test_portuguese_has_its_own_label():
     body = pasted_texts.lines(message)
     assert body and pasted_texts.label(body[0], "pt").startswith("O texto colado diz:")
     assert pasted_texts.without_label(pasted_texts.label("x 12", "pt")) == "x 12"
+
+
+def test_russian_has_its_own_label():
+    message = ("Я получила это письмо от арендодателя. Что в нем важно?\n"
+               "Уважаемая Анна Сергеевна, с 1 марта 2027 г. арендная плата составит 45 000 руб. в месяц.")
+    body = pasted_texts.lines(message)
+    assert body and pasted_texts.label(body[0], "ru").startswith("Во вставленном тексте сказано:")
+    assert pasted_texts.without_label(pasted_texts.label("x 12", "ru")) == "x 12"

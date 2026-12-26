@@ -264,8 +264,11 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 # described it in English; its amount, 751,000, never reached the index)
 
 ROOT = Path(__file__).resolve().parents[2]
-UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
+UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
+# Russian is pinned by the id git gives its file in that commit and by its size (the file list of the commit), until
+# a build has printed its SHA-256
+GIT_PINNED = {"rus": ("b146cb2263acbc6383f8e92ea0ce759537687bb8", 3861738)}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 
 
@@ -274,6 +277,7 @@ def test_the_languages_of_the_interface_are_the_bundled_ones():
     if not i18n.is_dir():
         pytest.skip("the web UI's sources are not next to the engine here")
     assert {p.stem for p in i18n.glob("*.json")} | {"en"} == set(UI_TO_OCR)
+    assert L.OF_APP == UI_TO_OCR
     assert set(L.BUNDLED) == set(UI_TO_OCR.values()) and all(L.valid_code(c) for c in L.BUNDLED)
 
 
@@ -283,7 +287,13 @@ def test_the_packages_pin_every_bundled_reading_file_to_one_hash():
         pytest.skip("the packaging files are not next to the engine here")
     windows, mac = windows.read_text(encoding="utf-8"), mac.read_text(encoding="utf-8")
     assert TESSDATA_COMMIT in windows and TESSDATA_COMMIT in mac
+    for code, (blob, size) in GIT_PINNED.items():
+        assert code in L.BUNDLED and f'"{code} git:{blob}:{size}"' in mac
+        assert f"TESSDATA_{code.upper()}_GIT_BLOB: {blob}\n" in windows and f"TESSDATA_{code.upper()}_SIZE: {size}\n" in windows
+        assert f"'{code}'" in windows.split("$bundled = ", 1)[1].splitlines()[0], code
     for code in L.BUNDLED:
+        if code in GIT_PINNED:
+            continue
         on_mac = re.search(rf'"{code} ([0-9a-f]{{64}})"', mac)
         assert on_mac, code
         if code != "eng":  # English comes with the Tesseract setup on Windows
@@ -395,7 +405,8 @@ def test_which_languages_a_script_is_read_with(folder):
     assert svc.script_languages("Han") == ["chi_sim", "jpn", "eng"]
     assert svc.script_languages("Japanese") == ["jpn", "eng"]
     assert svc.script_languages("Latin") == [] and svc.script_languages(None) == []
-    assert svc.script_languages("Cyrillic") == []          # nothing of it installed: the vision model and the hint
+    assert svc.script_languages("Cyrillic") == ["rus", "eng"]  # a Cyrillic page is read with the Russian file that comes along
+    assert svc.script_languages("Greek") == []              # nothing of it installed: the vision model and the hint
     status["languages"] = ["ara", "fas", "eng"]
     assert svc.script_languages("Arabic") == []            # read with these anyway
     status["languages"] = ["fas", "ara", "eng", "deu"]     # Persian is ticked beside German: German spoils the page

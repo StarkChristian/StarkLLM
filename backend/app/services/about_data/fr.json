@@ -121,10 +121,10 @@
   "contact": "Vous pouvez écrire à StarkLLM à l'adresse info@starkllm.com. Le site est https://starkllm.com, et l'adresse postale se trouve dans l'application, sous Paramètres > Mises à jour et à propos.",
   "person": "Christian Stark a créé StarkLLM, l'application que vous utilisez. L'application ne sait rien de plus sur cette personne ; vous pouvez envoyer vos questions à info@starkllm.com.",
   "person_docs": "Christian Stark est le nom de la personne qui a créé StarkLLM, l'application que vous utilisez.",
-  "languages": "L'application existe en onze langues : {langs}. Vous pouvez m'écrire dans chacune d'elles, et je réponds dans la langue que vous utilisez. La qualité des réponses dépend du modèle de langage ({model}) : tous les modèles n'écrivent pas aussi bien dans toutes les langues.",
+  "languages": "L'application existe en douze langues : {langs}. Vous pouvez m'écrire dans chacune d'elles, et je réponds dans la langue que vous utilisez. La qualité des réponses dépend du modèle de langage ({model}) : tous les modèles n'écrivent pas aussi bien dans toutes les langues.",
   "language_one": "Oui, vous pouvez m'écrire en {lang}, et je vous réponds en {lang}. La qualité dépend du modèle de langage ({model}).",
   "language_go_on": "Écrivez simplement votre prochain message en {lang}, et nous continuons ainsi.",
-  "language_other": "L'application existe en onze langues : {langs}. La langue dont vous parlez n'en fait pas partie. Vous pouvez quand même m'écrire dans cette langue : la qualité de la réponse dépend du modèle de langage ({model})."
+  "language_other": "L'application existe en douze langues : {langs}. La langue dont vous parlez n'en fait pas partie. Vous pouvez quand même m'écrire dans cette langue : la qualité de la réponse dépend du modèle de langage ({model})."
  },
  "languages": {
   "names": {
@@ -152,6 +152,10 @@
     "find": "portugais",
     "name": "portugais"
    },
+   "ru": {
+    "find": "russe",
+    "name": "russe"
+   },
    "de": {
     "find": "l ?allemand|allemand",
     "name": "allemand"
@@ -173,7 +177,7 @@
     "name": "italien"
    }
   },
-  "others": "russe|hindi|neerlandais|hollandais|polonais|ukrainien|coreen|kurde|ourdou|bengali|vietnamien|suedois|grec|roumain|tcheque|hongrois|hebreu|indonesien|serbe|croate|albanais|danois|norvegien|finnois|bulgare|thai|pachto|latin",
+  "others": "hindi|neerlandais|hollandais|polonais|ukrainien|coreen|kurde|ourdou|bengali|vietnamien|suedois|grec|roumain|tcheque|hongrois|hebreu|indonesien|serbe|croate|albanais|danois|norvegien|finnois|bulgare|thai|pachto|latin",
   "lead": "(?:non|oui|desole|je suis desole|malheureusement|mais|pardon|excusez moi|en tant qu ?(?:ia|e modele de langage|assistant|assistant ia)|bonjour|actuellement|pour linstant)",
   "deny": [
    "je ne (?:parle|comprends|maitrise|peux|sais|suis|connais)(?: malheureusement| actuellement)* pas(?: capable de| en mesure de)?(?: parler| ecrire| repondre| vous repondre| te repondre| communiquer| converser| discuter| mexprimer)?(?: avec (?:vous|toi))?(?: en| le)? <lang>",

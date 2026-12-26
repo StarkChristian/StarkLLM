@@ -35,6 +35,7 @@ _C = {
     "es": r"(?:contrato|suscripcion|membresia|abono|poliza|seguro|arrendamiento|alquiler|plazo|permanencia)",
     "it": r"(?:contratto|abbonamento|iscrizione|polizza|assicurazione|locazione|affitto|vincolo)",
     "pt": r"(?:contrato|assinatura|plano|adesao|apolice|seguro|locacao|aluguel|vigencia|fidelidade)",
+    "ru": r"(?:\u0434\u043e\u0433\u043e\u0432\u043e\u0440\w*|\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442\w*|\u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438\w+|\u043f\u043e\u0434\u043f\u0438\u0441\u043a\w+|\u0430\u0431\u043e\u043d\u0435\u043c\u0435\u043d\u0442\w*|\u0447\u043b\u0435\u043d\u0441\u0442\u0432\w+|\u0430\u0440\u0435\u043d\u0434\w+|\u043d\u0430\u0439\u043c\w+|\u043f\u043e\u043b\u0438\u0441\w*|\u0441\u0442\u0440\u0430\u0445\u043e\u0432\u043a\w+|\u0441\u0442\u0440\u0430\u0445\u043e\u0432\u0430\u043d\u0438\w+)",
     "tr": r"(?:(?:soezlesme|ueyeli[kg]|aboneli[kg]|kira|police|sigorta|doenem)\w*)",
     "ar": r"(?:(?:\u0627\u0644)?(?:\u0639\u0642\u062f|\u0627\u0634\u062a\u0631\u0627\u0643|\u0639\u0636\u0648\u064a\u0629|\u0625\u064a\u062c\u0627\u0631|\u062a\u0623\u0645\u064a\u0646|\u0645\u062f\u0629)(?:\u0643|\u0643\u0645)?)",
     "fa": r"(?:\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0627\u0634\u062a\u0631\u0627\u06a9|\u0639\u0636\u0648\u06cc\u062a|\u0627\u062c\u0627\u0631\u0647|\u0628\u06cc\u0645\u0647|\u062f\u0648\u0631\u0647|\u0645\u062f\u062a)",
@@ -48,6 +49,7 @@ _END = {
     "es": r"(?:fin|final|finalizacion|vencimiento|termino|terminacion|renovacion|expiracion)",
     "it": r"(?:fine|scadenza|termine|rinnovo|conclusione)",
     "pt": r"(?:fim|final|termino|vencimento|encerramento|renovacao|expiracao)",
+    "ru": r"(?:\u043e\u043a\u043e\u043d\u0447\u0430\u043d\u0438\w+|\u043a\u043e\u043d\u0446[\u0430\u0435\u0443]|\u0438\u0441\u0442\u0435\u0447\u0435\u043d\u0438\w+|\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\w+|\u043f\u0440\u0435\u043a\u0440\u0430\u0449\u0435\u043d\u0438\w+|\u043f\u0440\u043e\u0434\u043b\u0435\u043d\u0438\w+)(?: \u0441\u0440\u043e\u043a\u0430)?(?: \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f)?",
     "ar": r"(?:\u0627\u0644)?(?:\u0646\u0647\u0627\u064a\u0629|\u0627\u0646\u062a\u0647\u0627\u0621|\u0627\u0646\u0642\u0636\u0627\u0621|\u062a\u062c\u062f\u064a\u062f)",
     "fa": r"(?:\u067e\u0627\u06cc\u0627\u0646|\u0627\u062a\u0645\u0627\u0645|\u0627\u0646\u0642\u0636\u0627\u06cc?|\u0633\u0631\u0631\u0633\u06cc\u062f|\u062a\u0645\u062f\u06cc\u062f)",
 }
@@ -73,6 +75,8 @@ _CLAUSE = notice_question.rule(
     r"(?! (?:del|della|di)\b| dell')",
     rf"\ue001(?: de antecedencia (?:d[oa]|ao|a)|(?: de antecedencia)? antes d[oa]) {_THE['pt']}(?:data de )?{_END['pt']}\b"
     rf"(?: (?:do |da |de seu |de sua |de )(?:\w+ de )?{_WORD}{_C['pt']}\b)?(?! d[oa]s?\b| de\b)",
+    # Russian, "not later than \ue001 before the end of the term of the contract": the contract, or the end of the clause
+    rf"(?<!\w)\u0437\u0430 \ue001 \u0434\u043e (?:\u0434\u0430\u0442\u044b |\u0434\u043d\u044f )?{_END['ru']}(?: (?:\u044d\u0442\u043e\u0433\u043e |\u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0435\u0433\u043e |\u0434\u0430\u043d\u043d\u043e\u0433\u043e |\u0432\u0430\u0448\u0435\u0433\u043e )?{_WORD}{_C['ru']}(?!\w)|(?= ?(?:[.,;]|$)))",
     rf"(?:^|[,:(] ?|\b{_C['tr']} )(?:bitisten|bitisinden|bitiminden|bitmeden|bitis tarihinden|sonundan|sona ermeden|sona ermesinden|dolmadan|"
     r"yenilenmeden|yenilenmesinden),? (?:en az )?\ue001 oence\b",
     rf"\u0642\u0628\u0644 (?:\u0645\u062f\u0629 )?\ue001(?: \u0648\u0627\u062d\u062f)?(?: \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)? (?:\u0645\u0646|\u0639\u0644\u0649) (?:\u062a\u0627\u0631\u064a\u062e )?{_END['ar']}(?: {_C['ar']}(?!\w)|(?= ?(?:[.,\u060c]|$)))|\u0642\u0628\u0644 (?:\u0645\u062f\u0629 )?\ue001(?: \u0648\u0627\u062d\u062f)?(?: \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)? \u0645\u0646 (?:\u0646\u0647\u0627\u064a\u062a|\u0627\u0646\u062a\u0647\u0627\u0626|\u0627\u0646\u0642\u0636\u0627\u0626)(?:\u0647|\u0647\u0627)(?!\w)",
@@ -93,6 +97,10 @@ _ENDS = notice_question.rule(
     rf"{_THE['it']}(?:data di )?(?:fine|scadenza|termine) (?:del |della |dell'|di ){_C['it']}(?: e)? ?:? ?(?:il |l')?{_ON}",
     rf"{_THE['pt']}{_C['pt']} (?:termina|vence|expira|acaba|se encerra|encerra) (?:em )?{_ON}",
     rf"{_THE['pt']}(?:data de )?(?:fim|final|termino|vencimento|encerramento) (?:do |da |de seu |de sua |de ){_C['pt']}(?: e)? ?:? ?(?:em )?{_ON}",
+    rf"(?:(?:\u044d\u0442\u043e\u0442|\u044d\u0442\u0430|\u044d\u0442\u043e|\u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0438\u0439|\u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0430\u044f|\u0434\u0430\u043d\u043d\u044b\u0439|\u0434\u0430\u043d\u043d\u0430\u044f|\u0432\u0430\u0448|\u0432\u0430\u0448\u0430|\u0432\u0430\u0448\u0435) )?{_WORD}{_C['ru']} (?:\u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0434\u043e|\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043b(?:\u0435\u043d|\u044c\u043d\u0430|\u044c\u043d\u043e) \u0434\u043e|\u0437\u0430\u043a\u0430\u043d\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f|"
+    rf"\u043e\u043a\u0430\u043d\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f|\u0438\u0441\u0442\u0435\u043a\u0430\u0435\u0442|\u043f\u0440\u0435\u043a\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044f|\u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0435\u0442\u0441\u044f|\u0434\u043e) {_ON}",
+    rf"(?:\u0434\u0430\u0442\u0430 |\u0434\u0435\u043d\u044c )?(?:\u043e\u043a\u043e\u043d\u0447\u0430\u043d\u0438\w+|\u0438\u0441\u0442\u0435\u0447\u0435\u043d\u0438\w+|\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\w+|\u043a\u043e\u043d\u0435\u0446) (?:\u0441\u0440\u043e\u043a\u0430 )?(?:\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f )?(?:\u044d\u0442\u043e\u0433\u043e |\u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0435\u0433\u043e |\u0434\u0430\u043d\u043d\u043e\u0433\u043e |\u0432\u0430\u0448\u0435\u0433\u043e )?{_WORD}{_C['ru']} ?:? ?(?:[\u2014\u2013-] )?{_ON}",
+    rf"\u0441\u0440\u043e\u043a\w* \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f (?:\u044d\u0442\u043e\u0433\u043e |\u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0435\u0433\u043e |\u0434\u0430\u043d\u043d\u043e\u0433\u043e |\u0432\u0430\u0448\u0435\u0433\u043e )?{_WORD}{_C['ru']} (?:\u0437\u0430\u043a\u0430\u043d\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f|\u043e\u043a\u0430\u043d\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f|\u0438\u0441\u0442\u0435\u043a\u0430\u0435\u0442) {_ON}",
     rf"{_WORD}{_WORD}{_C['tr']}(?: {_C['tr']})? (?:bitis tarihi|bitisi|bitimi|sonu|sona erme tarihi) ?:? ?{_ON}",
     rf"{_WORD}{_C['tr']},? {_ON}(?:'\w+)? (?:tarihinde |guenue )?(?:sona er\w*|biter|bitiyor|bitecek\w*)",
     rf"(?:\u064a\u0646\u062a\u0647\u064a|\u062a\u0646\u062a\u0647\u064a) (?:\u0647\u0630\u0627 |\u0647\u0630\u0647 )?{_C['ar']}(?: \u0641\u064a| \u0628\u062a\u0627\u0631\u064a\u062e| \u064a\u0648\u0645)* ?:? ?{_ON}",
@@ -104,11 +112,11 @@ _ENDS = notice_question.rule(
     rf"\w{{0,4}}{_C['ja']}(?:\u671f\u9593)?\u306e?(?:\u6e80\u4e86|\u7d42\u4e86)\u65e5?(?:\u306f|:)? ?{_ON}", rf"\w{{0,4}}{_C['ja']}(?:\u671f\u9593)?\u306f ?{_ON}(?:\u306b|\u3067)(?:\u6e80\u4e86|\u7d42\u4e86)")
 # "Laufzeit: 01.04.2026 bis 31.03.2027"
 _SPAN = notice_question.rule(
-    rf"(?:{'|'.join(_C.values())}) ?:? ?(?:vom |von |from |du |del |dal |de |\u0645\u0646 |\u0627\u0632 )?\ue000 ?(?:bis zum|bis|to|until|-|–|au|al|hasta el|ate|a|\u062d\u062a\u0649|\u0625\u0644\u0649|\u062a\u0627|\u81f3|\u304b\u3089) ?\ue000")
+    rf"(?:{'|'.join(_C.values())}) ?:? ?(?:vom |von |from |du |del |dal |de |\u0441 |\u0645\u0646 |\u0627\u0632 )?\ue000 ?(?:bis zum|bis|to|until|-|–|au|al|hasta el|ate|a|\u043f\u043e|\u0434\u043e|\u062d\u062a\u0649|\u0625\u0644\u0649|\u062a\u0627|\u81f3|\u304b\u3089) ?\ue000")
 
 # the sentence of the clause or of the end is about something else, or about the other side's right, or names no exact day
 _OTHER = notice_question.rule(
-    r"\bless than|\bif you cancel|\bdo not\b|\bfees?\b|weniger als|\bgebuehr|\bkosten|moins d|\bfrais\b|menos de|penaliza|\bmeno di|\bpenale|\bmenos de|\bmulta|\btaxas?\b|daha az|\bceza|\bbedel|(?<!\u0627\u0644)\u0623\u0642\u0644 \u0645\u0646|\u0631\u0633\u0648\u0645|\u06a9\u0645\u062a\u0631 \u0627\u0632|\u062c\u0631\u06cc\u0645\u0647|\u4e0d\u8db3|\u5c11\u4e8e|\u8d39|\u672a\u6e80|\u6599\u91d1",
+    r"\bless than|\bif you cancel|\bdo not\b|\bfees?\b|weniger als|\bgebuehr|\bkosten|moins d|\bfrais\b|menos de|penaliza|\bmeno di|\bpenale|\bmenos de|\bmulta|\btaxas?\b|\b\u0448\u0442\u0440\u0430\u0444|\b\u043a\u043e\u043c\u0438\u0441\u0441\u0438|\b\u043d\u0435\u0443\u0441\u0442\u043e\u0439\u043a|daha az|\bceza|\bbedel|(?<!\u0627\u0644)\u0623\u0642\u0644 \u0645\u0646|\u0631\u0633\u0648\u0645|\u06a9\u0645\u062a\u0631 \u0627\u0632|\u062c\u0631\u06cc\u0645\u0647|\u4e0d\u8db3|\u5c11\u4e8e|\u8d39|\u672a\u6e80|\u6599\u91d1",
     r"\b(?:discount|offer|promo\w*|price|bonus|trial|probation\w*|package|option|warranty|landlord|lessor|provider|insurer|employer|earliest|earlier|latest)\b|"
     r"\bnot before\b|\bby the\b|\b(?:we|gym|club|studio|company|operator) (?:may|can|will)\b",
     r"rabatt|angebot|aktion|\bpreis|\bprobe|paket|\boption\b|garantie|vermieter|anbieter|versicherer|arbeitgeber|betreiber|\bwir (?:koennen|duerfen)|"
@@ -118,22 +126,24 @@ _OTHER = notice_question.rule(
     r"\bsconto|\bofferta|\bprezzo|\bprova\b|pacchetto|garanzia|locatore|proprietario|fornitore|assicuratore|datore|\bpossiamo|al piu presto|non prima",
     r"\bdesconto|\boferta|\bpreco|\bteste\b|\bpacote|garantia|locador|proprietario|fornecedor|operadora|seguradora|empregador|\bpodemos|"
     r"o mais cedo|nao antes",
+    r"\u0441\u043a\u0438\u0434\u043a|\u0430\u043a\u0446\u0438[\u044f\u0438\u044e]|\b\u0446\u0435\u043d[\u0430\u044b\u0443]|\u043f\u0440\u043e\u0431\u043d|\b\u043f\u0430\u043a\u0435\u0442|\u0433\u0430\u0440\u0430\u043d\u0442\u0438|\u0430\u0440\u0435\u043d\u0434\u043e\u0434\u0430\u0442\u0435\u043b|\u043d\u0430\u0439\u043c\u043e\u0434\u0430\u0442\u0435\u043b|\u043f\u043e\u0441\u0442\u0430\u0432\u0449\u0438\u043a|\u0441\u0442\u0440\u0430\u0445\u043e\u0432\u0449\u0438\u043a|\u0440\u0430\u0431\u043e\u0442\u043e\u0434\u0430\u0442\u0435\u043b|\u043e\u043f\u0435\u0440\u0430\u0442\u043e\u0440|\b\u043c\u044b (?:\u043c\u043e\u0436\u0435\u043c|\u0432\u043f\u0440\u0430\u0432\u0435)|"
+    r"\u043d\u0435 \u0440\u0430\u043d\u0435\u0435|\u0441\u0430\u043c\u043e\u0435 \u0440\u0430\u043d\u043d\u0435\u0435",
     r"indirim|kampanya|\bfiyat|deneme|\bpaket|garanti|ev sahib|kiraya veren|saglayici|isveren|sigortaci|en erken",
     r"\u062e\u0635\u0645|\u0639\u0631\u0636|\u0633\u0639\u0631|\u062a\u062c\u0631\u0628|\u0628\u0627\u0642\u0629|\u0636\u0645\u0627\u0646|\u0627\u0644\u0645\u0624\u062c\u0631|\u0627\u0644\u0645\u0627\u0644\u0643|\u0645\u0642\u062f\u0645 \u0627\u0644\u062e\u062f\u0645\u0629|\u0627\u0644\u0634\u0631\u0643\u0629|\u0635\u0627\u062d\u0628 \u0627\u0644\u0639\u0645\u0644|\u0623\u0642\u0631\u0628",
     r"\u062a\u062e\u0641\u06cc\u0641|\u067e\u06cc\u0634\u0646\u0647\u0627\u062f|\u0642\u06cc\u0645\u062a|\u0622\u0632\u0645\u0627\u06cc\u0634|\u0628\u0633\u062a\u0647|\u06af\u0627\u0631\u0627\u0646\u062a\u06cc|\u0645\u0648\u062c\u0631|\u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647|\u0645\u0627\u0644\u06a9|\u0634\u0631\u06a9\u062a|\u06a9\u0627\u0631\u0641\u0631\u0645\u0627|\u0632\u0648\u062f\u062a\u0631",
     r"\u4f18\u60e0|\u6298\u6263|\u4ef7\u683c|\u8bd5\u7528|\u5957\u9910|\u623f\u4e1c|\u51fa\u79df|\u516c\u53f8|\u6700\u65e9", r"\u5272\u5f15|\u4fa1\u683c|\u8a66\u7528|\u304a\u8a66\u3057|\u8cb8\u4e3b|\u5927\u5bb6|\u5f53\u793e|\u4e8b\u696d\u8005|\u6700\u77ed")
 # a month, a quarter: "three months to the end of a quarter", "by the 1st of the month"
-_MONTH = notice_question.rule(r"month|quarter|monat|quartal|\bmois\b|trimestre|\bmes(?:e|es|i)?\b|\bay(?:in|lik)?\b|ceyrek|\u0634\u0647\u0631|\u0631\u0628\u0639|\u0645\u0627\u0647|\u0641\u0635\u0644|\u6708|\u5b63\u5ea6|\u56db\u534a\u671f")
-_WORKDAYS = notice_question.rule(r"(?:working|business) day|werktag|arbeitstag|jours? ouvr|dias? (?:habil|laborab)|giorni? (?:lavorativ|feriali)|dias? uteis|is guenue|\u0623\u064a\u0627\u0645 \u0639\u0645\u0644|\u064a\u0648\u0645 \u0639\u0645\u0644|\u0631\u0648\u0632 \u06a9\u0627\u0631\u06cc|\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5")
-_RENEWS = notice_question.rule(r"renew|extend|verlaenger|reconduc|reconduit|renouvel|prolong|prorrog|renov|renuev|rinnov|prorog|\buza|yenile|\u062a\u062c\u062f\u062f|\u062a\u062c\u062f\u064a\u062f|\u062a\u0645\u062f\u064a\u062f|\u064a\u0645\u062f\u062f|\u062a\u0645\u062f\u06cc\u062f|\u7eed|\u5ef6\u957f|\u66f4\u65b0|\u5ef6\u9577")
-_YEARS = notice_question.rule(r"\d ?(?:years?|jahre?|ans?|anos?|ann[oi]|yil|\u0633\u0646\u0629|\u0633\u0646\u0648\u0627\u062a|\u0633\u0627\u0644|\u5e74)")  # "extended by 1 year"
+_MONTH = notice_question.rule(r"month|quarter|monat|quartal|\u043c\u0435\u0441\u044f\u0446|\u043a\u0432\u0430\u0440\u0442\u0430\u043b|\bmois\b|trimestre|\bmes(?:e|es|i)?\b|\bay(?:in|lik)?\b|ceyrek|\u0634\u0647\u0631|\u0631\u0628\u0639|\u0645\u0627\u0647|\u0641\u0635\u0644|\u6708|\u5b63\u5ea6|\u56db\u534a\u671f")
+_WORKDAYS = notice_question.rule(r"(?:working|business) day|werktag|arbeitstag|jours? ouvr|dias? (?:habil|laborab)|giorni? (?:lavorativ|feriali)|dias? uteis|\u0440\u0430\u0431\u043e\u0447\w+ \u0434\u043d|is guenue|\u0623\u064a\u0627\u0645 \u0639\u0645\u0644|\u064a\u0648\u0645 \u0639\u0645\u0644|\u0631\u0648\u0632 \u06a9\u0627\u0631\u06cc|\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5")
+_RENEWS = notice_question.rule(r"renew|extend|\u043f\u0440\u043e\u0434\u043b|\u043f\u0440\u043e\u043b\u043e\u043d\u0433|\u0432\u043e\u0437\u043e\u0431\u043d\u043e\u0432\u043b|verlaenger|reconduc|reconduit|renouvel|prolong|prorrog|renov|renuev|rinnov|prorog|\buza|yenile|\u062a\u062c\u062f\u062f|\u062a\u062c\u062f\u064a\u062f|\u062a\u0645\u062f\u064a\u062f|\u064a\u0645\u062f\u062f|\u062a\u0645\u062f\u06cc\u062f|\u7eed|\u5ef6\u957f|\u66f4\u65b0|\u5ef6\u9577")
+_YEARS = notice_question.rule(r"\d ?(?:years?|jahre?|ans?|anos?|\u0433\u043e\u0434\w*|\u043b\u0435\u0442|ann[oi]|yil|\u0633\u0646\u0629|\u0633\u0646\u0648\u0627\u062a|\u0633\u0627\u0644|\u5e74)")  # "extended by 1 year"
 # two periods as one: "two to three months", "one or two months"
-_RANGE = notice_question.rule(r"(?:\d|\b(?:one|two|three|four|six|eine?n?|zwei|drei|vier|sechs|une?|deux|trois|uno?|dos|tres|due|tre|uma?|dois|duas|bir|iki|uec))"
-               r"\s*(?:-|–|to|or|and|bis|oder|und|a|ou|et|o|y|e|ila|veya|ve)\s*$")
+_RANGE = notice_question.rule(r"(?:\d|\b(?:one|two|three|four|six|eine?n?|zwei|drei|vier|sechs|une?|deux|trois|uno?|dos|tres|due|tre|uma?|dois|duas|\u043e\u0434\u0438\u043d|\u043e\u0434\u043d\u043e\u0433\u043e|\u0434\u0432\u0430|\u0434\u0432\u0443\u0445|\u0442\u0440\u0438|\u0442\u0440\u0435\u0445|\u0448\u0435\u0441\u0442\u044c|\u0448\u0435\u0441\u0442\u0438|bir|iki|uec))"
+               r"\s*(?:-|–|to|or|and|bis|oder|und|a|ou|et|o|y|e|\u0434\u043e|\u0438\u043b\u0438|\u0438|ila|veya|ve)\s*$")
 # what else may be said about cancelling: its form, that it has to arrive, that the contract is renewed without it
 _FORM = notice_question.rule(
     r"writing|written|by (?:letter|post|e-?mail)|arrive|reach|receiv|schriftlich|textform|brief|eingeh|eingegangen|eingang|zugeh|ecrit|lettre|courrier|parven|recept|escrito|carta|correo|recib|"
-    r"scritt|lettera|raccomandata|perven|receb|correspondencia|yazili|mektup|posta|ulas|\u062e\u0637\u064a|\u0643\u062a\u0627\u0628|\u0631\u0633\u0627\u0644\u0629|\u06a9\u062a\u0628\u06cc|\u0646\u0627\u0645\u0647|\u4e66\u9762|\u4e66\u4fe1|\u9001\u8fbe|\u66f8\u9762|\u5230\u9054")
+    r"scritt|lettera|raccomandata|perven|receb|correspondencia|\u043f\u0438\u0441\u044c\u043c\u0435\u043d\u043d|\u043f\u0438\u0441\u044c\u043c\u043e\u043c|\u043f\u043e\u0447\u0442|\u043f\u043e\u043b\u0443\u0447\u0435\u043d|\u043f\u043e\u0441\u0442\u0443\u043f|yazili|mektup|posta|ulas|\u062e\u0637\u064a|\u0643\u062a\u0627\u0628|\u0631\u0633\u0627\u0644\u0629|\u06a9\u062a\u0628\u06cc|\u0646\u0627\u0645\u0647|\u4e66\u9762|\u4e66\u4fe1|\u9001\u8fbe|\u66f8\u9762|\u5230\u9054")
 # anywhere in the passages: the contract was changed or is cancelled already
 _DOUBT = notice_question.rule(
     r"\bamendment\b|\baddendum|supersed|\breplace[ds]\b|\bnow (?:ends|runs|expires)|\bnew contract|\byour (?:cancellation|notice|termination) (?:of|dated|has|is|was)\b|"
@@ -144,6 +154,8 @@ _DOUBT = notice_question.rule(
     r"\badenda|\bmodificacion|sustitu|nuevo contrato|\bsu (?:cancelacion|baja) (?:del?|ha|fue)\b|\bconfirmamos|hemos recibido",
     r"\bmodifica\b|\bintegrazione|sostitu|nuovo contratto|\bsua disdetta (?:del|e)\b|\bconfermiamo|abbiamo ricevuto",
     r"\baditivo|\baditamento|\balteracao contratual|substitu|novo contrato|\bseu cancelamento (?:d[oa]|foi|e)\b|\bconfirmamos|recebemos",
+    r"\u0434\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435\u043b\u044c\u043d\w+ \u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438|\u0434\u043e\u043f\u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438|\u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\w+ (?:\u043a \u0434\u043e\u0433\u043e\u0432\u043e\u0440\u0443|\u0434\u043e\u0433\u043e\u0432\u043e\u0440\u0430|\u0443\u0441\u043b\u043e\u0432\u0438\u0439)|\u0437\u0430\u043c\u0435\u043d\u044f\u0435\u0442|\u0437\u0430\u043c\u0435\u043d\u0435\u043d|\u043d\u043e\u0432\w+ \u0434\u043e\u0433\u043e\u0432\u043e\u0440|"
+    r"\b\u0432\u0430\u0448\u0435 (?:\u0437\u0430\u044f\u0432\u043b\u0435\u043d\u0438\u0435|\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0435) \u043e \u0440\u0430\u0441\u0442\u043e\u0440\u0436\u0435\u043d\u0438\u0438|\b\u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430\u0435\u043c|\u043c\u044b \u043f\u043e\u043b\u0443\u0447\u0438\u043b\u0438",
     r"ek protokol|zeyil|tadil|soezlesme\w* degisikli|degisiklik (?:protokol|soezlesme|tarihli)|yerine gec|yeni soezlesme|fesih bildiriminiz|iptal talebiniz|onayl|teyit ed",
     r"\u0645\u0644\u062d\u0642 (?:\u0639\u0642\u062f|\u0627\u0644\u0639\u0642\u062f|\u0644\u0644\u0639\u0642\u062f|\u0631\u0642\u0645|\u0628\u062a\u0627\u0631\u064a\u062e)|\u062a\u0639\u062f\u064a\u0644|\u064a\u062d\u0644 \u0645\u062d\u0644|\u0639\u0642\u062f \u062c\u062f\u064a\u062f|\u0625\u0644\u063a\u0627\u0624\u0643|\u0646\u0624\u0643\u062f|\u0627\u0633\u062a\u0644\u0645\u0646\u0627|(?<!\u064a)\u062a\u0645 \u0625\u0644\u063a\u0627\u0621",
     r"\u0645\u062a\u0645\u0645|\u0627\u0644\u062d\u0627\u0642\u06cc\u0647|\u0627\u0635\u0644\u0627\u062d\u06cc\u0647|\u062c\u0627\u06cc\u06af\u0632\u06cc\u0646|\u0642\u0631\u0627\u0631\u062f\u0627\u062f \u062c\u062f\u06cc\u062f|\u062a\u0623\u06cc\u06cc\u062f \u0645\u06cc|\u062f\u0631\u06cc\u0627\u0641\u062a \u0634\u062f|\u0644\u063a\u0648 \u0634\u062f|\u0641\u0633\u062e \u0634\u062f",
@@ -152,11 +164,11 @@ _DOUBT = notice_question.rule(
 _ANY_TIME = notice_question.rule(
     r"\bat any time|month[- ]to[- ]month|\bmonthly (?:rolling|basis|contract)|\bruns? (?:on )?monthly|cancel\w* monthly|indefinite|jederzeit|monatlich (?:kuendbar|zu kuendigen)|unbestimmte|"
     r"a tout moment|indeterminee|sans engagement|mois par mois|en cualquier momento|indefinid|mes a mes|in (?:qualsiasi|ogni) momento|indeterminat|mese per mese|"
-    r"a qualquer momento|indeterminad|"
+    r"a qualquer momento|indeterminad|\u0432 \u043b\u044e\u0431\u043e\u0435 \u0432\u0440\u0435\u043c\u044f|\u0432 \u043b\u044e\u0431\u043e\u0439 \u043c\u043e\u043c\u0435\u043d\u0442|\u043d\u0435\u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u043d|\u0431\u0435\u0441\u0441\u0440\u043e\u0447\u043d|"
     r"(?:dilediginiz|istediginiz|her) zaman|belirsiz suere|aylik olarak|aydan aya|\u0641\u064a \u0623\u064a \u0648\u0642\u062a|\u0627\u0644\u0639\u0642\u062f \u0634\u0647\u0631\u064a|\u063a\u064a\u0631 \u0645\u062d\u062f\u062f|\u0647\u0631 (?:\u0632\u0645\u0627\u0646|\u0648\u0642\u062a|\u0645\u0648\u0642\u0639)|\u0645\u0627\u0647 \u0628\u0647 \u0645\u0627\u0647|\u0646\u0627\u0645\u062d\u062f\u0648\u062f|\u968f\u65f6|\u6309\u6708|\u65e0\u56fa\u5b9a\u671f\u9650|"
     r"\u3044\u3064\u3067\u3082|1\u304b\u6708\u5358\u4f4d|\u671f\u9593\u306e\u5b9a\u3081\u306e\u306a\u3044")
 # words about cancelling that date_facts.NOTICE does not hold
-_CANCEL = re.compile(date_facts.NOTICE.pattern + r"|withdraw|k[üu]e?ndbar|\bcong[ée]\b|d[ée]nonc|\bavis\w*|\bbaja\b|disdi[rc]|rescis|\u0625\u0644\u063a\u0627\u0621|\u0627\u0644\u063a\u0627\u0621|\u0644\u063a\u0648", re.IGNORECASE)
+_CANCEL = re.compile(date_facts.NOTICE.pattern + r"|withdraw|k[üu]e?ndbar|\bcong[ée]\b|d[ée]nonc|\bavis\w*|\bbaja\b|disdi[rc]|rescis|\u0440\u0430\u0441\u0442\u043e\u0440\u0433|\u0440\u0430\u0441\u0442\u043e\u0440\u0436|\u043e\u0442\u043a\u0430\u0437\w* \u043e\u0442 \u0434\u043e\u0433\u043e\u0432\u043e\u0440\u0430|\u0625\u0644\u063a\u0627\u0621|\u0627\u0644\u063a\u0627\u0621|\u0644\u063a\u0648", re.IGNORECASE)
 # Arabic "one month before" has no number
 _ONE = re.compile(r"\u0642\u0628\u0644\s+(?P<unit>\u0634\u0647\u0631|\u0623\u0633\u0628\u0648\u0639)(?!\w)")
 
