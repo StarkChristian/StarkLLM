@@ -9,3 +9,6 @@
 }
 .button:hover { background: var(--bg-hover, var(--bg-active)); }
 .stop { border-color: #ef4444; color: #ef4444; }
+
+/* a model name in a banner line stays on one line (ModelLanguageHint) */
+.name { white-space: nowrap; }
