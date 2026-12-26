@@ -91,7 +91,8 @@ class LiveSession:
     (dictation._speech, for tests a function)."""
 
     def __init__(self, engine, languages: List[str], recent: Optional[Dict[str, float]] = None,
-                 fixed: Optional[str] = None, names: str = "", speech: Optional[Callable] = None):
+                 fixed: Optional[str] = None, names: str = "", speech: Optional[Callable] = None,
+                 turns=None):
         self.engine = engine
         self.languages = list(languages)
         self.recent = recent
@@ -108,15 +109,18 @@ class LiveSession:
         self._sentences: List[float] = [] # where committed sentences end
         self._lock = threading.Lock()     # the sound (feed runs while a pass decodes)
         self._work = threading.Lock()     # one pass at a time
+        self.turns = turns                # turn_detection.TurnTracker: where speech starts and a turn ends (or None)
 
     # ------------------------------------------------------------------------------------------- sound in
 
-    def feed(self, pcm: bytes) -> None:
-        """16 kHz mono PCM16 (little endian), as the page sends it."""
+    def feed(self, pcm: bytes) -> List[Dict]:
+        """16 kHz mono PCM16 (little endian), as the page sends it. Returns the speech start / turn end events these
+        samples led to (none without `turns`)."""
         samples = np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768.0
         with self._lock:
             self._audio = np.concatenate([self._audio, samples])
             self._heard += len(samples)
+        return self.turns.feed(samples) if self.turns is not None else []
 
     def has_new(self) -> bool:
         return self._heard > self._decoded

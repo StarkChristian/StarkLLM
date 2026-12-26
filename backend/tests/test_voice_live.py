@@ -172,3 +172,31 @@ def test_nothing_of_the_sound_or_the_text_is_written_or_logged():
         source = inspect.getsource(module)
         assert "open(" not in source and "tempfile" not in source
     assert "logger.info" not in inspect.getsource(R)
+
+
+def test_with_turns_the_page_hears_where_speech_starts_and_the_turn_ends(monkeypatch):
+    from app.services import turn_detection as T
+    monkeypatch.setattr(T, "make_detector", lambda: (lambda frame: float(np.abs(frame).max() > 0.01)))
+    t = _ticket(_user(), turns=True)
+    with client.websocket_connect(f"/api/v1/voice/live/{t['session']}") as ws:
+        ws.send_text(json.dumps({"ticket": t["ticket"]}))
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_bytes(_second())
+        ws.send_bytes(np.zeros(RATE, dtype="<i2").tobytes())
+        ws.send_text(json.dumps({"type": "stop"}))
+        events = []
+        while not events or events[-1]["type"] != "done":
+            events.append(ws.receive_json())
+    speech = [e for e in events if e["type"] == "speech"]
+    assert speech == [{"type": "speech", "state": "start", "at": 0.0}, {"type": "speech", "state": "end", "at": 1.024}]
+    # without asking, nothing changes for dictation
+    t = _ticket(_user())
+    with client.websocket_connect(f"/api/v1/voice/live/{t['session']}") as ws:
+        ws.send_text(json.dumps({"ticket": t["ticket"]}))
+        ws.receive_json()
+        ws.send_bytes(_second())
+        ws.send_text(json.dumps({"type": "stop"}))
+        events = []
+        while not events or events[-1]["type"] != "done":
+            events.append(ws.receive_json())
+    assert not [e for e in events if e["type"] == "speech"]

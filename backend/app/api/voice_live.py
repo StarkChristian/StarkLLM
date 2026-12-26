@@ -6,7 +6,8 @@ browser cannot send the login with a WebSocket, and the ticket never goes into t
 - page -> engine: binary messages of 16 kHz mono PCM16 sound (100 ms each); text {"type": "stop"} when the speaker is done.
 - engine -> page: {"type": "ready"}, {"type": "language", ...}, {"type": "partial", "seg", "text"},
   {"type": "commit", "seg", "text", "space", "words", "lang"}, {"type": "lagging"}, {"type": "error", "code"},
-  {"type": "done"}.
+  {"type": "done"}; with "turns": true in POST /voice/live also {"type": "speech", "state": "start"|"end", "at"}
+  (turn_detection.py), as soon as the sound that led to it has come in.
 One live session per account: a new ticket ends the older session. The sound stays in memory (live_dictation.py) and
 is let go when the session ends; neither sound nor text is written or logged here."""
 import asyncio
@@ -26,7 +27,7 @@ from app.api.auth import get_current_user
 from app.core.local_hosts import local_request
 from app.db import models
 from app.db.session import get_db
-from app.services import dictation, dictation_names, live_dictation, live_engines, speech_models
+from app.services import dictation, dictation_names, live_dictation, live_engines, speech_models, turn_detection
 from app.services.dictation_candidates import candidates
 
 router = APIRouter()
@@ -48,6 +49,7 @@ class LiveIn(BaseModel):
     language: Optional[str] = None      # one language, chosen by the user for this session
     ui_language: Optional[str] = None
     workspace_id: Optional[int] = None  # its names help the speech model (dictation_names.py)
+    turns: bool = False                 # also say where speech starts and a turn ends (turn_detection.py; Talk mode)
 
 
 def _purge(now: float) -> None:
@@ -76,7 +78,7 @@ def start_live(body: LiveIn, db: Session = Depends(get_db), current_user: models
                 _tickets.pop(key, None)
         _tickets[session] = {"ticket": ticket, "user": current_user.id, "until": now + TICKET_SECONDS,
                              "config": {"languages": mine, "fixed": fixed, "recent": profile["used"], "model": name,
-                                        "names": names}}
+                                        "names": names, "turns": body.turns}}
         _current[current_user.id] = session
     return {"session": session, "ticket": ticket, "model": name, "languages": mine,
             "rate": live_dictation.RATE, "frame_ms": 100, "ticket_seconds": TICKET_SECONDS}
@@ -115,7 +117,8 @@ async def live(ws: WebSocket, session: str):
         return
     cfg, user = entry["config"], entry["user"]
     talk = live_dictation.LiveSession(live_engines.WhisperWindow(cfg["model"]), cfg["languages"], cfg["recent"],
-                                      cfg["fixed"], cfg["names"])
+                                      cfg["fixed"], cfg["names"],
+                                      turns=turn_detection.TurnTracker() if cfg.get("turns") else None)
     try:
         await ws.send_json({"type": "ready", "model": cfg["model"], "languages": cfg["languages"]})
         await _run(ws, talk, user, session)
@@ -135,7 +138,8 @@ async def _receive(ws: WebSocket, talk, user: int, session: str) -> str:
         if data is not None:
             if len(data) > MAX_MESSAGE_BYTES:
                 return "too_big"
-            talk.feed(data)
+            for event in talk.feed(data):
+                await ws.send_json(event)
             if talk.too_long():
                 return "too_long"
         else:
