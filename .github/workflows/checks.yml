@@ -190,6 +190,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: File and function size budgets, layer rules
         run: python3 scripts/check-architecture.py
+      - name: Workflows stop their older pull request runs (scripts/check-workflows.py)
+        run: |
+          python3 scripts/check-workflows.py --self-test
+          python3 scripts/check-workflows.py
       - name: The release issue template is made from RELEASE_CHECKLIST.md
         run: |
           python3 scripts/release/test_release_issue.py
