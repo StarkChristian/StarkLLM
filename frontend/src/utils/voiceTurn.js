@@ -47,8 +47,19 @@ export const NO_ANSWER_MS = 8000;
 export const quietSince = (since, busy, now) => (busy ? null : (since ?? now));
 export const noAnswerYet = (since, now) => since != null && now - since >= NO_ANSWER_MS;
 
+/** The question just sent is still in the chat shown (from `base` on; one place earlier when a greeting was dropped).
+ * When another chat is shown instead, its answers are not the one being waited for. */
+export function askedHere(messages, base, question) {
+  const list = Array.isArray(messages) ? messages : [];
+  const wanted = String(question || '').trim();
+  for (let i = Math.max(0, base - 1); i < list.length; i += 1) {
+    if (list[i] && list[i].role === 'user' && String(list[i].content || '').trim() === wanted) return true;
+  }
+  return false;
+}
+
 /** A new chat gets its id with the first answer: that is the same conversation, and the answer being waited for
- * is still read aloud. Any other change of chat ends what goes on. */
+ * is still read aloud (speakAnswer checks with askedHere that it is). Any other change of chat ends what goes on. */
 export const sameConversation = (before, after, waiting) => before == null && after != null && Boolean(waiting);
 
 // a press shorter than this did not mean to speak (hold mode)
