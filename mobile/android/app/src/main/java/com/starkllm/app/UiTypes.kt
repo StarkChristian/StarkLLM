@@ -226,3 +226,9 @@ val UiState.offersWebSearch: Boolean get() = hello?.features.orEmpty().contains(
 internal const val LISTS_OLD_MS = 3 * 60_000L
 
 internal fun listsAreOld(awayMs: Long): Boolean = awayMs >= LISTS_OLD_MS
+
+/**
+ * The notice that this phone was removed on the PC stays until the user dismisses it or picks a computer: what happens
+ * next for the next paired PC (it starts loading, it cannot be reached) does not cover it (Line T, 26 Dec 2026).
+ */
+fun UiState.noticeAfter(next: Notice?): Notice? = if (notice?.problem?.removesPairing == true) notice else next
