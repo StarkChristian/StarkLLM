@@ -3255,5 +3255,6 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» vuole collegarsi a questo computer. Lo permetta solo se il Suo telefono mostra lo stesso codice:",
   "“{name}” wants to connect to this computer.": "«{name}» vuole collegarsi a questo computer.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Questo telefono non mostra alcun codice. Lo permetta solo se lo sta associando proprio ora.",
-  "It may ask questions and read. You can allow more below.": "Può fare domande e leggere. Può permettere di più qui sotto."
+  "It may ask questions and read. You can allow more below.": "Può fare domande e leggere. Può permettere di più qui sotto.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this PC here. At home, set it to “Private network” in the Windows network settings.": "Windows indica questa rete come pubblica (come in un bar), quindi i telefoni non possono raggiungere questo PC qui. A casa, la imposti su «Rete privata» nelle impostazioni di rete di Windows."
 }

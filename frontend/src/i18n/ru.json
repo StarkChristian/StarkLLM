@@ -3210,5 +3210,6 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» хочет подключиться к этому компьютеру. Разрешайте, только если ваш телефон показывает тот же код:",
   "“{name}” wants to connect to this computer.": "«{name}» хочет подключиться к этому компьютеру.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Этот телефон не показывает код. Разрешайте, только если вы привязываете его прямо сейчас.",
-  "It may ask questions and read. You can allow more below.": "Он может задавать вопросы и читать. Больше можно разрешить ниже."
+  "It may ask questions and read. You can allow more below.": "Он может задавать вопросы и читать. Больше можно разрешить ниже.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this PC here. At home, set it to “Private network” in the Windows network settings.": "Windows считает эту сеть общественной (как в кафе), поэтому телефоны не могут подключиться к этому ПК здесь. Дома выберите для неё «Частная сеть» в сетевых параметрах Windows."
 }

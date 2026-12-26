@@ -23,6 +23,7 @@ const MESSAGES = {
   certificate: t('The phone link could not create its encryption certificate.'),
   failed: t('The phone link could not start.'),
   'no-network': t('This PC is not connected to a home network (Wi-Fi or cable), so a phone cannot reach it.'),
+  'public-network': t('Windows marks this network as public (as in a café), so phones cannot reach this PC here. At home, set it to “Private network” in the Windows network settings.'),
   'too-many-devices': t('Ten phones are paired already. Remove one first.'),
   'not-on': t('Turn on the phone link first.'),
   'no-account': t('StarkLLM could not tell which account is signed in here. Please try again in a moment.'),

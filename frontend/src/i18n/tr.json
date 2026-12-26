@@ -3255,5 +3255,6 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "\"{name}\" bu bilgisayara bağlanmak istiyor. Yalnızca telefonunuz aynı kodu gösteriyorsa izin verin:",
   "“{name}” wants to connect to this computer.": "\"{name}\" bu bilgisayara bağlanmak istiyor.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Bu telefon kod göstermiyor. Yalnızca onu şu anda eşliyorsanız izin verin.",
-  "It may ask questions and read. You can allow more below.": "Soru sorabilir ve okuyabilir. Daha fazlasına aşağıdan izin verebilirsiniz."
+  "It may ask questions and read. You can allow more below.": "Soru sorabilir ve okuyabilir. Daha fazlasına aşağıdan izin verebilirsiniz.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this PC here. At home, set it to “Private network” in the Windows network settings.": "Windows bu ağı ortak ağ olarak işaretliyor (bir kafedeki gibi), bu yüzden telefonlar bu bilgisayara burada ulaşamaz. Evde, Windows ağ ayarlarında onu “Özel ağ” olarak ayarlayın."
 }
