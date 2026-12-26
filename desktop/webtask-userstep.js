@@ -15,19 +15,24 @@ const PAY_WORDS = [
   'buy', 'buy now', 'purchase', 'complete purchase', 'confirm purchase', 'checkout', 'check out', 'proceed to checkout', 'pay', 'pay now',
   'payment', 'confirm payment', 'make payment', 'place order', 'place your order', 'submit order', 'complete order', 'confirm order', 'order now',
   'transfer', 'transfer money', 'send money', 'wire', 'deposit', 'withdraw', 'top up', 'add funds', 'donate', 'place bid', 'bid now',
+  'sell', 'sell now', 'place bet', 'bet now', 'swap', 'pre-order', 'preorder',
   // de
   'kaufen', 'jetzt kaufen', 'kauf abschließen', 'kauf bestätigen', 'zahlen', 'bezahlen', 'jetzt bezahlen', 'zahlungspflichtig bestellen',
   'kostenpflichtig bestellen', 'zur kasse', 'zur zahlung', 'bestellung abschicken', 'bestellung abschließen', 'jetzt bestellen', 'überweisen',
   'überweisung', 'geld senden', 'einzahlen', 'auszahlen', 'aufladen', 'spenden', 'gebot abgeben',
+  'zahlung', 'zahlung bestätigen', 'zahlung ausführen', 'auftrag freigeben', 'auftrag senden', 'zahlungspflichtig buchen',
+  'kostenpflichtig buchen', 'verkaufen', 'jetzt verkaufen', 'wette platzieren', 'vorbestellen',
   // es
   'comprar', 'comprar ahora', 'pagar', 'pagar ahora', 'finalizar compra', 'realizar pedido', 'hacer pedido', 'tramitar pedido',
   'confirmar pedido', 'confirmar compra', 'transferir', 'transferencia', 'enviar dinero', 'donar', 'depositar', 'pujar',
+  'vender', 'apostar',
   // fr
   'acheter', 'acheter maintenant', 'payer', 'payer maintenant', 'paiement', 'passer la commande', 'valider la commande', 'commander',
   "finaliser l'achat", "confirmer l'achat", 'virement', 'effectuer un virement', "envoyer de l'argent", 'faire un don', 'enchérir',
+  'vendre', 'parier',
   // it
   'acquista', 'acquista ora', 'compra', 'compra ora', 'paga', 'paga ora', 'pagamento', 'completa ordine', "conferma l'ordine",
-  'conferma ordine', 'procedi al pagamento', 'ordina ora', 'bonifico', 'invia denaro', 'dona',
+  'conferma ordine', 'procedi al pagamento', 'ordina ora', 'bonifico', 'invia denaro', 'dona', 'vendi', 'scommetti',
   // pt
   'comprar agora', 'pagar agora', 'finalizar pedido', 'fazer pedido', 'transferência', 'enviar dinheiro', 'doar',
   // tr (the endings: PAY_TR)
@@ -59,33 +64,101 @@ function paysWords(label) {
   return PAY.test(f) || PAY_TR.test(raw.toLowerCase()) || PAY_TR_FOLDED.test(f) || PAY_CJK.some((w) => raw.includes(w));
 }
 
+// The page as a whole pays, buys or moves money: a checkout, a payment, an order review, a transfer. Then every button of
+// it that does something is the user's step, whatever it says ("Continue", "Weiter", an icon, a word of another
+// language): the words of the last button are not needed. snap: { url, title, text, elements } (webtask-page.js).
+const PAY_PATH = /(?:^|[/._-])(checkout|check-out|payments?|pay|purchase|billing|place-?order|order-?review|review-?order|kasse|zahlung|bezahlen|bezahlung|ueberweisung|uberweisung|transfers?|virement|bonifico|transferencia|pago|pagamento|paiement|odeme|havale)(?=$|[/._?#-])|\/order\/(review|confirm|summary)/i;
+const PRICE = '(?:\\p{Sc}\\s?\\d|\\d[\\d.,\\s]*\\s?(?:\\p{Sc}|EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|BRL)(?![\\p{L}])|(?<![\\p{L}])(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|BRL)\\s?\\d)';
+// a stored card or account shown in place of a card field: "•••• 1234", "**** **** 1234", "ending in 1234", "j***@mail.com"
+const SAVED = /(?:[•*·●∙xX]{2,}[\s-]?){1,4}\d{4}(?!\d)|(?:ending|endet|endend|termin\S*|biten)\s(?:in|auf|mit|en|par|con|em|ile)?\s?\d{4}(?!\d)|\w\*{2,}\w*@/u;
+// a total of an order next to a way to pay
+const TOTAL = new RegExp(`(?:total|order total|amount due|to pay|gesamt\\S*|summe|zu zahlen|endbetrag|montant|importe|totale|importo|toplam|tutar|合計|总计|合计|应付|\u0627\u0644\u0645\u062c\u0645\u0648\u0639|\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a|\u0645\u062c\u0645\u0648\u0639)[^\\n]{0,40}?${PRICE}`, 'iu');
+const METHOD = /(?<![\p{L}])(paypal|visa|mastercard|amex|american express|sepa|lastschrift|klarna|apple pay|google pay|giropay|sofort|ideal|bancontact|alipay|wechat pay|iban|kreditkarte|credit card|carte bancaire|tarjeta|carta di credito|cartão|kredi kartı)(?![\p{L}])/iu;
+// a form to move money: an IBAN, BIC or account number field, or a recipient beside an amount
+const ACCOUNT_FIELD = /(?<![\p{L}])(iban|bic|swift|routing|account number|kontonummer|numéro de compte|número de cuenta|numero di conto|número da conta|hesap numarası)(?![\p{L}])/iu;
+const RECIPIENT_FIELD = /(?<![\p{L}])(recipient|beneficiary|payee|empfänger\S*|zahlungsempfänger|bénéficiaire|destinataire|beneficiario|destinatario|favorecido|alıcı)(?![\p{L}])|收款|受取人|\u0627\u0644\u0645\u0633\u062a\u0641\u064a\u062f|\u06af\u06cc\u0631\u0646\u062f\u0647/iu;
+const AMOUNT_FIELD = /(?<![\p{L}])(amount|betrag|montant|importe|importo|valor|quantia|tutar|miktar)(?![\p{L}])|金額|金额|\u0627\u0644\u0645\u0628\u0644\u063a|\u0645\u0628\u0644\u063a/iu;
+const FIELD_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton']);
+
+const namesOf = (el) => [el.label, ...(Array.isArray(el.also) ? el.also : [])].filter((x) => typeof x === 'string');
+const pathOf = (url) => { try { const u = new URL(String(url || '')); return `${u.pathname}${u.search}${u.hash}`; } catch { return ''; } };
+
+// why a page pays, buys or moves money: 'path', 'field', 'saved', 'total', 'transfer', or ''
+function payPage(snap) {
+  if (!snap || typeof snap !== 'object') return '';
+  const els = Array.isArray(snap.elements) ? snap.elements.filter((e) => e && typeof e === 'object') : [];
+  if (PAY_PATH.test(pathOf(snap.url))) return 'path';
+  if (els.some((e) => e.kind === 'payment' || e.pays)) return 'field';
+  const fields = els.filter((e) => FIELD_ROLES.has(e.role) || e.kind);
+  const fieldText = (re) => fields.some((e) => namesOf(e).some((n) => re.test(n)));
+  if (fieldText(ACCOUNT_FIELD) || (fieldText(RECIPIENT_FIELD) && fieldText(AMOUNT_FIELD))) return 'transfer';
+  const text = `${snap.title || ''}\n${snap.text || ''}`.slice(0, 200000);
+  if (SAVED.test(text)) return 'saved';
+  if (TOTAL.test(text) && METHOD.test(text)) return 'total';
+  return '';
+}
+
+// an element that does something when pressed (not a link to another page, a tab, a part that opens, a search, a choice)
+const acts = (el) => Boolean(el) && !el.nav && !el.expands && !el.toggle && !el.search && !el.consent && el.role !== 'tab'
+  && !FIELD_ROLES.has(el.role) && (el.submits || el.post || el.role === 'button' || el.unnamed || (el.role === 'link' && !el.href));
+
+// a button in a language outside the app's that names a price: buying, whatever its words are
+const foreignPrice = (el) => Boolean(el && el.foreign && (el.price || el.nearPrice) && !el.toggle && !el.nav);
+
 // The question before a click -> the step the user does ({ text }), or null.
 //   q: { type: 'confirm', text, element: { label, also, pays, toggle } } (webtask-core.js askUser)
 // pays: the button belongs to a form or page that asks for a card, a bank account or the like (webtask-page.js canPay).
 // A switch between billing periods ("Pay yearly") pays nothing (toggle), as in webtask-yes.js.
-function userStepOf(q) {
+// page: the page the question is about (payPage), if known. Enter in a field of such a page sends its form: the user's
+// step too (extra.how 'enter').
+function userStepOf(q, page = '') {
   if (!q || q.type !== 'confirm' || !q.element || typeof q.element !== 'object') return null;
   const el = q.element;
-  const names = [el.label, ...(Array.isArray(el.also) ? el.also : [])].filter((x) => typeof x === 'string');
-  const pays = Boolean(el.pays) || (!el.toggle && names.some(paysWords));
+  const names = namesOf(el);
+  const enter = Boolean(q.extra && q.extra.how === 'enter');
+  const pays = Boolean(el.pays) || (!el.toggle && names.some(paysWords)) || foreignPrice(el)
+    || Boolean(page && (enter ? el.form || FIELD_ROLES.has(el.role) : acts(el)));
   if (!pays) return null;
-  return { text: String(el.label || names[0] || q.text || '').replace(/\s+/g, ' ').trim().slice(0, 120) };
+  return stepText(el, q.text);
 }
+const stepText = (el, other) => ({ text: String(el.label || namesOf(el)[0] || other || '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'button without a name' });
 
 // runTask -> a runTask that stops at a step the user does: no question, no click; the answer says it (facts.userStep).
+// The press itself is looked at too, also for a button that needed no question: on a page that pays, nothing that acts
+// is clicked, and Enter in its fields sends nothing.
 function withUserSteps(runTask) {
   return async (args) => {
     let userStep = null;
+    let seen = null;                       // the page as the task saw it last
     const signal = args.signal || {};
     const emit = typeof args.emit === 'function' ? args.emit : () => {};
+    const stopAt = (step) => { userStep = userStep || step; signal.stopped = true; };  // the task ends here; nothing is pressed
+    const pageOf = (url) => (seen && (!url || String(url).split('#')[0] === String(seen.url || '').split('#')[0]) ? payPage(seen) : '');
     const ask = async (q) => {
-      const step = userStepOf(q);
+      const step = userStepOf(q, pageOf(q && q.url));
       if (!step) return args.ask(q);
-      userStep = userStep || step;
-      signal.stopped = true;               // the task ends here; nothing is pressed
+      stopAt(step);
       return { ok: false };
     };
-    const r = await runTask({ ...args, signal, ask, emit: (e) => { if (!(userStep && e && e.type === 'stopped')) emit(e); } });
+    const elementAt = (i) => (seen && Array.isArray(seen.elements) ? seen.elements.find((e) => e && e.i === i) : null);
+    const b = args.browser;
+    const browser = b && typeof b === 'object' ? Object.assign(Object.create(b), {
+      snapshot: async (...a) => { const s = await b.snapshot(...a); if (s && typeof s === 'object') seen = s; return s; },
+      click: async (i, ...rest) => {
+        const el = elementAt(i);
+        if (el && (el.pays || (!el.toggle && !el.nav && !el.expands && namesOf(el).some(paysWords)) || foreignPrice(el) || (pageOf() && acts(el)))) {
+          stopAt(stepText(el));
+          return { stopped: 'taken' };
+        }
+        return b.click(i, ...rest);
+      },
+      type: async (i, text, enter, ...rest) => {
+        const el = elementAt(i);
+        if (enter && pageOf()) { stopAt(stepText(el || {}, 'Enter')); return { stopped: 'taken' }; }
+        return b.type(i, text, enter, ...rest);
+      },
+    }) : b;
+    const r = await runTask({ ...args, browser, signal, ask, emit: (e) => { if (!(userStep && e && e.type === 'stopped')) emit(e); } });
     if (!userStep) return r;
     const facts = { userStep };
     emit({ type: 'answer', text: '', facts });
@@ -93,4 +166,4 @@ function withUserSteps(runTask) {
   };
 }
 
-module.exports = { withUserSteps, userStepOf, paysWords, PAY_WORDS };
+module.exports = { withUserSteps, userStepOf, paysWords, payPage, PAY_WORDS };

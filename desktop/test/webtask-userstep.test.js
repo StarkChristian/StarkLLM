@@ -117,3 +117,100 @@ test('every question before a press goes the same way: the click card, the card 
     assert.equal(userStepOf({ type: 'confirm', text: 'Send', element: { label: 'Send' }, extra: { how } }), null, how);
   }
 });
+
+// The page decides too: a checkout, an order review with a stored card, a transfer form (webtask-userstep.js payPage)
+const { payPage } = require('../webtask-userstep');
+
+function pageBrowser(pages, start) {
+  const b = fakeBrowser(pages, start);
+  b.typed = [];
+  b.type = async (i, text, enter) => { b.typed.push([i, text, Boolean(enter)]); return {}; };
+  return b;
+}
+async function runOn(pages, start, llm, task = 'Order the coffee beans') {
+  const browser = pageBrowser(pages, start);
+  const asked = [];
+  const events = [];
+  const result = await withUserSteps(runTask)({
+    task, browser, llm, signal: {},
+    ask: async (q) => { asked.push(q); return { ok: true }; },
+    emit: (e) => events.push(e),
+  });
+  return { browser, asked, events, result };
+}
+const one = (url, title, text, elements) => ({ [url]: { title, text, elements }, 'https://shop.example/done': { title: 'Done', text: 'Thank you for your order', elements: [] } });
+
+test('a stored card on the page: a neutral "Continue" that needed no question is not pressed either', async () => {
+  const pages = one('https://shop.example/review', 'Review your order', 'Pay with Visa •••• 4242. Delivery tomorrow.',
+    [{ i: 1, role: 'button', label: 'Continue', go: 'https://shop.example/done' }]);
+  const r = await runOn(pages, 'https://shop.example/review', script(['click', { element: 1 }], ['finish', { answer: 'done' }]));
+  assert.deepEqual(r.browser.clicks, []);
+  assert.equal(r.result.facts.userStep.text, 'Continue');
+});
+
+test('a checkout address: an unnamed button and "Bestätigen" are the user\'s steps, a link to the help page is not', async () => {
+  for (const el of [{ i: 1, role: 'button', label: 'submit', unnamed: true, form: true, submits: true }, { i: 1, role: 'button', label: 'Bestätigen', form: true, submits: true, post: true }]) {
+    const pages = one('https://shop.example/checkout/step-3', 'Kasse', 'Ihre Bestellung', [{ ...el, go: 'https://shop.example/done' }]);
+    const r = await runOn(pages, 'https://shop.example/checkout/step-3', script(['click', { element: 1 }]));
+    assert.deepEqual([r.asked.length, r.browser.clicks.length], [0, 0], el.label);
+    assert.ok(r.result.facts && r.result.facts.userStep, el.label);
+  }
+  const help = one('https://shop.example/checkout', 'Checkout', 'Questions?', [{ i: 1, role: 'link', label: 'Help', nav: true, href: 'https://shop.example/help', go: 'https://shop.example/done' }]);
+  const h = await runOn(help, 'https://shop.example/checkout', script(['click', { element: 1 }], ['finish', { answer: 'ok' }]));
+  assert.deepEqual(h.browser.clicks, [1]);
+  assert.ok(!h.result.facts || !h.result.facts.userStep);
+});
+
+test('an order total beside a way to pay marks the page; a total of comments on a news page does not', async () => {
+  const pages = one('https://shop.example/summary', 'Summary', 'Order total: 49,90 € · PayPal', [{ i: 1, role: 'button', label: 'OK', go: 'https://shop.example/done' }]);
+  const r = await runOn(pages, 'https://shop.example/summary', script(['click', { element: 1 }]));
+  assert.deepEqual(r.browser.clicks, []);
+  const news = one('https://news.example/a', 'News', 'Total 3 comments', [{ i: 1, role: 'button', label: 'Show more', go: 'https://shop.example/done' }]);
+  const n = await runOn(news, 'https://news.example/a', script(['click', { element: 1 }], ['finish', { answer: 'read' }]), 'Read the article');
+  assert.deepEqual(n.browser.clicks, [1]);
+});
+
+test('Enter in a transfer form sends nothing: not asked, not pressed, the task stops', async () => {
+  const pages = one('https://office.example/new', 'Neue Zahlung', '', [
+    { i: 1, role: 'textbox', label: 'Empfänger', form: true }, { i: 2, role: 'textbox', label: 'IBAN', form: true },
+    { i: 3, role: 'textbox', label: 'Betrag', form: true }]);
+  const r = await runOn(pages, 'https://office.example/new', script(['type_text', { element: 3, text: '250', press_enter: true }]), 'Pay the invoice');
+  assert.deepEqual(r.asked, []);
+  assert.deepEqual(r.browser.typed.filter((t) => t[2]), [], 'no Enter');
+  assert.ok(r.result.facts && r.result.facts.userStep);
+});
+
+test('a button in another language that names a price is buying, on any page', async () => {
+  const pages = one('https://winkel.example/', 'Winkel', 'Koffie', [{ i: 1, role: 'button', label: 'Betalen € 49,90', foreign: true, price: true, form: true, submits: true, go: 'https://shop.example/done' }]);
+  const r = await runOn(pages, 'https://winkel.example/', script(['click', { element: 1 }]));
+  assert.deepEqual([r.asked.length, r.browser.clicks.length], [0, 0]);
+  assert.equal(r.result.facts.userStep.text, 'Betalen € 49,90');
+});
+
+test('payPage: why a page pays, and pages that do not', () => {
+  const p = (url, text = '', elements = []) => payPage({ url, title: '', text, elements });
+  assert.equal(p('https://a.example/checkout'), 'path');
+  assert.equal(p('https://a.example/de/kasse?step=2'), 'path');
+  assert.equal(p('https://a.example/order/review'), 'path');
+  assert.equal(p('https://a.example/x', '', [{ role: 'textbox', label: 'Card number', kind: 'payment' }]), 'field');
+  assert.equal(p('https://a.example/x', 'Karte endet auf 1234'), 'saved');
+  assert.equal(p('https://a.example/x', 'PayPal: j***@mail.example'), 'saved');
+  assert.equal(p('https://a.example/x', 'Gesamtsumme 12,00 EUR inkl. MwSt. – Zahlung per Lastschrift'), 'total');
+  assert.equal(p('https://a.example/x', '', [{ role: 'textbox', label: 'IBAN' }]), 'transfer');
+  assert.equal(p('https://a.example/x', '', [{ role: 'textbox', label: 'Recipient' }, { role: 'textbox', label: 'Amount' }]), 'transfer');
+  for (const [url, text] of [['https://a.example/paypal-info', ''], ['https://a.example/payload', ''], ['https://news.example/a', 'Total 3 comments'],
+    ['https://a.example/x', 'Order 1234 of 5678'], ['https://a.example/x', 'Total: 12 EUR'], ['https://a.example/x', 'We take Visa']]) {
+    assert.equal(p(url, text), '', `${url} ${text}`);
+  }
+});
+
+test('the question on a page that pays: every acting element and Enter in its fields; links, tabs and choices are not', () => {
+  const q = (element, how = '') => ({ type: 'confirm', text: element.label, element, extra: { how } });
+  assert.ok(userStepOf(q({ label: 'Weiter', role: 'button' }), 'saved'));
+  assert.ok(userStepOf(q({ label: 'Betrag', role: 'textbox', form: true }, 'enter'), 'transfer'));
+  assert.equal(userStepOf(q({ label: 'Weiter', role: 'button' }), ''), null);
+  for (const el of [{ label: 'Help', role: 'link', nav: true, href: 'https://a/' }, { label: 'Details', role: 'tab' }, { label: 'Monthly', role: 'radio', toggle: true }, { label: 'More', role: 'button', expands: true }]) {
+    assert.equal(userStepOf(q(el), 'path'), null, el.label);
+  }
+  for (const w of ['Zahlung bestätigen', 'Auftrag freigeben', 'Sell now', 'Place bet', 'vorbestellen', 'Jetzt verkaufen']) assert.ok(paysWords(w), w);
+});

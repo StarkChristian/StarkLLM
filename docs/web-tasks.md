@@ -13,6 +13,8 @@ example check flights."
 3. Before a click that can **book, send, post, delete or sign up**, the card asks: *Allow this click* or
    *Do not allow*. A "no" holds for the whole task. A click that **pays, buys or moves money** is never made, not even
    after a yes: the task stops there and its answer says that this step is the user's (`desktop/webtask-userstep.js`).
+   The page counts too: on a checkout, an order review that shows a stored card or a total with a way to pay, or a
+   form to move money, no button that acts is pressed and Enter in its fields sends nothing, whatever the button says.
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
    The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a
