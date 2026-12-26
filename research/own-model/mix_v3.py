@@ -238,7 +238,7 @@ def as_row(p: dict, kind: str, n: int) -> dict:
 
 # ---- our own rows
 
-def own_rows(drops: Counter) -> list:
+def own_rows(drops: Counter, own_write: int = OWN_WRITE) -> list:
     forbidden = writing.banned()
     qa = []
     for row in generate.rows("train", size=OWN_QA):
@@ -248,7 +248,7 @@ def own_rows(drops: Counter) -> list:
             continue
         row = dict(row, source="own", part="refuse" if row["expect"] == "missing" else "qa")
         qa.append(row)
-    letters = [dict(r, source="own", part="write") for r in writing.rows("train", size=OWN_WRITE, forbidden=forbidden)]
+    letters = [dict(r, source="own", part="write") for r in writing.rows("train", size=own_write, forbidden=forbidden)]
     return qa + letters
 
 
@@ -257,6 +257,8 @@ def main():
     p.add_argument("--aya", type=Path, required=True)
     p.add_argument("--oasst", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--own-write", type=int, default=OWN_WRITE,
+                   help="letters per weight unit from writing.py (v3: 400; v3.1: 100, as many letters as v2)")
     p.add_argument("--samples", type=int, default=5, help="rows per language and part in samples.md")
     args = p.parse_args()
     drops, forbidden, seen = Counter(), writing.banned(), set()
@@ -276,14 +278,14 @@ def main():
         outside += [as_row(x, "outside", i + 1) for i, x in enumerate(chosen)]
     used = {r["question"] for r in outside}
     general = [as_row(x, "general", i + 1) for i, x in enumerate(pick([t for t in threads if t["turns"][0] not in used], GENERAL, "general"))]
-    own = own_rows(drops)
+    own = own_rows(drops, args.own_write)
     rows = sorted(own + outside + general, key=lambda r: hashlib.sha256(f"{SEED}-{r['id']}".encode()).hexdigest())
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / "train.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
     by = lambda key: dict(sorted(Counter(key(r) for r in rows).items()))  # noqa: E731
-    stats = {"seed": SEED, "rows": len(rows), "by_part": by(lambda r: r["part"]), "by_source": by(lambda r: r["source"]),
+    stats = {"seed": SEED, "own_write": args.own_write, "rows": len(rows), "by_part": by(lambda r: r["part"]), "by_source": by(lambda r: r["source"]),
              "by_language": {lang: dict(sorted(Counter(r["part"] for r in rows if r["lang"] == lang).items())) for lang in LANGS},
              "outside_raw_pairs": {f"{s}/{lang}": n for (s, lang), n in sorted(raw.items())},
              "outside_short_of_target": {k: v for k, v in short.items() if v},
