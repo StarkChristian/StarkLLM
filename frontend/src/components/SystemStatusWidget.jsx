@@ -9,6 +9,7 @@ import { sameModel } from '../utils/modelFit';
 import { placeOf } from '../utils/modelPlace';
 import CloudMark from './CloudMark';
 import { t } from '../i18n';
+import { useEngineState } from '../hooks/useEngineState';
 
 /* ── helpers ─────────────────────────────────────────── */
 const STATUS_META = {
@@ -280,6 +281,7 @@ export default function SystemStatusWidget({ token }) {
 /* ── Tiny sidebar indicator (exported separately) ─────── */
 export function SidebarStatusDot({ token }) {
   const [overall, setOverall] = useState('unknown');
+  const restarting = useEngineState() === 'restarting';   // grey while the desktop app starts the engine again
 
   useEffect(() => {
     if (!token) return;
@@ -296,12 +298,13 @@ export function SidebarStatusDot({ token }) {
         setOverall('offline');
       }
     };
-    check();
+    if (restarting) return undefined;
+    check();                                                // also right after the engine answers again
     const interval = setInterval(check, 30_000);
     return () => clearInterval(interval);
-  }, [token]);
+  }, [token, restarting]);
 
-  const color =
+  const color = restarting ? '#768396' :
     overall === 'online'  ? '#22c55e' :
     overall === 'offline' ? '#ef4444' :
     overall === 'degraded'? '#f59e0b' : '#768396';
@@ -310,7 +313,7 @@ export function SidebarStatusDot({ token }) {
     <span
       className={styles.sidebarDot}
       style={{ '--dot-color': color }}
-      title={t('System Status: {status}', { status: (STATUS_META[overall] ?? STATUS_META.unknown).label })}
+      title={restarting ? t('Restarting the engine…') : t('System Status: {status}', { status: (STATUS_META[overall] ?? STATUS_META.unknown).label })}
     />
   );
 }

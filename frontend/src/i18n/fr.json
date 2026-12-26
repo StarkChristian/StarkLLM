@@ -3191,5 +3191,6 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur « {label} ». Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur un bouton sans nom. Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM veut écrire ce texte dans un champ et appuyer sur Entrée. Cela pourrait payer, acheter ou vous connecter.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même.",
+  "Restarting the engine…": "Redémarrage du moteur…"
 }

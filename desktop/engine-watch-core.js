@@ -12,9 +12,10 @@
 const PAUSES_MS = [2000, 10000, 30000];
 const STEADY_MS = 10 * 60 * 1000;
 
-// restart(): starts the engine again, gives { ok }. back(): it runs again. gaveUp(): three starts did not help.
+// restart(): starts the engine again, gives { ok }. down(): it is gone and is being started again. back(): it runs again.
+// gaveUp(): three starts did not help.
 // native: native-engine.js; its whenLost hook calls lost().
-function createEngineWatch({ restart, back = () => {}, gaveUp = () => {}, log = () => {}, native = null,
+function createEngineWatch({ restart, down = () => {}, back = () => {}, gaveUp = () => {}, log = () => {}, native = null,
   pausesMs = PAUSES_MS, steadyMs = STEADY_MS, now = () => Date.now(), pause = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   let state = 'idle';   // idle: no engine started by the app; running; restarting; stopped: gave up until Retry
   let tries = 0;
@@ -39,6 +40,7 @@ function createEngineWatch({ restart, back = () => {}, gaveUp = () => {}, log = 
     if (now() - upSince >= steadyMs) tries = 0;
     const mine = run;
     state = 'restarting';
+    try { down(); } catch { /* only what the window shows */ }
     log(`the engine ended by itself (exit code ${code}); starting it again`);
     while (tries < pausesMs.length) {
       await pause(pausesMs[tries]);

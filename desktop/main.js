@@ -442,9 +442,11 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
-// An engine that ends by itself is started again (engine-watch-core.js); a window that shows the app loads it anew
-const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine,
-  restart: () => startEngine(APP_URL, () => {}), back: () => { if (mainWindow && !mainWindow.isDestroyed() && sameOrigin(mainWindow.webContents.getURL(), APP_URL)) loadApp(); },
+// An engine that ends by itself is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
+const engineBack = require('./engine-back').createEngineBack({ window: () => mainWindow, isApp: (url) => sameOrigin(url, APP_URL), keys: () => keyManager(),
+  unlock: () => unlockEngine(), relock: () => { engineUnlocked = false; }, obtain: () => local.obtain(), askPassphrase, log: logLine });
+const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back,
+  restart: () => startEngine(APP_URL, () => {}),
   gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
 
 // Starts Docker, Ollama and the engine (see engine.js), then shows the app or a page that says what is missing.
@@ -900,11 +902,7 @@ function startBackupSchedule() {
 async function showApp() {
   if (!(await ours(APP_URL))) { await showUntrusted(); return; }   // before any key, password or session
   if (!engineUnlocked) {
-    if (keyManager().status().passphrase) {
-      await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
-      return;                                     // the passphrase page calls showApp() again once the key is handed over
-    }
+    if (keyManager().status().passphrase) { await askPassphrase(); return; } // its page calls showApp() again once the key is handed over
     // a Mac may be asking for its Keychain: the start waits a short while, then the app opens and takes the key later
     if (!keyManager().status().hasKey || (await keyStart.keyAtStart())) await unlockEngine();
   }
@@ -918,6 +916,8 @@ async function showApp() {
   // the backup passphrase and the phones' sessions are sealed by the key store: after its answer (keychain-start.js)
   keyStart.open(() => { startBackupSchedule(); phone().start().catch((e) => logLine(`phone link: ${e.message}`)); });
 }
+
+async function askPassphrase() { await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } }); }
 
 // The key store of the computer while the app starts (keychain-start.js): a Mac that asks for its Keychain holds nothing up
 const keyStart = createKeychainStart({ keychain, t, log: logLine, dataDir: () => app.getPath('userData'), status: (text) => setSplashStatus(text), unlock: () => unlockEngine(),

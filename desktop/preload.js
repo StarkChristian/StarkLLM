@@ -143,6 +143,12 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   setOffline: (on) => ipcRenderer.invoke('privacy:set-offline', Boolean(on)),
   // the privacy switch of the top bar: 'connected', 'offline' (the fully offline switch) or 'confidential'
   setPrivacyLevel: (level) => ipcRenderer.invoke('privacy:set-level', String(level)),
+  // the engine watch (engine-watch-core.js): 'restarting' while the engine is started again, then 'running'
+  onEngineState: (cb) => {
+    const handler = (_event, state) => cb(state === 'restarting' ? 'restarting' : 'running');
+    ipcRenderer.on('engine:state', handler);
+    return () => ipcRenderer.removeListener('engine:state', handler);
+  },
   onPrivacyLevel: (cb) => {
     const handler = (_event, level) => cb(level);
     ipcRenderer.on('privacy:level', handler);
