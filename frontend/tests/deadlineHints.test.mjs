@@ -42,3 +42,26 @@ test('the reply dialog and the viewer get the letter of the source', () => {
 test('a choice names the deadline, the kind and the stage', () => {
   assert.deepEqual(hintChoice(hint, 'later'), { deadline_key: 'ws:12:2027-01-31:deadline', kind: 'notice_ahead', stage: 30, state: 'later' });
 });
+
+test('the hint card can be used without a mouse and with a screen reader', async () => {
+  const { readFileSync } = await import('node:fs');
+  const card = readFileSync(new URL('../src/components/DeadlineHints.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  // every button of a hint names its letter: the hint sentence is its description
+  assert.match(card, /<p className=\{styles\.text\} id=\{about\}>/);
+  const list = card.slice(card.indexOf('<ul className={styles.list}'), card.indexOf('</ul>'));
+  const buttons = list.match(/<(button|HintButton)\b[\s\S]*?\}>\n/g) || [];  // a tag ends with }> at the end of its line
+  assert.ok(buttons.length >= 4, 'prepare, open, not now, not for this letter');
+  for (const b of buttons) assert.match(b, /aria-describedby=\{about\}/, b);
+  // what a button does is not only in a title, which a keyboard or a finger never shows
+  assert.doesNotMatch(card, /\btitle=/);
+  assert.match(list, /<HintButton[^]*?name=\{t\('Not now'\)\} text=\{t\('Hide this hint until the date comes closer'\)\}/);
+  assert.match(card, /<button className=\{styles\.link\} onClick=\{turnBackOn\} aria-describedby=\{`\$\{uid\}off`\}>/);
+  // a real heading the focus can go to when the last card is gone; the focus goes on to the next card
+  assert.match(card, /<h2 className=\{styles\.head\}[^>]*ref=\{headRef\} tabIndex=\{-1\}>/);
+  assert.match(card, /\(next \|\| headRef\.current\)\?\.focus\(\)/);
+  // a status line that is always there says what the action did
+  assert.match(card, /<p className=\{styles\.muted\} role="status" aria-live="polite" aria-atomic="true">\{said\}<\/p>/);
+  for (const words of ['There are no more hints for this deadline.', 'This hint is hidden until the date comes closer.', 'Hints are on again.']) {
+    assert.ok(card.includes(`t('${words}')`), words);
+  }
+});

@@ -3208,5 +3208,8 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM “{label}” öğesine tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM adsız bir düğmeye tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM bu metni bir alana yazıp Enter tuşuna basmak istiyor. Bu, ödeme yapabilir, satın alabilir ya da oturum açabilir.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM sizin yerinize asla ödeme yapmaz. Bu adım ödeme yapıyor, satın alıyor ya da oturum açıyorsa “İzin verme” düğmesine basın ve bunu kendiniz yapın."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM sizin yerinize asla ödeme yapmaz. Bu adım ödeme yapıyor, satın alıyor ya da oturum açıyorsa “İzin verme” düğmesine basın ve bunu kendiniz yapın.",
+  "This hint is hidden until the date comes closer.": "Bu hatırlatma, tarih yaklaşana kadar gizlendi.",
+  "There are no more hints for this deadline.": "Bu son tarih için artık hatırlatma yapılmayacak.",
+  "Hints are on again.": "Hatırlatmalar yeniden açık."
 }
