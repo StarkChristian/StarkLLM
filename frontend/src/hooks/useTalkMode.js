@@ -5,7 +5,8 @@ import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } 
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import { answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import { currentCloudHost } from '../utils/cloud';
 import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
@@ -202,9 +203,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     notice.current = noticeSaid(notice.current, Date.now());
     setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
-    const text = kind === 'start'
-      ? t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.')
-      : t('This is still StarkLLM, a computer program.');
+    // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
+    const online = answeredOnline(currentCloudHost());
+    const start = online
+      ? t('Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.')
+      : t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.');
+    const text = kind === 'start' ? start : t('This is still StarkLLM, a computer program.');
     const stopped = new AbortController();
     speaking.current = stopped;
     setAnnouncing(true);

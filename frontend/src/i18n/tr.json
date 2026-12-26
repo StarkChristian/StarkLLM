@@ -3173,5 +3173,7 @@
   "This is still StarkLLM, a computer program.": "Konuşan hâlâ StarkLLM, bir bilgisayar programı.",
   "Computer voice": "Bilgisayar sesi",
   "Send when I stop speaking": "Konuşmayı bitirdiğimde gönder",
-  "Listening… It is sent when you stop speaking.": "Dinliyorum… Konuşmayı bitirdiğinizde gönderilir."
+  "Listening… It is sent when you stop speaking.": "Dinliyorum… Konuşmayı bitirdiğinizde gönderilir.",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Merhaba, ben StarkLLM. Ben bir bilgisayar sesiyim, insan değilim. Yanıtlarım internetteki bir yapay zekâ hizmetinden geliyor.",
+  "You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.": "Bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sözleriniz bu bilgisayarda yazıya dökülür. Yanıt, yazılı bir mesajda olduğu gibi {host} hizmetinden gelir."
 }

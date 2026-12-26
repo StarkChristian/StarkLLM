@@ -3173,5 +3173,7 @@
   "This is still StarkLLM, a computer program.": "این هنوز StarkLLM است، یک برنامه روی رایانه.",
   "Computer voice": "صدای رایانه",
   "Send when I stop speaking": "وقتی حرفم تمام شد، بفرست",
-  "Listening… It is sent when you stop speaking.": "گوش می‌دهم… وقتی حرفتان تمام شد، فرستاده می‌شود."
+  "Listening… It is sent when you stop speaking.": "گوش می‌دهم… وقتی حرفتان تمام شد، فرستاده می‌شود.",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "سلام، StarkLLM هستم. من صدای رایانه هستم، نه یک انسان. پاسخ‌هایم از یک سرویس هوش مصنوعی در اینترنت می‌آید.",
+  "You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید. حرف‌هایتان روی همین رایانه نوشته می‌شود. پاسخ، مثل یک پیام تایپ‌شده، از {host} می‌آید."
 }

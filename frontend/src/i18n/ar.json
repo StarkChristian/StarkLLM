@@ -3173,5 +3173,7 @@
   "This is still StarkLLM, a computer program.": "ما زلت تتحدث مع StarkLLM، وهو برنامج كمبيوتر.",
   "Computer voice": "صوت كمبيوتر",
   "Send when I stop speaking": "الإرسال عندما أتوقف عن الكلام",
-  "Listening… It is sent when you stop speaking.": "أستمع… يُرسَل الكلام عندما تتوقف عن الحديث."
+  "Listening… It is sent when you stop speaking.": "أستمع… يُرسَل الكلام عندما تتوقف عن الحديث.",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "مرحبًا، معك StarkLLM. أنا صوت كمبيوتر ولست إنسانًا. تأتي إجاباتي من خدمة ذكاء اصطناعي على الإنترنت.",
+  "You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي). تُكتب كلماتك على هذا الكمبيوتر. وتأتي الإجابة من {host}، كما في الرسالة المكتوبة."
 }

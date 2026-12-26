@@ -3173,5 +3173,7 @@
   "This is still StarkLLM, a computer program.": "Qui parla ancora StarkLLM, un programma per computer.",
   "Computer voice": "Voce computerizzata",
   "Send when I stop speaking": "Invia quando smetto di parlare",
-  "Listening… It is sent when you stop speaking.": "Ascolto… Viene inviato quando smette di parlare."
+  "Listening… It is sent when you stop speaking.": "Ascolto… Viene inviato quando smette di parlare.",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Salve, qui parla StarkLLM. Sono una voce computerizzata, non una persona. Le mie risposte arrivano da un servizio di IA su internet.",
+  "You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.": "Sta parlando con un programma per computer (IA). Le Sue parole vengono scritte su questo computer. La risposta arriva da {host}, come per un messaggio scritto."
 }

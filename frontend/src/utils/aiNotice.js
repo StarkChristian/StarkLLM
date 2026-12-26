@@ -9,7 +9,14 @@ export const NOTICE_WORDING = {
   talk_panel: 'You are talking to a computer program (AI). What you say stays on this computer.',
   talk_reminder: 'This is still StarkLLM, a computer program.',
   voice_badge: 'Computer voice',
+  // with an online AI provider chosen in the settings (utils/cloud.js): speech is still written down and spoken on
+  // this computer, but the answer comes from that provider, as for a typed message
+  spoken_start_online: 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.',
+  talk_panel_online: 'You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.',
 };
+
+/** The online provider that answers, or null when the answer is made on this computer (cloudHost: utils/cloud.js). */
+export const answeredOnline = (cloudHost) => cloudHost || null;
 
 export const NOTICE_PAUSE_MS = 10 * 60 * 1000;
 

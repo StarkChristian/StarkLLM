@@ -5,14 +5,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { NOTICE_PAUSE_MS, NOTICE_WORDING, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
+import { NOTICE_PAUSE_MS, NOTICE_WORDING, answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
 const START = 'Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.';
 const SCREEN = 'You are talking to a computer program (AI). What you say stays on this computer.';
 const REMINDER = 'This is still StarkLLM, a computer program.';
-const TEXTS = [START, SCREEN, REMINDER, 'Computer voice'];
+const START_ONLINE = 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.';
+const SCREEN_ONLINE = 'You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.';
+const TEXTS = [START, SCREEN, REMINDER, 'Computer voice', START_ONLINE, SCREEN_ONLINE];
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
 
 test('a new session says the sentence first', () => {
@@ -53,14 +55,14 @@ test('the start says the whole sentence, a later time the short reminder', () =>
   assert.equal(noticeKind(wentAway(noticeSaid(freshNotice(0), 0))), 'reminder');
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('noticeKind(notice.current)') < say.indexOf('noticeSaid('), 'the kind is read before it is marked said');
-  assert.match(say, new RegExp(`kind === 'start'\\s*\\? t\\('${START.replace(/[.()]/g, '\\$&')}'\\)\\s*: t\\('${REMINDER.replace(/[.()]/g, '\\$&')}'\\)`));
+  assert.match(say, /const text = kind === 'start' \? start : t\('This is still StarkLLM, a computer program\.'\)/);
 });
 
 test('the notice is always written and turned off nowhere; it is spoken whenever StarkLLM speaks', () => {
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('setNoticeShown(kind)') < say.indexOf('if (!shown.current.settings.voice) return;'));
   assert.match(say, /There is no voice on this PC for the language of this text\./);
-  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} dir="auto">\{t\('You are talking to a computer program \(AI\)\. What you say stays on this computer\.'\)\}/);
+  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} dir="auto">\{online/);
   assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
   assert.doesNotMatch(HOOK + PANEL, /settings\.(notice|announce)/, 'no setting for it');
 });
@@ -70,14 +72,14 @@ test('"Computer voice" is shown while the sentence or an answer is spoken', () =
   assert.doesNotMatch(PANEL, /t\('AI voice'\)/);
 });
 
-test('the four texts are in every language, and Persian writes "computer" in the plain form', () => {
+test('the texts are in every language, and Persian writes "computer" in the plain form', () => {
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     for (const text of TEXTS) assert.ok(words[text] && words[text] !== text, `${code}: ${text}`);
   }
   const fa = JSON.parse(fs.readFileSync(new URL('../src/i18n/fa.json', import.meta.url), 'utf8'));
   const computer = '\u0631\u0627\u06cc\u0627\u0646\u0647';
-  for (const text of [START, SCREEN, REMINDER, 'Computer voice']) {
+  for (const text of TEXTS) {
     const said = fa[text];
     for (let at = said.indexOf(computer); at >= 0; at = said.indexOf(computer, at + 1)) {
       assert.ok(!['\u0654', '\u200c'].includes(said[at + computer.length]), text);
@@ -87,8 +89,9 @@ test('the four texts are in every language, and Persian writes "computer" in the
 });
 
 test('the texts carry the names of the shared wording file, and match it in every language once it is here', () => {
-  assert.deepEqual(NOTICE_WORDING, { spoken_start: START, talk_panel: SCREEN, talk_reminder: REMINDER, voice_badge: 'Computer voice' });
-  for (const text of Object.values(NOTICE_WORDING)) assert.ok((HOOK + PANEL).includes(`t('${text}')`), text);
+  assert.deepEqual(NOTICE_WORDING, { spoken_start: START, talk_panel: SCREEN, talk_reminder: REMINDER, voice_badge: 'Computer voice',
+    spoken_start_online: START_ONLINE, talk_panel_online: SCREEN_ONLINE });
+  for (const text of Object.values(NOTICE_WORDING)) assert.ok((HOOK + PANEL).includes(`t('${text}'`), text);
   const file = new URL('../../docs/design/ai-notices-wording.json', import.meta.url);
   if (!fs.existsSync(file)) return;       // the file of line S, in the repository once its pull request is merged
   const shared = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -98,5 +101,22 @@ test('the texts carry the names of the shared wording file, and match it in ever
       const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
       if (shared[name][code]) assert.equal(words[text], shared[name][code], `${name} ${code}`);
     }
+  }
+});
+
+test('with an online AI provider, the notice does not say that everything stays on this computer', () => {
+  // the provider comes from the settings as for a typed message (utils/cloud.js); speech is written down here
+  assert.equal(answeredOnline(null), null, 'a model on this computer');
+  assert.equal(answeredOnline(''), null);
+  assert.equal(answeredOnline('api.openai.com'), 'api.openai.com');
+  assert.match(PANEL, /const online = answeredOnline\(currentCloudHost\(\)\)/);
+  assert.match(PANEL, /\{online\s*\? t\('You are talking to a computer program \(AI\)\. Your words are written down on this computer\. The answer comes from \{host\}, like a typed message\.', \{ host: isolate\(online\) \}\)\s*: t\('You are talking to a computer program \(AI\)\. What you say stays on this computer\.'\)/);
+  assert.match(HOOK, /const online = answeredOnline\(currentCloudHost\(\)\)/);
+  assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. I run on your computer\.'\)/);
+  assert.doesNotMatch(START_ONLINE + SCREEN_ONLINE, /stays on this computer|run on your computer/);
+  assert.doesNotMatch(REMINDER, /stays|run on/, 'the reminder makes no claim about where the answer is made');
+  for (const code of LANGUAGES) {
+    const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.ok(words[SCREEN_ONLINE].includes('{host}'), `${code}: the provider is named`);
   }
 });

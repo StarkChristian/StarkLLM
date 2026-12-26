@@ -3,6 +3,9 @@ import { Mic, Square, X, Loader } from 'lucide-react';
 import { language, t } from '../i18n';
 import { languageLabel } from '../utils/dictation';
 import { endsOnPause, engineNote, stepText } from '../utils/voiceTurn';
+import { answeredOnline } from '../utils/aiNotice';
+import { currentCloudHost } from '../utils/cloud';
+import { isolate } from '../utils/bidi';
 import { liveTextEnabled, setLiveTextEnabled, talkShowsLive } from '../utils/liveSegments';
 import LiveTranscript from './LiveTranscript';
 import styles from './TalkPanel.module.css';
@@ -16,6 +19,7 @@ import styles from './TalkPanel.module.css';
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
   const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, speakInterrupts, echo, announcing, noticeShown } = talk;
+  const online = answeredOnline(currentCloudHost());    // where the answer comes from, for the notice
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
   const [liveOn, setLiveOn] = useState(() => liveTextEnabled());
@@ -73,7 +77,9 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          {noticeShown && <p className={styles.notice} dir="auto">{t('You are talking to a computer program (AI). What you say stays on this computer.')}</p>}
+          {noticeShown && <p className={styles.notice} dir="auto">{online
+            ? t('You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.', { host: isolate(online) })
+            : t('You are talking to a computer program (AI). What you say stays on this computer.')}</p>}
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
