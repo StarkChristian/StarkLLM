@@ -3147,5 +3147,22 @@
   "Used in all your workspaces": "Usado em todos os seus espaços de trabalho",
   "Change in Settings": "Alterar nas configurações",
   "Not set": "Não informado",
-  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "Não fica guardado aqui: seus documentos e chats ficam no lugar deles. Os lembretes de prazos leem suas cartas, nunca esta página."
+  "Not kept here: your documents and chats stay in their own places. Deadline reminders read your letters, never this page.": "Não fica guardado aqui: seus documentos e chats ficam no lugar deles. Os lembretes de prazos leem suas cartas, nunca esta página.",
+  "Lock StarkLLM with Windows Hello": "Bloquear o StarkLLM com o Windows Hello",
+  "lock, face, fingerprint, PIN, away, hide chats": "bloquear, rosto, impressão digital, PIN, ausente, ocultar conversas",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "O StarkLLM pede o Windows Hello ao iniciar e depois que você se ausentou. Até lá, suas conversas ficam ocultas e seu celular não pode usar o StarkLLM. O StarkLLM nunca guarda seu PIN.",
+  "Windows Hello opens now. Confirm it to continue.": "O Windows Hello abre agora. Confirme para continuar.",
+  "1 minute": "1 minuto",
+  "5 minutes": "5 minutos",
+  "15 minutes": "15 minutos",
+  "1 hour": "1 hora",
+  "Lock again after": "Bloquear de novo depois de",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "Conta enquanto o PC não é usado ou a janela está minimizada ou fechada. Quando o PC é bloqueado ou entra em suspensão, o StarkLLM se bloqueia na hora.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "O Windows Hello não está configurado neste PC. Configure-o em Configurações do Windows > Contas > Opções de entrada e depois ative esta opção.",
+  "Windows Hello did not confirm. Nothing was changed.": "O Windows Hello não confirmou. Nada foi alterado.",
+  "Busy. Try again in a moment.": "Ocupado. Tente de novo em instantes.",
+  "Too many tries. Try again later.": "Tentativas demais. Tente de novo mais tarde.",
+  "The lock is turned off on this PC by your organisation.": "Sua organização desativou o bloqueio neste PC.",
+  "Unlock StarkLLM first.": "Desbloqueie o StarkLLM primeiro.",
+  "Something went wrong. Nothing was changed.": "Algo deu errado. Nada foi alterado."
 }

@@ -26,12 +26,14 @@ import threading
 from datetime import datetime
 from typing import List, Optional, Tuple
 
+from app.core.collection_names import ALSO_REBUILT
 from app.db import models
 from app.services import context_budget, household, untrusted
 
 logger = logging.getLogger(__name__)
 
 COLLECTION = "chat_recall"
+ALSO_REBUILT.add(COLLECTION)      # pieces come and go with the chats: mostly deleted, rebuilt before adding (index_adding.py)
 MAX_SNIPPETS = 3
 MAX_TOKENS = 600          # never more than this for the quotes of earlier chats
 WINDOW_SHARE = 16         # and at most 1/16 of the model's window (4096 -> 256 tokens)
@@ -140,12 +142,14 @@ def _collection():
         return secure_client().get_or_create_collection(name=COLLECTION, metadata={"hnsw:space": "cosine"})
     from app.core.collection_names import ASIDE, NAMES_LOCK, put_back
     from app.services.memory_service import memory_service
+    from app.services.protected_collection import wrap
     client = memory_service.chroma_client
     if client is None:
         raise RuntimeError("The vector store is being replaced.")
     with NAMES_LOCK:
         put_back(client, COLLECTION, COLLECTION + ASIDE)
-        return client.get_or_create_collection(name=COLLECTION, metadata={"hnsw:space": "cosine"})
+        # through the wrapper as every collection: it rebuilds an index that is mostly deleted before adding to it
+        return wrap(client.get_or_create_collection(name=COLLECTION, metadata={"hnsw:space": "cosine"}))
 
 
 def pieces(text: str) -> List[Tuple[int, str]]:
