@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { isolate } from '../src/utils/bidi.js';
 import { NOTICE_PAUSE_MS, NOTICE_WORDING, answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
@@ -13,7 +14,7 @@ const START = 'Hello, this is StarkLLM. I am a computer voice, not a person. I r
 const SCREEN = 'You are talking to a computer program (AI). Your voice stays on this computer.';
 const REMINDER = 'This is still StarkLLM, a computer program.';
 const START_ONLINE = 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.';
-const SCREEN_ONLINE = 'Your words go to {provider}, like a typed message.';
+const SCREEN_ONLINE = 'Your words go to {provider} and the answer comes from there, like a typed message.';
 const TEXTS = [START, SCREEN, REMINDER, 'Computer voice', START_ONLINE, SCREEN_ONLINE];
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
 
@@ -110,7 +111,7 @@ test('with an online AI provider, the notice does not say that everything stays 
   assert.equal(answeredOnline(''), null);
   assert.equal(answeredOnline('api.openai.com'), 'api.openai.com');
   assert.match(PANEL, /const online = answeredOnline\(currentCloudHost\(\)\)/);
-  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online && <> \{t\('Your words go to \{provider\}, like a typed message\.', \{ provider: isolate\(online\) \}\)\}<\/>\}<\/p>/,
+  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online && <> \{t\('Your words go to \{provider\} and the answer comes from there, like a typed message\.', \{ provider: isolate\(online\) \}\)\}<\/>\}<\/p>/,
     'the first part always, the second only with an online provider');
   assert.match(HOOK, /const online = answeredOnline\(currentCloudHost\(\)\)/);
   assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. I run on your computer\.'\)/);
@@ -121,5 +122,13 @@ test('with an online AI provider, the notice does not say that everything stays 
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(words[SCREEN_ONLINE].includes('{provider}'), `${code}: the provider is named`);
     assert.equal(words['You are talking to a computer program (AI). What you say stays on this computer.'], undefined, `${code}: old text gone`);
+  }
+});
+
+test('the provider is set apart from the sentence around it, so right-to-left text keeps its order', () => {
+  assert.equal(isolate('api.openai.com'), '\u2068api.openai.com\u2069');
+  for (const code of LANGUAGES) {
+    const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.doesNotMatch(words[SCREEN_ONLINE], /[\u2066-\u2069]/, `${code}: the marks come from isolate(), not the text`);
   }
 });

@@ -12,7 +12,7 @@ export const NOTICE_WORDING = {
   // with an online AI provider chosen in the settings (utils/cloud.js): speech is still written down and spoken on
   // this computer, but the answer comes from that provider, as for a typed message
   spoken_start_online: 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.',
-  talk_panel_online: 'Your words go to {provider}, like a typed message.',      // shown after talk_panel
+  talk_panel_online: 'Your words go to {provider} and the answer comes from there, like a typed message.',      // shown after talk_panel
 };
 
 /** The online provider that answers, or null when the answer is made on this computer (cloudHost: utils/cloud.js). */

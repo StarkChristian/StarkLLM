@@ -3175,5 +3175,5 @@
   "Send when I stop speaking": "Konuşmayı bitirdiğimde gönder",
   "Listening… It is sent when you stop speaking.": "Dinliyorum… Konuşmayı bitirdiğinizde gönderilir.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Merhaba, ben StarkLLM. Ben bir bilgisayar sesiyim, insan değilim. Yanıtlarım internetteki bir yapay zekâ hizmetinden geliyor.",
-  "Your words go to {provider}, like a typed message.": "Sözleriniz, yazılmış bir mesaj gibi {provider} hizmetine gider."
+  "Your words go to {provider} and the answer comes from there, like a typed message.": "Sözleriniz {provider} hizmetine gider ve yanıt oradan gelir; yazılı bir mesajda olduğu gibi."
 }

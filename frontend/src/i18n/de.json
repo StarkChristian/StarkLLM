@@ -3175,5 +3175,5 @@
   "Send when I stop speaking": "Senden, wenn ich aufhöre zu sprechen",
   "Listening… It is sent when you stop speaking.": "Ich höre zu… Gesendet wird, sobald Sie aufhören zu sprechen.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Hallo, hier spricht StarkLLM. Ich bin eine Computerstimme, kein Mensch. Meine Antworten kommen von einem KI-Dienst im Internet.",
-  "Your words go to {provider}, like a typed message.": "Ihre Worte gehen an {provider}, wie eine getippte Nachricht."
+  "Your words go to {provider} and the answer comes from there, like a typed message.": "Ihre Worte gehen an {provider}, und die Antwort kommt von dort, wie bei einer getippten Nachricht."
 }
