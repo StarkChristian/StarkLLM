@@ -37,7 +37,7 @@ class PlayShotsTest : ScreenTest() {
 
     @Test
     fun storePicturesInEveryDemoLanguage() = with(SiteDemo) {
-        for (site in sites) {
+        for (site in sites + storeOnly) {
             val base = state(site)
             val chat = Screen.Chat(Workspace(1, site.folder), 7, site.title, Screen.Home, nonce = 1)
             val lines = listOf(

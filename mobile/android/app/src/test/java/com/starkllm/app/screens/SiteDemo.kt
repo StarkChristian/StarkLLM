@@ -138,6 +138,26 @@ internal object SiteDemo {
             "مدیریت ساختمان نمونه", "بیمه نمونه", "۲٬۹۰۰٬۰۰۰ تومان", "پیگیری مرسولات پست سریع", "شهرداری شهر نمونه"),
     )
 
+    /** Languages of the store page that the website does not have yet: only in the store pictures ([PlayShotsTest]) */
+    val storeOnly = listOf(
+        Site("pt", "pt-rBR", "Computador de casa", "Cartas", "Conta de luz",
+            "Quanto é a conta de luz e até quando tenho que pagar?",
+            "A conta da **Energia Cidade Exemplo** é de **R\$ 342,37**. Pague até **%s**.\n\n" +
+                "- Período: novembro de 2026, 512 kWh\n- Número do cliente: 2048-7731\n- Número da fatura: FAT-2026-11-4471\n\n" +
+                "São R\$ 27,20 a mais que no mês passado, principalmente porque você usou mais energia.",
+            listOf("Luz-dezembro.pdf (Page 1)", "Luz-dezembro.pdf (Page 2)", "Luz-novembro.pdf (Page 1)"),
+            "Energia Cidade Exemplo", "R\$ 342,37", "Luz-dezembro.pdf",
+            "Condomínio Residencial Exemplo", "Seguradora Exemplo S.A.", "R\$ 89,90", "Entregas Rápidas Cobrança", "Prefeitura de Cidade Exemplo"),
+        Site("ru", "ru", "Домашний компьютер", "Письма", "Счёт за электричество",
+            "Сколько нужно заплатить по счёту за электричество и до какого числа?",
+            "Счёт от **АО «Энергосбыт Примерска»** составляет **4\u00A0842,37\u00A0₽**. Оплатите его до **%s**.\n\n" +
+                "- Период: ноябрь 2026, 512 кВт·ч\n- Лицевой счёт: 2048-7731\n- Номер счёта: СЧ-2026-11-4471\n\n" +
+                "Это на 386,20\u00A0₽ больше, чем в прошлом месяце, в основном из-за большего расхода.",
+            listOf("Svet-dekabr.pdf (Page 1)", "Svet-dekabr.pdf (Page 2)", "Svet-noyabr.pdf (Page 1)"),
+            "АО «Энергосбыт Примерска»", "4\u00A0842,37\u00A0₽", "Svet-dekabr.pdf",
+            "УК «Примерный двор»", "Страховая компания «Пример»", "1\u00A0290,00\u00A0₽", "Экспресс-Посылка Взыскание", "Администрация города Примерска"),
+    )
+
     /**
      * The second exchange of the chat: is the parcel company's reminder (the one with the scam tag on the home screen)
      * genuine? The answer starts with the PC's own scam warning, word for word as backend/app/services/scam_alert.py
@@ -176,6 +196,12 @@ internal object SiteDemo {
         "fa" to Scam("اخطار-مرسوله.pdf", "اخطار پیگیری مرسولات پست سریع واقعی است؟",
             "**هشدار:** \u2066[اخطار-مرسوله.pdf]\u2069 به احتمال زیاد کلاهبرداری است. نهادهای رسمی و شرکت\u200Cهای واقعی هرگز پرداخت با کارت هدیه، کوپن یا رمزارز، یا واریز به حساب یک شخص را نمی\u200Cخواهند. پولی نپردازید و هیچ کدی نفرستید؛ موضوع را از راه رسمی بررسی کنید، با شماره تلفن یا وبگاهی که از قبل می\u200Cشناسید، نه با آنچه در این درخواست آمده است.\n\n" +
                 "نشانه\u200Cهای کلاهبرداری در نامه:\n\n- پرداخت با کد کارت هدیه یا از راه یک پیوند ناشناس\n- فشار: ۹۸٬۰۰۰ تومان **ظرف ۲۴ ساعت**"),
+        "pt" to Scam("Aviso-encomenda.pdf", "A cobrança da Entregas Rápidas Cobrança é verdadeira?",
+            "**Atenção:** [Aviso-encomenda.pdf] parece um golpe. Órgãos públicos e empresas de verdade nunca pedem pagamento com cartões-presente, vales ou criptomoedas, nem na conta de uma pessoa física. Não pague e não envie nenhum código; confira pelo canal oficial, com um telefone ou site que você já conhece, e não com os da cobrança.\n\n" +
+                "Sinais de golpe na carta:\n\n- pagamento com código de cartão-presente ou por um link desconhecido\n- pressão: R\$ 9,90 **em 24 horas**"),
+        "ru" to Scam("Uvedomlenie-posylka.pdf", "Это настоящее требование от «Экспресс-Посылка Взыскание»?",
+            "**Внимание:** [Uvedomlenie-posylka.pdf] похоже на мошенничество. Настоящие госорганы и компании никогда не требуют оплаты подарочными картами, купонами или криптовалютой и не просят переводить деньги на счёт частного лица. Не платите и не отправляйте никакие коды; проверьте через официальный канал — по телефону или на сайте, которые вы уже знаете, а не по контактам из требования.\n\n" +
+                "Признаки мошенничества в письме:\n\n- оплата кодом подарочной карты или по незнакомой ссылке\n- давление: 199\u00A0₽ **в течение 24 часов**"),
     )
 
     /** 1080 x 2340 px at 480 dpi */
