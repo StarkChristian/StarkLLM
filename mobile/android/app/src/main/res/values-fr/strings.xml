@@ -330,6 +330,7 @@
     <string name="language_system">Langue du téléphone</string>
     <string name="pc_checking">Connexion…</string>
     <string name="pc_unreachable">Injoignable</string>
+    <string name="pc_engine_down">Ordinateur joignable · StarkLLM démarre ou est arrêté</string>
     <string name="deadlines_kept">Enregistré sur ce téléphone. Peut ne plus être à jour.</string>
     <string name="workspaces_unread">Vos espaces de travail s\'afficheront ici quand l\'ordinateur répondra. Vous pourrez alors commencer une conversation.</string>
     <string name="documents_unread">Les nouveaux documents s\'afficheront ici quand l\'ordinateur répondra.</string>

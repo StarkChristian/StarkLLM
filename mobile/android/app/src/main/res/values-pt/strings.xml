@@ -332,6 +332,7 @@
     <string name="language_system">Idioma do celular</string>
     <string name="pc_checking">Conectando…</string>
     <string name="pc_unreachable">Inacessível</string>
+    <string name="pc_engine_down">Computador acessível · O StarkLLM está iniciando ou parado</string>
     <string name="deadlines_kept">Salvo neste celular. Pode estar desatualizado.</string>
     <string name="workspaces_unread">Seus espaços de trabalho aparecem aqui quando o computador responder. Aí você pode iniciar um chat.</string>
     <string name="documents_unread">Os documentos novos aparecem aqui quando o computador responder.</string>

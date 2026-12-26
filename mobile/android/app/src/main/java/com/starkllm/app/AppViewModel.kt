@@ -150,10 +150,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
-    private fun noHello(e: Exception) {
-        val silent = (e as? ApiException)?.problem == Problem.NO_ANSWER
-        _state.update { it.copy(hello = if (silent) it.hello else null, silent = silent, checking = false) }
-    }
+    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem) }
 
     /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
     private suspend fun checkedHello(a: StarkApi): Hello {
@@ -164,7 +161,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
             throw e
         }
-        _state.update { it.copy(hello = hello, silent = false, checking = false) }
+        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false) }
         return hello
     }
 
@@ -196,7 +193,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (a !== api || !_state.value.mayRecheck) return        // something newer asks the PC, or another PC is used
         val hello = answer.getOrElse { e -> return noHello(e as? Exception ?: throw e) }
         val back = hello.signedIn && (_state.value.hello == null || !_state.value.workspacesRead)
-        _state.update { it.copy(hello = hello, silent = false) }
+        _state.update { it.copy(hello = hello, silent = false, engineDown = false) }
         if (back) refreshAll()
     }
 
@@ -592,7 +589,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val a = api ?: break
                 // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
                 val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
-                _state.update { it.copy(hello = hello, notice = null, silent = false) }
+                _state.update { it.copy(hello = hello, notice = null, silent = false, engineDown = false) }
                 refreshAll()
             }
         }

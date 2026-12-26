@@ -105,6 +105,9 @@ class SilentPcTest {
         }
         val starting = answer(503, "{\"error\":\"engine-not-ready\"}")
         assertEquals(Problem.NOT_READY, starting)
+        // the hello too, while StarkLLM on the PC is starting or stopped (Line K): the phone says so, not "Not reachable"
+        server.enqueue(MockResponse.Builder().code(503).body("{\"error\":\"engine-not-ready\",\"pc_name\":\"Topol\"}").build())
+        assertEquals(Problem.NOT_READY, problemOf { api().hello() })
         assertEquals(Problem.NOT_READY, answer(429, "{\"error\":\"try-later\"}"))
         val nobody = answer(401, "{\"detail\":\"Not authenticated\"}")
         assertEquals(Problem.NOT_SIGNED_IN, nobody)

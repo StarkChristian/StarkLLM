@@ -500,6 +500,7 @@ internal fun reachText(reach: Reach, hello: Hello?): Int? = when (reach) {
     Reach.CHECKING -> R.string.pc_checking
     Reach.CONNECTED -> connectedText(hello)
     Reach.BUSY -> R.string.connection_busy
+    Reach.ENGINE_DOWN -> R.string.pc_engine_down
     Reach.UNREACHABLE -> R.string.pc_unreachable
 }
 

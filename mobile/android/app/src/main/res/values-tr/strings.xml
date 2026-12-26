@@ -330,6 +330,7 @@
     <string name="language_system">Telefonun dili</string>
     <string name="pc_checking">Bağlanıyor…</string>
     <string name="pc_unreachable">Ulaşılamıyor</string>
+    <string name="pc_engine_down">Bilgisayara ulaşılıyor · StarkLLM başlıyor veya durdu</string>
     <string name="deadlines_kept">Bu telefonda kayıtlı. Güncel olmayabilir.</string>
     <string name="workspaces_unread">Çalışma alanlarınız, bilgisayar yanıt verince burada görünür. O zaman sohbet başlatabilirsiniz.</string>
     <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>

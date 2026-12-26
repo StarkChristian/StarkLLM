@@ -11,6 +11,7 @@ import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Home
 import com.starkllm.app.data.Link
 import com.starkllm.app.data.PairingInfo
+import com.starkllm.app.data.Problem
 import com.starkllm.app.data.PcStatus
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QueuedQuestion
@@ -129,6 +130,8 @@ data class UiState(
     val silent: Boolean = false,
     /** a hello is on its way to find out whether the PC can be reached (start, back from the background, Refresh; #645) */
     val checking: Boolean = false,
+    /** the PC answered its hello with "engine-not-ready": the computer is there, StarkLLM on it is starting or stopped */
+    val engineDown: Boolean = false,
     val notice: Notice? = null,
     val info: Info? = null,
     val workspaces: List<Workspace>? = null,
@@ -201,17 +204,27 @@ data class UiState(
  * CONNECTED; while one is on its way it is CHECKING (an older answer is not shown as "Connected" meanwhile), and a PC
  * that did not answer it in time is UNREACHABLE.
  */
-enum class Reach { NONE, CHECKING, CONNECTED, BUSY, UNREACHABLE }
+enum class Reach { NONE, CHECKING, CONNECTED, BUSY, ENGINE_DOWN, UNREACHABLE }
 
-internal fun reachOf(paired: Boolean, answered: Boolean, silent: Boolean, checking: Boolean): Reach = when {
+internal fun reachOf(paired: Boolean, answered: Boolean, silent: Boolean, checking: Boolean, engineDown: Boolean = false): Reach = when {
     !paired -> Reach.NONE
     checking -> Reach.CHECKING
+    engineDown -> Reach.ENGINE_DOWN
     silent -> Reach.BUSY
     answered -> Reach.CONNECTED
     else -> Reach.UNREACHABLE
 }
 
-val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, checking)
+val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, checking, engineDown)
+
+/**
+ * A hello that failed: not connected; silent (NO_ANSWER) is there and busy; NOT_READY is a computer that answers while
+ * StarkLLM on it is starting or stopped (the desktop's phone link answers hello with 503 engine-not-ready then)
+ */
+internal fun UiState.afterNoHello(problem: Problem?): UiState {
+    val silent = problem == Problem.NO_ANSWER
+    return copy(hello = if (silent) hello else null, silent = silent, checking = false, engineDown = problem == Problem.NOT_READY)
+}
 
 /** the PC answered its last hello: what needs it (the web search, the live Lucy) may look available */
 val UiState.online: Boolean get() = reach == Reach.CONNECTED

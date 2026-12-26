@@ -329,6 +329,7 @@
     <string name="language_system">Sprache des Telefons</string>
     <string name="pc_checking">Verbinde …</string>
     <string name="pc_unreachable">Nicht erreichbar</string>
+    <string name="pc_engine_down">Computer erreichbar · StarkLLM startet oder ist beendet</string>
     <string name="deadlines_kept">Auf dem Telefon gespeichert. Kann veraltet sein.</string>
     <string name="workspaces_unread">Ihre Arbeitsbereiche erscheinen hier, wenn der Computer antwortet. Dann können Sie einen Chat beginnen.</string>
     <string name="documents_unread">Neue Dokumente erscheinen hier, wenn der Computer antwortet.</string>
