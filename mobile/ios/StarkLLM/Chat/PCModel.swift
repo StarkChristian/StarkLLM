@@ -18,15 +18,16 @@ final class PCModel {
     let service: ChatService
     private(set) var hello: Hello? {
         didSet {
-            if hello != nil { pcOffline = false; engineDown = false }
+            if hello != nil { pcOffline = false; refusal = nil }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
         }
     }
     /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
     private(set) var pcOffline = false
-    /// the PC is there, and StarkLLM on it is starting or stopped (its phone link answers "engine-not-ready"): until it
-    /// answers again (Android: `engineDown`)
-    private(set) var engineDown = false { didSet { if engineDown != oldValue { reachChanged() } } }
+    /// the PC is there and refuses everything for now (`Problem.refusesForNow`): until it answers again
+    private(set) var refusal: Problem? { didSet { if refusal != oldValue { reachChanged() } } }
+    /// StarkLLM on the PC is starting or stopped: its phone link answers "engine-not-ready" (Android: `engineDown`)
+    var engineDown: Bool { refusal == .notReady }
     private(set) var workspaces: [Workspace]?
     /// the PC sent its workspaces since the app started; before that they are the kept ones (#668)
     private(set) var workspacesRead = false
@@ -199,6 +200,7 @@ final class PCModel {
         if checking { return String(localized: "pairing_progress") }
         if silent { return String(localized: "connection_busy") }
         if engineDown { return String(localized: "pc_engine_down") }
+        if refusal == .tooManyTries { return String(localized: "pc_too_many_tries") }
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
         switch hello.route {
         case .home: return String(localized: "connected")
@@ -270,16 +272,16 @@ final class PCModel {
         if problem.removesPairing, !gone { onUnpaired() }
     }
 
-    /// what a failed request says about the PC: not there, (silent) there and busy, or (engineDown) there without StarkLLM
+    /// what a failed request says about the PC: not there, (silent) there and busy, or (refusal) there and refusing
     private func noAnswer(_ problem: Problem) {
         silent = problem == .noAnswer
-        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady].contains(problem) {
+        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady, .tooManyTries].contains(problem) {
             hello = nil
-            engineDown = problem == .notReady
+            refusal = problem.refusesForNow ? problem : nil
             // what is shown is old now
             deadlinesOld()
         }
-        if problem == .pcOffline { pcOffline = true } else if problem == .notReady { pcOffline = false }
+        if problem == .pcOffline { pcOffline = true } else if problem.refusesForNow { pcOffline = false }
     }
 
     /// they could not be read again: the list says so
@@ -463,7 +465,7 @@ final class PCModel {
         guard !gone, queue?.add(q) == true else { return nil }
         readWaiting()
         hello = nil
-        engineDown = false
+        refusal = nil
         notice = nil
         info = String(localized: "queue_saved_ios")
         waitForPC()
@@ -537,11 +539,11 @@ final class PCModel {
         // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
         do {
             let now = try await service.hello()
-            engineDown = false
+            refusal = nil
             guard now.signedIn, !gone else { return }
         } catch {
-            // the line under the PC's name: it is back and StarkLLM on it is still starting, or it is gone
-            if !gone { engineDown = (error as? APIError)?.problem == .notReady }
+            // the line under the PC's name: it is back and refuses for now (StarkLLM is still starting), or it is gone
+            if !gone { refusal = (error as? APIError).flatMap { $0.problem.refusesForNow ? $0.problem : nil } }
             return
         }
         await refresh()
@@ -580,7 +582,7 @@ final class PCModel {
                 } else if let problem, problem.staysWaiting {
                     _ = queue.setSending(q.id, false)
                     hello = nil
-                    engineDown = problem.problem == .notReady
+                    refusal = problem.problem.refusesForNow ? problem.problem : nil
                     goOn = false
                 } else {
                     // a broken connection or a broken-off answer: the PC may have it

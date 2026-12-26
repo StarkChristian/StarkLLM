@@ -71,10 +71,10 @@ struct ModelsTests {
         #expect(p(423, #"{"error":"pc-locked"}"#) == .pcLocked)
         #expect(p(401, "Unauthorized") == .notSignedIn)
         #expect(p(500, "boom") == .server)
-        #expect(p(503, #"{"error":"engine-not-ready"}"#) == .notReady && p(429, #"{"error":"try-later"}"#) == .notReady)
+        #expect(p(503, #"{"error":"engine-not-ready"}"#) == .notReady && p(429, #"{"error":"try-later"}"#) == .tooManyTries)
         // the engine may have had the request when it broke
         #expect(p(502, #"{"error":"engine-not-reached"}"#) == .server)
-        for waits in [Problem.unreachable, .unreachableAway, .pcOffline, .notReady, .notSignedIn, .wrongPC, .awayOff, .pcLocked] {
+        for waits in [Problem.unreachable, .unreachableAway, .pcOffline, .notReady, .tooManyTries, .notSignedIn, .wrongPC, .awayOff, .pcLocked] {
             #expect(APIError(waits).staysWaiting && !APIError(waits, sent: true).staysWaiting)
         }
         for ends in [Problem.notAllowed, .server, .noAnswer, .unpaired] { #expect(!APIError(ends).staysWaiting) }

@@ -10631,6 +10631,96 @@
         }
       }
     },
+    "error_too_many_tries": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏صدرت محاولات خاطئة كثيرة جدًا من هذا الجهاز. سيقبله الكمبيوتر مجددًا بعد نحو 10 دقائق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von diesem Gerät kamen zu viele Fehlversuche. Der Computer nimmt es nach etwa 10 Minuten wieder an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There were too many wrong tries from this device. The computer accepts it again after about 10 minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hubo demasiados intentos fallidos desde este dispositivo. El ordenador volverá a aceptarlo dentro de unos 10 minutos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏از این دستگاه بیش از حد تلاش اشتباه انجام شد. رایانه پس از حدود ۱۰ دقیقه دوباره آن را می‌پذیرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trop de tentatives erronées ont été faites depuis cet appareil. L'ordinateur l'acceptera de nouveau dans environ 10 minutes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "इस डिवाइस से बहुत ज़्यादा ग़लत कोशिशें हुईं। कंप्यूटर लगभग 10 मिनट बाद इसे फिर से स्वीकार करेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terlalu banyak percobaan yang salah dari perangkat ini. Komputer akan menerimanya lagi setelah sekitar 10 menit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ci sono stati troppi tentativi errati da questo dispositivo. Il computer lo accetterà di nuovo tra circa 10 minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスからの間違った試行が多すぎます。約10分後に、パソコンは再びこのデバイスを受け付けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Houve tentativas erradas demais neste dispositivo. O computador volta a aceitá-lo em cerca de 10 minutos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "С этого устройства было слишком много неверных попыток. Компьютер снова примет его примерно через 10 минут."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihazdan çok fazla hatalı deneme yapıldı. Bilgisayar yaklaşık 10 dakika sonra onu yeniden kabul eder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此设备的错误尝试次数过多。大约 10 分钟后，电脑会重新接受此设备。"
+          }
+        }
+      }
+    },
     "error_unpaired_ios": {
       "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
@@ -20193,6 +20283,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私和权限）。"
+          }
+        }
+      }
+    },
+    "pc_too_many_tries": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏الكمبيوتر متاح · محاولات خاطئة كثيرة جدًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer erreichbar · zu viele Fehlversuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer reachable · too many wrong tries"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ordenador disponible · demasiados intentos fallidos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در دسترس است · تلاش‌های اشتباه بیش از حد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ordinateur joignable · trop de tentatives erronées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर से संपर्क है · बहुत ज़्यादा ग़लत कोशिशें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer dapat dijangkau · terlalu banyak percobaan yang salah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Computer raggiungibile · troppi tentativi errati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンに接続できます · 間違った試行が多すぎます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Computador acessível · tentativas erradas demais"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компьютер доступен · слишком много неверных попыток"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılabiliyor · çok fazla hatalı deneme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑可连接 · 错误尝试次数过多"
           }
         }
       }
