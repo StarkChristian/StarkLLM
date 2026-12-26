@@ -3142,5 +3142,5 @@
   "Your next message is a normal question again.": "پیام بعدی شما دوباره یک پرسش عادی است.",
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
   "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از مرحله‌ای که خودتان انجام می‌دهید ایستاد: {step}. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست."
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از گامی که باید خودتان انجام دهید متوقف شد: {step}. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست."
 }

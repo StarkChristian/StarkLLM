@@ -3142,5 +3142,5 @@
   "Your next message is a normal question again.": "Su próximo mensaje vuelve a ser una pregunta normal.",
   "The next answer comes from one model only.": "La próxima respuesta viene de un solo modelo.",
   "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta.",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy se detuvo antes de un paso que hace usted: {step}. Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos suyos."
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy se detuvo antes de un paso que debe hacer usted mismo: {step}. Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted."
 }

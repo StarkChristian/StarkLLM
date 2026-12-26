@@ -3142,5 +3142,5 @@
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
   "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, sizin kendiniz yaptığınız bir adımdan önce durdu: {step}. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır."
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu: {step}. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır."
 }
