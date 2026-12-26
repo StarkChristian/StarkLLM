@@ -21,7 +21,7 @@ apps are public. A new language goes out with each update, one at a time.
 **More decisions of the owner (25 and 26 December 2026)**
 
 5. A quick **2.9.1** comes before 2.10, with only one fix: a paying step in a web task is always the user's own.
-6. The whole app, its help, the website and the phone apps say "computer", not "computer". "computer" stays only where something is for Windows only.
+6. The whole app, its help, the website and the phone apps say "computer", not "PC". "PC" stays only where something is for Windows only.
 7. The privacy promise reads "StarkLLM sends nothing unless you turn on an online feature", and the few exceptions are named on the same
    page. On the phones it reads "No cloud account". No absolute word is used without its exceptions.
 8. Text that the AI made is marked in the open: a visible line and the fields model, time and kind on every export and every copy.
@@ -43,7 +43,7 @@ or a measurement is open · **[planned]** agreed, not started · **[design]** a 
 | Step | Subject | In which version |
 |---|---|---|
 | – | Quick fix: a paying step in a web task is always the user's own | 2.9.1 |
-| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message. With it: "computer" instead of "computer", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
+| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
 | 2 | The safe agent: permissions page and activity log, the confirmation card, a preview of jobs (off by default), then the multi-step agent, routines, deep research | design agreed; first parts and the preview in 2.10, the rest after |
 | 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | from 2.11 on |
 | 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the computer is off | after step 3 |
@@ -163,8 +163,8 @@ work (the letters are those of the table at the end of this file):
   a page that waits no longer than ten minutes for a model (#1001), and a test of embedding models in all languages (#1029). The model
   is chosen by the language of the message, only when that model is installed, and nothing is downloaded by itself (#1025; Arabic and
   Japanese on small computers: #1032).
-- [work] **"Computer" instead of "computer" (line D).** In the app, its help, the website and the phone apps, language by language, read by a
-  second reader. "computer" stays only where something is for Windows only.
+- [work] **"Computer" instead of "PC" (line D).** In the app, its help, the website and the phone apps, language by language, read by a
+  second reader. "PC" stays only where something is for Windows only.
 - [work] **The privacy promise (line D).** One wording in the app, in the help, on the website and on the phones, with the exceptions
   named on the same page: the model downloads at the first start, the update check if the user allows it, web tasks the user starts and
   the phone link away from home through the relay.
@@ -376,7 +376,7 @@ bringing n8n along with StarkLLM, getting round the checks of websites, a verdic
 | A | Coordination: roadmap, merging after the checks are green, releases, reports | goes on |
 | B | Quality of answers: StarkEval, long chats, test tools, measuring every version | in work |
 | C | The features of 2.10 (a chat that is not saved, going back in a chat, translation side by side, PDF forms, the lock; see step 1) | in work |
-| D | Languages: Russian, Hindi, Indonesian, one with each update; "computer" instead of "computer"; the privacy promise; six visual fixes (#974) | in work |
+| D | Languages: Russian, Hindi, Indonesian, one with each update; "computer" instead of "PC"; the privacy promise; six visual fixes (#974) | in work |
 | E | Android: closed test on Play, European Portuguese, Arabic card spacing, tablet, reminders when the computer is off (#961) | in work |
 | F | iPhone and Mac: the Mac update test (#963), the iPhone app | in work |
 | G | Website: "which model?" (#87), the notes of 2.9.0 (#89), Lucy online (#86) | in work |
