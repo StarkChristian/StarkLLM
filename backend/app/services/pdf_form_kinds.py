@@ -10,7 +10,7 @@ whose kind was guessed is always "Please check" (pdf_form_fill.proposals)."""
 import re
 from typing import Callable, Dict, List
 
-from app.services import pdf_form_person, untrusted
+from app.services import pdf_form_fill, pdf_form_person, untrusted
 from app.services.pdf_form_fill import KINDS, PERSONAL
 
 ASKABLE = [k for k in KINDS if k not in PERSONAL]
@@ -27,7 +27,7 @@ def unknown(fields: List[Dict], lines: List[Dict]) -> List[Dict]:
     for field in fields:
         if field.get("id") not in kinds or kinds[field["id"]] or field.get("kind") != "text" or field.get("read_only"):
             continue
-        if pdf_form_person.about(field, about_child) == "other":
+        if pdf_form_person.about(field, about_child) == "other" or pdf_form_fill.in_doubt(field):
             continue
         if any(str(field.get(k) or "").strip() for k in ("tooltip", "printed", "label", "near")):
             out.append(field)

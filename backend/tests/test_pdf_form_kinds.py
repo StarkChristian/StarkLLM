@@ -71,6 +71,11 @@ def test_a_box_about_another_person_is_not_asked_and_a_guess_for_it_gets_no_valu
     assert line["other_person"] and line["value"] is None
 
 
+def test_a_box_whose_label_and_name_disagree_is_not_asked():
+    fields = [{"id": "d", "kind": "text", "printed": "Familienname(n):", "name": "Vornamen"}]
+    assert pdf_form_kinds.unknown(fields, pdf_form_fill.proposals(fields, [])) == []
+
+
 @pytest.fixture
 def env(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient

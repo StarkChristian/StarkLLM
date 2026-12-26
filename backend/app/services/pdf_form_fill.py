@@ -95,27 +95,77 @@ def _first(text: str, words) -> Optional[int]:
 KINDS = [kind for kind, _ in _WORDS]
 
 
-def _match(field: Dict) -> Optional[Tuple[str, str]]:
-    """(what the box asks for, the word of the form that says so: "Geburtsdatum"), or None."""
-    if field.get("kind") not in ("text", "choice"):
+def _read(source) -> Optional[Tuple[str, str]]:
+    """(kind, word) from one text of the box: its help text, printed label or technical name."""
+    text = _norm(source)
+    found = [(_first(text, words), n, kind) for n, (kind, words) in enumerate(_WORDS)]
+    found = [f for f in found if f[0] is not None]
+    if not found:
         return None
+    at, _, kind = min(found)   # the word that comes first ("Familienname, Vorname" asks for the family name)
+    plain = " ".join(str(source).replace("_", " ").split())
+    words = [w.strip() for w in dict(_WORDS)[kind] if text.startswith(w, at)]
+    longest = max(words, key=len) if words else ""
+    word = re.match(re.escape(longest) + r"[^\s:,;(/]*", plain[max(at - 1, 0):], re.IGNORECASE)
+    return kind, (word.group(0) if word else kind)
+
+
+def _from_label(field: Dict):
+    """(kind, word) from the help text or printed label; "never" for a label that names a thing never proposed."""
     # the form's own help text, when there is one, says what the box asks for: the printed text near it may belong to
     # another box ("Geschlecht des Kindes" under a printed "Familienname")
     printed = None if field.get("tooltip") else field.get("printed") or field.get("label")
-    for source in (field.get("tooltip"), printed, field.get("name")):
-        text = _norm(source)
-        found = [(_first(text, words), n, kind) for n, (kind, words) in enumerate(_WORDS)]
-        found = [f for f in found if f[0] is not None]
+    for source in (field.get("tooltip"), printed):
+        found = _read(source)
         if found:
-            at, _, kind = min(found)   # the word that comes first ("Familienname, Vorname" asks for the family name)
-            plain = " ".join(str(source).replace("_", " ").split())
-            words = [w.strip() for w in dict(_WORDS)[kind] if text.startswith(w, at)]
-            longest = max(words, key=len) if words else ""
-            word = re.match(re.escape(longest) + r"[^\s:,;(/]*", plain[max(at - 1, 0):], re.IGNORECASE)
-            return kind, (word.group(0) if word else kind)
-        if source is not field.get("name") and _first(text, _NEVER) is not None:
-            return None
+            return found
+        if _first(_norm(source), _NEVER) is not None:
+            return "never"
     return None
+
+
+def _against(found: Tuple[str, str], name) -> Optional[Tuple[str, str]]:
+    """What the technical name of the box says when it clearly says something else than the label, or None. Not a
+    disagreement: "Nachname" on a box named "name"; "Ort" on a box named "antrag_plz_ort"."""
+    by_name = _read(name)
+    if not by_name or by_name[0] == found[0]:
+        return None
+    if by_name[0] == "name" and found[0] in ("first_name", "last_name"):
+        return None
+    if _first(_norm(name), dict(_WORDS)[found[0]]) is not None:
+        return None
+    return by_name
+
+
+def _decide(field: Dict):
+    """(kind, word), None when nothing says, or "doubt" when the label and the technical name disagree. The name was
+    given to this very box, while a help text can be copied from the box next to it: help text "Telefon" on a box
+    named "f1_03_email" whose printed label says "E-mail" asks for the e-mail. When nothing settles it, nothing is
+    proposed: the user's own data in the wrong box is worse than an empty line."""
+    if field.get("kind") not in ("text", "choice"):
+        return None
+    found = _from_label(field)
+    if found == "never":
+        return None
+    if found is None:
+        return _read(field.get("name"))
+    by_name = _against(found, field.get("name"))
+    if by_name is None:
+        return found
+    printed = _read(field.get("printed")) if field.get("tooltip") else None
+    return by_name if printed and printed[0] == by_name[0] else "doubt"
+
+
+def _match(field: Dict) -> Optional[Tuple[str, str]]:
+    """(what the box asks for, the word of the form that says so: "Geburtsdatum"), or None."""
+    found = _decide(field)
+    return None if found == "doubt" else found
+
+
+def in_doubt(field: Dict) -> bool:
+    """True when the label and the technical name of the box say different things (then nothing is proposed for it,
+    and the local model is not asked either)."""
+    return _decide(field) == "doubt"
 
 
 def kind_of(field: Dict) -> Optional[str]:

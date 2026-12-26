@@ -4,6 +4,7 @@ birth date and address belong only in the boxes about the user. `about` tells th
 
 1. The words of the box (its help text and printed label) name another person ("des Kindes", "of the spouse"):
    another person. They name the person who applies ("der antragstellenden Person", "applicant"): the user.
+   An office's address, a person who has died and a person taken into the household are other people too.
 2. The box is in a lower row of a table of people ("Familienname (3)", "Person 2"): another person.
 3. The technical name of the box names another person ("Vorname-Partner", "Name-and-Person", "HHM3"), or the text
    printed right around it opens a section about others ("Angaben zu den Kindern"): another person.
@@ -27,7 +28,10 @@ _OTHER = [
     "rechtsanwalt", "rechtsanwalts", "bevollmächtigte", "bevollmächtigten", "kontoinhaber", "kontoinhabers",
     "kontoinhaberin", "vermieter", "vermieters", "vermieterin", "wohnungsgeber", "wohnungsgebers", "eigentümer",
     "eigentümers", "arbeitgeber", "arbeitgebers", "dienstherrn", "familienkasse", "vormund", "e/l/k/v",
-    "abweichend von", "mitbewohner", "mitbewohnerin", "verstorbene",
+    "abweichend von", "mitbewohner", "mitbewohnerin", "verstorbene", "verstorben", "verstorbenen", "verstorbener",
+    "deceased", "décédé", "décédée", "défunt", "défunte", "fallecido", "fallecida", "difunto", "difunta", "deceduto",
+    "deceduta", "defunto", "defunta", "falecido", "falecida", "vefat eden", "ölen", "故人", "死亡者", "已故", "死者",
+    "\u0627\u0644\u0645\u062a\u0648\u0641\u0649", "\u0645\u062a\u0648\u0641\u06cc",
     "child", "children", "son", "daughter", "spouse", "husband", "wife", "mother", "father", "parent", "landlord",
     "employer", "account holder", "other person", "guardian",
     "enfant", "enfants", "conjoint", "conjointe", "époux", "épouse", "partenaire", "mère", "père", "propriétaire",
@@ -61,11 +65,22 @@ _SELF = [
     "erziehungsberechtigten", "erziehungsberechtigter", "sorgeberechtigte", "sorgeberechtigten", "représentant légal",
     "padre o tutor", "genitore o tutore", "responsável legal", "veli",
 ]
+# words that make a box another's only in its own label or name, not as a heading near it ("Nur vom Amt auszufüllen"
+# near the user's boxes): an office or authority (its address is not the user's) and a person taken into the household
+_BOX_OTHER = [
+    "behörde", "behörden", "amt", "amtes", "finanzamt", "finanzamts", "finanzamtes", "dienststelle", "wohngeldstelle",
+    "wohngeldbehörde", "jobcenter", "authority", "agency", "council", "autorité", "administration", "organismo",
+    "autoridad", "autorità", "ente", "órgão", "autoridade", "kurum", "kurumun", "役所", "官公署", "机关", "机构",
+    "\u0627\u0644\u062c\u0647\u0629", "\u0627\u0644\u062f\u0627\u0626\u0631\u0629", "\u0627\u062f\u0627\u0631\u0647",
+    "\u0633\u0627\u0632\u0645\u0627\u0646",
+    "aufgenommen", "aufgenommene", "aufgenommenen", "aufgenommener", "weitere person", "weiteren person",
+]
 _CJK = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 _ROW = re.compile(r"\((\d{1,2})\)\s*$")                 # "Familienname (3)": the row of a table of people
 _PERSON = re.compile(r"\bperson\s*([2-9])\b", re.I)      # "Person 2: Vorname"
 _NAME_OTHER = re.compile(r"(?:^|[^a-z])(kind|kinder|partner|partnerin|ehegatte|and|andere|abweichende|kontoinhaber|"
-                         r"beschaeftigter|beschäftigter|vermieter|arbeitgeber|zählkinder|zaehlkinder)(?:[^a-z]|$)|hhm\s*[2-9]")
+                         r"beschaeftigter|beschäftigter|vermieter|arbeitgeber|zählkinder|zaehlkinder|behoerde|behörde|"
+                         r"verstorbene[rn]?)(?:[^a-z]|$)|hhm\s*[2-9]")
 # a section about other people, in the printed text right around the box: "Angaben zu den Kindern", the legal
 # representatives of a registration form ("E/L/K/V": parents, partner, child, guardian)
 _SECTION_OTHER = re.compile(r"angaben (?:zu den|zum|zur) (?:kindern|kind|partner|partnerin|ehegatten)\b|e/l/k/v"
@@ -80,6 +95,7 @@ def _pattern(words: List[str]) -> re.Pattern:
 
 _OTHER_RE = _pattern(_OTHER)
 _SELF_RE = _pattern(_SELF)
+_BOX_OTHER_RE = _pattern(_BOX_OTHER)
 
 
 def _words(text: str) -> str:
@@ -115,7 +131,7 @@ def _other_heading(near: str) -> bool:
 def about(field: Dict, about_child: bool = False) -> str:
     """"self" when the box is about the user, "other" when it is about another person (or it is not sure)."""
     words = _words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")
-    if _OTHER_RE.search(words):
+    if _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words):
         return "other"
     if _SELF_RE.search(words):
         return "self"

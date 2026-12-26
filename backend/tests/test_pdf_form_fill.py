@@ -159,7 +159,7 @@ def test_a_box_labelled_fax_gets_no_email_even_when_its_name_says_email():
     k = pdf_form_fill.kind_of
     assert k({"kind": "text", "printed": "Fax:", "name": "EMail"}) is None
     assert k({"kind": "text", "tooltip": "Telefax", "name": "email_1"}) is None
-    assert k({"kind": "text", "printed": "Telefon/Fax:", "name": "EMail"}) == "phone", "a phone word still wins"
+    assert k({"kind": "text", "printed": "Telefon/Fax:", "name": "EMail"}) is None, "label and name disagree: none"
     assert k({"kind": "text", "printed": "", "name": "EMail"}) == "email", "without a label the name counts"
 
 
@@ -226,6 +226,48 @@ def test_a_label_of_two_words_is_offered_and_read_back():
               {"id": "b", "kind": "text", "printed": "\u06a9\u062f \u067e\u0633\u062a\u06cc"}]
     offered = pdf_form_fill.remember_lines(fields, {"a": "Clara", "b": "7194600000"}, pdf_form_fill.proposals(fields, []))
     assert [o["text"] for o in offered] == ["First name: Clara", "\u06a9\u062f \u067e\u0633\u062a\u06cc: 7194600000"]
+
+
+_ME = ["Meine Straße: Heidestraße 17", "Meine Postleitzahl: 51147", "Mein Vorname: Erika",
+       "Mein Geburtsdatum: 12.08.1964", "Meine Telefonnummer: +49 221 1234567"]
+
+
+def _mine(field):
+    memories = [{"id": f"m{i}", "content": c} for i, c in enumerate(_ME)]
+    return pdf_form_fill.proposals([dict({"id": "x", "kind": "text"}, **field)], memories)[0]
+
+
+def test_boxes_of_an_office_a_deceased_or_an_added_household_member_get_none_of_the_users_data():
+    # the five boxes of a real housing-benefit form (Saxony) that got the user's data
+    boxes = [
+        {"tooltip": "Anschrift der Behörde", "label": "Anschrift der Behörde", "name": "Behoerde.strasse_hnr"},
+        {"tooltip": "PLZ und Ort der Behörde", "label": "PLZ und Ort der Behörde", "name": "Behoerde.plz_wohnort"},
+        {"printed": "Wenn ja, wer ist verstorben?", "name": "f4_33_tot_geburtsdatum",
+         "near": "männlich / weiblich / Wenn ja, wer ist verstorben? / Geburtsdatum / Geschlecht"},
+        {"printed": "Gebäude aufgenommen?", "name": "f4_33_aufna_vorname_name",
+         "near": "Gebäude aufgenommen? / Wenn ja, wen haben Sie in die Wohnung/das / Name, Vorname (Rufname)"},
+    ]
+    for box in boxes:
+        line = _mine(box)
+        assert line["kind"] and line["other_person"] and line["value"] is None, box
+    for words in ("Address of the authority", "Adresse de l'autorité", "Date of birth of the deceased",
+                  "Fecha de nacimiento del fallecido"):
+        assert _mine({"printed": words})["value"] is None, words
+    # the user's own boxes stay as they were
+    assert _mine({"printed": "Straße", "near": "Nur vom Amt auszufüllen / Straße"})["value"] == "Heidestraße 17"
+
+
+def test_the_technical_name_counts_when_the_help_text_belongs_to_the_box_next_to_it():
+    email = {"tooltip": "Telefon", "printed": "E-mail - freiwillige Angabe", "name": "f1_03_email"}
+    line = _mine(email)
+    assert line["kind"] == "email" and line["value"] is None, "no phone number in the e-mail box"
+    # label and name disagree and nothing settles it: nothing is proposed, and the model is not asked either
+    doubt = {"printed": "Familienname(n):", "name": "Vornamen"}
+    assert _one(doubt, "Mein Familienname: Mustermann. Mein Vorname: Erika")["value"] is None
+    assert pdf_form_fill.in_doubt(dict(doubt, kind="text"))
+    # not a disagreement: a general name, or the label's word in the name too
+    assert _one({"printed": "Nachname", "name": "f1_01_name"}, "Mein Nachname: Mustermann")["value"] == "Mustermann"
+    assert _one({"printed": "Ort", "name": "f1_03_antrag_plz_ort"}, "Mein Wohnort: Köln")["value"] == "Köln"
 
 
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
