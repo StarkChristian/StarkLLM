@@ -29,3 +29,21 @@ La IA solo puede leer una cantidad limitada de una vez. En una conversación lar
 - Pregunte de nuevo con otras palabras o elija **Regenerar respuesta**.
 
 > **Nota:** StarkLLM comprueba por sí mismo algunas fechas y cifras, pero no encuentra todos los errores.
+
+## Notificar una respuesta {#report}
+
+Si una respuesta es dañina, incorrecta o engañosa, puede notificarla. Una notificación solo marca la respuesta, en su propio ordenador. **No se envía nada a StarkLLM ni a nadie más.**
+
+**En el ordenador:** debajo de una respuesta que StarkLLM ha guardado, haga clic en la bandera (**Notificar esta respuesta**).
+
+1. Elija un motivo: **Ofensiva o dañina**, **Incorrecta o engañosa** u **Otra cosa**.
+2. Si quiere, escriba una nota breve (hasta 500 caracteres). No escriba en ella contraseñas ni datos privados.
+3. Haga clic en **Notificar**. La respuesta muestra ahora **Notificada**.
+
+Para deshacerlo, haga clic en **Notificada** y elija **Retirar la notificación**.
+
+**En Android y iPhone:** debajo de una respuesta, toque **Notificar** y elija un motivo de la misma manera. El móvil pide a su ordenador que marque la respuesta, así que el ordenador debe estar conectado y tener una versión de StarkLLM que pueda hacerlo. Si no puede, el móvil se lo indica. Si la respuesta ya no está en el ordenador, también se lo indica.
+
+**Escríbanos:** siempre puede escribirnos sobre una respuesta a info@starkllm.com. Diga qué estaba mal y, si quiere, copie la respuesta en su mensaje. Respondemos en un plazo de 14 días. En el iPhone, **Escribir a StarkLLM** abre un correo con la respuesta. Verá el mensaje completo y podrá cambiarlo antes de enviarlo; si no hay ninguna cuenta de correo configurada en el dispositivo, la aplicación muestra la dirección.
+
+**Una opción para enviar una notificación a StarkLLM** está prevista para una versión posterior. Estará desactivada hasta que usted la active, y cada notificación mostrará exactamente lo que se envía antes de enviarla. Hasta entonces, StarkLLM no envía ninguna notificación por su cuenta.
