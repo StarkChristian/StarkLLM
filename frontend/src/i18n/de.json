@@ -3142,6 +3142,7 @@
   "Your next message is a normal question again.": "Ihre nächste Nachricht ist wieder eine normale Frage.",
   "The next answer comes from one model only.": "Die nächste Antwort kommt nur von einem Modell.",
   "StarkLLM no longer works in this folder.": "StarkLLM arbeitet nicht mehr in diesem Ordner.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "Das Gedächtnis ist in diesem Arbeitsbereich aus. Die Fakten unten bleiben gespeichert, aber keine Antwort nutzt sie, bis Sie es einschalten.",
   "Go back or start a new chat from here": "Zurückgehen oder von hier einen neuen Chat beginnen",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "Entfernt diese Frage und alles danach. Die Frage kommt zurück in das Eingabefeld, damit Sie sie ändern können. Sie können das rückgängig machen.",
   "Removes everything after this answer. You can undo this.": "Entfernt alles nach dieser Antwort. Sie können das rückgängig machen.",
