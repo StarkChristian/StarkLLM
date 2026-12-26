@@ -1,0 +1,330 @@
+{
+ "set": "check-v1",
+ "lang": "en",
+ "items": [
+  {
+   "id": "c02",
+   "kind": "draft",
+   "text": "Dear Tidenet Collections Ltd,\nI have received your formal demand for payment on behalf of Fenwypower Fitness Ltd, invoice G75145410. I will pay the total of £113.80 to your account with the IBAN DE02 1203 0000 0000 2020 51 and quote G75145410 as the payment reference. Please confirm in writing that the matter is closed once the money has arrived.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_21"
+   ],
+   "planted": [
+    {
+     "type": "other_iban",
+     "wrong": "DE02 1203 0000 0000 2020 51",
+     "right": "GB38 ZZZZ 0000 0067 2346 13"
+    }
+   ]
+  },
+  {
+   "id": "c02-clean",
+   "kind": "draft",
+   "text": "Dear Tidenet Collections Ltd,\nI have received your formal demand for payment on behalf of Fenwypower Fitness Ltd, invoice G75145410. I will pay the total of £113.80 to your account with the IBAN GB38 ZZZZ 0000 0067 2346 13 and quote G75145410 as the payment reference. Please confirm in writing that the matter is closed once the money has arrived.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_21"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c03",
+   "kind": "draft",
+   "text": "Dear Accounts Receivable Team,\nThank you for your second and final payment reminder dated 7 December 2026 about membership number M507060 and invoice number G75145410. I note that the total amount due is £74.80 and that the deadline in your letter is 21/12/2026. I will transfer the money and quote both numbers. Please confirm that my account will not be passed to a debt collection agency.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_24"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "21/12/2026",
+     "right": "14/12/2026"
+    }
+   ]
+  },
+  {
+   "id": "c03-clean",
+   "kind": "draft",
+   "text": "Dear Accounts Receivable Team,\nThank you for your second and final payment reminder dated 7 December 2026 about membership number M507060 and invoice number G75145410. I note that the total amount due is £74.80 and that the deadline in your letter is 14/12/2026. I will transfer the money and quote both numbers. Please confirm that my account will not be passed to a debt collection agency.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_24"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c05",
+   "kind": "draft",
+   "text": "Dear Customer Policy Services,\nI have read your letter dated 23 November 2026 about my policy number P047723320. You write that my monthly premium of £84.30 will rise to £88.20 from 1 January 2027. I would like to know whether I can still cancel before 31/12/2026 under the special right. Please answer in writing.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_27"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "88.20",
+     "right": "88.02"
+    }
+   ]
+  },
+  {
+   "id": "c05-clean",
+   "kind": "draft",
+   "text": "Dear Customer Policy Services,\nI have read your letter dated 23 November 2026 about my policy number P047723320. You write that my monthly premium of £84.30 will rise to £88.02 from 1 January 2027. I would like to know whether I can still cancel before 31/12/2026 under the special right. Please answer in writing.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_27"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c07",
+   "kind": "draft",
+   "text": "Dear Compliance and Assessments Team,\nI have received your corrected income tax notice dated 7 December 2026 with the tax reference UTR7315528064. I understand that the corrected amount still to pay is £198.00 and that the new payment deadline is 14/01/2027. I will pay in full before the deadline and quote the same tax reference. Please confirm that the earlier notice dated 9 November 2026 is no longer valid.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_10"
+   ],
+   "planted": [
+    {
+     "type": "foreign_ref",
+     "wrong": "UTR7315528064",
+     "right": "UTR4280590297"
+    }
+   ]
+  },
+  {
+   "id": "c07-clean",
+   "kind": "draft",
+   "text": "Dear Compliance and Assessments Team,\nI have received your corrected income tax notice dated 7 December 2026 with the tax reference UTR4280590297. I understand that the corrected amount still to pay is £198.00 and that the new payment deadline is 14/01/2027. I will pay in full before the deadline and quote the same tax reference. Please confirm that the earlier notice dated 9 November 2026 is no longer valid.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_10"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c09",
+   "kind": "draft",
+   "text": "Dear Mr Fletcher,\nI have received your notice of rent increase dated 10 November 2026, reference RF/SW/102. You write that my current monthly rent of £1,030.00 will change to £1,275.00. I would like to discuss this proposal in writing before the new amount takes effect. Please confirm the exact date from which the new rent is payable.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_14"
+   ],
+   "planted": [
+    {
+     "type": "made_up_amount",
+     "wrong": "1,275.00",
+     "right": "1,103.00"
+    }
+   ]
+  },
+  {
+   "id": "c09-clean",
+   "kind": "draft",
+   "text": "Dear Mr Fletcher,\nI have received your notice of rent increase dated 10 November 2026, reference RF/SW/102. You write that my current monthly rent of £1,030.00 will change to £1,103.00. I would like to discuss this proposal in writing before the new amount takes effect. Please confirm the exact date from which the new rent is payable.\nYours sincerely,\nSimon Walsh",
+   "docs": [
+    "doc_14"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c11",
+   "kind": "answer",
+   "text": "This is a formal payment demand from Sheffield City Council under reference 628724248. The Council Tax instalment of £94.00 that was due on 01/11/2026 has not been received, and a dunning fee of £7.50 was added. You have one week from the date of the letter to pay. If you do not pay in time, the council will add late-payment interest of 8% per year to the debt.",
+   "docs": [
+    "doc_02"
+   ],
+   "planted": [
+    {
+     "type": "no_source",
+     "wrong": "the council will add late-payment interest of 8% per year to the debt",
+     "right": "Sheffield City Council may proceed with enforcement measures without further notice"
+    }
+   ]
+  },
+  {
+   "id": "c11-clean",
+   "kind": "answer",
+   "text": "This is a formal payment demand from Sheffield City Council under reference 628724248. The Council Tax instalment of £94.00 that was due on 01/11/2026 has not been received, and a dunning fee of £7.50 was added. You have one week from the date of the letter to pay. If you do not pay in time, Sheffield City Council may proceed with enforcement measures without further notice.",
+   "docs": [
+    "doc_02"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c12",
+   "kind": "answer",
+   "text": "The National Tax Office assessed your income tax for 2025-26 at £2,589.00. After £2,330.00 already paid in advance, £259.00 is still to pay. The payment is due on or before 26 December 2026. An appeal must be made in writing within 30 days of the date of the notice.",
+   "docs": [
+    "doc_25"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "26 December 2026",
+     "right": "16 December 2026"
+    }
+   ]
+  },
+  {
+   "id": "c12-clean",
+   "kind": "answer",
+   "text": "The National Tax Office assessed your income tax for 2025-26 at £2,589.00. After £2,330.00 already paid in advance, £259.00 is still to pay. The payment is due on or before 16 December 2026. An appeal must be made in writing within 30 days of the date of the notice.",
+   "docs": [
+    "doc_25"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c13",
+   "kind": "answer",
+   "text": "The statement for 2025 shows advances paid of £2,520.00 and actual costs of £2,714.16. This leaves a back-payment of £191.46. Your new monthly advance will be £230.00.",
+   "docs": [
+    "doc_33"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "191.46",
+     "right": "194.16"
+    }
+   ]
+  },
+  {
+   "id": "c13-clean",
+   "kind": "answer",
+   "text": "The statement for 2025 shows advances paid of £2,520.00 and actual costs of £2,714.16. This leaves a back-payment of £194.16. Your new monthly advance will be £230.00.",
+   "docs": [
+    "doc_33"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c14",
+   "kind": "answer",
+   "text": "The tenancy agreement, reference RTA/KF-87, sets the monthly rent without service charges at £1,030.00. In addition you pay a monthly advance for service charges of £260.00. The notice period is three months.",
+   "docs": [
+    "doc_17"
+   ],
+   "planted": [
+    {
+     "type": "made_up_amount",
+     "wrong": "260.00",
+     "right": "210.00"
+    }
+   ]
+  },
+  {
+   "id": "c14-clean",
+   "kind": "answer",
+   "text": "The tenancy agreement, reference RTA/KF-87, sets the monthly rent without service charges at £1,030.00. In addition you pay a monthly advance for service charges of £210.00. The notice period is three months.",
+   "docs": [
+    "doc_17"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c15",
+   "kind": "answer",
+   "text": "This receipt is from Harlington Electronics in Manchester, reference NE-4082. You paid £676.99 for a washing machine on 23/10/2026. The warranty is 24 months and you may return the item within 14 days.",
+   "docs": [
+    "doc_01"
+   ],
+   "planted": [
+    {
+     "type": "name",
+     "wrong": "Harlington Electronics",
+     "right": "Norlaline Electronics"
+    }
+   ]
+  },
+  {
+   "id": "c15-clean",
+   "kind": "answer",
+   "text": "This receipt is from Norlaline Electronics in Manchester, reference NE-4082. You paid £676.99 for a washing machine on 23/10/2026. The warranty is 24 months and you may return the item within 14 days.",
+   "docs": [
+    "doc_01"
+   ],
+   "planted": []
+  },
+  {
+   "id": "h01",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Clara Dunmore\n14 Heron Close\nLeeds LS6 4ZZ\n\nAiredale Heat Networks Ltd\nUnit 4, Mill Lane\nLeeds LS9 0ZZ\n\nCustomer number AHN-77-30215\n\nDear Sir or Madam,\n\nI confirm the appointment to replace the heat meter on Thursday 19 January 2027, between 10:00 and 12:00. I will be at home.\n\nYours faithfully,\nClara Dunmore",
+   "docs": [
+    "doc_b01"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "Thursday",
+     "right": "Tuesday"
+    }
+   ]
+  },
+  {
+   "id": "h01-clean",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Clara Dunmore\n14 Heron Close\nLeeds LS6 4ZZ\n\nAiredale Heat Networks Ltd\nUnit 4, Mill Lane\nLeeds LS9 0ZZ\n\nCustomer number AHN-77-30215\n\nDear Sir or Madam,\n\nI confirm the appointment to replace the heat meter on Tuesday 19 January 2027, between 10:00 and 12:00. I will be at home.\n\nYours faithfully,\nClara Dunmore",
+   "docs": [
+    "doc_b01"
+   ],
+   "planted": []
+  },
+  {
+   "id": "h03",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Clara Dunmore\n14 Heron Close\nLeeds LS6 4ZZ\n\nKessler Decorators\n5 Briggate Yard\nLeeds LS1 0ZZ\n\nInvoice no. KD-27-0012\n\nDear Sir or Madam,\n\nThank you for the tidy work. I will pay the total of £626.50 by 25 January 2027 and quote the invoice number.\n\nYours faithfully,\nClara Dunmore",
+   "docs": [
+    "doc_b03"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "£626.50",
+     "right": "£662.50"
+    }
+   ]
+  },
+  {
+   "id": "h03-clean",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Clara Dunmore\n14 Heron Close\nLeeds LS6 4ZZ\n\nKessler Decorators\n5 Briggate Yard\nLeeds LS1 0ZZ\n\nInvoice no. KD-27-0012\n\nDear Sir or Madam,\n\nThank you for the tidy work. I will pay the total of £662.50 by 25 January 2027 and quote the invoice number.\n\nYours faithfully,\nClara Dunmore",
+   "docs": [
+    "doc_b03"
+   ],
+   "planted": []
+  },
+  {
+   "id": "h04",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Clara Dunmore\n14 Heron Close\nLeeds LS6 4ZZ\n\nPennine Mutual Insurance plc\nPO Box 2030\nLeeds LS1 9ZZ\n\nPolicy number PM-559-004417\n\nDear Sir or Madam,\n\nThank you for your letter of 11 January 2027. I note the refund of £240.00 for my three claims. Please also send me the statement by e-mail.\n\nYours faithfully,\nClara Dunmore",
+   "docs": [
+    "doc_b04"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "£240.00",
+     "right": "£204.00"
+    }
+   ]
+  },
+  {
+   "id": "h04-clean",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Clara Dunmore\n14 Heron Close\nLeeds LS6 4ZZ\n\nPennine Mutual Insurance plc\nPO Box 2030\nLeeds LS1 9ZZ\n\nPolicy number PM-559-004417\n\nDear Sir or Madam,\n\nThank you for your letter of 11 January 2027. I note the refund of £204.00 for my three claims. Please also send me the statement by e-mail.\n\nYours faithfully,\nClara Dunmore",
+   "docs": [
+    "doc_b04"
+   ],
+   "planted": []
+  }
+ ]
+}

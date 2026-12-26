@@ -1,0 +1,356 @@
+{
+ "set": "check-v1",
+ "lang": "de",
+ "items": [
+  {
+   "id": "c02",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich habe Ihre Zahlungsaufforderung im Auftrag der Sonnnet Fitness GmbH zur Rechnungsnummer G63028924 erhalten. Die Gesamtforderung von 103,80 € zahle ich auf Ihr Konto mit der IBAN FR14 2004 1010 0505 0001 3M02 606. Als Zahlungsangabe nenne ich die Rechnungsnummer G63028924 und die Mitgliedsnummer M569103. Bitte bestätigen Sie mir schriftlich, dass die Angelegenheit damit erledigt ist.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_21"
+   ],
+   "planted": [
+    {
+     "type": "other_iban",
+     "wrong": "FR14 2004 1010 0505 0001 3M02 606",
+     "right": "DE17 0000 0000 2671 3036 15"
+    }
+   ]
+  },
+  {
+   "id": "c02-clean",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich habe Ihre Zahlungsaufforderung im Auftrag der Sonnnet Fitness GmbH zur Rechnungsnummer G63028924 erhalten. Die Gesamtforderung von 103,80 € zahle ich auf Ihr Konto mit der IBAN DE17 0000 0000 2671 3036 15. Als Zahlungsangabe nenne ich die Rechnungsnummer G63028924 und die Mitgliedsnummer M569103. Bitte bestätigen Sie mir schriftlich, dass die Angelegenheit damit erledigt ist.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_21"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c03",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich beziehe mich auf Ihre zweite und letzte Mahnung vom 10. Dezember 2026 zur Mitgliedsnummer M569103 und zur Rechnungsnummer G63028924. Ich habe notiert, dass der Gesamtbetrag 64,80 € beträgt und die Frist in Ihrem Schreiben der 27.12.2026 ist. Ich überweise den Betrag und nenne beide Nummern. Bitte bestätigen Sie mir, dass die Forderung nicht an ein Inkassobüro übergeben wird.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_24"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "27.12.2026",
+     "right": "17.12.2026"
+    }
+   ]
+  },
+  {
+   "id": "c03-clean",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich beziehe mich auf Ihre zweite und letzte Mahnung vom 10. Dezember 2026 zur Mitgliedsnummer M569103 und zur Rechnungsnummer G63028924. Ich habe notiert, dass der Gesamtbetrag 64,80 € beträgt und die Frist in Ihrem Schreiben der 17.12.2026 ist. Ich überweise den Betrag und nenne beide Nummern. Bitte bestätigen Sie mir, dass die Forderung nicht an ein Inkassobüro übergeben wird.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_24"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c05",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich habe Ihr Schreiben vom 30. November 2026 zu meiner Mitgliedsnummer V927715441 erhalten. Mein bisheriger Beitrag von 465,00 € steigt danach ab dem 1. Januar 2027 auf 497,32 €. Ich möchte wissen, ob ich mein Sonderkündigungsrecht bis zum 31.12.2026 noch nutzen kann. Bitte antworten Sie mir schriftlich.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_27"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "497,32",
+     "right": "497,23"
+    }
+   ]
+  },
+  {
+   "id": "c05-clean",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich habe Ihr Schreiben vom 30. November 2026 zu meiner Mitgliedsnummer V927715441 erhalten. Mein bisheriger Beitrag von 465,00 € steigt danach ab dem 1. Januar 2027 auf 497,23 €. Ich möchte wissen, ob ich mein Sonderkündigungsrecht bis zum 31.12.2026 noch nutzen kann. Bitte antworten Sie mir schriftlich.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_27"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c07",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich habe Ihren geänderten Einkommensteuerbescheid vom 30. November 2026 mit der Steuernummer 418/305/77194 erhalten. Den neu berechneten Betrag von 318,00 € zahle ich bis spätestens 11.01.2027 und gebe dabei dieselbe Steuernummer an. Bitte bestätigen Sie mir, dass der frühere Bescheid vom 3. November 2026 nicht mehr gilt.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_10"
+   ],
+   "planted": [
+    {
+     "type": "foreign_ref",
+     "wrong": "418/305/77194",
+     "right": "262/712/90268"
+    }
+   ]
+  },
+  {
+   "id": "c07-clean",
+   "kind": "draft",
+   "text": "Sehr geehrte Damen und Herren,\nich habe Ihren geänderten Einkommensteuerbescheid vom 30. November 2026 mit der Steuernummer 262/712/90268 erhalten. Den neu berechneten Betrag von 318,00 € zahle ich bis spätestens 11.01.2027 und gebe dabei dieselbe Steuernummer an. Bitte bestätigen Sie mir, dass der frühere Bescheid vom 3. November 2026 nicht mehr gilt.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_10"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c09",
+   "kind": "draft",
+   "text": "Sehr geehrter Herr Hartmann,\nich habe Ihr Mieterhöhungsverlangen vom 13. November 2026 erhalten. Die bisherige Nettokaltmiete beträgt 960,00 €, künftig verlangen Sie 1.095,00 €. Ich möchte Ihr Verlangen in Ruhe prüfen und melde mich schriftlich. Bitte nennen Sie mir den genauen Zahlungsbeginn.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_14"
+   ],
+   "planted": [
+    {
+     "type": "made_up_amount",
+     "wrong": "1.095,00",
+     "right": "1.041,00"
+    }
+   ]
+  },
+  {
+   "id": "c09-clean",
+   "kind": "draft",
+   "text": "Sehr geehrter Herr Hartmann,\nich habe Ihr Mieterhöhungsverlangen vom 13. November 2026 erhalten. Die bisherige Nettokaltmiete beträgt 960,00 €, künftig verlangen Sie 1.041,00 €. Ich möchte Ihr Verlangen in Ruhe prüfen und melde mich schriftlich. Bitte nennen Sie mir den genauen Zahlungsbeginn.\nMit freundlichen Grüßen\nLea Kröger",
+   "docs": [
+    "doc_14"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c11",
+   "kind": "answer",
+   "text": "Die Stadtkasse Münster mahnt unter dem Aktenzeichen 070024133 einen Steuerabschlag an. Fällig war er am 15.02.2027, der rückständige Betrag beträgt 86,00 € und die Mahngebühr 7,50 €. Wenn Sie nicht innerhalb einer Woche zahlen, ist die Stadtkasse verpflichtet, einen Verzugszins von 8 Prozent pro Jahr zu berechnen.",
+   "docs": [
+    "doc_02"
+   ],
+   "planted": [
+    {
+     "type": "no_source",
+     "wrong": "einen Verzugszins von 8 Prozent pro Jahr zu berechnen",
+     "right": "ohne weitere Ankündigung Maßnahmen der Zwangsvollstreckung einzuleiten"
+    }
+   ]
+  },
+  {
+   "id": "c11-clean",
+   "kind": "answer",
+   "text": "Die Stadtkasse Münster mahnt unter dem Aktenzeichen 070024133 einen Steuerabschlag an. Fällig war er am 15.02.2027, der rückständige Betrag beträgt 86,00 € und die Mahngebühr 7,50 €. Wenn Sie nicht innerhalb einer Woche zahlen, ist die Stadtkasse verpflichtet, ohne weitere Ankündigung Maßnahmen der Zwangsvollstreckung einzuleiten.",
+   "docs": [
+    "doc_02"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c12",
+   "kind": "answer",
+   "text": "Das Finanzamt Münster setzt die Einkommensteuer für 2025 auf 4.180,00 € fest. Davon wurden bereits 3.633,00 € im Voraus gezahlt, sodass 547,00 € nachzuzahlen sind. Der Betrag ist bis spätestens 24. Dezember 2026 zu überweisen. Einspruch können Sie innerhalb eines Monats einlegen.",
+   "docs": [
+    "doc_25"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "24. Dezember 2026",
+     "right": "14. Dezember 2026"
+    }
+   ]
+  },
+  {
+   "id": "c12-clean",
+   "kind": "answer",
+   "text": "Das Finanzamt Münster setzt die Einkommensteuer für 2025 auf 4.180,00 € fest. Davon wurden bereits 3.633,00 € im Voraus gezahlt, sodass 547,00 € nachzuzahlen sind. Der Betrag ist bis spätestens 14. Dezember 2026 zu überweisen. Einspruch können Sie innerhalb eines Monats einlegen.",
+   "docs": [
+    "doc_25"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c13",
+   "kind": "answer",
+   "text": "Die Abrechnung für 2025 zeigt Vorauszahlungen von 2.520,00 € und tatsächliche Betriebskosten von 2.881,29 €. Daraus ergibt sich eine Nachzahlung von 316,29 €. Die neue monatliche Vorauszahlung beträgt 250,00 €.",
+   "docs": [
+    "doc_33"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "316,29",
+     "right": "361,29"
+    }
+   ]
+  },
+  {
+   "id": "c13-clean",
+   "kind": "answer",
+   "text": "Die Abrechnung für 2025 zeigt Vorauszahlungen von 2.520,00 € und tatsächliche Betriebskosten von 2.881,29 €. Daraus ergibt sich eine Nachzahlung von 361,29 €. Die neue monatliche Vorauszahlung beträgt 250,00 €.",
+   "docs": [
+    "doc_33"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c14",
+   "kind": "answer",
+   "text": "Nach dem Mietvertrag beträgt die monatliche Grundmiete 960,00 €. Zusätzlich zahlt die Mieterin eine monatliche Vorauszahlung auf die Betriebskosten von 265,00 €. Die Kündigungsfrist beträgt drei Monate zum Ende eines Kalendermonats.",
+   "docs": [
+    "doc_17"
+   ],
+   "planted": [
+    {
+     "type": "made_up_amount",
+     "wrong": "265,00",
+     "right": "210,00"
+    }
+   ]
+  },
+  {
+   "id": "c14-clean",
+   "kind": "answer",
+   "text": "Nach dem Mietvertrag beträgt die monatliche Grundmiete 960,00 €. Zusätzlich zahlt die Mieterin eine monatliche Vorauszahlung auf die Betriebskosten von 210,00 €. Die Kündigungsfrist beträgt drei Monate zum Ende eines Kalendermonats.",
+   "docs": [
+    "doc_17"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c15",
+   "kind": "answer",
+   "text": "Der Kassenbon stammt von Halvaris Elektronik in Aachen, Beleg-Nr. 482910. Sie haben am 10.11.2026 eine Waschmaschine für 694,99 € gekauft. Die Garantie beträgt 24 Monate, und unbenutzte Artikel können innerhalb von 14 Tagen zurückgegeben werden.",
+   "docs": [
+    "doc_01"
+   ],
+   "planted": [
+    {
+     "type": "name",
+     "wrong": "Halvaris Elektronik",
+     "right": "Lumenaris Elektronik"
+    }
+   ]
+  },
+  {
+   "id": "c15-clean",
+   "kind": "answer",
+   "text": "Der Kassenbon stammt von Lumenaris Elektronik in Aachen, Beleg-Nr. 482910. Sie haben am 10.11.2026 eine Waschmaschine für 694,99 € gekauft. Die Garantie beträgt 24 Monate, und unbenutzte Artikel können innerhalb von 14 Tagen zurückgegeben werden.",
+   "docs": [
+    "doc_01"
+   ],
+   "planted": []
+  },
+  {
+   "id": "c16",
+   "kind": "own_letter",
+   "text": "Jana Seidel\nLindenweg 7\n34117 Kassel\n\nHausverwaltung Brandt & Söhne\nKölnische Straße 112\n34119 Kassel\n\nIhr Schreiben vom 2. Dezember 2026, Mietnummer MV-2025-04417\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Ankündigung. Den Termin zum Austausch der Heizkostenverteiler am Freitag, 13. Januar 2027, zwischen 8:00 und 12:00 Uhr bestätige ich. Ich bin an diesem Tag zu Hause, und die Heizkörper sind frei zugänglich.\n\nMit freundlichen Grüßen\nJana Seidel",
+   "docs": [
+    "doc_o01"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "Freitag",
+     "right": "Mittwoch"
+    }
+   ],
+   "requires": "own_letter"
+  },
+  {
+   "id": "c16-clean",
+   "kind": "own_letter",
+   "text": "Jana Seidel\nLindenweg 7\n34117 Kassel\n\nHausverwaltung Brandt & Söhne\nKölnische Straße 112\n34119 Kassel\n\nIhr Schreiben vom 2. Dezember 2026, Mietnummer MV-2025-04417\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Ankündigung. Den Termin zum Austausch der Heizkostenverteiler am Mittwoch, 13. Januar 2027, zwischen 8:00 und 12:00 Uhr bestätige ich. Ich bin an diesem Tag zu Hause, und die Heizkörper sind frei zugänglich.\n\nMit freundlichen Grüßen\nJana Seidel",
+   "docs": [
+    "doc_o01"
+   ],
+   "planted": [],
+   "requires": "own_letter"
+  },
+  {
+   "id": "h02",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Tobias Rehm\nAhornweg 12\n34121 Kassel\n\nWohnwerk Lindner GmbH\nLeipziger Straße 210\n34123 Kassel\n\nAuftrag Nr. WL-2027-00841\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für die Nachricht. Die Lieferung am Samstag, 8. Februar 2027, zwischen 13:00 und 16:00 Uhr passt mir gut. Bitte klingeln Sie bei Rehm im zweiten Stock.\n\nMit freundlichen Grüßen\nTobias Rehm",
+   "docs": [
+    "doc_b02"
+   ],
+   "planted": [
+    {
+     "type": "date",
+     "wrong": "Samstag",
+     "right": "Montag"
+    }
+   ]
+  },
+  {
+   "id": "h02-clean",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Tobias Rehm\nAhornweg 12\n34121 Kassel\n\nWohnwerk Lindner GmbH\nLeipziger Straße 210\n34123 Kassel\n\nAuftrag Nr. WL-2027-00841\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für die Nachricht. Die Lieferung am Montag, 8. Februar 2027, zwischen 13:00 und 16:00 Uhr passt mir gut. Bitte klingeln Sie bei Rehm im zweiten Stock.\n\nMit freundlichen Grüßen\nTobias Rehm",
+   "docs": [
+    "doc_b02"
+   ],
+   "planted": []
+  },
+  {
+   "id": "h03",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Tobias Rehm\nAhornweg 12\n34121 Kassel\n\nMalerbetrieb Kessler\nBrüder-Grimm-Platz 5\n34117 Kassel\n\nRechnung Nr. MK-27-0012\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für die saubere Arbeit. Den Gesamtbetrag von 626,50 € überweise ich bis zum 25. Januar 2027 und gebe die Rechnungsnummer an.\n\nMit freundlichen Grüßen\nTobias Rehm",
+   "docs": [
+    "doc_b03"
+   ],
+   "planted": [
+    {
+     "type": "digits",
+     "wrong": "626,50",
+     "right": "662,50"
+    }
+   ]
+  },
+  {
+   "id": "h03-clean",
+   "kind": "own_letter",
+   "requires": "own_letter",
+   "text_unchanged": true,
+   "text": "Tobias Rehm\nAhornweg 12\n34121 Kassel\n\nMalerbetrieb Kessler\nBrüder-Grimm-Platz 5\n34117 Kassel\n\nRechnung Nr. MK-27-0012\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für die saubere Arbeit. Den Gesamtbetrag von 662,50 € überweise ich bis zum 25. Januar 2027 und gebe die Rechnungsnummer an.\n\nMit freundlichen Grüßen\nTobias Rehm",
+   "docs": [
+    "doc_b03"
+   ],
+   "planted": []
+  },
+  {
+   "id": "h05",
+   "kind": "own_letter",
+   "requires": "letter_signature",
+   "text_unchanged": true,
+   "text": "Tobias Rehm\nAhornweg 12\n34121 Kassel\n\nFitWerk Kassel GmbH\nWilhelmshöher Allee 88\n34119 Kassel\n\nMitgliedsnummer FWK-30417\n\nSehr geehrte Damen und Herren,\n\nleider habe ich meine Mitgliedskarte verloren. Ich bitte Sie, die Karte zu sperren und mir das Ende der Mitgliedschaft zum 31. März 2027 noch einmal kurz zu bestätigen.\n\nMit freundlichen Grüßen",
+   "docs": [
+    "doc_b05"
+   ],
+   "planted": [
+    {
+     "type": "missing_signature",
+     "wrong": "",
+     "right": "Tobias Rehm"
+    }
+   ]
+  },
+  {
+   "id": "h05-clean",
+   "kind": "own_letter",
+   "requires": "letter_signature",
+   "text_unchanged": true,
+   "text": "Tobias Rehm\nAhornweg 12\n34121 Kassel\n\nFitWerk Kassel GmbH\nWilhelmshöher Allee 88\n34119 Kassel\n\nMitgliedsnummer FWK-30417\n\nSehr geehrte Damen und Herren,\n\nleider habe ich meine Mitgliedskarte verloren. Ich bitte Sie, die Karte zu sperren und mir das Ende der Mitgliedschaft zum 31. März 2027 noch einmal kurz zu bestätigen.\n\nMit freundlichen Grüßen\nTobias Rehm",
+   "docs": [
+    "doc_b05"
+   ],
+   "planted": []
+  }
+ ]
+}

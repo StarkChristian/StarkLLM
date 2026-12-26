@@ -1,0 +1,26 @@
+Kessler Decorators
+5 Briggate Yard
+Leeds LS1 0ZZ
+
+Clara Dunmore
+14 Heron Close
+Leeds LS6 4ZZ
+
+4 January 2027
+
+Invoice no. KD-27-0012
+
+Dear Ms Dunmore,
+
+For the work at your flat, 14 Heron Close, we charge:
+
+Painting walls and ceilings (living room, hall): £412.00
+Painting doors and frames (3): £186.50
+Materials (paint, dust sheets): £64.00
+
+Total: £662.50
+
+Please pay the total by 25 January 2027, quoting the invoice number.
+
+Yours sincerely,
+Kessler Decorators

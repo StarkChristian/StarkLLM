@@ -18,6 +18,9 @@ on:
       marks:
         description: 'after the runs: marks-v1 (is a chat marked as having read outside data?), yes or no'
         default: 'yes'
+      check_ref:
+        description: 'after the runs: check-v1 ("Check my letter") with the engine of this branch or commit; empty: no check-v1'
+        default: ''
 
 permissions:
   contents: read
@@ -179,4 +182,84 @@ jobs:
             eval/starkeval-1-public/runs/
             eval/starkeval-1-public/runs-marks-${{ matrix.lang }}.log
             engine-marks-${{ matrix.lang }}.log
+          retention-days: 14
+
+  # check-v1 ("Check my letter", line O): the rule hints of POST /api/v1/check for letters with planted mistakes and
+  # their clean twins. The engine is built from check_ref (the branch with the check); the cases and the runner come
+  # from this branch's public kit copy. The cases that need a check no engine has yet are written as skipped.
+  check:
+    name: check-v1 ${{ matrix.lang }} (${{ inputs.check_ref }})
+    needs: run
+    if: ${{ always() && inputs.check_ref != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel || '3') }}
+      matrix:
+        lang: [de, fa, en]
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: The engine's source (check_ref)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.check_ref }}
+          path: engine-src
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Build the engine image of check_ref
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./engine-src/backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:check
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model and the embedding model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Start the engine
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e DEFAULT_TEXT_MODEL="$MODEL" \
+            starkllm-backend:check
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+
+      - name: The check-v1 letters of this language
+        working-directory: eval/starkeval-1-public
+        env:
+          CHECK_REF: ${{ inputs.check_ref }}
+        run: |
+          python3 -I tools/run_o.py --set check-v1 --api http://127.0.0.1:8000 --model "$MODEL" --no-model-gate \
+            --supports own_letter --langs "${{ matrix.lang }}" --config "check-$CHECK_REF" \
+            --out "runs/check-v1-${{ matrix.lang }}.jsonl" 2>&1 | tee "runs-check-${{ matrix.lang }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Engine log (lines with errors only)
+        if: always()
+        run: docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > engine-check-${{ matrix.lang }}.log || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: starkeval1-check-v1-${{ matrix.lang }}
+          path: |
+            eval/starkeval-1-public/runs/
+            eval/starkeval-1-public/runs-check-${{ matrix.lang }}.log
+            engine-check-${{ matrix.lang }}.log
           retention-days: 14
