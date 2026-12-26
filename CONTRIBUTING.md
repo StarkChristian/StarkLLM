@@ -21,6 +21,19 @@ Thank you for helping. StarkLLM keeps people's private letters and documents, so
 - **Plain words** in the interface: no technical terms where an everyday word works.
 - Small pull requests with one topic each are reviewed fastest. Describe what changed and how you tested it.
 
+### What the gate checks on every pull request
+
+`gate` (the last job of Checks, the required check on `main`) also checks two rules, with
+`scripts/release/pr_rules.py`:
+
+- **Clean messages.** No commit message, and neither the title nor the description, may contain "Co-Authored-By",
+  "Generated with" or a marker that skips CI such as "[skip ci]" (any upper or lower case).
+- **Second review.** A pull request that changes a path listed in `scripts/release/second-review-paths.txt` (asking
+  the user first, web tasks, n8n, connections, phone link, keys, the local session, updates, the window bridge, sign-in,
+  encryption, the vault, untrusted text, the workflows) needs the label `second-review-ok`. The coordinator adds it after
+  a second review. Adding or removing it, or editing the title or description, runs the gate again
+  (`pr-rules-refresh.yml`). To change which paths count, edit that one file; that change needs a second review too.
+
 ## Running the tests
 
 ```bash

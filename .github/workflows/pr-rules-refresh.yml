@@ -1,0 +1,44 @@
+name: Pull request rules, again
+
+# The gate of Checks reads the pull request rules (scripts/release/pr_rules.py) when it runs. When the label
+# second-review-ok is added or removed, or the title or description is edited, this runs that gate job again for the
+# pull request's head, so the required check shows the current answer. Nothing else of Checks runs again: the gate
+# keeps the results of the jobs it needs. While Checks is still running for the head, its own gate will read the
+# current state, so nothing is done.
+
+on:
+  pull_request:
+    types: [labeled, unlabeled, edited]
+
+permissions:
+  actions: write    # run the gate job again
+  contents: read
+
+concurrency:
+  group: pr-rules-refresh-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate-again:
+    if: >-
+      github.event.label.name == 'second-review-ok' ||
+      (github.event.action == 'edited' && (github.event.changes.title != null || github.event.changes.body != null))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run the gate of the latest Checks run for this head again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run=$(gh api "repos/$REPO/actions/workflows/checks.yml/runs?head_sha=$SHA&event=pull_request&per_page=1" \
+            --jq '.workflow_runs[0] | select(.status == "completed") | .id')
+          if [ -z "$run" ]; then
+            echo "Checks has not finished for $SHA yet: its gate reads the current labels and text when it runs"
+            exit 0
+          fi
+          job=$(gh api "repos/$REPO/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.name == "gate") | .id' | head -n 1)
+          if [ -z "$job" ]; then echo "::error::no gate job in Checks run $run"; exit 1; fi
+          gh api -X POST "repos/$REPO/actions/jobs/$job/rerun" > /dev/null
+          echo "gate of Checks run $run started again"

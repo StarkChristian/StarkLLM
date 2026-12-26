@@ -1,0 +1,33 @@
+# Paths that need a second review before a pull request can merge (scripts/release/pr_rules.py, gate of Checks).
+# A pull request that changes a matching file fails the gate until it carries the label "second-review-ok".
+# One pattern per line, matched against the whole path from the repository root; * also matches "/".
+# Lines starting with # and empty lines are ignored. Changing this file needs a second review too.
+
+# the rules themselves
+scripts/release/second-review-paths.txt
+scripts/release/pr_rules.py
+.github/workflows/**
+
+# desktop app: asking the user first, permissions, web tasks, n8n, connections, phone link
+desktop/native-confirm.js
+desktop/*confirm*
+desktop/*permission*
+desktop/*ask-first*
+desktop/webtask*
+desktop/n8n*
+desktop/mcp.js
+desktop/phonelink*
+
+# desktop app: keys, local session, updates, the bridge between window and app
+desktop/data-key*
+desktop/local-session*
+desktop/updates.js
+desktop/preload.js
+desktop/main.js
+
+# engine: sign-in, keys and encryption, the vault, text from outside
+backend/app/*auth*
+backend/app/*crypto*
+backend/app/*vault*
+backend/app/*untrusted*
+backend/app/*permission*

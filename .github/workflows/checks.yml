@@ -15,6 +15,9 @@ name: Checks
 #             for every change that backend tests read (backend/, frontend/src, docs/, ...)
 #   gate      always runs and fails when any job above failed or was cancelled; a job skipped because the change does
 #             not touch what it reads counts as passed. This one job is meant to be the required check on main.
+#             On pull requests it also checks the pull request rules (scripts/release/pr_rules.py): clean commit
+#             messages, title and description, and the label second-review-ok where second-review-paths.txt asks
+#             for it. pr-rules-refresh.yml runs it again when that label, the title or the description changes.
 # frontend and accessibility are skipped when a pull request changes nothing they read; on main and when started by
 # hand they always run. backend is skipped when a pull request or a push to main changes nothing it reads.
 # Changes to the answers of the model are measured separately with backend/scenarios (see docs/CHANGES.md).
@@ -282,6 +285,9 @@ jobs:
     needs: [changes, frontend, accessibility, languages, relay, architecture, lint, backend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # commit messages, labels and changed files of the pull request (pr_rules.py)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Every job of this workflow is part of the gate
@@ -296,3 +302,12 @@ jobs:
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"] | join(", ")')
           if [ -n "$bad" ]; then echo "::error::not passed: $bad"; exit 1; fi
           echo "all needed jobs passed or were skipped"
+      - name: Pull request rules (messages, second review)
+        if: (success() || failure()) && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python3 scripts/release/test_pr_rules.py
+          python3 scripts/release/pr_rules.py --pr "$PR"
