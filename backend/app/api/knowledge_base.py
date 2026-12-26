@@ -359,7 +359,7 @@ def delete_folder(
         raise HTTPException(status_code=503, detail=answer(e))
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=500, detail="An error occurred while deleting the folder.")
     return {"status": "deleted", "index": "later" if success == "later" else "deleted"}
 
@@ -534,7 +534,7 @@ async def preview_document(
         collection = await asyncio.to_thread(rag_service.get_or_create_kb_collection, current_user.id)
         preview_text = await asyncio.to_thread(rag_service.get_document_preview, collection, doc.file_path)
         return {"document_id": document_id, "filename": doc.file_name, "preview": preview_text}
-    except Exception as e:
+    except Exception:
         return {"document_id": document_id, "filename": doc.file_name, "preview": "Error generating preview."}
 
 
