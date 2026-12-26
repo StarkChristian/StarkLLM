@@ -434,7 +434,8 @@ class MemoryService(MemoryExtras):
 
     @staticmethod
     def _memory_is_on(user_id: int, workspace_id: int) -> bool:
-        """The "Use memory" switch of the workspace for this account (on when it cannot be read: as before)."""
+        """The "Use memory" switch of the workspace for this account (off when it cannot be read: memory is off unless
+        the user turned it on, or the workspace is of before that rule)."""
         from app.db.session import SessionLocal
         from app.db import models
         from app.services import chat_recall
@@ -443,7 +444,7 @@ class MemoryService(MemoryExtras):
             return bool(chat_recall.settings_for(db.get(models.User, user_id), workspace_id)["memory"])
         except Exception as e:
             logger.warning(f"The memory switch could not be read: {e}")
-            return True
+            return False
         finally:
             db.close()
 
