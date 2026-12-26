@@ -37,6 +37,8 @@ import bank  # noqa: E402
 SUMMARY_LIMIT = 900        # seconds a summary may take
 STARTS_WITHIN = 3          # it starts right after the answer
 LOADED = 1.0               # seconds of loading before an answer: less is a model that was there already
+EMBED_KINDS = ("embed", "embed_batch")
+SIDE_KINDS = ("summary", "bridge", "suggest")
 
 
 def large_docs():
@@ -187,7 +189,8 @@ def play(a, docs, scenario: dict, lang: str, args, model: str, save) -> list:
                "summary_seconds": state.get("summary_seconds") if new else None, "window": state.get("window"),
                "prompt_tokens": state.get("used_tokens"), "percent": state.get("percent"), "parts": state.get("parts"),
                "left_out": state.get("left_out"), "loaded_window": now, "calls": calls,
-               "reloaded": sum(c["load_seconds"] >= LOADED for c in calls) if calls is not None else int(bool(now and loaded and now != loaded)),
+               "reloaded": sum(c["load_seconds"] >= LOADED for c in calls if c.get("kind") not in EMBED_KINDS) if calls is not None
+               else int(bool(now and loaded and now != loaded)), **speed(calls),
                "error": "" if ok else f"HTTP {r.status_code} {r.text[:200]}", "run_date": f"{datetime.date.today()}", "model": model}
         loaded = now or loaded
         records.append(rec)
@@ -207,6 +210,41 @@ def play(a, docs, scenario: dict, lang: str, args, model: str, save) -> list:
     if not args.keep:
         a.req("DELETE", f"/workspaces/{ws}")
     return records
+
+
+def speed(calls) -> dict:
+    """What the app's requests of one turn cost (2.10, model_window.note_call): the answer is the request to the chat model
+    with the largest prompt; its first word came after loading and reading the uncached part of the prompt. A full
+    re-read: less than half of that prompt came from Ollama's cache (None when this Ollama does not say)."""
+    if calls is None:
+        return {}
+    chat = [c for c in calls if c.get("kind", "chat") == "chat"]
+    answer = max(chat, key=lambda c: c.get("prompt_tokens") or 0, default=None)
+    reread = None
+    if answer and answer.get("cached_tokens") is not None and answer.get("prompt_tokens"):
+        reread = answer["cached_tokens"] < answer["prompt_tokens"] / 2
+    return {"first_word": round((answer.get("load_seconds") or 0) + (answer.get("prompt_seconds") or 0), 1) if answer else None,
+            "reread": reread, "embeds": sum(c.get("kind") == "embed" for c in calls),
+            "embed_loads": sum(c.get("kind") in EMBED_KINDS and c["load_seconds"] >= LOADED for c in calls),
+            "side": sum(c.get("kind") in SIDE_KINDS for c in calls)}
+
+
+def speed_rows(turns: list) -> list:
+    """One line per chat: what it cost in time, loads and requests (docs/design/speed-and-routing-2.10.md, section 2)."""
+    out = ["", "| chat | first word s, median | worst | full re-reads | chat model loads | embedding loads | question embeddings per turn | side requests |",
+           "|---|---|---|---|---|---|---|---|"]
+    for key in dict.fromkeys((t["lang"], t["id"]) for t in turns):
+        mine = [t for t in turns if (t["lang"], t["id"]) == key]
+        firsts = sorted(t["first_word"] for t in mine if t.get("first_word") is not None)
+        known = [t["reread"] for t in mine if t.get("reread") is not None]
+        if not firsts:
+            out.append(f"| {key[0]} {key[1]} | not measured (an app before 2.10) | | | {sum(t['reloaded'] for t in mine)} | | | |")
+            continue
+        out.append(f"| {key[0]} {key[1]} | {firsts[len(firsts) // 2]} | {firsts[-1]} | "
+                   f"{f'{sum(known)} of {len(known)}' if known else 'not reported by this Ollama'} | {sum(t['reloaded'] for t in mine)} | "
+                   f"{sum(t.get('embed_loads') or 0 for t in mine)} | {sum(t.get('embeds') or 0 for t in mine) / len(mine):.1f} | "
+                   f"{sum(t.get('side') or 0 for t in mine)} |")
+    return out
 
 
 def points(rows: list) -> str:
@@ -238,6 +276,7 @@ def tables(turns: list, sums: list, model: str, window) -> str:
                    f"{points([t for t in mine if t['summaries_before'] == 1])} | {points([t for t in mine if t['summaries_before'] >= 2])} | "
                    f"{', '.join(str(s['after_turn']) for s in made) or '-'} | {len(last.get('lost', []))} of {last.get('facts', 0)} | "
                    f"{', '.join(last.get('old_values', [])) or '-'} | {loads(mine)} | {times[len(times) // 2]} |")
+    out += speed_rows(turns)
     out += ["", "| what is asked | points |", "|---|---|"]
     for kind in sorted({t["kind"] for t in turns if t["result"]}):
         out.append(f"| {kind} | {points([t for t in turns if t['kind'] == kind])} |")

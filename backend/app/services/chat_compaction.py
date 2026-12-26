@@ -29,7 +29,7 @@ import time
 from datetime import datetime
 from types import SimpleNamespace
 
-from app.services import context_budget, summary_sections, summary_tidy, untrusted
+from app.services import context_budget, model_window, summary_sections, summary_tidy, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -468,19 +468,20 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
     messages = [{"role": "system", "content": request}, {"role": "user", "content": body}]
     options = {"temperature": 0.2, "num_predict": length + length // 3}
     out = []
-    try:
-        for piece in llm_service.generate_chat(model, messages, stream=True, options=options, provider=provider or "ollama",
-                                               api_key=api_key, base_url=base_url, allow_cloud=True):  # the chat's model
-            if summaries._last_chat > started or (stopped is not None and stopped()):
-                logger.info("Chat summary given up: a new question came in")
-                return None
-            out.append(piece if isinstance(piece, str) else str(piece or ""))
-            if "\n" in out[-1] and (again := summary_sections.starts_again(written := "".join(out))) is not None:
-                logger.info("Chat summary ended: the model began it again")
-                return written[:again]
-    except Exception as e:
-        logger.warning(f"Chat summary failed: {type(e).__name__}: {e}")
-        return None
+    with model_window.request_kind("summary"):  # counted apart from the answers (eval/long-chat)
+        try:
+            for piece in llm_service.generate_chat(model, messages, stream=True, options=options, provider=provider or "ollama",
+                                                   api_key=api_key, base_url=base_url, allow_cloud=True):  # the chat's model
+                if summaries._last_chat > started or (stopped is not None and stopped()):
+                    logger.info("Chat summary given up: a new question came in")
+                    return None
+                out.append(piece if isinstance(piece, str) else str(piece or ""))
+                if "\n" in out[-1] and (again := summary_sections.starts_again(written := "".join(out))) is not None:
+                    logger.info("Chat summary ended: the model began it again")
+                    return written[:again]
+        except Exception as e:
+            logger.warning(f"Chat summary failed: {type(e).__name__}: {e}")
+            return None
     written = "".join(out)
     if (take_stream_stats() or {}).get("tokens", 0) >= options["num_predict"]:
         written = summary_sections.without_cut_end(written)

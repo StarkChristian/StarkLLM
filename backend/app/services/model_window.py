@@ -3,6 +3,8 @@
 Ollama loads a model again when the next request asks for another size, which takes seconds and throws its cache away. The
 chat, the summary of a long chat, a side question and a title therefore use the same size; how large it may get is worked
 out in context_budget.py."""
+import contextlib
+import contextvars
 import logging
 import time
 from collections import deque
@@ -29,14 +31,53 @@ _counted = [0]
 _last_chat: dict = {}         # the last request to a model the chats use: {"model", "window", "at"} (model_stay.py)
 
 
+# what a request to the chat model is for, as the test programs count it: "chat" (the answer, or another request of the
+# turn that is not named), "summary", "bridge" (the question translated for the search), "suggest" (memory suggestions)
+_kind = contextvars.ContextVar("model_request_kind", default="chat")
+
+
+@contextlib.contextmanager
+def request_kind(kind: str):
+    """The requests to a model made inside this block are counted as kind (note_call)."""
+    token = _kind.set(kind)
+    try:
+        yield
+    finally:
+        _kind.reset(token)
+
+
+def _seconds(nanoseconds) -> float:
+    try:
+        return round(float(nanoseconds or 0) / 1e9, 2)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def note_call(payload: dict, data: dict) -> None:
-    """Ollama's own time for loading the model before this answer. Only sizes and times, never a text; for the test
-    programs (eval/long-chat), which count how often the model was loaded again."""
+    """Ollama's own numbers for this request: time for loading the model, the prompt (tokens, how many of them came from
+    Ollama's cache where it says so, seconds to read the rest) and the answer (tokens, seconds). Only sizes and times,
+    never a text; for the test programs (eval/long-chat), which count loads, prompts read again and side requests."""
     _counted[0] += 1
     if _name(payload.get("model")) in _smallest:
         _last_chat.update(model=payload["model"], window=(payload.get("options") or {}).get("num_ctx"), at=time.time())
     _calls.append({"n": _counted[0], "model": payload.get("model"), "window": (payload.get("options") or {}).get("num_ctx"),
-                   "load_seconds": round((data.get("load_duration") or 0) / 1e9, 2), "prompt_tokens": data.get("prompt_eval_count")})
+                   "kind": _kind.get(), "load_seconds": _seconds(data.get("load_duration")),
+                   "prompt_tokens": data.get("prompt_eval_count"), "cached_tokens": data.get("prompt_eval_cached_count"),
+                   "prompt_seconds": _seconds(data.get("prompt_eval_duration")),
+                   "answer_tokens": data.get("eval_count"), "answer_seconds": _seconds(data.get("eval_duration"))})
+
+
+def note_embed(model: str, texts: int, data: dict = None, kind: str = "embed") -> dict:
+    """A request to an embedding model: how many texts and Ollama's time for loading it (where the answer says it).
+    kind: "embed" for a question, "embed_batch" for passages of a document. Returns data (or {}); never raises."""
+    data = data if isinstance(data, dict) else {}
+    try:
+        _counted[0] += 1
+        _calls.append({"n": _counted[0], "model": model, "window": None, "kind": kind, "texts": int(texts or 0),
+                       "load_seconds": _seconds(data.get("load_duration"))})
+    except Exception as e:  # pragma: no cover - a count must never cost a search
+        logger.debug(f"embedding not counted: {type(e).__name__}")
+    return data
 
 
 def last_chat_call() -> dict:
