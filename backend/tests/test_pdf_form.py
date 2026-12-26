@@ -96,6 +96,33 @@ def test_a_box_in_a_table_gets_its_columns_heading_and_the_row(tmp_path):
         {"n1": "Family name (1)", "n2": "Family name (2)", "d2": "Date of birth (2)"}
 
 
+def test_lower_rows_of_a_table_far_below_the_headings_take_the_column_of_the_box_above(tmp_path):
+    fields = [f"/FT /Tx /T (name{i}) /Rect [100 {700 - 30 * i} 250 {716 - 30 * i}]" for i in range(1, 7)]
+    lines = [(100, 725, "Name, first name")]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
+    labels = {f["name"]: f["label"] for f in read["fields"]}
+    assert labels["name1"] == "Name, first name"
+    assert labels["name5"] == "Name, first name (5)" and labels["name6"] == "Name, first name (6)"
+
+
+def test_hidden_helper_boxes_are_left_out(tmp_path):
+    fields = ["/FT /Tx /T (Form.Version) /F 2 /Rect [400 800 500 810]",
+              "/FT /Tx /T (CalendarMonth_1) /F 32 /Rect [400 780 500 790]",
+              "/FT /Tx /T (street) /Rect [200 700 400 718]"]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=[(50, 705, "Street")])))
+    assert [f["name"] for f in read["fields"]] == ["street"]
+
+
+def test_a_word_broken_over_two_lines_is_put_back_together(tmp_path):
+    fields = ["/FT /Btn /T (victim) /Rect [300 588 312 600]", "/FT /Btn /T (care) /Rect [300 640 312 652]"]
+    lines = [(80, 602, "3. Victims of persecu-"), (80, 591, "tion and those treated alike"),
+             (80, 644, "with care at home or in a hos-"), (80, 633, "pital for a short time")]
+    read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
+    labels = {f["name"]: f["label"] for f in read["fields"]}
+    assert labels["victim"] == "3. Victims of persecution and those treated alike"
+    assert labels["care"] == "with care at home or in a hospital for a short time"
+
+
 def test_a_box_to_tick_is_labelled_by_the_word_after_it(tmp_path):
     fields = ["/FT /Btn /T (yes) /Rect [200 700 212 712]", "/FT /Btn /T (no) /Rect [260 700 272 712]"]
     lines = [(50, 703, "Do you own a house?"), (216, 703, "yes"), (276, 703, "no")]

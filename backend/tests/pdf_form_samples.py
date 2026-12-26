@@ -1,5 +1,6 @@
 """Small PDF forms written by hand for the tests of services/pdf_form.py (no library writes them, so the tests need
 nothing beyond the engine)."""
+import re
 from typing import List, Optional
 
 
@@ -58,7 +59,8 @@ def form(fields: Optional[List[str]] = None, lines=None, xfa: bool = False) -> b
         "<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 0 >>\nstream\n\nendstream",
     ]
     for body in fields:
-        objects.append(f"<< /Type /Annot /Subtype /Widget /P 3 0 R /F 4 /DA (/Helv 10 Tf 0 g) {body} >>")
+        shown = "" if re.search(r"/F \d", body) else "/F 4 "   # a field may bring its own flags (hidden: /F 2)
+        objects.append(f"<< /Type /Annot /Subtype /Widget /P 3 0 R {shown}/DA (/Helv 10 Tf 0 g) {body} >>")
     return _pdf(objects)
 
 

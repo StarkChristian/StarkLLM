@@ -9,7 +9,7 @@ there. When the tooltip and the printed label share no word, `label_unsure` says
 
 Forms only in XFA (an older kind of form that PDFium here cannot show) and files with a password have no fields to
 read: `unsupported` says which. Push buttons (print, reset, send) ask nothing of the user: they are left out and
-do not count toward MAX_FIELDS. Everything happens under the PDFium lock of pdf_reader and within its limits.
+do not count toward MAX_FIELDS; so are hidden helper boxes of form programs (never on paper). Everything happens under the PDFium lock of pdf_reader and within its limits.
 
     form = pdf_form.read(path)  # {"fields": [...], "pages": 3, "left_out": False, "unsupported": None, "title": "..."}
 """
@@ -33,6 +33,9 @@ _WEAK = re.compile(r"^\W*[0-9A-Za-z]{1,2}[.)]?\W*$")   # a row number or letter:
 _LETTERS = re.compile(r"[^\W\d_]{2,}")    # a word after a box to tick: "ja", "no"
 _HEADING = re.compile(r"[^\W\d_]{3,}")   # a column heading has a word, not only numbers ("1 2 3 4 5")
 _WORD = re.compile(r"[^\W\d_]{4,}")
+_HIDDEN = c.FPDF_ANNOT_FLAG_HIDDEN | c.FPDF_ANNOT_FLAG_NOVIEW   # helper boxes of form programs, never on paper
+_BREAK = ("-", "\u2010", "\u00ad")    # a word broken at the end of a line: "persecu-" / "tion"
+_ROW_NUMBER = re.compile(r"\s*\(\d+\)$")
 
 _KINDS = {
     c.FPDF_FORMFIELD_TEXTFIELD: "text",
@@ -180,6 +183,54 @@ def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> s
     return ""
 
 
+def whole_words(label: str, lines) -> str:
+    """A label printed over two lines with a word broken between them ("persecu-" / "tion and ...") is put back
+    together: the line just above it when the label starts in the middle of a word, the line just below it when the
+    label ends with the first half of one."""
+    box = next((b for text, b in lines if text == label), None)
+    if box is None:
+        return label
+    left, b, r, t = box
+    height = max(t - b, 1.0)
+
+    def touching(text, other, below):
+        ol, ob, orr, ot = other
+        gap = (b - ot) if below else (ob - t)
+        return text != label and -0.5 * height <= gap <= 0.6 * height and min(r, orr) - max(left, ol) > 0
+
+    if label[:1].islower():
+        before = [text for text, other in lines if touching(text, other, False) and text.endswith(_BREAK)]
+        if before:
+            label = before[0][:-1] + label
+    if label.endswith(_BREAK):
+        after = [text for text, other in lines if touching(text, other, True) and text[:1].islower()]
+        if after:
+            label = label[:-1] + after[0]
+    return _clip(label)
+
+
+def _from_column(found: List[Dict]) -> None:
+    """A box of a table with no label of its own, far below the column headings (the lower rows), takes the label of
+    the nearest box above it in the same column, with its row counted from the top of the column: "Name (5)"."""
+    by_top = sorted(found, key=lambda f: -f["rect"][3])
+    for n, field in enumerate(by_top):
+        if field["tooltip"] or field["printed"]:
+            continue
+        x0, y0, x1, y1 = field["rect"]
+        chain, bottom = [], y0
+        for f in reversed(by_top[:n]):   # from the nearest box up, as long as the rows follow each other closely
+            fx0, fy0, fx1, _ = f["rect"]
+            if abs(fx0 - x0) > 3 or abs(fx1 - x1) > 3 or fy0 < bottom:
+                continue
+            if fy0 - bottom > 3 * max(y1 - y0, 12.0):
+                break
+            chain.append(f)
+            bottom = fy0
+        named = next((f for f in chain if f["tooltip"] or f["printed"]), None)
+        if named is not None:
+            field["printed"] = f"{_ROW_NUMBER.sub('', named['tooltip'] or named['printed'])} ({len(chain) + 1})"
+
+
 def disagree(tooltip: str, printed: str) -> bool:
     """True when the form's help text shares no word at all with the text printed close to the box: then it is not
     sure which box this is. Words are compared by their first five letters, so "ledig" and "Ledigen" agree."""
@@ -255,7 +306,7 @@ def read(path: str) -> Dict:
                         try:
                             if c.FPDFAnnot_GetSubtype(annot) == c.FPDF_ANNOT_WIDGET:
                                 widgets += 1
-                                field = _widget(form.raw, annot, number)
+                                field = None if c.FPDFAnnot_GetFlags(annot) & _HIDDEN else _widget(form.raw, annot, number)
                                 if field and field["kind"] != "button":
                                     found.append(field)
                         finally:
@@ -268,9 +319,11 @@ def read(path: str) -> Dict:
                 rtl = _right_to_left(lines)
                 for field in found:
                     field["near"] = _near(field["rect"], lines)
-                    printed = label_for(field["rect"], lines, rtl, field["kind"] in ("check", "radio"))
-                    field["label"] = field["tooltip"] or printed or field["name"]
+                    printed = whole_words(label_for(field["rect"], lines, rtl, field["kind"] in ("check", "radio")), lines)
                     field["printed"] = printed
+                _from_column(found)
+                for field in found:
+                    field["label"] = field["tooltip"] or field["printed"] or field["name"]
                 _mark_unsure(found, lines)
                 found.sort(key=lambda f: (-round(f["rect"][3] / 4), f["rect"][2] * -1 if rtl else f["rect"][0]))
                 fields += found
