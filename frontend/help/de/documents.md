@@ -107,4 +107,4 @@ Nach **Ausgefüllte Kopie speichern** listet das Formular auf, was Sie über sic
 
 ### Das Formular drucken {#form-print}
 
-Drücken Sie auf **Drucken**, um das Formular mit den Werten zu drucken, die Sie in den Feldern sehen, auch bevor Sie eine Kopie speichern. StarkLLM zeichnet die Seiten auf diesem Computer und öffnet das Druckfenster Ihres Systems. Die Seiten bleiben während des Druckens im Speicher des Fensters und werden danach verworfen; dafür wird keine Datei angelegt. Es werden höchstens die ersten 50 Seiten gedruckt. Hat das Formular mehr, steht dort „Nur die ersten 50 Seiten werden gedruckt.“
+Drücken Sie auf **Drucken**, um das Formular mit den Werten zu drucken, die Sie in den Feldern sehen, auch bevor Sie eine Kopie speichern. StarkLLM erstellt die Seiten auf diesem Computer und öffnet das Druckfenster Ihres Systems. Die Seiten bleiben während des Druckens im Speicher des Fensters und werden danach verworfen; dafür wird keine Datei angelegt. Es werden höchstens die ersten 50 Seiten gedruckt. Hat das Formular mehr, steht dort „Nur die ersten 50 Seiten werden gedruckt.“

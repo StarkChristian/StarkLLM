@@ -107,4 +107,4 @@ After **Save filled copy**, the form lists what you typed about yourself, under 
 
 ### Print the form {#form-print}
 
-Press **Print** to print the form with the values you see in its boxes, also before you save a copy. StarkLLM draws the pages on this computer and opens the print window of your system. The pages stay in the memory of the window while you print and are dropped afterwards; no file is created for them. At most the first 50 pages are printed. If the form has more, it says “Only the first 50 pages are printed.”
+Press **Print** to print the form with the values you see in its boxes, also before you save a copy. StarkLLM prepares the pages on this computer and opens the print window of your system. The pages stay in the memory of the window while you print and are dropped afterwards; no file is created for them. At most the first 50 pages are printed. If the form has more, it says “Only the first 50 pages are printed.”

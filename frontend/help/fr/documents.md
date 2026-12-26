@@ -107,4 +107,4 @@ Après **Enregistrer la copie remplie**, le formulaire liste ce que vous avez sa
 
 ### Imprimer le formulaire {#form-print}
 
-Appuyez sur **Imprimer** pour imprimer le formulaire avec les valeurs que vous voyez dans ses cases, même avant d’enregistrer une copie. StarkLLM dessine les pages sur cet ordinateur et ouvre la fenêtre d’impression de votre système. Les pages restent dans la mémoire de la fenêtre pendant l’impression, puis sont abandonnées ; aucun fichier n’est créé pour elles. Au plus les 50 premières pages sont imprimées. Si le formulaire en a davantage, il affiche « Seules les 50 premières pages sont imprimées. »
+Appuyez sur **Imprimer** pour imprimer le formulaire avec les valeurs que vous voyez dans ses cases, même avant d’enregistrer une copie. StarkLLM prépare les pages sur cet ordinateur et ouvre la fenêtre d’impression de votre système. Les pages restent dans la mémoire de la fenêtre pendant l’impression, puis sont abandonnées ; aucun fichier n’est créé pour elles. StarkLLM imprime au plus les 50 premières pages. Si le formulaire en a davantage, il affiche « Seules les 50 premières pages sont imprimées. »

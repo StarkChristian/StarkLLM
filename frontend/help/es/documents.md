@@ -107,4 +107,4 @@ Después de **Guardar copia rellenada**, el formulario enumera lo que ha escrito
 
 ### Imprimir el formulario {#form-print}
 
-Pulse **Imprimir** para imprimir el formulario con los valores que ve en sus casillas, también antes de guardar una copia. StarkLLM dibuja las páginas en este ordenador y abre la ventana de impresión de su sistema. Las páginas permanecen en la memoria de la ventana mientras imprime y se descartan después; no se crea ningún archivo para ellas. Se imprimen como máximo las primeras 50 páginas. Si el formulario tiene más, aparece «Solo se imprimen las primeras 50 páginas.»
+Pulse **Imprimir** para imprimir el formulario con los valores que ve en sus casillas, también antes de guardar una copia. StarkLLM prepara las páginas en este ordenador y abre la ventana de impresión de su sistema. Las páginas permanecen en la memoria de la ventana mientras imprime y se descartan después; no se crea ningún archivo para ellas. Se imprimen como máximo las primeras 50 páginas. Si el formulario tiene más, aparece «Solo se imprimen las primeras 50 páginas.»

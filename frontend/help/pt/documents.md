@@ -107,4 +107,4 @@ Depois de **Salvar cópia preenchida**, o formulário lista o que você digitou 
 
 ### Imprimir o formulário {#form-print}
 
-Clique em **Imprimir** para imprimir o formulário com os valores que você vê nos campos, mesmo antes de salvar uma cópia. O StarkLLM desenha as páginas neste computador e abre a janela de impressão do seu sistema. As páginas ficam na memória da janela enquanto você imprime e são descartadas depois; nenhum arquivo é criado para elas. No máximo as primeiras 50 páginas são impressas. Se o formulário tiver mais, aparece “Apenas as primeiras 50 páginas são impressas.”
+Clique em **Imprimir** para imprimir o formulário com os valores que você vê nos campos, mesmo antes de salvar uma cópia. O StarkLLM prepara as páginas neste computador e abre a janela de impressão do seu sistema. As páginas ficam na memória da janela enquanto você imprime e são descartadas depois; nenhum arquivo é criado para elas. No máximo as primeiras 50 páginas são impressas. Se o formulário tiver mais, aparece “Apenas as primeiras 50 páginas são impressas.”

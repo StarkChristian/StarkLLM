@@ -107,4 +107,4 @@ StarkLLM'in değer önermesi için **Doldur** düğmesine basın. Yalnızca kend
 
 ### Formu yazdırma {#form-print}
 
-Formu, kutularında gördüğünüz değerlerle yazdırmak için **Yazdır** düğmesine basın; bir kopyayı kaydetmeden önce de yazdırabilirsiniz. StarkLLM sayfaları bu bilgisayarda çizer ve sisteminizin yazdırma penceresini açar. Sayfalar siz yazdırırken pencerenin belleğinde durur ve sonra atılır; bunlar için dosya oluşturulmaz. En fazla ilk 50 sayfa yazdırılır. Formda daha fazla sayfa varsa "Yalnızca ilk 50 sayfa yazdırılır." yazar.
+Formu, kutularında gördüğünüz değerlerle yazdırmak için **Yazdır** düğmesine basın; bir kopyayı kaydetmeden önce de yazdırabilirsiniz. StarkLLM sayfaları bu bilgisayarda hazırlar ve sisteminizin yazdırma penceresini açar. Sayfalar siz yazdırırken pencerenin belleğinde durur ve sonra atılır; bunlar için dosya oluşturulmaz. En fazla ilk 50 sayfa yazdırılır. Formda daha fazla sayfa varsa "Yalnızca ilk 50 sayfa yazdırılır." yazar.
