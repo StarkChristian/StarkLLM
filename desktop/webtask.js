@@ -1619,7 +1619,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, contextWindow: () => contextSizer().maxContext(s.model), cookies: readSettings(settingsFile(), fs).cookies,
       planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
-    result = { status: r.status, answer: r.answer || r.error || '', url };
+    result = { status: r.status, answer: r.answer || r.error || '', url, userStep: Boolean(r.facts && r.facts.userStep) };
   } catch (e) {
     result = { status: 'error', answer: String(e && e.message), url };
   } finally {

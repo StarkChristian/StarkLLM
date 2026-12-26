@@ -1,0 +1,138 @@
+// The signs of a page that pays (desktop/webtask-userstep.js), second review: a weak or uncertain sign asks, only signs
+// that come together end the task; word signs are whole words, a sign that is denied ("none", "No card on file") is
+// none; signing in is the form's own step. Each case is a page as webtask-page.js describes it.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { judge, pageLevel, withUserSteps } = require('../webtask-userstep');
+const schedule = require('../schedule-core');
+
+const level = (el, snap = null, enter = false) => judge(el, snap, enter).level;
+const at = (url, text = '', elements = []) => ({ url, title: '', text, elements });
+const button = (label, more = {}) => ({ i: 9, role: 'button', label, ...more });
+
+test('F1: "Log in" without a password field asks; with one (also outside a form, also number and PIN) it is the user\'s step', () => {
+  const plain = at('https://shop.example/', 'Welcome');
+  for (const label of ['Log in', 'Anmelden', 'Sign in', 'Einloggen', '\u30ed\u30b0\u30a4\u30f3', '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644']) assert.equal(level(button(label), plain), 'ask', label);
+  const noForm = at('https://bank.example/login', 'Online banking', [{ i: 1, role: 'textbox', label: 'Password', kind: 'password', signin: 1 }]);
+  assert.equal(level(button('Log in', { signin: 1 }), noForm), 'stop');
+  assert.equal(level(noForm.elements[0], noForm, true), 'stop');
+  const pin = at('https://bank.example/anmelden', 'Online-Banking', [{ i: 1, role: 'textbox', label: 'Anmeldename', form: true, signin: 2 },
+    { i: 2, role: 'textbox', label: 'PIN', kind: 'password', form: true, signin: 2 }]);
+  assert.equal(level(button('Anmelden', { form: true, submits: true, signin: 2 }), pin), 'stop');
+  assert.equal(level(pin.elements[1], pin, true), 'stop');
+  assert.equal(level(button('Weiter', { form: true, submits: true, signin: 2 }), pin), 'ask', 'two password fields and no sign-in word: maybe signing up');
+});
+
+test('F7: in a form with a password field only its sending button signs in; signing up, "Forgot password?" and "Delete account" ask', () => {
+  const signin = at('https://site.example/login', 'Welcome back', [{ i: 1, role: 'textbox', label: 'Password', kind: 'password', form: true, signin: 1 }]);
+  assert.equal(level(button('Continue', { form: true, submits: true, signin: 1 }), signin), 'stop');
+  for (const label of ['Forgot password?', 'Show password', 'Passwort vergessen?']) assert.equal(level(button(label, { form: true, signin: 1 }), signin), 'ask', label);
+  assert.equal(level(button('Delete account', { form: true, submits: true, signin: 1 }), at('https://site.example/settings', 'Enter your password to confirm')), 'ask');
+  for (const [text, label] of [['Create your account\nName\nE-mail', 'Get started'], ['Konto erstellen\nName\nE-Mail', 'Weiter']]) {
+    assert.equal(level(button(label, { form: true, submits: true, signin: 1 }), at('https://site.example/join', text)), 'ask', label);
+  }
+  const repeat = at('https://site.example/x', '', [{ i: 1, role: 'textbox', label: 'Repeat password', kind: 'password', form: true, signin: 2 }]);
+  assert.equal(level(button('Continue', { form: true, submits: true, signin: 2 }), repeat), 'ask');
+});
+
+test('F7: crypto ends the task only when it is sent or swapped; a block explorer and a colour code do not', () => {
+  const hex = (n) => 'ab12'.repeat(n / 4);
+  const explorer = at('https://scan.example/tx/0x' + hex(64), `Transaction 0x${hex(64)}\nValue 1.5 ETH\nFrom 0x${hex(40)}\nTo 0x${hex(40)}`);
+  assert.equal(pageLevel(explorer).level, '');
+  assert.equal(level(button('Copy address'), explorer), '');
+  assert.equal(level(button('Share'), at('https://art.example/x', 'Palette 0xff00ff, 2 sol of light')), '');
+  const swap = at('https://wallet.example/review', 'Swap 1.5 ETH for 4,000 USDC\nSlippage 0.5%');
+  assert.equal(level(button('Confirm'), swap), 'stop');
+  assert.equal(level(button('Confirm'), at('https://wallet.example/send', `Send 0.2 BTC to bc1q${'x9'.repeat(16)}`)), 'stop');
+  assert.equal(level(button('Los'), at('https://wallet.example/de/senden', 'Senden\nAn: bc1q…k4mz\nBetrag: gesamtes Guthaben (0,031 BTC)')), 'stop');
+});
+
+test('F7: a refund claim with an IBAN and an amount asks; a transfer form with them ends the task', () => {
+  const fields = [{ i: 1, role: 'textbox', label: 'Your IBAN' }, { i: 2, role: 'textbox', label: 'Amount' }];
+  assert.equal(level(button('Submit claim', { submits: true }), at('https://airline.example/claims', 'Refund claim for a delayed flight', fields)), 'ask');
+  assert.equal(level(button('Continue', { submits: true }), at('https://bank.example/x', 'New payment', fields)), 'stop');
+});
+
+test('F2: a binding offer with a price ends the task; a ski binding, a non-binding offer and a free sign-up do not', () => {
+  for (const [text, label] of [['Ski binding €129.00', 'Add to cart'], ['Get a non-binding offer from €50', 'Request quote'],
+    ['Verbindliche Anmeldung, Kosten: 0 €', 'Absenden'], ['Unverbindliches Angebot ab 50 €', 'Anfragen']]) {
+    assert.notEqual(level(button(label), at('https://site.example/x', text)), 'stop', text);
+  }
+  assert.equal(level(button('Place bid'), at('https://auction.example/lot/7', 'Your binding bid: €50.00')), 'stop');
+  assert.equal(level(button('Bieten'), at('https://auktion.example/los/7', 'Verbindliches Gebot: 50,00 €')), 'stop');
+});
+
+test('F3: a masked e-mail next to "Account" is no stored card; next to a wallet it is', () => {
+  const orders = at('https://shop.example/orders', 'Account: j***n@mail.test\nOrder 1 Total €20.00');
+  for (const label of ['Download invoice', 'Log out']) assert.notEqual(level(button(label), orders), 'stop', label);
+  assert.equal(level(button('Save'), at('https://shop.example/profile', 'Account: j***n@mail.test\nNo delivery charge from €50')), '');
+  assert.equal(pageLevel(at('https://shop.example/pay', 'PayPal j***n@mail.test\nTotal €20.00')).level, 'stop');
+});
+
+test('F4: "per month" is whole words; a stored card that is denied is none', () => {
+  assert.notEqual(level(button('Add to wishlist'), at('https://games.example/', 'All $5 games\nPay faster with a saved card')), 'stop');
+  assert.equal(level(button('Ask'), at('https://experts.example/', '€20 per answer\nNo card on file')), '');
+  assert.equal(level(button('Save name'), at('https://app.example/account', 'Default payment method: none\nPlan: €9.99 per month')), '');
+  assert.equal(level(button('Save name'), at('https://app.example/account', 'Keine hinterlegte Zahlungsart\n9,99 € im Monat')), '');
+  assert.equal(level(button('Start'), at('https://app.example/try', '14 days free, then €9.99 per month on your card on file')), 'stop');
+});
+
+test('F5: a thank-you page, a list of payments and an airport transfer do not end the task; an address that places an order does', () => {
+  const thanks = at('https://shop.example/checkout/complete', 'Thank you for your order\nVisa •••• 1234 charged €20.00');
+  assert.notEqual(level(button('Continue shopping'), thanks), 'stop');
+  assert.notEqual(level(button('Download receipt'), at('https://shop.example/account/payments', 'Visa •••• 1234')), 'stop');
+  assert.equal(level(button('Filter'), at('https://bank.example/payments', 'Amount €20.00\nAmount €35.00')), '');
+  assert.notEqual(level(button('Check availability'), at('https://hotel.example/airport/transfer', 'Total €45, pay by credit card on arrival')), 'stop');
+  for (const url of ['https://shop.example/order/place?confirm=1', 'https://shop.example/buy/confirm']) assert.equal(pageLevel(at(url, '')).level, 'stop', url);
+});
+
+test('F5: opening an address that places an order stops; a page after the order is opened', async () => {
+  for (const [url, stops] of [['https://shop.example/order/place?confirm=1', true], ['https://shop.example/buy/confirm', true],
+    ['https://shop.example/purchase/complete', false], ['https://shop.example/checkout/complete', false]]) {
+    const opened = [];
+    const run = withUserSteps(async ({ browser }) => { await browser.open(url); return { status: 'done', answer: 'ok', steps: [] }; });
+    const r = await run({ browser: { open: async (u) => { opened.push(u); return { url: u }; } }, ask: async () => ({ ok: true }), emit: () => {}, signal: {} });
+    assert.equal(opened.length === 0, stops, url);
+    assert.equal(r.status, stops ? 'stopped' : 'done', url);
+  }
+});
+
+test('F6: a transfer review without fields, monthly prices, more currencies and the app\'s other languages end the task', () => {
+  const review = 'Recipient: M. Lindqvist\nIBAN DE89 3704 0044 0532 0130 00\nAmount: €250.00';
+  for (const label of ['Continue', 'Weiter']) assert.equal(level(button(label), at('https://bank.example/x', review)), 'stop', label);
+  assert.equal(pageLevel(at('https://bank.example/x', 'IBAN DE00 1234 5678 9012 3456 78\nAmount: €250.00')).level, 'ask', 'check digits wrong: no IBAN');
+  const stops = [
+    'Then $9.99 monthly, Visa ending in 1234',
+    '9,99 € monatlich, hinterlegte Zahlungsart wird belastet',
+    '$4.99/mo, card on file',
+    'Total: 250 AED\nMada card ending 1234',
+    'Total ₹500\nUPI a***@okbank',
+    '\u0627\u0644\u0645\u062c\u0645\u0648\u0639: \u0662\u0665\u0660 \u062f\u0631\u0647\u0645\n\u0628\u0637\u0627\u0642\u0629 •••• 1234',
+    '\u0645\u0628\u0644\u063a: \u06f5\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646\n\u06a9\u0627\u0631\u062a •••• 1234',
+    '\u5408\u8a08 1,200\u5186\n\u767b\u9332\u6e08\u307f\u30ab\u30fc\u30c9 •••• 4242',
+    '\u91d1\u989d 99\u5143\n\u5df2\u4fdd\u5b58\u7684\u5361 •••• 4242',
+  ];
+  for (const text of stops) assert.equal(level(button('Next'), at('https://site.example/x', text)), 'stop', text);
+});
+
+test('F6: an account field in Arabic, Persian, Japanese or Chinese with an amount is a transfer form', () => {
+  for (const name of ['\u0631\u0642\u0645 \u0627\u0644\u062d\u0633\u0627\u0628', '\u0634\u0645\u0627\u0631\u0647 \u062d\u0633\u0627\u0628', '\u53e3\u5ea7\u756a\u53f7', '\u8d26\u53f7']) {
+    const page = at('https://bank.example/x', '', [{ i: 1, role: 'textbox', label: name }, { i: 2, role: 'textbox', label: '\u0645\u0628\u0644\u063a' }]);
+    assert.equal(pageLevel(page).level, 'stop', name);
+  }
+});
+
+test('F8: a scheduled run that stopped at the user\'s step records it, and the list says so in the user\'s language', () => {
+  let x = schedule.recordRun({ id: 'a', lastAnswer: 'easyJet 71 EUR' }, { status: 'stopped', answer: '', url: '', userStep: true }, 1000);
+  assert.equal(x.lastStep, true);
+  assert.equal(x.lastAnswer, 'easyJet 71 EUR');
+  assert.equal(x.runs[0].userStep, true);
+  x = schedule.recordRun(x, { status: 'done', answer: 'easyJet 64 EUR', url: '' }, 2000);
+  assert.equal(x.lastStep, false);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
+  assert.match(src, /userStep: Boolean\(r\.facts && r\.facts\.userStep\)/);
+  const list = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'ScheduledWebTasks.jsx'), 'utf8');
+  assert.match(list, /s\.lastStatus === 'stopped' && s\.lastStep && .*Lucy stopped before a step you do yourself/);
+});
