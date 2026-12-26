@@ -98,9 +98,27 @@ class TwoPaneTest : ScreenTest() {
         assertTrue("the window has an accessibility tree", provider != null)
         val item = compose.onAllNodes(hasTestTag("drawer-new-chat")).fetchSemanticsNodes().single()
         val info = provider!!.createAccessibilityNodeInfo(item.id)
-        assertTrue("New chat in the list is in the accessibility tree", info != null)
+        assertTrue("New chat in the list is in the accessibility tree; ${treeReport(provider, manager, item)}", info != null)
         val shown = android.graphics.Rect().also { info!!.getBoundsInScreen(it) }
         assertTrue("New chat in the list is ${shown.width()} px wide for TalkBack, not cut by the page: $shown", shown.width() > item.boundsInRoot.width * 0.9f)
+    }
+
+    /** what TalkBack would get: how many nodes are in the tree, and every node at the item's place (in drawing order) */
+    private fun treeReport(
+        provider: androidx.core.view.accessibility.AccessibilityNodeProviderCompat,
+        manager: android.view.accessibility.AccessibilityManager,
+        item: androidx.compose.ui.semantics.SemanticsNode,
+    ): String {
+        val all = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+        val inTree = all.filter { provider.createAccessibilityNodeInfo(it.id) != null }
+        val center = item.boundsInRoot.center
+        val over = all.filter { it.boundsInRoot.contains(center) }.joinToString(" | ") { n ->
+            val tag = n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
+            "${n.id}${tag?.let { " $it" } ?: ""} ${n.boundsInRoot} tree=${n in inTree}"
+        }
+        return "screen reader on: ${manager.isEnabled}/${manager.isTouchExplorationEnabled}, root in tree: " +
+            "${provider.createAccessibilityNodeInfo(-1) != null}, nodes in tree ${inTree.size} of ${all.size}, " +
+            "item ${item.id} ${item.boundsInRoot}, nodes at its centre: $over"
     }
 
     @Test
