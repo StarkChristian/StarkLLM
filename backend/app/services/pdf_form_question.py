@@ -24,6 +24,7 @@ _SAME_LEFT = 14.0     # the lines of one question start about here (the first ma
 _ENDS = ("?", ":")
 _UNITS = {"euro", "eur", "betrag"}
 _BULLET = re.compile(r"^\s*(\u2022|\u00b7|-|\u2013|[a-z]\)|\d{1,2}[.)])\s")   # a line that starts one item of a list
+_NUMBER = re.compile(r"^[\d.*\s]+$")   # the number of a question before its first word ("5", "16 *")
 
 
 def is_answer(text: str) -> bool:
@@ -78,16 +79,43 @@ def _next(line: Line, lines: List[Line], up: bool) -> Optional[Line]:
     return min(near, key=lambda n: n[0])[1] if near else None
 
 
+def _row(line: Line, lines: List[Line]) -> Line:
+    """The whole row of words that `line` stands in, as a line that starts where its first word starts. Text set
+    justified comes from the page as one line per word ("Hat" / "das" / ... / "bezogen?"); its box stays that of the
+    first word, so that the rows of one question still line up at their left edge."""
+    _text, (_l, b, _r, t) = line
+    height = max(t - b, 4.0)
+    same = sorted((other for other in lines if abs((other[1][1] + other[1][3]) / 2 - (b + t) / 2) <= 0.3 * height
+                   and not is_answer(other[0])), key=lambda other: other[1][0])
+    if line not in same:
+        return line
+    def close(a: Line, b: Line) -> bool:   # b just after a; the same text again is the next column of a table
+        return -1.0 <= b[1][0] - a[1][2] <= 0.8 * height and a[0].strip() != b[0].strip()
+    at = same.index(line)
+    first, last = at, at
+    while first > 0 and close(same[first - 1], same[first]):
+        first -= 1
+    while last + 1 < len(same) and close(same[last], same[last + 1]):
+        last += 1
+    while first < at and _NUMBER.match(same[first][0].strip()):
+        first += 1
+    if first == last:
+        return same[first]
+    return " ".join(word.strip() for word, _box in same[first:last + 1]), same[first][1]
+
+
 def _whole(line: Line, lines: List[Line]) -> str:
     """A question printed over several lines, from its first line to the one that ends it."""
-    parts = [line]
+    parts = [_row(line, lines)]
     while len(parts) < MAX_LINES and not _BULLET.match(parts[0][0]):
         up = _next(parts[0], lines, up=True)
+        up = up and _row(up, lines)
         if not up or up[0].rstrip().endswith(_ENDS) or _not_a_question(up[0]) or up in parts:
             break
         parts.insert(0, up)
     while len(parts) < MAX_LINES and not parts[-1][0].rstrip().endswith(_ENDS):
         down = _next(parts[-1], lines, up=False)
+        down = down and _row(down, lines)
         if not down or _not_a_question(down[0]) or down in parts or _BULLET.match(down[0]):
             break
         parts.append(down)

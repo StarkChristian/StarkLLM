@@ -117,6 +117,25 @@ def test_one_help_text_copied_onto_the_yes_no_boxes_of_other_questions_stays_onl
         help_text]
 
 
+def test_a_question_set_justified_word_by_word_is_found_whole():
+    # as a housing form: each word of the question is a line of its own, the question number stands before it,
+    # and a table with two columns prints the same question twice side by side
+    first = ["8", "Hat", "das", "verstorbene", "Haushaltsmitglied", "eine", "der", "Transferleistungen"]
+    lines, left = [], 80.0
+    for word in first:
+        lines.append((word, (left, 686, left + 6 * len(word), 697)))
+        left += 6 * len(word) + 3
+    lines += [("bezogen?", (96, 673, 145, 684)), ("Nein", (207, 660, 223, 669)), ("Ja", (438, 660, 449, 669)),
+              ("Aus einem Fremdmittel", (97, 600, 315, 611)), ("Aus einem Fremdmittel", (316, 600, 534, 611)),
+              ("finanziert?", (97, 587, 150, 598)), ("finanziert?", (316, 587, 369, 598))]
+    found = [{"kind": "check", "tooltip": "Nein", "printed": "Nein", "label": "Nein", "rect": (193, 659, 204, 671)},
+             {"kind": "check", "tooltip": "Ja", "printed": "Ja", "label": "Ja", "rect": (230, 574, 241, 586)}]
+    pdf_form._with_question(found, lines, False)
+    assert [f["label"] for f in found] == [
+        "Hat das verstorbene Haushaltsmitglied eine der Transferleistungen bezogen?: Nein",
+        "Aus einem Fremdmittel finanziert?: Ja"]
+
+
 def test_no_form_an_xfa_form_and_a_broken_file(tmp_path):
     assert pdf_form.read(_file(tmp_path, plain()))["fields"] == []
     xfa = pdf_form.read(_file(tmp_path, form(fields=[], xfa=True), "xfa.pdf"))
