@@ -1,10 +1,10 @@
 ---
 title: Account e protezione
-summary: Cambi la password e blocchi i Suoi documenti e le chat su questo PC con la Protezione, una chiave di ripristino e una passphrase facoltativa.
+summary: Cambi la password e blocchi i Suoi documenti e le chat su questo computer con la Protezione, una chiave di ripristino e una passphrase facoltativa.
 keywords: account, password, cambiare password, nome utente, protezione, crittografia, cifratura, bloccare, sbloccare, chiave di ripristino, passphrase, BitLocker, sicurezza, portatile perso
 ---
 
-Il Suo account è il modo in cui accede a StarkLLM. La **Protezione** blocca i Suoi documenti e il testo che StarkLLM conserva su di essi, così chi copia i file da questo PC vede solo dati illeggibili.
+Il Suo account è il modo in cui accede a StarkLLM. La **Protezione** blocca i Suoi documenti e il testo che StarkLLM conserva su di essi, così chi copia i file da questo computer vede solo dati illeggibili.
 
 ## Il Suo account {#account}
 
@@ -20,7 +20,7 @@ Apra **Impostazioni** > **Protezione e backup** > **Protezione**. La protezione 
 ### Attivare la protezione
 
 1. Clicchi su **Attiva la protezione**.
-2. StarkLLM mostra **La Sua chiave di ripristino** una sola volta. La annoti o la copi e la conservi lontano da questo PC. È l'unico modo per rientrare se reinstalla Windows o passa a un nuovo PC.
+2. StarkLLM mostra **La Sua chiave di ripristino** una sola volta. La annoti o la copi e la conservi lontano da questo computer. È l'unico modo per rientrare se reinstalla Windows o passa a un nuovo computer.
 3. Spunti **Ho annotato la chiave di ripristino e la conservo in un luogo sicuro** e clicchi su **Continua**.
 4. In **Verifica prima dell'attivazione** StarkLLM indica quanti documenti e testi verranno bloccati. Clicchi su **Blocca tutto ora**.
 5. Tenga StarkLLM aperto mentre lavora. Se si interrompe, lo avvii di nuovo: non si perde nulla e può continuare.
@@ -37,7 +37,7 @@ La sezione **Cosa significa per Lei** elenca che cosa è protetto e che cosa no.
 
 ### Sbloccare StarkLLM
 
-Se **Protezione** mostra **Bloccato**, clicchi su **Sblocca con l'archivio chiavi di Windows**. Se ha impostato una passphrase all'avvio, la inserisca e clicchi su **Sblocca con la passphrase**. Su un nuovo PC o con un nuovo account Windows, inserisca la chiave di ripristino e clicchi su **Sblocca con la chiave di ripristino**.
+Se **Protezione** mostra **Bloccato**, clicchi su **Sblocca con l'archivio chiavi di Windows**. Se ha impostato una passphrase all'avvio, la inserisca e clicchi su **Sblocca con la passphrase**. Su un nuovo computer o con un nuovo account Windows, inserisca la chiave di ripristino e clicchi su **Sblocca con la chiave di ripristino**.
 
 > **Nota:** Senza la chiave di ripristino e senza il Suo account Windows, nessuno può aprire i documenti protetti.
 

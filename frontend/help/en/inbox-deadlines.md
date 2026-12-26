@@ -4,7 +4,7 @@ summary: See what StarkLLM read in your letters, mark them done, keep track of d
 keywords: inbox, letters, mail, deadlines, due date, payment, reminder, calendar, ics, cases, scam, reply letter, tax advisor, export, zip
 ---
 
-The **Inbox** shows what StarkLLM read in each new letter or document: sender, kind, date, reference numbers, amounts and dates. Everything is read on this PC by fixed rules, word for word from your documents. Check the letter before you act on it.
+The **Inbox** shows what StarkLLM read in each new letter or document: sender, kind, date, reference numbers, amounts and dates. Everything is read on this computer by fixed rules, word for word from your documents. Check the letter before you act on it.
 
 ## Work through your inbox {#inbox}
 
@@ -36,4 +36,4 @@ The **Deadlines** tab lists every deadline, payment date, notice date and appoin
 
 You can also ask in the chat until when you can cancel a contract. When the contract states one clear end and one clear notice period, the answer shows the end, the period and the last day, so you can check them. When the contract leaves room for doubt, StarkLLM names no day and points to the clause in the contract. The list of deadlines does not show the end of a contract as the last day to give notice. The answer can be wrong, so check an important deadline against the contract.
 
-Reminders and calendar files stay on this PC until you open or share them yourself.
+Reminders and calendar files stay on this computer until you open or share them yourself.

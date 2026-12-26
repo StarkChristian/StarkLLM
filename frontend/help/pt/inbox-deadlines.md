@@ -4,7 +4,7 @@ summary: Veja o que o StarkLLM leu nas suas cartas, marque-as como resolvidas, a
 keywords: caixa de entrada, cartas, correspondência, prazos, vencimento, pagamento, lembrete, calendário, ics, casos, golpe, carta de resposta, contador, exportar, zip
 ---
 
-A **Caixa de entrada** mostra o que o StarkLLM leu em cada nova carta ou documento: remetente, tipo, data, números de referência, valores e datas. Tudo é lido neste PC por regras fixas, palavra por palavra a partir dos seus documentos. Confira a carta antes de agir com base nela.
+A **Caixa de entrada** mostra o que o StarkLLM leu em cada nova carta ou documento: remetente, tipo, data, números de referência, valores e datas. Tudo é lido neste computador por regras fixas, palavra por palavra a partir dos seus documentos. Confira a carta antes de agir com base nela.
 
 ## Trabalhar na caixa de entrada {#inbox}
 
@@ -36,4 +36,4 @@ A aba **Prazos** lista todos os prazos, datas de pagamento, datas de aviso prév
 
 Você também pode perguntar no chat até quando pode rescindir um contrato. Quando o contrato indica um término claro e um prazo de aviso prévio claro, a resposta mostra o término, o prazo e o último dia, para que você possa conferi-los. Quando o contrato deixa margem para dúvida, o StarkLLM não indica nenhum dia e aponta a cláusula do contrato. A lista de prazos não mostra o término de um contrato como o último dia para a rescisão. A resposta pode estar errada, então confira um prazo importante com o contrato.
 
-Lembretes e arquivos de calendário ficam neste PC até que você mesmo os abra ou compartilhe.
+Lembretes e arquivos de calendário ficam neste computador até que você mesmo os abra ou compartilhe.

@@ -201,7 +201,7 @@ export default function ToolCallCard({
   const n8nAction = n8n ? externalToolLabel(toolName) : '';
   const steer = Boolean(policy && policy.n8n && policy.n8n.steer); // hidden in this n8n: nothing runs there (n8n.js steer)
   const toolDesc = steer ? t('Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.', { tool: n8nAction })
-    : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
+    : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this computer only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
     : TOOL_DESCRIPTIONS[toolName] ? TOOL_DESCRIPTIONS[toolName](t) : t('Local read-only tool.');
 
   // Execution Gate: register pending tool call server-side on mount
@@ -557,7 +557,7 @@ export default function ToolCallCard({
 
       {status === 'running' && (
         <div className={`${styles.statusChip} ${styles.statusChipSuccess}`} style={{ color: '#d4af37' }}>
-          <Loader2 size={14} className="spin" /> {t('Running {tool} on this PC…', { tool: external ? externalToolLabel(toolName) : toolName })}
+          <Loader2 size={14} className="spin" /> {t('Running {tool} on this computer…', { tool: external ? externalToolLabel(toolName) : toolName })}
         </div>
       )}
 

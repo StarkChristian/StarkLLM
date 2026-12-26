@@ -95,13 +95,13 @@ export default function OtherAppsPanel({ token }) {
         <h2>{t('Other apps')}</h2>
       </div>
       <p className={styles.desc}>
-        {t('Let programs on this PC use StarkLLM: editors like VS Code and Cursor, AI assistants that support MCP, or your own scripts. They can search your documents and ask questions about them. They cannot change or delete anything.')}
+        {t('Let programs on this computer use StarkLLM: editors like VS Code and Cursor, AI assistants that support MCP, or your own scripts. They can search your documents and ask questions about them. They cannot change or delete anything.')}
       </p>
 
       <div className={styles.notice}>
         <ShieldCheck size={16} />
         <div>
-          <p>{t('Off by default. Only programs on this PC can connect, and each one needs a key you create here.')}</p>
+          <p>{t('Off by default. Only programs on this computer can connect, and each one needs a key you create here.')}</p>
           <p className={styles.noticeStrong}>
             <AlertTriangle size={13} /> {t('What a program reads leaves StarkLLM. A cloud assistant sends the passages it reads to its company. Connect only programs you trust.')}
           </p>

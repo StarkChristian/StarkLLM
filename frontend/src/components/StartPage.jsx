@@ -16,7 +16,7 @@ export default function StartPage({ notices = [], newestDocument, onSelectStarte
       <BrandMark label="StarkLLM" className={styles.welcomeLogo} />
       <h1 className={styles.welcomeTitle}>StarkLLM</h1>
       <p className={styles.welcomeSubtitle}>
-        {t('Your private assistant for letters and documents, on this PC.')}
+        {t('Your private assistant for letters and documents, on this computer.')}
       </p>
       {/* EU AI Act, Article 50(1): it is clear from the first screen that the user talks to an AI */}
       <p className={styles.welcomeAiNote}>

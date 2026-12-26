@@ -43,7 +43,7 @@ export default function RerankerSettings({ token }) {
     try {
       const res = await fetch(url, { method, headers });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 403) throw new Error(t('Only the PC owner (an administrator account) can download or remove the reranker.'));
+      if (res.status === 403) throw new Error(t('Only the owner of this computer (an administrator account) can download or remove the reranker.'));
       if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : String(res.status));
       setInfo(body);
     } catch (err) {
@@ -66,7 +66,7 @@ export default function RerankerSettings({ token }) {
     <div className={styles.infoBox}>
       <strong>{t('Better search with a reranker (optional)')}</strong>
       <p className={styles.panelDesc}>
-        {t('A second search step on this PC: a multilingual model reads the best {count} passages together with your question and puts the most fitting ones first. It is downloaded once ({size}); after that it works fully offline and nothing about you or your documents is sent.', { count: info.max_candidates, size })}
+        {t('A second search step on this computer: a multilingual model reads the best {count} passages together with your question and puts the most fitting ones first. It is downloaded once ({size}); after that it works fully offline and nothing about you or your documents is sent.', { count: info.max_candidates, size })}
       </p>
       {info.installed ? (
         <>
@@ -75,7 +75,7 @@ export default function RerankerSettings({ token }) {
             {info.last_ms != null && ` ${t('Last search: {ms} ms for {count} passages.', { ms: info.last_ms, count: info.last_candidates })}`}
           </p>
           {info.auto_off && (
-            <p className={styles.panelDesc}>{t('This PC is too slow for the reranker at the moment, so StarkLLM searches without it and tries again later.')}</p>
+            <p className={styles.panelDesc}>{t('This computer is too slow for the reranker at the moment, so StarkLLM searches without it and tries again later.')}</p>
           )}
           {info.load_failed && (
             <p className={styles.panelDesc}>{t('The reranker could not be started, so StarkLLM searches without it. Remove it and download it again.')}</p>
@@ -95,7 +95,7 @@ export default function RerankerSettings({ token }) {
             <p className={styles.panelDesc}>{t('The download did not work: {error}', { error: info.download.error })}</p>
           )}
           {!canManage ? (
-            <p className={styles.panelDesc}>{t('Ask the PC owner (an administrator account) to download this.')}</p>
+            <p className={styles.panelDesc}>{t('Ask the owner of this computer (an administrator account) to download this.')}</p>
           ) : (
             <>
               {info.offline && <p className={styles.panelDesc}>{t('Fully offline mode is on, so the model cannot be downloaded now.')}</p>}

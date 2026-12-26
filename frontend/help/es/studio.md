@@ -4,7 +4,7 @@ summary: Convierta los documentos de un espacio de trabajo en un pódcast hablad
 keywords: estudio, Estudio IA, pódcast, podcast, resumen de audio, informe, resumen, guía de estudio, cuestionario, test, tarjetas de estudio, comparación, comparar documentos, markdown
 ---
 
-El Estudio IA crea algo nuevo a partir de todos los documentos del espacio de trabajo abierto: un pódcast para escuchar, un informe, una guía de estudio con cuestionario o una comparación de los documentos. Todo lo crea el modelo de IA en este PC.
+El Estudio IA crea algo nuevo a partir de todos los documentos del espacio de trabajo abierto: un pódcast para escuchar, un informe, una guía de estudio con cuestionario o una comparación de los documentos. Todo lo crea el modelo de IA en este ordenador.
 
 ## Usar el Estudio IA {#studio}
 
@@ -16,13 +16,13 @@ El Estudio IA crea algo nuevo a partir de todos los documentos del espacio de tr
    - **Guía de estudio y cuestionario**: las ideas principales con explicaciones, y preguntas de cuestionario.
    - **Análisis comparativo**: en qué se diferencian los documentos, en qué se contradicen o en qué se apoyan.
 4. Si quiere, escriba una pregunta o un enfoque en el cuadro de arriba, por ejemplo «solo el contrato de alquiler» o «qué tengo que pagar este año».
-5. Pulse el botón que hay junto al cuadro, por ejemplo **Generar pódcast**. Puede tardar un rato, según el número de documentos y la velocidad de su PC.
+5. Pulse el botón que hay junto al cuadro, por ejemplo **Generar pódcast**. Puede tardar un rato, según el número de documentos y la velocidad de su ordenador.
 
 El espacio de trabajo necesita al menos un documento. StarkLLM usa el texto de todos los documentos del espacio de trabajo. Cuando hay muchos documentos, toma una parte de cada uno, para que todos estén incluidos.
 
 ### Escuchar el pódcast
 
-Pulse el botón de reproducción para oír el pódcast. Lo lee en voz alta una voz sintética en el idioma del texto. Cuando el interruptor de privacidad está en **Sin conexión** o **Confidencial**, solo se usan las voces instaladas en este PC; si ninguna corresponde al idioma, StarkLLM se lo indica, y aun así puede leer la conversación. Elija la velocidad en la lista que hay junto al botón de reproducción. Haga clic en cualquier línea de la conversación para empezar desde ahí.
+Pulse el botón de reproducción para oír el pódcast. Lo lee en voz alta una voz sintética en el idioma del texto. Cuando el interruptor de privacidad está en **Sin conexión** o **Confidencial**, solo se usan las voces instaladas en este ordenador; si ninguna corresponde al idioma, StarkLLM se lo indica, y aun así puede leer la conversación. Elija la velocidad en la lista que hay junto al botón de reproducción. Haga clic en cualquier línea de la conversación para empezar desde ahí.
 
 ### Guía de estudio y cuestionario
 

@@ -1,10 +1,10 @@
 ---
 title: Knowledge Base
-summary: Let StarkLLM read whole folders of documents on this PC, keep them searchable, and use them in your answers.
+summary: Let StarkLLM read whole folders of documents on this computer, keep them searchable, and use them in your answers.
 keywords: knowledge base, folder, folders, index, indexing, sync, documents, files, search my files, add folder, file types, kb
 ---
 
-The Knowledge Base is a set of folders on this PC that StarkLLM reads and keeps searchable. When you turn it on in the chat, answers can use what is written in these documents.
+The Knowledge Base is a set of folders on this computer that StarkLLM reads and keeps searchable. When you turn it on in the chat, answers can use what is written in these documents.
 
 ## Add and manage folders {#kb}
 

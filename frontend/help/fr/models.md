@@ -1,23 +1,23 @@
 ---
 title: Modèles d'IA
-summary: Choisissez, téléchargez et supprimez des modèles d'IA dans le Hub de modèles, voyez lesquels conviennent à ce PC et réglez la façon dont les réponses sont générées.
+summary: Choisissez, téléchargez et supprimez des modèles d'IA dans le Hub de modèles, voyez lesquels conviennent à cet ordinateur et réglez la façon dont les réponses sont générées.
 keywords: modèle, modèles, modèle d'IA, hub de modèles, télécharger un modèle, installer, supprimer un modèle, changer de modèle, ollama, cloud, clé API, température, carte graphique, GPU, mémoire, recommandé
 ---
 
-StarkLLM répond avec un modèle d'IA qui fonctionne sur ce PC. Au premier démarrage, l'application de bureau choisit un modèle adapté à votre matériel, et le tableau de bord explique ce choix une seule fois. Vous pouvez changer de modèle à tout moment.
+StarkLLM répond avec un modèle d'IA qui fonctionne sur cet ordinateur. Au premier démarrage, l'application de bureau choisit un modèle adapté à votre matériel, et le tableau de bord explique ce choix une seule fois. Vous pouvez changer de modèle à tout moment.
 
 ## Le Hub de modèles {#hub}
 
 Ouvrez le Hub de modèles avec le bouton **Modèle d'IA** près du bas de la barre latérale (il affiche le modèle utilisé), ou appuyez sur `Ctrl+K` et choisissez **Hub de modèles et sélecteur**.
 
-En haut, le hub affiche **Ce PC** (mémoire, carte graphique, espace disque libre) ainsi que le modèle que StarkLLM recommande pour lui, et pourquoi. Il peut aussi indiquer un modèle **Pour les questions sur des images**.
+En haut, le hub affiche **Cet ordinateur** (mémoire, carte graphique, espace disque libre) ainsi que le modèle que StarkLLM recommande pour lui, et pourquoi. Il peut aussi indiquer un modèle **Pour les questions sur des images**.
 
-Sur un PC avec peu de mémoire, le modèle recommandé dépend aussi de votre langue, car certains petits modèles écrivent certaines langues mieux que d'autres.
+Sur un ordinateur avec peu de mémoire, le modèle recommandé dépend aussi de votre langue, car certains petits modèles écrivent certaines langues mieux que d'autres.
 
 Le hub comporte deux onglets :
 
-- **Modèles recommandés** : les modèles que vous pouvez télécharger. Filtrez-les par catégorie (par exemple **Programmation**, **Images** ou **Compacts**). Chaque carte indique la taille du téléchargement et si le modèle convient à ce PC : **Convient bien**, **Juste (plus lent)** ou **Ne convient pas**, avec la raison en une ligne. Les meilleurs portent la mention **Recommandé pour ce PC**.
-- **Modèles locaux installés** : les modèles déjà présents sur ce PC. Celui qui est utilisé est marqué **Actif**.
+- **Modèles recommandés** : les modèles que vous pouvez télécharger. Filtrez-les par catégorie (par exemple **Programmation**, **Images** ou **Compacts**). Chaque carte indique la taille du téléchargement et si le modèle convient à cet ordinateur : **Convient bien**, **Juste (plus lent)** ou **Ne convient pas**, avec la raison en une ligne. Les meilleurs portent la mention **Recommandé pour cet ordinateur**.
+- **Modèles locaux installés** : les modèles déjà présents sur cet ordinateur. Celui qui est utilisé est marqué **Actif**.
 
 Pour télécharger un modèle, choisissez **Installer le modèle** sur sa carte. Une barre indique la progression et, après quelques secondes, le temps restant. Vous pouvez aussi taper le nom de n'importe quel modèle Ollama dans la zone en haut et choisir **Télécharger le modèle**.
 
@@ -25,18 +25,18 @@ Pour changer de modèle, choisissez **Choisir comme actif** (premier onglet) ou 
 
 Dans l'application de bureau, les modèles installés indiquent aussi dans quelle mesure ils conviennent aux tâches web.
 
-> **Note :** Le téléchargement nécessite que le sélecteur de confidentialité soit sur **Connecté**. Les modèles déjà présents sur ce PC fonctionnent dans tous les modes. Seul l'administrateur de ce StarkLLM peut installer ou supprimer des modèles ; les autres comptes choisissent parmi les modèles installés.
+> **Note :** Le téléchargement nécessite que le sélecteur de confidentialité soit sur **Connecté**. Les modèles déjà présents sur cet ordinateur fonctionnent dans tous les modes. Seul l'administrateur de ce StarkLLM peut installer ou supprimer des modèles ; les autres comptes choisissent parmi les modèles installés.
 
 ## Paramètres du modèle {#settings}
 
 Ouvrez **Paramètres** > **Réponses et modèle d'IA**.
 
-Le modèle se choisit sous **Modèle d'IA** ; la liste indique dans quelle mesure chaque modèle convient à ce PC.
+Le modèle se choisit sous **Modèle d'IA** ; la liste indique dans quelle mesure chaque modèle convient à cet ordinateur.
 
 Le reste se trouve dans la partie **Pour les experts**, fermée au départ. Sous **Où l'IA fonctionne**, choisissez :
 
-- **Sur ce PC** : le modèle fonctionne sur ce PC.
-- **En ligne ou autre** : un service en ligne ou un autre programme qui parle le même langage. Saisissez l'**Adresse**, la **Clé** et le **Modèle**, ou partez de l'un des **Préréglages rapides**. Si l'adresse n'est pas sur ce PC, StarkLLM vous avertit que vos questions et les passages de documents trouvés pour y répondre sont envoyés à ce service, et la conversation l'indique tant qu'il est actif. Les services en ligne ne fonctionnent pas tant que le [sélecteur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel. L'application de bureau garde la clé dans le magasin de clés protégé de cet ordinateur et ne l'affiche plus ; elle ne fait pas partie d'une sauvegarde. Rien ne change avant que vous choisissiez **Enregistrer et utiliser cette IA**.
+- **Sur cet ordinateur** : le modèle fonctionne sur cet ordinateur.
+- **En ligne ou autre** : un service en ligne ou un autre programme qui parle le même langage. Saisissez l'**Adresse**, la **Clé** et le **Modèle**, ou partez de l'un des **Préréglages rapides**. Si l'adresse n'est pas sur cet ordinateur, StarkLLM vous avertit que vos questions et les passages de documents trouvés pour y répondre sont envoyés à ce service, et la conversation l'indique tant qu'il est actif. Les services en ligne ne fonctionnent pas tant que le [sélecteur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel. L'application de bureau garde la clé dans le magasin de clés protégé de cet ordinateur et ne l'affiche plus ; elle ne fait pas partie d'une sauvegarde. Rien ne change avant que vous choisissiez **Enregistrer et utiliser cette IA**.
 
 En dessous, vous pouvez affiner les réponses :
 

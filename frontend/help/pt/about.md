@@ -29,7 +29,7 @@ Ainda não há atualizações para a versão para Mac. No Windows, também é po
 
 ### Licença
 
-O StarkLLM é gratuito e de código aberto, sob a Apache License 2.0. Ele foi feito para funcionar localmente: seus dados ficam no seu PC. Como o código é aberto, é possível verificar o que o aplicativo envia pela rede. Ele só se conecta à internet para o que você mesmo ativa ou pede. **Configurações** > **Privacidade e permissões** lista todas as conexões.
+O StarkLLM é gratuito e de código aberto, sob a Apache License 2.0. Ele foi feito para funcionar localmente: seus dados ficam no seu computador. Como o código é aberto, é possível verificar o que o aplicativo envia pela rede. Ele só se conecta à internet para o que você mesmo ativa ou pede. **Configurações** > **Privacidade e permissões** lista todas as conexões.
 
 O software é fornecido “no estado em que se encontra”, sem garantia de qualquer tipo.
 

@@ -10,7 +10,7 @@ from app.db.session import get_db
 from app.services import voice_packages
 
 router = APIRouter()
-require_owner = admin_only("Only the PC owner (an administrator account) can download or remove voices.")
+require_owner = admin_only("Only the owner of this computer (an administrator account) can download or remove voices.")
 
 
 def _state(can_manage: bool) -> dict:

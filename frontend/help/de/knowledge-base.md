@@ -1,10 +1,10 @@
 ---
 title: Wissensdatenbank
-summary: Lassen Sie StarkLLM ganze Ordner mit Dokumenten auf diesem PC lesen, halten Sie sie durchsuchbar und nutzen Sie sie in Ihren Antworten.
+summary: Lassen Sie StarkLLM ganze Ordner mit Dokumenten auf diesem Computer lesen, halten Sie sie durchsuchbar und nutzen Sie sie in Ihren Antworten.
 keywords: Wissensdatenbank, Wissensordner, Ordner, Index, indexieren, abgleichen, synchronisieren, Dokumente, Dateien, meine Dateien durchsuchen, Ordner hinzufügen, Dateitypen, kb
 ---
 
-Die Wissensdatenbank ist eine Reihe von Ordnern auf diesem PC, die StarkLLM liest und durchsuchbar hält. Wenn Sie sie im Chat einschalten, können Antworten nutzen, was in diesen Dokumenten steht.
+Die Wissensdatenbank ist eine Reihe von Ordnern auf diesem Computer, die StarkLLM liest und durchsuchbar hält. Wenn Sie sie im Chat einschalten, können Antworten nutzen, was in diesen Dokumenten steht.
 
 ## Ordner hinzufügen und verwalten {#kb}
 

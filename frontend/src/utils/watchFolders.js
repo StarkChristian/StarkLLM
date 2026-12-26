@@ -13,8 +13,8 @@ export function parseImportError(error) {
 
 // The answers of the engine to adding a folder that the page can say in the user's language
 export const ADD_ERRORS = [
-  'Please enter the full path of a folder on this PC.',
-  'This folder was not found on this PC.',
+  'Please enter the full path of a folder on this computer.',
+  'This folder was not found on this computer.',
   "This is StarkLLM's own data folder. Please choose another folder.",
   'This folder is watched already.',
 ];

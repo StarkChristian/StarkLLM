@@ -4,7 +4,7 @@ summary: Was beim ersten Start passiert, wie der Rundgang funktioniert, wo Sie H
 keywords: Start, erster Start, Einrichtung, Willkommen, Rundgang, Tour, Anleitung, Hilfe, Hilfe-Center, F1, Lucy, Roboter, Einführung, Anfänger, Einstieg
 ---
 
-StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente. Er läuft auf diesem PC: Ihre Dateien, Chats und Antworten bleiben hier.
+StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente. Er läuft auf diesem Computer: Ihre Dateien, Chats und Antworten bleiben hier.
 
 ## Der erste Start {#first-start}
 
@@ -13,7 +13,7 @@ Wenn StarkLLM zum ersten Mal geöffnet wird, prüft die Seite **Willkommen bei S
 - **Status erneut prüfen** führt die Prüfung noch einmal aus.
 - **Überspringen / trotzdem fortfahren** öffnet die App, auch wenn ein Teil noch nicht bereit ist.
 
-StarkLLM legt dann Ihren ersten Arbeitsbereich namens „Meine Dokumente“ an, damit Sie gleich einen Brief hinzufügen können. Eine kurze Karte, **KI-Modell für diesen PC gewählt**, erklärt einmalig, welches KI-Modell für Ihren Computer ausgewählt wurde. Sie können später in der Modellverwaltung ein anderes wählen.
+StarkLLM legt dann Ihren ersten Arbeitsbereich namens „Meine Dokumente“ an, damit Sie gleich einen Brief hinzufügen können. Eine kurze Karte, **KI-Modell für diesen Computer gewählt**, erklärt einmalig, welches KI-Modell für Ihren Computer ausgewählt wurde. Sie können später in der Modellverwaltung ein anderes wählen.
 
 ## Der Rundgang {#tour}
 

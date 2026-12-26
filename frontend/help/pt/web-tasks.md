@@ -30,7 +30,7 @@ Quando a tarefa termina, a resposta fica no chat. Você pode usar **Salvar esta 
 O botão grande **Abrir o navegador**, acima do menu, abre a janela do navegador a qualquer momento. Ele também avisa quando a Lucy precisa de você; a pergunta dela está no chat.
 
 - Digite um endereço da web ou uma pesquisa no topo. As pesquisas vão para o DuckDuckGo, e só quando você pressiona `Enter`.
-- Você pode abrir várias abas, guardar páginas em **Favoritos** e encontrar as páginas visitadas em **Histórico**. Os dois ficam guardados de forma criptografada somente neste PC.
+- Você pode abrir várias abas, guardar páginas em **Favoritos** e encontrar as páginas visitadas em **Histórico**. Os dois ficam guardados de forma criptografada somente neste computador.
 - A página inicial mostra **Usados com frequência** e **Continue de onde parou**. **Limpar histórico** esvazia os dois.
 
 O navegador fica desativado nos modos **Offline** e **Confidencial**.

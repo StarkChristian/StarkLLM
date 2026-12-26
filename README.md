@@ -11,9 +11,10 @@ desktop window, reads your PDFs, Word files, e-books, saved e-mails, presentatio
 answers questions about them with the page it found the answer on, and lists the deadlines and amounts in your letters.
 The AI models run on your computer through Ollama.
 
-Your files, documents and chats stay on your machine. A few optional features go online only when you turn them on or
-start them: web search (DuckDuckGo), a cloud model provider in Settings (DeepSeek, OpenRouter, Groq, ...), YouTube and
-GitHub import, market prices, and the update check. The chat shows when a question leaves your computer, Settings > Privacy and
+Your files, documents and chats stay on your machine. StarkLLM sends nothing unless you turn on an online feature or start it
+yourself: web search (DuckDuckGo), a cloud model provider in Settings (DeepSeek, OpenRouter, Groq, ...), YouTube and
+GitHub import, market prices, web tasks, the phone link away from home (through the StarkLLM relay), and the update check
+(if you allow it). The first start also downloads the AI models. The chat shows when a question leaves your computer, Settings > Privacy and
 permissions lists every connection, and the "Fully offline" switch refuses all of them.
 
 ---

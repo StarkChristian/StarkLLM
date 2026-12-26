@@ -259,7 +259,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       mine.running = Math.max(0, mine.running - 1);
     };
     // recorded once per phone connection, without the phone's address (it changes with every network)
-    guard.record({ feature: 'phone_direct', host: 'paired phone (IPv6, direct)', purpose: 'Phones away from home: this PC connects to a paired phone directly (encrypted end to end, the phone shows its key first)', scheme: 'tcp', method: 'OUT' });
+    guard.record({ feature: 'phone_direct', host: 'paired phone (IPv6, direct)', purpose: 'Phones away from home: this computer connects to a paired phone directly (encrypted end to end, the phone shows its key first)', scheme: 'tcp', method: 'OUT' });
     const attempt = () => {
       if (stopped || finished || now() > deadline || guard.isOffline()) { end(); return; }
       let settled = false;
@@ -318,7 +318,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
         stunLogged = t;
         try {
           guard.record({ feature: 'phone_direct', host: server.host, port: server.port, scheme: 'udp', method: 'OUT',
-            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this PC (address and port only), for a direct connection over UDP' });
+            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this computer (address and port only), for a direct connection over UDP' });
         } catch (e) { /* the list is not essential here */ }
       },
       onStream: (stream, info) => {
@@ -367,7 +367,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       mine.running = Math.max(0, mine.running - 1);
       return { error: refuse === 'offline' ? 'no-address' : refuse };
     }
-    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this PC and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
+    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this computer and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
     const info = { deviceId, kind: 'udp', counted: true };
     const started = ep.expect(session, { key: k.key, candidates: theirs, info });
     udpAsked.delete(session);

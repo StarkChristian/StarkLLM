@@ -4,7 +4,7 @@ summary: Trasformi i documenti di un'area di lavoro in un podcast parlato, un br
 keywords: studio, studio IA, podcast, panoramica audio, briefing, riassunto, guida di studio, quiz, flashcard, schede, confronto, confrontare documenti, markdown
 ---
 
-Studio IA crea qualcosa di nuovo a partire da tutti i documenti dell'area di lavoro aperta: un podcast da ascoltare, un briefing, una guida di studio con quiz o un confronto tra i documenti. Tutto viene creato dal modello di IA su questo PC.
+Studio IA crea qualcosa di nuovo a partire da tutti i documenti dell'area di lavoro aperta: un podcast da ascoltare, un briefing, una guida di studio con quiz o un confronto tra i documenti. Tutto viene creato dal modello di IA su questo computer.
 
 ## Usare Studio IA {#studio}
 
@@ -16,13 +16,13 @@ Studio IA crea qualcosa di nuovo a partire da tutti i documenti dell'area di lav
    - **Guida di studio e quiz**: le idee principali con spiegazioni, e domande del quiz.
    - **Analisi comparativa**: dove i documenti differiscono, si contraddicono o si confermano a vicenda.
 4. Se vuole, scriva una domanda o un punto di vista nella casella in alto, per esempio "solo il contratto d'affitto" o "che cosa devo pagare quest'anno".
-5. Prema il pulsante accanto alla casella, per esempio **Genera podcast**. Può volerci un po', a seconda del numero di documenti e della velocità del Suo PC.
+5. Prema il pulsante accanto alla casella, per esempio **Genera podcast**. Può volerci un po', a seconda del numero di documenti e della velocità del Suo computer.
 
 L'area di lavoro deve contenere almeno un documento. StarkLLM usa il testo di tutti i documenti dell'area di lavoro. Quando i documenti sono molti, prende una parte di ciascuno, così ogni documento viene incluso.
 
 ### Ascoltare il podcast
 
-Prema il pulsante di riproduzione per ascoltare il podcast. Viene letto ad alta voce da una voce sintetica nella lingua del testo. Quando l'interruttore della privacy è su **Offline** o **Riservato**, vengono usate solo le voci installate su questo PC; se nessuna è adatta alla lingua, StarkLLM La avvisa e può comunque leggere la conversazione. Scelga la velocità nell'elenco accanto al pulsante di riproduzione. Clicchi su una riga qualsiasi della conversazione per iniziare da lì.
+Prema il pulsante di riproduzione per ascoltare il podcast. Viene letto ad alta voce da una voce sintetica nella lingua del testo. Quando l'interruttore della privacy è su **Offline** o **Riservato**, vengono usate solo le voci installate su questo computer; se nessuna è adatta alla lingua, StarkLLM La avvisa e può comunque leggere la conversazione. Scelga la velocità nell'elenco accanto al pulsante di riproduzione. Clicchi su una riga qualsiasi della conversazione per iniziare da lì.
 
 ### Guida di studio e quiz
 

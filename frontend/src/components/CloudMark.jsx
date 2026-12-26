@@ -10,7 +10,7 @@ import { t } from '../i18n';
 export default function CloudMark({ place }) {
   const id = useId();
   if (place !== 'cloud') return null;
-  const hint = t("Runs on Ollama's servers, not on this PC");
+  const hint = t("Runs on Ollama's servers, not on this computer");
   return (
     <span className={styles.mark} tabIndex={0} title={hint} aria-describedby={id} data-testid="cloud-mark">
       <Cloud size={11} aria-hidden="true" />
