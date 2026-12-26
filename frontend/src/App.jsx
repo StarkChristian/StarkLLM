@@ -1114,7 +1114,7 @@ export default function App() {
 
   // ── A question about an image (docs/roadmap-2026-12.md, R2): a vision model of the local Ollama answers ──
   // followUp: a question about the image of the question before ({ question, answer } of that one)
-  const handleImageQuestion = async (text, file, followUp = null) => {
+  const handleImageQuestion = async (text, file, followUp = null, talk = false) => {
     if (!activeWorkspace) {
       setMessages(prev => [...prev, { role: 'assistant', content: t('Please create or select a workspace first.') }]);
       return;
@@ -1144,6 +1144,7 @@ export default function App() {
       form.append('message', question || t('Describe this image.'));
       if (currentModel) form.append('model', currentModel);
       form.append('language', language());
+      if (talk) form.append('talk', 'true'); // Talk mode: the answer is read aloud, so short and speakable
       if (followUp && followUp.question && followUp.answer) {
         form.append('previous_question', String(followUp.question).slice(0, 4000));
         form.append('previous_answer', String(followUp.answer).slice(0, 20000));
@@ -1283,7 +1284,7 @@ export default function App() {
     // from the documents of the workspace); the user can remove the image above the message box
     if (!page && imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
       const f = imageFollowUp;
-      await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
+      await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer }, Boolean(given && given.talk));
       return;
     }
     if (answers.here(place())) return; // one answer at a time in a chat
