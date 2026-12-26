@@ -9,9 +9,18 @@
   {
    "part": "Inside Python packages",
    "name": "espeak-ng",
+   "version": "1.52.0.1 (commit 724808c)",
    "licence": "GPL-3.0-or-later",
-   "link": "https://github.com/espeak-ng/espeak-ng",
-   "where": "piper-tts (espeakbridge, espeak-ng-data)"
+   "link": "https://github.com/espeak-ng/espeak-ng/tree/724808c5a83f9ef95fdd0db886ba7ba537ff224a",
+   "where": "piper-tts (espeakbridge, espeak-ng-data); compiled by the build of piper-tts 1.9.2; source offer in NOTICE"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "piper-tts (source)",
+   "version": "1.9.2 (tag v1.9.2)",
+   "licence": "GPL-3.0-or-later",
+   "link": "https://github.com/OHF-voice/piper1-gpl/tree/d38c23a6bfcd8f35341a01f44136883a622402bd",
+   "where": "source of the piper-tts package above; source offer in NOTICE"
   },
   {
    "part": "Inside Python packages",

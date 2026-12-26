@@ -32,6 +32,9 @@ ENV ORT_DISABLE_TELEMETRY=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# The licence text of the GPL programs inside piper-tts stays in the image (source offer: NOTICE, docs/source-offer.md)
+RUN python -c "import importlib.metadata as md; t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]; assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is missing'"
+
 # The search reranker's model ships inside the image: it is not fetched from the internet on the user's PC at first
 # start (no network connection the user did not ask for, and search works offline from the first minute)
 ENV STARKLLM_RERANKER_DIR=/opt/starkllm-models

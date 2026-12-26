@@ -6,7 +6,8 @@ do not edit it by hand. StarkLLM itself is licensed under the Apache License 2.0
 
 Versions of packages that another package brings in are the ones at the time of writing; a release's exact list
 is its SBOM (`sbom-*.cdx.json`). Licence texts: the `*.dist-info` folders of the engine, the `LICENSE*` files of
-the other parts, and `third-party-licenses.txt` for the web UI.
+the other parts, and `third-party-licenses.txt` for the web UI. Source code of the GPL and LGPL parts, with a written
+offer: `NOTICE` and `docs/source-offer.md`.
 
 ## Engine: Python packages
 
@@ -182,7 +183,8 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 
 | Component | Version | Licence | Link | Where |
 | --- | --- | --- | --- | --- |
-| espeak-ng |  | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng | piper-tts (espeakbridge, espeak-ng-data) |
+| espeak-ng | 1.52.0.1 (commit 724808c) | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng/tree/724808c5a83f9ef95fdd0db886ba7ba537ff224a | piper-tts (espeakbridge, espeak-ng-data); compiled by the build of piper-tts 1.9.2; source offer in NOTICE |
+| piper-tts (source) | 1.9.2 (tag v1.9.2) | GPL-3.0-or-later | https://github.com/OHF-voice/piper1-gpl/tree/d38c23a6bfcd8f35341a01f44136883a622402bd | source of the piper-tts package above; source offer in NOTICE |
 | libtashkeel (model) |  | MIT | https://github.com/mush42/libtashkeel | piper-tts (piper_tts/tashkeel) |
 | Nakdimon (model) |  | MIT | https://github.com/elazarg/nakdimon | piper-tts (piper_tts/hebrew; not in the Windows and macOS packages) |
 | g2pW |  | Apache-2.0 | https://github.com/GitYCC/g2pW | piper-tts |

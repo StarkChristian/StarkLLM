@@ -10,7 +10,8 @@ frontend/public/third-party-licenses.txt. Not under a permissive license are:
 - Piper (https://github.com/OHF-voice/piper1-gpl), Copyright The Home Assistant
   Authors, GNU General Public License v3 or later, with espeak-ng
   (https://github.com/espeak-ng/espeak-ng), GNU General Public License v3 or
-  later.
+  later. The exact versions and where their source code is: see "Source code of
+  the GPL and LGPL parts" below.
 - In the PyAV package (https://github.com/PyAV-Org/PyAV, build scripts:
   https://github.com/PyAV-Org/pyav-ffmpeg): FFmpeg, LAME, GnuTLS, Nettle, GMP and
   libunistring (GNU Lesser General Public License), x264 and x265 (GNU General
@@ -21,6 +22,41 @@ frontend/public/third-party-licenses.txt. Not under a permissive license are:
 - certifi, and orjson and tqdm in part: Mozilla Public License 2.0.
 - Packages of the Debian and Alpine base of the Docker images, for example
   FFmpeg and Poppler (/usr/share/doc/*/copyright).
+
+Source code of the GPL and LGPL parts (and a written offer)
+
+The engine of StarkLLM (Docker image, Windows and macOS apps) contains Piper and
+espeak-ng as compiled programs, installed from the piper-tts package. Their
+source code is public, in these versions:
+
+- Piper: piper-tts 1.9.2, GNU General Public License v3 or later. Source
+  distribution: https://pypi.org/project/piper-tts/1.9.2/#files
+  (piper_tts-1.9.2.tar.gz, SHA-256
+  cc3504e9e0d2e38e24526830a665a62b50e9e428787f0bf8aecde59f3243593e). Repository:
+  https://github.com/OHF-voice/piper1-gpl, tag v1.9.2, commit
+  d38c23a6bfcd8f35341a01f44136883a622402bd.
+- espeak-ng: version 1.52.0.1, GNU General Public License v3 or later,
+  compiled into piper-tts. Repository: https://github.com/espeak-ng/espeak-ng,
+  commit 724808c5a83f9ef95fdd0db886ba7ba537ff224a. This is the commit that the
+  build files of piper-tts 1.9.2 (CMakeLists.txt) fetch; the small changes that
+  this file makes before compiling are part of that source distribution.
+- The text of the license is in every package: piper_tts-1.9.2.dist-info/
+  licenses/COPYING (inside the engine's Python packages).
+
+StarkLLM does not change the source code of these programs. StarkLLM's own files
+that work together with them, speak_chinese.py and speak_persian.py in
+backend/app/services/, are in this repository.
+
+Written offer: for at least three years after the day a version of StarkLLM is
+published, and for as long as that version is offered for download on
+https://github.com/StarkChristian/StarkLLM/releases, anyone who has received
+that version can ask for the source code of the parts named above, as it was
+in that version. Write to info@starkllm.com with "Source code" and the version
+in the subject. The files are sent by e-mail or as a download link, free of
+charge; a copy on a USB stick or disk is sent for no more than the cost of the
+medium and the postage. The same applies to the other parts of this list under
+the GNU General Public License or the GNU Lesser General Public License
+(THIRD-PARTY.md), for the versions in that release. More: docs/source-offer.md.
 
 The search reranker ms-marco-TinyBERT-L-2-v2 is the model of
 https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 (Apache License
