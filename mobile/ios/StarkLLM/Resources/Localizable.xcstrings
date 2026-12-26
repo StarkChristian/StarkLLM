@@ -40,6 +40,18 @@
             "value": "À propos"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जानकारी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -116,6 +128,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Gratuit et open source. StarkLLM sur votre ordinateur lit vos documents et répond."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मुफ़्त और ओपन सोर्स। आपके कंप्यूटर पर StarkLLM आपके दस्तावेज़ पढ़ता है और जवाब देता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis dan sumber terbuka. StarkLLM di komputer Anda membaca dokumen Anda dan menjawab."
           }
         },
         "it": {
@@ -195,6 +219,18 @@
             "value": "Sauvegarder maintenant"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी बैकअप लें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangkan sekarang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -270,6 +306,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "La sauvegarde sur l'ordinateur est faite et vérifiée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर बैकअप बन गया है और जाँच लिया गया है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencadangan di komputer selesai dan sudah diuji."
           }
         },
         "it": {
@@ -349,6 +397,18 @@
             "value": "La sauvegarde sur l'ordinateur n'a pas fonctionné. Voyez Paramètres > Sauvegarde sur l'ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर बैकअप नहीं बन सका। कंप्यूटर पर सेटिंग्स > बैकअप देखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencadangan di komputer gagal. Lihat Pengaturan > Cadangan di komputer."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -424,6 +484,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passer entièrement hors ligne"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरी तरह ऑफ़लाइन करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alihkan ke offline sepenuhnya"
           }
         },
         "it": {
@@ -504,6 +576,18 @@
             "value": "L'ordinateur passe entièrement hors ligne. Vérifiez-le sur l'ordinateur ; cet appareil pourra le joindre quand vous y aurez rétabli la connexion."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पूरी तरह ऑफ़लाइन हो रहा है। इसे कंप्यूटर पर जाँच लें; जब आप वहाँ कनेक्शन फिर से चालू करेंगे, तब यह डिवाइस उस तक फिर से पहुँच सकेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sedang beralih ke offline sepenuhnya. Periksa di komputer; perangkat ini dapat menjangkaunya lagi setelah Anda mengaktifkan kembali koneksinya di sana."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -580,6 +664,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM sur l'ordinateur refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez la connexion sur l'ordinateur (Paramètres > Confidentialité et autorisations)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तब कंप्यूटर पर StarkLLM नए कनेक्शन मना कर देगा और इस डिवाइस का कनेक्शन भी बंद कर देगा। डिवाइस फिर से इस्तेमाल करने के लिए कंप्यूटर पर कनेक्शन दोबारा चालू करें (सेटिंग्स > गोपनीयता और अनुमतियाँ)।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer lalu menolak koneksi baru dan mengakhiri koneksi ke perangkat ini. Untuk memakai perangkat lagi, aktifkan kembali koneksinya di komputer (Pengaturan > Privasi dan izin)."
           }
         },
         "it": {
@@ -660,6 +756,18 @@
             "value": "L'ordinateur n'est pas passé hors ligne. Réessayez, ou changez-le sur l'ordinateur (Paramètres > Confidentialité et autorisations)."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर ऑफ़लाइन नहीं हुआ। फिर से कोशिश करें, या इसे कंप्यूटर पर बदलें (सेटिंग्स > गोपनीयता और अनुमतियाँ)।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak beralih ke offline. Coba lagi, atau ubah di komputer (Pengaturan > Privasi dan izin)."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -737,6 +845,18 @@
             "value": "Passer hors ligne"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑफ़लाइन करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alihkan ke offline"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -812,6 +932,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actions sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर काम"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tindakan di komputer"
           }
         },
         "it": {
@@ -892,6 +1024,18 @@
             "value": "Pour lancer une sauvegarde ou passer StarkLLM hors ligne depuis cet appareil, autorisez « gérer » sur l'ordinateur dans Paramètres > Téléphone."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस से बैकअप शुरू करने या StarkLLM को ऑफ़लाइन करने के लिए, कंप्यूटर पर सेटिंग्स > फ़ोन में इसे \"सँभालने\" की अनुमति दें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk memulai pencadangan atau mengalihkan StarkLLM ke offline dari perangkat ini, izinkan \"mengelola\" untuknya di komputer pada Pengaturan > Ponsel."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -967,6 +1111,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Associer un autre ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक और कंप्यूटर जोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandingkan komputer lain"
           }
         },
         "it": {
@@ -1046,6 +1202,18 @@
             "value": "Ajouter à l'agenda"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैलेंडर में जोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan ke kalender"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1121,6 +1289,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modèle d'IA sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर AI मॉडल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model AI di komputer"
           }
         },
         "it": {
@@ -1200,6 +1380,18 @@
             "value": "La réponse a été interrompue."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जवाब बीच में कट गया।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban terpotong."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1277,6 +1469,18 @@
             "value": "Cette réponse n'est pas complète : StarkLLM a été fermé, ou la connexion a pris fin, pendant sa rédaction."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह जवाब पूरा नहीं है: लिखे जाते समय StarkLLM बंद हो गया, या कनेक्शन टूट गया।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban ini belum lengkap: StarkLLM ditutup, atau koneksi berakhir, saat jawaban sedang ditulis."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1352,6 +1556,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une autre réponse arrive encore. Reposez la question dans un instant."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक और जवाब अभी आ रहा है। थोड़ी देर में फिर पूछें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban lain masih berjalan. Tanyakan lagi sebentar lagi."
           }
         },
         "it": {
@@ -1432,6 +1648,18 @@
             "value": "Arrêtée"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रोका गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dihentikan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -1508,6 +1736,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Arrêt en cours…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रोका जा रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghentikan…"
           }
         },
         "it": {
@@ -1588,6 +1828,18 @@
             "value": "L'ordinateur est encore en train d’écrire cette réponse."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर अभी यह जवाब लिख रहा है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer masih menulis jawaban ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -1663,6 +1915,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verrouillage de l'app"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप लॉक"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci aplikasi"
           }
         },
         "it": {
@@ -1743,6 +2007,18 @@
             "value": "Demander Face ID, Touch ID ou le code à l'ouverture de l'app. Le contenu est masqué dans le sélecteur d'apps."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप खुलने पर Face ID, Touch ID या पासकोड माँगें। ऐप स्विचर में सामग्री छिपी रहती है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minta Face ID, Touch ID, atau kode sandi saat aplikasi dibuka. Isinya disembunyikan di pengalih aplikasi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -1821,6 +2097,18 @@
             "value": "Définissez d'abord un code sur cet appareil."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले इस डिवाइस पर पासकोड सेट करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur kode sandi di perangkat ini terlebih dahulu."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -1884,6 +2172,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pose la question dans"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसमें पूछें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bertanya di"
           }
         },
         "it": {
@@ -1975,6 +2275,18 @@
             "value": "Ajouter"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2050,6 +2362,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appareil photo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैमरा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera"
           }
         },
         "it": {
@@ -2129,6 +2453,18 @@
             "value": "Fichiers"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2204,6 +2540,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Va dans l'espace de travail « %1$@ » de votre ordinateur ; l'ordinateur le lit, y compris le texte des photos."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आपके कंप्यूटर पर वर्कस्पेस \"%1$@\" में जाता है; कंप्यूटर इसे पढ़ता है, फ़ोटो के टेक्स्ट को भी।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke ruang kerja \"%1$@\" di komputer Anda; komputer membacanya, termasuk teks di dalam foto."
           }
         },
         "it": {
@@ -2283,6 +2631,18 @@
             "value": "Photos"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोटो"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2358,6 +2718,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sauvegarde automatique"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटोमैटिक बैकअप"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan otomatis"
           }
         },
         "it": {
@@ -2437,6 +2809,18 @@
             "value": "la dernière a échoué"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला बैकअप नहीं बन सका"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yang terakhir gagal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2512,6 +2896,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "dernière %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terakhir %1$@"
           }
         },
         "it": {
@@ -2591,6 +2987,18 @@
             "value": "prochaine %1$@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berikutnya %1$@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2668,6 +3076,18 @@
             "value": "Désactivée"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonaktif"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2743,6 +3163,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activée"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालू"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif"
           }
         },
         "it": {
@@ -2823,6 +3255,18 @@
             "value": "Texte plus grand"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बड़ा टेक्स्ट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks lebih besar"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2899,6 +3343,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Calendrier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैलेंडर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender"
           }
         },
         "it": {
@@ -2979,6 +3435,18 @@
             "value": "Automatique, selon la langue"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने आप, भाषा के अनुसार"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatis, sesuai bahasa"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -3055,6 +3523,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Grégorien"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ग्रेगोरियन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masehi"
           }
         },
         "it": {
@@ -3135,6 +3615,18 @@
             "value": "Le calendrier des dates écrites par StarkLLM. Votre langue et vos documents ne changent pas."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM जो तारीख़ें लिखता है, उनका कैलेंडर। आपकी भाषा और आपके दस्तावेज़ जैसे हैं वैसे ही रहते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender untuk tanggal yang ditulis StarkLLM. Bahasa dan dokumen Anda tidak berubah."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -3211,6 +3703,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Islamique (hégirien)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस्लामी (हिजरी)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Islam (Hijriah)"
           }
         },
         "it": {
@@ -3291,6 +3795,18 @@
             "value": "Hégire solaire (Iran, Afghanistan)"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सौर हिजरी (ईरान, अफ़ग़ानिस्तान)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hijriah Syamsiah (Iran, Afganistan)"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -3366,6 +3882,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM n'utilise l'appareil photo que lorsque vous touchez : pour lire le code QR de votre ordinateur ou photographier un courrier pour votre ordinateur. Rien n'est enregistré en arrière-plan."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM कैमरे का इस्तेमाल सिर्फ़ तब करता है जब आप टैप करें: आपके कंप्यूटर का QR कोड पढ़ने के लिए या आपके कंप्यूटर के लिए किसी पत्र की फ़ोटो खींचने के लिए। पीछे कुछ भी रिकॉर्ड नहीं होता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM memakai kamera hanya saat Anda mengetuk: untuk membaca kode QR komputer Anda atau memotret surat untuk komputer Anda. Tidak ada yang direkam di latar belakang."
           }
         },
         "it": {
@@ -3445,6 +3973,18 @@
             "value": "Annuler"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3520,6 +4060,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conversations"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चैट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
           }
         },
         "it": {
@@ -3599,6 +4151,18 @@
             "value": "Plus tôt"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले की"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebelumnya"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3674,6 +4238,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Épinglées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिन की गई"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disematkan"
           }
         },
         "it": {
@@ -3753,6 +4329,18 @@
             "value": "Aujourd’hui"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3830,6 +4418,18 @@
             "value": "Vos conversations s'afficheront ici quand l'ordinateur répondra."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के जवाब देने पर आपकी चैट यहाँ दिखेंगी।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat Anda muncul di sini saat komputer menjawab."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3905,6 +4505,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kemarin"
           }
         },
         "it": {
@@ -3985,6 +4597,18 @@
             "value": "Choisir une image du code"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड की फ़ोटो चुनें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih gambar kodenya"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -4060,6 +4684,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup"
           }
         },
         "it": {
@@ -4139,6 +4775,18 @@
             "value": "Confirmez que c'est vous"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुष्टि करें कि यह आप हैं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfirmasikan bahwa ini Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4214,6 +4862,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM va se connecter à cet ordinateur sur votre réseau domestique (%1$@). Ne continuez que si le code est affiché sur votre propre ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM आपके घर के नेटवर्क (%1$@) पर इस कंप्यूटर से जुड़ेगा। तभी आगे बढ़ें जब कोड आपके अपने कंप्यूटर पर दिख रहा हो।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM akan terhubung ke komputer ini lewat jaringan rumah Anda (%1$@). Lanjutkan hanya jika kodenya ditampilkan di komputer Anda sendiri."
           }
         },
         "it": {
@@ -4293,6 +4953,18 @@
             "value": "Associer à %1$@ ?"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ से जोड़ें?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandingkan dengan %1$@?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4368,6 +5040,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कनेक्ट है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terhubung"
           }
         },
         "it": {
@@ -4447,6 +5131,18 @@
             "value": "Connecté · hors de chez vous · via le relais"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कनेक्ट है · बाहर · रिले से"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terhubung · di luar rumah · lewat relay"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4522,6 +5218,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté · hors de chez vous · direct"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कनेक्ट है · बाहर · सीधे"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terhubung · di luar rumah · langsung"
           }
         },
         "it": {
@@ -4602,6 +5310,18 @@
             "value": "Occupé ou sans réponse"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यस्त है या जवाब नहीं दे रहा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sibuk atau tidak menjawab"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -4677,6 +5397,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entièrement hors ligne sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर पूरी तरह ऑफ़लाइन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline sepenuhnya di komputer"
           }
         },
         "it": {
@@ -4756,6 +5488,18 @@
             "value": "Copié"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी हो गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disalin"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4831,6 +5575,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin"
           }
         },
         "it": {
@@ -5006,6 +5762,36 @@
             }
           }
         },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld दिन में"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld दिनों में"
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dalam %lld hari"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -5155,6 +5941,18 @@
             "value": "En retard"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समय निकल गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlambat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5232,6 +6030,18 @@
             "value": "Pour aujourd'hui"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज आख़िरी दिन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jatuh tempo hari ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5307,6 +6117,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM sur l'ordinateur lit ces dates dans vos courriers selon des règles fixes ; aucun modèle d'IA ne les devine. Vérifiez le courrier avant de vous fier à une date."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM ये तारीख़ें आपके पत्रों से तय नियमों से पढ़ता है; कोई AI मॉडल अंदाज़ा नहीं लगाता। किसी तारीख़ पर भरोसा करने से पहले पत्र देख लें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer membaca tanggal-tanggal ini dari surat Anda dengan aturan tetap; tidak ada model AI yang menebaknya. Periksa suratnya sebelum Anda mengandalkan sebuah tanggal."
           }
         },
         "it": {
@@ -5387,6 +6209,18 @@
             "value": "Enregistré sur cet appareil. Peut ne plus être à jour."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर सहेजा गया। पुराना हो सकता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tersimpan di perangkat ini. Mungkin tidak terbaru."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -5462,6 +6296,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हटाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus"
           }
         },
         "it": {
@@ -5541,6 +6387,18 @@
             "value": "Supprimer la conversation"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चैट हटाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus chat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5616,6 +6474,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer « %1$@ » aussi sur l'ordinateur ? Si StarkLLM sur l'ordinateur a une corbeille, elle y va d’abord. Avec une version plus ancienne, cette action est définitive."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%1$@\" को कंप्यूटर से भी हटाएँ? अगर कंप्यूटर पर StarkLLM में ट्रैश है, तो यह पहले वहीं जाएगी। पुराने वर्ज़न में इसे वापस नहीं लाया जा सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus juga \"%1$@\" di komputer? Jika StarkLLM di komputer punya sampah, chat dipindahkan ke sana lebih dulu. Di versi yang lebih lama ini tidak dapat dibatalkan."
           }
         },
         "it": {
@@ -5695,6 +6565,18 @@
             "value": "Le **complément à payer** est de 52,40 euros.\n\n- à régler le *15 décembre*\n- nouvelle mensualité : 81,00 euros\n\n> Merci de virer le montant sous 14 jours."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *15 दिसंबर*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *15 Desember*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5770,6 +6652,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Démo · données d’exemple"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेमो · नमूना डेटा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo · data contoh"
           }
         },
         "it": {
@@ -5849,6 +6743,18 @@
             "value": "Facture d’électricité"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिजली का बिल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagihan listrik"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5924,6 +6830,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dernier jour pour résilier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करने का आख़िरी दिन।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari terakhir untuk berhenti berlangganan."
           }
         },
         "it": {
@@ -6003,6 +6921,18 @@
             "value": "Forfait mobile"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मोबाइल कॉन्ट्रैक्ट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrak seluler"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6078,6 +7008,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Payer l’amende de stationnement."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पार्किंग का जुर्माना भरें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bayar denda parkir."
           }
         },
         "it": {
@@ -6157,6 +7099,18 @@
             "value": "Rendre le livre."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किताब लौटाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembalikan buku."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6232,6 +7186,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le complément est à payer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अतिरिक्त भुगतान की तारीख़।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembayaran tambahan jatuh tempo."
           }
         },
         "it": {
@@ -6311,6 +7277,18 @@
             "value": "Envoyer le formulaire."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ॉर्म भेजें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim formulir."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6386,6 +7364,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quelles échéances arrivent ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कौन सी अंतिम तारीख़ें आने वाली हैं?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenggat apa saja yang akan datang?"
           }
         },
         "it": {
@@ -6465,6 +7455,18 @@
             "value": "Quitter la démo"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेमो ख़त्म करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akhiri demo"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6540,6 +7542,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ordinateur de démo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेमो कंप्यूटर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer demo"
           }
         },
         "it": {
@@ -6619,6 +7633,18 @@
             "value": "Combien dois-je payer, et avant quand ?"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मुझे कितना भुगतान करना है, और कब तक?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berapa yang harus saya bayar, dan sampai kapan?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6694,6 +7720,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "sous 14 jours"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 दिनों के भीतर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dalam waktu 14 hari"
           }
         },
         "it": {
@@ -6773,6 +7811,18 @@
             "value": "Mairie"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नगर परिषद"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemerintah Kota"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6848,6 +7898,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Office du logement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हाउसिंग सोसाइटी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asosiasi Perumahan"
           }
         },
         "it": {
@@ -6927,6 +7989,18 @@
             "value": "Bibliothèque"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुस्तकालय"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perpustakaan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7002,6 +8076,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fournisseur d’électricité"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नगर बिजली विभाग"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perusahaan Listrik Kota"
           }
         },
         "it": {
@@ -7081,6 +8167,18 @@
             "value": "Centre des impôts"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आयकर कार्यालय"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kantor pajak"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7156,6 +8254,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eau de la Ville"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नगर जल विभाग"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perusahaan Air Minum Kota"
           }
         },
         "it": {
@@ -7235,6 +8345,18 @@
             "value": "Essayer la démo"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेमो आज़माएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba demo"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7310,6 +8432,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Découvrez l’app avec des courriers d’exemple, sans ordinateur. Rien n’est envoyé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के बिना, नमूना पत्रों के साथ ऐप देखें। कुछ भी कहीं नहीं भेजा जाता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat aplikasi dengan surat contoh, tanpa komputer. Tidak ada yang dikirim ke mana pun."
           }
         },
         "it": {
@@ -7389,6 +8523,18 @@
             "value": "Logement et contrats"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "घर और कॉन्ट्रैक्ट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rumah dan kontrak"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7466,6 +8612,18 @@
             "value": "Courrier"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पत्र"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7535,6 +8693,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changer pour : %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ में बदलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubah menjadi %1$@"
           }
         },
         "it": {
@@ -7621,6 +8791,18 @@
             "value": "Rien n'a été compris. Veuillez réessayer."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुछ समझ नहीं आया। कृपया फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang dapat dipahami. Silakan coba lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -7690,6 +8872,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'ordinateur n'a plus l'enregistrement. Veuillez dicter à nouveau."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के पास अब यह रिकॉर्डिंग नहीं है। कृपया फिर से बोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sudah tidak punya rekamannya. Silakan dikte lagi."
           }
         },
         "it": {
@@ -7767,6 +8961,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garder"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वैसा ही रखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biarkan"
           }
         },
         "it": {
@@ -7853,6 +9059,18 @@
             "value": "Commencer la dictée"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलकर लिखवाना शुरू करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai dikte"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -7929,6 +9147,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Enregistrement en cours. Terminer la dictée"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिकॉर्डिंग हो रही है। बोलकर लिखवाना बंद करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sedang merekam. Akhiri dikte"
           }
         },
         "it": {
@@ -8009,6 +9239,18 @@
             "value": "Le microphone ne peut pas être utilisé pour le moment, par exemple à cause d'un appel."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "माइक्रोफ़ोन अभी इस्तेमाल नहीं हो सकता, जैसे किसी कॉल की वजह से।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon tidak dapat dipakai saat ini, misalnya karena ada panggilan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -8078,6 +9320,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'enregistrement n'a pas pu être compris. Veuillez réessayer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिकॉर्डिंग समझ नहीं आई। कृपया फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekaman tidak dapat dipahami. Silakan coba lagi."
           }
         },
         "it": {
@@ -8155,6 +9409,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transcrit en tant que : %1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ लिखा गया।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dituliskan sebagai %1$@."
           }
         },
         "it": {
@@ -8240,6 +9506,18 @@
             "value": "Aucun nouveau document."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई नया दस्तावेज़ नहीं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada dokumen baru."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8317,6 +9595,18 @@
             "value": "Les nouveaux documents s'afficheront ici quand l'ordinateur répondra."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के जवाब देने पर नए दस्तावेज़ यहाँ दिखेंगे।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumen baru muncul di sini saat komputer menjawab."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8392,6 +9682,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posez une question sur les documents de cet espace de travail."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस वर्कस्पेस के दस्तावेज़ों के बारे में कुछ भी पूछें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan apa saja tentang dokumen di ruang kerja ini."
           }
         },
         "it": {
@@ -8472,6 +9774,18 @@
             "value": "Cet appareil ne peut joindre l'ordinateur que sur votre réseau domestique. Pour l'utiliser hors de chez vous, autorisez-le sur l'ordinateur dans Paramètres > Téléphone."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस कंप्यूटर तक सिर्फ़ आपके घर के नेटवर्क में पहुँच सकता है। घर से बाहर इस्तेमाल करने के लिए कंप्यूटर पर सेटिंग्स > फ़ोन में अनुमति दें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini hanya boleh menjangkau komputer di jaringan rumah Anda. Untuk memakainya di luar rumah, izinkan di komputer pada Pengaturan > Ponsel."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -8547,6 +9861,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce code a expiré ou a déjà été utilisé. Affichez un nouveau code QR sur l'ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कोड पुराना हो गया है या पहले ही इस्तेमाल हो चुका है। कंप्यूटर पर नया QR कोड दिखाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode ini sudah kedaluwarsa atau sudah dipakai. Tampilkan kode QR baru di komputer."
           }
         },
         "it": {
@@ -8627,6 +9953,18 @@
             "value": "L'ordinateur est occupé ou ne répond pas pour le moment. Réessayez dans un instant."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर अभी व्यस्त है या जवाब नहीं दे रहा। थोड़ी देर में फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sedang sibuk atau tidak menjawab saat ini. Coba lagi sebentar lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -8703,6 +10041,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "L'ordinateur ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur l'ordinateur dans Paramètres > Téléphone."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर इस डिवाइस को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स > फ़ोन में बदल सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan > Ponsel."
           }
         },
         "it": {
@@ -8783,6 +10133,18 @@
             "value": "Associez l'appareil sur votre réseau domestique, sur le même Wi-Fi que l'ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिवाइस को अपने घर के नेटवर्क में जोड़ें, कंप्यूटर वाले उसी Wi-Fi पर।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandingkan perangkat di jaringan rumah Anda, di Wi-Fi yang sama dengan komputer."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -8859,6 +10221,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM sur l'ordinateur est verrouillé. Déverrouillez-le sur l'ordinateur, puis réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM लॉक है। इसे कंप्यूटर पर अनलॉक करें, फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer terkunci. Buka kuncinya di komputer, lalu coba lagi."
           }
         },
         "it": {
@@ -8939,6 +10313,18 @@
             "value": "StarkLLM sur l'ordinateur est entièrement hors ligne et n'accepte pas l'appareil pour le moment."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM पूरी तरह ऑफ़लाइन है, इसलिए वह अभी डिवाइस को स्वीकार नहीं करता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer sedang offline sepenuhnya, jadi tidak menerima perangkat saat ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -9014,6 +10400,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM sur l'ordinateur n'a pas pu le faire. Réessayez dans un instant."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM यह नहीं कर सका। थोड़ी देर में फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer tidak dapat melakukannya. Coba lagi sebentar lagi."
           }
         },
         "it": {
@@ -9094,6 +10492,18 @@
             "value": "Dix appareils sont déjà associés à cet ordinateur. Retirez-en d'abord un sur l'ordinateur (Paramètres > Téléphone)."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कंप्यूटर से पहले ही दस डिवाइस जुड़े हैं। पहले कंप्यूटर पर एक को हटाएँ (सेटिंग्स > फ़ोन)।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepuluh perangkat sudah disandingkan dengan komputer ini. Hapus satu di komputer terlebih dahulu (Pengaturan > Ponsel)."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -9170,6 +10580,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Cet appareil n'est plus associé à l'ordinateur. Associez-le à nouveau."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस अब कंप्यूटर से जुड़ा नहीं है। इसे फिर से जोड़ें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini tidak lagi disandingkan dengan komputer. Sandingkan lagi."
           }
         },
         "it": {
@@ -9250,6 +10672,18 @@
             "value": "L'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur l'ordinateur (Paramètres > Téléphone) ?"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है और StarkLLM चल रहा है? घर पर: क्या डिवाइस और कंप्यूटर एक ही Wi-Fi पर हैं? घर से बाहर: क्या कंप्यूटर पर इस डिवाइस को घर से बाहर की अनुमति है (सेटिंग्स > फ़ोन)?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Di rumah: apakah perangkat dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah perangkat ini diizinkan di luar rumah di komputer (Pengaturan > Ponsel)?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -9326,6 +10760,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "L'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है, क्या StarkLLM चल रहा है, और क्या डिवाइस और कंप्यूटर एक ही Wi-Fi पर हैं?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan perangkat serta komputer berada di Wi-Fi yang sama?"
           }
         },
         "it": {
@@ -9405,6 +10851,18 @@
             "value": "L'ordinateur n'a pas accepté le code. Affichez un nouveau code QR sur l'ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर ने कोड स्वीकार नहीं किया। कंप्यूटर पर नया QR कोड दिखाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak menerima kode ini. Tampilkan kode QR baru di komputer."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9480,6 +10938,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur, associez à nouveau avec un nouveau code QR."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है, तो नए QR कोड से फिर जोड़ें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer, sandingkan lagi dengan kode QR baru."
           }
         },
         "it": {
@@ -9560,6 +11030,18 @@
             "value": "Police"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ॉन्ट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9636,6 +11118,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Livre (avec empattements)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किताब जैसा (सेरिफ़)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buku (serif)"
           }
         },
         "it": {
@@ -9716,6 +11210,18 @@
             "value": "Pour la dyslexie"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिस्लेक्सिया के लिए"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk disleksia"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9792,6 +11298,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le texte en persan, arabe, chinois et japonais garde ses propres lettres. Les polices sont fournies avec l’app et n’ont pas besoin d’Internet."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ारसी, अरबी, चीनी और जापानी टेक्स्ट अपने ही अक्षरों में रहता है। फ़ॉन्ट ऐप के साथ आते हैं और इनके लिए इंटरनेट नहीं चाहिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks Persia, Arab, Tionghoa, dan Jepang tetap memakai hurufnya sendiri. Font-nya sudah ada di dalam aplikasi dan tidak memerlukan internet."
           }
         },
         "it": {
@@ -9872,6 +11390,18 @@
             "value": "Facile à lire"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पढ़ने में आसान"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudah dibaca"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9948,6 +11478,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सामान्य"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standar"
           }
         },
         "it": {
@@ -10027,6 +11569,18 @@
             "value": "Bonjour"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नमस्ते"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halo"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10104,6 +11658,18 @@
             "value": "Bonsoir"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शुभ संध्या"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selamat malam"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10179,6 +11745,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bonjour"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुप्रभात"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selamat pagi"
           }
         },
         "it": {
@@ -10259,6 +11837,18 @@
             "value": "• « + » > Appareil photo : photographiez un courrier ; l'ordinateur lit le texte (OCR).\n• « + » > Photos ou Fichiers : PDF, EPUB, Word, PowerPoint, texte, images.\n• Depuis d'autres apps : Partager > StarkLLM, puis choisissez l'espace de travail.\n• Texte sélectionné dans une autre app : Partager > StarkLLM > Poser une question à ce sujet dans une nouvelle conversation. Il est dans le champ quand vous ouvrez StarkLLM.\n• L'ordinateur l'indexe ; peu après, vous pouvez poser des questions dessus."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• \"+\" > कैमरा: किसी पत्र की फ़ोटो खींचें; कंप्यूटर टेक्स्ट पढ़ता है (OCR)।\n• \"+\" > फ़ोटो या फ़ाइलें: PDF, EPUB, Word, PowerPoint, टेक्स्ट, तस्वीरें।\n• दूसरे ऐप से: शेयर करें > StarkLLM, फिर वर्कस्पेस चुनें।\n• किसी दूसरे ऐप में चुना हुआ टेक्स्ट: शेयर करें > StarkLLM > इसके बारे में नई चैट में पूछें। StarkLLM खोलने पर यह सवाल के बॉक्स में होगा।\n• कंप्यूटर उसे इंडेक्स करता है; थोड़ी देर बाद आप उसके बारे में पूछ सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• \"+\" > Kamera: ambil foto surat; komputer membaca teksnya (OCR).\n• \"+\" > Foto atau File: PDF, EPUB, Word, PowerPoint, teks, gambar.\n• Dari aplikasi lain: Bagikan > StarkLLM, lalu pilih ruang kerja.\n• Teks yang Anda tandai di aplikasi lain: Bagikan > StarkLLM > Tanyakan tentang ini di chat baru. Teks itu ada di kolom pertanyaan saat Anda membuka StarkLLM.\n• Komputer mengindeksnya; sebentar lagi Anda dapat bertanya tentangnya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -10335,6 +11925,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envoyer courriers et fichiers"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पत्र और फ़ाइलें भेजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim surat dan file"
           }
         },
         "it": {
@@ -10415,6 +12017,18 @@
             "value": "• Choisissez l'espace de travail sous le bouton de nouvelle conversation ou dans le menu, puis posez la question.\n• Sous la réponse : les documents utilisés. Une note ambre signale les mots cités absents de vos documents.\n• Le bouton avec les curseurs, en haut de la conversation, choisit le modèle d'IA. La base de connaissances s'active et se désactive au-dessus du champ.\n• Vous pouvez quitter la conversation ou l'app : la réponse continue d'arriver."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• नई चैट बटन के नीचे या मेनू में वर्कस्पेस चुनें, फिर पूछें।\n• जवाब के नीचे: जिन दस्तावेज़ों से वह बना। अगर उद्धृत शब्द आपके दस्तावेज़ों में नहीं हैं, तो पीले रंग का नोट चेतावनी देता है।\n• चैट के ऊपर स्लाइडर वाला बटन AI मॉडल चुनता है। नॉलेज बेस को सवाल के बॉक्स के ऊपर चालू और बंद किया जाता है।\n• आप चैट या ऐप से बाहर जा सकते हैं: जवाब आता रहेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Pilih ruang kerja di bawah tombol Chat baru atau di menu, lalu bertanya.\n• Di bawah jawaban: dokumen yang dipakainya. Catatan berwarna kuning memperingatkan tentang kata-kata kutipan yang tidak ada di dokumen Anda.\n• Tombol dengan penggeser di bagian atas chat memilih model AI. Basis pengetahuan diaktifkan dan dinonaktifkan di atas kolom pertanyaan.\n• Anda boleh meninggalkan chat atau aplikasi: jawabannya tetap datang."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -10491,6 +12105,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interroger les documents"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दस्तावेज़ों के बारे में पूछें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bertanya tentang dokumen"
           }
         },
         "it": {
@@ -10571,6 +12197,18 @@
             "value": "• Sur l'ordinateur : StarkLLM > Paramètres > Téléphone > Activer > Afficher le code QR.\n• Dans l'app : Scanner le code QR, puis Associer.\n• L'appareil et l'ordinateur doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés. iOS demande si StarkLLM peut rechercher des appareils sur votre réseau : autorisez-le.\n• Autres ordinateurs : menu > Cet ordinateur > Associer un autre ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• कंप्यूटर पर: StarkLLM > सेटिंग्स > फ़ोन > चालू करें > QR कोड दिखाएँ।\n• ऐप में: QR कोड स्कैन करें, फिर जोड़ें।\n• डिवाइस और कंप्यूटर एक ही Wi-Fi पर होने चाहिए। Windows एक बार पूछ सकता है: सिर्फ़ निजी नेटवर्क की अनुमति दें। iOS पूछता है कि क्या StarkLLM आपके नेटवर्क में डिवाइस ढूँढ सकता है: अनुमति दें।\n• और कंप्यूटर: मेनू > यह कंप्यूटर > एक और कंप्यूटर जोड़ें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Di komputer: StarkLLM > Pengaturan > Ponsel > Aktifkan > Tampilkan kode QR.\n• Di aplikasi: Pindai kode QR, lalu Sandingkan.\n• Perangkat dan komputer harus berada di Wi-Fi yang sama. Windows mungkin bertanya sekali: izinkan hanya jaringan pribadi. iOS bertanya apakah StarkLLM boleh menemukan perangkat di jaringan Anda: izinkan.\n• Komputer lainnya: menu > Komputer ini > Sandingkan komputer lain."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -10647,6 +12285,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter à l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने कंप्यूटर से जुड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungkan ke komputer Anda"
           }
         },
         "it": {
@@ -10727,6 +12377,18 @@
             "value": "• L'ordinateur lit échéances et montants dans vos courriers selon des règles fixes (aucune devinette d'IA).\n• « Fait » marque une échéance comme payée ou traitée, aussi sur l'ordinateur.\n• Réglages > Rappels d'échéances : à la maison, cet appareil interroge l'ordinateur de temps en temps. iOS décide quand.\n• Widget « Échéances StarkLLM » : appui long sur l'écran d'accueil, puis ajoutez le widget."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• कंप्यूटर आपके पत्रों से भुगतान की तारीख़ें और राशियाँ तय नियमों से पढ़ता है (AI अंदाज़ा नहीं लगाता)।\n• \"हो गया\" किसी अंतिम तारीख़ को चुकाई या निपटाई हुई मार्क करता है, कंप्यूटर पर भी।\n• सेटिंग्स > अंतिम तारीख़ के रिमाइंडर: जब यह डिवाइस घर पर हो, तो वह समय-समय पर कंप्यूटर से पूछता है। कब, यह iOS तय करता है।\n• विजेट \"StarkLLM की अंतिम तारीख़ें\": होम स्क्रीन को छूकर दबाए रखें, फिर विजेट जोड़ें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Komputer membaca tanggal jatuh tempo dan jumlah dari surat Anda dengan aturan tetap (tanpa tebakan AI).\n• \"Selesai\" menandai tenggat sebagai sudah dibayar atau ditangani, di komputer juga.\n• Pengaturan > Pengingat tenggat: saat perangkat ini ada di rumah, perangkat sesekali memeriksa komputer. iOS yang menentukan kapan.\n• Widget \"Tenggat StarkLLM\": sentuh lama Layar Utama, lalu tambahkan widget."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -10803,6 +12465,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Échéances et rappels"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंतिम तारीख़ें और रिमाइंडर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenggat dan pengingat"
           }
         },
         "it": {
@@ -10883,6 +12557,18 @@
             "value": "• Maintenez le bouton micro pendant que vous parlez, puis relâchez.\n• L'enregistrement va à votre ordinateur ; son modèle vocal écrit le texte dans le champ. Aucun service en ligne.\n• La première fois, l'ordinateur télécharge son modèle vocal une seule fois."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• बोलते समय माइक्रोफ़ोन का बटन दबाए रखें, फिर छोड़ दें।\n• रिकॉर्डिंग आपके कंप्यूटर पर जाती है; उसका स्पीच मॉडल टेक्स्ट को सवाल के बॉक्स में लिख देता है। कोई ऑनलाइन सेवा नहीं।\n• पहली बार कंप्यूटर अपना स्पीच मॉडल एक बार डाउनलोड करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Tahan tombol mikrofon selagi Anda bicara, lalu lepaskan.\n• Rekaman dikirim ke komputer Anda; model suaranya menuliskan teks ke kolom pertanyaan. Tanpa layanan online.\n• Pertama kali, komputer mengunduh model suaranya sekali."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10959,6 +12645,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dicter"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलकर लिखवाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikte"
           }
         },
         "it": {
@@ -11039,6 +12737,18 @@
             "value": "Bonjour, je suis Lucy ! Voici tout ce que l'app sait faire. Touchez un sujet."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नमस्ते, मैं Lucy हूँ! ऐप में जो कुछ हो सकता है, वह सब यहाँ है। किसी विषय पर टैप करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai, saya Lucy! Ini semua yang dapat dilakukan aplikasi ini. Ketuk sebuah topik."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11115,6 +12825,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• Sur l'ordinateur, Paramètres > Téléphone fixe pour chaque appareil : seulement demander, demander et envoyer, ou aussi gérer l'ordinateur.\n• « Cet ordinateur » montre modèle, sauvegarde et protection. Avec « gérer », la page propose aussi de sauvegarder maintenant et de passer entièrement hors ligne, chaque fois après Face ID, Touch ID ou le code.\n• Plusieurs ordinateurs : changez dans le menu."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• कंप्यूटर पर सेटिंग्स > फ़ोन में हर डिवाइस के लिए तय होता है: सिर्फ़ पूछना, पूछना और दस्तावेज़ भेजना, या कंप्यूटर को भी सँभालना।\n• \"यह कंप्यूटर\" मॉडल, बैकअप और सुरक्षा दिखाता है। \"सँभालने\" की अनुमति पर वह \"अभी बैकअप लें\" और \"पूरी तरह ऑफ़लाइन करें\" भी देता है, दोनों Face ID, Touch ID या पासकोड के बाद।\n• कई कंप्यूटर हों तो मेनू में बदलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Di komputer, Pengaturan > Ponsel menentukan untuk tiap perangkat: hanya bertanya, bertanya dan mengirim dokumen, atau juga mengelola komputer.\n• \"Komputer ini\" menampilkan model, cadangan, dan perlindungan. Pada \"mengelola\", halaman ini juga menawarkan Cadangkan sekarang dan Alihkan ke offline sepenuhnya, masing-masing setelah Face ID, Touch ID, atau kode sandi.\n• Beberapa komputer: beralih di menu."
           }
         },
         "it": {
@@ -11195,6 +12917,18 @@
             "value": "Ordinateurs et droits de cet appareil"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर और यह डिवाइस क्या कर सकता है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer dan apa yang boleh dilakukan perangkat ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -11271,6 +13005,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• Vos documents et le modèle d'IA restent sur votre ordinateur ; seules les réponses que vous demandez arrivent sur cet appareil. Ce que cet appareil conserve est indiqué dans le menu, sous Confidentialité.\n• La connexion est chiffrée et cet appareil ne fait confiance qu'à l'ordinateur dont il a scanné le code QR.\n• La clé de la connexion est dans le trousseau de cet appareil. L'app n'a ni publicité ni pistage.\n• Réglages > Verrouillage de l'app demande Face ID, Touch ID ou le code à l'ouverture."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• आपके दस्तावेज़ और AI मॉडल आपके कंप्यूटर पर ही रहते हैं; इस डिवाइस पर सिर्फ़ वे जवाब आते हैं जो आप माँगते हैं। यह डिवाइस क्या रखता है, यह मेनू में गोपनीयता के नीचे लिखा है।\n• कनेक्शन एन्क्रिप्टेड है, और यह डिवाइस सिर्फ़ उसी कंप्यूटर पर भरोसा करता है जिसका QR कोड उसने स्कैन किया।\n• कनेक्शन की कुंजी इस डिवाइस के कीचेन में है। ऐप में कोई विज्ञापन या ट्रैकिंग नहीं है।\n• सेटिंग्स > ऐप लॉक ऐप खुलने पर Face ID, Touch ID या पासकोड माँगता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Dokumen dan model AI Anda tetap di komputer Anda; hanya jawaban yang Anda minta yang datang ke perangkat ini. Apa yang disimpan perangkat ini tercantum di bawah Privasi di menu.\n• Koneksinya terenkripsi, dan perangkat ini hanya memercayai komputer yang kode QR-nya Anda pindai.\n• Kunci untuk koneksi ada di Rantai Kunci perangkat ini. Aplikasi ini tidak punya iklan dan pelacakan.\n• Pengaturan > Kunci aplikasi meminta Face ID, Touch ID, atau kode sandi saat aplikasi dibuka."
           }
         },
         "it": {
@@ -11351,6 +13097,18 @@
             "value": "Confidentialité et sécurité"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गोपनीयता और सुरक्षा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privasi dan keamanan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11427,6 +13185,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• « ordinateur injoignable » : l'ordinateur est-il allumé, StarkLLM fonctionne-t-il, cet appareil est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas l'ordinateur associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « L'ordinateur ne l'autorise pas » : changez le niveau sur l'ordinateur dans Paramètres > Téléphone.\n• « Entièrement hors ligne » : rétablissez la connexion sur l'ordinateur dans Paramètres > Confidentialité et autorisations."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• \"कंप्यूटर से संपर्क नहीं हो पा रहा\": क्या कंप्यूटर चालू है, क्या StarkLLM चल रहा है, क्या यह डिवाइस उसी Wi-Fi पर है, और क्या Windows ने निजी नेटवर्क की अनुमति दी?\n• \"जुड़ा हुआ कंप्यूटर नहीं\": StarkLLM दोबारा इंस्टॉल हुआ है या उसका सर्टिफ़िकेट नया है; नए QR कोड से फिर जोड़ें।\n• \"कंप्यूटर इसकी अनुमति नहीं देता\": कंप्यूटर पर सेटिंग्स > फ़ोन में स्तर बदलें।\n• \"पूरी तरह ऑफ़लाइन\": कंप्यूटर पर सेटिंग्स > गोपनीयता और अनुमतियाँ में कनेक्शन फिर से चालू करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• \"Komputer tidak dapat dijangkau\": apakah komputer menyala, StarkLLM berjalan, perangkat ini berada di Wi-Fi yang sama, dan Windows mengizinkan jaringan pribadi?\n• \"Bukan komputer yang disandingkan\": StarkLLM dipasang ulang atau sertifikatnya baru; sandingkan lagi dengan kode QR baru.\n• \"Komputer tidak mengizinkan ini\": ubah tingkatnya di komputer pada Pengaturan > Ponsel.\n• \"Offline sepenuhnya\": aktifkan kembali koneksinya di komputer pada Pengaturan > Privasi dan izin."
           }
         },
         "it": {
@@ -11507,6 +13277,18 @@
             "value": "Si quelque chose ne marche pas"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर कुछ काम न करे"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika ada yang tidak berfungsi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11582,6 +13364,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maintenez pour parler"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलने के लिए दबाए रखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahan untuk bicara"
           }
         },
         "it": {
@@ -11661,6 +13455,18 @@
             "value": "Photographier un courrier"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पत्र की फ़ोटो खींचें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto sebuah surat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11738,6 +13544,18 @@
             "value": "Va dans « %1$@ » sur votre ordinateur"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कंप्यूटर पर \"%1$@\" में जाएगी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke \"%1$@\" di komputer Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11801,6 +13619,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aujourd’hui"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari ini"
           }
         },
         "it": {
@@ -11893,6 +13723,18 @@
             "value": "StarkLLM fonctionne sur votre ordinateur. Cette app est sa fenêtre sur votre appareil : vous demandez, votre ordinateur lit et répond. Pas de compte cloud."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM आपके कंप्यूटर पर चलता है। यह ऐप आपके डिवाइस पर उसकी खिड़की है: आप पूछते हैं, आपका कंप्यूटर पढ़कर जवाब देता है। कोई क्लाउड खाता नहीं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM berjalan di komputer Anda. Aplikasi ini adalah jendelanya di perangkat Anda: Anda bertanya, komputer Anda membaca dan menjawab. Tanpa akun cloud."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -11969,6 +13811,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos documents restent à la maison"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके दस्तावेज़ घर पर ही रहते हैं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumen Anda tetap di rumah"
           }
         },
         "it": {
@@ -12049,6 +13903,18 @@
             "value": "Interrogez vos courriers et vos livres, photographiez un nouveau courrier pour votre ordinateur, dictez une question et recevez des rappels d'échéances."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने पत्रों और किताबों के बारे में पूछें, अपने कंप्यूटर के लिए नए पत्र की फ़ोटो खींचें, बोलकर सवाल लिखवाएँ, और अंतिम तारीख़ों की याद पाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan tentang surat dan buku Anda, foto surat baru untuk komputer Anda, dikte pertanyaan, dan dapatkan pengingat tenggat."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12125,6 +13991,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demandez, photographiez, gardez le fil"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूछें, फ़ोटो खींचें, हिसाब रखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya, foto, pantau"
           }
         },
         "it": {
@@ -12205,6 +14083,18 @@
             "value": "Sur votre ordinateur : StarkLLM, Paramètres > Téléphone, « Afficher le code QR ». Scannez-le avec cet appareil, et ils se connaissent."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने कंप्यूटर पर: StarkLLM, सेटिंग्स > फ़ोन, \"QR कोड दिखाएँ\"। इसे इस डिवाइस से स्कैन करें, और दोनों एक-दूसरे को पहचान लेते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer Anda: StarkLLM, Pengaturan > Ponsel, \"Tampilkan kode QR\". Pindai dengan perangkat ini, dan keduanya saling mengenal."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -12281,6 +14171,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectez une seule fois"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक बार जुड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungkan sekali saja"
           }
         },
         "it": {
@@ -12361,6 +14263,18 @@
             "value": "Suivant"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आगे"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjut"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12437,6 +14351,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lewati"
           }
         },
         "it": {
@@ -12517,6 +14443,18 @@
             "value": "C'est parti"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चलिए शुरू करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayo mulai"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12592,6 +14530,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contrat"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुबंध"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrak"
           }
         },
         "it": {
@@ -12671,6 +14621,18 @@
             "value": "Recouvrement de créance"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बकाया वसूली"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penagihan utang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12746,6 +14708,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amende"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जुर्माना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denda"
           }
         },
         "it": {
@@ -12825,6 +14799,18 @@
             "value": "Assurance"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बीमा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asuransi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12900,6 +14886,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invitation"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निमंत्रण"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undangan"
           }
         },
         "it": {
@@ -12979,6 +14977,18 @@
             "value": "Facture"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagihan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13054,6 +15064,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offre d'emploi"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नौकरी का प्रस्ताव"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tawaran kerja"
           }
         },
         "it": {
@@ -13133,6 +15155,18 @@
             "value": "Courrier médical"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेडिकल पत्र"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surat dokter"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13208,6 +15242,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "SMS"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टेक्स्ट मैसेज"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan teks"
           }
         },
         "it": {
@@ -13287,6 +15333,18 @@
             "value": "Avis officiel"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सरकारी नोटिस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan resmi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13362,6 +15420,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avis de prélèvement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो-डेबिट की सूचना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan autodebit"
           }
         },
         "it": {
@@ -13441,6 +15511,18 @@
             "value": "Fiche de paie"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वेतन पर्ची"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slip gaji"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13516,6 +15598,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modification des conditions"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शर्तों में बदलाव"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perubahan ketentuan"
           }
         },
         "it": {
@@ -13595,6 +15689,18 @@
             "value": "Avis de gain"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनाम की सूचना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan hadiah"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13670,6 +15776,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rappel de paiement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भुगतान का रिमाइंडर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surat peringatan pembayaran"
           }
         },
         "it": {
@@ -13749,6 +15867,18 @@
             "value": "Augmentation de loyer"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किराये में बढ़ोतरी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kenaikan sewa"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13824,6 +15954,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Relevé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टेटमेंट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rincian tagihan"
           }
         },
         "it": {
@@ -13903,6 +16045,18 @@
             "value": "Avis d'impôt"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टैक्स नोटिस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surat ketetapan pajak"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13980,6 +16134,18 @@
             "value": "Résiliation"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुबंध समाप्ति"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan pengakhiran"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14055,6 +16221,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Langue"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भाषा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahasa"
           }
         },
         "it": {
@@ -14135,6 +16313,18 @@
             "value": "Si une autre page s’ouvre : Réglages > Apps > StarkLLM > Langue."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर कोई दूसरा पेज खुले: सेटिंग्स > ऐप्स > StarkLLM > भाषा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika halaman lain yang terbuka: Pengaturan > App > StarkLLM > Bahasa."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -14210,6 +16400,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seulement poser des questions"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ पूछना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya bertanya"
           }
         },
         "it": {
@@ -14289,6 +16491,18 @@
             "value": "Poser des questions, envoyer et gérer cet ordinateur"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूछना, भेजना और इस कंप्यूटर को सँभालना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bertanya, mengirim, dan mengelola komputer ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14364,6 +16578,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poser des questions et envoyer des documents"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूछना और दस्तावेज़ भेजना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bertanya dan mengirim dokumen"
           }
         },
         "it": {
@@ -14443,6 +16669,18 @@
             "value": "Chargement…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लोड हो रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memuat…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14518,6 +16756,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM est verrouillé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM लॉक है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM terkunci"
           }
         },
         "it": {
@@ -14597,6 +16847,18 @@
             "value": "Fait"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14669,6 +16931,18 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेनू"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Menu"
@@ -14751,6 +17025,18 @@
             "value": "Interrogez vos documents…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने दस्तावेज़ों के बारे में पूछें…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan tentang dokumen Anda…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14827,6 +17113,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "L'ordinateur répond à cet appareil à la maison et, si vous l'avez autorisé, en déplacement."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर इस डिवाइस को घर पर और, अगर आपने अनुमति दी हो, घर से बाहर भी जवाब देता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer menjawab perangkat ini di rumah dan, jika Anda mengizinkannya, di luar rumah."
           }
         },
         "it": {
@@ -14906,6 +17204,18 @@
             "value": "maintenant"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sekarang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14981,6 +17291,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entièrement hors ligne"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरी तरह ऑफ़लाइन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline sepenuhnya"
           }
         },
         "it": {
@@ -15061,6 +17383,18 @@
             "value": "StarkLLM sur l'ordinateur refuse toute connexion, y compris celle de cet appareil."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM हर कनेक्शन मना कर देता है, इस डिवाइस का भी।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer menolak setiap koneksi, termasuk koneksi perangkat ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -15136,6 +17470,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modèle d'IA"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI मॉडल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model AI"
           }
         },
         "it": {
@@ -15215,6 +17561,18 @@
             "value": "Celui de l'ordinateur par défaut"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर का डिफ़ॉल्ट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bawaan komputer"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15290,6 +17648,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mes documents"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरे दस्तावेज़"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumen saya"
           }
         },
         "it": {
@@ -15369,6 +17739,18 @@
             "value": "Échéances"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंतिम तारीख़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenggat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15444,6 +17826,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documents"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दस्तावेज़"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumen"
           }
         },
         "it": {
@@ -15524,6 +17918,18 @@
             "value": "Aide et guide"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मदद और गाइड"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bantuan & panduan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15599,6 +18005,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confidentialité"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गोपनीयता"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privasi"
           }
         },
         "it": {
@@ -15678,6 +18096,18 @@
             "value": "Paramètres"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्स"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengaturan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15753,6 +18183,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cet ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कंप्यूटर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini"
           }
         },
         "it": {
@@ -15832,6 +18274,18 @@
             "value": "Nouvelle conversation"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नई चैट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat baru"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15895,6 +18349,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posez une question sur un courrier ou sur autre chose"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी पत्र के बारे में या कुछ भी पूछें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan tentang sebuah surat atau hal lainnya"
           }
         },
         "it": {
@@ -15986,6 +18452,18 @@
             "value": "Aucune conversation avec ce titre dans cet espace de travail."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस वर्कस्पेस में इस शीर्षक की कोई चैट नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada chat dengan judul ini di ruang kerja ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16061,6 +18539,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune conversation dans cet espace de travail pour l'instant."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस वर्कस्पेस में अभी कोई चैट नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada chat di ruang kerja ini."
           }
         },
         "it": {
@@ -16140,6 +18630,18 @@
             "value": "Aucune échéance ouverte."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई खुली अंतिम तारीख़ नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada tenggat yang terbuka."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16215,6 +18717,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun espace de travail pour l'instant. Créez-en un dans StarkLLM sur votre ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी कोई वर्कस्पेस नहीं है। अपने कंप्यूटर पर StarkLLM में एक बनाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada ruang kerja. Buat satu di StarkLLM di komputer Anda."
           }
         },
         "it": {
@@ -16295,6 +18809,18 @@
             "value": "Taille normale"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सामान्य साइज़"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukuran normal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16370,6 +18896,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce n'est pas un code d'association StarkLLM."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह StarkLLM का जोड़ने वाला कोड नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini bukan kode penyandingan StarkLLM."
           }
         },
         "it": {
@@ -16449,6 +18987,18 @@
             "value": "Non connecté"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कनेक्ट नहीं है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terhubung"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16524,6 +19074,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir les paramètres"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्स खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka pengaturan"
           }
         },
         "it": {
@@ -16603,6 +19165,18 @@
             "value": "Associer"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandingkan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16680,6 +19254,18 @@
             "value": "Ouvrez StarkLLM sur votre ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने कंप्यूटर पर StarkLLM खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka StarkLLM di komputer Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16755,6 +19341,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allez dans Paramètres > Téléphone, activez-le et choisissez « Afficher le code QR »."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्स > फ़ोन में जाएँ, उसे चालू करें और \"QR कोड दिखाएँ\" चुनें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Pengaturan > Ponsel, aktifkan, lalu pilih \"Tampilkan kode QR\"."
           }
         },
         "it": {
@@ -16835,6 +19433,18 @@
             "value": "Scannez le code avec cet appareil. L'appareil et l'ordinateur doivent être sur le même Wi-Fi."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस से कोड स्कैन करें। डिवाइस और कंप्यूटर एक ही Wi-Fi पर होने चाहिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai kodenya dengan perangkat ini. Perangkat dan komputer harus berada di Wi-Fi yang sama."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -16911,6 +19521,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Interrogez les documents de votre ordinateur depuis votre appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने डिवाइस से अपने कंप्यूटर के दस्तावेज़ों के बारे में पूछें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan tentang dokumen di komputer Anda dari perangkat Anda."
           }
         },
         "it": {
@@ -16990,6 +19612,18 @@
             "value": "Connecter à votre ordinateur"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने कंप्यूटर से जुड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungkan ke komputer Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17067,6 +19701,18 @@
             "value": "Ordinateurs associés"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जुड़े हुए कंप्यूटर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer yang disandingkan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17142,6 +19788,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connexion…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कनेक्ट हो रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghubungkan…"
           }
         },
         "it": {
@@ -17222,6 +19880,18 @@
             "value": "Ou collez le lien copié par StarkLLM sur votre ordinateur :"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या वह लिंक पेस्ट करें जो आपके कंप्यूटर पर StarkLLM ने कॉपी किया है:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atau tempel tautan yang disalin StarkLLM di komputer Anda:"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -17299,6 +19969,18 @@
             "value": "L'ordinateur ne se connecte pas à internet et n'accepte pas cet appareil. Vos questions attendent ici jusqu'à ce qu'il repasse sur « Connecté » sur l'ordinateur (Paramètres > Confidentialité et autorisations)."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर इंटरनेट से कोई कनेक्शन नहीं बनाता और इस डिवाइस को स्वीकार नहीं करता। आपके सवाल यहाँ तब तक इंतज़ार करते हैं, जब तक कंप्यूटर पर इसे फिर से \"ऑनलाइन\" पर नहीं किया जाता (सेटिंग्स > गोपनीयता और अनुमतियाँ)।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak terhubung ke internet dan tidak menerima perangkat ini. Pertanyaan Anda menunggu di sini sampai komputer dialihkan kembali ke Online di komputer (Pengaturan > Privasi dan izin)."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17374,6 +20056,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM %1$@ sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM %1$@ di komputer"
           }
         },
         "it": {
@@ -17454,6 +20148,18 @@
             "value": "La dictée a besoin du microphone. Vous pouvez l'autoriser dans les réglages."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलकर लिखवाने के लिए माइक्रोफ़ोन चाहिए। आप सेटिंग्स में इसकी अनुमति दे सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikte memerlukan mikrofon. Anda dapat mengizinkannya di Pengaturan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -17530,6 +20236,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Les rappels ont besoin de l'autorisation d'afficher des notifications. Vous pouvez l'accorder dans les réglages."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिमाइंडर दिखाने के लिए नोटिफ़िकेशन की अनुमति चाहिए। आप सेटिंग्स में अनुमति दे सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengingat memerlukan izin untuk menampilkan notifikasi. Anda dapat mengizinkannya di Pengaturan."
           }
         },
         "it": {
@@ -17609,6 +20327,18 @@
             "value": "Autorisation nécessaire"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुमति चाहिए"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izin diperlukan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17684,6 +20414,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोटो से पढ़ा गया: कृपया राशि, तारीख़ें और संख्याएँ मूल पत्र से मिला लें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibaca dari gambar: mohon periksa jumlah, tanggal, dan angka dengan dokumen aslinya."
           }
         },
         "it": {
@@ -17763,6 +20505,18 @@
             "value": "Photo"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोटो"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17838,6 +20592,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le niveau de confidentialité actuel de StarkLLM sur votre ordinateur. Vos documents et le modèle d'IA restent sur l'ordinateur ; seules les réponses que vous demandez arrivent sur cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कंप्यूटर पर StarkLLM अभी कितना निजी है। आपके दस्तावेज़ और AI मॉडल कंप्यूटर पर ही रहते हैं; इस डिवाइस पर सिर्फ़ वे जवाब आते हैं जो आप माँगते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seberapa privat StarkLLM di komputer Anda saat ini. Dokumen dan model AI Anda tetap di komputer; hanya jawaban yang Anda minta yang datang ke perangkat ini."
           }
         },
         "it": {
@@ -17918,6 +20684,18 @@
             "value": "Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé. Pour la connexion à votre ordinateur, il conserve le nom et l’adresse de l'ordinateur, et une clé dans le trousseau de cet appareil."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस आपके वर्कस्पेस, अंतिम तारीख़ें और इंतज़ार कर रहे सवाल भी एन्क्रिप्टेड रूप में रखता है। किसी दूसरे ऐप से शेयर किया गया टेक्स्ट StarkLLM खोलने तक इसी पर इंतज़ार करता है। विजेट अगली तीन अंतिम तारीख़ें रखता है, या ऐप लॉक चालू होने पर सिर्फ़ उनकी संख्या। आपके कंप्यूटर से कनेक्शन के लिए यह कंप्यूटर का नाम और पता रखता है, और इस डिवाइस के कीचेन में एक कुंजी।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini juga menyimpan ruang kerja, tenggat, dan pertanyaan yang sedang menunggu, secara terenkripsi. Teks yang Anda bagikan dari aplikasi lain menunggu di perangkat ini sampai Anda membuka StarkLLM. Widget menyimpan tiga tenggat berikutnya, atau hanya jumlahnya saat kunci aplikasi aktif. Untuk koneksi ke komputer Anda, perangkat ini menyimpan nama dan alamat komputer, serta sebuah kunci di Rantai Kunci perangkat ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -17996,6 +20774,18 @@
             "value": "Vos documents et le modèle d’IA restent sur votre ordinateur. Cet appareil se connecte via votre réseau domestique ou, si vous l’autorisez sur l'ordinateur, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré de cet appareil jusqu’à l'ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके दस्तावेज़ और AI मॉडल आपके कंप्यूटर पर ही रहते हैं। यह डिवाइस आपके घर के नेटवर्क से जुड़ता है, या घर से बाहर सीधे अथवा StarkLLM के रिले के ज़रिए, अगर आप कंप्यूटर पर इसकी अनुमति दें; दोनों तरह से इस डिवाइस से कंप्यूटर तक सब कुछ एन्क्रिप्टेड रहता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumen dan model AI Anda tetap di komputer Anda. Perangkat ini terhubung lewat jaringan rumah Anda, atau di luar rumah, secara langsung atau lewat relay StarkLLM, jika Anda mengizinkannya di komputer; lewat jalur mana pun, koneksinya terenkripsi dari perangkat ini sampai ke komputer."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -18071,6 +20861,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le niveau de confidentialité de StarkLLM sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM कितना निजी है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seberapa privat StarkLLM di komputer"
           }
         },
         "it": {
@@ -18151,6 +20953,18 @@
             "value": "Cet appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur l'ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस इसे सिर्फ़ ज़्यादा निजी बना सकता है। वापस जाने के लिए इसे कंप्यूटर पर बदलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini hanya dapat membuatnya lebih privat. Untuk kembali, ubah di komputer."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -18226,6 +21040,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protection des données stockées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perlindungan data tersimpan"
           }
         },
         "it": {
@@ -18305,6 +21131,18 @@
             "value": "Désactivée"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonaktif"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18380,6 +21218,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activée : documents et conversations chiffrés sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालू: कंप्यूटर पर दस्तावेज़ और चैट एन्क्रिप्टेड हैं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif: dokumen dan chat dienkripsi di komputer"
           }
         },
         "it": {
@@ -18459,6 +21309,18 @@
             "value": "Réponse prête"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जवाब मिल गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudah dijawab"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18536,6 +21398,18 @@
             "value": "Annuler cette question"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सवाल रद्द करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batalkan pertanyaan ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18611,6 +21485,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'ordinateur n'a pas accepté cette question."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर ने यह सवाल स्वीकार नहीं किया।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak menerima pertanyaan ini."
           }
         },
         "it": {
@@ -18691,6 +21577,18 @@
             "value": "L'ordinateur est injoignable et %1$lld questions attendent déjà. Votre question est toujours dans le champ ; annulez-en une en attente pour la garder."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा, और %1$lld सवाल पहले से इंतज़ार में हैं। आपका सवाल अभी भी बॉक्स में है; उसे रखने के लिए इंतज़ार वाला कोई एक रद्द करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat dijangkau, dan sudah ada %1$lld pertanyaan yang menunggu. Pertanyaan Anda masih ada di kolom; batalkan salah satu pertanyaan yang menunggu untuk menyimpannya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -18769,6 +21667,18 @@
             "value": "Les questions restent chiffrées sur cet appareil uniquement et ne sont envoyées qu'à votre ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सवाल सिर्फ़ इसी डिवाइस पर एन्क्रिप्टेड रखे जाते हैं, और सिर्फ़ आपके कंप्यूटर को भेजे जाते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pertanyaan disimpan terenkripsi hanya di perangkat ini, dan hanya dikirim ke komputer Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -18844,6 +21754,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'envoi a été interrompu. L'ordinateur l'a peut-être déjà, elle n'est donc pas renvoyée automatiquement."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भेजना बीच में रुक गया। हो सकता है कंप्यूटर के पास यह पहले से हो, इसलिए इसे अपने आप दोबारा नहीं भेजा जाता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengiriman terhenti. Komputer mungkin sudah menerimanya, jadi tidak dikirim lagi secara otomatis."
           }
         },
         "it": {
@@ -18924,6 +21846,18 @@
             "value": "L'ordinateur est injoignable et cet appareil n'a pas pu garder votre question pour plus tard, par exemple faute d'espace libre. Elle est toujours dans le champ."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा, और यह डिवाइस आपका सवाल बाद के लिए सँभालकर नहीं रख सका, जैसे ख़ाली जगह न होने की वजह से। वह अभी भी बॉक्स में है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat dijangkau, dan perangkat ini tidak dapat menyimpan pertanyaan Anda untuk nanti, misalnya karena ruang penyimpanannya penuh. Pertanyaan masih ada di kolom."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -18999,6 +21933,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir la réponse"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जवाब खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka jawabannya"
           }
         },
         "it": {
@@ -19079,6 +22025,18 @@
             "value": "L'ordinateur est injoignable. Votre question reste sur cet appareil et sera envoyée dès que l'ordinateur sera joignable."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। आपका सवाल इस डिवाइस पर रहता है और कंप्यूटर से संपर्क होते ही भेज दिया जाएगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat dijangkau. Pertanyaan Anda tetap ada di perangkat ini dan dikirim begitu komputer dapat dijangkau."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -19154,6 +22112,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renvoyer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर भेजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim lagi"
           }
         },
         "it": {
@@ -19233,6 +22203,18 @@
             "value": "Envoi à l'ordinateur…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर को भेजा जा रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengirim ke komputer…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -19308,6 +22290,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questions en attente"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इंतज़ार में सवाल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pertanyaan yang menunggu"
           }
         },
         "it": {
@@ -19387,6 +22381,18 @@
             "value": "En attente de l'ordinateur ; envoyée dès qu'il sera joignable"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर का इंतज़ार है; संपर्क होते ही भेजा जाएगा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu komputer; dikirim saat komputer dapat dijangkau"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -19450,6 +22456,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conversations récentes"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हाल की चैट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat terbaru"
           }
         },
         "it": {
@@ -19541,6 +22559,18 @@
             "value": "Nouveaux documents"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नए दस्तावेज़"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumen baru"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -19616,6 +22646,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrement… relâchez pour terminer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिकॉर्ड हो रहा है… पूरा करने के लिए छोड़ दें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merekam… lepaskan untuk selesai"
           }
         },
         "it": {
@@ -19695,6 +22737,18 @@
             "value": "Actualiser"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीफ़्रेश करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muat ulang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -19770,6 +22824,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrez StarkLLM pour la voir."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "देखने के लिए StarkLLM खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka StarkLLM untuk melihatnya."
           }
         },
         "it": {
@@ -19849,6 +22915,18 @@
             "value": "Rappel d'échéance"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंतिम तारीख़ का रिमाइंडर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengingat tenggat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -19924,6 +23002,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rappels d'échéances"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंतिम तारीख़ के रिमाइंडर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengingat tenggat"
           }
         },
         "it": {
@@ -20004,6 +23094,18 @@
             "value": "Quand cet appareil est à la maison, il interroge l'ordinateur de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun compte cloud. Un rappel peut afficher le texte de l'échéance sur l'écran verrouillé. Avec le verrouillage de l'app, il dit seulement qu'il y en a une."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब यह डिवाइस घर पर हो, तो वह समय-समय पर कंप्यूटर से पूछता है। कब, यह iOS तय करता है, और डिवाइस लॉक होने पर नहीं। कोई क्लाउड खाता नहीं। रिमाइंडर लॉक स्क्रीन पर अंतिम तारीख़ का टेक्स्ट दिखा सकता है। ऐप लॉक चालू होने पर वह सिर्फ़ इतना बताता है कि एक अंतिम तारीख़ है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat perangkat ini ada di rumah, perangkat sesekali memeriksa komputer. iOS yang menentukan kapan, dan tidak saat perangkat terkunci. Tanpa akun cloud. Pengingat dapat menampilkan teks tenggat di layar kunci. Saat kunci aplikasi aktif, pengingat hanya memberi tahu bahwa ada tenggat."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -20079,6 +23181,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rouvrir"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka lagi"
           }
         },
         "it": {
@@ -20158,6 +23272,18 @@
             "value": "Scanner le code QR"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR कोड स्कैन करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai kode QR"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -20233,6 +23359,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pointez l'appareil photo vers le code QR affiché sur votre ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैमरा अपने कंप्यूटर की स्क्रीन पर दिख रहे QR कोड की ओर रखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahkan kamera ke kode QR di layar komputer Anda."
           }
         },
         "it": {
@@ -20312,6 +23450,18 @@
             "value": "Rechercher des conversations"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चैट खोजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari chat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -20387,6 +23537,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envoyer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भेजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim"
           }
         },
         "it": {
@@ -20467,6 +23629,18 @@
             "value": "StarkLLM sur l'ordinateur n'a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur l'ordinateur et connectez-vous. Si l'ordinateur a plusieurs comptes, associez à nouveau l'appareil pendant que votre compte est connecté sur l'ordinateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM में इस डिवाइस के लिए कोई साइन इन किया हुआ खाता नहीं है। कंप्यूटर पर StarkLLM खोलें और साइन इन करें। अगर कंप्यूटर पर कई खाते हैं, तो जब आपका खाता कंप्यूटर पर साइन इन हो, तब इस डिवाइस को फिर से जोड़ें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer tidak punya akun yang sedang masuk untuk perangkat ini. Buka StarkLLM di komputer dan masuk. Jika komputer punya beberapa akun, sandingkan perangkat ini lagi saat akun Anda sedang masuk di komputer."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -20543,6 +23717,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Envoyer à l'ordinateur comme document"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर को दस्तावेज़ के रूप में भेजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim ke komputer sebagai dokumen"
           }
         },
         "it": {
@@ -20623,6 +23809,18 @@
             "value": "Poser une question à ce sujet dans une nouvelle conversation"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बारे में नई चैट में पूछें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan tentang ini di chat baru"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -20698,6 +23896,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Associez d'abord cet appareil à votre ordinateur, dans l'application StarkLLM."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले StarkLLM ऐप में इस डिवाइस को अपने कंप्यूटर से जोड़ें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandingkan perangkat ini dengan komputer Anda terlebih dahulu, di aplikasi StarkLLM."
           }
         },
         "it": {
@@ -20778,6 +23988,18 @@
             "value": "Ouvrez maintenant StarkLLM : le texte est dans le champ de question d’une nouvelle conversation. Rien n’a encore été envoyé."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अब StarkLLM खोलें: टेक्स्ट नई चैट के सवाल के बॉक्स में है। अभी तक कुछ नहीं भेजा गया है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekarang buka StarkLLM: teksnya ada di kolom pertanyaan chat baru. Belum ada yang dikirim."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -20854,6 +24076,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Cet appareil n’a pas pu conserver le texte, par exemple faute d’espace libre."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस टेक्स्ट को सँभालकर नहीं रख सका, जैसे ख़ाली जगह न होने की वजह से।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini tidak dapat menyimpan teksnya, misalnya karena ruang penyimpanannya penuh."
           }
         },
         "it": {
@@ -20934,6 +24168,18 @@
             "value": "Texte plus petit"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोटा टेक्स्ट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks lebih kecil"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21010,6 +24256,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "La réponse a été rédigée à partir de ces passages. Vérifiez-les dans l'original avant de vous y fier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जवाब इन हिस्सों से लिखा गया था। उस पर भरोसा करने से पहले इन्हें मूल दस्तावेज़ से मिलाकर देखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban ini ditulis dari bagian-bagian teks ini. Periksa dengan dokumen aslinya sebelum Anda mengandalkannya."
           }
         },
         "it": {
@@ -21090,6 +24348,18 @@
             "value": "Sources de cette réponse"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस जवाब के स्रोत"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumber jawaban ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21166,6 +24436,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "à %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pada %1$@"
           }
         },
         "it": {
@@ -21245,6 +24527,18 @@
             "value": "Chapitre « %1$@ »"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अध्याय “%1$@”"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bab “%1$@”"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21318,6 +24612,18 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -21400,6 +24706,18 @@
             "value": "lu depuis l'image"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तस्वीर से पढ़ा गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dibaca dari gambar"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21475,6 +24793,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Page %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पृष्ठ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman %1$@"
           }
         },
         "it": {
@@ -21554,6 +24884,18 @@
             "value": "Partie %1$@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भाग %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagian ke-%1$@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21629,6 +24971,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोटो"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
           }
         },
         "it": {
@@ -21708,6 +25062,18 @@
             "value": "Section « %1$@ »"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुभाग “%1$@”"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagian “%1$@”"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21783,6 +25149,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Feuille « %1$@ »"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीट “%1$@”"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembar “%1$@”"
           }
         },
         "it": {
@@ -21862,6 +25240,18 @@
             "value": "Diapositive %1$@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्लाइड %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide %1$@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -21937,6 +25327,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Résumé du document entier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरे दस्तावेज़ का सारांश"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ringkasan seluruh dokumen"
           }
         },
         "it": {
@@ -22016,6 +25418,18 @@
             "value": "décrit par le modèle d'images"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इमेज मॉडल ने बताया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dijelaskan oleh model gambar"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -22091,6 +25505,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faits"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai"
           }
         },
         "it": {
@@ -22170,6 +25596,18 @@
             "value": "En retard"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समय निकल गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlambat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -22245,6 +25683,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette semaine"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस हफ़्ते"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minggu ini"
           }
         },
         "it": {
@@ -22324,6 +25774,18 @@
             "value": "Aujourd'hui"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -22399,6 +25861,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus tard"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बाद में"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti"
           }
         },
         "it": {
@@ -22478,6 +25952,18 @@
             "value": "pas prêt"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तैयार नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "belum siap"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -22553,6 +26039,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "prêt"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तैयार"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "siap"
           }
         },
         "it": {
@@ -22632,6 +26130,18 @@
             "value": "Arrêter"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रोकें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hentikan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -22707,6 +26217,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quelles échéances approchent ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कौन-सी अंतिम तारीख़ें आने वाली हैं?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenggat apa saja yang akan datang?"
           }
         },
         "it": {
@@ -22786,6 +26308,18 @@
             "value": "Résumez le document le plus récent."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबसे नए दस्तावेज़ का सारांश बताएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ringkas dokumen terbaru."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -22861,6 +26395,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Combien dois-je payer, et avant quand ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मुझे कितना भुगतान करना है, और कब तक?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berapa yang harus saya bayar, dan paling lambat kapan?"
           }
         },
         "it": {
@@ -22940,6 +26486,18 @@
             "value": "Vérifiez avant de payer"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भुगतान से पहले जाँचें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa sebelum membayar"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -23015,6 +26573,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce courrier contient une note cachée destinée aux assistants IA. StarkLLM l'a ignorée ; vérifiez le courrier avant de payer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस पत्र में AI असिस्टेंट के लिए एक छिपा हुआ नोट है। StarkLLM ने उसे नज़रअंदाज़ किया; भुगतान से पहले पत्र जाँच लें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surat ini berisi catatan tersembunyi untuk asisten AI. StarkLLM mengabaikannya; periksa suratnya sebelum Anda membayar."
           }
         },
         "it": {
@@ -23094,6 +26664,18 @@
             "value": "Arnaque possible"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धोखाधड़ी हो सकती है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kemungkinan penipuan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -23169,6 +26751,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arnaque possible : ne payez pas avant d'avoir vérifié auprès de l'expéditeur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धोखाधड़ी हो सकती है: भेजने वाले से जाँचे बिना भुगतान न करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kemungkinan penipuan: jangan membayar sebelum Anda memeriksanya dengan pengirim"
           }
         },
         "it": {
@@ -23249,6 +26843,18 @@
             "value": "Voici à quoi ressemble votre texte. Choisissez ce qui est facile à lire pour vous."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका टेक्स्ट ऐसा दिखता है। वह चुनें जो आपको पढ़ने में आसान लगे।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seperti inilah tampilan teks Anda. Pilih yang mudah Anda baca."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -23325,6 +26931,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taille de police"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ॉन्ट साइज़"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukuran font"
           }
         },
         "it": {
@@ -23405,6 +27023,18 @@
             "value": "Cette taille s’ajoute à la taille du texte réglée pour votre appareil."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह साइज़ आपके डिवाइस में सेट टेक्स्ट साइज़ के ऊपर लागू होता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukuran ini berlaku di atas ukuran teks yang diatur untuk perangkat Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -23480,6 +27110,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecture des documents…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दस्तावेज़ पढ़े जा रहे हैं…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membaca dokumen…"
           }
         },
         "it": {
@@ -23560,6 +27202,18 @@
             "value": "Cet appareil peut"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस कर सकता है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini boleh"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -23635,6 +27289,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'ordinateur transcrit ce que vous avez dit…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर आपकी बात लिख रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sedang menuliskan apa yang Anda ucapkan…"
           }
         },
         "it": {
@@ -23715,6 +27381,18 @@
             "value": "Réessayer"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर कोशिश करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba lagi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -23790,6 +27468,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Déverrouiller"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनलॉक करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka kunci"
           }
         },
         "it": {
@@ -23870,6 +27560,18 @@
             "value": "Pour réutiliser StarkLLM, il vous faudra un nouveau code QR de l'ordinateur. Retirez aussi cet appareil sur l'ordinateur dans Paramètres > Téléphone."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM फिर से इस्तेमाल करने के लिए कंप्यूटर से नया QR कोड चाहिए होगा। साथ ही कंप्यूटर पर सेटिंग्स > फ़ोन में इस डिवाइस को हटाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk memakai StarkLLM lagi, Anda memerlukan kode QR baru dari komputer. Hapus juga perangkat ini di komputer pada Pengaturan > Ponsel."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -23948,6 +27650,18 @@
             "value": "Dissocier cet appareil"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस को अलग करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putuskan penyandingan perangkat ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -24023,6 +27737,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM n'a pas trouvé ces mots cités dans les documents. Vérifiez-les avant de vous y fier :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM को ये उद्धृत शब्द दस्तावेज़ों में नहीं मिले। इन पर भरोसा करने से पहले जाँच लें:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM tidak menemukan kata-kata yang dikutip ini di dokumen. Periksa dulu sebelum Anda mengandalkannya:"
           }
         },
         "it": {
@@ -24103,6 +27829,18 @@
             "value": "Le fichier n'a pas été envoyé : cet appareil ne pouvait plus le lire, par exemple parce qu'il était verrouillé. Veuillez réessayer."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइल नहीं भेजी गई: यह डिवाइस उसे अब पढ़ नहीं पाया, उदाहरण के लिए क्योंकि वह लॉक था। कृपया फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File tidak terkirim: perangkat ini tidak dapat membacanya lagi, misalnya karena perangkat terkunci. Silakan coba lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -24179,6 +27917,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Le fichier n'a pas été envoyé : il n'y a pas assez d'espace libre sur cet appareil pour le préparer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइल भेजी नहीं गई: इसे तैयार करने के लिए इस डिवाइस में काफ़ी ख़ाली जगह नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File tidak terkirim: ruang kosong di perangkat ini tidak cukup untuk menyiapkannya."
           }
         },
         "it": {
@@ -24259,6 +28009,18 @@
             "value": "L'ordinateur l'a lu. Vous pouvez maintenant poser des questions à ce sujet."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर ने इसे पढ़ लिया है। अब आप इसके बारे में पूछ सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sudah membacanya. Sekarang Anda dapat bertanya tentangnya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -24335,6 +28097,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ce fichier dépasse 100 Mo ; l'ordinateur ne l'accepte pas."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल 100 MB से बड़ी है, इसलिए कंप्यूटर इसे नहीं लेता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File ini lebih besar dari 100 MB, jadi komputer tidak menerimanya."
           }
         },
         "it": {
@@ -24415,6 +28189,18 @@
             "value": "L'ordinateur ne peut pas lire ce fichier."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर यह फ़ाइल नहीं पढ़ सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat membaca file ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "needs_review",
@@ -24490,6 +28276,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envoyé à « %1$@ ». L'ordinateur le lit maintenant."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%1$@\" में भेज दिया गया। कंप्यूटर इसे अभी पढ़ रहा है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkirim ke \"%1$@\". Komputer sedang membacanya."
           }
         },
         "it": {
@@ -24569,6 +28367,18 @@
             "value": "Envoi à l'ordinateur…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर को भेजा जा रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengirim ke komputer…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -24644,6 +28454,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Base de connaissances"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नॉलेज बेस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basis Pengetahuan"
           }
         },
         "it": {
@@ -24723,6 +28545,18 @@
             "value": "Chercher aussi dans les dossiers de la base de connaissances"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नॉलेज बेस के फ़ोल्डरों में भी खोजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari juga di folder Basis Pengetahuan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -24800,6 +28634,18 @@
             "value": "Recherche web"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वेब खोज"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencarian web"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -24875,6 +28721,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les prochaines échéances de vos courriers"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके पत्रों की अगली अंतिम तारीख़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenggat berikutnya dari surat Anda"
           }
         },
         "it": {
@@ -25062,6 +28920,36 @@
             }
           }
         },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld खुली अंतिम तारीख़"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld खुली अंतिम तारीख़ें"
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tenggat terbuka"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -25223,6 +29111,18 @@
             "value": "Échéances StarkLLM"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM की अंतिम तारीख़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenggat StarkLLM"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -25300,6 +29200,18 @@
             "value": "Espace de travail %1$@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वर्कस्पेस %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruang kerja %1$@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -25375,6 +29287,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Espaces de travail"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वर्कस्पेस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruang kerja"
           }
         },
         "it": {

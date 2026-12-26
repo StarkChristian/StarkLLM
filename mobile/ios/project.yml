@@ -27,8 +27,8 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
     # The languages the app ships: only these get an .lproj, so only these are offered (Settings > Apps > StarkLLM >
-    # Language) and used. The catalogs also hold Portuguese ("pt") and Russian ("ru"), prepared but not shipped yet: add
-    # pt or ru here to ship it.
+    # Language) and used. The catalogs also hold Portuguese ("pt"), Russian ("ru"), Hindi ("hi") and Indonesian ("id"),
+    # prepared but not shipped yet: add one of them here to ship it.
     XCSTRINGS_LANGUAGES_TO_COMPILE: en de es fr it tr ar fa zh-Hans ja
 targets:
   StarkLLM:
