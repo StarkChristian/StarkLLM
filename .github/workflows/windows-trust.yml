@@ -11,6 +11,7 @@ name: Windows trust (signing, App Control)
 #   unsigned: the same build without signing must be flagged, or the check itself would be blind
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['desktop/**', '.github/workflows/windows-trust.yml']
   push:
     branches: ['ci/**']
@@ -24,6 +25,7 @@ concurrency:
 
 jobs:
   trust:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     strategy:
       fail-fast: false
       matrix:

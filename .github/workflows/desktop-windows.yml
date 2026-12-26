@@ -9,6 +9,7 @@ on:
     branches: [main, 'ci/**']
     paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
   workflow_dispatch:
 
@@ -19,6 +20,7 @@ concurrency:
 
 jobs:
   build-and-smoke-test:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     runs-on: windows-latest
     timeout-minutes: 40
     steps:

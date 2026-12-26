@@ -13,6 +13,9 @@ Rules:
   once     A workflow that another pull request workflow calls (`uses: ./.github/workflows/x.yml`) does not also
            start on its own for the same pull request: its own `pull_request` paths share no path with the
            caller's, so the same package is not built twice on the same push.
+  drafts   The heavy Windows and macOS workflows (HEAVY) do not run for draft pull requests: every job without
+           `needs:` has the draft condition, and `ready_for_review` is among the pull request types, so marking a
+           draft as ready starts them. Checks (and with it the required gate) runs for drafts as before.
 
 Only the few keys the rules need are read, with plain text matching (no YAML library on every machine).
 """
@@ -24,6 +27,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 NEVER_CANCEL = {"desktop-release.yml"}
+HEAVY = {"desktop-windows.yml", "native-desktop-e2e.yml", "native-engine.yml", "windows-trust.yml", "desktop-mac.yml",
+         "mac-suites.yml"}
+DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
 
 
 def top_block(text, key):
@@ -81,6 +87,34 @@ def shared_paths(mine, theirs):
     return [p for p in mine if any(p == q or fnmatch.fnmatchcase(p, q) for q in theirs)]
 
 
+def jobs_without_needs(text):
+    """{job: its `if:` value or ''} for the jobs (two spaces in, under `jobs:`) that have no `needs:`."""
+    block = top_block(text, "jobs") or []
+    jobs, current = {}, None
+    for line in block[1:]:
+        m = re.match(r"^  ([A-Za-z0-9_-]+):\s*(#.*)?$", line)
+        if m:
+            current = m.group(1)
+            jobs[current] = {"needs": False, "if": ""}
+            continue
+        k = re.match(r"^    (needs|if):\s*(.*?)\s*(#.*)?$", line)
+        if current and k:
+            jobs[current][k.group(1)] = True if k.group(1) == "needs" else k.group(2)
+    return {j: v["if"] for j, v in jobs.items() if not v["needs"]}
+
+
+def skips_drafts(text):
+    """None when the workflow runs only for ready pull requests, else what is missing."""
+    block = top_block(text, "on") or []
+    pr = "\n".join(block)
+    m = re.search(r"^  pull_request:\n((?:    .*\n?)*)", pr + "\n", re.M)
+    types = re.search(r"types:\s*\[([^\]]*)\]", m.group(1)) if m else None
+    if not types or "ready_for_review" not in types.group(1):
+        return "ready_for_review is not among the pull request types"
+    bad = sorted(j for j, cond in jobs_without_needs(text).items() if cond != DRAFT_IF)
+    return f"jobs without the draft condition: {', '.join(bad)}" if bad else None
+
+
 def cancels_on_pull_requests(text):
     block = top_block(text, "concurrency")
     if not block:
@@ -103,6 +137,10 @@ def problems(files):
         if "pull_request" in on and not cancels_on_pull_requests(text):
             out.append(f"{name}: starts on pull requests but does not stop its older run on a newer push "
                        "(add concurrency with cancel-in-progress for pull requests)")
+    for name in sorted(HEAVY & files.keys()):
+        missing = skips_drafts(files[name])
+        if missing:
+            out.append(f"{name}: runs for draft pull requests ({missing})")
     for caller, text in sorted(files.items()):
         if "pull_request" not in triggers(text):
             continue
@@ -147,6 +185,17 @@ jobs: {}
     assert len(twice) == 1 and twice[0].startswith("package.yml:") and "backend/**" in twice[0], twice
     assert problems({"package.yml": own_only, "e2e.yml": e2e}) == []
     assert problems({"package.yml": no_pr + "  workflow_call:\n", "e2e.yml": e2e}) == []
+
+    heavy_ok = ("on:\n  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]\n    paths: ['desktop/**']\n"
+                "concurrency:\n  group: g-${{ github.ref }}\n  cancel-in-progress: true\njobs:\n"
+                f"  build:\n    if: {DRAFT_IF}   # drafts\n    runs-on: windows-latest\n"
+                "  test:\n    needs: build\n    runs-on: windows-latest\n")
+    assert jobs_without_needs(heavy_ok) == {"build": DRAFT_IF}
+    assert problems({"windows-trust.yml": heavy_ok}) == []
+    no_type = heavy_ok.replace(", ready_for_review", "")
+    no_if = heavy_ok.replace(f"    if: {DRAFT_IF}   # drafts\n", "")
+    found = problems({"windows-trust.yml": no_type, "native-engine.yml": no_if, "other.yml": no_if})
+    assert len(found) == 2 and "ready_for_review" in found[1] and "build" in found[0], found
     print("self-test passed")
 
 
