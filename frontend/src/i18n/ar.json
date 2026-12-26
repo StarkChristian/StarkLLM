@@ -3158,5 +3158,7 @@
   "Tap to start and stop": "اضغط للبدء والإيقاف",
   "Read answers aloud": "قراءة الإجابات بصوت عالٍ",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "يُكتب صوتك على هذا الكمبيوتر ولا يُحفظ. تُحفظ المحادثة مثل محادثة مكتوبة.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "تحدّث مع StarkLLM: اضغط مع الاستمرار على زر وتكلّم، واستمع إلى الإجابة. يبقى صوتك على هذا الكمبيوتر."
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "تحدّث مع StarkLLM: اضغط مع الاستمرار على زر وتكلّم، واستمع إلى الإجابة. يبقى صوتك على هذا الكمبيوتر.",
+  "No answer came. Please try again.": "لم تصل إجابة. يُرجى المحاولة مرة أخرى.",
+  "An answer is still being written. Ask again when it is finished.": "ما زالت الإجابة قيد الكتابة. اسأل مرة أخرى عندما تنتهي."
 }

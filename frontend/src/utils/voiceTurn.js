@@ -35,6 +35,14 @@ export function nextTurn(step, event, tap = false) {
   }
 }
 
+// The chat may not take a spoken question (an answer is still being written, a button to open a site comes first):
+// then no answer comes. Once nothing is being written and no answer is there for this long, Talk stops waiting.
+export const NO_ANSWER_MS = 8000;
+
+/** When the quiet began (null while an answer is there or being written); busy: answer there or being written. */
+export const quietSince = (since, busy, now) => (busy ? null : (since ?? now));
+export const noAnswerYet = (since, now) => since != null && now - since >= NO_ANSWER_MS;
+
 // a press shorter than this did not mean to speak (hold mode)
 export const SHORTEST_MS = 300;
 export const LONGEST_SECONDS = 120;       // the time the engine keeps a recording (dictation.HOLD_SECONDS)

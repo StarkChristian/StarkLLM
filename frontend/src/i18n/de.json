@@ -3158,5 +3158,7 @@
   "Tap to start and stop": "Zum Starten und Beenden tippen",
   "Read answers aloud": "Antworten vorlesen",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Ihre Stimme wird auf diesem Computer aufgeschrieben und nicht aufbewahrt. Das Gespräch wird gespeichert wie ein getippter Chat.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Sprechen Sie mit StarkLLM: Halten Sie eine Taste gedrückt, sprechen Sie und hören Sie die Antwort. Ihre Stimme bleibt auf diesem Computer."
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Sprechen Sie mit StarkLLM: Halten Sie eine Taste gedrückt, sprechen Sie und hören Sie die Antwort. Ihre Stimme bleibt auf diesem Computer.",
+  "No answer came. Please try again.": "Es kam keine Antwort. Bitte versuchen Sie es noch einmal.",
+  "An answer is still being written. Ask again when it is finished.": "Eine Antwort wird noch geschrieben. Fragen Sie noch einmal, wenn sie fertig ist."
 }

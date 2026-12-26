@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, quietSince, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -98,6 +98,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     };
     const partAt = partsOf(latest, stopped.signal);
     const done = () => { if (speaking.current === stopped) { speaking.current = null; go('finished'); } };
+    // no answer comes when the chat did not take the question: stop waiting and say so
+    let quiet = null;
+    const watch = setInterval(() => {
+      if (speaking.current !== stopped) { clearInterval(watch); return; }
+      const now = Date.now();
+      quiet = quietSince(quiet, Boolean(answerAfter(shown.current.messages, base)) || Boolean(shown.current.isGenerating), now);
+      if (!noAnswerYet(quiet, now)) return;
+      clearInterval(watch);
+      stopped.abort();
+      setNote(t('No answer came. Please try again.'));
+      done();
+    }, 250);
     try {
       const first = await partAt(0);
       if (stopped.signal.aborted) return;
@@ -180,6 +192,11 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       setHeard(text);
       // the text is sent as it is: the engine may drop the recording, and the language counts as used
       if (body.id) fetch('/api/v1/voice/done', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: body.id, kept: true }) }).catch(() => {});
+      if (shown.current.isGenerating) {      // one answer at a time in a chat: the question would not be taken
+        setNote(t('An answer is still being written. Ask again when it is finished.'));
+        go('empty');
+        return;
+      }
       if (go('heard') !== 'send') return;
       const base = (shown.current.messages || []).length;
       onSendMessage(text);

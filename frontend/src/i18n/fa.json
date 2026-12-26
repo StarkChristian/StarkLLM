@@ -3158,5 +3158,7 @@
   "Tap to start and stop": "برای شروع و پایان بزنید",
   "Read answers aloud": "خواندن پاسخ‌ها با صدا",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "صدای شما روی این رایانه به نوشته تبدیل می‌شود و نگه داشته نمی‌شود. گفتگو مثل گفتگوی تایپ‌شده ذخیره می‌شود.",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "با StarkLLM حرف بزنید: دکمه‌ای را نگه دارید، حرف بزنید و پاسخ را بشنوید. صدای شما روی همین رایانه می‌ماند."
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "با StarkLLM حرف بزنید: دکمه‌ای را نگه دارید، حرف بزنید و پاسخ را بشنوید. صدای شما روی همین رایانه می‌ماند.",
+  "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
+  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید."
 }
