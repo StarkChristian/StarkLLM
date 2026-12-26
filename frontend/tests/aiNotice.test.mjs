@@ -243,7 +243,7 @@ test('the new list texts are in every language', () => {
 
 test('"Microphone on" stands right beside "Computer voice"', () => {
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
-  assert.match(panel, /\{t\('Computer voice'\)\}<\/span>\}\s*\{micOn && <span className=\{styles\.mic\} role="status">\{t\('Microphone on'\)\}<\/span>\}/);
+  assert.match(panel, /\{t\('Computer voice'\)\}<\/span>\}\s*\{micOn && <span className=\{styles\.mic\}>\{t\('Microphone on'\)\}<\/span>\}/);
 });
 
 test('a comparison model whose place the engine cannot tell is named as maybe online too', () => {

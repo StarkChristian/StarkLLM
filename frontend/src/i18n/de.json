@@ -3206,5 +3206,6 @@
   "Sending in a moment: {text}": "Wird gleich gesendet: {text}",
   "Is this right? {text}": "Stimmt das? {text}",
   "Always confirm before sending": "Vor dem Senden immer bestätigen",
-  "Not sent.": "Nicht gesendet."
+  "Not sent.": "Nicht gesendet.",
+  "Only with “Tap to start and stop”.": "Nur mit „Zum Starten und Beenden tippen“."
 }

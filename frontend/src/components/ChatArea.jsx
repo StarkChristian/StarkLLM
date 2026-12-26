@@ -53,7 +53,7 @@ import VoiceOffer from './VoiceOffer';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
-import { chatAnnouncement } from '../utils/announce';
+import { answerReadAloud, chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
@@ -686,7 +686,7 @@ export default function ChatArea({
     const said = chatAnnouncement(wasGenerating.current, isGenerating, messages[messages.length - 1], {
       writing: t('StarkLLM is writing the answer…'),
       answer: t('Answer: {answer}'),
-    });
+    }, answerReadAloud());   // not over Talk mode's own voice
     wasGenerating.current = isGenerating;
     if (said) setAnnouncement(said);
   }, [isGenerating, messages]);

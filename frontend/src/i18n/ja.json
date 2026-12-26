@@ -3206,5 +3206,6 @@
   "Sending in a moment: {text}": "まもなく送信します：{text}",
   "Is this right? {text}": "これでよろしいですか？{text}",
   "Always confirm before sending": "送信前に必ず確認する",
-  "Not sent.": "送信しませんでした。"
+  "Not sent.": "送信しませんでした。",
+  "Only with “Tap to start and stop”.": "「タップで開始・終了」がオンのときだけ使えます。"
 }

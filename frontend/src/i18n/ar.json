@@ -3206,5 +3206,6 @@
   "Sending in a moment: {text}": "سيُرسل بعد لحظة: {text}",
   "Is this right? {text}": "هل هذا صحيح؟ {text}",
   "Always confirm before sending": "التأكيد دائمًا قبل الإرسال",
-  "Not sent.": "لم يُرسل."
+  "Not sent.": "لم يُرسل.",
+  "Only with “Tap to start and stop”.": "فقط مع «اضغط للبدء والإيقاف»."
 }

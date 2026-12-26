@@ -106,7 +106,7 @@ test('"Microphone on" is shown exactly while the microphone listens over the voi
   // every way the listening ends goes through stopMonitor: the end of the voice, closing, Esc, another chat
   assert.match(HOOK, /const closeMicrophone = \(\) => \{\s*stopMonitor\(\);/);
   assert.match(HOOK, /if \(monitor\.current && !monitor\.current\.handedOver\) stopMonitor\(\);/);
-  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\} role="status">\{t\('Microphone on'\)\}<\/span>\}/);
+  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\}>\{t\('Microphone on'\)\}<\/span>\}/);
   for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(words['Microphone on'] && words['Microphone on'] !== 'Microphone on', code);

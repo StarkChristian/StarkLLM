@@ -3206,5 +3206,6 @@
   "Sending in a moment: {text}": "即将发送：{text}",
   "Is this right? {text}": "这样对吗？{text}",
   "Always confirm before sending": "发送前始终确认",
-  "Not sent.": "未发送。"
+  "Not sent.": "未发送。",
+  "Only with “Tap to start and stop”.": "仅在开启“点按开始和结束”时可用。"
 }

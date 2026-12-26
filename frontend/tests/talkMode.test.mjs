@@ -102,8 +102,8 @@ test('what the engine says about a language becomes a note', () => {
 });
 
 test('the panel says every step in words, has Esc and a tap mode, and states what happens to the voice', () => {
-  assert.match(PANEL, /aria-live="polite"/);
-  assert.match(PANEL, /aria-pressed=\{listening\}/);
+  assert.match(PANEL, /aria-live=\{listening \|\| micOn \? 'off' : 'polite'\}/);
+  assert.doesNotMatch(PANEL, /aria-pressed/, 'the changing label says the state');
   assert.match(PANEL, /'Escape'/);
   assert.match(PANEL, /Tap to start and stop/);
   assert.match(PANEL, /dir="auto"/);
@@ -149,7 +149,7 @@ test('Talk stops waiting when no answer comes, and does not send while an answer
 
 test('one microphone at a time: Talk and dictating into the message box do not record together', () => {
   const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
-  assert.match(inputBar, /onClick=\{\(\) => \{ if \(!talking && \(isRecording \|\| isTranscribing\)\) cancelRecording\(\); setTalking\(!talking\); \}\}/);
+  assert.match(inputBar, /onClick=\{\(e\) => \{ if \(talking\) \{ closeTalk\(\); return; \} if \(isRecording \|\| isTranscribing\) cancelRecording\(\);/);
   assert.match(inputBar, /onClick=\{toggleRecording\}\s*disabled=\{isTranscribing \|\| talking\}/);
 });
 

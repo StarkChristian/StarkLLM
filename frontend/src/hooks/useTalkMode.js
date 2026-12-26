@@ -8,6 +8,7 @@ import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts }
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
+import { setAnswerReader } from '../utils/announce';
 import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
@@ -495,6 +496,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (stepRef.current === 'idle') silence();       // the opening sentence stops with the panel
     act(go('cancel'));
   };
+  // the chat's screen-reader line does not read an answer over this voice (utils/announce.js)
+  useEffect(() => setAnswerReader(() => Boolean(speaking.current && !speaking.current.signal.aborted && shown.current.settings?.voice)), []);
   useEffect(() => {
     const away = () => { if (document.hidden) notice.current = wentAway(notice.current); };
     document.addEventListener('visibilitychange', away);

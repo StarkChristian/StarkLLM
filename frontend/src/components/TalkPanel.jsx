@@ -15,6 +15,8 @@ import styles from './TalkPanel.module.css';
 // computer program (AI)" stays written at the top (with the reminder after a pause), and "Computer voice" is shown
 // whenever StarkLLM's voice speaks (utils/aiNotice.js).
 // "Show the words while I speak" is the same setting as for dictating in the message box.
+const CLICK_AFTER_MS = 600;   // a click this soon after a pointer or the space bar let go belongs to that press
+
 export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
   const button = useRef(null);
   const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, micOn, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
@@ -38,6 +40,10 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
     else if (!checking && document.activeElement === document.body) button.current?.focus();
   }, [checking]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // while the words are written down the button keeps the focus (so Esc still stops) but does nothing
+  const hearing = step === 'hearing';
+  const lastLetGo = useRef(0);    // when a pointer or the space bar last let go: the click after it is not a new one
+  const letGo = () => { lastLetGo.current = Date.now(); release(); };
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -47,23 +53,28 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
     // tap mode: the button's own click (space or Enter) does it
     if (!settings.tap && e.key === ' ' && !e.repeat && e.target === button.current) {
       e.preventDefault();
-      press();
+      if (!hearing) press();
     }
   };
   const onKeyUp = (e) => {
     if (!settings.tap && e.key === ' ' && e.target === button.current) {
       e.preventDefault();
-      release();
+      letGo();
     }
   };
-  // a pointer (mouse, finger, pen) holds the button; in tap mode a click does it
+  // a pointer (mouse, finger, pen) holds the button; in tap mode a click does it. A screen reader in browse mode and
+  // Enter only click: in hold mode such a click works like a tap (the first starts, the second sends).
   const holding = settings.tap ? {} : {
-    onPointerDown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); press(); },
-    onPointerUp: () => release(),
-    onPointerCancel: () => release(),
+    onPointerDown: (e) => { e.preventDefault(); if (hearing) return; e.currentTarget.setPointerCapture?.(e.pointerId); press(); },
+    onPointerUp: () => letGo(),
+    onPointerCancel: () => letGo(),
     onBlur: () => leave(),
+    onClick: () => {
+      if (hearing || Date.now() - lastLetGo.current < CLICK_AFTER_MS) return;
+      if (listening) release(); else press();
+    },
   };
-  const tapping = settings.tap ? { onClick: () => press() } : {};
+  const tapping = settings.tap ? { onClick: () => { if (!hearing) press(); } } : {};
   const mine = (engines && engines.languages && engines.languages[0] && engines.languages[0].language) || language();
   const hint = engineNote(engines, mine, t, (code) => languageLabel(code, language()));
   const label = listening ? (settings.tap ? t('Stop and send') : t('Let go to send'))
@@ -76,9 +87,8 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
           ref={button}
           type="button"
           className={`${styles.talk} ${listening ? styles.listening : ''}`}
-          aria-pressed={listening}
           aria-label={label}
-          disabled={step === 'hearing'}
+          aria-disabled={hearing || undefined}
           {...holding}
           {...tapping}
         >
@@ -90,9 +100,10 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
             {online.length > 0 && <> {t('Your words go to {list} and the answers come from there.', { list: destinationList(online, t, language()) })}</>}</p>}
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
-          {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
-          {/* the step, and once the written-down text before it is sent: said once by a screen reader */}
-          <p aria-live="polite" className={styles.step} dir="auto">{checking ? checkText(heard, settings.confirm, t)
+          {micOn && <span className={styles.mic}>{t('Microphone on')}</span>}
+          {/* the step, and once the written-down text before it is sent: said once by a screen reader. Not while the
+              microphone is open: the microphone would hear the screen reader's voice. */}
+          <p aria-live={listening || micOn ? 'off' : 'polite'} className={styles.step} dir="auto">{checking ? checkText(heard, settings.confirm, t)
             : step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
             : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
@@ -103,7 +114,8 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
               <button type="button" className={styles.checkCancel} onClick={() => cancel()}>{t('Cancel')}</button>
             </div>
           )}
-          {note && <p className={styles.note} role="status">{note}</p>}
+          {/* always there, so a screen reader notices when a note appears in it */}
+          <p className={styles.note} role="status">{note}</p>
           {!note && hint && <p className={styles.note}>{hint}</p>}
         </div>
         <button type="button" className={styles.close} onClick={onClose} aria-label={t('Close')}>
@@ -112,7 +124,8 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
       </div>
       <div className={styles.options}>
         <label><input type="checkbox" checked={settings.tap} onChange={(e) => change({ tap: e.target.checked })} /> {t('Tap to start and stop')}</label>
-        {turns && <label><input type="checkbox" checked={endsOnPause(settings, turns)} disabled={!settings.tap} onChange={(e) => change({ ends: e.target.checked })} /> {t('Send when I stop speaking')}</label>}
+        {turns && <label><input type="checkbox" checked={endsOnPause(settings, turns)} disabled={!settings.tap} aria-describedby={settings.tap ? undefined : 'talk-ends-hint'} onChange={(e) => change({ ends: e.target.checked })} /> {t('Send when I stop speaking')}</label>}
+        {turns && !settings.tap && <span id="talk-ends-hint" className={styles.optionHint}>{t('Only with “Tap to start and stop”.')}</span>}
         <label><input type="checkbox" checked={Boolean(settings.confirm)} onChange={(e) => change({ confirm: e.target.checked })} /> {t('Always confirm before sending')}</label>
         <label><input type="checkbox" checked={settings.voice} onChange={(e) => change({ voice: e.target.checked })} /> {t('Read answers aloud')}</label>
         <label><input type="checkbox" checked={speakInterrupts} disabled={!settings.voice} onChange={(e) => change({ speak: e.target.checked })} /> {t('Interrupt by speaking')}</label>
