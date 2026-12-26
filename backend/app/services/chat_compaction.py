@@ -181,6 +181,12 @@ def for_prompt(db, chat, history: list) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ when to summarise
 
+def _small(req) -> bool:
+    """The small-PC profile holds for this answer (services/small_cpu.py). Never raises."""
+    from app.services import small_cpu
+    return small_cpu.active(getattr(req, "provider", None), getattr(req, "base_url", None))
+
+
 def fit(messages: list, model: str, req, options: dict, background_tasks=None, chat=None) -> list:
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
@@ -213,8 +219,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
-        return prompt_cache.arrange(messages, getattr(chat, "id", None))
-    out = prompt_cache.arrange(out, getattr(chat, "id", None))
+        return prompt_cache.arrange(messages, getattr(chat, "id", None), _small(req))
+    out = prompt_cache.arrange(out, getattr(chat, "id", None), _small(req))
     out = earlier_messages.add(out, found, window)
     if chat is not None:
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
