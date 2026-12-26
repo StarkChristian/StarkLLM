@@ -12,7 +12,7 @@ Mit **Sprechen** reden Sie mit StarkLLM und hören die Antwort. Sie sagen, was S
 2. Halten Sie **Zum Sprechen gedrückt halten** gedrückt, oder die Leertaste, solange die Taste ausgewählt ist, und sprechen Sie. Das Feld sagt, dass StarkLLM zuhört. Lassen Sie los, wenn Sie fertig sind; ein viel zu kurzer Druck wird ignoriert.
 3. StarkLLM schreibt auf, was Sie gesagt haben, sendet es und antwortet. Die Antwort steht im Chat und wird vorgelesen.
 
-Ein Beitrag kann bis zu zwei Minuten lang sein. Mit **Worte beim Sprechen anzeigen** sehen Sie Ihre Worte schon beim Sprechen; wenn Sie aufhören, wird die ganze Aufnahme noch einmal aufgeschrieben, und dieser Text wird gesendet.
+Ein Beitrag kann bis zu zwei Minuten lang sein. Mit **Worte beim Sprechen anzeigen** sehen Sie Ihre Worte schon beim Sprechen; wenn Sie aufhören, wird die ganze Aufnahme noch einmal aufgeschrieben, und dieser Text wird gesendet. Nach 120 Sekunden endet der Beitrag von selbst, als hätten Sie losgelassen (oder getippt), und das Gesagte wird gesendet. Ist das Aufschreiben langsamer als Ihr Sprechen, steht im Feld „Das Aufschreiben ist langsamer als Ihr Sprechen…“.
 
 Beim Sprechen sind die Antworten kurz und einfach: ein paar Sätze, ohne Tabellen oder Listen, weil eine Stimme sie nicht vorlesen kann. Wenn Sie einen Brief oder eine E-Mail zum Aufbewahren möchten, schreibt StarkLLM ihn vollständig, wie in einem getippten Chat.
 
@@ -23,7 +23,7 @@ Das Feld hat unter der Taste diese Optionen:
 - **Zum Starten und Beenden tippen**: einmal tippen zum Starten und einmal zum Senden, statt zu halten. Das hilft, wenn Sie keine Taste halten können.
 - **Senden, wenn ich aufhöre zu sprechen**: standardmäßig aus und nur zusammen mit **Zum Starten und Beenden tippen** möglich. Ist sie an, sendet StarkLLM Ihre Nachricht, sobald es hört, dass Sie fertig sind; ein zweites Tippen ist nicht nötig. Lassen Sie sie aus, wenn Sie beim Nachdenken gern Pausen machen: Dann bestimmen Sie, wann gesendet wird. Wenn Sie die Taste halten, endet Ihr Beitrag immer mit dem Loslassen.
 - **Antworten vorlesen**: standardmäßig an. Schalten Sie sie aus, um die Antworten nur als Text zu bekommen.
-- **Durch Sprechen unterbrechen**: Sie können die Stimme durch Sprechen stoppen. Benutzen Sie Kopfhörer: Ohne sie kann die Stimme sich selbst unterbrechen. Standardmäßig ist sie nur dort an, wo der Computer verhindern kann, dass die Stimme sich selbst hört.
+- **Durch Sprechen unterbrechen**: Sie können die Stimme durch Sprechen stoppen. Benutzen Sie Kopfhörer: Ohne sie kann die Stimme sich selbst unterbrechen. Standardmäßig ist sie nur dort an, wo der Computer verhindern kann, dass die Stimme sich selbst hört. Solange die Stimme spricht, hält StarkLLM das Mikrofon offen, um zu hören, dass Sie zu sprechen beginnen, und das Feld zeigt „Mikrofon an“. Dabei wird nur die Lautstärke gemessen: Nichts wird aufgenommen oder aufgeschrieben, bis Sie sprechen.
 - **Worte beim Sprechen anzeigen**: dieselbe Einstellung wie beim [Diktieren](help:chat#dictation).
 
 ## Sie wissen immer, dass es ein Computer ist {#computer-voice}
@@ -31,7 +31,7 @@ Das Feld hat unter der Taste diese Optionen:
 Die Stimme von StarkLLM ist eine Computerstimme, und Sprechen sagt das auch:
 
 - Wenn ein Gespräch beginnt, sagt die Stimme: „Hallo, hier spricht StarkLLM. Ich bin eine Computerstimme, kein Mensch. Ich arbeite auf Ihrem Computer.“
-- Das Feld schreibt während des ganzen Gesprächs: „Sie sprechen mit einem Computerprogramm (KI). Ihre Stimme bleibt auf diesem Computer.“ Haben Sie in den Einstellungen einen KI-Dienst im Internet gewählt, sagt die Stimme beim Start, dass die Antworten von diesem Dienst kommen, und das Feld sagt außerdem, dass Ihre Worte dorthin gehen und die Antwort von dort kommt.
+- Das Feld schreibt während des ganzen Gesprächs: „Sie sprechen mit einem Computerprogramm (KI). Ihre Stimme bleibt auf diesem Computer.“ Kann ein KI-Dienst im Internet die Antworten erzeugen (der in den Einstellungen gewählte, ein Cloud-Modell oder ein Modell, bei dem StarkLLM nicht erkennen kann, wo es läuft), sagt die Stimme beim Start, dass die Antworten von einem KI-Dienst im Internet kommen. Können Ihre Worte einen Ort im Internet erreichen, ergänzt das Feld „Ihre Worte gehen an …, und die Antworten kommen von dort.“ und nennt jeden dieser Orte: den Online-Dienst, „einen Websuchdienst“, wenn die **Websuche** an ist, „die Websites der Web-Aufgabe“, „die von Ihnen verbundenen Werkzeuge“ oder „einen KI-Dienst, der online sein kann“, wo StarkLLM es nicht erkennen kann.
 - **Computerstimme** wird angezeigt, sobald die Stimme von StarkLLM spricht.
 - Nach einer Pause von etwa zehn Minuten oder nachdem das Fenster im Hintergrund war, sagt und schreibt StarkLLM „Hier spricht weiterhin StarkLLM, ein Computerprogramm.“, bevor es wieder spricht.
 - Wenn Sie fragen, ob Sie mit einem Menschen sprechen, soll StarkLLM wahrheitsgemäß antworten: Es ist ein Computerprogramm.
@@ -48,5 +48,5 @@ Diese Hinweise lassen sich nicht ausschalten.
 ## Was auf Ihrem Computer bleibt {#privacy}
 
 - Ihre Stimme wird auf diesem Computer aufgeschrieben und nicht aufbewahrt. Das Sprachmodell und die Stimme laufen auf diesem Computer.
-- Die Worte, die Sie gesagt haben, stehen als Text im Chat, wie eine getippte Nachricht. Sie gehen dorthin, wohin eine getippte Nachricht ginge: zum gewählten Modell und, wenn Sie in den Einstellungen einen Cloud-Anbieter gewählt haben, zu diesem Dienst. Ein Hinweis sagt, zu welchem. Ist die **Websuche** an, geht die Frage an den Suchdienst.
+- Die Worte, die Sie gesagt haben, stehen als Text im Chat, wie eine getippte Nachricht. Sie gehen dorthin, wohin eine getippte Nachricht ginge: zum gewählten Modell und, wenn Sie in den Einstellungen einen Cloud-Anbieter gewählt haben, zu diesem Dienst. Ein Hinweis sagt, zu welchem. Ist die **Websuche** an, geht die Frage an den Suchdienst; bei einer Web-Aufgabe oder verbundenen Werkzeugen kann sie auch deren Websites und Werkzeuge erreichen. Das Feld nennt jeden dieser Orte.
 - Wenn das Sprachmodell in Ihrer Sprache viele Fehler macht, sagt das Feld es; beim [Diktieren](help:chat#dictation) steht, wie Sie ein besseres bekommen. Gibt es für Ihre Sprache noch keine Stimme, wird die Antwort nur geschrieben.

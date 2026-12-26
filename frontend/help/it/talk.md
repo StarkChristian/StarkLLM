@@ -12,7 +12,7 @@ Con **Parla** Lei parla con StarkLLM e ascolta la risposta. Lei dice ciò che vu
 2. Tenga premuto **Tieni premuto per parlare**, oppure la barra spaziatrice finché il pulsante è selezionato, e parli. Il pannello indica che sta ascoltando. Rilasci quando ha finito; una pressione troppo breve viene ignorata.
 3. StarkLLM trascrive ciò che ha detto, lo invia e risponde. La risposta compare nella chat e viene letta ad alta voce.
 
-Un turno può durare fino a due minuti. Con **Mostra le parole mentre parlo** vede le Sue parole mentre parla; quando smette, l'intera registrazione viene trascritta ancora una volta e questo testo viene inviato.
+Un turno può durare fino a due minuti. Con **Mostra le parole mentre parlo** vede le Sue parole mentre parla; quando smette, l'intera registrazione viene trascritta ancora una volta e questo testo viene inviato. Dopo 120 secondi il turno finisce da solo, come se avesse rilasciato (o toccato), e ciò che ha detto viene inviato. Se la scrittura è più lenta del Suo parlare, il pannello dice "La trascrizione è più lenta di quanto parla…".
 
 In Parla le risposte sono brevi e semplici: poche frasi, senza tabelle né elenchi, perché una voce non può leggerli. Se chiede una lettera o un'e-mail da conservare, StarkLLM la scrive per intero, come in una chat digitata.
 
@@ -23,7 +23,7 @@ Il pannello ha queste opzioni sotto il pulsante:
 - **Tocca per iniziare e finire**: tocchi una volta per iniziare e una volta per inviare, invece di tenere premuto. È utile se non può tenere premuto un tasto.
 - **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona solo insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. La lasci disattivata se Le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.
 - **Leggi le risposte ad alta voce**: attiva in modo predefinito. La disattivi per avere le risposte solo come testo.
-- **Interrompere parlando**: permette di fermare la voce parlando. Usi le cuffie: senza, la voce può interrompersi da sola. È attiva in modo predefinito solo dove il computer può evitare che la voce senta se stessa.
+- **Interrompere parlando**: permette di fermare la voce parlando. Usi le cuffie: senza, la voce può interrompersi da sola. È attiva in modo predefinito solo dove il computer può evitare che la voce senta se stessa. Mentre la voce parla, StarkLLM tiene aperto il microfono per sentire che Lei inizia a parlare, e il pannello mostra "Microfono acceso". Viene misurato solo il volume: nulla viene registrato o trascritto finché non parla.
 - **Mostra le parole mentre parlo**: la stessa impostazione di quando [detta](help:chat#dictation).
 
 ## Sa sempre che è un computer {#computer-voice}
@@ -31,7 +31,7 @@ Il pannello ha queste opzioni sotto il pulsante:
 La voce di StarkLLM è una voce computerizzata, e Parla lo dice:
 
 - Quando inizia una sessione, la voce dice: «Salve, qui parla StarkLLM. Sono una voce computerizzata, non una persona. Funziono sul Suo computer.»
-- Il pannello scrive per tutta la sessione: «Sta parlando con un programma per computer (IA). La Sua voce resta su questo computer.» Se nelle Impostazioni ha scelto un servizio di IA su internet, la voce dice all'inizio che le risposte arrivano da quel servizio, e il pannello dice anche che le Sue parole vengono inviate a esso e che la risposta arriva da lì.
+- Il pannello scrive per tutta la sessione: «Sta parlando con un programma per computer (IA). La Sua voce resta su questo computer.» Se un servizio di IA su internet può produrre le risposte (quello scelto nelle Impostazioni, un modello cloud o un modello di cui StarkLLM non sa dove viene eseguito), la voce dice all'inizio che le risposte arrivano da un servizio di IA online. Ogni volta che le Sue parole possono raggiungere un luogo su internet, il pannello aggiunge "Le Sue parole vengono inviate a: …. Le risposte arrivano da lì." ed elenca ciascuno di questi luoghi: il servizio online, "un servizio di ricerca web" quando la **Ricerca web** è attiva, "i siti dell’attività web", "gli strumenti che ha collegato" oppure "un servizio di IA che potrebbe essere online" dove StarkLLM non può saperlo.
 - **Voce computerizzata** viene mostrato ogni volta che parla la voce di StarkLLM.
 - Dopo una pausa di circa dieci minuti, o dopo che la finestra è stata in secondo piano, StarkLLM dice e scrive «Qui parla ancora StarkLLM, un programma per computer.» prima di parlare di nuovo.
 - Se chiede se sta parlando con una persona, StarkLLM è impostato per rispondere sinceramente: è un programma per computer.
@@ -48,5 +48,5 @@ Questi avvisi non si possono disattivare.
 ## Che cosa resta sul Suo computer {#privacy}
 
 - La Sua voce viene trascritta su questo computer e non viene conservata. Il modello vocale e la voce funzionano su questo computer.
-- Le parole che ha detto sono testo nella chat, come un messaggio digitato. Vanno dove andrebbe un messaggio digitato: al modello che ha scelto e, se nelle Impostazioni ha scelto un provider cloud, a quel servizio. Un avviso dice quale. Quando la **Ricerca web** è attiva, la domanda va al servizio di ricerca.
+- Le parole che ha detto sono testo nella chat, come un messaggio digitato. Vanno dove andrebbe un messaggio digitato: al modello che ha scelto e, se nelle Impostazioni ha scelto un provider cloud, a quel servizio. Un avviso dice quale. Quando la **Ricerca web** è attiva, la domanda va al servizio di ricerca; con un'attività web o strumenti collegati può raggiungere anche i loro siti e strumenti. Il pannello nomina ciascuno di questi luoghi.
 - Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice; in [Dettare](help:chat#dictation) trova come averne uno migliore. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
