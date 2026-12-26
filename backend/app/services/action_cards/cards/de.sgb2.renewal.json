@@ -1,6 +1,6 @@
 {
  "id": "de.sgb2.renewal",
- "version": 4,
+ "version": 5,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -28,58 +28,58 @@
   "en": {
    "title": "Apply again for Grundsicherungsgeld, formerly Bürgergeld (Weiterbewilligungsantrag)",
    "do": "Make the application for the next period with your Jobcenter: online, in writing, in person or by phone.",
-   "why": "Grundsicherungsgeld is only paid on application, not for time before it. The approval period is usually one year, often six months. An application counts back to the 1st of the month in which you make it."
+   "why": "Grundsicherungsgeld is only paid on application, not for time before it. The approval period is usually one year, in some cases six months. An application counts back to the 1st of the month in which you make it."
   },
   "de": {
    "title": "Grundsicherungsgeld (früher Bürgergeld) weiter beantragen (Weiterbewilligungsantrag)",
    "do": "Stellen Sie den Antrag für den nächsten Zeitraum bei Ihrem Jobcenter: online, schriftlich, persönlich oder telefonisch.",
-   "why": "Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, oft sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen."
+   "why": "Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, in manchen Fällen sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen."
   },
   "es": {
    "title": "Volver a solicitar el Grundsicherungsgeld, antes Bürgergeld (Weiterbewilligungsantrag)",
    "do": "Presente la solicitud del próximo periodo en su Jobcenter: por internet, por escrito, en persona o por teléfono.",
-   "why": "El Grundsicherungsgeld solo se paga si lo solicita, y no por el tiempo anterior. El periodo aprobado suele ser de un año, a menudo de seis meses. Una solicitud cuenta desde el día 1 del mes en que la presenta."
+   "why": "El Grundsicherungsgeld solo se paga si lo solicita, y no por el tiempo anterior. El periodo aprobado suele ser de un año, en algunos casos de seis meses. Una solicitud cuenta desde el día 1 del mes en que la presenta."
   },
   "fr": {
    "title": "Redemander le Grundsicherungsgeld, ancien Bürgergeld (Weiterbewilligungsantrag)",
    "do": "Faites la demande pour la période suivante auprès de votre Jobcenter : en ligne, par écrit, sur place ou par téléphone.",
-   "why": "Le Grundsicherungsgeld n'est versé que sur demande, et pas pour la période d'avant. La période accordée dure en général un an, souvent six mois. Une demande compte à partir du 1er du mois où vous la faites."
+   "why": "Le Grundsicherungsgeld n'est versé que sur demande, et pas pour la période d'avant. La période accordée dure en général un an, dans certains cas six mois. Une demande compte à partir du 1er du mois où vous la faites."
   },
   "it": {
    "title": "Richiedere di nuovo il Grundsicherungsgeld, prima Bürgergeld (Weiterbewilligungsantrag)",
    "do": "Presenti la domanda per il periodo successivo al suo Jobcenter: online, per iscritto, di persona o per telefono.",
-   "why": "Il Grundsicherungsgeld si paga solo su domanda e non per il tempo precedente. Il periodo approvato di solito è un anno, spesso sei mesi. Una domanda vale dal primo giorno del mese in cui la presenta."
+   "why": "Il Grundsicherungsgeld si paga solo su domanda e non per il tempo precedente. Il periodo approvato di solito è un anno, in alcuni casi sei mesi. Una domanda vale dal primo giorno del mese in cui la presenta."
   },
   "pt": {
    "title": "Pedir de novo o Grundsicherungsgeld, antes Bürgergeld (Weiterbewilligungsantrag)",
    "do": "Faça o pedido para o período seguinte no seu Jobcenter: online, por escrito, pessoalmente ou por telefone.",
-   "why": "O Grundsicherungsgeld só é pago a pedido e não pelo tempo anterior. O período aprovado é normalmente de um ano, muitas vezes de seis meses. Um pedido conta a partir do dia 1 do mês em que o faz."
+   "why": "O Grundsicherungsgeld só é pago a pedido e não pelo tempo anterior. O período aprovado é normalmente de um ano, em alguns casos de seis meses. Um pedido conta a partir do dia 1 do mês em que o faz."
   },
   "tr": {
    "title": "Grundsicherungsgeld (eski adıyla Bürgergeld) için yeniden başvurun (Weiterbewilligungsantrag)",
    "do": "Bir sonraki dönem için başvurunuzu Jobcenter'ınıza yapın: internetten, yazılı olarak, şahsen ya da telefonla.",
-   "why": "Grundsicherungsgeld yalnızca başvuru üzerine ödenir, önceki süre için ödenmez. Onay dönemi genellikle bir yıl, çoğu zaman altı aydır. Başvuru, yaptığınız ayın 1'inden itibaren geçerli olur."
+   "why": "Grundsicherungsgeld yalnızca başvuru üzerine ödenir, önceki süre için ödenmez. Onay dönemi genellikle bir yıl, bazı durumlarda altı aydır. Başvuru, yaptığınız ayın 1'inden itibaren geçerli olur."
   },
   "zh": {
    "title": "继续申请基本保障金（原公民补助金，Weiterbewilligungsantrag）",
    "do": "请向您的 Jobcenter 申请下一期：可以在网上、书面、亲自去或打电话办理。",
-   "why": "基本保障金只在申请后支付，不补发申请之前的时间。批准期通常为一年，常见的也有六个月。申请从您提出申请当月的 1 日起生效。"
+   "why": "基本保障金只在申请后支付，不补发申请之前的时间。批准期通常为一年，有些情况下为六个月。申请从您提出申请当月的 1 日起生效。"
   },
   "ja": {
    "title": "基礎保障手当（旧・市民手当）を継続申請する（Weiterbewilligungsantrag）",
    "do": "次の期間の申請を Jobcenter に出してください。オンライン、書面、窓口、電話のいずれでもできます。",
-   "why": "基礎保障手当は申請した場合にだけ支払われ、申請前の期間は支払われません。支給期間は通常1年、6か月のことも多いです。申請は、申請した月の1日にさかのぼって有効になります。"
+   "why": "基礎保障手当は申請した場合にだけ支払われ、申請前の期間は支払われません。支給期間は通常1年で、場合によっては6か月です。申請は、申請した月の1日にさかのぼって有効になります。"
   },
   "ar": {
    "title": "طلب تجديد Grundsicherungsgeld، سابقًا Bürgergeld (Weiterbewilligungsantrag)",
    "do": "قدّم طلب الفترة التالية إلى الـ Jobcenter: عبر الإنترنت أو كتابيًا أو شخصيًا أو بالهاتف.",
-   "why": "لا يُدفع Grundsicherungsgeld إلا بناءً على طلب، ولا يُدفع عن الفترة السابقة له. فترة الموافقة عادة سنة، وغالبًا ستة أشهر. يسري الطلب من اليوم الأول من الشهر الذي تقدّمه فيه."
+   "why": "لا يُدفع Grundsicherungsgeld إلا بناءً على طلب، ولا يُدفع عن الفترة السابقة له. فترة الموافقة عادة سنة، وفي بعض الحالات ستة أشهر. يسري الطلب من اليوم الأول من الشهر الذي تقدّمه فيه."
   },
   "fa": {
    "title": "درخواست دوباره برای Grundsicherungsgeld، پیش‌تر Bürgergeld (Weiterbewilligungsantrag)",
    "do": "درخواست دورهٔ بعد را به Jobcenter خود بدهید: آنلاین، کتبی، حضوری یا تلفنی.",
-   "why": "Grundsicherungsgeld فقط با درخواست پرداخت می‌شود و برای زمان پیش از آن پرداخت نمی‌شود. دورهٔ تأیید معمولاً یک سال و اغلب شش ماه است. درخواست از روز اول ماهی که آن را می‌دهید حساب می‌شود."
+   "why": "Grundsicherungsgeld فقط با درخواست پرداخت می‌شود و برای زمان پیش از آن پرداخت نمی‌شود. دورهٔ تأیید معمولاً یک سال و در برخی موارد شش ماه است. درخواست از روز اول ماهی که آن را می‌دهید حساب می‌شود."
   }
  },
- "text_hash": "sha256:f815db3539ce595bd30ec46ab67bf2e8e61c3cba2fd4a98e6f70c2e487878543"
+ "text_hash": "sha256:69d2979e30f34abebe277421c6542c63438ce0e99d3505701d4acd1ff6c080c5"
 }

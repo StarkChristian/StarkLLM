@@ -129,7 +129,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 `de.sgb2.renewal` · Handlungskarte · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Stellen Sie den Antrag für den nächsten Zeitraum bei Ihrem Jobcenter: online, schriftlich, persönlich oder telefonisch.
-- **Warum (Text der Karte):** Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, oft sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen.
+- **Warum (Text der Karte):** Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, in manchen Fällen sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen.
 - **Frist im Programm:** Weiterbewilligungsantrag bis zum letzten Tag des Bewilligungszeitraums (§ 37, § 41 Abs. 3 SGB II).
 - **Rechtsgrundlagen:** [§ 37 Abs. 1, 2 SGB II](https://www.gesetze-im-internet.de/sgb_2/__37.html); [§ 41 Abs. 3 SGB II](https://www.gesetze-im-internet.de/sgb_2/__41.html)
 - **Offizielle Seite:** [Bundesagentur für Arbeit: Weiterbewilligungsantrag](https://www.arbeitsagentur.de/grundsicherung/weiterbewilligungsantrag)

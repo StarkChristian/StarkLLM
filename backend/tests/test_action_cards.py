@@ -688,3 +688,10 @@ def test_no_withdrawal_note_wording_after_language_review():
     assert texts["de"]["do"].endswith("prüfen oder bei einer Verbraucherzentrale nachfragen.")
     assert "valora" in texts["es"]["why"] and "évalue" in texts["fr"]["why"]
     assert "valuta" in texts["it"]["why"] and "avalia" in texts["pt"]["why"]
+
+
+def test_renewal_says_six_months_only_in_some_cases():
+    """G4: § 41 Abs. 3 SGB II: one year as a rule; six months only in some cases, not "often"."""
+    why = catalog.cards()["de.sgb2.renewal"]["texts"]
+    assert "in some cases six months" in why["en"]["why"] and "in manchen Fällen sechs Monate" in why["de"]["why"]
+    assert not any(w in why["en"]["why"] + why["de"]["why"] for w in ("often", "oft "))
