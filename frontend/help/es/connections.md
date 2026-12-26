@@ -17,6 +17,8 @@ StarkLLM puede trabajar junto con otros programas de este ordenador. Para ello h
 
 Cuando la IA quiere usar una herramienta en la conversación, primero se lo pregunta. Las herramientas que solo leen se pueden permitir para una sesión. Las herramientas que modifican, ejecutan, envían o eliminan preguntan cada vez y muestran todo lo que enviarían. Las contraseñas y claves se guardan en el Administrador de credenciales de Windows.
 
+Si una respuesta de una conversación ha usado sus documentos, una página web o una búsqueda web, StarkLLM pregunta con más cuidado en esa conversación: una herramienta que modifica, ejecuta, envía o elimina algo necesita además que marque la casilla **He revisado los argumentos y quiero que se ejecute.**, y una herramienta que solo lee vuelve a preguntar, aunque la haya permitido para la sesión. Desde la versión 2.9.1 esto también vale para una respuesta que acaba de recibir, no solo para las conversaciones que abra de nuevo más tarde.
+
 También puede instalar una conexión empaquetada (un archivo .mcpb) con **Elegir un archivo .mcpb…** o soltándola en la página. StarkLLM muestra primero lo que contiene; instálela solo si confía en su origen.
 
 **Mostrar el registro de llamadas** muestra todas las llamadas a herramientas. **Detener todas las conexiones** cierra a la vez todas las conexiones en marcha y olvida las herramientas que permitió para esta sesión.

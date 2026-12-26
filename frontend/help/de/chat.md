@@ -63,7 +63,7 @@ Zwei kleine Schalter im Eingabefeld legen fest, woher die Antwort kommt:
 
 Unter **Modi** bietet das Menü **+** außerdem Arbeitsweisen an. Ein eingeschalteter Modus erscheint als farbiges Kärtchen im Eingabefeld; sein **x** schaltet ihn aus:
 
-- **Web-Aufgabe** und **Terminal**: In der Desktop-App unter Windows arbeitet StarkLLM auf Websites in seinem eigenen Browser oder in einem Projektordner, den Sie wählen. Es fragt Sie, bevor es etwas kauft, bucht oder sendet, und vor jedem Befehl und jeder Dateiänderung. Das **Terminal** steht erst im Menü, wenn Sie **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Erlaubnisse** einschalten. Siehe [Web-Aufgaben](help:web-tasks#start).
+- **Web-Aufgabe** und **Terminal**: In der Desktop-App unter Windows arbeitet StarkLLM auf Websites in seinem eigenen Browser oder in einem Projektordner, den Sie wählen. Es fragt Sie, bevor es etwas bucht oder sendet, und vor jedem Befehl und jeder Dateiänderung. Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte. Das **Terminal** steht erst im Menü, wenn Sie **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Erlaubnisse** einschalten. Siehe [Web-Aufgaben](help:web-tasks#start).
 - **Modelle vergleichen**: Stellt dieselbe Frage einem zweiten Modell auf diesem Computer. Danach wählen Sie **Erste Antwort behalten** oder **Zweite Antwort behalten**.
 
 Ist in den Einstellungen ein Cloud-Anbieter gewählt, zeigt ein Hinweis, welcher Dienst Ihre Frage erhält.

@@ -17,6 +17,8 @@ StarkLLM può collaborare con altri programmi su questo computer. A questo servo
 
 Quando l'IA vuole usare uno strumento nella chat, prima Le chiede il permesso. Gli strumenti che si limitano a leggere possono essere consentiti per una sessione. Quelli che modificano, eseguono, inviano o eliminano chiedono ogni volta e mostrano tutto ciò che invierebbero. Password e chiavi sono conservate in Gestione credenziali di Windows.
 
+Se una risposta in una chat ha usato i Suoi documenti, una pagina web o una ricerca web, StarkLLM chiede con più cautela in quella chat: uno strumento che modifica, esegue, invia o elimina qualcosa richiede inoltre che Lei spunti **Ho controllato gli argomenti e voglio che venga eseguito.**, e uno strumento che si limita a leggere chiede di nuovo, anche se lo ha consentito per la sessione. Dalla versione 2.9.1 questo vale anche per una risposta appena ricevuta, non solo per le chat che riapre più tardi.
+
 Può anche installare una connessione in pacchetto (un file .mcpb) con **Scegli un file .mcpb…** oppure trascinandolo sulla pagina. StarkLLM mostra prima che cosa contiene; la installi solo se si fida della sua provenienza.
 
 **Mostra il registro delle chiamate** elenca ogni chiamata agli strumenti. **Ferma tutte le connessioni** termina subito tutte le connessioni in esecuzione e dimentica gli strumenti consentiti per questa sessione.
