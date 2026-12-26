@@ -30,7 +30,7 @@ def main():
     ap.add_argument("--workdir", required=True, help="scratch folder (the app writes data/ below it)")
     ap.add_argument("--only", default="", help="file with one picture name per line: measure only these")
     ap.add_argument("--second-look", default="on", choices=["on", "off"],
-                    help="off = no second look at a grainy photo that could not be read (as before 26 Dec 2026, E9)")
+                    help="off = no second look at a page that could not be read (as before 26 Dec 2026, E9 and E10)")
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     os.chdir(args.workdir)
@@ -44,7 +44,7 @@ def main():
 
     svc = O.OcrService()
     if args.second_look == "off":
-        svc._second_look = lambda img, label: None
+        svc._second_look = lambda *args: None
     st = svc.status()
     print("status", st["available"], st["version"], st["languages"], flush=True)
     seen = {}
