@@ -266,7 +266,7 @@ function pageScript() {
     const field = tag === 'input' || tag === 'textarea' || el.isContentEditable;
     const sends = Boolean(el.form) && ((tag === 'button' && el.type === 'submit') || (tag === 'input' && (el.type === 'submit' || el.type === 'image')));
     const out = {};
-    if (form) out.form = true;
+    if (form) { out.form = true; if ([...form.elements].filter((x) => x.type === 'password').length === 1) out.signin = true; }
     if (sends) out.submits = true;
     // a button may have its own method; Enter in a field uses the method of the form or of one of its buttons
     const isPost = (x, name) => (x.getAttribute(name) || '').toLowerCase() === 'post';

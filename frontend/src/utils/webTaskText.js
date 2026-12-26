@@ -109,6 +109,8 @@ export function webTaskFactLines(facts, tr = t) {
   // card, bank or sign-in data
   const userStep = facts.userStep && typeof facts.userStep.text === 'string' ? plain(facts.userStep.text) : '';
   if (userStep) out.push(tr('Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.', { step: quoted([userStep]) }));
+  // a step without a name of its own (Enter in a field, a button without a name): the sentence without it
+  else if (facts.userStep && facts.userStep.kind) out.push(tr('Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.'));
   // then: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
   if (facts.answer === 'incomplete') out.push(tr('Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.'));
   // then: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
@@ -137,7 +139,7 @@ export function webTaskFactLines(facts, tr = t) {
 const ABOVE = ['unconfirmed', 'notsent', 'nosuccess'];
 export function webTaskFactParts(facts, tr = t) {
   const lines = webTaskFactLines(facts, tr);
-  const first = facts ? (facts.userStep && typeof facts.userStep.text === 'string' && plain(facts.userStep.text) ? 1 : 0) + (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
+  const first = facts ? (facts.userStep && ((typeof facts.userStep.text === 'string' && plain(facts.userStep.text)) || facts.userStep.kind) ? 1 : 0) + (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
   return { above: lines.splice(0, first).map((line) => `${line}\n\n`).join(''), lines };
 }
 
