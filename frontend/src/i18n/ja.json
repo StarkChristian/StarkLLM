@@ -3165,7 +3165,7 @@
   "Not known: please type it": "不明です：入力してください",
   "About another person: please type it": "ほかの人についての欄です：入力してください",
   "Asking the model on this computer about the other boxes…": "このパソコンのモデルに、ほかの記入欄について確認しています…",
-  "The model on this computer thinks this box asks for this.": "このパソコンのモデルは、この記入欄がこの情報を求めていると判断しました。",
+  "The model on this computer thinks this box asks for this.": "このパソコンのモデルは、この記入欄がこの情報を求めていると考えています。",
   "Remember for the next form?": "次の書類のために覚えておきますか？",
   "Remember the ticked ones": "チェックしたものを覚える",
   "Saved in your memory for the next form.": "次の書類のために記憶に保存しました。",

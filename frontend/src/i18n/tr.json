@@ -3164,7 +3164,7 @@
   "From your memory: {text}": "Belleğinizden: {text}",
   "Not known: please type it": "Bilinmiyor: lütfen yazın",
   "About another person: please type it": "Başka bir kişiyle ilgili: lütfen yazın",
-  "Asking the model on this computer about the other boxes…": "Bu bilgisayardaki modele diğer kutular soruluyor…",
+  "Asking the model on this computer about the other boxes…": "Diğer kutular için bu bilgisayardaki modele soruluyor…",
   "The model on this computer thinks this box asks for this.": "Bu bilgisayardaki model, bu kutunun bunu sorduğunu düşünüyor.",
   "Remember for the next form?": "Bir sonraki form için hatırlansın mı?",
   "Remember the ticked ones": "İşaretlileri hatırla",
