@@ -17,7 +17,7 @@ Während die KI arbeitet, umgibt ein violetter Rahmen die Seite, und Ihre Klicks
 StarkLLM fragt, bevor es handelt:
 
 - Vor einem Klick, der etwas buchen, senden oder löschen kann, bittet die Karte Sie, **Diesen Klick erlauben** oder **Nicht erlauben** zu wählen.
-- Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte. StarkLLM drückt nie einen Knopf, der bezahlt, kauft oder Geld bewegt, auch nicht nach einem Ja: Die Aufgabe hält davor an und sagt Ihnen, welcher Schritt für Sie bleibt.
+- Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte. StarkLLM klickt nie auf eine Schaltfläche, die bezahlt, kauft oder Geld bewegt, auch nicht nach einem Ja: Die Aufgabe hält davor an und sagt Ihnen, welchen Schritt Sie selbst erledigen.
 - StarkLLM gibt nie Passwörter, Zahlungsdaten oder Codes ein, beantwortet nie eine Prüfung, ob Sie ein Mensch sind, und setzt nie ein Häkchen, mit dem Bedingungen akzeptiert werden. Erledigen Sie diese Schritte selbst im Fenster und drücken Sie dann auf **Weiter** (oder **Überspringen**).
 - Bevor es auf einer Website einer Bank, eines Zahlungsdienstes, des Gesundheitswesens oder einer Behörde arbeitet, fragt es: **Für diese Aufgabe erlauben**, **Diese Website immer erlauben**, **Jetzt nicht** oder **Nie auf dieser Website**. Websites für Erwachsene sind gesperrt.
 - Beim ersten Cookie-Banner fragt es einmal, ob Sie Cookies **Annehmen** oder **Nur notwendige** möchten, und merkt sich Ihre Antwort für alle Websites.
