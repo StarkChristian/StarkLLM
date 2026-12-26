@@ -877,6 +877,7 @@ function registerPhoneLinkHandlers() {
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
+  ipcMain.handle('phone:answer-pair', allowed((id, allow) => phone().answerPairing(String(id || ''), allow === true)));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
   ipcMain.handle('phone:set-level', allowed(async (id, level) => {
     const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));

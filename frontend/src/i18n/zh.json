@@ -3250,5 +3250,10 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM 想要点击“{label}”。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
+  "A phone wants to connect": "有手机想要连接",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}”想要连接到这台电脑。只有当您的手机显示相同的代码时才允许:",
+  "“{name}” wants to connect to this computer.": "“{name}”想要连接到这台电脑。",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "这部手机没有显示代码。只有在您正在配对它时才允许。",
+  "It may ask questions and read. You can allow more below.": "它可以提问和阅读。您可以在下方允许更多。"
 }

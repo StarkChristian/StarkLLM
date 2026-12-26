@@ -200,6 +200,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     setUserSession: (session) => ipcRenderer.invoke('phone:user-session', String(session || '')),
     signedOut: (session) => ipcRenderer.invoke('phone:signed-out', String(session || '')),
     cancelPairing: () => ipcRenderer.invoke('phone:cancel-pair'),
+    answerPairing: (id, allow) => ipcRenderer.invoke('phone:answer-pair', String(id || ''), allow === true),
     removeDevice: (id) => ipcRenderer.invoke('phone:remove', String(id || '')),
     setLevel: (id, level) => ipcRenderer.invoke('phone:set-level', String(id || ''), String(level || '')),
     setAway: (on) => ipcRenderer.invoke('phone:set-away', Boolean(on)),

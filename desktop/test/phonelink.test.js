@@ -56,6 +56,9 @@ function request(port, { method = 'GET', path: p = '/', headers = {}, body = nul
   });
 }
 
+// the person at the PC allows every pairing at once (the confirm itself: pair-confirm.test.js and the tests below)
+const allowAll = () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null });
+
 async function setup(t, opts = {}) {
   const engine = await fakeEngine(opts.engine);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phonelink-'));
@@ -65,7 +68,7 @@ async function setup(t, opts = {}) {
   const make = () => createPhoneLink({
     dir, guard, getApi: () => api, refreshToken: async () => { calls.refresh += 1; }, version: '2.4.0', pcName: 'GEEKOM',
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', ...opts.link
+    firstPort: 0, listenHost: '127.0.0.1', createConfirm: allowAll, ...opts.link
   });
   const link = make();
   t.after(() => {
@@ -84,6 +87,8 @@ async function paired(t, opts) {
   const port = s.link.status().port;
   const r = await request(port, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name: 'Galaxy Z Flip5' }, pin: q.get('f') });
   assert.strictEqual(r.status, 200);
+  // a new phone starts at "ask"; most tests here use what "work" allows
+  if (!(opts && opts.level === 'ask')) s.link.setLevel(r.json.device_id, 'work');
   return { ...s, port, pin: q.get('f'), token: r.json.token, deviceId: r.json.device_id };
 }
 
@@ -376,7 +381,7 @@ test('an engine that sends nothing any more does not keep the phone waiting for 
     const { createPhoneLink, DEVICE_HEADER } = require('./phonelink'); const { createGuard } = require('./netguard');
     const engine = net.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.write('HTTP/1.1 200 OK\\r\\ntransfer-encoding: chunked\\r\\n\\r\\n5\\r\\nHello\\r\\n')); });
     engine.listen(0, '127.0.0.1', async () => {
-      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1' });
+      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createConfirm: () => ({ ask: async () => 'allow', cancel() {}, current: () => null }) });
       await link.setEnabled(true);
       const q = new URL(link.startPairing().uri).searchParams, port = link.status().port;
       const req = (p, method, headers, body, done) => { const r = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => { let x = ''; res.on('data', (c) => { x += c; }); res.on('end', () => done(x)); res.on('error', () => done('BROKEN ' + x)); }); r.on('error', () => done('BROKEN')); r.end(body); };
@@ -505,9 +510,10 @@ test('the QR code of a pairing address is a square of a valid size', () => {
 
 // ---- what a phone may do (levels set in Settings > Phone)
 
-test('a new phone may "work": ask, send documents, mark deadlines done; not run actions on the PC', async (t) => {
-  const s = await paired(t);
-  assert.strictEqual(s.link.status().devices[0].level, 'work');
+test('a new phone may only "ask"; set to "work" it sends documents and marks deadlines done; not run actions on the PC', async (t) => {
+  const s = await paired(t, { level: 'ask' });
+  assert.strictEqual(s.link.status().devices[0].level, 'ask');
+  s.link.setLevel(s.deviceId, 'work');
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(hello.json.level, 'work');
   for (const [method, p] of [['GET', '/api/v1/chat/models'], ['PUT', '/api/v1/dashboard/deadlines/done'], ['POST', '/api/v1/documents/1/upload'],

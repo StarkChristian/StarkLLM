@@ -3250,5 +3250,10 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su «{label}». Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su un pulsante senza nome. Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM vuole scrivere questo testo in un campo e premere Invio. Questo potrebbe pagare, acquistare o eseguire un accesso.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei.",
+  "A phone wants to connect": "Un telefono vuole collegarsi",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» vuole collegarsi a questo computer. Lo permetta solo se il Suo telefono mostra lo stesso codice:",
+  "“{name}” wants to connect to this computer.": "«{name}» vuole collegarsi a questo computer.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "Questo telefono non mostra alcun codice. Lo permetta solo se lo sta associando proprio ora.",
+  "It may ask questions and read. You can allow more below.": "Può fare domande e leggere. Può permettere di più qui sotto."
 }

@@ -3250,5 +3250,10 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی «{label}» کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی دکمه‌ای بی‌نام کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید.",
+  "A phone wants to connect": "یک گوشی می‌خواهد وصل شود",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» می‌خواهد به این رایانه وصل شود. فقط وقتی اجازه دهید که گوشی شما همین کد را نشان دهد:",
+  "“{name}” wants to connect to this computer.": "«{name}» می‌خواهد به این رایانه وصل شود.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "این گوشی کدی نشان نمی‌دهد. فقط وقتی اجازه دهید که همین الان در حال جفت کردن آن هستید.",
+  "It may ask questions and read. You can allow more below.": "می‌تواند پرسش کند و بخواند. اجازه‌های بیشتر را می‌توانید در پایین بدهید."
 }
