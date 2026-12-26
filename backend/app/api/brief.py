@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.db import models
 from app.db.session import get_db
-from app.services import brief_service, hints_service
+from app.services import brief_service, deadline_ids, hints_service
 
 router = APIRouter()
 
@@ -43,4 +43,5 @@ def get_ahead(
     from app.api.dashboard import _deadlines
     today, deadlines = _deadlines(db, current_user.id, workspace_id)
     states = hints_service.states_of(db.query(models.HintState).filter(models.HintState.user_id == current_user.id).all())
-    return brief_service.ahead(deadlines, hints_service.is_on(current_user), states, today, days)
+    return brief_service.ahead(deadlines, hints_service.is_on(current_user), states, today, days,
+                               ids=lambda key: deadline_ids.opaque(current_user.id, key))

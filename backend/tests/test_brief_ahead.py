@@ -1,7 +1,9 @@
 """What the phone keeps when it syncs, so its reminders come while the computer is off (docs/design/proactive.md, 7.3):
 the open deadlines of the next 30 days with the days to remind, and the day each hint starts. Read only."""
+import json
 from datetime import timedelta
 
+from app.services import deadline_ids
 from app.services.brief_service import DEFAULT_REMIND, PHONE_FIELDS, ahead as brief_ahead
 from app.services.hints_service import MAX_SHOWN, ahead
 from test_deadlines import TODAY, _server_today_is_the_letters_today, client  # noqa: F401
@@ -80,6 +82,37 @@ def test_the_window_keeps_what_has_a_hint_in_it_and_hints_off_lists_none():
     assert [d["key"] for d in off["deadlines"]] == ["ws:1:soon:deadline"]
 
 
+# what a deadline may never carry to the phone: amounts, names, file names, letter text, the key that holds the amount
+SECRETS = ("96,00", "96.00", "EUR", "412,00", "412.00", "Stadtwerke", "Harbour", "Finanzamt", "Steuer", ".pdf",
+           "überweisen", "Kundennummer", "ws:")
+
+
+def test_an_opaque_id_is_stable_per_account_and_leads_back_to_its_key():
+    key, older = "ws:3:2027-01-03:deadline:96.00EUR", "ws:4:2027-01-03:deadline"
+    a = deadline_ids.opaque(7, key)
+    assert a == deadline_ids.opaque(7, key) and deadline_ids.is_opaque(a) and len(a) == 34
+    assert a != deadline_ids.opaque(8, key), "another account, another id"
+    assert "96" not in a.split(":")[0] and "EUR" not in a and "ws" not in a
+    entries = [{"key": key, "keys": [key, older]}]
+    assert deadline_ids.internal(7, a, entries) == key
+    assert deadline_ids.internal(7, deadline_ids.opaque(7, older), entries) == older
+    assert deadline_ids.internal(8, a, entries) == a, "the id of another account leads nowhere"
+    assert deadline_ids.internal(7, key, entries) == key, "a key stays a key"
+
+
+def test_no_amount_name_or_key_reaches_the_phone():
+    bill = _entry(key="ws:1:2027-01-03:deadline:96.00EUR", days=2, amount="96,00 EUR", sender="Stadtwerke Rheinstadt",
+                  title="Stadtwerke Mahnung", filename="Stadtwerke.pdf", text="Bitte überweisen Sie 96,00 EUR")
+    bill["keys"] = [bill["key"]]
+    notice = _notice(20, sender="Harbour Services", filename="Harbour.pdf", title="Harbour contract")
+    got = brief_ahead([bill, notice], True, {}, T, ids=lambda k: deadline_ids.opaque(7, k))
+    text = json.dumps(got, ensure_ascii=False)
+    assert not [w for w in SECRETS if w in text], text
+    assert all(deadline_ids.is_opaque(d["key"]) for d in got["deadlines"])
+    assert all(deadline_ids.is_opaque(h["deadline_key"]) and h["key"].endswith(h["deadline_key"]) for h in got["hints"])
+    assert {h["deadline_key"] for h in got["hints"]} <= {d["key"] for d in got["deadlines"]}, "a hint joins its deadline"
+
+
 def test_api_the_next_30_days_of_the_letters(tmp_path):
     ids, headers, _ = _user(tmp_path, [("contract.pdf", _contract(20)), ("Stadtwerke.pdf", BILL_SOON),
                                        ("Steuer.pdf", BILL_LATER)])
@@ -87,11 +120,22 @@ def test_api_the_next_30_days_of_the_letters(tmp_path):
         r = client.get(AHEAD, headers=headers)
         assert r.status_code == 200
         body = r.json()
-        assert {d["filename"] for d in body["deadlines"]} == {"contract.pdf", "Stadtwerke.pdf", "Steuer.pdf"}
+        assert {_iso(2), _iso(20), _iso(30)} <= {d["date"] for d in body["deadlines"]}
+        assert not [w for w in SECRETS if w in r.text], r.text
         starts = {(h["kind"], h["stage"], h["in_days"]) for h in body["hints"]}
         assert {("payment_ahead", 3, 0), ("payment_ahead", 3, 27), ("notice_ahead", 30, 0), ("notice_ahead", 14, 6),
                 ("overdue", 0, 3)} <= starts
-        assert "überweisen" not in r.text and "Kundennummer" not in r.text, "no letter text leaves for the phone"
+        # "mark done" on the phone sends the id it has; the computer finds the deadline behind it
+        bill = next(d for d in body["deadlines"] if d["date"] == _iso(2))
+        done = lambda key, on=True: client.put("/api/v1/dashboard/deadlines/done", json={"key": key, "done": on}, headers=headers)
+        assert done(bill["key"]).status_code == 200
+        assert bill["key"] not in {d["key"] for d in client.get(AHEAD, headers=headers).json()["deadlines"]}
+        listed = client.get("/api/v1/dashboard/deadlines", headers=headers).json()["deadlines"]
+        own = next(d for d in listed if d["date"] == _iso(2))
+        assert own["done"] is True
+        assert done(own["key"], False).status_code == 200, "the key of the computer's own list still works"
+        assert bill["key"] in {d["key"] for d in client.get(AHEAD, headers=headers).json()["deadlines"]}
+        assert done("d:" + "0" * 32).status_code == 422, "an id of no deadline is refused"
         assert client.get(AHEAD, params={"days": 7}, headers=headers).json()["until"] == _iso(7)
         assert client.get(AHEAD, params={"days": 400}, headers=headers).status_code == 422
         assert client.get(AHEAD, params={"workspace_id": ids[1] + 999}, headers=headers).json()["deadlines"] == []
