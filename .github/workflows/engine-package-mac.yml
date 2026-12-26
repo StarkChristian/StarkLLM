@@ -4,13 +4,9 @@ name: Engine package for macOS (no Docker)
 # (packaging/macos/smoke-engine.sh). For tests only: ad-hoc signatures, a CI artifact, never attached to a release.
 # See docs/macos-port-plan.md.
 
+# Pull requests: desktop-mac.yml and mac-suites.yml build the package first (their paths include all of its files),
+# so it does not start on its own for them as well.
 on:
-  pull_request:
-    paths:
-      - 'backend/requirements.txt'
-      - 'backend/serve_native.py'
-      - 'packaging/macos/**'
-      - '.github/workflows/engine-package-mac.yml'
   workflow_dispatch:
   workflow_call:   # desktop-mac.yml builds the package first
 

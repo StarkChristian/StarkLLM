@@ -12,8 +12,9 @@ name: Engine package for Windows (no Docker)
 # every program file (.exe, .dll, .pyd) with its Authenticode signature: what Smart App Control will look at.
 
 on:
+  # backend/, frontend/ and this file: the end-to-end test builds the package (below), so it is built once per push
   pull_request:
-    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml', '.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1']
+    paths: ['.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1']
   workflow_dispatch:
   workflow_call:   # the end-to-end test (native-desktop-e2e.yml) builds the package first
   release:
