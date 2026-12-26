@@ -39,8 +39,8 @@ export default function ModelIntro({ token }) {
     <div className={styles.intro} role="status">
       <Sparkles size={18} className={styles.icon} />
       <div className={styles.body}>
-        <strong className={styles.title}>{t('AI model chosen for this PC')}</strong>
-        <span>{text} {t('You can choose another model in the Model Hub, which shows for every model whether it fits this PC.')}</span>
+        <strong className={styles.title}>{t('AI model chosen for this computer')}</strong>
+        <span>{text} {t('You can choose another model in the Model Hub, which shows for every model whether it fits this computer.')}</span>
       </div>
       <button type="button" className={styles.close} onClick={close} title={t('Close')} aria-label={t('Close')}>
         <X size={16} />

@@ -68,4 +68,4 @@ Clique no globo de uma memória para usá-la em **todos os meus espaços de trab
 
 Quando uma memória não é usada em uma resposta há meio ano, ela mostra **Ainda é verdade?** com **Sim, ainda é verdade**, **Alterar** e **Excluir**. Nada é excluído sozinho.
 
-> **Observação:** A memória fica armazenada neste PC. Quando a proteção está ativada, o texto das suas memórias é armazenado criptografado. Veja [Conta e proteção](help:account-protection#protection).
+> **Observação:** A memória fica armazenada neste computador. Quando a proteção está ativada, o texto das suas memórias é armazenado criptografado. Veja [Conta e proteção](help:account-protection#protection).

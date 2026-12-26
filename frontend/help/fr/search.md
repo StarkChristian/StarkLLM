@@ -4,7 +4,7 @@ summary: Trouvez des conversations, des documents et des espaces de travail avec
 keywords: recherche, rechercher, trouver, recherche globale, tout rechercher, palette de commandes, Ctrl+K, trouver une conversation, trouver un document, clavier, raccourcis, touches, raccourcis clavier
 ---
 
-StarkLLM peut chercher dans tous vos espaces de travail, conversations et documents à la fois. La recherche se fait sur ce PC.
+StarkLLM peut chercher dans tous vos espaces de travail, conversations et documents à la fois. La recherche se fait sur cet ordinateur.
 
 ## Tout rechercher {#search}
 

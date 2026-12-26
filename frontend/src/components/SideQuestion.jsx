@@ -228,7 +228,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
               )}
             </div>
             <p className={styles.note}>
-              {t('Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.')}
+              {t('Answered on this computer from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.')}
               {keptChat ? ` ${t('Side questions are kept with this chat. With your next message, StarkLLM learns of them.')}` : ''}
             </p>
           </div>

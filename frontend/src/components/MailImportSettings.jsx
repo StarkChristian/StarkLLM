@@ -30,7 +30,7 @@ function errorText(code) {
     case 'incomplete': return t('Please enter the server, the user name, the password and the workspace.');
     case 'password_needed': return t('Please enter the password or app password.');
     case 'busy': return t('A check is already running.');
-    case 'no-key-store': return t('This PC has no safe place for the password (the Windows key store is not available).');
+    case 'no-key-store': return t('This computer has no safe place for the password (the Windows key store is not available).');
     default: return t('The check failed.');
   }
 }

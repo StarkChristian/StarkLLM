@@ -68,4 +68,4 @@ Con il globo su un ricordo lo usa in **tutti i miei spazi di lavoro**, per esemp
 
 Quando un ricordo non viene usato in una risposta da sei mesi, mostra **È ancora vero?** con **Sì, è ancora vero**, **Modifica** ed **Elimina**. Nulla viene mai eliminato da solo.
 
-> **Nota:** La memoria è salvata su questo PC. Quando la protezione è attiva, il testo dei Suoi ricordi viene salvato cifrato. Veda [Account e protezione](help:account-protection#protection).
+> **Nota:** La memoria è salvata su questo computer. Quando la protezione è attiva, il testo dei Suoi ricordi viene salvato cifrato. Veda [Account e protezione](help:account-protection#protection).

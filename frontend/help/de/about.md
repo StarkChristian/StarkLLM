@@ -29,7 +29,7 @@ Manchmal hält Windows ein neues Installationsprogramm nach seiner Veröffentlic
 
 ### Lizenz
 
-StarkLLM ist kostenlos und quelloffen unter der Apache License 2.0. Es arbeitet lokal zuerst: Ihre Daten bleiben auf Ihrem PC. Weil der Code offen ist, können Sie prüfen, was die App über das Netzwerk sendet. Sie verbindet sich nur dann mit dem Internet, wenn Sie selbst etwas einschalten oder anfordern. Unter **Einstellungen** > **Datenschutz und Erlaubnisse** steht jede Verbindung.
+StarkLLM ist kostenlos und quelloffen unter der Apache License 2.0. Es arbeitet lokal zuerst: Ihre Daten bleiben auf Ihrem Computer. Weil der Code offen ist, können Sie prüfen, was die App über das Netzwerk sendet. Sie verbindet sich nur dann mit dem Internet, wenn Sie selbst etwas einschalten oder anfordern. Unter **Einstellungen** > **Datenschutz und Erlaubnisse** steht jede Verbindung.
 
 Die Software wird „wie besehen“ bereitgestellt, ohne jede Gewährleistung.
 

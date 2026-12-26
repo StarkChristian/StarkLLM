@@ -4,7 +4,7 @@ summary: A few simple habits that help StarkLLM answer your questions about lett
 keywords: good answers, better answers, tips, wrong answer, mistake, new chat, new topic, ask, check, long chat
 ---
 
-StarkLLM works with an AI model on your own PC. A few habits help it a lot.
+StarkLLM works with an AI model on your own computer. A few habits help it a lot.
 
 ## Asking about a letter {#ask}
 

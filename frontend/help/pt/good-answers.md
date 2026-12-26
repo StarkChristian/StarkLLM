@@ -4,7 +4,7 @@ summary: Alguns hábitos simples que ajudam o StarkLLM a responder bem às suas 
 keywords: boas respostas, respostas melhores, dicas, resposta errada, erro, novo chat, novo assunto, perguntar, conferir, chat longo
 ---
 
-O StarkLLM trabalha com um modelo de IA no seu próprio PC. Alguns hábitos ajudam muito.
+O StarkLLM trabalha com um modelo de IA no seu próprio computador. Alguns hábitos ajudam muito.
 
 ## Perguntar sobre uma carta {#ask}
 

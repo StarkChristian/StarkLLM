@@ -34,22 +34,22 @@ export function ModelRow({ gen, icon, short }) {
     return (
       <SettingRow id="model" icon={icon} hint={host
         ? t('Not local: your questions and the document passages found for them are sent to {host}. The chat shows this while it is active.', { host })
-        : t('Another AI program on this PC or in your network answers.')}>
+        : t('Another AI program on this computer or in your network answers.')}>
         <bdi>{gen.online.model || gen.model}</bdi>
       </SettingRow>
     );
   }
   const advice = gen.pc?.recommendation?.text?.name ? recommendationSentence(gen.pc.recommendation, gen.pc.hardware, { name: gen.model, fit: gen.fits[gen.model], grade: gen.fits[gen.model]?.grade }) : '';
   // where the chosen model runs: said only when the engine knows it (a cloud model of Ollama gets the mark "Cloud")
-  const where = gen.place === 'cloud' ? <>{t("It answers in the chat and runs on Ollama's servers, not on this PC.")}<CloudMark place="cloud" /></>
-    : gen.place === 'local' ? t('It answers in the chat and runs on this PC.') : t('It answers in the chat.');
+  const where = gen.place === 'cloud' ? <>{t("It answers in the chat and runs on Ollama's servers, not on this computer.")}<CloudMark place="cloud" /></>
+    : gen.place === 'local' ? t('It answers in the chat and runs on this computer.') : t('It answers in the chat.');
   const line = (m) => withPlace(gen.fits[m] ? `${m} \u00b7 ${fitLabel(gen.fits[m])}` : m, placeOf(m, gen.places), t('Cloud'));
   return (
     <SettingRow id="model" icon={icon} htmlFor="set-model" note={note('model')} hint={where} below={!short && (gen.missing || gen.fits[gen.model] || advice) ? (
       <>
-        {gen.missing && <p className={styles.hint} role="status">{t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(gen.missing), model: isolate(gen.model) })}</p>}
+        {gen.missing && <p className={styles.hint} role="status">{t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this computer.', { wanted: isolate(gen.missing), model: isolate(gen.model) })}</p>}
         {gen.model && <ModelFitBadge fit={gen.fits[gen.model]} />}
-        {advice && <p className={styles.hint}>{advice} {t('This PC: {hardware}', { hardware: hardwareSummary(gen.pc.hardware) })}</p>}
+        {advice && <p className={styles.hint}>{advice} {t('This computer: {hardware}', { hardware: hardwareSummary(gen.pc.hardware) })}</p>}
       </>
     ) : null}>
       <select id="set-model" className={styles.select} value={gen.model} disabled={!gen.me} onChange={(e) => save('model', () => gen.chooseModel(e.target.value))}>
@@ -94,7 +94,7 @@ function ProviderRow({ token, gen, saved }) {
       <input className={styles.input} dir="ltr" value={form[key]} onChange={set(key)} autoComplete="off" spellCheck={false} {...props} /></label>
   );
   return (
-    <SettingRow id="provider" note={saved.note('provider')} hint={t('Normally the AI runs on this PC. With an online AI, your questions and the passages found for them leave this PC.')} below={open ? (
+    <SettingRow id="provider" note={saved.note('provider')} hint={t('Normally the AI runs on this computer. With an online AI, your questions and the passages found for them leave this computer.')} below={open ? (
       <form className={styles.form} onSubmit={(e) => { e.preventDefault(); saved.save('provider', submit); }}>
         <div className={styles.buttons} role="group" aria-label={t('Quick Presets')}>
           {PRESETS.map(([name, baseUrl, model]) => <button key={name} type="button" className={styles.button} onClick={() => setForm({ ...form, baseUrl, model })}>{name}</button>)}
@@ -109,7 +109,7 @@ function ProviderRow({ token, gen, saved }) {
         </div>
       </form>
     ) : null}>
-      <Segments choices={[['pc', t('On this PC')], ['other', t('Online or other')]]} value={open ? 'other' : 'pc'} onChange={choose} label={nameOf('provider')} disabled={!gen.me} />
+      <Segments choices={[['pc', t('On this computer')], ['other', t('Online or other')]]} value={open ? 'other' : 'pc'} onChange={choose} label={nameOf('provider')} disabled={!gen.me} />
     </SettingRow>
   );
 }
@@ -222,7 +222,7 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
               </SettingRow>
               {gen.model && limit && (
                 <SettingRow id="context-size" htmlFor="set-context-size" note={note('context-size')}
-                  hint={t('For {model}. This PC allows up to {max} tokens. Larger: the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.', { model: isolate(gen.model), max: count(limit.max) })}
+                  hint={t('For {model}. This computer allows up to {max} tokens. Larger: the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.', { model: isolate(gen.model), max: count(limit.max) })}
                   below={others.length > 0 ? (
                     <ul className={styles.sizes} aria-label={t('Context sizes of other models')}>
                       {others.map(([m, n]) => (

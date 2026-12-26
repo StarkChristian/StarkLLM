@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM 无法写入备份文件夹。请选择其他文件夹或检查其权限。",
   "There is not enough free space in the backup folder.": "备份文件夹中的可用空间不足。",
   "Use a passphrase of at least 12 characters.": "请使用至少 12 个字符的密码短语。",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "这台电脑上没有备份密码短语。请在设置中重新输入。",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "这台电脑上没有备份密码短语。请在设置中重新输入。",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM 尚未就绪。稍后将再次尝试备份。",
   "Documents are still being processed. The backup will be tried again later.": "文档仍在处理中。稍后将再次尝试备份。",
   "The search index is in use right now. The backup will be tried again later.": "搜索索引正在使用中。稍后将再次尝试备份。",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "这台电脑上没有设置 Windows Hello。请在 Windows 设置 > 帐户 > 登录选项中设置。",
   "Busy. Try again in a moment.": "正忙。请稍后再试。",
   "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
-  "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
+  "The lock is turned off on this computer by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "触控 ID 不可用，所以锁定已关闭。您的 Mac 帐户仍在保护您的数据。",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "尝试次数过多，触控 ID 已被停用。请锁定 Mac 屏幕（Ctrl+Cmd+Q）并用 Mac 密码解锁，或重新连接带触控 ID 的键盘，然后再试。"
 }

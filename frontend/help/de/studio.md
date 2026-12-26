@@ -4,7 +4,7 @@ summary: Machen Sie aus den Dokumenten eines Arbeitsbereichs einen gesprochenen 
 keywords: Studio, KI-Studio, Podcast, Audio-Überblick, Briefing, Zusammenfassung, Lernhilfe, Quiz, Karteikarten, Vergleich, Dokumente vergleichen, Markdown
 ---
 
-Das KI-Studio macht aus allen Dokumenten des geöffneten Arbeitsbereichs etwas Neues: einen Podcast zum Anhören, ein Briefing, eine Lernhilfe mit Quiz oder einen Vergleich der Dokumente. Alles wird vom KI-Modell auf diesem PC erstellt.
+Das KI-Studio macht aus allen Dokumenten des geöffneten Arbeitsbereichs etwas Neues: einen Podcast zum Anhören, ein Briefing, eine Lernhilfe mit Quiz oder einen Vergleich der Dokumente. Alles wird vom KI-Modell auf diesem Computer erstellt.
 
 ## Das KI-Studio verwenden {#studio}
 
@@ -16,13 +16,13 @@ Das KI-Studio macht aus allen Dokumenten des geöffneten Arbeitsbereichs etwas N
    - **Lernhilfe und Quiz**: die wichtigsten Gedanken mit Erklärungen und Quizfragen.
    - **Vergleichende Analyse**: wo sich die Dokumente unterscheiden, widersprechen oder gegenseitig stützen.
 4. Wenn Sie möchten, tippen Sie oben in das Feld eine Frage oder einen Blickwinkel, zum Beispiel „nur der Mietvertrag“ oder „was muss ich dieses Jahr zahlen“.
-5. Drücken Sie auf die Schaltfläche neben dem Feld, zum Beispiel **Audio-Überblick erstellen**. Das kann eine Weile dauern, je nach Anzahl der Dokumente und Geschwindigkeit Ihres PCs.
+5. Drücken Sie auf die Schaltfläche neben dem Feld, zum Beispiel **Audio-Überblick erstellen**. Das kann eine Weile dauern, je nach Anzahl der Dokumente und Geschwindigkeit Ihres Computers.
 
 Der Arbeitsbereich braucht mindestens ein Dokument. StarkLLM verwendet den Text jedes Dokuments im Arbeitsbereich. Bei vielen Dokumenten nimmt es von jedem einen Teil, sodass jedes Dokument berücksichtigt wird.
 
 ### Den Podcast anhören
 
-Drücken Sie auf die Wiedergabetaste, um den Podcast zu hören. Er wird von einer Computerstimme in der Sprache des Textes vorgelesen. Steht der Datenschutz-Schalter auf **Offline** oder **Vertraulich**, werden nur Stimmen verwendet, die auf diesem PC installiert sind; passt keine zur Sprache, sagt StarkLLM Ihnen das, und Sie können das Gespräch trotzdem lesen. Die Geschwindigkeit wählen Sie in der Liste neben der Wiedergabetaste. Klicken Sie auf eine beliebige Zeile des Gesprächs, um dort zu beginnen.
+Drücken Sie auf die Wiedergabetaste, um den Podcast zu hören. Er wird von einer Computerstimme in der Sprache des Textes vorgelesen. Steht der Datenschutz-Schalter auf **Offline** oder **Vertraulich**, werden nur Stimmen verwendet, die auf diesem Computer installiert sind; passt keine zur Sprache, sagt StarkLLM Ihnen das, und Sie können das Gespräch trotzdem lesen. Die Geschwindigkeit wählen Sie in der Liste neben der Wiedergabetaste. Klicken Sie auf eine beliebige Zeile des Gesprächs, um dort zu beginnen.
 
 ### Lernhilfe und Quiz
 

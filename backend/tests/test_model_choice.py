@@ -118,7 +118,7 @@ def env(monkeypatch):
     return client, headers, ask, seen
 
 
-NOTE = "The AI model gone:7b is not installed. This answer is by qwen3.5:9b, the best installed model for this PC."
+NOTE = "The AI model gone:7b is not installed. This answer is by qwen3.5:9b, the best installed model for this computer."
 
 
 def test_a_question_from_the_phone_with_a_missing_account_model_is_answered_by_the_best_one_and_says_so(env):

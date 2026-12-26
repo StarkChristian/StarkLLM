@@ -4,7 +4,7 @@ summary: What happens on the first start, how the guided tour works, where to fi
 keywords: start, first start, setup, welcome, tour, guide, help, help centre, F1, Lucy, robot, introduction, beginner
 ---
 
-StarkLLM is a private assistant for your letters and documents. It runs on this PC: your files, chats and answers stay here.
+StarkLLM is a private assistant for your letters and documents. It runs on this computer: your files, chats and answers stay here.
 
 ## The first start {#first-start}
 
@@ -13,7 +13,7 @@ When StarkLLM opens for the first time, the **Welcome to StarkLLM** page checks 
 - **Re-check Status** runs the check again.
 - **Skip / Proceed anyway** opens the app even if a part is not ready yet.
 
-StarkLLM then creates your first workspace, called "My documents", so you can add a letter straight away. A short card, **AI model chosen for this PC**, explains once which AI model was picked for your computer. You can choose another one later in the Model Hub.
+StarkLLM then creates your first workspace, called "My documents", so you can add a letter straight away. A short card, **AI model chosen for this computer**, explains once which AI model was picked for your computer. You can choose another one later in the Model Hub.
 
 ## The guided tour {#tour}
 

@@ -220,7 +220,7 @@ function initApp() {
   ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
   ipcMain.handle('watch:add', async (event, session, f) => {
     const folder = String((f && f.folder_path) || '');
-    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this computer.' };
     const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
       folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
     }, { authorization: `Bearer ${String(session || '')}` });

@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM non può scrivere nella cartella dei backup. Scelga un'altra cartella o controlli le autorizzazioni.",
   "There is not enough free space in the backup folder.": "Non c'è spazio libero sufficiente nella cartella dei backup.",
   "Use a passphrase of at least 12 characters.": "Usi una passphrase di almeno 12 caratteri.",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "La passphrase del backup non è disponibile su questo PC. La inserisca di nuovo in Impostazioni.",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "La passphrase del backup non è disponibile su questo computer. La inserisca di nuovo in Impostazioni.",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM non è ancora pronto. Il backup verrà ritentato più tardi.",
   "Documents are still being processed. The backup will be tried again later.": "I documenti sono ancora in elaborazione. Il backup verrà ritentato più tardi.",
   "The search index is in use right now. The backup will be tried again later.": "L'indice di ricerca è in uso in questo momento. Il backup verrà ritentato più tardi.",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello non è configurato su questo PC. Lo configuri in Impostazioni di Windows > Account > Opzioni di accesso.",
   "Busy. Try again in a moment.": "Occupato. Riprovi tra un momento.",
   "Too many tries. Try again later.": "Troppi tentativi. Riprovi più tardi.",
-  "The lock is turned off on this PC by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo PC.",
+  "The lock is turned off on this computer by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo computer.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID non è disponibile, quindi il blocco è stato disattivato. L'account del Mac protegge comunque i Suoi dati.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID è bloccato dopo troppi tentativi. Blocchi lo schermo del Mac (Ctrl+Cmd+Q) e lo sblocchi con la password del Mac, oppure ricolleghi la tastiera con Touch ID, poi riprovi."
 }

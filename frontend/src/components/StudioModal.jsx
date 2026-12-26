@@ -140,8 +140,8 @@ export default function StudioModal({
     const voice = pageVoice(voices, utterance.lang, offlineRef.current);
     if (voice === null) {
       setIsPlaying(false);
-      setError(offlineRef.current ? t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.')
-        : t('There is no voice on this PC for the language of this text.'));
+      setError(offlineRef.current ? t('There is no voice on this computer that can read this aloud. Voices that work over the internet are not used.')
+        : t('There is no voice on this computer for the language of this text.'));
       return;
     }
     utterance.voice = voice;
@@ -283,8 +283,8 @@ export default function StudioModal({
           {(results[activeTab]) && (
             <p className={styles.aiNote}>
               {activeTab === 'podcast'
-                ? t('Made by AI on this PC, read by computer voices. Check important details in the original document.')
-                : t('Made by AI on this PC. Check important details in the original document.')}
+                ? t('Made by AI on this computer, read by computer voices. Check important details in the original document.')
+                : t('Made by AI on this computer. Check important details in the original document.')}
             </p>
           )}
 

@@ -75,7 +75,7 @@ def _ask_local_model(messages):
     except netguard.ModelHostUnknown as e:
         raise RuntimeError(str(e)) from e
     if elsewhere:
-        raise RuntimeError("only a model on this PC may read the letters")
+        raise RuntimeError("only a model on this computer may read the letters")
     result = llm_service.generate_chat(model, messages, options={"temperature": 0})
     return ((result or {}).get("message") or {}).get("content", "")
 

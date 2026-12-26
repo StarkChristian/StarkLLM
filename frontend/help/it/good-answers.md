@@ -4,7 +4,7 @@ summary: Poche abitudini semplici che aiutano StarkLLM a rispondere bene alle Su
 keywords: buone risposte, risposte migliori, consigli, risposta sbagliata, errore, nuova chat, nuovo argomento, chiedere, controllare, chat lunga
 ---
 
-StarkLLM lavora con un modello di IA sul Suo PC. Poche abitudini lo aiutano molto.
+StarkLLM lavora con un modello di IA sul Suo computer. Poche abitudini lo aiutano molto.
 
 ## Chiedere di una lettera {#ask}
 

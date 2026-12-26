@@ -115,7 +115,7 @@ def lengths_for_a_copy(chroma_dir: str) -> set:
                 raise StoreNotWhole(chroma_dir, str(e)) from e
             if wait is None:
                 logger.error("No copy of the search index was made: its collections could not be read (%s). Nothing was "
-                             "changed on this PC.", e)
+                             "changed on this computer.", e)
                 raise StoreBusy() from e
             logger.info("The collections of the search index could not be read (%s), trying again", e)
             time.sleep(wait)

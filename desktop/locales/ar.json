@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "لا يستطيع StarkLLM الكتابة في مجلد النسخ الاحتياطية. اختر مجلدًا آخر أو تحقّق من أذوناته.",
   "There is not enough free space in the backup folder.": "لا توجد مساحة خالية كافية في مجلد النسخ الاحتياطية.",
   "Use a passphrase of at least 12 characters.": "استخدم عبارة مرور من 12 حرفًا على الأقل.",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "عبارة مرور النسخ الاحتياطي غير متاحة على هذا الكمبيوتر. أدخلها مرة أخرى في الإعدادات.",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "عبارة مرور النسخ الاحتياطي غير متاحة على هذا الكمبيوتر. أدخلها مرة أخرى في الإعدادات.",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM ليس جاهزًا بعد. ستتم محاولة النسخ الاحتياطي لاحقًا.",
   "Documents are still being processed. The backup will be tried again later.": "لا تزال المستندات قيد المعالجة. ستتم محاولة النسخ الاحتياطي لاحقًا.",
   "The search index is in use right now. The backup will be tried again later.": "فهرس البحث قيد الاستخدام الآن. ستتم محاولة النسخ الاحتياطي لاحقًا.",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "لم يتم إعداد Windows Hello على هذا الكمبيوتر. أعدّه من إعدادات Windows > الحسابات > خيارات تسجيل الدخول.",
   "Busy. Try again in a moment.": "مشغول. حاول مرة أخرى بعد لحظة.",
   "Too many tries. Try again later.": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
-  "The lock is turned off on this PC by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
+  "The lock is turned off on this computer by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID غير متاح، لذلك أُوقف القفل. ما زال حسابك على Mac يحمي بياناتك.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "تم حظر Touch ID بعد محاولات كثيرة جدًا. اقفل شاشة Mac (Ctrl+Cmd+Q) وافتحها بكلمة سر Mac، أو أعد توصيل لوحة المفاتيح التي فيها Touch ID، ثم حاول مرة أخرى."
 }

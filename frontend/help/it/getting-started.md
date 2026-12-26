@@ -4,7 +4,7 @@ summary: Che cosa succede al primo avvio, come funziona la visita guidata, dove 
 keywords: avvio, primo avvio, configurazione, benvenuto, visita guidata, tour, guida, aiuto, centro assistenza, F1, Lucy, robot, introduzione, principianti
 ---
 
-StarkLLM è un assistente privato per le Sue lettere e i Suoi documenti. Funziona su questo PC: i Suoi file, le chat e le risposte restano qui.
+StarkLLM è un assistente privato per le Sue lettere e i Suoi documenti. Funziona su questo computer: i Suoi file, le chat e le risposte restano qui.
 
 ## Il primo avvio {#first-start}
 
@@ -13,7 +13,7 @@ Quando StarkLLM si apre per la prima volta, la pagina **Benvenuto in StarkLLM** 
 - **Ricontrolla stato** ripete il controllo.
 - **Salta / Procedi comunque** apre l'app anche se una parte non è ancora pronta.
 
-StarkLLM crea poi la Sua prima area di lavoro, chiamata "I miei documenti", così può aggiungere subito una lettera. Una breve scheda, **Modello IA scelto per questo PC**, spiega una sola volta quale modello di IA è stato scelto per il Suo computer. Più tardi può sceglierne un altro nell'Hub dei modelli.
+StarkLLM crea poi la Sua prima area di lavoro, chiamata "I miei documenti", così può aggiungere subito una lettera. Una breve scheda, **Modello IA scelto per questo computer**, spiega una sola volta quale modello di IA è stato scelto per il Suo computer. Più tardi può sceglierne un altro nell'Hub dei modelli.
 
 ## La visita guidata {#tour}
 

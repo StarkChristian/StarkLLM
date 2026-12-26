@@ -53,7 +53,7 @@ export default function Trash({ token, onSignedOut }) {
     const { ok } = await call(deleteUrl(item), { method: 'DELETE' }, t('Delete failed.'));
     if (!ok) return;
     trashChanged({ ...item, gone: true });
-    toast.success(t('{name} is in the trash. It is still on this PC.', { name: shown(item) }), UNDO_MS, [
+    toast.success(t('{name} is in the trash. It is still on this computer.', { name: shown(item) }), UNDO_MS, [
       { label: t('Undo'), onClick: () => restore(item) },
       { label: t('Delete for good now'), onClick: () => askNow(item) },
     ]);
@@ -101,7 +101,7 @@ export default function Trash({ token, onSignedOut }) {
       {question && (
         <ConfirmDialog
           title={t('Delete for good?')}
-          message={t('This is deleted from this PC: {name}. It cannot be undone. Backups you made before may still contain it.', { name: what })}
+          message={t('This is deleted from this computer: {name}. It cannot be undone. Backups you made before may still contain it.', { name: what })}
           confirmLabel={t('Delete for good')}
           onConfirm={() => deleteNow(question)}
           onCancel={() => setQuestion(null)}
@@ -139,7 +139,7 @@ function TrashDialog({ call, onClose, onRestore, onAsk }) {
           <h2 id="dlg-trash-title" className={styles.title}><Trash2 size={18} aria-hidden="true" /> {t('Trash')}</h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label={t('Close')} title={t('Close')}><X size={16} /></button>
         </header>
-        <p className={styles.note}>{t('What is here is still on this PC, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone. Restore brings everything back.')}</p>
+        <p className={styles.note}>{t('What is here is still on this computer, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone. Restore brings everything back.')}</p>
         <p className={styles.note}>{t('Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.')}</p>
         <div className={styles.body}>
           {!data ? <p role="status" className={styles.note}>{failed ? t('The trash could not be loaded.') : t('Loading…')}</p>

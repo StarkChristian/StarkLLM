@@ -252,7 +252,7 @@ def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
     try:
         voice = req.voice or (voice_for_language(req.language) if req.language else None)
         if req.language and not voice:
-            raise NoVoice("There is no voice for this language on this PC.")
+            raise NoVoice("There is no voice for this language on this computer.")
         voice_service.synthesize(req.text, temp_audio_path, voice)
         mark_ai_generated(temp_audio_path)
         background_tasks.add_task(remove_file, temp_audio_path)

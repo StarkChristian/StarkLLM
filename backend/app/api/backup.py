@@ -225,7 +225,7 @@ def status(current_user: models.User = Depends(require_admin)):
 def restored_key(current_user: models.User = Depends(require_admin)):
     """The key of a restore whose answer did not arrive; the desktop app stores it like the one in the answer."""
     if netguard.is_phone_request():
-        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this PC.")
+        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this computer.")
     if backups.waiting_key is None:
         raise HTTPException(status_code=404, detail="No key is waiting.")
     return {"data_key": backups.waiting_key}

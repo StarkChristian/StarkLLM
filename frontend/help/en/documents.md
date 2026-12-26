@@ -1,10 +1,10 @@
 ---
 title: Documents
-summary: Add letters, scans, photos and recordings to a workspace, manage them, and record a meeting on this PC.
+summary: Add letters, scans, photos and recordings to a workspace, manage them, and record a meeting on this computer.
 keywords: documents, upload, add file, letter, scan, photo, PDF, Word, recording, audio, meeting, transcript, re-index, document health, delete, web page, YouTube, note
 ---
 
-Documents are the letters, scans, photos and files that StarkLLM reads for you. Each document belongs to a workspace. StarkLLM reads it on this PC and can then answer questions about it.
+Documents are the letters, scans, photos and files that StarkLLM reads for you. Each document belongs to a workspace. StarkLLM reads it on this computer and can then answer questions about it.
 
 ## Add a document {#add}
 
@@ -22,7 +22,7 @@ StarkLLM reads PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, text,
 
 A saved e-mail (.eml file) can be added like any other file. Its attachments are read too and appear as documents of their own.
 
-Recordings such as MP3, M4A, WAV, OGG, FLAC, MP4, MOV or WebM are written down on this PC, with times. A recording can be up to 500 MB and four hours long.
+Recordings such as MP3, M4A, WAV, OGG, FLAC, MP4, MOV or WebM are written down on this computer, with times. A recording can be up to 500 MB and four hours long.
 
 While a file is being read, you can keep chatting.
 
@@ -60,27 +60,27 @@ For a PDF you added before version 2.9.0, press **Re-index** once, so that answe
 In the desktop app on Windows you can open a file straight from its folder: right-click it, choose **Open with** and then **StarkLLM**. This works for PDF, Word (.docx), text, Markdown and pictures up to 100 MB. StarkLLM shows the name of the file and asks; before that, nothing is read or added.
 
 - **Add and ask**: a copy goes to the workspace you choose. You find it there again and in later answers.
-- **Only ask**: you ask about the file in this window. Neither the file nor the answers are kept, and it is read on this PC only. Of a long file, StarkLLM uses the beginning and the parts that fit your question; to search all of it, add it.
+- **Only ask**: you ask about the file in this window. Neither the file nor the answers are kept, and it is read on this computer only. Of a long file, StarkLLM uses the beginning and the parts that fit your question; to search all of it, add it.
 
-Copy a file from another computer or a network share to this PC first.
+Copy a file from another computer or a network share to this computer first.
 
 ## Trash {#trash}
 
 Chats and documents you delete go to the trash first. You can delete a document in **Manage Documents**, in its row in the inbox or in its preview, and a chat in the sidebar. Press **Undo** right away if it was a mistake.
 
-The button **Trash** at the bottom of the sidebar shows what is there and since when. What is in the trash is still on this PC, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone.
+The button **Trash** at the bottom of the sidebar shows what is there and since when. What is in the trash is still on this computer, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone.
 
 - **Restore** brings a chat or document back with everything you decided about it.
-- **Delete for good** and **Empty the trash** remove it from this PC. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
+- **Delete for good** and **Empty the trash** remove it from this computer. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
 - Nothing is deleted from the trash by itself: only you empty it.
 
-If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the PC.
+If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the computer.
 
 ## Record a meeting {#meeting}
 
 1. In **Manage Documents**, press **Record a meeting**.
 2. Choose the **Workspace for the document**.
-3. In the desktop app on Windows you can tick **Also record the sound of this PC (an online call on this PC)**.
+3. In the desktop app on Windows you can tick **Also record the sound of this computer (an online call on this computer)**.
 4. Tell everyone that you are recording, then tick **I confirm that everyone in this meeting has agreed to be recorded.**
 5. Press **Start recording**. Use **Pause** and **Continue** as needed, then **Stop and write down**.
 
@@ -88,4 +88,4 @@ The recording is saved every 15 seconds. If it was interrupted, the window offer
 
 Select the meeting in **Manage Documents** and press **Summarize the meeting** to get **Decisions**, **Open points** and **Tasks**. Check each task and press **Add to the list** to put it into the deadline list of the inbox, or **Skip**. **Delete audio, keep text** removes the recording but keeps the text.
 
-> **Note:** Everything stays on this PC: the recording, the text and the summary.
+> **Note:** Everything stays on this computer: the recording, the text and the summary.

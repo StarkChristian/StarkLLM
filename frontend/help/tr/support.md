@@ -14,7 +14,7 @@ Bir şeyin nasıl çalıştığını bilmiyorsanız önce Lucy'ye sorun. Bu yard
 - Yapay zekâ modeliniz bu bilgisayarda çalışıyorsa bu bölümlerden kısa bir yanıt da yazar. Yalnızca yardımı ve uygulamanın kendisi hakkında bildiklerini (örneğin onu kimin yaptığını) kullanır: yardım soruyu yanıtlamıyorsa yardım metninin kendisini gösterir.
 - Yardımda bununla ilgili bir şey yoksa **Yardımda bununla ilgili bir şey bulamadım.** der ve **Destek'e sor** ile **İyileştirme öner** seçeneklerini sunar.
 
-Sorunuz bu bilgisayardan asla çıkmaz. Lucy her gizlilik modunda, Çevrimdışı ve Gizli modlarda da çalışır; hiçbir zaman çevrimiçi bir yapay zekâ sağlayıcısı veya bulut modeli kullanmaz.
+StarkLLM sorunuzu asla bu bilgisayarın dışına göndermez. Lucy her gizlilik modunda, Çevrimdışı ve Gizli modlarda da çalışır; hiçbir zaman çevrimiçi bir yapay zekâ sağlayıcısı veya bulut modeli kullanmaz.
 
 ## Soru veya öneri gönderin {#support}
 

@@ -1,10 +1,10 @@
 ---
 title: Konto und Schutz
-summary: Ändern Sie Ihr Passwort und verschließen Sie Ihre Dokumente und Chats auf diesem PC mit dem Schutz, einem Wiederherstellungsschlüssel und einer optionalen Passphrase.
+summary: Ändern Sie Ihr Passwort und verschließen Sie Ihre Dokumente und Chats auf diesem Computer mit dem Schutz, einem Wiederherstellungsschlüssel und einer optionalen Passphrase.
 keywords: Konto, Passwort, Passwort ändern, Benutzername, Schutz, Verschlüsselung, verschlüsseln, sperren, entsperren, Wiederherstellungsschlüssel, Passphrase, BitLocker, Sicherheit, Laptop verloren
 ---
 
-Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihre Dokumente und den Text, den StarkLLM darüber speichert, sodass jemand, der die Dateien von diesem PC kopiert, nur unlesbaren Datensalat sieht.
+Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihre Dokumente und den Text, den StarkLLM darüber speichert, sodass jemand, der die Dateien von diesem Computer kopiert, nur unlesbaren Datensalat sieht.
 
 ## Ihr Konto {#account}
 
@@ -20,7 +20,7 @@ Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihr
 ### Schutz einschalten
 
 1. Klicken Sie auf **Schutz einschalten**.
-2. StarkLLM zeigt einmalig **Ihr Wiederherstellungsschlüssel**. Schreiben Sie ihn auf oder kopieren Sie ihn, und bewahren Sie ihn getrennt von diesem PC auf. Er ist der einzige Weg zurück, wenn Sie Windows neu installieren oder auf einen neuen PC umziehen.
+2. StarkLLM zeigt einmalig **Ihr Wiederherstellungsschlüssel**. Schreiben Sie ihn auf oder kopieren Sie ihn, und bewahren Sie ihn getrennt von diesem Computer auf. Er ist der einzige Weg zurück, wenn Sie Windows neu installieren oder auf einen neuen Computer umziehen.
 3. Setzen Sie das Häkchen bei **Ich habe den Wiederherstellungsschlüssel aufgeschrieben und bewahre ihn sicher auf.** und klicken Sie auf **Weiter**.
 4. Unter **Prüfung vor dem Einschalten** nennt StarkLLM, wie viele Dokumente und Texte verschlossen werden. Klicken Sie auf **Jetzt alles verschließen**.
 5. Lassen Sie StarkLLM geöffnet, solange es arbeitet. Bricht es ab, starten Sie es neu: Es geht nichts verloren, und Sie können fortfahren.
@@ -37,7 +37,7 @@ Der Abschnitt **Was das für Sie bedeutet** zeigt, was geschützt ist und was ni
 
 ### StarkLLM entsperren
 
-Zeigt **Schutz** den Zustand **Gesperrt**, klicken Sie auf **Mit dem Windows-Schlüsselspeicher entsperren**. Haben Sie eine Passphrase beim Start festgelegt, geben Sie sie ein und klicken Sie auf **Mit Passphrase entsperren**. Auf einem neuen PC oder in einem neuen Windows-Konto geben Sie Ihren Wiederherstellungsschlüssel ein und klicken auf **Mit Wiederherstellungsschlüssel entsperren**.
+Zeigt **Schutz** den Zustand **Gesperrt**, klicken Sie auf **Mit dem Windows-Schlüsselspeicher entsperren**. Haben Sie eine Passphrase beim Start festgelegt, geben Sie sie ein und klicken Sie auf **Mit Passphrase entsperren**. Auf einem neuen Computer oder in einem neuen Windows-Konto geben Sie Ihren Wiederherstellungsschlüssel ein und klicken auf **Mit Wiederherstellungsschlüssel entsperren**.
 
 > **Hinweis:** Ohne den Wiederherstellungsschlüssel und ohne Ihr Windows-Konto kann niemand die geschützten Dokumente öffnen.
 

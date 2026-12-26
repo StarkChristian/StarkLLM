@@ -14,7 +14,7 @@ from app.services import trash
 
 def not_by_phone():
     if netguard.is_phone_request():
-        raise HTTPException(status_code=403, detail="The trash is only on the PC.")
+        raise HTTPException(status_code=403, detail="The trash is only on the computer.")
 
 
 router = APIRouter(dependencies=[Depends(not_by_phone)])
