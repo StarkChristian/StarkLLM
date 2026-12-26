@@ -59,6 +59,10 @@ _WORDS = [
                "\u0627\u0644\u0647\u0627\u062a\u0641", "\u062a\u0644\u0641\u0646"]),
     ("name", ["name", "nom", "nombre", "nome", "isim", "ad soyad", "氏名", "姓名", "\u0627\u0644\u0627\u0633\u0645", "\u0646\u0627\u0645"]),
 ]
+# things a box may ask for that are never proposed: when its label names one of them and none of the kinds above, the
+# label wins over the technical name ("Fax:" over a box named "EMail")
+_NEVER = ["fax", "telefax", "télécopie", "faks", "ファックス", "传真", "\u0641\u0627\u06a9\u0633",
+          "\u0641\u06a9\u0633", "\u062f\u0648\u0631\u0646\u06af\u0627\u0631"]
 # words a value starts after in a memory: "my street: ...", "meine Straße ist ...", "my IBAN is ..."
 _AFTER = r"\s*(?:[:=：]|\bis\b|\bist\b|\best\b|\bes\b|\bè\b|\bé\b)\s*"
 
@@ -98,6 +102,8 @@ def kind_of(field: Dict) -> Optional[str]:
         found = [f for f in found if f[0] is not None]
         if found:
             return min(found)[2]   # the word that comes first ("Familienname, Vorname" asks for the family name)
+        if source is not field.get("name") and _first(text, _NEVER) is not None:
+            return None
     return None
 
 

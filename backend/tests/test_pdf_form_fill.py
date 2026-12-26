@@ -155,6 +155,14 @@ def test_the_forms_own_help_text_says_what_a_box_asks_for_not_the_printed_text_n
     assert k({"kind": "text", "tooltip": "Hausnummer", "name": "strasse_nr"}) == "street", "the name still counts"
 
 
+def test_a_box_labelled_fax_gets_no_email_even_when_its_name_says_email():
+    k = pdf_form_fill.kind_of
+    assert k({"kind": "text", "printed": "Fax:", "name": "EMail"}) is None
+    assert k({"kind": "text", "tooltip": "Telefax", "name": "email_1"}) is None
+    assert k({"kind": "text", "printed": "Telefon/Fax:", "name": "EMail"}) == "phone", "a phone word still wins"
+    assert k({"kind": "text", "printed": "", "name": "EMail"}) == "email", "without a label the name counts"
+
+
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
     field = {"id": "b", "kind": "text", "label": "IBAN"}
     assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")
