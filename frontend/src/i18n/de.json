@@ -3187,6 +3187,7 @@
   "The scanner sent an answer StarkLLM cannot use.": "Der Scanner hat eine Antwort geschickt, die StarkLLM nicht verwenden kann.",
   "Scan {date} {time}": "Scan {date} {time}",
   "Pages scanned: {count}": "Gescannte Seiten: {count}",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "Das Gedächtnis ist in diesem Arbeitsbereich aus. Die Fakten unten bleiben gespeichert, aber keine Antwort nutzt sie, bis Sie es einschalten.",
   "Go back or start a new chat from here": "Zurückgehen oder von hier einen neuen Chat beginnen",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "Entfernt diese Frage und alles danach. Die Frage kommt zurück in das Eingabefeld, damit Sie sie ändern können. Sie können das rückgängig machen.",
   "Removes everything after this answer. You can undo this.": "Entfernt alles nach dieser Antwort. Sie können das rückgängig machen.",

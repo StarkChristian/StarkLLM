@@ -3187,6 +3187,7 @@
   "The scanner sent an answer StarkLLM cannot use.": "スキャナーから StarkLLM が使えない応答が届きました。",
   "Scan {date} {time}": "スキャン {date} {time}",
   "Pages scanned: {count}": "スキャンしたページ: {count}",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "このワークスペースでは記憶がオフです。下の事実は保存されたままですが、オンにするまでどの回答にも使われません。",
   "Go back or start a new chat from here": "ここまで戻る、またはここから新しいチャットを始める",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "この質問とそれ以降をすべて取り除きます。質問はメッセージ欄に戻るので、書き直せます。元に戻すこともできます。",
   "Removes everything after this answer. You can undo this.": "この回答より後をすべて取り除きます。元に戻すこともできます。",
