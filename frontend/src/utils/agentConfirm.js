@@ -45,11 +45,15 @@ const bool = (v) => v === true;
 export function fromWebTask(ask) {
   const x = (ask && ask.extra) || {};
   const host = ['address', 'effect', 'search'].includes(x.how) ? String(x.host || '') : hostOf(ask && ask.url) || String(x.host || '');
+  const verb = VERBS.includes(x.verb) ? x.verb : verbOf(ask && ask.text, { how: x.how, pays: bool(ask && ask.element && ask.element.pays) });
   return {
     id: ask && ask.qid,
     rev: Number.isInteger(x.rev) && x.rev >= 0 ? x.rev : 0,
     cls: 'outward',
-    verb: VERBS.includes(x.verb) ? x.verb : verbOf(ask && ask.text, { how: x.how, pays: bool(ask && ask.element && ask.element.pays) }),
+    verb,
+    // paying, buying and signing in are always the user's own steps: a step that might be one (extra.pay of
+    // desktop/webtask-userstep.js) or whose words read like paying or buying gets no headline that says StarkLLM wants to
+    ownStep: bool(x.pay === 'ask' || x.pay === true) || verb === 'pay' || verb === 'buy',
     where: { kind: 'site', name: host, host },
     label: String((ask && ask.text) || ''),
     sends: Array.isArray(x.sends) ? x.sends.map((f) => ({ label: String(f.label || ''), value: f.filled ? '' : String(f.value || ''), filled: f.filled === true })) : [],

@@ -43,6 +43,20 @@ test('a web task question becomes a card with the site, never the model\'s choic
   assert.equal(needsTick(fromWebTask({ ...ask, extra: { readOutside: 'mail.example' } })), true);
 });
 
+test('a web step that might pay, buy or sign in is the user\'s own step: its card does not say StarkLLM wants to pay or buy', () => {
+  const at = (text, extra = {}) => fromWebTask({ qid: 'q2', kind: 'confirm', text, url: 'https://shop.example/', extra });
+  for (const label of ['Payment methods', 'Pay later options', 'Order history', 'Check out our blog', 'Bestellübersicht']) {
+    assert.equal(at(label, { pay: 'ask' }).ownStep, true, label);
+    assert.equal(at(label).ownStep, true, `${label} (words alone)`);
+  }
+  assert.equal(at('Weiter', { pay: 'ask' }).ownStep, true);
+  assert.equal(at('Send message').ownStep, false);
+  assert.equal(at('Delete draft').ownStep, false);
+  const card = readFileSync(new URL('../src/components/AgentConfirmCard.jsx', import.meta.url), 'utf8');
+  assert.match(card, /if \(c\.ownStep\) return site;/);
+  assert.match(card, /const site = shown\(c\.where\.name\);/);
+});
+
 test('a tool call becomes a card of its class; reading outside data alone keeps the tool card\'s own tick', () => {
   const c = fromTool({ toolName: 'ext__mail__send_message', label: 'mail / send_message', policy: { tier: 'exec', outside: true, taintedBy: 'web / fetch' } });
   assert.equal(c.cls, 'outward');

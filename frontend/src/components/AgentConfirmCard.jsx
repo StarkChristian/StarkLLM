@@ -14,8 +14,10 @@ import { shown, Page, Sentence } from './pageText';
 export function confirmHeadline(c, tr = t) {
   if (!c) return '';
   if (c.where.kind !== 'site') return tr('StarkLLM wants to use the tool {tool}', { tool: c.label });
-  const site = c.where.name;
+  const site = shown(c.where.name);
   if (!site) return '';
+  // StarkLLM never pays, buys or signs in: such a card names only the site (its sentence says the rest)
+  if (c.ownStep) return site;
   switch (c.verb) {
     case 'pay': return tr('StarkLLM wants to pay on {site}', { site });
     case 'buy': return tr('StarkLLM wants to buy something on {site}', { site });
@@ -60,7 +62,7 @@ export default function AgentConfirmCard({ confirm, url, children, onAllow, onRe
     <div className={`${styles.ask} ${styles.askRisky}`} role="alert">
       <ShieldAlert size={18} />
       <div className={styles.askBody}>
-        {headline && <p className={styles.askSite} dir="auto">{headline}</p>}
+        {headline && <p className={styles.askSite} dir={confirm && confirm.ownStep ? 'ltr' : 'auto'}>{headline}</p>}
         {children}
         <ConfirmWarnings confirm={confirm} />
         {url && (
