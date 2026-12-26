@@ -30,9 +30,9 @@
   "connections": [
    [11, "", " Not on the Mac yet: connections that install or start a program, and packaged connections (.mcpb files). Connections to an address work."],
    [18, "Passwords and keys are kept in Windows Credential Manager.", "Passwords and keys stay on this Mac, encrypted; the key for them is in the Keychain."],
-   [20, null, ""],
-   [29, "", " On the Mac, only the second one works so far."],
-   [58, "The token is kept in Windows Credential Manager.", "The token stays on this Mac, encrypted; the key for it is in the Keychain."]
+   [22, null, ""],
+   [31, "", " On the Mac, only the second one works so far."],
+   [60, "The token is kept in Windows Credential Manager.", "The token stays on this Mac, encrypted; the key for it is in the Keychain."]
   ],
   "documents": [
    [17, null, "- Drag a file from the Finder into the window of StarkLLM."],
@@ -80,9 +80,9 @@
   "connections": [
    [11, "", " Auf dem Mac noch nicht verfügbar: Verbindungen, die ein Programm installieren oder starten, und gepackte Verbindungen (.mcpb-Dateien). Verbindungen zu einer Adresse funktionieren."],
    [18, "Passwörter und Schlüssel werden in der Windows-Anmeldeinformationsverwaltung aufbewahrt.", "Passwörter und Schlüssel bleiben verschlüsselt auf diesem Mac; der Schlüssel dafür liegt im Schlüsselbund."],
-   [20, null, ""],
-   [29, "", " Auf dem Mac geht bisher nur das zweite."],
-   [58, "Das Token liegt in der Windows-Anmeldeinformationsverwaltung.", "Das Token bleibt verschlüsselt auf diesem Mac; der Schlüssel dafür liegt im Schlüsselbund."]
+   [22, null, ""],
+   [31, "", " Auf dem Mac geht bisher nur das zweite."],
+   [60, "Das Token liegt in der Windows-Anmeldeinformationsverwaltung.", "Das Token bleibt verschlüsselt auf diesem Mac; der Schlüssel dafür liegt im Schlüsselbund."]
   ],
   "documents": [
    [17, null, "- Ziehen Sie eine Datei aus dem Finder in das Fenster von StarkLLM."],
@@ -130,9 +130,9 @@
   "connections": [
    [11, "", " Pas encore disponibles sur Mac : les connexions qui installent ou démarrent un programme et les connexions en paquet (fichiers .mcpb). Les connexions à une adresse fonctionnent."],
    [18, "Les mots de passe et les clés sont conservés dans le Gestionnaire d'identification de Windows.", "Les mots de passe et les clés restent chiffrés sur ce Mac ; leur clé se trouve dans le Trousseau."],
-   [20, null, ""],
-   [29, "", " Sur Mac, seule la seconde possibilité fonctionne pour l'instant."],
-   [58, "Le jeton est conservé dans le Gestionnaire d'identification de Windows.", "Le jeton reste chiffré sur ce Mac ; sa clé se trouve dans le Trousseau."]
+   [22, null, ""],
+   [31, "", " Sur Mac, seule la seconde possibilité fonctionne pour l'instant."],
+   [60, "Le jeton est conservé dans le Gestionnaire d'identification de Windows.", "Le jeton reste chiffré sur ce Mac ; sa clé se trouve dans le Trousseau."]
   ],
   "documents": [
    [17, null, "- Faites glisser un fichier du Finder dans la fenêtre de StarkLLM."],
@@ -180,9 +180,9 @@
   "connections": [
    [11, "", " Aún no disponibles en el Mac: las conexiones que instalan o inician un programa y las conexiones empaquetadas (archivos .mcpb). Las conexiones a una dirección funcionan."],
    [18, "Las contraseñas y claves se guardan en el Administrador de credenciales de Windows.", "Las contraseñas y claves permanecen cifradas en este Mac; su clave está en el Llavero."],
-   [20, null, ""],
-   [29, "", " En el Mac, por ahora solo funciona la segunda opción."],
-   [58, "El token se guarda en el Administrador de credenciales de Windows.", "El token permanece cifrado en este Mac; su clave está en el Llavero."]
+   [22, null, ""],
+   [31, "", " En el Mac, por ahora solo funciona la segunda opción."],
+   [60, "El token se guarda en el Administrador de credenciales de Windows.", "El token permanece cifrado en este Mac; su clave está en el Llavero."]
   ],
   "documents": [
    [17, null, "- Arrastre un archivo desde el Finder a la ventana de StarkLLM."],
@@ -230,9 +230,9 @@
   "connections": [
    [11, "", " Non ancora disponibili sul Mac: le connessioni che installano o avviano un programma e le connessioni in pacchetto (file .mcpb). Le connessioni a un indirizzo funzionano."],
    [18, "Password e chiavi sono conservate in Gestione credenziali di Windows.", "Password e chiavi restano cifrate su questo Mac; la loro chiave è nel Portachiavi."],
-   [20, null, ""],
-   [29, "", " Sul Mac per ora funziona solo la seconda possibilità."],
-   [58, "Il token è conservato in Gestione credenziali di Windows.", "Il token resta cifrato su questo Mac; la sua chiave è nel Portachiavi."]
+   [22, null, ""],
+   [31, "", " Sul Mac per ora funziona solo la seconda possibilità."],
+   [60, "Il token è conservato in Gestione credenziali di Windows.", "Il token resta cifrato su questo Mac; la sua chiave è nel Portachiavi."]
   ],
   "documents": [
    [17, null, "- Trascini un file dal Finder nella finestra di StarkLLM."],
@@ -280,9 +280,9 @@
   "connections": [
    [11, "", " Ainda não disponíveis no Mac: conexões que instalam ou iniciam um programa e conexões empacotadas (arquivos .mcpb). As conexões a um endereço funcionam."],
    [18, "Senhas e chaves ficam guardadas no Gerenciador de Credenciais do Windows.", "Senhas e chaves ficam neste Mac, criptografadas; a chave delas fica no Porta-Chaves."],
-   [20, null, ""],
-   [29, "", " No Mac, por enquanto só a segunda opção funciona."],
-   [58, "O token fica guardado no Gerenciador de Credenciais do Windows.", "O token fica neste Mac, criptografado; a chave dele fica no Porta-Chaves."]
+   [22, null, ""],
+   [31, "", " No Mac, por enquanto só a segunda opção funciona."],
+   [60, "O token fica guardado no Gerenciador de Credenciais do Windows.", "O token fica neste Mac, criptografado; a chave dele fica no Porta-Chaves."]
   ],
   "documents": [
    [17, null, "- Arraste um arquivo do Finder para a janela do StarkLLM."],
@@ -380,9 +380,9 @@
   "connections": [
    [11, "", " Mac'te henüz yok: bir program kuran veya başlatan bağlantılar ve paketlenmiş bağlantılar (.mcpb dosyaları). Bir adrese yapılan bağlantılar çalışır."],
    [18, "Şifreler ve anahtarlar Windows Kimlik Bilgileri Yöneticisi'nde saklanır.", "Şifreler ve anahtarlar bu Mac'te şifreli olarak kalır; bunların anahtarı Anahtar Zinciri'ndedir."],
-   [20, null, ""],
-   [29, "", " Mac'te şimdilik yalnızca ikincisi çalışır."],
-   [58, "Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.", "Belirteç bu Mac'te şifreli olarak kalır; anahtarı Anahtar Zinciri'ndedir."]
+   [22, null, ""],
+   [31, "", " Mac'te şimdilik yalnızca ikincisi çalışır."],
+   [60, "Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.", "Belirteç bu Mac'te şifreli olarak kalır; anahtarı Anahtar Zinciri'ndedir."]
   ],
   "documents": [
    [17, null, "- Finder'dan bir dosyayı StarkLLM penceresine sürükleyin."],
@@ -430,9 +430,9 @@
   "connections": [
    [11, "", " غير متاح على الـ Mac حتى الآن: الاتصالات التي تثبّت برنامجًا أو تشغّله، والاتصالات المحزومة (ملفات ‎.mcpb). أما الاتصالات بعنوان فتعمل."],
    [18, "وتُحفظ كلمات المرور والمفاتيح في «إدارة بيانات الاعتماد» في Windows.", "وتبقى كلمات المرور والمفاتيح مشفّرة على هذا الـ Mac، ومفتاحها في سلسلة المفاتيح."],
-   [20, null, ""],
-   [29, "", " على الـ Mac يعمل الخيار الثاني فقط حتى الآن."],
-   [58, "يُحفظ الرمز في إدارة بيانات الاعتماد في Windows.", "يبقى الرمز مشفّرًا على هذا الـ Mac، ومفتاحه في سلسلة المفاتيح."]
+   [22, null, ""],
+   [31, "", " على الـ Mac يعمل الخيار الثاني فقط حتى الآن."],
+   [60, "يُحفظ الرمز في إدارة بيانات الاعتماد في Windows.", "يبقى الرمز مشفّرًا على هذا الـ Mac، ومفتاحه في سلسلة المفاتيح."]
   ],
   "documents": [
    [17, null, "- اسحب ملفًا من Finder إلى نافذة StarkLLM."],
@@ -480,9 +480,9 @@
   "connections": [
    [11, "", " هنوز روی مک نیست: اتصال‌هایی که برنامه‌ای را نصب یا اجرا می‌کنند و اتصال‌های بسته‌بندی‌شده (فایل‌های ‎.mcpb). اتصال به یک نشانی کار می‌کند."],
    [18, "رمزهای عبور و کلیدها در Windows Credential Manager نگه داشته می‌شوند.", "رمزهای عبور و کلیدها رمزگذاری‌شده روی همین مک می‌مانند و کلید آن‌ها در Keychain است."],
-   [20, null, ""],
-   [29, "", " روی مک فعلاً فقط گزینهٔ دوم کار می‌کند."],
-   [58, "توکن در Credential Manager ویندوز نگه داشته می‌شود.", "توکن رمزگذاری‌شده روی همین مک می‌ماند و کلید آن در Keychain است."]
+   [22, null, ""],
+   [31, "", " روی مک فعلاً فقط گزینهٔ دوم کار می‌کند."],
+   [60, "توکن در Credential Manager ویندوز نگه داشته می‌شود.", "توکن رمزگذاری‌شده روی همین مک می‌ماند و کلید آن در Keychain است."]
   ],
   "documents": [
    [17, null, "- فایلی را از Finder به پنجرهٔ StarkLLM بکشید."],
@@ -530,9 +530,9 @@
   "connections": [
    [11, "", "Mac 上暂时还没有：会安装或启动程序的连接，以及打包的连接（.mcpb 文件）。连接到某个地址可以使用。"],
    [18, "密码和密钥保存在 Windows 凭据管理器中。", "密码和密钥加密保存在这台 Mac 上，用于解密的密钥位于钥匙串中。"],
-   [20, null, ""],
-   [29, "", "在 Mac 上，目前只有第二种方式可用。"],
-   [58, "令牌保存在 Windows 凭据管理器中。", "令牌加密保存在这台 Mac 上，其密钥位于钥匙串中。"]
+   [22, null, ""],
+   [31, "", "在 Mac 上，目前只有第二种方式可用。"],
+   [60, "令牌保存在 Windows 凭据管理器中。", "令牌加密保存在这台 Mac 上，其密钥位于钥匙串中。"]
   ],
   "documents": [
    [17, null, "- 将文件从“访达”拖到 StarkLLM 窗口中。"],
@@ -580,9 +580,9 @@
   "connections": [
    [11, "", " Mac ではまだ使えないもの: プログラムをインストールまたは起動する接続と、パッケージ化された接続 (.mcpb ファイル)。アドレスへの接続は使えます。"],
    [18, "パスワードとキーは Windows 資格情報マネージャーに保管されます。", "パスワードとキーは暗号化されてこの Mac に残り、それを開くキーはキーチェーンにあります。"],
-   [20, null, ""],
-   [29, "", "Mac では、今のところ 2 つ目だけが使えます。"],
-   [58, "トークンは Windows の資格情報マネージャーに保管されます。", "トークンは暗号化されてこの Mac に残り、そのキーはキーチェーンにあります。"]
+   [22, null, ""],
+   [31, "", "Mac では、今のところ 2 つ目だけが使えます。"],
+   [60, "トークンは Windows の資格情報マネージャーに保管されます。", "トークンは暗号化されてこの Mac に残り、そのキーはキーチェーンにあります。"]
   ],
   "documents": [
    [17, null, "- Finder から StarkLLM のウインドウにファイルをドラッグします。"],
