@@ -2,8 +2,10 @@ import os
 import re
 import logging
 from app.core import onnx_quiet
+from app.services import piper_worker
 import subprocess
 import sys
+import time
 from typing import Optional
 
 logger = logging.getLogger(__name__)
@@ -97,6 +99,17 @@ def speak_command(model_path: str) -> list:
     return piper_command()[:-1] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), own)] if own else piper_command()
 
 
+def worker_command(model_path: str, voice: str) -> Optional[list]:
+    """speak_worker.py for this voice, kept running between parts (piper_worker.py); None for the Persian voice, which
+    has a program of its own (speak_persian.py) and is spoken as before."""
+    name = os.path.basename(model_path)
+    if name.endswith("-tinyava.onnx"):
+        return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    return (piper_command()[:-1] + [os.path.join(here, "speak_worker.py"), "--model", model_path, *VOICE_SETTINGS.get(voice, [])]
+            + (["--chinese"] if _voice_language(name) == "zh" else []))
+
+
 # how evenly a voice speaks, where the maker's own setting is worse to understand (docs/reading-aloud.md, "Measuring")
 VOICE_SETTINGS = {"tr_TR-antalia-medium": ["--noise-scale", "0.5", "--noise-w-scale", "0.333"]}
 MAX_DICTATION_HOURS = 2
@@ -105,6 +118,8 @@ MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (a
 class VoiceService:
     def __init__(self):
         self._model = None     # a model given from outside (tests); else the one of speech_models
+        # how the last part was spoken (tools/measure_first_sound.py): path "worker" or "process", the times in ms
+        self.last_timing: dict = {}
 
     @property
     def model(self):
@@ -125,6 +140,28 @@ class VoiceService:
         text = " ".join([segment.text for segment in segments])
         return text.strip()
 
+    def _model_for(self, voice: Optional[str], text: str):
+        models = voice_models()
+        voice = voice or voice_for_text(text)
+        if voice not in models:  # a voice of the user's own folder with that name stays
+            voice = RENAMED_VOICES.get(voice, voice)
+        model_path = models.get(voice)
+        if model_path is None:
+            raise NoVoice("There is no voice for this language on this PC.")
+        return voice, model_path
+
+    def prepare_voice(self, voice: Optional[str]) -> bool:
+        """Loads the voice in a worker before the first part is asked for (Talk mode opens). False when nothing was
+        started: no such voice, workers off, or a voice spoken by a program of its own."""
+        if not voice:
+            return False
+        try:
+            voice, model_path = self._model_for(voice, "")
+        except NoVoice:
+            return False
+        command = worker_command(model_path, voice) if piper_worker.enabled() else None
+        return bool(command) and piper_worker.POOL.warm(command)
+
     def synthesize(self, text: str, output_path: str, voice: Optional[str] = None) -> None:
         """
         Synthesise speech using Piper TTS.
@@ -133,14 +170,7 @@ class VoiceService:
         :param output_path: Absolute path for the output .wav file.
         :param voice:       The id of an installed voice; without it, the voice for the language of the text.
         """
-        models = voice_models()
-        voice = voice or voice_for_text(text)
-        if voice not in models:  # a voice of the user's own folder with that name stays
-            voice = RENAMED_VOICES.get(voice, voice)
-        model_path = models.get(voice)
-        if model_path is None:
-            raise NoVoice("There is no voice for this language on this PC.")
-
+        voice, model_path = self._model_for(voice, text)
         logger.info(f"TTS: voice={voice}, model={model_path}")
 
         # Pass text via stdin to avoid shell escaping issues (apostrophes, etc.)
@@ -149,7 +179,15 @@ class VoiceService:
             "--output_file", output_path,
             *VOICE_SETTINGS.get(voice, []),
         ]
-        subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
+        started = time.perf_counter()
+        timing: dict = {}
+        command = worker_command(model_path, voice) if piper_worker.enabled() else None
+        if not (command and piper_worker.POOL.speak(command, text[:MAX_SPOKEN], output_path, SPEAK_SECONDS, timing)):
+            timing = {"path": "process"}
+            subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
+        timing.update(voice=voice, total_ms=round((time.perf_counter() - started) * 1000))
+        self.last_timing = timing
+        logger.debug("TTS timing: %s", timing)
 
 
 # EU AI Act, Art. 50(2): synthetic audio is marked as AI-generated in a machine-readable way. A WAV file carries
