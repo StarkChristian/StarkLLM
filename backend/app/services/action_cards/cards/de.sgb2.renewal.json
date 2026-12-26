@@ -1,6 +1,6 @@
 {
  "id": "de.sgb2.renewal",
- "version": 5,
+ "version": 6,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -33,7 +33,7 @@
   "de": {
    "title": "Grundsicherungsgeld (früher Bürgergeld) weiter beantragen (Weiterbewilligungsantrag)",
    "do": "Stellen Sie den Antrag für den nächsten Zeitraum bei Ihrem Jobcenter: online, schriftlich, persönlich oder telefonisch.",
-   "why": "Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, in manchen Fällen sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen."
+   "why": "Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum beträgt meist ein Jahr, in manchen Fällen sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen."
   },
   "es": {
    "title": "Volver a solicitar el Grundsicherungsgeld, antes Bürgergeld (Weiterbewilligungsantrag)",
@@ -81,5 +81,5 @@
    "why": "Grundsicherungsgeld فقط با درخواست پرداخت می‌شود و برای زمان پیش از آن پرداخت نمی‌شود. دورهٔ تأیید معمولاً یک سال و در برخی موارد شش ماه است. درخواست از روز اول ماهی که آن را می‌دهید حساب می‌شود."
   }
  },
- "text_hash": "sha256:69d2979e30f34abebe277421c6542c63438ce0e99d3505701d4acd1ff6c080c5"
+ "text_hash": "sha256:86f3ca6326f7578ab5ea85b3d34aca904b85d946410002e178b28afa114799dc"
 }
