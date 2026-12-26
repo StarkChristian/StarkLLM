@@ -23,7 +23,7 @@ Le date e i giorni della settimana in una risposta vengono controllati: se il mo
 
 C'è un contratto tra i Suoi documenti? Allora può chiedere: «Entro quando posso dare disdetta?» Se il contratto richiede la disdetta un certo tempo prima della fine, StarkLLM conta all'indietro dalla data di fine scritta nel contratto, non da oggi. Se il contratto non indica una data di fine chiara, StarkLLM non calcola alcun giorno: in tal caso controlli Lei il contratto.
 
-Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano e i due non coincidono, StarkLLM omette la data gregoriana quando quella persiana si trova nei Suoi messaggi o documenti. La data persiana non viene mai modificata.
+Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano, i due indicano lo stesso giorno. Quando il giorno gregoriano viene dai Suoi documenti, dal Suo messaggio o da una data che StarkLLM ha calcolato per questa domanda, accanto compare il giorno persiano che gli corrisponde; la data gregoriana resta com'è. Quando il giorno persiano viene dai Suoi messaggi o documenti e quello gregoriano accanto è un altro giorno, StarkLLM omette la data gregoriana.
 
 StarkLLM calcola le date da solo e non lo lascia al modello di IA: i giorni tra due date, i giorni che mancano a una data, un termine come «entro 14 giorni dal ricevimento», i giorni lavorativi e le date del calendario persiano. Non conosce i giorni festivi, che quindi contano come giorni lavorativi. Controlli una data importante sulla lettera.
 

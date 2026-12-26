@@ -47,6 +47,8 @@
     { "id": "phone", "help": "phone#phone" },
     { "id": "knowledge-base", "help": "knowledge-base#kb" },
     { "id": "model-hub", "help": "models#hub" },
+    { "id": "cloud-mark", "help": "models#cloud" },
+    { "id": "uncensored-models", "help": "models#uncensored" },
     { "id": "studio", "help": "studio#studio" },
     { "id": "memory", "help": "memory#memory" },
     { "id": "global-search", "help": "search#search" },

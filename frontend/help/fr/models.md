@@ -27,6 +27,25 @@ Dans l'application de bureau, les modèles installés indiquent aussi dans quell
 
 > **Note :** Le téléchargement nécessite que le sélecteur de confidentialité soit sur **Connecté**. Les modèles déjà présents sur ce PC fonctionnent dans tous les modes. Seul l'administrateur de ce StarkLLM peut installer ou supprimer des modèles ; les autres comptes choisissent parmi les modèles installés.
 
+## Modèles dans le cloud {#cloud}
+
+À côté du nom de certains modèles se trouve la marque **Cloud**. Placez le pointeur dessus pour lire : « Fonctionne sur les serveurs d'Ollama, pas sur ce PC ». Un tel modèle ne répond pas sur votre PC : ce que vous demandez, avec le texte qui l'accompagne, est envoyé aux serveurs d'Ollama. Un modèle sans cette marque fonctionne sur ce PC. La marque apparaît dans le Hub de modèles, dans les paramètres, dans la barre latérale et dans l'état du système. Voir aussi [les trois modes de confidentialité](help:privacy#levels).
+
+## Modèles sans censure {#uncensored}
+
+À la fin du Hub de modèles se trouve une entrée fermée, **Modèles sans censure** : « Des modèles sans refus. Les remarques et les modèles se trouvent sur une page à part. » Rien ne s'ouvre tout seul. Cliquez dessus pour ouvrir la page **Sans censure** (« Sans filtre. Votre responsabilité. »). Elle contient ces remarques :
+
+- **De quoi il s’agit**: Ce sont des modèles dont d'autres personnes ont retiré les refus. Ils répondent à presque tout, y compris à des choses fausses, nuisibles ou illégales.
+- **Qui les a faits**: Pas StarkLLM. StarkLLM est seulement le programme dans lequel ils fonctionnent. L’auteur est indiqué sur chaque carte. Ni nous ni le fabricant d’origine ne vérifions ces modèles.
+- **La loi**: Ces modèles sont publiés ouvertement, par exemple sur Ollama et Hugging Face, sous une licence ouverte. Cela ne rend pas tout usage légal. La loi de votre pays décide de ce que vous pouvez faire des réponses.
+- **Votre responsabilité**: Vous décidez de ce que vous demandez et de ce que vous faites des réponses.
+- **Réservé aux adultes**: Ces modèles sont réservés aux adultes. Ils ne conviennent pas aux foyers où des enfants utilisent ce PC.
+- **Ce qui reste activé**: Les questions de StarkLLM avant d’envoyer, de payer et de supprimer restent activées. Le modèle fonctionne sur votre PC.
+
+Sous les remarques, **Les modèles** liste les modèles adaptés à ce PC, chacun avec son fabricant et notre test. Sur un PC sans carte graphique ou avec moins de 8 Go de mémoire graphique, la page dit : « Il n'y a pas de tel modèle ici pour les PC sans carte graphique ou avec moins de 8 Go de mémoire graphique : le petit modèle que nous avons testé a donné des réponses qui peuvent mettre la vie en danger. »
+
+StarkLLM ne choisit ni ne recommande jamais un tel modèle de lui-même. Un modèle de ce genre porte la marque **sans censure**. Pour en installer un, cliquez sur **Installer le modèle**. StarkLLM demande alors encore une fois (« Installer un modèle sans censure ? »), affiche l'avertissement « À ne pas utiliser pour des questions de santé, de médecine ou de conduite : lors de notre test, un tel modèle a donné des conseils dangereux. » et n'installe le modèle qu'une fois que vous avez coché « Je suis adulte, j’ai lu ceci et je suis responsable de ce que j’en fais. » Ensuite, vous choisissez le modèle vous-même.
+
 ## Paramètres du modèle {#settings}
 
 Ouvrez **Paramètres** > **Réponses et modèle d'IA**.

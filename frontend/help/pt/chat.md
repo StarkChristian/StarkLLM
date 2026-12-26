@@ -23,7 +23,7 @@ Datas e dias da semana em uma resposta são verificados: se o modelo de IA indic
 
 Há um contrato entre seus documentos? Então você pode perguntar “Até quando posso rescindir?”. Se o contrato exigir aviso prévio com certa antecedência do término, o StarkLLM conta para trás a partir da data de término do contrato, não a partir de hoje. Se o contrato não trouxer uma data de término clara, o StarkLLM não calcula um dia: confira o contrato você mesmo.
 
-Se uma resposta escrever um dia no calendário persa e no gregoriano e os dois não coincidirem, o StarkLLM omite a data gregoriana quando a persa aparece nas suas mensagens ou documentos. Ele nunca altera a data persa.
+Se uma resposta escrever um dia no calendário persa e no gregoriano, os dois são o mesmo dia. Quando o dia gregoriano vem dos seus documentos, da sua mensagem ou de uma data que o StarkLLM calculou para esta pergunta, ao lado fica o dia persa que corresponde a ele; a data gregoriana continua como está. Quando o dia persa vem das suas mensagens ou documentos e o dia gregoriano ao lado é outro, o StarkLLM omite a data gregoriana.
 
 O StarkLLM calcula as datas ele mesmo e não deixa isso para o modelo de IA: os dias entre duas datas, os dias que faltam até uma data, um prazo como “em até 14 dias após o recebimento”, os dias úteis e as datas do calendário persa. Ele não conhece os feriados, por isso eles contam como dias úteis. Confira uma data importante na carta.
 

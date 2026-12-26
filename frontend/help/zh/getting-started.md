@@ -32,6 +32,7 @@ StarkLLM 第一次打开时，**欢迎使用 StarkLLM** 页面会检查所需的
 
 - **需要**：搭载 Apple 芯片（M1 或更新）的 Mac、macOS 15 或更新版本、8 GB 内存（16 GB 或更多更好）、15 GB 可用空间，以及运行 AI 模型的 Ollama。不支持 Intel 芯片的 Mac。
 - **安装**：打开 .dmg 文件，将 StarkLLM 拖到“应用程序”文件夹。
+- **首次启动**：macOS 可能会提示 StarkLLM 是从互联网下载的 App，并询问您是否要打开。它还会说明 Apple 已检查此 App 是否含有恶意软件，未发现问题。请点按**打开**。macOS 只会在第一次询问。StarkLLM 已由 Apple 签名并检查，您无需更改 macOS 的任何设置。
 - **钥匙串**：macOS 可能会询问 StarkLLM 是否可以使用它在钥匙串中的密钥（“StarkLLM Safe Storage”）。StarkLLM 不等您回答就会打开。在您选择“允许”之前，它无法打开或保存密码和密钥，并且会告诉您。
 - **Mac 上暂时还没有**：在 StarkLLM 自己的浏览器窗口中执行网页任务、终端、会启动程序的连接、在会议中录制 Mac 本身的声音，以及自动安装更新。有新版本时，StarkLLM 会告诉您，并提供打开下载页面的按钮。
 
