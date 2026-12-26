@@ -4,15 +4,15 @@ summary: Scelga Connesso, Offline o Riservato, veda che cosa blocca ogni modalit
 keywords: privacy, offline, completamente offline, riservato, connesso, internet, rete, connessioni, telemetria, cookie, regole dei siti, strumenti locali, registro di rete, esportare
 ---
 
-StarkLLM non si collega a Internet a meno che Lei non attivi una funzione che lo richiede. L'interruttore della privacy nella barra superiore Le permette di interrompere tutte le connessioni in un colpo solo, e **Impostazioni** > **Privacy e permessi** mostra ogni connessione stabilita dall'app.
+StarkLLM non invia nulla finché Lei non attiva una funzione online. Le poche eccezioni sono indicate qui: i download dei modelli al primo avvio, la verifica degli aggiornamenti (se Lei la consente), le attività web che Lei avvia e il collegamento con il telefono fuori casa tramite il relay di StarkLLM. L'interruttore della privacy nella barra superiore Le permette di interrompere tutte le connessioni in un colpo solo, e **Impostazioni** > **Privacy e permessi** mostra ogni connessione stabilita dall'app.
 
 ## Le tre modalità di privacy {#levels}
 
 L'interruttore si trova alla fine della barra superiore, in ogni pagina. Ha tre posizioni:
 
 - **Connesso**: sono consentite le funzioni Internet che ha attivato, per esempio la ricerca web, le attività web, gli aggiornamenti, il download dei modelli, i fornitori di IA online e il collegamento con il telefono.
-- **Offline**: non va nulla su Internet. Ricerca web, attività web, aggiornamenti, download, fornitori di IA online, server di strumenti e collegamento con il telefono sono disattivati. Tutto ciò che è su questo computer continua a funzionare: chat, documenti, ricerca e modello di IA.
-- **Riservato**: come Offline, e inoltre StarkLLM non esegue attività in una cartella di progetto e i suoi pulsanti di copia non mettono nulla negli appunti. I Suoi documenti non lasciano mai questo computer.
+- **Offline**: StarkLLM non invia nulla su Internet. Ricerca web, attività web, aggiornamenti, download, fornitori di IA online, server di strumenti e collegamento con il telefono sono disattivati. Tutto ciò che è su questo computer continua a funzionare: chat, documenti, ricerca e modello di IA.
+- **Riservato**: come Offline, e inoltre StarkLLM non esegue attività in una cartella di progetto e i suoi pulsanti di copia non mettono nulla negli appunti. StarkLLM non invia mai i Suoi documenti fuori da questo computer.
 
 Tenga il puntatore su una posizione per leggere che cosa consente. Una modalità più riservata viene impostata subito. Una modalità meno riservata chiede prima conferma: scelga **Passa a «Connesso»** (o **Passa a «Offline»**) per confermare, oppure **Resta privato** per mantenere la modalità attuale. Offline e Riservato fermano anche ciò che è in corso in quel momento: i download e le risposte online si interrompono subito. Due eccezioni: una ricerca web già avviata può durare ancora qualche secondo e, con Docker, un download già iniziato del motore stesso prosegue fino alla fine.
 

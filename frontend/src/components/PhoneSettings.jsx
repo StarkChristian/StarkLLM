@@ -175,7 +175,7 @@ export default function PhoneSettings() {
     <div className={styles.panel}>
       <div><span className="badge badge-accent">{t('Preview')}</span></div>
       <p className={styles.panelDesc}>
-        {t('Ask about your documents and send photos of letters from your Android phone. The documents and the AI model stay on this computer: the phone connects over your home network, encrypted, and only after you paired it here.')}
+        {t('Ask about your documents and send photos of letters from your Android phone. The documents and the AI model stay on this computer: the phone connects over your home network, encrypted, and only after you paired it here. Away from home, if you allow it, the link goes through the StarkLLM relay, which cannot read it.')}
       </p>
       <p className={styles.hint}>
         {t('The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:')}{' '}

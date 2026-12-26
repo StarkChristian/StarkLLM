@@ -63,7 +63,7 @@ Dois pequenos interruptores na caixa de mensagem escolhem de onde vem a resposta
 
 Em **Modos**, o menu **+** também oferece formas de trabalhar. Um modo ativado aparece como uma etiqueta colorida na caixa de mensagem; o **x** dela o desativa:
 
-- **Tarefa na web** e **Terminal**: no aplicativo para desktop no Windows, o StarkLLM trabalha em sites no próprio navegador ou em uma pasta de projeto que você escolher. Ele pergunta antes de comprar, reservar ou enviar qualquer coisa, e antes de cada comando ou alteração de arquivo. O **Terminal** só aparece no menu depois que você ativa **Mostrar o terminal no menu +** em **Configurações** > **Privacidade e permissões**. Veja [Tarefas na web](help:web-tasks#start).
+- **Tarefa na web** e **Terminal**: no aplicativo para desktop no Windows, o StarkLLM trabalha em sites no próprio navegador ou em uma pasta de projeto que você escolher. Ele pergunta antes de reservar ou enviar qualquer coisa, e antes de cada comando ou alteração de arquivo. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus. O **Terminal** só aparece no menu depois que você ativa **Mostrar o terminal no menu +** em **Configurações** > **Privacidade e permissões**. Veja [Tarefas na web](help:web-tasks#start).
 - **Comparar modelos**: faça a mesma pergunta a um segundo modelo neste computador. Depois você escolhe **Manter a primeira resposta** ou **Manter a segunda resposta**.
 
 Se um provedor de nuvem estiver escolhido nas Configurações, um aviso informa qual serviço recebe sua pergunta.

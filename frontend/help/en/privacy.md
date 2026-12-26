@@ -4,15 +4,15 @@ summary: Choose Connected, Offline or Confidential, see what each mode blocks, a
 keywords: privacy, offline, fully offline, confidential, connected, internet, network, connections, telemetry, cookies, site rules, local tools, network log, export
 ---
 
-StarkLLM makes no connection to the internet unless you turn on a feature that needs one. The privacy switch in the top bar lets you cut all connections at once, and **Settings** > **Privacy and permissions** shows every connection the app has made.
+StarkLLM sends nothing unless you turn on an online feature. The few exceptions are named here: the model downloads at the first start, the update check (if you allow it), web tasks you start and the phone link away from home through the StarkLLM relay. The privacy switch in the top bar lets you cut all connections at once, and **Settings** > **Privacy and permissions** shows every connection the app has made.
 
 ## The three privacy modes {#levels}
 
 The switch is at the end of the top bar on every page. It has three positions:
 
 - **Connected**: the internet features you turned on are allowed, for example web search, web tasks, updates, model downloads, online AI providers and the phone link.
-- **Offline**: nothing goes to the internet. Web search, web tasks, updates, downloads, online AI providers, tool servers and the phone link are off. Everything on this computer keeps working: chat, documents, search and the AI model.
-- **Confidential**: like Offline, and StarkLLM also runs no tasks in a project folder and its copy buttons put nothing on the clipboard. Your documents never leave this computer.
+- **Offline**: StarkLLM sends nothing to the internet. Web search, web tasks, updates, downloads, online AI providers, tool servers and the phone link are off. Everything on this computer keeps working: chat, documents, search and the AI model.
+- **Confidential**: like Offline, and StarkLLM also runs no tasks in a project folder and its copy buttons put nothing on the clipboard. StarkLLM never sends your documents out of this computer.
 
 Hold the pointer over a position to read what it allows. A more private mode is set at once. A less private mode asks first: choose **Switch to Connected** (or **Switch to Offline**) to confirm, or **Stay private** to keep the current mode. Offline and Confidential also end what is running at that moment: downloads and online answers stop at once. Two exceptions: a web search that is already running can take a few more seconds, and with Docker, a download of the engine itself that has already started runs to its end.
 

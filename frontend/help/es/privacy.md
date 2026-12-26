@@ -4,15 +4,15 @@ summary: Elija Conectado, Sin conexión o Confidencial, vea qué bloquea cada mo
 keywords: privacidad, sin conexión, offline, totalmente sin conexión, confidencial, conectado, internet, red, conexiones, telemetría, cookies, reglas de sitios, herramientas locales, registro de red, exportar
 ---
 
-StarkLLM no se conecta a internet a menos que usted active una función que lo necesite. El interruptor de privacidad de la barra superior le permite cortar todas las conexiones a la vez, y **Ajustes** > **Privacidad y permisos** muestra cada conexión que ha hecho la aplicación.
+StarkLLM no envía nada salvo que usted active una función en línea. Las pocas excepciones se nombran aquí: las descargas de modelos del primer inicio, la comprobación de actualizaciones (si usted la permite), las tareas web que usted inicia y el enlace con el teléfono fuera de casa a través del relé de StarkLLM. El interruptor de privacidad de la barra superior le permite cortar todas las conexiones a la vez, y **Ajustes** > **Privacidad y permisos** muestra cada conexión que ha hecho la aplicación.
 
 ## Los tres modos de privacidad {#levels}
 
 El interruptor está al final de la barra superior, en todas las páginas. Tiene tres posiciones:
 
 - **Conectado**: se permiten las funciones de internet que usted ha activado, por ejemplo la búsqueda web, las tareas web, las actualizaciones, la descarga de modelos, los proveedores de IA en línea y la conexión con el teléfono.
-- **Sin conexión**: no sale nada a internet. La búsqueda web, las tareas web, las actualizaciones, las descargas, los proveedores de IA en línea, los servidores de herramientas y la conexión con el teléfono están desactivados. Todo lo que hay en este ordenador sigue funcionando: la conversación, los documentos, la búsqueda y el modelo de IA.
-- **Confidencial**: como Sin conexión, y además StarkLLM no ejecuta tareas en una carpeta de proyecto y sus botones de copiar no ponen nada en el portapapeles. Sus documentos nunca salen de este ordenador.
+- **Sin conexión**: StarkLLM no envía nada a internet. La búsqueda web, las tareas web, las actualizaciones, las descargas, los proveedores de IA en línea, los servidores de herramientas y la conexión con el teléfono están desactivados. Todo lo que hay en este ordenador sigue funcionando: la conversación, los documentos, la búsqueda y el modelo de IA.
+- **Confidencial**: como Sin conexión, y además StarkLLM no ejecuta tareas en una carpeta de proyecto y sus botones de copiar no ponen nada en el portapapeles. StarkLLM nunca envía sus documentos fuera de este ordenador.
 
 Sitúe el puntero sobre una posición para leer qué permite. Un modo más privado se aplica al instante. Un modo menos privado pregunta antes: elija **Cambiar a «Conectado»** (o **Cambiar a «Sin conexión»**) para confirmarlo, o **Seguir en privado** para mantener el modo actual. Sin conexión y Confidencial también detienen lo que está en curso en ese momento: las descargas y las respuestas en línea se paran al instante. Dos excepciones: una búsqueda web ya iniciada puede tardar unos segundos más y, con Docker, una descarga ya iniciada del propio motor continúa hasta el final.
 

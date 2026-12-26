@@ -12,7 +12,7 @@ export default function OfflineBanner({ offline, level }) {
       {confidential ? <Lock size={14} /> : <WifiOff size={14} />}
       <span>
         {confidential
-          ? t('Confidential: nothing leaves this computer. No internet, no phone link, no tool servers, no web tasks, and StarkLLM copies nothing to the clipboard.')
+          ? t('Confidential: StarkLLM sends nothing out of this computer. No internet, no phone link, no tool servers, no web tasks, and StarkLLM copies nothing to the clipboard.')
           : t('Fully offline: StarkLLM makes no connection to the internet. Only the AI engine on this computer is used.')}
       </span>
     </div>

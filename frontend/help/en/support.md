@@ -14,7 +14,7 @@ Open the **Help centre** with the **?** button or `F1`. While no article is open
 - When your AI model runs on this computer, she also writes a short answer from those parts. She uses only the help and what the app knows about itself (for example who made it): when the help does not answer the question, she shows the help text itself.
 - When the help has nothing about it, she says **I found nothing about this in the help.** and offers **Ask support** and **Suggest an improvement**.
 
-Your question never leaves this computer. Lucy works in every privacy mode, also in Offline and Confidential, and never uses an online AI provider or a cloud model.
+StarkLLM never sends your question out of this computer. Lucy works in every privacy mode, also in Offline and Confidential, and never uses an online AI provider or a cloud model.
 
 ## Send a question or a suggestion {#support}
 

@@ -14,7 +14,7 @@ Wenn Sie nicht wissen, wie etwas funktioniert, fragen Sie zuerst Lucy. Sie antwo
 - Wenn Ihr KI-Modell auf diesem Computer läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nur die Hilfe und das, was die App über sich selbst weiß (zum Beispiel, wer sie gemacht hat): Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
 - Steht in der Hilfe nichts dazu, sagt sie **Dazu habe ich in der Hilfe nichts gefunden.** und bietet **Support fragen** und **Verbesserung vorschlagen** an.
 
-Ihre Frage verlässt diesen Computer nie. Lucy funktioniert in jedem Datenschutz-Modus, auch in Offline und Vertraulich, und verwendet nie einen Online-KI-Anbieter oder ein Cloud-Modell.
+StarkLLM sendet Ihre Frage nie aus diesem Computer hinaus. Lucy funktioniert in jedem Datenschutz-Modus, auch in Offline und Vertraulich, und verwendet nie einen Online-KI-Anbieter oder ein Cloud-Modell.
 
 ## Eine Frage oder einen Vorschlag senden {#support}
 
