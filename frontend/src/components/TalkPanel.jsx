@@ -19,7 +19,7 @@ const CLICK_AFTER_MS = 600;   // a click this soon after a pointer or the space 
 
 export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, micOn, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -104,7 +104,7 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
           {/* the step, and once the written-down text before it is sent: said once by a screen reader. Not while the
               microphone is open: the microphone would hear the screen reader's voice. */}
           <p aria-live={listening || micOn ? 'off' : 'polite'} className={styles.step} dir="auto">{checking ? checkText(heard, settings.confirm, t)
-            : step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
+            : step === 'speaking' && interruptsNow ? t('Speaking… Speak or press to interrupt.')
             : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
           {heard && !checking && <p className={styles.heard} dir="auto">{heard}</p>}

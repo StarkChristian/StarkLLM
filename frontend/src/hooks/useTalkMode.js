@@ -4,7 +4,7 @@ import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
 import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered, waitsForPause } from '../utils/voiceTurn';
-import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
+import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
@@ -50,6 +50,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
   const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
+  const systemVoice = useRef(false);   // the answer is read by the system's voice (speechSynthesis), not StarkLLM's own
+  const echoMode = useRef(null);       // the echo cancellation the microphone had last time: 'all', 'page' or 'none'
+  const [notOver, setNotOver] = useState(false);   // speaking does not interrupt the voice that plays now
   const [tools, setTools] = useState(false);   // tools of other apps (MCP servers, n8n) are on: a question can reach them
   const reachAll = { ...reach, tools };
   shown.current = { messages, isGenerating, settings, cloudModel, turns, reach: reachAll };
@@ -98,6 +101,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (!m.handedOver) m.stream.getTracks().forEach((track) => track.stop());
   };
   const startMonitor = async (gone) => {
+    const over = (echo) => interruptsVoice(shown.current.settings, echo, systemVoice.current);
+    // known from last time: the microphone would hear the system voice, so it is not opened at all
+    if (echoMode.current && !over(echoMode.current)) { setNotOver(true); return; }
     let media;
     try {
       media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
@@ -105,6 +111,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       return;       // no microphone now: interrupting by key still works
     }
     if (gone()) { media.getTracks().forEach((track) => track.stop()); return; }
+    const [track] = media.getAudioTracks();
+    echoMode.current = track ? await cancelAllEcho(track) : 'none';
+    if (gone() || !over(echoMode.current)) {
+      media.getTracks().forEach((track) => track.stop());
+      if (!gone()) setNotOver(true);
+      return;
+    }
     let context;
     let analyser;
     try {
@@ -348,6 +361,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         done();
         return;
       }
+      systemVoice.current = !voice;
       go('speaks');
       const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
@@ -510,6 +524,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     startMonitor(() => gone);
     return () => {
       gone = true;
+      setNotOver(false);
       if (monitor.current && !monitor.current.handedOver) stopMonitor();
     };
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -532,5 +547,5 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   };
 
   return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
-    speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
+    speakInterrupts: speakingInterrupts(settings), interruptsNow: speakingInterrupts(settings) && !notOver, echo: echoCancels() };
 }
