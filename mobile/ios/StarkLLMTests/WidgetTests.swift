@@ -19,7 +19,7 @@ struct WidgetTests {
     @Test func theNextThreeOpenDeadlines() throws {
         let data = WidgetData(try deadlines(), locked: false, now: noonUTC(2026, 12, 1), timeZone: .gmt)
         #expect(data.count == 4)
-        #expect(data.items?.map { Bidi.plain($0.what) } == ["B · 12 EUR", "c.pdf", "A"])
+        #expect(data.items?.map { Bidi.plain($0.what) } == ["B · 12\u{00A0}EUR", "c.pdf", "A"])
         #expect(data.items?.map(\.urgent) == [true, false, true])
     }
 

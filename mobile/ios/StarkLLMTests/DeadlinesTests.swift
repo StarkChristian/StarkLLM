@@ -49,7 +49,7 @@ struct DeadlinesTests {
     @Test func theEventIsAllDayAndFilledIn() throws {
         let d = try deadline(#"{"key":"a","date":"2026-12-15","sender":"Stadtwerke","amount":"52,40 EUR","text":"Zahlen.","filename":"a.pdf"}"#)
         let event = try #require(CalendarEditor.event(for: d, in: EKEventStore()))
-        #expect(event.title == "Stadtwerke · 52,40 EUR" && event.isAllDay && event.notes == "Zahlen.\n\na.pdf")
+        #expect(event.title == "Stadtwerke · " + Amounts.shown("52,40 EUR") && event.isAllDay && event.notes == "Zahlen.\n\na.pdf")
         #expect(Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: event.startDate)
             == DateComponents(year: 2026, month: 12, day: 15))
         #expect(CalendarEditor.event(for: try deadline(#"{"key":"a","date":"bald"}"#), in: EKEventStore()) == nil)

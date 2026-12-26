@@ -119,11 +119,12 @@ struct DeadlineTests {
 
     @Test func theCalendarEvent() throws {
         let full = try d("a", "2026-12-15", "soon", more: #","sender":"Stadtwerke","amount":"52,40 EUR","text":" Zahlen. ","filename":"a.pdf""#)
-        #expect(full.eventTitle == "Stadtwerke · 52,40 EUR" && full.eventNotes == "Zahlen.\n\na.pdf" && Bidi.plain(full.what) == full.eventTitle)
+        #expect(full.eventTitle == Bidi.plain(full.shownTitle) && full.eventNotes == "Zahlen.\n\na.pdf" && Bidi.plain(full.what) == full.eventTitle)
         #expect(full.day == DateComponents(year: 2026, month: 12, day: 15))
         let bare = try d("a", "bald", "soon", more: #","text":"Bitte zahlen""#)
         #expect(bare.eventTitle == "Bitte zahlen" && bare.day == nil)
-        #expect(full.shownTitle == "\u{2068}Stadtwerke\u{2069} · \u{2068}52,40 EUR\u{2069}", "each piece isolated")
+        #expect(full.shownTitle(locale: Locale(identifier: "de_DE")) == "\u{2068}Stadtwerke\u{2069} · \u{2068}52,40\u{00A0}EUR\u{2069}", "each piece isolated")
+        #expect(full.shownTitle(locale: Locale(identifier: "en_GB")) == "\u{2068}Stadtwerke\u{2069} · \u{2068}52.40\u{00A0}EUR\u{2069}", "the amount in the app's language")
         #expect(isoDay("2026-13-01") == nil && isoDay("2026-02-30") == nil && isoDay("") == nil)
     }
 }
