@@ -27,6 +27,7 @@ are: [phone-away.md](../phone-away.md) (relay, direct ways, kill switch), [phone
 | Direct, router port (UPnP / NAT-PMP, opt-in) | `desktop/port-map.js`, `phone-direct.js` | built, tested against a fake router |
 | Direct, IPv6 (TCP simultaneous open) | `phone-direct.js`, `Direct.kt` | built (Android, PC); iOS not built |
 | Direct, UDP through NAT with Cloudflare's public STUN server | `desktop/udp-direct.js`, `Udp.kt`, `UDPTransport.swift` (#468, #482) | built, tested in unit tests and the NAT lab (`relay/lab/nat`) |
+| The relay's own STUN server, asked first when the relay names it (section 5.6) | `relay/deploy/stun-server.js`, `install.sh --stun`; `phone-relay.js`, `phone-direct.js` | PC side and relay ready, off until the relay is set up with it; phones to do |
 | Kill switch for the direct ways | `relay/relay-direct`, `direct-off` file, `config` message | built, tested (`relay/relay-direct.test.js`, lab `off`) |
 | Per phone: "Also away from home"; PC-wide: "Phones away from home", "Try a direct connection first", "Open a port on the router" | Settings › Phone | built |
 | Network log entries `phone_relay`, `phone_link` ("StarkLLM relay"), `phone_direct`, `port_mapping` | `netguard.js` | built |
@@ -45,6 +46,7 @@ are: [phone-away.md](../phone-away.md) (relay, direct ways, kill switch), [phone
 |---|---|---|
 | The relay operator (us, or whoever runs the server) | that a PC id is online, from which public address; that a phone connects to that id, from which address, when, for how long and how many bytes | any content or device token: the TLS inside the pipe ends on the PC, and the phone checks the PC's certificate against the fingerprint from pairing. It cannot pretend to be the PC (no private key) or the phone (no device token). It cannot pair a phone (pairing only at home) |
 | The hosting provider of the relay, Cloudflare (tunnel, STUN) | the same as the operator; Cloudflare's STUN server sees the public address of PC and phone during a UDP try | content, tokens, the link between the two STUN requests |
+| The relay operator, when the relay runs its own STUN server (section 5.6) | in addition: the public address and UDP port of PC and phone during a UDP try, close in time to that PC's relay traffic, so it can guess which pair tries a direct way and on which ports | content, tokens, the direct keys: a probe to those ports gets no answer without the per-phone key, as for anyone else |
 | Someone on the phone's network (café Wi-Fi, carrier) | that the phone talks to the relay or to an address (the PC's, on a direct way) | content: pinned TLS on every way; a direct way also needs a per-phone key (HMAC, 15 minutes) before the PC answers at all |
 | A scanner on the internet | the router port, only when the user turned it on; the PC's UDP port after a UDP try | an answer: without a valid key the PC closes without a byte back |
 | Someone who sees or photographs the QR code | the relay id, the PC's addresses at home, the fingerprint, the one-time code | pairing from outside (only at home, the code works once and for a few minutes); content (needs a device token) |
@@ -56,8 +58,9 @@ are: [phone-away.md](../phone-away.md) (relay, direct ways, kill switch), [phone
 - The PC and the phone themselves are not compromised (no malware on either).
 - The relay may be curious or compromised; the design must stay safe then. It must also stay *useful* only while it is
   honest: a relay that drops connections can stop the relay way, never the home network or a direct way that is up.
-- Cloudflare's STUN server may lie about an address: the worst outcome is a failed direct try (probes carry an HMAC
-  and go only to public IPv4 addresses, never into a home network), then the relay.
+- A STUN server (Cloudflare's or the relay's own) may lie about an address: the worst outcome is a failed direct try
+  (probes carry an HMAC and go only to public IPv4 addresses, never into a home network), then the relay. The PC asks
+  a STUN server only at a public address, whatever its name resolves to.
 
 ## 4. What the server can and cannot see
 
@@ -68,7 +71,8 @@ id with its public IP address, time, duration and volume; the id prefix appears 
 
 **Cannot see:** any question, answer, document, file name, device token, account, model name, level; whether a
 connection succeeded at the TLS level or which request it carried; the phone's or the PC's addresses for a direct way
-(they are exchanged inside the TLS through the relay); the direct keys.
+(they are exchanged inside the TLS through the relay; with the relay's own STUN server it sees the addresses that
+server answered, see section 5.6); the direct keys.
 
 **To keep it that way:**
 
@@ -109,7 +113,8 @@ rented server without the Cloudflare tunnel:
 - a Caddy configuration that gets a certificate for `relay.starkllm.com` by itself, passes `/v1/*` and `/health` to
   127.0.0.1:8787, writes **no access log** and sets the address header the relay reads (`X-Forwarded-For`,
   `RELAY_PROXIES=127.0.0.1`);
-- a journal limit (a few days, a few MB), a firewall with ports 80/443 only (and SSH);
+- a journal limit (a few days, a few MB), a firewall with ports 80/443 only (and SSH; UDP 3478, rate-limited, only
+  with the STUN server of section 5.6);
 - a short check list: DNS name unchanged (`relay.starkllm.com`, so no phone pairs again), `pcs.json` copied from the
   home server (or not: PCs register their ids again by themselves), `relay-direct` works there, `npm test` on the server.
 
@@ -124,7 +129,7 @@ What can learn the home network's public IP address, and how the user limits it:
 | Who | When | How to avoid |
 |---|---|---|
 | The relay operator | always while the PC is at the relay | inherent to any server; it is not stored (section 4) |
-| Cloudflare's STUN server | per UDP try | "Try a direct connection first" off: the PC asks no STUN server and offers no direct way; the relay carries everything |
+| The relay's own STUN server (section 5.6), else Cloudflare's | per UDP try | "Try a direct connection first" off: the PC asks no STUN server and offers no direct way; the relay carries everything |
 | The paired phone | on a direct way (it connects to the address) | the same switch; the phone is the user's own |
 | The internet at large | only with "Open a port on the router" (off by default) | leave it off; even on, the port answers nothing without a valid key |
 
@@ -152,6 +157,10 @@ Automatic (CI, `relay` job and the desktop tests; no network, no model):
 - `desktop/test/phone-direct.test.js`, `desktop/test/udp-direct.test.js`, `UdpTest.kt`, `DirectTest.kt`, the iOS
   `swift test` packages: wire format (shared fixtures), replay, keys per phone.
 - With 5.2: a test that the deployment kit keeps the access log off and the sandbox options on.
+- With 5.6: `relay/stun-announce.test.js` (the port in hello and config), `desktop/test/relay-stun.test.js` (the PC's
+  list, tries, addresses it may ask, the offer, the network log), the end-to-end test in `relay/direct.test.js` once
+  both PRs are in (the relay names its port, both sides ask it, the punch works, the relay never sees the list), and
+  `desktop/test/fixtures/offer-stun.json` for the phones.
 
 By hand, on real networks (only through Geek, who reaches the test PC, the Mac and the phones). The job list:
 
@@ -164,6 +173,31 @@ By hand, on real networks (only through Geek, who reaches the test PC, the Mac a
    working; pair it again at home: away works again with its new id.
 6. IPv6 on both sides (where the carrier gives it): the IPv6 way.
 7. "Open a port on the router" on a router with UPnP: the port appears, and is gone after quitting StarkLLM.
+
+### 5.6 The relay's own STUN server (PR "relay STUN" and PR "PC asks the relay's STUN"; phones: Lines E and F)
+
+Why: with Cloudflare's STUN server, a third party sees the public address of PC and phone on every UDP try. When the
+relay runs its own small STUN responder, that party is the relay operator, who already sees the PC's and the phone's
+addresses for the relay way (section 4). On a rented EU server (5.2) Cloudflare then sees nothing of a UDP try.
+
+How:
+
+- The server: `relay/deploy/stun-server.js` as its own systemd service (`install.sh --stun`), UDP 3478. It answers
+  only binding requests, never to a low source port, with a limit per address (per /64 for IPv6) and in total. It
+  writes nothing to disk; the addresses for the limits are in memory and forgotten after a minute unseen.
+- The relay names only a port, never a host: `"stun": <port>` in `hello` and `config`, from `RELAY_STUN_PORT`, which
+  `install.sh --stun` sets in a drop-in (and removes without `--stun`). The PC and the phone take the host from the
+  relay address they already use, so a relay cannot point them at a third server.
+- The PC's list: the relay's name and that port first, then Cloudflare's; `STARKLLM_STUN` and the `stun` option still
+  win. Each name is looked up when it is tried, and only a public address is asked; two tries for every server but
+  the last, three for the last, 0.7 s apart, within one overall time limit (2.1 s with one server, 3.5 s with
+  two). The network log names the relay's server in its own words.
+- The offer to the phone carries the same list as names and ports (at most three), inside the pinned TLS. The phones
+  read it by the rules in `desktop/test/fixtures/offer-stun.json`; until they do, they keep asking Cloudflare's.
+- Off by default in practice: without `--stun` the relay names no port and everything stays as before.
+
+What the operator can learn in addition is in section 3 ("The relay operator, when the relay runs its own STUN
+server"). The switch "Try a direct connection first" still turns every STUN request off.
 
 ## 6. Order of work
 
@@ -233,7 +267,8 @@ card text); Android and iOS show "Answer this on the PC" for a card without `pho
 
 ## 8. Not planned
 
-- Our own STUN or TURN server, WebRTC or QUIC (reasons in [phone-away.md](../phone-away.md), "Why a stream of its own").
+- A TURN server, WebRTC or QUIC (reasons in [phone-away.md](../phone-away.md), "Why a stream of its own"). The relay
+  already carries what a TURN server would; our own STUN server is section 5.6.
 - Pairing from outside the home network.
 - Accounts on the relay, or anything that ties a relay id to a person.
 - A relay that can read or store content, also "for debugging".
