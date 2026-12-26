@@ -55,4 +55,4 @@ These notices cannot be turned off.
 - Your voice is written down on this computer and is not kept. The speech model and the voice run on this computer.
 - The words you said are text in the chat, like a typed message. They go where a typed message would go: to the model you chose, and, if you chose a cloud provider in Settings, to that service. A notice says which. When **Web Search** is on, the question goes to the search service; with a web task or connected tools it can also reach their websites and tools. The panel names each of these places.
 - If the speech model makes many mistakes in your language, the panel says so; [dictating](help:chat#dictation) tells you how to get a better one. If there is no voice for your language yet, the answer is only written.
-- The speech model and the voice are downloaded only when you agree, and only from the address shown.
+- The speech model and the voice are downloaded only when you agree, and every file is checked before it is used.

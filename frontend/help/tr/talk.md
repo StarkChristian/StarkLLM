@@ -55,4 +55,4 @@ Bu bildirimler kapatılamaz.
 - Sesiniz bu bilgisayarda yazıya dökülür ve saklanmaz. Konuşma modeli ve ses bu bilgisayarda çalışır.
 - Söylediğiniz sözler sohbette, yazılmış bir mesaj gibi metin olarak durur. Yazılmış bir mesajın gideceği yere giderler: seçtiğiniz modele ve Ayarlar'da bir bulut sağlayıcısı seçtiyseniz o hizmete. Bir bildirim hangisi olduğunu söyler. **Web Araması** açıksa soru arama hizmetine gider; bir web görevi veya bağlı araçlar varsa sorunuz onların web sitelerine ve araçlarına da ulaşabilir. Panel bu yerlerin her birini adıyla söyler.
 - Konuşma modeli sizin dilinizde çok hata yapıyorsa panel bunu söyler; daha iyisini nasıl alacağınız [Dikte etme](help:chat#dictation) bölümünde yazar. Dilinizde henüz bir ses yoksa yanıt yalnızca yazılır.
-- Konuşma modeli ve ses yalnızca siz kabul ettiğinizde ve yalnızca gösterilen adresten indirilir.
+- Konuşma modeli ve ses yalnızca siz kabul ettiğinizde indirilir ve her dosya kullanılmadan önce denetlenir.

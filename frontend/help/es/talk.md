@@ -14,7 +14,7 @@ Con **Hablar** usted habla con StarkLLM y escucha la respuesta. Usted dice lo qu
 
 También puede abrir Hablar con `Ctrl+Shift+Space`. En un Mac, use `Cmd` en lugar de `Ctrl`. Si Hablar ya está abierto, la tecla devuelve el foco a **Mantener pulsado para hablar**. La tecla aparece en [Búsqueda y atajos de teclado](help:search#shortcuts) como «Hablar con StarkLLM».
 
-Antes de enviarlo, StarkLLM le muestra lo que ha escrito: «Se enviará en un momento: …» con **Cancelar**. Pasado un segundo y medio, el texto se envía. Pulse **Cancelar** o `Esc` para detenerlo: no se envía nada y el panel dice «No se ha enviado.» Si vuelve a pulsar el botón para hablar, el texto también se descarta. Si todavía se está escribiendo una respuesta, tampoco se envía nada: vuelva a preguntar cuando termine.
+Antes de enviarlo, StarkLLM le muestra lo que ha escrito: «Se enviará en un momento: …» con **Cancelar**. Pasado aproximadamente un segundo y medio, el texto se envía. Pulse **Cancelar** o `Esc` para detenerlo: no se envía nada y el panel dice «No se ha enviado.» Si vuelve a pulsar el botón para hablar, el texto también se descarta. Si todavía se está escribiendo una respuesta, tampoco se envía nada: vuelva a preguntar cuando termine.
 
 Un turno puede durar hasta dos minutos. Con **Mostrar las palabras mientras hablo** ve sus palabras mientras habla; cuando termina, toda la grabación se escribe una vez más y ese texto es el que se envía. A los 120 segundos el turno termina solo, como si hubiera soltado (o tocado), y lo que dijo se envía. Si la escritura es más lenta que su habla, el panel dice «Se escribe más despacio de lo que habla…».
 
@@ -55,4 +55,4 @@ Estos avisos no se pueden desactivar.
 - Su voz se escribe en este ordenador y no se guarda. El modelo de voz y la voz funcionan en este ordenador.
 - Las palabras que ha dicho quedan como texto en la conversación, igual que un mensaje escrito. Van adonde iría un mensaje escrito: al modelo que eligió y, si en los Ajustes eligió un proveedor en la nube, a ese servicio. Un aviso indica cuál. Si **Búsqueda web** está activada, la pregunta va al servicio de búsqueda; con una tarea web o herramientas conectadas puede llegar también a sus sitios web y herramientas. El panel nombra cada uno de estos lugares.
 - Si el modelo de voz comete muchos errores en su idioma, el panel lo indica; en [Dictar](help:chat#dictation) se explica cómo conseguir uno mejor. Si todavía no hay una voz para su idioma, la respuesta solo se escribe.
-- El modelo de voz y la voz solo se descargan si usted lo acepta, y solo desde la dirección que se muestra.
+- El modelo de voz y la voz solo se descargan si usted lo acepta, y cada archivo se comprueba antes de usarse.

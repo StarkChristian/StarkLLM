@@ -55,4 +55,4 @@ Questi avvisi non si possono disattivare.
 - La Sua voce viene trascritta su questo computer e non viene conservata. Il modello vocale e la voce funzionano su questo computer.
 - Le parole che ha detto sono testo nella chat, come un messaggio digitato. Vanno dove andrebbe un messaggio digitato: al modello che ha scelto e, se nelle Impostazioni ha scelto un provider cloud, a quel servizio. Un avviso dice quale. Quando la **Ricerca web** è attiva, la domanda va al servizio di ricerca; con un'attività web o strumenti collegati può raggiungere anche i loro siti e strumenti. Il pannello nomina ciascuno di questi luoghi.
 - Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice; in [Dettare](help:chat#dictation) trova come averne uno migliore. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
-- Il modello vocale e la voce vengono scaricati solo se Lei è d'accordo, e solo dall'indirizzo indicato.
+- Il modello vocale e la voce vengono scaricati solo se Lei è d'accordo, e ogni file viene controllato prima dell'uso.
