@@ -3,7 +3,7 @@
   background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--radius-lg);
   padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; margin-bottom: 12px;
 }
-.head { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-primary); }
+.head { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .hint { display: flex; flex-direction: column; gap: 4px; }
 .hint + .hint { border-top: 1px solid var(--border-color); padding-top: 10px; }

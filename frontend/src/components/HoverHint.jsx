@@ -6,6 +6,7 @@
 //
 // beside: the hint opens at the side with more room (buttons at the edge of the page); without it above the button.
 // The name is also the button's accessible name; the sentence is its description while the hint is shown.
+// A description the caller gives (aria-describedby) stays, and the sentence is added to it.
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './HoverHint.module.css';
@@ -87,7 +88,8 @@ export default function HintButton({ name, text, shortcut, beside = false, child
   }, [anchor, close]);
 
   return (
-    <button type="button" {...rest} aria-label={name} aria-describedby={anchor && text ? id : undefined}
+    <button type="button" {...rest} aria-label={name}
+      aria-describedby={[rest['aria-describedby'], anchor && text ? id : null].filter(Boolean).join(' ') || undefined}
       onPointerEnter={(e) => {
         if (onPointerEnter) onPointerEnter(e);
         if (e.pointerType === 'touch' || used.current) return;

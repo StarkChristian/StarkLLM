@@ -3208,5 +3208,8 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su «{label}». Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su un pulsante senza nome. Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM vuole scrivere questo testo in un campo e premere Invio. Questo potrebbe pagare, acquistare o eseguire un accesso.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei.",
+  "This hint is hidden until the date comes closer.": "Questo avviso è nascosto finché la data non si avvicina.",
+  "There are no more hints for this deadline.": "Non ci saranno altri avvisi per questa scadenza.",
+  "Hints are on again.": "Gli avvisi sono di nuovo attivi."
 }

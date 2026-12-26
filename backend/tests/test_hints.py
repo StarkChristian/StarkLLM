@@ -7,7 +7,7 @@ from app.db import models
 from app.db.session import SessionLocal
 from app.services import hints_service
 from app.services.hints_service import hints, kind_of, stage_of, states_of
-from test_deadlines import API, D, FMT, TODAY, _server_today_is_the_letters_today, client  # noqa: F401
+from test_deadlines import API, D, FAKE, FMT, TODAY, _server_today_is_the_letters_today, client  # noqa: F401
 from test_document_inbox import _drop, _user
 
 HINTS = "/api/v1/hints"
@@ -178,6 +178,16 @@ def test_a_done_mark_ends_the_hints_of_a_deadline(tmp_path):
         h = _hints(headers)["hints"][0]
         assert client.put(f"{API}/deadlines/done", json={"key": h["deadline_key"], "done": True}, headers=headers).status_code == 200
         assert _hints(headers)["hints"] == []
+    finally:
+        _drop(ids)
+
+
+def test_a_letter_with_signs_of_a_scam_gives_no_hint_at_all(tmp_path):
+    # docs/design/proactive.md 10: "a scam letter gives none"; due in two days, it would otherwise be a payment hint
+    scam = FAKE.replace(FMT(5), FMT(2))
+    ids, headers, _ = _user(tmp_path, [("Mahnung.pdf", scam), ("Stadtwerke.pdf", BILL_SOON)])
+    try:
+        assert [h["filename"] for h in _hints(headers)["hints"]] == ["Stadtwerke.pdf"]
     finally:
         _drop(ids)
 
