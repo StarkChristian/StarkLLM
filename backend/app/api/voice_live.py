@@ -19,7 +19,7 @@ import threading
 import time
 from typing import Dict, Optional
 
-from fastapi import APIRouter, Depends, WebSocket
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -56,6 +56,13 @@ def _purge(now: float) -> None:
     for key, entry in list(_tickets.items()):
         if now > entry["until"]:
             _tickets.pop(key, None)
+
+
+@router.get("/live")
+def live_features(current_user: models.User = Depends(get_current_user)):
+    """What this engine's live sessions can do: "turns", where speech starts and a turn ends (Talk mode's "Send when I
+    stop speaking"). A page asks before it offers that; an engine without this answer cannot."""
+    return {"turns": True}
 
 
 @router.post("/live")
@@ -120,13 +127,33 @@ async def live(ws: WebSocket, session: str):
                                       cfg["fixed"], cfg["names"],
                                       turns=turn_detection.TurnTracker() if cfg.get("turns") else None)
     try:
-        await ws.send_json({"type": "ready", "model": cfg["model"], "languages": cfg["languages"]})
+        await _send(ws, {"type": "ready", "model": cfg["model"], "languages": cfg["languages"]})
         await _run(ws, talk, user, session)
+    except _Gone:
+        pass                            # the page closed the connection: a normal end
     finally:
         talk.close()
         with _lock:
             if _current.get(user) == session:
                 _current.pop(user, None)
+
+
+class _Gone(Exception):
+    """The page closed the connection while the engine was sending to it: a normal end of the session."""
+
+
+async def _send(ws: WebSocket, event: Dict) -> None:
+    try:
+        await ws.send_json(event)
+    except (WebSocketDisconnect, OSError, RuntimeError) as e:     # RuntimeError: the socket is already closed
+        raise _Gone() from e
+
+
+async def _close(ws: WebSocket, code: int = 1000) -> None:
+    try:
+        await ws.close(code=code)
+    except (WebSocketDisconnect, OSError, RuntimeError):
+        pass                            # already closed by the page
 
 
 async def _receive(ws: WebSocket, talk, user: int, session: str) -> str:
@@ -139,7 +166,7 @@ async def _receive(ws: WebSocket, talk, user: int, session: str) -> str:
             if len(data) > MAX_MESSAGE_BYTES:
                 return "too_big"
             for event in talk.feed(data):
-                await ws.send_json(event)
+                await _send(ws, event)
             if talk.too_long():
                 return "too_long"
         else:
@@ -158,7 +185,7 @@ async def _ticks(ws: WebSocket, talk) -> None:
         await asyncio.sleep(live_dictation.TICK_SECONDS)
         if talk.has_new():
             for event in await asyncio.to_thread(talk.tick):
-                await ws.send_json(event)
+                await _send(ws, event)
 
 
 def _error_code(e: Exception) -> str:
@@ -170,27 +197,33 @@ async def _run(ws: WebSocket, talk, user: int, session: str) -> None:
     ticker = asyncio.create_task(_ticks(ws, talk))
     done, _ = await asyncio.wait({receiver, ticker}, return_when=asyncio.FIRST_COMPLETED)
     ticker.cancel()
-    if receiver not in done:            # a pass failed (no speech model, a library that cannot load)
+    if receiver not in done:
         receiver.cancel()
         e = ticker.exception()
+        if isinstance(e, _Gone):        # the page left while a pass was being sent: nothing failed
+            return
+        # a pass failed (no speech model, a library that cannot load)
         logger.error(f"Live text: a pass failed ({type(e).__name__})")
-        await ws.send_json({"type": "error", "code": _error_code(e)})
-        await ws.close()
+        await _send(ws, {"type": "error", "code": _error_code(e)})
+        await _close(ws)
+        return
+    if isinstance(receiver.exception(), _Gone):
         return
     reason = receiver.result()
     if reason == "gone":
         return
     if reason == "too_big":
-        await ws.close(code=TOO_BIG)
+        await _close(ws, TOO_BIG)
         return
     if reason in ("stop", "too_long"):
         try:
-            for event in await asyncio.to_thread(talk.finish):
-                await ws.send_json(event)
+            events = await asyncio.to_thread(talk.finish)
         except Exception as e:
             logger.error(f"Live text: the last pass failed ({type(e).__name__})")
-            await ws.send_json({"type": "error", "code": _error_code(e)})
+            events = [{"type": "error", "code": _error_code(e)}]
+        for event in events:
+            await _send(ws, event)
     if reason != "stop":
-        await ws.send_json({"type": "error", "code": reason})
-    await ws.send_json({"type": "done"})
-    await ws.close()
+        await _send(ws, {"type": "error", "code": reason})
+    await _send(ws, {"type": "done"})
+    await _close(ws)

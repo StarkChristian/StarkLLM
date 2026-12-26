@@ -1,6 +1,7 @@
 """The live text route (api/voice_live.py): a logged-in user gets a ticket, the ticket goes in the first message (never
 in the address), works once and only for a few seconds, only this PC's pages may connect, one session per account,
 and a whole session gives the written text and "done". The speech engine is a fake: no model is loaded."""
+import asyncio
 import inspect
 import json
 import uuid
@@ -174,6 +175,13 @@ def test_nothing_of_the_sound_or_the_text_is_written_or_logged():
     assert "logger.info" not in inspect.getsource(R)
 
 
+def test_the_engine_says_that_it_can_tell_where_a_turn_ends():
+    # the page offers "Send when I stop speaking" only after this answer; an older engine has none
+    assert client.get("/api/v1/voice/live").status_code == 401
+    r = client.get("/api/v1/voice/live", headers=_user())
+    assert r.status_code == 200 and r.json() == {"turns": True}
+
+
 def test_with_turns_the_page_hears_where_speech_starts_and_the_turn_ends(monkeypatch):
     from app.services import turn_detection as T
     monkeypatch.setattr(T, "make_detector", lambda: (lambda frame: float(np.abs(frame).max() > 0.01)))
@@ -200,3 +208,84 @@ def test_with_turns_the_page_hears_where_speech_starts_and_the_turn_ends(monkeyp
         while not events or events[-1]["type"] != "done":
             events.append(ws.receive_json())
     assert not [e for e in events if e["type"] == "speech"]
+
+
+# --- the page closes the connection while the engine sends: a normal end (no server needed) ---
+
+class GoneSocket:
+    """A WebSocket whose page has left: every send fails as a closed connection does; nothing more comes in."""
+
+    def __init__(self, error):
+        self.error, self.sent, self.closed = error, [], False
+
+    async def receive(self):
+        await asyncio.Event().wait()          # the page sends nothing more
+
+    async def send_json(self, event):
+        self.sent.append(event)
+        raise self.error
+
+    async def close(self, code=1000):
+        self.closed = True
+        raise RuntimeError('Cannot call "send" once a close message has been sent.')
+
+
+class TickingTalk:
+    def has_new(self):
+        return True
+
+    def tick(self):
+        return [{"type": "partial", "seg": 0, "text": "x"}]
+
+
+@pytest.mark.parametrize("error", [WebSocketDisconnect(code=1006), ConnectionResetError(), RuntimeError("closed")])
+def test_a_page_that_leaves_while_a_pass_is_sent_ends_the_session_quietly(monkeypatch, caplog, error):
+    monkeypatch.setattr(L, "TICK_SECONDS", 0.001)
+    ws = GoneSocket(error)
+    with caplog.at_level("ERROR"):
+        asyncio.run(asyncio.wait_for(R._run(ws, TickingTalk(), 1, "s"), 5))   # returns, raises nothing
+    assert ws.sent == [{"type": "partial", "seg": 0, "text": "x"}], "no error or done is sent to a page that has gone"
+    assert not [r for r in caplog.records if r.levelname == "ERROR"], "a normal close is not logged as a failure"
+
+
+def test_sending_to_a_closed_page_is_a_normal_end_and_closing_it_again_is_harmless():
+    ws = GoneSocket(WebSocketDisconnect(code=1006))
+    with pytest.raises(R._Gone):
+        asyncio.run(R._send(ws, {"type": "done"}))
+    asyncio.run(R._close(ws))                 # no error
+    assert ws.closed
+
+
+class SpeakingSocket(GoneSocket):
+    """The page sends one message of sound, then has left by the time the engine answers it."""
+
+    def __init__(self, error):
+        super().__init__(error)
+        self.given = False
+
+    async def receive(self):
+        if not self.given:
+            self.given = True
+            return {"type": "websocket.receive", "bytes": b"\0\0" * 1600}
+        await asyncio.Event().wait()
+
+
+class TurnTalk:
+    def feed(self, data):
+        return [{"type": "speech", "state": "start", "at": 0.0}]
+
+    def too_long(self):
+        return False
+
+    def has_new(self):
+        return False
+
+
+def test_a_page_that_leaves_while_a_turn_event_is_sent_ends_the_session_quietly(monkeypatch, caplog):
+    monkeypatch.setattr(L, "TICK_SECONDS", 0.001)
+    monkeypatch.setitem(R._current, 1, "s")
+    ws = SpeakingSocket(WebSocketDisconnect(code=1006))
+    with caplog.at_level("ERROR"):
+        asyncio.run(asyncio.wait_for(R._run(ws, TurnTalk(), 1, "s"), 5))
+    assert ws.sent == [{"type": "speech", "state": "start", "at": 0.0}]
+    assert not [r for r in caplog.records if r.levelname == "ERROR"]
