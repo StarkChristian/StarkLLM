@@ -45,7 +45,7 @@ class StaticPs1(unittest.TestCase):
 
     def test_verifies_before_running(self):
         t = self.text
-        for needle in ["certutil.exe') -hashfile $path $alg", "$got = Hash $file 'SHA256'", "Get-AuthenticodeSignature",
+        for needle in ["Get-FileHash -LiteralPath $path -Algorithm $alg -ErrorAction Stop", "certutil.exe') -hashfile $path $alg", "$got = Hash $file 'SHA256'", "Get-AuthenticodeSignature",
                        "-ne 'Valid'", "Christian Stark", "Certum", "releases/latest", "SHA256SUMS", "digest", "latest.yml",
                        "(Base64Hex $sha512) -ne (Hash $file 'SHA512')",
                        "$KnownKeyPins -notcontains (KeyPin $sig.SignerCertificate)", "PublicKey.EncodedKeyValue.RawData"]:
@@ -67,12 +67,16 @@ class StaticPs1(unittest.TestCase):
         tls = [l for l in code.splitlines() if "ServicePointManager" in l]
         self.assertEqual(len(tls), 1)
         self.assertIn("try {\n" + tls[0] + "\n    } catch { }", code)
-        for blocked in ["::new(", "Get-FileHash", "GetPublicKey()", "[Convert]", "[Text.Encoding]", "[IO.Path]",
+        for blocked in ["::new(", "GetPublicKey()", "[Convert]", "[Text.Encoding]", "[IO.Path]",
                         "[math]", "[Environment]", "New-Object"]:
             self.assertNotIn(blocked, code)
         # an error of PowerShell itself in that mode ends with a pointer to the signed installer
         self.assertIn("LanguageMode -ne 'FullLanguage'", code)
         self.assertIn("https://starkllm.com/download instead", code)
+        # Get-FileHash first; certutil only when it is refused, and a refused certutil also points to the download page
+        hash_fn = code[code.index("function Hash("):code.index("function KeyPin(")]
+        self.assertLess(hash_fn.index("Get-FileHash"), hash_fn.index("certutil.exe"))
+        self.assertIn("+ $useSetup)", hash_fn)
 
     def test_silent_per_user(self):
         self.assertIn("'/S', '/currentuser'", self.text)

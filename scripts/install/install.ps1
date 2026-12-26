@@ -16,7 +16,7 @@
 # installer silently for the current user (/S /currentuser: no administrator rights needed). It never turns off a
 # security feature: no execution policy change, no SmartScreen or Defender change, no certificate import.
 # It also works where PowerShell runs in Constrained Language Mode (App Control, AppLocker): no .NET calls except
-# [regex]; checksums come from certutil.exe of Windows. If a step is still not allowed there, it stops with a message
+# [regex]; checksums come from Get-FileHash, or else from certutil.exe of Windows. If a step is still not allowed there, it stops with a message
 # that points to the signed installer on https://starkllm.com/download.
 #
 # Options: -Version <x.y.z>  install that release instead of the latest one
@@ -69,14 +69,20 @@ function Install-StarkLLM {
         $v = $m[0].Groups[2].Value
         if ($v.StartsWith('"')) { $v.Substring(1, $v.Length - 2).Replace('""', '"') } else { $v.Trim() }
     }
-    # SHA-256 or SHA-512 of a file, lower-case hex, from certutil.exe of Windows (Get-FileHash is not allowed in
-    # Constrained Language Mode)
+    # where this script cannot work, the signed installer from the download page still can
+    $useSetup = T ' Download the signed installer from https://starkllm.com/download instead and start it by double-click.' `
+                  ' Bitte stattdessen den signierten Installer von https://starkllm.com/download laden und per Doppelklick starten.'
+    # SHA-256 or SHA-512 of a file, lower-case hex: Get-FileHash, or else certutil.exe of Windows (Get-FileHash may not
+    # be allowed in Constrained Language Mode)
     function Hash([string]$path, [string]$alg) {
+        try { return (Get-FileHash -LiteralPath $path -Algorithm $alg -ErrorAction Stop).Hash.ToLowerInvariant() } catch { }
         $len = if ($alg -eq 'SHA512') { 128 } else { 64 }
-        $out = & (Join-Path $env:SystemRoot 'System32\certutil.exe') -hashfile $path $alg 2>&1
+        $out = $null
+        try { $out = & (Join-Path $env:SystemRoot 'System32\certutil.exe') -hashfile $path $alg 2>&1 } catch { $out = $_.Exception.Message }
         $hex = @($out | ForEach-Object { ([string]$_) -replace '\s', '' } | Where-Object { $_ -match '^[0-9a-fA-F]+$' -and $_.Length -eq $len })
         if ($LASTEXITCODE -ne 0 -or $hex.Count -ne 1) {
-            Fail ((T "certutil could not compute the $alg checksum of ${path}: " "certutil konnte die $alg-Pr\u00fcfsumme von $path nicht berechnen: ") + ($out -join ' '))
+            Fail ((T "The $alg checksum of $path could not be computed (Get-FileHash and certutil were refused or failed: " `
+                     "Die $alg-Pr\u00fcfsumme von $path lie\u00df sich nicht berechnen (Get-FileHash und certutil abgelehnt oder fehlgeschlagen: ") + ($out -join ' ') + ').' + $useSetup)
         }
         $hex[0].ToLowerInvariant()
     }
@@ -113,8 +119,8 @@ function Install-StarkLLM {
         if (-not $verified -and $file) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
         if (([string]$_.Exception.Message).StartsWith('StarkLLM-stop: ')) { break }
         if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
-            Fail ((T 'PowerShell on this PC runs in a restricted mode (Constrained Language), and a step of this script is not allowed there. Download the signed installer from https://starkllm.com/download instead and start it by double-click. Details: ' `
-                     'PowerShell l\u00e4uft auf diesem PC in einem eingeschr\u00e4nkten Modus (Constrained Language), in dem ein Schritt dieses Skripts nicht erlaubt ist. Bitte stattdessen den signierten Installer von https://starkllm.com/download laden und per Doppelklick starten. Details: ') + $_.Exception.Message)
+            Fail ((T 'PowerShell on this PC runs in a restricted mode (Constrained Language), and a step of this script is not allowed there.' `
+                     'PowerShell l\u00e4uft auf diesem PC in einem eingeschr\u00e4nkten Modus (Constrained Language), in dem ein Schritt dieses Skripts nicht erlaubt ist.') + $useSetup + ' Details: ' + $_.Exception.Message)
         }
         break
     }

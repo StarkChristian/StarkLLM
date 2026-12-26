@@ -88,9 +88,10 @@ the environment works instead: `$env:STARKLLM_VERSION='2.6.1'; $env:STARKLLM_NOR
    `%LOCALAPPDATA%\Programs\StarkLLM`, reads the real folder from the uninstall entry, prints it and removes the download.
    If StarkLLM is running it stops and asks to close it first.
 
-Checksums come from `certutil.exe -hashfile` of Windows, and the script calls no .NET type except `[regex]`, so it
-also works where PowerShell runs in Constrained Language Mode (PCs with App Control or AppLocker). If a step is still
-refused there, it stops with a message that points to the signed installer on https://starkllm.com/download.
+Checksums come from `Get-FileHash`, or else from `certutil.exe -hashfile` of Windows, and the script calls no .NET
+type except `[regex]`, so it also works where PowerShell runs in Constrained Language Mode (PCs with App Control or
+AppLocker). If a step is still refused there, or no checksum tool may run, it stops with a message that points to the
+signed installer on https://starkllm.com/download.
 
 It never changes the execution policy, SmartScreen, Defender, certificates or the zone of the file. Messages are in
 English, or German on a German Windows. Failures as a file (`.\install.ps1`) end with exit code 1; with `irm | iex` it
