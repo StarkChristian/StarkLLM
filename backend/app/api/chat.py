@@ -33,12 +33,12 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
+from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
-from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
+from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
 from app.api.auth import get_current_user
@@ -1477,7 +1477,7 @@ WEB SEARCH
         # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
         language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
     # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Turkish": "siz"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
+    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Russian": "вы", "Turkish": "siz"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
@@ -1632,7 +1632,7 @@ async def _fit_messages(ct):
 
     # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
     ct._known_results = answer_guard.known_tool_results(ct.messages)
-    ct.messages = chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj)
+    ct.messages = answer_templates.added(ct, chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj))  # idea J, only where it fits
 
     # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -1821,7 +1821,7 @@ async def _call_streamed(ct):
                     if ct._steps and not clean.shown.strip() and not run.stopped:
                         put(empty_answer.note(ct._answer_code, ct._steps))
                 if not run.stopped:
-                    note = ct._after_notes("".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
+                    note = answer_repair.streamed(ct, ask, "".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
                     if note:
                         run.emit(note)
         except Exception as e:
@@ -1893,7 +1893,7 @@ async def _call_json(ct):
             llm_response = await asyncio.to_thread(_ask, used)
             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
-        ct.endless = llm_response.get("endless")
+        ct.endless, ct.content = llm_response.get("endless"), await answer_repair.whole(ct, used, ct.content, _clean)  # one targeted second try (idea D)
         other = ct._language.found_other(ct.content)
         if other or not ct.content.strip():
             logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
@@ -2196,111 +2196,6 @@ def list_chats(
     ]
 
 
-class ChatFolderCreate(BaseModel):
-    name: str
-
-class ChatFolderUpdate(BaseModel):
-    name: str
-
-@router.get("/folders/{workspace_id}")
-def list_folders(
-    workspace_id: int,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    ws = get_workspace_or_404(db, workspace_id, current_user.id)
-    folders = db.query(models.ChatFolder).filter(
-        models.ChatFolder.workspace_id == workspace_id, household.folder_owned(ws, current_user.id)
-    ).order_by(models.ChatFolder.created_at.desc()).all()
-    return [{"id": f.id, "name": f.name} for f in folders]
-
-
-@router.post("/folders/{workspace_id}")
-def create_folder(
-    workspace_id: int,
-    req: ChatFolderCreate,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    get_workspace_or_404(db, workspace_id, current_user.id)
-    folder = models.ChatFolder(workspace_id=workspace_id, user_id=current_user.id, name=req.name)
-    db.add(folder)
-    db.commit()
-    db.refresh(folder)
-    return {"id": folder.id, "name": folder.name}
-
-
-@router.put("/folders/{folder_id}")
-def update_folder(
-    folder_id: int,
-    req: ChatFolderUpdate,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    folder = db.query(models.ChatFolder).join(models.Workspace).filter(
-        models.ChatFolder.id == folder_id,
-        household.folder_visible(current_user.id)
-    ).first()
-    if not folder:
-        raise HTTPException(status_code=404, detail="Folder not found")
-        
-    folder.name = req.name
-    db.commit()
-    db.refresh(folder)
-    return {"id": folder.id, "name": folder.name}
-
-
-@router.delete("/folders/{folder_id}")
-def delete_folder(
-    folder_id: int,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    folder = db.query(models.ChatFolder).join(models.Workspace).filter(
-        models.ChatFolder.id == folder_id,
-        household.folder_visible(current_user.id)
-    ).first()
-    if not folder:
-        raise HTTPException(status_code=404, detail="Folder not found")
-        
-    # every chat leaves it, also one in the trash: a new folder may get this number
-    db.query(models.Chat).filter(models.Chat.folder_id == folder.id).update({"folder_id": None}, synchronize_session=False)
-    db.delete(folder)
-    db.commit()
-    return {"status": "success"}
-
-
-class MoveChatRequest(BaseModel):
-    folder_id: Optional[int] = None
-
-@router.put("/session/{chat_id}/move")
-def move_chat(
-    chat_id: int,
-    req: MoveChatRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    chat = db.query(models.Chat).join(models.Workspace).filter(
-        models.Chat.id == chat_id,
-        household.chat_visible(current_user.id)
-    ).first()
-    if not chat:
-        raise HTTPException(status_code=404, detail="Chat not found")
-        
-    if req.folder_id is not None:
-        folder = db.query(models.ChatFolder).join(models.Workspace).filter(
-            models.ChatFolder.id == req.folder_id,
-            models.ChatFolder.workspace_id == chat.workspace_id,
-            household.folder_visible(current_user.id),
-        ).first()
-        if not folder:
-            raise HTTPException(status_code=404, detail="Folder not found or does not belong to this workspace")
-            
-    chat.folder_id = req.folder_id
-    db.commit()
-    return {"status": "success"}
-
-
 @router.get("/session/{chat_id}")
 def get_session(
     chat_id: int,
@@ -2460,13 +2355,7 @@ def truncate_chat(
         keep = req.keep_count
     else:
         raise HTTPException(status_code=422, detail="from_message_id or keep_count is needed")
-    if keep < len(messages):
-        msgs_to_delete = messages[keep:]
-        answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
-        chat_recall.forget_messages([m.id for m in msgs_to_delete])     # never quoted again in another chat
-        for msg in msgs_to_delete:
-            db.delete(msg)
-        db.commit()
+    chat_rewind.delete_after(db, chat_obj, messages[keep:])   # with their pins (services/chat_rewind.py)
 
     return {"status": "success", "kept": keep, "deleted": max(0, len(messages) - keep)}
 

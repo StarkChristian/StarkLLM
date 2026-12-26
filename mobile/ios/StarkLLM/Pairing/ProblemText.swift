@@ -13,6 +13,7 @@ extension Problem {
         case .tooManyDevices: String(localized: "error_too_many_ios")
         case .unpaired: String(localized: "error_unpaired_ios")
         case .pcOffline: String(localized: "error_pc_offline_ios")
+        case .pcLocked: String(localized: "error_pc_locked_ios")
         case .notSignedIn: String(localized: "several_accounts_ios")
         case .notAllowed: String(localized: "error_not_allowed_ios")
         case .awayOff: String(localized: "error_away_off_ios")
