@@ -3202,5 +3202,9 @@
   "the tools you connected": "接続したツール",
   "an AI service that may be online": "オンラインの可能性がある AI サービス",
   "Ctrl+Shift+Space": "Ctrl+Shift+Space",
-  "Talk with StarkLLM": "StarkLLM と会話する"
+  "Talk with StarkLLM": "StarkLLM と会話する",
+  "Sending in a moment: {text}": "まもなく送信します：{text}",
+  "Is this right? {text}": "これでよろしいですか？{text}",
+  "Always confirm before sending": "送信前に必ず確認する",
+  "Not sent.": "送信しませんでした。"
 }

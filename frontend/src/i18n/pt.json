@@ -3202,5 +3202,9 @@
   "the tools you connected": "as ferramentas que você conectou",
   "an AI service that may be online": "um serviço de IA que pode estar online",
   "Ctrl+Shift+Space": "Ctrl+Shift+Espaço",
-  "Talk with StarkLLM": "Falar com o StarkLLM"
+  "Talk with StarkLLM": "Falar com o StarkLLM",
+  "Sending in a moment: {text}": "Será enviado em instantes: {text}",
+  "Is this right? {text}": "Está correto? {text}",
+  "Always confirm before sending": "Confirmar sempre antes de enviar",
+  "Not sent.": "Não enviado."
 }

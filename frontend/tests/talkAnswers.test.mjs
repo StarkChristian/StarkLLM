@@ -8,7 +8,7 @@ const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.
 const APP = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 
 test('a question said in Talk mode is sent with talk: true', () => {
-  assert.match(HOOK, /onSendMessage\(text, \{ talk: true \}\)/);
+  assert.match(HOOK, /onSendMessage\(pending\.text, \{ talk: true \}\)/);
   assert.doesNotMatch(HOOK, /onSendMessage\(text\)/);
 });
 

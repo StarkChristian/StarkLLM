@@ -41,3 +41,9 @@
   font-size: 0.85em;
   font-weight: 600;
 }
+/* the written-down text before it is sent: "Send" (with "Always confirm before sending") and "Cancel" */
+.check { display: flex; gap: 8px; margin-top: 6px; }
+.check button { padding: 4px 12px; border-radius: 8px; border: 1px solid var(--accent, #8c14fc); min-height: 36px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.check .checkCancel { font-weight: 500; }
+.check .checkSend { background: var(--accent, #8c14fc); border-color: transparent; color: var(--on-accent, #fff); font-weight: 600; }
+.check button:focus-visible { outline: 2px solid var(--accent, #8c14fc); outline-offset: 2px; }
