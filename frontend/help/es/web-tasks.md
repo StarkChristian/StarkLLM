@@ -17,7 +17,7 @@ Mientras la IA trabaja, un marco violeta rodea la página y sus clics no llegan 
 StarkLLM pregunta antes de actuar:
 
 - Antes de un clic que pueda reservar, enviar o eliminar, la tarjeta le pide que elija **Permitir este clic** o **No permitir**.
-- Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted. StarkLLM nunca pulsa un botón que paga, compra o mueve dinero, ni siquiera después de un sí: la tarea se detiene antes y le dice qué paso le queda por hacer.
+- Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted. StarkLLM nunca pulsa un botón que pague, compre o mueva dinero, ni siquiera después de un sí: la tarea se detiene antes y le dice qué paso le queda por hacer.
 - StarkLLM nunca escribe contraseñas, datos de pago ni códigos, nunca responde a una comprobación de que es una persona y nunca marca una casilla que acepte condiciones. Haga usted esos pasos en la ventana y luego pulse **Continuar** (u **Omitir**).
 - Antes de trabajar en un sitio de un banco, de pagos, de salud o de la Administración, pregunta: **Permitir para esta tarea**, **Permitir siempre este sitio**, **Ahora no** o **Nunca en este sitio**. Los sitios para adultos están bloqueados.
 - En el primer aviso de cookies, pregunta una vez si quiere aceptar las cookies (**Aceptar**) o **Solo las necesarias**, y recuerda su respuesta para todos los sitios web.
