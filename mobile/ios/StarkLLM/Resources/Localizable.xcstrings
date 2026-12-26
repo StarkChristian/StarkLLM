@@ -5490,14 +5490,14 @@
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Questions, or a problem with an answer? Write to %1$@. We reply within %2$lld days."
+            "state": "translated",
+            "value": "कोई सवाल है, या किसी जवाब में कोई समस्या है? %1$@ पर लिखें। हम %2$lld दिनों के अंदर जवाब देते हैं।"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Questions, or a problem with an answer? Write to %1$@. We reply within %2$lld days."
+            "state": "translated",
+            "value": "Ada pertanyaan, atau masalah dengan jawaban? Tulis ke %1$@. Kami membalas dalam %2$lld hari."
           }
         },
         "it": {
@@ -5520,8 +5520,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Questions, or a problem with an answer? Write to %1$@. We reply within %2$lld days."
+            "state": "translated",
+            "value": "Вопросы или проблема с ответом? Напишите на %1$@. Мы отвечаем в течение %2$lld дней."
           }
         },
         "tr": {
@@ -23416,14 +23416,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Address copied"
+            "state": "translated",
+            "value": "‏تم نسخ العنوان"
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Adresse kopiert"
           }
         },
         "en": {
@@ -23434,68 +23434,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Dirección copiada"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Address copied"
+            "state": "translated",
+            "value": "‏نشانی کپی شد"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Adresse copiée"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "पता कॉपी हो गया"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Alamat disalin"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Indirizzo copiato"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "アドレスをコピーしました"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Endereço copiado"
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Адрес скопирован"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "Adres kopyalandı"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Address copied"
+            "state": "translated",
+            "value": "地址已复制"
           }
         }
       }
@@ -23594,14 +23594,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Copy address"
+            "state": "translated",
+            "value": "‏نسخ العنوان"
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Adresse kopieren"
           }
         },
         "en": {
@@ -23612,68 +23612,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Copiar dirección"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Copy address"
+            "state": "translated",
+            "value": "‏کپی نشانی"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Copier l’adresse"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "पता कॉपी करें"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Salin alamat"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Copia indirizzo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "アドレスをコピー"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Copiar endereço"
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Скопировать адрес"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "Adresi kopyala"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Copy address"
+            "state": "translated",
+            "value": "复制地址"
           }
         }
       }
@@ -23719,13 +23719,13 @@
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "यह जवाब अब आपके कंप्यूटर पर नहीं है।"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Jawaban ini sudah tidak ada di komputer Anda."
           }
         },
@@ -23749,7 +23749,7 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Этого ответа больше нет на вашем компьютере."
           }
         },
@@ -23772,14 +23772,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "‏شكرًا. نرد خلال 14 يومًا."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Danke. Wir antworten innerhalb von 14 Tagen."
           }
         },
         "en": {
@@ -23790,68 +23790,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Gracias. Respondemos en un plazo de 14 días."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "‏سپاسگزاریم. ظرف ۱۴ روز پاسخ می‌دهیم."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Merci. Nous répondons sous 14 jours."
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "धन्यवाद। हम 14 दिनों के अंदर जवाब देते हैं।"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Terima kasih. Kami membalas dalam 14 hari."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Grazie. Rispondiamo entro 14 giorni."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "ありがとうございます。14日以内にお返事します。"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Obrigado. Respondemos em até 14 dias."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Спасибо. Мы отвечаем в течение 14 дней."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "Teşekkürler. 14 gün içinde yanıt veririz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Thank you. We reply within 14 days."
+            "state": "translated",
+            "value": "谢谢。我们会在 14 天内回复。"
           }
         }
       }
@@ -23861,14 +23861,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "‏بلاغ بشأن إجابة من StarkLLM"
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Meldung zu einer Antwort von StarkLLM"
           }
         },
         "en": {
@@ -23879,68 +23879,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Notificación sobre una respuesta de StarkLLM"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "‏گزارش دربارهٔ یک پاسخ StarkLLM"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Signalement concernant une réponse de StarkLLM"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "StarkLLM के एक जवाब की शिकायत"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Laporan tentang jawaban StarkLLM"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Segnalazione su una risposta di StarkLLM"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "StarkLLM の回答についての報告"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Relato sobre uma resposta do StarkLLM"
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Жалоба на ответ StarkLLM"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "Bir StarkLLM yanıtıyla ilgili bildirim"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Report about a StarkLLM answer"
+            "state": "translated",
+            "value": "关于 StarkLLM 某条回答的举报"
           }
         }
       }
@@ -24039,14 +24039,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "‏لا يوجد حساب بريد إلكتروني على هذا الجهاز. يمكنك مراسلتنا على هذا العنوان:"
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "Auf diesem Gerät ist kein E-Mail-Konto eingerichtet. Sie können uns an diese Adresse schreiben:"
           }
         },
         "en": {
@@ -24057,68 +24057,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "No hay ninguna cuenta de correo configurada en este dispositivo. Puede escribirnos a esta dirección:"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "‏روی این دستگاه هیچ حساب ایمیلی تنظیم نشده است. می‌توانید به این نشانی برای ما بنویسید:"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "Aucun compte de messagerie n’est configuré sur cet appareil. Vous pouvez nous écrire à cette adresse :"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "इस डिवाइस पर कोई ईमेल खाता सेट नहीं है। आप हमें इस पते पर लिख सकते हैं:"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "Belum ada akun email di perangkat ini. Anda dapat menulis kepada kami di alamat ini:"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "Su questo dispositivo non è configurato alcun account e-mail. Può scriverci a questo indirizzo:"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "このデバイスにはメールアカウントが設定されていません。次のアドレスにご連絡ください："
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "Nenhuma conta de e-mail está configurada neste dispositivo. Você pode nos escrever neste endereço:"
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "На этом устройстве не настроена почта. Вы можете написать нам по этому адресу:"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "Bu cihazda kurulu bir e-posta hesabı yok. Bize şu adrese yazabilirsiniz:"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "No email account is set up on this device. You can write to us at this address:"
+            "state": "translated",
+            "value": "此设备上没有设置电子邮件账户。您可以写信到这个地址："
           }
         }
       }
@@ -24431,13 +24431,13 @@
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "आपका कंप्यूटर अभी जवाबों पर निशान नहीं लगा सकता। उस पर StarkLLM अपडेट करें।"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Komputer Anda belum bisa menandai jawaban. Perbarui StarkLLM di komputer itu."
           }
         },
@@ -24461,7 +24461,7 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ваш компьютер пока не умеет отмечать ответы. Обновите на нём StarkLLM."
           }
         },
@@ -24609,14 +24609,14 @@
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Include my question"
+            "state": "translated",
+            "value": "मेरा सवाल भी शामिल करें"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Include my question"
+            "state": "translated",
+            "value": "Sertakan pertanyaan saya"
           }
         },
         "it": {
@@ -25018,14 +25018,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Write to StarkLLM"
+            "state": "translated",
+            "value": "‏مراسلة StarkLLM"
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "An StarkLLM schreiben"
           }
         },
         "en": {
@@ -25036,68 +25036,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "Escribir a StarkLLM"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Write to StarkLLM"
+            "state": "translated",
+            "value": "‏نوشتن به StarkLLM"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "Écrire à StarkLLM"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "StarkLLM को लिखें"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "Tulis ke StarkLLM"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "Scrivi a StarkLLM"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "StarkLLM にメールを書く"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "Escrever para o StarkLLM"
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "Написать в StarkLLM"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "StarkLLM'e yaz"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Write to StarkLLM"
+            "state": "translated",
+            "value": "写信给 StarkLLM"
           }
         }
       }
@@ -25107,14 +25107,14 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "‏يفتح رسالة بريد إلكتروني إلى StarkLLM تتضمن هذه الإجابة (وسؤالك إن أدرجته). تراها ويمكنك تغييرها قبل إرسالها. نرد خلال 14 يومًا."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Öffnet eine E-Mail an StarkLLM mit dieser Antwort (und Ihrer Frage, wenn Sie sie mitsenden). Sie sehen sie und können sie ändern, bevor Sie sie senden. Wir antworten innerhalb von 14 Tagen."
           }
         },
         "en": {
@@ -25125,68 +25125,68 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Abre un correo a StarkLLM con esta respuesta (y su pregunta, si la incluye). Lo verá y podrá cambiarlo antes de enviarlo. Respondemos en un plazo de 14 días."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "‏یک ایمیل به StarkLLM با همین پاسخ باز می‌کند (و پرسش شما، اگر آن را هم بگذارید). پیش از فرستادن آن را می‌بینید و می‌توانید تغییرش دهید. ظرف ۱۴ روز پاسخ می‌دهیم."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Ouvre un e-mail à StarkLLM avec cette réponse (et votre question, si vous l’incluez). Vous le voyez et pouvez le modifier avant de l’envoyer. Nous répondons sous 14 jours."
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "StarkLLM के लिए इस जवाब के साथ एक ईमेल खुलता है (और आपका सवाल भी, अगर आप उसे शामिल करें)। भेजने से पहले आप उसे देख और बदल सकते हैं। हम 14 दिनों के अंदर जवाब देते हैं।"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Membuka email ke StarkLLM berisi jawaban ini (dan pertanyaan Anda, jika Anda menyertakannya). Anda bisa melihat dan mengubahnya sebelum mengirim. Kami membalas dalam 14 hari."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Apre un’e-mail a StarkLLM con questa risposta (e la Sua domanda, se la include). La vede e può modificarla prima di inviarla. Rispondiamo entro 14 giorni."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "この回答（含める場合は質問も）を入れた StarkLLM 宛てのメールを開きます。送信する前に内容を確認し、変更できます。14日以内にお返事します。"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Abre um e-mail para o StarkLLM com esta resposta (e a sua pergunta, se você incluí-la). Você vê o e-mail e pode alterá-lo antes de enviar. Respondemos em até 14 dias."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Открывает письмо в StarkLLM с этим ответом (и вашим вопросом, если вы его приложите). Перед отправкой вы видите письмо и можете его изменить. Мы отвечаем в течение 14 дней."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "Bu yanıtla (ve eklerseniz sorunuzla) StarkLLM'e bir e-posta açar. Göndermeden önce e-postayı görür ve değiştirebilirsiniz. 14 gün içinde yanıt veririz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Opens an email to StarkLLM with this answer (and your question, if you include it). You see it and can change it before you send it. We reply within 14 days."
+            "state": "translated",
+            "value": "打开一封发给 StarkLLM 的电子邮件，其中包含这条回答（如果您选择附上，也包含您的问题）。发送前您可以查看并修改。我们会在 14 天内回复。"
           }
         }
       }
