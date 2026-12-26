@@ -127,8 +127,9 @@ def env(monkeypatch):
         u = models.User(username=name, hashed_password=get_password_hash("x" * 12))
         db.add(u)
         db.commit()
-        empty = models.Workspace(name="Empty", user_id=u.id)
-        letters = models.Workspace(name="Letters", user_id=u.id)
+        # workspaces of before "memory off by default", so the recorded answers keep the memory they had
+        empty = models.Workspace(name="Empty", user_id=u.id, memory_on_by_default=1)
+        letters = models.Workspace(name="Letters", user_id=u.id, memory_on_by_default=1)
         db.add_all([empty, letters])
         db.commit()
         # fixed, distinct upload times: chat() lists the files newest first, and two rows added in one commit get the

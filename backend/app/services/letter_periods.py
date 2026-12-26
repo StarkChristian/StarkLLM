@@ -51,6 +51,9 @@ FROM_LETTER = {
     # was received)
     "pt": r"(?:(?:a\s+partir|a\s+contar|contad[oa]s)\s+da|ap[óo]s\s+a)\s+data\s+(?:dest[ae]\s+\w+|d[ao]\s+present[e]"
           r"(?:\s+\w+)?|de\s+emiss[ãa]o)|(?:a\s+partir|a\s+contar|contad[oa]s|ap[óo]s\s+a)\s+(?:da\s+)?(?:data\s+da\s+)?compra",
+    # "с даты настоящего уведомления", "со дня выставления счета"; not "со дня получения" (the day it was received)
+    "ru": r"(?:с|со|от|после)\s+(?:дня|даты|момента)\s+(?:(?:настоящего|данного|этого)\s+\w+|"
+          r"(?:выставления|составления|отправки|направления|вынесения)(?:\s+\w+)?|покупки|приобретения)",
     "tr": r"(?:ihbarname|yazı|karar|belge|fatura|düzenleme|satış|satın\s+alma|teslim)(?:nin|nın)?\s+tarihinden\s+itibaren|"
           r"bu\s+\w+\s+tarihinden\s+itibaren",
 }
@@ -60,7 +63,7 @@ FROM_LETTER = {
 # none. Arabic and Persian words in locale_data rules "return_words".
 RETURNS = {
     "en": r"returns?|refunds?", "de": r"r[üu]ckgabe|umtausch", "fr": r"retours?|remboursements?",
-    "es": r"devoluci[oó]n(?:es)?|cambios?", "it": r"resi|reso|cambi", "pt": r"devolu[çc](?:[ãa]o|[õo]es)|trocas?",
+    "es": r"devoluci[oó]n(?:es)?|cambios?", "it": r"resi|reso|cambi", "pt": r"devolu[çc](?:[ãa]o|[õo]es)|trocas?", "ru": r"возврат\w*|обмен\w*",
     "tr": r"[iİ]ade|değişim",
 }
 # a purchase, in the anchors of FROM (a period from the purchase is a shop's rule: no weekend moves it)
@@ -102,6 +105,7 @@ WEEKEND_MOVES = {
     "es": r"(?:sábado|domingo|inhábil|festivo)[^.\n]{0,160}(?:primer|siguiente)\s+día\s+hábil",
     "it": r"(?:sabato|domenica|festiv)[^.\n]{0,160}(?:primo|successivo)\s+giorno\s+(?:non\s+festivo|lavorativo|feriale)",
     "pt": r"(?:s[áa]bado|domingo|feriado)[^.\n]{0,160}(?:primeiro|pr[óo]ximo|seguinte)\s+dia\s+[úu]til",
+    "ru": r"(?:суббот\w+|воскресень\w+|выходн\w+|праздничн\w+|нерабоч\w+)[^.\n]{0,160}(?:ближайш\w+|следующ\w+|перв\w+)\s+(?:за\s+ним\s+)?рабоч\w+\s+д(?:ень|ня)",
     "tr": r"(?:tatil|cumartesi|pazar)[^.\n]{0,160}(?:ilk|izleyen)\s+iş\s+gün",
 }
 NEAR_BEFORE, NEAR_AFTER, DE_AFTER = 30, 120, 260

@@ -20,6 +20,7 @@ TRANSLATIONS = re.compile(
     # what a Mac shows instead of texts about Windows: every language in one file
     r"|frontend/src/i18n/mac/texts\.json|frontend/help/mac\.json|desktop/locales-mac\.json"
     r"|desktop/unlock\.html"
+    r"|docs/design/ai-notices-wording\.json"  # the AI notices in every UI language (docs/design/ai-notices.md)
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
     r"|desktop/schedule-words/(ar|fa)\.json"  # currency names and status words of scheduled answers (schedule-values.js)
     r"|desktop/test/fixtures/schedule-values\.json"  # Persian and Arabic answers the tests of schedule-values.js read
@@ -56,6 +57,10 @@ TRANSLATIONS = re.compile(
     r"|backend/tests/fixtures/injected_names/kit\.json"  # the kit's file names that speak to an AI (#599)
     r"|backend/tests/fixtures/net_pay/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's payslips (#571)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
+    # the Persian page, tasks and answer patterns of an evaluation
+    r"|eval/plan-choice/lang/fa\.json"
+    # the Persian and Arabic questions of the evaluation kit and the words its scoring reads in answers
+    r"|eval/kit/(score\.py|questions/unanswerable\.json)"
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/memory/cases/(ar|fa)\.json"  # the memory cases in each app language (eval/memory/bank.py)
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)

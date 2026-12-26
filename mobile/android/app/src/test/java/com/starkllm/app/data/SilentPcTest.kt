@@ -109,6 +109,10 @@ class SilentPcTest {
         val nobody = answer(401, "{\"detail\":\"Not authenticated\"}")
         assertEquals(Problem.NOT_SIGNED_IN, nobody)
         assertTrue(starting!!.staysWaiting && nobody!!.staysWaiting)
+        // StarkLLM is locked on the PC (Windows Hello): the phone says so, and a waiting question waits
+        val locked = answer(423, "{\"error\":\"pc-locked\"}")
+        assertEquals(Problem.PC_LOCKED, locked)
+        assertTrue(locked!!.staysWaiting && !locked.keepsForLater)
         // the engine may have had the request when it broke: not this
         assertEquals(Problem.SERVER, answer(502, "{\"error\":\"engine-not-reached\"}"))
     }
@@ -117,7 +121,7 @@ class SilentPcTest {
     fun whatAWaitingQuestionOutlives() {
         val stays = Problem.entries.filter { it.staysWaiting }.toSet()
         assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE, Problem.NOT_READY, Problem.NOT_SIGNED_IN,
-            Problem.WRONG_PC, Problem.AWAY_OFF), stays)
+            Problem.WRONG_PC, Problem.AWAY_OFF, Problem.PC_LOCKED), stays)
         // asked just now, only a PC that is not there keeps it; the others are said at once
         assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE), Problem.entries.filter { it.keepsForLater }.toSet())
         assertTrue(Problem.entries.none { it.staysWaiting && it.removesPairing })

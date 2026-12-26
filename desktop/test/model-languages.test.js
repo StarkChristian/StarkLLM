@@ -70,8 +70,8 @@ test('a small PC downloads the model with tools, and where that one is poor the 
   const data = loadLanguages(languagesFile(repo));
   const cpu = loadTiers(tiersFile(repo)).find((x) => x.id === 'cpu');
   assert.ok(cpu.text_also.includes('gemma3:4b'));
-  for (const code of ['en', 'de', 'ru', 'es', 'fr', 'it', 'zh', '']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
-  assert.equal(forLanguage(cpu, 'tr', data).text, 'gemma3:4b');
+  for (const code of ['en', 'de', 'es', 'fr', 'it', 'zh', '']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
+  for (const code of ['tr', 'ru']) assert.equal(forLanguage(cpu, code, data).text, 'gemma3:4b');
   for (const code of ['ar', 'ja']) assert.equal(forLanguage(cpu, code, data).text, cpu.text, code);   // owner, 25 Dec 2026
   const fa = forLanguage(cpu, 'fa', data);
   assert.deepEqual([fa.text, fa.instead_of], ['gemma3:4b', cpu.text]);
@@ -93,11 +93,11 @@ test('a small PC gets the model measured as the better writer of the language of
   assert.equal(small.length, 3);
   for (const tier of small) {
     assert.deepEqual(tier.text_by_language, small[0].text_by_language, tier.id);
-    for (const code of ['pt', 'pt_BR', 'hi', 'hi-IN', 'id', 'fa', 'tr']) {
+    for (const code of ['pt', 'pt_BR', 'hi', 'hi-IN', 'id', 'fa', 'tr', 'ru', 'ru-RU']) {
       const got = forLanguage(tier, code, data);
       assert.deepEqual([got.text, got.instead_of, got.vision], ['gemma3:4b', tier.text, tier.vision], `${tier.id} ${code}`);
     }
-    for (const code of ['en', 'de', 'de-AT', 'ru', 'es', 'fr', 'zh', 'ar', 'ja', 'ja-JP', '', 'constructor']) assert.deepEqual(forLanguage(tier, code, data), tier, `${tier.id} ${code}`);
+    for (const code of ['en', 'de', 'de-AT', 'es', 'fr', 'zh', 'ar', 'ja', 'ja-JP', '', 'constructor']) assert.deepEqual(forLanguage(tier, code, data), tier, `${tier.id} ${code}`);
   }
   for (const tier of all.filter((x) => !small.includes(x))) {
     assert.equal(tier.text_by_language, undefined, tier.id);

@@ -176,7 +176,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                 val page = rememberScrollState().also { LaunchedEffect(state.notice) { if (state.notice != null) it.scrollTo(0) } }   // a new notice is shown from the top
                 // pull down to read everything from the PC again
                 PullToRefreshBox(isRefreshing = state.busy, onRefresh = vm::refreshAll, modifier = Modifier.weight(1f)) {
-                    Column(Modifier.fillMaxSize().testTag("home-page").verticalScroll(page).padding(horizontal = 16.dp)) {
+                    Column(Modifier.fillMaxSize().fadeBottomWhileMore(page).testTag("home-page").verticalScroll(page).padding(horizontal = 16.dp)) {
                         NoticeCard(state, vm, Modifier.padding(top = 6.dp).testTag("notice"), whole = true)   // moves with the page: fixed above it, it covered half of the date
                         Spacer(Modifier.height(if (compact) 4.dp else 12.dp))
                         // design B: today's date as a violet kicker, the greeting large, Lucy in the connection ring beside it
