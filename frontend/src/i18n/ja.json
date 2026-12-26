@@ -3163,5 +3163,7 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "話して中断するにはヘッドホンを使ってください。ヘッドホンがないと、読み上げの声そのもので中断されることがあります。",
   "Speaking… Speak or press to interrupt.": "話しています… 話すか押すと中断します。",
   "This is StarkLLM, an AI program on your computer.": "こちらは StarkLLM です。お使いのコンピューター上で動く AI プログラムです。",
-  "AI voice": "AI の音声"
+  "AI voice": "AI の音声",
+  "No answer came. Please try again.": "回答が届きませんでした。もう一度お試しください。",
+  "An answer is still being written. Ask again when it is finished.": "まだ回答を書いています。終わってからもう一度聞いてください。"
 }

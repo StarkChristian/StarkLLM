@@ -3163,5 +3163,7 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Utilisez un casque pour interrompre en parlant : sans casque, la voix elle-même peut interrompre.",
   "Speaking… Speak or press to interrupt.": "Je parle… Parlez ou appuyez pour interrompre.",
   "This is StarkLLM, an AI program on your computer.": "Vous parlez à StarkLLM, un programme d'IA sur votre ordinateur.",
-  "AI voice": "Voix d'IA"
+  "AI voice": "Voix d'IA",
+  "No answer came. Please try again.": "Aucune réponse n’est arrivée. Veuillez réessayer.",
+  "An answer is still being written. Ask again when it is finished.": "Une réponse est encore en cours d’écriture. Reposez la question quand elle est terminée."
 }

@@ -15,7 +15,8 @@ export function nextTurn(step, event, tap = false) {
     // the user spoke over the voice (utils/voiceLevel.js): the same, and the turn ends after a pause
     case 'speaking:voice': return ['listening', 'interrupt-voice'];
     case 'starting:ready': return ['listening', null];
-    case 'starting:failed': return ['idle', null];
+    case 'starting:failed':
+    case 'listening:failed': return ['idle', null];     // the recorder could not start on the microphone already open
     // let go before the microphone was open: nothing was said
     case 'starting:release': return tap ? ['starting', null] : ['idle', 'discard'];
     case 'listening:release': return tap ? ['listening', null] : ['hearing', 'stop'];
@@ -37,6 +38,14 @@ export function nextTurn(step, event, tap = false) {
       return [step, null];
   }
 }
+
+// The chat may not take a spoken question (an answer is still being written, a button to open a site comes first):
+// then no answer comes. Once nothing is being written and no answer is there for this long, Talk stops waiting.
+export const NO_ANSWER_MS = 8000;
+
+/** When the quiet began (null while an answer is there or being written); busy: answer there or being written. */
+export const quietSince = (since, busy, now) => (busy ? null : (since ?? now));
+export const noAnswerYet = (since, now) => since != null && now - since >= NO_ANSWER_MS;
 
 // a press shorter than this did not mean to speak (hold mode)
 export const SHORTEST_MS = 300;

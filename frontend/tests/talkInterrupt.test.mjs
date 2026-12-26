@@ -85,3 +85,12 @@ test('while listening for an interruption only the loudness is measured, and the
   assert.match(PANEL, /Interrupt by speaking/);
   assert.match(PANEL, /Use headphones/);
 });
+
+test('the microphone is never left on when listening over the voice cannot start', async () => {
+  const { nextTurn } = await import('../src/utils/voiceTurn.js');
+  assert.deepEqual(nextTurn('listening', 'failed', false), ['idle', null], 'a recorder that fails on the open microphone ends the turn');
+  assert.deepEqual(nextTurn('listening', 'failed', true), ['idle', null]);
+  const hook = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
+  const monitor = hook.slice(hook.indexOf('const startMonitor'), hook.indexOf('const m = { stream: media'));
+  assert.match(monitor, /try \{\s*context = new AudioContext\(\);[\s\S]*?\} catch \{[^\n]*\n\s*media\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);/);
+});
