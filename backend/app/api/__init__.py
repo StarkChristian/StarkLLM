@@ -4,7 +4,8 @@ from app.api import (
     workspaces, documents, document_tables, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, mail, household, engine_proof,
-    side_questions, help, chat_context, trash, file_questions, web_pages, voice_packages, ui_language,
+    side_questions, help, chat_context, chat_branch, trash, file_questions, web_pages, voice_packages, ui_language,
+    action_cards,
 )
 
 api_router = APIRouter()
@@ -19,6 +20,7 @@ api_router.include_router(models_router.router, prefix="/chat", tags=["models"])
 api_router.include_router(side_questions.router, prefix="/chat", tags=["side questions"])
 api_router.include_router(file_questions.router, prefix="/chat", tags=["file questions"])
 api_router.include_router(chat_context.router, prefix="/chat", tags=["chat summary"])
+api_router.include_router(chat_branch.router, prefix="/chat", tags=["chat rewind"])
 api_router.include_router(memory_router.router, prefix="/chat", tags=["memory"])
 api_router.include_router(voice.router, prefix="/voice", tags=["voice"])
 api_router.include_router(voice_packages.router, prefix="/voice/packages", tags=["voice"])
@@ -39,6 +41,8 @@ api_router.include_router(watch_folders.router, prefix="/watch-folders", tags=["
 api_router.include_router(tax_pack.router, prefix="/taxpack", tags=["tax package"])
 api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"])
 api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
+# law & services phase 1: answers {"enabled": false} unless STARKLLM_ACTION_CARDS=on
+api_router.include_router(action_cards.router, prefix="/action-cards", tags=["action cards"])
 api_router.include_router(mail.router, prefix="/mail", tags=["mail"])
 api_router.include_router(cloud_key.router, prefix="/cloud-key", tags=["cloud-key"])
 api_router.include_router(search_key.router, prefix="/search-key", tags=["search-key"])

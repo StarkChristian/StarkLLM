@@ -58,6 +58,9 @@ ADDED_COLUMNS = (
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
+    # the part "Rewind to here" took out of a chat (services/chat_rewind.py)
+    ("chats", "rewound_from", "INTEGER"),
+    ("chats", "rewound_after", "INTEGER"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

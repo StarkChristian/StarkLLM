@@ -55,9 +55,11 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
+import { useChatRewind } from './hooks/useChatRewind';
 import { chatExportActions } from './utils/chatExportActions';
 import { useSiteOffers } from './hooks/useSiteOffers';
 import { searchProblem } from './utils/openSite';
@@ -66,6 +68,7 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
+import { streamPace } from './utils/streamPace';
 import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
 import { sizeText } from './utils/modelFit';
@@ -856,10 +859,12 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
-  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
-  const chooseModel = (modelName) => {
+  // the model of the chat from now on (the Model Hub, Settings, and "Use {model}" in the hints and for web tasks). It is
+  // saved to the account too, so help, letters and the other parts follow it. Settings saves it itself (saved: true).
+  const chooseModel = (modelName, { saved = false } = {}) => {
     setCurrentModel(modelName);
     localStorage.setItem('default_model', modelName);
+    if (!saved && token) saveChatModel(token, modelName).then((ok) => { if (!ok) toast.error(t('The setting could not be saved.')); });
   };
 
   const handleWebTaskReply = async (qid, answer) => {
@@ -1293,6 +1298,7 @@ export default function App() {
 
     // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
     let timeoutId = null;
+    let shown = null; // the words on the page (streamPace)
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
@@ -1384,6 +1390,8 @@ export default function App() {
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
       let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
+      // the newest text at most every 50 ms, not with every word (utils/streamPace.js); nothing after Stop
+      shown = streamPace((fields) => { if (!answer.stopped) setMessages(prev => patchTurn(prev, answer.turnId, fields)); });
 
       while (true) {
         const { done, value } = await reader.read();
@@ -1406,8 +1414,9 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
+        shown.push({ ...answer.fields, content: fullText, streamStatus });
       }
+      shown.flush();
       if (answer.stopped) return;
 
       if (!fullText.trim()) {
@@ -1446,6 +1455,7 @@ export default function App() {
       }
 
     } catch (err) {
+      if (shown) shown.flush(); // the last words before the error (a cut answer keeps them)
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
@@ -1464,6 +1474,7 @@ export default function App() {
       }
     } finally {
       clearTimeout(timeoutId);
+      if (shown) shown.cancel();
       answers.end(answer);
     }
   };
@@ -1555,6 +1566,11 @@ export default function App() {
       return false;
     }
   };
+
+  // "Rewind to here" / "New chat from here" under a message; the removed messages wait in the trash (hooks/useChatRewind.js)
+  const openChat = (id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); };
+  const branch = useChatRewind({ getHeaders, messagesRef, setMessages, activeChatIdRef, workspaceId: activeWorkspace?.id, titleOf: (id) => (chats.find((c) => c.id === id) || {}).title || '',
+    stopAnswer, settle: () => answers.settled(place()), loadChat, openChat, toast, sessionEnded: () => sessionEnded() });
 
   const handleRegenerateMessage = async (index) => {
     if (index <= 0) return;
@@ -1885,7 +1901,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={chooseModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
         )}
 
         {activeView === 'chat' && (
@@ -1918,7 +1934,8 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
-              onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
+              onOpenChat={openChat}
+              onRewind={activeChatId && branch.offered ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
