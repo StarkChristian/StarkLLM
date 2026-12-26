@@ -55,6 +55,7 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { placeOf } from './utils/modelPlace';
 import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
@@ -242,6 +243,7 @@ export default function App() {
   // desktop app downloads). A hard-coded name here made every chat on a fresh install ask for a model that is not installed.
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
   const [modelPlace, setModelPlace] = useState('unknown');   // 'cloud': the chat's model runs on Ollama's servers
+  const [modelPlaces, setModelPlaces] = useState({});        // { name: place } of the installed models, as the engine said
 
   // Generation state (for stop button)
   const [, setAnswersChanged] = useState(0);
@@ -446,7 +448,7 @@ export default function App() {
   };
 
   useInstalledModel({
-    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
+    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace, onPlaces: setModelPlaces,
     onReplace: (wanted, model) => {
       setCurrentModel(model);
       toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
@@ -1965,6 +1967,7 @@ export default function App() {
               imageFollowUpCloud={(imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) && imageFollowUp.cloudHost) || ''}
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
+              compareCloud={Boolean(compareModel) && placeOf(compareModel, modelPlaces) === 'cloud'}
               onSetCompareModel={setCompareModel}
               comparePicking={comparePicking}
               onSetComparePicking={setComparePicking}

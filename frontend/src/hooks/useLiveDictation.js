@@ -30,13 +30,16 @@ export default function useLiveDictation({ token, workspaceId }) {
 
   /** Starts live text for a recording that has started. Returns at once; the words come as they are heard.
    *  turns: also ask where speech starts and the turn ends (Talk mode, "Send when I stop speaking"); onSpeech gets
-   *  those events. With turns the session runs even when the words are not shown; the words then are not asked for. */
-  const start = async (stream, { turns = false, onSpeech = null } = {}) => {
+   *  those events. With turns the session runs even when the words are not shown; the words then are not asked for.
+   *  onLost: the session could not start or ended before stop() (no engine events will come any more). */
+  const start = async (stream, { turns = false, onSpeech = null, onLost = null } = {}) => {
     const words = liveTextEnabled();
-    if (!(words || turns) || !stream || typeof WebSocket === 'undefined' || typeof AudioWorkletNode === 'undefined') return;
+    if (!(words || turns)) return;
+    if (!stream || typeof WebSocket === 'undefined' || typeof AudioWorkletNode === 'undefined') { onLost?.(); return; }
     close();
     const turn = ++turnRef.current;
     const stale = () => turn !== turnRef.current;
+    const lost = () => { if (!stale()) { close(); onLost?.(); } };
     const run = {};
     runRef.current = run;
     try {
@@ -45,7 +48,7 @@ export default function useLiveDictation({ token, workspaceId }) {
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' },
         body: JSON.stringify({ languages: 'auto', ui_language: language(), workspace_id: workspaceId ?? null, turns }),
       });
-      if (!r.ok || stale()) { if (!stale()) close(); return; }
+      if (!r.ok || stale()) { lost(); return; }
       const { session, ticket } = await r.json();
       if (stale()) return;
       let context;
@@ -62,12 +65,12 @@ export default function useLiveDictation({ token, workspaceId }) {
         let event;
         try { event = JSON.parse(message.data); } catch { return; }
         if (event.type === 'speech') { onSpeech?.(event); return; }
-        if (event.type === 'error') { if (words) setLive(state => applyLive(state, event)); close(); return; }
+        if (event.type === 'error') { if (words) setLive(state => applyLive(state, event)); lost(); return; }
         if (!words) return;
         if (event.type === 'ready') { setLive(emptyLive()); return; }
         setLive(state => applyLive(state, event));
       };
-      socket.onclose = () => { if (!stale()) close(); };
+      socket.onclose = () => lost();
       const node = new AudioWorkletNode(context, 'starkllm-pcm16', { numberOfInputs: 1, numberOfOutputs: 0 });
       node.port.onmessage = (frame) => { if (socket.readyState === WebSocket.OPEN) socket.send(frame.data); };
       run.node = node;
@@ -76,7 +79,7 @@ export default function useLiveDictation({ token, workspaceId }) {
       if (context.state === 'suspended') await context.resume();
     } catch (error) {
       console.warn('Live text', error?.name || error);
-      if (!stale()) close();
+      lost();
     }
   };
 

@@ -109,6 +109,9 @@ export function saveTalkSettings(settings, store = globalThis.localStorage) {
  *  ends with a tap, and the option is not offered. */
 export const endsOnPause = (settings, engine) => Boolean(engine && settings && settings.tap && settings.ends);
 export const turnsOffered = (answer) => Boolean(answer && answer.turns === true);
+/** The turn waits for the end of speech only while the engine's live session runs: when it could not start or ended
+ * (no microphone stream for it, no speech model, refused), the second tap ends the turn and the panel says so. */
+export const waitsForPause = (settings, engine, lost) => endsOnPause(settings, engine) && !lost;
 
 /** What GET /voice/engines says about a language, as a note for the panel, or ''. */
 export function engineNote(engines, code, t, languageName = (c) => c) {

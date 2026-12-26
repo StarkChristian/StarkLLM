@@ -172,7 +172,13 @@ test('the notice names every place on the internet the words can reach, each sou
 
 test('the page hands every source to Talk: settings, comparison, image, web search, web tasks', () => {
   const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
-  assert.match(inputBar, /compareCloud: Boolean\(compareModel\) && cloudName\(compareModel\) && currentProvider\(\) === 'ollama'/);
+  assert.match(inputBar, /compareCloud: Boolean\(compareModel\) && Boolean\(compareCloud\) && currentProvider\(\) === 'ollama'/);
+  // the place the engine said, not the name: a cloud model copied under another name (ollama cp) counts
+  const appSource = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(appSource, /compareCloud=\{Boolean\(compareModel\) && placeOf\(compareModel, modelPlaces\) === 'cloud'\}/);
+  assert.match(appSource, /onPlaces: setModelPlaces,/);
+  const hook = fs.readFileSync(new URL('../src/hooks/useInstalledModel.js', import.meta.url), 'utf8');
+  assert.match(hook, /onPlaces\?\.\(placesOf\(data\.models\)\);/);
   assert.match(inputBar, /imageCloudHost: imageFollowUp \? imageFollowUpCloud \|\| null : null/);
   assert.match(inputBar, /webSearch: Boolean\(useWebSearch\) && !offline/);
   assert.match(inputBar, /webTask: Boolean\(useWebTask\) && Boolean\(webTaskAvailable\) && !offline/);

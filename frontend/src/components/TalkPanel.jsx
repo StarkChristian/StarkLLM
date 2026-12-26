@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, Square, X, Loader } from 'lucide-react';
 import { language, t } from '../i18n';
 import { languageLabel } from '../utils/dictation';
-import { endsOnPause, engineNote, stepText } from '../utils/voiceTurn';
+import { endsOnPause, engineNote, stepText, waitsForPause } from '../utils/voiceTurn';
 import { destinationList, onlineDestinations } from '../utils/aiNotice';
 import { currentCloudHost } from '../utils/cloud';
 import { liveTextEnabled, setLiveTextEnabled, talkShowsLive } from '../utils/liveSegments';
@@ -17,7 +17,7 @@ import styles from './TalkPanel.module.css';
 // "Show the words while I speak" is the same setting as for dictating in the message box.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, speakInterrupts, echo, announcing, noticeShown, turns } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -83,7 +83,7 @@ export default function TalkPanel({ talk, onClose }) {
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
-            : listening && endsOnPause(settings, turns) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
+            : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}

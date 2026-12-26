@@ -23,16 +23,16 @@ import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
 import useTalkMode from '../hooks/useTalkMode';
 import TalkPanel from './TalkPanel';
-import { cloudName } from '../utils/modelPlace';
 import { currentProvider } from '../utils/cloud';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, compareCloud = false, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
   // Talk mode: speak and hear the answer (TalkPanel.jsx)
   const [talking, setTalking] = useState(false);
   // where else the words of a spoken question can go in this chat, for Talk's notice (utils/aiNotice.js)
   const reach = {
-    compareCloud: Boolean(compareModel) && cloudName(compareModel) && currentProvider() === 'ollama',   // App.jsx compares only then
+    // where the engine says the comparison model runs (a cloud model can have another name); App.jsx compares only with Ollama
+    compareCloud: Boolean(compareModel) && Boolean(compareCloud) && currentProvider() === 'ollama',
     imageCloudHost: imageFollowUp ? imageFollowUpCloud || null : null,
     webSearch: Boolean(useWebSearch) && !offline,
     webTask: Boolean(useWebTask) && Boolean(webTaskAvailable) && !offline,

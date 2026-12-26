@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered, waitsForPause } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 import { currentCloudHost } from '../utils/cloud';
@@ -26,6 +26,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const [note, setNote] = useState('');
   const [engines, setEngines] = useState(null);
   const [turns, setTurns] = useState(false);      // the engine can say where a turn ends (GET /voice/live)
+  const [pauseLost, setPauseLost] = useState(false);  // this turn's live session could not start or ended early
   const [announcing, setAnnouncing] = useState(false);
   const [noticeShown, setNoticeShown] = useState(false);
   const notice = useRef(freshNotice(Date.now()));
@@ -363,11 +364,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       recorder.current = r;
       r.start();
       // live words if the user turned them on; with "Send when I stop speaking" the engine says when the turn is over
+      setPauseLost(false);
       liveText.start(media, {
         turns: endsOnPause(shown.current.settings, shown.current.turns),
         onSpeech: (event) => {
           if (event.state === 'end' && endsOnPause(shown.current.settings, shown.current.turns) && go('silence') === 'stop') stopRecording();
         },
+        onLost: () => setPauseLost(true),    // no end of speech will come: the second tap ends the turn
       });
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
@@ -467,6 +470,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, leave, announcing, noticeShown, cloudModel, reach, turns,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, leave, announcing, noticeShown, cloudModel, reach, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }

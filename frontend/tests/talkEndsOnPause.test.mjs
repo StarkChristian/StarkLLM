@@ -58,11 +58,27 @@ test('the hook asks the live session for turns and stops the recording on "end"'
 
 test('the panel offers it only with tap, says so while listening, in every language', () => {
   assert.match(PANEL, /disabled=\{!settings\.tap\}[^\n]*change\(\{ ends: e\.target\.checked \}\)/);
-  assert.match(PANEL, /listening && endsOnPause\(settings, turns\) \? t\('Listening… It is sent when you stop speaking\.'\)/);
+  assert.match(PANEL, /listening && waitsForPause\(settings, turns, pauseLost\) \? t\('Listening… It is sent when you stop speaking\.'\)/);
   for (const code of LANGUAGES) {
     const words = JSON.parse(read(`../src/i18n/${code}.json`));
     for (const key of ['Send when I stop speaking', 'Listening… It is sent when you stop speaking.']) {
       assert.ok(words[key] && words[key] !== key, `${code}: ${key}`);
     }
   }
+});
+
+test('when the live session cannot run, the turn does not wait for a pause that never comes: the second tap ends it', async () => {
+  const { waitsForPause } = await import('../src/utils/voiceTurn.js');
+  assert.equal(waitsForPause({ tap: true, ends: true }, true, false), true);
+  assert.equal(waitsForPause({ tap: true, ends: true }, true, true), false, 'session lost: the tap text is shown');
+  assert.equal(waitsForPause({ tap: false, ends: true }, true, false), false);
+  // every way the session can end early tells Talk, but not stop() or clear() of the turn itself
+  assert.match(LIVE, /const lost = \(\) => \{ if \(!stale\(\)\) \{ close\(\); onLost\?\.\(\); \} \};/);
+  assert.match(LIVE, /typeof AudioWorkletNode === 'undefined'\) \{ onLost\?\.\(\); return; \}/, 'no WebSocket or AudioWorklet');
+  assert.match(LIVE, /if \(!r\.ok \|\| stale\(\)\) \{ lost\(\); return; \}/, 'refused');
+  assert.match(LIVE, /if \(event\.type === 'error'\) \{[^}]*\}?[^\n]*lost\(\); return; \}/, 'an engine error such as no_model or quiet');
+  assert.match(LIVE, /socket\.onclose = \(\) => lost\(\);/);
+  assert.match(LIVE, /console\.warn\('Live text', error\?\.name \|\| error\);\s*lost\(\);/);
+  assert.match(HOOK, /setPauseLost\(false\);\s*liveText\.start\(media, \{/, 'each turn starts with a running session assumed');
+  assert.match(HOOK, /onLost: \(\) => setPauseLost\(true\),/);
 });
