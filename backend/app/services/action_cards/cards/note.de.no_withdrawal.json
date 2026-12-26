@@ -1,0 +1,82 @@
+{
+ "id": "note.de.no_withdrawal",
+ "version": 1,
+ "checked_on": "2026-12-26",
+ "jurisdiction": "DE",
+ "mode": "note",
+ "rule": "none",
+ "needs": null,
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 312g Abs. 2 BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__312g.html",
+   "checked_on": "2026-12-26"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "Verbraucherzentrale",
+   "url": "https://www.verbraucherzentrale.de/beratung"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "No right of withdrawal, says the letter (Widerrufsrecht)",
+   "do": "The letter says there is no right of withdrawal here. You can check this in the Widerrufsbelehrung or the terms (AGB), or ask a consumer advice centre (Verbraucherzentrale).",
+   "why": "Some contracts have no right of withdrawal by law (§ 312g Abs. 2 BGB). StarkLLM does not judge whether this applies to yours."
+  },
+  "de": {
+   "title": "Laut Brief kein Widerrufsrecht",
+   "do": "Der Brief sagt, dass hier kein Widerrufsrecht besteht. Prüfen können Sie das in der Widerrufsbelehrung oder den AGB, oder bei einer Verbraucherzentrale.",
+   "why": "Bei manchen Verträgen gibt es nach dem Gesetz kein Widerrufsrecht (§ 312g Abs. 2 BGB). StarkLLM beurteilt nicht, ob das für Ihren Vertrag gilt."
+  },
+  "es": {
+   "title": "Sin derecho de desistimiento, según la carta (Widerrufsrecht)",
+   "do": "La carta dice que aquí no hay derecho de desistimiento. Puede comprobarlo en la Widerrufsbelehrung o en las condiciones generales (AGB), o preguntar en un centro de consumidores (Verbraucherzentrale).",
+   "why": "Algunos contratos no tienen derecho de desistimiento por ley (§ 312g Abs. 2 BGB). StarkLLM no juzga si esto vale para el suyo."
+  },
+  "fr": {
+   "title": "Pas de droit de rétractation, selon la lettre (Widerrufsrecht)",
+   "do": "La lettre dit qu'il n'y a pas de droit de rétractation ici. Vous pouvez le vérifier dans la Widerrufsbelehrung ou les conditions générales (AGB), ou demander à un centre de consommateurs (Verbraucherzentrale).",
+   "why": "Certains contrats n'ont pas de droit de rétractation selon la loi (§ 312g Abs. 2 BGB). StarkLLM ne juge pas si c'est le cas pour le vôtre."
+  },
+  "it": {
+   "title": "Nessun diritto di recesso, secondo la lettera (Widerrufsrecht)",
+   "do": "La lettera dice che qui non c'è diritto di recesso. Può verificarlo nella Widerrufsbelehrung o nelle condizioni generali (AGB), oppure chiedere a un centro consumatori (Verbraucherzentrale).",
+   "why": "Alcuni contratti per legge non hanno diritto di recesso (§ 312g Abs. 2 BGB). StarkLLM non giudica se questo vale per il suo."
+  },
+  "pt": {
+   "title": "Sem direito de desistência, segundo a carta (Widerrufsrecht)",
+   "do": "A carta diz que aqui não há direito de desistência. Pode verificar isso na Widerrufsbelehrung ou nas condições gerais (AGB), ou perguntar num centro de defesa do consumidor (Verbraucherzentrale).",
+   "why": "Alguns contratos não têm direito de desistência por lei (§ 312g Abs. 2 BGB). O StarkLLM não avalia se isso vale para o seu."
+  },
+  "tr": {
+   "title": "Mektuba göre cayma hakkı yok (Widerrufsrecht)",
+   "do": "Mektup burada cayma hakkı olmadığını söylüyor. Bunu cayma bilgilendirmesinde (Widerrufsbelehrung) veya genel koşullarda (AGB) kontrol edebilir ya da bir tüketici danışma merkezine (Verbraucherzentrale) sorabilirsiniz.",
+   "why": "Bazı sözleşmelerde yasaya göre cayma hakkı yoktur (§ 312g Abs. 2 BGB). StarkLLM bunun sizin sözleşmeniz için geçerli olup olmadığını değerlendirmez."
+  },
+  "zh": {
+   "title": "信中说没有撤回权（Widerrufsrecht）",
+   "do": "这封信说这里没有撤回权。您可以在撤回说明（Widerrufsbelehrung）或一般条款（AGB）中核实，也可以询问消费者咨询中心（Verbraucherzentrale）。",
+   "why": "依法有些合同没有撤回权（§ 312g Abs. 2 BGB）。StarkLLM 不判断这是否适用于您的合同。"
+  },
+  "ja": {
+   "title": "手紙によると撤回権はありません（Widerrufsrecht）",
+   "do": "この手紙には、ここでは撤回権がないと書かれています。撤回の説明（Widerrufsbelehrung）や約款（AGB）で確かめるか、消費者センター（Verbraucherzentrale）に相談できます。",
+   "why": "法律上、撤回権のない契約もあります（§ 312g Abs. 2 BGB）。それがあなたの契約に当てはまるかどうかを StarkLLM は判断しません。"
+  },
+  "ar": {
+   "title": "حسب الرسالة لا يوجد حق انسحاب (Widerrufsrecht)",
+   "do": "تقول الرسالة إنه لا يوجد هنا حق انسحاب. يمكنك التحقق من ذلك في معلومات الانسحاب (Widerrufsbelehrung) أو الشروط العامة (AGB)، أو السؤال لدى مركز استشارات المستهلكين (Verbraucherzentrale).",
+   "why": "بعض العقود ليس فيها حق انسحاب بحكم القانون (§ 312g Abs. 2 BGB). لا يحكم StarkLLM على ما إذا كان ذلك ينطبق على عقدك."
+  },
+  "fa": {
+   "title": "طبق نامه، حق انصراف وجود ندارد (Widerrufsrecht)",
+   "do": "نامه می‌گوید که در اینجا حق انصراف وجود ندارد. می‌توانید این را در توضیحات انصراف (Widerrufsbelehrung) یا شرایط عمومی (AGB) بررسی کنید، یا از مرکز مشاورهٔ مصرف‌کنندگان (Verbraucherzentrale) بپرسید.",
+   "why": "برخی قراردادها طبق قانون حق انصراف ندارند (§ 312g Abs. 2 BGB). StarkLLM دربارهٔ اینکه این برای قرارداد شما صدق می‌کند یا نه نظر نمی‌دهد."
+  }
+ },
+ "text_hash": "sha256:ab447a911eacc3f0529d429de1139cc4604d33ba484d2ebba23f07aa7f91fe5c"
+}

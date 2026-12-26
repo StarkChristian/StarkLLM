@@ -50,7 +50,7 @@ Diese Sätze stehen bei den Karten. Alle gibt es in 11 Sprachen; maßgeblich fü
 | Karte vom KI-Modell gewählt | „Das KI-Modell meint, dass es in diesem Brief darum geht. Bitte prüfen.“ |
 | Briefentwurf | „Automatisch von StarkLLM geschrieben, einer KI-App. Prüfen Sie jede Zeile und füllen Sie die [Klammern] aus, bevor Sie ihn selbst senden.“ Der kopierte Text endet zusätzlich mit „Mit KI-Unterstützung erstellt (StarkLLM)“ (PR #1026). |
 
-## 4. Die zwölf Karten
+## 4. Die zwölf Karten und ein Hinweis
 
 Wortlaut aus den Kartendateien (`backend/app/services/action_cards/cards/*.json`). „Frist im Programm“ beschreibt, wie
 der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **früheren** Tag oder fragt nach.
@@ -174,6 +174,16 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 - **Rechtsgrundlagen:** [§ 568 BGB](https://www.gesetze-im-internet.de/bgb/__568.html)
 - **Beratung:** [Deutscher Mieterbund / Mieterverein](https://www.mieterbund.de); [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung); Fachanwalt für Miet- und Wohnungseigentumsrecht
 
+### K13. Hinweis statt Karte: Laut Brief kein Widerrufsrecht
+
+`note.de.no_withdrawal` · nur Hinweis, ohne Frist und ohne Entwurf · geprüft am 2026-12-26
+
+- **Wann:** statt der Widerrufskarte (K3), wenn ein Satz des Briefs klar sagt, dass für diesen Vertrag kein Widerrufsrecht besteht (z. B. „Bei diesem Artikel besteht kein Widerrufsrecht“, „Ihr Widerrufsrecht ist ausgeschlossen“). Nicht bei der allgemeinen Liste der Ausnahmen in einer Widerrufsbelehrung („besteht nicht bei Verträgen …“, „erlischt vorzeitig, wenn …“), nicht bei „nicht ausgeschlossen“ und nicht bei Regeln für andere Waren; dann bleibt die Widerrufskarte.
+- **Text:** Der Brief sagt, dass hier kein Widerrufsrecht besteht. Prüfen können Sie das in der Widerrufsbelehrung oder den AGB, oder bei einer Verbraucherzentrale.
+- **Darunter:** Bei manchen Verträgen gibt es nach dem Gesetz kein Widerrufsrecht (§ 312g Abs. 2 BGB). StarkLLM beurteilt nicht, ob das für Ihren Vertrag gilt.
+- **Rechtsgrundlagen:** [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html)
+- **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)
+
 ## 5. Die drei Briefentwürfe (Wortlaut, ohne eingesetzte Daten)
 
 **Widerruf**
@@ -281,6 +291,7 @@ Ein unabhängiger KI-Agent hat am 25.12.2026 jede Aussage der Karten und des Cod
 | F3 | Rundfunkbeitrag: „unterschreiben“ fehlte beim Formular. | Ergänzt. |
 | U4 | „Damit gilt auch das Arbeitslosengeld als beantragt“ (§ 323 Abs. 1 S. 2 SGB III); die Agentur verlangt den Antrag aber als eigenen Schritt. | Satz ergänzt: Antrag auf Arbeitslosengeld als eigenen Schritt bald ausfüllen. |
 | G2 | Link jobcenter.digital leitete weiter. | Link auf die Seite der Bundesagentur zum Weiterbewilligungsantrag; Text nennt online, schriftlich, persönlich oder telefonisch (so die Seite der Bundesagentur). |
+| W14 (Rest) | Die Widerrufskarte erschien auch, wenn der Brief sagt, dass kein Widerrufsrecht besteht. | Dann erscheint statt der Karte ein neutraler Hinweis ohne Frist (K13). Frage an Sie: Ist der Wortlaut von K13 neutral genug? |
 
 Bestätigt wurden unter anderem: „Grundsicherungsgeld (früher Bürgergeld)“; Unterlagen für die Anmeldung (§ 23 Abs. 1
 BMG); Kindergeldantrag online oder unterschrieben auf Papier (§ 67 EStG); Änderungen melden (§ 68 Abs. 1 EStG);
@@ -293,7 +304,6 @@ Arbeitslosmeldung und Weiterbewilligung ergeben den richtigen oder einen früher
 |---|---|---|
 | F1 | Rundfunkbeitrag: „Mit diesem Bescheid können Sie … beantragen“ beurteilt den eigenen Fall. | „Wer … bekommt, kann … beantragen. Prüfen Sie, ob Ihre Leistung auf der Liste steht.“ |
 | D3 | Verweis-Karte Kündigung zeigt die Klagefrist als „Erledigen bis“ – klingt wie eine Aufforderung zu klagen. | „Frist für eine Klage beim Arbeitsgericht (falls Sie klagen wollen)“ (siehe Frage 6) |
-| W14 (Rest) | Die Widerrufskarte erscheint auch, wenn der Brief sagt, dass kein Widerrufsrecht besteht. | Solche Sätze erkennen und die Karte dann nicht zeigen. |
 | F7 (nicht geprüft) | Ob ein formloser Befreiungsantrag angenommen wird, steht auf keiner amtlichen Seite. | Entwurf nur als Begleitschreiben zum unterschriebenen Formular (siehe Frage 7). |
 | J3 | Ob sich eine rückwärts gerechnete Frist (3 Monate vor Ende) nach § 26 Abs. 3 SGB X verschiebt, ist nicht geklärt. | Geringe Folge: Die Karte rät ohnehin zum früheren Tag. |
 | J1 (nicht geprüft) | Rückwärtsrechnung der 3 Monate: kein amtliches Beispiel. Nach einer Lesart einen Tag zu spät. | Einen Tag mehr abziehen. Ihre Einschätzung? |

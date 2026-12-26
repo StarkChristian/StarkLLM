@@ -40,8 +40,8 @@ def problems(card: Dict) -> list:
         out.append(f"unknown rule {card.get('rule')!r}")
     if card.get("draft") and card["draft"] not in drafts.DRAFTS:
         out.append(f"unknown draft {card.get('draft')!r}")
-    if card.get("mode") not in ("act", "guide", "refer"):
-        out.append("mode must be act, guide or refer")
+    if card.get("mode") not in ("act", "guide", "refer", "note"):
+        out.append("mode must be act, guide, refer or note")
     for source in card.get("sources") or []:
         if not (source.get("cite") and str(source.get("url", "")).startswith("https://") and source.get("checked_on")):
             out.append(f"source without cite, https link or checked_on: {source}")

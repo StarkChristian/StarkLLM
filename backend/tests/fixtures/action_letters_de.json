@@ -73,6 +73,15 @@
       "inputs": {}
     },
     {
+      "id": "made_to_measure_order",
+      "letter_date": "2026-12-10",
+      "text": "Muster Raumausstattung KG\nAuftragsbestätigung Nr. RA-5521 vom 10.12.2026\n\nSehr geehrte Frau Beispiel,\nvielen Dank für Ihre Bestellung.\n\n2 × Vorhang nach Maß, 140 × 245 cm, 189,00 EUR\nVoraussichtliche Lieferung: 08.01.2027\n\nHinweis zum Widerrufsrecht\nDa die Vorhänge nach Ihren Maßen angefertigt werden, besteht für diese Bestellung kein Widerrufsrecht. Das Widerrufsrecht besteht nicht bei Verträgen zur Lieferung von Waren, die nach Kundenspezifikation angefertigt werden.\n\nMit freundlichen Grüßen\nIhr Team von Muster Raumausstattung",
+      "cards": [
+        "note.de.no_withdrawal"
+      ],
+      "inputs": {}
+    },
+    {
       "id": "gym_contract_extends",
       "letter_date": "2026-12-02",
       "text": "FitBeispiel Studios\n02.12.2026\n\nIhre Mitgliedschaft Nr. 55120\n\nSehr geehrte Frau Beispiel,\n\nIhre Mindestlaufzeit endet am 28.02.2027. Wenn Sie nicht kündigen, verlängert sich Ihre Mitgliedschaft auf unbestimmte Zeit und ist dann monatlich kündbar.",

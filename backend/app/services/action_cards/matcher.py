@@ -25,6 +25,8 @@ SITUATIONS: Dict[str, Tuple[str, ...]] = {
     "rail_delay": ("de.eu.rail_compensation",),
     "landlord_termination": ("refer.de.tenancy",),
 }
+# shown instead of the withdrawal card when the letter says there is no right of withdrawal
+NO_WITHDRAWAL_NOTE = "note.de.no_withdrawal"
 # what the user can be asked for when the letter does not say it (also what the model may extract)
 INPUTS = ("end", "known", "received", "goods", "contract", "start", "birth", "moved_in", "expiry", "period_end", "letter_date")
 
@@ -55,6 +57,23 @@ _COMPANY_TRAINING = _rx(r"Berufsausbildungsverh[äa]ltnis", r"betriebliche[sn]?\
 _CONSUMER = _rx(r"verl[äa]ngert\s+sich", r"Vertragsverl[äa]ngerung", r"Mindestlaufzeit", r"Vertragslaufzeit",
                 r"Preisanpassung", r"Preiserh[öo]hung", r"Beitragsanpassung", r"Abonnement", r"Mitgliedschaft")
 _DISTANCE = _rx(r"Widerrufsbelehrung", r"Widerrufsrecht", r"Widerrufsformular")
+# the letter itself says there is no right of withdrawal for this contract: then no withdrawal card, only a neutral note.
+# Only plain statements count, not the general list of exceptions in a Widerrufsbelehrung ("besteht nicht bei
+# Verträgen ...", "erlischt vorzeitig, wenn ...") and not "nicht ausgeschlossen"
+_WR = r"Widerruf(?:srecht|srechts)?" + _END
+_NO_WITHDRAWAL = _rx(r"kein(?:e[nms]?)?\s+" + _WR,
+                     _WR + r"\s+(?:[\wÄÖÜäöüß]+\s+){0,4}(?:ist|sind|wird|bleibt)\s+(?:[\wÄÖÜäöüß]+\s+){0,2}"
+                           r"(?:ausgeschlossen|erloschen)",
+                     _WR + r"\s+(?:[\wÄÖÜäöüß]+\s+){0,3}besteht\s+nicht",
+                     _WR + r"\s+(?:ist|wäre|waere)\s+nicht\s+m[öo]glich",
+                     _WR + r"\s*:?\s+ausgeschlossen")
+# ... and it is about this contract (or a short statement of its own): "Für Waren nach Maß besteht kein Widerrufsrecht"
+# may only be the general list, and hiding the card for a normal order would hide a real deadline
+_THIS_CONTRACT = _rx(r"Ihr(?:e[mnrs]?)?" + _END, r"Sie" + _END, r"Ihnen", r"diese[mnrs]?" + _END, r"hier" + _END,
+                     r"vorliegend")
+_NO_WITHDRAWAL_ONLY_IF = _rx(r"wenn", r"sofern", r"falls", r"soweit", r"vorzeitig", r"bei\s+(?:folgenden\s+)?Vertr[äa]gen",
+                             r"f[üu]r\s+(?:folgende\s+)?Vertr[äa]ge", r"bei\s+der\s+Lieferung", r"nicht\s+ausgeschlossen",
+                             r"nicht\s+erloschen")
 _ORDER = _rx(r"Bestellung", r"Bestellbest[äa]tigung", r"Auftragsbest[äa]tigung", r"Vertragsbest[äa]tigung",
              r"Ihr\s+Vertrag", r"Vertragsschluss", r"Kaufvertrag")
 # no Wohngeld: housing benefit is no ground for the broadcasting-fee exemption, so its decision brings no card
@@ -155,7 +174,7 @@ def situations(text: str) -> List[str]:
             found.append("employer_dismissal")
     if _CONSUMER.search(t) and not _JOB.search(t) and not _TENANCY.search(t):
         found.append("consumer_contract")
-    if _DISTANCE.search(t) and _ORDER.search(t):
+    if (_DISTANCE.search(t) or says_no_withdrawal(t)) and _ORDER.search(t):
         found.append("distance_contract")
     if _BENEFIT.search(t) and _DECISION.search(t) and not _NO_GRANT.search(t):
         found.append("benefit_decision")
@@ -174,14 +193,23 @@ def situations(text: str) -> List[str]:
     return found
 
 
+def says_no_withdrawal(text: str) -> bool:
+    """A sentence of the letter plainly says there is no right of withdrawal (not only under a condition)."""
+    return any(_NO_WITHDRAWAL.search(s) and not _NO_WITHDRAWAL_ONLY_IF.search(s)
+               and (_THIS_CONTRACT.search(s) or len(s.split()) <= 6) for s in _SENTENCE_END.split(text or ""))
+
+
 def card_ids(found: List[str], text: str = "") -> List[str]:
     """The cards of the situations, each once. A company training contract has no job-seeking duty (§ 38 Abs. 1
-    Satz 4 SGB III), so that card is left out for it."""
+    Satz 4 SGB III), so that card is left out for it. When the letter says there is no right of withdrawal, the
+    withdrawal card gives way to a neutral note (whether the letter is right is not for StarkLLM to judge)."""
     out = []
     for s in found:
         for card in SITUATIONS.get(s, ()):
             if card == "de.sgb3.job_seeking" and _COMPANY_TRAINING.search(text or ""):
                 continue
+            if card == "de.bgb.withdrawal" and says_no_withdrawal(text):
+                card = NO_WITHDRAWAL_NOTE
             if card not in out:
                 out.append(card)
     return out

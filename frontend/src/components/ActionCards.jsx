@@ -89,7 +89,26 @@ function Draft({ draft, labels }) {
 
 const ASKS_RECEIVED = new Set(['three_days', 'fourteen_days', 'three_weeks']);
 
+// a neutral note in place of a card (the letter says there is no withdrawal right): one line and where to check it
+function Note({ card, labels }) {
+  return (
+    <section className={`${styles.card} ${styles.refer}`} aria-label={card.title}>
+      <p>{card.do}</p>
+      <p className={styles.why}>{card.why}</p>
+      <ul className={styles.links}>
+        {card.refer_to.map((r) => (
+          <li key={r.name}>{labels.advice}: <a href={r.url} target="_blank" rel="noreferrer"><bdi>{r.name}</bdi> <ExternalLink size={12} /></a></li>
+        ))}
+        {card.sources.map((s) => (
+          <li key={s.cite}>{labels.source}: <a href={s.url} target="_blank" rel="noreferrer"><bdi>{s.cite}</bdi> <ExternalLink size={12} /></a></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Card({ card, labels, onCount }) {
+  if (card.mode === 'note') return <Note card={card} labels={labels} />;
   const d = card.deadline || {};
   return (
     <section className={`${styles.card} ${card.mode === 'refer' ? styles.refer : ''}`} aria-label={card.title}>

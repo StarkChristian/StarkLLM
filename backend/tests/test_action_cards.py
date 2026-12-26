@@ -161,7 +161,7 @@ def test_dates_are_read_from_the_letter():
 
 def test_every_situation_card_exists_and_every_card_is_reachable():
     loaded = catalog.cards()
-    wanted = {c for cards in matcher.SITUATIONS.values() for c in cards}
+    wanted = {c for cards in matcher.SITUATIONS.values() for c in cards} | {matcher.NO_WITHDRAWAL_NOTE}
     assert wanted == set(loaded)
 
 
@@ -629,3 +629,43 @@ def test_card_texts_name_the_steps_people_miss():
     assert renewal["official"]["url"] == "https://www.arbeitsagentur.de/grundsicherung/weiterbewilligungsantrag"
     assert not any("jobcenter.digital" in t["do"] for t in renewal["texts"].values())
     assert "by phone" in renewal["texts"]["en"]["do"] and "telefonisch" in renewal["texts"]["de"]["do"]
+
+
+NO_RIGHT = ORDER.replace("Widerrufsbelehrung: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen "
+                         "Vertrag zu widerrufen.", "Bei diesem Artikel (Maßanfertigung) besteht kein Widerrufsrecht.")
+
+
+@pytest.mark.parametrize("sentence", [
+    "Bei diesem Artikel besteht kein Widerrufsrecht.", "Ihr Widerrufsrecht ist ausgeschlossen.",
+    "Widerrufsrecht: ausgeschlossen", "Sie haben kein Widerrufsrecht.", "Ein Widerrufsrecht besteht nicht.",
+    "Ihr Widerrufsrecht ist erloschen, da die Leistung vollständig erbracht wurde."])
+def test_a_letter_that_says_there_is_no_withdrawal_right_gets_a_note_not_the_card(sentence):
+    """W14: when the letter plainly says there is no right of withdrawal, no withdrawal card with a counted day: one
+    neutral note says what the letter says and where to check it."""
+    cards = ac.build(f"Shop Beispiel AG\n12.12.2026\nIhre Bestellung Nr. 4471\n{sentence}", facts("2026-12-12"), "en", TODAY)
+    assert [c["id"] for c in cards] == ["note.de.no_withdrawal"]
+    note = cards[0]
+    assert note["mode"] == "note" and note["draft"] is None and not note["deadline"].get("due")
+    assert "the letter says" in note["do"].lower() and "Widerrufsbelehrung" in note["do"]
+    assert [r["name"] for r in note["refer_to"]] == ["Verbraucherzentrale"]
+
+
+@pytest.mark.parametrize("sentence", [
+    "Das Widerrufsrecht besteht.", "Ihnen steht ein Widerrufsrecht zu.", "Ihr Widerrufsrecht ist nicht ausgeschlossen.",
+    "Das Widerrufsrecht besteht nicht bei Verträgen zur Lieferung von Waren, die nach Kundenspezifikation angefertigt "
+    "werden.", "Das Widerrufsrecht erlischt vorzeitig, wenn wir die Dienstleistung vollständig erbracht haben.",
+    "Für Waren nach Maß besteht kein Widerrufsrecht für Verbraucher in der gesamten Europäischen Union.",
+    "Sie haben keine Widerrufsbelehrung erhalten."])
+def test_near_misses_keep_the_withdrawal_card(sentence):
+    """A right that exists, the general list of exceptions in a Widerrufsbelehrung, or a rule about other goods: the
+    withdrawal card stays (hiding it would hide a real deadline)."""
+    cards = ac.build(ORDER + "\n" + sentence, facts("2026-12-12"), "en", TODAY)
+    assert [c["id"] for c in cards] == ["de.bgb.withdrawal"]
+
+
+def test_the_note_also_replaces_a_withdrawal_card_the_model_picked():
+    text = "Shop Beispiel AG\n12.12.2026\nBei diesem Artikel besteht kein Widerrufsrecht."
+    assert matcher.situations(text) == []
+    cards = ac.build(text, facts("2026-12-12"), "de", TODAY, model_answer={"situation": "distance_contract"})
+    assert [c["id"] for c in cards] == ["note.de.no_withdrawal"] and cards[0]["found_by"] == "model"
+    assert [c["id"] for c in ac.build(NO_RIGHT, facts("2026-12-12"), "de", TODAY)] == ["note.de.no_withdrawal"]
