@@ -17,6 +17,12 @@ Stand / as of: 24.12.2026 · Karten-Version / card version: `checked_on` 2026-12
 > before any stable release** (§ 6(2) RDG). Until then the action cards go into no stable version. A short German
 > pack for that review: the file linked above. The notes of 24 and 25 Dec above no longer apply
 > in this respect.
+>
+> **26.12.2026 (später) – neue Entscheidung / new decision:** Agentenprüfung vor einer stabilen Version (Entscheidung
+> des Inhabers vom 26.12.). Ob § 6 Abs. 2 RDG für Karten gilt, die nur informieren, ist offen (Frage B1). Das Paket
+> für eine anwaltliche Durchsicht bleibt als Hintergrund. / Agent legal check before stable (owner decision, 26 Dec).
+> Whether § 6(2) RDG applies to information-only cards is open (question B1). The pack for a lawyer review stays as
+> background.
 
 ## Worum es geht · What this is about
 
