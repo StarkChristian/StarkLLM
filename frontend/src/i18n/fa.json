@@ -3165,5 +3165,6 @@
   "This is StarkLLM, an AI program on your computer.": "این StarkLLM است، یک برنامهٔ هوش مصنوعی روی رایانه شما.",
   "AI voice": "صدای هوش مصنوعی",
   "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
-  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید."
+  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید.",
+  "Microphone on": "میکروفون روشن است"
 }

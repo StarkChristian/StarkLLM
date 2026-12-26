@@ -94,3 +94,21 @@ test('the microphone is never left on when listening over the voice cannot start
   const monitor = hook.slice(hook.indexOf('const startMonitor'), hook.indexOf('const m = { stream: media'));
   assert.match(monitor, /try \{\s*context = new AudioContext\(\);[\s\S]*?\} catch \{[^\n]*\n\s*media\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);/);
 });
+
+test('"Microphone on" is shown exactly while the microphone listens over the voice', () => {
+  const stop = HOOK.slice(HOOK.indexOf('const stopMonitor'), HOOK.indexOf('const startMonitor'));
+  // gone the moment it closes: set before anything else, also when there was nothing to close
+  assert.match(stop, /monitor\.current = null;\s*setMicOn\(false\);\s*if \(!m\) return;/);
+  const start = HOOK.slice(HOOK.indexOf('const startMonitor'), HOOK.indexOf('const closeMicrophone'));
+  // shown only once the microphone is really open and listening; never on a path that gives it up
+  assert.match(start, /monitor\.current = m;\s*setMicOn\(true\);\s*\};$/m);
+  assert.equal((start.match(/setMicOn\(true\)/g) || []).length, 1);
+  // every way the listening ends goes through stopMonitor: the end of the voice, closing, Esc, another chat
+  assert.match(HOOK, /const closeMicrophone = \(\) => \{\s*stopMonitor\(\);/);
+  assert.match(HOOK, /if \(monitor\.current && !monitor\.current\.handedOver\) stopMonitor\(\);/);
+  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\} role="status">\{t\('Microphone on'\)\}<\/span>\}/);
+  for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']) {
+    const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.ok(words['Microphone on'] && words['Microphone on'] !== 'Microphone on', code);
+  }
+});

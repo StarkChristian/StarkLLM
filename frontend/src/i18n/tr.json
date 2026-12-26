@@ -3165,5 +3165,6 @@
   "This is StarkLLM, an AI program on your computer.": "Ben StarkLLM, bilgisayarınızdaki bir yapay zekâ programıyım.",
   "AI voice": "Yapay zekâ sesi",
   "No answer came. Please try again.": "Yanıt gelmedi. Lütfen yeniden deneyin.",
-  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun."
+  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun.",
+  "Microphone on": "Mikrofon açık"
 }

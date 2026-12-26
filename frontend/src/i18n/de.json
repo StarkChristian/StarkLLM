@@ -3165,5 +3165,6 @@
   "This is StarkLLM, an AI program on your computer.": "Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer.",
   "AI voice": "KI-Stimme",
   "No answer came. Please try again.": "Es kam keine Antwort. Bitte versuchen Sie es noch einmal.",
-  "An answer is still being written. Ask again when it is finished.": "Eine Antwort wird noch geschrieben. Fragen Sie noch einmal, wenn sie fertig ist."
+  "An answer is still being written. Ask again when it is finished.": "Eine Antwort wird noch geschrieben. Fragen Sie noch einmal, wenn sie fertig ist.",
+  "Microphone on": "Mikrofon an"
 }

@@ -3165,5 +3165,6 @@
   "This is StarkLLM, an AI program on your computer.": "这里是 StarkLLM，您电脑上的 AI 程序。",
   "AI voice": "AI 语音",
   "No answer came. Please try again.": "没有收到回答。请再试一次。",
-  "An answer is still being written. Ask again when it is finished.": "回答还在生成中。请等它完成后再问。"
+  "An answer is still being written. Ask again when it is finished.": "回答还在生成中。请等它完成后再问。",
+  "Microphone on": "麦克风已开启"
 }
