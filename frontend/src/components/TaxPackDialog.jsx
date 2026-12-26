@@ -41,7 +41,7 @@ const fmtAmount = (r) => {
 
 export default function TaxPackDialog({ token, onClose }) {
   const headers = { Authorization: `Bearer ${token}` };
-  const lang = ['en', 'de', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'ja', 'ar', 'fa'].includes(language()) ? language() : 'en';
+  const lang = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'tr', 'zh', 'ja', 'ar', 'fa'].includes(language()) ? language() : 'en';
   const [year, setYear] = useState(defaultYear());
   // until the user picks a year, the dialog moves to the year that has the letters (utils/taxPack.bestYear)
   const yearPicked = useRef(false);

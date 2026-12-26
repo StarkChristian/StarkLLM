@@ -4,10 +4,12 @@
          Android's own language screen (Settings, App languages) sorts the list itself. -->
     <locale android:name="en" />
     <locale android:name="zh-CN" />
+    <locale android:name="hi" />
     <locale android:name="es" />
     <locale android:name="ar" />
     <locale android:name="fr" />
     <locale android:name="pt" />
+    <locale android:name="ru" />
     <locale android:name="de" />
     <locale android:name="ja" />
     <locale android:name="tr" />

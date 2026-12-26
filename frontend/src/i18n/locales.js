@@ -51,7 +51,7 @@ export function applyLanguage(doc, code) {
 // Iranian Persian. Arabic is Modern Standard Arabic, the Arabic the interface is written in: that list has no entry
 // for the macrolanguage and counts each spoken variety on its own (Egyptian Arabic: 118).
 // The same order by hand: desktop/i18n.js, mobile/android/.../res/xml/locales_config.xml, website src/i18n/ui.ts.
-export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, es: 561, ar: 335, fr: 334, pt: 269, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
+export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, hi: 609, es: 561, ar: 335, fr: 334, pt: 269, ru: 253, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
 
 /** [{ code, name (English), nativeName, dir }]: by total speakers, largest first; a language without a figure after them, by English name. */
 export function languageList(codes) {

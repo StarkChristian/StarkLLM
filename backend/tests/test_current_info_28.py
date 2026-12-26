@@ -47,6 +47,14 @@ YES = [
     ("pt", "Como está o tempo em Lisboa?"),
     ("pt", "Qual é a cotação do dólar hoje?"),
     ("pt", "O que aconteceu hoje no mundo?"),
+    ("ru", "Какие сегодня новости?"),
+    ("ru", "Какая погода в Москве?"),
+    ("ru", "Какой сегодня курс доллара?"),
+    ("ru", "Кто выиграл матч вчера?"),
+    ("hi", "आज की ताज़ा ख़बरें क्या हैं?"),
+    ("hi", "दिल्ली में मौसम कैसा है?"),
+    ("hi", "आज डॉलर का भाव क्या है?"),
+    ("hi", "आज दुनिया में क्या हुआ?"),
     ("tr", "Bugünün önemli haberleri neler?"),
     ("tr", "İstanbul'da hava durumu nasıl?"),
     ("tr", "Dolar kuru bugün ne kadar?"),
@@ -84,6 +92,8 @@ NO = [
     "¿Qué dice la última factura?", "¿Qué pasa si no pago hoy?", "¿Qué noticias hay en el último correo?",
     "Quali novità ci sono nella lettera?", "Cosa succede se non pago oggi?", "Cosa dice l'ultima fattura?",
     "O que diz a última fatura?", "O que acontece se eu não pagar hoje?", "Que mensagens recebi hoje?",
+    "Что написано в последнем счете?", "Что будет, если я не заплачу сегодня?", "Какие сообщения я получил сегодня?",
+    "आख़िरी बिल में क्या लिखा है?", "अगर मैं आज भुगतान न करूँ तो क्या होगा?", "इस पत्र में नया क्या है?",
     "Son faturada ne yazıyor?", "Bu son derece önemli mi?", "Bugün gelen mektupta ne haber var?",
     "这封信里有什么新内容？", "最新的发票说了什么？", "今天收到的邮件里有什么新闻？",
     "この手紙の最新情報は？", "最新の請求書には何と書いてありますか？",
@@ -160,6 +170,16 @@ def test_portuguese_gets_its_own_notice():
     assert detect("Quais são as notícias de hoje?") == "pt"
 
 
+def test_russian_gets_its_own_notice():
+    assert notice("off", "ru") == current_info.TEXTS["ru"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "«Конфиденциально»" in notice("offline", "ru", "confidential") and "поиск в интернете" in notice("off", "ru")
+    assert detect("Какие сегодня новости?") == "ru"
+
+
+def test_hindi_gets_its_own_notice():
+    assert notice("off", "hi") == current_info.TEXTS["hi"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "“गोपनीय”" in notice("offline", "hi", "confidential") and "वेब खोज" in notice("off", "hi")
+    assert detect("आज की ताज़ा ख़बरें क्या हैं?") == "hi"
 def test_the_notice_language_is_the_one_rule_of_the_chat():
     from app.api import chat
     assert current_info.APP_LANGUAGES == chat.APP_LANGUAGES or set(current_info.APP_LANGUAGES) == set(chat.APP_LANGUAGES)

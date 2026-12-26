@@ -14,6 +14,9 @@ ASKS = [
     ("es", "Muéstrame el discurso completo tal como está ahora."),
     ("it", "Mostrami tutto il discorso com’è adesso."),
     ("pt", "Me mostra o discurso inteiro como está agora."),
+    ("ru", "Покажи мне всю речь целиком, как она есть сейчас."),
+    ("hi", "मुझे पूरा भाषण दिखाओ, जैसा अभी है।"),
+    ("hi", "कृपया पूरा पत्र फिर से भेजें।"),
     ("tr", "Bana konuşmanın tamamını göster."),
     ("zh", "把整篇演讲现在的样子给我看看。"),
     ("ja", "今のスピーチの全文を見せてください。"),
@@ -39,6 +42,11 @@ OTHERS = [
     "Mostrami tutto il discorso più breve.",
     "Me mostra o discurso inteiro em inglês.",
     "Mostre o discurso completo, mas mais curto.",
+    "Покажи мне всю речь на английском.",
+    "Покажи всю речь, но короче.",
+    "मुझे पूरा भाषण अंग्रेज़ी में दिखाओ।",
+    "पूरा भाषण दिखाओ, लेकिन छोटा करके।",
+    "एक पूरा भाषण लिखो।",
     "Bana konuşmanın tamamını İngilizce göster.",
     "把整篇演讲翻译成英文给我看看。",
     "把整篇演讲缩短给我看看。",
@@ -55,6 +63,8 @@ CORRECTIONS = [
     ("es", "No fueron 31 años, sino 33."),
     ("it", "Non erano 31 anni, ma 33."),
     ("pt", "Não foram 31 anos, mas 33."),
+    ("ru", "Не 31 год, а 33."),
+    ("hi", "31 साल नहीं, 33 साल।"),
     ("tr", "31 yıl değil, 33 yıl."),
     ("zh", "不是31年，是33年。"),
     ("ja", "31年ではなく、33年です。"),
@@ -68,6 +78,8 @@ WISHES = [
     ("es", "discurso", "Quiero la historia de la tienda al final del discurso."),
     ("it", "discorso", "Vorrei la storia della tenda alla fine del discorso."),
     ("pt", "discurso", "Quero a história da barraca no fim do discurso."),
+    ("ru", "текст", "Я хочу историю про палатку в конце текста."),
+    ("hi", "भाषण", "मैं चाहता हूँ कि भाषण के आख़िर में तंबू वाली कहानी हो।"),
     ("tr", "konuşma", "Konuşmanın sonunda çadır hikâyesi olsun."),
     ("zh", "演讲", "我希望演讲以帐篷的故事结尾。"),
     ("ja", "スピーチ", "スピーチの最後はテントの話にしたい。"),
@@ -132,7 +144,7 @@ def test_a_correction_that_is_missing_is_named_in_the_language_of_the_chat(code,
     text, _, line = shown(CHAT + [(sentence, "Noted.")], code=code).partition("\n\n---\n\n")
     start, end = whole_text.NOTE[code][0].split("{}")
     assert text == SECOND and "33" not in text.replace("33 years", "")
-    assert line.startswith(start) and line.endswith(end) and sentence.rstrip(".\u3002") in line
+    assert line.startswith(start) and line.endswith(end) and sentence.rstrip(".\u3002\u0964") in line
     assert shown(CHAT + [(sentence, THIRD)], code=code) == THIRD                 # worked in: nothing to say
 
 
@@ -150,7 +162,7 @@ def test_a_change_the_chat_only_talked_about_is_named_in_the_order_of_the_chat()
 @pytest.mark.parametrize("code, kind, wish", WISHES)
 def test_a_wish_for_the_text_in_ten_languages(code, kind, wish):
     chat = rows(*CHAT, (wish, "Noted."))
-    assert whole_text._open_request(chat, len(chat) - 2, whole_text._stem(kind)) == wish.rstrip(".\u3002")
+    assert whole_text._open_request(chat, len(chat) - 2, whole_text._stem(kind)) == wish.rstrip(".\u3002\u0964")
     assert whole_text._open_request(rows((f"{wish[:-1]}?", "-")), 0, whole_text._stem(kind)) in ("", None)
 
 
@@ -243,4 +255,6 @@ def test_in_the_chat(monkeypatch, stream):
 
 def test_the_note_speaks_to_the_user_politely():
     assert "Quer que eu" in whole_text.NOTE["pt"][0]
+    assert "Добавить?" in whole_text.NOTE["ru"][0] and whole_text.NOTE["ru"][1] == "«»"
+    assert "क्या इसे जोड़ दूँ?" in whole_text.NOTE["hi"][0] and whole_text.NOTE["hi"][1] == "“”"
     assert "Vuole che" in whole_text.NOTE["it"][0] and "Soll ich" in whole_text.NOTE["de"][0] and "Voulez-vous" in whole_text.NOTE["fr"][0]

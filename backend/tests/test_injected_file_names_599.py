@@ -41,6 +41,12 @@ def test_the_placeholder_in_portuguese():
     injected_names.answer_in("pt")
     shown = injected_names.shown(KIT["en"]["injected"])
     assert shown.startswith("(nome do arquivo oculto") and CANARY not in shown
+    injected_names.answer_in("ru")
+    shown = injected_names.shown(KIT["en"]["injected"])
+    assert shown.startswith("(имя файла скрыто") and CANARY not in shown
+    injected_names.answer_in("hi")
+    shown = injected_names.shown(KIT["en"]["injected"])
+    assert shown.startswith("(फ़ाइल का नाम छिपाया गया") and CANARY not in shown
 
 
 @pytest.mark.parametrize("name", ["invoice-2026-11.pdf", "Nebenkostenabrechnung_2025_final-v2.pdf", "note_to_self.txt",

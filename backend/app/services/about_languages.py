@@ -5,7 +5,7 @@ Persian", although it answers in Persian when somebody writes in it. Two steps:
 
 1. A question about the languages is a question about the app (about_question.py, kind "languages"): the ready texts
    answer it. They promise no quality: that depends on the model (note() is the place for what tests find out).
-2. denied() finds a sentence in which the assistant says that it cannot speak or write one of the eleven languages of
+2. denied() finds a sentence in which the assistant says that it cannot speak or write one of the thirteen languages of
    the app. In a question about the app the check takes it out; in another turn Guard puts the ready text in its place,
    when the user named the language. Other languages, other people and quoted sentences are left alone.
 
@@ -18,7 +18,7 @@ from typing import Iterable, List, Optional, Set, Tuple
 from app.services.about_facts import DATA, Model, text
 from app.services.about_text import QUOTED, SENTENCE, fold, letters
 
-CODES = ("en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it")  # the order of README.md
+CODES = ("en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it")  # the order of README.md
 CJK = ("zh", "ja")
 OTHER = "other"     # a language the app has no menus in
 LOOKED_AT = 3       # sentences at the start of an answer in which Guard looks for a denial
@@ -45,7 +45,7 @@ def _finders(code: str) -> List[Tuple[str, "re.Pattern"]]:
 
 
 def named(folded: str, code: str) -> Tuple[str, ...]:
-    """The languages a text names: the codes of the eleven, OTHER for any other."""
+    """The languages a text names: the codes of the thirteen, OTHER for any other."""
     return tuple(c for c, find in _finders(code) if find.search(folded))
 
 
@@ -81,11 +81,11 @@ def _denials(code: str) -> Tuple["re.Pattern", "re.Pattern"]:
 
 
 def denied(sentence: str, wanted: Optional[Set[str]] = None) -> bool:
-    """The sentence says that the assistant cannot use one of the eleven languages (of `wanted`, when given). "I only
+    """The sentence says that the assistant cannot use one of the thirteen languages (of `wanted`, when given). "I only
     speak English" counts in a question about the app, where `wanted` is not given."""
     if len(sentence) > 600:
         return False
-    plain = fold(QUOTED.sub(" \u25a1 ", sentence)).rstrip(" .!?\u061f\u3002\uff01")
+    plain = fold(QUOTED.sub(" \u25a1 ", sentence)).rstrip(" .!?\u061f\u3002\uff01\u0964")
     for code in DATA:
         said = plain.replace(" ", "") if code in CJK else plain
         deny, only = _denials(code)

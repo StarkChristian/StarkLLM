@@ -19,6 +19,7 @@ The model gets the calculation behind the question (answer_facts.for_chat); wher
 writes it under the answer. Arabic and Persian script as escapes (docs/RULES.md, R2)."""
 import logging
 import re
+import unicodedata
 from decimal import Decimal
 from typing import List, NamedTuple, Optional
 
@@ -38,7 +39,9 @@ TOTAL = re.compile(
     r"suman?|sumar|suma|juntos|juntas|"
     r"insieme|totale|somma|in tutto|quanto fanno|"
     r"somam?|somar|somad[oa]s?|ao todo|no total|quanto (?:d[aá]|fica)|"
+    r"вместе|всего|в сумме|итого|сумм[аеуы]|в общей сложности|сложи\w*|сложить|"
     r"toplam\w*|birlikte)\b|"
+    r"(?<![\u0900-\u0963\u0971-\u097f])(?:कुल|मिलाकर|मिला ?कर|जोड़(?:कर|ें|िए|ो| दें| दीजिए)?|योग|टोटल)(?![\u0900-\u0963\u0971-\u097f])|"
     r"加起来|一共|总共|合计|总和|总计|合わせて|合わせると|合計|全部で|足すと|いくらになり|"
     r"\u0645\u062c\u0645\u0648\u0639|\u0645\u0639\u0627|\u0625\u062c\u0645\u0627\u0644\u064a|\u0631\u0648\u06cc \u0647\u0645|\u062c\u0645\u0639", re.IGNORECASE)
 
@@ -59,6 +62,15 @@ _SMALL = set((
     "o a os as um uma meu minha meus minhas nosso nossa nossos nossas é são quanto quanta custa custam custo pago pagamos pagar "
     "agora então juntos juntas soma somam somar somados todo do da dos das de no na nos nas em ao isso isto esse essa esses essas "
     "este esta estes estas qual quais lá pedem dá fica ficam eu nós favor tudo "
+    "и в во на за с со по у к о об от до из для мой моя мое моё мои наш наша наше наши я мы вы они это эти этот эта то те "
+    "сколько стоит стоят стоимость цена цены плачу платим платить заплатить оплатить выходит получается будет вместе всего "
+    "итого сумма сумму сумме сложи сложите сложить посчитай посчитайте скажи скажите подскажи подскажите пожалуйста теперь "
+    "сейчас тогда а же ли все всё там тут просят хотят спасибо какая какой какова общая общий составляет составляют нужно "
+    "надо мне нам если "
+    "का की के को में से पर और तथा है हैं था थी थे हो मेरा मेरी मेरे हमारा हमारी हमारे मैं हम आप वे यह ये वह वो कितना कितनी कितने क्या कुल "
+    "मिलाकर मिला कर जोड़ जोड़कर जोड़ें जोड़िए जोड़ो योग टोटल राशि रक़म रकम ख़र्च खर्च क़ीमत कीमत दाम लगता लगती लगते लगेगा देता देती देते "
+    "देना भुगतान करता करती करते करना होगा होगी होता होती होते हुआ अब तो फिर भी ही सब सभी कृपया बताइए बताएं बताएँ बताओ बता दीजिए दें दो "
+    "मुझे हमें अगर वहाँ यहाँ इन उन इस उस लिए धन्यवाद चाहिए बनता बनती पड़ता पड़ती आता आती इनका इनकी उनका तीनों दोनों चारों पाँचों "
     "bir benim bizim ve ile ne kadar eder ediyor tutuyor tutar toplam toplamı toplamda birlikte şimdi bu o lütfen için ödüyorum ödüyoruz "
     "fiyat fiyatı istiyorlar orada "
     "\u0643\u0645 \u0645\u0627 \u0647\u0648 \u0647\u064a \u0647\u0630\u0627 \u0647\u0630\u0647 \u0648 \u0641\u064a \u0645\u0646 \u0645\u062c\u0645\u0648\u0639 \u0645\u0639\u0627 \u0627\u0644\u0622\u0646 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u062c\u0645\u0648\u0639 \u064a\u0643\u0644\u0641 \u062a\u0643\u0644\u0641 \u064a\u0628\u0644\u063a \u0646\u062f\u0641\u0639 \u0623\u062f\u0641\u0639 \u0625\u064a\u0647 \u0647\u0646\u0627\u0643 \u064a\u0643\u0648\u0646 \u0644\u0640 \u0644 "
@@ -66,38 +78,43 @@ _SMALL = set((
 ).split())
 # the words of a correction: "the rent is not 870 but 895", "I made a mistake earlier"
 _SMALL |= set((
+    "नहीं बल्कि ग़लती गलती सुधार माफ़ माफ कीजिए जगह दरअसल असल या तक "
     "not but mistake correction corrected wrong actually sorry instead earlier by about nicht sondern korrektur statt doch pas mais correction "
-    "or to oder bis ou o u oppure fino hasta jusqu veya ya da \u0623\u0648 \u06cc\u0627 \u062a\u0627 n sino no corrección non ma correzione não mas sim correção errei erro desculpe desculpa até değil düzeltme yerine \u0644\u064a\u0633 \u0644\u064a\u0633\u062a \u0628\u0644 \u062a\u0635\u062d\u064a\u062d \u0646\u06cc\u0633\u062a \u0646\u0647 \u0628\u0644\u06a9\u0647 \u0627\u0635\u0644\u0627\u062d \u06a9\u0646\u0645 \u0645\u06cc\u200c\u06a9\u0646\u0645"
+    "or to oder bis ou o u oppure fino hasta jusqu veya ya da \u0623\u0648 \u06cc\u0627 \u062a\u0627 n sino no corrección non ma correzione não mas sim correção errei erro desculpe desculpa até не но ошибка ошибся ошиблась исправление поправка вместо извините или değil düzeltme yerine \u0644\u064a\u0633 \u0644\u064a\u0633\u062a \u0628\u0644 \u062a\u0635\u062d\u064a\u062d \u0646\u06cc\u0633\u062a \u0646\u0647 \u0628\u0644\u06a9\u0647 \u0627\u0635\u0644\u0627\u062d \u06a9\u0646\u0645 \u0645\u06cc\u200c\u06a9\u0646\u0645"
 ).split()) - {"by", "about"}
 _SMALL_CJK = re.compile(
     r"加起来|一共|总共|合计|总和|总计|多少钱|是多少|多少|现在|请问|不是|而是|我们|我的|那辆|请|的|是|要|我|这|那|呢|吗|共|元$|"
     r"合わせて|合わせると|合計|全部で|足すと|いくら|になりますか|になります|になり|なりますか|ですか|でしょうか|ではなく|または|或者?|です|今|この|これ|私|"
     r"教えてください|ください|は|が|を|の|で|に|も|か$")
 _CJK = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]")
-_AND = re.compile(r"(?<!\w)(?:and|und|et|y|e|ed|ve|ile|\u0648|plus)(?!\w)|\s+\u0648(?=\u0627\u0644|\u0625|\u0623)|[,;+&\u060c\u061b、，；]|"
+_AND = re.compile(r"(?<!\w)(?:and|und|et|y|e|ed|ve|ile|и|\u0648|plus)(?!\w)|(?<![\u0900-\u0963\u0971-\u097f])(?:और|तथा|एवं|व)(?![\u0900-\u0963\u0971-\u097f])|\s+\u0648(?=\u0627\u0644|\u0625|\u0623)|[,;+&\u060c\u061b、，；]|"
                   r"(?<=[\u3040-\u30ff\u3400-\u9fff])(?:和|与|跟|以及|および|と|や)(?=[\u3040-\u30ff\u3400-\u9fff])", re.IGNORECASE)
-_SENTENCE = re.compile(r"(?<=[.!?\u061f。！？])\s*(?=\S)")
+_SENTENCE = re.compile(r"(?<=[.!?\u061f\u0964。！？])\s*(?=\S)")
 _ASKS = re.compile(r"[?\u061f？]")
 _PREFIX = re.compile(r"(?<!\w)[\u0648\u0641\u0628\u0643]?(?:\u0627\u0644|\u0644\u0644)(?=\w{2})")          # the Arabic article, joined to its word
-_LETTERS = re.compile(r"[^\W\d_]+|\d+")
+# a word, in Hindi with its vowel signs (they are no letters for \w: "किराया" would be three words)
+_LETTERS = re.compile(r"(?:[^\W\d_][\u0900-\u0903\u093a-\u094f\u0962\u0963]*)+|\d+")
 
 # "the first month's rent", "die erste Miete": a monthly amount, once
 _ONCE = re.compile(
     r"\b(?:the )?(?:first|one) month(?:'s|’s|s)?(?: of)?\b|\bfirst\b|\b(?:(?:für )?(?:den|einen|eine) )?(?:ersten?|einen) monat(?:s|es)?\b|\b(?:erste[nrs]?|eine) monatsmiete\b|\berste[nrs]?\b|"
     r"\b(?:du |d'un |un |le )?(?:premier )?mois\b(?! par)|\bpremi(?:er|ère)\b|\b(?:del? |un )?(?:primer )?mes\b|\bprimera?\b|"
-    r"\b(?:del? |di un |un )?(?:primo )?mese\b|\bprim[oa]\b|\b(?:do |de um |um )?(?:primeiro )?(?<!por )(?<!ao )m[eê]s\b|\bprimeir[oa]\b|\b(?:ilk|bir) ayın\b|\bilk ay\b|\bilk\b|"
+    r"\b(?:del? |di un |un )?(?:primo )?mese\b|\bprim[oa]\b|\b(?:do |de um |um )?(?:primeiro )?(?<!por )(?<!ao )m[eê]s\b|\bprimeir[oa]\b|\b(?:за )?(?:перв\w+|один) месяц\w*\b|\bперв(?:ый|ая|ое|ую|ого)\b|\b(?:ilk|bir) ayın\b|\bilk ay\b|\bilk\b|"
+    r"(?<![\u0900-\u0963\u0971-\u097f])(?:पहल[ाेी] महीन[ाे]|एक महीन[ाे]|पहल[ाी])(?: क[ाेी])?(?![\u0900-\u0963\u0971-\u097f])|"
     r"第一个月|首月|第一月|一个月|最初の月|最初|初月分?|一か月分?|一ヶ月分?|(?:\u0627\u0644\u0634\u0647\u0631 )?\u0627\u0644\u0623\u0648\u0644|\b\u0623\u0648\u0644\b|\u0634\u0647\u0631 \u0648\u0627\u062d\u062f|\u0645\u0627\u0647 \u0627\u0648\u0644|\u06cc\u06a9 \u0645\u0627\u0647|\b\u0627\u0648\u0644\b", re.IGNORECASE)
 
 _UNITS = {
     "month": (r"(?:a|per|each|every|the) month|monthly|(?:im|pro|je|jeden) monat|monatlich|(?:par|chaque) mois|mensuel\w*|(?:al|por|cada) mes|mensual\w*|"
-              r"al mese|ogni mese|mensil\w*|(?:ao|por|cada|todo) m[eê]s|mensal|mensais|mensalmente|ayda|aylık|her ay",
+              r"al mese|ogni mese|mensil\w*|(?:ao|por|cada|todo) m[eê]s|mensal|mensais|mensalmente|(?:в|за|каждый) месяц|ежемесячн\w+|помесячно|ayda|aylık|her ay|"
+              r"(?:हर|प्रति) ?(?:महीन[ाे]|माह)|मासिक|माहवार|महीने (?:का|की|के|में)",
               r"每月|每个月|毎月|月々|月額|月(?=\s*$)|\u0641\u064a \u0627\u0644\u0634\u0647\u0631|\u0634\u0647\u0631\u064a\u0627|\u0643\u0644 \u0634\u0647\u0631|\u0645\u0627\u0647\u06cc|\u0645\u0627\u0647\u0627\u0646\u0647|\u062f\u0631 \u0645\u0627\u0647|\u0647\u0631 \u0645\u0627\u0647"),
-    "year": (r"(?:a|per|each|every) year|yearly|annual\w*|(?:im|pro|je) jahr|jährlich\w*|par an|annuel\w*|(?:al|por) año|anual\w*|all['’]anno|annu[ao]\w*|(?:ao|por|cada) ano|"
+    "year": (r"(?:a|per|each|every) year|yearly|annual\w*|(?:im|pro|je) jahr|jährlich\w*|par an|annuel\w*|(?:al|por) año|anual\w*|all['’]anno|annu[ao]\w*|(?:ao|por|cada) ano|(?:в|за|каждый) год|ежегодн\w+|годов\w+|(?:हर|प्रति) ?(?:साल|वर्ष)|सालाना|वार्षिक|साल (?:का|की|के|में)|"
              r"yılda|yıllık", r"每年|年间|年間|毎年|年(?=\s*$)|\u0641\u064a \u0627\u0644\u0633\u0646\u0629|\u0633\u0646\u0648\u064a\u0627|\u0633\u0627\u0644\u06cc|\u0633\u0627\u0644\u0627\u0646\u0647|\u062f\u0631 \u0633\u0627\u0644"),
     "other": (r"(?:a|per|each|every) (?:week|day|night|hour|person|piece|head|item|visit|lesson)|weekly|daily|nightly|hourly|each|apiece|"
+              r"(?:हर|प्रति) ?(?:हफ़?्त[ाे]|सप्ताह|दिन|रात|घंट[ाे]|व्यक्ति)|रोज़?ाना|साप्ताहिक|दैनिक|"
               r"(?:pro|je|die|am|in der) (?:woche|tag|nacht|stunde|person|stück)|täglich|wöchentlich|stündlich|jeweils|"
               r"par (?:semaine|jour|nuit|heure|personne)|chacune?|(?:a la|al|el|la|por) (?:semana|día|noche|hora|persona)|cada un[oa]|"
-              r"(?:a|al|alla|all['’]) ?(?:settimana|giorno|notte|ora|persona)|ciascun[oa]|(?:por|ao|à) (?:semana|dia|noite|hora|pessoa)|cada uma?|semanal|semanais|di[aá]ri[oa]s?|haftada|haftalık|günde|günlük|gecelik|gecesi|saatlik|kişi başı\w*|tanesi",
+              r"(?:a|al|alla|all['’]) ?(?:settimana|giorno|notte|ora|persona)|ciascun[oa]|(?:por|ao|à) (?:semana|dia|noite|hora|pessoa)|cada uma?|semanal|semanais|di[aá]ri[oa]s?|(?:в|за) (?:неделю|день|сутки|ночь|час)|(?:за|с|на) (?:человека|штуку|урок|занятие)|кажд(?:ый|ая|ое|ую)|еженедельн\w+|ежедневн\w+|haftada|haftalık|günde|günlük|gecelik|gecesi|saatlik|kişi başı\w*|tanesi",
               r"每(?:周|天|晚|小时|人|个|次)|一天|一晚|(?:一|毎)(?:日|晩|泊)|一人|時給|\u0641\u064a (?:\u0627\u0644\u064a\u0648\u0645|\u0627\u0644\u0623\u0633\u0628\u0648\u0639|\u0627\u0644\u0644\u064a\u0644\u0629|\u0627\u0644\u0633\u0627\u0639\u0629)|\u0644\u0644\u0634\u062e\u0635|"
               r"\u0631\u0648\u0632\u06cc|\u0634\u0628\u06cc|\u0647\u0641\u062a\u0647\u200c\u0627\u06cc|\u0633\u0627\u0639\u062a\u06cc|\u0631\u0648\u0632\u0627\u0646\u0647|\u0647\u0631 (?:\u0631\u0648\u0632|\u0634\u0628|\u0647\u0641\u062a\u0647|\u0633\u0627\u0639\u062a|\u0646\u0641\u0631)"),
 }
@@ -108,20 +125,20 @@ _PERIOD["other"] = re.compile(r"(?<!\w)(?:" + _UNITS["other"][0] + r"|\u0641\u06
 
 # behind an amount that is not the price itself: "£5 more", "20 € Rabatt", "10 € günstiger"
 _NOT_THE_PRICE = re.compile(
-    r"^\W{0,3}(?:more|less|cheaper|dearer|off|discount|extra|higher|lower|back|mehr|weniger|günstiger|billiger|teurer|rabatt|nachlass|höher|niedriger|zurück|"
-    r"de (?:plus|moins|más|menos|più|meno|descuento|remise|réduction|rabais)|di (?:più|meno|sconto)|a mais|a menos|de desconto|desconto|mais|más|menos|moins|daha|indirim|fazla|eksik|"
+    r"^\W{0,3}(?:(?:(?:रुपय[ेा]|रुपए) )?(?:ज़?्यादा|अधिक|कम|सस्त[ाेी]|मह[ँं]ग[ाेी]|छूट|डिस्काउंट|अतिरिक्त|वापस|ऊपर)(?![\u0900-\u0963\u0971-\u097f])|more|less|cheaper|dearer|off|discount|extra|higher|lower|back|mehr|weniger|günstiger|billiger|teurer|rabatt|nachlass|höher|niedriger|zurück|"
+    r"de (?:plus|moins|más|menos|più|meno|descuento|remise|réduction|rabais)|di (?:più|meno|sconto)|a mais|a menos|de desconto|desconto|больше|меньше|дешевле|дороже|скидк\w+|сверху|выше|ниже|обратно|mais|más|menos|moins|daha|indirim|fazla|eksik|"
     r"更|优惠|折扣|便宜|贵|高く|安く|値引|割引|\u0623\u0643\u062b\u0631|\u0623\u0642\u0644|\u062e\u0635\u0645|\u0632\u064a\u0627\u062f\u0629|\u0628\u06cc\u0634\u062a\u0631|\u06a9\u0645\u062a\u0631|\u062a\u062e\u0641\u06cc\u0641|\u06af\u0631\u0627\u0646|\u0627\u0631\u0632\u0627\u0646)", re.IGNORECASE)
 # a range or a number of pieces: "£74-80", "£74 or 80", "2 x £74"
-_RANGE_AFTER = re.compile(r"^\s*(?:[-–—~〜/x×*]|(?:or|oder|ou|o|oppure|veya|to|bis|à|a|hasta|até)\b)\s*\d", re.IGNORECASE)
-_RANGE_BEFORE = re.compile(r"\d\s*(?:[-–—~〜x×*]|times|mal|fois|veces|vezes|volte|kere|(?:or|oder|ou|o|oppure|veya|to|bis|à|hasta|até)\b)\s*$", re.IGNORECASE)
-_PERCENT = re.compile(r"\d\s*(?:%|\u066a|per ?cent|prozent|pour ?cent|por ?ciento|per ?cento|por ?cento|パーセント|\u0641\u064a \u0627\u0644\u0645\u0626\u0629|\u0628\u0627\u0644\u0645\u0626\u0629|\u062f\u0631\u0635\u062f)|yüzde\s*\d|百分之", re.IGNORECASE)
+_RANGE_AFTER = re.compile(r"^\s*(?:[-–—~〜/x×*]|(?:or|oder|ou|o|oppure|veya|to|bis|à|a|hasta|até|или|до)\b|(?:या|से)(?=\s))\s*\d", re.IGNORECASE)
+_RANGE_BEFORE = re.compile(r"\d\s*(?:[-–—~〜x×*]|times|mal|fois|veces|vezes|volte|kere|раза?|गुना|बार|या|से|(?:or|oder|ou|o|oppure|veya|to|bis|à|hasta|até|или|до)\b)\s*$", re.IGNORECASE)
+_PERCENT = re.compile(r"\d\s*(?:%|\u066a|per ?cent|prozent|pour ?cent|por ?ciento|per ?cento|por ?cento|процент\w*|प्रतिशत|फ़?ीसदी|パーセント|\u0641\u064a \u0627\u0644\u0645\u0626\u0629|\u0628\u0627\u0644\u0645\u0626\u0629|\u062f\u0631\u0635\u062f)|yüzde\s*\d|百分之", re.IGNORECASE)
 _FOR = re.compile(r"^\s*(?:for|für|pour|por|para|per)\s+", re.IGNORECASE)
 _HEADING = re.compile(r"[:：]|(?<=[\u3040-\u30ff\u3400-\u9fff])は、")
 
 _COUNTS = {w: n for n, row in enumerate((
-    "two zwei deux dos due dois duas iki \u0627\u062b\u0646\u0627\u0646 \u0627\u062b\u0646\u064a\u0646 \u062f\u0648 两 两项 二 二つ", "three drei trois tres três tre üç \u062b\u0644\u0627\u062b\u0629 \u062b\u0644\u0627\u062b \u0633\u0647 三 三项 三つ", "four vier quatre cuatro quattro quatro dört \u0623\u0631\u0628\u0639\u0629 \u0623\u0631\u0628\u0639 \u0686\u0647\u0627\u0631 四 四项 四つ",
-    "five fünf cinq cinco cinque beş beşi \u062e\u0645\u0633\u0629 \u062e\u0645\u0633 \u067e\u0646\u062c 五 五项 五つ", "six sechs seis sei altı \u0633\u062a\u0629 \u0633\u062a \u0634\u0634 六 六项 六つ", "seven sieben sept siete sette sete yedi \u0633\u0628\u0639\u0629 \u0633\u0628\u0639 \u0647\u0641\u062a 七 七项 七つ",
-    "eight acht huit ocho otto oito sekiz \u062b\u0645\u0627\u0646\u064a\u0629 \u062b\u0645\u0627\u0646 \u0647\u0634\u062a 八 八项 八つ", "nine neun neuf nueve nove dokuz \u062a\u0633\u0639\u0629 \u062a\u0633\u0639 \u0646\u0647 九 九项 九つ", "ten zehn dix diez dieci dez on \u0639\u0634\u0631\u0629 \u0639\u0634\u0631 \u062f\u0647 十 十项 十个"), 2)
+    "two zwei deux dos due dois duas два две दो दोनों iki \u0627\u062b\u0646\u0627\u0646 \u0627\u062b\u0646\u064a\u0646 \u062f\u0648 两 两项 二 二つ", "three drei trois tres três tre три तीन तीनों üç \u062b\u0644\u0627\u062b\u0629 \u062b\u0644\u0627\u062b \u0633\u0647 三 三项 三つ", "four vier quatre cuatro quattro quatro четыре चार चारों dört \u0623\u0631\u0628\u0639\u0629 \u0623\u0631\u0628\u0639 \u0686\u0647\u0627\u0631 四 四项 四つ",
+    "five fünf cinq cinco cinque пять पाँच पांच पाँचों पांचों beş beşi \u062e\u0645\u0633\u0629 \u062e\u0645\u0633 \u067e\u0646\u062c 五 五项 五つ", "six sechs seis sei шесть छह छः altı \u0633\u062a\u0629 \u0633\u062a \u0634\u0634 六 六项 六つ", "seven sieben sept siete sette sete семь सात yedi \u0633\u0628\u0639\u0629 \u0633\u0628\u0639 \u0647\u0641\u062a 七 七项 七つ",
+    "eight acht huit ocho otto oito восемь आठ sekiz \u062b\u0645\u0627\u0646\u064a\u0629 \u062b\u0645\u0627\u0646 \u0647\u0634\u062a 八 八项 八つ", "nine neun neuf nueve nove девять नौ dokuz \u062a\u0633\u0639\u0629 \u062a\u0633\u0639 \u0646\u0647 九 九项 九つ", "ten zehn dix diez dieci dez десять दस on \u0639\u0634\u0631\u0629 \u0639\u0634\u0631 \u062f\u0647 十 十项 十个"), 2)
     for w in row.split()}
 _CJK_COUNT = re.compile("([二两三四五六七八九十]|\\d{1,2})(?:项|つ|个|個|笔|件)")
 
@@ -150,7 +167,8 @@ class Sum(NamedTuple):
 
 
 def _fold(text: str) -> str:
-    return _PREFIX.sub("", str(text or "").replace("İ", "i").replace("’", "'")).casefold()
+    # NFC: one spelling for a Hindi letter with its dot ("क़" as one sign or as two)
+    return _PREFIX.sub("", unicodedata.normalize("NFC", str(text or "")).replace("İ", "i").replace("’", "'")).casefold()
 
 
 def _name(text: str):
@@ -332,12 +350,15 @@ def _write(value: Decimal, items: list, language: str) -> str:
             point = m.group(0)
         if m := re.search(r"([., \u00a0\u202f'\u2019\u066c])(?=[^.,\s]{3}(?!\d))", number):
             group = m.group(1)
-    comma = language in ("de", "fr", "es", "it", "pt", "tr")
+    comma = language in ("de", "fr", "es", "it", "pt", "ru", "tr")
+    space = language in ("fr", "ru")  # groups of three behind a space
     if group is None:
-        group = {",": " " if language == "fr" else ".", "\u066b": "\u066c", ".": ","}.get(point) or ("\u00a0" if language == "fr" else "." if comma else ",")
+        group = {",": " " if space else ".", "\u066b": "\u066c", ".": ","}.get(point) or ("\u00a0" if space else "." if comma else ",")
     if point is None:
         point = {".": ",", ",": ".", "\u066c": "\u066b"}.get(group) or ("," if comma else ".")
     text = f"{value:,.2f}" if value != value.to_integral_value() else f"{value:,.0f}"
+    if language == "hi":  # India, in Hindi only: the last three digits, then groups of two ("1,25,000")
+        text = re.sub(r"^[\d,]+", lambda m: re.sub(r"(?<=\d)(?=(?:\d{2})*\d{3}$)", ",", m.group(0).replace(",", "")), text)
     text = text.replace(",", "\0").replace(".", point).replace("\0", group)
     zero = next((z for z in (0x660, 0x6F0) if any(z <= ord(c) <= z + 9 for s in items for c in s.parts[1])), None)
     if zero:
@@ -424,12 +445,12 @@ def for_chat(ct) -> Optional[Sum]:
 
 TEXTS = {
     "en": "Calculated by StarkLLM", "de": "Von StarkLLM berechnet", "fr": "Calculé par StarkLLM", "es": "Calculado por StarkLLM",
-    "it": "Calcolato da StarkLLM", "pt": "Calculado pelo StarkLLM", "tr": "StarkLLM hesapladı", "zh": "由 StarkLLM 计算", "ja": "StarkLLM による計算",
+    "it": "Calcolato da StarkLLM", "pt": "Calculado pelo StarkLLM", "ru": "Рассчитано StarkLLM", "hi": "StarkLLM ने जोड़ा", "tr": "StarkLLM hesapladı", "zh": "由 StarkLLM 计算", "ja": "StarkLLM による計算",
     "ar": "\u062d\u0633\u0628\u0647 StarkLLM", "fa": "\u0645\u062d\u0627\u0633\u0628\u0647\u200c\u06cc StarkLLM",
 }
-PER_MONTH = {"en": "a month", "de": "im Monat", "fr": "par mois", "es": "al mes", "it": "al mese", "pt": "por mês", "tr": "ayda", "zh": "每月", "ja": "毎月", "ar": "\u0641\u064a \u0627\u0644\u0634\u0647\u0631",
+PER_MONTH = {"en": "a month", "de": "im Monat", "fr": "par mois", "es": "al mes", "it": "al mese", "pt": "por mês", "ru": "в месяц", "hi": "हर महीने", "tr": "ayda", "zh": "每月", "ja": "毎月", "ar": "\u0641\u064a \u0627\u0644\u0634\u0647\u0631",
              "fa": "\u062f\u0631 \u0645\u0627\u0647"}
-PER_YEAR = {"en": "a year", "de": "im Jahr", "fr": "par an", "es": "al año", "it": "all'anno", "pt": "por ano", "tr": "yılda", "zh": "每年", "ja": "毎年", "ar": "\u0641\u064a \u0627\u0644\u0633\u0646\u0629",
+PER_YEAR = {"en": "a year", "de": "im Jahr", "fr": "par an", "es": "al año", "it": "all'anno", "pt": "por ano", "ru": "в год", "hi": "हर साल", "tr": "yılda", "zh": "每年", "ja": "毎年", "ar": "\u0641\u064a \u0627\u0644\u0633\u0646\u0629",
             "fa": "\u062f\u0631 \u0633\u0627\u0644"}
 
 

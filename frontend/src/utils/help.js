@@ -98,7 +98,8 @@ export function articlesFor(files, lang, order = [], source = 'en') {
 }
 
 // Search: case, accents and the Arabic/Persian forms of a letter do not matter (Arabic and Persian yeh and kaf, teh
-// marbuta and heh, alef with hamza or madda and plain alef).
+// marbuta and heh, alef with hamza or madda and plain alef), nor do the Hindi nukta (often left out when typing) and
+// the chandrabindu written as an anusvara.
 export function normalize(text) {
   return String(text || '')
     .toLocaleLowerCase()
@@ -108,6 +109,8 @@ export function normalize(text) {
     .replace(/\u0643/g, '\u06a9')
     .replace(/\u0629/g, '\u0647')
     .replace(/[\u0622\u0623\u0625]/g, '\u0627')
+    .replace(/\u093c/g, '')
+    .replace(/\u0901/g, '\u0902')
     .replace(/\u200c/g, ' ');
 }
 
@@ -160,7 +163,7 @@ const COMMON = 0.25;     // a word in more than a quarter of the sections says l
 const UNKNOWN = 0.6;     // the weight of a word no section has, against a rare one that is found
 const ENOUGH = 0.4;      // the share of the question's telling words a section must have to be an answer
 // The words of a question that say nothing about its subject ("how do I", "wie kann ich", ...), normalized, in the
-// eleven UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
+// thirteen UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
 const QUESTION_WORDS = new Set([
   '\u0628\u06af\u06cc\u0631\u0645', '\u0628\u0632\u0646\u0645', '\u0628\u0631\u0648\u0645',
   '\u0628\u062f\u0647\u0645', '\u0628\u0628\u06cc\u0646\u0645', '\u0628\u0633\u0627\u0632\u0645',
@@ -185,7 +188,15 @@ const QUESTION_WORDS = new Set([
   // Portuguese
   'faco', 'fazer', 'meu', 'minha', 'meus', 'minhas', 'onde', 'posso', 'quero', 'qual', 'quais', 'preciso', 'um', 'uma',
   'dos', 'das', 'isso', 'esta', 'este',
+  // Russian (normalized: the breve is gone, so "moi" also stands for "moy")
+  'как', 'где', 'что', 'мне', 'мои', 'моя', 'мое', 'мою', 'можно', 'могу', 'хочу', 'нужно', 'надо', 'для', 'или',
+  'это', 'этот', 'чтобы', 'почему', 'когда', 'какои', 'какая', 'какие', 'свои', 'свою',
+  // Hindi (normalized: no nukta, the chandrabindu written as the anusvara)
+  'कैसे', 'क्या', 'कहां', 'क्यों', 'कौन', 'मैं', 'मुझे', 'मेरा', 'मेरी', 'मेरे', 'अपना', 'अपनी', 'अपने', 'करूं', 'करें',
+  'करना', 'करते', 'सकता', 'सकती', 'सकते', 'हूं', 'हैं', 'में', 'लिए', 'चाहिए', 'चाहता', 'चाहती', 'होता', 'होती', 'कोई',
 ]);
+// what stands between two words; the vowel signs of Hindi are marks (\p{M}), not letters, and belong to the word
+const NOT_WORD = /[^\p{L}\p{N}\p{M}]+/u;
 const PERSIAN_ENDING = /^\u0647\u0627(\u06cc)?(\u0645|\u062a|\u0634|\u0645\u0627\u0646|\u062a\u0627\u0646|\u0634\u0627\u0646)?$/;
 const ARABIC_SCRIPT = /[\u0600-\u06ff]/;
 const ARABIC_PREFIX = /^(\u0648\u0627\u0644|\u0628\u0627\u0644|\u0644\u0644|\u0627\u0644|\u0648|\u0628|\u0644|\u0641)(?=.{3})/;
@@ -203,7 +214,7 @@ export function questionTerms(text) {
     if (run.length === 1) add(run, { cjk: true, run: r, at: 0 });
     for (let i = 0; i < run.length - 1; i++) add(run.slice(i, i + 2), { cjk: true, run: r, at: i });
   });
-  for (const w of norm.replace(CJK_RUN, ' ').split(/[^\p{L}\p{N}]+/u)) {
+  for (const w of norm.replace(CJK_RUN, ' ').split(NOT_WORD)) {
     if ((w.length < 3 && !/^\p{N}+$/u.test(w)) || QUESTION_WORDS.has(w) || PERSIAN_ENDING.test(w)) continue;
     add(w.length >= 7 ? w.slice(0, w.length - 2) : w.length === 6 ? w.slice(0, 5) : w, { cjk: false, word: w });
   }
@@ -238,7 +249,7 @@ export function helpSections(articles) {
 // A short word (five letters or less, as the question writes it) is found only as a word of its own or with one more
 // letter ("phone", "phones"), not inside a longer one ("backe" is not "Backend"); a stem and a pair of CJK characters may
 // stand anywhere (German compounds: "sicherung" in "Sicherungskopie").
-const wordsOf = (text) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const wordsOf = (text) => text.split(NOT_WORD).filter(Boolean);
 function has(s, term, part, whole = false) {
   // a title or keyword is also found by a longer form of it in the question ("telefon" for "telefonumu")
   if (part === 'head' && !CJK.test(term) && s.headWords.some((w) => w.length >= 4 && term.startsWith(w))) return true;

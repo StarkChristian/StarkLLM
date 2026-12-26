@@ -109,14 +109,14 @@ test('the chat box says it while the chat uses a cloud model of Ollama', () => {
 test('the texts exist in every language, name Ollama, and say Mac on a Mac', () => {
   const dir = path.join(src, 'i18n');
   const codes = fs.readdirSync(dir).filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.replace('.json', ''));
-  assert.deepEqual(codes.sort(), ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']);
+  assert.deepEqual(codes.sort(), ['ar', 'de', 'es', 'fa', 'fr', 'hi', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']);
   for (const code of codes) {
     const texts = JSON.parse(fs.readFileSync(path.join(dir, `${code}.json`), 'utf8'));
     for (const key of TEXTS) assert.ok(texts[key] && texts[key].trim(), `${code}: ${key}`);
     assert.ok(texts[TEXTS[0]].includes('Ollama') && texts[TEXTS[1]].includes('Ollama'), code);
     assert.ok(texts.Cloud && texts.Cloud.trim(), `${code}: Cloud`);
     // the long sentence starts like the short one it replaces, so the row reads the same in each state
-    assert.ok(texts[TEXTS[1]].startsWith(texts[TEXTS[2]].replace(/[.\u3002]$/, '').replace(/\u307e\u3059$/, '')), code);
+    assert.ok(texts[TEXTS[1]].startsWith(texts[TEXTS[2]].replace(/[.\u3002\u0964]$/, '').replace(/\u307e\u3059$/, '')), code);
   }
   assert.equal(macWords(HINT), "Runs on Ollama's servers, not on this Mac");
 });

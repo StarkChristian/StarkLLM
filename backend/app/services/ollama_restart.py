@@ -42,6 +42,8 @@ NOTES = {
     "fr": "StarkLLM n'a pas pu joindre Ollama, le programme qui fait fonctionner les modèles d'IA sur cet ordinateur, ni le redémarrer. Veuillez démarrer Ollama vous-même ou redémarrer StarkLLM, puis posez à nouveau votre question. Votre question reste dans la discussion.",
     "it": "StarkLLM non è riuscito a raggiungere Ollama, il programma che esegue i modelli di IA su questo computer, né a riavviarlo. Avvii Ollama da sé oppure riavvii StarkLLM, poi ripeta la Sua domanda. La Sua domanda resta nella chat.",
     "pt": "O StarkLLM não conseguiu acessar o Ollama, o programa que roda os modelos de IA neste computador, nem reiniciá-lo. Inicie o Ollama você mesmo ou reinicie o StarkLLM e faça sua pergunta de novo. Sua pergunta continua no chat.",
+    "ru": "StarkLLM не смог связаться с Ollama — программой, которая запускает модели ИИ на этом компьютере, — и не смог перезапустить ее. Запустите Ollama сами или перезапустите StarkLLM и задайте вопрос еще раз. Ваш вопрос остался в чате.",
+    "hi": "StarkLLM का Ollama से संपर्क नहीं हो सका (यह वह प्रोग्राम है जो इस कंप्यूटर पर AI मॉडल चलाता है) और वह उसे फिर से शुरू भी नहीं कर सका। Ollama को ख़ुद शुरू करें या StarkLLM को फिर से शुरू करें और सवाल दोबारा पूछें। आपका सवाल चैट में ही है।",
     "tr": "StarkLLM, bu bilgisayarda yapay zekâ modellerini çalıştıran program olan Ollama'ya ulaşamadı ve onu yeniden başlatamadı. Lütfen Ollama'yı kendiniz başlatın veya StarkLLM'i yeniden başlatın, ardından sorunuzu tekrar sorun. Sorunuz sohbette kalır.",
     "zh": "StarkLLM 无法连接 Ollama（在这台电脑上运行 AI 模型的程序），也无法重新启动它。请您自己启动 Ollama，或重新启动 StarkLLM，然后再提问一次。您的问题会保留在对话中。",
     "ja": "StarkLLM は Ollama（このコンピューターで AI モデルを動かすプログラム）に接続できず、再起動もできませんでした。Ollama をご自身で起動するか、StarkLLM を再起動してから、もう一度ご質問ください。ご質問はチャットに残っています。",

@@ -62,7 +62,9 @@ def test_a_replaced_figure_does_not_come_back_with_the_person():
 
 
 def test_the_request_ends_in_the_language_of_the_user():
-    assert len(summary_language.LAST_LINE) == 11 and "português" in summary_language.LAST_LINE["Portuguese"]
+    assert len(summary_language.LAST_LINE) == 13 and "português" in summary_language.LAST_LINE["Portuguese"]
+    assert "по-русски" in summary_language.LAST_LINE["Russian"]
+    assert "हिन्दी में" in summary_language.LAST_LINE["Hindi"]
     for name, line in summary_language.LAST_LINE.items():
         wish = summary_language.wish(name)
         assert name in wish and (name == "English" or wish.endswith(line))

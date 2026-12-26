@@ -29,13 +29,20 @@ env:
   # Reading files of the app's languages from tessdata_fast (Apache-2.0), one pinned commit, each pinned by hash
   # (backend/app/services/ocr_languages.py BUNDLED; the macOS package: packaging/macos/build-tesseract.sh). German is
   # the same file the Docker engine gets from Debian's tesseract-ocr-deu. Size in bytes behind each; English comes
-  # with the Tesseract setup. Together 21 MB: 17.5 MB new in 2.8, 2 MB (Portuguese) in the version after 2.8.5.
+  # with the Tesseract setup. Together 26 MB: 17.5 MB new in 2.8, 2 MB (Portuguese) in the version after 2.8.5,
+  # 3.9 MB (Russian) after that, 1.1 MB (Hindi) after Russian. Russian and Hindi are pinned by the hash git itself gives the file in that commit (its blob
+  # id, SHA-1 over "blob <size>\0" and the bytes) and by its size, both from the file list of the commit: the
+  # build prints its SHA-256, which then replaces the two lines (TESSDATA_RUS_SHA256, TESSDATA_HIN_SHA256, like the others).
   TESSDATA_FAST: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
   TESSDATA_DEU_SHA256: 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d      # 1525436
   TESSDATA_FRA_SHA256: ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca      # 1130365
   TESSDATA_SPA_SHA256: 6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464      # 2294433
   TESSDATA_ITA_SHA256: b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827      # 2701314
   TESSDATA_POR_SHA256: c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb      # 1982756
+  TESSDATA_RUS_GIT_BLOB: b146cb2263acbc6383f8e92ea0ce759537687bb8
+  TESSDATA_RUS_SIZE: 3861738
+  TESSDATA_HIN_GIT_BLOB: a8f0aaec09378115b12a2c6287c57695d082aea2
+  TESSDATA_HIN_SIZE: 1122751
   TESSDATA_TUR_SHA256: 7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7      # 4550554
   TESSDATA_ARA_SHA256: e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729      # 1432056
   TESSDATA_FAS_SHA256: db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505      # 431500
@@ -230,14 +237,28 @@ jobs:
           Copy-Item -Recurse "$x\tessdata\configs" "$t\tessdata"
           # the app's other languages, each checked against its pinned hash. The vertical variants (jpn_vert,
           # chi_sim_vert) stay out: the engine reads with --psm 3 and never asks for them
-          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
+          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'rus', 'hin', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
           foreach ($l in $bundled) {
             $file = "$t\tessdata\$l.traineddata"
             Invoke-WebRequest "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
             $want = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_SHA256")
-            if (-not $want) { throw "no pinned hash for $l.traineddata" }
+            $blob = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_GIT_BLOB")
             $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
-            if ($hash -ne $want) { throw "$l.traineddata has hash $hash, expected $want" }
+            if ($want) {
+              if ($hash -ne $want) { throw "$l.traineddata has hash $hash, expected $want" }
+            } elseif ($blob) {
+              # the id git gives the file: SHA-1 over "blob <size>", a zero byte and the bytes of the file
+              $bytes = [IO.File]::ReadAllBytes($file)
+              $size = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_SIZE")
+              if ("$($bytes.Length)" -ne $size) { throw "$l.traineddata has $($bytes.Length) bytes, expected $size" }
+              $head = [Text.Encoding]::ASCII.GetBytes("blob $($bytes.Length)") + [byte]0
+              $sha1 = [Security.Cryptography.SHA1]::Create()
+              $null = $sha1.TransformBlock($head, 0, $head.Length, $null, 0)
+              $null = $sha1.TransformFinalBlock($bytes, 0, $bytes.Length)
+              $id = -join ($sha1.Hash | ForEach-Object { $_.ToString('x2') })
+              if ($id -ne $blob) { throw "$l.traineddata has the git id $id, expected $blob" }
+              "$l.traineddata: git id and size as pinned; its sha256 is $hash"
+            } else { throw "no pinned hash for $l.traineddata" }
           }
           Copy-Item -Recurse "$x\doc" "$t\doc"   # LICENSE (Apache-2.0), AUTHORS
           if (-not (Test-Path "$t\doc\LICENSE")) { throw 'the Tesseract license is missing' }

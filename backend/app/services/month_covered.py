@@ -28,7 +28,8 @@ _MONEY = re.compile(
     r"\bpay\w*|\br[e\u00e9]gl\w*|d[e\u00e9]pens|vers[e\u00e9]|co[u\u00fb]t|touch[e\u00e9]|re[c\u00e7]u|d[e\u00e9]bit|"
     r"\bpag\w*|\bgast\w*|cobr|abon|ingres|\bspes\w*|\bspend\w*|\bvers\w*|costat|ricevut|addebit|"
     r"\bpaguei|\bgastei|\brecebi|\bdebitad|\bdescontad|\bcust\w*|"
-    r"\u00f6de|harca|yat[\u0131i]r|\u00e7ekil|kazan|"
+    r"\b\u043f\u043b\u0430\u0442\u0438\w*|\b\u0437\u0430\u043f\u043b\u0430\u0442\w*|\b\u043e\u043f\u043b\u0430\u0442\w*|\b\u043f\u043e\u0442\u0440\u0430\u0442\w*|\b\u043f\u043e\u043b\u0443\u0447\u0438\w*|\b\u0441\u043f\u0438\u0441\u0430\w*|\b\u0441\u0442\u043e\u0438[\u043b\u0442]\w*|\b\u0437\u0430\u0440\u0430\u0431\u043e\u0442\u0430\w*|"
+    r"\u00f6de|harca|yat[\u0131i]r|\u00e7ekil|kazan|चुका|भुगतान|ख़?र्च|अदा\s+क|कमा[ईय]|"
     "\u062f\u0641\u0639|\u0633\u062f\u062f|\u0623\u0646\u0641\u0642|\u0635\u0631\u0641|\u0627\u0633\u062a\u0644\u0645|\u067e\u0631\u062f\u0627\u062e\u062a|\u062e\u0631\u062c|\u0647\u0632\u06cc\u0646\u0647|\u062f\u0631\u06cc\u0627\u0641\u062a|\u062f\u0627\u062f\u0645|"
     "\u4ea4\u4e86|\u4ed8|\u82b1\u4e86|\u652f|\u6536\u5230|\u7f34|\u6263|\u6255|\u4f7f\u3063|\u53d7\u3051\u53d6|\u5f15\u304d\u843d\u3068", re.IGNORECASE)
 _CJK_MONTH = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*月(?!\s*\d)(?:份)?")
@@ -41,6 +42,9 @@ def _names() -> List[Tuple[re.Pattern, int, str]]:
     out = []
     lists = [(reply_letters.MONTHS[c], "", "gregorian") for c in ("en", "fr", "es", "it", "pt")]
     lists.append(([locale_rules.strip_accents(n) for n in reply_letters.MONTHS["pt"]], "", "gregorian"))  # "marco"
+    # Russian: the name, the form of a date and the form behind "in" (nominative, genitive, prepositional)
+    lists += [(reply_letters.RU_MONTH_NAMES, "", "gregorian"), (reply_letters.MONTHS["ru"], "", "gregorian"),
+              ([n[:-1] + "\u0435" for n in reply_letters.MONTHS["ru"]], "", "gregorian")]
     lists += [(date_check._DE_MONTHS, "s?", "gregorian"), (date_check._TR_MONTHS, r"(?:['\u2019]?[dt][ea](?:n|ki)?)?", "gregorian")]
     lists += [(reply_letters.REPLY[c]["months"], "", "gregorian") for c in ("ar", "fa")]
     lists.append((date_facts.PERSIAN_MONTHS, "", "solar"))
@@ -53,6 +57,8 @@ def _names() -> List[Tuple[re.Pattern, int, str]]:
             # Arabic joins "in" to the name
             front = "(?<![\\w])(?:\u0628|\u0644)?" if re.match("[\u0600-\u06ff]", name) else r"(?<![\w])"
             out.append((re.compile(front + re.escape(name) + ending + r"(?![\w])", flags), i + 1, cal))
+    # Hindi, every spelling of reply_letters.HI_MONTHS; "मई" is a short name that is no other word
+    out += [(re.compile(rf"(?<![\u0900-\u0963\u0971-\u097f]){n}(?![\u0900-\u0963\u0971-\u097f])"), m, "gregorian") for n, m in reply_letters.HI_MONTHS.items()]
     return out
 
 

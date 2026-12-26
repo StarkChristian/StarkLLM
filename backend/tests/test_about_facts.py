@@ -12,7 +12,7 @@ from app.services.llm_service import RECOMMENDED_MODELS
 from test_external_tools_chat import env  # noqa: F401  (the fixture: the whole way of the chat with a made-up model)
 
 ROOT = Path(__file__).resolve().parents[2]
-CODES = ("en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa")
+CODES = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa")
 QWEN = about_facts.model_info("qwen3:8b")
 MAKER_QUESTION = {code: json.loads((Path(__file__).parent / "fixtures" / "knows_itself" / f"{code}.json").read_text(
     encoding="utf-8"))["ask"][0][1] for code in CODES}
@@ -120,6 +120,8 @@ WRONG = {
     "fr": "J'ai été créé par Alibaba Cloud. Je suis un grand modèle de langage appelé Qwen.",
     "it": "Sono stato creato da Alibaba Cloud. Sono un grande modello linguistico chiamato Qwen.",
     "pt": "Fui criado pela Alibaba Cloud. Sou um grande modelo de linguagem chamado Qwen.",
+    "ru": "Меня создала компания Alibaba Cloud. Я — большая языковая модель под названием Qwen.",
+    "hi": "मुझे Alibaba Cloud ने बनाया है। मैं Qwen नाम का एक बड़ा भाषा मॉडल हूँ।",
     "tr": "Ben Alibaba Cloud tarafından geliştirildim. Qwen adlı büyük bir dil modeliyim.",
     "zh": "我是由阿里云开发的大型语言模型，我叫通义千问。",
     "ja": "私はアリババクラウドによって開発された大規模言語モデル、Qwenです。",
@@ -305,3 +307,8 @@ def test_lucy_answers_it_without_the_model_and_without_a_section_of_the_help(cli
     assert r.status_code == 200 and "hat Christian Stark entwickelt" in r.text and "Qwen (qwen3:8b)" in r.text
     r = c.post("/api/v1/help/answer", json={"question": "Where is the moon?", "language": "en"})
     assert r.text == "NO_ANSWER"
+
+
+def test_a_hindi_answer_is_parted_at_the_danda():
+    # "... \u0939\u0948\u0964 \u092e\u0948\u0902 ...": two sentences, so a wrong one is put right while the answer is still being written
+    assert [p[:5] for p in about_question.SENTENCE.split(WRONG["hi"])] == [WRONG["hi"][:5], "\u092e\u0948\u0902 Q"]

@@ -3,6 +3,7 @@ Japanese with only English and German installed gave "dla) 5,501 Uda! aS pis", c
 
 The texts below are what Tesseract gave for rendered, invented letters (eng+deu) with the mean confidence it had."""
 import os
+import re
 
 import pytest
 from PIL import Image
@@ -133,4 +134,9 @@ def test_with_tesseract_a_small_page_on_a_dark_table():
     photo = Image.new("L", (3400, 3300), 70)
     photo.paste(_page(CYRILLIC).point(lambda v: int(v * 0.85)), (700, 500))
     result = O.OcrService("deu+eng").read_image(photo.resize((2040, 1980), Image.LANCZOS))
-    assert G.foreign_script(result.text, result.confidence, result.script, READING) == "Cyrillic", (result.script, result.confidence)
+    found = G.foreign_script(result.text, result.confidence, result.script, READING)
+    if "rus" in (O.OcrService("deu+eng").status().get("installed") or []):
+        # the Russian reading file comes with the program: the page is read, not called a script nobody can read here
+        assert result.script == "Cyrillic" and found is None and re.search("[а-я]{4}", result.text), (result.script, result.confidence)
+    else:
+        assert found == "Cyrillic", (result.script, result.confidence)

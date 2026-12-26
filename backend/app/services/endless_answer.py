@@ -29,9 +29,9 @@ REPEATS, LONG = "repeats", "long"
 LENGTH, TIMES, MORE, EVERY, SMALLEST = 2500, 8, 10, 200, 16384
 KEPT = 8 * LENGTH * MORE  # characters of the end of the answer that are looked at: a repeated piece of up to 2500
 _MANY = re.compile(r"(?<!\d)(?:[2-9]\d|\d{3,})(?!\d)|hundred|thousand|dozen|hundert|tausend|dutzend|\bcent(?:aine)?s?\b|\bmill?e?s?\b"
-                   r"|\bcien(?:to)?s?\b|\bcento\b|\bcem\b|\bcentenas?\b|\bd[uú]zias?\b|\byüz\b|\bbin\b|[百千]|\u0645\u0626\u0629|\u0645\u0627\u0626\u0629|\u0623\u0644\u0641|\b\u0635\u062f\b|\u0647\u0632\u0627\u0631", re.I)
+                   r"|\bcien(?:to)?s?\b|\bcento\b|\bcem\b|\bcentenas?\b|\bd[uú]zias?\b|\bсто\b|\bсот(?:ня|ни|ен|ню)\b|\bтысяч\w*|\bдюжин\w*|\byüz\b|\bbin\b|[百千]|(?<![\u0900-\u0963\u0971-\u097f])(?:सौ|सैकड़ों|हज़ारों?|हजारों?|दर्जन(?:ों)?)(?![\u0900-\u0963\u0971-\u097f])|\u0645\u0626\u0629|\u0645\u0627\u0626\u0629|\u0623\u0644\u0641|\b\u0635\u062f\b|\u0647\u0632\u0627\u0631", re.I)
 
-# under the answer, in its language. The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts.
+# under the answer, in its language. The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts.
 TEXTS = {
     "en": {REPEATS: "StarkLLM stopped this answer because the model kept repeating itself. Please ask again, or choose another model.",
            LONG: "StarkLLM stopped this answer because it became too long for the model. Please ask for a part of it, or write \"continue\"."},
@@ -45,6 +45,10 @@ TEXTS = {
            LONG: "StarkLLM ha interrotto questa risposta perché era diventata troppo lunga per il modello. Ne chieda una parte o scriva «continua»."},
     "pt": {REPEATS: "O StarkLLM parou esta resposta porque o modelo ficou se repetindo. Pergunte de novo ou escolha outro modelo.",
            LONG: "O StarkLLM parou esta resposta porque ela ficou longa demais para o modelo. Peça só uma parte dela ou escreva \"continue\"."},
+    "ru": {REPEATS: "StarkLLM остановил этот ответ, потому что модель начала повторяться. Задайте вопрос еще раз или выберите другую модель.",
+           LONG: "StarkLLM остановил этот ответ, потому что он стал слишком длинным для модели. Попросите только часть ответа или напишите «продолжайте»."},
+    "hi": {REPEATS: "StarkLLM ने यह जवाब रोक दिया, क्योंकि मॉडल एक ही बात दोहराने लगा था। सवाल फिर से पूछें या कोई दूसरा मॉडल चुनें।",
+           LONG: "StarkLLM ने यह जवाब रोक दिया, क्योंकि यह मॉडल के लिए बहुत लंबा हो गया था। जवाब का सिर्फ़ एक हिस्सा माँगें या “जारी रखें” लिखें।"},
     "tr": {REPEATS: "Model sürekli kendini tekrarladığı için StarkLLM bu yanıtı durdurdu. Lütfen yeniden sorun veya başka bir model seçin.",
            LONG: "Yanıt model için çok uzun olduğundan StarkLLM bu yanıtı durdurdu. Lütfen bir bölümünü isteyin veya “devam et” yazın."},
     "zh": {REPEATS: "模型一直在重复相同的内容，因此 StarkLLM 停止了这个回答。请重新提问，或选择其他模型。",

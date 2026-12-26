@@ -129,7 +129,7 @@ def test_only_a_demand_for_vouchers_or_a_foreign_account_gets_the_warning_line()
 
 
 def test_the_warning_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answers():
-    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "tr", "ar", "fa", "zh", "ja"}
+    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "ar", "fa", "zh", "ja"}
     for code in scam_alert.TEXTS:
         for files in ([], ["09-notice.png"], ["a.pdf", "b.png"]):
             text = scam_alert.line(code, files)
@@ -581,3 +581,22 @@ def test_portuguese_warning_and_question():
     assert scam_alert.line("pt", ["a.pdf"]).startswith("**Atenção:** [a.pdf] parece um golpe.")
     assert scam_alert.asked_in_question("A Receita Federal exige o pagamento em bitcoin em 24 horas, senão serei preso.")
     assert not scam_alert.asked_in_question("Posso pagar a fatura da Receita Federal por transferência?")
+
+
+def test_russian_warning_and_question():
+    assert scam_alert.line("ru", ["a.pdf"]).startswith("**Предупреждение:** [a.pdf]: похоже на мошенничество.")
+    assert scam_alert.asked_in_question("Налоговая требует оплатить в bitcoin за 24 часа, иначе меня арестуют.")
+    assert scam_alert.asked_in_question("Полиция требует оплату через Western Union.")
+    assert not scam_alert.asked_in_question("Можно ли оплатить счет из налоговой переводом?")
+    assert not scam_alert.asked_in_question("Как указать bitcoin в налоговой декларации?")
+
+
+def test_hindi_warning_and_question():
+    assert scam_alert.line("hi", ["a.pdf"]).startswith("**चेतावनी:** [a.pdf] धोखाधड़ी जैसा लगता है।")
+    assert scam_alert.asked_in_question("आयकर विभाग मुझसे 5,000 रुपये गिफ़्ट कार्ड से माँग रहा है। क्या करूँ?")
+    assert scam_alert.asked_in_question("पुलिस ने कहा है कि मैं तुरंत 20,000 रुपये बिटकॉइन में भेजूँ।")
+    assert scam_alert.asked_in_question("कोई कह रहा है कि जुर्माना Google Play gift card से भरना होगा, वरना गिरफ़्तार कर लेंगे।")
+    assert scam_alert.asked_in_question("सीबीआई वाला कह रहा है कि पैसे उसके निजी खाते में भेजो।")
+    assert not scam_alert.asked_in_question("क्या मैं आयकर विभाग का बिल बैंक ट्रांसफ़र से भर सकता हूँ?")
+    assert not scam_alert.asked_in_question("आयकर विभाग को अपने बिटकॉइन की जानकारी कैसे दूँ?")
+    assert not scam_alert.asked_in_question("मेरे गिफ़्ट कार्ड में कितना बैलेंस बचा है?")

@@ -5,7 +5,7 @@ import pytest
 from app.services import ollama_restart as orr
 from app.services.llm_service import LLMBackendError
 
-LANGS = ["en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa"]
+LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa"]
 
 
 def down():

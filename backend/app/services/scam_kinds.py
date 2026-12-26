@@ -65,6 +65,11 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|non (?:attenda|aspetti|paghi)[^.\n]{0,30}(?:addebito|rid|sdd)",
         "pt": r"d[ée]bito autom[áa]tico (?:\w+ ){0,5}?(?:cancelad[oa]|suspens[oa]|revogad[oa]|desativad[oa]|encerrad[oa])"
               r"|n[ãa]o (?:espere|aguarde|pague)[^.\n]{0,30}(?:d[ée]bito autom[áa]tico|d[ée]bito em conta)",
+        "ru": r"(?:прямо\w+ дебетовани\w+|автоплат[её]ж\w*|автосписани\w+|автоматическ\w+ списани\w+) (?:\w+ ){0,5}?"
+              r"(?:отмен[её]н\w*|приостановлен\w*|отозван\w*|отключ[её]н\w*|прекращен\w*)"
+              r"|не (?:ждите|дожидайтесь)[^.\n]{0,30}(?:автоплат[её]ж\w*|списани\w+)",
+        # Hindi (here and below): \w does not know the vowel signs, so a word in between is [^\s]+ and every pattern ends on a consonant
+        "hi": r"(?:ऑटो[- ]?डेबिट|ऑटो[- ]?पे|ई-?मैंडेट|स्वचालित भुगतान|auto[- ]?debit|autopay|e-?mandate) (?:[^\s.\u0964]+ ){0,5}?(?:रद्द|बंद|निलंबित|रोक)",
         "tr": r"otomatik ödeme talimat\w* (?:\w+ ){0,3}?iptal\w*|otomatik ödeme ile ödeme yapmay\w*",
         "zh": r"代扣[^。！？\n]{0,12}(?:取消|终止|停止)|请勿通过[^。！？\n]{0,6}代扣|自动扣款[^。！？\n]{0,12}(?:取消|终止|停止)",
         "ja": r"口座振替[^。！？\n]{0,12}(?:停止|解除|取り消|取消|中止)",
@@ -77,6 +82,8 @@ WORDS: Dict[str, Dict[str, str]] = {
         "es": r"nuev[oa]s? (?:\w+ ){0,2}?(?:cuenta|iban|datos bancarios)",
         "it": r"nuov[oia] (?:\w+ ){0,2}?(?:conto|iban|coordinate)",
         "pt": r"nov[oa]s? (?:\w+ ){0,2}?(?:conta|iban|dados banc[áa]rios|chave pix)",
+        "ru": r"нов\w+ (?:\w+ ){0,2}?(?:сч[её]т\w*|реквизит\w*|iban)",
+        "hi": r"(?:नय[ाे]|नए|नई) (?:[^\s.\u0964]+ ){0,2}?(?:खात|बैंक विवरण|बैंक डिटेल|अकाउंट|iban|upi)",
         "tr": r"yeni (?:\w+ ){0,2}?(?:hesab?\w*|iban\w*)",
         "zh": r"新的?[^。！？\n]{0,6}(?:账户|账号|帐户)",
         "ja": r"新しい[^。！？\n]{0,8}口座|新口座",
@@ -160,6 +167,8 @@ WORDS: Dict[str, Dict[str, str]] = {
         "es": r"n[uú]mero (?:\w+ ){0,2}?(?:de )?(?:su |la )?tarjeta",
         "it": r"numero (?:\w+ ){0,2}?(?:della |di )?(?:sua |tua )?carta",
         "pt": r"n[úu]mero (?:\w+ ){0,2}?(?:do |de )?(?:seu |sua |o )?cart[ãa]o",
+        "ru": r"(?:номер\w*|данны\w+|реквизит\w*) (?:\w+ ){0,2}?карт\w+",
+        "hi": r"कार्ड (?:[^\s.\u0964]+ ){0,2}?(?:नंबर|नम्बर|विवरण|डिटेल)",
         "tr": r"kart numara\w*",
         "zh": r"银行卡号|卡号",
         "ja": r"カード番号",
@@ -171,6 +180,8 @@ WORDS: Dict[str, Dict[str, str]] = {
         "es": r"cvv2?|cvc2?|c[oó]digo de seguridad",
         "it": r"cvv2?|cvc2?|codice di sicurezza",
         "pt": r"cvv2?|cvc2?|c[óo]digo de seguran[çc]a",
+        "ru": r"cvv2?|cvc2?|код\w* безопасности|тр[её]хзначн\w+ код\w*",
+        "hi": r"cvv2?|cvc2?|सीवीव|(?:सुरक्षा|सिक्योरिटी) कोड",
         "tr": r"cvv2?|cvc2?|güvenlik kod\w*",
         "zh": r"cvv2?|cvc2?|安全码",
         "ja": r"cvv2?|cvc2?|セキュリティコード",
@@ -255,6 +266,12 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|preencha|preencher) (?:o |a |os |as |seu |sua |seus |suas )*(?:endere[çc]o|dados|informa[çc](?:[õo]es|[ãa]o)|cadastro)"
               r"|(?:agende|agendar|reagende|reagendar|solicite|solicitar|programe|programar) (?:uma |a |sua |nova )*entrega"
               r"|nova entrega",
+        "ru": r"(?:обновите|обновить|подтвердите|подтвердить|уточните|уточнить|проверьте|проверить|исправьте|исправить|укажите|указать"
+              r"|заполните|заполнить|введите|ввести) (?:ваш\w* |сво\w+ )?(?:адрес\w*|данные|сведения|информацию)"
+              r"|(?:назначьте|назначить|перенесите|перенести|закажите|заказать|оформите|оформить|запланируйте) (?:нов\w+ |повторн\w+ )?доставк\w+"
+              r"|(?:повторн\w+|нов\w+) доставк\w+",
+        "hi": r"(?:पत[ाे]|एड्रेस|जानकारी|विवरण|डिटेल[^\s]*) (?:[^\s.\u0964]+ ){0,3}?(?:अपडेट|कन्फ़?र्म|पुष्ट|सत्यापित|वेरिफ़?ा[^\s]*|दर्ज|सही|पूर[ाी]) ?(?:कर|कीज)"
+              r"|(?:दोबारा|फिर से|पुनः|नई) (?:[^\s.\u0964]+ ){0,2}?डिलीवर|डिलीवरी (?:[^\s.\u0964]+ ){0,3}?(?:री-?शेड्यूल|शेड्यूल|बुक)",
         "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz|guncelle|dogrula|duzelt)\w*|yeniden (?:teslimat\w*|planla\w*)"
               r"|teslimat\w* (?:\w+ ){0,2}?planla\w*",
     },

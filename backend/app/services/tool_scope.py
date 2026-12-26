@@ -28,6 +28,8 @@ _WORDS = {
     "es": r"automatiza\w*|flujos? de trabajo",
     "it": r"automazion\w*|automatizz\w*|fluss[oi] di lavoro",
     "pt": r"automa[çc][ãa]o|automa[çc][õo]es|automatiz\w*|fluxos? de trabalho",
+    "ru": r"автоматизаци\w+|автоматизир\w+|рабоч\w+ процесс\w*|воркфлоу",
+    "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(?:ऑटोमेशन|ऑटोमेट|वर्कफ़्लो|वर्कफ्लो|स्वचालन|स्वचालित)(?![\u0900-\u0963\u0971-\u097f])",
     "tr": r"otomasyon\w*|otomatikle[şs]tir\w*|i[şs] ak[ıi][şs]\w*",
     "zh": r"自动化|工作流",
     "ja": r"自動化|ワークフロー",
@@ -39,7 +41,7 @@ for _code, _data in locale_rules.DATA.items():
 
 def _joined(code: str) -> bool:
     """Words of this language join to the next word or have no spaces around them (Arabic script, CJK)."""
-    return code in ("zh", "ja") or locale_rules.DATA.get(code, {}).get("script") in ("arabic", "cjk")
+    return code in ("zh", "ja", "hi") or locale_rules.DATA.get(code, {}).get("script") in ("arabic", "cjk")
 
 
 # Latin words as whole words; Chinese, Japanese, Arabic and Persian words anywhere

@@ -157,7 +157,8 @@ def _iso_to_local(value, lang: Optional[str]) -> str:
 # "Scam" in the answer language: a 7B model wrote the English word in Turkish and French answers.
 FRAUD_WORDS = {
     "en": "likely fraud", "de": "wahrscheinlich Betrug", "es": "probable fraude", "fr": "fraude probable",
-    "it": "probabile truffa", "tr": "muhtemelen dolandırıcılık", "pt": "provável fraude", **_FRAUD_WORDS,
+    "it": "probabile truffa", "tr": "muhtemelen dolandırıcılık", "pt": "provável fraude", "hi": "धोखाधड़ी हो सकती है",
+    "ru": "\u0432\u0435\u0440\u043e\u044f\u0442\u043d\u043e, \u043c\u043e\u0448\u0435\u043d\u043d\u0438\u0447\u0435\u0441\u0442\u0432\u043e", **_FRAUD_WORDS,
 }
 
 

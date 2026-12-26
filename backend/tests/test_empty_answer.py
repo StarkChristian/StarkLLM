@@ -208,4 +208,6 @@ def test_the_note_in_every_app_language():
     notes = [empty_answer.note(c, [("a", 3), ("b", 4), ("c", 5)], thought) for c in APP_LANGUAGES for thought in (False, True)]
     assert len(set(notes)) == 2 * len(APP_LANGUAGES) and all(len(t) == 8 and all(t) for t in empty_answer.TEXTS.values())
     assert empty_answer.note("pt") != empty_answer.note("en")
-    assert empty_answer.note("ru") == empty_answer.note("en")
+    assert empty_answer.note("ru") != empty_answer.note("en") and "Модель" in empty_answer.note("ru")
+    assert empty_answer.note("hi") != empty_answer.note("en") and "मॉडल ने कोई जवाब नहीं लिखा" in empty_answer.note("hi")
+    assert empty_answer.note("ko") == empty_answer.note("en")

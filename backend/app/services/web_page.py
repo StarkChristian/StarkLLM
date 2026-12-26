@@ -164,7 +164,7 @@ WEB PAGES: StarkLLM can open a web page for the user. The user writes "open" and
 yourself have not seen the page the user names, unless its text stands above. Never say that you have no internet access or
 that a page cannot be opened; say in one sentence that the user can write for example "{open} {site}", and answer what you can.
 """
-_OPEN = {"de": "\u00d6ffne", "fr": "Ouvre", "es": "Abre", "it": "Apri", "pt": "Abra", "tr": "A\u00e7", "zh": "\u6253\u5f00", "ja": "\u958b\u3044\u3066",
+_OPEN = {"de": "\u00d6ffne", "fr": "Ouvre", "es": "Abre", "it": "Apri", "pt": "Abra", "ru": "\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435", "tr": "A\u00e7", "zh": "\u6253\u5f00", "ja": "\u958b\u3044\u3066", "hi": "खोलें",
          "ar": "\u0627\u0641\u062a\u062d", "fa": "\u0628\u0627\u0632 \u06a9\u0646"}
 
 

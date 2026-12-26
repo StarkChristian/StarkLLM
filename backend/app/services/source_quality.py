@@ -59,6 +59,9 @@ _PERSONAL = {
     "es": r"\b(mi|mis|nuestro|nuestra|nuestros|nuestras)\b",
     "it": r"\b(mio|mia|miei|mie|nostro|nostra|nostri|nostre)\b",
     "pt": r"\b(meu|minha|meus|minhas|nosso|nossa|nossos|nossas)\b",
+    "ru": r"\b(мо[йяеёию]|моего|моей|моему|мо[её]м|моим|моими|моих|наш|наша|наше|наши|нашу|нашего|нашей|нашему|нашем|нашим|нашими|наших|"
+          r"у меня|у нас)\b",
+    "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(मेर[ाेी]|हमार[ाेी])(?![\u0900-\u0963\u0971-\u097f])",
     # benim/bizim, or a noun with a first-person possessive ending: faturam, evim, primim, pasaportumun, iznim
     "tr": r"\b(benim|bizim)\b|\b\w{3,}(?:ım|im|um|üm|m)(?:ın|in|un|ün|ı|i|u|ü)?\b",
     # 2.7: questions in other scripts about the user's letters (scenario test §49). Chinese and Japanese have no
@@ -75,10 +78,12 @@ _DOCUMENT_WORDS = (
     r"documento|documentos|archivo|carta|factura|contrato|nómina|nomina|póliza|"
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
     r"arquivo|arquivos|boleto|apólice|apolice|holerite|contracheque|extrato|"
+    r"документ\w*|файл\w*|письм\w+|сч[её]т\w*|квитанци\w+|договор\w*|полис\w*|выписк\w+|справк\w+|"
     r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro)\b"
     r"|(\u0631\u0633\u0627\u0644\u0629|\u0627\u0644\u0631\u0633\u0627\u0644\u0629|\u0641\u0627\u062a\u0648\u0631\u0629|\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629|\u0639\u0642\u062f|\u0648\u062b\u064a\u0642\u0629|\u0645\u0633\u062a\u0646\u062f|\u062e\u0637\u0627\u0628|\u0646\u0627\u0645\u0647|\u0642\u0628\u0636|\u0633\u0646\u062f|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0628\u06cc\u0645\u0647|\u0645\u0627\u0644\u06cc\u0627\u062a"
     r"|信|账单|帳單|文件|合同|发票|發票|保险|保險|請求書|書類|手紙|契約|保険)"
     r"|(rechnung|vertrag|bescheid|schreiben|abrechnung|versicherungsschein|police\b)"
+    r"|(?<![\u0900-\u0963\u0971-\u097f])(दस्तावेज़?|फ़?ाइल|पत्र|चिट्ठी|बिल(?![\u0900-\u0963\u0971-\u097f])|इनवॉइस|चालान|अनुबंध|एग्रीमेंट|पॉलिसी|वेतन पर्ची|सैलरी स्लिप|स्टेटमेंट|रसीद|नोटिस)"
 )
 _TURKISH = re.compile(r"[ışğ]|\b(mı|mi|mu|mü|ne|kaç|nasıl|hangi|nerede|neden)\b")
 _QUESTION = re.compile(
@@ -88,7 +93,9 @@ _QUESTION = re.compile(
     r"qué|cuándo|dónde|quién|cómo|cuánt\w*|cuál\w*|por qué|"
     r"che|cosa|quando|dove|chi|come|quant\w*|qual\w*|perché|"
     r"o que|onde|quem|como|quais|por que|devo|posso|preciso|"
-    r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden)\b",
+    r"что|когда|где|кто|как(?:ой|ая|ое|ие|ую|ого)?|сколько|почему|зачем|нужно ли|можно ли|должен ли|должна ли|"
+    r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden)\b"
+    r"|(?<![\u0900-\u0963\u0971-\u097f])(?:क्या|कब|कहाँ|कहां|कौन|कैसे|कितन[ाेी]|क्यों|किस|किसे|किसको)(?![\u0900-\u0963\u0971-\u097f])",  # Hindi: the question word stands anywhere
     re.IGNORECASE,
 )
 

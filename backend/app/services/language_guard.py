@@ -15,21 +15,24 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
   translation, or an earlier message asked for answers in
   one and the user has not gone back since ("OK, back to English please", long chat L03). A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
 
-Rules only; the ten languages of the app. Text from documents never decides anything but "does not count".
+Rules only; the twelve languages of the app (a Ukrainian or Bulgarian answer is not taken for Russian:
+language_detect.cyrillic_language) and Hindi (a Marathi or Nepali answer is not
+taken for Hindi when its words say so: language_detect.devanagari_language). Text from documents never decides anything but "does not count".
 """
 import logging
 import re
 from typing import Iterable, List, Optional, Tuple
 
 from app.services import answer_reminders
-from app.services.language_detect import _ARABIC, _PERSIAN, apart, hint_scores, language_of, script_language, script_weights, words_apart
+from app.services.language_detect import _ARABIC, _PERSIAN, apart, hint_scores, language_of, script_weights, words_apart
+from app.services.language_detect import written_language as script_language  # with Russian for Cyrillic text
 from app.services.language_wish import _NAMES, asked_languages
 from app.services.refused_calls import TOOL_CALL
 
 logger = logging.getLogger(__name__)
 
 LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish", "Portuguese")
-LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese")
+LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese", "Russian", "Hindi")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong
 MIN_HINTS_WHOLE = 3   # ... for a whole short answer, when not one word is of the expected language
@@ -43,7 +46,7 @@ _QUOTES = re.compile("\"[^\"\\n]*\"|[\u201c\u201e\u201d][^\u201c\u201d\\n]*[\u20
                      "\u300c[^\u300d\\n]*\u300d|\u300e[^\u300f\\n]*\u300f")
 _BLOCKQUOTE = re.compile(r"^\s*>.*$", re.M)
 _NAMES_OF_THINGS = re.compile(r"\[[^\]\n]*\]|\([^)\n]*\.\w{2,4}\)|https?://\S+|\S+@\S+|\S*[\w-]+\.(?:pdf|txt|docx?|xlsx?|csv|md|eml|png|jpe?g)\b", re.I)
-_SENTENCE = re.compile(r"[^.!?\n\u3002\uff01\uff1f\u061f]+[.!?\u3002\uff01\uff1f\u061f]?")
+_SENTENCE = re.compile(r"[^.!?\n\u3002\uff01\uff1f\u061f\u0964]+[.!?\u3002\uff01\uff1f\u061f\u0964]?")
 _WORD = re.compile(r"[^\W_]+")
 
 _TRANSLATE = re.compile("translat|\u00fcbersetz|tradu[icz]|traduz|\u00e7evir|terc\u00fcme|\u062a\u0631\u062c\u0645|"

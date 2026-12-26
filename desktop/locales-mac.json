@@ -6,6 +6,8 @@
   "es": "StarkLLM consulta entonces a GitHub el número de la versión más reciente. No se envían documentos, conversaciones ni datos de uso. Puede cambiar esto en el menú de StarkLLM, arriba a la derecha en la barra de menús.",
   "it": "StarkLLM chiede quindi a GitHub il numero della versione più recente. Non vengono inviati documenti, chat né dati di utilizzo. Può modificare questa impostazione nel menu di StarkLLM, in alto a destra nella barra dei menu.",
   "pt": "O StarkLLM então consulta o GitHub para saber o número da versão mais recente. Nenhum documento, chat ou dado de uso é enviado. É possível mudar isso no menu do StarkLLM, no canto superior direito da barra de menus.",
+  "ru": "Тогда StarkLLM будет запрашивать у GitHub номер самой новой версии. Документы, чаты и данные об использовании не отправляются. Это можно изменить в меню StarkLLM в правом верхнем углу строки меню.",
+  "hi": "तब StarkLLM GitHub से सबसे नए वर्शन का नंबर पूछता है। कोई दस्तावेज़, चैट या इस्तेमाल का डेटा नहीं भेजा जाता। आप इसे स्क्रीन के ऊपर मेन्यू बार में दाईं ओर StarkLLM के मेन्यू में बदल सकते हैं।",
   "tr": "StarkLLM bu durumda GitHub'dan en yeni sürüm numarasını ister. Hiçbir belge, sohbet veya kullanım verisi gönderilmez. Bunu menü çubuğunun sağ üstündeki StarkLLM menüsünden değiştirebilirsiniz.",
   "ar": "سيسأل StarkLLM حينها GitHub عن رقم أحدث إصدار. لا تُرسَل أي مستندات أو محادثات أو بيانات استخدام. يمكنك تغيير ذلك من قائمة StarkLLM في شريط القوائم أعلى الشاشة.",
   "fa": "در این صورت StarkLLM فقط شمارهٔ جدیدترین نسخه را از GitHub می‌پرسد. هیچ سند، گفتگو یا دادهٔ استفاده‌ای ارسال نمی‌شود. می‌توانید این را در منوی StarkLLM در نوار منوی بالای صفحه تغییر دهید.",

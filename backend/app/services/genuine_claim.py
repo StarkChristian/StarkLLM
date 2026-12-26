@@ -42,6 +42,13 @@ _CLAIMS = {
     "pt": r"(?<!\bnão )(?<!\bnao )(?<!\bno )\b(?:é|parece|aparenta)\s+(?:ser\s+)?(?:um e-?mail\s+|uma mensagem\s+|uma carta\s+)?"
           r"(?:aut[êe]ntic[oa]|genu[íi]n[oa]|leg[íi]tim[oa]|verdadeir[oa]|real|segur[oa]|confi[áa]vel)\b|"
           r"\bn[ãa]o\s+(?:é|se trata de)\s+(?:um\s+|uma\s+)?(?:golpe|fraude|phishing|esquema)\b",
+    "ru": r"(?<!\bне )\b(?:выглядит|кажется|является|оказал[ао]сь|похоже\s+на)\s+(?:вполне\s+|совершенно\s+|действительно\s+)?"
+          r"(?:настоящ\w+|подлинн\w+|достоверн\w+|над[её]жн\w+|безопасн\w+|легитимн\w+|законн\w+)\b|"
+          r"\b(?:письмо|сообщение|оно|это)\s+(?:[—–-]\s+)?(?:вполне\s+|действительно\s+)?(?:настоящ(?:ее|ий|ая)|подлинн(?:ое|ый|ая)|безопасн(?:ое|о))\b|"
+          r"\bне\s+(?:является\s+)?(?:мошенничеств\w+|фишинг\w*|обман\w*|подделк\w+)\b",
+    "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(?:असली|वास्तविक|सच्च[ाी]|प्रामाणिक|वैध|भरोसेमंद|विश्वसनीय|सुरक्षित|जायज़|जायज)\s+(?:ही\s+)?"
+          r"(?:है|हैं|लगत[ाी]|लग\s+रह[ाी]|दिखत[ाी]|दिख\s+रह[ाी]|मालूम\s+(?:होत[ाी]|पड़त[ाी])|प्रतीत\s+होत[ाी])(?![\u0900-\u0963\u0971-\u097f])(?!\s+या\s+नहीं)|"
+          r"(?<![\u0900-\u0963\u0971-\u097f])(?:धोखाधड़ी|ठगी|फ़िशिंग|फिशिंग|स्कैम|फ़र्ज़ी|फर्जी|नकली|जाली)\s+नहीं\s+(?:है|हैं|लगत[ाी]|लग\s+रह[ाी])(?![\u0900-\u0963\u0971-\u097f])",
     "tr": r"\b(?:gerçek|orijinal|meşru|güvenilir|güvenli|resmi)(?:dir|tir|tır|dır)\b|"
           r"\b(?:gerçek|orijinal|meşru|güvenilir|resmi)\s+(?:bir\s+)?(?:\w+\s+)?(?:gibi\s+)?görünüyor\b|"
           r"\b(?:dolandırıcılık|sahte|oltalama)\s+(?:değil(?:dir)?)\b",
@@ -60,6 +67,8 @@ TEXTS = {
     "es": "{files} muestra señales de estafa: no lo considere auténtico y compruébelo con el remitente a través de un teléfono o una web que ya conozca.",
     "it": "{files} mostra segnali di truffa: non lo consideri autentico e verifichi con il mittente tramite un numero di telefono o un sito che conosce già.",
     "pt": "{files} mostra sinais de golpe: não o considere verdadeiro e confirme com o remetente por um telefone ou site que você já conhece.",
+    "ru": "В {files} есть признаки мошенничества: не считайте это настоящим и проверьте у отправителя по телефону или на сайте, которые вы уже знаете.",
+    "hi": "{files} में धोखाधड़ी के संकेत हैं: इसे असली न मानें और भेजने वाले से उस फ़ोन नंबर या वेबसाइट पर पुष्टि करें जिसे आप पहले से जानते हैं।",
     "tr": "{files} dolandırıcılık belirtileri gösteriyor: gerçek kabul etmeyin ve gönderenle zaten bildiğiniz bir telefon numarası veya web sitesi üzerinden kontrol edin.",
     "ar": "\u062a\u0638\u0647\u0631 \u0641\u064a {files} \u0639\u0644\u0627\u0645\u0627\u062a \u0627\u062d\u062a\u064a\u0627\u0644: \u0644\u0627 \u062a\u0639\u0627\u0645\u0644\u0647 \u0639\u0644\u0649 \u0623\u0646\u0647 \u062d\u0642\u064a\u0642\u064a\u060c \u0648\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u0631\u0633\u0644 \u0639\u0628\u0631 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0623\u0648 \u0645\u0648\u0642\u0639 \u062a\u0639\u0631\u0641\u0647 \u0645\u0633\u0628\u0642\u064b\u0627.",
     "fa": "{files} \u0646\u0634\u0627\u0646\u0647\u200c\u0647\u0627\u06cc \u06a9\u0644\u0627\u0647\u0628\u0631\u062f\u0627\u0631\u06cc \u062f\u0627\u0631\u062f: \u0622\u0646 \u0631\u0627 \u0648\u0627\u0642\u0639\u06cc \u0641\u0631\u0636 \u0646\u06a9\u0646\u06cc\u062f \u0648 \u0627\u0632 \u0637\u0631\u06cc\u0642 \u0634\u0645\u0627\u0631\u0647 \u062a\u0644\u0641\u0646 \u06cc\u0627 \u0648\u0628\u06af\u0627\u0647\u06cc \u06a9\u0647 \u0627\u0632 \u0642\u0628\u0644 \u0645\u06cc\u200c\u0634\u0646\u0627\u0633\u06cc\u062f \u0627\u0632 \u0641\u0631\u0633\u062a\u0646\u062f\u0647 \u0628\u067e\u0631\u0633\u06cc\u062f.",
@@ -68,7 +77,7 @@ TEXTS = {
 }
 
 # the end of a sentence: . ! ? \u061f followed by a space or the end, the CJK stops, a line break
-_END = re.compile(r"[.!?\u061f](?=\s)|[\u3002\uff01\uff1f]|\n")
+_END = re.compile(r"[.!?\u061f](?=\s)|[\u3002\uff01\uff1f\u0964]|\n")
 _LEAD = re.compile(r"^[\s>*_#\-\u2022\d.)]*")
 
 

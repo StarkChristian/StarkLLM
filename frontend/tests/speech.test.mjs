@@ -237,3 +237,27 @@ test('reading aloud ends with another chat, a new version of the answer or a sec
   assert.match(hook, /!sameAnswer\(messages/);
   assert.doesNotMatch(hook, /active\.current !== index/, 'a click is told by its own object: two clicks have the same index');
 });
+
+test('Russian is known by its letters; other Cyrillic languages are not read with the Russian voice', () => {
+  // "Your letter has been read. The deadline is 14 December."
+  assert.equal(detectLanguage('\u0412\u0430\u0448\u0435 \u043f\u0438\u0441\u044c\u043c\u043e \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u043d\u043e. \u0421\u0440\u043e\u043a \u2014 14 \u0434\u0435\u043a\u0430\u0431\u0440\u044f.'), 'ru');
+  assert.equal(detectLanguage('\u0414\u0430'), 'ru');
+  // Ukrainian ("This is your letter, it is read"): the letters \u0456 and \u0454
+  assert.equal(detectLanguage('\u0426\u0435 \u0432\u0430\u0448 \u043b\u0438\u0441\u0442, \u0439\u043e\u0433\u043e \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u043d\u043e \u0456 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e \u0454'), UNKNOWN);
+  // Bulgarian: a longer text without the Russian letters \u044b and \u044d
+  assert.equal(detectLanguage('\u0422\u043e\u0432\u0430 \u0435 \u0432\u0430\u0448\u0435\u0442\u043e \u043f\u0438\u0441\u043c\u043e \u0438 \u0442\u043e \u0435 \u043f\u0440\u043e\u0447\u0435\u0442\u0435\u043d\u043e \u043e\u0442 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0430\u0442\u0430 \u0434\u043d\u0435\u0441'), UNKNOWN);
+  assert.equal(speechLanguage('\u041f\u0440\u0438\u0432\u0435\u0442, \u044d\u0442\u043e \u0432\u044b?'), 'ru-RU');
+});
+
+test('Hindi is known by its script and frequent words; Marathi and Nepali are not read with the Hindi voice', () => {
+  // "Your letter has been read. The last date is 14 December."
+  assert.equal(detectLanguage('\u0906\u092a\u0915\u093e \u092a\u0924\u094d\u0930 \u092a\u0922\u093c \u0932\u093f\u092f\u093e \u0917\u092f\u093e \u0939\u0948\u0964 \u0905\u0902\u0924\u093f\u092e \u0924\u093e\u0930\u0940\u0916\u093c 14 \u0926\u093f\u0938\u0902\u092c\u0930 \u0939\u0948\u0964'), 'hi');
+  assert.equal(detectLanguage('\u0928\u092e\u0938\u094d\u0924\u0947'), 'hi'); // a short text counts as Hindi
+  // Marathi ("This is your letter and it has not been read"): aahe, aani, naahi
+  assert.equal(detectLanguage('\u0939\u0947 \u0924\u0941\u092e\u091a\u0947 \u092a\u0924\u094d\u0930 \u0906\u0939\u0947 \u0906\u0923\u093f \u0924\u0947 \u0935\u093e\u091a\u0932\u0947 \u0928\u093e\u0939\u0940'), UNKNOWN);
+  // Marathi by its letter lla ("school")
+  assert.equal(detectLanguage('\u0936\u093e\u0933\u093e'), UNKNOWN);
+  // Nepali ("This is your letter and it is read"): ho, ra, chha
+  assert.equal(detectLanguage('\u092f\u094b \u0924\u092a\u093e\u0908\u0902\u0915\u094b \u092a\u0924\u094d\u0930 \u0939\u094b \u0930 \u092f\u094b \u092a\u0922\u093f\u090f\u0915\u094b \u091b'), UNKNOWN);
+  assert.equal(speechLanguage('\u0928\u092e\u0938\u094d\u0924\u0947, \u0906\u092a \u0915\u0948\u0938\u0947 \u0939\u0948\u0902?'), 'hi-IN');
+});

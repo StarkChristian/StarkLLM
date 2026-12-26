@@ -179,7 +179,7 @@ class QualityScreenTest : ScreenTest() {
     fun everyPlaceOfASourceIsInTheLanguageOfTheApp() {
         val places = mapOf("Slide 3" to R.string.src_slide, "Section: 'ABC' (chunk 2)" to R.string.src_section, "Section: 'ABC' Chunk 2" to R.string.src_section,
             "Chapter: 'ABC' (chunk 4)" to R.string.src_chapter, "Chapter: 'ABC'" to R.string.src_chapter, "Sheet 'ABC' (chunk 1)" to R.string.src_sheet)
-        for (language in listOf("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt")) {
+        for (language in listOf("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt", "ru", "hi")) {
             show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f) { _, _ ->
                 androidx.compose.foundation.layout.Column { places.keys.forEach { Text(readableSource("plan.pptx ($it)")) } }
             }

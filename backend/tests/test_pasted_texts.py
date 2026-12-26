@@ -109,3 +109,19 @@ def test_portuguese_has_its_own_label():
     body = pasted_texts.lines(message)
     assert body and pasted_texts.label(body[0], "pt").startswith("O texto colado diz:")
     assert pasted_texts.without_label(pasted_texts.label("x 12", "pt")) == "x 12"
+
+
+def test_russian_has_its_own_label():
+    message = ("Я получила это письмо от арендодателя. Что в нем важно?\n"
+               "Уважаемая Анна Сергеевна, с 1 марта 2027 г. арендная плата составит 45 000 руб. в месяц.")
+    body = pasted_texts.lines(message)
+    assert body and pasted_texts.label(body[0], "ru").startswith("Во вставленном тексте сказано:")
+    assert pasted_texts.without_label(pasted_texts.label("x 12", "ru")) == "x 12"
+
+
+def test_hindi_has_its_own_label():
+    message = ("मुझे मकान मालिक से यह पत्र मिला है। इसमें क्या ज़रूरी है?\n"
+               "आदरणीय प्रिया जी, 1 मार्च 2027 से किराया ₹18,000 प्रति माह होगा।")
+    body = pasted_texts.lines(message)
+    assert body and pasted_texts.label(body[0], "hi").startswith("पेस्ट किए गए टेक्स्ट में लिखा है:")
+    assert pasted_texts.without_label(pasted_texts.label("x 12", "hi")) == "x 12"

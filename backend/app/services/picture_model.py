@@ -143,6 +143,12 @@ TEXTS = {
     "pt": ("Atenção: o modelo de imagens {model} consegue descrever uma foto, mas quase não consegue ler texto. Não "
            "confie nos nomes, datas e valores desta resposta. Para que cartas sejam lidas, instale o {better} no "
            "Model Hub; o StarkLLM o recomenda para este PC."),
+    "ru": ("Внимание: модель для изображений {model} может описать фото, но почти не умеет читать текст. Не "
+           "полагайтесь на имена, даты и суммы в этом ответе. Чтобы читать письма, установите {better} в разделе "
+           "«Каталог моделей»; StarkLLM рекомендует эту модель для этого компьютера."),
+    "hi": ("ध्यान दें: इमेज मॉडल {model} फ़ोटो का वर्णन कर सकता है, लेकिन लिखा हुआ टेक्स्ट लगभग नहीं पढ़ पाता। इस जवाब "
+           "में दिए गए नामों, तारीख़ों और राशियों पर भरोसा न करें। पत्र पढ़ने के लिए “मॉडल हब” में {better} इंस्टॉल करें; "
+           "StarkLLM इस कंप्यूटर के लिए यही मॉडल सुझाता है।"),
     "tr": ("Lütfen dikkat: {model} görsel modeli bir fotoğrafı anlatabilir, ancak yazıyı neredeyse hiç okuyamaz. Bu "
            "yanıttaki adlara, tarihlere ve tutarlara güvenmeyin. Mektupların okunması için lütfen Model Hub'dan "
            "{better} modelini kurun; StarkLLM bu bilgisayar için onu öneriyor."),

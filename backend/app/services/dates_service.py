@@ -17,16 +17,18 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
-from app.services import cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, notice_periods, replaced_dates
+from app.services import (
+    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates,
+)
 
 _MONTH_NAMES = MONTH_PATTERN
-_UPPER = "A-ZÀ-ÖØ-ÞİŞĞ"  # a letter that can start a sentence, in the languages above
+_UPPER = "A-ZÀ-ÖØ-ÞİŞĞА-ЯЁ"  # a letter that can start a sentence, in the languages above
 # a word ends here: not followed by a letter, or the word is of a script without spaces (Chinese, Japanese, Arabic)
 _END = rf"(?:(?![^\W\d_])|(?<=[{NOSPACE}]))"
 _START = rf"(?:(?<![\w\-])|(?=[{NOSPACE}]))"
 _NOT_WORD = rf"(?:(?!\w)|(?<=[{NOSPACE}]))"
 # a day, its ending ("1er", "15th", "15.") and the month name with the little words of the language ("15 de diciembre de 2026")
-_DAY = r"(?<!\d)(?P<d>\d{1,2})(?:\.|er|º|°|st|nd|rd|th)?"
+_DAY = r"(?<!\d)(?P<d>\d{1,2})(?:\.|er|º|°|st|nd|rd|th|[»”\"](?=\s+[а-яё]))?"  # «12» января 2027 г.
 _OF = r"(?:de\s+|of\s+|d['’]\s?)?"
 _ANY_MONTH = f"{MONTH_PATTERN}|{SHORT_MONTH_PATTERN}"
 
@@ -88,7 +90,7 @@ BY_DATE = compiled("by_date", WB + r"(?:{})\s*$")
 BY_DATE_AFTER = re.compile(rf"^\s*(?:{rule('by_date_after')}){_END}", re.IGNORECASE)
 _DAY_NAMES = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|lundi|"
               r"mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|"
-              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica")
+              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS + "|" + locale_hi.WEEKDAYS)
 # a weekday between the word of a deadline (or of a new day) and its date: "by Friday, ", "bis Freitag, den ", "avant le vendredi ",
 # "\u0642\u0628\u0644 \u064a\u0648\u0645 \u0627\u0644\u062c\u0645\u0639\u0629 ", "\u062a\u0627 \u062c\u0645\u0639\u0647 "; behind a date: "（金）", " Cuma"
 _WEEKDAY_BEFORE = re.compile(rf"(?:(?<!\w)(?:the )?(?:{_DAY_NAMES}),?\s+(?:den |dem |le |the )?|"
@@ -177,15 +179,15 @@ _PART = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?"
 _JOIN = r"[\s\u200c]{0,2}"
 # a number of several parts: "1\u4e072,340\u5186", "3\u4e075\u5343\u5186", and the Persian ones above
 _MIXED = (rf"(?:{_PART}){_MULTIPLIER}(?:(?:{_PART}){_MULTIPLIER})*(?:{_PART})(?:{_MULTIPLIER})?|"
-          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}\u0648{_JOIN}(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}\u0648{_JOIN}(?:{_PART}))?")
-_MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE})?")
+          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}\u0648{_JOIN}(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}\u0648{_JOIN}(?:{_PART}))?|"  rf"(?:{_PART}){_JOIN}{locale_hi.SCALE}(?:{_JOIN}(?:{_PART}){_JOIN}{locale_hi.SCALE})*(?:{_JOIN}(?:{_PART}))?")
+_MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE}|{locale_hi.SCALE})?", re.IGNORECASE)
 # a currency and its number stand on one line: "\u5143\n200" is the end of one table cell and the start of the next
 # (with a half-space or a direction mark: "\u06f1\u06f2\u06f5\u066c\u06f0\u06f0\u06f0\u200c\u062a\u0648\u0645\u0627\u0646")
 _GAP = r"[\u200c\u200e\u200f]?[^\S\n]?[\u200c\u200e\u200f]?"
 # "€1.2m", "$5k", "EUR 1.5 million": right behind the number ("€5 m" and "£3.00/m³" are none)
-_SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden)(?!\w)"
+_SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden|" + "|".join(locale_hi.SCALES) + r")(?!\w)"
 _SCALES = {"m": 10**6, "mn": 10**6, "mio": 10**6, "million": 10**6, "millions": 10**6, "millionen": 10**6, "k": 1000,
-           "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9}
+           "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9, **locale_hi.SCALES}
 _AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY}){_GAP}(?P<n1>{NUMBER})(?P<x1>{_MULTIPLIER}|{_SCALE})?)|"
                              rf"(?:(?P<n2>(?<![\d.,/\u3001\uff0c\u060c\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])(?:{_MIXED})|{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
                              re.IGNORECASE)
@@ -214,7 +216,7 @@ def mixed_number(written: str) -> Optional[Decimal]:
     total, before, scaled = Decimal(0), None, False
     for m in _MIXED_PART.finditer(written):
         word = (m.group("x") or "").replace("\u064a", "\u06cc")
-        scale = CJK_MULTIPLIERS.get(word) or PERSIAN_SCALES.get(word) or 1
+        scale = CJK_MULTIPLIERS.get(word) or PERSIAN_SCALES.get(word) or locale_hi.SCALES.get(word.lower()) or 1
         value = Decimal(m.group("n").replace(",", "")) * scale
         if before is not None and (scale >= before or value >= before):
             return None
@@ -232,7 +234,7 @@ def _doubtful(text: str, m) -> bool:
     number = m.group("n1") or m.group("n2")
     if re.fullmatch(r"0{2,}", number) or _WORDS_BEFORE.search(text[max(0, m.start() - 24):m.start()]):
         return True
-    return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE})", number) and mixed_number(number) is None)
+    return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE}|{locale_hi.SCALE})", number, re.IGNORECASE) and mixed_number(number) is None)
 
 
 def _year_before_amount(text: str, m) -> bool:
@@ -403,7 +405,7 @@ PERIOD_START_AFTER = re.compile(rf"^\s*(?:{rule('period_join')})\s*(?:\d{{1,2}}[
                                 rf"(?:\d{{4}}|{'|'.join(ERAS)})\s*年)", re.IGNORECASE)
 PERIOD_LABEL = re.compile(rf"{_START}(?:{rule('period_label')}){_NOT_WORD}[^\d\n]{{0,12}}$", re.IGNORECASE)
 # the line "Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026", "Madrid, 3 de noviembre de 2026"
-PLACE_DATE = re.compile(rf"^\s*[{_UPPER}][\w .\-]{{1,40}},\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+|l[iì]\s+)?(?P<rest>\d.{{5,30}})$", re.MULTILINE)
+PLACE_DATE = re.compile(rf"^\s*(?:(?:г\.\s?)?[{_UPPER}][\w .\-]{{1,40}}|[\u0900-\u097f][\u0900-\u097f .\-]{{1,40}}),\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+|l[iì]\s+)?(?P<rest>[«“\"]?\d.{{5,30}})$", re.MULTILINE)
 
 
 # Notice periods: "give notice at least 30 days before 31 March 2027" -> the last day to give notice is 1 March 2027.
@@ -413,7 +415,7 @@ NOTICE_SENTENCE = re.compile(r"\b(?:" + "|".join(NOTICE_WORDS.values()) + r")", 
 NOTICE_BEFORE = re.compile(_COUNT + r"[\s-]*" + _UNIT + r"(?:['’]s?)?\s+(?:(?:written\s+)?notice\s+)?(?:" + "|".join(PERIOD_BEFORE.values())
                            + r")\b(?P<tail>[^\d]{0,50})$", re.IGNORECASE)
 # "ein Monat vor Ablauf, also bis 30.11.2026": the letter already names the last day, nothing is counted back
-EXPLICIT_DAY = re.compile(r"\b(?:bis|sp[äa]testens|also|d\.\s?h\.|by|until|i\.e\.|namely|jusqu\w*|hasta|es decir|entro|cio[èe]|yani)\b|c.est-[àa]-dire",
+EXPLICIT_DAY = re.compile(r"\b(?:bis|sp[äa]testens|also|d\.\s?h\.|by|until|i\.e\.|namely|jusqu\w*|hasta|es decir|entro|cio[èe]|yani|" + locale_ru.EXPLICIT_DAY + r")\b|c.est-[àa]-dire",
                           re.IGNORECASE)
 # Turkish puts it behind the date: "31 Mart 2027 tarihinden en az 30 gün önce"
 NOTICE_AFTER = re.compile(r"^\s*(?:tarihinden\s+|tarihine\s+)?(?:en az\s+)?" + _COUNT + r"\s*" + _UNIT + r"\s+önce", re.IGNORECASE)
@@ -826,7 +828,7 @@ def _sentences(text: str) -> List[str]:
     # Chinese or Japanese sentence ends at 。！？ with no space after it
     up = f"[{_UPPER}{NOSPACE}]"
     parts = re.split(rf"(?<=[^\d\s][.!?])\s+(?={up})|(?<=\d{{4}}[.!?])\s+(?={up})|(?<=\d[.!?])[ \t]*\n\s*(?={up})|\n{{2,}}"
-                     r"|(?<=[。！？])\s*(?=\S)", joined)
+                     r"|(?<=[。！？\u0964])\s*(?=\S)", joined)  # and the Hindi danda
     return [p.replace("\n", " ").strip() for p in parts if p.strip()]
 
 
@@ -896,12 +898,12 @@ def letter_total(text: str):
 # a day that is past when the letter is written is a due day by these words right beside it ("war am 01.11.2026 fällig",
 # "due on 1 November 2026"); anything else before the letter is an earlier paper
 _DUE_BESIDE = re.compile(r"(?<!\w)(?:due|overdue|payable|f[äa]llig\w*|zahlbar|zahlungsziel|frist|[ée]ch[ée]ance|[ée]chu\w*|exigible|limite|límite|venc\w+|vence\w*|scad\w+|"
-                         r"vade\w*|son [öo]deme)|期限|到期|期日|\u0645\u0647\u0644\u062a|\u0633\u0631\u0631\u0633\u06cc\u062f|\u0627\u0633\u062a\u062d\u0642\u0627\u0642|\u0645\u0633\u062a\u062d\u0642|\u064a\u0633\u062a\u062d\u0642|\u062a\u0633\u062a\u062d\u0642", re.IGNORECASE)
+                         r"vade\w*|son [öo]deme|срок\w*|к оплате|оплатить до|истека\w+)|期限|到期|期日|\u0645\u0647\u0644\u062a|\u0633\u0631\u0631\u0633\u06cc\u062f|\u0627\u0633\u062a\u062d\u0642\u0627\u0642|\u0645\u0633\u062a\u062d\u0642|\u064a\u0633\u062a\u062d\u0642|\u062a\u0633\u062a\u062d\u0642", re.IGNORECASE)
 _TITLE_KINDS = ("debt_collection", "reminder", "tax_notice", "payment_notice", "invoice", "insurance", "statement")
 _TITLE = re.compile(rf"{WB}(?:" + "|".join(p for k, p in type_patterns() if k in _TITLE_KINDS) + r"|avis|aviso|avviso|notice|reminder|sollecito|rappel)",
                     re.IGNORECASE)
 _TITLE_START = re.compile(r"(?:avis d|aviso d|avviso d|notice of)", re.IGNORECASE)  # "Aviso de vencimiento" names a letter, "Vencimiento" a day
-_DAY_LABEL = re.compile(r"(?<!\w)(?:due|date|datum|fecha|data|f[äa]llig\w*|zahlbar|bis|am|payable)(?!\w)|tarihi|期|日|\u062a\u0627\u0631\u06cc\u062e|\u062a\u0627\u0631\u064a\u062e|\u0645\u0647\u0644\u062a|\u0645\u0648\u0639\u062f", re.IGNORECASE)
+_DAY_LABEL = re.compile(r"(?<!\w)(?:due|date|datum|fecha|data|f[äa]llig\w*|zahlbar|bis|am|payable|дата|срок|до)(?!\w)|tarihi|期|日|\u062a\u0627\u0631\u06cc\u062e|\u062a\u0627\u0631\u064a\u062e|\u0645\u0647\u0644\u062a|\u0645\u0648\u0639\u062f", re.IGNORECASE)
 
 
 def _is_letter_title(line: str) -> bool:
@@ -1198,7 +1200,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # after "押金不变（4,200.00元）" (2.6.1 kit, zh/05)
             # in the other languages when it asks for an answer: "Ihre Kaltmiete beträgt 780,00 EUR. Bitte senden Sie uns
             # Ihre Zustimmung bis zum 18.12.2026." (n8n trial, 2.7.0: 780,00 EUR stood beside the consent)
-            about_money = not (re.search(r"[.!?。！？]$", sentence) and (
+            about_money = not (re.search(r"[.!?。！？\u0964]$", sentence) and (
                 _NOSPACE_CHAR.search(sentence) or kind == "deadline" and ASKS_ANSWER.search(sentence))) or bool(
                 PAYMENT_WORDS.search(ctx) or PAY_DUE.search(ctx) or PAY_VERB.search(ctx))
             for back in (1, 2) if about_money else ():  # "beträgt 687,12 EUR. … Der Betrag wird am 01.01.2027 eingezogen."
@@ -1503,7 +1505,7 @@ LETTER_DATE_INLINE = re.compile(
 # between the word "date" and the date: the label names another day than the letter's own
 _OTHER_DAY = re.compile(r"(?<!\w)(?:limite|límite|paiement|pago|pagamento|payment|[ée]ch\w+|venc\w+|scad\w+|due|f[äa]llig\w*|liefer\w*|livraison|"
                         r"entrega|consegna|delivery|geburt\w*|naissance|nacimiento|nascita|birth|d[ée]but|inicio|inizio|start|end|fin|fine|"
-                        r"effet|expir\w+|appointment|rendez-vous|cita|appuntamento)(?!\w)", re.IGNORECASE)
+                        r"effet|expir\w+|appointment|rendez-vous|cita|appuntamento|оплаты|плат[её]жа|доставки|рождения|начала|окончания|при[её]ма)(?!\w)", re.IGNORECASE)
 
 
 def _first_date(text: str, order: str = "dmy") -> Optional[date]:
@@ -1521,7 +1523,7 @@ LETTER_DATE_LINE_END = re.compile(rf"(?<=[ \t])(?:{rule('letter_date_label')})[ 
                                 rf"(?P<rest>\d{{1,2}}[./]\d{{1,2}}[./]\d{{2,4}})[ \t]*$", re.IGNORECASE | re.MULTILINE)
 _NOT_LETTER_DATE = re.compile(r"(?:due|payment|delivery|service|start|end|expiry|birth|f[äa]llig\w*|zahlungs\w*|liefer\w*|"
                               r"leistungs\w*|geburts\w*|[ée]ch[ée]ance|livraison|paiement|vencimiento|pago|entrega|scadenza|"
-                              r"pagamento|consegna|vade|[öo]deme|teslim)\W*$", re.IGNORECASE)
+                              r"pagamento|consegna|vade|[öo]deme|teslim|оплаты|плат[её]жа|доставки|рождения|срок\w*)\W*$", re.IGNORECASE)
 INLINE_DATE_LINES = 30
 
 
@@ -1537,11 +1539,11 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     for m in PLACE_DATE.finditer(text):
-        d = _first_date(m.group("rest"), order)
+        d = _first_date(rest := m.group("rest").lstrip('«“"'), order)  # "Екатеринбург, «12» января 2027 г."
         place = text[m.start():m.start("rest")].strip()
         # "Bitte zahlen Sie 50,00 EUR bis Freitag, 11.12.2026" is a sentence, not a place
         if d and (BY_DATE.search(_lead(place + " ", len(place) + 1)) or re.search(rf"\s(?:{_DAY_NAMES}),$", place, re.IGNORECASE)
-                  or AMOUNT.search(place) or not any(p.match(m.group("rest")) for p in DATE_PATTERNS)):
+                  or AMOUNT.search(place) or not any(p.match(rest) for p in DATE_PATTERNS)):
             continue
         if d:
             return d.isoformat(), m.group(0).strip()
@@ -1573,7 +1575,7 @@ STANDING_LINES, STANDING_HEAD = 40, 12
 
 def _date_alone(line: str, order: str) -> Optional[date]:
     """The date a line consists of ("23 November 2026", "Montag, 23. November 2026", "Fernley, 23 November 2026")."""
-    body = line[_ALONE_LEAD.match(line).end():].strip(" .")
+    body = re.sub(r"^[«“\"](?=\d)|(?<=\d{4})\s*г(?:ода)?$", "", line[_ALONE_LEAD.match(line).end():].strip(" ."))  # «12» января 2027 г.
     for p in DATE_PATTERNS:
         m = p.fullmatch(body) or p.fullmatch(line.strip(" ."))
         when = _parse(m, order) if m else None
