@@ -93,7 +93,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_REGISTRY` | `ghcr.io/starkchristian` | Registry of the Docker images, when running from source (tests). |
 | `STARKLLM_BACKEND_IMAGE`, `STARKLLM_FRONTEND_IMAGE` | built locally | The Docker images docker-compose.yml starts (set by the desktop app). |
 | `STARKLLM_RELAY_URL` | `wss://relay.starkllm.com` | The introduction server for phones away from home (docs/phone-away.md). |
-| `STARKLLM_STUN` | Cloudflare's | STUN servers for the direct phone link, `host:port,host:port` (docs/phone-away.md). |
+| `STARKLLM_STUN` | the relay's own (when it names one), then Cloudflare's | STUN servers for the direct phone link, `host:port,host:port`; replaces the list (docs/phone-away.md). |
 | `STARKLLM_PHONE_RELAY_ONLY` | (none) | `1`: phones connect only through the relay (tests). |
 | `STARKLLM_PHONE_SILENT_MS` | 360000 | After this long without the engine the phone link says so. |
 | `STARKLLM_NO_SHIELD` | (none) | Web tasks without the see-through shield over the window (docs/web-tasks.md). |

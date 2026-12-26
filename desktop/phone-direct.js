@@ -116,13 +116,15 @@ function sourceFor(address, interfaces = () => os.networkInterfaces()) {
 
 /**
  * guard: the network layer (feature "phone_direct"); onSocket(socket, { deviceId, kind }): a connection that showed a
- * valid key (phonelink.js hands it to its TLS server); peerAllowed(address): where the PC may connect to for a phone
+ * valid key (phonelink.js hands it to its TLS server); relayStun(): { url, port } when the relay announced a STUN
+ * server of its own (relay/server.js, install.sh --stun), else null; peerAllowed(address): where the PC may connect to for a phone
  * (global IPv6 only; tests: loopback); connectImpl: net.connect (tests: fakes); source(address): this PC's address
  * for that phone.
  */
 function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket, peerAllowed = isGlobalV6, connectImpl = net.connect,
   source = (address) => sourceFor(address), interfaces = () => os.networkInterfaces(), random = crypto.randomBytes,
-  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null, allowed = () => true }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null, allowed = () => true,
+  relayStun = () => null }) {
   const keys = new Map();      // key id (hex) -> { key, deviceId, expires }
   const nonces = new Map();    // nonce (hex) -> when it may be forgotten
   const punches = new Map();   // device id -> { times: [], running }
@@ -301,9 +303,23 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
   // its candidates (inside the pinned TLS through the relay); this PC learns its own public address from the STUN server,
   // answers its candidates and sends probes to the phone's at once. A stream that comes up shows the same 68 bytes as
   // the other ways (gate) and then carries the same TLS.
-  // the STUN servers: the stun option, else STARKLLM_STUN ("host:port,host:port"), else Cloudflare's (udp.DEFAULT_STUN)
+  // the STUN servers: the stun option, else STARKLLM_STUN ("host:port,host:port"), else the relay's own (when it
+  // announced one: its name, the port it named) and then Cloudflare's (udp.DEFAULT_STUN). Read at each request, so a
+  // later hello from the relay counts.
   const fromEnv = udp.parseStun(process.env.STARKLLM_STUN);
-  const stunList = stun || (fromEnv.length ? fromEnv : udp.DEFAULT_STUN);
+  const fixed = stun || (fromEnv.length ? fromEnv : null);
+  const fromRelay = () => {
+    const r = relayStun();
+    if (!r || !Number.isInteger(r.port) || r.port < 1 || r.port > 65535) return null;
+    try { return { host: new URL(r.url).hostname, port: r.port }; } catch (e) { return null; }
+  };
+  const same = (a, b) => a.host.toLowerCase() === b.host.toLowerCase() && a.port === b.port;
+  const stunList = () => {
+    if (fixed) return fixed;
+    const own = fromRelay();
+    return own ? [own, ...udp.DEFAULT_STUN.filter((d) => !same(d, own))] : udp.DEFAULT_STUN;
+  };
+  const isRelayStun = (server) => { const own = fromRelay(); return Boolean(own && same(own, server)); };
   let endpoint = null;
   let stunLogged = 0;
   function udpEndpoint() {
@@ -318,7 +334,9 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
         stunLogged = t;
         try {
           guard.record({ feature: 'phone_direct', host: server.host, port: server.port, scheme: 'udp', method: 'OUT',
-            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this PC (address and port only), for a direct connection over UDP' });
+            purpose: isRelayStun(server)
+              ? 'Phones away from home: asks the relay\'s own STUN server how the internet sees this PC (address and port only), for a direct connection over UDP'
+              : 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this PC (address and port only), for a direct connection over UDP' });
         } catch (e) { /* the list is not essential here */ }
       },
       onStream: (stream, info) => {
@@ -407,7 +425,9 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     punch,
     udpPunch,
     // the UDP way is offered when a STUN server is configured (the phone needs one as much as the PC)
-    udpAvailable: () => stunList.length > 0,
+    udpAvailable: () => stunList().length > 0,
+    // the STUN servers for the phone, in the offer (inside the pinned TLS): names and ports, never resolved addresses
+    udpStun: () => stunList().slice(0, 3).map((x) => ({ host: x.host, port: x.port })),
     listen,
     unlisten,
     listening: () => Boolean(listener),

@@ -261,7 +261,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
   function syncDirect() {
     const wanted = directWanted();
     if (wanted && !direct) {
-      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect,
+      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect, relayStun: () => (relay && relay.stunPort && relay.stunPort() ? { url: relayUrl, port: relay.stunPort() } : null),
         onSocket: (raw, info) => {
           if (!server) { raw.destroy(); return; }
           if (info.kind === 'udp') { bridgeUdp(raw, info); return; }
@@ -691,7 +691,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
       if (!direct || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       const m = mapping && state.portMap ? { host: mapping.externalHost, port: mapping.externalPort } : null;
-      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()) });
+      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()), stun: direct.udpStun ? direct.udpStun() : [] });
     }
     // IPv4 through NAT over UDP: the phone names a session, the key of its offer and its public address and port (from
     // a public STUN server); the PC answers its own and both send probes now. Through the relay, inside the pinned TLS.

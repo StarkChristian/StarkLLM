@@ -82,8 +82,8 @@ and **the relay needs no change** for option 15 (`relay/server.js` is the same; 
 
 IPv6 needs no address translation, so the two sides know their addresses themselves. For IPv4 behind NAT see
 [Direct over UDP](#direct-over-udp-ipv4-through-nat) below: each side learns its public address and port from a public
-STUN server (Cloudflare's), because the relay is reached through the Cloudflare tunnel, which carries TCP only and hides
-the public port.
+STUN server (the relay's own when its operator turned it on, else Cloudflare's), because the relay is reached through
+the Cloudflare tunnel, which carries TCP only and hides the public port.
 
 **The ways, in the phone's order** (`StarkApi.kt`, `routeOrder` in `Direct.kt`): the PC's home addresses, then the
 direct way (when one worked), then the relay. The way that answered last goes first; after a minute away from home the
@@ -147,18 +147,27 @@ sides send to each other at the same moment, each router sees the other side's p
  phone ⇄ PC: reliable stream over that UDP path ─▶ 68 bytes "SLD1" ─▶ PC answers 0x01 ─▶ the same pinned TLS as at home
 ```
 
-1. **The public address: a STUN request to Cloudflare.** Each side sends a plain STUN binding request (RFC 8489,
-   20 bytes, no attribute, so it names no app) to `stun.cloudflare.com:3478`, Cloudflare's free public STUN server, and
-   takes the XOR-MAPPED-ADDRESS of the answer: only an answer to its own transaction id, only from the address it asked,
-   and never the plain MAPPED-ADDRESS. One request per UDP ask, repeated at most twice (3 tries, 0.7 s apart) when no
-   answer comes. **Cloudflare sees the public IP address and port of the PC and of the phone for that request** (as any
-   server one talks to does), nothing else: no id, no content, nothing that ties the two together. Cloudflare, Inc.
-   already processes the relay's traffic (the tunnel). StarkLLM runs no STUN server of its own. There is no second
-   server: when Cloudflare does not answer, the phone simply stays on the relay. The list is `DEFAULT_STUN` in
-   `desktop/udp-direct.js` and `STUN_SERVERS` in `Udp.kt`; `STARKLLM_STUN` (`host:port,…`) overrides it on the PC for
+1. **The public address: a STUN request.** Each side sends a plain STUN binding request (RFC 8489, 20 bytes, no
+   attribute, so it names no app) and takes the XOR-MAPPED-ADDRESS of the answer: only an answer to its own transaction
+   id, only from the address it asked, and never the plain MAPPED-ADDRESS. The servers, in order:
+   - **The relay's own STUN server**, only when the relay's operator turned it on (`relay/deploy/install.sh --stun`):
+     the relay then names a port in its hello (`"stun": 3478`), a port only, never a host, so the PC asks the relay's
+     own name on that port and a relay can never send it to another server. Without it (every relay today) this entry
+     is not there.
+   - **`stun.cloudflare.com:3478`**, Cloudflare's free public STUN server (`DEFAULT_STUN` in `desktop/udp-direct.js`,
+     `STUN_SERVERS` in `Udp.kt`).
+
+   Each name is looked up right before it is asked, and only a public IPv4 address is asked (a name that resolves to a
+   private, loopback or shared address, or not at all, is skipped). Two tries 0.7 s apart for each server but the last,
+   three for the last, within one budget for the whole question (at most 3.5 s with both servers, 2.1 s with one); when
+   none answers, the phone simply stays on the relay. **The server asked sees the public IP address and port of the PC
+   and of the phone for that request** (as any server one talks to does), nothing else: no id, no content, nothing that
+   ties the two together. The relay's server already sees those addresses for the relay connection; Cloudflare, Inc.
+   already processes the relay's traffic (the tunnel). `STARKLLM_STUN` (`host:port,…`) replaces the list on the PC for
    tests and the lab.
 2. **The introduction stays inside the encryption.** The phone gets the offer through the relay as before (pinned TLS;
-   `udp: true` when the PC has a STUN server configured), asks the STUN server for its own public address and port, and
+   `udp: true` when the PC has a STUN server configured, and `stun`: the PC's list as names and ports, never addresses,
+   at most 3; a phone that does not read it uses its built-in list), asks the STUN server for its own public address and port, and
    sends a random session id (used once), the key id of the offer and that address in `POST /phone/v1/direct/udp`, again
    inside the TLS through the relay. The PC asks the STUN server for its own, answers it and starts probing. The relay
    never sees an address, a port, a session or a key.
@@ -209,7 +218,8 @@ both routers' UDP mappings as proof of the two kinds of NAT.
 
 ## Deploying (relay)
 
-Nothing new on the relay's server and no new DNS record: the UDP way uses Cloudflare's public STUN server. Updating the
+No new DNS record: the UDP way uses Cloudflare's public STUN server, and the relay's own only when `install.sh --stun`
+set it up (relay/deploy/README.md). Updating the
 relay's code (`server.js`) adds only the switch below; a relay without it never sends the switch, and the PCs treat that
 as "allowed".
 
