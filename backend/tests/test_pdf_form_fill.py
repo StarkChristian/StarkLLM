@@ -136,6 +136,14 @@ def test_boxes_about_a_child_a_partner_or_other_people_get_none_of_the_users_own
     assert lines["child"]["other_person"] and not lines["me"]["other_person"]
 
 
+def test_a_row_of_a_household_table_named_by_the_tables_key_is_about_that_member():
+    fields = [{"id": "me", "kind": "text", "printed": "Antragsteller/in: Familienname"},
+              {"id": "member", "kind": "text", "printed": "2. Haushaltsmitglied: Familienname"},
+              {"id": "born", "kind": "text", "printed": "3. Haushaltsmitglied: Geburtsdatum/Geburtsort"}]
+    values = _proposed(fields)
+    assert values["me"] == "Mustermann" and values["member"] is None and values["born"] is None
+
+
 def test_on_a_form_about_a_child_only_the_boxes_of_the_applicant_get_the_users_data():
     near = "KG 1 Anlage Kind - 01.25"
     fields = [{"id": "head", "kind": "text", "tooltip": "Familienname und Vorname der antragstellenden Person",

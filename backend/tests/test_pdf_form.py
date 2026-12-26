@@ -52,6 +52,27 @@ def test_a_label_to_the_right_in_a_right_to_left_form():
     assert pdf_form.label_for([200, 98, 400, 112], lines, right_to_left=True) == "right words"
 
 
+def test_rows_marked_only_by_a_letter_take_the_tables_key_and_the_title_of_their_block():
+    # as the household table of a housing benefit form: the key in the header, one block of rows per person, the
+    # block's title printed sideways at the left, the rows marked "a)" .. "c)" only
+    lines = [("a) Familienname", (96, 743, 150, 750)), ("b) Verwandtschafts- bzw.", (96, 733, 176, 740)),
+             ("Partnerschaftsverh\u00e4ltnis", (106, 725, 181, 732)), ("c)", (96, 714, 100, 722)),
+             ("z. Zt. ausge\u00fcbte T\u00e4tigkeit", (106, 714, 185, 722)),
+             ("Art der Eink\u00fcnfte", (238, 755, 348, 764)),
+             ("Antragsteller/in", (70, 600, 78, 660)), ("c)", (85, 590, 91, 598)),
+             ("2. Haushaltsmitglied", (70, 480, 78, 540)),
+             ("a)", (85, 534, 91, 542)), ("b)", (85, 519, 91, 527)), ("c)", (85, 504, 91, 512)),
+             ("3. Haushaltsmitglied", (70, 380, 78, 440)), ("a)", (85, 434, 91, 442))]
+    assert pdf_form.label_for([94, 532, 225, 544], lines) == "2. Haushaltsmitglied: Familienname"
+    assert pdf_form.label_for([94, 517, 225, 529], lines) == \
+        "2. Haushaltsmitglied: Verwandtschafts- bzw. Partnerschaftsverh\u00e4ltnis"
+    assert pdf_form.label_for([94, 502, 225, 514], lines) == "2. Haushaltsmitglied: z. Zt. ausge\u00fcbte T\u00e4tigkeit"
+    assert pdf_form.label_for([94, 432, 225, 444], lines) == "3. Haushaltsmitglied: Familienname"
+    assert pdf_form.label_for([94, 588, 225, 600], lines) == "Antragsteller/in: z. Zt. ausge\u00fcbte T\u00e4tigkeit"
+    # a box in another column is not named by a key that stands over the first column
+    assert "Familienname" not in pdf_form.label_for([228, 532, 330, 544], lines)
+
+
 def test_no_form_an_xfa_form_and_a_broken_file(tmp_path):
     assert pdf_form.read(_file(tmp_path, plain()))["fields"] == []
     xfa = pdf_form.read(_file(tmp_path, form(fields=[], xfa=True), "xfa.pdf"))

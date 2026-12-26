@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Tuple
 
 import pypdfium2.raw as c
 
-from app.services import pdf_reader
+from app.services import pdf_form_legend, pdf_reader
 
 MAX_FIELDS = 1000         # fields listed from one file (a 13-page Wohngeld form has 722); more are read in part
 MAX_WIDGETS = 5000        # widgets looked at in one file, push buttons included
@@ -147,8 +147,9 @@ def _weak(text: str) -> bool:
 def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> str:
     """The printed label of a field: the nearest line before it on its row (left of it; right of it in a right-to-left
     form), else the nearest line above it (also one that starts further left, as a heading over a box). In a table,
-    where the line before the box is only a row number or letter, the heading of the box's own column (the nearest
-    line above that stands over the box) and the row: "Family name (2)". A box to tick is labelled by the words just
+    where the line before the box is only a row number or letter, the meaning of that letter from the table's key
+    ("c) Vorname/n", see pdf_form_legend), else the heading of the box's own column (the nearest line above that stands
+    over the box) and the row: "Family name (2)". A box to tick is labelled by the words just
     after it, as in "[ ] yes  [ ] no", when there are any."""
     x0, y0, x1, y1 = rect
     height = max(y1 - y0, 1.0)
@@ -158,7 +159,7 @@ def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> s
         if overlap >= LABEL_ROW * min(height, t - b):
             gap = (left - x1) if right_to_left else (x0 - r)
             if gap >= -2:
-                row.append((gap, text))
+                row.append((gap, text, (left, b, r, t)))
             behind = (x0 - r) if right_to_left else (left - x1)
             if tick and -2 <= behind <= max(2 * height, 12.0) and _LETTERS.search(text):
                 after.append((behind, text))
@@ -173,6 +174,10 @@ def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> s
     near_row = min(row)[1] if row else ""
     if near_row and not _weak(near_row):
         return near_row
+    if near_row:
+        keyed = pdf_form_legend.label(rect, near_row, min(row)[2], lines)
+        if keyed:
+            return keyed
     if near_row and column:
         return f"{min(column)[1]} ({near_row.strip(' .)')})"
     if near_row:
