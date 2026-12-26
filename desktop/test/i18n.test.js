@@ -28,7 +28,7 @@ function collectKeys() {
   return [...keys];
 }
 
-SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js');
+SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js', 'hello-lock.js');
 
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 const CODES = i18n.LANGUAGES.filter((c) => c !== 'en');

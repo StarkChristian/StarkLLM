@@ -15,6 +15,7 @@ struct StarkLLMApp: App {
         _reminders = State(initialValue: .live(store: store))
         SystemNotifier.register()
         UNUserNotificationCenter.current().delegate = ReminderTaps.shared
+        MacSuspend.start()
     }
 
     var body: some Scene {

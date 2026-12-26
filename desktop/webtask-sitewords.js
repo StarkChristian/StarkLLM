@@ -32,6 +32,8 @@ const RISKY_WORDS = [
   'satın al', 'sipariş', 'siparişi tamamla', 'öde', 'ödeme', 'rezervasyon', 'onayla', 'gönder', 'yayınla', 'sil', 'kaydol', 'abone ol', 'başvur', 'hesap oluştur',
   // fa, ar: making an account (the words are in webtask-risky/)
   ...require('./webtask-risky/fa.json'), ...require('./webtask-risky/ar.json'),
+  // pt (the words are in webtask-risky/)
+  ...require('./webtask-risky/pt.json'),
   // hi: all its words (buying, paying, booking, sending, deleting, signing up), as whole words like the others
   ...require('./webtask-risky/hi.json'),
 ];

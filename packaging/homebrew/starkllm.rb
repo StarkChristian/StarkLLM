@@ -1,18 +1,14 @@
-# DRAFT - the Mac version of StarkLLM does not exist yet. Do not publish this cask before a release carries the Mac
-# files StarkLLM-v<version>-mac-arm64.dmg and StarkLLM-v<version>-mac-x64.dmg (signed with a Developer ID and
-# notarized by Apple). It is meant for our own tap, the future repository StarkChristian/homebrew-tap
-# (Casks/starkllm.rb), so that "brew install --cask starkchristian/tap/starkllm" works. See README.md next to it.
+# The cask for our own tap, the repository StarkChristian/homebrew-tap (Casks/starkllm.rb), so that
+# "brew install --cask starkchristian/tap/starkllm" works. See README.md next to it.
 #
-# For a release: set version, and both sha256 values from the release (SHA256SUMS or the digest GitHub shows per file).
-# The zeros below are placeholders: brew refuses to install while they do not match the file.
+# This copy is the template: version and sha256 are placeholders. packaging/homebrew/update.py <version> fills them
+# from the GitHub release (the file StarkLLM-v<version>-mac-arm64.dmg, signed with the Developer ID of Christian Stark
+# and notarized by Apple). brew refuses to install while the sha256 does not match the file.
 cask "starkllm" do
-  arch arm: "arm64", intel: "x64"
+  version "0.0.0"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
-  version "2.7.0"
-  sha256 arm:   "0000000000000000000000000000000000000000000000000000000000000000",
-         intel: "0000000000000000000000000000000000000000000000000000000000000000"
-
-  url "https://github.com/StarkChristian/StarkLLM/releases/download/v#{version}/StarkLLM-v#{version}-mac-#{arch}.dmg",
+  url "https://github.com/StarkChristian/StarkLLM/releases/download/v#{version}/StarkLLM-v#{version}-mac-arm64.dmg",
       verified: "github.com/StarkChristian/StarkLLM/"
   name "StarkLLM"
   desc "Private AI assistant for your own documents, running on your Mac"
@@ -23,8 +19,10 @@ cask "starkllm" do
     strategy :github_latest
   end
 
-  auto_updates true
-  depends_on macos: ">= :monterey"
+  # Apple silicon and macOS 15 or newer (desktop/package.json: arch arm64, minimumSystemVersion 15.0).
+  # The Mac app does not install updates by itself, so "brew upgrade" brings new versions: no auto_updates here.
+  depends_on arch: :arm64
+  depends_on macos: ">= :sequoia"
 
   app "StarkLLM.app"
 

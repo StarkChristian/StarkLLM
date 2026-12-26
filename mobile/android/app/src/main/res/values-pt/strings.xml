@@ -40,6 +40,7 @@
     <string name="error_too_many">Já há dez celulares pareados com este PC. Remova um no PC primeiro (Configurações &gt; Celular).</string>
     <string name="error_unpaired">Este celular não está mais pareado com o PC. Pareie de novo.</string>
     <string name="error_pc_offline">O StarkLLM do PC está totalmente offline, por isso não aceita o celular agora.</string>
+    <string name="error_pc_locked">O StarkLLM do PC está bloqueado. Desbloqueie-o no PC e tente de novo.</string>
     <string name="error_server">O StarkLLM do PC não conseguiu fazer isso. Tente de novo daqui a pouco.</string>
     <string name="error_sent">A conexão caiu depois que isto foi enviado ao PC. Não será enviado de novo; quando o PC estiver acessível outra vez, confira se chegou.</string>
     <string name="several_accounts">O StarkLLM do PC não tem uma conta conectada para este celular. Abra o StarkLLM no PC e faça login. Se o PC tiver várias contas, pareie este celular de novo enquanto a sua conta estiver conectada no PC.</string>
@@ -344,4 +345,5 @@
     <string name="share_ask">Perguntar sobre isso em um novo chat</string>
     <string name="share_waits">Guardado. Um novo chat com este texto abre quando o PC responder.</string>
     <string name="share_as_document">Enviar ao PC como documento</string>
+    <string name="update_available">Está disponível uma nova versão — obtenha-a no Google Play ou no site</string>
 </resources>

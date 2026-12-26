@@ -15,7 +15,7 @@ from app.db import models
 from app.services import document_checks, file_question, source_weekdays
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.language_detect import language_of
-from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
+from app.services.llm_service import llm_service, local_or_default, LLMBackendError, ModelNotFoundError
 from app.services.locale_rules import language_name
 
 logger = logging.getLogger(__name__)
@@ -59,8 +59,13 @@ def ask_about_file(
     except Exception as e:
         logger.warning(f"file question: checks failed: {e}")
         warnings = []
-    # always the Ollama of this PC, as a side question: the file goes to no online provider
-    model_name = _chat_model(SimpleNamespace(model=model, provider="ollama"), current_user.default_model)
+    # always a model of this PC: the file goes to no online provider, and to no Ollama cloud model either (the panel
+    # shows no model, and the account's model may be one the user picked in the chat that runs online)
+    asked = _chat_model(SimpleNamespace(model=model, provider="ollama"), current_user.default_model)
+    try:
+        model_name, refused = local_or_default(asked), None
+    except LLMBackendError as e:   # said in the answer, as the other errors of the model
+        model_name, refused = asked, e
     answer_language = language_of(question) or language_name(language)
     text = source_weekdays.named(text, source_weekdays.answer_code(question, answer_language_code(question, language)))  # for a Persian answer; the file stays
     messages, rules = file_question.messages_for(text, whole, name, question, (previous_question, previous_answer),
@@ -72,6 +77,8 @@ def ask_about_file(
     def answer():
         clean = AnswerSanitizer(rules, answer_language)
         try:
+            if refused is not None:
+                raise refused
             for chunk in llm_service.generate_chat(model_name, messages, stream=True, options=options):
                 out = clean.feed(chunk)
                 if out:

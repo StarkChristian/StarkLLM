@@ -72,7 +72,8 @@ def _json(resp) -> Dict:
     return data if isinstance(data, dict) else {}
 
 
-# The languages of the app that Brave's search_lang knows; another language is left out (the service then finds it itself).
+# The languages of the app that Brave's search_lang knows; another language (Persian, and Indonesian later) is left
+# out: the service then finds it itself (tests/test_brave_search_languages.py).
 _BRAVE_LANGUAGES = {"en": "en", "de": "de", "es": "es", "fr": "fr", "it": "it", "pt": "pt-br", "ru": "ru", "hi": "hi", "tr": "tr", "zh": "zh-hans", "ja": "ja", "ar": "ar"}
 
 
