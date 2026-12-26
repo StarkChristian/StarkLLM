@@ -311,17 +311,23 @@ function withUserSteps(runTask) {
     const stopAt = (step) => { userStep = userStep || step; signal.stopped = true; };  // the task ends here; nothing is pressed
     const keyOf = (el) => (el ? `${el.i}|${el.label || ''}` : '');
     const sameAs = (url) => seen && (!url || String(url).split('#')[0] === String(seen.url || '').split('#')[0]);
+    // A question about a step that might pay, buy or sign in carries extra.pay: the card says that StarkLLM never pays
+    // and that the user presses "Do not allow" and does such a step on their own (a yes means: this click does not pay).
+    // 'ask': the question is asked here, for a step that came without one; 'note': a question of the core (book, send).
     const ask = async (q) => {
-      const step = userStepOf(q, sameAs(q && q.url) ? seen : null);
+      const snap = sameAs(q && q.url) ? seen : null;
+      const step = userStepOf(q, snap);
       if (step) { stopAt(step); return { ok: false }; }
-      const res = await args.ask(q);
+      const doubt = q && q.type === 'confirm' && q.element && typeof q.element === 'object'
+        && judge(q.element, snap, Boolean(q.extra && q.extra.how === 'enter')).level === 'ask';
+      const res = await args.ask(doubt ? { ...q, extra: { ...(q.extra || {}), pay: 'note' } } : q);
       if (res && res.ok && q && q.element) said.add(keyOf(q.element));
       return res;
     };
     // a step in doubt that came without a question: asked here; -> true to go on
     const askFirst = async (el, extra) => {
       if (said.has(keyOf(el))) return true;
-      const res = await args.ask({ type: 'confirm', text: el.label || '', url: seen && seen.url, element: el, extra });
+      const res = await args.ask({ type: 'confirm', text: el.label || '', url: seen && seen.url, element: el, extra: { ...extra, pay: 'ask' } });
       return Boolean(res && res.ok) && !signal.stopped;
     };
     const elementAt = (i) => (seen && Array.isArray(seen.elements) ? seen.elements.find((e) => e && e.i === i) : null);

@@ -136,3 +136,23 @@ test('F8: a scheduled run that stopped at the user\'s step records it, and the l
   const list = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'ScheduledWebTasks.jsx'), 'utf8');
   assert.match(list, /s\.lastStatus === 'stopped' && s\.lastStep && .*Lucy stopped before a step you do yourself/);
 });
+
+test('a question about a step that might pay is marked for the card (extra.pay); a booking question is not', async () => {
+  const page = at('https://shop.example/checkout', 'Your order', [button('Continue', { i: 1 }), button('Book table', { i: 2 })]);
+  const asked = [];
+  const run = withUserSteps(async ({ browser, ask }) => {
+    await browser.snapshot();
+    await ask({ type: 'confirm', text: 'Book table', url: page.url, element: page.elements[1] });
+    await browser.click(1);
+    return { status: 'done', answer: 'ok', steps: [] };
+  });
+  await run({ browser: { snapshot: async () => page, click: async () => ({}) }, ask: async (q) => { asked.push(q); return { ok: false }; }, emit: () => {}, signal: {} });
+  assert.equal(asked.length, 2);
+  assert.equal(asked[0].extra && asked[0].extra.pay, 'note', 'a booking question on a checkout address: in doubt, its own text stays');
+  assert.equal(asked[1].extra && asked[1].extra.pay, 'ask', 'the question the wrapper asks itself');
+  const plain = at('https://restaurant.example/table', 'Table for two', [button('Book table', { i: 2 })]);
+  const plainAsked = [];
+  await withUserSteps(async ({ browser, ask }) => { await browser.snapshot(); await ask({ type: 'confirm', text: 'Book table', url: plain.url, element: plain.elements[0] }); return { status: 'done', answer: '', steps: [] }; })(
+    { browser: { snapshot: async () => plain }, ask: async (q) => { plainAsked.push(q); return { ok: true }; }, emit: () => {}, signal: {} });
+  assert.ok(!(plainAsked[0].extra && plainAsked[0].extra.pay), 'no sign of paying: the card stays as it is');
+});

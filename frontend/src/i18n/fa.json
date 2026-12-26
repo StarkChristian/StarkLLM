@@ -3143,5 +3143,9 @@
   "The next answer comes from one model only.": "پاسخ بعدی فقط از یک مدل می‌آید.",
   "StarkLLM no longer works in this folder.": "StarkLLM دیگر در این پوشه کار نمی‌کند.",
   "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از گامی که باید خودتان انجام دهید متوقف شد: {step}. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست.",
-  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از گامی که باید خودتان انجام دهید متوقف شد. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست."
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy پیش از گامی که باید خودتان انجام دهید متوقف شد. پرداخت، خرید، انتقال پول و ورود به حساب همیشه کار خود شماست.",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی «{label}» کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی دکمه‌ای بی‌نام کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید."
 }

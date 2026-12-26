@@ -3143,5 +3143,9 @@
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
   "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
   "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu: {step}. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır.",
-  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır."
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır.",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM “{label}” öğesine tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM adsız bir düğmeye tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM bu metni bir alana yazıp Enter tuşuna basmak istiyor. Bu, ödeme yapabilir, satın alabilir ya da oturum açabilir.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM sizin yerinize asla ödeme yapmaz. Bu adım ödeme yapıyor, satın alıyor ya da oturum açıyorsa “İzin verme” düğmesine basın ve bunu kendiniz yapın."
 }

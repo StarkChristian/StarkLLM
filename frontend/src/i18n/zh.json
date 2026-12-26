@@ -3143,5 +3143,9 @@
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
   "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
   "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了：{step}。付款、购买、转账和登录始终由您自己完成。",
-  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了。付款、购买、转账和登录始终由您自己完成。"
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了。付款、购买、转账和登录始终由您自己完成。",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM 想要点击“{label}”。这次点击可能会付款、购买或登录。",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
 }
