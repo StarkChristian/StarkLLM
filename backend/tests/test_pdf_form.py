@@ -226,6 +226,7 @@ def env(monkeypatch, tmp_path):
         seen.append({"model": model_name, "messages": messages, "stream": stream})
         return iter(["Write your street ", "and house number."])
     monkeypatch.setattr(llm_service, "generate_chat", model)
+    monkeypatch.setattr("app.services.llm_service.runs_here", lambda m: not str(m).startswith("cloud-"))
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
     return client, headers, ids, seen, path
@@ -244,6 +245,26 @@ def test_the_fields_and_the_explanation_of_one(env):
     assert r.text == "Write your street and house number."
     assert seen[-1]["model"] == "model-a" and seen[-1]["stream"] is True
     assert "Street and number" in seen[-1]["messages"][1]["content"]
+
+
+def test_the_explanation_never_uses_a_model_that_runs_elsewhere(env):
+    from app.core.config import settings
+    from app.db import models
+    from app.db.session import SessionLocal
+    client, headers, (ws_id, doc_id), seen, path = env
+    url = f"/api/v1/documents/{ws_id}/documents/{doc_id}/form/explain"
+    field = client.get(f"/api/v1/documents/{ws_id}/documents/{doc_id}/form", headers=headers).json()["fields"][0]["id"]
+    db = SessionLocal()
+    try:
+        ws = db.query(models.Workspace).filter(models.Workspace.id == ws_id).first()
+        db.query(models.User).filter(models.User.id == ws.user_id).update({"default_model": "cloud-default"})
+        db.commit()
+    finally:
+        db.close()
+    for body in ({"field_id": field}, {"field_id": field, "model": "cloud-asked"}):
+        r = client.post(url, headers=headers, json=body)
+        assert r.status_code == 200, r.text
+        assert seen[-1]["model"] == settings.DEFAULT_TEXT_MODEL and not seen[-1]["model"].startswith("cloud-")
 
 
 def test_an_unknown_field_another_users_document_and_the_off_switch(env, monkeypatch):

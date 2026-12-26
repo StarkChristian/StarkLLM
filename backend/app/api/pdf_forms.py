@@ -87,13 +87,15 @@ class ExplainRequest(BaseModel):
 async def explain_form_field(workspace_id: int, document_id: int, req: ExplainRequest, db: Session = Depends(get_db),
                              current_user: models.User = Depends(get_current_user)):
     """What one field asks for, in plain words; the answer streams back as text."""
-    from app.api.chat import _chat_model
-    from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
+    from app.services.llm_service import llm_service, local_or_default, LLMBackendError, ModelNotFoundError
     form = await asyncio.to_thread(_form, workspace_id, document_id, db, current_user)
     field = next((f for f in form["fields"] if f["id"] == req.field_id), None)
     if field is None:
         raise HTTPException(status_code=404, detail="Field not found")
-    model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
+    try:   # always a model of this computer: one that runs elsewhere is never asked, the engine's own model instead
+        model_name = await asyncio.to_thread(local_or_default, req.model or current_user.default_model)
+    except (LLMBackendError, ModelNotFoundError) as e:
+        return StreamingResponse(iter([f"\u26a0\ufe0f {e}"]), media_type="text/plain; charset=utf-8")
     answer_language = language_of(req.question) or language_name(req.language)
     messages, rules = form_explain.messages_for(field, form.get("title", ""), req.question, answer_language)
     options = {"temperature": 0.2}
