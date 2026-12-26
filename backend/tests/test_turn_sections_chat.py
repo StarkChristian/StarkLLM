@@ -107,5 +107,8 @@ def test_with_memory_hits_only_the_hits_are_read_again(env, monkeypatch):
 def test_with_documents_only_the_passages_are_read_again(env, monkeypatch):
     anew = _run(env, monkeypatch, "docs")
     assert len(anew) == len(LONG) - 1
-    settled = sorted(anew[4:])                                             # once each section has shown it changes
-    assert settled[len(settled) // 2] < 1000, anew                         # before: 1500 to 2500 per turn
+    # questions 3 to 5 bring no tools: only their passages and a few rule lines go next to the question (measured
+    # 973, 506, 675; section by section 1699, 1695, 1864). A question that brings the tools reads them again (about 800
+    # tokens), and the turn that leaves the document mode reads the history again once.
+    assert max(anew[2:5]) < 1000, anew
+    assert sum(anew[1:]) < 13000, anew                                     # section by section: 16598
