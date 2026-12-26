@@ -7,7 +7,8 @@ browser cannot send the login with a WebSocket, and the ticket never goes into t
 - engine -> page: {"type": "ready"}, {"type": "language", ...}, {"type": "partial", "seg", "text"},
   {"type": "commit", "seg", "text", "space", "words", "lang"}, {"type": "lagging"}, {"type": "error", "code"},
   {"type": "done"}.
-One live session per account: a new ticket ends the older session. The sound stays in memory (live_dictation.py) and
+One live session per account: a new ticket ends the older session (checked every CHECK_SECONDS even while the page
+sends nothing), and a session that hears nothing from the page for QUIET_SECONDS ends with the code "quiet". The sound stays in memory (live_dictation.py) and
 is let go when the session ends; neither sound nor text is written or logged here."""
 import asyncio
 import hmac
@@ -35,6 +36,8 @@ logger = logging.getLogger(__name__)
 TICKET_SECONDS = 10.0
 FIRST_MESSAGE_SECONDS = 5.0
 MAX_MESSAGE_BYTES = 64 * 1024       # one message of sound is 3.2 KB
+QUIET_SECONDS = 15.0                # nothing from the page for this long (a stuck or sleeping tab): the session ends
+CHECK_SECONDS = 1.0                 # how often a session waiting for the page checks that a newer one did not replace it
 POLICY = 1008                       # WebSocket close codes
 TOO_BIG = 1009
 
@@ -147,26 +150,44 @@ async def _close(ws: WebSocket, code: int = 1000) -> None:
 
 
 async def _receive(ws: WebSocket, talk, user: int, session: str) -> str:
-    while True:
-        msg = await ws.receive()
-        if msg["type"] == "websocket.disconnect":
-            return "gone"
-        data = msg.get("bytes")
-        if data is not None:
-            if len(data) > MAX_MESSAGE_BYTES:
-                return "too_big"
-            talk.feed(data)
-            if talk.too_long():
-                return "too_long"
-        else:
-            try:
-                kind = json.loads(msg.get("text") or "{}").get("type")
-            except (ValueError, AttributeError):
-                kind = None
-            if kind == "stop":
-                return "stop"
-        if _current.get(user) != session:
-            return "replaced"
+    waiting = None
+    last = time.monotonic()
+    try:
+        while True:
+            waiting = waiting or asyncio.ensure_future(ws.receive())
+            done, _ = await asyncio.wait({waiting}, timeout=CHECK_SECONDS)
+            if not done:
+                if _current.get(user) != session:
+                    return "replaced"
+                if time.monotonic() - last > QUIET_SECONDS:
+                    return "quiet"
+                continue
+            msg, waiting, last = waiting.result(), None, time.monotonic()
+            reason = _message(msg, talk)
+            if reason:
+                return reason
+            if _current.get(user) != session:
+                return "replaced"
+    finally:
+        if waiting is not None:
+            waiting.cancel()
+
+
+def _message(msg: Dict, talk) -> Optional[str]:
+    """One message from the page; the reason the session ends, or None."""
+    if msg["type"] == "websocket.disconnect":
+        return "gone"
+    data = msg.get("bytes")
+    if data is not None:
+        if len(data) > MAX_MESSAGE_BYTES:
+            return "too_big"
+        talk.feed(data)
+        return "too_long" if talk.too_long() else None
+    try:
+        kind = json.loads(msg.get("text") or "{}").get("type")
+    except (ValueError, AttributeError):
+        kind = None
+    return "stop" if kind == "stop" else None
 
 
 async def _ticks(ws: WebSocket, talk) -> None:
