@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "As tarefas na web e o terminal ainda não estão disponíveis no Mac.",
   "Connections that start a program are not available on the Mac yet.": "As conexões que iniciam um programa ainda não estão disponíveis no Mac.",
   "Web task": "Tarefa na web",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "O StarkLLM abre o próprio navegador, o Lucy by StarkLLM, e trabalha em sites. Ele pergunta a você antes de comprar, reservar ou enviar qualquer coisa.",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "O StarkLLM abre o próprio navegador, o Lucy by StarkLLM, e trabalha em sites. Ele pergunta a você antes de reservar ou enviar qualquer coisa. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus: a tarefa para ali.",
   "Opened {page}": "Abriu {page}",
   "Searched for “{words}”": "Pesquisou “{words}”",
   "Clicked {element}": "Clicou em {element}",
@@ -3175,5 +3175,11 @@
   "Too many tries. Try again later.": "Tentativas demais. Tente de novo mais tarde.",
   "The lock is turned off on this PC by your organisation.": "Sua organização desativou o bloqueio neste PC.",
   "Unlock StarkLLM first.": "Desbloqueie o StarkLLM primeiro.",
-  "Something went wrong. Nothing was changed.": "Algo deu errado. Nada foi alterado."
+  "Something went wrong. Nothing was changed.": "Algo deu errado. Nada foi alterado.",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "A Lucy parou antes de um passo que você faz por conta própria: {step}. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus.",
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "A Lucy parou antes de um passo que você faz por conta própria. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus.",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "O StarkLLM quer clicar em “{label}”. Este clique pode pagar, comprar ou entrar na conta.",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "O StarkLLM quer clicar em um botão sem nome. Este clique pode pagar, comprar ou entrar na conta.",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "O StarkLLM quer digitar este texto em um campo e pressionar Enter. Isso pode pagar, comprar ou entrar na conta.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "O StarkLLM nunca paga por você. Se isso pagar, comprar ou entrar na conta, pressione “Não permitir” e faça isso você mesmo."
 }
