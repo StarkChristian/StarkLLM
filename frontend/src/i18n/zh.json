@@ -3209,7 +3209,7 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
-  "This hint is hidden until the date comes closer.": "此提示已隐藏，直到日期临近。",
+  "This hint is hidden until the date comes closer.": "此提示已隐藏，日期临近时会再次显示。",
   "There are no more hints for this deadline.": "此截止日期将不再提示。",
   "Hints are on again.": "提示已重新开启。"
 }
