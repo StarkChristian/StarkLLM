@@ -34,7 +34,7 @@ test('hold mode: a click with no press before it (screen reader, Enter) starts, 
 
 test('nothing is read aloud while the microphone is open (it would hear the screen reader)', () => {
   assert.match(PANEL, /<p aria-live=\{micListens \? 'off' : 'polite'\} className=\{styles\.step\}/);
-  assert.match(PANEL, /const micListens = listening \|\| micOn \|\| \(step === 'speaking' && speakInterrupts\);/, 'also as the voice starts, before the microphone is open');
+  assert.match(PANEL, /const micListens = listening \|\| micOn \|\| \(step === 'speaking' && interruptsNow\);/, 'also as the voice starts, before the microphone is open');
   assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\}>\{t\('Microphone on'\)\}<\/span>\}/);
   assert.match(LIVE, /aria-live="off"/);
   assert.doesNotMatch(LIVE, /aria-live="polite"|role="status"/);

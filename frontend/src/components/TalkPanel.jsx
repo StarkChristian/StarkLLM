@@ -25,7 +25,7 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
   // the microphone is open, or opens as the voice starts (to hear an interruption): the screen reader stays quiet then
-  const micListens = listening || micOn || (step === 'speaking' && speakInterrupts);
+  const micListens = listening || micOn || (step === 'speaking' && interruptsNow);
   const [liveOn, setLiveOn] = useState(() => liveTextEnabled());
 
   useEffect(() => {
