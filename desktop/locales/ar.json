@@ -428,5 +428,21 @@
   "StarkLLM tells you here": "يخبرك StarkLLM هنا",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "يسأل macOS هل يُسمح لـ StarkLLM باستخدام مفتاحه في سلسلة المفاتيح (\"StarkLLM Safe Storage\"). يُرجى الإجابة عن هذا السؤال ثم المحاولة مرة أخرى. حتى ذلك الحين لا يستطيع StarkLLM فتح كلمات المرور والمفاتيح أو حفظها.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "لم يُسمح لـ StarkLLM باستخدام مفتاحه في سلسلة مفاتيح macOS (\"StarkLLM Safe Storage\")، لذلك لا يستطيع فتح كلمات المرور والمفاتيح أو حفظها. لم يُحفظ أي شيء. حاول مرة أخرى، أو أغلق StarkLLM وافتحه من جديد، واختر \"السماح\" عندما يسأل macOS.",
-  "macOS is asking for the Keychain. You can answer now or later.": "يسأل macOS عن سلسلة المفاتيح. يمكنك الإجابة الآن أو لاحقًا."
+  "macOS is asking for the Keychain. You can answer now or later.": "يسأل macOS عن سلسلة المفاتيح. يمكنك الإجابة الآن أو لاحقًا.",
+  "Unlock StarkLLM": "فتح قفل StarkLLM",
+  "unlock StarkLLM": "فتح قفل StarkLLM",
+  "StarkLLM is locked": "StarkLLM مقفل",
+  "Your chats and documents stay hidden until you unlock.": "تبقى محادثاتك ومستنداتك مخفية حتى تفتح القفل.",
+  "Unlock with Touch ID": "فتح القفل باستخدام Touch ID",
+  "Unlock with Windows Hello": "فتح القفل باستخدام Windows Hello",
+  "Waiting for Touch ID...": "في انتظار Touch ID...",
+  "Waiting for Windows Hello...": "في انتظار Windows Hello...",
+  "Not unlocked. Try again.": "لم يُفتح القفل. حاول مرة أخرى.",
+  "Touch ID is not set up on this Mac.": "لم يتم إعداد Touch ID على جهاز Mac هذا.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "لم يتم إعداد Windows Hello على هذا الكمبيوتر. أعدّه من إعدادات Windows > الحسابات > خيارات تسجيل الدخول.",
+  "Busy. Try again in a moment.": "مشغول. حاول مرة أخرى بعد لحظة.",
+  "Too many tries. Try again later.": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
+  "The lock is turned off on this PC by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID غير متاح، لذلك أُوقف القفل. ما زال حسابك على Mac يحمي بياناتك.",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "تم حظر Touch ID بعد محاولات كثيرة جدًا. اقفل شاشة Mac (Ctrl+Cmd+Q) وافتحها بكلمة سر Mac، أو أعد توصيل لوحة المفاتيح التي فيها Touch ID، ثم حاول مرة أخرى."
 }

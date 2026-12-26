@@ -320,7 +320,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }
       if (go('heard') !== 'send') return;
       const base = (shown.current.messages || []).length;
-      onSendMessage(text);
+      onSendMessage(text, { talk: true });   // the engine asks the model for short, speakable answers
       speakAnswer(base, text);
     } catch {
       if (controller.signal.aborted) return;

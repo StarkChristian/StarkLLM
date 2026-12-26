@@ -55,6 +55,7 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
@@ -66,6 +67,7 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
+import { streamPace } from './utils/streamPace';
 import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
 import { sizeText } from './utils/modelFit';
@@ -856,10 +858,12 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
-  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
-  const chooseModel = (modelName) => {
+  // the model of the chat from now on (the Model Hub, Settings, and "Use {model}" in the hints and for web tasks). It is
+  // saved to the account too, so help, letters and the other parts follow it. Settings saves it itself (saved: true).
+  const chooseModel = (modelName, { saved = false } = {}) => {
     setCurrentModel(modelName);
     localStorage.setItem('default_model', modelName);
+    if (!saved && token) saveChatModel(token, modelName).then((ok) => { if (!ok) toast.error(t('The setting could not be saved.')); });
   };
 
   const handleWebTaskReply = async (qid, answer) => {
@@ -1110,7 +1114,7 @@ export default function App() {
 
   // ── A question about an image (docs/roadmap-2026-12.md, R2): a vision model of the local Ollama answers ──
   // followUp: a question about the image of the question before ({ question, answer } of that one)
-  const handleImageQuestion = async (text, file, followUp = null) => {
+  const handleImageQuestion = async (text, file, followUp = null, talk = false) => {
     if (!activeWorkspace) {
       setMessages(prev => [...prev, { role: 'assistant', content: t('Please create or select a workspace first.') }]);
       return;
@@ -1140,6 +1144,7 @@ export default function App() {
       form.append('message', question || t('Describe this image.'));
       if (currentModel) form.append('model', currentModel);
       form.append('language', language());
+      if (talk) form.append('talk', 'true'); // Talk mode: the answer is read aloud, so short and speakable
       if (followUp && followUp.question && followUp.answer) {
         form.append('previous_question', String(followUp.question).slice(0, 4000));
         form.append('previous_answer', String(followUp.answer).slice(0, 20000));
@@ -1279,7 +1284,7 @@ export default function App() {
     // from the documents of the workspace); the user can remove the image above the message box
     if (!page && imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
       const f = imageFollowUp;
-      await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
+      await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer }, Boolean(given && given.talk));
       return;
     }
     if (answers.here(place())) return; // one answer at a time in a chat
@@ -1293,6 +1298,7 @@ export default function App() {
 
     // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
     let timeoutId = null;
+    let shown = null; // the words on the page (streamPace)
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
@@ -1330,7 +1336,7 @@ export default function App() {
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text, fresh_document_ids: freshIds,
+            message: text, fresh_document_ids: freshIds, talk: !!(given && given.talk), // Talk mode: short, speakable answers
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,
@@ -1384,6 +1390,8 @@ export default function App() {
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
       let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
+      // the newest text at most every 50 ms, not with every word (utils/streamPace.js); nothing after Stop
+      shown = streamPace((fields) => { if (!answer.stopped) setMessages(prev => patchTurn(prev, answer.turnId, fields)); });
 
       while (true) {
         const { done, value } = await reader.read();
@@ -1406,8 +1414,9 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
+        shown.push({ ...answer.fields, content: fullText, streamStatus });
       }
+      shown.flush();
       if (answer.stopped) return;
 
       if (!fullText.trim()) {
@@ -1446,6 +1455,7 @@ export default function App() {
       }
 
     } catch (err) {
+      if (shown) shown.flush(); // the last words before the error (a cut answer keeps them)
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
@@ -1464,6 +1474,7 @@ export default function App() {
       }
     } finally {
       clearTimeout(timeoutId);
+      if (shown) shown.cancel();
       answers.end(answer);
     }
   };
@@ -1885,7 +1896,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={chooseModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
         )}
 
         {activeView === 'chat' && (
