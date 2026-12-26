@@ -78,10 +78,10 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          {noticeShown && <p className={styles.notice} dir="auto">{t('You are talking to a computer program (AI). Your voice stays on this computer.')}
+          {noticeShown && <p className={styles.notice} role="note" dir="auto">{t('You are talking to a computer program (AI). Your voice stays on this computer.')}
             {online.length > 0 && <> {t('Your words go to {list} and the answers come from there.', { list: destinationList(online, t, language()) })}</>}</p>}
-          {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
-          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
+          {noticeShown === 'reminder' && <p className={styles.notice} role="note" dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
+          {(announcing || step === 'speaking') && <span className={styles.badge} role="note" aria-label={t("StarkLLM's AI voice is speaking")}>{t('Computer voice')}</span>}
           {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
             : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
