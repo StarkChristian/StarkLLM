@@ -21,7 +21,7 @@ from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
-from app.services import garbled_ocr, ocr_languages, ocr_numbers, picture_text, vault
+from app.services import garbled_ocr, ocr_languages, ocr_numbers, ocr_second_look, picture_text, vault
 
 logger = logging.getLogger(__name__)
 
@@ -268,10 +268,10 @@ class OcrService:
             return []
         return [code] + [c for c in status.get("languages") or [] if c != code][:ocr_languages.MAX_LANGUAGES - 1]
 
-    def _read(self, img: Image.Image, languages: Optional[List[str]] = None) -> OcrResult:
+    def _read(self, img: Image.Image, languages: Optional[List[str]] = None, options: str = "") -> OcrResult:
         tess = _tesseract()
-        data = tess.image_to_data(img, lang=tesseract_lang(languages or self.status()["languages"]), config=self._config("--psm 3"),
-                                  output_type=tess.Output.DICT)
+        data = tess.image_to_data(img, lang=tesseract_lang(languages or self.status()["languages"]),
+                                  config=self._config(f"--psm 3 {options}".strip()), output_type=tess.Output.DICT)
         lines = ocr_numbers.lines_of(data)
         sure = [w for _, words in lines for w in words if w.conf >= 0]
         confidence = sum(w.conf for w in sure) / len(sure) if sure else 0.0
@@ -280,13 +280,21 @@ class OcrService:
         return OcrResult(text=ocr_numbers.text_of(lines), confidence=round(confidence, 1), box=box,
                          languages=list(languages) if languages else None, lines=lines)
 
+    def _read_with(self, img: Image.Image, languages: Optional[List[str]], options: str) -> OcrResult:
+        if options:
+            return self._read(img, languages, options)
+        return self._read(img, languages) if languages else self._read(img)
+
     def read_image(self, img: Image.Image) -> OcrResult:
         """Read one picture. Raises if Tesseract is not available."""
         if not self.available:
             raise RuntimeError("OCR is not available: Tesseract is not installed")
-        prepared = self.prepare(img)
+        return self._read_prepared(self.prepare(img))
+
+    def _read_prepared(self, prepared: Image.Image, options: str = "", flip: bool = False) -> OcrResult:
+        """Read a prepared picture: turned upright, straightened, in its own script; flip turns it upside down once more."""
         osd = self._osd(prepared)
-        turn = self._turn(osd)
+        turn = (self._turn(osd) + (180 if flip else 0)) % 360
         if turn:
             prepared = prepared.rotate(-turn, expand=True)  # PIL turns counter-clockwise
         tilt = self.skew_angle(prepared)
@@ -294,18 +302,18 @@ class OcrService:
             prepared = prepared.rotate(tilt, expand=True, fillcolor=255, resample=Image.BICUBIC)
         script = self._script(osd)
         own = self.script_languages(script)
-        result = self._read(prepared, own) if own else self._read(prepared)
+        result = self._read_with(prepared, own, options)
         if script is None and result.box and result.confidence < garbled_ocr.MAX_CONFIDENCE:
             script = self._script_again(prepared, result.box, osd)
             own = self.script_languages(script)
             if own:  # osd was unsure at first: the page in its own script once more
-                again = self._read(prepared, own)
+                again = self._read_with(prepared, own, options)
                 if again.text.strip():
                     result = again
         elif script is None or script in picture_text.LATIN:
             latin = self._latin_again(result.text) if result.readable else []
             if latin:
-                again = self._read(prepared, latin)
+                again = self._read_with(prepared, latin, options)
                 if again.readable and again.confidence >= result.confidence - 2:
                     result = again
         if result.readable and result.lines:
@@ -410,8 +418,10 @@ class OcrService:
                 result = self.read_image(img)
                 script = result.script
                 reading = result.languages or self.status()["languages"]  # what the page was read with
-                missing = garbled_ocr.foreign_script(result.text, result.confidence, script, reading)
-                garbled = result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
+                missing, garbled = self._garbled(result, reading)
+                again = None if result.readable and not garbled else self._second_look(img, label)
+                if again:
+                    result, missing, garbled = again, None, False
                 if result.readable and not garbled:
                     logger.info(f"OCR: read {len(result.text)} characters from {label} "
                                 f"(confidence {result.confidence:.0f}, turned {result.rotated} degrees)")
@@ -447,6 +457,26 @@ class OcrService:
                 script, set(reading or status["languages"]) | set(status.get("installed") or []))
         if missing or garbled or described:
             raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
+        return None
+
+    @staticmethod
+    def _garbled(result: OcrResult, reading: List[str]) -> tuple:
+        """The script the page is written in that is not read with (or None), and whether the text is signs, not words."""
+        missing = garbled_ocr.foreign_script(result.text, result.confidence, result.script, reading)
+        return missing, result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
+
+    def _second_look(self, img: Image.Image, label: str) -> Optional[OcrResult]:
+        """A grainy photo that could not be read, once more without the grain (ocr_second_look.py); None otherwise."""
+        if not ocr_second_look.grainy(img):
+            return None
+        prepared = self.prepare(ocr_second_look.without_grain(img))
+        for options in ocr_second_look.OPTIONS:
+            for flip in (False, True):
+                result = self._read_prepared(prepared, options, flip)
+                if result.readable and not self._garbled(result, result.languages or self.status()["languages"])[1]:
+                    logger.info(f"OCR: read {label} at the second look ({options or 'median'}, flip {flip}, "
+                                f"confidence {result.confidence:.0f})")
+                    return result
         return None
 
     def _describe(self, img: Image.Image, prompt: str) -> str:

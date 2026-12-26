@@ -28,6 +28,9 @@ def main():
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--langs", default="")
     ap.add_argument("--workdir", required=True, help="scratch folder (the app writes data/ below it)")
+    ap.add_argument("--only", default="", help="file with one picture name per line: measure only these")
+    ap.add_argument("--second-look", default="on", choices=["on", "off"],
+                    help="off = no second look at a grainy photo that could not be read (as before 26 Dec 2026, E9)")
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     os.chdir(args.workdir)
@@ -37,8 +40,11 @@ def main():
     sys.path.insert(0, BACKEND)
     from app.services import document_health, garbled_ocr
     from app.services import ocr_service as O
+    only = {l.strip() for l in open(args.only, encoding="ascii") if l.strip()} if args.only else None
 
     svc = O.OcrService()
+    if args.second_look == "off":
+        svc._second_look = lambda img, label: None
     st = svc.status()
     print("status", st["available"], st["version"], st["languages"], flush=True)
     seen = {}
@@ -63,11 +69,11 @@ def main():
         done = {json.loads(l)["file"] for l in open(args.out, encoding="ascii")}
     with open(args.out, "a", encoding="ascii") as out:
         for k, entry in enumerate(manifest):
-            if k % n != i or entry["file"] in done or (langs and entry["lang"] not in langs):
+            if k % n != i or entry["file"] in done or (langs and entry["lang"] not in langs) or (only and entry["file"] not in only):
                 continue
             seen.clear()
             t = time.time()
-            outcome, err = "accepted", ""
+            outcome, err, page = "accepted", "", None
             try:
                 frame = next(iter(svc.frames(os.path.join(args.pics, entry["file"]))))
                 page = svc._text_of_frame(frame, 0, entry["file"])
@@ -80,9 +86,11 @@ def main():
             except Exception as e:  # noqa: BLE001 - a failing picture is a result too
                 outcome, err = "error", repr(e)[:200]
             r = seen.get("result")
-            text = r.text if r else ""
-            row = {"file": entry["file"], "outcome": outcome, "error": err, "text": text,
-                   "confidence": r.confidence if r else None, "rotated": r.rotated if r else None,
+            # a page read at the second look (ocr_second_look.py): its text, not the first reading's
+            again = page is not None and page.method == "ocr" and r is not None and page.text != r.text
+            text = page.text if again else (r.text if r else "")
+            row = {"file": entry["file"], "outcome": outcome, "error": err, "text": text, "second_look": again,
+                   "confidence": page.confidence if again else (r.confidence if r else None), "rotated": r.rotated if r else None,
                    "script": r.script if r else None, "languages": (r.languages or st["languages"]) if r else None,
                    "readable": r.readable if r else False, "little_text": len(text.strip()) < document_health.LITTLE_TEXT_CHARS,
                    "seconds": round(time.time() - t, 1)}

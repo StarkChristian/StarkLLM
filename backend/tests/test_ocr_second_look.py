@@ -1,0 +1,121 @@
+"""A grainy photo that Tesseract could not read is read once more without the grain before the picture model is asked
+(ocr_second_look.py). Measured on the invented pictures of eval/poor-scans: very grainy photos and upside-down photos
+in poor light read no word before (every one went to the picture model)."""
+import numpy as np
+from PIL import Image
+
+from app.services import ocr_second_look as S
+from app.services import ocr_service as O
+
+from test_ocr_documents import letter_image
+
+GOOD = ("Stadtwerke Beispiel\nRechnung Nr. 4711 vom 03.02.2026\nBitte zahlen Sie 84,20 EUR bis zum 15.03.2026.\n"
+        "Mit freundlichen Grüßen")
+SIGNS = "~ ., -"
+
+
+def _grainy(img: Image.Image, sigma=75.0, speckle=0.02, seed=7) -> Image.Image:
+    rng = np.random.default_rng(seed)
+    a = np.asarray(img.convert("L"), dtype=np.float32) + rng.normal(0, sigma, (img.height, img.width))
+    m = rng.random(a.shape)
+    a[m < speckle / 2], a[m > 1 - speckle / 2] = 0, 255
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGB")
+
+
+def test_grain_is_measured_on_the_paper():
+    clean = letter_image()
+    assert S.noise_level(clean) < S.NOISY and not S.grainy(clean)
+    assert S.grainy(_grainy(clean))
+    assert S.grainy(_grainy(clean, sigma=22, speckle=0))  # a photo in poor light
+    assert S.noise_level(Image.new("RGB", (600, 800), (40, 90, 160))) == 0.0  # one colour: no paper, no grain
+
+
+def _service(monkeypatch, answers):
+    """An OCR service whose readings are given in order (the last one again); returns it and the readings asked."""
+    svc = O.OcrService()
+    monkeypatch.setattr(svc, "status", lambda: {"available": True, "languages": ["deu", "eng"], "orientation": True})
+    asked = []
+
+    def read_prepared(prepared, options="", flip=False):
+        asked.append((options, flip))
+        text, confidence = answers[min(len(asked), len(answers)) - 1]
+        return O.OcrResult(text=text, confidence=confidence)
+    monkeypatch.setattr(svc, "_read_prepared", read_prepared)
+    return svc, asked
+
+
+def _vision(monkeypatch, answer="A street at night"):
+    called = []
+    monkeypatch.setattr("app.services.vision_service.vision_service.generate_image_description",
+                        lambda path, prompt=None: (called.append(path), answer)[1])
+    return called
+
+
+def _picture(tmp_path, img, name="photo.png"):
+    path = tmp_path / name
+    img.save(path)
+    return str(path)
+
+
+def test_a_grainy_photo_is_read_again_without_the_grain(tmp_path, monkeypatch):
+    svc, asked = _service(monkeypatch, [(SIGNS, 10.0)] * 4 + [(GOOD, 88.0)])
+    called = _vision(monkeypatch)
+    pages = svc.text_of_picture(_picture(tmp_path, _grainy(letter_image())))
+    assert [(p.method, p.text) for p in pages] == [("ocr", GOOD)] and not called
+    local = S.OPTIONS[1]
+    # first the photo as it is, then without the grain: Tesseract's own threshold and the local one, each also upside down
+    assert asked == [("", False), ("", False), ("", True), (local, False), (local, True)]
+
+
+def test_the_first_reading_that_counts_is_taken(tmp_path, monkeypatch):
+    svc, asked = _service(monkeypatch, [(SIGNS, 10.0), (GOOD, 91.0)])
+    called = _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, _grainy(letter_image())))] == ["ocr"]
+    assert asked == [("", False), ("", False)] and not called
+
+
+def test_a_grainy_photo_without_words_still_goes_to_the_picture_model(tmp_path, monkeypatch):
+    svc, asked = _service(monkeypatch, [(SIGNS, 10.0)])
+    called = _vision(monkeypatch)
+    pages = svc.text_of_picture(_picture(tmp_path, _grainy(letter_image())))
+    assert [(p.method, p.text) for p in pages] == [("vision", "A street at night")] and len(called) == 1
+    assert len(asked) == 5
+
+
+def test_a_clean_picture_that_cannot_be_read_is_not_looked_at_again(tmp_path, monkeypatch):
+    svc, asked = _service(monkeypatch, [(SIGNS, 10.0)])
+    called = _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["vision"]
+    assert asked == [("", False)] and len(called) == 1
+
+
+def test_a_page_that_reads_at_once_is_read_once(tmp_path, monkeypatch):
+    svc, asked = _service(monkeypatch, [(GOOD, 70.0)])
+    called = _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, _grainy(letter_image())))] == ["ocr"]
+    assert asked == [("", False)] and not called
+
+
+def test_the_options_reach_tesseract(monkeypatch):
+    seen = []
+
+    class FakeTess:
+        class Output:
+            DICT = "dict"
+
+        @staticmethod
+        def image_to_osd(img, config, output_type):
+            raise RuntimeError("Too few characters")
+
+        @staticmethod
+        def image_to_data(img, lang, config, output_type):
+            seen.append(config)
+            return {k: [] for k in ("text", "conf", "left", "top", "width", "height", "block_num", "par_num", "line_num")}
+    monkeypatch.setattr(O, "_tesseract", lambda: FakeTess)
+    svc = O.OcrService()
+    monkeypatch.setattr(svc, "status", lambda: {"available": True, "languages": ["eng"], "orientation": True})
+    page = Image.new("L", (400, 300), 255)
+    svc._read_prepared(page)
+    svc._read_prepared(page, S.OPTIONS[1], flip=True)
+    assert seen[0].startswith("--psm 3") and "thresholding_method" not in seen[0]
+    assert "--psm 3 -c thresholding_method=2" in seen[1]
