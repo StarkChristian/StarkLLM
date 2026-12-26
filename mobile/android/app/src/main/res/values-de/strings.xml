@@ -349,7 +349,7 @@
     <string name="report_offensive">Beleidigend oder schädlich</string>
     <string name="report_wrong">Falsch oder irreführend</string>
     <string name="report_other">Etwas anderes</string>
-    <string name="report_note">Notiz (freiwillig)</string>
+    <string name="report_note">Notiz (optional)</string>
     <string name="report_where">Die Antwort wird auf Ihrem Computer markiert. Sonst wird nichts gesendet.</string>
     <string name="report_undo">Meldung zurücknehmen</string>
     <string name="report_marked">Danke. Die Antwort ist auf Ihrem Computer markiert.</string>

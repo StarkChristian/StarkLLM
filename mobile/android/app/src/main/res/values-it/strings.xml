@@ -351,9 +351,9 @@
     <string name="report_wrong">Sbagliata o fuorviante</string>
     <string name="report_other">Altro</string>
     <string name="report_note">Nota (facoltativa)</string>
-    <string name="report_where">La risposta viene contrassegnata sul suo computer. Non viene inviato nulla altrove.</string>
+    <string name="report_where">La risposta viene contrassegnata sul Suo computer. Non viene inviato nulla altrove.</string>
     <string name="report_undo">Ritira la segnalazione</string>
-    <string name="report_marked">Grazie. La risposta è contrassegnata sul suo computer.</string>
+    <string name="report_marked">Grazie. La risposta è contrassegnata sul Suo computer.</string>
     <string name="report_taken_back">La segnalazione è stata ritirata.</string>
-    <string name="report_pc_too_old">Il suo computer non può ancora contrassegnare le risposte. Aggiorni StarkLLM sul computer.</string>
+    <string name="report_pc_too_old">Il Suo computer non può ancora contrassegnare le risposte. Aggiorni StarkLLM sul computer.</string>
 </resources>

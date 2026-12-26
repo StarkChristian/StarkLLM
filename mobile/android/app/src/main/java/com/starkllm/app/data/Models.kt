@@ -44,6 +44,9 @@ data class Hello(
 /** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
 const val FEATURE_WEB_SEARCH = "web_search"
 
+/** the PC keeps reports of answers (PUT/DELETE /api/v1/chat/message/{id}/report): without it the phone offers no Report */
+const val FEATURE_ANSWER_REPORTS = "answer_reports"
+
 /** the way the last answer came, for the top bar ("Connected · away · direct") */
 val Hello.route: Route
     get() = when {

@@ -6,6 +6,7 @@ import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.EngineStatus
+import com.starkllm.app.data.FEATURE_ANSWER_REPORTS
 import com.starkllm.app.data.FEATURE_WEB_SEARCH
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Home
@@ -221,6 +222,9 @@ val UiState.online: Boolean get() = reach == Reach.CONNECTED
  * No PC up to 2.8.3 does (phonelink.js drops "use_web_search"): the switch was shown and did nothing (Flip5, 19 Dec 2026).
  */
 val UiState.offersWebSearch: Boolean get() = hello?.features.orEmpty().contains(FEATURE_WEB_SEARCH) && pc?.offline != true
+
+/** answers can be reported: the PC says it keeps reports (an older PC: no Report button, no promise it cannot keep) */
+val UiState.offersReports: Boolean get() = hello?.features.orEmpty().contains(FEATURE_ANSWER_REPORTS)
 
 /** back after this time in the background, the lists of Today are read again, not only the hello */
 internal const val LISTS_OLD_MS = 3 * 60_000L

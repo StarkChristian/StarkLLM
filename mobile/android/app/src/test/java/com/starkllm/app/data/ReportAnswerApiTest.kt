@@ -11,6 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.starkllm.app.offersReports
 import java.net.InetAddress
 
 /** Reporting an answer keeps the report on the user's own PC (AnswerReports.kt): the calls, and an older PC */
@@ -61,6 +62,13 @@ class ReportAnswerApiTest {
     fun anOlderPcThatDoesNotKnowTheCallSaysSo() = runBlocking {
         reply(404, """{"error":"not-found"}""")
         assertFalse(api().reportAnswer(7, AnswerReport("other")))
+    }
+
+    @Test
+    fun onlyAPcThatKeepsReportsGetsTheReportButton() {
+        assertFalse("an older PC", com.starkllm.app.UiState().offersReports)
+        assertFalse(com.starkllm.app.UiState(hello = Hello(features = listOf(FEATURE_WEB_SEARCH))).offersReports)
+        assertTrue(com.starkllm.app.UiState(hello = Hello(features = listOf(FEATURE_ANSWER_REPORTS))).offersReports)
     }
 
     @Test
