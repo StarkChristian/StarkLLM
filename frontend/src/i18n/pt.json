@@ -3285,7 +3285,7 @@
   "Computer voice": "Voz de computador",
   "Send when I stop speaking": "Enviar quando eu parar de falar",
   "Listening… It is sent when you stop speaking.": "Ouvindo… Será enviado quando você parar de falar.",
-  "Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.": "Olá, aqui fala o StarkLLM. Sou uma voz de IA, não uma pessoa. Minhas respostas vêm de um serviço de IA na internet.",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.": "Olá, aqui é o StarkLLM. Sou uma voz de IA, não uma pessoa. Minhas respostas vêm de um serviço de IA na internet.",
   "The answer could not be read aloud.": "Não foi possível ler a resposta em voz alta.",
   "Your words go to {list} and the answers come from there.": "Suas palavras vão para {list} e as respostas vêm de lá.",
   "a web search service": "um serviço de pesquisa na web",

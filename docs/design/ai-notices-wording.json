@@ -19,14 +19,14 @@
     "en": "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.",
     "de": "Hallo, hier spricht StarkLLM. Ich bin eine KI-Stimme, kein Mensch. Ich arbeite auf Ihrem Computer.",
     "es": "Hola, le habla StarkLLM. Soy una voz de IA, no una persona. Funciono en su ordenador.",
-    "fr": "Bonjour, ici StarkLLM. Je suis une voix d'IA, pas une personne. Je fonctionne sur votre ordinateur.",
+    "fr": "Bonjour, ici StarkLLM. Je suis une voix d’IA, pas une personne. Je fonctionne sur votre ordinateur.",
     "it": "Salve, qui parla StarkLLM. Sono una voce di IA, non una persona. Funziono sul Suo computer.",
     "pt": "Olá, aqui é o StarkLLM. Sou uma voz de IA, não uma pessoa. Funciono no seu computador.",
     "tr": "Merhaba, ben StarkLLM. Bir yapay zekâ sesiyim, insan değilim. Bilgisayarınızda çalışıyorum.",
     "ja": "こんにちは、StarkLLM です。私は AI の音声で、人間ではありません。お使いのパソコンで動いています。",
     "zh": "您好，这里是 StarkLLM。我是 AI 语音，不是真人。我在您的电脑上运行。",
-    "ar": "مرحبًا، هنا StarkLLM. أنا صوت ذكاء اصطناعي، ولست إنسانًا. أعمل على جهاز الكمبيوتر الخاص بك.",
-    "fa": "سلام، اینجا StarkLLM است. من صدای هوش مصنوعی هستم، نه یک انسان. روی رایانه شما کار می‌کنم.",
+    "ar": "مرحبًا، معك StarkLLM. أنا صوت ذكاء اصطناعي، ولست إنسانًا. أعمل على جهاز الكمبيوتر الخاص بك.",
+    "fa": "سلام، StarkLLM هستم. من صدای هوش مصنوعی هستم، نه یک انسان. روی رایانه شما کار می‌کنم.",
     "ru": "Здравствуйте, это StarkLLM. Я голос ИИ, а не человек. Я работаю на вашем компьютере."
   },
   "spoken_start_online": {
@@ -36,8 +36,8 @@
     "es": "Hola, le habla StarkLLM. Soy una voz de IA, no una persona. Mis respuestas vienen de un servicio de IA en internet.",
     "fr": "Bonjour, ici StarkLLM. Je suis une voix d’IA, pas une personne. Mes réponses viennent d’un service d’IA sur Internet.",
     "it": "Salve, qui parla StarkLLM. Sono una voce di IA, non una persona. Le mie risposte arrivano da un servizio di IA su internet.",
-    "pt": "Olá, aqui fala o StarkLLM. Sou uma voz de IA, não uma pessoa. Minhas respostas vêm de um serviço de IA na internet.",
-    "tr": "Merhaba, ben StarkLLM. Ben bir yapay zekâ sesiyim, insan değilim. Yanıtlarım internetteki bir yapay zekâ hizmetinden geliyor.",
+    "pt": "Olá, aqui é o StarkLLM. Sou uma voz de IA, não uma pessoa. Minhas respostas vêm de um serviço de IA na internet.",
+    "tr": "Merhaba, ben StarkLLM. Bir yapay zekâ sesiyim, insan değilim. Yanıtlarım internetteki bir yapay zekâ hizmetinden geliyor.",
     "ja": "こんにちは、StarkLLM です。私は AI の音声で、人間ではありません。答えはインターネット上の AI サービスから届きます。",
     "zh": "您好，这里是 StarkLLM。我是 AI 语音，不是真人。我的回答来自互联网上的 AI 服务。",
     "ar": "مرحبًا، معك StarkLLM. أنا صوت ذكاء اصطناعي ولست إنسانًا. تأتي إجاباتي من خدمة ذكاء اصطناعي على الإنترنت.",
@@ -57,7 +57,7 @@
     "zh": "您正在与一个电脑程序（AI）交谈，而不是与真人交谈。您的声音只留在这台电脑上。",
     "ar": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي)، وليس مع إنسان. يبقى صوتك على هذا الكمبيوتر.",
     "fa": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید، نه با یک انسان. صدای شما روی همین رایانه می‌ماند.",
-    "ru": "Вы говорите с компьютерной программой (ИИ), а не с человеком. Ваш голос остается на этом компьютере."
+    "ru": "Вы говорите с компьютерной программой (ИИ), а не с человеком. Ваш голос остаётся на этом компьютере."
   },
   "talk_panel_online": {
     "_where": "Written after talk_panel, naming every place on the internet the words can reach (Line J)",
@@ -72,7 +72,7 @@
     "zh": "您说的话会发送到 {list}，回答也来自那里。",
     "ar": "تذهب كلماتك إلى {list}، ومن هناك تأتي الإجابات.",
     "fa": "سخنان شما به {list} می‌رود و پاسخ‌ها از آنجا می‌آیند.",
-    "ru": "Ваши слова получает: {list}. Ответы приходят оттуда."
+    "ru": "Ваши слова уходят сюда: {list}. Ответы приходят оттуда."
   },
   "talk_reminder": {
     "_where": "Said and written again after a pause of about ten minutes, after a time in the background, or after 30 minutes of unbroken talk (Line J)",

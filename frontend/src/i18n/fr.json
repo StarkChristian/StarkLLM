@@ -3279,7 +3279,7 @@
   "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "Vos mots s’affichent pendant que vous parlez. Quand vous vous arrêtez, tout l’enregistrement est retranscrit une nouvelle fois avec le modèle vocal choisi, et ce texte va dans la zone de message.",
   "Writing slower than you speak…": "La transcription est plus lente que votre parole…",
   "Heard so far": "Entendu jusqu’ici",
-  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "Bonjour, ici StarkLLM. Je suis une voix d'IA, pas une personne. Je fonctionne sur votre ordinateur.",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "Bonjour, ici StarkLLM. Je suis une voix d’IA, pas une personne. Je fonctionne sur votre ordinateur.",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Vous parlez à un programme informatique (IA), pas à une personne. Votre voix reste sur cet ordinateur.",
   "This is still StarkLLM, a computer program.": "C'est toujours StarkLLM, un programme informatique.",
   "Computer voice": "Voix d'ordinateur",
