@@ -45,6 +45,11 @@ CELL = 25
 SHADOW = 0.835              # the darkest paper of the page (5th percentile of the cells) below this share of the lightest:
                             # the bank's shadow at strength 0.40 (0.81-0.83) already loses phone numbers and IBANs, at 0.30
                             # (0.85-0.87) it reads nearly as well as without
+# a photo of the page lying on a table (most of the picture's edge is darker than the paper): the light falls off towards
+# the edges of such a photo anyway, and the bank's angled photos (0.61-0.65) read as well as a clean page, so only a
+# much stronger shadow is said there
+TABLE_EDGE = 0.6            # share of the edge cells that are table
+SHADOW_ON_TABLE = 0.55
 CUT = 0.004                 # share of one edge of the picture covered by letter strokes that run out of the picture
 STROKE = 40                 # a longer dark run along an edge is a table or a border, not a letter cut off
 
@@ -131,6 +136,16 @@ def _shadow(paper) -> float:
     return float(low / max(high, 1.0))
 
 
+def _on_table(paper) -> bool:
+    """The page lies on a darker table: most cells along the picture's edge are well below the paper's level (a shadow
+    on a flat page darkens at most a corner of the edge: the bank's hardest, 0.3 of it)."""
+    import numpy as np
+    if paper.shape[0] < 3 or paper.shape[1] < 3:
+        return False
+    edge = np.concatenate([paper[0], paper[-1], paper[1:-1, 0], paper[1:-1, -1]])
+    return float((edge < 0.6 * float(np.percentile(paper, 95))).mean()) >= TABLE_EDGE
+
+
 def _cut(a, paper) -> float:
     """The largest share of one edge of the picture covered by letter strokes that run out of it: writing that goes on
     past the edge, so part of the page is not in the photo. Only an edge that lies on the paper counts (a table or a
@@ -177,13 +192,14 @@ def measure(img: Image.Image, size: Optional[tuple] = None) -> Dict:
     stretched = np.clip((a - ink_level) * (255.0 / spread), 0, 255)
     ink = stretched < 128
     out = {"width": int(width), "height": int(height), "paper": round(paper_level, 1), "ink": round(darkest, 1),
-           "sharpness": None, "tilt": 0.0, "shadow": 1.0, "cut": 0.0}
+           "sharpness": None, "tilt": 0.0, "shadow": 1.0, "cut": 0.0, "table": False}
     if ink.mean() >= MIN_INK and spread >= 12:
         out["sharpness"] = round(_sharpness(stretched), 3)
         out["tilt"] = _tilt(ink)
     if a.shape[0] >= 4 * CELL and a.shape[1] >= 4 * CELL and paper_level - darkest >= BLANK_SPREAD:
         paper = _paper(a)
         out["shadow"] = round(_shadow(paper), 3)
+        out["table"] = _on_table(paper)
         out["cut"] = round(_cut(a, paper), 4)
     return out
 
@@ -198,7 +214,7 @@ def problems(m: Dict) -> List[str]:
         found.add("blurry")
     if m.get("cut", 0.0) >= CUT:
         found.add("cut")
-    if m.get("shadow", 1.0) < SHADOW and "dark" not in found:
+    if m.get("shadow", 1.0) < (SHADOW_ON_TABLE if m.get("table") else SHADOW) and "dark" not in found:
         found.add("shadow")
     if max(m["width"], m["height"]) < MIN_LONG_SIDE or min(m["width"], m["height"]) < MIN_SHORT_SIDE:
         found.add("small")
