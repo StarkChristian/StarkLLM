@@ -1,10 +1,13 @@
 # StarkLLM roadmap
 
-Updated 25 December 2026. This is the one roadmap. It replaces the version of 23 December 2026. Versions 2.8.1 to 2.8.5 and
+Updated 26 December 2026. This is the one roadmap. It replaces the version of 25 December 2026. Versions 2.8.1 to 2.8.5 and
 **2.9.0** are published (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here as work to do.
 
 2.9.0 was published on 25 December 2026 for Windows together with the first public Mac version. Android and iOS follow, each device
 keeps testing and preparing in the meantime. No invitations to real users, campaigns or public posts until the owner says so.
+
+**The order of the versions:** 2.9.1, one quick fix → 2.10 → the versions after it. The relay in the EU is set up before the phone
+apps are public. A new language goes out with each update, one at a time.
 
 **The owner's decisions of 25 December 2026**
 
@@ -14,6 +17,20 @@ keeps testing and preparing in the meantime. No invitations to real users, campa
    It never types a password or a secret.
 3. The technical design of the safe agent is written now, beside the work on 2.10. Its code lives on branches until the design is agreed.
 4. The limit of eight helpers at the same time is removed. Every line works in its own chat, so that the memory of each chat stays small.
+
+**More decisions of the owner (25 and 26 December 2026)**
+
+5. A quick **2.9.1** comes before 2.10, with only one fix: a paying step in a web task is always the user's own.
+6. The whole app, its help, the website and the phone apps say "computer", not "computer". "computer" stays only where something is for Windows only.
+7. The privacy promise reads "StarkLLM sends nothing unless you turn on an online feature", and the few exceptions are named on the same
+   page. On the phones it reads "No cloud account". No absolute word is used without its exceptions.
+8. Text that the AI made is marked in the open: a visible line and the fields model, time and kind on every export and every copy.
+   A public note says why there is no hidden mark in text yet; a test of a text watermark comes later, with an engine that allows it.
+   For live speech a hidden mark is tested, and the screen always says "AI voice".
+9. The legal action cards: an agent reviews them now, and a lawyer reads them before a stable release switches them on for everyone.
+10. Persian speech stays on Whisper in 2.10. A speech model whose training audio was taken from videos or films without clear rights is not used.
+11. The relay that introduces the phone to the computer runs on a server in the EU before the phone apps are public.
+12. Each update brings one new language: Russian, then Hindi, then Indonesian.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
@@ -25,10 +42,11 @@ or a measurement is open · **[planned]** agreed, not started · **[design]** a 
 
 | Step | Subject | In which version |
 |---|---|---|
-| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message, and the features of line C | 2.10 |
-| 2 | The safe agent: permissions page and activity log, a multi-step agent with confirmation, routines, deep research | design now, code on branches, first parts in 2.11 |
+| – | Quick fix: a paying step in a web task is always the user's own | 2.9.1 |
+| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message. With it: "computer" instead of "computer", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
+| 2 | The safe agent: permissions page and activity log, the confirmation card, a preview of jobs (off by default), then the multi-step agent, routines, deep research | design agreed; first parts and the preview in 2.10, the rest after |
 | 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | from 2.11 on |
-| 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the PC is off | after step 3 |
+| 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the computer is off | after step 3 |
 | 5 | Everywhere: the phone away from home with a direct, encrypted connection; fully two-way voice | after step 4 |
 | 6 | Groups of agents: one model writes, a second one checks; an own model only by a joint decision | later |
 
@@ -50,12 +68,19 @@ Windows 2.9.0 and the first public Mac version (the former steps 1 and 3 of this
 - [published] Voice: dictation in the languages the user speaks, reading aloud with one voice per language.
 - [published] Look and use: settings with ten pages and a search, trash that only the user empties, "Open with StarkLLM", text size from 85
   to 200 percent and a choice of fonts, browser with tabs, the badge "connected, offline or confidential", Portuguese as the 11th language.
-- [published] Slow computers: an answer that takes too long is not lost; shorter prompts for knowledge-base questions on small PCs.
+- [published] Slow computers: an answer that takes too long is not lost; shorter prompts for knowledge-base questions on small computers.
 - [published] Mac: signed and notarised disk image for Apple silicon, macOS 15 or newer, built on GitHub. No unsigned version for users,
   never advice to get round the protection of macOS. Notice of a new version with a link to the download page (#850).
   The app starts even when the keychain asks or refuses.
 - [published] Android and phone: the new chat page, "Today" as the start page, the side menu, tablet view, language switch before pairing.
 - Not on the Mac in this version, and said so on the website: terminal, web tasks, connections that start a program, update inside the app.
+
+## Next: version 2.9.1, one quick fix
+
+- [work] **A paying step is always the user's own.** A web task never takes a step that pays, orders or sends money: it stops, shows
+  the step and the user does it. The fix for the published version is on the branch of 2.9.x (#1035, version 2.9.1), the same fix for main is #1036.
+- Nothing else goes into 2.9.1. The release notes are in English, as for 2.8.5; the phone apps are not changed.
+- The release checklist applies as for every version. Nothing is published before the owner has seen the changes and agreed.
 
 ## Open items from 2.9.0
 
@@ -63,7 +88,7 @@ These go on beside the steps. Each one is finished and measured on its own; none
 
 ### Answers and long chats
 
-- [work] Such questions no longer swap models back and forth on a small PC (#894).
+- [work] Such questions no longer swap models back and forth on a small computer (#894).
 - [planned] Lucy suggests a new chat with a summary when a chat gets long.
 - [planned] Deadlines: a last day written as a date, more plain contracts, the Persian and Arabic wordings, a third independent test set.
   [work] A discount's end is not the contract's end (#918).
@@ -87,7 +112,7 @@ These go on beside the steps. Each one is finished and measured on its own; none
   that were never measured leave the recommendation; installed models are never removed or replaced by the app.
 - [work] Uncensored models: one model for every size of graphics card. Never chosen automatically and never recommended. The
   confirmations before sending, paying and deleting stay. The section's texts are provisional until the owner agrees.
-- Shared models are installed and deleted by the administrator only. `dolphin3` may stay the automatic choice on a PC with little memory.
+- Shared models are installed and deleted by the administrator only. `dolphin3` may stay the automatic choice on a computer with little memory.
 - [planned] New models are checked regularly with the same test (languages, documents, pictures, tools, speed, licence). One replaces
   a current one only when it is better and in no language worse, and the owner agrees.
 - [planned] The ranking knows new model families (Qwen 4, Qwen 3.8). The same defaults for Docker, the README and the app.
@@ -122,24 +147,60 @@ These go on beside the steps. Each one is finished and measured on its own; none
 - [work] Installation from the terminal: `winget install` on Windows and `brew install --cask` on the Mac (#904).
   Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`). The submission itself
   happens after the owner's OK.
-- [work] Test of the update from 2.8.5 to 2.9.0 with the data kept: waits for the owner's "yes" on the test PC.
+- [work] Test of the update from 2.8.5 to 2.9.0 with the data kept: waits for the owner's "yes" on the test computer.
 
-## Step 1: version 2.10, ears and voice
+## Step 1: version 2.10, ears and voice, and what goes with it
 
-Live voice is the main feature. Every step needs a measured test in all languages of the app that it touches.
+Live voice is the main feature. Every step needs a measured test in all languages of the app that it touches. The contents, by line of
+work (the letters are those of the table at the end of this file):
 
-- [work] **Live voice.** Speech to text (Whisper, Vosk), the model, text to speech, all on the user's own PC, no cloud. A "hold and speak"
-  button and interrupting the voice in the middle of a sentence. Tests with Persian and Arabic voices: the Persian voice is the weakest
-  part and is tested on its own.
-- [work] **Speed.** Four speed fixes, each one measured first on the test PC. Fixes for slow computers. A test of embedding models.
-- [work] **The model chosen by the language of the message**, only when that model is installed. Nothing is downloaded by itself.
-- [work] **The features of line C**, requests #936, #940, #935, #952, #964 and #969: a chat that is not saved, going back and branching
-  a chat, a translation side by side, a lock with Windows Hello, an explanation of a PDF form.
+- [work] **Live voice (line J).** Speech to text, the model, text to speech, all on the user's own computer, no cloud. First "hold and speak"
+  (#996), then interrupting the answer by speaking (#1000), and the words shown while the user speaks, off by default. One speech engine
+  for each language (#988), a tool that measures every stage on a test computer (#998), the listening test for Persian and Arabic
+  (#1003). The plan is #978. Persian stays on Whisper. The Persian voice is the weakest part and is tested on its own. A hidden mark in
+  the speech of the model (AudioSeal) is tested for its cost and delay and used if the cost is small; the screen always says "AI voice".
+- [work] **Speed and model choice (line K).** Four speed fixes, each one measured first on the test computer (#983, #997, #1022, #1023, #1028),
+  a page that waits no longer than ten minutes for a model (#1001), and a test of embedding models in all languages (#1029). The model
+  is chosen by the language of the message, only when that model is installed, and nothing is downloaded by itself (#1025; Arabic and
+  Japanese on small computers: #1032).
+- [work] **"Computer" instead of "computer" (line D).** In the app, its help, the website and the phone apps, language by language, read by a
+  second reader. "computer" stays only where something is for Windows only.
+- [work] **The privacy promise (line D).** One wording in the app, in the help, on the website and on the phones, with the exceptions
+  named on the same page: the model downloads at the first start, the update check if the user allows it, web tasks the user starts and
+  the phone link away from home through the relay.
+- [work] **AI marks (line S).** The chat says "You are talking to an AI, not to a person. Answers can contain mistakes." (#1009), also on
+  Android (#1013) and on the iPhone. Every export and every copy of an AI text carries a visible line and the fields model, time and kind
+  (#1011). The button that copies a block of code copies it without the line, and a text that the user selects by hand cannot be marked;
+  both are said in a public note that also explains why there is no hidden text mark yet (`docs/ai-text-marking.md`). Reading aloud and
+  the voices of the studio get an "AI voice" label. The design is prepared for legal review (#1006).
+- [work] **Hints and memory (line M).** Hints before a deadline, for example the last day to cancel, with a switch for each account (#1021);
+  a calendar view of the deadlines, with Solar Hijri months (#989, #994); the content of the morning brief (#1024); a new workspace starts
+  with memory off (#1018) and the page "What StarkLLM knows about you" (#1019). The design is #982.
+- [work] **The safe agent, first parts (line I).** The page "Who may do what" (#995, #1004), the activity log (#1010), one confirmation
+  card that shows the whole text before anything is sent (#1012) and the tests with hostile pages (#1016). Multi-step jobs come only as
+  a preview that is off by default, and only if the tests with hostile pages pass. See step 2; the design is #985.
+- [work] **The features of line C.** A chat that is not saved (#936), going back in a chat and a new chat from here (#940), a translation side
+  by side (#935), an explanation of the boxes of a PDF form with "What do I put here?" (#969; the design #964 is in main). The original of a
+  form is never changed. [main] The lock with Windows Hello, on the Mac with Touch ID, off by default (#952).
+- [work] **Legal action cards (line H).** The cards of #948 stay off by default. Their wording becomes plainer ("Tip", "What people usually do",
+  "Usual last day"), and an answer about a legal question gets the line "General information, not legal advice. For your own case ask an
+  advice service or a lawyer." An agent reviews the cards now; a lawyer reads them before a stable release switches them on for everyone.
+- [work] **Guide and help for 2.10 (line Q)** in all languages: the lock, the chat that is not saved, going back in a chat, the translation
+  side by side, memory off by default.
 - [planned] A short design of the speech-to-speech models that listen and speak at the same time (an open example: Moshi from Kyutai).
-  They are too heavy for ordinary PCs today; they come when a light, multilingual version exists (see step 5).
+  They are too heavy for ordinary computers today; they come when a light, multilingual version exists (see step 5).
 
-**Done means:** the measured tests for voice, speed, languages and the new features; a full run on two Windows PCs and one Mac;
-the update from 2.9.0 with the data kept; every text in all languages read by a second reader; guide and release notes updated.
+**Done means:** the measured tests for voice, speed, languages and the new features; a full run on two Windows computers and one Mac;
+the update from 2.9.0 (or 2.9.1) with the data kept; every text in all languages read by a second reader; guide and release notes
+updated. The legal action cards stay off by default until a lawyer has read them.
+
+## The languages: one with each update
+
+- [work] Russian (#883), then Hindi (#890), then Indonesian (#907): the 12th, 13th and 14th language. Each goes out with its own update,
+  never two in one.
+- A language is shipped only when the app, its help, the installer, the phone apps and the website texts are complete and read by a
+  second reader. The wording of the notices is prepared for all three already; the iPhone texts for Portuguese and Russian too.
+- More languages after them: Bengali and others ([plan](localization-plan.md)).
 
 ## Step 2: the safe agent
 
@@ -159,18 +220,19 @@ owner has read the design.
 
 - The agent may reach any site that the task needs, but every sending, submitting, paying and deleting asks first.
 - Models of 4B only prepare a task; the full agent starts from 12B.
-- The question is never skipped, not even in 2.11.
-- 2.11 brings the permissions page, the activity log, the confirmation card, tests with hostile pages and the morning brief.
-  Multi-step jobs come in 2.11 only as a preview that is off by default.
+- The question is never skipped, in no version.
+- The permissions page, the activity log, the confirmation card, the tests with hostile pages and the morning brief are the first
+  parts. On 26 December they were planned for 2.10 (before: 2.11). Multi-step jobs come only as a preview that is off by default, and
+  only if the tests with hostile pages pass.
 
 **Items:**
 
-- [design] One page for all permissions (allow, ask first, never) with the activity log (#414). The list of local addresses stays: the web task opens an address on this PC or in the home network, such as n8n, only if the user listed it.
+- [work] One page for all permissions (allow, ask first, never) with the activity log (#414; #995, #1004, #1010). The list of local addresses stays: the web task opens an address on this computer or in the home network, such as n8n, only if the user listed it.
 - [design] The multi-step agent in StarkLLM's own browser, with confirmation before each sending, payment and deletion. First the web
-  task of today is extended, then the connected apps.
-- [design] Routines: tasks that run by themselves on the PC with the result on the phone; the morning brief first (#418), with a Windows
+  task of today is extended, then the connected apps. A paying step is always the user's own (2.9.1).
+- [design] Routines: tasks that run by themselves on the computer with the result on the phone; the morning brief first (#418, #1027), with a Windows
   notification for due dates. The design of these helpers, their visible memory and their permissions is open (#902).
-- [design] Deep research on the user's own documents and on the web, with a source for each statement.
+- [work] Deep research on the user's own documents and on the web, with a source for each statement, and a second check of an answer (#986, #1002).
 - [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
   Documents first. Websites stay signed in, Lucy asks once for each site.
   The user chooses the lock (Windows Hello first), the model sees only the document that is handed to the chat, the app offers to keep a document
@@ -186,26 +248,30 @@ owner has read the design.
 From 2.11 on, after the first parts of step 2.
 
 - [planned] A guided scan and a button for the scanner (eSCL).
-- [planned] A letter photographed with the phone is read on the phone and sent to the PC; the same reading of photos as on the PC.
+- [planned] A letter photographed with the phone is read on the phone and sent to the computer; the same reading of photos as on the computer.
 - [planned] Measuring vision models: only models with the Apache licence, with our own test, before any is offered.
 - [work] The explanation of a PDF form (line C, step 1).
 - [planned] Understanding a page on the screen and the phone's camera: after the measurements, not before.
 
 ## Step 4: memory and proactive help
 
-- [planned] A calendar of the deadlines, with a warning in good time (for example "your contract ends in 30 days", with the letter of
-  cancellation ready as a draft). The user decides what is shown.
+- [work] A calendar of the deadlines, with a warning in good time (for example "your contract ends in 30 days", with the letter of
+  cancellation ready as a draft). The user decides what is shown (#989, #994, #1021; see step 1).
 - [published] "What StarkLLM knows about me": readable, changeable, can be switched off per workspace; only the user writes to it (2.9.0).
-- [planned] Reminders from the list stored on the phone, also when the PC is off (#961).
-- [planned] The morning summary of what is due.
+- [planned] Reminders from the list stored on the phone, also when the computer is off (#961).
+- [work] The morning summary of what is due (#1024; it is shown as the first routine, see step 2).
 - [design] Versions of an answer, "simpler, shorter, another language" under an answer, new chat from here, a quick window (#737).
 
 ## Step 5: everywhere
 
-- [planned] The phone away from home: the PC and the phone find each other through a small server that only introduces them; after that
-  a direct, encrypted connection. The data never goes to a cloud. The relay runs on a server in the EU before the app is public.
-  Direct connection tested with real mobile data. The privacy texts for the direct connection stay a draft until the owner agrees.
-- [planned] The levels "ask, work, manage" and the privacy level of the PC are checked on every phone page: the last known level with its time,
+- [planned] The phone away from home: the computer and the phone find each other through a small server that only introduces them; after that
+  a direct, encrypted connection. The data never goes to a cloud. Direct connection tested with real mobile data. The privacy texts
+  for the direct connection stay a draft until the owner agrees.
+- [work] **The relay in the EU,** before the phone apps are public. The kit for a rented server is ready (#993): a sandboxed service,
+  a web server without an access log, a journal kept for seven days, and a checklist. Every pairing has its own relay id (#991).
+  Setting up the server (the server itself, payment and the address) is for the owner, together with the coordinator. Nothing is set
+  up yet; until it runs, the relay stays at home behind the tunnel.
+- [planned] The levels "ask, work, manage" and the privacy level of the computer are checked on every phone page: the last known level with its time,
   switching to Confidential only from a phone that may manage, with a warning.
 - [design] Fully two-way voice with an open light model, when one exists that speaks the languages of the app. It is measured first.
 
@@ -224,13 +290,13 @@ From 2.11 on, after the first parts of step 2.
 - [published] The new chat page, "Today" as the start page, the side menu, colours, counting of the days left on the phone itself; the language
   can be switched in the app, also before pairing (#897); tablet view (#898, it replaces #479, which is closed).
 - [work] The closed test of Google Play (12 testers, 14 days) is prepared by line E (#961): the European Portuguese texts, the Arabic card spacing,
-  accessibility on a tablet, reminders when the PC is off. Testers are found on our website (the text explains the steps and never
+  accessibility on a tablet, reminders when the computer is off. Testers are found on our website (the text explains the steps and never
   says "approved by Google"), then the store.
 - [planned] Test on a phone and a tablet with the newest build; everything in the phone's language; largest text size.
-- [work] A question with web search from the phone, when the PC allows it (#783, owner decides).
+- [work] A question with web search from the phone, when the computer allows it (#783, owner decides).
 - [work] Phone helper, stages 1 and 2: it shows the way, it does not press anything (#366, #367). Stage 3 is not built.
-- [planned] An example without a PC for the first start. A shared API contract with typed clients for desktop, Android and iOS.
-- [main] The relay has daily limits and forgets unused ids.
+- [planned] An example without a computer for the first start. A shared API contract with typed clients for desktop, Android and iOS.
+- [main] The relay has daily limits and forgets unused ids. The relay in the EU: see step 5.
 
 ### Mac
 
@@ -252,9 +318,8 @@ From 2.11 on, after the first parts of step 2.
 - [planned] Documents from more places: Obsidian (#410: the vault as a source, answers saved as notes,
   the daily note after a preview, writing off by default), then Logseq and a Notion export (a live connection to Notion only later, off by default);
   letters marked as replied, waiting or paid (#404); the second reader of letters (#353).
-- [work] Legal action cards and the safe for documents (line H: #948, #965): information, not legal advice, and always with the user's confirmation.
-- [work] The next languages of the app, one with each update: Russian first (#883), then Hindi (#890), then Indonesian (#907). Six small
-  visual fixes (#974). More languages after them: Bengali and others ([plan](localization-plan.md)).
+- [work] Legal action cards (#948, see step 1) and the safe for documents (line H: #965): information, not legal advice, and always with the user's confirmation.
+- [work] The next languages of the app, one with each update (see "The languages" above). Six small visual fixes (#974).
 - [planned] The complete user guide, the same text in the app, on the website and for printing.
 - [planned] A library of everything StarkLLM made.
 - [planned] A public list of connections, import of OpenAPI descriptions, small apps of connections; then LibreOffice, e-mail (reading only; providers
@@ -310,12 +375,12 @@ bringing n8n along with StarkLLM, getting round the checks of websites, a verdic
 |---|---|---|
 | A | Coordination: roadmap, merging after the checks are green, releases, reports | goes on |
 | B | Quality of answers: StarkEval, long chats, test tools, measuring every version | in work |
-| C | The features of 2.10 (six requests, see step 1) | in work |
-| D | Languages: Russian, Hindi, Indonesian, one with each update; six visual fixes (#974) | in work |
-| E | Android: closed test on Play, European Portuguese, Arabic card spacing, tablet, reminders when the PC is off (#961) | in work |
+| C | The features of 2.10 (a chat that is not saved, going back in a chat, translation side by side, PDF forms, the lock; see step 1) | in work |
+| D | Languages: Russian, Hindi, Indonesian, one with each update; "computer" instead of "computer"; the privacy promise; six visual fixes (#974) | in work |
+| E | Android: closed test on Play, European Portuguese, Arabic card spacing, tablet, reminders when the computer is off (#961) | in work |
 | F | iPhone and Mac: the Mac update test (#963), the iPhone app | in work |
 | G | Website: "which model?" (#87), the notes of 2.9.0 (#89), Lucy online (#86) | in work |
-| H | Law and services: legal action cards (#948), safe for documents (#965) | in work |
+| H | Law and services: legal action cards (#948; a lawyer before a stable release), safe for documents (#965) | in work |
 | I | The safe agent: design, permissions page, confirmations, then the agent and routines | new, from 25 Dec |
 | J | Live voice: speech to text, text to speech, "hold and speak", interrupting, Persian and Arabic tests | new, from 25 Dec |
 | K | Speed and model choice: four speed fixes, the model by the language of the message, embedding tests | new, from 25 Dec |
@@ -323,6 +388,9 @@ bringing n8n along with StarkLLM, getting round the checks of websites, a verdic
 | M | Memory and proactive help: calendar of deadlines, transparent memory, early warnings, morning summary | new, from 25 Dec |
 | N | Everywhere: the phone away from home (server only introduces, then a direct encrypted connection), research on two-way voice | new, from 25 Dec |
 | O | Deep research and second check: multi-step research with sources; a second model that checks answers and letters | new, from 25 Dec |
+| Q | Guide and help in all languages, this roadmap, the README | goes on |
+| R | Research, read only: laws, other products, open models | goes on |
+| S | AI notices and marks: the note in the chat, the line on exports and copies, the note on text marking | new, from 25 Dec |
 
 ## How we work
 
