@@ -547,6 +547,22 @@ test('a phone set to "ask" can read and ask, but not change anything', async (t)
   assert.strictEqual(ok.status, 200);
 });
 
+test('the next 30 days reach a paired phone over the link only, and nothing once it is removed or the link is off', async (t) => {
+  const s = await paired(t);
+  s.link.setLevel(s.deviceId, 'ask');
+  const ahead = (token) => request(s.port, { path: '/api/v1/brief/ahead?days=30', headers: token ? { [DEVICE_HEADER]: token } : {} });
+  assert.strictEqual((await ahead(s.token)).status, 200);
+  assert.strictEqual(s.engine.seen.at(-1).url, '/api/v1/brief/ahead?days=30');
+  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, 'Bearer LOCAL-SESSION');
+  const seen = s.engine.seen.length;
+  assert.strictEqual((await ahead(null)).status, 401); // no pairing, no list
+  s.link.removeDevice(s.deviceId);
+  assert.strictEqual((await ahead(s.token)).status, 401);
+  await s.link.setEnabled(false);
+  await assert.rejects(ahead(s.token)); // the link off: the port is closed
+  assert.strictEqual(s.engine.seen.length, seen);
+});
+
 test('a phone set to "manage" runs the actions of the desktop app; the level survives a restart', async (t) => {
   const done = [];
   const s = await paired(t, { link: {
