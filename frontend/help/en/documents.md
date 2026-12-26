@@ -101,3 +101,22 @@ To read a whole letter in your own language, open it in the preview and press **
 **Copy translation** copies the translation; you can also save it as Word or PDF. It carries the note “Machine translation in simple words. The original counts.” **Translate again** starts over.
 
 Only a model that runs on this computer translates, never a cloud model. Without one you read “Translation needs a model that runs on this computer.” Nothing of the translation is stored.
+
+## Fill in a PDF form {#forms}
+
+Open a PDF form in the viewer: its boxes are listed under **Boxes of this form**. Choose a box and press **What do I put here?** to have it explained in plain words. If in doubt, ask the office that sent the form.
+
+Press **Fill in** to let StarkLLM propose values. It proposes a value only where it has one from your own memory or documents, and it says where it comes from, for example “From your memory: …”. Where it knows nothing, the box says “Not known: please type it”. Tax, insurance, ID and bank numbers are never put in by themselves: they show “Please check: …”, and you press **Use** to take one over. A box about another person says “About another person: please type it”. You can change every value. Nothing is written into the original, and signatures are never filled in. **Save filled copy** saves the result as a new document, and **Open the filled copy** shows it. Filling in a form stays on this computer: the explanation comes from the AI model on this computer, even if an online service is chosen in Settings, and the other steps use no AI model.
+
+### Remember for the next form {#form-memory}
+
+After **Save filled copy**, the form lists what you typed about yourself, under **Remember for the next form?**. Each line is short and uses the words of the form, for example “Date of birth: 12.08.1964”.
+
+- All lines are ticked. Untick what you do not want to keep. Nothing is saved until you press **Remember the ticked ones**.
+- IDs, tax and insurance numbers, bank numbers (IBAN), boxes about other people and values that came from your memory are never offered.
+- If memory is turned off (**Use memory**), nothing is offered.
+- A remembered line is an ordinary memory. You see it under **Long-Term Memory** (see [Long-term memory](help:memory#memory)) and can remove it there with **Delete memory**. The next form proposes it.
+
+### Print the form {#form-print}
+
+Press **Print** to print the form with the values you see in its boxes, also before you save a copy. StarkLLM prepares the pages on this computer and opens the print window of your system. The pages stay in the memory of the window while you print and are dropped afterwards; no file is created for them. At most the first 50 pages are printed. If the form has more, it says “Only the first 50 pages are printed.”

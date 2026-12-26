@@ -101,3 +101,22 @@ Per leggere un’intera lettera nella Sua lingua, la apra nell’anteprima e pre
 **Copia la traduzione** copia la traduzione; può anche salvarla come Word o PDF. Porta la nota «Traduzione automatica con parole semplici. Vale l’originale.» **Traduci di nuovo** ricomincia.
 
 Traduce solo un modello che gira su questo computer, mai un modello nel cloud. Senza un modello così legge «Per tradurre serve un modello che funzioni su questo computer.» Della traduzione non si conserva nulla.
+
+## Compilare un modulo PDF {#forms}
+
+Apra un modulo PDF nel visualizzatore: le sue caselle sono elencate sotto **Caselle di questo modulo**. Scelga una casella e prema **Cosa scrivo qui?** per farsela spiegare in parole semplici. In caso di dubbio, chieda all'ufficio che Le ha mandato il modulo.
+
+Prema **Compila** perché StarkLLM proponga dei valori. Propone un valore solo dove lo ha dalla Sua memoria o dai Suoi documenti, e dice da dove viene, per esempio "Dalla Sua memoria: …". Dove non sa nulla, la casella dice "Non noto: lo scriva Lei". I numeri fiscali, di assicurazione, di documento d'identità e bancari non vengono mai inseriti da soli: compaiono come "Da controllare: …" e Lei preme **Usa** per prenderne uno. Una casella che riguarda un'altra persona dice "Riguarda un'altra persona: lo scriva Lei". Può cambiare ogni valore. Nell'originale non viene scritto nulla e le firme non vengono mai compilate. **Salva copia compilata** salva il risultato come nuovo documento e **Apri la copia compilata** lo mostra. La compilazione di un modulo resta su questo computer: la spiegazione viene dal modello di IA su questo computer, anche se nelle Impostazioni è scelto un servizio online, e gli altri passaggi non usano alcun modello di IA.
+
+### Ricordarlo per il prossimo modulo {#form-memory}
+
+Dopo **Salva copia compilata**, il modulo elenca ciò che ha scritto su di Lei, sotto **Ricordarlo per il prossimo modulo?**. Ogni riga è breve e usa le parole del modulo, per esempio "Data di nascita: 12/08/1964".
+
+- Tutte le righe sono spuntate. Tolga la spunta a ciò che non vuole conservare. Non viene salvato nulla finché non preme **Ricorda quelli spuntati**.
+- Documenti d'identità, numeri fiscali e di assicurazione, dati bancari (IBAN), caselle su altre persone e valori che vengono dalla Sua memoria non vengono mai proposti.
+- Se la memoria è disattivata (**Usa la memoria**), non viene proposto nulla.
+- Una riga ricordata è un normale ricordo. La vede sotto **Memoria a lungo termine** (veda [Memoria a lungo termine](help:memory#memory)) e può eliminarla lì con **Elimina ricordo**. Il modulo successivo la propone.
+
+### Stampare il modulo {#form-print}
+
+Prema **Stampa** per stampare il modulo con i valori che vede nelle sue caselle, anche prima di salvare una copia. StarkLLM prepara le pagine su questo computer e apre la finestra di stampa del Suo sistema. Le pagine restano nella memoria della finestra durante la stampa e poi vengono scartate; non viene creato alcun file per esse. Vengono stampate al massimo le prime 50 pagine. Se il modulo ne ha di più, compare "Vengono stampate solo le prime 50 pagine."

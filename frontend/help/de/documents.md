@@ -101,3 +101,22 @@ Um einen ganzen Brief in Ihrer eigenen Sprache zu lesen, öffnen Sie ihn in der 
 **Übersetzung kopieren** kopiert die Übersetzung; Sie können sie auch als Word oder PDF speichern. Sie trägt den Hinweis „Maschinelle Übersetzung in einfachen Worten. Es gilt das Original.“ **Neu übersetzen** beginnt von vorn.
 
 Nur ein Modell, das auf diesem Computer läuft, übersetzt, nie ein Cloud-Modell. Ohne ein solches lesen Sie „Zum Übersetzen braucht es ein Modell, das auf diesem Computer läuft.“ Von der Übersetzung wird nichts gespeichert.
+
+## Ein PDF-Formular ausfüllen {#forms}
+
+Öffnen Sie ein PDF-Formular im Betrachter: Seine Felder stehen unter **Felder dieses Formulars**. Wählen Sie ein Feld und drücken Sie auf **Was trage ich hier ein?**, um es in einfachen Worten erklären zu lassen. Im Zweifel fragen Sie das Amt, das Ihnen das Formular geschickt hat.
+
+Drücken Sie auf **Ausfüllen**, damit StarkLLM Werte vorschlägt. Es schlägt nur dort einen Wert vor, wo es ihn aus Ihrem Gedächtnis oder Ihren Dokumenten hat, und sagt, woher er kommt, zum Beispiel „Aus Ihrem Gedächtnis: …“. Wo es nichts weiß, steht im Feld „Nicht bekannt: bitte eintippen“. Steuer-, Versicherungs-, Ausweis- und Bankangaben setzt es nie von selbst ein: Sie erscheinen als „Bitte prüfen: …“, und Sie drücken auf **Übernehmen**, um einen Wert zu übernehmen. Ein Feld, das zu einer anderen Person gehört, zeigt „Gehört zu einer anderen Person: bitte eintippen“. Sie können jeden Wert ändern. Im Original wird nichts verändert, und Unterschriften werden nie ausgefüllt. **Ausgefüllte Kopie speichern** speichert das Ergebnis als neues Dokument, **Ausgefüllte Kopie öffnen** zeigt es. Das Ausfüllen eines Formulars bleibt auf diesem Computer: Die Erklärung kommt vom KI-Modell auf diesem Computer, auch wenn in den Einstellungen ein Online-Dienst gewählt ist, und die übrigen Schritte verwenden kein KI-Modell.
+
+### Für das nächste Formular merken {#form-memory}
+
+Nach **Ausgefüllte Kopie speichern** listet das Formular auf, was Sie über sich selbst eingetippt haben, unter **Für das nächste Formular merken?**. Jede Zeile ist kurz und verwendet die Worte des Formulars, zum Beispiel „Geburtsdatum: 12.08.1964“.
+
+- Alle Zeilen sind angekreuzt. Nehmen Sie das Häkchen weg, was Sie nicht behalten möchten. Gespeichert wird erst, wenn Sie auf **Angekreuzte merken** drücken.
+- Ausweis-, Steuer- und Versicherungsnummern, Bankangaben (IBAN), Felder zu anderen Personen und Werte, die aus Ihrem Gedächtnis stammen, werden nie angeboten.
+- Ist das Gedächtnis ausgeschaltet (**Gedächtnis verwenden**), wird nichts angeboten.
+- Eine gemerkte Zeile ist ein ganz normaler Eintrag im Gedächtnis. Sie sehen sie unter **Langzeitgedächtnis** (siehe [Langzeitgedächtnis](help:memory#memory)) und können sie dort mit **Eintrag löschen** entfernen. Das nächste Formular schlägt sie vor.
+
+### Das Formular drucken {#form-print}
+
+Drücken Sie auf **Drucken**, um das Formular mit den Werten zu drucken, die Sie in den Feldern sehen, auch bevor Sie eine Kopie speichern. StarkLLM erstellt die Seiten auf diesem Computer und öffnet das Druckfenster Ihres Systems. Die Seiten bleiben während des Druckens im Speicher des Fensters und werden danach verworfen; dafür wird keine Datei angelegt. Es werden höchstens die ersten 50 Seiten gedruckt. Hat das Formular mehr, steht dort „Nur die ersten 50 Seiten werden gedruckt.“
