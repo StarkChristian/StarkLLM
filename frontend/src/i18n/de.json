@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "Web-Aufgaben und das Terminal gibt es auf dem Mac noch nicht.",
   "Connections that start a program are not available on the Mac yet.": "Verbindungen, die ein Programm starten, gibt es auf dem Mac noch nicht.",
   "Web task": "Web-Aufgabe",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "StarkLLM öffnet seinen eigenen Browser, Lucy by StarkLLM, und arbeitet auf Websites. Vor jedem Kaufen, Buchen oder Senden fragt es Sie.",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM öffnet seinen eigenen Browser, Lucy by StarkLLM, und arbeitet auf Websites. Vor jedem Buchen oder Senden fragt es Sie. Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte: Dort hält die Aufgabe an.",
   "Opened {page}": "{page} geöffnet",
   "Searched for “{words}”": "Nach „{words}“ gesucht",
   "Clicked {element}": "{element} angeklickt",
@@ -3158,6 +3158,7 @@
   "There is no text to translate.": "Es gibt keinen Text zum Übersetzen.",
   "The translation stopped.": "Die Übersetzung wurde unterbrochen.",
   "Only the first part was translated. The text is very long.": "Nur der erste Teil wurde übersetzt. Der Text ist sehr lang.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "Das Gedächtnis ist in diesem Arbeitsbereich aus. Die Fakten unten bleiben gespeichert, aber keine Antwort nutzt sie, bis Sie es einschalten.",
   "Go back or start a new chat from here": "Zurückgehen oder von hier einen neuen Chat beginnen",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "Entfernt diese Frage und alles danach. Die Frage kommt zurück in das Eingabefeld, damit Sie sie ändern können. Sie können das rückgängig machen.",
   "Removes everything after this answer. You can undo this.": "Entfernt alles nach dieser Antwort. Sie können das rückgängig machen.",
@@ -3190,5 +3191,11 @@
   "Too many tries. Try again later.": "Zu viele Versuche. Versuchen Sie es später noch einmal.",
   "The lock is turned off on this PC by your organisation.": "Die Sperre ist auf diesem PC von Ihrer Organisation abgeschaltet.",
   "Unlock StarkLLM first.": "Entsperren Sie zuerst StarkLLM.",
-  "Something went wrong. Nothing was changed.": "Etwas ist schiefgegangen. Es wurde nichts geändert."
+  "Something went wrong. Nothing was changed.": "Etwas ist schiefgegangen. Es wurde nichts geändert.",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy hat vor einem Schritt angehalten, den Sie selbst erledigen: {step}. Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte.",
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy hat vor einem Schritt angehalten, den Sie selbst erledigen. Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte.",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM möchte auf „{label}“ klicken. Dieser Klick könnte etwas bezahlen, kaufen oder Sie anmelden.",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM möchte auf eine Schaltfläche ohne Namen klicken. Dieser Klick könnte etwas bezahlen, kaufen oder Sie anmelden.",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM möchte diesen Text in ein Feld schreiben und die Eingabetaste drücken. Das könnte etwas bezahlen, kaufen oder Sie anmelden.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM bezahlt nie für Sie. Wenn dieser Schritt bezahlt, kauft oder Sie anmeldet, drücken Sie „Nicht erlauben“ und erledigen Sie das selbst."
 }

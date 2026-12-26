@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "网页任务和终端目前在 Mac 上尚不可用。",
   "Connections that start a program are not available on the Mac yet.": "需要启动程序的连接目前在 Mac 上尚不可用。",
   "Web task": "网页任务",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "StarkLLM 会打开自己的浏览器 Lucy by StarkLLM 并在网站上操作。在购买、预订或发送任何内容之前，它会先询问您。",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM 会打开自己的浏览器 Lucy by StarkLLM 并在网站上操作。在预订或发送任何内容之前，它会先询问您。付款、购买、转账和登录始终由您自己完成：任务会在那里停下。",
   "Opened {page}": "已打开 {page}",
   "Searched for “{words}”": "已搜索“{words}”",
   "Clicked {element}": "已点击 {element}",
@@ -3158,6 +3158,7 @@
   "There is no text to translate.": "没有可翻译的文字。",
   "The translation stopped.": "翻译中断了。",
   "Only the first part was translated. The text is very long.": "只翻译了第一部分，因为文本太长。",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "此工作区的记忆已关闭。下面的事实会保留，但在您打开之前，任何回答都不会使用它们。",
   "Go back or start a new chat from here": "返回或从这里开始新的聊天",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "删除这个问题及其后的所有内容。问题会回到输入框，您可以修改它。可以撤消。",
   "Removes everything after this answer. You can undo this.": "删除这个回答之后的所有内容。可以撤消。",
@@ -3190,5 +3191,11 @@
   "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
   "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
   "Unlock StarkLLM first.": "请先解锁 StarkLLM。",
-  "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。"
+  "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了：{step}。付款、购买、转账和登录始终由您自己完成。",
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了。付款、购买、转账和登录始终由您自己完成。",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM 想要点击“{label}”。这次点击可能会付款、购买或登录。",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
 }
