@@ -33,6 +33,9 @@ TEXTS = {
     "pt": ("A imagem {name} da sua pergunta anterior foi mostrada só ao modelo de imagens, para aquela pergunta. Ela "
            "não está entre os seus documentos, por isso o StarkLLM não conseguiu lê-la para esta pergunta. Adicione a "
            "imagem de novo com o botão de imagem e pergunte sobre ela, ou adicione-a aos seus documentos."),
+    "ru": ("Изображение {name} из вашего прошлого вопроса было показано только модели для изображений и только для "
+           "того вопроса. Его нет среди ваших документов, поэтому StarkLLM не смог прочитать его для этого вопроса. "
+           "Добавьте изображение еще раз кнопкой изображения и задайте вопрос о нем или добавьте его в свои документы."),
     "tr": ("Önceki sorunuzdaki {name} görseli yalnızca o soru için görsel modeline gösterildi. Belgeleriniz arasında "
            "değil, bu yüzden StarkLLM bu soru için onu okuyamadı. Görseli görsel düğmesiyle yeniden ekleyip sorun ya da "
            "belgelerinize ekleyin."),

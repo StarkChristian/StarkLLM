@@ -154,7 +154,7 @@ def test_the_carriers_look_alike_needs_time_pressure():
 # ---------------------------------------------------------------- the tax advisor's package
 
 def test_every_language_of_the_package_has_every_text():
-    assert set(tax_pack.LANGS) == {"en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt"}
+    assert set(tax_pack.LANGS) == {"en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa"}
     en = tax_pack.TEXTS["en"]
     for lang in tax_pack.LANGS:
         texts = tax_pack.TEXTS[lang]

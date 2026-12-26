@@ -6,8 +6,6 @@ const { fakeEngine } = require('../testdata/fake-engine');
 const { createGuard } = require('../netguard');
 const { setEngineOffline, switchOffline, OFFLINE_PATH } = require('../engine-offline');
 
-const response = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
-
 test('the engine is asked with PUT, as a request of the desktop app, with the wanted state', async () => {
   const e = fakeEngine({ secret: 'k', answer: () => ({ status: 200, body: { offline: true } }) });
   const r = await setEngineOffline({ fetchFn: e.fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'k', on: true });
