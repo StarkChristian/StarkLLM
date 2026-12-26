@@ -68,6 +68,22 @@ jobs:
           path: mobile/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 14
+      # the release APK for a GitHub release, unsigned: the owner signs it on the owner's PC (play/sign-apk.ps1); its
+      # SHA-256 lets anyone rebuild this commit and compare
+      - name: Checksum of the release APK (unsigned)
+        run: |
+          cd mobile/android/app/build/outputs/apk/release
+          sha256sum *.apk | tee app-release-unsigned.apk.sha256
+          echo "Release APK (unsigned) $(cat app-release-unsigned.apk.sha256)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the release APK (unsigned)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: starkllm-android-release-apk
+          path: |
+            mobile/android/app/build/outputs/apk/release/*.apk
+            mobile/android/app/build/outputs/apk/release/*.sha256
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload test and lint reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
