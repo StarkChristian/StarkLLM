@@ -93,7 +93,7 @@ WORDS = {
         tam ses ad adı a et adında yeniden yalnızca hiçbir şey geri izin yerel edin ayarlar açın tamamen arama
         bilgi zaten araç sohbet seçin kez kapalı görev deneyin devam açık telefon soru gizli bağlı tekrar aynı
         görevleri girin büyük iş anahtar olmadan kullanın önceki sonraki örneğin ancak küçük hızlı hata birlikte
-        dosyalarımda komşuma uzakta server renk
+        dosyalarımda komşuma uzakta server renk adres
         senden benden sizden bizden neyden asla istedim istedin""",
     "French": """
         je j' tu il elle on nous vous ils elles me m' te t' se s' moi toi lui leur leurs soi mon ma mes ton ta tes son sa
