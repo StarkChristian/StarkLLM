@@ -28,6 +28,10 @@ def main():
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--langs", default="")
     ap.add_argument("--workdir", required=True, help="scratch folder (the app writes data/ below it)")
+    ap.add_argument("--stretch", default="app", choices=["app", "cut1", "skip"],
+                    help="contrast step: the app's own (default); cut1 = the darkest and lightest 1%% always cut off (before "
+                         "26 Dec 2026); skip = no stretching at all on a page with less than 1%% print, E7)")
+    ap.add_argument("--only", default="", help="file with one picture name per line: measure only these")
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     os.chdir(args.workdir)
@@ -37,6 +41,14 @@ def main():
     sys.path.insert(0, BACKEND)
     from app.services import document_health, garbled_ocr
     from app.services import ocr_service as O
+    from app.services import ocr_contrast
+    from PIL import ImageOps
+    if args.stretch == "cut1":
+        ocr_contrast.stretch = lambda img: ImageOps.autocontrast(img, cutoff=1)
+    elif args.stretch == "skip":
+        ocr_contrast.stretch = lambda img: (img if ocr_contrast.print_share(img) < ocr_contrast.CUT
+                                            else ImageOps.autocontrast(img, cutoff=1))
+    only = {l.strip() for l in open(args.only, encoding="ascii") if l.strip()} if args.only else None
 
     svc = O.OcrService()
     st = svc.status()
@@ -63,7 +75,7 @@ def main():
         done = {json.loads(l)["file"] for l in open(args.out, encoding="ascii")}
     with open(args.out, "a", encoding="ascii") as out:
         for k, entry in enumerate(manifest):
-            if k % n != i or entry["file"] in done or (langs and entry["lang"] not in langs):
+            if k % n != i or entry["file"] in done or (langs and entry["lang"] not in langs) or (only and entry["file"] not in only):
                 continue
             seen.clear()
             t = time.time()

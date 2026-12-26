@@ -21,7 +21,7 @@ from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
-from app.services import garbled_ocr, ocr_languages, ocr_numbers, picture_text, vault
+from app.services import garbled_ocr, ocr_contrast, ocr_languages, ocr_numbers, picture_text, vault
 
 logger = logging.getLogger(__name__)
 
@@ -218,7 +218,7 @@ class OcrService:
             scale = 1.0
         if scale != 1.0:
             img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-        return ImageOps.autocontrast(img, cutoff=1)
+        return ocr_contrast.stretch(img)
 
     def _osd(self, img: Image.Image) -> dict:
         """Tesseract's guess of orientation and script, {} when there is too little text to tell."""
