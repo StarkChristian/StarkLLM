@@ -44,7 +44,7 @@
   },
   "de": {
    "title": "Widerruf eines Online- oder Telefonvertrags",
-   "do": "Wenn Sie widerrufen möchten: Erklären Sie das klar, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, ihn rechtzeitig abzusenden. Bewahren Sie einen Nachweis auf.",
+   "do": "Wenn Sie widerrufen möchten: Erklären Sie das klar, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, den Widerruf rechtzeitig abzusenden. Bewahren Sie einen Nachweis über das Absenden auf.",
    "why": "Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Strom, Gas, Wasser, Fernwärme und Downloads beginnen sie mit dem Tag des Vertragsschlusses. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben. Bei Dienstleistungen beginnen die 14 Tage mit dem Tag des Vertragsschlusses; lag er vor dem Datum dieses Briefs, zählen Sie ab diesem Tag. Nicht jeder Vertrag kann widerrufen werden, zum Beispiel bei Waren nach Maß, geöffneten versiegelten Hygieneartikeln oder Tickets für einen festen Termin. Ihre Widerrufsbelehrung sagt, ob Sie widerrufen können."
   },
   "es": {
@@ -93,5 +93,5 @@
    "why": "برای کالای خریداری‌شده، ۱۴ روز از زمان رسیدن کالا شروع می‌شود. برای برق، گاز، آب، گرمایش مرکزی و دانلودها، از روز بستن قرارداد شروع می‌شود. برای خدمات ممکن است این حق زودتر تمام شود: توضیحات انصراف (Widerrufsbelehrung) را که گرفته‌اید بخوانید. برای خدمات، ۱۴ روز از روز بستن قرارداد شروع می‌شود؛ اگر آن روز پیش از تاریخ این نامه بود، از همان روز حساب کنید. از هر قراردادی نمی‌توان انصراف داد، مثلاً کالای سفارشی به اندازهٔ شما، کالای بهداشتی پلمب‌شده‌ای که باز شده، یا بلیت برای تاریخی معین. توضیحات انصراف (Widerrufsbelehrung) می‌گوید که آیا می‌توانید انصراف دهید."
   }
  },
- "text_hash": "sha256:9a1b5afbfcd34987090ccf19e5440e2b070129fba532e5d322051d0f348befd4"
+ "text_hash": "sha256:2ef16e400d1f2687c0f8232811f87cc1bc4e2ab8daffeb8e51bbb7a7141ac928"
 }

@@ -54,4 +54,4 @@ def test_withdrawal_card_starts_with_if_you_want_to_withdraw():
     texts = catalog.cards()["de.bgb.withdrawal"]["texts"]
     assert texts["de"]["do"].startswith("Wenn Sie widerrufen möchten: ")
     assert texts["en"]["do"].startswith("If you want to withdraw: ")
-    assert "Es genügt, ihn rechtzeitig abzusenden." in texts["de"]["do"]   # § 355 Abs. 1 Satz 5 BGB unchanged
+    assert "Es genügt, den Widerruf rechtzeitig abzusenden." in texts["de"]["do"]   # § 355 Abs. 1 Satz 5 BGB
