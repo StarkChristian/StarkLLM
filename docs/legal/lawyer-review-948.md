@@ -8,6 +8,15 @@ Stand / as of: 24.12.2026 · Karten-Version / card version: `checked_on` 2026-12
 >
 > **25.12.2026:** Der Inhaber hat diese Entscheidung nach Durchsicht der Recherche zu § 6 Abs. 2 RDG bestätigt. / The
 > owner re-confirmed this decision after reading the research on § 6(2) RDG.
+>
+> **26.12.2026 – geänderte Entscheidung / changed decision:** Der Inhaber hat entschieden: Agentenprüfung jetzt,
+> **und eine anwaltliche Durchsicht vor jeder stabilen Veröffentlichung** (§ 6 Abs. 2 RDG). Bis dahin kommen die
+> Handlungskarten in keine stabile Version. Kurzes deutsches Paket für diese Durchsicht:
+> [anwalt-kurzpaket-handlungskarten.md](anwalt-kurzpaket-handlungskarten.md). Die Abschnitte
+> oben vom 24. und 25.12. gelten insoweit nicht mehr. / The owner decided: agent review now, **and a lawyer review
+> before any stable release** (§ 6(2) RDG). Until then the action cards go into no stable version. A short German
+> pack for that review: the file linked above. The notes of 24 and 25 Dec above no longer apply
+> in this respect.
 
 ## Worum es geht · What this is about
 
