@@ -3228,5 +3228,7 @@
   "Interrupt by speaking": "Прерывать голосом",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Чтобы прерывать голосом, используйте наушники: без них голос программы может прервать сам себя.",
   "Speaking… Speak or press to interrupt.": "Говорю… Скажите что-нибудь или нажмите, чтобы прервать.",
-  "Microphone on": "Микрофон включен"
+  "Microphone on": "Микрофон включен",
+  "This is StarkLLM, an AI program on your computer.": "Говорит StarkLLM, программа искусственного интеллекта на вашем компьютере.",
+  "AI voice": "Голос ИИ"
 }
