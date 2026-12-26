@@ -9,7 +9,7 @@
     "it": "Sta parlando con un'IA, non con una persona. Le risposte possono contenere errori.",
     "pt": "Você está falando com uma IA, não com uma pessoa. As respostas podem conter erros.",
     "tr": "Bir yapay zekâyla konuşuyorsunuz, bir insanla değil. Yanıtlar hata içerebilir.",
-    "ja": "これは AI との会話です。人ではありません。回答には間違いが含まれることがあります。",
+    "ja": "これは AI との会話です。相手は人ではありません。回答には間違いが含まれることがあります。",
     "zh": "您正在与 AI 对话，而不是与真人对话。回答可能包含错误。",
     "ar": "أنت تتحدث إلى ذكاء اصطناعي وليس إلى شخص. قد تحتوي الإجابات على أخطاء.",
     "fa": "شما با یک هوش مصنوعی صحبت می‌کنید، نه با یک انسان. پاسخ‌ها ممکن است اشتباه داشته باشند."
@@ -19,13 +19,13 @@
     "en": "This is StarkLLM, an AI program on your computer.",
     "de": "Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer.",
     "es": "Le habla StarkLLM, un programa de IA en su ordenador.",
-    "fr": "Ici StarkLLM, un programme d'IA sur votre ordinateur.",
-    "it": "Qui è StarkLLM, un programma di IA sul Suo computer.",
+    "fr": "Vous parlez à StarkLLM, un programme d'IA sur votre ordinateur.",
+    "it": "Qui parla StarkLLM, un programma di IA sul Suo computer.",
     "pt": "Aqui é o StarkLLM, um programa de IA no seu computador.",
     "tr": "Ben StarkLLM, bilgisayarınızdaki bir yapay zekâ programıyım.",
     "ja": "こちらは StarkLLM です。お使いのコンピューター上で動く AI プログラムです。",
     "zh": "这里是 StarkLLM，您电脑上的 AI 程序。",
-    "ar": "هنا StarkLLM، برنامج ذكاء اصطناعي على جهاز الكمبيوتر لديك.",
+    "ar": "هنا StarkLLM، برنامج ذكاء اصطناعي على جهاز الكمبيوتر الخاص بك.",
     "fa": "این StarkLLM است، یک برنامهٔ هوش مصنوعی روی رایانه شما."
   },
   "voice_badge": {
@@ -45,14 +45,14 @@
   "agent_outward_line": {
     "_where": "First or last line of a message the agent writes for the user to send (Line I); on by default, the user can edit it before sending",
     "en": "Written with the help of StarkLLM, an AI assistant, on behalf of {name}",
-    "de": "Mit Hilfe von StarkLLM (einer KI) im Auftrag von {name} geschrieben",
+    "de": "Mit Hilfe von StarkLLM, einem KI-Assistenten, im Auftrag von {name} geschrieben",
     "es": "Escrito con la ayuda de StarkLLM, un asistente de IA, en nombre de {name}",
     "fr": "Rédigé avec l'aide de StarkLLM, un assistant d'IA, au nom de {name}",
     "it": "Scritto con l'aiuto di StarkLLM, un assistente di IA, per conto di {name}",
     "pt": "Escrito com a ajuda do StarkLLM, um assistente de IA, em nome de {name}",
     "tr": "{name} adına, yapay zekâ asistanı StarkLLM'in yardımıyla yazıldı",
     "ja": "{name} に代わり、AI アシスタント StarkLLM の助けを借りて書かれました",
-    "zh": "由 StarkLLM（AI 助手）协助代表 {name} 撰写",
+    "zh": "在 AI 助手 StarkLLM 的协助下，代表 {name} 撰写",
     "ar": "كُتب بمساعدة StarkLLM، وهو مساعد ذكاء اصطناعي، نيابةً عن {name}",
     "fa": "با کمک StarkLLM، یک دستیار هوش مصنوعی، از طرف {name} نوشته شده است"
   },
