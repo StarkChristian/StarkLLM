@@ -199,3 +199,25 @@ test('tap mode: leaving the window keeps the recording and its sign, under the s
   const leave = HOOK.slice(HOOK.indexOf('function leave()'), HOOK.indexOf('const change ='));
   assert.doesNotMatch(leave, /clearTimeout|limit\.current/);
 });
+
+test('the same question asked again after it could not be sent: its answer is found and read', async () => {
+  const { questionAt, answerAfter: after } = await import('../src/utils/voiceTurn.js');
+  const { withoutUnsent } = await import('../src/utils/sendProblem.js');
+  const old = { role: 'user', content: 'What is due?' };
+  const chat = [{ role: 'user', content: 'Hi' }, { role: 'assistant', content: 'Hello.' },
+    old, { role: 'assistant', content: 'It could not be sent.', unsent: true, failedText: 'What is due?' }];
+  const base = chat.length;                         // taken when the question is sent again
+  const before = new Set(chat);
+  const asked = { role: 'user', content: 'What is due?' };
+  const now = [...withoutUnsent(chat, 'What is due?'), asked, { role: 'assistant', content: '84 EUR.' }];
+  assert.equal(questionAt(now, base, 'What is due?', before), base - 2, 'two places earlier: the unsent pair gave way');
+  assert.deepEqual(after(now, questionAt(now, base, 'What is due?', before) + 1), { index: base - 1, content: '84 EUR.' });
+  // an earlier question with the same words that was answered is never taken for the new one
+  const answered = [old, { role: 'assistant', content: 'Old answer.' }];
+  assert.equal(questionAt(answered, 2, 'What is due?', new Set(answered)), -1, 'not shown yet: nothing is read');
+  assert.equal(questionAt([...answered, asked], 2, 'What is due?', new Set(answered)), 2);
+  const speak = HOOK.slice(HOOK.indexOf('const speakAnswer'), HOOK.indexOf('const writeDown'));
+  assert.match(speak, /const before = new Set\(shown\.current\.messages \|\| \[\]\);/);
+  assert.match(speak, /const reply = \(\) => answerAfter\(shown\.current\.messages, at\(\) \+ 1\);/);
+  assert.doesNotMatch(speak, /answerAfter\(shown\.current\.messages, base\)/);
+});

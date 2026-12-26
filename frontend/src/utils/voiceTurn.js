@@ -47,16 +47,22 @@ export const NO_ANSWER_MS = 8000;
 export const quietSince = (since, busy, now) => (busy ? null : (since ?? now));
 export const noAnswerYet = (since, now) => since != null && now - since >= NO_ANSWER_MS;
 
-/** The question just sent is still in the chat shown (from `base` on; one place earlier when a greeting was dropped).
- * When another chat is shown instead, its answers are not the one being waited for. */
-export function askedHere(messages, base, question) {
+/** Where the question just sent stands in the chat shown, or -1. It is put from `base` on, or up to two places
+ * earlier: a dropped greeting, or an unsent question and its note given way to the same question asked again
+ * (utils/sendProblem.js withoutUnsent). `before`: the messages from before the send (a Set), never the new question,
+ * so an earlier question with the same words is not taken for it. When another chat is shown instead, its answers are
+ * not the one being waited for. */
+export function questionAt(messages, base, question, before = null) {
   const list = Array.isArray(messages) ? messages : [];
   const wanted = String(question || '').trim();
-  for (let i = Math.max(0, base - 1); i < list.length; i += 1) {
-    if (list[i] && list[i].role === 'user' && String(list[i].content || '').trim() === wanted) return true;
+  for (let i = list.length - 1; i >= Math.max(0, base - 2); i -= 1) {
+    const m = list[i];
+    if (m && m.role === 'user' && String(m.content || '').trim() === wanted && !(before && before.has(m))) return i;
   }
-  return false;
+  return -1;
 }
+
+export const askedHere = (messages, base, question, before = null) => questionAt(messages, base, question, before) >= 0;
 
 /** A new chat gets its id with the first answer: that is the same conversation, and the answer being waited for
  * is still read aloud (speakAnswer checks with askedHere that it is). Any other change of chat ends what goes on. */

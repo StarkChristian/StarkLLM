@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, askedHere, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -107,11 +107,14 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     // the question shows in the chat a moment after it is sent; once it was there and is gone, another chat was
     // opened before the answer came, and that chat's messages are not the answer to this question
     let seen = false;
-    const here = () => { const asked = askedHere(shown.current.messages, base, question); seen = seen || asked; return asked; };
+    const before = new Set(shown.current.messages || []);   // the chat before the send: not the new question
+    const at = () => questionAt(shown.current.messages, base, question, before);
+    const here = () => { const asked = at() >= 0; seen = seen || asked; return asked; };
+    const reply = () => answerAfter(shown.current.messages, at() + 1);   // the answer after the question's own place
     const left = () => !here() && seen;
     const latest = () => {
       if (!here()) return { content: '', writing: true };
-      const answer = answerAfter(shown.current.messages, base);
+      const answer = reply();
       // until the answer is there, it counts as still being written
       return { content: answer ? answer.content : '', writing: !answer || Boolean(shown.current.isGenerating) };
     };
@@ -123,7 +126,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       if (speaking.current !== stopped) { clearInterval(watch); return; }
       if (left()) { clearInterval(watch); stopped.abort(); done(); return; }   // left for another chat: nothing more
       const now = Date.now();
-      quiet = quietSince(quiet, (here() && Boolean(answerAfter(shown.current.messages, base))) || Boolean(shown.current.isGenerating), now);
+      quiet = quietSince(quiet, (here() && Boolean(reply())) || Boolean(shown.current.isGenerating), now);
       if (!noAnswerYet(quiet, now)) return;
       clearInterval(watch);
       stopped.abort();
