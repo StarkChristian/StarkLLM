@@ -15,6 +15,7 @@ StarkLLM fare olmadan ve bir ekran okuyucuyla kullanılabilir. Bu sayfa neler be
 - Bir sohbeti veya mektubu yeniden adlandırdıktan, taşıdıktan, yapıldı olarak işaretledikten veya attıktan sonra odak o satıra ya da yanındakine gider, böylece oradan devam edebilirsiniz.
 - Bir web görevi size bir soru sorduğunda odak soruya gelir (düğmelerinden birine değil, böylece mesaj kutusu için basılan bir `Enter` yanlışlıkla yanıt vermez). Yanıtınızdan sonra odak mesaj kutusuna geçer. `Esc`, gönderdiğiniz bir mesajın düzenlenmesini iptal eder.
 - Dar bir pencerede yan menü menü düğmesinden açılır; bir sayfa veya sohbet seçtiğinizde odak o düğmeye döner.
+- Klavyeyle konuşmak için `Ctrl+Shift+Space` tuşlarına basarak **Sesli sohbet** özelliğini açın ([Sesli sohbet](help:talk#start) sayfasına bakın); **Konuşmak için basılı tutun** düğmesindeyken boşluk tuşunu basılı tutun veya **Başlatmak ve bitirmek için dokunun** seçeneğini açın. `Esc` durdurur, ikinci `Esc` paneli kapatır. **Göndermeden önce her zaman onayla** açıkken odak **Gönder** üzerine gelir: `Enter` gönderir, `Esc` iptal eder.
 
 ## Ekran okuyucuyla {#screen-reader}
 

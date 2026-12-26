@@ -8,7 +8,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "The key is kept in the Windows key store of your account", "The key stays on this Mac, locked with the Keychain of your account"],
@@ -67,7 +67,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "Der Schlüssel liegt im Windows-Schlüsselspeicher Ihres Kontos", "Der Schlüssel bleibt auf diesem Mac, verschlossen mit dem Schlüsselbund Ihres Kontos"],
@@ -126,7 +126,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "La clé est conservée dans le magasin de clés Windows de votre compte", "La clé reste sur ce Mac, verrouillée par le Trousseau de votre compte"],
@@ -185,7 +185,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "La clave se guarda en el almacén de claves de Windows de su cuenta", "La clave permanece en este Mac, bloqueada con el Llavero de su cuenta"],
@@ -244,7 +244,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "La chiave è conservata nell'archivio chiavi di Windows del Suo account", "La chiave resta su questo Mac, bloccata con il Portachiavi del Suo account"],
@@ -303,7 +303,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "A chave fica guardada no repositório de chaves do Windows da sua conta", "A chave fica neste Mac, trancada com o Porta-Chaves da sua conta"],
@@ -362,7 +362,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "Anahtar, hesabınızın Windows anahtar deposunda saklanır", "Anahtar bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak kalır"],
@@ -421,7 +421,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "ويُحفظ المفتاح في مخزن مفاتيح Windows الخاص بحسابك", "ويبقى المفتاح على هذا الـ Mac مقفلًا بسلسلة المفاتيح لحسابك"],
@@ -480,7 +480,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "کلید در انبار کلید Windows حساب شما نگه داشته می‌شود", "کلید روی همین مک می‌ماند و با Keychain حساب شما قفل می‌شود"],
@@ -539,7 +539,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "密钥保存在您账户的 Windows 密钥存储中", "密钥留在这台 Mac 上，由您账户的钥匙串锁定"],
@@ -598,7 +598,7 @@
    [28, null, ""]
   ],
   "accessibility": [
-   [32, null, ""]
+   [33, null, ""]
   ],
   "account-protection": [
    [18, "鍵はあなたのアカウントの Windows キーストアに保管されるので", "鍵はあなたのアカウントのキーチェーンでロックされてこの Mac に残るので"],

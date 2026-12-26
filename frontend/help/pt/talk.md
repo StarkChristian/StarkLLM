@@ -12,6 +12,10 @@ Com **Falar** você fala com o StarkLLM e ouve a resposta. Você diz o que quer,
 2. Mantenha pressionado **Segure para falar**, ou a barra de espaço enquanto o botão está selecionado, e fale. O painel informa que está ouvindo. Solte quando terminar; um toque curto demais é ignorado.
 3. O StarkLLM escreve o que você disse, envia e responde. A resposta aparece no chat e é lida em voz alta.
 
+Você também pode abrir Falar com `Ctrl+Shift+Space`. No Mac, use `Cmd` em vez de `Ctrl`. Se Falar já estiver aberto, a tecla devolve o foco para **Segure para falar**. A tecla aparece em [Pesquisa e atalhos de teclado](help:search#shortcuts) como “Falar com o StarkLLM”.
+
+Antes de enviar, o StarkLLM mostra o que escreveu: “Será enviado em instantes: …” com **Cancelar**. Depois de cerca de um segundo e meio, o texto é enviado. Pressione **Cancelar** ou `Esc` para impedir: nada é enviado e o painel diz “Não enviado.” Se você pressionar o botão para falar de novo, o texto também é descartado. Se uma resposta ainda estiver sendo escrita, nada é enviado também: pergunte de novo quando ela terminar.
+
 Cada fala pode durar até dois minutos. Com **Mostrar as palavras enquanto falo** você vê suas palavras enquanto fala; quando você para, toda a gravação é escrita mais uma vez, e esse texto é enviado. Depois de 120 segundos a fala termina sozinha, como se você tivesse soltado (ou tocado), e o que você disse é enviado. Se a escrita for mais lenta que a sua fala, o painel diz “A escrita está mais lenta do que a sua fala…”.
 
 No Falar, as respostas são curtas e simples: poucas frases, sem tabelas nem listas, porque uma voz não consegue lê-las. Se você pedir uma carta ou um e-mail para guardar, o StarkLLM escreve por inteiro, como em um chat digitado.
@@ -24,6 +28,7 @@ O painel tem estas opções abaixo do botão:
 - **Enviar quando eu parar de falar**: desativada por padrão, e funciona só junto com **Tocar para começar e parar**. Quando está ativada, o StarkLLM envia sua mensagem assim que percebe que você terminou, sem um segundo toque. Deixe desativada se você gosta de fazer pausas enquanto pensa: assim você decide quando enviar. Se você segura o botão, soltá-lo sempre encerra sua vez.
 - **Ler as respostas em voz alta**: ativada por padrão. Desative para receber as respostas só como texto.
 - **Interromper falando**: permite parar a voz falando. Use fones de ouvido: sem eles, a própria voz pode interromper. Ela só vem ativada por padrão onde o computador consegue evitar que a voz se ouça. Enquanto a voz fala, o StarkLLM mantém o microfone aberto para ouvir que você começa a falar, e o painel mostra “Microfone ligado”. Só o volume é medido: nada é gravado nem escrito até você falar.
+- **Sempre confirmar antes de enviar**: desativada por padrão. Quando está ativada, o texto não é enviado depois de um instante. O painel pergunta “Está correto? …” e espera até você pressionar **Enviar**; o foco já está em **Enviar**, então `Enter` envia. **Cancelar** ou `Esc` descarta o texto.
 - **Mostrar as palavras enquanto falo**: a mesma configuração de quando você [dita](help:chat#dictation).
 
 ## Você sempre sabe que é um computador {#computer-voice}
@@ -50,3 +55,4 @@ Esses avisos não podem ser desativados.
 - Sua voz é escrita neste computador e não é guardada. O modelo de fala e a voz funcionam neste computador.
 - As palavras que você disse viram texto no chat, como uma mensagem digitada. Elas vão para onde iria uma mensagem digitada: para o modelo que você escolheu e, se você escolheu um provedor na nuvem nas Configurações, para esse serviço. Um aviso diz qual. Com a **Pesquisa na web** ligada, a pergunta vai para o serviço de pesquisa; com uma tarefa na web ou ferramentas conectadas, ela também pode chegar aos sites e às ferramentas deles. O painel nomeia cada um desses lugares.
 - Se o modelo de fala comete muitos erros no seu idioma, o painel avisa; em [Ditar](help:chat#dictation) você vê como obter um melhor. Se ainda não há voz para o seu idioma, a resposta só é escrita.
+- O modelo de fala e a voz só são baixados se você concordar, e só do endereço mostrado.

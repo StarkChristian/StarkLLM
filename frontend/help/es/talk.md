@@ -12,6 +12,10 @@ Con **Hablar** usted habla con StarkLLM y escucha la respuesta. Usted dice lo qu
 2. Mantenga pulsado **Mantener pulsado para hablar**, o la barra espaciadora mientras el botón está seleccionado, y hable. El panel indica que está escuchando. Suelte cuando termine; una pulsación demasiado corta se ignora.
 3. StarkLLM escribe lo que ha dicho, lo envía y responde. La respuesta aparece en la conversación y se lee en voz alta.
 
+También puede abrir Hablar con `Ctrl+Shift+Space`. En un Mac, use `Cmd` en lugar de `Ctrl`. Si Hablar ya está abierto, la tecla devuelve el foco a **Mantener pulsado para hablar**. La tecla aparece en [Búsqueda y atajos de teclado](help:search#shortcuts) como «Hablar con StarkLLM».
+
+Antes de enviarlo, StarkLLM le muestra lo que ha escrito: «Se enviará en un momento: …» con **Cancelar**. Pasado un segundo y medio, el texto se envía. Pulse **Cancelar** o `Esc` para detenerlo: no se envía nada y el panel dice «No se ha enviado.» Si vuelve a pulsar el botón para hablar, el texto también se descarta. Si todavía se está escribiendo una respuesta, tampoco se envía nada: vuelva a preguntar cuando termine.
+
 Un turno puede durar hasta dos minutos. Con **Mostrar las palabras mientras hablo** ve sus palabras mientras habla; cuando termina, toda la grabación se escribe una vez más y ese texto es el que se envía. A los 120 segundos el turno termina solo, como si hubiera soltado (o tocado), y lo que dijo se envía. Si la escritura es más lenta que su habla, el panel dice «Se escribe más despacio de lo que habla…».
 
 En Hablar las respuestas son cortas y sencillas: unas pocas frases, sin tablas ni listas, porque una voz no puede leerlas. Si pide una carta o un correo electrónico para conservar, StarkLLM lo escribe completo, como en un chat escrito.
@@ -24,6 +28,7 @@ El panel tiene estas opciones debajo del botón:
 - **Enviar cuando deje de hablar**: desactivada de forma predeterminada y solo funciona junto con **Tocar para empezar y terminar**. Si está activada, StarkLLM envía su mensaje cuando oye que ha terminado, sin necesidad de un segundo toque. Déjela desactivada si le gusta hacer pausas mientras piensa: así decide usted cuándo se envía. Si mantiene pulsado el botón, soltarlo siempre termina su turno.
 - **Leer las respuestas en voz alta**: activada de forma predeterminada. Desactívela para recibir las respuestas solo como texto.
 - **Interrumpir hablando**: permite detener la voz hablando. Use auriculares: sin ellos, la propia voz puede interrumpirse. Está activada de forma predeterminada solo donde el ordenador puede evitar que la voz se oiga a sí misma. Mientras habla la voz, StarkLLM mantiene el micrófono abierto para oír que empieza a hablar, y el panel muestra «Micrófono activado». Solo se mide el volumen: no se graba ni se escribe nada hasta que usted habla.
+- **Confirmar siempre antes de enviar**: desactivada por defecto. Si está activada, el texto no se envía pasado un momento. El panel pregunta «¿Es correcto? …» y espera hasta que pulse **Enviar**; el foco ya está en **Enviar**, así que `Enter` lo envía. **Cancelar** o `Esc` lo descarta.
 - **Mostrar las palabras mientras hablo**: el mismo ajuste que al [dictar](help:chat#dictation).
 
 ## Siempre sabe que es un ordenador {#computer-voice}
@@ -50,3 +55,4 @@ Estos avisos no se pueden desactivar.
 - Su voz se escribe en este ordenador y no se guarda. El modelo de voz y la voz funcionan en este ordenador.
 - Las palabras que ha dicho quedan como texto en la conversación, igual que un mensaje escrito. Van adonde iría un mensaje escrito: al modelo que eligió y, si en los Ajustes eligió un proveedor en la nube, a ese servicio. Un aviso indica cuál. Si **Búsqueda web** está activada, la pregunta va al servicio de búsqueda; con una tarea web o herramientas conectadas puede llegar también a sus sitios web y herramientas. El panel nombra cada uno de estos lugares.
 - Si el modelo de voz comete muchos errores en su idioma, el panel lo indica; en [Dictar](help:chat#dictation) se explica cómo conseguir uno mejor. Si todavía no hay una voz para su idioma, la respuesta solo se escribe.
+- El modelo de voz y la voz solo se descargan si usted lo acepta, y solo desde la dirección que se muestra.

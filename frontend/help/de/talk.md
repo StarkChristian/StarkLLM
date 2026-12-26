@@ -12,6 +12,10 @@ Mit **Sprechen** reden Sie mit StarkLLM und hören die Antwort. Sie sagen, was S
 2. Halten Sie **Zum Sprechen gedrückt halten** gedrückt, oder die Leertaste, solange die Taste ausgewählt ist, und sprechen Sie. Das Feld sagt, dass StarkLLM zuhört. Lassen Sie los, wenn Sie fertig sind; ein viel zu kurzer Druck wird ignoriert.
 3. StarkLLM schreibt auf, was Sie gesagt haben, sendet es und antwortet. Die Antwort steht im Chat und wird vorgelesen.
 
+Sie können das Sprechen auch mit `Ctrl+Shift+Space` öffnen. Auf einem Mac verwenden Sie `Cmd` statt `Ctrl`. Ist das Sprechen-Feld schon offen, setzt die Taste den Fokus zurück auf **Zum Sprechen gedrückt halten**. Die Taste steht unter [Suche und Tastenkürzel](help:search#shortcuts) als „Mit StarkLLM sprechen“.
+
+Bevor es gesendet wird, zeigt StarkLLM Ihnen, was es aufgeschrieben hat: „Wird gleich gesendet: …“ mit **Abbrechen**. Nach etwa eineinhalb Sekunden wird der Text gesendet. Drücken Sie **Abbrechen** oder `Esc`, um das zu stoppen: Es wird nichts gesendet, und das Feld sagt „Nicht gesendet.“ Auch wenn Sie die Taste noch einmal zum Sprechen drücken, wird der Text verworfen. Wird gerade noch eine Antwort geschrieben, wird ebenfalls nichts gesendet: Fragen Sie noch einmal, wenn sie fertig ist.
+
 Ein Beitrag kann bis zu zwei Minuten lang sein. Mit **Worte beim Sprechen anzeigen** sehen Sie Ihre Worte schon beim Sprechen; wenn Sie aufhören, wird die ganze Aufnahme noch einmal aufgeschrieben, und dieser Text wird gesendet. Nach 120 Sekunden endet der Beitrag von selbst, als hätten Sie losgelassen (oder getippt), und das Gesagte wird gesendet. Ist das Aufschreiben langsamer als Ihr Sprechen, steht im Feld „Das Aufschreiben ist langsamer als Ihr Sprechen…“.
 
 Beim Sprechen sind die Antworten kurz und einfach: ein paar Sätze, ohne Tabellen oder Listen, weil eine Stimme sie nicht vorlesen kann. Wenn Sie einen Brief oder eine E-Mail zum Aufbewahren möchten, schreibt StarkLLM ihn vollständig, wie in einem getippten Chat.
@@ -24,6 +28,7 @@ Das Feld hat unter der Taste diese Optionen:
 - **Senden, wenn ich aufhöre zu sprechen**: standardmäßig aus und nur zusammen mit **Zum Starten und Beenden tippen** möglich. Ist sie an, sendet StarkLLM Ihre Nachricht, sobald es hört, dass Sie fertig sind; ein zweites Tippen ist nicht nötig. Lassen Sie sie aus, wenn Sie beim Nachdenken gern Pausen machen: Dann bestimmen Sie, wann gesendet wird. Wenn Sie die Taste halten, endet Ihr Beitrag immer mit dem Loslassen.
 - **Antworten vorlesen**: standardmäßig an. Schalten Sie sie aus, um die Antworten nur als Text zu bekommen.
 - **Durch Sprechen unterbrechen**: Sie können die Stimme durch Sprechen stoppen. Benutzen Sie Kopfhörer: Ohne sie kann die Stimme sich selbst unterbrechen. Standardmäßig ist sie nur dort an, wo der Computer verhindern kann, dass die Stimme sich selbst hört. Solange die Stimme spricht, hält StarkLLM das Mikrofon offen, um zu hören, dass Sie zu sprechen beginnen, und das Feld zeigt „Mikrofon an“. Dabei wird nur die Lautstärke gemessen: Nichts wird aufgenommen oder aufgeschrieben, bis Sie sprechen.
+- **Vor dem Senden immer bestätigen**: standardmäßig aus. Ist sie an, wird der Text nicht nach einem Moment gesendet. Das Feld fragt „Stimmt das? …“ und wartet, bis Sie **Senden** drücken; der Fokus liegt schon auf **Senden**, also sendet `Enter`. **Abbrechen** oder `Esc` verwirft den Text.
 - **Worte beim Sprechen anzeigen**: dieselbe Einstellung wie beim [Diktieren](help:chat#dictation).
 
 ## Sie wissen immer, dass es ein Computer ist {#computer-voice}
@@ -50,3 +55,4 @@ Diese Hinweise lassen sich nicht ausschalten.
 - Ihre Stimme wird auf diesem Computer aufgeschrieben und nicht aufbewahrt. Das Sprachmodell und die Stimme laufen auf diesem Computer.
 - Die Worte, die Sie gesagt haben, stehen als Text im Chat, wie eine getippte Nachricht. Sie gehen dorthin, wohin eine getippte Nachricht ginge: zum gewählten Modell und, wenn Sie in den Einstellungen einen Cloud-Anbieter gewählt haben, zu diesem Dienst. Ein Hinweis sagt, zu welchem. Ist die **Websuche** an, geht die Frage an den Suchdienst; bei einer Web-Aufgabe oder verbundenen Werkzeugen kann sie auch deren Websites und Werkzeuge erreichen. Das Feld nennt jeden dieser Orte.
 - Wenn das Sprachmodell in Ihrer Sprache viele Fehler macht, sagt das Feld es; beim [Diktieren](help:chat#dictation) steht, wie Sie ein besseres bekommen. Gibt es für Ihre Sprache noch keine Stimme, wird die Antwort nur geschrieben.
+- Das Sprachmodell und die Stimme werden nur heruntergeladen, wenn Sie zustimmen, und nur von der angezeigten Adresse.

@@ -15,6 +15,7 @@ StarkLLM peut s'utiliser sans souris et avec un lecteur d'écran. Cette page dit
 - Après avoir renommé, déplacé, marqué comme fait ou jeté une conversation ou un courrier, le focus passe à cette ligne ou à la suivante, pour que vous puissiez continuer à partir de là.
 - Quand une tâche web vous pose une question, la question reçoit le focus (pas l'un de ses boutons, pour qu'un `Enter` destiné à la zone de message n'y réponde pas par erreur). Après votre réponse, le focus passe à la zone de message. `Esc` annule la modification d'un message envoyé.
 - Dans une fenêtre étroite, le menu latéral s'ouvre depuis le bouton de menu ; quand vous choisissez une page ou une conversation, le focus revient à ce bouton.
+- Pour parler au clavier, appuyez sur `Ctrl+Shift+Space` pour ouvrir **Parler** (voir [Parler](help:talk#start)) ; maintenez la barre d’espace sur **Maintenir pour parler**, ou activez **Toucher pour commencer et arrêter**. `Esc` arrête, et un deuxième `Esc` ferme le panneau. Avec **Toujours confirmer avant d’envoyer**, le focus va sur **Envoyer** : `Enter` envoie, `Esc` annule.
 
 ## Avec un lecteur d'écran {#screen-reader}
 

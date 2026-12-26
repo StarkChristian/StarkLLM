@@ -12,6 +12,10 @@ Avec **Parler**, vous parlez à StarkLLM et vous écoutez la réponse. Vous dite
 2. Maintenez **Maintenir pour parler**, ou la barre d'espace tant que le bouton est sélectionné, et parlez. Le panneau indique qu'il écoute. Relâchez quand vous avez fini ; un appui beaucoup trop court est ignoré.
 3. StarkLLM écrit ce que vous avez dit, l'envoie et répond. La réponse s'affiche dans la conversation et est lue à voix haute.
 
+Vous pouvez aussi ouvrir Parler avec `Ctrl+Shift+Space`. Sur Mac, utilisez `Cmd` au lieu de `Ctrl`. Si Parler est déjà ouvert, la touche remet le focus sur **Maintenir pour parler**. La touche figure dans [Recherche et raccourcis clavier](help:search#shortcuts) sous « Parler avec StarkLLM ».
+
+Avant l’envoi, StarkLLM vous montre ce qu’il a écrit : « Envoi dans un instant : … » avec **Annuler**. Après environ une seconde et demie, le texte est envoyé. Appuyez sur **Annuler** ou sur `Esc` pour l’arrêter : rien n’est envoyé et le panneau indique « Non envoyé. ». Si vous appuyez de nouveau sur le bouton pour parler, le texte est aussi abandonné. Si une réponse est encore en cours d’écriture, rien n’est envoyé non plus : reposez la question quand elle est terminée.
+
 Un tour peut durer jusqu'à deux minutes. Avec **Afficher les mots pendant que je parle**, vous voyez vos mots pendant que vous parlez ; quand vous vous arrêtez, tout l'enregistrement est écrit une fois de plus, et c'est ce texte qui est envoyé. Au bout de 120 secondes, le tour se termine tout seul, comme si vous aviez relâché (ou touché), et ce que vous avez dit est envoyé. Si l'écriture est plus lente que votre parole, le panneau affiche « La transcription est plus lente que votre parole… ».
 
 Dans Parler, les réponses sont courtes et simples : quelques phrases, sans tableaux ni listes, car une voix ne peut pas les lire. Si vous demandez une lettre ou un e-mail à conserver, StarkLLM l'écrit en entier, comme dans un chat tapé.
@@ -24,6 +28,7 @@ Le panneau propose ces options sous le bouton :
 - **Envoyer quand j’arrête de parler** : désactivée par défaut, et utilisable seulement avec **Toucher pour commencer et arrêter**. Quand elle est activée, StarkLLM envoie votre message dès qu'il entend que vous avez fini, sans second toucher. Laissez-la désactivée si vous aimez faire des pauses en réfléchissant : vous décidez alors du moment de l'envoi. Si vous maintenez le bouton, le relâcher termine toujours votre tour.
 - **Lire les réponses à voix haute** : activée par défaut. Désactivez-la pour recevoir les réponses seulement en texte.
 - **Interrompre en parlant** : permet d'arrêter la voix en parlant. Utilisez un casque : sans casque, la voix peut s'interrompre elle-même. Elle n'est activée par défaut que là où l'ordinateur peut empêcher la voix de s'entendre elle-même. Pendant que la voix parle, StarkLLM garde le micro ouvert pour entendre que vous commencez à parler, et le panneau affiche « Micro activé ». Seul le volume est mesuré : rien n'est enregistré ni écrit tant que vous ne parlez pas.
+- **Toujours confirmer avant d’envoyer** : désactivé par défaut. Quand il est activé, le texte n’est pas envoyé après un instant. Le panneau demande « Est-ce correct ? … » et attend que vous appuyiez sur **Envoyer** ; le focus est déjà sur **Envoyer**, donc `Enter` l’envoie. **Annuler** ou `Esc` l’abandonne.
 - **Afficher les mots pendant que je parle** : le même réglage que pour [dicter](help:chat#dictation).
 
 ## Vous savez toujours que c'est un ordinateur {#computer-voice}
@@ -50,3 +55,4 @@ Ces avis ne peuvent pas être désactivés.
 - Votre voix est transcrite sur cet ordinateur et n'est pas conservée. Le modèle vocal et la voix fonctionnent sur cet ordinateur.
 - Les mots que vous avez dits sont du texte dans la conversation, comme un message tapé. Ils vont là où irait un message tapé : au modèle que vous avez choisi et, si vous avez choisi un fournisseur cloud dans les Réglages, à ce service. Un avis indique lequel. Quand la **Recherche web** est activée, la question va au service de recherche ; avec une tâche web ou des outils connectés, elle peut aussi atteindre leurs sites et leurs outils. Le panneau nomme chacun de ces endroits.
 - Si le modèle vocal fait beaucoup d'erreurs dans votre langue, le panneau le dit ; la section [Dicter](help:chat#dictation) explique comment en obtenir un meilleur. S'il n'y a pas encore de voix pour votre langue, la réponse est seulement écrite.
+- Le modèle de reconnaissance vocale et la voix ne sont téléchargés que si vous êtes d’accord, et seulement depuis l’adresse indiquée.

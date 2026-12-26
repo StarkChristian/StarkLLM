@@ -12,6 +12,10 @@ Con **Parla** Lei parla con StarkLLM e ascolta la risposta. Lei dice ciò che vu
 2. Tenga premuto **Tieni premuto per parlare**, oppure la barra spaziatrice finché il pulsante è selezionato, e parli. Il pannello indica che sta ascoltando. Rilasci quando ha finito; una pressione troppo breve viene ignorata.
 3. StarkLLM trascrive ciò che ha detto, lo invia e risponde. La risposta compare nella chat e viene letta ad alta voce.
 
+Può aprire Parla anche con `Ctrl+Shift+Space`. Su un Mac, usi `Cmd` invece di `Ctrl`. Se Parla è già aperto, il tasto riporta il focus su **Tieni premuto per parlare**. Il tasto è elencato in [Ricerca e scorciatoie da tastiera](help:search#shortcuts) come «Parla con StarkLLM».
+
+Prima dell'invio, StarkLLM Le mostra ciò che ha scritto: «Invio tra un attimo: …» con **Annulla**. Dopo circa un secondo e mezzo il testo viene inviato. Prema **Annulla** o `Esc` per fermarlo: non viene inviato nulla e il pannello dice «Non inviato.» Anche se preme di nuovo il pulsante per parlare, il testo viene scartato. Se una risposta è ancora in scrittura, non viene inviato nulla nemmeno allora: chieda di nuovo quando è finita.
+
 Un turno può durare fino a due minuti. Con **Mostra le parole mentre parlo** vede le Sue parole mentre parla; quando smette, l'intera registrazione viene trascritta ancora una volta e questo testo viene inviato. Dopo 120 secondi il turno finisce da solo, come se avesse rilasciato (o toccato), e ciò che ha detto viene inviato. Se la scrittura è più lenta del Suo parlare, il pannello dice "La trascrizione è più lenta di quanto parla…".
 
 In Parla le risposte sono brevi e semplici: poche frasi, senza tabelle né elenchi, perché una voce non può leggerli. Se chiede una lettera o un'e-mail da conservare, StarkLLM la scrive per intero, come in una chat digitata.
@@ -24,6 +28,7 @@ Il pannello ha queste opzioni sotto il pulsante:
 - **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona solo insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. La lasci disattivata se Le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.
 - **Leggi le risposte ad alta voce**: attiva in modo predefinito. La disattivi per avere le risposte solo come testo.
 - **Interrompere parlando**: permette di fermare la voce parlando. Usi le cuffie: senza, la voce può interrompersi da sola. È attiva in modo predefinito solo dove il computer può evitare che la voce senta se stessa. Mentre la voce parla, StarkLLM tiene aperto il microfono per sentire che Lei inizia a parlare, e il pannello mostra "Microfono acceso". Viene misurato solo il volume: nulla viene registrato o trascritto finché non parla.
+- **Conferma sempre prima di inviare**: disattivata per impostazione predefinita. Quando è attiva, il testo non viene inviato dopo un attimo. Il pannello chiede «È corretto? …» e aspetta finché Lei non preme **Invia**; il focus è già su **Invia**, quindi `Enter` lo invia. **Annulla** o `Esc` lo scarta.
 - **Mostra le parole mentre parlo**: la stessa impostazione di quando [detta](help:chat#dictation).
 
 ## Sa sempre che è un computer {#computer-voice}
@@ -50,3 +55,4 @@ Questi avvisi non si possono disattivare.
 - La Sua voce viene trascritta su questo computer e non viene conservata. Il modello vocale e la voce funzionano su questo computer.
 - Le parole che ha detto sono testo nella chat, come un messaggio digitato. Vanno dove andrebbe un messaggio digitato: al modello che ha scelto e, se nelle Impostazioni ha scelto un provider cloud, a quel servizio. Un avviso dice quale. Quando la **Ricerca web** è attiva, la domanda va al servizio di ricerca; con un'attività web o strumenti collegati può raggiungere anche i loro siti e strumenti. Il pannello nomina ciascuno di questi luoghi.
 - Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice; in [Dettare](help:chat#dictation) trova come averne uno migliore. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
+- Il modello vocale e la voce vengono scaricati solo se Lei è d'accordo, e solo dall'indirizzo indicato.

@@ -48,6 +48,7 @@ Mesaj kutusunda:
 - `Enter`: mesajı gönderir
 - `Shift+Enter` veya `Ctrl+Enter`: yeni bir satır başlatır
 - `Ctrl+Z`: yazdığınızı geri alır
+- `Ctrl+Shift+Space`: **Sesli sohbet** özelliğini açar; açıksa odak düğmesine geri döner
 
 **Her yerde ara…** içinde:
 

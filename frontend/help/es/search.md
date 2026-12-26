@@ -48,6 +48,7 @@ En el cuadro de mensaje:
 - `Enter`: enviar el mensaje
 - `Shift+Enter` o `Ctrl+Enter`: empezar una línea nueva
 - `Ctrl+Z`: deshacer lo escrito
+- `Ctrl+Shift+Space`: abrir **Hablar**; si ya está abierto, el foco vuelve a su botón
 
 En **Buscar en todo…**:
 

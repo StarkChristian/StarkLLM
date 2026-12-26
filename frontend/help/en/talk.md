@@ -12,6 +12,10 @@ With **Talk** you speak to StarkLLM and hear the answer. You say what you want, 
 2. Hold **Hold to speak**, or the space bar while the button is selected, and speak. The panel says that it is listening. Let go when you are done; a press that is much too short is ignored.
 3. StarkLLM writes down what you said, sends it and answers. The answer is written in the chat and read aloud.
 
+You can also open Talk with `Ctrl+Shift+Space`. On a Mac, use `Cmd` instead of `Ctrl`. If Talk is already open, the key puts the focus back on **Hold to speak**. The key is listed in [Search and keyboard shortcuts](help:search#shortcuts) as “Talk with StarkLLM”.
+
+Before it is sent, StarkLLM shows you what it wrote down: “Sending in a moment: …” with **Cancel**. After about one and a half seconds the text is sent. Press **Cancel** or `Esc` to stop it: nothing is sent and the panel says “Not sent.” Pressing the button to speak again also drops the text. If an answer is still being written, nothing is sent either: ask again when it is finished.
+
 One turn can be up to two minutes long. With **Show the words while I speak** you see your words while you speak; when you stop, the whole recording is written down once more, and that text is sent. After 120 seconds the turn ends by itself, as if you had let go (or tapped), and what you said is sent. If the writing is slower than your speaking, the panel says “Writing slower than you speak…”.
 
 In Talk, answers are short and plain: a few sentences, without tables or lists, because a voice cannot read them. If you ask for a letter or an e-mail to keep, StarkLLM writes it in full, as in a typed chat.
@@ -24,6 +28,7 @@ The panel has these options under the button:
 - **Send when I stop speaking**: off by default, and it works only together with **Tap to start and stop**. When it is on, StarkLLM sends your message when it hears that you are done, so you need no second tap. Leave it off if you like to pause while you think: then you decide when it is sent. If you hold the button, letting go always ends your turn.
 - **Read answers aloud**: on by default. Turn it off to get the answers only as text.
 - **Interrupt by speaking**: lets you stop the voice by speaking. Use headphones: without them the voice itself may interrupt. It is on by default only where the computer can keep the voice from hearing itself. While the voice speaks, StarkLLM keeps the microphone open so that it can hear you start to speak, and the panel shows “Microphone on”. Only the loudness is measured: nothing is recorded or written down until you speak.
+- **Always confirm before sending**: off by default. When it is on, the text is not sent after a moment. The panel asks “Is this right? …” and waits until you press **Send**; the focus is already on **Send**, so `Enter` sends it. **Cancel** or `Esc` drops it.
 - **Show the words while I speak**: the same setting as when you [dictate](help:chat#dictation).
 
 ## You always know it is a computer {#computer-voice}
@@ -50,3 +55,4 @@ These notices cannot be turned off.
 - Your voice is written down on this computer and is not kept. The speech model and the voice run on this computer.
 - The words you said are text in the chat, like a typed message. They go where a typed message would go: to the model you chose, and, if you chose a cloud provider in Settings, to that service. A notice says which. When **Web Search** is on, the question goes to the search service; with a web task or connected tools it can also reach their websites and tools. The panel names each of these places.
 - If the speech model makes many mistakes in your language, the panel says so; [dictating](help:chat#dictation) tells you how to get a better one. If there is no voice for your language yet, the answer is only written.
+- The speech model and the voice are downloaded only when you agree, and only from the address shown.

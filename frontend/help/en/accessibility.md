@@ -15,6 +15,7 @@ StarkLLM can be used without a mouse and with a screen reader. This page says wh
 - After you rename, move, mark done or throw away a chat or a letter, the focus goes to that row or the one next to it, so you can go on from there.
 - When a web task asks you a question, the question takes the focus (not one of its buttons, so an `Enter` meant for the message box does not answer it by mistake). After your answer, the focus goes on to the message box. `Esc` cancels editing a message you sent.
 - In a narrow window the side menu opens from the menu button; when you choose a page or a chat, the focus returns to that button.
+- To talk by keyboard, press `Ctrl+Shift+Space` to open **Talk** (see [Talk](help:talk#start)); hold the space bar on **Hold to speak**, or turn on **Tap to start and stop**. `Esc` stops, and a second `Esc` closes the panel. With **Always confirm before sending**, the focus goes to **Send**: `Enter` sends, `Esc` cancels.
 
 ## With a screen reader {#screen-reader}
 

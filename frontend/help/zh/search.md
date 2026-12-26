@@ -48,6 +48,7 @@ StarkLLM 可以同时搜索您所有的工作区、对话和文档。搜索在�
 - `Enter`：发送消息
 - `Shift+Enter` 或 `Ctrl+Enter`：换行
 - `Ctrl+Z`：撤消输入
+- `Ctrl+Shift+Space`：打开**语音对话**；如果已经打开，焦点回到它的按钮
 
 在**搜索全部…**中：
 
