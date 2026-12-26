@@ -31,7 +31,7 @@ apps are public. A new language goes out with each update, one at a time.
 10. Persian speech stays on Whisper in 2.10. A speech model whose training audio was taken from videos or films without clear rights is not used.
 11. The relay that introduces the phone to the computer runs on a server in the EU before the phone apps are public.
 12. Each update brings one new language: Russian, then Hindi, then Indonesian.
-13. Two new items (26 December): in 2.10 a label next to each model in the model list that says whether it fits this computer; in 2.11 a side-by-side comparison of two models on the same question. Both work fully on the computer; nothing is sent anywhere.
+13. Two new items (26 December): in 2.10 a label next to each model in the model list that says whether it fits this computer; in 2.11 a side-by-side comparison of two models on the same question. Both work on the computer itself.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
@@ -169,9 +169,9 @@ work (the letters are those of the table at the end of this file):
   a page that waits no longer than ten minutes for a model (#1001), and a test of embedding models in all languages (#1029). The model
   is chosen by the language of the message, only when that model is installed, and nothing is downloaded by itself (#1025; Arabic and
   Japanese on small computers: #1032).
-- [planned] **A label next to each model in the model list:** "Fits your computer", "Slow on this computer" or "Too big". It is worked out
-  from the graphics card, the memory and the processor that StarkLLM finds on this computer. Fully local; nothing is sent anywhere. The
-  label advises and never blocks: installed models are never removed or replaced by the app.
+- [planned] **A label next to each model in the model list:** "Fits this computer", "Slow on this computer" or "Too big for this computer". It is worked out
+  from the graphics card, the memory and the processor that StarkLLM finds on this computer. It is worked out on the computer itself.
+  The label only advises: it blocks nothing, and the app never removes or replaces an installed model.
 - [work] **"Computer" instead of "PC" (line D).** In the app, its help, the website and the phone apps, language by language, read by a
   second reader. "PC" stays only where something is for Windows only.
 - [work] **The privacy promise (line D).** One wording in the app, in the help, on the website and on the phones, with the exceptions
@@ -241,7 +241,7 @@ owner has read the design.
 - [design] Routines: tasks that run by themselves on the computer with the result on the phone; the morning brief first (#418, #1027), with a Windows
   notification for due dates. The design of these helpers, their visible memory and their permissions is open (#902).
 - [planned] In 2.11: **two models side by side.** The same question goes to two installed models, the answers stand next to each other and
-  the user picks the better one. Fully local; nothing is sent anywhere. Today's mode "Compare models" asks the second model and the
+  the user picks the better one. Both models run on the computer. Today's mode "Compare models" asks the second model and the
   user keeps one answer; this makes the comparison a page of its own.
 - [work] Deep research on the user's own documents and on the web, with a source for each statement, and a second check of an answer (#986, #1002).
 - [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
