@@ -9,9 +9,10 @@ birth date and address belong only in the boxes about the user. `about` tells th
 3. The technical name of the box names another person ("Vorname-Partner", "Name-and-Person", "HHM3"), or the text
    printed right around it opens a section about others ("Angaben zu den Kindern"): another person.
 4. The whole form is about a child (the "Anlage Kind" of the Familienkasse): another person.
-5. Else: the user. But a form asks for the user's own name and birth once: a later box of the same kind that does
-   not say it is the applicant's ("Familienname" in a table of the household's income) is not sure (`says_self`,
-   used by pdf_form_fill.proposals), so it counts as another person's.
+5. Else: the user. But a form asks for the user's own name, birth and address once: a later box of the same kind
+   that does not say it is the applicant's ("Familienname" in a table of the household's income, "Anschrift" of a
+   third person who pays, the flat one moves into) is not sure (`says_self`, used by pdf_form_fill.proposals), so it
+   counts as another person's.
 
 When it is not sure, a box counts as another person's: then no value is proposed and the user types it, which is
 safer than the user's own data in the wrong box.

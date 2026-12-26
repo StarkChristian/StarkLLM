@@ -21,7 +21,8 @@ from typing import Dict, List, Optional, Tuple
 from app.services import pdf_form_person, pdf_form_write
 
 PERSONAL = {"iban", "tax_number", "social_number", "health_number", "id_number"}
-ONCE = {"last_name", "first_name", "birth_date", "birth_place"}   # asked once about the user (pdf_form_person, 5.)
+# asked once about the user (pdf_form_person, 5.); a later one is another person's, a new or earlier flat, an office
+ONCE = {"last_name", "first_name", "birth_date", "birth_place", "street", "postcode", "city"}
 
 # kind -> words for it (lower case; matched as the start of a word). The word that stands first in the label wins;
 # at the same place the kind listed first ("first name" before "name").

@@ -145,8 +145,13 @@ def test_the_users_name_is_asked_once_and_a_plain_name_box_later_is_someone_else
               {"id": "income", "kind": "text", "printed": "Familienname", "name": "EinnahmeHHM1Familienname"},
               {"id": "died", "kind": "text", "printed": "Vorname(n)", "name": "VerändHHMTodVorname"},
               {"id": "keep", "kind": "text", "printed": "Geburtsdatum", "name": "UnterhHHM1FürGeburtsdatum"},
-              {"id": "signed", "kind": "text", "printed": "Familienname der antragstellenden Person"}]
+              {"id": "signed", "kind": "text", "printed": "Familienname der antragstellenden Person"},
+              {"id": "home", "kind": "text", "printed": "Straße", "name": "WohnungAnschriftStraße"},
+              {"id": "payer", "kind": "text", "printed": "Anschrift (Straße, Hausnummer, Postleitzahl, Ort)",
+               "name": "DrittStaatKostentragenWerAnschrift"}]
     lines = {line["id"]: line for line in pdf_form_fill.proposals(fields, MINE)}
+    assert lines["home"]["value"] == "Heidestraße 17"
+    assert lines["payer"]["value"] is None and lines["payer"]["asked_again"]   # a third person's address
     assert [lines[i]["value"] is not None for i in ("last", "first", "born")] == [True, True, True]
     assert [lines[i]["other_person"] for i in ("income", "died", "keep")] == [True, True, True]
     assert [lines[i]["value"] for i in ("income", "died", "keep")] == [None, None, None]
