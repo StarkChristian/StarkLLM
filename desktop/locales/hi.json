@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "{server} के बदले हुए टूल इस्तेमाल करें?",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "पिछली बार आपके देखने के बाद ये टूल बदल गए हैं। जब तक आप इन्हें चालू नहीं करते, ये बंद रहेंगे।",
   "Run this command?": "यह कमांड चलाएँ?",
+  "Characters that cannot be seen are shown as {mark}.": "अदृश्य अक्षर {mark} के रूप में दिखाए जाते हैं।",
+  "This command has {count} parts:": "इस कमांड के {count} हिस्से हैं:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "टास्क असिस्टेंट इसे फ़ोल्डर {folder} में चलाना चाहता है। यह आपके अधिकारों के साथ चलेगा।",
   "It uses the internet.": "यह इंटरनेट इस्तेमाल करता है।",
   "It deletes or throws away work.": "यह किया हुआ काम हटा देता है या फेंक देता है।",

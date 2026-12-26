@@ -3,6 +3,7 @@
 // command of the terminal runs. The page shows its own card or form too; what is shown here is what runs, in full, and only
 // this answer counts. One question at a time, the next one waits; no answer means no.
 const { t } = require('./i18n');
+const { visibleCommand } = require('./terminal-core');
 
 const MAX_SHOWN = 1400;
 const MAX_LINES = 22;
@@ -248,14 +249,15 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${fieldText(file)}\n\n${String(diff || '')}`,
       button: t('Allow')
     }, wanted),
-    runCommand: ({ command, folder, again, network, deletes, since, changed = [], walled, outside, settings }, wanted) => ask({
+    runCommand: ({ command, shown, parts = [], folder, again, network, deletes, since, changed = [], walled, outside, settings }, wanted) => ask({
       message: t('Run this command?'),
       // walled off, it does not run with all the user's rights: the mark below says what it can reach
       intro: [walled === true ? t('The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.', { folder: oneLine(folder, 300) })
         : t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
         network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '', ...wallLines(walled, network, outside === true, settings === true),
+        shown && shown !== command ? t('Characters that cannot be seen are shown as {mark}.', { mark: '\u27e8U+\u2026\u27e9' }) : '',
         again ? t('The same command then runs again in this task without asking, until a file is changed with the assistant\'s file tools.') : ''].filter(Boolean).join('\n'),
-      body: `${command}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
+      body: `${shown || command}${parts.length > 1 ? `\n\n${t('This command has {count} parts:', { count: parts.length })}\n${parts.map((p, i) => `${i + 1}. ${visibleCommand(p)}`).join('\n')}` : ''}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
       button: t('Run')
     }, wanted),
     runTool: ({ server, tool, args, taintedBy }) => ask({

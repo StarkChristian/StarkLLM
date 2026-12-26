@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "Usar as ferramentas alteradas de {server}?",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "Estas ferramentas mudaram desde a última vez que você as viu. Elas ficam desativadas até você ativá-las.",
   "Run this command?": "Executar este comando?",
+  "Characters that cannot be seen are shown as {mark}.": "Os caracteres invisíveis aparecem como {mark}.",
+  "This command has {count} parts:": "Este comando tem {count} partes:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "O assistente de tarefas quer executar isto na pasta {folder}. A execução usa suas permissões.",
   "It uses the internet.": "Usa a internet.",
   "It deletes or throws away work.": "Exclui ou descarta trabalho.",

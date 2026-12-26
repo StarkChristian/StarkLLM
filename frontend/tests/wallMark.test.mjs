@@ -31,7 +31,8 @@ test('the wall\'s own output lines are keys: the timeout and the wall that could
 
 test('the question card and the step of a command show the mark; the step shows the wall\'s line', () => {
   const card = src('components/WebTaskCard.jsx');
-  assert.match(card, /<pre className=\{styles\.command\}>\{ask\.text\}<\/pre>\r?\n\s+<WallMark extra=\{x\} \/>\r?\n\s+\{x\.network && <p className=\{styles\.warn\}>/);
+  // the mark follows the command and its parts, before the warnings
+  assert.match(card, /<pre className=\{styles\.command\}>\{x\.shown \|\| ask\.text\}<\/pre>[\s\S]{0,700}?<\/ol>\r?\n\s+<\/>\r?\n\s+\)\}\r?\n\s+<WallMark extra=\{x\} \/>\r?\n\s+\{x\.network && <p className=\{styles\.warn\}>/);
   assert.match(card, /<WallMark extra=\{x\} \/>\r?\n\s+\{x\.output \? <pre>\{x\.output\}<\/pre> : null\}\r?\n\s+<WallNote note=\{x\.note\} \/>/);
 });
 

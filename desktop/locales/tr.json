@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "{server} sunucusunun değişen araçları kullanılsın mı?",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "Bu araçlar son baktığınızdan beri değişti. Siz açana kadar kapalı kalırlar.",
   "Run this command?": "Bu komut çalıştırılsın mı?",
+  "Characters that cannot be seen are shown as {mark}.": "Görünmeyen karakterler {mark} olarak gösterilir.",
+  "This command has {count} parts:": "Bu komutun {count} bölümü var:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "Görev yardımcısı bunu {folder} klasöründe çalıştırmak istiyor. Sizin haklarınızla çalışır.",
   "It uses the internet.": "İnterneti kullanır.",
   "It deletes or throws away work.": "Çalışmayı siler veya atar.",

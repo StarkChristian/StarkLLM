@@ -273,7 +273,7 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   packages) is not undone, and the card says so.
 - **A yes before every command**, except a few that only look (`dir`, `ls`, `git --version` and other version checks)
   when they stand alone. Other commands, also `git status`, `npm` and `dotnet`, ask, and the desktop app
-  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" holds for the same command only, and asks again when the task changed files since. Commands
+  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" is offered only for commands that only look (git status, diff, log, show, branch); it holds for the same command only, and asks again when the task changed files since. Commands that use the internet, run the project's own scripts (npm test, python x.py) or are chained ask every time. The question shows characters that cannot be seen as <U+...> and lists each part of a chained command on a line of its own. Commands
   that delete or throw away work (`rm`, `Remove-Item`, `git reset --hard`, `git clean` ...) are asked each time.
   Commands that use the internet are marked in the question.
 - **Refused, also with a yes:** commands that change Windows or the disks, read or change Windows settings (registry,

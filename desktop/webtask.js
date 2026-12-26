@@ -1864,7 +1864,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       if (q.asking) return { error: 'asking' }; // its dialog is open: that answer counts, the card keeps waiting
       q.asking = true;
       const wanted = () => pending.get(id) === resolve;
-      const again = Boolean(answer.remember) && !q.deletes;
+      const again = Boolean(answer.remember) && !q.deletes && q.canRemember === true;
       try {
         ok = confirm ? (await confirm[q.type === 'command' ? 'runCommand' : 'changeFile']({ ...q, again }, wanted)) === true : false;
       } catch {

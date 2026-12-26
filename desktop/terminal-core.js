@@ -197,6 +197,35 @@ function classifyCommand(command, { root, platform = process.platform, offline =
   return { blocked: false, network, deletes, readOnly };
 }
 
+// The command as the user sees it in the question: characters that cannot be seen or look like a space (format and
+// direction characters, zero-width ones, odd spaces, tabs) are written as <U+200B>, so nothing in it stays hidden.
+const UNSEEN = /[\p{Cf}\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\t\u115f\u1160\u3164\uffa0]|\u034f/gu;
+const visibleCommand = (command) => String(command).replace(UNSEEN, (c) => `\u27e8U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
+// The parts of a chained command (;  &&  ||  |), outside quotes: each one is shown on a line of its own, so a harmless
+// first part cannot hide what comes after it.
+function commandParts(command) {
+  const s = String(command);
+  const parts = [];
+  let cur = '';
+  let quote = '';
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (quote) { cur += c; if (c === quote) quote = ''; continue; }
+    if (c === '"' || c === "'") { quote = c; cur += c; continue; }
+    if (c === '`' || c === '^') { cur += c + (s[i + 1] || ''); i += 1; continue; }
+    const two = s.slice(i, i + 2);
+    if (two === '&&' || two === '||') { parts.push(cur); cur = ''; i += 1; continue; }
+    if (c === ';' || c === '|') { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur);
+  return parts.map((x) => x.trim()).filter(Boolean).slice(0, 20);
+}
+// "Allow for this task" only for a command that only looks at the project (git status, diff, log, show, branch): a
+// command that uses the internet, runs the project's own scripts or changes anything asks every time.
+const LOOK_ONLY = /^git\s+(?:status|diff|log|show|branch)(?:\s+[^;&|<>`$()\r\n]*)?$/i;
+const mayRemember = (command, c) => !c.network && !c.deletes && LOOK_ONLY.test(String(command).trim()) && commandParts(command).length === 1;
+
 // A short line diff ("-" removed, "+" added, two lines of context) for the user to see a change before it is made.
 function diffText(before, after, maxChars = 6000) {
   const a = String(before).replace(/\r\n/g, '\n').split('\n');
@@ -464,19 +493,21 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         const wall = wallOf(command);
         const since = allowedCommands.get(command);
         const lostWall = allowedWalled.has(command) && wall.walled !== true;
-        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall)) {
+        const canRemember = mayRemember(command, c);
+        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall && canRemember)) {
+          const view = { shown: visibleCommand(command), parts: commandParts(command).map(visibleCommand), canRemember };
           const res = refusedCommands.has(command) ? { ok: false, again: true }
-            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...wall },
-              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...wall } });
+            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...view, ...wall },
+              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...view, ...wall } });
           if (signal && signal.stopped) return {};
           if (!res || !res.ok) {
             refusedCommands.add(command);
             return { refused: true, refusedKey: `command ${command}`, again: Boolean(res && res.again), step: { action: 'refused', detail: `the user did not allow the command ${command.slice(0, 80)}` },
               note: `The user did NOT allow the command "${command.slice(0, 80)}". Do not run it again. Do the task another way, or finish and say what is missing.` };
           }
-          if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
+          if (res.remember && canRemember) allowedCommands.set(command, new Set());
           else allowedCommands.delete(command);
-          if (res.remember && wall.walled === true) allowedWalled.add(command);
+          if (res.remember && canRemember && wall.walled === true) allowedWalled.add(command);
           else allowedWalled.delete(command);
         }
         // network: the card said "uses the internet" and the user said yes; a wall around the command (sandbox-core.js)
@@ -578,4 +609,4 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   return out;
 }
 
-module.exports = { commandEnv, createTerminal, classifyCommand, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
+module.exports = { commandEnv, createTerminal, classifyCommand, visibleCommand, commandParts, mayRemember, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
