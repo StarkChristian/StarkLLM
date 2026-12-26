@@ -46,3 +46,12 @@ test('a value that is not a port is ignored', async (t) => {
   const { hello } = await helloFrom({ stunPort: 'stun.example.org' }, t);
   assert.strictEqual(hello.stun, undefined);
 });
+
+// The phones test their STUN reading on desktop/test/fixtures/udp-wire.json ("stun"). With the relay's own server first
+// in their list, that answer must be byte for byte what relay/deploy/stun-server.js sends, so their test covers it.
+test('the shared STUN answer the phone apps test against is what the relay\'s own server sends', () => {
+  const { answer } = require('./deploy/stun-server');
+  const wire = require('../desktop/test/fixtures/udp-wire.json').stun;
+  const sent = answer(Buffer.from(wire.request, 'hex'), wire.address, wire.port);
+  assert.strictEqual(sent.toString('hex'), wire.answer);
+});
