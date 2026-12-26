@@ -1,4 +1,5 @@
-"""Small PC: a chat's turn part stays in the system prompt while it does not change (services/prompt_cache.py, K11).
+"""Small PC: the sections of a chat's turn part stay in the system prompt while they do not change, and only the ones
+that change go next to the question (services/prompt_cache.py, K11 and K12).
 
 Moved next to the question, the turn part stands after the history and is read again every turn; the move itself
 reads the whole history once. On a small PC (about 20 prompt tokens per second) that cost about 20 s per answer in a
@@ -15,9 +16,9 @@ M = prompt_cache.TURN_PART
 
 @pytest.fixture(autouse=True)
 def fresh():
-    prompt_cache._LAST_TURN.clear()
+    prompt_cache._PIECES.clear()
     yield
-    prompt_cache._LAST_TURN.clear()
+    prompt_cache._PIECES.clear()
 
 
 def _history(turns, words=60):
@@ -53,10 +54,52 @@ def test_from_its_first_change_on_it_goes_next_to_the_question_for_good():
     assert _moved(again)
 
 
-def test_a_change_while_the_chat_is_short_does_not_count():
-    _ask("LANGUAGE: German", 1)
-    _ask("LANGUAGE: Persian", 2)                              # short: in the system prompt anyway
-    assert not _moved(_ask("LANGUAGE: Persian", 20))
+BAR = "\u2550" * 39
+
+
+def _section(title, body):
+    return f"\n{BAR}\n{title}\n{BAR}\n{body}\n"
+
+
+def test_only_the_sections_that_change_go_next_to_the_question():
+    rules = _section("GENERAL CONVERSATION MODE", "Answer in a friendly way. " * 40)
+    turn = lambda hit: _section("TODAY", "Today is Saturday.") + _section("LONG-TERM MEMORY", hit) + rules
+    _ask(turn("- The landlord is Mr Keller."), 2)
+    out = _ask(turn("- The rent is paid on the 1st."), 3)
+    assert "Today is Saturday." in out[0]["content"] and "friendly way" in out[0]["content"]
+    assert "rent is paid" in out[-2]["content"] and "rent is paid" not in out[0]["content"]
+    assert "friendly way" not in out[-2]["content"]
+    nxt = _ask(turn("- The tax office is in Graz."), 4)
+    assert nxt[0]["content"] == out[0]["content"]               # the system prompt stays the same: its cache too
+
+
+def test_the_passages_go_next_to_the_question_and_their_rules_stay():
+    from app.services import untrusted
+    turn = lambda text: _section("DOCUMENT-AWARE MODE", "Use only the passages below. " * 30 + "\n" + untrusted.data_block(text))
+    _ask(turn("[Document: lease.pdf] The rent is 850 EUR."), 2)
+    out = _ask(turn("[Document: lease.pdf] The notice period is three months."), 3)
+    assert "Use only the passages below." in out[0]["content"] and prompt_cache.DOCS_HERE in out[0]["content"]
+    assert "three months" in out[-2]["content"] and "three months" not in out[0]["content"]
+    assert "Use only the passages below." not in out[-2]["content"]
+
+
+def test_a_section_that_comes_and_goes_goes_next_to_the_question():
+    tools = _section("LOCAL TOOLS (MCP)", "tool list")
+    base = _section("TODAY", "Today is Saturday.")
+    _ask(base, 2)
+    with_tools = _ask(base + tools, 3)
+    assert "tool list" in with_tools[-2]["content"] and "tool list" not in with_tools[0]["content"]
+    without_tools = _ask(base, 4)
+    assert without_tools[0]["content"] == with_tools[0]["content"] and not _moved(without_tools)
+
+
+def test_the_tools_are_taken_out_also_when_their_sections_stand_apart():
+    tools = _section("LOCAL TOOLS (MCP)", "tool list") + _section("DATE CALCULATOR", "date tool")
+    _ask(_section("TODAY", "x") + _section("LOCAL TOOLS (MCP)", "tool list") + _section("DATE CALCULATOR", "old"), 2)
+    out = _ask(_section("TODAY", "x") + tools, 3)               # the calculator changed: it moved, the tool list stayed
+    assert "tool list" in out[0]["content"] and "date tool" in out[-2]["content"]
+    cleaned = prompt_cache.without(out, tools)
+    assert "tool list" not in str(cleaned) and "date tool" not in str(cleaned)
 
 
 def test_other_pcs_and_requests_without_a_chat_are_as_before():
@@ -83,7 +126,7 @@ ANSWER = ("Eine Mieterhöhung ist nur unter bestimmten Bedingungen erlaubt: Die 
 
 
 def test_a_ten_turn_chat_on_the_small_profile_reads_only_the_new_turn(env, monkeypatch):  # noqa: F811
-    """Through the real chat path: what a one-slot cache would read anew per answer (before: about 670 tokens per
+    """Through the real chat path: what a one-slot cache would read anew per answer (before K11: about 670 tokens per
     turn once the history passed 1500 tokens, and 1900 at the move)."""
     from app.services.llm_service import llm_service
     client, headers, ws_id, _, _ = env
