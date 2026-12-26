@@ -11,3 +11,10 @@ export function scopeQuery(workspaceId, includeKb) {
   }
   return query.toString();
 }
+
+// the same query for the calendar view: it also wants the deadlines of the last two months (engine: past_days)
+export function withLookBack(scope, days = 62) {
+  const query = new URLSearchParams(scope || '');
+  query.set('past_days', String(days));
+  return query.toString();
+}

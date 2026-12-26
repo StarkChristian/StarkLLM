@@ -17,6 +17,8 @@ O StarkLLM pode trabalhar junto com outros programas neste computador. Há três
 
 Quando a IA quer usar uma ferramenta no chat, ela pergunta a você antes. Ferramentas que apenas leem podem ser permitidas por uma sessão. Ferramentas que alteram, executam, enviam ou excluem perguntam toda vez e mostram tudo o que enviariam. Senhas e chaves ficam guardadas no Gerenciador de Credenciais do Windows.
 
+Se uma resposta de um chat usou seus documentos, uma página da web ou uma pesquisa na web, o StarkLLM pergunta com mais cuidado nesse chat: uma ferramenta que altera, executa, envia ou exclui algo exige também que você marque **Verifiquei os argumentos e quero que isto seja executado.**, e uma ferramenta que apenas lê pergunta de novo, mesmo que você a tenha permitido para a sessão. Desde a versão 2.9.1, isso vale também para uma resposta que você acabou de receber, não só para chats que você abre de novo mais tarde.
+
 Também é possível instalar uma conexão empacotada (um arquivo .mcpb) com **Escolher um arquivo .mcpb…** ou soltando-a na página. O StarkLLM mostra primeiro o que ela contém; instale-a somente se você confiar na origem dela.
 
 **Mostrar o registro de chamadas** lista todas as chamadas de ferramentas. **Interromper todas as conexões** encerra de uma vez todas as conexões em execução e esquece as ferramentas que você permitiu nesta sessão.

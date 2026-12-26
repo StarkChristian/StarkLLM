@@ -63,7 +63,7 @@ Two small switches in the message box choose where the answer comes from:
 
 Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
 
-- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. See [Web tasks](help:web-tasks#start).
+- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before booking or sending anything, and before each command or file change. Paying, buying, money transfers and signing in are always your own steps. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. See [Web tasks](help:web-tasks#start).
 - **Compare models**: ask a second model on this computer the same question. You then choose **Keep the first answer** or **Keep the second answer**.
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.

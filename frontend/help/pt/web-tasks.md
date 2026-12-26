@@ -16,7 +16,9 @@ Enquanto a IA trabalha, uma moldura violeta cerca a página e os seus cliques n�
 
 O StarkLLM pergunta antes de agir:
 
-- Antes de um clique que possa comprar, reservar, pagar, enviar ou excluir algo, o cartão pede que você escolha **Permitir este clique** ou **Não permitir**.
+- Antes de um clique que possa reservar, enviar ou excluir algo, o cartão pede que você escolha **Permitir este clique** ou **Não permitir**.
+- Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus. O StarkLLM nunca clica em um botão que paga, compra ou movimenta dinheiro, nem depois de um sim: a tarefa para antes e diz qual passo fica com você.
+- O StarkLLM também olha a própria página e, na dúvida, pergunta em vez de parar. Quando vários sinais de pagamento aparecem juntos (por exemplo, uma página de pagamento com um campo para um cartão, ou um formulário com um número de conta e um valor), ele não clica em nenhum botão que execute algo e não envia nada do formulário, seja qual for o texto do botão; a tarefa para ali e diz qual passo fica com você. Quando há só um sinal (por exemplo, um cartão salvo ou um total com uma forma de pagar), ele pergunta primeiro. Escolha **Permitir este clique** só se o clique não pagar, não comprar e não entrar na conta; senão, escolha **Não permitir** e faça isso você mesmo. Um botão cujo nome inteiro é uma palavra de pagamento, como “Comprar agora”, continua parando a tarefa.
 - O StarkLLM nunca digita senhas, dados de pagamento ou códigos, nunca responde a uma verificação de que você é uma pessoa e nunca marca uma caixa que aceita termos. Faça essas etapas você mesmo na janela e depois clique em **Continuar** (ou **Pular**).
 - Antes de trabalhar em um site de banco, de pagamento, de saúde ou do governo, ele pergunta: **Permitir para esta tarefa**, **Sempre permitir este site**, **Agora não** ou **Nunca neste site**. Sites adultos são bloqueados.
 - No primeiro aviso de cookies, ele pergunta uma vez se você quer **Aceitar** os cookies ou prefere **Somente os necessários**, e lembra a sua resposta para todos os sites.
@@ -35,7 +37,7 @@ O navegador fica desativado nos modos **Offline** e **Confidencial**.
 
 ## Tarefas na web agendadas {#scheduled}
 
-Depois de uma tarefa na web concluída, escolha **Repetir esta tarefa**, selecione **diariamente** ou **semanalmente**, um dia e um horário, e clique em **Agendar**. Uma tarefa agendada roda sozinha enquanto o StarkLLM estiver em execução e online. Ela só olha: toda pergunta é respondida com “não”, por isso ela nunca compra, reserva ou envia nada. Ela só usa os seus logins se você marcar **Pode usar os seus logins do Lucy by StarkLLM**. Uma notificação avisa quando uma resposta mudou.
+Depois de uma tarefa na web concluída, escolha **Repetir esta tarefa**, selecione **diariamente** ou **semanalmente**, um dia e um horário, e clique em **Agendar**. Uma tarefa agendada roda sozinha enquanto o StarkLLM estiver em execução e online. Ela só olha: toda pergunta é respondida com “não”, por isso ela nunca compra, reserva ou envia nada. Ela só usa os seus logins se você marcar **Pode usar os seus logins do Lucy by StarkLLM**. Uma notificação avisa quando uma resposta mudou. Se uma execução parar antes de um passo que fica com você, ela não conta como concluída: a última resposta fica como estava.
 
 Gerencie as tarefas em **Configurações** > **Privacidade e permissões**, em **Tarefas na web agendadas**: **Executar agora**, **Pausar**, **Remover** e **Última resposta**.
 
