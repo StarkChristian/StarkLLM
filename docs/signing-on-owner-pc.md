@@ -74,6 +74,8 @@ for early October 2027):** keep the name and the key of the new certificate in o
    -join ([Security.Cryptography.SHA256]::Create().ComputeHash($c.GetPublicKey()) | ForEach-Object { $_.ToString('x2') })
    ```
    If Certum kept the key, the value is already listed and nothing more is needed.
+   The pin code expects an RSA key; a non-RSA certificate needs `keyPinOfCertificate` (desktop/signer-pins.js)
+   extended first.
 2. Otherwise add the new value to **both** lists (one pull request, with a comment naming the certificate and its dates)
    and ship one release that is still signed with the **old** certificate. Installed copies learn the new key with it.
    Before the first release signed with the new key, the website's copy of `install.ps1` (`public/install.ps1` in the
