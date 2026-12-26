@@ -77,20 +77,22 @@ internal class AnswerReports(
          */
         const val SEND_TO_STARKLLM = false
 
-        /** the longest answer that goes with a report sent to StarkLLM */
+        /** the longest answer (and question) that goes with a report sent to StarkLLM */
         const val ANSWER_MAX = 8000
+
+        private fun whole(s: String, max: Int): String =
+            if (s.length <= max) s else s.substring(0, if (Character.isHighSurrogate(s[max - 1])) max - 1 else max)
 
         /**
          * The text a report sent to StarkLLM would carry, exactly as the sheet shows it before the user sends: the
-         * reason, the user's note, the answer and the app's version. No question, no chat, no name of the computer or the
-         * phone, no token.
+         * reason, the user's note, the question only when the user ticked it, the answer and the app's version. No
+         * other part of the chat, no name of the computer or the phone, no token.
          */
-        fun sendText(answer: String, reason: String, note: String, appVersion: String): String = buildString {
+        fun sendText(answer: String, reason: String, note: String, appVersion: String, question: String? = null): String = buildString {
             append("reason: ").append(reason).append('\n')
             cut(note.trim()).takeIf { it.isNotEmpty() }?.let { append("note: ").append(it).append('\n') }
-            val a = if (answer.length <= ANSWER_MAX) answer
-                else answer.substring(0, if (Character.isHighSurrogate(answer[ANSWER_MAX - 1])) ANSWER_MAX - 1 else ANSWER_MAX)
-            append("answer: ").append(a).append('\n')
+            question?.trim()?.takeIf { it.isNotEmpty() }?.let { append("question: ").append(whole(it, ANSWER_MAX)).append('\n') }
+            append("answer: ").append(whole(answer, ANSWER_MAX)).append('\n')
             append("app: StarkLLM for Android ").append(appVersion)
         }
     }

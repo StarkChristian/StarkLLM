@@ -359,5 +359,6 @@
     <string name="report_gone">Questa risposta non è più sul Suo computer.</string>
     <string name="contact_text">Domande o un problema con una risposta? Scriva a %1$s. Rispondiamo entro %2$d giorni.</string>
     <string name="report_send_also">Invia questa segnalazione anche a StarkLLM</string>
+    <string name="report_send_question">Includi la mia domanda</string>
     <string name="report_send_preview">Viene inviato esattamente questo testo:</string>
 </resources>

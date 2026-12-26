@@ -359,5 +359,6 @@
     <string name="report_gone">Bu yanıt artık bilgisayarınızda yok.</string>
     <string name="contact_text">Sorularınız mı var ya da bir yanıtla ilgili bir sorun mu? %1$s adresine yazın. %2$d gün içinde yanıt veririz.</string>
     <string name="report_send_also">Bu bildirimi StarkLLM\'e de gönder</string>
+    <string name="report_send_question">Sorumu da ekle</string>
     <string name="report_send_preview">Tam olarak bu metin gönderilir:</string>
 </resources>

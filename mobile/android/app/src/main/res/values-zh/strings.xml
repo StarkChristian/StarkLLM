@@ -356,5 +356,6 @@
     <string name="report_gone">这条回答已不在您的电脑上。</string>
     <string name="contact_text">有疑问，或某条回答有问题？请写信至 %1$s。我们会在 %2$d 天内回复。</string>
     <string name="report_send_also">同时将此举报发送给 StarkLLM</string>
+    <string name="report_send_question">附上我的问题</string>
     <string name="report_send_preview">将发送的正是以下文本：</string>
 </resources>

@@ -15,6 +15,19 @@ class ReportSendTextTest {
     }
 
     @Test
+    fun theQuestionGoesOnlyWhenGiven() {
+        assertEquals("reason: wrong\nquestion: When is it due?\nanswer: On 3 January.\napp: StarkLLM for Android 0.4.0",
+            AnswerReports.sendText("On 3 January.", "wrong", "", "0.4.0", question = " When is it due? "))
+        assertFalse(AnswerReports.sendText("On 3 January.", "wrong", "", "0.4.0").contains("question"))
+    }
+
+    @Test
+    fun theContactAddressIsPlainAscii() {
+        assertEquals("info@starkllm.com", com.starkllm.app.ui.CONTACT_ADDRESS)
+        assertTrue(com.starkllm.app.ui.CONTACT_ADDRESS.all { it.code in 0x21..0x7e })
+    }
+
+    @Test
     fun aLongAnswerIsCutAtAWholeCharacter() {
         val long = "a".repeat(AnswerReports.ANSWER_MAX - 1) + "\uD83D\uDE00" + "tail"
         val text = AnswerReports.sendText(long, "wrong", "", "1")

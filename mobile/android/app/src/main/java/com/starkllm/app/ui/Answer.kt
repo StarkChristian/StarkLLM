@@ -181,7 +181,7 @@ internal fun Question(line: ChatLine) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Answer(line: ChatLine, photoCheck: Boolean = false, stopping: Boolean = false, onReport: ((ChatLine, String?, String) -> Unit)? = null,
-    onSources: (AnswerSources) -> Unit = {}) {
+    question: String? = null, onSources: (AnswerSources) -> Unit = {}) {
     val context = LocalContext.current
     // chat page F (owner, 14 Dec 2026): Lucy and her name above the answer, the answer as plain text on the page, the
     // whole width of the column, no bubble
@@ -264,7 +264,7 @@ internal fun Answer(line: ChatLine, photoCheck: Boolean = false, stopping: Boole
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // only an answer the PC saved can be reported: the report is kept with it there (ReportAnswer.kt)
-                if (onReport != null && line.id != null) ReportButton(line, onReport)
+                if (onReport != null && line.id != null) ReportButton(line, question, onReport)
             }
         }
     }

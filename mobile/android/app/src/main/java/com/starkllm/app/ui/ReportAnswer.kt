@@ -52,7 +52,7 @@ private val REASON_TEXTS = listOf("offensive" to R.string.report_offensive, "wro
 
 /** "Report" under an answer, "Reported" once it is; opens the sheet to report it or take the report back */
 @Composable
-internal fun ReportButton(line: ChatLine, onReport: (ChatLine, String?, String) -> Unit) {
+internal fun ReportButton(line: ChatLine, question: String?, onReport: (ChatLine, String?, String) -> Unit) {
     var open by remember(line.id) { mutableStateOf(false) }
     val tint = if (line.reported) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     TextButton(onClick = { open = true }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp), modifier = Modifier.testTag("report-button")) {
@@ -61,7 +61,7 @@ internal fun ReportButton(line: ChatLine, onReport: (ChatLine, String?, String) 
             style = MaterialTheme.typography.labelMedium, color = tint)
     }
     // onSend: wired once StarkLLM has a server for reports (AnswerReports.SEND_TO_STARKLLM); until then never offered
-    if (open) ReportSheet(line, onClose = { open = false }) { reason, note ->
+    if (open) ReportSheet(line, question, onClose = { open = false }) { reason, note ->
         open = false
         onReport(line, reason, note)
     }
@@ -72,16 +72,18 @@ internal fun ReportButton(line: ChatLine, onReport: (ChatLine, String?, String) 
  * what is reported. The report is kept on the user's computer; nothing is sent anywhere else
  * ([AnswerReports.SEND_TO_STARKLLM] is off). onDone: a reason reports the answer, null takes the report back.
  * onSend (owner, 26 Dec 2026: "opt-in send, showing the exact text before sending"): when given, an unticked "Also
- * send to StarkLLM" shows the exact text, and only that text goes to onSend, after the report is marked.
+ * send to StarkLLM" shows the exact text, and only that text goes to onSend, after the report is marked. The question
+ * before the answer stays out unless the user ticks "Include my question" too (Geek, 26 Dec 2026).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onSend: ((String) -> Unit)? = null, onDone: (String?, String) -> Unit) {
+internal fun ReportSheet(line: ChatLine, question: String? = null, onClose: () -> Unit, onSend: ((String) -> Unit)? = null, onDone: (String?, String) -> Unit) {
     // a reported answer: the report as it was given, so a new one does not replace it unseen
     var reason by rememberSaveable { mutableStateOf(line.report?.reason) }
     var note by rememberSaveable { mutableStateOf(line.report?.note.orEmpty()) }
     var send by rememberSaveable { mutableStateOf(false) }
-    val sendText = reason?.let { AnswerReports.sendText(line.text, it, note, BuildConfig.VERSION_NAME) }
+    var withQuestion by rememberSaveable { mutableStateOf(false) }
+    val sendText = reason?.let { AnswerReports.sendText(line.text, it, note, BuildConfig.VERSION_NAME, question?.takeIf { withQuestion }) }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp).testTag("report-sheet")) {
             Text(stringResource(R.string.report_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
@@ -105,6 +107,13 @@ internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onSend: ((String) 
                     .testTag("report-send-also"), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = send, onCheckedChange = null)
                     Text(stringResource(R.string.report_send_also), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            if (send && !question.isNullOrBlank()) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = withQuestion, role = Role.Checkbox) { withQuestion = !withQuestion }
+                    .testTag("report-send-question"), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = withQuestion, onCheckedChange = null)
+                    Text(stringResource(R.string.report_send_question), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             if (send && sendText != null) {

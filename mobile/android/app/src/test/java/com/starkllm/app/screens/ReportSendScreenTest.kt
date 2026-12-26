@@ -56,6 +56,23 @@ class ReportSendScreenTest : ScreenTest() {
     }
 
     @Test
+    fun theQuestionIsAddedOnlyWhenTickedAndShownFirst() {
+        val question = "When is the letter due?"
+        show(fontScale = 1.3f) { _, _ -> ReportSheet(saved, question, onClose = {}, onSend = { sentTexts += it }) { r, n -> marked += r to n } }
+        compose.onNodeWithTag("report-wrong").performClick()
+        assertTrue("only after Also send", none("report-send-question"))
+        compose.onNodeWithTag("report-send-also").performScrollTo().performClick()
+        val without = AnswerReports.sendText(saved.text, "wrong", "", BuildConfig.VERSION_NAME)
+        assertTrue("unticked: no question", nodesWithText(without).isNotEmpty())
+        compose.onNodeWithTag("report-send-question").performScrollTo().performClick()
+        val with = AnswerReports.sendText(saved.text, "wrong", "", BuildConfig.VERSION_NAME, question)
+        assertTrue("ticked: the question in the shown text", nodesWithText(with).isNotEmpty())
+        compose.onNodeWithTag("report-send").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(with), sentTexts)
+    }
+
+    @Test
     fun notTickedNothingIsSent() {
         show { _, _ -> ReportSheet(saved, onClose = {}, onSend = { sentTexts += it }) { r, n -> marked += r to n } }
         compose.onNodeWithTag("report-offensive").performClick()

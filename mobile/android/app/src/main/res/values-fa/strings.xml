@@ -358,5 +358,6 @@
     <string name="report_gone">این پاسخ دیگر روی رایانه شما نیست.</string>
     <string name="contact_text">پرسشی دارید یا مشکلی در یک پاسخ هست؟ به %1$s بنویسید. ظرف %2$d روز پاسخ می‌دهیم.</string>
     <string name="report_send_also">این گزارش را برای StarkLLM هم بفرست</string>
+    <string name="report_send_question">پرسش من را هم بفرست</string>
     <string name="report_send_preview">دقیقاً همین متن فرستاده می‌شود:</string>
 </resources>

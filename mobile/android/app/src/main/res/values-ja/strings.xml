@@ -356,5 +356,6 @@
     <string name="report_gone">この回答はもうお使いのパソコンにありません。</string>
     <string name="contact_text">ご質問や回答の問題がありましたら、%1$s までご連絡ください。%2$d日以内にお返事します。</string>
     <string name="report_send_also">この報告を StarkLLM にも送信する</string>
+    <string name="report_send_question">自分の質問も含める</string>
     <string name="report_send_preview">次のテキストがそのまま送信されます：</string>
 </resources>
