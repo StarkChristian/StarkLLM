@@ -205,7 +205,7 @@ test('wrong codes block the address that sent them, not the pairing; the pairing
 test('a paired phone reaches the allowed engine calls with the local session; the device token stays here', async (t) => {
   const s = await paired(t);
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
-  assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false });
+  assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false, features: ['answer_reports'] });
   const r = await request(s.port, { path: '/api/v1/workspaces/?x=1', headers: { [DEVICE_HEADER]: s.token, accept: 'application/json', cookie: 'a=b', 'x-starkllm-calendar': 'gregory' } });
   assert.strictEqual(r.status, 200);
   const seen = s.engine.seen.at(-1);
@@ -473,6 +473,14 @@ test('the allow-list', () => {
   assert.ok(!isAllowed('POST', '/api/v1/documents/12/ingest-url'));     // makes the engine go online
   assert.ok(!isAllowed('GET', '/api/v1/dashboard/market-prices'));
   assert.ok(!isAllowed('PUT', '/api/v1/auth/instructions'));
+});
+
+test('the phone may report an answer and take the report back (level ask), nothing more of a message', () => {
+  for (const m of ['PUT', 'DELETE']) assert.strictEqual(neededLevel(m, '/api/v1/chat/message/42/report'), 'ask', m);
+  for (const m of ['GET', 'POST', 'PATCH']) assert.strictEqual(neededLevel(m, '/api/v1/chat/message/42/report'), null, m);
+  for (const p of ['/api/v1/chat/message/42/report/', '/api/v1/chat/message/x/report', '/api/v1/chat/message/42/content',
+    '/api/v1/chat/message/42/feedback', '/api/v1/chat/messages/42/report']) assert.strictEqual(neededLevel('PUT', p), null, p);
+  assert.strictEqual(bodyLimit('/api/v1/chat/message/42/report'), 1024 * 1024);
 });
 
 test('home addresses: private IPv4 only, home ranges first', () => {

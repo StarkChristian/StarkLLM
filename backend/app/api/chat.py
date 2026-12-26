@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, small_cpu, summaries, trash, model_choice
+from app.services import answer_reports, engine_error, small_cpu, summaries, trash, model_choice
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -2332,6 +2332,7 @@ def get_session(
         "title": chat_obj.title or "Untitled Chat",
         "messages": [{"role": m.role, "content": m.content, "timestamp": m.created_at.isoformat(), "id": m.id, "feedback": m.feedback,
                       "sources": json.loads(m.sources) if m.sources else None, "question_id": m.question_id,
+                      "report": answer_reports.of(m),   # "Report this answer" (services/answer_reports.py)
                       # an answer being written now is not an incomplete one (messages.status)
                       "status": "generating" if m.status == answer_runs.INCOMPLETE and m.question_id in writing else m.status}
                      for m in messages],
@@ -2520,6 +2521,7 @@ def get_chat_messages(
             "content": m.content,
             "created_at": m.created_at.isoformat() if m.created_at else None,
             "feedback": m.feedback,
+            "report": answer_reports.of(m),
         }
         for m in messages
     ]

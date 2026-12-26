@@ -112,6 +112,8 @@ class Message(Base):
     role = Column(String)  # 'user', 'assistant', 'system'
     content = Column(ProtectedText("messages.content"))
     feedback = Column(String, nullable=True)  # 'positive', 'negative', or None
+    # the user's report of an answer, JSON {"reason", "note", "at"}; kept on this computer (services/answer_reports.py)
+    report = Column(ProtectedText("messages.report"), nullable=True)
     # JSON {"kb_used", "kb", "ws", "web": [{"title", "url"}]}: the source chips of an answer, shown again when the
     # chat is reopened (they used to exist only in the headers of the live response).
     sources = Column(ProtectedText("messages.sources"), nullable=True)

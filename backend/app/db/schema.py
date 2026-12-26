@@ -64,6 +64,8 @@ ADDED_COLUMNS = (
     # the part "Rewind to here" took out of a chat (services/chat_rewind.py)
     ("chats", "rewound_from", "INTEGER"),
     ("chats", "rewound_after", "INTEGER"),
+    # "Report this answer" (services/answer_reports.py)
+    ("messages", "report", "TEXT"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

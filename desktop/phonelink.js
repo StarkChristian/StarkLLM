@@ -64,6 +64,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
+  ['PUT', /^\/api\/v1\/chat\/message\/\d+\/report$/, 'ask'], // "Report this answer": a mark kept on this PC
+  ['DELETE', /^\/api\/v1\/chat\/message\/\d+\/report$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
   ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'],
@@ -95,10 +97,7 @@ function endWith(up, res) {
 const HOP_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'set-cookie']);
 
 // The level an engine call needs, or null when no phone may make it
-function neededLevel(method, pathname) {
-  const hit = ALLOWED.find(([m, re]) => m === method && re.test(pathname));
-  return hit ? hit[2] : null;
-}
+const neededLevel = (method, pathname) => ALLOWED.find(([m, re]) => m === method && re.test(pathname))?.[2] ?? null;
 const isAllowed = (method, pathname) => neededLevel(method, pathname) !== null;
 
 // The largest body a phone may send with an engine call
@@ -683,7 +682,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
-        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
+        features: ['answer_reports'] }); // what this PC offers beyond the first version: "Report this answer"
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key
