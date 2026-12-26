@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DocumentViewerModal.module.css';
-import { FileText, Download, Search, ChevronLeft, ChevronRight, Trash2, Table2 } from 'lucide-react';
+import { FileText, Download, Search, ChevronLeft, ChevronRight, Trash2, Table2, ClipboardList } from 'lucide-react';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { answerLineRange, passageRange } from '../utils/sourceLine';
@@ -9,6 +9,8 @@ import { inputDirection } from '../utils/bidi';
 import { moveToTrash, useTrashChanged } from '../utils/trash';
 import { downloadFile } from '../utils/download';
 import { columnName, citedTable, TABLE_PREVIEW_ROWS } from '../utils/docTables';
+import FormFields from './FormFields';
+import { formUrl, listedFields, viewerDocument } from '../utils/pdfForm';
 
 export default function DocumentViewerModal({
   isOpen,
@@ -31,14 +33,25 @@ export default function DocumentViewerModal({
   // the ruled tables of a PDF (backend services/document_tables.py): a preview with cell names, export as CSV/XLSX
   const [tables, setTables] = useState([]);
   const [showTables, setShowTables] = useState(false);
+  // the boxes of a PDF form (backend services/pdf_form.py) and "What do I put here?"
+  const [form, setForm] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [openedId, setOpenedId] = useState(null);   // the filled copy of a form, opened from the fill list
+  useEffect(() => { setOpenedId(null); }, [documentId, isOpen]);
   useEscape(onClose, isOpen);
   useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document' && id === docData?.id) onClose(); });
 
   useEffect(() => {
     setTables([]);
     setShowTables(false);
+    setForm(null);
+    setShowForm(false);
     if (!docData?.id || String(docData.file_type || '').toLowerCase().replace('.', '') !== 'pdf') return undefined;
     let alive = true;
+    fetch(formUrl(workspaceId, docData.id), { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && (listedFields(d).length || d?.unsupported === 'xfa')) setForm(d); })
+      .catch(() => {});
     fetch(`/api/v1/documents/${workspaceId}/documents/${docData.id}/tables`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -72,7 +85,8 @@ export default function DocumentViewerModal({
 
     const fetchDoc = async () => {
       try {
-        let activeDocId = documentId;
+        const shown = viewerDocument({ openedId, documentId, initialPage });
+        let activeDocId = shown.id;
 
         // If no documentId was passed but filename was passed, lookup documentId
         if (!activeDocId && initialFilename) {
@@ -104,8 +118,8 @@ export default function DocumentViewerModal({
         const data = await res.json();
         if (isMounted) {
           setDocData(data);
-          if (initialPage && initialPage <= (data.page_count || 1)) {
-            setCurrentPage(initialPage);
+          if (shown.page && shown.page <= (data.page_count || 1)) {
+            setCurrentPage(shown.page);
           } else {
             setCurrentPage(1);
           }
@@ -126,7 +140,7 @@ export default function DocumentViewerModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, workspaceId, documentId, initialFilename, initialPage, token]);
+  }, [isOpen, workspaceId, documentId, openedId, initialFilename, initialPage, token]);
 
   const totalPages = docData?.pages?.length || 1;
   const currentText = docData?.pages?.find(p => p.page === currentPage)?.text || docData?.full_text || '';
@@ -243,19 +257,31 @@ export default function DocumentViewerModal({
             />
           </div>
 
+          {form && (
+            <button
+              type="button"
+              className={`${styles.tableToggle} ${showForm ? styles.tableToggleOn : ''}`}
+              aria-pressed={showForm}
+              onClick={() => { setShowForm((v) => !v); setShowTables(false); }}
+            >
+              <ClipboardList size={14} aria-hidden="true" />
+              {showForm ? t('Text') : t('Form ({count})', { count: listedFields(form).length })}
+            </button>
+          )}
+
           {tables.length > 0 && (
             <button
               type="button"
               className={`${styles.tableToggle} ${showTables ? styles.tableToggleOn : ''}`}
               aria-pressed={showTables}
-              onClick={() => setShowTables((v) => !v)}
+              onClick={() => { setShowTables((v) => !v); setShowForm(false); }}
             >
               <Table2 size={14} aria-hidden="true" />
               {showTables ? t('Text') : t('Tables ({count})', { count: tables.length })}
             </button>
           )}
 
-          {totalPages > 1 && !showTables && (
+          {totalPages > 1 && !showTables && !showForm && (
             <div className={styles.pagination}>
               <button
                 className={styles.pageBtn}
@@ -288,6 +314,8 @@ export default function DocumentViewerModal({
             <div role="alert" style={{ color: '#ef4444', textAlign: 'center', padding: '2rem' }}>
               {error}
             </div>
+          ) : showForm ? (
+            <FormFields form={form} workspaceId={workspaceId} documentId={docData.id} token={token} onOpen={setOpenedId} />
           ) : showTables ? (
             <div className={styles.tables}>
               {tables.length > 1 && (

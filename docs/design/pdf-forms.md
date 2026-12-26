@@ -107,7 +107,9 @@ list. pypdf covers what we need with less. Either way the new library goes into 
    social security number, health insurance and member number, date, place and date, amount, a yes/no question, free
    text, signature. Rules first (field name, tooltip, label in the eleven languages, `max_len`, a comb field of 11
    boxes); the local model only for labels the rules do not know, with the label and its neighbours as quoted data and
-   the list of kinds as the only allowed answers.
+   the list of kinds as the only allowed answers (`services/pdf_form_kinds.py`). It is asked once, after the first
+   proposals, only when memory holds something to propose, about at most 60 boxes about the user; personal numbers
+   are not on its list, and a box whose kind it guessed is always "please check".
 2. **Where is a value of that kind?** In this order: values the user typed earlier in a form (kept per workspace, see
    "What is stored"), the user's memory (`services/memory_service.py`: only accepted facts, never suggestions), then
    facts read from the user's own documents with their source (`facts_service`, `chat_values`, the date and amount
@@ -140,9 +142,11 @@ as every chat about a document (what the user set for cloud models); filling in 
 ## What is stored
 
 - The filled copy, as a new document of the workspace (so search, backup, protection at rest and delete cover it).
-- The values the user confirmed, per workspace, with the field kind: so the next form can propose them as "typed by
-  you" (shown and deletable in the memory panel, and deleted with the workspace). Personal numbers are stored
-  only if the user ticks "Remember for the next form".
+- What the user typed into boxes about themselves, only when they tick it under "Remember for the next form?" after
+  saving: one memory line each, in the words of the form ("Geburtsdatum: 12.08.1964"), saved through the memory
+  route like "Remember this", so it is shown and deletable in the memory panel and the next form proposes it.
+  Personal numbers (tax, social security, health insurance, ID card, IBAN), boxes about another person and values
+  that came from memory are not offered; nothing is offered when memory is off for the workspace.
 - Nothing in a temporary chat and nothing from it (2.10, #936).
 
 ## Tests
