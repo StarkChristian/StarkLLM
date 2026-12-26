@@ -110,6 +110,51 @@ def test_a_birth_date_or_a_tax_number_is_never_proposed_as_a_phone_number():
     assert pdf_form_fill.proposals(phone, [{"id": "m", "content": "Telefon: 0221 98765"}])[0]["value"] == "0221 98765"
 
 
+MINE = [{"id": "m1", "content": "Mein Vorname: Erika"}, {"id": "m2", "content": "Mein Familienname: Mustermann"},
+        {"id": "m3", "content": "Mein Geburtsdatum: 12.08.1964"}, {"id": "m4", "content": "Meine Straße: Heidestraße 17"}]
+
+
+def _proposed(fields):
+    return {p["id"]: p["value"] for p in pdf_form_fill.proposals(fields, MINE)}
+
+
+def test_boxes_about_a_child_a_partner_or_other_people_get_none_of_the_users_own_data():
+    fields = [{"id": "me", "kind": "text", "tooltip": "Vorname der antragstellenden Person"},
+              {"id": "child", "kind": "text", "tooltip": "Vorname des Kindes"},
+              {"id": "partner", "kind": "text", "tooltip": "Geburtsdatum des Partners, der Partnerin"},
+              {"id": "away", "kind": "text", "tooltip": "Anschrift, wenn abweichend von antragstellender Person"},
+              {"id": "row1", "kind": "text", "printed": "Familienname (1)"},
+              {"id": "row3", "kind": "text", "printed": "Familienname (3)"},
+              {"id": "p2", "kind": "text", "tooltip": "Familienname, Vorname - Person 2"},
+              {"id": "hhm", "kind": "text", "tooltip": "Vorname(n)", "name": "MZ1.3-ET_HaushaltHHM2Vorname"},
+              {"id": "and", "kind": "text", "printed": "Vorname", "name": "Frage-1[0].Vorname-and-Person[0]"},
+              {"id": "kids", "kind": "text", "printed": "Vorname", "near": "Angaben zu den Kindern / Vorname"}]
+    values = _proposed(fields)
+    assert values["me"] == "Erika" and values["row1"] == "Mustermann"
+    assert all(values[k] is None for k in ("child", "partner", "away", "row3", "p2", "hhm", "and", "kids"))
+    lines = {p["id"]: p for p in pdf_form_fill.proposals(fields, MINE)}
+    assert lines["child"]["other_person"] and not lines["me"]["other_person"]
+
+
+def test_on_a_form_about_a_child_only_the_boxes_of_the_applicant_get_the_users_data():
+    near = "KG 1 Anlage Kind - 01.25"
+    fields = [{"id": "head", "kind": "text", "tooltip": "Familienname und Vorname der antragstellenden Person",
+               "near": near},
+              {"id": "name", "kind": "text", "printed": "Vorname", "near": near},
+              {"id": "birth", "kind": "text", "printed": "Geburtsdatum", "near": near}]
+    values = _proposed(fields)
+    assert values == {"head": "Mustermann", "name": None, "birth": None}
+    assert _proposed([dict(f, near="") for f in fields[1:]]) == {"name": "Erika", "birth": "12.08.1964"}, \
+        "on a form about the user the same boxes are the user's"
+
+
+def test_the_forms_own_help_text_says_what_a_box_asks_for_not_the_printed_text_near_it():
+    k = pdf_form_fill.kind_of
+    assert k({"kind": "text", "tooltip": "Geschlecht", "printed": "ggf. abweichender Familienname"}) is None
+    assert k({"kind": "text", "tooltip": "monatlicher Betrag in Euro", "printed": "Geburtsdatum"}) is None
+    assert k({"kind": "text", "tooltip": "Hausnummer", "name": "strasse_nr"}) == "street", "the name still counts"
+
+
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
     field = {"id": "b", "kind": "text", "label": "IBAN"}
     assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")

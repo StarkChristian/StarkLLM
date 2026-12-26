@@ -106,7 +106,9 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
                 <span className={styles.meta} dir="auto">{t('From your memory: {text}', { text: p.source.text })}</span>
               )}
               {p?.kind && !p.value && empty && row.field.kind === 'text' && (
-                <span className={styles.meta}>{t('Not known: please type it')}</span>
+                <span className={styles.meta}>
+                  {p.other_person ? t('About another person: please type it') : t('Not known: please type it')}
+                </span>
               )}
             </li>
           );

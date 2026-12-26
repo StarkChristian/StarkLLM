@@ -8,6 +8,8 @@ Two steps, and no model in either, so no value is ever invented:
 2. Where is a value of that kind? Only in the user's own memories (accepted facts, never suggestions): a memory that
    names the kind and gives a value after ":" or "is" ("My street: Lindenweg 7"), or, for e-mail, IBAN and phone,
    one that holds exactly one such value. The memory is named as the source.
+3. Whose box is it? A box about another person (a child, a partner, a landlord: pdf_form_person) gets no value of
+   the user's own; `other_person` says so.
 
 Every value is checked before it is proposed (IBAN check digits, e-mail shape, length of the box). Personal numbers
 (tax, social security, health insurance, ID card, IBAN) are proposed only to be checked by the user: `check` is True
@@ -16,7 +18,7 @@ and the app never puts them in by itself.
 import re
 from typing import Dict, List, Optional
 
-from app.services import pdf_form_write
+from app.services import pdf_form_person, pdf_form_write
 
 PERSONAL = {"iban", "tax_number", "social_number", "health_number", "id_number"}
 
@@ -87,7 +89,10 @@ def kind_of(field: Dict) -> Optional[str]:
     """What the box asks for, from its tooltip, printed label and name; None when the rules do not know it."""
     if field.get("kind") not in ("text", "choice"):
         return None
-    for source in (field.get("tooltip"), field.get("printed") or field.get("label"), field.get("name")):
+    # the form's own help text, when there is one, says what the box asks for: the printed text near it may belong to
+    # another box ("Geschlecht des Kindes" under a printed "Familienname")
+    printed = None if field.get("tooltip") else field.get("printed") or field.get("label")
+    for source in (field.get("tooltip"), printed, field.get("name")):
         text = _norm(source)
         found = [(_first(text, words), n, kind) for n, (kind, words) in enumerate(_WORDS)]
         found = [f for f in found if f[0] is not None]
@@ -160,12 +165,15 @@ def proposals(fields: List[Dict], memories: List[Dict]) -> List[Dict]:
     """One line per box that can be written: its kind, the proposed value with its source (or none), and whether the
     user must check it before it goes in."""
     out = []
+    about_child = pdf_form_person.child_form(fields)
     for field in fields:
         if field.get("kind") in ("signature", "button") or field.get("read_only"):
             continue
         kind = kind_of(field)
-        line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL}
-        found = value_from(memories, kind, field) if kind else None
+        other = kind is not None and pdf_form_person.about(field, about_child) == "other"
+        line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL,
+                "other_person": other}
+        found = value_from(memories, kind, field) if kind and not other else None
         if found:
             line.update(found)
         out.append(line)

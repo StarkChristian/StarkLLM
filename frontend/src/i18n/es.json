@@ -3163,6 +3163,7 @@
   "Use": "Usar",
   "From your memory: {text}": "De su memoria: {text}",
   "Not known: please type it": "No se sabe: escríbalo usted",
+  "About another person: please type it": "Es de otra persona: escríbalo usted",
   "Show the page": "Mostrar la página",
   "The page could not be shown.": "No se pudo mostrar la página.",
   "Page {page} with your values": "Página {page} con sus datos",
