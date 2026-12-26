@@ -323,7 +323,49 @@ def proposals(fields: List[Dict], memories: List[Dict], guessed: Optional[Dict[s
         if found:
             line.update(found)
         out.append(line)
+    _spread(fields, out, memories)
     return out
+
+
+def single_boxes(fields: List[Dict]) -> List[List[Dict]]:
+    """Rows of boxes for one character each that together take one value ("IBAN" in 22 small boxes): at least four
+    boxes of the same kind side by side on one row, each for one character (MaxLen 1) or not wider than it is tall."""
+    rows, row = [], []
+    for field in fields:
+        x0, y0, x1, y1 = field.get("rect") or (0, 0, 0, 0)
+        narrow = field.get("kind") == "text" and (field.get("max_len") == 1 or 0 < x1 - x0 <= 1.2 * (y1 - y0))
+        if row:
+            last = row[-1]
+            lx0, ly0, lx1, _ly1 = last["rect"]
+            beside = (narrow and field.get("page") == last.get("page") and abs(y0 - ly0) <= 2
+                      and -2 <= x0 - lx1 <= 0.5 * (lx1 - lx0) and kind_of(field) == kind_of(last))
+            if beside:
+                row.append(field)
+                continue
+            if len(row) >= 4:
+                rows.append(row)
+            row = []
+        if narrow and kind_of(field):
+            row = [field]
+    if len(row) >= 4:
+        rows.append(row)
+    return rows
+
+
+def _spread(fields: List[Dict], out: List[Dict], memories: List[Dict]) -> None:
+    """A value for a row of one-character boxes goes one character to a box, without its spaces; when the number of
+    boxes is not the number of characters, nothing is proposed there (the user types it)."""
+    by_id = {line["id"]: line for line in out}
+    for row in single_boxes(fields):
+        lines = [by_id[f["id"]] for f in row if f["id"] in by_id]
+        if len(lines) != len(row) or any(line["other_person"] for line in lines):
+            continue
+        found = value_from(memories, lines[0]["kind"], dict(row[0], max_len=None))
+        chars = re.sub(r"\s+", "", found["value"]) if found else ""
+        for n, line in enumerate(lines):
+            line.update(value=None, source=None, check=True)
+            if chars and len(chars) == len(row):
+                line.update(value=chars[n], source=found["source"])
 
 
 def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[Dict]:

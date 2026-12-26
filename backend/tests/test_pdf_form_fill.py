@@ -154,6 +154,24 @@ def test_the_users_name_is_asked_once_and_a_plain_name_box_later_is_someone_else
     assert lines["signed"]["value"] is not None and not lines["signed"]["other_person"]   # it says whose
 
 
+def _row_of_boxes(prefix, count, left, y, page=12, label="IBAN Ziffer"):
+    return [{"id": f"{prefix}{n}", "kind": "text", "page": page, "printed": f"{label} {n + 1}", "name": f"AN_IBAN{n + 1}",
+             "rect": (left + 11 * n, y, left + 11 * n + 12, y + 17)} for n in range(count)]
+
+
+def test_an_iban_in_one_box_per_character_goes_one_character_to_a_box():
+    # as a housing form: 22 boxes for a German IBAN, then 11 more for a longer foreign one, without a length limit
+    fields = _row_of_boxes("i", 22, 112, 393) + _row_of_boxes("x", 11, 112 + 11 * 22 + 20, 393, label="IBAN Zusatzfeld")
+    mine = [{"id": "m", "content": "Meine IBAN: DE02 1203 0000 0000 2020 51"}]
+    lines = pdf_form_fill.proposals(fields, mine)
+    assert "".join(line["value"] or "" for line in lines[:22]) == "DE02120300000000202051"
+    assert all(line["check"] for line in lines) and [line["value"] for line in lines[22:]] == [None] * 11
+    assert all(line["source"]["type"] == "memory" for line in lines[:22])
+    # a row whose number of boxes is not the number of characters: nothing, the user types it
+    short = pdf_form_fill.proposals(_row_of_boxes("s", 20, 112, 393), mine)
+    assert [line["value"] for line in short] == [None] * 20 and all(line["check"] for line in short)
+
+
 def test_a_row_of_a_household_table_named_by_the_tables_key_is_about_that_member():
     fields = [{"id": "me", "kind": "text", "printed": "Antragsteller/in: Familienname"},
               {"id": "member", "kind": "text", "printed": "2. Haushaltsmitglied: Familienname"},
