@@ -3160,5 +3160,9 @@
   "Unlock StarkLLM first.": "Desbloquee primero StarkLLM.",
   "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada.",
   "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy se detuvo antes de un paso que debe hacer usted mismo: {step}. Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted.",
-  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy se detuvo antes de un paso que debe hacer usted mismo. Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted."
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy se detuvo antes de un paso que debe hacer usted mismo. Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted.",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM quiere hacer clic en «{label}». Este clic podría pagar, comprar o iniciar sesión.",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM quiere hacer clic en un botón sin nombre. Este clic podría pagar, comprar o iniciar sesión.",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM quiere escribir este texto en un campo y pulsar Intro. Esto podría pagar, comprar o iniciar sesión.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM nunca paga por usted. Si esto paga, compra o inicia sesión, pulse «No permitir» y hágalo usted mismo."
 }

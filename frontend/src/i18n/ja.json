@@ -3160,5 +3160,9 @@
   "Unlock StarkLLM first.": "先に StarkLLM のロックを解除してください。",
   "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。",
   "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy はご自身で行う手順の前で止まりました：{step}。支払い、購入、送金、ログインは常にご自身の手順です。",
-  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy はご自身で行う手順の前で止まりました。支払い、購入、送金、ログインは常にご自身の手順です。"
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy はご自身で行う手順の前で止まりました。支払い、購入、送金、ログインは常にご自身の手順です。",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM が「{label}」をクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM が名前のないボタンをクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM がこの文字を入力欄に入力して Enter キーを押そうとしています。これで支払い、購入、ログインが行われる可能性があります。",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM が代わりに支払うことはありません。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。"
 }
