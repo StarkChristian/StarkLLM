@@ -74,3 +74,15 @@ def test_social_offices_and_tax_offices_are_told_apart():
     assert matcher.situations(tax_word_only) == []
     # a decision on the objection itself is the next step (court): no card
     assert matcher.situations("Jobcenter Beispielkreis. Widerspruchsbescheid. Der Widerspruch wird zurückgewiesen.") == []
+
+
+def test_words_of_the_language_review():
+    # Line D, 26 Dec 2026: es reclamación (Einspruch) / recurso (Widerspruch); fr recours, not opposition (that is the
+    # word against a court judgment); ja 翌々月 for "the second calendar month after"
+    cards = catalog.cards()
+    assert "reclamación (Einspruch)" in cards["de.ao.objection"]["texts"]["es"]["do"]
+    assert "un recurso (Widerspruch)" in cards["de.sgg.objection"]["texts"]["es"]["do"]
+    assert "Un recours (Widerspruch)" in cards["de.sgg.objection"]["texts"]["fr"]["do"]
+    assert not any("oposición" in v or "opposition" in v for c in cards.values() for lang in ("es", "fr")
+                   for v in c["texts"][lang].values())
+    assert "\u7FCC\u3005\u6708" in cards["de.bgb.rent_increase"]["texts"]["ja"]["do"]

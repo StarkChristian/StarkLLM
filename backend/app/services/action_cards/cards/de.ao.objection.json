@@ -60,8 +60,8 @@
   },
   "es": {
    "title": "Si cree que una resolución fiscal es incorrecta (Einspruch)",
-   "do": "Es posible presentar un recurso (Einspruch) en el plazo de un mes: por escrito a la oficina tributaria (Finanzamt) o a la caja de prestaciones familiares (Familienkasse) que figura en la resolución, por vía electrónica (en el Finanzamt, por ejemplo, a través de Mein ELSTER) o en persona allí. Indique la resolución (tipo de impuesto, año, fecha). La motivación no es obligatoria, pero debería indicarse. Lea la información sobre recursos (Rechtsbehelfsbelehrung) al final de la resolución.",
-   "why": "El mes empieza cuando se notifica la resolución: si llega por correo, el cuarto día después de enviarse. El importe sigue debiéndose durante el recurso, salvo que la oficina suspenda el pago a petición suya (Aussetzung der Vollziehung). StarkLLM no valora si la resolución es correcta."
+   "do": "Es posible presentar una reclamación (Einspruch) en el plazo de un mes: por escrito a la oficina tributaria (Finanzamt) o a la caja de prestaciones familiares (Familienkasse) que figura en la resolución, por vía electrónica (en el Finanzamt, por ejemplo, a través de Mein ELSTER) o en persona allí. Indique la resolución (tipo de impuesto, año, fecha). La motivación no es obligatoria, pero debería indicarse. Lea la información sobre recursos (Rechtsbehelfsbelehrung) al final de la resolución.",
+   "why": "El mes empieza cuando se notifica la resolución: si llega por correo, el cuarto día después de enviarse. El importe sigue debiéndose durante la reclamación, salvo que la oficina suspenda el pago a petición suya (Aussetzung der Vollziehung). StarkLLM no valora si la resolución es correcta."
   },
   "fr": {
    "title": "Si vous pensez qu'un avis d'imposition est erroné (Einspruch)",
@@ -76,7 +76,7 @@
   "pt": {
    "title": "Se você acha que uma notificação de imposto está errada (Einspruch)",
    "do": "É possível apresentar uma impugnação (Einspruch) no prazo de um mês: por escrito à repartição de finanças (Finanzamt) ou à caixa de benefícios familiares (Familienkasse) indicada na notificação, por meio eletrônico (no Finanzamt, por exemplo, pelo Mein ELSTER) ou pessoalmente lá. Indique a notificação (tipo de imposto, ano, data). A justificativa não é obrigatória, mas deve ser informada. Leia as informações sobre recursos (Rechtsbehelfsbelehrung) no fim da notificação.",
-   "why": "O mês começa quando a notificação é dada a conhecer: para uma carta pelo correio, no quarto dia depois da postagem. O valor continua devido durante a impugnação, a menos que a repartição suspenda o pagamento a pedido (Aussetzung der Vollziehung). O StarkLLM não avalia se a notificação está correta."
+   "why": "O mês começa quando a notificação é comunicada: para uma carta pelo correio, no quarto dia depois da postagem. O valor continua devido durante a impugnação, a menos que a repartição suspenda o pagamento a pedido (Aussetzung der Vollziehung). O StarkLLM não avalia se a notificação está correta."
   },
   "tr": {
    "title": "Bir vergi kararının yanlış olduğunu düşünüyorsanız (Einspruch)",
@@ -86,7 +86,7 @@
   "zh": {
    "title": "如果您认为税务决定有误（Einspruch）",
    "do": "可以在一个月内提出异议（Einspruch）：以书面形式寄给决定书上写明的税务局（Finanzamt）或家庭福利局（Familienkasse），以电子方式提出（例如在税务局通过 Mein ELSTER），或亲自到那里提出。请写明是哪份决定书（税种、年份、日期）。理由不是必须的，但应当写明。请阅读决定书末尾的法律救济说明（Rechtsbehelfsbelehrung）。",
-   "why": "一个月从决定书被告知之日起算：邮寄的信件在交邮后第四天视为告知。异议期间应付金额仍然到期，除非该机关应申请暂停付款（Aussetzung der Vollziehung）。StarkLLM 不判断决定书是否正确。"
+   "why": "一个月从决定书被告知之日起算：邮寄的信件在交邮后第四天视为告知。提出异议期间，金额仍须按期支付，除非该机关应申请暂停付款（Aussetzung der Vollziehung）。StarkLLM 不判断决定书是否正确。"
   },
   "ja": {
    "title": "税の決定が間違っていると思う場合（Einspruch）",
@@ -100,9 +100,9 @@
   },
   "fa": {
    "title": "اگر فکر می‌کنید یک تصمیم مالیاتی اشتباه است (Einspruch)",
-   "do": "اعتراض (Einspruch) تا یک ماه ممکن است: به‌صورت کتبی به اداره مالیات (Finanzamt) یا صندوق کمک‌هزینه خانواده (Familienkasse) که در نامه تصمیم آمده، به‌صورت الکترونیکی (در اداره مالیات مثلاً از راه Mein ELSTER) یا حضوری در همان‌جا. نامه تصمیم را مشخص کنید (نوع مالیات، سال، تاریخ). آوردن دلیل اجباری نیست، ولی قانون می‌خواهد که دلیل نوشته شود. راهنمای راه‌های اعتراض (Rechtsbehelfsbelehrung) را در پایان نامه تصمیم بخوانید.",
+   "do": "اعتراض (Einspruch) تا یک ماه ممکن است: به‌صورت کتبی به اداره مالیات (Finanzamt) یا صندوق کمک‌هزینه خانواده (Familienkasse) که در نامه تصمیم آمده، به‌صورت الکترونیکی (در اداره مالیات مثلاً از راه Mein ELSTER) یا حضوری در همان‌جا. نامه تصمیم را مشخص کنید (نوع مالیات، سال، تاریخ). آوردن دلیل اجباری نیست، ولی بهتر است دلیل نوشته شود. راهنمای راه‌های اعتراض (Rechtsbehelfsbelehrung) را در پایان نامه تصمیم بخوانید.",
    "why": "مهلت یک‌ماهه از زمان ابلاغ تصمیم شروع می‌شود: برای نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن آن به پست. در مدت اعتراض، مبلغ همچنان باید پرداخت شود، مگر اینکه اداره بنا به درخواست، پرداخت را متوقف کند (Aussetzung der Vollziehung). StarkLLM درباره درست بودن تصمیم داوری نمی‌کند."
   }
  },
- "text_hash": "sha256:140a82d7f21f1412398b6ab334799f8f11a1496f3933f85e7e236b79d8b2e07a"
+ "text_hash": "sha256:943ca18d55f152b703a76b09c6b4176a721839a42192b6b4e4fea3124f3ba0ed"
 }

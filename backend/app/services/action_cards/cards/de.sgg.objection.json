@@ -59,14 +59,14 @@
    "why": "Die Frist beginnt mit der Bekanntgabe: bei einem Brief mit der Post am vierten Tag nach der Aufgabe zur Post. Oft wird der Bescheid bis zur Entscheidung über den Widerspruch nicht umgesetzt (aufschiebende Wirkung), aber nicht immer: zum Beispiel nicht, wenn das Jobcenter eine Leistung aufhebt, zurücknimmt oder mindert. StarkLLM beurteilt nicht, ob der Bescheid richtig ist."
   },
   "es": {
-   "title": "Si cree que una resolución del Jobcenter, de la caja de seguro de enfermedad u otra oficina de prestaciones sociales es incorrecta (Widerspruch)",
-   "do": "Es posible presentar una oposición (Widerspruch) en el plazo de un mes: por escrito a la oficina que dictó la resolución, por vía electrónica si la ofrece, o en persona allí. Indique la resolución (fecha, número de expediente). La ley no exige motivación. Lea la información sobre recursos (Rechtsbehelfsbelehrung) al final de la resolución.",
-   "why": "El mes empieza cuando se notifica la resolución: si llega por correo, el cuarto día después de enviarse. A menudo la resolución no se aplica hasta que se decide la oposición (efecto suspensivo), pero no siempre: por ejemplo, no cuando el Jobcenter anula, revoca o reduce una prestación. StarkLLM no valora si la resolución es correcta."
+   "title": "Si cree que una resolución del Jobcenter, de la caja del seguro de enfermedad (Krankenkasse) u otra oficina de prestaciones sociales es incorrecta (Widerspruch)",
+   "do": "Es posible presentar un recurso (Widerspruch) en el plazo de un mes: por escrito a la oficina que dictó la resolución, por vía electrónica si la ofrece, o en persona allí. Indique la resolución (fecha, número de expediente). La ley no exige motivación. Lea la información sobre recursos (Rechtsbehelfsbelehrung) al final de la resolución.",
+   "why": "El mes empieza cuando se notifica la resolución: si llega por correo, el cuarto día después de enviarse. A menudo la resolución no se aplica hasta que se decide el recurso (efecto suspensivo), pero no siempre: por ejemplo, no cuando el Jobcenter anula, revoca o reduce una prestación. StarkLLM no valora si la resolución es correcta."
   },
   "fr": {
    "title": "Si vous pensez qu'une décision du Jobcenter, de la caisse d'assurance maladie ou d'un autre organisme social est erronée (Widerspruch)",
-   "do": "Une opposition (Widerspruch) est possible dans un délai d'un mois : par écrit auprès de l'organisme qui a pris la décision, par voie électronique s'il le propose, ou en personne sur place. Indiquez la décision (date, numéro de dossier). La loi n'exige pas de justification. Lisez les informations sur les voies de recours (Rechtsbehelfsbelehrung) à la fin de la décision.",
-   "why": "Le mois commence à la notification de la décision : pour une lettre envoyée par la poste, le quatrième jour après son envoi. Souvent, la décision n'est pas appliquée tant que l'opposition n'est pas tranchée (effet suspensif), mais pas toujours : par exemple pas lorsque le Jobcenter annule, retire ou réduit une prestation. StarkLLM ne juge pas si la décision est correcte."
+   "do": "Un recours (Widerspruch) est possible dans un délai d'un mois : par écrit auprès de l'organisme qui a pris la décision, par voie électronique s'il le propose, ou en personne sur place. Indiquez la décision (date, numéro de dossier). La loi n'exige pas de justification. Lisez les informations sur les voies de recours (Rechtsbehelfsbelehrung) à la fin de la décision.",
+   "why": "Le mois commence à la notification de la décision : pour une lettre envoyée par la poste, le quatrième jour après son envoi. Souvent, la décision n'est pas appliquée tant que le recours n'est pas tranché (effet suspensif), mais pas toujours : par exemple pas lorsque le Jobcenter annule, retire ou réduit une prestation. StarkLLM ne juge pas si la décision est correcte."
   },
   "it": {
    "title": "Se ritiene che una decisione del Jobcenter, della cassa malattia o di un altro ente di prestazioni sociali sia sbagliata (Widerspruch)",
@@ -74,9 +74,9 @@
    "why": "Il mese inizia quando la decisione è notificata: per una lettera spedita per posta, il quarto giorno dopo la spedizione. Spesso la decisione non viene applicata finché non si decide sull'opposizione (effetto sospensivo), ma non sempre: per esempio no quando il Jobcenter annulla, revoca o riduce una prestazione. StarkLLM non valuta se la decisione è corretta."
   },
   "pt": {
-   "title": "Se você acha que uma decisão do Jobcenter, da caixa de seguro-saúde (Krankenkasse) ou de outro órgão de benefícios sociais está errada (Widerspruch)",
+   "title": "Se você acha que uma decisão do Jobcenter, da caixa de seguro de saúde pública (Krankenkasse) ou de outro órgão de benefícios sociais está errada (Widerspruch)",
    "do": "É possível apresentar uma contestação (Widerspruch) no prazo de um mês: por escrito ao órgão que emitiu a decisão, por meio eletrônico, se ele oferecer, ou pessoalmente lá. Indique a decisão (data, número do processo). A lei não exige justificativa. Leia as informações sobre recursos (Rechtsbehelfsbelehrung) no fim da decisão.",
-   "why": "O mês começa quando a decisão é dada a conhecer: para uma carta pelo correio, no quarto dia depois da postagem. Muitas vezes a decisão não é aplicada até que a contestação seja decidida (efeito suspensivo), mas nem sempre: por exemplo, não quando o Jobcenter cancela, revoga ou reduz um benefício. O StarkLLM não avalia se a decisão está correta."
+   "why": "O mês começa quando a decisão é comunicada: para uma carta pelo correio, no quarto dia depois da postagem. Muitas vezes a decisão não é aplicada até que a contestação seja decidida (efeito suspensivo), mas nem sempre: por exemplo, não quando o Jobcenter cancela, revoga ou reduz um benefício. O StarkLLM não avalia se a decisão está correta."
   },
   "tr": {
    "title": "Jobcenter'ın, sağlık sigortası kasasının veya başka bir sosyal yardım kurumunun kararının yanlış olduğunu düşünüyorsanız (Widerspruch)",
@@ -104,5 +104,5 @@
    "why": "مهلت یک‌ماهه از زمان ابلاغ تصمیم شروع می‌شود: برای نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن آن به پست. اغلب تا وقتی درباره اعتراض تصمیم گرفته نشده، تصمیم اجرا نمی‌شود (اثر تعلیقی)، ولی نه همیشه: مثلاً وقتی جاب‌سنتر یک کمک‌هزینه را لغو می‌کند، پس می‌گیرد یا کم می‌کند، تصمیم اجرا می‌شود. StarkLLM درباره درست بودن تصمیم داوری نمی‌کند."
   }
  },
- "text_hash": "sha256:f0c1c86ceee4bbf2695c15a050962de7a82bfe573cc98a66723a1090d4489f55"
+ "text_hash": "sha256:d2ddd7166f4f5abd34f72b27e965837c915b36a00ff4b7257e7297bc991e1809"
 }

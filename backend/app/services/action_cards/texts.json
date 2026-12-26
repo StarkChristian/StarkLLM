@@ -171,10 +171,10 @@
   "basis_period_end": "Solicite antes de que termine el periodo aprobado.",
   "basis_three_weeks": "3 semanas desde que llegó la carta de despido (contado desde la fecha de la carta).",
   "basis_three_weeks_received": "3 semanas desde que llegó la carta de despido (contado desde el día de llegada que usted indicó).",
-  "tax_objection_due": "Último día para un recurso (si quiere presentarlo)",
-  "tax_objection_due_today": "Hoy es el último día para un recurso.",
-  "social_objection_due": "Último día para una oposición (si quiere presentarla)",
-  "social_objection_due_today": "Hoy es el último día para una oposición.",
+  "tax_objection_due": "Último día para una reclamación (si quiere presentarla)",
+  "tax_objection_due_today": "Hoy es el último día para una reclamación.",
+  "social_objection_due": "Último día para un recurso (si quiere presentarlo)",
+  "social_objection_due_today": "Hoy es el último día para un recurso.",
   "rent_due": "Tiempo para decidir hasta",
   "rent_due_today": "Hoy es el último día para decidir.",
   "basis_one_month": "Un mes, contado desde la fecha de la carta. Por ley empieza un poco más tarde (una carta por correo se considera notificada el cuarto día después de enviarse), así que este día es el anterior.",
@@ -234,8 +234,8 @@
   "basis_three_weeks_received": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis le jour d'arrivée que vous avez indiqué).",
   "tax_objection_due": "Dernier jour pour une réclamation (si vous voulez la faire)",
   "tax_objection_due_today": "Aujourd'hui est le dernier jour pour une réclamation.",
-  "social_objection_due": "Dernier jour pour une opposition (si vous voulez la faire)",
-  "social_objection_due_today": "Aujourd'hui est le dernier jour pour une opposition.",
+  "social_objection_due": "Dernier jour pour un recours (si vous voulez le faire)",
+  "social_objection_due_today": "Aujourd'hui est le dernier jour pour un recours.",
   "rent_due": "Délai de réflexion jusqu'au",
   "rent_due_today": "Aujourd'hui est le dernier jour pour décider.",
   "basis_one_month": "Un mois, compté à partir de la date de la lettre. Selon la loi, il commence un peu plus tard (une lettre envoyée par la poste est réputée notifiée le quatrième jour après son envoi) : cette date est donc la plus tôt.",
@@ -360,7 +360,7 @@
   "social_objection_due_today": "Hoje é o último dia para uma contestação.",
   "rent_due": "Prazo para decidir até",
   "rent_due_today": "Hoje é o último dia para decidir.",
-  "basis_one_month": "Um mês, contado a partir da data da carta. Pela lei, começa um pouco depois (uma carta pelo correio é considerada conhecida no quarto dia depois da postagem), então esta data vem antes.",
+  "basis_one_month": "Um mês, contado a partir da data da carta. Pela lei, começa um pouco depois (uma carta pelo correio é considerada recebida no quarto dia depois da postagem), então esta data vem antes.",
   "basis_one_month_received": "Um mês, contado a partir do dia de chegada que você informou.",
   "basis_two_months": "Até o fim do segundo mês do calendário depois de receber a carta (contado a partir da data da carta).",
   "basis_two_months_received": "Até o fim do segundo mês do calendário depois do dia de chegada que você informou."
@@ -545,8 +545,8 @@
   "rent_due_today": "今日が考える期限の最終日です。",
   "basis_one_month": "手紙の日付から数えて1か月です。法律上は少し後から始まります（郵便の場合は投函から4日目に通知されたものとみなされます）。そのため、この日はより早い日です。",
   "basis_one_month_received": "入力された受け取り日から数えて1か月です。",
-  "basis_two_months": "手紙を受け取った後の2番目の暦月の末日まで（手紙の日付から数えています）。",
-  "basis_two_months_received": "入力された受け取り日の後の2番目の暦月の末日まで。"
+  "basis_two_months": "手紙を受け取った月の翌々月の末日まで（手紙の日付から数えています）。",
+  "basis_two_months_received": "入力された受け取り日の月の翌々月の末日まで。"
  },
  "ar": {
   "heading": "ما يمكنك فعله",
@@ -666,8 +666,8 @@
   "rent_due": "مهلت فکر کردن تا",
   "rent_due_today": "امروز آخرین روز مهلت فکر کردن است.",
   "basis_one_month": "یک ماه، از تاریخ نامه حساب شده. طبق قانون مهلت کمی دیرتر شروع می‌شود (نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن به پست ابلاغ‌شده به حساب می‌آید)، پس این روز زودتر است.",
-  "basis_one_month_received": "یک ماه، از روز رسیدنی که وارد کرده‌اید حساب شده.",
+  "basis_one_month_received": "یک ماه، از روز رسیدن نامه که وارد کرده‌اید حساب شده.",
   "basis_two_months": "تا پایان دومین ماه تقویمی پس از رسیدن نامه (از تاریخ نامه حساب شده).",
-  "basis_two_months_received": "تا پایان دومین ماه تقویمی پس از روز رسیدنی که وارد کرده‌اید."
+  "basis_two_months_received": "تا پایان دومین ماه تقویمی پس از روز رسیدن نامه که وارد کرده‌اید."
  }
 }
