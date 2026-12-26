@@ -98,7 +98,7 @@ function fakePhone({ relayPort, id, pin, token }) {
     try {
       const hello = await viaDirect(plan, pin, { path: '/phone/v1/hello', headers });
       if (hello.status === 200 && hello.json.via === 'direct') { phone.direct = plan; return true; }
-    } catch (e) {
+    } catch {
       // stays on the relay
     }
     return false;
@@ -109,7 +109,7 @@ function fakePhone({ relayPort, id, pin, token }) {
         const r = await viaDirect(phone.direct, pin, { path: p, headers });
         phone.ways.push('direct');
         return r;
-      } catch (e) {
+      } catch {
         phone.direct = null;           // dead: the relay at once, a new try later
       }
     }
