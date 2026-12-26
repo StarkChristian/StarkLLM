@@ -239,7 +239,7 @@
     <string name="help_pcs_title">电脑以及手机可以做什么</string>
     <string name="help_pcs">• 在电脑上，“设置 &gt; 手机”可为每部手机设置：仅提问、提问和发送文档，或同时管理电脑。\n• “这台电脑”显示模型、备份和保护状态；在“管理”级别下，还提供“立即备份”和“切换为完全离线”，每项都需先验证您的指纹。\n• 多台电脑：在菜单中切换。</string>
     <string name="help_privacy_title">隐私与安全</string>
-    <string name="help_privacy">• 您的文档和 AI 模型留在您的电脑上；只有您请求的回答会发到此设备。此设备还会加密保存您的工作区、截止日期和等待中的问题。\n• 连接是加密的，手机只信任它扫描过二维码的那台电脑。\n• 手机的密钥锁定在 Android Keystore 中；应用没有云备份、没有广告，也没有跟踪。\n• 设置 &gt; 应用锁会在打开应用时要求验证您的指纹。\n• 手机上设置的语言列表会随录音一起发送到您的电脑，以便电脑识别您的语言。电脑不会保存该列表。</string>
+    <string name="help_privacy">• 您的文档和 AI 模型留在您的电脑上。此设备会收到回答及其引用的段落，以及您的对话、工作区和截止日期。此设备还会加密保存您的工作区、截止日期和等待中的问题。\n• 连接是加密的，手机只信任它扫描过二维码的那台电脑。\n• 手机的密钥锁定在 Android Keystore 中；应用没有云备份、没有广告，也没有跟踪。\n• 设置 &gt; 应用锁会在打开应用时要求验证您的指纹。\n• 手机上设置的语言列表会随录音一起发送到您的电脑，以便电脑识别您的语言。电脑不会保存该列表。</string>
     <string name="help_trouble_title">如果出现问题</string>
     <string name="help_trouble">• “无法连接电脑”：电脑是否已开机、StarkLLM 是否正在运行、手机是否连接同一个 Wi-Fi，以及 Windows 是否允许了专用网络？\n• “不是已配对的电脑”：StarkLLM 已重新安装或其证书已更新；请使用新的二维码重新配对。\n• “电脑不允许此操作”：在电脑上的“设置 &gt; 手机”中更改级别。\n• “完全离线”：在电脑上的“设置 &gt; 隐私和权限”中重新开启连接。</string>
     <string name="camera_unavailable">目前无法使用摄像头（这部手机没有摄像头，或其他应用正在使用）。请关闭其他相机应用后重试。</string>
@@ -316,7 +316,7 @@
     <string name="nav_documents">文档</string>
     <string name="nav_privacy">隐私</string>
     <string name="privacy_open_hint">电脑上 StarkLLM 的隐私程度</string>
-    <string name="privacy_intro">您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型留在电脑上；只有您请求的回答会发到此设备。</string>
+    <string name="privacy_intro">您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型留在电脑上。此设备会收到回答及其引用的段落，以及您的对话、工作区和截止日期。</string>
     <string name="mode_connected_hint">电脑在家中回应这部手机；如果您允许，在外也会回应。</string>
     <string name="mode_offline">完全离线</string>
     <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这部手机的连接。</string>
