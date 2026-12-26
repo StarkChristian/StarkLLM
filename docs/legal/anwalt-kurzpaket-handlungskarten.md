@@ -1,6 +1,6 @@
 # Handlungskarten in StarkLLM – Kurzpaket für die anwaltliche Durchsicht
 
-Stand: 25.12.2026 · Code: Branch `feat/action-card-letter-corpus` (lokal, auf Basis von `main`) · Alle Beispiele und
+Stand: 26.12.2026 · Code: Branch `feat/action-card-letter-corpus` (lokal, auf Basis von `main`) · Alle Beispiele und
 Namen in den Tests sind erfunden.
 
 ## 1. Worum es geht
@@ -38,11 +38,11 @@ Diese Sätze stehen bei den Karten. Alle gibt es in 11 Sprachen; maßgeblich fü
 |---|---|
 | Hinweis bei allen Karten | „Allgemeine Information, keine Rechtsberatung. StarkLLM prüft nicht, ob Ihr Fall richtig ist. Prüfen Sie die Daten in Ihrem Brief.“ |
 | Überschrift | „Was Sie tun können“ |
-| Frist | „Erledigen bis“ + Datum |
-| Wochenende/Feiertag (nur Widerruf, Arbeitsuchendmeldung, Kündigungsschutzklage) | „Nach dem Gesetz verschiebt sich der letzte Tag auf den {Datum} (Wochenende oder Feiertag). Sicherer ist der frühere Tag.“ |
+| Frist | „Erledigen bis“ + Datum; bei der Verweis-Karte Kündigungsschutzklage stattdessen „Letzter Tag für eine Klage (falls Sie klagen wollen)“ + Datum |
+| Wochenende/Feiertag (nur Widerruf, Arbeitsuchendmeldung innerhalb von 3 Tagen, Kündigungsschutzklage) | „Nach dem Gesetz verschiebt sich der letzte Tag auf den {Datum} (Wochenende oder Feiertag). Sicherer ist der frühere Tag.“ |
 | Früher Beginn (nur Aufenthaltstitel) | „Tipp: Beginnen Sie ab dem {Datum}. Ämter brauchen oft Zeit.“ (bis 25.12.2026: „Unser Rat: …“; geändert, weil das nach Rat im Einzelfall klang) |
 | Tag vorbei | „Dieser Tag ist schon vorbei. Prüfen Sie das Datum und fragen Sie eine Beratungsstelle, was Sie noch tun können.“ |
-| Letzter Tag | „Heute ist der letzte Tag. Handeln Sie heute.“ |
+| Letzter Tag | „Heute ist der letzte Tag. Handeln Sie heute.“ Bei der Verweis-Karte: „Heute ist der letzte Tag für eine Klage.“ |
 | Datum fehlt | „Der Brief nennt das nötige Datum nicht. Bitte eingeben:“ |
 | Eingangstag | „Gezählt ab dem Datum des Briefs. Kam er später an, geben Sie diesen Tag ein:“ |
 | Widerruf: Tage | „… Bei Waren beginnen die 14 Tage an dem Tag, an dem sie ankamen (eine Bestellung in mehreren Paketen: das letzte; regelmäßige Lieferungen wie ein Abo: die erste). Bei Dienstleistungen an dem Tag, an dem der Vertrag geschlossen wurde. Geben Sie den passenden Tag ein:“ Ohne Eingabe: „14 Tage, ab dem Briefdatum gezählt. Wurde der Vertrag früher geschlossen (Dienstleistungen) oder kam die Ware früher an, ist der Tag früher: Geben Sie diesen Tag unten ein.“ |
@@ -79,7 +79,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 `de.bgb.withdrawal` · Handlungskarte · geprüft am 2026-12-26 · mit Briefentwurf
 
-- **Was tun (Text der Karte):** Erklären Sie klar, dass Sie widerrufen, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, ihn rechtzeitig abzusenden. Bewahren Sie einen Nachweis auf.
+- **Was tun (Text der Karte):** Wenn Sie widerrufen möchten: Erklären Sie das klar, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, ihn rechtzeitig abzusenden. Bewahren Sie einen Nachweis auf.
 - **Warum (Text der Karte):** Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Strom, Gas, Wasser, Fernwärme und Downloads beginnen sie mit dem Tag des Vertragsschlusses. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben. Bei Dienstleistungen beginnen die 14 Tage mit dem Tag des Vertragsschlusses; lag er vor dem Datum dieses Briefs, zählen Sie ab diesem Tag. Nicht jeder Vertrag kann widerrufen werden, zum Beispiel bei Waren nach Maß, geöffneten versiegelten Hygieneartikeln oder Tickets für einen festen Termin. Ihre Widerrufsbelehrung sagt, ob Sie widerrufen können.
 - **Frist im Programm:** 14 Tage. Start: Briefdatum; oder der eingegebene Tag, an dem die Ware ankam (§ 356 Abs. 2 Nr. 1 BGB), oder der eingegebene Tag des Vertragsschlusses (Dienstleistungen, § 355 Abs. 2 S. 2 BGB); sind beide eingegeben, zählt der frühere. Ein vom KI-Modell gelesenes Datum wird dafür nie verwendet. Wochenende/Feiertag: verschobener Tag nach § 193 BGB wird zusätzlich gezeigt, die Karte rät zum früheren.
 - **Rechtsgrundlagen:** [§ 355 Abs. 1, 2 BGB](https://www.gesetze-im-internet.de/bgb/__355.html); [§ 356 Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__356.html); [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html); [§ 193 BGB](https://www.gesetze-im-internet.de/bgb/__193.html)
@@ -118,7 +118,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 `de.rundfunk.exemption` · Handlungskarte · geprüft am 2026-12-26 · mit Briefentwurf
 
-- **Was tun (Text der Karte):** Mit diesem Bescheid können Sie die Befreiung vom Rundfunkbeitrag beantragen. Sie kommt nicht automatisch: Füllen Sie das Formular auf rundfunkbeitrag.de aus, drucken Sie es aus, unterschreiben Sie es und senden Sie es mit einer Kopie des Bescheids. Bei BAföG oder anderer Ausbildungsförderung nur, wenn Sie nicht bei Ihren Eltern wohnen.
+- **Was tun (Text der Karte):** Wer bestimmte Leistungen bekommt (zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG), kann die Befreiung vom Rundfunkbeitrag beantragen. Prüfen Sie auf rundfunkbeitrag.de, ob Ihre Leistung auf der Liste steht. Die Befreiung kommt nicht automatisch: Füllen Sie das Formular auf rundfunkbeitrag.de aus, drucken Sie es aus, unterschreiben Sie es und senden Sie es mit einer Kopie des Bescheids. Bei BAföG oder anderer Ausbildungsförderung nur, wenn Sie nicht bei Ihren Eltern wohnen.
 - **Warum (Text der Karte):** Die Befreiung beginnt mit dem Beginn Ihrer Leistung. Frühere Zeit zählt höchstens 3 Jahre ab dem Antrag zurück.
 - **Frist im Programm:** Kein Tag wird gerechnet.
 - **Rechtsgrundlagen:** [rundfunkbeitrag.de: Empfänger von Sozialleistungen](https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/empfaenger-von-sozialleistungen)
@@ -140,7 +140,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 - **Was tun (Text der Karte):** Melden Sie der Agentur für Arbeit, dass Ihre Arbeit endet: online, per Telefon 0800 4 555500 oder vor Ort. Nutzen Sie nur einen Weg.
 - **Warum (Text der Karte):** Wer sich zu spät meldet, kann eine Woche Arbeitslosengeld verlieren (Sperrzeit). Das gilt auch, wenn Sie gegen das Ende der Arbeit klagen.
-- **Frist im Programm:** Spätestens 3 Monate vor dem Ende der Arbeit (§ 38 Abs. 1 SGB III). Erfährt man es später: innerhalb von 3 Tagen ab Kenntnis; gezählt ab Briefdatum oder dem eingegebenen Tag des Eingangs. Fällt der letzte Tag auf Wochenende/Feiertag, zeigt die Karte zusätzlich den verschobenen Tag (§ 26 Abs. 3 SGB X), rät aber zum früheren.
+- **Frist im Programm:** Spätestens 3 Monate vor dem Ende der Arbeit (§ 38 Abs. 1 SGB III). Erfährt man es später: innerhalb von 3 Tagen ab Kenntnis; gezählt ab Briefdatum oder dem eingegebenen Tag des Eingangs. Fällt der letzte der 3 Tage auf Wochenende/Feiertag, zeigt die Karte zusätzlich den verschobenen Tag (§ 26 Abs. 3 SGB X), rät aber zum früheren. Bei den 3 Monaten (rückwärts gerechnet) zeigt sie keinen späteren Tag; sie sagt an einem solchen verschobenen Tag aber „Heute ist der letzte Tag“, nicht „vorbei“.
 - **Rechtsgrundlagen:** [§ 38 Abs. 1 SGB III](https://www.gesetze-im-internet.de/sgb_3/__38.html); [§ 159 Abs. 1 Satz 2 Nr. 9, Abs. 6 SGB III](https://www.gesetze-im-internet.de/sgb_3/__159.html)
 - **Offizielle Seite:** [Bundesagentur für Arbeit](https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/ihre-schritte-wenn-sie-arbeitslos-werden/wie-sie-sich-arbeitsuchend-melden)
 
@@ -254,11 +254,13 @@ Antrag auf Befreiung von der Rundfunkbeitragspflicht
 
 Sehr geehrte Damen und Herren,
 
-hiermit beantrage ich die Befreiung von der Rundfunkbeitragspflicht.
+anbei sende ich Ihnen meinen ausgefüllten und unterschriebenen Antrag auf Befreiung von der Rundfunkbeitragspflicht (Formular von rundfunkbeitrag.de).
 
 Ich erhalte [Name der Leistung, z. B. Grundsicherungsgeld] seit dem [Datum]. Den Bescheid lege ich als Kopie bei.
 
 Meine Beitragsnummer: [Beitragsnummer, falls vorhanden]
+
+Anlagen: Antragsformular (unterschrieben), Kopie des Bescheids
 
 Mit freundlichen Grüßen
 
@@ -295,6 +297,11 @@ Ein unabhängiger KI-Agent hat am 25.12.2026 jede Aussage der Karten und des Cod
 | W10 | Strom, Gas, Wasser, Fernwärme und Downloads: die 14 Tage beginnen mit dem Vertrag (§ 356 Abs. 2 Nr. 2 BGB); die Karte nannte nur Waren und Dienstleistungen. | Satz ergänzt. |
 | W8 | Ein über die Schnittstelle gesendeter Eingangstag des Briefs konnte den Beginn der Widerrufsfrist nach hinten schieben. | Die Widerrufskarte zählt nie ab dem Eingangstag, nur ab Briefdatum oder dem eingegebenen Waren- oder Vertragstag. |
 | C1 | „Höchstens ein Monat Kündigungsfrist“ gilt für Verträge seit dem 1. März 2022 (§ 309 Nr. 9 BGB). | Datum ergänzt. |
+| F1 | Rundfunkbeitrag: „Mit diesem Bescheid können Sie … beantragen“ beurteilte den eigenen Fall. | „Wer bestimmte Leistungen bekommt (zum Beispiel …), kann … beantragen. Prüfen Sie auf rundfunkbeitrag.de, ob Ihre Leistung auf der Liste steht.“ (11 Sprachen) |
+| D3 | Die Verweis-Karte Kündigung zeigte die Klagefrist als „Erledigen bis“. | Dort jetzt „Letzter Tag für eine Klage (falls Sie klagen wollen)“; am letzten Tag „Heute ist der letzte Tag für eine Klage.“ (11 Sprachen). Frage 6 bleibt: Tag zeigen oder nur auf die Frist hinweisen? |
+| F7 | Ob ein formloser Befreiungsantrag angenommen wird, steht auf keiner amtlichen Seite. | Der Entwurf ist jetzt ein Begleitschreiben zum ausgefüllten und unterschriebenen Formular (Abschnitt 5). |
+| W13 | Die Widerrufskarte las sich wie eine Aufforderung zu widerrufen (Recht richtig, nur Wortwahl). | Beginnt jetzt mit „Wenn Sie widerrufen möchten:“ (11 Sprachen). |
+| J3 | Ob sich die rückwärts gerechneten 3 Monate (§ 38 Abs. 1 SGB III) nach § 26 Abs. 3 SGB X verschieben, ist offen. | Kein späterer Tag mehr auf der Karte; am möglicherweise verschobenen Tag sagt sie „Heute ist der letzte Tag“ statt „vorbei“. Die 3 Tage nach Kenntnis verschieben sich weiter. |
 
 Bestätigt wurden unter anderem: „Grundsicherungsgeld (früher Bürgergeld)“; Unterlagen für die Anmeldung (§ 23 Abs. 1
 BMG); Kindergeldantrag online oder unterschrieben auf Papier (§ 67 EStG); Änderungen melden (§ 68 Abs. 1 EStG);
@@ -305,11 +312,7 @@ Arbeitslosmeldung und Weiterbewilligung ergeben den richtigen oder einen früher
 
 | Punkt | Befund | Vorschlag des Agenten |
 |---|---|---|
-| F1 | Rundfunkbeitrag: „Mit diesem Bescheid können Sie … beantragen“ beurteilt den eigenen Fall. | „Wer … bekommt, kann … beantragen. Prüfen Sie, ob Ihre Leistung auf der Liste steht.“ |
-| D3 | Verweis-Karte Kündigung zeigt die Klagefrist als „Erledigen bis“ – klingt wie eine Aufforderung zu klagen. | „Frist für eine Klage beim Arbeitsgericht (falls Sie klagen wollen)“ (siehe Frage 6) |
-| F7 (nicht geprüft) | Ob ein formloser Befreiungsantrag angenommen wird, steht auf keiner amtlichen Seite. | Entwurf nur als Begleitschreiben zum unterschriebenen Formular (siehe Frage 7). |
-| J3 | Ob sich eine rückwärts gerechnete Frist (3 Monate vor Ende) nach § 26 Abs. 3 SGB X verschiebt, ist nicht geklärt. | Geringe Folge: Die Karte rät ohnehin zum früheren Tag. |
-| J1 (nicht geprüft) | Rückwärtsrechnung der 3 Monate: kein amtliches Beispiel. Nach einer Lesart einen Tag zu spät. | Einen Tag mehr abziehen. Ihre Einschätzung? |
+| J1 (nicht geprüft) | Rückwärtsrechnung der 3 Monate: kein amtliches Beispiel. Nach einer Lesart (§§ 187, 188 BGB entsprechend, rückwärts) einen Tag zu spät. | Einen Tag mehr abziehen. Nicht geändert, solange keine Quelle es trägt: Die Karte zeigte sonst einen anderen Tag als die Beispiele der Agentur für Arbeit. Ihre Einschätzung? (Frage 9) |
 
 ## 7. Was die App nicht tut
 
@@ -343,6 +346,11 @@ Arbeitslosmeldung und Weiterbewilligung ergeben den richtigen oder einen früher
    Befreiung vom Rundfunkbeitrag angenommen, oder soll die Karte nur auf das Formular verweisen?
 8. **Übersetzungen:** Genügt die Prüfung der deutschen Texte, wenn die anderen 10 Sprachen sinngleich übersetzt sind?
    Braucht es den Satz „Maßgeblich ist der deutsche Text“?
+
+9. **Rückwärtsfrist (J1, J3):** Endet die Arbeit am 30.06., ist der letzte Tag für die Arbeitsuchendmeldung der
+   30.03. (so rechnet die Karte) oder der 29.03.? Und verschiebt sich ein solcher Tag, wenn er auf ein Wochenende fällt?
+
+Dieselben Fragen mit kurzer Begründung, deutsch und englisch: `docs/legal/lawyer-questions-action-cards.md`.
 
 ## 9. Wo was steht
 

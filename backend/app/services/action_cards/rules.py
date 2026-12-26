@@ -37,8 +37,9 @@ def _result(due=None, legal_due=None, earliest=None, start_from=None, basis=None
 
 def job_seeking(end: Optional[date] = None, known: Optional[date] = None, land: Optional[str] = None, **_) -> Dict:
     """§ 38 Abs. 1 SGB III: at the latest three months before the job ends; when the end is known later than that,
-    within three days of knowing it (the day of knowing not counted). § 26 Abs. 3 SGB X: a last day on a weekend or
-holiday moves to the next working day (legal_due); due stays the earlier day."""
+    within three days of knowing it (the day of knowing not counted). § 26 Abs. 3 SGB X: the last of the three days on
+    a weekend or holiday moves to the next working day (legal_due); due stays the earlier day. The three months are
+    counted back from the end: whether such a day moves at all is open, so no later day is shown for it."""
     if not end:
         return _result()
     three_months = date_math.add_months(end, -3)
@@ -46,7 +47,11 @@ holiday moves to the next working day (legal_due); due stays the earlier day."""
         due, basis = three_months, "three_months"
     else:
         due, basis = date_math.add_days(known, 3), "three_days"
-    return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis=basis)
+    moved = holidays_de.next_working_day(due, land)
+    if basis == "three_days":
+        return _result(due=due, legal_due=moved, basis=basis)
+    # counted back: the moved day is not shown, but until it the card says "today is the last day", never "passed"
+    return _result(due=due, last_day=moved, basis=basis)
 
 
 def unemployment(end: Optional[date] = None, **_) -> Dict:

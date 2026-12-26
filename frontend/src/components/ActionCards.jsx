@@ -110,16 +110,18 @@ function Note({ card, labels }) {
 function Card({ card, labels, onCount }) {
   if (card.mode === 'note') return <Note card={card} labels={labels} />;
   const d = card.deadline || {};
+  const refer = card.mode === 'refer';
   return (
     <section className={`${styles.card} ${card.mode === 'refer' ? styles.refer : ''}`} aria-label={card.title}>
       <h4><Scale size={15} aria-hidden="true" /> {card.title}</h4>
       {card.found_by === 'model' && <p className={styles.byModel}>{labels.by_model}</p>}
       <p>{card.do}</p>
       <p className={styles.why}>{card.why}</p>
-      {card.mode === 'refer' && <p className={styles.referNote}>{labels.refer}</p>}
-      <DateLine label={labels.do_by} iso={d.due} />
+      {refer && <p className={styles.referNote}>{labels.refer}</p>}
+      {/* a referral card only names the court day, it never asks the user to go to court */}
+      <DateLine label={refer ? labels.refer_due : labels.do_by} iso={d.due} />
       {d.past && <p className={styles.pastDue}>{labels.past_due}</p>}
-      {d.today && <p className={styles.pastDue}>{labels.due_today}</p>}
+      {d.today && <p className={styles.pastDue}>{refer ? labels.refer_due_today : labels.due_today}</p>}
       {d.due && card.deadline_text && <p className={styles.basis}>{card.deadline_text}</p>}
       {d.legal_due && <p className={styles.basis}>{fill(labels.legal_due, { date: fmt(d.legal_due) })}</p>}
       <DateLine label={labels.earliest} iso={d.earliest} />

@@ -51,11 +51,16 @@ def contract_cancel(profile: Dict, recipient: Optional[str], refs: List[str], to
 
 
 def broadcast_exemption(profile: Dict, recipient: Optional[str], refs: List[str], today: date, **_) -> str:
-    body = ["hiermit beantrage ich die Befreiung von der Rundfunkbeitragspflicht.",
+    # a cover letter for the signed form of rundfunkbeitrag.de, never an application without it: no official page says
+    # that an informal application is accepted
+    body = ["anbei sende ich Ihnen meinen ausgefüllten und unterschriebenen Antrag auf Befreiung von der "
+            "Rundfunkbeitragspflicht (Formular von rundfunkbeitrag.de).",
             "",
             "Ich erhalte [Name der Leistung, z. B. Grundsicherungsgeld] seit dem [Datum]. Den Bescheid lege ich als Kopie bei.",
             "",
-            "Meine Beitragsnummer: [Beitragsnummer, falls vorhanden]"]
+            "Meine Beitragsnummer: [Beitragsnummer, falls vorhanden]",
+            "",
+            "Anlagen: Antragsformular (unterschrieben), Kopie des Bescheids"]
     # the letter that led here is the benefit decision: its sender is not the recipient of this application
     return "\n".join(_head(profile, "ARD ZDF Deutschlandradio Beitragsservice\n[Anschrift: siehe rundfunkbeitrag.de]",
                            today, "Antrag auf Befreiung von der Rundfunkbeitragspflicht", []) + body + _foot(profile))
