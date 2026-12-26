@@ -31,7 +31,7 @@ Das Feld hat unter der Taste diese Optionen:
 Die Stimme von StarkLLM ist eine Computerstimme, und Sprechen sagt das auch:
 
 - Wenn ein Gespräch beginnt, sagt die Stimme: „Hallo, hier spricht StarkLLM. Ich bin eine Computerstimme, kein Mensch. Ich arbeite auf Ihrem Computer.“
-- Das Feld schreibt während des ganzen Gesprächs: „Sie sprechen mit einem Computerprogramm (KI). Was Sie sagen, bleibt auf diesem Computer.“
+- Das Feld schreibt während des ganzen Gesprächs: „Sie sprechen mit einem Computerprogramm (KI). Ihre Stimme bleibt auf diesem Computer.“ Haben Sie in den Einstellungen einen Cloud-Anbieter gewählt, steht dort auch, dass Ihre Worte an diesen Dienst gehen.
 - **Computerstimme** wird angezeigt, sobald die Stimme von StarkLLM spricht.
 - Nach einer Pause von etwa zehn Minuten oder nachdem das Fenster im Hintergrund war, sagt und schreibt StarkLLM „Hier spricht weiterhin StarkLLM, ein Computerprogramm.“, bevor es wieder spricht.
 - Wenn Sie fragen, ob Sie mit einem Menschen sprechen, soll StarkLLM wahrheitsgemäß antworten: Es ist ein Computerprogramm.

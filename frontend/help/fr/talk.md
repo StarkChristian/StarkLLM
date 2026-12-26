@@ -31,7 +31,7 @@ Le panneau propose ces options sous le bouton :
 La voix de StarkLLM est une voix d'ordinateur, et Parler le dit :
 
 - Quand une session commence, la voix dit : « Bonjour, ici StarkLLM. Je suis une voix d'ordinateur, pas une personne. Je fonctionne sur votre ordinateur. »
-- Le panneau écrit pendant toute la session : « Vous parlez à un programme informatique (IA). Ce que vous dites reste sur cet ordinateur. »
+- Le panneau écrit pendant toute la session : « Vous parlez à un programme informatique (IA). Votre voix reste sur cet ordinateur. » Si vous avez choisi un fournisseur cloud dans les Réglages, il indique aussi que vos paroles sont envoyées à ce service.
 - **Voix d'ordinateur** s'affiche chaque fois que la voix de StarkLLM parle.
 - Après une pause d'environ dix minutes, ou après un passage de la fenêtre en arrière-plan, StarkLLM dit et écrit « C'est toujours StarkLLM, un programme informatique. » avant de reparler.
 - Si vous demandez si vous parlez à une personne, StarkLLM est réglé pour répondre sincèrement : c'est un programme informatique.

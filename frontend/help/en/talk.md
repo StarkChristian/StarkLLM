@@ -31,7 +31,7 @@ The panel has these options under the button:
 The voice of StarkLLM is a computer voice, and Talk says so:
 
 - When a Talk session starts, the voice says: "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer."
-- The panel writes "You are talking to a computer program (AI). What you say stays on this computer." for the whole session.
+- The panel writes "You are talking to a computer program (AI). Your voice stays on this computer." for the whole session. If you chose a cloud provider in Settings, it also says that your words go to that service.
 - **Computer voice** is shown whenever StarkLLM's voice speaks.
 - After a pause of about ten minutes, or after the window was in the background, StarkLLM says and writes "This is still StarkLLM, a computer program." before it talks again.
 - If you ask whether you are talking to a person, StarkLLM is set to answer truthfully: it is a computer program.

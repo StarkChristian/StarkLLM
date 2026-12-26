@@ -31,7 +31,7 @@ Panelde düğmenin altında şu seçenekler vardır:
 StarkLLM'nin sesi bir bilgisayar sesidir ve Sesli sohbet bunu söyler:
 
 - Bir oturum başladığında ses şunu söyler: "Merhaba, ben StarkLLM. Bir bilgisayar sesiyim, insan değilim. Bilgisayarınızda çalışıyorum."
-- Panel oturum boyunca şunu yazar: "Bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Söyledikleriniz bu bilgisayarda kalır."
+- Panel oturum boyunca şunu yazar: "Bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sesiniz bu bilgisayarda kalır." Ayarlar'da bir bulut sağlayıcısı seçtiyseniz, sözlerinizin o hizmete gittiğini de söyler.
 - StarkLLM'nin sesi konuştuğu her an **Bilgisayar sesi** görünür.
 - Yaklaşık on dakikalık bir aradan sonra veya pencere arka plandayken, StarkLLM yeniden konuşmadan önce "Konuşan hâlâ StarkLLM, bir bilgisayar programı." diye söyler ve yazar.
 - Bir insanla konuşup konuşmadığınızı sorarsanız, StarkLLM doğruyu söylemek üzere ayarlıdır: bir bilgisayar programıdır.
