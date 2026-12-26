@@ -281,6 +281,34 @@ class TurnTalk:
         return False
 
 
+# --- a page that sends nothing: the session ends by time, and a newer session ends it at once ---
+
+class SilentSocket:
+    """A page that keeps the connection but sends nothing (a stuck or sleeping tab)."""
+
+    def __init__(self):
+        self.sent, self.closed, self.waits, self.cancelled = [], False, 0, 0
+
+    async def receive(self):
+        self.waits += 1
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            self.cancelled += 1
+            raise
+
+    async def send_json(self, event):
+        self.sent.append(event)
+
+    async def close(self, code=1000):
+        self.closed = True
+
+
+class QuietTalk:
+    def has_new(self):
+        return False
+
+
 def test_a_page_that_leaves_while_a_turn_event_is_sent_ends_the_session_quietly(monkeypatch, caplog):
     monkeypatch.setattr(L, "TICK_SECONDS", 0.001)
     monkeypatch.setitem(R._current, 1, "s")
@@ -289,3 +317,22 @@ def test_a_page_that_leaves_while_a_turn_event_is_sent_ends_the_session_quietly(
         asyncio.run(asyncio.wait_for(R._run(ws, TurnTalk(), 1, "s"), 5))
     assert ws.sent == [{"type": "speech", "state": "start", "at": 0.0}]
     assert not [r for r in caplog.records if r.levelname == "ERROR"]
+
+
+def test_a_page_that_sends_nothing_is_ended_after_a_while(monkeypatch):
+    monkeypatch.setattr(R, "QUIET_SECONDS", 0.05)
+    monkeypatch.setattr(R, "CHECK_SECONDS", 0.01)
+    monkeypatch.setitem(R._current, 991, "s")
+    ws = SilentSocket()
+    asyncio.run(asyncio.wait_for(R._run(ws, QuietTalk(), 991, "s"), 5))
+    assert ws.sent == [{"type": "error", "code": "quiet"}, {"type": "done"}] and ws.closed
+    assert ws.waits == 1 and ws.cancelled == 1, "one wait for the page, given up at the end; no message is lost"
+
+
+def test_a_newer_session_ends_one_whose_page_sends_nothing(monkeypatch):
+    monkeypatch.setattr(R, "QUIET_SECONDS", 60)
+    monkeypatch.setattr(R, "CHECK_SECONDS", 0.01)
+    monkeypatch.setitem(R._current, 992, "newer")
+    ws = SilentSocket()
+    asyncio.run(asyncio.wait_for(R._run(ws, QuietTalk(), 992, "s"), 5))
+    assert ws.sent == [{"type": "error", "code": "replaced"}, {"type": "done"}] and ws.closed
