@@ -188,18 +188,18 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | libtashkeel (model) |  | MIT | https://github.com/mush42/libtashkeel | piper-tts (piper_tts/tashkeel) |
 | Nakdimon (model) |  | MIT | https://github.com/elazarg/nakdimon | piper-tts (piper_tts/hebrew; not in the Windows and macOS packages) |
 | g2pW |  | Apache-2.0 | https://github.com/GitYCC/g2pW | piper-tts |
-| FFmpeg libraries | 8 | LGPL-3.0-or-later | https://ffmpeg.org/ | av (av.libs) |
-| x264 |  | GPL-2.0-or-later | https://www.videolan.org/developers/x264.html | av (av.libs) |
-| x265 |  | GPL-2.0-or-later | https://www.videolan.org/developers/x265.html | av (av.libs) |
-| LAME |  | LGPL-2.0-or-later | https://lame.sourceforge.io/ | av (av.libs) |
-| GnuTLS, Nettle, GMP, libunistring |  | LGPL-2.1-or-later / LGPL-3.0-or-later OR GPL-2.0-or-later | https://www.gnutls.org/ | av (av.libs, Linux) |
+| FFmpeg libraries | 8.1.3 | LGPL-3.0-or-later | https://ffmpeg.org/ | av (av.libs); built by pyav-ffmpeg 8.1.3-1; source in the release files |
+| x264 | commit b35605a (API 165) | GPL-2.0-or-later | https://www.videolan.org/developers/x264.html | av (av.libs); source in the release files |
+| x265 | 4.3 | GPL-2.0-or-later | https://www.videolan.org/developers/x265.html | av (av.libs); source in the release files |
+| LAME | bwlame 4.1.0 (to be confirmed) | LGPL-2.0-or-later | https://lame.sourceforge.io/ | av (av.libs); source not reachable on 26 Dec 2026, see NOTICE |
+| GnuTLS, Nettle, GMP, libunistring | 3.8.13, 4.0, 6.3.0, 1.5 | LGPL-2.1-or-later / LGPL-3.0-or-later OR GPL-2.0-or-later | https://www.gnutls.org/ | av (av.libs, Linux); source in the release files |
 | dav1d, libvpx, libwebp, Opus, SVT-AV1, opencore-amr, libvpl |  | BSD-2-Clause / BSD-3-Clause / BSD-3-Clause-Clear / Apache-2.0 / MIT | https://github.com/PyAV-Org/pyav-ffmpeg | av (av.libs) |
 | Silero VAD (model) | 6 | MIT | https://github.com/snakers4/silero-vad | faster-whisper (assets) |
 | PDFium, with FreeType, HarfBuzz, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, AGG, Abseil |  | BSD-3-Clause / Apache-2.0 and the permissive licences in the package's BUILD_LICENSES | https://pdfium.googlesource.com/pdfium/ | pypdfium2 |
 | OpenBLAS, libgfortran, libquadmath |  | BSD-3-Clause / GPL-3.0-or-later WITH GCC-exception-3.1 / LGPL-2.1-or-later | https://github.com/numpy/numpy/blob/main/LICENSE.txt | numpy (numpy.libs) |
 | libjpeg-turbo, libtiff, libpng, FreeType, HarfBuzz, Little CMS, OpenJPEG, libwebp, libavif, zstd, xz, brotli, XCB |  | see Pillow's LICENSE file | https://github.com/python-pillow/Pillow/blob/main/LICENSE | pillow (pillow.libs) |
 | Libraries in ONNX Runtime |  | see ThirdPartyNotices.txt | https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt | onnxruntime |
-| libgomp |  | GPL-3.0-or-later WITH GCC-exception-3.1 | https://gcc.gnu.org/ | ctranslate2 (ctranslate2.libs) |
+| libgomp | GCC 14.2.1 (to be confirmed) | GPL-3.0-or-later WITH GCC-exception-3.1 | https://gcc.gnu.org/ | ctranslate2 (ctranslate2.libs, Linux) |
 | Rust crates |  | see the packages' sboms folders | https://crates.io/ | chromadb, cryptography, hf-xet, orjson, primp, pydantic-core, rpds-py, tokenizers, watchfiles |
 
 ## Runtimes and tools
@@ -230,7 +230,7 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | bzip2 |  | bzip2-1.0.6 | https://sourceware.org/bzip2/ | libbz2-1.dll |
 | OpenSSL |  | Apache-2.0 | https://www.openssl.org/ | libcrypto-3-x64.dll |
 | Expat |  | MIT | https://libexpat.github.io/ | libexpat-1.dll |
-| libiconv |  | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv/ | libiconv-2.dll |
+| libiconv | to be confirmed | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv/ | libiconv-2.dll |
 | LZ4 |  | BSD-2-Clause | https://lz4.org/ | liblz4.dll |
 | XZ Utils (liblzma) |  | 0BSD | https://tukaani.org/xz/ | liblzma-5.dll |
 | zlib |  | Zlib | https://www.zlib.net/ | zlib1.dll |
@@ -241,7 +241,7 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | libpng |  | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | libpng16-16.dll |
 | libwebp |  | BSD-3-Clause | https://developers.google.com/speed/webp | libwebp-7.dll, libwebpmux-3.dll, libsharpyuv-0.dll |
 | libdeflate |  | MIT | https://github.com/ebiggers/libdeflate | libdeflate.dll |
-| JBIG-KIT |  | GPL-2.0-or-later | https://www.cl.cam.ac.uk/~mgk25/jbigkit/ | libjbig-0.dll |
+| JBIG-KIT | 2.1 (to be confirmed) | GPL-2.0-or-later | https://www.cl.cam.ac.uk/~mgk25/jbigkit/ | libjbig-0.dll; source in the release files |
 | LERC |  | Apache-2.0 | https://github.com/Esri/lerc | libLerc.dll |
 
 ## Models, voices and fonts

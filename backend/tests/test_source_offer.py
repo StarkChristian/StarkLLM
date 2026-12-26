@@ -1,4 +1,5 @@
 """The source offer for the GPL parts (NOTICE, docs/source-offer.md) names the version of piper-tts that the engine ships."""
+import json
 import re
 from pathlib import Path
 
@@ -44,3 +45,24 @@ def test_the_builds_check_the_licence_text():
     assert "'licenses' in f.parts" in (ROOT / "packaging" / "macos" / "smoke-engine.sh").read_text(encoding="utf-8")
     assert "NOTICE" in (ROOT / "packaging" / "macos" / "build-engine.sh").read_text(encoding="utf-8")
     assert "Copy-Item LICENSE, NOTICE, THIRD-PARTY.md" in (ROOT / ".github" / "workflows" / "native-engine-package.yml").read_text(encoding="utf-8")
+
+
+def notice_section():
+    start = NOTICE.index("Source code of the GPL and LGPL parts (and a written offer)")
+    return NOTICE[start:NOTICE.index("The search reranker", start)].strip()
+
+
+def test_the_docker_image_carries_the_offer():
+    # the build context of the image is backend/, so NOTICE itself is not in it: this file is a copy of the section
+    assert (ROOT / "backend" / "SOURCE-OFFER.txt").read_text(encoding="utf-8").strip() == notice_section()
+    assert "COPY SOURCE-OFFER.txt /usr/share/doc/starkllm/SOURCE-OFFER.txt" in (ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_every_source_of_the_release_is_named_in_the_offer():
+    entries = json.loads((ROOT / "scripts" / "release" / "gpl-sources.json").read_text(encoding="utf-8"))
+    assert entries
+    for e in entries:
+        spelled = {"jbigkit": "jbig-kit"}.get(e["name"], e["name"])
+        assert spelled in NOTICE.lower(), f"{e['name']} is not named in NOTICE"
+        assert (e.get("commit") or e["version"]) in NOTICE, f"{e['name']} {e.get('commit') or e['version']} is not in NOTICE"
+        assert f"source-{e['name']}-" in DOC, f"{e['name']} is not in the release files named in docs/source-offer.md"

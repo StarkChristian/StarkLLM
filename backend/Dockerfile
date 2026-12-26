@@ -46,6 +46,10 @@ RUN python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBER
 # with the same one
 RUN ! find / -xdev \( -path /proc -o -path /sys \) -prune -o \( -iname deviceid -o -ipath '*/Microsoft/DeveloperTools/*' \) -print | grep .
 
+# The source offer for the GPL and LGPL parts (the same text as the section of NOTICE; backend/tests/test_source_offer.py)
+COPY SOURCE-OFFER.txt /usr/share/doc/starkllm/SOURCE-OFFER.txt
+RUN test -s /usr/share/doc/starkllm/SOURCE-OFFER.txt
+
 # Copy application code
 COPY ./app /app/app
 

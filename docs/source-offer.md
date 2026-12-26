@@ -1,9 +1,18 @@
 # Source code of the GPL parts of StarkLLM
 
-StarkLLM itself is under the Apache License 2.0 (`LICENSE`). Its engine also contains a few programs under the GNU
-General Public License (GPL) or the GNU Lesser General Public License (LGPL), compiled and not changed by StarkLLM. This
-page says which, in which version, where their source code is, and how to ask for a copy. The short form is in `NOTICE`,
-which every package carries.
+StarkLLM itself is under the Apache License 2.0 (`LICENSE`). Its packages also contain programs under the GNU General
+Public License (GPL) or the GNU Lesser General Public License (LGPL), compiled and not changed by StarkLLM. This page says
+which, in which version, where their source code is, and how to ask for a copy. The same text is the section "Source code
+of the GPL and LGPL parts" of `NOTICE` (every package carries it; the Docker image has it as
+`/usr/share/doc/starkllm/SOURCE-OFFER.txt`).
+
+## What a release carries
+
+Every release has, next to the installers, the source files of the parts below (`source-<name>-<version>.tar.*`) and the
+list `SHA256SUMS-sources`. They are written by `.github/workflows/source-offer.yml` from `scripts/release/gpl-sources.json`
+(pinned hashes and commits; a different file stops the run). The workflow `engine-images.yml` adds the package lists of
+the two Docker images (`starkllm-backend-<version>-packages.txt`, `starkllm-frontend-<version>-packages.txt`).
+`SHA256SUMS`, the file the install scripts check, is not touched.
 
 ## Piper and espeak-ng (read-aloud voices)
 
@@ -12,6 +21,7 @@ which every package carries.
 | Piper (`piper-tts`) | 1.9.2 | GPL-3.0-or-later | https://github.com/OHF-voice/piper1-gpl, tag `v1.9.2`, commit `d38c23a6bfcd8f35341a01f44136883a622402bd`; source distribution `piper_tts-1.9.2.tar.gz` on https://pypi.org/project/piper-tts/1.9.2/#files |
 | espeak-ng | 1.52.0.1 | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng, commit `724808c5a83f9ef95fdd0db886ba7ba537ff224a` |
 
+- Release files: `source-piper-tts-1.9.2.tar.gz` (the source distribution) and `source-espeak-ng-1.52.0.1.tar.gz` (the commit).
 - `piper-tts` is installed from PyPI (`backend/requirements.txt`) as a ready-made package; it contains espeak-ng,
   compiled in. The build files of piper-tts 1.9.2 (`CMakeLists.txt`) fetch exactly the espeak-ng commit above and apply
   a few small changes to it before compiling. Those build files are in the source distribution.
@@ -24,15 +34,49 @@ which every package carries.
   `backend/app/services/speak_persian.py`, are in this repository. The engine starts the voice as its own process
   (`backend/app/services/voice_service.py`).
 - The licence text is in every package: `piper_tts-1.9.2.dist-info/licenses/COPYING` in the engine's Python packages.
-  The builds check it (see below).
+  The builds check it (see "For maintainers").
 
-## Other GPL and LGPL parts
+## The libraries inside the av package (audio decoding)
 
-`THIRD-PARTY.md` lists every part with its licence and link; `NOTICE` names those that are not under a permissive
-licence (the libraries inside the PyAV package such as FFmpeg, x264 and x265; JBIG-KIT and libiconv in the Tesseract
-build for Windows; the Debian and Alpine packages of the Docker image, whose source is at the distributions). For these
-the same offer applies, for the versions in the release that you have; the exact list of a release is its SBOM
-(`sbom-*.cdx.json`, attached to the release).
+`av` 18.1.1 (PyAV, BSD-3-Clause) is installed from PyPI with its libraries, built by pyav-ffmpeg release `8.1.3-1`
+(https://github.com/PyAV-Org/pyav-ffmpeg, commit `11aa2e28d0f07657da5f7256ba59e1e9214f9009`; its `scripts/pkg.py` names the
+source and version of each). Read from the files of the wheels on 26 December 2026.
+
+| Part | Version | Licence | In the release files |
+| --- | --- | --- | --- |
+| FFmpeg | 8.1.3 | LGPL-3.0-or-later as built (the libraries say so) | `source-ffmpeg-8.1.3.tar.xz` |
+| x264 | commit `b35605ace3ddf7c1a5d67a2eb553f034aef41d55` (API 165) | GPL-2.0-or-later | `source-x264-b35605ace3dd.tar.gz` |
+| x265 | 4.3 | GPL-2.0-or-later | `source-x265-4.3.tar.gz` |
+| GnuTLS (Linux, Docker image) | 3.8.13 | LGPL-2.1-or-later | `source-gnutls-3.8.13.tar.xz` |
+| Nettle (Linux) | 4.0 | LGPL-3.0-or-later OR GPL-2.0-or-later | `source-nettle-4.0.tar.gz` |
+| GMP (Linux) | 6.3.0 | LGPL-3.0-or-later OR GPL-2.0-or-later | `source-gmp-6.3.0.tar.xz` |
+| libunistring (Linux) | 1.5 | LGPL-3.0-or-later OR GPL-2.0-or-later | `source-libunistring-1.5.tar.gz` |
+| build files | 8.1.3-1 | | `source-pyav-ffmpeg-8.1.3-1.tar.gz` |
+| MP3 encoder (a LAME fork, "bwlame") | 4.1.0 | LGPL | not yet: see below |
+
+The x264 and x265 libraries are separate files inside the package (`libx264-165`, `libx265`); the FFmpeg libraries report
+"LGPL version 3 or later".
+
+## Other parts
+
+| Part | Where | What is known |
+| --- | --- | --- |
+| libgomp (GCC OpenMP runtime) | Linux package of ctranslate2 4.9.4 (Docker image) | GPL-3.0-or-later with the GCC Runtime Library Exception; from the build image of the wheel, GCC 14.2.1 (Red Hat 14.2.1-11) according to the library next to it; to be confirmed. Source: https://gcc.gnu.org/git/gcc.git, `libgomp` |
+| libgfortran, libquadmath | Linux package of numpy (Docker image) | same licence; GCC 10.2.1 (according to the OpenBLAS library next to them); to be confirmed |
+| JBIG-KIT | Tesseract for Windows (UB Mannheim installer 5.4.0.20240606) | GPL-2.0-or-later; version 2.1 is the only one published since 2014 (`source-jbigkit-2.1.tar.gz`); to be confirmed against `libjbig-0.dll` of the installer |
+| libiconv | Tesseract for Windows | LGPL-2.1-or-later; version to be confirmed |
+| Debian packages | Docker backend image (python:3.11-slim, apt) | the list of a release: `starkllm-backend-<version>-packages.txt`; source at https://sources.debian.org and https://snapshot.debian.org |
+| Alpine packages | Docker frontend image (nginx) | `starkllm-frontend-<version>-packages.txt`; source at https://git.alpinelinux.org/aports |
+
+The Windows package of ctranslate2 uses Intel's OpenMP runtime (`libiomp5md.dll`), not libgomp.
+
+### Not yet pinned
+
+- **bwlame 4.1.0**: pyav-ffmpeg 8.1.3-1 builds the MP3 encoder from https://github.com/basswood-io/bwlame/archive/refs/tags/v4.1.0.tar.gz
+  (SHA-256 `f07647a8db7cf511cb6a82e69483bc3c1ad87355995a74193801029c368cb45c` in its build file). On 26 December 2026 that
+  address and the repository answered "not found", so the source is not among the release files. Ask upstream, or check
+  whether the LAME source (https://lame.sourceforge.io/) matches.
+- **GCC libraries and JBIG-KIT, libiconv**: see the table above.
 
 ## Written offer
 
@@ -46,10 +90,12 @@ source code of the parts above, as it was in that version.
 
 ## For maintainers
 
-- When `piper-tts` changes in `backend/requirements.txt`, change the versions, commits and hashes here and in `NOTICE`,
-  and the `piper-tts` rows in `scripts/third-party.json`. `backend/tests/test_source_offer.py` fails until all of them
-  match.
+- When `piper-tts` changes in `backend/requirements.txt`, change the versions, commits and hashes here, in `NOTICE`,
+  in `backend/SOURCE-OFFER.txt` (a copy of the section of `NOTICE`) and in `scripts/release/gpl-sources.json`.
+  `backend/tests/test_source_offer.py` and `scripts/release/gpl_sources.py --check` fail until they match.
 - Where to find the commits for a new version: the tag of piper1-gpl; its `CMakeLists.txt`, line `GIT_TAG`
   (`espeak_ng_external`); the version of espeak-ng in the `project(espeak-ng VERSION ...)` line of that commit.
+- When `av` changes: PyAV's `scripts/ffmpeg-latest.json` names the pyav-ffmpeg release; its `scripts/pkg.py` names the sources.
+  New hashes: `python3 scripts/release/gpl_sources.py --out sources --print` (once, then paste them into the manifest).
 - The smoke test of the Windows and macOS engine packages and a step of `backend/Dockerfile` check that the GPL text of
   piper-tts is inside the package or image.

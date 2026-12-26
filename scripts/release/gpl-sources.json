@@ -1,0 +1,100 @@
+[
+ {
+  "kind": "pypi",
+  "name": "piper-tts",
+  "version": "1.9.2",
+  "sha256": "cc3504e9e0d2e38e24526830a665a62b50e9e428787f0bf8aecde59f3243593e",
+  "licence": "GPL-3.0-or-later",
+  "why": "Piper, the read-aloud engine (Docker image, Windows and macOS packages); its build files fetch the espeak-ng commit below"
+ },
+ {
+  "kind": "git",
+  "name": "espeak-ng",
+  "version": "1.52.0.1",
+  "url": "https://github.com/espeak-ng/espeak-ng.git",
+  "commit": "724808c5a83f9ef95fdd0db886ba7ba537ff224a",
+  "licence": "GPL-3.0-or-later",
+  "why": "compiled into piper-tts 1.9.2"
+ },
+ {
+  "kind": "git",
+  "name": "pyav-ffmpeg",
+  "version": "8.1.3-1",
+  "url": "https://github.com/PyAV-Org/pyav-ffmpeg.git",
+  "commit": "11aa2e28d0f07657da5f7256ba59e1e9214f9009",
+  "licence": "see the repository",
+  "why": "build files of the libraries inside the av package (scripts/pkg.py names every source below)"
+ },
+ {
+  "kind": "url",
+  "name": "ffmpeg",
+  "version": "8.1.3",
+  "url": "https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz",
+  "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3",
+  "licence": "LGPL-2.1-or-later (GPL-2.0-or-later for some parts)",
+  "why": "inside the av package"
+ },
+ {
+  "kind": "git",
+  "name": "x264",
+  "version": "b35605ace3dd",
+  "url": "https://code.videolan.org/videolan/x264.git",
+  "commit": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+  "licence": "GPL-2.0-or-later",
+  "why": "inside the av package"
+ },
+ {
+  "kind": "url",
+  "name": "x265",
+  "version": "4.3",
+  "url": "https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz",
+  "sha256": "83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121",
+  "licence": "GPL-2.0-or-later",
+  "why": "inside the av package"
+ },
+ {
+  "kind": "url",
+  "name": "gnutls",
+  "version": "3.8.13",
+  "url": "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz",
+  "sha256": "ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e",
+  "licence": "LGPL-2.1-or-later",
+  "why": "inside the av package for Linux (Docker image)"
+ },
+ {
+  "kind": "url",
+  "name": "nettle",
+  "version": "4.0",
+  "url": "https://ftp.gnu.org/gnu/nettle/nettle-4.0.tar.gz",
+  "sha256": "3addbc00da01846b232fb3bc453538ea5468da43033f21bb345cb1e9073f5094",
+  "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+  "why": "inside the av package for Linux (Docker image)"
+ },
+ {
+  "kind": "url",
+  "name": "gmp",
+  "version": "6.3.0",
+  "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+  "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",
+  "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+  "why": "inside the av package for Linux (Docker image)"
+ },
+ {
+  "kind": "url",
+  "name": "libunistring",
+  "version": "1.5",
+  "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.5.tar.gz",
+  "sha256": "5b0ecd46cbf225375f20ab4056197e66a7ac590e2684c069af407ae3383c9d81",
+  "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+  "why": "inside the av package for Linux (Docker image)"
+ },
+ {
+  "kind": "url",
+  "name": "jbigkit",
+  "version": "2.1",
+  "url": "https://www.cl.cam.ac.uk/~mgk25/jbigkit/download/jbigkit-2.1.tar.gz",
+  "sha256": "de7106b6bfaf495d6865c7dd7ac6ca1381bd12e0d81405ea81e7f2167263d932",
+  "licence": "GPL-2.0-or-later",
+  "why": "libjbig-0.dll in the Tesseract build for Windows (version to verify against the installer)"
+ }
+]
