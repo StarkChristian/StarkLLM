@@ -278,7 +278,7 @@ function pageScript() {
     const href = tag === 'a' ? el.getAttribute('href') : null;
     const scripted = ['onclick', 'data-method', 'data-turbo-method', 'data-remote', 'data-confirm', 'download'].some((x) => el.hasAttribute(x));
     if (href && /^https?:/i.test(el.href)) out.href = String(el.href).slice(0, 2000);
-    if (sends && !out.post) out.action = String(el.getAttribute('formaction') || (el.form && el.form.getAttribute('action')) || '').slice(0, 500);
+    if (sends) out.action = String(el.getAttribute('formaction') || (el.form && el.form.getAttribute('action')) || '').slice(0, 500);
     if (href && roleOf(el) === 'link' && /^https?:/i.test(el.href) && el.href.split('#')[0] !== location.href.split('#')[0] && !scripted) out.nav = true;
     // only shows something: a tab, a summary, a button that says it opens or closes a part of the page
     if (!sends && tag !== 'a' && (roleOf(el) === 'tab' || tag === 'summary' || el.hasAttribute('aria-expanded'))) out.expands = true;
