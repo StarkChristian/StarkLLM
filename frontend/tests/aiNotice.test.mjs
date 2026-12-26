@@ -10,10 +10,10 @@ import { NOTICE_PAUSE_MS, NOTICE_WORDING, answeredOnline, freshNotice, noticeDue
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
 const START = 'Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.';
-const SCREEN = 'You are talking to a computer program (AI). What you say stays on this computer.';
+const SCREEN = 'You are talking to a computer program (AI). Your voice stays on this computer.';
 const REMINDER = 'This is still StarkLLM, a computer program.';
 const START_ONLINE = 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.';
-const SCREEN_ONLINE = 'You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.';
+const SCREEN_ONLINE = 'Your words go to {provider}, like a typed message.';
 const TEXTS = [START, SCREEN, REMINDER, 'Computer voice', START_ONLINE, SCREEN_ONLINE];
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
 
@@ -62,7 +62,7 @@ test('the notice is always written and turned off nowhere; it is spoken whenever
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('setNoticeShown(kind)') < say.indexOf('if (!shown.current.settings.voice) return;'));
   assert.match(say, /There is no voice on this PC for the language of this text\./);
-  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} dir="auto">\{online/);
+  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays/);
   assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
   assert.doesNotMatch(HOOK + PANEL, /settings\.(notice|announce)/, 'no setting for it');
 });
@@ -110,13 +110,16 @@ test('with an online AI provider, the notice does not say that everything stays 
   assert.equal(answeredOnline(''), null);
   assert.equal(answeredOnline('api.openai.com'), 'api.openai.com');
   assert.match(PANEL, /const online = answeredOnline\(currentCloudHost\(\)\)/);
-  assert.match(PANEL, /\{online\s*\? t\('You are talking to a computer program \(AI\)\. Your words are written down on this computer\. The answer comes from \{host\}, like a typed message\.', \{ host: isolate\(online\) \}\)\s*: t\('You are talking to a computer program \(AI\)\. What you say stays on this computer\.'\)/);
+  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online && <> \{t\('Your words go to \{provider\}, like a typed message\.', \{ provider: isolate\(online\) \}\)\}<\/>\}<\/p>/,
+    'the first part always, the second only with an online provider');
   assert.match(HOOK, /const online = answeredOnline\(currentCloudHost\(\)\)/);
   assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. I run on your computer\.'\)/);
   assert.doesNotMatch(START_ONLINE + SCREEN_ONLINE, /stays on this computer|run on your computer/);
+  assert.doesNotMatch(SCREEN, /what you say|words/i, 'the part always shown claims only what is always true: the voice');
   assert.doesNotMatch(REMINDER, /stays|run on/, 'the reminder makes no claim about where the answer is made');
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
-    assert.ok(words[SCREEN_ONLINE].includes('{host}'), `${code}: the provider is named`);
+    assert.ok(words[SCREEN_ONLINE].includes('{provider}'), `${code}: the provider is named`);
+    assert.equal(words['You are talking to a computer program (AI). What you say stays on this computer.'], undefined, `${code}: old text gone`);
   }
 });

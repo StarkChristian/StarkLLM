@@ -3169,11 +3169,11 @@
   "This is StarkLLM, an AI program on your computer.": "هنا StarkLLM، برنامج ذكاء اصطناعي على جهاز الكمبيوتر الخاص بك.",
   "AI voice": "صوت ذكاء اصطناعي",
   "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "مرحبًا، هنا StarkLLM. أنا صوت كمبيوتر، ولست إنسانًا. أعمل على جهاز الكمبيوتر الخاص بك.",
-  "You are talking to a computer program (AI). What you say stays on this computer.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي). ما تقوله يبقى على هذا الكمبيوتر.",
+  "You are talking to a computer program (AI). Your voice stays on this computer.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي). يبقى صوتك على هذا الكمبيوتر.",
   "This is still StarkLLM, a computer program.": "ما زلت تتحدث مع StarkLLM، وهو برنامج كمبيوتر.",
   "Computer voice": "صوت كمبيوتر",
   "Send when I stop speaking": "الإرسال عندما أتوقف عن الكلام",
   "Listening… It is sent when you stop speaking.": "أستمع… يُرسَل الكلام عندما تتوقف عن الحديث.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "مرحبًا، معك StarkLLM. أنا صوت كمبيوتر ولست إنسانًا. تأتي إجاباتي من خدمة ذكاء اصطناعي على الإنترنت.",
-  "You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي). تُكتب كلماتك على هذا الكمبيوتر. وتأتي الإجابة من {host}، كما في الرسالة المكتوبة."
+  "Your words go to {provider}, like a typed message.": "تُرسَل كلماتك إلى {provider}، مثل رسالة مكتوبة."
 }

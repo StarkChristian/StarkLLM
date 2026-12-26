@@ -3169,11 +3169,11 @@
   "This is StarkLLM, an AI program on your computer.": "Le habla StarkLLM, un programa de IA en su ordenador.",
   "AI voice": "Voz de IA",
   "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "Hola, le habla StarkLLM. Soy una voz de ordenador, no una persona. Funciono en su ordenador.",
-  "You are talking to a computer program (AI). What you say stays on this computer.": "Está hablando con un programa de ordenador (IA). Lo que dice se queda en este ordenador.",
+  "You are talking to a computer program (AI). Your voice stays on this computer.": "Está hablando con un programa de ordenador (IA). Su voz se queda en este ordenador.",
   "This is still StarkLLM, a computer program.": "Le sigue hablando StarkLLM, un programa de ordenador.",
   "Computer voice": "Voz de ordenador",
   "Send when I stop speaking": "Enviar cuando deje de hablar",
   "Listening… It is sent when you stop speaking.": "Escuchando… Se envía cuando deje de hablar.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Hola, le habla StarkLLM. Soy una voz de ordenador, no una persona. Mis respuestas vienen de un servicio de IA en internet.",
-  "You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.": "Está hablando con un programa de ordenador (IA). Sus palabras se escriben en este ordenador. La respuesta viene de {host}, como con un mensaje escrito."
+  "Your words go to {provider}, like a typed message.": "Sus palabras van a {provider}, como un mensaje escrito."
 }

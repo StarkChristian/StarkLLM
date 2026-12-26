@@ -77,9 +77,8 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          {noticeShown && <p className={styles.notice} dir="auto">{online
-            ? t('You are talking to a computer program (AI). Your words are written down on this computer. The answer comes from {host}, like a typed message.', { host: isolate(online) })
-            : t('You are talking to a computer program (AI). What you say stays on this computer.')}</p>}
+          {noticeShown && <p className={styles.notice} dir="auto">{t('You are talking to a computer program (AI). Your voice stays on this computer.')}
+            {online && <> {t('Your words go to {provider}, like a typed message.', { provider: isolate(online) })}</>}</p>}
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
