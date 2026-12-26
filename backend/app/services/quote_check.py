@@ -71,7 +71,8 @@ def unverified(answer: str, passages: Iterable[str], known: Iterable[str] = ()) 
     text as if they were quotations of documents. known: other texts of the turn (a tool result): a quotation that
     stands in one of them is that tool's value, not a document's."""
     texts = [p for p in passages if p and p.strip()]
-    if not texts:
+    from app.services import harness_switches
+    if not texts or not harness_switches.on("quote_check"):
         return []
     quotes = quotations(answer)
     own = [" ".join(_words(k)) for k in known if k]

@@ -726,14 +726,15 @@ def notes_after(messages, pay_read: Optional[str], language: Optional[str], unre
     read; only when pay_read, the text the model read, is given). The dates of the passages, the question and the
     earlier chat are never taken for a result."""
     import logging
-    from app.services import payment_check
+    from app.services import harness_switches, payment_check
     log = logging.getLogger("app.api.chat")
     read = "\n".join([passages or ""] + [m["content"] for m in messages or []
                                          if m.get("role") != "system" and isinstance(m.get("content"), str)])
 
     def notes(answer: str) -> str:
-        dates = check(answer, prompt, question, read, today, language)
-        pay = payment_check.check(answer, pay_read, language, unreadable=unreadable) if pay_read is not None else ""
+        dates = check(answer, prompt, question, read, today, language) if harness_switches.on("date_check") else ""
+        pay = payment_check.check(answer, pay_read, language, unreadable=unreadable) \
+            if pay_read is not None and harness_switches.on("payment_check") else ""
         if dates:
             log.info("Date correction after the answer")
         if pay:
