@@ -65,7 +65,7 @@ import com.starkllm.app.data.letterWarning
 internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.nav_documents), subtitle = pcSubtitle(state), onMenu = openDrawer) {
+        Bar(stringResource(R.string.nav_documents), pc = state, onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -125,7 +125,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
     var confirmOffline by remember { mutableStateOf(false) }
     val confirmTitle = stringResource(R.string.confirm_action)
     val now = if (state.hello != null && !state.silent) Mode.CONNECTED else null
-    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_privacy), subtitle = pcSubtitle(state), onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_privacy), pc = state, onMenu = openDrawer) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             NoticeCard(state, vm, Modifier)

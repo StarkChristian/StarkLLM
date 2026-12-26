@@ -101,7 +101,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.nav_deadlines), subtitle = pcSubtitle(state), onMenu = openDrawer) {
+        Bar(stringResource(R.string.nav_deadlines), pc = state, onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->

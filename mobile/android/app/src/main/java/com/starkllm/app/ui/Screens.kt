@@ -347,12 +347,16 @@ internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = M
     }
 }
 
-/** Top bar: back arrow, or the menu on the main screens; a subtitle (with a "connected" dot) */
+/**
+ * Top bar: back arrow, or the menu on the main screens; a subtitle (with a "connected" dot). pc: the line says the PC's
+ * name and whether it can be reached ("Topol · Not reachable"; #645, #668); a long name is shortened, never the state.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Bar(
     title: String,
     subtitle: String? = null,
+    pc: UiState? = null,
     dot: Boolean = false,
     onBack: (() -> Unit)? = null,
     onMenu: (() -> Unit)? = null,
@@ -362,10 +366,17 @@ internal fun Bar(
         title = {
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) {
+                val name = pc?.link?.pcName?.let { bidi(it) }
+                val state = pc?.let { s -> reachText(s.reach, s.hello)?.let { stringResource(it) } }
+                if (subtitle != null || name != null || state != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val line = MaterialTheme.typography.labelMedium
+                        val color = MaterialTheme.colorScheme.onSurfaceVariant
                         if (dot) Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(Connected))
-                        Text(subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (subtitle != null) Text(subtitle, style = line, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // the state is measured first and kept whole; the name takes the room that is left
+                        if (name != null) Text(name, style = line, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).testTag("bar-pc-name"))
+                        if (state != null) Text(if (name != null) " · $state" else state, style = line, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("bar-pc-state"))
                     }
                 }
             }
@@ -484,11 +495,6 @@ internal fun StarkScaffold(
     // transparent, so the theme's pattern shows; the text colour must then be given (it would be black)
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
-
-/** The top bar's line under the title: the PC's name and whether it can be reached ("Topol · Not reachable"; #645, #668) */
-@Composable
-internal fun pcSubtitle(state: UiState): String? =
-    listOfNotNull(state.link?.pcName?.let { bidi(it) }, reachText(state.reach, state.hello)?.let { stringResource(it) }).joinToString(" · ").ifEmpty { null }
 
 /**
  * What the top bar and the drawer say about the PC (#645): "Connecting…" while a hello is on its way, "Connected" (and
