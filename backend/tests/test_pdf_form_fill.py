@@ -177,6 +177,21 @@ def test_an_iban_in_one_box_per_character_goes_one_character_to_a_box():
     assert [line["value"] for line in short] == [None] * 20 and all(line["check"] for line in short)
 
 
+def test_an_iban_box_next_to_the_account_holder_choice_gets_the_iban_and_fits_its_length():
+    mine = [{"id": "m", "content": "Meine IBAN: DE02 1203 0000 0000 2020 51"}]
+    # a housing form: 22 characters at most, and the choice of who holds the account printed next to it
+    short = {"id": "s", "kind": "text", "printed": "IBAN", "max_len": 22,
+             "near": "IBAN / BIC / Die Bankverbindung lautet: / Haushaltsmitglied / Kontoinhaber: / Antragsteller/in"}
+    # a benefit form: the account holder's box right above
+    plain = {"id": "p", "kind": "text", "printed": "18 IBAN (22-stellig)",
+             "near": "18 IBAN (22-stellig) / 17 Kontoinhaberin/Kontoinhaber / Geben Sie bitte Ihre Bankverbindung an."}
+    landlord = {"id": "l", "kind": "text", "printed": "IBAN des Vermieters"}
+    lines = {line["id"]: line for line in pdf_form_fill.proposals([short, plain, landlord], mine)}
+    assert lines["s"]["value"] == "DE02120300000000202051" and lines["s"]["check"]
+    assert lines["p"]["value"] == "DE02 1203 0000 0000 2020 51" and lines["p"]["check"]
+    assert lines["l"]["value"] is None and lines["l"]["other_person"]   # the box's own words still decide
+
+
 def test_a_row_of_a_household_table_named_by_the_tables_key_is_about_that_member():
     fields = [{"id": "me", "kind": "text", "printed": "Antragsteller/in: Familienname"},
               {"id": "member", "kind": "text", "printed": "2. Haushaltsmitglied: Familienname"},

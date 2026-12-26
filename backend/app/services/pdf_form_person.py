@@ -163,8 +163,10 @@ def says_self(field: Dict) -> bool:
     return bool(_SELF_RE.search(_words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")))
 
 
-def about(field: Dict, about_child: bool = False) -> str:
-    """"self" when the box is about the user, "other" when it is about another person (or it is not sure)."""
+def about(field: Dict, about_child: bool = False, headings: bool = True) -> str:
+    """"self" when the box is about the user, "other" when it is about another person (or it is not sure).
+    headings=False: short lines near the box do not count (an IBAN box next to the choice "Kontoinhaber:
+    Haushaltsmitglied / Antragsteller" is about the account, whose it is the choice says)."""
     words = _words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")
     if _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words) or _PERSON.search(words):   # "des 2. Antragstellers"
         return "other"
@@ -174,6 +176,6 @@ def about(field: Dict, about_child: bool = False) -> str:
     if row and int(row.group(1)) >= 2:
         return "other"
     near = _words(field.get("near"))
-    if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(near) or _other_heading(near):
+    if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(near) or (headings and _other_heading(near)):
         return "other"
     return "other" if about_child else "self"

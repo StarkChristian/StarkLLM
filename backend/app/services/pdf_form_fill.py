@@ -224,7 +224,7 @@ def iban_ok(text: str) -> bool:
 def _valid(kind: str, value: str, field: Dict) -> bool:
     if not value or not pdf_form_write.drawable(value):
         return False
-    if field.get("max_len") and len(value) > field["max_len"]:
+    if field.get("max_len") and len(re.sub(r"\s", "", value) if kind == "iban" else value) > field["max_len"]:
         return False
     if field.get("kind") == "choice" and value not in (field.get("options") or []):
         return False
@@ -314,13 +314,16 @@ def proposals(fields: List[Dict], memories: List[Dict], guessed: Optional[Dict[s
         kind = kind_of(field)
         by_model = kind is None and (guessed or {}).get(field["id"]) in KINDS and guessed[field["id"]] not in PERSONAL
         kind = guessed[field["id"]] if by_model else kind
-        other = kind is not None and pdf_form_person.about(field, about_child) == "other"
+        # an IBAN is always checked; the account-holder choice next to it is not a heading about another person
+        other = kind is not None and pdf_form_person.about(field, about_child, headings=kind != "iban") == "other"
         if kind in ONCE and not other:
             other = again = kind in asked and not pdf_form_person.says_self(field)
             asked.add(kind)
         line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL or by_model,
                 "other_person": other, "guessed": by_model, "asked_again": again}
         found = value_from(memories, kind, field) if kind and not other else None
+        if found and kind == "iban" and field.get("max_len") and len(found["value"]) > field["max_len"]:
+            found["value"] = re.sub(r"\s", "", found["value"])   # "IBAN (22-stellig)": the groups without spaces
         if found:
             line.update(found)
         out.append(line)
