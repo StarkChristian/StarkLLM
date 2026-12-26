@@ -367,7 +367,7 @@ def _spread(fields: List[Dict], out: List[Dict], memories: List[Dict]) -> None:
         found = value_from(memories, lines[0]["kind"], dict(row[0], max_len=None))
         chars = re.sub(r"\s+", "", found["value"]) if found else ""
         for n, line in enumerate(lines):
-            line.update(value=None, source=None, check=True)
+            line.update(value=None, source=None, check=True, group=row[0]["id"])   # the app shows the row as one box
             if chars and len(chars) == len(row):
                 line.update(value=chars[n], source=found["source"])
 

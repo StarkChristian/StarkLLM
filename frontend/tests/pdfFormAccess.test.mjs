@@ -43,7 +43,8 @@ test('what StarkLLM says about a box is read with the box and with its "Use" but
   const fill = read('FormFill.jsx');
   assert.match(fill, /'aria-describedby': describedBy/);
   assert.match(fill, /'aria-required': f\.required \|\| undefined/);
-  assert.equal((fill.match(/id=\{metaId\}/g) || []).length, 3);
+  assert.equal((fill.match(/id=\{metaId\}/g) || []).length, 4);   // check, from memory, too long, not known
+  assert.match(fill, /describedBy=\{checking \|\| fromMemory \|\| unknown \|\| tooLong \? metaId : undefined\}/);
   assert.match(fill, /aria-describedby=\{metaId\} onClick=\{\(\) => use\(/);
 });
 
