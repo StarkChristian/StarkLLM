@@ -1,7 +1,7 @@
 # AI notices: where StarkLLM tells people that an AI is talking or writing
 
-Design of 26 December 2026 (Line S). **Prepared for legal review.** Nothing here is released, announced or described
-as meeting the AI Act before a lawyer has read it. The sources are in the desk research of Line R
+Design of 26 December 2026 (Line S). **Status: the owner chose to ship the notices on 26 Dec; a lawyer may adjust the
+wording later.** Nothing here is announced or described as meeting the AI Act. The sources are in the desk research of Line R
 (`eu-ai-act.md`, in the coordinator's notes folder; information, not advice from a lawyer). Article numbers below are quoted
 from that report; the lawyer checks them.
 
@@ -61,7 +61,7 @@ The exact words are in [ai-notices-wording.json](ai-notices-wording.json), in 11
 | # | Surface | English | Deutsch | Key |
 |---|---|---|---|---|
 | 1 | Chat, under the message box (replaces the current wording) | You are talking to an AI, not to a person. Answers can contain mistakes. | Sie sprechen mit einer KI, nicht mit einem Menschen. Antworten können Fehler enthalten. | `chat_note` |
-| 2 | Live voice, spoken at the start of a session and again after a pause of about ten minutes | This is StarkLLM, an AI program on your computer. | Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer. | `spoken_start` |
+| 2 | Live voice, spoken at the start of a session and again after a pause of about ten minutes | This is StarkLLM, an AI program on your computer, not a person. | Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer, kein Mensch. | `spoken_start` |
 | 3 | Live voice and read-aloud, visible label while the voice speaks | AI voice | KI-Stimme | `voice_badge` |
 | 4 | A message the agent writes for the user to send (mail, form text, chat on a third-party site), first or last line | Written with the help of StarkLLM, an AI assistant, on behalf of {name} | Mit Hilfe von StarkLLM (einer KI) im Auftrag von {name} geschrieben | `agent_outward_line` |
 | 5 | Every notice StarkLLM shows by itself (reminders, morning summary), first words | StarkLLM (AI): … | StarkLLM (KI): … | `proactive_label` |
@@ -77,7 +77,9 @@ rule 7) and is not part of the first pull request.
 
 **2. Live voice (Line J).** At the start of a session the voice speaks `spoken_start` in the language of the app, and
 the same text is written in the session window. After a pause of about ten minutes, or when the session continues after
-the app was in the background, it is spoken again. A visible badge (`voice_badge`) shows while the voice speaks.
+the app was in the background, it is spoken again, and also after 30 minutes of unbroken talk. The written sentence is a
+note for screen readers (`role="note"`), so it is read also when the voice is off. A visible badge (`voice_badge`) shows
+while the voice speaks; screen readers name it "StarkLLM's AI voice is speaking".
 Reading an answer aloud is a quicker form of the same: the badge is shown, no sentence is spoken before each answer.
 No voice that sounds like a known real person. No emotion or intention is read from the voice (the report lists this
 as a different kind of system with its own duties). The sentence is spoken with the voice chosen for the language of the
@@ -194,12 +196,12 @@ a translation and a paraphrase; (3) write the result as a short public file, wit
 | 1 | This design and the wording file | Line S | this pull request |
 | 2 | Chat note: new wording in 11 languages, `role="note"`, phone note texts | Line S (PC), Lines E and F (phones) | next pull request |
 | 3 | One mark function; model, time and kind in every export; the CI test; visible line in the saved Studio file | Line S | next pull request |
-| 4 | Spoken start, badge, reminder | Line J, with `spoken_start` and `voice_badge` | after the wording is read |
+| 4 | Spoken start, badge, reminder | Line J, with `spoken_start` and `voice_badge` | owner chose to ship 26 Dec; lawyer may adjust the wording later |
 | 5 | Outward line and the card text | Line I, with `agent_outward_line` | after the wording is read |
 | 6 | Label of proactive notices | Line M, with `proactive_label` | when Line M builds notices |
-| 7 | Truthful answer to "are you a person?" in the system prompt, measured | Line B with Line S | later |
+| 7 | Truthful answer to "are you a person?" in the system prompt, measured | Line J for Talk mode (#1054, measured with backend/scenarios); Line B with Line S for typed chat | Talk mode: waits for the measurement |
 | 8 | "Is this file from StarkLLM?" | Line S | later |
 | 9 | Feasibility measurements for a text watermark; gap analysis against the Code | Line S | later, after the lawyer's first answer |
 
-Every text is in all 11 languages before a pull request is ready (AGENTS.md rule 1). Nothing is published before the owner
-and a lawyer have read it.
+Every text is in all 11 languages before a pull request is ready (AGENTS.md rule 1). The owner chose to ship the notices on
+26 Dec; a lawyer may adjust the wording later.

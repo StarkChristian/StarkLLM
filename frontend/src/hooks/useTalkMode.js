@@ -12,7 +12,7 @@ import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/a
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
-// A session starts with "This is StarkLLM, an AI program on your computer." (utils/aiNotice.js), written in the panel
+// A session starts with "This is StarkLLM, an AI program on your computer, not a person." (utils/aiNotice.js), written in the panel
 // and spoken when answers are read aloud; it is said again after a long pause or a time in the background.
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
   const [step, setStep] = useState('idle');
@@ -206,13 +206,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }),
   });
 
-  // "This is StarkLLM, an AI program on your computer.": always written in the panel, spoken when answers are read
+  // "This is StarkLLM, an AI program on your computer, not a person.": always written in the panel, spoken when answers are read
   // aloud; with no voice for the language the sentence stays written and a short note says why it is not heard
   const sayNotice = async () => {
     notice.current = noticeSaid(notice.current, Date.now());
     setNoticeShown(true);
     if (!shown.current.settings.voice) return;
-    const text = t('This is StarkLLM, an AI program on your computer.');
+    const text = t('This is StarkLLM, an AI program on your computer, not a person.');
     const stopped = new AbortController();
     speaking.current = stopped;
     setAnnouncing(true);
