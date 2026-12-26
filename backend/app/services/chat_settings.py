@@ -14,7 +14,9 @@ logger = logging.getLogger(__name__)
 
 # trigger_percent: measured with tests/test_long_chat_context.py (16384 window, 40 turns): see the PR for the numbers
 # trace: a local trace of every answer for testers (services/chat_trace.py, #563), off unless the user turns it on
-DEFAULTS = {"auto_summary": True, "trigger_percent": 75, "keep_turns": 3, "context_sizes": {}, "trace": False}
+# route_by_language: the chat model chosen by the language of each message among the PC's own models (services/model_route.py)
+DEFAULTS = {"auto_summary": True, "trigger_percent": 75, "keep_turns": 3, "context_sizes": {}, "trace": False,
+            "route_by_language": True}
 TRIGGER_RANGE = (50, 95)
 KEEP_RANGE = (1, 10)
 CONTEXT_CEILING = 262144     # no model we offer reads more; the engine limit on the PC is applied when it is used
@@ -45,6 +47,7 @@ def clean(data) -> dict:
         "keep_turns": _int_in(data.get("keep_turns"), *KEEP_RANGE, DEFAULTS["keep_turns"]),
         "context_sizes": sizes,
         "trace": data.get("trace") is True,
+        "route_by_language": data.get("route_by_language") is not False,
     }
 
 

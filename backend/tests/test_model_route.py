@@ -1,0 +1,120 @@
+"""The chat model chosen by the language of the message (services/model_route.py, section 5 of
+docs/design/speed-and-routing-2.10.md): only among the PC's tier models of model_tiers.json, only installed ones, never
+a cloud or uncensored model, only away from the tier's own model (never one the user picked or gemma3:4b they chat
+with), and a chat keeps its model."""
+import re
+from types import SimpleNamespace
+
+import pytest
+
+from app.services import chat_settings, model_fit, model_route
+
+GB = 1_000_000_000
+SMALL_PC = {"ram_total": 8 * 1024 ** 3, "gpus": []}                       # tier "cpu"
+CARD_12 = {"ram_total": 32 * 1024 ** 3, "gpus": [{"kind": "dedicated", "vram_total": 12 * 1024 ** 3}]}   # tier "gpu_12"
+QWEN = {"name": "qwen3:4b-instruct", "size": int(2.5 * GB)}
+GEMMA = {"name": "gemma3:4b", "size": int(3.3 * GB)}
+
+
+@pytest.fixture(autouse=True)
+def no_chats():
+    model_route._chats.clear()
+    yield
+    model_route._chats.clear()
+
+
+def choose(model, installed, language, hw=SMALL_PC, **kw):
+    return model_route.choose(model, installed, hw, language, **kw)
+
+
+def test_german_menus_and_a_persian_message_get_the_better_persian_writer_when_it_is_installed():
+    assert choose("qwen3:4b-instruct", [QWEN, GEMMA], "fa") == "gemma3:4b"
+    assert choose("qwen3:4b-instruct", [QWEN], "fa") == "qwen3:4b-instruct"           # never downloaded
+    assert choose("qwen3:4b-instruct", [QWEN, GEMMA], "de") == "qwen3:4b-instruct"
+
+
+def test_whoever_chats_with_gemma3_4b_keeps_it_in_every_language():
+    """Owner's decision of 25 Dec 2026: a model the user has is never changed; routing only leaves the tier's own model."""
+    for code in ("en", "ar", "ja", "de", "fa"):
+        assert choose("gemma3:4b", [QWEN, GEMMA], code) == "gemma3:4b", code
+
+
+
+def test_a_model_the_user_picked_is_never_replaced():
+    llama = {"name": "llama3.1:8b", "size": int(4.9 * GB)}
+    assert choose("llama3.1:8b", [llama, QWEN, GEMMA], "fa") == "llama3.1:8b"
+
+
+def test_tiers_without_a_language_list_keep_their_model():
+    q8 = {"name": "qwen3:8b", "size": int(5.2 * GB)}
+    assert choose("qwen3:8b", [q8, GEMMA], "fa", hw=CARD_12) == "qwen3:8b"
+
+
+@pytest.mark.parametrize("bad", ["huihui_ai/qwen3-abliterated:4b", "gpt-oss:20b-cloud"])
+def test_never_an_uncensored_or_a_cloud_model_even_if_a_tier_named_one(bad):
+    tiers = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "qwen3:4b-instruct", "vision": "gemma3:4b",
+              "text_by_language": {"fa": bad}}]
+    assert choose("qwen3:4b-instruct", [QWEN, {"name": bad, "size": 2 * GB}], "fa", tiers=tiers) == "qwen3:4b-instruct"
+
+
+def test_a_turn_with_the_users_own_tools_keeps_a_model_with_tools():
+    assert choose("qwen3:4b-instruct", [QWEN, GEMMA], "fa", tools_needed=True) == "qwen3:4b-instruct"
+
+
+def test_the_setting_off_keeps_the_chosen_model():
+    assert choose("qwen3:4b-instruct", [QWEN, GEMMA], "fa", enabled=False) == "qwen3:4b-instruct"
+    assert chat_settings.clean({})["route_by_language"] is True
+    assert chat_settings.clean({"route_by_language": False})["route_by_language"] is False
+
+
+def test_a_chat_keeps_its_model_for_a_message_of_unknown_language_and_one_in_another_language():
+    installed = [QWEN, GEMMA]
+    assert choose("qwen3:4b-instruct", installed, "fa", chat_id=7) == "gemma3:4b"
+    assert choose("qwen3:4b-instruct", installed, None, chat_id=7) == "gemma3:4b"      # "ok", "7:30"
+    assert choose("qwen3:4b-instruct", installed, "en", chat_id=7) == "gemma3:4b"      # one English line
+    assert choose("qwen3:4b-instruct", installed, "fa", chat_id=7) == "gemma3:4b"
+    assert choose("qwen3:4b-instruct", installed, "en", chat_id=7) == "gemma3:4b"
+    assert choose("qwen3:4b-instruct", installed, "en", chat_id=7) == "qwen3:4b-instruct"   # two in a row
+    assert choose("qwen3:4b-instruct", installed, None, chat_id=8) == "qwen3:4b-instruct"   # a new chat, unknown
+
+
+def test_the_routes_follow_model_tiers_json_without_code():
+    tier = model_fit.choose_tier(SMALL_PC)
+    assert tier["id"] == "cpu"
+    for code, model in tier["text_by_language"].items():
+        assert choose(tier["text"], [QWEN, GEMMA], code) == model
+    assert set(model_route.tier_models(tier)) == {"qwen3:4b-instruct", "gemma3:4b"}
+
+
+def _turn(message, wanted="qwen3:4b-instruct", settings="{}"):
+    return SimpleNamespace(req=SimpleNamespace(message=message, language="de"), wanted_model=wanted,
+                           current_user=SimpleNamespace(chat_settings=settings), chat_obj=SimpleNamespace(id=11),
+                           _chat_lang=None, ext_tools=[], tool_result_turn=False, _notice_code="de")
+
+
+def test_a_chat_question_is_routed_and_its_notice_names_both_models(monkeypatch):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda: SMALL_PC)
+    ct = _turn("\u0633\u0644\u0627\u0645\u060c \u0644\u0637\u0641\u0627\u064b \u0628\u0631\u0627\u06cc \u0635\u0627\u062d\u0628\u200c\u062e\u0627\u0646\u0647\u200c\u0627\u0645 \u0646\u0627\u0645\u0647\u200c\u0627\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u06a9\u0647 \u0627\u062c\u0627\u0631\u0647 \u0631\u0627 \u062f\u06cc\u0631\u062a\u0631 \u0645\u06cc\u200c\u067e\u0631\u062f\u0627\u0632\u0645.")
+    ct.model_name = model_route.for_turn(ct, [QWEN, GEMMA])
+    assert ct.model_name == "gemma3:4b" and ct.routed_from == "qwen3:4b-instruct"
+    line = model_route.notice_line(ct)
+    assert "gemma3:4b" in line and "qwen3:4b-instruct" in line and line.startswith("Diese Antwort kommt von")
+    off = _turn("\u0633\u0644\u0627\u0645\u060c \u0644\u0637\u0641\u0627\u064b \u0628\u0631\u0627\u06cc \u0635\u0627\u062d\u0628\u200c\u062e\u0627\u0646\u0647\u200c\u0627\u0645 \u0646\u0627\u0645\u0647\u200c\u0627\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u06a9\u0647 \u0627\u062c\u0627\u0631\u0647 \u0631\u0627 \u062f\u06cc\u0631\u062a\u0631 \u0645\u06cc\u200c\u067e\u0631\u062f\u0627\u0632\u0645.", settings='{"route_by_language": false}')
+    assert model_route.for_turn(off, [QWEN, GEMMA]) == "qwen3:4b-instruct" and off.routed_from is None
+
+
+def test_a_chosen_model_that_is_not_installed_gets_that_notice_and_no_second_choice(monkeypatch):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda: SMALL_PC)
+    ct = _turn("Bitte schreiben Sie einen Brief an meinen Vermieter.", wanted="qwen3:14b")
+    ct.model_name = model_route.for_turn(ct, [QWEN, GEMMA])
+    assert ct.routed_from is None and ct.model_name != "qwen3:14b"
+    assert "qwen3:14b" in model_route.notice_line(ct)
+
+
+def test_the_notice_in_every_language():
+    for code in model_route.TEXTS:
+        line = model_route.notice("qwen3:4b-instruct", "gemma3:4b", code)
+        assert "gemma3:4b" in line and "qwen3:4b-instruct" in line and "{" not in line
+    fa = model_route.TEXTS["fa"]
+    assert "\u0631\u0627\u06cc\u0627\u0646\u0647 " in fa and not re.search("\u0631\u0627\u06cc\u0627\u0646\u0647(\u0654|\u200c\u06cc)", fa)
+    assert model_route.notice("a", "b", "fa").count("\u2066") == 2
