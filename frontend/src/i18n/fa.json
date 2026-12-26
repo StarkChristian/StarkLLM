@@ -3182,5 +3182,6 @@
   "Unlock StarkLLM first.": "اول قفل StarkLLM را باز کنید.",
   "Something went wrong. Nothing was changed.": "مشکلی پیش آمد. چیزی تغییر نکرد.",
   "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
-  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید."
+  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید.",
+  "Microphone on": "میکروفون روشن است"
 }

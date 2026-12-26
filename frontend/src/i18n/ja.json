@@ -3182,5 +3182,6 @@
   "Unlock StarkLLM first.": "先に StarkLLM のロックを解除してください。",
   "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。",
   "No answer came. Please try again.": "回答が届きませんでした。もう一度お試しください。",
-  "An answer is still being written. Ask again when it is finished.": "まだ回答を書いています。終わってからもう一度聞いてください。"
+  "An answer is still being written. Ask again when it is finished.": "まだ回答を書いています。終わってからもう一度聞いてください。",
+  "Microphone on": "マイクがオン"
 }

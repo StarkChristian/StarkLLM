@@ -3182,5 +3182,6 @@
   "Unlock StarkLLM first.": "Desbloquee primero StarkLLM.",
   "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada.",
   "No answer came. Please try again.": "No llegó ninguna respuesta. Inténtelo de nuevo.",
-  "An answer is still being written. Ask again when it is finished.": "Todavía se está escribiendo una respuesta. Vuelva a preguntar cuando termine."
+  "An answer is still being written. Ask again when it is finished.": "Todavía se está escribiendo una respuesta. Vuelva a preguntar cuando termine.",
+  "Microphone on": "Micrófono activado"
 }

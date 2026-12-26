@@ -11,7 +11,7 @@ import styles from './TalkPanel.module.css';
 // sentence stays written at the top, and "AI voice" is shown whenever StarkLLM's voice speaks (utils/aiNotice.js).
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, speakInterrupts, echo, announcing, noticeShown } = talk;
+  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo, announcing, noticeShown } = talk;
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
 
@@ -71,6 +71,7 @@ export default function TalkPanel({ talk, onClose }) {
         <div className={styles.status}>
           {noticeShown && <p className={styles.notice} dir="auto">{t('This is StarkLLM, an AI program on your computer.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('AI voice')}</span>}
+          {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}
