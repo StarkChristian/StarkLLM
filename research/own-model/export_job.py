@@ -48,9 +48,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--adapter", required=True, help="private repository of the trained adapter")
     p.add_argument("--base", default="qwen")
-    p.add_argument("--name", default="starkllm-letters-v2")
+    p.add_argument("--name", help="the file name without .f16.gguf (default: from the adapter, e.g. starkllm-letters-v3)")
     p.add_argument("--work", default="/tmp/export")
     args = p.parse_args()
+    if not args.name:  # ...-qwen-lora-v3 gives starkllm-letters-v3; an adapter without a version, starkllm-letters
+        version = args.adapter.rsplit("-lora", 1)[-1].strip("-")
+        args.name = "starkllm-letters" + (f"-{version}" if version else "")
 
     import torch
     from huggingface_hub import HfApi, snapshot_download
