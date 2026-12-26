@@ -103,6 +103,18 @@ def test_closing_never_removes_a_kept_chat(me):
     assert left_of(kept) == (1, 2, 1)
 
 
+def test_a_temporary_chat_cannot_be_rewound_or_copied_into_a_kept_chat(me):
+    cid = temporary(me)
+    say(cid)
+    r = client.post(f"{API}/chat/rewind", headers=me.h, json={"chat_id": cid, "keep_count": 1})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "temporary"
+    r = client.post(f"{API}/chat/fork", headers=me.h, json={"chat_id": cid, "keep_count": 2})
+    assert r.status_code == 409
+    assert left_of(cid) == (1, 2, 1), "the chat stays as it is"
+    assert client.get(f"{API}/trash", headers=me.h).json()["items"] == []
+    assert client.get(f"{API}/chat/sessions/{me.ws}", headers=me.h).json() == [], "no new chat"
+
+
 def test_only_an_empty_chat_is_switched(me):
     cid = normal(me)
     r = client.put(f"{API}/chat/session/{cid}/temporary", json={"temporary": True}, headers=me.h)

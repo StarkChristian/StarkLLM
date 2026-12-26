@@ -19,6 +19,8 @@ import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButto
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
 import { TemporaryBanner } from './TemporaryChat';
+import { BranchMenu, RewindNote } from './MessageBranch';
+import { canBranchAt } from '../utils/chatRewind';
 import KeepRuleOffer from './KeepRuleOffer';
 import { RecallChips, RecallOffer } from './RecallChips';
 import { splitMemorySources } from '../utils/memory';
@@ -233,6 +235,8 @@ const ChatMessageRenderer = React.memo(({
   onSummariseUpTo,
   pinned,
   onPin,
+  onRewind,
+  onFork,
   chatId,
   isLatest,
   toolResult,
@@ -551,6 +555,7 @@ const ChatMessageRenderer = React.memo(({
                 </HintButton>
               )}
               {onPin && <PinButton pinned={pinned} onPin={onPin} id={msg.id} className={styles.actionBtn} />}
+              {onRewind && <BranchMenu index={i} isQuestion={msg.role === 'user'} onRewind={onRewind} onFork={onFork} />}
 
               {msg.role === 'assistant' && onRegenerate && (
                 <HintButton 
@@ -673,6 +678,10 @@ export default function ChatArea({
   onOpenMemory,
   onOpenModelHub,
   onOpenChat,
+  onRewind,
+  onFork,
+  rewound,
+  onUndoRewind,
   isGenerating = false
 }) {
   const toast = useToast();
@@ -871,6 +880,7 @@ export default function ChatArea({
   const steady = useSteady({
     onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, onOpenModelHub, onOpenChat, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
     summariseUpTo: memory.summariseUpTo, setPin: memory.setPin, inspect: (source, labels) => setInspectingSource({ msg: source, labels }),
+    rewind: async (i) => { if (await onRewind(i)) memory.reload(); }, fork: onFork, undoRewind: async () => { await onUndoRewind(); memory.reload(); },
   });
   const taskActions = useSteady(webTaskActions);
 
@@ -1005,6 +1015,8 @@ export default function ChatArea({
               onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? steady.summariseUpTo : null}
               pinned={Boolean(msg.id) && isPinned(memory.ctx, msg.id)}
               onPin={msg.id && !isGenerating ? steady.setPin : null}
+              onRewind={onRewind && !(temporary && temporary.isTemporary) && canBranchAt(messages, i, isGenerating) ? steady.rewind : null}
+              onFork={steady.fork}
             />
             {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'
               && <KeepRuleOffer token={token} question={messages[i - 1].content} />}
@@ -1019,6 +1031,7 @@ export default function ChatArea({
         </>
       )}
 
+      {rewound && !isGenerating && <RewindNote onUndo={steady.undoRewind} />}
       <SummaryDialog memory={memory} />
       {inspectingSource && (
         <SourcesModal

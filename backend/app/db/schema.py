@@ -59,6 +59,9 @@ ADDED_COLUMNS = (
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
     ("chats", "temporary", "INTEGER"),   # 2.10: a chat kept only while it is open (services/temporary_chat.py)
+    # the part "Rewind to here" took out of a chat (services/chat_rewind.py)
+    ("chats", "rewound_from", "INTEGER"),
+    ("chats", "rewound_after", "INTEGER"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

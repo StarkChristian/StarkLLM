@@ -71,3 +71,9 @@ test('the app shows the switch on the start page, the note in the chat, and no "
   assert.match(hook, /addEventListener\('pagehide'/);
   assert.match(hook, /drafts\.forget/);
 });
+
+test('a temporary chat offers no "Rewind to here" or "New chat from here": nothing of it is kept', () => {
+  const area = read('components', 'ChatArea.jsx');
+  assert.match(area, /onRewind=\{onRewind && !\(temporary && temporary\.isTemporary\) && canBranchAt\(/);
+  assert.match(area, /\{onRewind && <BranchMenu /, 'without onRewind no branch menu, so no fork either');
+});
