@@ -393,7 +393,8 @@ def env(monkeypatch, tmp_path):
         u = models.User(username=name, hashed_password=get_password_hash("x" * 12))
         db.add(u)
         db.commit()
-        ws = models.Workspace(name="Forms", user_id=u.id)
+        # a workspace from before memory was off by default (#1018), so "Use memory" is on, as these tests need
+        ws = models.Workspace(name="Forms", user_id=u.id, memory_on_by_default=1)
         db.add(ws)
         db.commit()
         doc = models.Document(workspace_id=ws.id, filename="form.pdf", filepath=path, file_type="pdf")
