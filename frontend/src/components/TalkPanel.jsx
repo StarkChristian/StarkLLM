@@ -10,7 +10,7 @@ import styles from './TalkPanel.module.css';
 // stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, speakInterrupts, echo } = talk;
+  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo } = talk;
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
 
@@ -68,6 +68,7 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
+          {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}

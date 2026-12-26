@@ -3163,5 +3163,6 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "استخدم سماعات الرأس للمقاطعة بالكلام: بدونها قد يقاطع الصوت نفسه.",
   "Speaking… Speak or press to interrupt.": "أتكلم… تكلّم أو اضغط للمقاطعة.",
   "No answer came. Please try again.": "لم تصل إجابة. يُرجى المحاولة مرة أخرى.",
-  "An answer is still being written. Ask again when it is finished.": "ما زالت الإجابة قيد الكتابة. اسأل مرة أخرى عندما تنتهي."
+  "An answer is still being written. Ask again when it is finished.": "ما زالت الإجابة قيد الكتابة. اسأل مرة أخرى عندما تنتهي.",
+  "Microphone on": "الميكروفون يعمل"
 }

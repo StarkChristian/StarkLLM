@@ -3163,5 +3163,6 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "برای قطع کردن با حرف زدن از هدفون استفاده کنید: بدون آن ممکن است خود صدا پاسخ را قطع کند.",
   "Speaking… Speak or press to interrupt.": "حرف می‌زنم… برای قطع کردن، حرف بزنید یا فشار دهید.",
   "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
-  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید."
+  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید.",
+  "Microphone on": "میکروفون روشن است"
 }

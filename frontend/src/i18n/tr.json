@@ -3163,5 +3163,6 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Konuşarak kesmek için kulaklık kullanın: kulaklık olmadan sesin kendisi kesebilir.",
   "Speaking… Speak or press to interrupt.": "Konuşuyorum… Kesmek için konuşun veya basın.",
   "No answer came. Please try again.": "Yanıt gelmedi. Lütfen yeniden deneyin.",
-  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun."
+  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun.",
+  "Microphone on": "Mikrofon açık"
 }

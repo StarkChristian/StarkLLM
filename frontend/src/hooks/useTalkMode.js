@@ -29,6 +29,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const shown = useRef({});
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
+  const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
   shown.current = { messages, isGenerating, settings };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
@@ -43,6 +44,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const stopMonitor = () => {
     const m = monitor.current;
     monitor.current = null;
+    setMicOn(false);
     if (!m) return;
     clearInterval(m.timer);
     m.context.close().catch(() => {});
@@ -82,6 +84,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }
     }, 20);
     monitor.current = m;
+    setMicOn(true);
   };
   const closeMicrophone = () => {
     stopMonitor();
@@ -354,6 +357,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave,
+  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }

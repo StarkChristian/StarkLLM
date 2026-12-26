@@ -18,3 +18,15 @@
 .spin { animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* "Microphone on": shown exactly while the microphone listens over the voice (interrupt by speaking) */
+.mic {
+  display: inline-block;
+  margin-block-end: 4px;
+  padding-block: 1px;
+  padding-inline: 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
