@@ -1,6 +1,6 @@
 {
  "id": "de.bgb.withdrawal",
- "version": 3,
+ "version": 4,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -50,7 +50,7 @@
   "es": {
    "title": "Desistir de un contrato por internet o teléfono (Widerruf)",
    "do": "Envíe un mensaje claro de que desiste, por ejemplo el borrador de abajo. No hace falta dar motivo. Basta con enviarlo a tiempo. Guarde una prueba del envío.",
-   "why": "Para productos comprados, los 14 días empiezan cuando llegan. Para servicios el derecho puede terminar antes: lea la información sobre el desistimiento (Widerrufsbelehrung) que recibió. En los servicios, los 14 días empiezan el día en que se cerró el contrato; si fue antes de la fecha de esta carta, cuente desde ese día. No todos los contratos se pueden desistir, por ejemplo productos hechos a medida, artículos de higiene precintados ya abiertos o entradas para una fecha fija. Su Widerrufsbelehrung dice si puede hacerlo."
+   "why": "Para productos comprados, los 14 días empiezan cuando llegan. Para servicios el derecho puede terminar antes: lea la información sobre el desistimiento (Widerrufsbelehrung) que recibió. En los servicios, los 14 días empiezan el día en que se cerró el contrato; si fue antes de la fecha de esta carta, cuente desde ese día. No se puede desistir de todos los contratos, por ejemplo de productos hechos a medida, artículos de higiene precintados ya abiertos o entradas para una fecha fija. Su Widerrufsbelehrung dice si puede hacerlo."
   },
   "fr": {
    "title": "Se rétracter d'un contrat en ligne ou par téléphone (Widerruf)",
@@ -75,12 +75,12 @@
   "zh": {
    "title": "撤回网上或电话签订的合同（Widerruf）",
    "do": "明确表示您要撤回，例如寄出下面的草稿。不需要说明理由。按时寄出即可。请保留寄出的证明。",
-   "why": "购买商品时，14 天从收到商品时开始。服务类合同的撤回权可能提前结束：请阅读您收到的撤回说明（Widerrufsbelehrung）。 如果是服务，14 天从签订合同那天开始；如果那天早于这封信的日期，请从那天算起。 并不是所有合同都可以撤回，例如定制商品、已拆封的密封卫生用品或固定日期的门票。您的撤回说明（Widerrufsbelehrung）会写明您能否撤回。"
+   "why": "购买商品时，14 天从收到商品时开始。服务类合同的撤回权可能提前结束：请阅读您收到的撤回说明（Widerrufsbelehrung）。如果是服务，14 天从签订合同那天开始；如果那天早于这封信的日期，请从那天算起。并不是所有合同都可以撤回，例如定制商品、已拆封的密封卫生用品或固定日期的门票。您的撤回说明（Widerrufsbelehrung）会写明您能否撤回。"
   },
   "ja": {
    "title": "オンラインや電話の契約を撤回する（Widerruf）",
    "do": "撤回することをはっきり伝えてください。たとえば下の下書きを使えます。理由は不要です。期限内に送れば十分です。送った証拠を保管してください。",
-   "why": "購入した商品の場合、14日は商品が届いた日から始まります。サービスの場合は権利が早く終わることがあります。受け取った撤回の説明（Widerrufsbelehrung）を読んでください。 サービスの場合、14日間は契約した日から始まります。それがこの手紙の日付より前なら、その日から数えてください。 すべての契約が撤回できるわけではありません。たとえば注文に合わせて作った商品、封を開けた衛生用品、日付の決まったチケットなどです。撤回できるかどうかは撤回の説明（Widerrufsbelehrung）に書いてあります。"
+   "why": "購入した商品の場合、14日は商品が届いた日から始まります。サービスの場合は権利が早く終わることがあります。受け取った撤回の説明（Widerrufsbelehrung）を読んでください。サービスの場合、14日間は契約した日から始まります。それがこの手紙の日付より前なら、その日から数えてください。すべての契約が撤回できるわけではありません。たとえば注文に合わせて作った商品、封を開けた衛生用品、日付の決まったチケットなどです。撤回できるかどうかは撤回の説明（Widerrufsbelehrung）に書いてあります。"
   },
   "ar": {
    "title": "الانسحاب من عقد عبر الإنترنت أو الهاتف (Widerruf)",
@@ -93,5 +93,5 @@
    "why": "برای کالای خریداری‌شده، ۱۴ روز از زمان رسیدن کالا شروع می‌شود. برای خدمات ممکن است این حق زودتر تمام شود: توضیحات انصراف (Widerrufsbelehrung) را که گرفته‌اید بخوانید. برای خدمات، ۱۴ روز از روز بستن قرارداد شروع می‌شود؛ اگر آن روز پیش از تاریخ این نامه بود، از همان روز حساب کنید. از هر قراردادی نمی‌توان انصراف داد، مثلاً کالای سفارشی به اندازهٔ شما، کالای بهداشتی پلمب‌شده‌ای که باز شده، یا بلیت برای تاریخی معین. توضیحات انصراف (Widerrufsbelehrung) می‌گوید که آیا می‌توانید انصراف دهید."
   }
  },
- "text_hash": "sha256:51a0a01edb1b35b16cc8089878780a95c7a444c063df947f1e04e5fb42ed66d0"
+ "text_hash": "sha256:926c9c8c980c5892c71a13a9e7fc9ab0c916f5086b85b85ce75b203d07696a03"
 }

@@ -4,6 +4,7 @@ model only classifies and extracts dates that are in the letter, card files are 
 exists in the eleven languages, drafts are marked as made by an AI app, and cases that need a legal opinion are
 referred instead of judged."""
 import json
+import re
 import uuid
 from datetime import date
 
@@ -669,3 +670,13 @@ def test_the_note_also_replaces_a_withdrawal_card_the_model_picked():
     cards = ac.build(text, facts("2026-12-12"), "de", TODAY, model_answer={"situation": "distance_contract"})
     assert [c["id"] for c in cards] == ["note.de.no_withdrawal"] and cards[0]["found_by"] == "model"
     assert [c["id"] for c in ac.build(NO_RIGHT, facts("2026-12-12"), "de", TODAY)] == ["note.de.no_withdrawal"]
+
+
+def test_chinese_and_japanese_have_no_space_after_a_full_stop_and_spanish_desistir_takes_de():
+    """Language review: Chinese and Japanese put no space after a full stop; "desistir" takes "de"."""
+    for card in catalog.cards().values():
+        for lang in ("zh", "ja"):
+            for key, value in card["texts"][lang].items():
+                assert not re.search("[\u3002\uff01\uff1f] ", value), (card["id"], lang, key)
+    why = catalog.cards()["de.bgb.withdrawal"]["texts"]["es"]["why"]
+    assert "No se puede desistir de todos los contratos" in why and "se pueden desistir," not in why

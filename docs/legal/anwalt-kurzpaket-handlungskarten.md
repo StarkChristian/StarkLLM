@@ -106,7 +106,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K6. Geld zurück bei Zugverspätung (Fahrgastrechte)
 
-`de.eu.rail_compensation` · Handlungskarte · geprüft am 2026-12-24
+`de.eu.rail_compensation` · Handlungskarte · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Verlangen Sie die Entschädigung mit dem Fahrgastrechte-Formular oder im DB-Konto. Heben Sie Fahrkarte und Nachweis der Verspätung auf.
 - **Warum (Text der Karte):** Mindestens 25 % des Fahrpreises bei 60 bis 119 Minuten Verspätung, 50 % ab 120 Minuten. Die Bahn zahlt innerhalb eines Monats und darf Beträge unter 4 Euro ablehnen. Nicht bei einer Verspätung, die Sie vor dem Kauf kannten. Nicht, wenn die Bahn zeigt, dass außergewöhnliche Umstände wie ein Unwetter die Verspätung verursacht haben; Streiks des eigenen Personals der Bahn zählen trotzdem. Für Zeitkarten gelten eigene Regeln.
