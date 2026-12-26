@@ -153,3 +153,32 @@ test('closing the panel while the opening sentence plays never opens the microph
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /return \(\) => cancel\(\);/, 'the panel cancels when it closes');
 });
+
+test('leaving the window while the opening sentence plays counts as letting go: no microphone afterwards', () => {
+  assert.match(HOOK, /function leave\(\) \{\s*if \(!shown\.current\.settings\.tap\) held\.current = false;/);
+});
+
+test('leaving the window while the button is held drops the recording instead of sending it', () => {
+  assert.deepEqual(run(['press', 'ready', 'left']), { step: 'idle', actions: ['open', 'discard'] });
+  assert.deepEqual(run(['press', 'left']), { step: 'idle', actions: ['open', 'discard'] }, 'also while the microphone opens');
+  assert.deepEqual(run(['press', 'ready', 'left'], true), { step: 'listening', actions: ['open'] }, 'tap mode: the second tap ends it');
+  assert.deepEqual(run(['press', 'ready', 'release', 'left']), { step: 'hearing', actions: ['open', 'stop'] }, 'once let go, leaving changes nothing');
+  assert.match(HOOK, /window\.addEventListener\('blur', away\);\s*document\.addEventListener\('visibilitychange', away\);/);
+  assert.match(HOOK, /if \(go\('left'\) !== 'discard'\) return;\s*discard\(\);/);
+  assert.match(PANEL, /onBlur: \(\) => leave\(\),/, 'Tab to another control while held');
+});
+
+test('a new chat keeps reading its first answer when the chat gets its id; another chat stops it', async () => {
+  const { sameConversation } = await import('../src/utils/voiceTurn.js');
+  assert.equal(sameConversation(null, 12, {}), true, 'the new chat got its id while the answer is awaited');
+  assert.equal(sameConversation(undefined, 12, {}), true);
+  assert.equal(sameConversation(null, 12, null), false, 'nothing awaited: a plain reset');
+  assert.equal(sameConversation(7, 12, {}), false, 'another chat');
+  assert.equal(sameConversation(12, null, {}), false, 'a new chat opened');
+  assert.match(HOOK, /if \(sameConversation\(before, chatId, speaking\.current\)\) return;\s*discard\(\); silence\(\);/);
+});
+
+test('turning reading aloud off while the answer is spoken stops the voice at once', () => {
+  assert.match(HOOK, /if \(next\.voice === false && stepRef\.current === 'speaking'\) \{ silence\(\); go\('finished'\); \}/);
+  assert.deepEqual(nextTurn('speaking', 'finished'), ['idle', null]);
+});
