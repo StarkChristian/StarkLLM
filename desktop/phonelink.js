@@ -174,15 +174,15 @@ function send(res, status, body) {
  * refreshToken(): signs in the local user again (after the engine said 401).
  * sessionFor(user): the session of that account in the PC's window, or null (a phone paired while that account was
  * signed in on the PC uses it); sessionExpired(user): the engine refused it (401).
- * seal(text) -> string / unseal(string) -> text: Windows encryption (safeStorage) for each phone's own session in
- * phone-link.json; without it the session stays in memory only.
+ * seal(text) -> string / unseal(string) -> text: the key store of the computer (safeStorage: DPAPI on Windows, the
+ * Keychain on macOS) for each phone's own session in phone-link.json; without it the session stays in memory only.
  * relayUrl: the StarkLLM relay for phones away from home (docs/phone-away.md); createRelay: phone-relay.js (tests).
  * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
  * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
  * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets. locked(): the app lock is on.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
  */
-function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
+function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = require('./computer-name').computerName(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
   pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
@@ -364,7 +364,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       const certPem = fs.readFileSync(certPath, 'utf8');
       return { keyPem, certPem, fingerprint: fingerprintOf(certPem) };
     } catch {
-      const made = createSelfSigned({ name: `StarkLLM phone link (${cleanName(pcName) || 'PC'})` });
+      const made = createSelfSigned(); // without the computer's name: with TLS 1.2 a certificate is sent in the clear
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(keyPath, made.keyPem, { mode: 0o600 });
       fs.writeFileSync(certPath, made.certPem);
@@ -487,15 +487,15 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
 
   // the engine session for this phone: its own account's (paired while that account was signed in on the PC), else the
   // local user's (one account on the PC). Never another account's.
-  // each phone's own session (POST /auth/phone-session): sealed in phone-link.json, or in memory without Windows
-  // encryption; it outlives restarts and closed windows until the account signs out here or its password changes
+  // each phone's own session (POST /auth/phone-session): sealed in phone-link.json, or in memory without the
+  // key store of the computer; it outlives restarts and closed windows until the account signs out here or its password changes
   const memorySessions = new Map();
   function keepSession(device, session) {
     if (!session) return;
     if (seal) {
       try {
         device.session = seal(session);
-        log("phone link: the phone keeps its own session, sealed by Windows");
+        log("phone link: the phone keeps its own session, sealed by the key store of this computer");
         return;
       } catch (e) {
         log(`phone link: the session is kept in memory only (${e.message})`);
