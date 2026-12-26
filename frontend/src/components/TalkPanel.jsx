@@ -17,7 +17,7 @@ import styles from './TalkPanel.module.css';
 // "Show the words while I speak" is the same setting as for dictating in the message box.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -82,6 +82,7 @@ export default function TalkPanel({ talk, onClose }) {
             {online.length > 0 && <> {t('Your words go to {list} and the answers come from there.', { list: destinationList(online, t, language()) })}</>}</p>}
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
           {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
+          {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
             : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}

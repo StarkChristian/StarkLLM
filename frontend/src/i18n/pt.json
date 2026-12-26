@@ -3197,5 +3197,6 @@
   "The answer could not be read aloud.": "Não foi possível ler a resposta em voz alta.",
   "Your words go to {list} and the answers come from there.": "Suas palavras vão para {list} e as respostas vêm de lá.",
   "a web search service": "um serviço de pesquisa na web",
-  "the websites of the web task": "os sites da tarefa na web"
+  "the websites of the web task": "os sites da tarefa na web",
+  "Microphone on": "Microfone ligado"
 }

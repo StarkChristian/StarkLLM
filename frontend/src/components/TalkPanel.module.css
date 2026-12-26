@@ -28,3 +28,16 @@
   border-radius: 999px;
   font-size: 0.85em;
 }
+
+/* "Microphone on", beside the voice mark: shown exactly while the microphone listens over the voice */
+.mic {
+  display: inline-block;
+  margin-block-end: 4px;
+  margin-inline-start: 6px;
+  padding-block: 1px;
+  padding-inline: 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
