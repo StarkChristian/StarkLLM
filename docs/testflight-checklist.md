@@ -148,7 +148,7 @@ that is submitted, with `mobile/ios/scripts/store-screenshots.sh`, in the nine s
 | Build | Commit | Date | Result |
 |---|---|---|---|
 | 1.0.0 (2) | `b66f1e53` | 24 Dec 2026 | accepted, "Ready to test", internal only, 90 days; owner invited |
-| 1.0.0 (3) | `cb8d7415` | 25 Dec 2026 | uploaded, internal only; the encryption questions are still to be answered. `mac-check.sh` passed on this commit; the exported file was checked (versions, ten languages, privacy manifests, distribution signature) |
+| 1.0.0 (3) | `cb8d7415` | 25 Dec 2026 | accepted, "Ready to test" since 26 Dec 2026, internal only, 90 days; encryption answers as for build 2; installed on the owner's device. `mac-check.sh` passed on this commit; the exported file was checked (versions, ten languages, privacy manifests, distribution signature) |
 
 ## Where Apple says it
 
