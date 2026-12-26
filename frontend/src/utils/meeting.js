@@ -34,7 +34,7 @@ export function pickMime(isTypeSupported) {
   for (const c of choices) {
     try {
       if (isTypeSupported(c)) return c;
-    } catch (_) { /* not this one */ }
+    } catch { /* not this one */ }
   }
   return '';
 }

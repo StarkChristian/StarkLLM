@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { classifyCommand, isSecretFile, createTerminal } = require('../terminal-core');
+const { classifyCommand, createTerminal } = require('../terminal-core');
 
 const W = { root: 'C:\\proj', platform: 'win32' };
 const L = { root: '/home/u/proj', platform: 'linux' };
@@ -61,7 +61,7 @@ test('other names of secret files: streams and short names (file paths of read_f
 test('a link with an innocent name to a secret file is not read', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-review-'));
   fs.writeFileSync(path.join(root, '.env'), 'KEY=x');
-  try { fs.symlinkSync(path.join(root, '.env'), path.join(root, 'notes.txt')); } catch (e) { return; }
+  try { fs.symlinkSync(path.join(root, '.env'), path.join(root, 'notes.txt')); } catch { return; }
   const term = createTerminal({ root, fs, run: async () => ({ code: 0, output: '' }) });
   const r = await term.call('read_file', { path: 'notes.txt' }, { ask: async () => ({ ok: true }) });
   assert.ok(!r.output);
@@ -69,7 +69,7 @@ test('a link with an innocent name to a secret file is not read', async () => {
 });
 
 test('commands that name a file with secrets are refused, also with a yes', () => {
-  for (const c of ['type .env', 'Get-Content (Join-Path $PWD ".env")', 'cat config/.env.local', 'copy id_rsa x.txt', 'Get-Content certs\server.key']) {
+  for (const c of ['type .env', 'Get-Content (Join-Path $PWD ".env")', 'cat config/.env.local', 'copy id_rsa x.txt', 'Get-Content certsserver.key']) {
     assert.equal(classifyCommand(c, W).blocked, true, c);
   }
   for (const c of ['type .env.example', 'type README.md', 'dir']) assert.equal(classifyCommand(c, W).blocked, false, c);

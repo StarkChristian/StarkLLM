@@ -53,7 +53,7 @@ function discreteGpu(logText) {
 function nvidiaDriver(env = process.env) {
   try {
     return fs.existsSync(path.join(env.SystemRoot || 'C:\\Windows', 'System32', 'nvidia-smi.exe'));
-  } catch (_) {
+  } catch {
     return false;
   }
 }
@@ -69,14 +69,14 @@ function readSetting(file) {
   try {
     const s = JSON.parse(fs.readFileSync(file, 'utf8'))[SETTING] || {};
     return { mode: s.mode === 'off' ? 'off' : 'auto', setByStarkLLM: Boolean(s.setByStarkLLM), name: s.name || '' };
-  } catch (e) {
+  } catch {
     return { mode: 'auto', setByStarkLLM: false, name: '' };
   }
 }
 
 function writeSetting(file, patch) {
   let all = {};
-  try { all = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { /* new file */ }
+  try { all = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch { /* new file */ }
   all[SETTING] = { ...readSetting(file), ...patch };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(all, null, 2));
@@ -90,7 +90,7 @@ const userVar = {
       const out = execFileSync(system32('reg'), ['query', 'HKCU\\Environment', '/v', VAR], { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
       const m = out.match(new RegExp(`${VAR}\\s+REG_\\w+\\s+(.*)`));
       return m ? m[1].trim() : null;
-    } catch (e) {
+    } catch {
       return null; // not set
     }
   },

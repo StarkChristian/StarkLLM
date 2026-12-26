@@ -25,7 +25,7 @@ async function modelHost({ model, post, baseUrl }) {
     const j = await res.json();
     if (!j || typeof j !== 'object') return { unknown: true };
     return { host: remoteOf(j) };
-  } catch (e) {
+  } catch {
     return { unknown: true };
   }
 }

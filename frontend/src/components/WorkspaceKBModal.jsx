@@ -20,7 +20,7 @@ export default function WorkspaceKBModal({ isOpen, onClose, activeWorkspace, tok
         try {
           const ids = JSON.parse(activeWorkspace.active_kb_dir_ids);
           setActiveIds(Array.isArray(ids) ? ids : null);
-        } catch (e) {
+        } catch {
           setActiveIds(null);
         }
       } else {

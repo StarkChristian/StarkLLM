@@ -94,7 +94,7 @@ function modelsDiskFree({ env = process.env, home = os.homedir(), statfs = fs.st
     try {
       const s = statfs(dir);
       return Number(s.bavail) * Number(s.bsize);
-    } catch (e) {
+    } catch {
       const up = path.dirname(dir);
       if (up === dir) break;
       dir = up; // not created yet: the drive it will be on

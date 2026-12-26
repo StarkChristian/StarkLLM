@@ -48,9 +48,9 @@ test('dry run: every file signed, installer signed, latest.yml follows the signe
   assert.strictEqual(fs.statSync(path.join(app, 'StarkLLM.exe')).size, before, 'the original app folder is not touched');
   const out = path.join(tmp, 'work', 'out');
   const yml = fs.readFileSync(path.join(out, 'latest.yml'), 'utf8');
-  const size = fs.statSync(path.join(out, fs.readdirSync(out).find((f) => /Setup\.exe$/.test(f)))).size;
+  const size = fs.statSync(path.join(out, fs.readdirSync(out).find((f) => f.endsWith('Setup.exe')))).size;
   assert.match(yml, new RegExp(`size: ${size}\\b`));
-  assert.ok(fs.existsSync(path.join(out, fs.readdirSync(out).find((f) => /Setup\.exe$/.test(f)) + '.blockmap')));
+  assert.ok(fs.existsSync(path.join(out, fs.readdirSync(out).find((f) => f.endsWith('Setup.exe')) + '.blockmap')));
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
@@ -112,7 +112,7 @@ test('dry run: a publisherName that differs from the signature stops the release
   makeApp(app);
   const work = path.join(tmp, 'work');
   assert.strictEqual(releaseSign(app, work).status, 0);
-  const signed = fs.readdirSync(path.join(work, 'out')).find((f) => /Setup\.exe$/.test(f));
+  const signed = fs.readdirSync(path.join(work, 'out')).find((f) => f.endsWith('Setup.exe'));
   const env = { ...process.env, STARKLLM_TEST_CA: path.join(work, 'test-cert', 'test-sign.pem') };
   const r = spawnSync(process.execPath, [path.join(root, 'build', 'check-publisher.js'), path.join(work, 'out', signed)], { encoding: 'utf8', env });
   assert.strictEqual(r.status, 1);

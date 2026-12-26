@@ -40,7 +40,7 @@ function discover({ timeoutMs = 2500, createSocket = () => dgram.createSocket({ 
     let s;
     try {
       s = createSocket();
-    } catch (e) {
+    } catch {
       resolve(null);
       return;
     }
@@ -49,7 +49,7 @@ function discover({ timeoutMs = 2500, createSocket = () => dgram.createSocket({ 
       if (done) return;
       done = true;
       clearTimeout(timer);
-      try { s.close(); } catch (e) { /* closed */ }
+      try { s.close(); } catch { /* closed */ }
       resolve(r);
     };
     const timer = setTimeout(() => finish(null), timeoutMs);
@@ -59,7 +59,7 @@ function discover({ timeoutMs = 2500, createSocket = () => dgram.createSocket({ 
       const location = (text.match(/^location:\s*(\S+)/im) || [])[1];
       if (!location) return;
       let url;
-      try { url = new URL(location); } catch (e) { return; }
+      try { url = new URL(location); } catch { return; }
       // a description elsewhere (another host, the internet) is not followed
       if (url.protocol !== 'http:' || url.hostname !== rinfo.address || !homeAddress(rinfo.address)) return;
       finish({ location: url.href, address: rinfo.address });
@@ -70,7 +70,7 @@ function discover({ timeoutMs = 2500, createSocket = () => dgram.createSocket({ 
     ].join('\r\n'));
     try {
       s.send(search, SSDP.port, SSDP.address, () => {});
-    } catch (e) {
+    } catch {
       finish(null);
     }
   });
@@ -126,19 +126,19 @@ function soapBody(type, action, args) {
 function natpmp(gateway, payload, { port = NATPMP_PORT, timeoutMs = 1500, createSocket = () => dgram.createSocket('udp4') } = {}) {
   return new Promise((resolve) => {
     let s;
-    try { s = createSocket(); } catch (e) { resolve(null); return; }
+    try { s = createSocket(); } catch { resolve(null); return; }
     let done = false;
     const finish = (r) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
-      try { s.close(); } catch (e) { /* closed */ }
+      try { s.close(); } catch { /* closed */ }
       resolve(r);
     };
     const timer = setTimeout(() => finish(null), timeoutMs);
     s.on('error', () => finish(null));
     s.on('message', (msg, rinfo) => { if (rinfo.address === gateway && msg.length >= 8) finish(msg); });
-    try { s.send(payload, port, gateway, () => {}); } catch (e) { finish(null); }
+    try { s.send(payload, port, gateway, () => {}); } catch { finish(null); }
   });
 }
 
@@ -147,7 +147,7 @@ function gatewayGuesses(interfaces = os.networkInterfaces()) {
   const out = [];
   for (const list of Object.values(interfaces || {})) {
     for (const a of list || []) {
-      if ((a.family === 'IPv4' || a.family === 4) && !a.internal && classify(a.address) === 'lan' && !/^169\.254\./.test(a.address)) {
+      if ((a.family === 'IPv4' || a.family === 4) && !a.internal && classify(a.address) === 'lan' && !String(a.address).startsWith('169.254.')) {
         const g = a.address.replace(/\.\d+$/, '.1');
         if (g !== a.address && !out.includes(g)) out.push(g);
       }
@@ -167,7 +167,7 @@ function createPortMapper({ guard, log = () => {}, interfaces = () => os.network
   let state = 'off';
 
   const note = (host, purpose, extra = {}) => {
-    try { guard.record({ feature: 'port_mapping', host, purpose, ...extra }); } catch (e) { /* the list is not essential here */ }
+    try { guard.record({ feature: 'port_mapping', host, purpose, ...extra }); } catch { /* the list is not essential here */ }
   };
 
   async function upnpMap(internalPort, wantedPort) {

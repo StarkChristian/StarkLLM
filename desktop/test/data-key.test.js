@@ -111,7 +111,7 @@ test('with a passphrase nothing that opens without it stays on the PC', () => {
   const ks = createMemoryKeyStore();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-key-'));
   const m = new DataKeyManager({ dir, keyStore: ks, scrypt: FAST });
-  const opened = () => fs.readdirSync(dir).filter((f) => { try { return ks.unwrap(fs.readFileSync(path.join(dir, f))).length === 32; } catch (e) { return false; } });
+  const opened = () => fs.readdirSync(dir).filter((f) => { try { return ks.unwrap(fs.readFileSync(path.join(dir, f))).length === 32; } catch { return false; } });
   m.create();
   const key = m.load();
   // a copy of the current key, as versions up to 2.7.0 left it
