@@ -629,7 +629,7 @@ def test_card_texts_name_the_steps_people_miss():
     assert "Nicht jeder Vertrag" in withdrawal["texts"]["de"]["why"]
     assert all(withdrawal["texts"][lang]["why"].count("Widerrufsbelehrung") == 2 for lang in catalog.LANGS)
     sign = {"en": "sign it", "de": "unterschreiben", "es": "fírmelo", "fr": "signez-le", "it": "lo firmi",
-            "pt": "assine-o", "tr": "imzalayın", "zh": "\u7b7e\u540d", "ja": "\u7f72\u540d",
+            "pt": "assine", "tr": "imzalayın", "zh": "\u7b7e\u540d", "ja": "\u7f72\u540d",
             "ar": "\u0648\u0648\u0642\u0651\u0639\u0647", "fa": "\u0627\u0645\u0636\u0627"}
     fee = cards["de.rundfunk.exemption"]["texts"]
     assert all(word in fee[lang]["do"] for lang, word in sign.items())
@@ -733,3 +733,14 @@ def test_language_review_rail_company_and_polite_japanese():
     cards = catalog.cards()
     assert "La compañía ferroviaria paga" in cards["de.eu.rail_compensation"]["texts"]["es"]["why"]
     assert all("\u3042\u306a\u305f" not in v for c in cards.values() for v in c["texts"]["ja"].values())
+
+
+def test_portuguese_is_brazilian_and_italian_capitalizes_the_user():
+    """Language review: the app's Portuguese is Brazilian, so the cards are too; Italian writes Suo/Sua/Lei for the
+    user, as the app does."""
+    cards = catalog.cards().values()
+    pt = [v for c in cards for v in c["texts"]["pt"].values()] + list(catalog.texts()["pt"].values())
+    assert not [v for v in pt if re.search(r"\btem de\b|\bRegiste|\bcomboio|\bencomenda", v)]
+    it = [v for c in cards for v in c["texts"]["it"].values()] + list(catalog.texts()["it"].values())
+    assert not [v for v in it if re.search(r"\b(?:il suo caso|la sua lettera|il suo contratto|inviarla lei)\b", v)]
+    assert "il Suo caso" in catalog.texts()["it"]["disclaimer"]

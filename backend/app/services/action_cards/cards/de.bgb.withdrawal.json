@@ -1,6 +1,6 @@
 {
  "id": "de.bgb.withdrawal",
- "version": 5,
+ "version": 6,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -60,12 +60,12 @@
   "it": {
    "title": "Recedere da un contratto online o telefonico (Widerruf)",
    "do": "Invii un messaggio chiaro di recesso, per esempio la bozza qui sotto. Non serve un motivo. Basta inviarlo in tempo. Conservi una prova dell'invio.",
-   "why": "Per gli acquisti, i 14 giorni iniziano quando la merce arriva. Per elettricità, gas, acqua, teleriscaldamento e download iniziano dal giorno in cui è stato concluso il contratto. Per i servizi il diritto può finire prima: legga l'informativa sul recesso (Widerrufsbelehrung) ricevuta. Per i servizi i 14 giorni iniziano dal giorno in cui è stato concluso il contratto; se è prima della data di questa lettera, conti da quel giorno. Non tutti i contratti permettono il recesso, per esempio merce su misura, articoli igienici sigillati già aperti o biglietti per una data fissa. La sua Widerrufsbelehrung dice se può recedere."
+   "why": "Per gli acquisti, i 14 giorni iniziano quando la merce arriva. Per elettricità, gas, acqua, teleriscaldamento e download iniziano dal giorno in cui è stato concluso il contratto. Per i servizi il diritto può finire prima: legga l'informativa sul recesso (Widerrufsbelehrung) ricevuta. Per i servizi i 14 giorni iniziano dal giorno in cui è stato concluso il contratto; se è prima della data di questa lettera, conti da quel giorno. Non tutti i contratti permettono il recesso, per esempio merce su misura, articoli igienici sigillati già aperti o biglietti per una data fissa. La Sua Widerrufsbelehrung dice se può recedere."
   },
   "pt": {
    "title": "Desistir de um contrato online ou por telefone (Widerruf)",
-   "do": "Envie uma mensagem clara de que desiste, por exemplo o rascunho abaixo. Não é preciso motivo. Basta enviá-la a tempo. Guarde uma prova do envio.",
-   "why": "Para produtos comprados, os 14 dias começam quando chegam. Para eletricidade, gás, água, aquecimento urbano e downloads, começam no dia em que o contrato foi feito. Para serviços o direito pode acabar antes: leia a informação sobre a desistência (Widerrufsbelehrung) que recebeu. Nos serviços, os 14 dias começam no dia em que o contrato foi feito; se foi antes da data desta carta, conte a partir desse dia. Nem todos os contratos permitem desistir, por exemplo produtos feitos por medida, artigos de higiene selados já abertos ou bilhetes para uma data fixa. A sua Widerrufsbelehrung diz se pode desistir."
+   "do": "Envie uma mensagem clara dizendo que você desiste, por exemplo o rascunho abaixo. Não é preciso dar motivo. Basta enviá-la a tempo. Guarde um comprovante do envio.",
+   "why": "Para produtos comprados, os 14 dias começam quando eles chegam. Para eletricidade, gás, água, aquecimento urbano e downloads, começam no dia em que o contrato foi feito. Para serviços o direito pode acabar antes: leia a informação sobre a desistência (Widerrufsbelehrung) que você recebeu. Nos serviços, os 14 dias começam no dia em que o contrato foi feito; se foi antes da data desta carta, conte a partir desse dia. Nem todos os contratos permitem desistir, por exemplo produtos feitos sob medida, artigos de higiene lacrados já abertos ou ingressos para uma data fixa. Sua Widerrufsbelehrung diz se você pode desistir."
   },
   "tr": {
    "title": "İnternet veya telefon sözleşmesinden cayma (Widerruf)",
@@ -93,5 +93,5 @@
    "why": "برای کالای خریداری‌شده، ۱۴ روز از زمان رسیدن کالا شروع می‌شود. برای برق، گاز، آب، گرمایش مرکزی و دانلودها، از روز بستن قرارداد شروع می‌شود. برای خدمات ممکن است این حق زودتر تمام شود: توضیحات انصراف (Widerrufsbelehrung) را که گرفته‌اید بخوانید. برای خدمات، ۱۴ روز از روز بستن قرارداد شروع می‌شود؛ اگر آن روز پیش از تاریخ این نامه بود، از همان روز حساب کنید. از هر قراردادی نمی‌توان انصراف داد، مثلاً کالای سفارشی به اندازهٔ شما، کالای بهداشتی پلمب‌شده‌ای که باز شده، یا بلیت برای تاریخی معین. توضیحات انصراف (Widerrufsbelehrung) می‌گوید که آیا می‌توانید انصراف دهید."
   }
  },
- "text_hash": "sha256:0522101b280cefb713a0a57f9b13197e0c0fa601612aad81b10dc091c9e46412"
+ "text_hash": "sha256:a75011b2e3fabb98a9dd0dd0626971d6e701537acb736949d3943dad4a16746c"
 }

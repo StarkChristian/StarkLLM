@@ -1,6 +1,6 @@
 {
  "id": "de.eu.rail_compensation",
- "version": 4,
+ "version": 5,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -42,13 +42,13 @@
   },
   "it": {
    "title": "Rimborso per un treno in ritardo (Fahrgastrechte)",
-   "do": "Chieda l'indennizzo con il modulo dei diritti dei passeggeri o nel suo account DB. Conservi il biglietto e la prova del ritardo.",
+   "do": "Chieda l'indennizzo con il modulo dei diritti dei passeggeri o nel Suo account DB. Conservi il biglietto e la prova del ritardo.",
    "why": "Almeno il 25 % del prezzo per 60-119 minuti di ritardo, il 50 % da 120 minuti. La ferrovia paga entro un mese e può rifiutare importi sotto i 4 euro. Non per un ritardo noto prima dell'acquisto. Non se la ferrovia dimostra che il ritardo è dovuto a eventi straordinari, come una tempesta; gli scioperi del suo stesso personale contano comunque. Gli abbonamenti hanno regole proprie."
   },
   "pt": {
-   "title": "Dinheiro de volta por comboio atrasado (Fahrgastrechte)",
-   "do": "Peça a indemnização com o formulário de direitos dos passageiros ou na sua conta DB. Guarde o bilhete e a prova do atraso.",
-   "why": "Pelo menos 25 % do preço do bilhete com 60 a 119 minutos de atraso, 50 % a partir de 120 minutos. A empresa paga num mês e pode recusar valores abaixo de 4 euros. Não vale para um atraso conhecido antes da compra. Não, se a empresa provar que o atraso veio de acontecimentos extraordinários, como uma tempestade; as greves do próprio pessoal da empresa contam na mesma. Os passes têm regras próprias."
+   "title": "Dinheiro de volta por trem atrasado (Fahrgastrechte)",
+   "do": "Peça a indenização com o formulário de direitos dos passageiros ou na sua conta DB. Guarde a passagem e o comprovante do atraso.",
+   "why": "Pelo menos 25 % do preço da passagem com 60 a 119 minutos de atraso, 50 % a partir de 120 minutos. A empresa paga em um mês e pode recusar valores abaixo de 4 euros. Não vale para um atraso conhecido antes da compra. Também não vale se a empresa provar que o atraso veio de acontecimentos extraordinários, como uma tempestade; as greves dos próprios funcionários da empresa contam mesmo assim. Os passes têm regras próprias."
   },
   "tr": {
    "title": "Tren rötarında para iadesi (Fahrgastrechte)",
@@ -76,5 +76,5 @@
    "why": "دست‌کم ۲۵٪ بهای بلیت برای ۶۰ تا ۱۱۹ دقیقه تأخیر، و ۵۰٪ از ۱۲۰ دقیقه به بالا. راه‌آهن ظرف یک ماه پرداخت می‌کند و می‌تواند مبالغ کمتر از ۴ یورو را نپذیرد. برای تأخیری که پیش از خرید می‌دانستید نیست. اگر شرکت راه‌آهن نشان دهد که تأخیر به‌خاطر رویدادهای استثنایی مثل طوفان بوده، پولی پرداخت نمی‌شود؛ اعتصاب کارکنان خود راه‌آهن همچنان حساب می‌شود. بلیت‌های دوره‌ای قوانین خودشان را دارند."
   }
  },
- "text_hash": "sha256:a0e782ad3de2f10e46a021861613e49eeac4e3d237485ddefbddd6c227557023"
+ "text_hash": "sha256:cc89a897f1218875b206fba132c3be850321656f1423591b9ffa16913831fe80"
 }

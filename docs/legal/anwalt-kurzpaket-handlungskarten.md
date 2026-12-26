@@ -57,7 +57,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K1. Aufenthaltstitel verlängern
 
-`de.aufenthg.renewal` · nur Anleitung · geprüft am 2026-12-23
+`de.aufenthg.renewal` · nur Anleitung · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Stellen Sie den Antrag bei Ihrer Ausländerbehörde, bevor der Titel abläuft. Buchen Sie früh einen Termin und bewahren Sie einen Nachweis über den Antrag auf.
 - **Warum (Text der Karte):** Wer rechtzeitig beantragt, dessen Titel gilt bis zur Entscheidung weiter (Fiktion). Dafür gibt die Behörde eine Fiktionsbescheinigung. Das gilt nicht für ein Schengen-Visum. Wenn Sie zu spät sind, fragen Sie eine Beratungsstelle.
@@ -87,7 +87,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K4. Wohnsitz anmelden
 
-`de.bmg.registration` · Handlungskarte · geprüft am 2026-12-23
+`de.bmg.registration` · Handlungskarte · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Melden Sie sich beim Bürgeramt Ihrer neuen Gemeinde an. Nehmen Sie Ausweis oder Pass und diese Wohnungsgeberbestätigung mit. Manche Orte bieten das online an.
 - **Warum (Text der Karte):** Das Gesetz gibt dafür zwei Wochen nach dem Einzug. Wer ins Ausland zieht und keine neue Wohnung in Deutschland hat, muss sich innerhalb von zwei Wochen abmelden.
@@ -96,7 +96,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K5. Kindergeld beantragen
 
-`de.estg.child_benefit` · Handlungskarte · geprüft am 2026-12-23
+`de.estg.child_benefit` · Handlungskarte · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Stellen Sie den Antrag bei der Familienkasse, online oder auf Papier mit Ihrer Unterschrift. Spätere Änderungen müssen Sie sofort melden.
 - **Warum (Text der Karte):** Kindergeld gibt es ab dem Monat der Geburt, rückwirkend aber höchstens für sechs Monate vor dem Monat, in dem der Antrag eingeht.
@@ -136,7 +136,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K9. Arbeitsuchend melden
 
-`de.sgb3.job_seeking` · Handlungskarte · geprüft am 2026-12-23
+`de.sgb3.job_seeking` · Handlungskarte · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Melden Sie der Agentur für Arbeit, dass Ihre Arbeit endet: online, per Telefon 0800 4 555500 oder vor Ort. Nutzen Sie nur einen Weg.
 - **Warum (Text der Karte):** Wer sich zu spät meldet, kann eine Woche Arbeitslosengeld verlieren (Sperrzeit). Das gilt auch, wenn Sie gegen das Ende der Arbeit klagen.
@@ -156,7 +156,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K11. Wenn Sie die Kündigung für falsch halten (Kündigungsschutzklage)
 
-`refer.de.dismissal` · nur Verweis auf Beratung · geprüft am 2026-12-23
+`refer.de.dismissal` · nur Verweis auf Beratung · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Holen Sie schnell Rat: bei einer Gewerkschaft, einem Fachanwalt für Arbeitsrecht oder der Rechtsantragsstelle des Arbeitsgerichts.
 - **Warum (Text der Karte):** Eine Klage beim Arbeitsgericht muss innerhalb von 3 Wochen nach Eingang der schriftlichen Kündigung erhoben werden. StarkLLM beurteilt nicht, ob die Kündigung richtig ist.

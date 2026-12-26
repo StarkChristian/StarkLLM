@@ -1,7 +1,7 @@
 {
  "id": "de.estg.child_benefit",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
  "rule": "child_benefit",
@@ -52,13 +52,13 @@
   },
   "it": {
    "title": "Chiedere l'assegno per i figli (Kindergeld)",
-   "do": "Faccia domanda alla cassa per la famiglia (Familienkasse), online o su carta firmata da lei. Le modifiche successive vanno comunicate subito.",
+   "do": "Faccia domanda alla cassa per la famiglia (Familienkasse), online o su carta firmata da Lei. Le modifiche successive vanno comunicate subito.",
    "why": "L'assegno spetta dal mese di nascita, ma gli arretrati coprono al massimo sei mesi prima del mese in cui arriva la domanda."
   },
   "pt": {
-   "title": "Pedir o abono de família (Kindergeld)",
-   "do": "Faça o pedido à caixa de família (Familienkasse), online ou em papel assinado por si. As alterações posteriores devem ser comunicadas sem demora.",
-   "why": "O abono é devido desde o mês do nascimento, mas o pagamento retroativo cobre no máximo seis meses antes do mês em que o pedido chega."
+   "title": "Pedir o auxílio para filhos (Kindergeld)",
+   "do": "Faça o pedido na caixa de família (Familienkasse), online ou em papel assinado por você. As alterações posteriores precisam ser comunicadas sem demora.",
+   "why": "O auxílio é devido desde o mês do nascimento, mas o pagamento retroativo cobre no máximo seis meses antes do mês em que o pedido chega."
   },
   "tr": {
    "title": "Çocuk parası için başvurun (Kindergeld)",
@@ -86,5 +86,5 @@
    "why": "کمک‌هزینه از ماه تولد تعلق می‌گیرد، اما پرداخت عطف به ماسبق حداکثر ۶ ماه پیش از ماهی است که درخواست می‌رسد."
   }
  },
- "text_hash": "sha256:2ff33b5ae153cb8bad301b634e65dfed59255b8e120981354c971f71b15697f2"
+ "text_hash": "sha256:fb77b0c7f4b7d254d167a37ee47889a58a7ca1f4e837e8952be3dd9568d217e2"
 }

@@ -1,6 +1,6 @@
 {
  "id": "note.de.no_withdrawal",
- "version": 3,
+ "version": 4,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "note",
@@ -45,11 +45,11 @@
   "it": {
    "title": "Nessun diritto di recesso, secondo la lettera (Widerrufsrecht)",
    "do": "La lettera dice che qui non c'è diritto di recesso. Può verificarlo nella Widerrufsbelehrung o nelle condizioni generali (AGB), oppure chiedere a un centro consumatori (Verbraucherzentrale).",
-   "why": "Alcuni contratti per legge non hanno diritto di recesso (§ 312g Abs. 2 BGB). StarkLLM non valuta se questo vale per il suo contratto."
+   "why": "Alcuni contratti per legge non hanno diritto di recesso (§ 312g Abs. 2 BGB). StarkLLM non valuta se questo vale per il Suo contratto."
   },
   "pt": {
    "title": "Sem direito de desistência, segundo a carta (Widerrufsrecht)",
-   "do": "A carta diz que aqui não há direito de desistência. Pode verificar isso na Widerrufsbelehrung ou nas condições gerais (AGB), ou perguntar num centro de defesa do consumidor (Verbraucherzentrale).",
+   "do": "A carta diz que aqui não há direito de desistência. Você pode verificar isso na Widerrufsbelehrung ou nas condições gerais (AGB), ou perguntar em um órgão de defesa do consumidor (Verbraucherzentrale).",
    "why": "Alguns contratos não têm direito de desistência por lei (§ 312g Abs. 2 BGB). O StarkLLM não avalia se isso vale para o seu contrato."
   },
   "tr": {
@@ -78,5 +78,5 @@
    "why": "برخی قراردادها طبق قانون حق انصراف ندارند (§ 312g Abs. 2 BGB). StarkLLM دربارهٔ اینکه این برای قرارداد شما صدق می‌کند یا نه نظر نمی‌دهد."
   }
  },
- "text_hash": "sha256:205f282b054c4d9244abc0cd1cee4e001ecb395866c3fddc0e1c67139b0796c2"
+ "text_hash": "sha256:662727c26a599baef5b6b049d6dc7b5c51a5d591f6eae8d28f66538c16f98875"
 }

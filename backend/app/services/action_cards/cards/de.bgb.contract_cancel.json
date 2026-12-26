@@ -1,6 +1,6 @@
 {
  "id": "de.bgb.contract_cancel",
- "version": 2,
+ "version": 3,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -54,8 +54,8 @@
   },
   "pt": {
    "title": "Cancelar um contrato (Kündigung)",
-   "do": "Procure no seu contrato o prazo de aviso. Os contratos feitos online têm de ter no site um botão \"Verträge hier kündigen\". Ou envie o rascunho abaixo. Guarde a confirmação.",
-   "why": "Em muitos contratos feitos desde 1 de março de 2022 que se renovaram automaticamente, o aviso pode ser no máximo de um mês. A empresa tem de confirmar um cancelamento feito com o botão. A data exata está no seu contrato."
+   "do": "Procure no seu contrato o prazo de aviso prévio. Os contratos feitos online precisam ter no site um botão \"Verträge hier kündigen\". Ou envie o rascunho abaixo. Guarde a confirmação.",
+   "why": "Em muitos contratos feitos desde 1 de março de 2022 que se renovaram automaticamente, o aviso prévio pode ser de no máximo um mês. A empresa precisa confirmar um cancelamento feito com o botão. A data exata está no seu contrato."
   },
   "tr": {
    "title": "Sözleşmeyi feshedin (Kündigung)",
@@ -83,5 +83,5 @@
    "why": "در بسیاری از قراردادهایی که از ۱ مارس ۲۰۲۲ بسته شده‌اند و خودبه‌خود تمدید شده‌اند، مهلت اعلام فسخ حداکثر یک ماه است. شرکت باید فسخ از طریق دکمه را تأیید کند. تاریخ دقیق در قرارداد شماست."
   }
  },
- "text_hash": "sha256:f1d206683bd3b4215e14154606703d17ec0dfdec3d83fbc0a8005182a8f07e29"
+ "text_hash": "sha256:3c73f4be08fec37c04604a0930d0ebb1322d0fc21da79f80555841ad1ca374fb"
 }

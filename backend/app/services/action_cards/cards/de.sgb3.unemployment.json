@@ -1,6 +1,6 @@
 {
  "id": "de.sgb3.unemployment",
- "version": 3,
+ "version": 4,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -52,13 +52,13 @@
   },
   "it": {
    "title": "Iscriversi come disoccupato (Arbeitslosmeldung)",
-   "do": "Si iscriva come disoccupato all'agenzia per il lavoro, di persona o online. Online serve il documento con funzione online (eID). Questo vale anche come domanda di indennità (Arbeitslosengeld). Poi l'agenzia le chiede di compilare la domanda di indennità come un passo a parte. Lo faccia presto, così il pagamento non tarda.",
+   "do": "Si iscriva come disoccupato all'agenzia per il lavoro, di persona o online. Online serve il documento con funzione online (eID). Questo vale anche come domanda di indennità (Arbeitslosengeld). Poi l'agenzia Le chiede di compilare la domanda di indennità come un passo a parte. Lo faccia presto, così il pagamento non tarda.",
    "why": "L'indennità di disoccupazione si paga solo dopo l'iscrizione come disoccupato. È un secondo passo: l'iscrizione come persona in cerca di lavoro non basta."
   },
   "pt": {
-   "title": "Registar-se como desempregado (Arbeitslosmeldung)",
-   "do": "Registe-se como desempregado na agência de emprego, pessoalmente ou online. Online precisa do documento com função online (eID). Isto conta também como pedido do subsídio (Arbeitslosengeld). Depois a agência pede-lhe que preencha o pedido do subsídio como um passo à parte. Faça-o cedo para que o pagamento não se atrase.",
-   "why": "O subsídio de desemprego só é pago depois do registo como desempregado. É um segundo passo: o registo como pessoa à procura de emprego não chega."
+   "title": "Registrar-se como desempregado (Arbeitslosmeldung)",
+   "do": "Registre-se como desempregado na agência de emprego, pessoalmente ou online. Online você precisa do documento com função online (eID). Isso conta também como pedido do seguro-desemprego (Arbeitslosengeld). Depois a agência pede que você preencha o pedido do seguro-desemprego como um passo à parte. Faça isso cedo para que o pagamento não atrase.",
+   "why": "O seguro-desemprego só é pago depois do registro como desempregado. É um segundo passo: o registro como pessoa à procura de emprego não basta."
   },
   "tr": {
    "title": "İşsiz olarak kaydolun (Arbeitslosmeldung)",
@@ -86,5 +86,5 @@
    "why": "پول بیکاری فقط پس از ثبت‌نام به عنوان بیکار پرداخت می‌شود. این قدم دوم است: ثبت‌نام به عنوان جویای کار کافی نیست."
   }
  },
- "text_hash": "sha256:fe939ef5c1c0cd81c840f68276050af859c17ee574ec5030fee81205bc14e3ba"
+ "text_hash": "sha256:7b7be19e5ecea0e73df681ca20e8c11a245c1cbe9c3f5f7f300b62f5641f89e4"
 }

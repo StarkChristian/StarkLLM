@@ -1,6 +1,6 @@
 {
  "id": "refer.de.tenancy",
- "version": 2,
+ "version": 3,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "refer",
@@ -52,12 +52,12 @@
   "it": {
    "title": "Il locatore disdice l'affitto",
    "do": "Chieda presto consiglio a un'associazione inquilini (Mieterverein) o a un avvocato. Non firmi nulla prima.",
-   "why": "Se la disdetta è valida e quali termini valgono dipende dal suo caso. StarkLLM non può giudicarlo."
+   "why": "Se la disdetta è valida e quali termini valgono dipende dal Suo caso. StarkLLM non può giudicarlo."
   },
   "pt": {
-   "title": "O senhorio termina o arrendamento",
-   "do": "Peça conselho em breve a uma associação de inquilinos (Mieterverein) ou a um advogado. Não assine nada antes disso.",
-   "why": "Se a denúncia é válida e que prazos se aplicam depende do seu caso. O StarkLLM não pode avaliar isso."
+   "title": "O locador encerra o contrato de aluguel",
+   "do": "Peça orientação logo a uma associação de inquilinos (Mieterverein) ou a um advogado. Não assine nada antes disso.",
+   "why": "Se a rescisão é válida e que prazos se aplicam depende do seu caso. O StarkLLM não pode avaliar isso."
   },
   "tr": {
    "title": "Ev sahibiniz kira sözleşmesini feshediyor",
@@ -85,5 +85,5 @@
    "why": "اینکه فسخ معتبر است و چه مهلت‌هایی اعمال می‌شود به پروندهٔ شما بستگی دارد. StarkLLM نمی‌تواند در این باره قضاوت کند."
   }
  },
- "text_hash": "sha256:a46dfc59f44f00abe84179e81480ff30ea79acf305f14cf8870552468e72675a"
+ "text_hash": "sha256:f6bef6961e9a1daaad05ce4b50839906b6f8407543d76194ff64ae9824b09801"
 }

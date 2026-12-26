@@ -1,7 +1,7 @@
 {
  "id": "de.aufenthg.renewal",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "guide",
  "rule": "residence",
@@ -45,12 +45,12 @@
   "it": {
    "title": "Rinnovare il permesso di soggiorno (Verlängerung des Aufenthaltstitels)",
    "do": "Faccia domanda all'ufficio stranieri (Ausländerbehörde) prima della scadenza. Prenoti presto un appuntamento e conservi una prova della domanda.",
-   "why": "Se fa domanda in tempo, il permesso vale fino alla decisione (Fiktion). L'ufficio le dà un certificato (Fiktionsbescheinigung). Non vale per un visto Schengen. Se è in ritardo, chieda a un servizio di consulenza."
+   "why": "Se fa domanda in tempo, il permesso vale fino alla decisione (Fiktion). L'ufficio Le dà un certificato (Fiktionsbescheinigung). Non vale per un visto Schengen. Se è in ritardo, chieda a un servizio di consulenza."
   },
   "pt": {
-   "title": "Prolongar a autorização de residência (Verlängerung des Aufenthaltstitels)",
-   "do": "Faça o pedido no serviço de estrangeiros (Ausländerbehörde) antes de a autorização expirar. Marque cedo e guarde prova do pedido.",
-   "why": "Se pedir a tempo, a autorização continua válida até à decisão (Fiktion). O serviço dá-lhe um certificado (Fiktionsbescheinigung). Não vale para um visto Schengen. Se estiver atrasado, peça ajuda a um serviço de aconselhamento."
+   "title": "Renovar a autorização de residência (Verlängerung des Aufenthaltstitels)",
+   "do": "Faça o pedido no serviço de estrangeiros (Ausländerbehörde) antes que a autorização expire. Agende cedo e guarde um comprovante do pedido.",
+   "why": "Se você pedir a tempo, a autorização continua válida até a decisão (Fiktion). O serviço lhe dá um certificado (Fiktionsbescheinigung). Não vale para um visto Schengen. Se estiver atrasado, peça ajuda a um serviço de orientação."
   },
   "tr": {
    "title": "Oturma izninizi uzatın (Verlängerung des Aufenthaltstitels)",
@@ -78,5 +78,5 @@
    "why": "اگر به‌موقع درخواست بدهید، اجازهٔ شما تا تصمیم اداره معتبر می‌ماند (Fiktion). اداره برای این یک گواهی می‌دهد (Fiktionsbescheinigung). این برای ویزای شینگن نیست. اگر دیر شده، از یک مرکز مشاوره بپرسید."
   }
  },
- "text_hash": "sha256:948de44ddde22f4a56a7539ef753ee1650817fe7f3d99b6baf99ca78b9440ddc"
+ "text_hash": "sha256:b53be3f6017e5f60fff3c569542c7fce9da8437c54ea75a26c7d023ddb93b8cc"
 }

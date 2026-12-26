@@ -1,6 +1,6 @@
 {
  "id": "de.rundfunk.exemption",
- "version": 4,
+ "version": 5,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -42,13 +42,13 @@
   },
   "it": {
    "title": "Chiedere l'esenzione dal canone (Rundfunkbeitrag)",
-   "do": "Con questa decisione può chiedere l'esenzione dal canone. Non è automatica: compili il modulo su rundfunkbeitrag.de, lo stampi, lo firmi e lo invii con una copia della decisione. Con il BAföG o un altro aiuto allo studio, solo se non vive con i suoi genitori.",
-   "why": "L'esenzione inizia con l'inizio della sua prestazione. Il periodo passato conta al massimo 3 anni prima della domanda."
+   "do": "Con questa decisione può chiedere l'esenzione dal canone. Non è automatica: compili il modulo su rundfunkbeitrag.de, lo stampi, lo firmi e lo invii con una copia della decisione. Con il BAföG o un altro aiuto allo studio, solo se non vive con i Suoi genitori.",
+   "why": "L'esenzione inizia con l'inizio della Sua prestazione. Il periodo passato conta al massimo 3 anni prima della domanda."
   },
   "pt": {
    "title": "Pedir isenção da taxa de radiodifusão (Rundfunkbeitrag)",
-   "do": "Com esta decisão pode pedir a isenção da taxa. Não é automática: preencha o formulário em rundfunkbeitrag.de, imprima-o, assine-o e envie-o com uma cópia da decisão. Com BAföG ou outro apoio à formação, só se não viver com os seus pais.",
-   "why": "A isenção começa quando começa a sua prestação. O tempo anterior conta no máximo 3 anos antes do pedido."
+   "do": "Com esta decisão você pode pedir a isenção da taxa. Não é automática: preencha o formulário em rundfunkbeitrag.de, imprima, assine e envie junto com uma cópia da decisão. Com BAföG ou outro auxílio para estudo ou formação, só se você não morar com seus pais.",
+   "why": "A isenção começa quando começa seu benefício. O tempo anterior conta no máximo 3 anos antes do pedido."
   },
   "tr": {
    "title": "Yayın ücretinden muafiyet isteyin (Rundfunkbeitrag)",
@@ -76,5 +76,5 @@
    "why": "معافیت از زمان شروع کمک‌هزینهٔ شما آغاز می‌شود. زمان گذشته حداکثر تا ۳ سال پیش از درخواست حساب می‌شود."
   }
  },
- "text_hash": "sha256:ab9f6e109cca2f4846e82bf0de8f134210eecc5a84a2560c6fbf043554366171"
+ "text_hash": "sha256:c59966cadcfd098bf97aebad117cbfaf5c5472dc83bf1e5783f91e454dcab6f7"
 }
