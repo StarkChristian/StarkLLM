@@ -13010,13 +13010,13 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "• आपके दस्तावेज़ और AI मॉडल आपके कंप्यूटर पर ही रहते हैं; इस डिवाइस पर सिर्फ़ वे जवाब आते हैं जो आप माँगते हैं। यह डिवाइस क्या रखता है, यह मेनू में गोपनीयता के नीचे लिखा है।\n• कनेक्शन एन्क्रिप्टेड है, और यह डिवाइस सिर्फ़ उसी कंप्यूटर पर भरोसा करता है जिसका QR कोड उसने स्कैन किया।\n• कनेक्शन की कुंजी इस डिवाइस के कीचेन में है। ऐप में कोई विज्ञापन या ट्रैकिंग नहीं है।\n• सेटिंग्स > ऐप लॉक ऐप खुलने पर Face ID, Touch ID या पासकोड माँगता है।"
+            "value": "• आपके दस्तावेज़ और AI मॉडल आपके कंप्यूटर पर ही रहते हैं। इस डिवाइस पर जवाब, उनमें उद्धृत अंश, आपकी चैट, वर्कस्पेस और अंतिम तारीख़ें आती हैं। यह डिवाइस क्या रखता है, यह मेनू में गोपनीयता के नीचे लिखा है।\n• कनेक्शन एन्क्रिप्टेड है, और यह डिवाइस सिर्फ़ उसी कंप्यूटर पर भरोसा करता है जिसका QR कोड उसने स्कैन किया।\n• कनेक्शन की कुंजी इस डिवाइस के कीचेन में है। ऐप में कोई विज्ञापन या ट्रैकिंग नहीं है।\n• सेटिंग्स > ऐप लॉक ऐप खुलने पर Face ID, Touch ID या पासकोड माँगता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Dokumen dan model AI Anda tetap di komputer Anda; hanya jawaban yang Anda minta yang datang ke perangkat ini. Apa yang disimpan perangkat ini tercantum di bawah Privasi di menu.\n• Koneksinya terenkripsi, dan perangkat ini hanya memercayai komputer yang kode QR-nya Anda pindai.\n• Kunci untuk koneksi ada di Rantai Kunci perangkat ini. Aplikasi ini tidak punya iklan dan pelacakan.\n• Pengaturan > Kunci aplikasi meminta Face ID, Touch ID, atau kode sandi saat aplikasi dibuka."
+            "value": "• Dokumen dan model AI Anda tetap di komputer Anda. Perangkat ini menerima jawaban beserta bagian yang dikutipnya, serta chat, ruang kerja, dan tenggat Anda. Apa yang disimpan perangkat ini tercantum di bawah Privasi di menu.\n• Koneksinya terenkripsi, dan perangkat ini hanya memercayai komputer yang kode QR-nya Anda pindai.\n• Kunci untuk koneksi ada di Rantai Kunci perangkat ini. Aplikasi ini tidak punya iklan dan pelacakan.\n• Pengaturan > Kunci aplikasi meminta Face ID, Touch ID, atau kode sandi saat aplikasi dibuka."
           }
         },
         "it": {
@@ -20597,13 +20597,13 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके कंप्यूटर पर StarkLLM अभी कितना निजी है। आपके दस्तावेज़ और AI मॉडल कंप्यूटर पर ही रहते हैं; इस डिवाइस पर सिर्फ़ वे जवाब आते हैं जो आप माँगते हैं।"
+            "value": "आपके कंप्यूटर पर StarkLLM अभी कितना निजी है। आपके दस्तावेज़ और AI मॉडल कंप्यूटर पर ही रहते हैं। इस डिवाइस पर जवाब, उनमें उद्धृत अंश, आपकी चैट, वर्कस्पेस और अंतिम तारीख़ें आती हैं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seberapa privat StarkLLM di komputer Anda saat ini. Dokumen dan model AI Anda tetap di komputer; hanya jawaban yang Anda minta yang datang ke perangkat ini."
+            "value": "Seberapa privat StarkLLM di komputer Anda saat ini. Dokumen dan model AI Anda tetap di komputer. Perangkat ini menerima jawaban beserta bagian yang dikutipnya, serta chat, ruang kerja, dan tenggat Anda."
           }
         },
         "it": {
