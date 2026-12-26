@@ -36,9 +36,9 @@
     <string name="calendar_unavailable">Bu cihazdaki hiçbir takvim uygulaması tarihi alamıyor.</string>
     <string name="queue_saved">Bilgisayara ulaşılamıyor. Sorunuz bu cihazda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir.</string>
     <string name="queue_hint">Sorular yalnızca bu cihazda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir.</string>
-    <string name="mode_connected_hint">PC bu cihaza evde ve izin verdiyseniz ev dışında yanıt verir.</string>
-    <string name="mode_offline_hint">PC\'deki StarkLLM bu cihazınki dahil her bağlantıyı reddeder.</string>
-    <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için PC\'de değiştirin.</string>
+    <string name="mode_connected_hint">Bilgisayar bu cihaza evde ve izin verdiyseniz ev dışında yanıt verir.</string>
+    <string name="mode_offline_hint">Bilgisayardaki StarkLLM bu cihazınki dahil her bağlantıyı reddeder.</string>
+    <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin.</string>
     <string name="language_system">Cihazın dili</string>
     <string name="deadlines_kept">Bu cihazda kayıtlı. Güncel olmayabilir.</string>
 </resources>
