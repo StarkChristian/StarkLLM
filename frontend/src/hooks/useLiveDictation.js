@@ -28,9 +28,12 @@ export default function useLiveDictation({ token, workspaceId }) {
     }
   };
 
-  /** Starts live text for a recording that has started. Returns at once; the words come as they are heard. */
-  const start = async (stream) => {
-    if (!liveTextEnabled() || !stream || typeof WebSocket === 'undefined' || typeof AudioWorkletNode === 'undefined') return;
+  /** Starts live text for a recording that has started. Returns at once; the words come as they are heard.
+   *  turns: also ask where speech starts and the turn ends (Talk mode, "Send when I stop speaking"); onSpeech gets
+   *  those events. With turns the session runs even when the words are not shown; the words then are not asked for. */
+  const start = async (stream, { turns = false, onSpeech = null } = {}) => {
+    const words = liveTextEnabled();
+    if (!(words || turns) || !stream || typeof WebSocket === 'undefined' || typeof AudioWorkletNode === 'undefined') return;
     close();
     const turn = ++turnRef.current;
     const stale = () => turn !== turnRef.current;
@@ -40,7 +43,7 @@ export default function useLiveDictation({ token, workspaceId }) {
       const r = await fetch('/api/v1/voice/live', {
         method: 'POST',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ languages: 'auto', ui_language: language(), workspace_id: workspaceId ?? null }),
+        body: JSON.stringify({ languages: 'auto', ui_language: language(), workspace_id: workspaceId ?? null, turns }),
       });
       if (!r.ok || stale()) { if (!stale()) close(); return; }
       const { session, ticket } = await r.json();
@@ -58,9 +61,11 @@ export default function useLiveDictation({ token, workspaceId }) {
         if (stale() || typeof message.data !== 'string') return;
         let event;
         try { event = JSON.parse(message.data); } catch { return; }
+        if (event.type === 'speech') { onSpeech?.(event); return; }
+        if (event.type === 'error') { if (words) setLive(state => applyLive(state, event)); close(); return; }
+        if (!words) return;
         if (event.type === 'ready') { setLive(emptyLive()); return; }
         setLive(state => applyLive(state, event));
-        if (event.type === 'error') close();
       };
       socket.onclose = () => { if (!stale()) close(); };
       const node = new AudioWorkletNode(context, 'starkllm-pcm16', { numberOfInputs: 1, numberOfOutputs: 0 });

@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 import useLiveDictation from './useLiveDictation';
@@ -316,7 +316,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       };
       recorder.current = r;
       r.start();
-      liveText.start(media);     // nothing happens unless the user turned live words on
+      // live words if the user turned them on; with "Send when I stop speaking" the engine says when the turn is over
+      liveText.start(media, {
+        turns: endsOnPause(shown.current.settings),
+        onSpeech: (event) => {
+          if (event.state === 'end' && endsOnPause(shown.current.settings) && go('silence') === 'stop') stopRecording();
+        },
+      });
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
     } catch (error) {

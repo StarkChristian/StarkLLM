@@ -3171,5 +3171,7 @@
   "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "こんにちは、StarkLLM です。私はコンピューターの音声で、人間ではありません。お使いのパソコンで動いています。",
   "You are talking to a computer program (AI). What you say stays on this computer.": "あなたはコンピュータープログラム（AI）と話しています。話した内容はこのパソコンから出ません。",
   "This is still StarkLLM, a computer program.": "引き続き StarkLLM です。コンピュータープログラムです。",
-  "Computer voice": "コンピューターの音声"
+  "Computer voice": "コンピューターの音声",
+  "Send when I stop speaking": "話し終えたら送信する",
+  "Listening… It is sent when you stop speaking.": "聞いています… 話し終えると送信されます。"
 }

@@ -3171,5 +3171,7 @@
   "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "Merhaba, ben StarkLLM. Bir bilgisayar sesiyim, insan değilim. Bilgisayarınızda çalışıyorum.",
   "You are talking to a computer program (AI). What you say stays on this computer.": "Bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Söyledikleriniz bu bilgisayarda kalır.",
   "This is still StarkLLM, a computer program.": "Hâlâ StarkLLM konuşuyor, bir bilgisayar programı.",
-  "Computer voice": "Bilgisayar sesi"
+  "Computer voice": "Bilgisayar sesi",
+  "Send when I stop speaking": "Konuşmayı bitirdiğimde gönder",
+  "Listening… It is sent when you stop speaking.": "Dinliyorum… Konuşmayı bitirdiğinizde gönderilir."
 }

@@ -18,7 +18,7 @@ test('the live words show while listening and writing down, never once the text 
 });
 
 test('the live session uses the recording\'s own stream and starts only once the recorder runs', () => {
-  const start = HOOK.indexOf('liveText.start(media)');
+  const start = HOOK.indexOf('liveText.start(media');
   assert.ok(start > HOOK.indexOf('r.start();'), 'after the recorder has started');
   assert.ok(start < HOOK.indexOf('limit.current = setTimeout'), 'inside openMicrophone');
   assert.match(HOOK, /useLiveDictation\(\{ token, workspaceId \}\)/);
