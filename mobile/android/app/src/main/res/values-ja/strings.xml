@@ -341,4 +341,16 @@
     <string name="share_waits">保存しました。パソコンが応答すると、このテキストを入れた新しいチャットが開きます。</string>
     <string name="share_as_document">文書としてパソコンに送信</string>
     <string name="update_available">新しいバージョンがあります。Google Play またはウェブサイトから入手してください</string>
+    <string name="report_answer">報告</string>
+    <string name="report_reported">報告済み</string>
+    <string name="report_title">この回答を報告</string>
+    <string name="report_offensive">不快または有害</string>
+    <string name="report_wrong">誤りまたは誤解を招く</string>
+    <string name="report_other">その他</string>
+    <string name="report_note">メモ（任意）</string>
+    <string name="report_where">回答はお使いのパソコンで印が付けられます。ほかの場所には何も送られません。</string>
+    <string name="report_undo">報告を取り消す</string>
+    <string name="report_marked">ありがとうございます。回答にパソコンで印を付けました。</string>
+    <string name="report_taken_back">報告を取り消しました。</string>
+    <string name="report_pc_too_old">お使いのパソコンはまだ回答に印を付けられません。パソコンの StarkLLM を更新してください。</string>
 </resources>

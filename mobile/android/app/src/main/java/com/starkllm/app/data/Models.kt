@@ -267,7 +267,15 @@ data class SessionMessage(
     val sources: JsonElement? = null,
     /** "generating", "stopped", "error", "incomplete"; a whole answer has none (or "complete"); older PCs send none */
     val status: String? = null,
-)
+    /** the user reported this answer (AnswerReports.kt): {"reason": ..., "note": ...}; older PCs send none */
+    val report: JsonElement? = null,
+) {
+    val reported: Boolean get() = report is kotlinx.serialization.json.JsonObject
+}
+
+/** A report of an answer, kept on the PC with the answer (PUT /api/v1/chat/message/{id}/report) */
+@Serializable
+data class AnswerReport(val reason: String, val note: String? = null)
 
 @Serializable
 data class Session(
@@ -308,4 +316,8 @@ data class ChatLine(
     val waiting: Boolean = false,
     /** the PC's state of this answer: "generating", "stopped", "error", "incomplete"; null or "complete": whole */
     val status: String? = null,
+    /** the PC's number of this message: known once the chat was read from the PC (an answer can then be reported) */
+    val id: Int? = null,
+    /** the user reported this answer; the mark is kept on the PC */
+    val reported: Boolean = false,
 )

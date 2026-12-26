@@ -36,6 +36,7 @@ object StarkIcons {
         "M3,3h5v2H5v3H3V3z M16,3h5v5h-2V5h-3V3z M3,16h2v3h3v2H3V16z M19,16h2v5h-5v-2h3V16z M7,7.5h8v1.8H7V7.5z M7,11.1h10v1.8H7V11.1z M7,14.7h6v1.8H7V14.7z"
     )
     val Stop = icon("Stop", "M6,6h12v12H6z")
+    val Flag = icon("Flag", "M14.4,6L14,4H5v17h2v-7h5.6l0.4,2h7V6z")
     val Schedule = icon(
         "Schedule",
         "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7H11v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z"

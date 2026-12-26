@@ -344,4 +344,16 @@
     <string name="share_waits">Gardé. Une nouvelle conversation avec ce texte s\'ouvrira quand l\'ordinateur répondra.</string>
     <string name="share_as_document">Envoyer à l\'ordinateur comme document</string>
     <string name="update_available">Une nouvelle version est disponible — téléchargez-la sur Google Play ou sur le site web</string>
+    <string name="report_answer">Signaler</string>
+    <string name="report_reported">Signalée</string>
+    <string name="report_title">Signaler cette réponse</string>
+    <string name="report_offensive">Offensante ou nuisible</string>
+    <string name="report_wrong">Fausse ou trompeuse</string>
+    <string name="report_other">Autre chose</string>
+    <string name="report_note">Note (facultatif)</string>
+    <string name="report_where">La réponse est marquée sur votre ordinateur. Rien n\'est envoyé ailleurs.</string>
+    <string name="report_undo">Retirer le signalement</string>
+    <string name="report_marked">Merci. La réponse est marquée sur votre ordinateur.</string>
+    <string name="report_taken_back">Le signalement est retiré.</string>
+    <string name="report_pc_too_old">Votre ordinateur ne peut pas encore marquer les réponses. Mettez StarkLLM à jour sur celui-ci.</string>
 </resources>

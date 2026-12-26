@@ -530,6 +530,22 @@ class StarkApi(
 
     suspend fun home(): Home = get("/api/v1/dashboard/home", Home.serializer())
 
+    /**
+     * Marks an answer as reported on the PC, or takes the mark back (report null). false: this PC cannot mark answers
+     * (an older StarkLLM, whose phone link does not know the call, or the answer is not there any more).
+     */
+    suspend fun reportAnswer(messageId: Int, report: AnswerReport?): Boolean = withContext(Dispatchers.IO) {
+        val path = "/api/v1/chat/message/$messageId/report"
+        val res = if (report == null) execute("DELETE", path)
+        else execute("PUT", path, json.encodeToString(AnswerReport.serializer(), report).toRequestBody(JSON_TYPE))
+        if (res.code == 404 || res.code == 405) {
+            res.close()
+            return@withContext false
+        }
+        check(res).close()
+        true
+    }
+
     suspend fun inboxCount(): Int = get("/api/v1/dashboard/inbox/count", InboxCount.serializer()).newCount
 
     suspend fun engineStatus(): EngineStatus = get("/api/v1/dashboard/system-status", EngineStatus.serializer())

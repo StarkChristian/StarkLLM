@@ -343,4 +343,16 @@
     <string name="share_waits">نگه داشته شد. وقتی رایانه پاسخ دهد، گفتگوی جدیدی با این متن باز می‌شود.</string>
     <string name="share_as_document">ارسال به رایانه به‌صورت سند</string>
     <string name="update_available">نسخهٔ تازه آماده است — آن را از Google Play یا وب‌سایت بگیرید</string>
+    <string name="report_answer">گزارش</string>
+    <string name="report_reported">گزارش شد</string>
+    <string name="report_title">گزارش این پاسخ</string>
+    <string name="report_offensive">توهین‌آمیز یا آسیب‌زا</string>
+    <string name="report_wrong">نادرست یا گمراه‌کننده</string>
+    <string name="report_other">چیز دیگر</string>
+    <string name="report_note">یادداشت (اختیاری)</string>
+    <string name="report_where">این پاسخ روی رایانه شما علامت می‌خورد. هیچ چیز به جای دیگری فرستاده نمی‌شود.</string>
+    <string name="report_undo">پس گرفتن گزارش</string>
+    <string name="report_marked">سپاس. این پاسخ روی رایانه شما علامت خورد.</string>
+    <string name="report_taken_back">گزارش پس گرفته شد.</string>
+    <string name="report_pc_too_old">رایانه شما هنوز نمی‌تواند پاسخ‌ها را علامت بزند. StarkLLM را روی آن به‌روز کنید.</string>
 </resources>

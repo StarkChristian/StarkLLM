@@ -344,4 +344,16 @@
     <string name="share_waits">Kept. A new chat with this text opens when the computer answers.</string>
     <string name="share_as_document">Send to the computer as a document</string>
     <string name="update_available">A new version is available — get it from Google Play or the website</string>
+    <string name="report_answer">Report</string>
+    <string name="report_reported">Reported</string>
+    <string name="report_title">Report this answer</string>
+    <string name="report_offensive">Offensive or harmful</string>
+    <string name="report_wrong">Wrong or misleading</string>
+    <string name="report_other">Something else</string>
+    <string name="report_note">Note (optional)</string>
+    <string name="report_where">The answer is marked on your computer. Nothing is sent anywhere else.</string>
+    <string name="report_undo">Take back the report</string>
+    <string name="report_marked">Thank you. The answer is marked on your computer.</string>
+    <string name="report_taken_back">The report is taken back.</string>
+    <string name="report_pc_too_old">Your computer cannot mark answers yet. Update StarkLLM on it.</string>
 </resources>

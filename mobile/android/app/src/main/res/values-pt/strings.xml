@@ -346,4 +346,16 @@
     <string name="share_waits">Guardado. Um novo chat com este texto abre quando o computador responder.</string>
     <string name="share_as_document">Enviar ao computador como documento</string>
     <string name="update_available">Está disponível uma nova versão — obtenha-a no Google Play ou no site</string>
+    <string name="report_answer">Denunciar</string>
+    <string name="report_reported">Denunciada</string>
+    <string name="report_title">Denunciar esta resposta</string>
+    <string name="report_offensive">Ofensiva ou prejudicial</string>
+    <string name="report_wrong">Errada ou enganosa</string>
+    <string name="report_other">Outra coisa</string>
+    <string name="report_note">Nota (opcional)</string>
+    <string name="report_where">A resposta é marcada no seu computador. Nada é enviado para nenhum outro lugar.</string>
+    <string name="report_undo">Retirar a denúncia</string>
+    <string name="report_marked">Obrigado. A resposta está marcada no seu computador.</string>
+    <string name="report_taken_back">A denúncia foi retirada.</string>
+    <string name="report_pc_too_old">Seu computador ainda não consegue marcar respostas. Atualize o StarkLLM nele.</string>
 </resources>

@@ -352,4 +352,16 @@
     <string name="share_waits">تم الحفظ. ستُفتح محادثة جديدة بهذا النص عندما يستجيب الكمبيوتر.</string>
     <string name="share_as_document">إرسال إلى الكمبيوتر كمستند</string>
     <string name="update_available">يتوفر إصدار جديد — احصل عليه من Google Play أو من الموقع الإلكتروني</string>
+    <string name="report_answer">إبلاغ</string>
+    <string name="report_reported">تم الإبلاغ</string>
+    <string name="report_title">الإبلاغ عن هذه الإجابة</string>
+    <string name="report_offensive">مسيئة أو ضارة</string>
+    <string name="report_wrong">خاطئة أو مضللة</string>
+    <string name="report_other">شيء آخر</string>
+    <string name="report_note">ملاحظة (اختيارية)</string>
+    <string name="report_where">توضع علامة على الإجابة في الكمبيوتر الخاص بك. لا يُرسل أي شيء إلى أي مكان آخر.</string>
+    <string name="report_undo">سحب البلاغ</string>
+    <string name="report_marked">شكرًا. وُضعت علامة على الإجابة في الكمبيوتر الخاص بك.</string>
+    <string name="report_taken_back">تم سحب البلاغ.</string>
+    <string name="report_pc_too_old">لا يستطيع الكمبيوتر الخاص بك وضع علامات على الإجابات بعد. حدّث StarkLLM عليه.</string>
 </resources>

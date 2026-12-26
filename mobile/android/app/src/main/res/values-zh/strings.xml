@@ -341,4 +341,16 @@
     <string name="share_waits">已保留。电脑响应后，将打开带有这段文字的新对话。</string>
     <string name="share_as_document">作为文档发送到电脑</string>
     <string name="update_available">有新版本可用——请从 Google Play 或网站获取</string>
+    <string name="report_answer">举报</string>
+    <string name="report_reported">已举报</string>
+    <string name="report_title">举报这条回答</string>
+    <string name="report_offensive">冒犯或有害</string>
+    <string name="report_wrong">错误或误导</string>
+    <string name="report_other">其他</string>
+    <string name="report_note">备注（可选）</string>
+    <string name="report_where">这条回答会在您的电脑上标记，不会发送到其他任何地方。</string>
+    <string name="report_undo">撤回举报</string>
+    <string name="report_marked">谢谢。这条回答已在您的电脑上标记。</string>
+    <string name="report_taken_back">举报已撤回。</string>
+    <string name="report_pc_too_old">您的电脑还不能标记回答。请在电脑上更新 StarkLLM。</string>
 </resources>

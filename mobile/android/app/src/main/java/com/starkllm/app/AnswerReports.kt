@@ -1,0 +1,66 @@
+package com.starkllm.app
+
+import com.starkllm.app.data.AnswerReport
+import com.starkllm.app.data.ChatLine
+import com.starkllm.app.data.StarkApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+
+/**
+ * Reporting an answer, the part of [AppViewModel] for it (owner's choice of 26 Dec 2026: "PC + optional send"). The
+ * report is kept on the user's own PC with the answer, and nothing goes anywhere else. Sending a report to StarkLLM as
+ * well waits for a server to receive it ([SEND_TO_STARKLLM], off). [launch] runs something for the PC in use.
+ */
+internal class AnswerReports(
+    private val state: MutableStateFlow<UiState>,
+    private val api: () -> StarkApi?,
+    private val launch: (suspend CoroutineScope.() -> Unit) -> Job,
+    private val failed: (Exception) -> Unit,
+) {
+    /** reason: one of [REASONS]; note: the user's own words, may be empty */
+    fun report(line: ChatLine, reason: String, note: String) {
+        if (reason !in REASONS) return
+        mark(line, AnswerReport(reason, note.trim().take(NOTE_MAX).ifEmpty { null }))
+    }
+
+    fun takeBack(line: ChatLine) = mark(line, null)
+
+    /** from the report sheet: a reason reports the answer, none takes the report back */
+    fun answer(line: ChatLine, reason: String?, note: String) = if (reason == null) takeBack(line) else report(line, reason, note)
+
+    private fun mark(line: ChatLine, report: AnswerReport?) {
+        val id = line.id ?: return
+        val a = api() ?: return
+        launch {
+            try {
+                if (a.reportAnswer(id, report)) {
+                    state.update { s ->
+                        s.copy(lines = s.lines.map { if (it.id == id) it.copy(reported = report != null) else it },
+                            info = Info(if (report != null) R.string.report_marked else R.string.report_taken_back))
+                    }
+                } else {
+                    state.update { it.copy(info = Info(R.string.report_pc_too_old)) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed(e)
+            }
+        }
+    }
+
+    companion object {
+        val REASONS = listOf("offensive", "wrong", "other")
+        /** the longest note the phone sends (the PC takes no more) */
+        const val NOTE_MAX = 500
+        /**
+         * Also send a report to StarkLLM, after the user saw the exact text and chose it. Off until a server receives
+         * reports; it then needs its row in docs/privacy-network.md, the Data safety and App Privacy answers and the
+         * network guard (plan: side-session note line-e-report-answer-design.md).
+         */
+        const val SEND_TO_STARKLLM = false
+    }
+}
