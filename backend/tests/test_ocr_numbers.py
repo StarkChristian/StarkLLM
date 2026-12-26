@@ -201,6 +201,10 @@ def test_numbers_read_unsurely_are_named():
 def test_a_number_that_cannot_be_right_is_named_whatever_its_confidence():
     assert N.check(page(line("am", "36.66.2027"))) == ["36.66.2027"]
     assert N.check(page(line("am", "31.12.2027", "12/31/2027", "2027-12-31"))) == []
+    # a date that begins with its year has its month in the middle: a Persian deadline 1405/11/06 read as 1305/21/06
+    # (eval/poor-scans, a coffee stain); day before month is never written so
+    assert N.check(page(line("\u06f1\u06f3\u06f0\u06f5/\u06f2\u06f1/\u06f0\u06f6", rtl=True))) == ["\u06f1\u06f3\u06f0\u06f5/\u06f2\u06f1/\u06f0\u06f6"]
+    assert N.check(page(line("2027/21/06", "2027-12-31", "2027/01/12"))) == ["2027/21/06"]
     assert N.check(page(line(NUMBER, "\u06f27\u06f5", rtl=True))) == ["\u06f27\u06f5"]        # two kinds of digits in one
 
 
