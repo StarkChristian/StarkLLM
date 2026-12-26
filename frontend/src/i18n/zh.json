@@ -3158,7 +3158,7 @@
   "Tap to start and stop": "点按开始和结束",
   "Read answers aloud": "朗读回答",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "您的声音在这台电脑上转成文字，不会保留。对话会像打字的聊天一样保存。",
-  "Talk with StarkLLM: hold a button and speak, and hear the answer. Everything stays on this computer.": "与 StarkLLM 对话：按住按钮说话，然后听回答。一切都留在这台电脑上。",
+  "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "与 StarkLLM 对话：按住按钮说话，然后听回答。您的声音只留在这台电脑上。",
   "Interrupt by speaking": "说话即可打断",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "要通过说话打断，请使用耳机：没有耳机时，朗读的声音本身可能会触发打断。",
   "Speaking… Speak or press to interrupt.": "正在朗读… 说话或按下即可打断。",
