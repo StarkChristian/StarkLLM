@@ -20,15 +20,26 @@ export function spokenText(markdown, max = 1500) {
   return s;
 }
 
+// Talk mode reads its answers aloud itself (hooks/useTalkMode.js): then the status line does not read the same answer
+// over that voice. Talk mode registers a question "is an answer being read aloud now?".
+let readingAloud = null;
+export function setAnswerReader(ask) {
+  readingAloud = ask;
+  return () => { if (readingAloud === ask) readingAloud = null; };
+}
+export function answerReadAloud() {
+  try { return Boolean(readingAloud && readingAloud()); } catch { return false; }
+}
+
 /**
  * The status line for the chat, from the state before and now: null when nothing is to be said.
- * busy: an answer is being written; last: the newest message.
+ * busy: an answer is being written; last: the newest message; readAloud: Talk mode is reading this answer aloud.
  */
-export function chatAnnouncement(wasBusy, busy, last, text) {
+export function chatAnnouncement(wasBusy, busy, last, text, readAloud = false) {
   if (busy && !wasBusy) return text.writing;
   if (!busy && wasBusy && last) {
     if (last.isError) return spokenText(last.content);
-    if (last.role === 'assistant') {
+    if (last.role === 'assistant' && !readAloud) {
       const said = spokenText(last.content);
       return said ? text.answer.replace('{answer}', said) : null;
     }

@@ -3206,5 +3206,6 @@
   "Sending in a moment: {text}": "Birazdan gönderilecek: {text}",
   "Is this right? {text}": "Doğru mu? {text}",
   "Always confirm before sending": "Göndermeden önce her zaman onayla",
-  "Not sent.": "Gönderilmedi."
+  "Not sent.": "Gönderilmedi.",
+  "Only with “Tap to start and stop”.": "Yalnızca “Başlatmak ve bitirmek için dokunun” açıkken."
 }

@@ -3206,5 +3206,6 @@
   "Sending in a moment: {text}": "تا لحظه‌ای دیگر فرستاده می‌شود: {text}",
   "Is this right? {text}": "درست است؟ {text}",
   "Always confirm before sending": "همیشه پیش از فرستادن تأیید شود",
-  "Not sent.": "فرستاده نشد."
+  "Not sent.": "فرستاده نشد.",
+  "Only with “Tap to start and stop”.": "فقط با «برای شروع و پایان بزنید»."
 }

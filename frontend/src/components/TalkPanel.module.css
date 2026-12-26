@@ -11,6 +11,8 @@
 .step { font-weight: 600; }
 .heard { unicode-bidi: isolate; overflow-wrap: anywhere; }
 .note { color: var(--text-secondary, inherit); }
+.note:empty { margin: 0; }
+.optionHint { color: var(--text-secondary, inherit); }
 .close { padding: 4px; border: 0; background: transparent; color: var(--text-secondary, inherit); cursor: pointer; }
 .options { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
 .options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
