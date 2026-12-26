@@ -41,7 +41,7 @@ const PROBE_LOG_MS = 10 * 60 * 1000;   // a device without a pairing is listed o
 const DEVICE_HEADER = 'x-starkllm-device';
 
 // What a phone may do, set per phone in Settings > Phone (owner's plan 2026-11-18, "permission like the Claude app"):
-//   ask    - read workspaces, chats, documents, inbox and deadlines; ask questions; dictate (the PC's speech model)
+//   ask    - read workspaces, chats, documents, inbox and deadlines; ask questions; dictate; report an answer
 //   work   - also send documents and photos, delete chats, mark deadlines done (the default of a new pairing)
 //   manage - also run actions on this PC: back up now, go fully offline (PHONE_ACTIONS)
 const LEVELS = ['ask', 'work', 'manage'];
@@ -64,8 +64,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
-  ['PUT', /^\/api\/v1\/chat\/message\/\d+\/report$/, 'ask'], // "Report this answer": a mark kept on this PC
-  ['DELETE', /^\/api\/v1\/chat\/message\/\d+\/report$/, 'ask'],
+  ['PUT', /^\/api\/v1\/chat\/message\/\d{1,12}\/report$/, 'ask'], // "Report this answer": a mark kept on this PC
+  ['DELETE', /^\/api\/v1\/chat\/message\/\d{1,12}\/report$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
   ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'],

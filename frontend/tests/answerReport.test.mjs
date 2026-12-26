@@ -15,6 +15,11 @@ test('a report is a PUT with the reason and a note only when there is one; takin
   assert.equal(put.init.headers.Authorization, 'Bearer TOKEN');
   assert.deepEqual(JSON.parse(reportRequest(7, { reason: 'other', note: '   ' }, 'T').init.body), { reason: 'other' });
   assert.equal(JSON.parse(reportRequest(7, { reason: 'other', note: 'x'.repeat(600) }, 'T').init.body).note.length, MAX_REPORT_NOTE);
+  // cut at whole characters: 500 emoji stay 500 emoji, never half of one
+  const emoji = JSON.parse(reportRequest(7, { reason: 'other', note: '\u{1F600}'.repeat(501) }, 'T').init.body).note;
+  assert.equal(Array.from(emoji).length, MAX_REPORT_NOTE);
+  assert.ok(!/[\uD800-\uDBFF]$/.test(emoji), 'no half character at the end');
+  assert.equal(Array.from(JSON.parse(reportRequest(7, { reason: 'other', note: 'a' + '\u{1F600}'.repeat(500) }, 'T').init.body).note).length, MAX_REPORT_NOTE);
   const del = reportRequest(7, null, 'TOKEN');
   assert.equal(del.init.method, 'DELETE');
   assert.equal(del.init.body, undefined);

@@ -20,6 +20,10 @@ def made(reason: str, note: Optional[str] = None, now: Optional[datetime] = None
     note = (note or "").strip()
     if len(note) > MAX_NOTE:
         raise ValueError(f"the note is longer than {MAX_NOTE} characters")
+    try:
+        note.encode("utf-8")
+    except UnicodeEncodeError:   # half of a character (a lone surrogate) cannot be stored
+        raise ValueError("the note is not readable text")
     at = (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat()
     return {"reason": reason, "note": note or None, "at": at}
 

@@ -479,7 +479,9 @@ test('the phone may report an answer and take the report back (level ask), nothi
   for (const m of ['PUT', 'DELETE']) assert.strictEqual(neededLevel(m, '/api/v1/chat/message/42/report'), 'ask', m);
   for (const m of ['GET', 'POST', 'PATCH']) assert.strictEqual(neededLevel(m, '/api/v1/chat/message/42/report'), null, m);
   for (const p of ['/api/v1/chat/message/42/report/', '/api/v1/chat/message/x/report', '/api/v1/chat/message/42/content',
-    '/api/v1/chat/message/42/feedback', '/api/v1/chat/messages/42/report']) assert.strictEqual(neededLevel('PUT', p), null, p);
+    '/api/v1/chat/message/42/feedback', '/api/v1/chat/messages/42/report', `/api/v1/chat/message/${'9'.repeat(13)}/report`])
+    assert.strictEqual(neededLevel('PUT', p), null, p);
+  assert.strictEqual(neededLevel('PUT', `/api/v1/chat/message/${'9'.repeat(12)}/report`), 'ask');
   assert.strictEqual(bodyLimit('/api/v1/chat/message/42/report'), 1024 * 1024);
 });
 

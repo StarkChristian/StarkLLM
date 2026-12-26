@@ -29,7 +29,7 @@ that StarkLLM sends nowhere by design but that the user exports (downloads, copy
 | Data | Where | How |
 |---|---|---|
 | Uploaded documents (originals: PDF, photos, Word, text) | `data/uploads/` | whole file, AES-256-GCM in chunks (`SLLMENC` format, `core/crypto.py`), stored under the **same path and name**, so no database row and no search entry changes |
-| Chat messages and their source chips | database `messages.content`, `messages.sources` | column value, AES-256-GCM, `ProtectedText` column type |
+| Chat messages, their source chips and the user's report of an answer | database `messages.content`, `messages.sources`, `messages.report` | column value, AES-256-GCM, `ProtectedText` column type |
 | Profile text, custom instructions, workspace instructions, prompt templates | `users`, `workspaces`, `prompt_templates` | same |
 | Inbox decisions (own title, case) — they contain sender names | `document_reviews` | same |
 | **Names and titles:** workspace names, chat folder names, chat titles, document file names, prompt template titles and tags, indexing error messages (they quote file names) | `workspaces.name`, `chat_folders.name`, `chats.title`, `documents.filename`, `documents.error_message`, `prompt_templates.title`, `prompt_templates.tags`, `knowledge_base_documents.error_message` | same column type. Searching them is done after reading (section 2.1) |

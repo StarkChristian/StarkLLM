@@ -8,7 +8,8 @@ export function reportRequest(id, report, token) {
   const url = `/api/v1/chat/message/${id}/report`;
   const headers = { Authorization: `Bearer ${token}` };
   if (!report) return { url, init: { method: 'DELETE', headers } };
-  const note = (report.note || '').trim().slice(0, MAX_REPORT_NOTE);
+  // cut at whole characters (an emoji is two UTF-16 units; half of one is no text), as the engine counts them
+  const note = Array.from((report.note || '').trim()).slice(0, MAX_REPORT_NOTE).join('');
   const body = note ? { reason: report.reason, note } : { reason: report.reason };
   return { url, init: { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) } };
 }

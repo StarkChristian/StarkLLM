@@ -1,8 +1,8 @@
 """PUT and DELETE /api/v1/chat/message/{id}/report: the user marks an answer as reported, or takes it back
 (services/answer_reports.py). The phone reaches these through the phone link (desktop/phonelink.js, level "ask")."""
-from typing import Optional
+from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,7 @@ from app.db.session import get_db
 from app.services import answer_reports
 
 router = APIRouter()
+MessageId = Annotated[int, Path(ge=1, le=2**63 - 1)]   # a database id: a longer number is refused, not looked up
 
 
 class ReportRequest(BaseModel):
@@ -21,7 +22,7 @@ class ReportRequest(BaseModel):
 
 
 @router.put("/message/{message_id}/report")
-def report_answer(message_id: int, req: ReportRequest, db: Session = Depends(get_db),
+def report_answer(message_id: MessageId, req: ReportRequest, db: Session = Depends(get_db),
                   current_user: models.User = Depends(get_current_user)):
     msg = get_message_or_404(db, message_id, current_user.id)
     try:
@@ -32,7 +33,7 @@ def report_answer(message_id: int, req: ReportRequest, db: Session = Depends(get
 
 
 @router.delete("/message/{message_id}/report")
-def take_back_report(message_id: int, db: Session = Depends(get_db),
+def take_back_report(message_id: MessageId, db: Session = Depends(get_db),
                      current_user: models.User = Depends(get_current_user)):
     msg = get_message_or_404(db, message_id, current_user.id)
     answer_reports.take_back(db, msg)
