@@ -9,6 +9,7 @@ import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngin
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
+import { CHAT_LIST_MS, keepIfSame } from './utils/chatListPoll';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -541,11 +542,18 @@ export default function App() {
         if (res.status === 401) sessionEnded();
         return res.ok ? res.json() : null;
       });
-      if (data) setChats(data);
+      if (data) setChats((shown) => keepIfSame(shown, data));
     } catch (err) {
       console.error('Error refreshing chat list:', err);
     }
   };
+
+  // a chat started on the phone shows up without a reload (utils/chatListPoll.js)
+  useEffect(() => {
+    if (!activeWorkspace || !token) return undefined;
+    const timer = setInterval(() => { if (!document.hidden) refreshChatList(activeWorkspace.id); }, CHAT_LIST_MS);
+    return () => clearInterval(timer);
+  }, [activeWorkspace?.id, token]);
 
   // Debounce search query changes
   useEffect(() => {
