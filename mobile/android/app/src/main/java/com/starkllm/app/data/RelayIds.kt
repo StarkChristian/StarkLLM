@@ -21,6 +21,7 @@ class RelayIds(
         private set
 
     /** the ids to open the relay with, in this order; the second only after a 404 on the first */
+    @Synchronized
     fun list(): List<String> = listOfNotNull(current, before)
 
     /** hello named this phone's own id: true when it is a new one (the id in use is kept as the one before it) */

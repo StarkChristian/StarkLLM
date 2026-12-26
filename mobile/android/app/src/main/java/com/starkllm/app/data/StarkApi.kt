@@ -159,10 +159,18 @@ class StarkApi(
     private fun answered(tls: java.net.Socket?, response: Response) {
         val ids = relayIds ?: return
         val id = RelayUnder.of(tls)?.openedWith ?: return
+        if (id == ids.current) shedOldRelay = false
         if (ids.before == null) return
         val wrongDevice = response.code == 403 && runCatching { response.peekBody(4096).string().contains("\"wrong-device\"") }.getOrDefault(false)
         ids.answered(id, response.code, wrongDevice)
+        if (ids.before == null) shedOldRelay = false
     }
+
+    /**
+     * hello named a new relay id while a connection on the old one was busy: that connection goes back to the pool after
+     * its answer. Until an answer comes on the new id, each relay request first closes the idle ones, so it is not reused.
+     */
+    @Volatile private var shedOldRelay = false
     // away from home, directly (Direct.kt): the same pinned TLS over a direct connection, when the PC offered one that worked
     @Volatile private var direct: DirectPlan? = null
     @Volatile private var directClient: OkHttpClient? = null
@@ -366,7 +374,7 @@ class StarkApi(
             // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
             // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
             // written into it, count as sent, and never have arrived.
-            if (method !in RESENDABLE) c.connectionPool.evictAll()
+            if (method !in RESENDABLE || (address == WAY_RELAY && shedOldRelay)) c.connectionPool.evictAll()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
             val reached = Reached()
             val call = c.newCall(build(address, method, path, sending, reached))
@@ -494,7 +502,10 @@ class StarkApi(
 
     /** the PC named this phone's own relay id (relay_id): new relay connections open with it (RelayIds.kt) */
     private fun heard(hello: Hello): Hello {
-        if (relayIds?.moveTo(hello.relayId) == true) relayClient?.connectionPool?.evictAll()
+        if (relayIds?.moveTo(hello.relayId) == true) {
+            shedOldRelay = true
+            relayClient?.connectionPool?.evictAll()
+        }
         return hello
     }
 
