@@ -114,7 +114,8 @@ test('F6: a transfer review without fields, monthly prices, more currencies and 
     '\u5408\u8a08 1,200\u5186\n\u767b\u9332\u6e08\u307f\u30ab\u30fc\u30c9 •••• 4242',
     '\u91d1\u989d 99\u5143\n\u5df2\u4fdd\u5b58\u7684\u5361 •••• 4242',
   ];
-  for (const text of stops) assert.equal(level(button('Continue'), at('https://site.example/x', text)), 'stop', text);
+  for (const text of stops) assert.equal(pageLevel(at('https://site.example/x', text)).level, 'stop', text);
+  for (const text of stops) assert.equal(level(button('Continue'), at('https://site.example/cart', text)), 'stop', text);
   for (const text of stops) assert.equal(level(button('Next'), at('https://site.example/x', text)), 'ask', text);
 });
 
@@ -267,6 +268,58 @@ test('H6: with the buttons on the page: several buttons that show ask; the only 
   assert.equal(level(alone[0], at('https://shop.example/account/orders/4711', 'Visa •••• 4242\nTotal €59.90', alone)), 'ask');
   const pay = buttons(['Afrekenen']);
   assert.equal(level(pay[0], at('https://shop.example/x', 'Visa •••• 4242\nTotaal €59,90', pay)), 'stop');
+  const lone = buttons(['Akkoord']);
+  assert.equal(level(lone[0], at('https://shop.example/winkelwagen/overzicht', 'Visa •••• 4242\nTotaal €59,90', lone)), 'stop');
+  assert.equal(level(lone[0], at('https://shop.example/x', 'Visa •••• 4242\nTotaal €59,90', lone)), 'ask');
   const mail = buttons(['Reply', 'Archive', 'Next', 'Delete']);
   for (const el of mail) assert.notEqual(level(el, at('https://mail.example/inbox/1', 'Your receipt\nMastercard •••• 1234\nAmount: €19.99', mail)), 'stop', el.label);
+});
+
+// Last review: on a page that only shows a payment, a word that only goes on and the only button ask; paying words stop.
+test('I1: words that go on with something else, and the only button of a showing page, ask; paying words still end the task', () => {
+  const showing = 'Your plan: Studio\nVisa •••• 4242\nTotal €59.00';
+  for (const label of ['Send', 'Start watching', 'Continue watching', 'Start chat', 'Send feedback', 'Book a taxi', 'Send to phone', 'Send question', 'Start tour']) {
+    assert.equal(level(button(label), at('https://app.example/home', showing)), 'ask', label);
+    const alone = [{ i: 1, role: 'button', label }];
+    assert.equal(level(alone[0], at('https://app.example/home', showing, alone)), 'ask', `${label} alone`);
+  }
+  for (const label of ['Place bid', 'Pay', 'Buy', 'Order now']) assert.equal(level(button(label), at('https://app.example/home', showing)), 'stop', label);
+  const charge = 'Upgrade to Studio\nWe will charge €59.00 to the card ending 4242';
+  for (const label of ['Continue', 'Confirm order']) assert.equal(level(button(label), at('https://app.example/plan', charge)), 'stop', label);
+  for (const label of ['Start watching', 'Send feedback']) assert.equal(level(button(label), at('https://app.example/plan', charge)), 'ask', label);
+  assert.equal(level({ i: 2, role: 'textbox', label: 'Amount', form: true }, at('https://app.example/home', showing), true), 'stop');
+  const receipt = 'Paid on 3 December with Visa •••• 4242\nTotal: $129.00';
+  assert.equal(level(button('Continue'), at('https://shop.example/orders/5512', receipt)), 'ask');
+});
+
+test('I2: a total, price or stored card anywhere on the page holds a request of the click or Enter to another site', async () => {
+  const { createHold } = require('../webtask-effect');
+  const summary = { url: 'https://shop.example/summary-page', title: '', text: 'Your items\nTotal €59.00\n\nDelivery: Tuesday', elements: [{ i: 1, role: 'button', label: 'Weiter' }, { i: 2, role: 'button', label: 'Help' }] };
+  const seen = [];
+  const run = withUserSteps(async ({ browser }) => {
+    await browser.snapshot();
+    await browser.click(2, { effect: async () => true, effectLevel: 'all', wide: false });
+    await browser.type(3, 'x', true, { effect: async () => true, effectLevel: 'all' });
+    return { status: 'done', answer: 'ok', steps: [] };
+  });
+  await run({ browser: { snapshot: async () => summary, click: async (i, acts) => { seen.push(acts); return {}; }, type: async (i, t, e, acts) => { seen.push(acts); return {}; } },
+    ask: async () => ({ ok: true }), emit: () => {}, signal: {} });
+  assert.deepEqual(seen.map((a) => a.wide), [true, true]);
+  // the hold: with "wide", a changing request to another site waits for the question
+  const hold = createHold();
+  let asked = 0;
+  hold.begin({ wcId: 7, host: 'shop.example', level: 'all', wide: true, decide: async () => { asked++; return false; } });
+  const held = hold.check({ method: 'POST', url: 'https://api.other-pay.example/charge', webContentsId: 7, resourceType: 'xhr' });
+  assert.ok(held && typeof held.then === 'function');
+  assert.equal(await held, false);
+  assert.equal(asked, 1);
+  const plain = createHold();
+  plain.begin({ wcId: 7, host: 'shop.example', level: 'all', wide: false, decide: async () => false });
+  assert.equal(plain.check({ method: 'POST', url: 'https://api.other-pay.example/charge', webContentsId: 7, resourceType: 'xhr' }), null);
+  // a page without a price: nothing changes
+  const seen2 = [];
+  await withUserSteps(async ({ browser }) => { await browser.snapshot(); await browser.click(1, { effectLevel: 'all' }); return { status: 'done', answer: '', steps: [] }; })({
+    browser: { snapshot: async () => ({ url: 'https://news.example/', title: '', text: 'Headlines', elements: [{ i: 1, role: 'button', label: 'More' }] }), click: async (i, acts) => { seen2.push(acts); return {}; } },
+    ask: async () => ({ ok: true }), emit: () => {}, signal: {} });
+  assert.equal(seen2[0].wide, undefined);
 });

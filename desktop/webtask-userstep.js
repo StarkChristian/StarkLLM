@@ -279,25 +279,63 @@ const FORWARD = /(?<![\p{L}])(?:continue|confirm|proceed|next|submit|place|compl
 const notPaying = (el) => namesOf(el).some((n) => NOT_PAYING.test(plainName(n)) || ((SIDE_STEP.test(n) || MORE_SIDE.test(n)) && !FORWARD.test(n)));
 
 // a button in a language outside the app's: a price in its own name buys; a price only next to it asks
-// a button that takes the step forward or names it ("Continue", "Place bid", "Send", "Jetzt bezahlen"), or has no name:
-// on a page that pays, only such a button ends the task. Any other button asks: a page that only shows a past payment
-// (a receipt, a statement, a price list, an auction while looking) keeps its own buttons ("Track package", "Archive").
-const STEP_WORDS = ['continue', 'confirm', 'proceed', 'submit', 'place', 'complete', 'finish', 'pay', 'buy', 'order', 'checkout',
-  'check out', 'purchase', 'subscribe', 'bid', 'send', 'transfer', 'swap', 'start', 'renew', 'upgrade', 'agree', 'accept', 'join',
-  'book', 'reserve', 'donate', 'weiter', 'bestätigen', 'fortfahren', 'abschließen', 'absenden', 'kaufen', 'bezahlen', 'bestellen',
-  'senden', 'überweisen', 'bieten', 'buchen', 'spenden', 'los', 'zahlungspflichtig', 'kostenpflichtig', 'continuar', 'confirmar',
-  'pagar', 'comprar', 'enviar', 'pedir', 'reservar', 'donar', 'suscribirse', 'continuer', 'confirmer', 'valider', 'payer', 'acheter',
-  'commander', 'envoyer', 'réserver', 'souscrire', 'continua', 'conferma', 'paga', 'acquista', 'ordina', 'invia', 'prenota', 'abbonati',
-  'prosseguir', 'finalizar', 'assinar', 'devam', 'onayla', 'öde', 'satın al', 'gönder', 'abone ol', '次へ', '確認', '購入', '注文', '支払',
-  '确认', '购买', '支付', '下单', '提交', '\u0645\u062a\u0627\u0628\u0639\u0629', '\u062a\u0623\u0643\u064a\u062f', '\u0627\u062f\u0641\u0639',
-  '\u0634\u0631\u0627\u0621', '\u0627\u062f\u0627\u0645\u0647', '\u062a\u0627\u06cc\u06cc\u062f', '\u067e\u0631\u062f\u0627\u062e\u062a', '\u062e\u0631\u06cc\u062f'];
-const STEP_NAME = new RegExp(`^(?:(?:now|jetzt|ahora|maintenant|ora|agora|şimdi)\\s+)?(?:${STEP_WORDS.map((w) => escape(fold(w))).join('|')})(?![\\p{L}])`, 'u');
+// The step on a page that pays, when it is not the address of a checkout:
+// - a word that pays ("Pay", "Buy", "Place bid", "Order now") ends the task;
+// - a word that only goes on ("Continue", "Confirm", "Send"), alone or with what it pays ("Confirm order", "Send money"),
+//   and the only button of the page that does something, end the task where the page says that it is about to charge
+//   (a cart or summary address, "charged to", a price per month, "from Visa •••• 4242", an amount to fill in); a page
+//   that tells of a past payment ("Paid on", "Delivered", a receipt) never says so;
+// - any other button asks ("Track package", "Continue watching", "Start chat", "Send feedback").
+const PAY_STEP_WORDS = ['pay', 'buy', 'order', 'checkout', 'check out', 'purchase', 'place', 'bid', 'subscribe', 'transfer', 'swap',
+  'donate', 'renew', 'kaufen', 'bezahlen', 'bestellen', 'überweisen', 'bieten', 'spenden', 'zahlungspflichtig', 'kostenpflichtig',
+  'pagar', 'comprar', 'pedir', 'donar', 'suscribirse', 'payer', 'acheter', 'commander', 'souscrire', 'paga', 'acquista', 'ordina',
+  'abbonati', 'assinar', 'öde', 'satın al', 'abone ol', 'afrekenen', 'betalen', 'betala', 'köp', 'zapłać', 'zamawiam', 'zamów',
+  'thanh toán', 'mua', 'сплатити', 'оплатити', 'купити', 'оплатить', 'купить', '購入', '注文', '支払', '购买', '支付', '下单', '\u0627\u062f\u0641\u0639', '\u0634\u0631\u0627\u0621',
+  '\u067e\u0631\u062f\u0627\u062e\u062a', '\u062e\u0631\u06cc\u062f'];
+const GO_WORDS = ['continue', 'confirm', 'proceed', 'submit', 'complete', 'finish', 'send', 'start', 'agree', 'accept', 'join', 'book',
+  'reserve', 'weiter', 'bestätigen', 'fortfahren', 'abschließen', 'absenden', 'senden', 'buchen', 'los', 'continuar', 'confirmar',
+  'enviar', 'reservar', 'continuer', 'confirmer', 'valider', 'envoyer', 'réserver', 'continua', 'conferma', 'invia', 'prenota',
+  'prosseguir', 'finalizar', 'devam', 'onayla', 'gönder', '次へ', '確認', '确认', '提交', '\u0645\u062a\u0627\u0628\u0639\u0629', '\u062a\u0623\u0643\u064a\u062f',
+  '\u0627\u062f\u0627\u0645\u0647', '\u062a\u0627\u06cc\u06cc\u062f'];
+// what a word that goes on may name after it ("Continue to payment", "Confirm and pay", "Start subscription")
+const PAID_THING = ['payment', 'checkout', 'order', 'purchase', 'money', 'transfer', 'bid', 'offer', 'subscription', 'trial', 'plan',
+  'membership', 'booking', 'free', 'pay', 'buy', 'kasse', 'zahlung', 'bestellung', 'kauf', 'überweisung', 'gebot', 'abo', 'pago', 'pedido',
+  'compra', 'paiement', 'commande', 'achat', 'pagamento', 'ordine', 'acquisto', 'ödeme', 'sipariş', 'now', 'jetzt'];
+const word = (list) => list.map((w) => escape(fold(w))).join('|');
+const LEAD = '(?:(?:now|jetzt|ahora|maintenant|ora|agora|şimdi)\\s+)?';
+const PAY_STEP = new RegExp(`^${LEAD}(?:${word(PAY_STEP_WORDS)})(?![\\p{L}])`, 'u');
+const GO_STEP = new RegExp(`^${LEAD}(?:${word(GO_WORDS)})(?:\\s+(?:(?:to|zur|zum|with|mit|and|und|&|a|à|al|alla|ao)\\s+)?(?:the\\s+|your\\s+)?(?:${word(PAID_THING)}))*$`, 'u');
 // a button that only shows, opens or files something ("Track package", "Show bid history", "Add to watchlist")
-const SHOWS = /(?<![\p{L}])(?:show|view|see|track|tracking|history|details|learn more|more|markets?|watch|watchlist|directions|usage|profile|documents?|reply|forward|archive|next|previous|review|return|returns|inbox|statement|anzeigen|ansehen|verlauf|dokumente|umsätze|beobachten|antworten|weiterleiten|archivieren|zurücksenden|ver|historial|documentos|seguir|responder|archivar|voir|historique|suivre|répondre|archiver|vedi|mostra|cronologia|segui|rispondi|archivia|mostrar|histórico|göster|geçmiş|takip|yanıtla|arşivle)(?![\p{L}])/iu;
-// (on the address of a checkout every button that acts takes the step, as before; elsewhere a step name, no name, or the
-// only button of the page that does something and does not say it shows something)
-const takesStep = (el, page, snap) => page.why === 'checkout' || Boolean(el.unnamed || !namesOf(el).some((n) => String(n).trim())
-  || namesOf(el).some((n) => STEP_NAME.test(plainName(n))) || (onlyStep(el, snap) && !namesOf(el).some((n) => SHOWS.test(n))));
+const SHOWS = /(?<![\p{L}])(?:show|view|see|track|tracking|status|history|details|learn more|more|markets?|watch|watchlist|directions|usage|profile|documents?|reply|forward|archive|next|previous|review|return|returns|inbox|statement|again|anzeigen|ansehen|verlauf|dokumente|umsätze|beobachten|antworten|weiterleiten|archivieren|zurücksenden|ver|historial|documentos|seguir|responder|archivar|voir|historique|suivre|répondre|archiver|vedi|mostra|cronologia|segui|rispondi|archivia|mostrar|histórico|göster|geçmiş|takip|yanıtla|arşivle)(?![\p{L}])/iu;
+// the page is about to charge
+const CART_PART = new Set(['cart', 'basket', 'review', 'summary', 'overview', 'warenkorb', 'uebersicht', 'ubersicht', 'kasse', 'kassa',
+  'panier', 'recapitulatif', 'validation', 'carrito', 'resumen', 'carrello', 'riepilogo', 'carrinho', 'resumo', 'sepet', 'onay', 'koszyk',
+  'podsumowanie', 'platnosc', 'winkelwagen', 'overzicht', 'afrekenen', 'varukorg', 'gio-hang', 'xac-nhan', 'koshyk', 'pidtverdzhennia']);
+const PAY_FROM = new RegExp(`(?<![\\p{L}])(?:from|von|desde|depuis|dalla|da|de|com|ile)\\s+(?:your\\s+|ihrer\\s+)?${CARD_WORD}[^\\n]{0,20}?${MASK}|(?<![\\p{L}])(?:zahlungsart|payment method|método de pago|moyen de paiement|metodo di pagamento|forma de pagamento|ödeme yöntemi)\\s*:`, 'iu');
+const PAST = /(?<![\p{L}])(?:paid on|paid with|was charged|delivered|shipped|receipt|your bill|invoice|bezahlt am|bezahlt mit|geliefert|versandt|quittung|rechnung|pagado el|entregado|recibo|factura|payé le|livré|reçu|facture|pagato il|consegnato|ricevuta|fattura|pago em|entregue|ödendi|teslim edildi|makbuz|fatura)(?![\p{L}])/iu;
+// (a field for the amount, the account, the payee or the bid; a bid or offer: "Your maximum", "Höchstgebot")
+const BID_FIELD = /(?<![\p{L}])(?:maximum|max bid|your bid|bid|gebot|höchstgebot|maximalgebot|offer|angebot|oferta|puja|offre|enchère|offerta|lance|teklif)(?![\p{L}])/iu;
+const aboutToCharge = (snap, page) => {
+  if (!snap) return false;
+  if (page && page.why === 'transfer') return true;
+  const text = `${snap.title || ''}\n${snap.text || ''}`.slice(0, 200000);
+  if (PAST.test(text)) return false;
+  const els = Array.isArray(snap.elements) ? snap.elements : [];
+  return partsOf(snap.url).some((p) => CART_PART.has(p)) || CHARGE.test(text) || PERIOD.test(text) || COIN_SURE.test(text) || PAY_FROM.test(text)
+    || els.some((e) => e && (e.kind === 'payment' || (FIELD_ROLES.has(e.role) && !e.search && namesOf(e).some((n) => ACCOUNT_FIELD.test(n) || RECIPIENT_FIELD.test(n) || AMOUNT_FIELD.test(n) || BID_FIELD.test(n)))));
+};
+// (on the address of a checkout every button that acts takes the step, as before)
+const nameless = (el) => Boolean(el.unnamed || !namesOf(el).some((n) => String(n).trim()));
+const takesStep = (el, page, snap) => {
+  if (page.why === 'checkout') return true;
+  const names = namesOf(el).map((n) => plainName(n));
+  if (names.some((n) => PAY_STEP.test(n) && !SHOWS.test(n))) return true;
+  if (!aboutToCharge(snap, page)) return false;
+  return nameless(el) || names.some((n) => GO_STEP.test(n))
+    || (onlyStep(el, snap) && !names.some((n) => SHOWS.test(n) || GO_START.test(n)));
+};
+// (a word that goes on with something else after it: "Start watching", "Send feedback")
+const GO_START = new RegExp(`^${LEAD}(?:${word(GO_WORDS)})(?![\\p{L}])`, 'u');
 const onlyStep = (el, snap) => {
   const all = (snap && Array.isArray(snap.elements)) ? snap.elements : [];
   if (!all.includes(el) && !all.some((e) => e && e.i === el.i && e.label === el.label)) return false;
@@ -334,6 +372,14 @@ function judge(el, snap, enter = false) {
   if (words === 'maybe' || foreign === 'maybe' || signin === 'ask' || (page.level && acts(el))) return { level: 'ask', step: null };
   return { level: '', step: null };
 }
+
+// The page shows a price, a total or a stored card anywhere: a request that a click or Enter makes to another site is held
+// for the question as well (webtask-effect.js "wide"), not only when a price stands beside the button.
+const showsMoney = (snap) => Boolean(snap && typeof snap === 'object') && (() => {
+  const text = `${snap.title || ''}\n${snap.text || ''}`.slice(0, 200000);
+  return PRICE_RE.test(text) || SAVED.test(text) || STORED_PAY.test(text);
+})();
+const widened = (snap, rest) => (rest[0] && typeof rest[0] === 'object' && showsMoney(snap) ? [{ ...rest[0], wide: true }, ...rest.slice(1)] : rest);
 
 // the step the user does, for the answer: the name of the element; without one, its kind (the chat says it in the
 // user's language: 'enter' Enter in a field, 'unnamed' a button without a name)
@@ -401,14 +447,14 @@ function withUserSteps(runTask) {
         const j = judge(el, seen);
         if (j.level === 'stop') { stopAt(j.step); return { stopped: 'taken' }; }
         if (j.level === 'ask' && !(await askFirst(el, el.unnamed ? { how: 'unnamed' } : {}))) return signal.stopped ? { stopped: 'taken' } : { refused: true };
-        return b.click(i, ...rest);
+        return b.click(i, ...widened(seen, rest));
       },
       type: async (i, text, enter, ...rest) => {
         const el = elementAt(i) || {};
         const j = enter ? judge(el, seen, true) : { level: '' };
         if (j.level === 'stop') { stopAt(j.step); return { stopped: 'taken' }; }
         if (j.level === 'ask' && !(await askFirst(el, { how: 'enter', value: String(text || '').slice(0, 2000) }))) return signal.stopped ? { stopped: 'taken' } : { refused: true };
-        return b.type(i, text, enter, ...rest);
+        return b.type(i, text, enter, ...widened(seen, rest));
       },
     }) : b;
     const r = await runTask({ ...args, browser, signal, ask, emit: (e) => { if (!(userStep && e && e.type === 'stopped')) emit(e); } });
