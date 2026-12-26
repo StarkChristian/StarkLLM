@@ -26,7 +26,9 @@ def test_grain_is_measured_on_the_paper():
     clean = letter_image()
     assert S.noise_level(clean) < S.NOISY and not S.grainy(clean)
     assert S.grainy(_grainy(clean))
-    assert S.grainy(_grainy(clean, sigma=22, speckle=0))  # a photo in poor light
+    photo = letter_image(background=240)  # the paper of a photo is never pure white (white would cut half the grain off)
+    assert not S.grainy(photo)
+    assert S.grainy(_grainy(photo, sigma=22, speckle=0))  # a photo in poor light
     assert S.noise_level(Image.new("RGB", (600, 800), (40, 90, 160))) == 0.0  # one colour: no paper, no grain
 
 
