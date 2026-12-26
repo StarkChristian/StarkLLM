@@ -15,6 +15,9 @@
 # known signing keys below), and only then runs the
 # installer silently for the current user (/S /currentuser: no administrator rights needed). It never turns off a
 # security feature: no execution policy change, no SmartScreen or Defender change, no certificate import.
+# It also works where PowerShell runs in Constrained Language Mode (App Control, AppLocker): no .NET calls except
+# [regex]; checksums come from certutil.exe of Windows. If a step is still not allowed there, it stops with a message
+# that points to the signed installer on https://starkllm.com/download.
 #
 # Options: -Version <x.y.z>  install that release instead of the latest one
 #          -NoRun            download and verify only; prints where the checked installer is
@@ -52,11 +55,13 @@ function Install-StarkLLM {
     # English, or German on a German Windows. German umlauts are written as \u escapes to keep the file ASCII-only.
     function T([string]$en, [string]$de) {
         if (-not ($german -and $de)) { return $en }
-        [regex]::Replace($de, '\\u([0-9a-fA-F]{4})', { param($m) [string][char][Convert]::ToInt32($m.Groups[1].Value, 16) })
+        foreach ($m in [regex]::Matches($de, '\\u([0-9a-fA-F]{4})')) { $de = $de.Replace($m.Value, [string][char][int]('0x' + $m.Groups[1].Value)) }
+        $de
     }
     function Say([string]$text) { if (-not $Quiet) { Write-Host $text } }
     function Ok([string]$text) { if (-not $Quiet) { Write-Host "  [ok] $text" -ForegroundColor Green } }
-    function Fail([string]$text) { throw [System.InvalidOperationException]::new($text) }
+    # a plain throw (no .NET type): the marker tells the checks of this script from errors of PowerShell itself
+    function Fail([string]$text) { throw ('StarkLLM-stop: ' + $text) }
     # the CN of a certificate name, whole and unquoted: 'CN="A, B", O=X' -> 'A, B'. Two CNs are not accepted.
     function CommonName([string]$dn) {
         $m = @([regex]::Matches($dn, '(?:^|,)\s*([A-Za-z][A-Za-z0-9.]*)=("(?:[^"]|"")*"|[^,]*)') | Where-Object { $_.Groups[1].Value -eq 'CN' })
@@ -64,14 +69,57 @@ function Install-StarkLLM {
         $v = $m[0].Groups[2].Value
         if ($v.StartsWith('"')) { $v.Substring(1, $v.Length - 2).Replace('""', '"') } else { $v.Trim() }
     }
+    # SHA-256 or SHA-512 of a file, lower-case hex, from certutil.exe of Windows (Get-FileHash is not allowed in
+    # Constrained Language Mode)
+    function Hash([string]$path, [string]$alg) {
+        $len = if ($alg -eq 'SHA512') { 128 } else { 64 }
+        $out = & (Join-Path $env:SystemRoot 'System32\certutil.exe') -hashfile $path $alg 2>&1
+        $hex = @($out | ForEach-Object { ([string]$_) -replace '\s', '' } | Where-Object { $_ -match '^[0-9a-fA-F]+$' -and $_.Length -eq $len })
+        if ($LASTEXITCODE -ne 0 -or $hex.Count -ne 1) {
+            Fail ((T "certutil could not compute the $alg checksum of ${path}: " "certutil konnte die $alg-Pr\u00fcfsumme von $path nicht berechnen: ") + ($out -join ' '))
+        }
+        $hex[0].ToLowerInvariant()
+    }
+    # the signing key pin: SHA-256 of the certificate's public key. PublicKey.EncodedKeyValue.RawData holds the same
+    # bytes as GetPublicKey(), and as a property it is allowed in Constrained Language Mode.
     function KeyPin($cert) {
         if (-not $cert) { return '' }
-        -join ([Security.Cryptography.SHA256]::Create().ComputeHash($cert.GetPublicKey()) | ForEach-Object { $_.ToString('x2') })
+        $keyFile = Join-Path $dir 'signer-key.bin'
+        $key = $cert.PublicKey.EncodedKeyValue.RawData
+        if ($PSVersionTable.PSVersion.Major -ge 6) { Set-Content -LiteralPath $keyFile -Value $key -AsByteStream }
+        else { Set-Content -LiteralPath $keyFile -Value $key -Encoding Byte }
+        try { Hash $keyFile 'SHA256' } finally { Remove-Item -LiteralPath $keyFile -Force -ErrorAction SilentlyContinue }
     }
-    function GetText([string]$u) {
-        $c = Invoke-RestMethod -Uri $u -UserAgent $ua -UseBasicParsing
-        if ($c -is [byte[]]) { [Text.Encoding]::UTF8.GetString($c) } else { [string]$c }
+    # base64 (as in latest.yml) to lower-case hex, in plain PowerShell ([Convert] is not allowed in Constrained Language Mode)
+    function Base64Hex([string]$text) {
+        $abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+        $hex = ''; $acc = 0; $bits = 0
+        foreach ($ch in $text.TrimEnd('=').ToCharArray()) {
+            $v = $abc.IndexOf($ch)
+            if ($v -lt 0) { return '' }
+            $acc = (($acc -shl 6) -bor $v) -band 0xFFFF; $bits += 6
+            if ($bits -ge 8) { $bits -= 8; $hex += '{0:x2}' -f (($acc -shr $bits) -band 0xFF) }
+        }
+        $hex
     }
+    # a small text file of the release (SHA256SUMS, latest.yml), read as UTF-8 and deleted again
+    function GetText([string]$u, [string]$path) {
+        Invoke-WebRequest -Uri $u -OutFile $path -UserAgent $ua -UseBasicParsing
+        try { Get-Content -Raw -Encoding UTF8 -LiteralPath $path } finally { Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue }
+    }
+    # Constrained Language Mode: an error of PowerShell itself (a step that is not allowed there) ends with a clear
+    # message instead; a download that was not verified is deleted
+    trap {
+        if (-not $verified -and $file) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
+        if (([string]$_.Exception.Message).StartsWith('StarkLLM-stop: ')) { break }
+        if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
+            Fail ((T 'PowerShell on this PC runs in a restricted mode (Constrained Language), and a step of this script is not allowed there. Download the signed installer from https://starkllm.com/download instead and start it by double-click. Details: ' `
+                     'PowerShell l\u00e4uft auf diesem PC in einem eingeschr\u00e4nkten Modus (Constrained Language), in dem ein Schritt dieses Skripts nicht erlaubt ist. Bitte stattdessen den signierten Installer von https://starkllm.com/download laden und per Doppelklick starten. Details: ') + $_.Exception.Message)
+        }
+        break
+    }
+    $verified = $false
+    $file = $null
 
     # --- 1. This PC -----------------------------------------------------------------------------------------------
     $onWindows = ($env:OS -eq 'Windows_NT')
@@ -79,7 +127,7 @@ function Install-StarkLLM {
         Fail (T 'This script installs StarkLLM on Windows. On a Mac use: curl -fsSL https://starkllm.com/install.sh | sh' `
                 'Dieses Skript installiert StarkLLM unter Windows. Auf dem Mac: curl -fsSL https://starkllm.com/install.sh | sh')
     }
-    if (-not [Environment]::Is64BitOperatingSystem) {
+    if ("$env:PROCESSOR_ARCHITEW6432 $env:PROCESSOR_ARCHITECTURE" -notmatch 'AMD64|ARM64') {   # 64-bit Windows, also from a 32-bit PowerShell
         Fail (T 'StarkLLM needs 64-bit Windows 10 or 11.' 'StarkLLM ben\u00f6tigt 64-Bit-Windows 10 oder 11.')
     }
     # Windows PowerShell 5.1 on older .NET may not offer TLS 1.2 by default; GitHub requires it. This only adds TLS 1.2.
@@ -122,11 +170,16 @@ function Install-StarkLLM {
         Fail (T "Unexpected download address: $url" "Unerwartete Download-Adresse: $url")
     }
 
+    $temp = if ($env:TMP) { $env:TMP } else { $env:TEMP }
+    if (-not $temp) { Fail (T 'No folder for temporary files (TMP or TEMP) is set.' 'Kein Ordner f\u00fcr tempor\u00e4re Dateien (TMP oder TEMP) gesetzt.') }
+    $dir = Join-Path $temp "StarkLLM-install-$ver"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+
     # --- 3. Expected checksums ----------------------------------------------------------------------------------------
     $expected = $null
     $sumsAsset = @($release.assets | Where-Object { $_.name -eq 'SHA256SUMS' })[0]
     if ($sumsAsset) {
-        $sums = GetText $sumsAsset.browser_download_url
+        $sums = GetText $sumsAsset.browser_download_url (Join-Path $dir 'SHA256SUMS')
         foreach ($line in ($sums -split "`r?`n")) {
             if ($line -match '^\s*([0-9A-Fa-f]{64})\s+\*?(.+?)\s*$' -and $Matches[2] -eq $name) { $expected = $Matches[1].ToLowerInvariant() }
         }
@@ -146,15 +199,13 @@ function Install-StarkLLM {
     $sha512 = $null
     $ymlAsset = @($release.assets | Where-Object { $_.name -eq 'latest.yml' })[0]
     if ($ymlAsset) {
-        $yml = GetText $ymlAsset.browser_download_url
+        $yml = GetText $ymlAsset.browser_download_url (Join-Path $dir 'latest.yml')
         if ($yml -match ('url:\s*' + [regex]::Escape($name) + '\s*\r?\n\s*sha512:\s*(\S+)')) { $sha512 = $Matches[1] }
     }
 
     # --- 4. Download --------------------------------------------------------------------------------------------------
-    $dir = Join-Path ([IO.Path]::GetTempPath()) "StarkLLM-install-$ver"
-    New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $file = Join-Path $dir $name
-    $mb = [math]::Round([double]$asset.size / 1MB)
+    $mb = [long]([double]$asset.size / 1MB)
     Say (T "Downloading StarkLLM $ver ($mb MB) from GitHub..." "Lade StarkLLM $ver ($mb MB) von GitHub...")
     try {
         Invoke-WebRequest -Uri $url -OutFile $file -UserAgent $ua -UseBasicParsing
@@ -169,7 +220,7 @@ function Install-StarkLLM {
     }
 
     # --- 5. Verify: checksums -----------------------------------------------------------------------------------------
-    $got = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+    $got = Hash $file 'SHA256'
     if ($got -ne $expected) {
         Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
         Fail (T "SHA-256 mismatch for $name (expected $expected, got $got). The file was deleted; it was NOT run." `
@@ -177,10 +228,7 @@ function Install-StarkLLM {
     }
     Ok "SHA-256 $got ($source)"
     if ($sha512) {
-        $hex = (Get-FileHash -LiteralPath $file -Algorithm SHA512).Hash
-        $bytes = [byte[]]::new($hex.Length / 2)
-        for ($i = 0; $i -lt $bytes.Length; $i++) { $bytes[$i] = [Convert]::ToByte($hex.Substring($i * 2, 2), 16) }
-        if ([Convert]::ToBase64String($bytes) -ne $sha512) {
+        if ((Base64Hex $sha512) -ne (Hash $file 'SHA512')) {
             Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
             Fail (T "SHA-512 in latest.yml does not match $name. The file was deleted; it was NOT run." "SHA-512 aus latest.yml passt nicht zu $name. Die Datei wurde gel\u00f6scht und NICHT ausgef\u00fchrt.")
         }
@@ -200,6 +248,7 @@ function Install-StarkLLM {
         Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
         Fail ((T "The signature of $name is not the expected one, so it was deleted and NOT run: " "Die Signatur von $name ist nicht die erwartete; die Datei wurde gel\u00f6scht und NICHT ausgef\u00fchrt: ") + $badSig)
     }
+    $verified = $true
     $cn = CommonName $subject
     $ca = CommonName $issuer
     $stamp = if ($sig.TimeStamperCertificate) { T ', time-stamped' ', mit Zeitstempel' } else { '' }
@@ -247,7 +296,9 @@ try {
     Install-StarkLLM @args
 } catch {
     Write-Host ''
-    Write-Host "StarkLLM: $($_.Exception.Message)" -ForegroundColor Red
+    $msg = [string]$_.Exception.Message
+    if ($msg.StartsWith('StarkLLM-stop: ')) { $msg = $msg.Substring(15) }
+    Write-Host "StarkLLM: $msg" -ForegroundColor Red
     # only when this file itself runs as a script, never when the code came through iex inside someone else's script
     $me = $MyInvocation.MyCommand
     if ($me.CommandType -eq 'ExternalScript' -and $me.ScriptBlock -and $me.ScriptBlock.ToString().Contains('function Install-StarkLLM')) { exit 1 }
