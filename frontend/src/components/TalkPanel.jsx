@@ -10,7 +10,7 @@ import styles from './TalkPanel.module.css';
 // stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, note, engines, opened, press, release, cancel } = talk;
+  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave } = talk;
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
 
@@ -43,6 +43,7 @@ export default function TalkPanel({ talk, onClose }) {
     onPointerDown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); press(); },
     onPointerUp: () => release(),
     onPointerCancel: () => release(),
+    onBlur: () => leave(),
   };
   const tapping = settings.tap ? { onClick: () => press() } : {};
   const mine = (engines && engines.languages && engines.languages[0] && engines.languages[0].language) || language();

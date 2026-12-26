@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, quietSince, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -61,8 +61,21 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (shown.current.isGenerating) onStopGeneration?.();
   };
   useEffect(() => () => { discard(); silence(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // another chat: nothing goes on in the one that was left
-  useEffect(() => { discard(); silence(); stepRef.current = 'idle'; setStep('idle'); }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // another chat: nothing goes on in the one that was left (a new chat getting its id with the answer is not another)
+  const lastChat = useRef(chatId);
+  useEffect(() => {
+    const before = lastChat.current;
+    lastChat.current = chatId;
+    if (sameConversation(before, chatId, speaking.current)) return;
+    discard(); silence(); stepRef.current = 'idle'; setStep('idle');
+  }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the window is left while the button is held: the letting go would never arrive
+  useEffect(() => {
+    const away = () => { if (!document.hasFocus() || document.visibilityState === 'hidden') leave(); };
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', away);
+    return () => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const microphoneText = (problem) => ({
     none: t('No microphone was found. Connect one and try again.'),
@@ -261,7 +274,21 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     act(go('release'));
   };
   const cancel = () => act(go('cancel'));
-  const change = (next) => { const merged = { ...shown.current.settings, ...next }; saveTalkSettings(merged); setSettings(merged); };
+  // the window or the button was left while held: dropped, not sent
+  function leave() {
+    if (stepRef.current !== 'starting' && stepRef.current !== 'listening') return;
+    if (go('left') !== 'discard') return;
+    discard();
+    setNote(t('Hold the button while you speak.'));
+  }
+  const change = (next) => {
+    const merged = { ...shown.current.settings, ...next };
+    saveTalkSettings(merged);
+    setSettings(merged);
+    shown.current.settings = merged;
+    // reading aloud turned off while the answer is spoken: the voice stops now; the answer is still written
+    if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
+  };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel };
+  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave };
 }
