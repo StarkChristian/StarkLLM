@@ -14,7 +14,7 @@ from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
-from app.services import dictation, dictation_names
+from app.services import dictation, dictation_names, turn_text
 
 RATE = dictation.RATE
 TICK_SECONDS = 1.0          # how often the part not written down yet is decoded
@@ -91,7 +91,8 @@ class LiveSession:
     (dictation._speech, for tests a function)."""
 
     def __init__(self, engine, languages: List[str], recent: Optional[Dict[str, float]] = None,
-                 fixed: Optional[str] = None, names: str = "", speech: Optional[Callable] = None):
+                 fixed: Optional[str] = None, names: str = "", speech: Optional[Callable] = None,
+                 turns=None):
         self.engine = engine
         self.languages = list(languages)
         self.recent = recent
@@ -108,18 +109,32 @@ class LiveSession:
         self._sentences: List[float] = [] # where committed sentences end
         self._lock = threading.Lock()     # the sound (feed runs while a pass decodes)
         self._work = threading.Lock()     # one pass at a time
+        self.turns = turns                # turn_detection.TurnTracker: where speech starts and a turn ends (or None)
+        if turns is not None and turns.ender is None:
+            # no end-of-turn model: the live text tells whether the sentence looks finished (turn_text.py)
+            turns.ender = lambda audio: turn_text.finished(self.heard_text(), self.language)
         self._closed = False              # the session ended: no pass starts any more
 
     # ------------------------------------------------------------------------------------------- sound in
 
-    def feed(self, pcm: bytes) -> None:
-        """16 kHz mono PCM16 (little endian), as the page sends it."""
+    def feed(self, pcm: bytes) -> List[Dict]:
+        """16 kHz mono PCM16 (little endian), as the page sends it. Returns the speech start / turn end events these
+        samples led to (none without `turns`)."""
         samples = np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768.0
         with self._lock:
             if self._closed:              # a late message after the end: its sound is not kept
-                return
+                return []
             self._audio = np.concatenate([self._audio, samples])
             self._heard += len(samples)
+        if self.turns is None:
+            return []
+        self.turns.end_pause = turn_text.end_pause(self.language)
+        return self.turns.feed(samples)
+
+    def heard_text(self) -> str:
+        """What was heard so far: the committed text and the partial words after it."""
+        partial = "".join(w.w for w in self.agreement.previous)
+        return (self.text + partial).strip()
 
     def has_new(self) -> bool:
         return not self._closed and self._heard > self._decoded
