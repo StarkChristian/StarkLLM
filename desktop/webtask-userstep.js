@@ -127,7 +127,8 @@ const stepText = (el, other) => ({ text: String(el.label || namesOf(el)[0] || ot
 // The press itself is looked at too, also for a button that needed no question: on a page that pays, nothing that acts
 // is clicked, and Enter in its fields sends nothing.
 function withUserSteps(runTask) {
-  return async (args) => {
+  if (runTask && runTask.userSteps) return runTask;
+  const checked = async (args) => {
     let userStep = null;
     let seen = null;                       // the page as the task saw it last
     const signal = args.signal || {};
@@ -164,6 +165,8 @@ function withUserSteps(runTask) {
     emit({ type: 'answer', text: '', facts });
     return { ...r, status: 'done', answer: '', facts, steps: (r && r.steps) || [] };
   };
+  checked.userSteps = true; // webtask-core.js exports only this one: no caller gets runTask without the check
+  return checked;
 }
 
 module.exports = { withUserSteps, userStepOf, paysWords, payPage, PAY_WORDS };

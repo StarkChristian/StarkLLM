@@ -22,9 +22,8 @@ const os = require('os');
 const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
-// paying, buying, moving money: the user's own step, never a click, whatever the user answers (webtask-userstep.js)
-const runTask = require('./webtask-userstep').withUserSteps(require('./webtask-core').runTask);
-const { findingsOf } = require('./webtask-core');
+// runTask stops at paying, buying and moving money: the user's own step, never a click (webtask-userstep.js)
+const { runTask, findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
 const { createTerminal, commandEnv } = require('./terminal-core');

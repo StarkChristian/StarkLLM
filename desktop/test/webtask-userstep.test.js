@@ -102,11 +102,22 @@ test('a switch between billing periods pays nothing; another name of the element
   assert.equal(userStepOf({ type: 'confirm', text: 'Pay now' }), null, 'only the question before a click, with its element');
 });
 
-test('webtask.js runs every task, also a scheduled one, through withUserSteps', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'webtask.js'), 'utf8');
-  assert.match(src, /\nconst runTask = require\('\.\/webtask-userstep'\)\.withUserSteps\(require\('\.\/webtask-core'\)\.runTask\);\r?\n/);
-  assert.equal((src.match(/require\('\.\/webtask-core'\)/g) || []).length, 2);
-  assert.ok(!/\{[^}]*\brunTask\b[^}]*\} = require\('\.\/webtask-core'\)/.test(src), 'the unwrapped runTask is not taken out');
+test('webtask-core.js exports runTask only with the check: every caller (tasks, scheduled ones, jobs, tools) gets it', () => {
+  const core = require('../webtask-core');
+  assert.equal(core.runTask.userSteps, true);
+  assert.equal(withUserSteps(core.runTask), core.runTask, 'wrapping again changes nothing');
+  const fs = require('fs');
+  const path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'webtask-core.js'), 'utf8');
+  const exportsLine = src.split(/\r?\n/).find((l) => l.startsWith('module.exports'));
+  assert.match(exportsLine, /\brunTask: require\('\.\/webtask-userstep'\)\.withUserSteps\(runTask\)/);
+  assert.ok(!/[{,]\s*runTask\s*[,}]/.test(exportsLine), 'the unchecked function is not exported');
+  // no other module of the desktop app makes or exports a task loop of its own around the core's pieces
+  const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (['node_modules', 'test', 'dist', 'build'].includes(d.name) ? [] : files(path.join(dir, d.name))) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []));
+  for (const f of files(path.join(__dirname, '..'))) {
+    const text = fs.readFileSync(f, 'utf8');
+    assert.ok(!/withUserSteps\s*\(/.test(text) || /webtask-(core|userstep)\.js$/.test(f), `${path.basename(f)} wraps runTask itself: take it from webtask-core.js`);
+  }
 });
 
 test('every question before a press goes the same way: the click card, the card of a held request, Enter in a field', () => {
