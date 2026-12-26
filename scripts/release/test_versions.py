@@ -4,7 +4,6 @@
     python3 scripts/release/test_versions.py        (from the repository root; exit 1 when a test fails)
 """
 import json
-import os
 import shutil
 import sys
 import tempfile
@@ -72,6 +71,26 @@ class Versions(unittest.TestCase):
             self.write("desktop/package.json", package("starkllm-desktop", v))
             _, found = versions.problems(self.root)
             self.assertTrue(any("is not a version" in f for f in found), v)
+
+    def test_readme_without_a_version_passes(self):
+        self.write("README.md", "# StarkLLM Desktop\n\n**Packages:** `StarkLLM-v<version>-Setup.exe`, before 2.7.1 and since v2.2.\n")
+        self.assertEqual(versions.problems(self.root), ("2.8.1", []))
+
+    def test_readme_with_the_current_version_passes(self):
+        self.write("README.md", "# StarkLLM Desktop (v2.8.1)\n\nStarkLLM Desktop v2.8.1, `StarkLLM-v2.8.1-Setup.exe`\n")
+        self.assertEqual(versions.problems(self.root), ("2.8.1", []))
+
+    def test_stale_readme_fails(self):
+        self.write("README.md", "# StarkLLM Desktop (v2.8.0)\n\n**Version:** StarkLLM Desktop v2.8.0\n"
+                   "`StarkLLM-v2.8.0-Setup.exe`\n")
+        _, found = versions.problems(self.root)
+        self.assertEqual(len(found), 3)
+        self.assertTrue(all("README.md" in f and "'2.8.0'" in f for f in found))
+
+    def test_readme_names_a_beta_that_is_not_the_source(self):
+        self.write("README.md", "`StarkLLM-v2.8.1-beta.1-Setup.exe`\n")
+        _, found = versions.problems(self.root)
+        self.assertEqual(len(found), 1)
 
     def test_mobile_versions_are_independent_but_well_formed(self):
         self.assertEqual([m[:3] for m in versions.mobile_versions(self.root)],
