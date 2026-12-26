@@ -38,7 +38,7 @@ from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
-from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
+from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
 from app.api.auth import get_current_user
@@ -1632,7 +1632,7 @@ async def _fit_messages(ct):
 
     # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
     ct._known_results = answer_guard.known_tool_results(ct.messages)
-    ct.messages = chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj)
+    ct.messages = answer_templates.added(ct, chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj))  # idea J, only where it fits
 
     # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -1821,7 +1821,7 @@ async def _call_streamed(ct):
                     if ct._steps and not clean.shown.strip() and not run.stopped:
                         put(empty_answer.note(ct._answer_code, ct._steps))
                 if not run.stopped:
-                    note = ct._after_notes("".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
+                    note = answer_repair.streamed(ct, ask, "".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
                     if note:
                         run.emit(note)
         except Exception as e:
@@ -1893,7 +1893,7 @@ async def _call_json(ct):
             llm_response = await asyncio.to_thread(_ask, used)
             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
-        ct.endless = llm_response.get("endless")
+        ct.endless, ct.content = llm_response.get("endless"), await answer_repair.whole(ct, used, ct.content, _clean)  # one targeted second try (idea D)
         other = ct._language.found_other(ct.content)
         if other or not ct.content.strip():
             logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")

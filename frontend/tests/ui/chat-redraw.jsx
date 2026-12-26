@@ -3,7 +3,7 @@ import React from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import ChatArea from '../../src/components/ChatArea.jsx';
-import { ToastProvider } from '../../src/components/Toast.jsx';
+import { ToastProvider, useToast } from '../../src/components/Toast.jsx';
 
 export function chatIn(element) {
   const root = createRoot(element);
@@ -16,5 +16,16 @@ export function chatIn(element) {
     </ToastProvider>,
   ));
   show.close = () => root.unmount(); // an open chat tells the engine so every few minutes: without this the test never ends
+  return show;
+}
+
+// what useToast() hands out, each time the page is drawn (chatRedraw.test.mjs)
+export function toastsIn(element) {
+  const root = createRoot(element);
+  const seen = [];
+  const Probe = () => { seen.push(useToast()); return null; };
+  const show = () => flushSync(() => root.render(<ToastProvider><Probe /></ToastProvider>));
+  show.seen = seen;
+  show.close = () => root.unmount();
   return show;
 }

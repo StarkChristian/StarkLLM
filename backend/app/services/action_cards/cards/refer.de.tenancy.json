@@ -1,0 +1,89 @@
+{
+ "id": "refer.de.tenancy",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "refer",
+ "rule": "none",
+ "needs": null,
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 568 BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__568.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "Deutscher Mieterbund / Mieterverein",
+   "url": "https://www.mieterbund.de"
+  },
+  {
+   "name": "Verbraucherzentrale",
+   "url": "https://www.verbraucherzentrale.de/beratung"
+  },
+  {
+   "name": "Fachanwalt für Miet- und Wohnungseigentumsrecht"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "Your landlord ends the tenancy",
+   "do": "Get advice soon from a tenants' association (Mieterverein) or a lawyer. Do not sign anything before that.",
+   "why": "Whether the termination is valid and which periods apply depends on your case. StarkLLM cannot judge this."
+  },
+  "de": {
+   "title": "Ihr Vermieter kündigt die Wohnung",
+   "do": "Holen Sie bald Rat bei einem Mieterverein oder einem Anwalt. Unterschreiben Sie vorher nichts.",
+   "why": "Ob die Kündigung wirksam ist und welche Fristen gelten, hängt von Ihrem Fall ab. StarkLLM kann das nicht beurteilen."
+  },
+  "es": {
+   "title": "Su arrendador termina el alquiler",
+   "do": "Pida consejo pronto a una asociación de inquilinos (Mieterverein) o a un abogado. No firme nada antes.",
+   "why": "Si la terminación es válida y qué plazos rigen depende de su caso. StarkLLM no puede juzgarlo."
+  },
+  "fr": {
+   "title": "Votre bailleur résilie le bail",
+   "do": "Demandez vite conseil à une association de locataires (Mieterverein) ou à un avocat. Ne signez rien avant.",
+   "why": "La validité de la résiliation et les délais dépendent de votre cas. StarkLLM ne peut pas en juger."
+  },
+  "it": {
+   "title": "Il locatore disdice l'affitto",
+   "do": "Chieda presto consiglio a un'associazione inquilini (Mieterverein) o a un avvocato. Non firmi nulla prima.",
+   "why": "Se la disdetta è valida e quali termini valgono dipende dal suo caso. StarkLLM non può giudicarlo."
+  },
+  "pt": {
+   "title": "O senhorio termina o arrendamento",
+   "do": "Peça conselho em breve a uma associação de inquilinos (Mieterverein) ou a um advogado. Não assine nada antes disso.",
+   "why": "Se a denúncia é válida e que prazos se aplicam depende do seu caso. O StarkLLM não pode avaliar isso."
+  },
+  "tr": {
+   "title": "Ev sahibiniz kira sözleşmesini feshediyor",
+   "do": "Kısa sürede bir kiracılar derneğine (Mieterverein) veya avukata danışın. Ondan önce hiçbir şey imzalamayın.",
+   "why": "Feshin geçerli olup olmadığı ve hangi sürelerin geçerli olduğu durumunuza bağlıdır. StarkLLM bunu değerlendiremez."
+  },
+  "zh": {
+   "title": "房东终止租约",
+   "do": "请尽快向租户协会（Mieterverein）或律师咨询。在此之前不要签署任何文件。",
+   "why": "终止是否有效、适用哪些期限，取决于您的具体情况。StarkLLM 无法判断。"
+  },
+  "ja": {
+   "title": "家主が賃貸借を解約する",
+   "do": "早めに借家人協会（Mieterverein）か弁護士に相談してください。その前に何も署名しないでください。",
+   "why": "解約が有効かどうか、どの期限が適用されるかはあなたのケースによります。StarkLLM には判断できません。"
+  },
+  "ar": {
+   "title": "المؤجر ينهي عقد الإيجار",
+   "do": "اطلب المشورة قريبًا من جمعية المستأجرين (Mieterverein) أو من محامٍ. لا توقّع أي شيء قبل ذلك.",
+   "why": "صحة الإنهاء والمهل التي تنطبق تعتمد على حالتك. لا يستطيع StarkLLM الحكم على ذلك."
+  },
+  "fa": {
+   "title": "صاحبخانه اجاره را فسخ می‌کند",
+   "do": "زود از انجمن مستأجران (Mieterverein) یا وکیل مشورت بگیرید. پیش از آن چیزی امضا نکنید.",
+   "why": "اینکه فسخ معتبر است و چه مهلت‌هایی اعمال می‌شود به پروندهٔ شما بستگی دارد. StarkLLM نمی‌تواند در این باره قضاوت کند."
+  }
+ },
+ "text_hash": "sha256:ab28cf02b07aa0b8a04b1a1a171848a958c0970cee808115ddc33a3ceb3f5bb9"
+}

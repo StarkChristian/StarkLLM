@@ -1,0 +1,90 @@
+{
+ "id": "de.estg.child_benefit",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "child_benefit",
+ "needs": "birth",
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 66 Abs. 2 EStG",
+   "url": "https://www.gesetze-im-internet.de/estg/__66.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 67 EStG",
+   "url": "https://www.gesetze-im-internet.de/estg/__67.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 70 Abs. 1 Satz 2 EStG",
+   "url": "https://www.gesetze-im-internet.de/estg/__70.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": {
+  "name": "Familienkasse",
+  "url": "https://www.arbeitsagentur.de/familie-und-kinder/kindergeld"
+ },
+ "refer_to": [],
+ "texts": {
+  "en": {
+   "title": "Apply for child benefit (Kindergeld)",
+   "do": "Apply to the family benefits office (Familienkasse), online or on paper signed by you. Changes later must be reported without delay.",
+   "why": "Child benefit is paid from the month of birth, but back payment covers at most six months before the month your application arrives."
+  },
+  "de": {
+   "title": "Kindergeld beantragen",
+   "do": "Stellen Sie den Antrag bei der Familienkasse, online oder auf Papier mit Ihrer Unterschrift. Spätere Änderungen müssen Sie sofort melden.",
+   "why": "Kindergeld gibt es ab dem Monat der Geburt, rückwirkend aber höchstens für sechs Monate vor dem Monat, in dem der Antrag eingeht."
+  },
+  "es": {
+   "title": "Solicitar la ayuda por hijos (Kindergeld)",
+   "do": "Solicítela en la caja de ayudas familiares (Familienkasse), por internet o en papel firmado por usted. Los cambios posteriores deben comunicarse enseguida.",
+   "why": "La ayuda se paga desde el mes de nacimiento, pero con efecto retroactivo como máximo seis meses antes del mes en que llega la solicitud."
+  },
+  "fr": {
+   "title": "Demander les allocations familiales (Kindergeld)",
+   "do": "Faites la demande à la caisse familiale (Familienkasse), en ligne ou sur papier signé par vous. Les changements doivent ensuite être signalés sans délai.",
+   "why": "Les allocations sont dues dès le mois de naissance, mais le rappel couvre au plus six mois avant le mois d'arrivée de la demande."
+  },
+  "it": {
+   "title": "Chiedere l'assegno per i figli (Kindergeld)",
+   "do": "Faccia domanda alla cassa per la famiglia (Familienkasse), online o su carta firmata da lei. Le modifiche successive vanno comunicate subito.",
+   "why": "L'assegno spetta dal mese di nascita, ma gli arretrati coprono al massimo sei mesi prima del mese in cui arriva la domanda."
+  },
+  "pt": {
+   "title": "Pedir o abono de família (Kindergeld)",
+   "do": "Faça o pedido à caixa de família (Familienkasse), online ou em papel assinado por si. As alterações posteriores devem ser comunicadas sem demora.",
+   "why": "O abono é devido desde o mês do nascimento, mas o pagamento retroativo cobre no máximo seis meses antes do mês em que o pedido chega."
+  },
+  "tr": {
+   "title": "Çocuk parası için başvurun (Kindergeld)",
+   "do": "Aile kasasına (Familienkasse) internetten ya da imzaladığınız kâğıtla başvurun. Sonraki değişiklikleri hemen bildirmelisiniz.",
+   "why": "Çocuk parası doğum ayından itibaren hak edilir, ancak geriye dönük ödeme başvurunun ulaştığı aydan önceki en fazla altı ayı kapsar."
+  },
+  "zh": {
+   "title": "申请子女补贴（Kindergeld）",
+   "do": "向家庭福利局（Familienkasse）申请，可在网上申请，或用您亲笔签名的纸质申请。以后的变化必须立即报告。",
+   "why": "子女补贴从出生当月起计算，但补发最多只覆盖申请到达月份之前的六个月。"
+  },
+  "ja": {
+   "title": "児童手当を申請する（Kindergeld）",
+   "do": "家族手当金庫（Familienkasse）に、オンラインまたは署名した紙で申請してください。後の変更はすぐに届け出る必要があります。",
+   "why": "児童手当は生まれた月から対象ですが、さかのぼって支払われるのは申請が届いた月の前の最大6か月分です。"
+  },
+  "ar": {
+   "title": "طلب إعانة الأطفال (Kindergeld)",
+   "do": "قدّم الطلب إلى صندوق الأسرة (Familienkasse) عبر الإنترنت أو على ورق موقّع منك. ويجب الإبلاغ عن أي تغييرات لاحقة فورًا.",
+   "why": "تُستحق الإعانة من شهر الولادة، لكن الدفع بأثر رجعي يغطي 6 أشهر كحد أقصى قبل شهر وصول الطلب."
+  },
+  "fa": {
+   "title": "درخواست کمک‌هزینهٔ فرزند (Kindergeld)",
+   "do": "درخواست را به صندوق خانواده (Familienkasse) بدهید، آنلاین یا روی کاغذ با امضای خودتان. تغییرات بعدی را باید فوراً اطلاع دهید.",
+   "why": "کمک‌هزینه از ماه تولد تعلق می‌گیرد، اما پرداخت عطف به ماسبق حداکثر ۶ ماه پیش از ماهی است که درخواست می‌رسد."
+  }
+ },
+ "text_hash": "sha256:2ff33b5ae153cb8bad301b634e65dfed59255b8e120981354c971f71b15697f2"
+}

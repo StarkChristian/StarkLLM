@@ -1,0 +1,87 @@
+{
+ "id": "de.bgb.contract_cancel",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "none",
+ "needs": null,
+ "draft": "contract_cancel",
+ "sources": [
+  {
+   "cite": "§ 309 Nr. 9 BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__309.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 312k BGB",
+   "url": "https://www.gesetze-im-internet.de/bgb/__312k.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "Verbraucherzentrale",
+   "url": "https://www.verbraucherzentrale.de/beratung"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "Cancel a contract (Kündigung)",
+   "do": "Look in your contract for the notice period. Contracts made online must have a button \"Verträge hier kündigen\" on the website. Or send the draft below. Keep the confirmation.",
+   "why": "In many renewed contracts the notice may be at most one month. The company must confirm a cancellation made with the button. The exact date is in your contract."
+  },
+  "de": {
+   "title": "Vertrag kündigen",
+   "do": "Sehen Sie in Ihrem Vertrag nach der Kündigungsfrist. Online geschlossene Verträge brauchen auf der Webseite einen Button „Verträge hier kündigen“. Oder senden Sie den Entwurf unten. Heben Sie die Bestätigung auf.",
+   "why": "Bei vielen verlängerten Verträgen darf die Kündigungsfrist höchstens einen Monat betragen. Eine Kündigung über den Button muss das Unternehmen bestätigen. Den genauen Tag nennt Ihr Vertrag."
+  },
+  "es": {
+   "title": "Cancelar un contrato (Kündigung)",
+   "do": "Busque en su contrato el plazo de aviso. Los contratos hechos por internet deben tener en la web un botón \"Verträge hier kündigen\". O envíe el borrador de abajo. Guarde la confirmación.",
+   "why": "En muchos contratos renovados el aviso puede ser como máximo de un mes. La empresa debe confirmar una cancelación hecha con el botón. La fecha exacta está en su contrato."
+  },
+  "fr": {
+   "title": "Résilier un contrat (Kündigung)",
+   "do": "Cherchez le délai de préavis dans votre contrat. Les contrats conclus en ligne doivent avoir sur le site un bouton « Verträge hier kündigen ». Ou envoyez le brouillon ci-dessous. Gardez la confirmation.",
+   "why": "Pour beaucoup de contrats prolongés, le préavis est d'un mois au plus. L'entreprise doit confirmer une résiliation faite avec le bouton. La date exacte est dans votre contrat."
+  },
+  "it": {
+   "title": "Disdire un contratto (Kündigung)",
+   "do": "Cerchi nel contratto il termine di preavviso. I contratti fatti online devono avere sul sito un pulsante \"Verträge hier kündigen\". Oppure invii la bozza qui sotto. Conservi la conferma.",
+   "why": "In molti contratti rinnovati il preavviso può essere al massimo di un mese. L'azienda deve confermare una disdetta fatta con il pulsante. La data esatta è nel contratto."
+  },
+  "pt": {
+   "title": "Cancelar um contrato (Kündigung)",
+   "do": "Procure no seu contrato o prazo de aviso. Os contratos feitos online têm de ter no site um botão \"Verträge hier kündigen\". Ou envie o rascunho abaixo. Guarde a confirmação.",
+   "why": "Em muitos contratos renovados o aviso pode ser no máximo de um mês. A empresa tem de confirmar um cancelamento feito com o botão. A data exata está no seu contrato."
+  },
+  "tr": {
+   "title": "Sözleşmeyi feshedin (Kündigung)",
+   "do": "Sözleşmenizde fesih süresine bakın. İnternetten yapılan sözleşmelerde web sitesinde \"Verträge hier kündigen\" düğmesi olmalıdır. Ya da aşağıdaki taslağı gönderin. Onayı saklayın.",
+   "why": "Uzayan birçok sözleşmede fesih süresi en fazla bir ay olabilir. Şirket, düğmeyle yapılan feshi onaylamak zorundadır. Kesin tarih sözleşmenizde yazar."
+  },
+  "zh": {
+   "title": "解除合同（Kündigung）",
+   "do": "请在合同中查看解约通知期。网上签订的合同，网站上必须有“Verträge hier kündigen”按钮。也可以寄出下面的草稿。请保存确认书。",
+   "why": "许多自动续约的合同，通知期最多为一个月。通过按钮解约时，公司必须确认。具体日期以您的合同为准。"
+  },
+  "ja": {
+   "title": "契約を解約する（Kündigung）",
+   "do": "契約書で解約の予告期間を確認してください。オンラインで結んだ契約には、ウェブサイトに「Verträge hier kündigen」ボタンが必要です。または下の下書きを送ってください。確認書は保管してください。",
+   "why": "自動更新された多くの契約では、予告期間は最長1か月です。ボタンでの解約は会社が確認しなければなりません。正確な日付は契約書に書かれています。"
+  },
+  "ar": {
+   "title": "إلغاء عقد (Kündigung)",
+   "do": "ابحث في عقدك عن مهلة الإشعار. العقود المبرمة عبر الإنترنت يجب أن يكون لها زر \"Verträge hier kündigen\" على الموقع. أو أرسل المسودة أدناه. احتفظ بالتأكيد.",
+   "why": "في كثير من العقود المجددة لا تزيد مهلة الإشعار عن شهر واحد. يجب على الشركة تأكيد الإلغاء الذي يتم عبر الزر. التاريخ الدقيق مذكور في عقدك."
+  },
+  "fa": {
+   "title": "فسخ قرارداد (Kündigung)",
+   "do": "در قراردادتان مهلت اعلام فسخ را ببینید. قراردادهای آنلاین باید در وب‌سایت دکمهٔ \"Verträge hier kündigen\" داشته باشند. یا پیش‌نویس پایین را بفرستید. تأییدیه را نگه دارید.",
+   "why": "در بسیاری از قراردادهای تمدیدشده، مهلت اعلام فسخ حداکثر یک ماه است. شرکت باید فسخ از طریق دکمه را تأیید کند. تاریخ دقیق در قرارداد شماست."
+  }
+ },
+ "text_hash": "sha256:e0dbba64407999eedce0f8a2b190794d414a4b82839ce945e260863f7fc45b26"
+}

@@ -7,6 +7,7 @@ import WatchedFolders from './WatchedFolders';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
 import ProtectionSettings from './ProtectionSettings';
+import AppLockSettings from './AppLockSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
@@ -403,7 +404,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {shown === 'mail' && <MailImportSettings token={token} />}
 
           {/* ───── System ───── */}
-          {shown === 'protection' && <ProtectionSettings token={token} />}
+          {shown === 'protection' && <><AppLockSettings /><ProtectionSettings token={token} /></>}
 
           {shown === 'system' && isAdmin === false && (
             <div className={styles.panel}>
