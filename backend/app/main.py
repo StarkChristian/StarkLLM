@@ -214,6 +214,8 @@ async def phone_requests(request: Request, call_next):
     """Requests of a paired phone are marked: the desktop app says so when it passes one on, and a phone's own session
     says so too. Their questions are answered only by models on this PC (netguard.check_model)."""
     from app.api.auth import is_phone_session
+    from app.core import request_account
+    request_account.begin()   # get_current_user names the account; records kept per account use it
     netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
                                or is_phone_session(request.headers.get("authorization", "")))
     return await call_next(request)
@@ -282,9 +284,12 @@ def health_check():
 def version():
     """The web UI only reaches /api/ through its proxy; the About page reads the version here.
     code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker).
-    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so)."""
+    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so).
+    chat_rewind: whether chats offer "Rewind to here" and "New chat from here" (STARKLLM_CHAT_REWIND)."""
     from app.api.system import code_runner_enabled
-    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available()}
+    from app.services import chat_rewind
+    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available(),
+            "chat_rewind": chat_rewind.enabled()}
 
 # Every outgoing connection of the engine is recorded, and refused while the app is fully offline (roadmap phase 3)
 netguard.install()

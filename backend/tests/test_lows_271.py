@@ -5,6 +5,7 @@ import socket
 import uuid
 
 import pytest
+from urllib.parse import urlparse
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
@@ -83,11 +84,12 @@ class _Answer:
 def test_a_page_of_the_internet_does_not_lead_to_this_pc_or_the_home_network(start, to, ok, monkeypatch):
     asked = []
     monkeypatch.setattr(netguard, "request", lambda m, url, **k: asked.append(url) or _Answer(to if len(asked) == 1 else None))
+    kw = {} if netguard.classify(urlparse(start).hostname) == "internet" else {"internet_only": False}
     if ok:
-        assert netguard.fetch(start, feature="web_import").content == b"page" and len(asked) == 2
+        assert netguard.fetch(start, feature="web_import", **kw).content == b"page" and len(asked) == 2
     else:
         with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
-            netguard.fetch(start, feature="web_import")
+            netguard.fetch(start, feature="web_import", **kw)
         assert asked == [start]
 
 

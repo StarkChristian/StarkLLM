@@ -11,6 +11,10 @@ export function macWords(text) {
   return text.replace(WORD, (all, many, ending) => `Mac${many}${ending ? `'${ENDINGS[ending]}` : ''}`);
 }
 
+/** Shortcuts as a Mac keyboard names them: Ctrl+K (Strg+K in German) is the command key and K there.
+ * The app takes both keys (utils/shortcuts.js); only the written name differs. */
+const macKeys = (text) => text.replace(/(?<![A-Za-z])(Ctrl|Strg)\+/g, '\u2318');
+
 /** A help article as a Mac shows it. edits: what differs by more than the word, from help/mac.json: [line, a piece of it,
  * the new piece]; null for the piece: the whole line, "": added at the end. A line that still names Windows tells of a
  * Windows PC and stays as it is. */
@@ -20,5 +24,5 @@ export function macHelp(article, edits = []) {
     const line = lines[number - 1] ?? '';
     lines[number - 1] = piece === null ? text : piece === '' ? line + text : line.replace(piece, () => text);
   }
-  return lines.map((line) => (line.includes('Windows') ? line : macWords(line))).join('\n');
+  return lines.map((line) => (line.includes('Windows') ? line : macKeys(macWords(line)))).join('\n');
 }

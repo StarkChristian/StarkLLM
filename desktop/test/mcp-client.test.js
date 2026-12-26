@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
+require('../testdata/no-electron');
 const c = require('../mcp-client');
 const { cleanServer, serverEnv } = require('../mcp');
 

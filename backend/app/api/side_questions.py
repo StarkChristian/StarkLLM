@@ -17,7 +17,7 @@ from app.db.session import get_db
 from app.services import about_facts, about_question, chat_settings, household, side_question
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.language_detect import language_of
-from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
+from app.services.llm_service import llm_service, local_or_default, LLMBackendError, ModelNotFoundError
 from app.services.locale_rules import language_name
 
 logger = logging.getLogger(__name__)
@@ -76,7 +76,12 @@ async def ask_side_question(
         if chat_obj.workspace_id != ws.id:
             raise HTTPException(status_code=404, detail="Chat not found")
         chat_id = chat_obj.id
-    model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
+    # only a model of this PC: the selection may be a document's text, and the panel shows no model
+    asked = await asyncio.to_thread(_chat_model, req, current_user.default_model)
+    try:
+        model_name, refused = await asyncio.to_thread(local_or_default, asked), None
+    except LLMBackendError as e:   # said in the answer, as the other errors of the model
+        model_name, refused = asked, e
     answer_language = language_of(req.question) or language_name(req.language)
     messages, rules = side_question.messages_for(req.selection, req.question, req.context, req.source, answer_language)
     # "Who made you?" beside the chat: the facts of the app and the same check as in the chat (about_question.py)
@@ -98,6 +103,8 @@ async def ask_side_question(
         clean = about_question.Stream(clean, about) if about else clean
         chat_settings.use_window(prefs, model_name)
         try:
+            if refused is not None:
+                raise refused
             for chunk in llm_service.generate_chat(model_name, messages, stream=True, options=options):
                 out = clean.feed(chunk)
                 if out:

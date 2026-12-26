@@ -1,0 +1,80 @@
+{
+ "id": "de.eu.rail_compensation",
+ "version": 2,
+ "checked_on": "2026-12-24",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "none",
+ "needs": null,
+ "draft": null,
+ "sources": [
+  {
+   "cite": "Art. 19 VO (EU) 2021/782",
+   "url": "https://eur-lex.europa.eu/eli/reg/2021/782/oj",
+   "checked_on": "2026-12-24"
+  }
+ ],
+ "official": {
+  "name": "Deutsche Bahn: Fahrgastrechte",
+  "url": "https://www.bahn.de/service/informationen-buchung/fahrgastrechte"
+ },
+ "refer_to": [],
+ "texts": {
+  "en": {
+   "title": "Money back for a late train (Fahrgastrechte)",
+   "do": "Ask the railway for compensation with the passenger rights form or in your DB account. Keep your ticket and proof of the delay.",
+   "why": "At least 25 % of the ticket price for 60 to 119 minutes late, 50 % from 120 minutes. The railway pays within a month and may refuse amounts under 4 euros. Not for a delay you knew of before buying. Not when the railway shows the delay came from extraordinary events such as a storm; strikes of the railway's own staff still count. Season tickets have their own rules."
+  },
+  "de": {
+   "title": "Geld zurück bei Zugverspätung (Fahrgastrechte)",
+   "do": "Verlangen Sie die Entschädigung mit dem Fahrgastrechte-Formular oder im DB-Konto. Heben Sie Fahrkarte und Nachweis der Verspätung auf.",
+   "why": "Mindestens 25 % des Fahrpreises bei 60 bis 119 Minuten Verspätung, 50 % ab 120 Minuten. Die Bahn zahlt innerhalb eines Monats und darf Beträge unter 4 Euro ablehnen. Nicht bei einer Verspätung, die Sie vor dem Kauf kannten. Nicht, wenn die Bahn zeigt, dass außergewöhnliche Umstände wie ein Unwetter die Verspätung verursacht haben; Streiks des eigenen Personals der Bahn zählen trotzdem. Für Zeitkarten gelten eigene Regeln."
+  },
+  "es": {
+   "title": "Dinero por un tren con retraso (Fahrgastrechte)",
+   "do": "Pida la indemnización con el formulario de derechos de los pasajeros o en su cuenta de DB. Guarde el billete y la prueba del retraso.",
+   "why": "Al menos el 25 % del billete con 60 a 119 minutos de retraso, el 50 % desde 120 minutos. El tren paga en un mes y puede rechazar importes de menos de 4 euros. No vale si conocía el retraso antes de comprar. No, si la empresa demuestra que el retraso se debió a hechos extraordinarios, como una tormenta; las huelgas del propio personal ferroviario sí cuentan. Los abonos tienen sus propias reglas."
+  },
+  "fr": {
+   "title": "Remboursement pour un train en retard (Fahrgastrechte)",
+   "do": "Demandez l'indemnisation avec le formulaire des droits des voyageurs ou dans votre compte DB. Gardez le billet et la preuve du retard.",
+   "why": "Au moins 25 % du prix du billet pour 60 à 119 minutes de retard, 50 % à partir de 120 minutes. La compagnie paie sous un mois et peut refuser les montants de moins de 4 euros. Pas pour un retard connu avant l'achat. Pas si la compagnie montre que le retard vient d'événements exceptionnels, comme une tempête ; les grèves de son propre personnel comptent quand même. Les abonnements ont leurs propres règles."
+  },
+  "it": {
+   "title": "Rimborso per un treno in ritardo (Fahrgastrechte)",
+   "do": "Chieda l'indennizzo con il modulo dei diritti dei passeggeri o nel suo account DB. Conservi il biglietto e la prova del ritardo.",
+   "why": "Almeno il 25 % del prezzo per 60-119 minuti di ritardo, il 50 % da 120 minuti. La ferrovia paga entro un mese e può rifiutare importi sotto i 4 euro. Non per un ritardo noto prima dell'acquisto. Non se la ferrovia dimostra che il ritardo è dovuto a eventi straordinari, come una tempesta; gli scioperi del suo stesso personale contano comunque. Gli abbonamenti hanno regole proprie."
+  },
+  "pt": {
+   "title": "Dinheiro de volta por comboio atrasado (Fahrgastrechte)",
+   "do": "Peça a indemnização com o formulário de direitos dos passageiros ou na sua conta DB. Guarde o bilhete e a prova do atraso.",
+   "why": "Pelo menos 25 % do preço do bilhete com 60 a 119 minutos de atraso, 50 % a partir de 120 minutos. A empresa paga num mês e pode recusar valores abaixo de 4 euros. Não vale para um atraso conhecido antes da compra. Não, se a empresa provar que o atraso veio de acontecimentos extraordinários, como uma tempestade; as greves do próprio pessoal da empresa contam na mesma. Os passes têm regras próprias."
+  },
+  "tr": {
+   "title": "Tren rötarında para iadesi (Fahrgastrechte)",
+   "do": "Tazminatı yolcu hakları formuyla ya da DB hesabınızdan isteyin. Biletinizi ve rötar kanıtını saklayın.",
+   "why": "60-119 dakika rötarda bilet fiyatının en az %25'i, 120 dakikadan itibaren %50'si. Demiryolu bir ay içinde öder ve 4 euronun altındaki tutarları reddedebilir. Satın almadan önce bildiğiniz rötar için geçerli değildir. Demiryolu, gecikmenin fırtına gibi olağanüstü olaylardan kaynaklandığını gösterirse ödeme yapılmaz; demiryolunun kendi personelinin grevleri yine de sayılır. Abonman biletlerinin kendi kuralları vardır."
+  },
+  "zh": {
+   "title": "火车晚点退款（Fahrgastrechte）",
+   "do": "请用乘客权利表格或在您的 DB 账户中申请赔偿。保留车票和晚点证明。",
+   "why": "晚点 60 至 119 分钟，至少赔偿票价的 25%；晚点 120 分钟起赔偿 50%。铁路公司在一个月内支付，可拒绝低于 4 欧元的金额。购票前已知的晚点不适用。 如果铁路公司证明延误是由暴风雨等特殊情况造成的，则没有赔偿；铁路公司自己员工的罢工仍然算。定期票有自己的规定。"
+  },
+  "ja": {
+   "title": "列車遅延の払い戻し（Fahrgastrechte）",
+   "do": "乗客の権利の用紙か DB アカウントで補償を求めてください。切符と遅延の証明を保管してください。",
+   "why": "60〜119分の遅れで運賃の少なくとも25%、120分以上で50%です。鉄道会社は1か月以内に支払い、4ユーロ未満は断ることがあります。購入前に知っていた遅れは対象外です。 嵐などの特別な事情で遅れたと鉄道会社が示した場合は対象外です。鉄道会社自身の職員のストライキは対象になります。定期券には別のルールがあります。"
+  },
+  "ar": {
+   "title": "تعويض عن تأخر القطار (Fahrgastrechte)",
+   "do": "اطلب التعويض باستمارة حقوق الركاب أو في حسابك لدى DB. احتفظ بالتذكرة وبإثبات التأخير.",
+   "why": "25 % على الأقل من سعر التذكرة لتأخير من 60 إلى 119 دقيقة، و50 % من 120 دقيقة. تدفع شركة السكك خلال شهر ويحق لها رفض المبالغ الأقل من 4 يورو. لا ينطبق على تأخير عرفته قبل الشراء. لا يُدفع شيء إذا أثبتت شركة القطارات أن التأخير سببه ظروف استثنائية مثل عاصفة؛ أما إضرابات موظفي الشركة أنفسهم فتُحسب. للتذاكر الموسمية قواعد خاصة."
+  },
+  "fa": {
+   "title": "بازپرداخت پول برای تأخیر قطار (Fahrgastrechte)",
+   "do": "غرامت را با فرم حقوق مسافران یا در حساب DB خود درخواست کنید. بلیت و مدرک تأخیر را نگه دارید.",
+   "why": "دست‌کم ۲۵٪ بهای بلیت برای ۶۰ تا ۱۱۹ دقیقه تأخیر، و ۵۰٪ از ۱۲۰ دقیقه به بالا. راه‌آهن ظرف یک ماه پرداخت می‌کند و می‌تواند مبالغ کمتر از ۴ یورو را نپذیرد. برای تأخیری که پیش از خرید می‌دانستید نیست. اگر شرکت راه‌آهن نشان دهد که تأخیر به‌خاطر رویدادهای استثنایی مثل طوفان بوده، پولی پرداخت نمی‌شود؛ اعتصاب کارکنان خود راه‌آهن همچنان حساب می‌شود. بلیت‌های دوره‌ای قوانین خودشان را دارند."
+  }
+ },
+ "text_hash": "sha256:09b1ee8a50175d6954d95a83c53815703dde65bb22a386ac0cdf3a04135ebaef"
+}

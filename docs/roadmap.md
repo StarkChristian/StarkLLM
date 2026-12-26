@@ -116,8 +116,9 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 - The measured tests for long chats, documents, pictures, n8n and web tasks in all languages of the app; a full run on two Windows PCs;
   an update inside the app from the last versions, with the data kept; all texts read by a second reader.
-- [work] Installation from the terminal with 2.9.0: winget on Windows, Homebrew on the Mac (#904). The submission itself happens
-  after the owner's OK.
+- [work] Installation from the terminal with 2.9.0 (owner, 22 Dec): `winget install` on Windows and `brew install --cask` on the Mac (#904).
+  Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`). The submission itself
+  happens after the owner's OK.
 
 ## Step 2: Android
 

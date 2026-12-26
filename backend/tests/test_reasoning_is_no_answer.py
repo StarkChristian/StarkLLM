@@ -99,6 +99,8 @@ def test_an_ordinary_answer_stays(text):
     ("请用波斯语写一句话。", ["Persian"]), ("ドイツ語で答えてください。", ["German"]),
     ("Escreva uma frase em persa.", ["Persian"]), ("Traduza para o inglês e o árabe.", ["English", "Arabic"]),
     ("Responda em alemão, por favor.", ["German"]), ("Write it in Portuguese.", ["Portuguese"]),
+    ("Напиши одно предложение на персидском.", ["Persian"]), ("Переведи на английский и арабский.", ["English", "Arabic"]),
+    ("Ответьте по-немецки, пожалуйста.", ["German"]), ("Write it in Russian.", ["Russian"]),
 ])
 def test_the_wished_language_is_read(message, want):
     assert asked_languages(message) == want
@@ -109,6 +111,7 @@ def test_the_wished_language_is_read(message, want):
     "Did he answer in Arabic?", "How long did I live in Turkey?", "Welche Briefe sind auf Deutsch geschrieben?",
     "Was steht im persischen Brief?", "Quels documents sont en anglais ?", "¿Qué cartas están en alemán?", "Hangi mektuplar Almanca?",
     "Quais cartas estão em alemão?", "Escreva uma carta para o alemão do andar de cima.",
+    "Какие письма на немецком?", "Напиши письмо немцу с верхнего этажа.", "Ответь на немецкий запрос.",
     "Write a short story about a garden.", "Tell me about German law.", "", "Write to the Chinese embassy."])
 def test_a_question_about_a_language_is_no_wish(message):
     assert asked_languages(message) == []

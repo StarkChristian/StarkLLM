@@ -74,7 +74,7 @@ def test_with_a_session_every_route_has_its_limit(user):
     assert f("/api/v1/system/backup/restore", h) is None and f("/api/v1/system/restore", h) is None and f("/api/v1/system/backup/verify", h) is None
     assert f("/v1/chat/completions", "Bearer sk-x") == 4 * MB == f("/mcp", "") and f("/api/v1/mcp/config", h) == 32 * MB
     for p in ("/api/v1/documents/7/upload", "/api/v1/system/backup/restore", "/api/v1/system/restore/"):
-        assert f(p, "") == f(p, "Bearer x") == f(p, h[:-2] + "zz") == MB
+        assert f(p, "") == f(p, "Bearer x") == f(p, h[:-10] + ("A" if h[-10] != "A" else "B") + h[-9:]) == MB
     r = client.post("/api/v1/chat/", content=b"x" * (32 * MB + 1), headers={"Authorization": h, "content-type": "application/json"})
     assert r.status_code == 413
     from app.services.recordings import MAX_BYTES

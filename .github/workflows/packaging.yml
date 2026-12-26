@@ -1,0 +1,33 @@
+name: Terminal packaging (winget, Homebrew)
+
+# packaging/winget and packaging/homebrew without Windows or a Mac: the tests of the cask writer and of the two
+# release workflows (packaging/test_packaging.py), the winget manifests against Microsoft's schema and the SHA-256
+# GitHub shows for the release file (validate.py --online), and the cask template (update.py --check, ruby -c).
+# The install from the winget manifest on a clean Windows machine is winget.yml.
+
+on:
+  pull_request:
+    paths: ['packaging/winget/**', 'packaging/homebrew/**', 'packaging/test_packaging.py',
+            '.github/workflows/packaging.yml', '.github/workflows/winget-submit.yml', '.github/workflows/homebrew-tap.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 -m pip install --quiet pyyaml jsonschema
+      - run: python3 packaging/test_packaging.py
+      - run: python3 packaging/winget/validate.py --online
+      - run: |
+          python3 packaging/homebrew/update.py --check packaging/homebrew/starkllm.rb
+          ruby -c packaging/homebrew/starkllm.rb

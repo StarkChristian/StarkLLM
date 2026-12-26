@@ -173,7 +173,7 @@ def test_a_request_that_waits_for_the_first_byte_ends_too(outside, level):
 @pytest.mark.parametrize("level", CLOSED)
 def test_the_import_of_a_page_ends(outside, level):
     with serving() as s:
-        ended(cut(s, Work(lambda: netguard.fetch(s.url, feature="web_import", timeout=30)), level))
+        ended(cut(s, Work(lambda: netguard.fetch(s.url, feature="web_import", timeout=30, internet_only=False)), level))
 
 
 def test_the_old_switch_ends_them_too(outside):
@@ -311,6 +311,8 @@ def test_the_download_of_a_reading_language_ends_and_works_again(outside, monkey
     monkeypatch.setattr(ocr, "data_dir", lambda: str(tmp_path / "ocr"))
     monkeypatch.setattr(ocr, "_manifest_file", lambda: str(tmp_path / "list.json"))
     monkeypatch.setattr(ocr, "downloaded", lambda: [])
+    monkeypatch.setitem(ocr.ocr_pack_pins.PINS, "fra", (len(data), ocr.ocr_pack_pins.git_object_id(data)))
+    monkeypatch.delitem(ocr.ocr_pack_pins.SHA256, "fra")
     step = len(data) // 60
     with serving() as s:
         s.parts = lambda path: [data[i:i + step] for i in range(0, len(data), step)]

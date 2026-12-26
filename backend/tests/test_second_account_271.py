@@ -204,7 +204,7 @@ def test_a_page_without_an_origin_of_its_own_changes_nothing():
     c = TestClient(app, base_url="http://localhost")
     for origin, want in (("null", 403), ("https://invented.invalid", 403)):
         assert c.post("/api/v1/auth/login", data={"username": "x", "password": "y"}, headers={"Origin": origin}).status_code == want
-    auth._wrong.clear()
+    auth._forget_tries()
     assert c.post("/api/v1/auth/login", data={"username": "nobody" + uuid.uuid4().hex, "password": "y"}, headers={"Origin": "http://localhost:5173"}).status_code == 401
     assert c.post("/api/v1/auth/login", data={"username": "nobody" + uuid.uuid4().hex, "password": "y"}).status_code == 401
 

@@ -17,6 +17,8 @@ import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/mode
 import { LONG_MS, answerNotice, noticeBridge, noticeOn } from '../utils/answerReady';
 import { modelSettings, withContextSize } from '../utils/chatMemory';
 import { cloudHostFor } from '../utils/cloud';
+import { placeOf, withPlace } from '../utils/modelPlace';
+import CloudMark from './CloudMark';
 import { isolate } from '../utils/bidi';
 import { count, list } from '../utils/locale';
 import { t, language } from '../i18n';
@@ -38,8 +40,12 @@ export function ModelRow({ gen, icon, short }) {
     );
   }
   const advice = gen.pc?.recommendation?.text?.name ? recommendationSentence(gen.pc.recommendation, gen.pc.hardware, { name: gen.model, fit: gen.fits[gen.model], grade: gen.fits[gen.model]?.grade }) : '';
+  // where the chosen model runs: said only when the engine knows it (a cloud model of Ollama gets the mark "Cloud")
+  const where = gen.place === 'cloud' ? <>{t("It answers in the chat and runs on Ollama's servers, not on this PC.")}<CloudMark place="cloud" /></>
+    : gen.place === 'local' ? t('It answers in the chat and runs on this PC.') : t('It answers in the chat.');
+  const line = (m) => withPlace(gen.fits[m] ? `${m} \u00b7 ${fitLabel(gen.fits[m])}` : m, placeOf(m, gen.places), t('Cloud'));
   return (
-    <SettingRow id="model" icon={icon} htmlFor="set-model" note={note('model')} hint={t('It answers in the chat and runs on this PC.')} below={!short && (gen.missing || gen.fits[gen.model] || advice) ? (
+    <SettingRow id="model" icon={icon} htmlFor="set-model" note={note('model')} hint={where} below={!short && (gen.missing || gen.fits[gen.model] || advice) ? (
       <>
         {gen.missing && <p className={styles.hint} role="status">{t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(gen.missing), model: isolate(gen.model) })}</p>}
         {gen.model && <ModelFitBadge fit={gen.fits[gen.model]} />}
@@ -48,8 +54,8 @@ export function ModelRow({ gen, icon, short }) {
     ) : null}>
       <select id="set-model" className={styles.select} value={gen.model} disabled={!gen.me} onChange={(e) => save('model', () => gen.chooseModel(e.target.value))}>
         {!gen.model && <option value="">{t('Default Backend Model')}</option>}
-        {gen.model && !gen.models.includes(gen.model) && <option value={gen.model}>{gen.model}</option>}
-        {gen.models.map((m) => <option key={m} value={m}>{gen.fits[m] ? `${m} \u00b7 ${fitLabel(gen.fits[m])}` : m}</option>)}
+        {gen.model && !gen.models.includes(gen.model) && <option value={gen.model}>{line(gen.model)}</option>}
+        {gen.models.map((m) => <option key={m} value={m}>{line(m)}</option>)}
       </select>
     </SettingRow>
   );

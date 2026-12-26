@@ -92,6 +92,8 @@ def for_reading(configured: str) -> Tuple[str, bool]:
     if not installed:
         return configured, False
     here = model_choice.installed_name(configured, [m["name"] for m in installed])
+    if here and any(m["name"] == here and (netguard.is_cloud_model(here) or netguard._remote_of(m)) for m in installed):
+        here = None   # it runs elsewhere: the pages of a document are read only by a model of this PC
     if here and not hardly_reads(here):
         return here, True
     other = best(installed, model_fit.detect_hardware(), _sees)
@@ -141,6 +143,9 @@ TEXTS = {
     "pt": ("Atenção: o modelo de imagens {model} consegue descrever uma foto, mas quase não consegue ler texto. Não "
            "confie nos nomes, datas e valores desta resposta. Para que cartas sejam lidas, instale o {better} no "
            "Model Hub; o StarkLLM o recomenda para este PC."),
+    "ru": ("Внимание: модель для изображений {model} может описать фото, но почти не умеет читать текст. Не "
+           "полагайтесь на имена, даты и суммы в этом ответе. Чтобы читать письма, установите {better} в разделе "
+           "«Каталог моделей»; StarkLLM рекомендует эту модель для этого компьютера."),
     "tr": ("Lütfen dikkat: {model} görsel modeli bir fotoğrafı anlatabilir, ancak yazıyı neredeyse hiç okuyamaz. Bu "
            "yanıttaki adlara, tarihlere ve tutarlara güvenmeyin. Mektupların okunması için lütfen Model Hub'dan "
            "{better} modelini kurun; StarkLLM bu bilgisayar için onu öneriyor."),
