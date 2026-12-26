@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "Web görevleri ve terminal Mac'te henüz kullanılamıyor.",
   "Connections that start a program are not available on the Mac yet.": "Bir program başlatan bağlantılar Mac'te henüz kullanılamıyor.",
   "Web task": "Web görevi",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "StarkLLM kendi tarayıcısını (Lucy by StarkLLM) açar ve web sitelerinde çalışır. Bir şey satın almadan, rezervasyon yapmadan ya da göndermeden önce size sorar.",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM kendi tarayıcısını (Lucy by StarkLLM) açar ve web sitelerinde çalışır. Rezervasyon yapmadan ya da bir şey göndermeden önce size sorar. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır: görev orada durur.",
   "Opened {page}": "{page} açıldı",
   "Searched for “{words}”": "“{words}” arandı",
   "Clicked {element}": "{element} tıklandı",
@@ -3141,5 +3141,11 @@
   "Opens the list of what you can add to your message.": "Mesajınıza ekleyebileceklerinizin listesini açar.",
   "Your next message is a normal question again.": "Sonraki mesajınız yeniden normal bir soru olur.",
   "The next answer comes from one model only.": "Sonraki yanıt yalnızca tek bir modelden gelir.",
-  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz."
+  "StarkLLM no longer works in this folder.": "StarkLLM artık bu klasörde çalışmaz.",
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu: {step}. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır.",
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy, kendinizin yapacağı bir adımdan önce durdu. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır.",
+  "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM “{label}” öğesine tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
+  "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM adsız bir düğmeye tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
+  "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM bu metni bir alana yazıp Enter tuşuna basmak istiyor. Bu, ödeme yapabilir, satın alabilir ya da oturum açabilir.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM sizin yerinize asla ödeme yapmaz. Bu adım ödeme yapıyor, satın alıyor ya da oturum açıyorsa “İzin verme” düğmesine basın ve bunu kendiniz yapın."
 }

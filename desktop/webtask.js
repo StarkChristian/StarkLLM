@@ -22,7 +22,9 @@ const os = require('os');
 const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
-const { runTask, findingsOf } = require('./webtask-core');
+// paying, buying, moving money: the user's own step, never a click, whatever the user answers (webtask-userstep.js)
+const runTask = require('./webtask-userstep').withUserSteps(require('./webtask-core').runTask);
+const { findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
 const { createTerminal, commandEnv } = require('./terminal-core');
@@ -1276,7 +1278,7 @@ function electronBrowser(getWindow = null, signal = null) {
       if (bad || info.focused === false) return { stopped: bad || 'changed' };
       if (stop()) { if (!hidden) hidePointer(); return { stopped: 'taken' }; }
       mayAct();
-      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
+      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, wide: acts.wide, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
         if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (info.spin) await spinTo(wc, i, info.spin, text); else { if (info.chip) sendInput(wc, { type: 'keyDown', keyCode: 'Backspace' }, { type: 'keyUp', keyCode: 'Backspace' }); if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text)); }
@@ -1617,7 +1619,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, contextWindow: () => contextSizer().maxContext(s.model), cookies: readSettings(settingsFile(), fs).cookies,
       planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
-    result = { status: r.status, answer: r.answer || r.error || '', url };
+    result = { status: r.status, answer: r.answer || r.error || '', url, userStep: Boolean(r.facts && r.facts.userStep) };
   } catch (e) {
     result = { status: 'error', answer: String(e && e.message), url };
   } finally {
