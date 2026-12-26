@@ -43,11 +43,11 @@ class OfflineScreenTest : ScreenTest() {
     fun theWorkspacesSubtitleSaysWhetherThePcCanBeReached() {
         show { _, vm -> WorkspacesScreen(offline.copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
         val name = Demo.link.pcName
-        assertTrue(nodesWithText("$name · ${activity.getString(R.string.pc_unreachable)}").isNotEmpty())
+        assertEquals("$name · ${activity.getString(R.string.pc_unreachable)}", barLine())
         assertTrue("the kept workspaces are listed", nodesWithText("Versicherungen").isNotEmpty())
         close()
         show { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
-        assertTrue(nodesWithText("$name · ${activity.getString(R.string.connected)}").isNotEmpty())
+        assertEquals("$name · ${activity.getString(R.string.connected)}", barLine())
     }
 
     /** nothing was kept yet: the first start after an update, with the PC off (phone test of #673) */
@@ -93,14 +93,14 @@ class OfflineScreenTest : ScreenTest() {
     fun everyPlaceSaysThePcsState() {
         val unreachable = { "${Demo.link.pcName} \u00b7 ${activity.getString(R.string.pc_unreachable)}" }
         show { _, vm -> DocumentsScreen(offline.copy(screen = Screen.Documents), vm, openDrawer = {}) }
-        assertTrue("Documents", nodesWithText(unreachable()).isNotEmpty())
+        assertEquals("Documents", unreachable(), barLine())
         close()
         show { a, vm -> PrivacyScreen(offline.copy(screen = Screen.Privacy), vm, a, openDrawer = {}) }
-        assertTrue("Privacy", nodesWithText(unreachable()).isNotEmpty())
+        assertEquals("Privacy", unreachable(), barLine())
         close()
         val chats = Screen.Chats(Demo.workspace)
         show { _, vm -> ChatsScreen(offline.copy(screen = chats), vm, chats) }
-        assertTrue("the chats of a workspace", nodesWithText(unreachable()).isNotEmpty())
+        assertEquals("the chats of a workspace", unreachable(), barLine())
         assertTrue(nodesWithText(activity.getString(R.string.chats_unread)).isNotEmpty())
     }
 

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
@@ -130,6 +131,20 @@ abstract class ScreenTest {
             "${tag ?: "-"}: ${r.layoutInput.text}"
         }
     }
+
+    /** the layout of the text with this test tag, or null when there is none */
+    fun textLayout(tag: String): TextLayoutResult? {
+        val n = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull() ?: return null
+        val results = mutableListOf<TextLayoutResult>()
+        n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        return results.firstOrNull()
+    }
+
+    /** the top bar's line under the title, read as one text ("Demo-PC · Verbunden"): the name and the state are two texts */
+    fun barLine(): String = listOf("bar-pc-name", "bar-pc-state").joinToString("") { tag ->
+        compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+            ?.config?.getOrNull(SemanticsProperties.Text).orEmpty().joinToString("") { it.text }
+    }.filterNot { it in "\u200e\u200f\u2066\u2067\u2068\u2069" }
 
     fun nodesWithText(text: String): List<SemanticsNode> =
         compose.onAllNodes(SemanticsMatcher("text $text") { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text.contains(text) } },

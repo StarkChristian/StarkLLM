@@ -22,7 +22,11 @@ class TopBarScreenTest : ScreenTest() {
         assertTrue("the state is its own text", nodesWithText(" · $text").isNotEmpty())
         val cut = cutTexts()
         assertTrue("the state is never cut: $cut", cut.none { it.contains(text) })
-        assertTrue("the long name is shortened instead: $cut", cut.any { it.contains("MacBook") })
+        // measured on the layout: Robolectric does not always mark a cut line with "…"
+        val name = textLayout("bar-pc-name")!!
+        assertTrue("the long name is shortened instead", name.multiParagraph.intrinsics.maxIntrinsicWidth > name.size.width + 1)
+        val shown = textLayout("bar-pc-state")!!
+        assertTrue("the state has all the room it needs", shown.multiParagraph.intrinsics.maxIntrinsicWidth <= shown.size.width + 1)
     }
 
     @Test
