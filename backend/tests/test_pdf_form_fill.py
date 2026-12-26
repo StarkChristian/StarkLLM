@@ -210,6 +210,8 @@ def test_a_heading_near_the_box_about_another_person_in_any_language():
         for word in ("Vorname", "Familienname", "Geburtsdatum"):
             line = _one({"printed": word, "near": near}, me)
             assert line["other_person"] and line["value"] is None, (near, word)
+    # on a form about a child, "Parent or carer" is the user who fills it in
+    assert _one({"printed": "Surname", "near": "Parent or carer"}, "Surname: Dunmore")["value"] == "Dunmore"
     landlord = _one({"printed": "IBAN \u0645\u0648\u062c\u0631"}, "Meine IBAN: DE89370400440532013000")
     assert landlord["other_person"] and landlord["value"] is None
     # a long sentence near the box, or a question with choices, is not a heading

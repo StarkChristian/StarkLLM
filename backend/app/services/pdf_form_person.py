@@ -56,6 +56,10 @@ _SELF = [
     "anmeldenden", "applicant", "demandeur", "demandeuse", "solicitante", "richiedente", "requerente",
     "başvuru sahibi", "申請者", "申请人", "\u0645\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0628",
     "\u0645\u062a\u0642\u0627\u0636\u06cc",
+    # on a form about a child, the parent who fills it in
+    "parent or carer", "parent or guardian", "parent/guardian", "parent/carer", "erziehungsberechtigte",
+    "erziehungsberechtigten", "erziehungsberechtigter", "sorgeberechtigte", "sorgeberechtigten", "représentant légal",
+    "padre o tutor", "genitore o tutore", "responsável legal", "veli",
 ]
 _CJK = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 _ROW = re.compile(r"\((\d{1,2})\)\s*$")                 # "Familienname (3)": the row of a table of people
