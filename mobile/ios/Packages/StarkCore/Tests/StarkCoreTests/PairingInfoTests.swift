@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import StarkCore
 
@@ -57,6 +58,26 @@ struct PairingInfoTests {
         #expect(PairingInfo.parse(link(n: ""))?.pcName == "PC")
         #expect(PairingInfo.parse(link(n: "a%07b"))?.pcName == "ab")
         #expect(PairingInfo.parse(link(n: String(repeating: "x", count: 100)))?.pcName.count == 60)
+    }
+
+    @Test func theNameOfThePcHasNoDirectionMarks() throws {
+        let marks: [UInt32] = [0x061C, 0x200E, 0x200F] + Array(0x202A...0x202E) + Array(0x2066...0x2069)
+        for mark in marks {
+            let c = String(try #require(Unicode.Scalar(mark)))
+            let encoded = try #require("Office\(c) PC\(c)".addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+            #expect(PairingInfo.parse(link(n: encoded))?.pcName == "Office PC", "U+\(String(mark, radix: 16))")
+            let answer = try JSONDecoder().decode(
+                PairResponse.self, from: Data(#"{"device_id":"d","token":"t","pc_name":"Office\#(c) PC\#(c)"}"#.utf8))
+            #expect(answer.pcName == "Office PC", "U+\(String(mark, radix: 16))")
+        }
+        #expect(PairingInfo.parse(link(n: "%E2%80%AE%E2%80%AC"))?.pcName == "PC")
+    }
+
+    @Test func otherScriptsKeepTheirName() throws {
+        for name in ["\u{0645}\u{06A9}\u{200C}\u{0628}\u{0648}\u{06A9} \u{0622}\u{0646}\u{0627}", "Zo\u{00EB}\u{2019}s MacBook \u{1F4BB}"] {
+            let encoded = try #require(name.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+            #expect(PairingInfo.parse(link(n: encoded))?.pcName == name)
+        }
     }
 
     @Test func theRelayIsTakenOnlyAsWssToAPublicName() throws {

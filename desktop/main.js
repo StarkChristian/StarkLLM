@@ -273,6 +273,7 @@ function initApp() {
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
   require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
+  require('./hello-lock').register({ ipcMain, app, fromApp: fromAppPage, getWindow: () => mainWindow, log: logLine }); // the app lock with Windows Hello (Settings > Protection)
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
@@ -781,6 +782,7 @@ function phone() {
       guard,
       getApi: () => ({ url: apiUrl(), token: local.current() }),
       engineReady: () => trust.current(apiUrl()),
+      locked: () => require('./hello-lock').isLocked(), // the app lock: phones wait until StarkLLM is unlocked on the PC
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
       refreshToken: () => local.obtain(),   // as at the start of the app
