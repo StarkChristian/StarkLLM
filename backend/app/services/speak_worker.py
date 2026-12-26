@@ -15,6 +15,9 @@ import sys
 import time
 import wave
 
+# the module of Piper: its name since piper-tts 1.9 (as voice_service.piper_command starts it), and before
+MODULES = ("piper_tts", "piper")
+
 
 def settings(argv):
     parser = argparse.ArgumentParser()
@@ -65,6 +68,17 @@ def serve(voice, config, requests, answer):
             answer({"error": type(error).__name__})
 
 
+def piper_module(prefer=MODULES):
+    """The Piper module this Python has: an engine built before piper-tts 1.9 has it under its old name."""
+    import importlib
+    for name in prefer:
+        try:
+            return importlib.import_module(name)
+        except ImportError:
+            continue
+    raise ImportError("Piper is not installed")
+
+
 def main():
     args = settings(sys.argv[1:])
     sys.stdin.reconfigure(encoding="utf-8")      # Windows would read the text in its own character set
@@ -76,14 +90,14 @@ def main():
         out.flush()
 
     started = time.perf_counter()
-    if args.chinese:
+    piper = piper_module()
+    if args.chinese:      # speak_chinese.py knows piper-tts 1.9 and later only
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import speak_chinese
         from piper_tts import phonemize_chinese
         phonemize_chinese.ChinesePhonemizer = speak_chinese.phonemizer(phonemize_chinese.ChinesePhonemizer)
-    from piper_tts import PiperVoice, SynthesisConfig
-    voice = PiperVoice.load(args.model)
-    config = SynthesisConfig(noise_scale=args.noise_scale, noise_w_scale=args.noise_w_scale, length_scale=args.length_scale)
+    voice = piper.PiperVoice.load(args.model)
+    config = piper.SynthesisConfig(noise_scale=args.noise_scale, noise_w_scale=args.noise_w_scale, length_scale=args.length_scale)
     answer({"ready": True, "ms": round((time.perf_counter() - started) * 1000)})
     serve(voice, config, sys.stdin, answer)
 

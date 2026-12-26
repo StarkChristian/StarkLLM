@@ -210,3 +210,14 @@ def test_the_timing_tool_compares_the_three_ways_without_the_network(monkeypatch
     monkeypatch.setattr(V.subprocess, "run", lambda cmd, **kw: made.append(cmd) or open(cmd[cmd.index("--output_file") + 1], "wb").close())
     run = M.measure("de_DE-thorsten-medium", M.PARTS["de"], "process")
     assert run["paths"] == ["process"] * 3 and len(run["next_ms"]) == 2 and len(made) == 3
+
+
+def test_the_worker_loads_piper_under_the_name_the_engine_starts_it_with_and_the_older_one():
+    """piper-tts 1.9 renamed its module from piper to piper_tts; voice_service.piper_command starts the new name (and
+    test_native_engine_parts runs it from the package). An engine with the older name still gets the worker."""
+    assert S.MODULES[0] == V.piper_command()[-1] == "piper_tts" and S.MODULES[1:] == ("piper",)
+    assert S.piper_module(("no_such_piper_module", "wave")).__name__ == "wave", "the next name when the first is missing"
+    with pytest.raises(ImportError):
+        S.piper_module(("no_such_piper_module",))
+    source = Path(S.__file__).read_text(encoding="utf-8")
+    assert "from piper_tts import PiperVoice" not in source, "the module comes from piper_module()"
