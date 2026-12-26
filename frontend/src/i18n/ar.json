@@ -3279,7 +3279,7 @@
   "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "تظهر كلماتك أثناء كلامك. عندما تتوقف، يُكتب التسجيل كله مرة أخرى بنموذج الكلام الذي اخترته، ويذهب هذا النص إلى مربع الرسالة.",
   "Writing slower than you speak…": "الكتابة أبطأ من كلامك…",
   "Heard so far": "ما سُمع حتى الآن",
-  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "مرحبًا، هنا StarkLLM. أنا صوت ذكاء اصطناعي، ولست إنسانًا. أعمل على جهاز الكمبيوتر الخاص بك.",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "مرحبًا، معك StarkLLM. أنا صوت ذكاء اصطناعي، ولست إنسانًا. أعمل على جهاز الكمبيوتر الخاص بك.",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي)، وليس مع إنسان. يبقى صوتك على هذا الكمبيوتر.",
   "This is still StarkLLM, a computer program.": "ما زلت تتحدث مع StarkLLM، وهو برنامج كمبيوتر.",
   "Computer voice": "صوت كمبيوتر",
