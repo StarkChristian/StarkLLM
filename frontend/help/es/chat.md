@@ -91,3 +91,16 @@ Una pregunta al margen le permite preguntar por un fragmento sin cambiar la conv
 Se responde en este PC a partir del texto seleccionado y de la conversación que hay en pantalla; no se vuelve a buscar en sus documentos. Las preguntas al margen se guardan con la conversación, y StarkLLM las conoce con su siguiente mensaje. Pulse `Esc` para cerrar el panel.
 
 > **Nota:** Las respuestas las genera una IA y pueden contener errores. Compruebe los datos importantes en el documento original.
+
+## Chat temporal {#temporary-chat}
+
+StarkLLM conserva un chat temporal solo mientras está abierto. Úselo para una pregunta que no deba dejar nada en su lista de chats ni en su memoria.
+
+1. Abra un chat nuevo y vacío. En la página de inicio, active **Chat temporal**. Un chat que ya tiene mensajes no se puede cambiar.
+2. Pregunte como siempre. Un aviso sobre el chat dice: «Chat temporal: no se guarda ni se recuerda. Desaparece al cerrarlo.»
+
+Mientras está abierto, el chat no aparece en la lista de chats, en la búsqueda, en el panel ni en **Consultar chats anteriores**. No usa su memoria, y nada de él se convierte en una entrada de la memoria ni en una sugerencia. Tampoco forma parte de una copia de seguridad. Si una tarea web de este chat abre páginas web, no se escriben en el historial del navegador de StarkLLM.
+
+El chat se cierra cuando abre otro chat, empieza uno nuevo, cambia de espacio de trabajo o cierra la ventana. Entonces StarkLLM borra el chat con sus mensajes y preguntas al margen para siempre. No pasa a la papelera y no se puede recuperar; el texto que escribió pero no envió tampoco se conserva. Su tarea web, si la hay, termina. Si StarkLLM se cerró de forma brusca, el chat se elimina la próxima vez que se inicie StarkLLM. Un chat temporal no se puede continuar en un chat nuevo.
+
+> **Nota:** «Temporal» afecta solo a lo que StarkLLM conserva de este chat en este ordenador. La pregunta se responde igual que en cualquier otro chat: si eligió un servicio en línea en los ajustes, su pregunta se envía a él. Copie lo que quiera conservar antes de cerrar el chat.

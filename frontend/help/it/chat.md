@@ -91,3 +91,16 @@ Una domanda a margine Le permette di chiedere qualcosa su un passaggio senza mod
 La risposta viene data su questo PC in base al testo selezionato e alla chat sullo schermo; i Suoi documenti non vengono cercati di nuovo. Le domande a margine vengono conservate con la chat e StarkLLM ne viene a conoscenza con il Suo prossimo messaggio. Prema `Esc` per chiudere il pannello.
 
 > **Nota:** Le risposte sono generate dall'IA e possono contenere errori. Verifichi i dettagli importanti nel documento originale.
+
+## Chat temporanea {#temporary-chat}
+
+StarkLLM conserva una chat temporanea solo finché è aperta. La usi per una domanda che non deve lasciare nulla nell'elenco delle chat o nella memoria.
+
+1. Apra una chat nuova e vuota. Nella pagina iniziale attivi **Chat temporanea**. Una chat che contiene già messaggi non può essere cambiata.
+2. Faccia la domanda come al solito. Una nota sopra la chat dice: "Chat temporanea: non salvata, non ricordata. Scompare quando viene chiusa."
+
+Finché è aperta, la chat non compare nell'elenco delle chat, nella ricerca, nella dashboard né in **Consulta le chat precedenti**. Non usa la memoria e nulla di essa diventa una voce della memoria o un suggerimento. Non fa nemmeno parte di un backup. Se un'attività web di questa chat apre pagine web, queste non vengono scritte nella cronologia del browser di StarkLLM.
+
+La chat si chiude quando apre un'altra chat, ne inizia una nuova, cambia area di lavoro o chiude la finestra. Allora StarkLLM elimina definitivamente la chat con i suoi messaggi e le sue domande a margine. Non finisce nel cestino e non può essere recuperata; neanche il testo che ha scritto ma non inviato viene conservato. L'eventuale attività web termina. Se StarkLLM è stato chiuso bruscamente, la chat viene rimossa al prossimo avvio di StarkLLM. Una chat temporanea non può essere continuata in una nuova chat.
+
+> **Nota:** "Temporanea" riguarda solo ciò che StarkLLM conserva di questa chat su questo computer. La domanda riceve risposta come in ogni altra chat: se nelle impostazioni ha scelto un servizio online, la domanda viene inviata a quel servizio. Copi ciò che vuole tenere prima di chiudere la chat.

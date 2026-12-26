@@ -104,3 +104,7 @@ Dopo **Salva copia compilata**, il modulo elenca ciò che ha scritto su di Lei, 
 - Documenti d'identità, numeri fiscali e di assicurazione, dati bancari (IBAN), caselle su altre persone e valori che vengono dalla Sua memoria non vengono mai proposti.
 - Se la memoria è disattivata (**Usa la memoria**), non viene proposto nulla.
 - Una riga ricordata è un normale ricordo. La vede sotto **Memoria a lungo termine** (veda [Memoria a lungo termine](help:memory#memory)) e può eliminarla lì con **Elimina ricordo**. Il modulo successivo la propone.
+
+### Stampare il modulo {#form-print}
+
+Prema **Stampa** per stampare il modulo con i valori che vede nelle sue caselle, anche prima di salvare una copia. StarkLLM disegna le pagine su questo computer e apre la finestra di stampa del suo sistema. Le pagine restano nella memoria della finestra durante la stampa e poi vengono scartate; non viene creato alcun file per esse. Vengono stampate al massimo le prime 50 pagine. Se il modulo ne ha di più, compare "Vengono stampate solo le prime 50 pagine."

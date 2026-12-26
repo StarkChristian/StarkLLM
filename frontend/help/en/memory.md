@@ -41,11 +41,20 @@ When an answer used a memory, a **Memory** line appears under it. Point at it to
 
 A sentence at the top says what memory is. Pinned memories come first, then the others. Under each memory you see why it is there (for example "You chose “Remember this” on an answer in ..."), how many answers used it and when the last one did. **Open the chat** takes you to the chat it came from.
 
+### What StarkLLM knows about you {#about-you}
+
+The memory window is called **What StarkLLM knows about you**. Besides your memories, it shows under **Used in all your workspaces** what StarkLLM uses about you in every workspace:
+
+- **About you and how to answer**: the **Answer language**, how you want to be addressed (**Call me**) and the short text about you.
+- **Your details for letters**: the details that go into your letters, for example your address.
+
+What is not given shows “Not set”. Nothing is changed here: press **Change in Settings** next to a block to change it where it belongs. Your documents and chats are not kept on this page, and deadline reminders read your letters, never this page.
+
 ## Switch memory on or off {#memory-switches}
 
 Each workspace has two switches. You find them at the top of the memory and in **Settings > Instructions for this workspace**. They apply to you only, also in a shared workspace.
 
-- **Use memory** (on unless you turn it off): your saved memories go with your questions. When it is off, none of them is used, from the next question on. The list stays, and you can turn it on again.
+- **Use memory** (off in a new workspace until you turn it on; a workspace you had before keeps it on until you choose otherwise): your saved memories go with your questions. When it is off, none of them is used, from the next question on, and a note at the top of the memory says so. The list stays, and you can turn it on again.
 - **Look into earlier chats** (off unless you turn it on): see below.
 
 ## Look into earlier chats {#earlier-chats}

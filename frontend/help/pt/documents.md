@@ -104,3 +104,7 @@ Depois de **Salvar cópia preenchida**, o formulário lista o que você digitou 
 - Documentos de identidade, números de imposto e de seguro, dados bancários (IBAN), campos sobre outras pessoas e valores que vieram da sua memória nunca são oferecidos.
 - Se a memória estiver desativada (**Usar memória**), nada é oferecido.
 - Uma linha lembrada é uma memória comum. Você a vê em **Memória de longo prazo** (veja [Memória de longo prazo](help:memory#memory)) e pode removê-la ali com **Excluir memória**. O próximo formulário a propõe.
+
+### Imprimir o formulário {#form-print}
+
+Clique em **Imprimir** para imprimir o formulário com os valores que você vê nos campos, mesmo antes de salvar uma cópia. O StarkLLM desenha as páginas neste computador e abre a janela de impressão do seu sistema. As páginas ficam na memória da janela enquanto você imprime e são descartadas depois; nenhum arquivo é criado para elas. No máximo as primeiras 50 páginas são impressas. Se o formulário tiver mais, aparece “Apenas as primeiras 50 páginas são impressas.”

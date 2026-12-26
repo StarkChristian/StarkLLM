@@ -104,3 +104,7 @@ Después de **Guardar copia rellenada**, el formulario enumera lo que ha escrito
 - Los documentos de identidad, los números fiscales y de seguro, los datos bancarios (IBAN), las casillas sobre otras personas y los valores que vinieron de su memoria nunca se ofrecen.
 - Si la memoria está desactivada (**Usar la memoria**), no se ofrece nada.
 - Una línea guardada es un recuerdo normal. La ve en **Memoria a largo plazo** (vea [Memoria a largo plazo](help:memory#memory)) y puede quitarla allí con **Eliminar recuerdo**. El siguiente formulario la propone.
+
+### Imprimir el formulario {#form-print}
+
+Pulse **Imprimir** para imprimir el formulario con los valores que ve en sus casillas, también antes de guardar una copia. StarkLLM dibuja las páginas en este ordenador y abre la ventana de impresión de su sistema. Las páginas permanecen en la memoria de la ventana mientras imprime y se descartan después; no se crea ningún archivo para ellas. Se imprimen como máximo las primeras 50 páginas. Si el formulario tiene más, aparece «Solo se imprimen las primeras 50 páginas.»

@@ -104,3 +104,7 @@ Après **Enregistrer la copie remplie**, le formulaire liste ce que vous avez sa
 - Les pièces d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
 - Si la mémoire est désactivée (**Utiliser la mémoire**), rien n'est proposé.
 - Une ligne retenue est un souvenir ordinaire. Vous la voyez sous **Mémoire à long terme** (voir [Mémoire à long terme](help:memory#memory)) et pouvez l'y supprimer avec **Supprimer ce souvenir**. Le formulaire suivant la propose.
+
+### Imprimer le formulaire {#form-print}
+
+Appuyez sur **Imprimer** pour imprimer le formulaire avec les valeurs que vous voyez dans ses cases, même avant d’enregistrer une copie. StarkLLM dessine les pages sur cet ordinateur et ouvre la fenêtre d’impression de votre système. Les pages restent dans la mémoire de la fenêtre pendant l’impression, puis sont abandonnées ; aucun fichier n’est créé pour elles. Au plus les 50 premières pages sont imprimées. Si le formulaire en a davantage, il affiche « Seules les 50 premières pages sont imprimées. »

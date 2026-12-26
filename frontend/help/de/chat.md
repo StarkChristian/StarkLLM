@@ -91,3 +91,16 @@ Mit einer Nebenfrage fragen Sie zu einer einzelnen Textstelle, ohne den Chat zu 
 Die Antwort entsteht auf diesem PC aus dem markierten Text und dem Chat auf dem Bildschirm; Ihre Dokumente werden nicht erneut durchsucht. Nebenfragen werden mit dem Chat gespeichert, und StarkLLM erfährt mit Ihrer nächsten Nachricht davon. Drücken Sie `Esc`, um den Bereich zu schließen.
 
 > **Hinweis:** Antworten werden von einer KI erzeugt und können Fehler enthalten. Prüfen Sie wichtige Angaben im Originaldokument.
+
+## Temporärer Chat {#temporary-chat}
+
+Einen temporären Chat bewahrt StarkLLM nur so lange auf, wie er geöffnet ist. Nutzen Sie ihn für eine Frage, die nichts in Ihrer Chatliste oder in Ihrem Gedächtnis hinterlassen soll.
+
+1. Öffnen Sie einen neuen, leeren Chat. Schalten Sie auf der Startseite **Temporärer Chat** ein. Ein Chat, der schon Nachrichten enthält, lässt sich nicht umschalten.
+2. Fragen Sie wie gewohnt. Ein Hinweis über dem Chat sagt: „Temporärer Chat: nicht gespeichert, nicht gemerkt. Er verschwindet beim Schließen.“
+
+Solange der Chat offen ist, erscheint er nicht in der Chatliste, nicht in der Suche, nicht in der Übersicht und nicht bei **In früheren Chats nachsehen**. Er nutzt Ihr Gedächtnis nicht, und nichts daraus wird zu einem Eintrag im Gedächtnis oder zu einem Vorschlag. Er gehört auch nicht zu einer Sicherung. Öffnet eine Web-Aufgabe dieses Chats Webseiten, werden sie nicht in den Browserverlauf von StarkLLM geschrieben.
+
+Der Chat wird geschlossen, wenn Sie einen anderen Chat öffnen, einen neuen beginnen, den Arbeitsbereich wechseln oder das Fenster schließen. Dann löscht StarkLLM den Chat mit seinen Nachrichten und Nebenfragen endgültig. Er kommt nicht in den Papierkorb und lässt sich nicht zurückholen; auch Text, den Sie getippt, aber nicht abgeschickt haben, wird nicht aufbewahrt. Eine Web-Aufgabe dieses Chats endet. Wurde StarkLLM unsanft beendet, wird der Chat beim nächsten Start von StarkLLM entfernt. Ein temporärer Chat lässt sich nicht in einem neuen Chat fortsetzen.
+
+> **Hinweis:** „Temporär“ betrifft nur das, was StarkLLM von diesem Chat auf diesem Computer aufbewahrt. Die Frage wird wie in jedem anderen Chat beantwortet: Haben Sie in den Einstellungen einen Online-Dienst gewählt, wird Ihre Frage an ihn geschickt. Kopieren Sie, was Sie behalten möchten, bevor Sie den Chat schließen.

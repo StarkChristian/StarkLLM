@@ -91,3 +91,16 @@ Yan soru, sohbeti değiştirmeden tek bir bölüm hakkında soru sormanızı sa�
 Soru, bu bilgisayarda seçilen metne ve ekrandaki sohbete göre yanıtlanır; belgelerinizde yeniden arama yapılmaz. Yan sorular sohbetle birlikte saklanır ve StarkLLM bir sonraki mesajınızla bunlardan haberdar olur. Paneli kapatmak için `Esc` tuşuna basın.
 
 > **Not:** Yanıtlar yapay zekâ tarafından oluşturulur ve hata içerebilir. Önemli ayrıntıları özgün belgeden kontrol edin.
+
+## Geçici sohbet {#temporary-chat}
+
+StarkLLM geçici bir sohbeti yalnızca açık olduğu sürece saklar. Sohbet listenizde veya belleğinizde hiçbir iz bırakmaması gereken bir soru için kullanın.
+
+1. Yeni, boş bir sohbet açın. Başlangıç sayfasında **Geçici sohbet** seçeneğini açın. İçinde zaten mesaj olan bir sohbet değiştirilemez.
+2. Her zamanki gibi sorun. Sohbetin üstündeki bir not şunu söyler: "Geçici sohbet: kaydedilmez, hatırlanmaz. Kapatıldığında kaybolur."
+
+Sohbet açıkken sohbet listesinde, aramada, gösterge panelinde ve **Önceki sohbetlere bak** içinde görünmez. Belleğinizi kullanmaz; ondan hiçbir şey bir bellek kaydına ya da öneriye dönüşmez. Yedeklemenin de parçası değildir. Bu sohbetin bir web görevi web sayfaları açarsa, bunlar StarkLLM tarayıcısının geçmişine yazılmaz.
+
+Başka bir sohbet açtığınızda, yenisini başlattığınızda, çalışma alanını değiştirdiğinizde veya pencereyi kapattığınızda sohbet kapanır. Ardından StarkLLM sohbeti, mesajlarını ve yan sorularını kalıcı olarak siler. Çöp kutusuna gitmez ve geri getirilemez; yazıp göndermediğiniz metin de saklanmaz. Varsa web görevi sona erer. StarkLLM aniden kapatıldıysa sohbet StarkLLM'in bir sonraki açılışında kaldırılır. Geçici bir sohbet yeni bir sohbette sürdürülemez.
+
+> **Not:** "Geçici", StarkLLM'in bu sohbetten bu bilgisayarda sakladıklarıyla ilgilidir. Soru, diğer sohbetlerdeki gibi yanıtlanır: Ayarlar'da çevrimiçi bir hizmet seçtiyseniz sorunuz ona gönderilir. Saklamak istediğinizi sohbeti kapatmadan önce kopyalayın.

@@ -91,3 +91,16 @@ Une question en marge vous permet de poser une question sur un passage sans modi
 La réponse est produite sur ce PC à partir du texte sélectionné et de la conversation affichée ; vos documents ne sont pas parcourus à nouveau. Les questions en marge sont conservées avec la conversation, et StarkLLM en prend connaissance avec votre message suivant. Appuyez sur `Esc` pour fermer le panneau.
 
 > **Note :** Les réponses sont générées par une IA et peuvent contenir des erreurs. Vérifiez les détails importants dans le document original.
+
+## Conversation temporaire {#temporary-chat}
+
+StarkLLM ne garde une conversation temporaire que tant qu’elle est ouverte. Utilisez-la pour une question qui ne doit rien laisser dans votre liste de conversations ni dans votre mémoire.
+
+1. Ouvrez une conversation nouvelle et vide. Sur la page d’accueil, activez **Conversation temporaire**. Une conversation qui contient déjà des messages ne peut pas être changée.
+2. Posez votre question comme d’habitude. Une note au-dessus de la conversation indique : « Conversation temporaire : ni enregistrée, ni mémorisée. Elle disparaît à sa fermeture. »
+
+Tant qu’elle est ouverte, la conversation n’apparaît ni dans la liste des conversations, ni dans la recherche, ni dans le tableau de bord, ni dans **Consulter les conversations précédentes**. Elle n’utilise pas votre mémoire, et rien d’elle ne devient une entrée de la mémoire ni une suggestion. Elle ne fait pas non plus partie d’une sauvegarde. Si une tâche web de cette conversation ouvre des pages web, elles ne sont pas inscrites dans l’historique du navigateur de StarkLLM.
+
+La conversation se ferme quand vous ouvrez une autre conversation, en commencez une nouvelle, changez d’espace de travail ou fermez la fenêtre. StarkLLM supprime alors définitivement la conversation, avec ses messages et ses questions en marge. Elle ne va pas à la corbeille et ne peut pas être récupérée ; le texte que vous avez tapé sans l’envoyer n’est pas gardé non plus. Sa tâche web, s’il y en a une, s’arrête. Si StarkLLM a été fermé brutalement, la conversation est supprimée au prochain démarrage de StarkLLM. Une conversation temporaire ne peut pas être poursuivie dans une nouvelle conversation.
+
+> **Note :** « Temporaire » ne concerne que ce que StarkLLM garde de cette conversation sur cet ordinateur. La question reçoit une réponse comme dans toute autre conversation : si vous avez choisi un service en ligne dans les paramètres, votre question lui est envoyée. Copiez ce que vous voulez garder avant de fermer la conversation.

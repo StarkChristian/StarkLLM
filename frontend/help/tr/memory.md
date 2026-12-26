@@ -41,11 +41,20 @@ Bir yanıt bir bellek kaydı kullandığında altında bir **Bellek** satırı g
 
 Üstteki bir cümle belleğin ne olduğunu söyler. Önce sabitlenen kayıtlar, sonra diğerleri gelir. Her kaydın altında neden orada olduğunu (örneğin "... içindeki bir yanıtta “Bunu hatırla”yı seçtiniz."), kaç yanıtın onu kullandığını ve en son ne zaman kullanıldığını görürsünüz. **Sohbeti aç** sizi kaydın geldiği sohbete götürür.
 
+### StarkLLM'in sizin hakkınızda bildikleri {#about-you}
+
+Belleğin penceresinin adı **StarkLLM'in sizin hakkınızda bildikleri**. Kayıtlarınızın yanında, **Tüm çalışma alanlarınızda kullanılır** başlığı altında StarkLLM'in her çalışma alanında sizin hakkınızda kullandıklarını gösterir:
+
+- **Hakkınızda ve nasıl yanıtlanacağı**: **Yanıt dili**, size nasıl hitap edilmesini istediğiniz (**Bana nasıl hitap edilsin**) ve sizin hakkınızdaki kısa metin.
+- **Mektuplar için bilgileriniz**: mektuplarınıza giren bilgiler, örneğin adresiniz.
+
+Belirtilmemiş olan "Belirtilmedi" olarak görünür. Burada hiçbir şey değiştirilmez: bir bloğun yanındaki **Ayarlarda değiştir** düğmesine basarak onu ait olduğu yerde değiştirin. Belgeleriniz ve sohbetleriniz bu sayfada saklanmaz; son tarih hatırlatmaları mektuplarınızı okur, bu sayfayı asla okumaz.
+
 ## Belleği açma veya kapatma {#memory-switches}
 
 Her çalışma alanında iki anahtar vardır. Bunları belleğin üst kısmında ve **Ayarlar > Bu çalışma alanı için talimatlar** bölümünde bulursunuz. Paylaşılan bir çalışma alanında da yalnızca sizin için geçerlidir.
 
-- **Belleği kullan** (siz kapatmadıkça açık): kayıtlı bilgileriniz sorularınızla birlikte gönderilir. Kapalıyken bir sonraki sorudan itibaren hiçbiri kullanılmaz. Liste kalır ve yeniden açabilirsiniz.
+- **Belleği kullan** (yeni bir çalışma alanında siz açana kadar kapalı; önceden var olan bir çalışma alanında siz başka türlü seçene kadar açık): kayıtlı bilgileriniz sorularınızla birlikte gönderilir. Kapalıyken bir sonraki sorudan itibaren hiçbiri kullanılmaz ve belleğin üstündeki bir not bunu söyler. Liste kalır ve yeniden açabilirsiniz.
 - **Önceki sohbetlere bak** (siz açmadıkça kapalı): aşağıya bakın.
 
 ## Önceki sohbetlere bakma {#earlier-chats}

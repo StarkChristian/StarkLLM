@@ -41,11 +41,20 @@ Hat eine Antwort einen Gedächtniseintrag verwendet, erscheint darunter eine Zei
 
 Ein Satz oben sagt, was das Gedächtnis ist. Angeheftete Einträge stehen zuerst, dann die anderen. Unter jedem Eintrag sehen Sie, warum er da ist (zum Beispiel „Sie haben „Merken“ an einer Antwort in ... gewählt.“), wie viele Antworten ihn verwendet haben und wann zuletzt. **Chat öffnen** bringt Sie zu dem Chat, aus dem er stammt.
 
+### Was StarkLLM über Sie weiß {#about-you}
+
+Das Fenster des Gedächtnisses heißt **Was StarkLLM über Sie weiß**. Neben Ihren Einträgen zeigt es unter **In allen Ihren Arbeitsbereichen verwendet**, was StarkLLM in jedem Arbeitsbereich über Sie nutzt:
+
+- **Über Sie und wie geantwortet wird**: die **Antwortsprache**, wie Sie angesprochen werden möchten (**So möchte ich angesprochen werden**) und der kurze Text über Sie.
+- **Ihre Angaben für Briefe**: die Angaben, die in Ihre Briefe kommen, zum Beispiel Ihre Anschrift.
+
+Was nicht angegeben ist, zeigt „Nicht angegeben“. Hier wird nichts geändert: Drücken Sie neben einem Block auf **In den Einstellungen ändern**, um es dort zu ändern, wo es hingehört. Ihre Dokumente und Chats werden auf dieser Seite nicht gespeichert, und Erinnerungen an Fristen lesen Ihre Briefe, nie diese Seite.
+
 ## Gedächtnis ein- oder ausschalten {#memory-switches}
 
 Jeder Arbeitsbereich hat zwei Schalter. Sie finden sie oben im Gedächtnis und unter **Einstellungen > Anweisungen für diesen Arbeitsbereich**. Sie gelten nur für Sie, auch in einem geteilten Arbeitsbereich.
 
-- **Gedächtnis verwenden** (eingeschaltet, solange Sie es nicht ausschalten): Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. Ist es aus, wird ab der nächsten Frage keiner verwendet. Die Liste bleibt, und Sie können es wieder einschalten.
+- **Gedächtnis verwenden** (in einem neuen Arbeitsbereich aus, bis Sie es einschalten; ein Arbeitsbereich von früher behält es eingeschaltet, bis Sie anders entscheiden): Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. Ist es aus, wird ab der nächsten Frage keiner verwendet, und ein Hinweis oben im Gedächtnis sagt es. Die Liste bleibt, und Sie können es wieder einschalten.
 - **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten.
 
 ## In früheren Chats nachsehen {#earlier-chats}

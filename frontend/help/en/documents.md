@@ -104,3 +104,7 @@ After **Save filled copy**, the form lists what you typed about yourself, under 
 - IDs, tax and insurance numbers, bank numbers (IBAN), boxes about other people and values that came from your memory are never offered.
 - If memory is turned off (**Use memory**), nothing is offered.
 - A remembered line is an ordinary memory. You see it under **Long-Term Memory** (see [Long-term memory](help:memory#memory)) and can remove it there with **Delete memory**. The next form proposes it.
+
+### Print the form {#form-print}
+
+Press **Print** to print the form with the values you see in its boxes, also before you save a copy. StarkLLM draws the pages on this computer and opens the print window of your system. The pages stay in the memory of the window while you print and are dropped afterwards; no file is created for them. At most the first 50 pages are printed. If the form has more, it says “Only the first 50 pages are printed.”
