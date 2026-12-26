@@ -3279,7 +3279,7 @@
   "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "کلمه‌های شما هنگام حرف زدن نمایش داده می‌شوند. وقتی حرفتان تمام شد، کل ضبط یک بار دیگر با مدل گفتاری که انتخاب کرده‌اید به نوشته تبدیل می‌شود و همین متن در کادر پیام قرار می‌گیرد.",
   "Writing slower than you speak…": "نوشتن از حرف زدن شما کندتر است…",
   "Heard so far": "آنچه تا اینجا شنیده شد",
-  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "سلام، اینجا StarkLLM است. من صدای هوش مصنوعی هستم، نه یک انسان. روی رایانه شما کار می‌کنم.",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "سلام، StarkLLM هستم. من صدای هوش مصنوعی هستم، نه یک انسان. روی رایانه شما کار می‌کنم.",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید، نه با یک انسان. صدای شما روی همین رایانه می‌ماند.",
   "This is still StarkLLM, a computer program.": "این هنوز StarkLLM است، یک برنامه روی رایانه.",
   "Computer voice": "صدای رایانه",
