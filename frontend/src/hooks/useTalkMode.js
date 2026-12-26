@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered, waitsForPause } from '../utils/voiceTurn';
+import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { mcpBridge } from '../utils/mcpBridge';
