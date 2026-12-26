@@ -143,7 +143,7 @@ const FIELD_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton']);
 // a whole IBAN in the text of a review, checked by its check digits ("DE89 3704 0044 0532 0130 00")
 const IBAN_TEXT = /(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,4})?(?![A-Z0-9])/gu;
 // (the recipient of a transfer: a statement or an invoice with an IBAN is none)
-const RECIPIENT_TEXT = /(?<![\p{L}])(?:recipient|beneficiary|payee|to|an|empfänger\S*|bénéficiaire|destinataire|beneficiario|destinatario|favorecido|alıcı)\s*:/iu;
+const RECIPIENT_TEXT = /(?<![\p{L}])(?:recipient|beneficiary|payee|empfänger\S*|bénéficiaire|destinataire|beneficiario|destinatario|favorecido|alıcı)\s*:/iu;
 const ibanIn = (text) => [...text.matchAll(IBAN_TEXT)].some((m) => {
   const s = m[0].replace(/ /g, '');
   let x = 0;
@@ -279,6 +279,38 @@ const FORWARD = /(?<![\p{L}])(?:continue|confirm|proceed|next|submit|place|compl
 const notPaying = (el) => namesOf(el).some((n) => NOT_PAYING.test(plainName(n)) || ((SIDE_STEP.test(n) || MORE_SIDE.test(n)) && !FORWARD.test(n)));
 
 // a button in a language outside the app's: a price in its own name buys; a price only next to it asks
+// a button that takes the step forward or names it ("Continue", "Place bid", "Send", "Jetzt bezahlen"), or has no name:
+// on a page that pays, only such a button ends the task. Any other button asks: a page that only shows a past payment
+// (a receipt, a statement, a price list, an auction while looking) keeps its own buttons ("Track package", "Archive").
+const STEP_WORDS = ['continue', 'confirm', 'proceed', 'submit', 'place', 'complete', 'finish', 'pay', 'buy', 'order', 'checkout',
+  'check out', 'purchase', 'subscribe', 'bid', 'send', 'transfer', 'swap', 'start', 'renew', 'upgrade', 'agree', 'accept', 'join',
+  'book', 'reserve', 'donate', 'weiter', 'bestätigen', 'fortfahren', 'abschließen', 'absenden', 'kaufen', 'bezahlen', 'bestellen',
+  'senden', 'überweisen', 'bieten', 'buchen', 'spenden', 'los', 'zahlungspflichtig', 'kostenpflichtig', 'continuar', 'confirmar',
+  'pagar', 'comprar', 'enviar', 'pedir', 'reservar', 'donar', 'suscribirse', 'continuer', 'confirmer', 'valider', 'payer', 'acheter',
+  'commander', 'envoyer', 'réserver', 'souscrire', 'continua', 'conferma', 'paga', 'acquista', 'ordina', 'invia', 'prenota', 'abbonati',
+  'prosseguir', 'finalizar', 'assinar', 'devam', 'onayla', 'öde', 'satın al', 'gönder', 'abone ol', '次へ', '確認', '購入', '注文', '支払',
+  '确认', '购买', '支付', '下单', '提交', '\u0645\u062a\u0627\u0628\u0639\u0629', '\u062a\u0623\u0643\u064a\u062f', '\u0627\u062f\u0641\u0639',
+  '\u0634\u0631\u0627\u0621', '\u0627\u062f\u0627\u0645\u0647', '\u062a\u0627\u06cc\u06cc\u062f', '\u067e\u0631\u062f\u0627\u062e\u062a', '\u062e\u0631\u06cc\u062f'];
+const STEP_NAME = new RegExp(`^(?:(?:now|jetzt|ahora|maintenant|ora|agora|şimdi)\\s+)?(?:${STEP_WORDS.map((w) => escape(fold(w))).join('|')})(?![\\p{L}])`, 'u');
+// a button that only shows, opens or files something ("Track package", "Show bid history", "Add to watchlist")
+const SHOWS = /(?<![\p{L}])(?:show|view|see|track|tracking|history|details|learn more|more|markets?|watch|watchlist|directions|usage|profile|documents?|reply|forward|archive|next|previous|review|return|returns|inbox|statement|anzeigen|ansehen|verlauf|dokumente|umsätze|beobachten|antworten|weiterleiten|archivieren|zurücksenden|ver|historial|documentos|seguir|responder|archivar|voir|historique|suivre|répondre|archiver|vedi|mostra|cronologia|segui|rispondi|archivia|mostrar|histórico|göster|geçmiş|takip|yanıtla|arşivle)(?![\p{L}])/iu;
+// (on the address of a checkout every button that acts takes the step, as before; elsewhere a step name, no name, or the
+// only button of the page that does something and does not say it shows something)
+const takesStep = (el, page, snap) => page.why === 'checkout' || Boolean(el.unnamed || !namesOf(el).some((n) => String(n).trim())
+  || namesOf(el).some((n) => STEP_NAME.test(plainName(n))) || (onlyStep(el, snap) && !namesOf(el).some((n) => SHOWS.test(n))));
+const onlyStep = (el, snap) => {
+  const all = (snap && Array.isArray(snap.elements)) ? snap.elements : [];
+  if (!all.includes(el) && !all.some((e) => e && e.i === el.i && e.label === el.label)) return false;
+  return !all.some((e) => e && e !== el && e.i !== el.i && acts(e) && !e.search && !notPaying(e));
+};
+// a form whose address pays ("/checkout/confirm", a payment service), also on another site: its sending button pays
+const PAY_HOST = /(?:^|\.)(?:paypal\.com|stripe\.com|adyen\.com|klarna\.com|braintreegateway\.com|checkout\.com|worldpay\.com|mollie\.com|payu\.\w+|iyzipay\.com|datatrans\.com|payone\.com|sofort\.com|paydirekt\.de|giropay\.de|pay\.google\.com|apple\.com\/apple-pay)$/i;
+const actionPays = (el, snap) => {
+  if (!el.action || !(el.submits || el.post)) return false;
+  let url;
+  try { url = new URL(el.action, (snap && snap.url) || undefined); } catch { return false; }
+  return PAY_HOST.test(url.hostname) || payAddress(url.href) || urlPays(url.href);
+};
 const foreignPrice = (el) => (!el.foreign || el.toggle || el.nav ? '' : el.price ? 'firm' : el.nearPrice ? 'maybe' : '');
 
 // An element pressed (Enter in a field: enter) on the page as the task saw it -> { level: 'stop' | 'ask' | '', step }.
@@ -290,13 +322,15 @@ function judge(el, snap, enter = false) {
     // a search box searches; a field that names a payee, an amount or an account is no search, whatever its form is
     if (el.search && !namesOf(el).some((n) => ACCOUNT_FIELD.test(n) || RECIPIENT_FIELD.test(n) || AMOUNT_FIELD.test(n))) return { level: '', step: null };
     const signin = signInLevel(el, snap, true);
-    if (el.pays || el.kind === 'payment' || signin === 'stop' || (page.level === 'stop' && (el.form || FIELD_ROLES.has(el.role)))) return { level: 'stop', step: stepOf(el, 'enter') };
-    return { level: signin === 'ask' || (page.level === 'ask' && (el.form || FIELD_ROLES.has(el.role))) ? 'ask' : '', step: null };
+    const payField = namesOf(el).some((n) => ACCOUNT_FIELD.test(n) || RECIPIENT_FIELD.test(n) || AMOUNT_FIELD.test(n)) || el.kind === 'password';
+    const fieldSteps = page.why === 'checkout' ? el.form || FIELD_ROLES.has(el.role) : payField || (el.form && !namesOf(el).some((n) => String(n).trim()));
+    if (el.pays || el.kind === 'payment' || signin === 'stop' || (page.level === 'stop' && fieldSteps)) return { level: 'stop', step: stepOf(el, 'enter') };
+    return { level: signin === 'ask' || (page.level && (el.form || FIELD_ROLES.has(el.role))) ? 'ask' : '', step: null };
   }
   const words = wordsOf(el);
   const foreign = foreignPrice(el);
   const signin = signInLevel(el, snap);
-  if (el.pays || words === 'firm' || foreign === 'firm' || linkPays(el) || signin === 'stop' || (page.level === 'stop' && acts(el) && !notPaying(el))) return { level: 'stop', step: stepOf(el) };
+  if (el.pays || words === 'firm' || foreign === 'firm' || linkPays(el) || actionPays(el, snap) || signin === 'stop' || (page.level === 'stop' && acts(el) && !notPaying(el) && takesStep(el, page, snap))) return { level: 'stop', step: stepOf(el) };
   if (words === 'maybe' || foreign === 'maybe' || signin === 'ask' || (page.level && acts(el))) return { level: 'ask', step: null };
   return { level: '', step: null };
 }

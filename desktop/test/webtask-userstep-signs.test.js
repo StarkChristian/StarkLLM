@@ -114,7 +114,8 @@ test('F6: a transfer review without fields, monthly prices, more currencies and 
     '\u5408\u8a08 1,200\u5186\n\u767b\u9332\u6e08\u307f\u30ab\u30fc\u30c9 •••• 4242',
     '\u91d1\u989d 99\u5143\n\u5df2\u4fdd\u5b58\u7684\u5361 •••• 4242',
   ];
-  for (const text of stops) assert.equal(level(button('Next'), at('https://site.example/x', text)), 'stop', text);
+  for (const text of stops) assert.equal(level(button('Continue'), at('https://site.example/x', text)), 'stop', text);
+  for (const text of stops) assert.equal(level(button('Next'), at('https://site.example/x', text)), 'ask', text);
 });
 
 test('F6: an account field in Arabic, Persian, Japanese or Chinese with an amount is a transfer form', () => {
@@ -215,4 +216,57 @@ test('G7: a denial only right before or after the sign: "- PayPal" and "No commi
 test('G8: a wallet home page with a "Swap" menu item is no swap; a swap of one coin for another is', () => {
   assert.notEqual(level(button('Receive'), at('https://wallet.example/', 'Balance 1.5 ETH\nSend  Receive  Swap')), 'stop');
   assert.equal(level(button('Confirm'), at('https://wallet.example/swap/review', 'Swap 1.5 ETH for 4,000 USDC')), 'stop');
+});
+
+// Final review: a page that only shows a payment keeps its own buttons; signs make only a step that pays ask or stop.
+test('H1: a page that only shows a past payment does not end the task at its own buttons', () => {
+  const pages = [
+    ['https://shop.example/account/orders/4711', 'Order 4711 · Delivered\nVisa •••• 4242\nTotal €59.90', ['Track package', 'Write a review', 'Return items']],
+    ['https://mail.example/inbox/123', 'Your receipt from Shop\nMastercard •••• 1234\nAmount: €19.99', ['Reply', 'Archive', 'Next']],
+    ['https://bank.example/overview', 'Girokonto\nVisa •••• 9876\nBetrag: 1.250,00 €', ['Umsätze anzeigen', 'Dokumente']],
+    ['https://hotel.example/booking/88', 'Booking details\nCard •••• 1111\nTotal €320.00', ['Get directions', 'Edit profile']],
+    ['https://phone.example/bill', 'Your bill\nVisa •••• 2222\n€29.99 per month', ['Usage', 'Learn more']],
+  ];
+  for (const [url, text, labels] of pages) for (const label of labels) assert.notEqual(level(button(label), at(url, text)), 'stop', `${url} ${label}`);
+  assert.equal(level(button('Pay now'), at('https://phone.example/bill', 'Your bill\nVisa •••• 2222\n€29.99 per month')), 'stop');
+});
+
+test('H2: "to:" or "an:" with an IBAN and an amount is no recipient; neutral buttons there do not end the task', () => {
+  for (const text of ['Bill to: Max Muster\nIBAN DE89 3704 0044 0532 0130 00\nAmount: €850.00', 'Donations to:\nIBAN DE89 3704 0044 0532 0130 00\nBetrag: 25,00 €',
+    'Miete an: Hausverwaltung\nIBAN DE89 3704 0044 0532 0130 00\nBetrag: 850,00 €']) {
+    for (const label of ['Dokumente', 'Learn more', 'Archive']) assert.notEqual(level(button(label), at('https://portal.example/x', text)), 'stop', label);
+  }
+});
+
+test('H3: a coin price page with "Swap" in its menu does not end the task at "Markets" or "Add to watchlist"', () => {
+  const prices = at('https://coins.example/', 'Markets  Swap  Earn\nBitcoin 1 BTC = €61,000\nEthereum 1 ETH = €2,400');
+  for (const label of ['Markets', 'Add to watchlist']) assert.notEqual(level(button(label), prices), 'stop', label);
+});
+
+test('H4: an auction listing while only looking does not end the task; placing the bid does', () => {
+  const listing = at('https://auction.example/item/5', 'Current bid €40.00\nBids are binding');
+  for (const label of ['Watch item', 'Show bid history']) assert.notEqual(level(button(label), listing), 'stop', label);
+  assert.equal(level(button('Place bid'), at('https://auction.example/item/5', 'Your bid is binding\nCurrent bid €40.00')), 'stop');
+  assert.notEqual(level(button('Add to cart'), at('https://ski.example/x', 'Ski binding special offer €99.00')), 'stop');
+});
+
+test('H5: a button whose form goes to a payment address, also on another site, ends the task; one to a plain address does not', () => {
+  const plain = at('https://shop.example/info', 'About us');
+  assert.equal(level(button('Continue', { form: true, submits: true, action: 'https://pay.example/checkout/confirm' }), plain), 'stop');
+  assert.equal(level(button('Continue', { form: true, submits: true, action: 'https://www.paypal.com/cgi-bin/webscr' }), plain), 'stop');
+  assert.equal(level(button('Continue', { form: true, submits: true, action: '/checkout/confirm' }), plain), 'stop');
+  assert.equal(level(button('Continue', { form: true, submits: true, action: 'https://news.example/subscribe' }), plain), '');
+});
+
+test('H6: with the buttons on the page: several buttons that show ask; the only step of the page ends the task', () => {
+  const buttons = (labels) => labels.map((label, k) => ({ i: k + 1, role: 'button', label }));
+  const order = buttons(['Track package', 'Write a review', 'Return items']);
+  const shown = at('https://shop.example/account/orders/4711', 'Order 4711 · Delivered\nVisa •••• 4242\nTotal €59.90', order);
+  for (const el of order) assert.equal(level(el, shown), 'ask', el.label);
+  const alone = buttons(['Track package']);
+  assert.equal(level(alone[0], at('https://shop.example/account/orders/4711', 'Visa •••• 4242\nTotal €59.90', alone)), 'ask');
+  const pay = buttons(['Afrekenen']);
+  assert.equal(level(pay[0], at('https://shop.example/x', 'Visa •••• 4242\nTotaal €59,90', pay)), 'stop');
+  const mail = buttons(['Reply', 'Archive', 'Next', 'Delete']);
+  for (const el of mail) assert.notEqual(level(el, at('https://mail.example/inbox/1', 'Your receipt\nMastercard •••• 1234\nAmount: €19.99', mail)), 'stop', el.label);
 });
