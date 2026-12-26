@@ -168,7 +168,7 @@ test('the health check, the update and install.sh agree with the service and Cad
   const exec = healthUnit.find((l) => l.startsWith('ExecStart=')).slice('ExecStart='.length).split(' ')[0];
   assert.ok(install.includes(`"$here/health-check.sh" ${exec}`), 'install.sh puts the health check where its unit starts it');
   assert.ok(install.includes('"$here/update.sh" /usr/local/sbin/starkllm-relay-update'));
-  for (const f of ['starkllm-relay.service', 'starkllm-relay-health.service', 'starkllm-relay-health.timer', 'Caddyfile', 'nftables.conf', 'journald-starkllm-relay.conf', 'stun-server.js', 'starkllm-stun.service']) {
+  for (const f of ['starkllm-relay.service', 'starkllm-relay-health.service', 'starkllm-relay-health.timer', 'Caddyfile', 'nftables.conf', 'journald-starkllm-relay.conf', 'stun-server.js', 'starkllm-stun.service', 'starkllm-relay-stun.conf']) {
     assert.ok(install.includes(`"$here/${f}"`), `install.sh installs ${f}`);
   }
   assert.ok(lines(read('starkllm-relay-health.timer')).includes('OnUnitActiveSec=1min'));
@@ -311,4 +311,30 @@ test('the STUN responder never answers a low source port', () => {
   }
   assert.ok(stun.reply(stunRequest(), { address: '192.0.2.1', port: 1024 }));
   stun.close();
+});
+
+test('with --stun the relay names the port the STUN service answers on, and only then', () => {
+  const env = {};
+  for (const l of lines(read('starkllm-relay-stun.conf'))) {
+    const m = /^Environment=([A-Z_]+)=(.*)$/.exec(l);
+    if (m) env[m[1]] = m[2];
+  }
+  assert.ok(lines(read('starkllm-relay-stun.conf')).includes('[Service]'));
+  const stunUnit = lines(read('starkllm-stun.service')).find((l) => l.startsWith('Environment=STUN_PORT='));
+  assert.strictEqual(env.RELAY_STUN_PORT, stunUnit.split('=').pop(), 'the same port as the responder');
+  assert.ok(lines(read('nftables.conf')).includes(`udp dport ${env.RELAY_STUN_PORT} accept`), 'the port the firewall opens');
+  const install = lines(read('install.sh'));
+  const dropin = '/etc/systemd/system/starkllm-relay.service.d/stun.conf';
+  assert.ok(install.includes(`dropin=${dropin}`));
+  const on = install.indexOf('if [ "$stun" = 1 ]; then');
+  const off = install.indexOf('else', on);
+  const end = install.indexOf('fi', install.indexOf('fi', off) + 1) + 1;
+  const onPart = install.slice(on, off);
+  const offPart = install.slice(off, end + 1);
+  assert.ok(onPart.includes('put 0644 "$here/starkllm-relay-stun.conf" "$dropin"'));
+  assert.ok(onPart.indexOf('systemctl restart starkllm-stun') < onPart.indexOf('systemctl restart starkllm-relay'),
+    'the responder runs before the relay names it');
+  assert.ok(offPart.includes('rm -f "$dropin"'));
+  assert.ok(offPart.indexOf('systemctl restart starkllm-relay') < offPart.indexOf('systemctl disable --now starkllm-stun > /dev/null 2>&1 || true'),
+    'the relay stops naming it before the responder stops');
 });

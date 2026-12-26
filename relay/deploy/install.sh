@@ -60,16 +60,28 @@ systemctl enable starkllm-relay > /dev/null
 /usr/local/sbin/starkllm-relay-update "$relay"
 systemctl enable --now starkllm-relay-health.timer > /dev/null
 
+# the relay names the STUN port in its hello only while the responder runs: on, the responder starts first; off, the
+# relay stops naming it first (the PCs reconnect within seconds and then use the next STUN server they know)
+dropin=/etc/systemd/system/starkllm-relay.service.d/stun.conf
 if [ "$stun" = 1 ]; then
   say "stun"
   put 0644 "$here/stun-server.js" /usr/local/lib/starkllm-relay/stun-server.js
   put 0644 "$here/starkllm-stun.service" /etc/systemd/system/starkllm-stun.service
+  put 0644 "$here/starkllm-relay-stun.conf" "$dropin"
   systemctl daemon-reload
   systemctl enable starkllm-stun > /dev/null
   systemctl restart starkllm-stun
-elif [ -f /etc/systemd/system/starkllm-stun.service ]; then
-  say "stun: switched off (run with --stun to keep it)"
-  systemctl disable --now starkllm-stun > /dev/null 2>&1 || true
+  systemctl restart starkllm-relay
+else
+  if [ -f "$dropin" ]; then
+    rm -f "$dropin"
+    systemctl daemon-reload
+    systemctl restart starkllm-relay
+  fi
+  if [ -f /etc/systemd/system/starkllm-stun.service ]; then
+    say "stun: switched off (run with --stun to keep it)"
+    systemctl disable --now starkllm-stun > /dev/null 2>&1 || true
+  fi
 fi
 
 say "caddy"

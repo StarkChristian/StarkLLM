@@ -14,6 +14,7 @@ the move itself need the owner; nothing here is run by an agent. The owner's che
 | `Caddyfile` | `/etc/caddy/Caddyfile` | the certificate for the relay's name, only the relay's paths, no access log, no HTTP/3 |
 | `nftables.conf` | `/etc/nftables.conf` | firewall: TCP 22, 80 and 443 and UDP 3478 in, nothing else; SSH and STUN limited per address |
 | `stun-server.js`, `starkllm-stun.service` | `/usr/local/lib/starkllm-relay/`, `/etc/systemd/system/` | optional (`install.sh --stun`): STUN on UDP 3478, binding answers only, limited |
+| `starkllm-relay-stun.conf` | `/etc/systemd/system/starkllm-relay.service.d/stun.conf` | only with `--stun`: the relay names port 3478 in its hello to the PCs |
 | `journald-starkllm-relay.conf` | `/etc/systemd/journald.conf.d/starkllm-relay.conf` | the journal keeps 7 days |
 
 `relay/deploy.test.js` checks these files against each other and against `server.js` (ports, paths, names, the sandbox,
@@ -40,8 +41,10 @@ the firewall, no access log) and runs `update.sh` with a stand-in service, inclu
 ## STUN on this server (optional)
 
 PCs and phones ask a STUN server for their public address before they try a direct UDP connection. Today the apps ask
-`stun.cloudflare.com`; with `install.sh --stun` this server answers on UDP 3478 too, so that question can stay with the
-relay's own server once the apps are told to use it (a later app change; until then the responder sits unused).
+`stun.cloudflare.com`; with `install.sh --stun` this server answers on UDP 3478 too, and the relay names that port in
+its hello (`"stun": 3478`; a port only, never a host, so it can point the apps only at itself). PCs that know the field
+ask this server first and Cloudflare second; older PCs ignore it. Running `install.sh` without `--stun` takes the field
+away first and then stops the responder.
 So that a public STUN port cannot be turned against others, it is limited three times: the firewall drops low source ports and allows 10 requests per second per address and 2000 in all, without
 connection tracking so every packet meets the limit; the program answers only small, well-formed binding requests, 5 per
 second per address (burst 20) and 2000 in all; an answer is at most 44 bytes.
