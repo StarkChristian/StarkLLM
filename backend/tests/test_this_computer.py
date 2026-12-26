@@ -36,7 +36,7 @@ def test_mac_changes_the_word_and_nothing_else(code, monkeypatch):
 
 
 def test_german_sentence(mac):
-    assert current_info.notice("off", "de").startswith("Ich arbeite auf diesem Mac und habe")
+    assert current_info.notice("off", "de").startswith("Ich arbeite auf diesem Computer und habe")
 
 
 def test_facts_for_the_model(mac):
