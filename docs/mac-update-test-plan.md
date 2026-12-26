@@ -3,48 +3,43 @@
 Plan of 19 Dec 2026. The update itself is a draft that is switched off (`appUpdates` in `desktop/platform-features.js`, see
 `mac-update-design.md`): a Mac that checks for updates is told about a newer version that has a file for the Mac, with a link to the download page, and installs nothing.
 
-## What has to exist first
+## How it runs
 
-1. Two signed and notarized versions. Squirrel.Mac replaces an app only with one that fits its signature, so ad-hoc builds
-   prove nothing. The second one comes from a branch with a higher version number; it is never published.
-2. The update switched on in both test versions. Its own way to install, through Squirrel.Mac, is in the draft.
-3. `latest-mac.yml` and the zip among the kept files of `desktop-release-mac.yml`; today it keeps the dmg and the zip only.
-   The dmg's checksum in that file is out of date, because the dmg gets its ticket afterwards. The update takes the zip.
-4. The engine must have ended before the app is replaced, and Ollama must be left as it is.
+`.github/workflows/update-test-mac.yml` builds two versions from one commit (`scripts/release/mac-update-build.sh`), with the
+update switched on in that checkout only, and lets the older one replace itself on a clean Mac (`.github/scripts/mac-update.mjs`).
+Nothing is published; the two versions are kept for two days as a CI artifact.
+
+| Signature | Starts | Shows | Does not show |
+|---|---|---|---|
+| self-signed, made on the runner | with a pull request that changes the update, or by hand | the whole way through Squirrel.Mac, which accepts an app that fits the signature of the running one | Gatekeeper, notarization, the Team ID, library validation (off, as in the ad-hoc build) |
+| Developer ID, notarized | by hand only (`signing: apple`) | the same with what users get | - |
+
+Both versions hold the same code: only the version number differs, also in the engine. The number on the web pages is the
+one of the engine package.
 
 ## The stand-in for GitHub
 
-`scripts/release/release-stand-in.js` plays GitHub's release pages on a throw-away Windows machine. On a Mac:
+`scripts/release/release-stand-in.js`, the one of the Windows test. On a Mac: openssl makes a certificate authority that lives
+two days, `security add-trusted-cert` puts it into the System keychain of the runner, `/etc/hosts` sends github.com to the
+machine itself, and `sudo` opens port 443. It stops outside GitHub Actions: never on a Mac that somebody uses.
 
-| Part | Windows today | Mac |
-|---|---|---|
-| Files it offers | Setup.exe, blockmap, `latest.yml` | zip, `latest-mac.yml`; the script lists whatever is in the folder, so no change |
-| Certificate | New-SelfSignedCertificate, into the machine's trusted roots | openssl makes the .pfx; `sudo security add-trusted-cert` into the System keychain of the runner. Not known: whether a runner allows this without a question on the screen |
-| Names | hosts file | `/etc/hosts`, then `dscacheutil -flushcache` |
-| Port 443 | free for a normal user | to be tried; with `sudo` if the runner refuses it |
-| Guard | stops outside GitHub Actions | stays: never on a Mac that somebody uses |
+## The cases
 
-Squirrel.Mac fetches the zip from a small server that electron-updater opens on 127.0.0.1, not from the stand-in. The
-network layer (netguard) must let that through and record only the real download.
+The app is opened as the Finder does, and its own questions are answered by pressing their buttons through macOS's
+accessibility. The old version must stay installed, whole and working after each of the first six:
 
-## The test, on a clean macOS runner
+1. "Later"
+2. fully offline: nothing is asked, GitHub is not contacted
+3. the app runs from the dmg: it says "move it to the Applications folder"
+4. the zip was changed, its checksum is wrong
+5. the download breaks off half way
+6. the new version is signed ad-hoc, with the right checksum: only macOS can refuse it
+7. the update: version and signature of the installed app (Team ID and Gatekeeper in the signed run), StarkLLM comes back by
+   itself, one engine with the new version, the question of the first start does not come again, the workspace and the note
+   are there, a copy of the database was made
 
-1. Install the older signed version from its dmg into `/Applications`, with the download mark, and start it.
-2. Make a workspace and a note, as `update-from-public.ps1` does. Put something into the Keychain store too.
-3. The stand-in offers the newer version. Answer the app's questions ("Download and install", "Restart now"). A runner may
-   not allow clicks in native windows; then a test switch that works only in GitHub Actions answers them. To be decided.
-4. Check: the version in Info.plist; `codesign --verify --deep --strict`, `spctl --assess` and the same Team ID; the new
-   engine answers; the workspace and the note are there; a copy of the database was made; the Keychain entry can be read
-   without a question; no old process is left.
-
-Cases that must leave the old version working:
-
-- the zip was changed after signing, or its checksum is wrong
-- the zip is signed by another team, or only ad-hoc
-- the download stops half way
-- the app runs from the dmg or from the Downloads folder: macOS then runs a read-only copy, which cannot be replaced. The
-  app has to say "move StarkLLM to Applications" instead of failing
-- fully offline: nothing is asked and nothing is loaded
+Not covered: a zip signed by another team (needs a second Developer ID), a user without admin rights, an entry in the
+Keychain read by the next version, "When I quit".
 
 ## By hand, once, on the owner's Mac
 

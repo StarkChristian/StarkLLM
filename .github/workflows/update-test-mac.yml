@@ -1,0 +1,173 @@
+name: In-app update test, macOS (two versions, never published)
+
+# The app replacing itself with a newer version, on a clean Mac (docs/mac-update-test-plan.md). Two versions are built from
+# this commit with the update switched on (scripts/release/mac-update-build.sh); in the repository, and so in every
+# release, it stays off. A stand-in on the machine plays GitHub, so nobody is offered anything.
+#
+#   self-signed  the rehearsal: both versions carry one self-signed certificate made on the runner. No secrets.
+#   apple        by hand only: both versions are signed with the Developer ID and notarized, as a release.
+on:
+  pull_request:
+    paths:
+      - 'desktop/updates.js'
+      - 'desktop/mac-update.js'
+      - 'desktop/build/mac/update-test-config.js'
+      - 'scripts/release/mac-update-build.sh'
+      - 'scripts/release/release-stand-in.js'
+      - '.github/scripts/mac-update.mjs'
+      - '.github/workflows/update-test-mac.yml'
+  workflow_dispatch:
+    inputs:
+      signing:
+        description: 'Which signature'
+        type: choice
+        options: [self-signed, apple]
+        default: self-signed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-test-mac-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SIGNING: ${{ github.event_name == 'workflow_dispatch' && inputs.signing || 'self-signed' }}
+  # test versions, below any later release: a copy that got lost would be offered the real one
+  FROM: 2.9.0-beta.901
+  TO: 2.9.0-beta.902
+
+jobs:
+  package:
+    uses: ./.github/workflows/engine-package-mac.yml
+
+  versions:
+    needs: package
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: starkllm-engine-mac-arm64
+          path: engine-package
+
+      - name: The engine and the tools
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          (cd ../engine-package && shasum -a 256 -c ./*.sha256)
+          mkdir -p build/engine-native build/engine-package
+          f=$(ls ../engine-package/*.tar.gz); printf '{"name":"%s","sha256":"%s"}\n' "$(basename "$f")" "$(shasum -a 256 "$f" | cut -d' ' -f1)" > build/engine-package/engine-package.json
+          tar -xzf ../engine-package/*.tar.gz -C build/engine-native
+          rm ../engine-package/*.tar.gz
+
+      - name: Two versions with a self-signed certificate
+        if: env.SIGNING == 'self-signed'
+        run: |
+          bash desktop/build/mac/make-test-identity.sh "$RUNNER_TEMP/test-signing" >identity.txt
+          STARKLLM_TEST_IDENTITY=$(sed -n 's/^id=//p' identity.txt)
+          STARKLLM_TEST_KEYCHAIN=$(sed -n 's/^keychain=//p' identity.txt)
+          export STARKLLM_TEST_IDENTITY STARKLLM_TEST_KEYCHAIN
+          for v in "$FROM" "$TO"; do scripts/release/mac-update-build.sh "$v" self-signed "$RUNNER_TEMP/versions/$v"; done
+
+      - name: Two versions as a release (Developer ID, notarized)
+        if: env.SIGNING == 'apple'
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # notarytool reads the API key from a file; it lives in the runner's temp folder only for this step
+          key="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY_ID.p8"
+          (umask 077; printf '%s\n' "$APPLE_API_KEY_CONTENT" >"$key")
+          export APPLE_API_KEY="$key"
+          trap 'rm -f "$key"' EXIT
+          for v in "$FROM" "$TO"; do
+            scripts/release/mac-update-build.sh "$v" apple "$RUNNER_TEMP/versions/$v"
+            node desktop/build/check-signed-mac.js desktop/dist/mac-arm64/StarkLLM.app --team "$APPLE_TEAM_ID" --notarized
+            node desktop/build/check-fuses.js desktop/dist/mac-arm64/StarkLLM.app
+          done
+
+      - name: What the test needs
+        run: |
+          mkdir versions
+          mv "$RUNNER_TEMP/versions/$FROM"/*.dmg "$RUNNER_TEMP/versions/$TO"/*.zip "$RUNNER_TEMP/versions/$TO/latest-mac.yml" versions/
+          ls -la versions
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: update-test-versions-NOT-A-RELEASE
+          path: versions/
+          compression-level: 0
+          retention-days: 2
+
+  update:
+    needs: versions
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: update-test-versions-NOT-A-RELEASE
+          path: versions
+
+      - name: Ollama and two small models, then Ollama off
+        env:
+          # as in desktop-mac.yml
+          OLLAMA_URL: https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-darwin.tgz
+          OLLAMA_SHA256: c335802128e9ac33fc0599fa9da661c3d44fbe0dc0176bb6a2f4134386205942
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ollama.tgz" "$OLLAMA_URL"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/ollama.tgz" | shasum -a 256 -c -
+          sudo mkdir -p /usr/local/lib/ollama-test /usr/local/bin
+          sudo tar -xzf "$RUNNER_TEMP/ollama.tgz" -C /usr/local/lib/ollama-test
+          sudo ln -sf /usr/local/lib/ollama-test/ollama /usr/local/bin/ollama
+          /usr/local/bin/ollama serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          server=$!
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull qwen2.5:0.5b
+          ollama pull nomic-embed-text
+          kill $server
+          wait $server 2>/dev/null || true
+          mkdir -p "$HOME/Library/Application Support/StarkLLM"
+          echo '{"text":"qwen2.5:0.5b","embedding":"nomic-embed-text","vision":"qwen2.5:0.5b"}' >"$HOME/Library/Application Support/StarkLLM/models.json"
+
+      - name: The update, from inside the app
+        env:
+          TEAM: ${{ env.SIGNING == 'apple' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          cp /etc/hosts "$RUNNER_TEMP/hosts"
+          node .github/scripts/mac-update.mjs versions "$FROM" "$TO" "$PWD/out" $TEAM
+
+      - name: The real GitHub again, and the result
+        if: always()
+        run: |
+          sudo pkill -f release-stand-in.js || true
+          [ ! -f "$RUNNER_TEMP/hosts" ] || sudo cp "$RUNNER_TEMP/hosts" /etc/hosts
+          sudo dscacheutil -flushcache
+          { echo "### In-app update on a Mac ($SIGNING)"; echo; echo '```'; cat out/result.txt || echo "no result"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: mac-update-test
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
