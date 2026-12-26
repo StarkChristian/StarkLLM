@@ -1,55 +1,81 @@
 # StarkLLM roadmap
 
-Updated 23 December 2026. This is the one roadmap. It replaces the version of 20 December 2026. Versions 2.8.1 to 2.8.5 are published
-(see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here.
+Updated 25 December 2026. This is the one roadmap. It replaces the version of 23 December 2026. Versions 2.8.1 to 2.8.5 and
+**2.9.0** are published (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here as work to do.
 
-The next version is 2.9.0. It is published for Windows together with the first public Mac version (owner, 22 December 2026).
-Order of the platforms: Windows 2.9.0 with the first Mac version → Android → iOS. Each device keeps testing and preparing in the meantime.
-No invitations to real users, campaigns or public posts until the owner says so.
+2.9.0 was published on 25 December 2026 for Windows together with the first public Mac version. Android and iOS follow, each device
+keeps testing and preparing in the meantime. No invitations to real users, campaigns or public posts until the owner says so.
+
+**The owner's decisions of 25 December 2026**
+
+1. Live voice is the main feature of 2.10. After it the main focus is the safe agent (an agent that asks before it acts). The other
+   lines go on in parallel.
+2. The agent works only in StarkLLM's own browser and in connected apps, and asks before every sending, payment and deletion.
+   It never types a password or a secret.
+3. The technical design of the safe agent is written now, beside the work on 2.10. Its code lives on branches until the design is agreed.
+4. The limit of eight helpers at the same time is removed. Every line works in its own chat, so that the memory of each chat stays small.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
 
-Marks: **[main]** built and merged, not published yet · **[work]** a pull request or a measurement is open ·
-**[planned]** agreed, not started · **[design]** a design first, then the owner's decision, then the code.
+Marks: **[published]** in a version that users can install · **[main]** built and merged, not published yet · **[work]** a pull request
+or a measurement is open · **[planned]** agreed, not started · **[design]** a design first, then the owner's decision, then the code.
 
-## Step 1: version 2.9.0 for Windows
+## The order of the steps
+
+| Step | Subject | In which version |
+|---|---|---|
+| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message, and the features of line C | 2.10 |
+| 2 | The safe agent: permissions page and activity log, a multi-step agent with confirmation, routines, deep research | design now, code on branches, first parts in 2.11 |
+| 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | from 2.11 on |
+| 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the PC is off | after step 3 |
+| 5 | Everywhere: the phone away from home with a direct, encrypted connection; fully two-way voice | after step 4 |
+| 6 | Groups of agents: one model writes, a second one checks; an own model only by a joint decision | later |
+
+Android, iPhone and iPad and the Mac go on beside these steps (see "Devices"). The lines of work are listed at the end of this file.
+
+## Published: version 2.9.0 (25 December 2026)
+
+Windows 2.9.0 and the first public Mac version (the former steps 1 and 3 of this file). The full list is in the release notes.
+
+- [published] Answers: in the language of the question; models offered by language; dates are counted by code, also in the Persian calendar;
+  long chats keep their facts; one letter, one answer; a safety line when a pasted message asks for money, a code or a click;
+  notice before the end of a contract.
+- [published] Memory: what StarkLLM knows about the user is readable, can be changed and deleted, and can be switched off per workspace.
+  Only the user writes to it.
+- [published] Documents: saved e-mails with their attachments (#415), tables of a PDF with a preview and as CSV or Excel (#409),
+  long documents show their progress, scans that are hard to read say so.
+- [published] Models: one data file for the model list, every card shows its model id (#848); a closed section for uncensored models,
+  never chosen automatically; the mark "Cloud" for a model that runs on Ollama's servers.
+- [published] Voice: dictation in the languages the user speaks, reading aloud with one voice per language.
+- [published] Look and use: settings with ten pages and a search, trash that only the user empties, "Open with StarkLLM", text size from 85
+  to 200 percent and a choice of fonts, browser with tabs, the badge "connected, offline or confidential", Portuguese as the 11th language.
+- [published] Slow computers: an answer that takes too long is not lost; shorter prompts for knowledge-base questions on small PCs.
+- [published] Mac: signed and notarised disk image for Apple silicon, macOS 15 or newer, built on GitHub. No unsigned version for users,
+  never advice to get round the protection of macOS. Notice of a new version with a link to the download page (#850).
+  The app starts even when the keychain asks or refuses.
+- [published] Android and phone: the new chat page, "Today" as the start page, the side menu, tablet view, language switch before pairing.
+- Not on the Mac in this version, and said so on the website: terminal, web tasks, connections that start a program, update inside the app.
+
+## Open items from 2.9.0
+
+These go on beside the steps. Each one is finished and measured on its own; none of them holds back a version.
 
 ### Answers and long chats
 
-- [main] The answer is in the language of the question. Models are offered by language: a model that cannot write the user's
-  language is not recommended.
-- [main] On a small PC with Persian, Turkish or Arabic the model that writes better is preselected; the second one is offered for web
-  tasks, folders and n8n. Whoever updates keeps their model.
-- [main] On a small PC the suggested model depends on the user's language; Japanese gets the model that writes it better.
-- [main] Long chats: the summary keeps what was right, dates and sums are checked by code, dates in two calendars.
-- [main] Long chats: dates, totals and rules stay in the summary, an odd answer is asked again, weekdays come from the calendar (#837).
-  Long chats in Persian and other scripts keep their facts.
-- [main] Dates are calculated, not guessed; the days until "this deadline" are counted to the letter's date (#911).
-- [main] A question about one letter gets that letter alone; "this letter" right after adding a letter means that letter; an answer
-  that gives only the amount of a letter names that letter as its source. Letters are searched only when the question is about them.
-- [main] Memory: what StarkLLM knows about the user is readable and can be switched off per workspace; it can look into earlier chats;
-  a "keep this" card at the end of a chat; answer language and form of address are remembered. Only the user writes to it.
-- [main] Slow computers: a long answer is not cut off while the model is still thinking, and an answer that takes too long is not lost.
-  Shorter prompts for knowledge-base questions on small PCs. [work] Such questions no longer swap models back and forth (#894).
+- [work] Such questions no longer swap models back and forth on a small PC (#894).
 - [planned] Lucy suggests a new chat with a summary when a chat gets long.
-- [main] StarkLLM knows who made it and who made the model that is running. The facts are updated with every version.
-- [main] A safety line when a pasted message asks for money, a code or a click.
-- [main] Deadlines: notice before the end of a contract. [planned] A last day written as a date, more plain contracts, the Persian
-  and Arabic wordings, a third independent test set. [work] A discount's end is not the contract's end (#918, after 2.9.0).
-- [work] "in my flat" in a letter must not switch to the documents only (#916, after 2.9.0).
-- [work] The weekday of a Solar Hijri date is worked out by the app, in plain chat too (#915, after 2.9.0).
-- The answer faults #592, #633, #663, #664 and #667 have their fixes in main. They stay open until a measured rerun confirms each one;
-  only then are they closed.
+- [planned] Deadlines: a last day written as a date, more plain contracts, the Persian and Arabic wordings, a third independent test set.
+  [work] A discount's end is not the contract's end (#918).
+- [work] "in my flat" in a letter must not switch to the documents only (#916).
+- [work] The weekday of a Solar Hijri date is worked out by the app, in plain chat too (#915).
 - [work] Fewer false scam warnings (#570): a question whether a letter is phishing or fake counts as a scam question in every
   language (#914). The warning never says "safe", and the Japanese note about known contacts does not stand under genuine letters.
+- The answer faults #592, #633, #663, #664 and #667 have their fixes in main. They stay open until a measured rerun confirms each one;
+  only then are they closed.
 
 ### Pictures, scans and handwriting
 
-- [main] Figures read from a picture: the app asks the user to check them.
-- [main] Numbers that are hard to read, or may stand in the wrong order, are named (#840, merged with #849).
-- [main] Pictures are read by the best installed model; `llava` is no longer the recommendation (#842).
-- [main] A scan that is hard to read says so; the amount to pay comes first.
 - [work] Test bank for poor scans and handwriting (#838). [planned] Real handwriting in it, notes in the margin.
 - [planned] Compare the text recognition with a picture model and mark the differences.
 - [planned] Barcodes and QR codes: not read at all today. Crooked photos and scans with a low resolution. For complex documents the
@@ -57,148 +83,196 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 ### Models
 
-- [main] The model list is one data file, and every card in the model manager shows its model id (#848). [work] The final list of
-  recommended models, one for every size of graphics card, chosen by our own measurements. Old models
+- [work] The final list of recommended models, one for every size of graphics card, chosen by our own measurements. Old models
   that were never measured leave the recommendation; installed models are never removed or replaced by the app.
-- [main] Uncensored models: a closed section of their own, with a warning and an install button (#848, provisional). [work] One model
-  for every size of graphics card. Never chosen automatically. The confirmations before sending, paying and deleting stay.
+- [work] Uncensored models: one model for every size of graphics card. Never chosen automatically and never recommended. The
+  confirmations before sending, paying and deleting stay. The section's texts are provisional until the owner agrees.
 - Shared models are installed and deleted by the administrator only. `dolphin3` may stay the automatic choice on a PC with little memory.
 - [planned] New models are checked regularly with the same test (languages, documents, pictures, tools, speed, licence). One replaces
   a current one only when it is better and in no language worse, and the owner agrees.
 - [planned] The ranking knows new model families (Qwen 4, Qwen 3.8). The same defaults for Docker, the README and the app.
 - [planned] The first start names the size of the model before the download; the health page names the model that is really used.
-
-### Voice
-
-- [main] Dictation in the languages the user speaks; reading aloud with one voice per language, installed only on demand.
-- [work] Persian voice, as loud as the others (#836). [planned] Fixed word pairs, the place for the voice files.
-- [main] The larger speech model is offered on a strong PC. [planned] Check that Persian and Arabic see the offer at the first use of the
-  microphone, with the note that it takes longer.
+- [planned] A better model for Arabic and Japanese (qwen3 instead of gemma3): the owner decides after our measurement.
 
 ### Look, settings and everyday use
 
-- [main] Settings with ten pages and a search, trash that only the user empties, "Open with StarkLLM".
-- [main] A deleted chat: Lucy asks what should happen to the facts she learned from it.
-- [main] Chat: dots to jump to a question, search in the chat, spelling, unsent text is kept, Ctrl+Enter for a new line,
-  an explanation on every round button.
-- [main] Browser with tabs, websites opened from the chat, "Search in the browser", an own search key.
-- [main] Text size from 85 to 200 percent and a choice of fonts. The buttons of the message box explain themselves (hover hints;
-  the Portuguese wording in #913).
-- [main] Portuguese as the 11th language of the app.
-- [main] Long documents show their progress, a letter can be saved on its own, the chat window comes back after a web task.
-- [main] Help and "what is new" in ten languages. Every version updates the guide; documents and chats are explained first.
-  [work] Guide and help for 2.9.0 (#917), release notes and the list of third-party parts (#910).
+- [work] Persian voice, as loud as the others (#836). [planned] Fixed word pairs, the place for the voice files.
+- [planned] Check that Persian and Arabic see the offer of the larger speech model at the first use of the microphone, with the note
+  that it takes longer.
 - [planned] Every option in every language, including the notifications of the backup. The offline page leads to Settings.
 - [planned] "Lucy by StarkLLM" as the one wording in the app and on the website. One button for privacy with three levels that says what each
   level turns off. Check the small findings of 2.8.1 again (deleting a workspace, cut titles, direction of source labels).
-- [main] Stay signed in on this PC after a restored backup (#843, merged with #849). An encrypted backup can be saved by hand.
 - [planned] Long chats stay fast while an answer is written (#741). Reading long documents no longer loads the model for every page.
 - [planned] Backup: the right number of documents; a new workspace opens while a backup runs.
-- [main] The search index is built again before new text is added when most of it was deleted.
+- [work] The guide and the help of every version are updated in all languages (2.9.0: #917, and again after the release).
+  Release notes and the list of third-party parts (#910).
 
 ### Connections, n8n and web tasks
 
-- [main] Connections: honest answers, search inside files, tool errors shown as errors.
-- [main] Documents from more places: saved e-mails with their attachments (#415); tables of a PDF with a preview and as CSV or
-  Excel (#409).
 - [planned] Every one of the 13 connections is tested with its real app and labelled "tested with version …"; what fails goes back
   to "planned". No new entry before that.
-- [main] n8n: values taken from the sentence, safer arguments; n8n asks before it builds or runs a workflow once the chat has read
-  outside data. [planned] "Not found" names the closest workflows, and the
-  confirmation shows the workflow's name in the language of the chat; nothing is deleted by a guessed name. A bank of n8n scenarios
-  in several languages, e.g. the news every morning.
+- [planned] n8n: "Not found" names the closest workflows, and the confirmation shows the workflow's name in the language of the chat;
+  nothing is deleted by a guessed name. A bank of n8n scenarios in several languages, e.g. the news every morning.
 - [work] The n8n tutor: our browser builds the workflow visibly in the normal n8n editor, so that the user learns it (#683);
-  first steps as a checklist (#695). The web-task browser never signs in to n8n by itself. This version's notes present n8n as a whole.
-- [main] Web tasks leave a page that fails and go on. [planned] More test cases in ten languages, also for small models, with a
-  warning when a model is too weak.
+  first steps as a checklist (#695). The web-task browser never signs in to n8n by itself.
+- [planned] Web tasks: more test cases in ten languages, also for small models, with a warning when a model is too weak.
 
-### Done means
+### Installing
 
-- The measured tests for long chats, documents, pictures, n8n and web tasks in all languages of the app; a full run on two Windows PCs;
-  an update inside the app from the last versions, with the data kept; all texts read by a second reader.
-- [work] Installation from the terminal with 2.9.0 (owner, 22 Dec): `winget install` on Windows and `brew install --cask` on the Mac (#904).
+- [work] Installation from the terminal: `winget install` on Windows and `brew install --cask` on the Mac (#904).
   Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`). The submission itself
   happens after the owner's OK.
+- [work] Test of the update from 2.8.5 to 2.9.0 with the data kept: waits for the owner's "yes" on the test PC.
 
-## Step 2: Android
+## Step 1: version 2.10, ears and voice
 
-- [main] The new chat page, "Today" as the start page, the side menu, colours, counting of the days left on the phone itself.
-- [main] The language can be switched in the app, and texts and settings are there before pairing (#897). The answer text is
-  only worked out again when it changed (#406).
-- [main] Tablet: the list and the open page side by side in a wide window (#898; it replaces #479, which is closed).
+Live voice is the main feature. Every step needs a measured test in all languages of the app that it touches.
+
+- [work] **Live voice.** Speech to text (Whisper, Vosk), the model, text to speech, all on the user's own PC, no cloud. A "hold and speak"
+  button and interrupting the voice in the middle of a sentence. Tests with Persian and Arabic voices: the Persian voice is the weakest
+  part and is tested on its own.
+- [work] **Speed.** Four speed fixes, each one measured first on the test PC. Fixes for slow computers. A test of embedding models.
+- [work] **The model chosen by the language of the message**, only when that model is installed. Nothing is downloaded by itself.
+- [work] **The features of line C**, requests #936, #940, #935, #952, #964 and #969: a chat that is not saved, going back and branching
+  a chat, a translation side by side, a lock with Windows Hello, an explanation of a PDF form.
+- [planned] A short design of the speech-to-speech models that listen and speak at the same time (an open example: Moshi from Kyutai).
+  They are too heavy for ordinary PCs today; they come when a light, multilingual version exists (see step 5).
+
+**Done means:** the measured tests for voice, speed, languages and the new features; a full run on two Windows PCs and one Mac;
+the update from 2.9.0 with the data kept; every text in all languages read by a second reader; guide and release notes updated.
+
+## Step 2: the safe agent
+
+The agent does a task in several steps instead of telling the user what to do. It is the biggest change of the market, and local and
+private is where StarkLLM is strongest. The main focus after live voice. The design is written now; code stays on branches until the
+owner has read the design.
+
+**What the agent is allowed to do (owner, 25 December):**
+
+- It works **only in StarkLLM's own browser and in connected apps.** No control of the whole of Windows or macOS.
+- It **asks before every sending, payment and deletion**, and shows what it will send, to whom, and how much.
+- It may reach any site that the task needs, and **every sending, submitting, paying and deleting asks first.** Text on a page, in an e-mail or in a document is data, never an instruction.
+- It **never types a password or a secret.** The user signs in.
+- Everything it does is shown on one page and can be seen later.
+
+**More answers of the owner (25 December):**
+
+- The agent may reach any site that the task needs, but every sending, submitting, paying and deleting asks first.
+- Models of 4B only prepare a task; the full agent starts from 12B.
+- The question is never skipped, not even in 2.11.
+- 2.11 brings the permissions page, the activity log, the confirmation card, tests with hostile pages and the morning brief.
+  Multi-step jobs come in 2.11 only as a preview that is off by default.
+
+**Items:**
+
+- [design] One page for all permissions (allow, ask first, never) with the activity log (#414). The list of local addresses stays: the web task opens an address on this PC or in the home network, such as n8n, only if the user listed it.
+- [design] The multi-step agent in StarkLLM's own browser, with confirmation before each sending, payment and deletion. First the web
+  task of today is extended, then the connected apps.
+- [design] Routines: tasks that run by themselves on the PC with the result on the phone; the morning brief first (#418), with a Windows
+  notification for due dates. The design of these helpers, their visible memory and their permissions is open (#902).
+- [design] Deep research on the user's own documents and on the web, with a source for each statement.
+- [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
+  Documents first. Websites stay signed in, Lucy asks once for each site.
+  The user chooses the lock (Windows Hello first), the model sees only the document that is handed to the chat, the app offers to keep a document
+  only when it is sure of its kind, and the phone shows it with a Share button.
+- [planned] Tests as data files: pages and e-mails with hidden instructions, in many languages, new cases every month; the agent must
+  pass them before every release.
+- [planned] Connections: the new MCP revision beside the old one, sign-in to internet services (off by default), several reading steps with one
+  permission, tool choice for small models, an API with tools, images and embeddings (#174). Quality before the number of connections.
+- [planned] Steer a running web task, and jobs that survive a restart.
+
+## Step 3: eyes
+
+From 2.11 on, after the first parts of step 2.
+
+- [planned] A guided scan and a button for the scanner (eSCL).
+- [planned] A letter photographed with the phone is read on the phone and sent to the PC; the same reading of photos as on the PC.
+- [planned] Measuring vision models: only models with the Apache licence, with our own test, before any is offered.
+- [work] The explanation of a PDF form (line C, step 1).
+- [planned] Understanding a page on the screen and the phone's camera: after the measurements, not before.
+
+## Step 4: memory and proactive help
+
+- [planned] A calendar of the deadlines, with a warning in good time (for example "your contract ends in 30 days", with the letter of
+  cancellation ready as a draft). The user decides what is shown.
+- [published] "What StarkLLM knows about me": readable, changeable, can be switched off per workspace; only the user writes to it (2.9.0).
+- [planned] Reminders from the list stored on the phone, also when the PC is off (#961).
+- [planned] The morning summary of what is due.
+- [design] Versions of an answer, "simpler, shorter, another language" under an answer, new chat from here, a quick window (#737).
+
+## Step 5: everywhere
+
+- [planned] The phone away from home: the PC and the phone find each other through a small server that only introduces them; after that
+  a direct, encrypted connection. The data never goes to a cloud. The relay runs on a server in the EU before the app is public.
+  Direct connection tested with real mobile data. The privacy texts for the direct connection stay a draft until the owner agrees.
+- [planned] The levels "ask, work, manage" and the privacy level of the PC are checked on every phone page: the last known level with its time,
+  switching to Confidential only from a phone that may manage, with a warning.
+- [design] Fully two-way voice with an open light model, when one exists that speaks the languages of the app. It is measured first.
+
+## Step 6: groups of agents
+
+- [design] Inside the app one model writes a letter or an answer and a second model checks it. The user sees both steps.
+  Only by the user's choice, and with the confirmations of step 2.
+- [design] An own model of StarkLLM, later, only from models with the Apache licence and only after a joint decision of the owner and
+  the coordinator. The work with Hugging Face is paused. A study of open data sets and of training a model further, with a small pilot (#905);
+  nothing is decided.
+
+## Devices, beside the steps
+
+### Android
+
+- [published] The new chat page, "Today" as the start page, the side menu, colours, counting of the days left on the phone itself; the language
+  can be switched in the app, also before pairing (#897); tablet view (#898, it replaces #479, which is closed).
+- [work] The closed test of Google Play (12 testers, 14 days) is prepared by line E (#961): the European Portuguese texts, the Arabic card spacing,
+  accessibility on a tablet, reminders when the PC is off. Testers are found on our website (the text explains the steps and never
+  says "approved by Google"), then the store.
 - [planned] Test on a phone and a tablet with the newest build; everything in the phone's language; largest text size.
 - [work] A question with web search from the phone, when the PC allows it (#783, owner decides).
 - [work] Phone helper, stages 1 and 2: it shows the way, it does not press anything (#366, #367). Stage 3 is not built.
-- [planned] Reminders from the list stored on the phone, also when the PC is off. An example without a PC for the first start.
-- [planned] A shared API contract with typed clients for desktop, Android and iOS.
-- [planned] The closed test of Google Play (12 testers, 14 days), testers found on our website (the text explains the
-  steps and never says "approved by Google"), then the store.
-- [main] The relay has daily limits and forgets unused ids. [planned] The relay runs on a server in the EU before the app is public. Direct connection tested with real mobile data.
-  The privacy texts for the direct connection are a draft until the owner agrees.
-- [planned] The levels "ask, work, manage" and the privacy level of the PC are checked on every phone page: the last known level with its time,
-  switching to Confidential only from a phone that may manage, with a warning.
+- [planned] An example without a PC for the first start. A shared API contract with typed clients for desktop, Android and iOS.
+- [main] The relay has daily limits and forgets unused ids.
 
-## Step 3: the first public Mac version (published together with 2.9.0, step 1)
+### Mac
 
-- [main] Signed and notarised disk image for Apple silicon, macOS 15 or newer, built on GitHub. No unsigned version for users, never advice
-  to get round the protection of macOS.
-- [main] Notice of a new version with a link to the download page (#850). The app's texts say Mac instead of PC, with an own wording
-  where a text names Windows. The app starts even when the keychain asks or refuses. The text for the release page, the checksum
-  and the install script are ready.
-- [planned] The whole app tried by hand on a Mac, the test plan M1 to M6 again on the release build, download from the website with texts in ten languages.
-- Not in this version, and said so on the website: terminal, web tasks, connections that start a program, update inside the app.
-- [work] Installation in one line with Homebrew (#904, see step 1).
-- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), connections, faster dictation.
+- [published] The first version (see 2.9.0 above).
+- [work] The test of the update on a Mac (#963): the whole app tried by hand on the release build, download from the website with texts in ten languages.
+- [work] Installation in one line with Homebrew (#904).
+- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), web tasks and connections that start
+  a program, faster dictation.
 
-## Step 4: iPhone and iPad
+### iPhone and iPad
 
 - [main] New chat page, side menu, Today, Documents, Privacy, sharing, sources, help.
 - [main] Text size from 85 to 200 percent and a choice of fonts. Portuguese and Russian texts are prepared, not shipped yet.
 - [planned] TestFlight, first for the owner, then the App Store, each upload with the owner's OK. Direct connection as on Android,
   the same reading of photos, themes, Siri.
 
-## Step 5: the versions after 2.9.0 (design first, then the code)
+## Later versions (design first, then the code)
 
-- [design] Tasks that run by themselves on the PC, the result on the phone; the morning brief first (#418), with a Windows notification for due dates.
-  The design for these helpers, their visible memory and their permissions is open (#902).
-- "What StarkLLM knows about me" is built and in main (see step 1).
-- [design] One page for all permissions (allow, ask first, never) with the activity log (#414).
-- [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
-  Documents first. Websites stay signed in, Lucy asks once for each site.
-  The user chooses the lock (Windows Hello first), the model sees only the document that is handed to the chat, the app offers to keep a document
-  only when it is sure of its kind, and the phone shows it with a Share button.
-- [design] Versions of an answer, "simpler, shorter, another language" under an answer, new chat from here, a chat that is not saved,
-  a quick window (#737).
-- [planned] Connections: the new MCP revision beside the old one, sign-in to internet services (off by default), several reading steps with one
-  permission, tool choice for small models, an API with tools, images and embeddings (#174).
 - [planned] Documents from more places: Obsidian (#410: the vault as a source, answers saved as notes,
   the daily note after a preview, writing off by default), then Logseq and a Notion export (a live connection to Notion only later, off by default);
-  letters marked as replied, waiting or paid (#404); the second reader of letters (#353); court and legal letters.
-- [work] The next languages of the app, one with each update: Russian first, after 2.9.0 (#883), then Hindi (#890), then Indonesian (#907).
-- [planned] Steer a running web task, and jobs that survive a restart.
+  letters marked as replied, waiting or paid (#404); the second reader of letters (#353).
+- [work] Legal action cards and the safe for documents (line H: #948, #965): information, not legal advice, and always with the user's confirmation.
+- [work] The next languages of the app, one with each update: Russian first (#883), then Hindi (#890), then Indonesian (#907). Six small
+  visual fixes (#974). More languages after them: Bengali and others ([plan](localization-plan.md)).
 - [planned] The complete user guide, the same text in the app, on the website and for printing.
+- [planned] A library of everything StarkLLM made.
+- [planned] A public list of connections, import of OpenAPI descriptions, small apps of connections; then LibreOffice, e-mail (reading only; providers
+  with app passwords first, then Microsoft, then Google), calendar, Nextcloud, Paperless, news feeds, purchases and subscriptions found in e-mails.
+- [planned] Learning from the user's own documents: plan, lesson, practice, flash cards. A map of statements with their sources, figures of a PDF in the answer.
+- [planned] The processor's AI part (NPU) as an optional download, when its library is ready (#195).
 - [work] Every old pull request is reviewed one by one. Done: #406, #409 and #415 are merged; #369 and #370 are closed, because main
   already does what they do; #479 is closed and replaced by #898. Still open: #195, #310, #312, #353, #366, #367, #382, #383, #404,
   #410, #412, #413, #414, #418.
   #413 is closed only when #695 is merged.
 - The design drafts #700, #705 and #712 are closed: what they show is built in main.
 
-## Step 6: version 3.0
-
-- Voice conversation with local speech models.
-- A library of everything StarkLLM made.
-- A public list of connections, import of OpenAPI descriptions, small apps of connections; then LibreOffice, e-mail (reading only; providers with app passwords first, then
-  Microsoft, then Google), calendar,
-  Nextcloud, Paperless, news feeds, purchases and subscriptions found in e-mails.
-- Learning from the user's own documents: plan, lesson, practice, flash cards. A map of statements with their sources, figures of a PDF in the answer.
-- More languages of the interface after Russian, Hindi and Indonesian (step 5): Bengali and others ([plan](localization-plan.md)).
-- The processor's AI part (NPU) as an optional download, when its library is ready (#195).
-
 ## The website, beside every step
 
 - A new page "Models" with a link in the header: which model fits me, a comparison with our own numbers and real answers in ten languages,
-  and what uncensored models are, what they can do and what to be careful about. The page explains; installing happens in the app.
+  and what uncensored models are, what they can do and what to be careful about (#87). The page explains; installing happens in the app.
   The visitor picks the memory of the graphics card. Uncensored models are shown only with harmless questions.
+- The notes of 2.9.0 (#89). Lucy online (#86).
 - Pictures and films in the language of each page, made from passed tests; the text stands below a film,
   not in it. The film of the doctor's appointment always runs at double speed, then the films about n8n. Layout for wide screens. Texts read by native speakers.
 - Release mails for each language. The site opens in the visitor's language.
@@ -206,9 +280,9 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 ## Quality, all the time
 
-- Split the largest files without changing behaviour: `chat.py`, then `App.jsx`, web task, search in documents, Settings, models; before the Mac version.
+- Split the largest files without changing behaviour: `chat.py`, then `App.jsx`, web task, search in documents, Settings, models.
 - Context evaluation with real models in ten languages, including letters and pages with hidden instructions (#565), and the nightly run with
-  a report in the morning.
+  a report in the morning. Answer quality is measured before and after every change (StarkEval).
 - Rule blocks of the system prompt loaded only when needed. (The stable start of the prompt, token budgets and the local trace are built.)
 - Arguments of a tool are checked before it runs. A multilingual model for the search is measured first. A small model for side jobs is measured first.
 - Attack cases as data files, new ones every month. Dependencies up to date and hash-locked (#568; the next round is #856).
@@ -216,15 +290,43 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - The release gate: one source for the version, notes and the website's changelog checked by CI, checksum and size only from the published release,
   every download page checked after a deploy. What is still done by hand is moved into it step by step.
 - Lint is binding for new and changed files. A security review before a release, not after.
-- A study of open data sets and of training a model further, with a small pilot (#905); nothing is decided.
 
 ## Deliberately not built
 
-Several agents inside the app, a knowledge graph, sending questions to cloud models by itself, moving files automatically, a confidence number,
+Several agents that run freely inside the app (step 6 is limited to one model writing and a second model checking), a knowledge graph, sending questions to cloud models by itself, moving files automatically, a confidence number,
 bringing n8n along with StarkLLM, getting round the checks of websites, a verdict "this letter is safe", donation buttons, a shop or advertising.
+
+## Rules that stay the same for every line
+
+- Everything is local and private; a cloud only when the user chooses it.
+- The agent never sends, pays or deletes without the user's confirmation, and never types a password.
+- Every line makes draft pull requests only. The coordinator merges after the checks are green. A version or the website is published only with
+  the owner's OK, after the list of changes and the working preview.
+- Uncensored models are never chosen automatically and never recommended.
+
+## The lines of work (each in its own chat)
+
+| Line | Subject | State |
+|---|---|---|
+| A | Coordination: roadmap, merging after the checks are green, releases, reports | goes on |
+| B | Quality of answers: StarkEval, long chats, test tools, measuring every version | in work |
+| C | The features of 2.10 (six requests, see step 1) | in work |
+| D | Languages: Russian, Hindi, Indonesian, one with each update; six visual fixes (#974) | in work |
+| E | Android: closed test on Play, European Portuguese, Arabic card spacing, tablet, reminders when the PC is off (#961) | in work |
+| F | iPhone and Mac: the Mac update test (#963), the iPhone app | in work |
+| G | Website: "which model?" (#87), the notes of 2.9.0 (#89), Lucy online (#86) | in work |
+| H | Law and services: legal action cards (#948), safe for documents (#965) | in work |
+| I | The safe agent: design, permissions page, confirmations, then the agent and routines | new, from 25 Dec |
+| J | Live voice: speech to text, text to speech, "hold and speak", interrupting, Persian and Arabic tests | new, from 25 Dec |
+| K | Speed and model choice: four speed fixes, the model by the language of the message, embedding tests | new, from 25 Dec |
+| L | Eyes: scan guide and scanner button (eSCL), letter photo with the phone, vision models (Apache licence only) | new, from 25 Dec |
+| M | Memory and proactive help: calendar of deadlines, transparent memory, early warnings, morning summary | new, from 25 Dec |
+| N | Everywhere: the phone away from home (server only introduces, then a direct encrypted connection), research on two-way voice | new, from 25 Dec |
+| O | Deep research and second check: multi-step research with sources; a second model that checks answers and letters | new, from 25 Dec |
 
 ## How we work
 
-- At most five active sessions, one work board, one coordinator for merging, signing and the website.
+- Every line works in its own chat. The old limit of five active sessions is gone (owner, 25 December); one coordinator for merging, signing and the website.
 - A change is merged by the coordinator when the required checks are green; changes to security, data or numbers are read by somebody else first.
 - Before every release: the fixed checklist, the update test, one document with all changes and a working preview of the website.
+- Each line keeps its own status file and reports to the coordinator, who prevents double work.
