@@ -1,9 +1,9 @@
 # StarkLLM Release Notes
 
-## Version 2.9.2 — n8n runs always ask, and the paying texts say what the task does
+## Version 2.9.2 — n8n runs always ask, and web tasks say which steps are yours
 
 - **n8n workflows.** StarkLLM now asks before it runs an n8n workflow and before it test-runs one, every time, as it already did before switching one on or deleting one. The question says what will happen: a run uses the real services and can send, post, pay or change data; a test run uses test data for triggers, sign-ins and web requests, and its other steps run for real. The yes for creating a workflow does not start a run.
-- **Test runs.** StarkLLM asks n8n which steps need test data and puts its own on them. Data given with the call can fill the samples n8n asks for, but it does not replace StarkLLM's test data.
+- **Test runs.** For a test run, StarkLLM asks n8n which steps need test data and fills those steps with its own test data. Other sample data can fill the rest, but it never replaces StarkLLM's test data.
 - **Web tasks.** The text under the input and the question for a click that might pay now say what the task does: paying, buying, money transfers and signing in are your own steps, and the task stops when it recognizes one. If a click might pay, buy or sign in, "Do not allow" leaves the step to you. The help pages say the same.
 
 Your documents and chats stay as they are.
