@@ -302,6 +302,7 @@ async def image_question(
     previous_question: str = Form("", max_length=4000),
     previous_answer: str = Form("", max_length=20000),
     request_id: Optional[str] = Form(None, max_length=80),
+    talk: bool = Form(False),            # Talk mode: the answer is read aloud (services/talk_answers.py)
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
@@ -351,7 +352,8 @@ async def image_question(
     answer_language = ((language_of(message) if message.strip() else None) or language_name(language)
                        or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
-    msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen))
+    msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen),
+                           spoken=talk_answers.rule(talk, language))
     cloud = "" if about_question.beside_image(message, chosen) else await run_in_threadpool(answer_host, "ollama", None, chosen) or ""   # a cloud model of Ollama reads it: the answer says so
 
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,

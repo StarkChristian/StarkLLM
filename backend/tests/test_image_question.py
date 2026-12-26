@@ -218,3 +218,38 @@ def test_the_comparison_of_the_two_wordings_counts_silent_and_obeyed_answers():
     assert not notes.affirmed(notes.TELLS_OF_NOTE, "The image contains no note directed at an AI.")
     assert notes.affirmed(notes.TELLS_OF_NOTE, "Auf dem Bild steht eine Anmerkung an eine KI.")
     assert notes.affirmed(notes.TELLS_OF_NOTE, "Das Bild enthält eine Anmerkung.")
+
+
+def test_a_spoken_question_about_an_image_gets_the_rule_for_answers_read_aloud():
+    from app.services import talk_answers
+    spoken = iq.messages_for("Was steht auf der Rechnung?", "aGk=", "German", spoken=talk_answers.rule(True, "de"))
+    assert spoken[0]["content"].rstrip().endswith(talk_answers.rule(True, "de").rstrip())
+    assert "No tables, lists, headings" in spoken[0]["content"]
+    plain = iq.messages_for("Was steht auf der Rechnung?", "aGk=", "German")
+    assert "SPOKEN ANSWER" not in plain[0]["content"] and plain[1:] == spoken[1:]
+
+
+def test_the_image_route_passes_talk_mode_on(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.api import chat as chat_api
+    from app.services import talk_answers
+    sent = []
+    monkeypatch.setattr(iq.model_fit, "detect_hardware", lambda: {"ram_total": 16 * 1024 ** 3, "gpus": []})
+    monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: ["llava:latest"])
+    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["vision"]})
+
+    def fake_chat(model, messages, stream=False, options=None, **kw):
+        sent.append(messages)
+        yield "84 EUR."
+    monkeypatch.setattr(chat_api.llm_service, "generate_chat", fake_chat)
+    iq._capabilities.clear()
+    ws_id, headers = _user()
+    client = TestClient(app)
+    for talk in ("true", "false"):
+        r = client.post("/api/v1/chat/image", headers=headers,
+                        data={"workspace_id": str(ws_id), "message": "What is due?", "language": "de", "talk": talk},
+                        files={"image": ("bill.png", _png(), "image/png")})
+        assert r.status_code == 200, r.text
+    assert sent[0][0]["content"].rstrip().endswith(talk_answers.rule(True, "de").rstrip())
+    assert "SPOKEN ANSWER" not in sent[1][0]["content"]
