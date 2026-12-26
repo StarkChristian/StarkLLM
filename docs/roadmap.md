@@ -91,7 +91,7 @@ Windows 2.9.0 and the first public Mac version (the former steps 1 and 3 of this
 - [main] **n8n runs always ask.** StarkLLM asks before it runs an n8n workflow and before it test-runs one, every time; the question says
   what will happen. A test run keeps StarkLLM's own test data (#1072, merged into the 2.9.x branch).
 - [main] **Web tasks say which steps are the user's own.** The text under the input and the question for a click that might pay say that paying,
-  buying, money transfers and signing in are the user's own steps (#1077, merged into the 2.9.x branch). [work] The help line says the same (#1081).
+  buying, money transfers and signing in are the user's own steps (#1077, merged into the 2.9.x branch). [main] The help line says the same (#1081, merged into the 2.9.x branch).
 - [work] The version number and the release notes (#1086).
 - Nothing else goes into 2.9.2: texts and questions only, no change to how answers are made. The release notes are in English.
   The release checklist applies as for every version.
