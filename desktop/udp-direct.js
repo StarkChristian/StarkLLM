@@ -236,7 +236,7 @@ class UdpStream extends Duplex {
 
   out(type, body) {
     this.lastSent = this.now();
-    try { this.sendRaw(packet(type, this.session, this.skey, body)); } catch (e) { /* the socket is gone; the timer ends it */ }
+    try { this.sendRaw(packet(type, this.session, this.skey, body)); } catch { /* the socket is gone; the timer ends it */ }
   }
 
   _write(chunk, _enc, cb) {
@@ -496,7 +496,7 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     const c = closing;
     closing = null;
     clearTimeout(c.timer);
-    try { c.socket.close(); } catch (e) { /* closed */ }
+    try { c.socket.close(); } catch { /* closed */ }
   }
 
   function send(buf, to) {
