@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from app.services import context_budget, prompt_cache
+from app.services import context_budget, prompt_cache, prompt_units
 from tests.test_side_question import env  # noqa: F401 (fixture)
 
 M = prompt_cache.TURN_PART
@@ -16,9 +16,9 @@ M = prompt_cache.TURN_PART
 
 @pytest.fixture(autouse=True)
 def fresh():
-    prompt_cache._PIECES.clear()
+    prompt_units._STATE.clear()
     yield
-    prompt_cache._PIECES.clear()
+    prompt_units._STATE.clear()
 
 
 def _history(turns, words=60):
@@ -61,16 +61,26 @@ def _section(title, body):
     return f"\n{BAR}\n{title}\n{BAR}\n{body}\n"
 
 
-def test_only_the_sections_that_change_go_next_to_the_question():
+def test_only_the_lines_that_change_go_next_to_the_question():
     rules = _section("GENERAL CONVERSATION MODE", "Answer in a friendly way. " * 40)
     turn = lambda hit: _section("TODAY", "Today is Saturday.") + _section("LONG-TERM MEMORY", hit) + rules
     _ask(turn("- The landlord is Mr Keller."), 2)
     out = _ask(turn("- The rent is paid on the 1st."), 3)
     assert "Today is Saturday." in out[0]["content"] and "friendly way" in out[0]["content"]
     assert "rent is paid" in out[-2]["content"] and "rent is paid" not in out[0]["content"]
+    assert out[-2]["content"].startswith(prompt_cache.TURN_HEAD + "[LONG-TERM MEMORY]")
     assert "friendly way" not in out[-2]["content"]
     nxt = _ask(turn("- The tax office is in Graz."), 4)
     assert nxt[0]["content"] == out[0]["content"]               # the system prompt stays the same: its cache too
+
+
+def test_a_rule_line_that_changes_with_the_question_moves_alone():
+    rules = lambda extra: _section("DOCUMENT-AWARE MODE", "- Answer from the passages and name the file.\n" + extra
+                                   + "- For greetings answer normally and do not mention the documents.")
+    _ask(rules("- When you write a letter, take the addresses from the documents.\n"), 2)
+    out = _ask(rules("- When asked to summarize, cover the key terms.\n"), 3)
+    assert "name the file" in out[0]["content"] and "For greetings" in out[0]["content"]
+    assert "summarize" in out[-2]["content"] and "take the addresses" not in str(out)
 
 
 def test_the_passages_go_next_to_the_question_and_their_rules_stay():
@@ -78,7 +88,7 @@ def test_the_passages_go_next_to_the_question_and_their_rules_stay():
     turn = lambda text: _section("DOCUMENT-AWARE MODE", "Use only the passages below. " * 30 + "\n" + untrusted.data_block(text))
     _ask(turn("[Document: lease.pdf] The rent is 850 EUR."), 2)
     out = _ask(turn("[Document: lease.pdf] The notice period is three months."), 3)
-    assert "Use only the passages below." in out[0]["content"] and prompt_cache.DOCS_HERE in out[0]["content"]
+    assert "Use only the passages below." in out[0]["content"] and prompt_units.DOCS_HERE in out[0]["content"]
     assert "three months" in out[-2]["content"] and "three months" not in out[0]["content"]
     assert "Use only the passages below." not in out[-2]["content"]
 
@@ -94,12 +104,15 @@ def test_a_section_that_comes_and_goes_goes_next_to_the_question():
 
 
 def test_the_tools_are_taken_out_also_when_their_sections_stand_apart():
-    tools = _section("LOCAL TOOLS (MCP)", "tool list") + _section("DATE CALCULATOR", "date tool")
-    _ask(_section("TODAY", "x") + _section("LOCAL TOOLS (MCP)", "tool list") + _section("DATE CALCULATOR", "old"), 2)
-    out = _ask(_section("TODAY", "x") + tools, 3)               # the calculator changed: it moved, the tool list stayed
-    assert "tool list" in out[0]["content"] and "date tool" in out[-2]["content"]
+    listed = _section("LOCAL TOOLS (MCP)", "- read_file: reads a file of the workspace")
+    tools = listed + _section("DATE CALCULATOR", "- date_sum: counts days from the date of the question")
+    _ask(_section("TODAY", "Today is Saturday.") + listed + _section("DATE CALCULATOR", "- date_sum: an older line of it"), 2)
+    out = _ask(_section("TODAY", "Today is Saturday.") + tools, 3)    # one line of the calculator changed: it moved
+    assert "read_file" in out[0]["content"] and "counts days" in out[-2]["content"]
+    assert "[DATE CALCULATOR]" in out[-2]["content"] and "counts days" not in out[0]["content"]
     cleaned = prompt_cache.without(out, tools)
-    assert "tool list" not in str(cleaned) and "date tool" not in str(cleaned)
+    assert "read_file" not in str(cleaned) and "date_sum" not in str(cleaned) and "DATE CALCULATOR\n" not in str(cleaned)
+    assert "Today is Saturday." in cleaned[0]["content"]
 
 
 def test_other_pcs_and_requests_without_a_chat_are_as_before():

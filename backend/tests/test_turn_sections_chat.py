@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from app.services import context_budget, prompt_cache
+from app.services import context_budget, prompt_units
 
 LONG = [
     "Ich habe einen Brief von meiner Hausverwaltung bekommen. Sie wollen die Miete ab März um 45 Euro erhöhen. Darf das sein?",
@@ -68,7 +68,7 @@ def _run(env, monkeypatch, kind):
     from app.services.rag_service import rag_service
     client, headers, ids = env
     monkeypatch.setenv("STARKLLM_SMALL_CPU", "1")
-    prompt_cache._PIECES.clear()
+    prompt_units._STATE.clear()
     state = {"i": 0}
     hits = ["- The landlord is Mr Keller.", "- The rent is paid on the 1st.", "- The tax office is in Graz.",
             "- The user has a dog named Bruno."]
