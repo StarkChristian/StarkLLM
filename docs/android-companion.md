@@ -145,15 +145,21 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 
-## Installing without Google Play (APK)
+## Getting the app
 
-The app has no Google Play services, so it runs on phones and tablets without them. A debug APK from CI (artifact
-`starkllm-android-debug`) is installed from a PC with USB debugging on:
-`adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version). The
-debug build's version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug`
-or Settings > About).
+The app is installed from Google Play; while it is being tested, through the Google Play test. If you have no Google
+Play, or want to join the test, write to info@starkllm.com. The app itself needs no Google Play services, so it also
+runs on phones and tablets without them.
 
-**Huawei (HarmonyOS), tested on a MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
+## Debug builds (development only)
+
+The debug APK from CI (artifact `starkllm-android-debug`) is for developing and testing on the project's own devices,
+not for everyday use: do not install it to use StarkLLM. On a test device it is installed from a PC with USB debugging
+on: `adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version).
+Its version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug` or
+Settings > About).
+
+**Huawei (HarmonyOS), test device MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
 AppGallery is installed from a PC only after the device's own install protection: it shows a "risk detected" warning
 and asks for the Huawei ID of the device. This is Huawei's check of every app from outside AppGallery, not a finding
 about StarkLLM. Continue anyway and confirm with the Huawei ID on the device. HarmonyOS also makes a refused camera
