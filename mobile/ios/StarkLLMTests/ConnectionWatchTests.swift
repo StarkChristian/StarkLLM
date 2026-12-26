@@ -49,6 +49,43 @@ struct ConnectionWatchTests {
         #expect(pc.hello != nil && pc.connectionText == String(localized: "connection_busy") && pc.notice == nil)
     }
 
+    // StarkLLM on the PC is starting again or stopped: its phone link answers the hello with "engine-not-ready" (503)
+
+    @Test func aPcWhoseEngineStopsIsNotConnectedAnyMore() async {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        service.helloFails = .notReady
+        await until { pc.engineDown }
+        #expect(pc.connectionText == String(localized: "pc_engine_down") && pc.notice == nil, "found quietly: no card")
+        #expect(!pc.reachable && pc.hello == nil && pc.workspaces?.count == 2 && pc.deadlinesKept, "what is shown stays, as old")
+        service.helloFails = nil
+        await until { pc.reachable && !pc.busy }
+        #expect(!pc.engineDown && pc.connectionText == String(localized: "connected") && pc.notice == nil && !pc.deadlinesKept)
+    }
+
+    @Test func aRefreshByHandWhileTheEngineIsDownSaysSo() async {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        service.helloFails = .notReady
+        await pc.refresh()
+        #expect(pc.connectionText == String(localized: "pc_engine_down") && pc.notice == String(localized: "error_no_answer"))
+        // then the PC itself is gone: not "reachable" any more
+        service.helloFails = .unreachable
+        await pc.refresh()
+        #expect(!pc.engineDown && pc.connectionText == String(localized: "not_connected"))
+    }
+
+    @Test func anAppOpenedWhileTheEngineIsDownSaysThePcIsThere() async {
+        let service = FakeChat()
+        service.helloFails = .notReady
+        let pc = model(service)
+        await pc.refresh()
+        #expect(pc.engineDown && pc.connectionText == String(localized: "pc_engine_down") && !pc.reachable)
+        service.helloFails = nil
+        await until { pc.workspacesRead && !pc.busy }
+        #expect(!pc.engineDown && pc.connectionText == String(localized: "connected"))
+    }
+
     @Test func nothingIsAskedWhileTheAppIsLeftOrThePcIsNotInUse() async {
         for leave in [{ (pc: PCModel) in pc.setActive(false) }, { $0.retire() }, { $0.forgetChoices() }, { $0.transcribing = true }] {
             let service = FakeChat(), pc = model(service)
