@@ -35,7 +35,7 @@ unless you ask us not to.
 
 | Version | Security fixes |
 |---|---|
-| Latest release (currently 2.7.x) | yes |
+| Latest release (currently 2.9.x) | yes |
 | Older releases | no: please update |
 
 StarkLLM updates itself; please keep updates on. A security fix is always shipped as a new, signed release of the
@@ -50,11 +50,6 @@ the security of the product through **ENISA's Single Reporting Platform** to the
 ENISA: an early warning within **24 hours** of becoming aware, a notification within **72 hours**, and a final
 report (14 days after a fix is available for a vulnerability; one month for an incident). Users are informed about
 the vulnerability and what to do. The internal steps are in [docs/security-process.md](docs/security-process.md).
-
-> **TODO (owner, legal check before merge):** (1) whether and in which role the CRA applies to StarkLLM (free
-> open-source software; "manufacturer" or "open-source software steward"; commercial activity, e.g. donations or
-> paid services); (2) the response times promised above; (3) the good-faith sentence ("no legal action") under
-> the applicable law. Remove this note when checked.
 
 A machine-readable contact for the website (RFC 9116) is in [docs/security.txt](docs/security.txt).
 

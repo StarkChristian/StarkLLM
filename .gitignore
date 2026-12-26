@@ -47,3 +47,6 @@ desktop/build/engine-package/
 desktop/build/runtime/
 
 /private-tests/
+
+# the Windows launcher is built from launcher_src/main.go (PACKAGING.md), never committed
+/start.exe
