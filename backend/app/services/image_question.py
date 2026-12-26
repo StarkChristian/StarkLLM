@@ -129,7 +129,7 @@ def rule_for(model: Optional[str]) -> str:
 
 # The app addresses the user politely; an answer about an image does the same (2.5.0 acceptance test: a German image
 # answer said "du").
-POLITE = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Turkish": "siz"}
+POLITE = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Russian": "вы", "Turkish": "siz"}
 
 
 def polite_rule(language_name: str) -> str:

@@ -3,7 +3,7 @@ showed a page that asks for a human (StarkLLM does not answer such checks), they
 normally and had no result (NOTHING: nothing was looked up, and the model says its knowledge may be out of date). Written by rule,
 never by the model. Also what the model is told instead of web results (section, reminder).
 
-The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
+The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
 from typing import Optional
@@ -47,6 +47,12 @@ TEXTS = {
                   "que quem pergunta é uma pessoa, e o StarkLLM não responde a esse tipo de verificação."),
         UNREACHABLE: "A pesquisa na web não funcionou desta vez: os serviços de pesquisa não responderam.",
         NOTHING: "A pesquisa na web não encontrou nada sobre esta pergunta, então nada pôde ser consultado.",
+    },
+    "ru": {
+        BLOCKED: ("Поиск в интернете в этот раз не дал результатов: поисковые сервисы попросили подтвердить, что "
+                  "вопрос задает человек, а StarkLLM на такие проверки не отвечает."),
+        UNREACHABLE: "Поиск в интернете в этот раз не сработал: поисковые сервисы не ответили.",
+        NOTHING: "Поиск в интернете ничего не нашел по этому вопросу, поэтому уточнить ничего не удалось.",
     },
     "tr": {
         BLOCKED: ("Web araması bu kez sonuç vermedi: arama hizmetleri soruyu bir insanın sorduğunu doğrulamak istedi "

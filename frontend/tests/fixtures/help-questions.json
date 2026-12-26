@@ -6,6 +6,7 @@
   "fr": [["Comment faire une sauvegarde de mes données ?", "backup"], ["Comment passer en mode hors ligne ?", "privacy"], ["Comment connecter mon téléphone ?", "phone"], ["Comment télécharger un autre modèle d'IA ?", "models"], ["Comment faire un gâteau au chocolat ?", null]],
   "it": [["Come faccio un backup dei miei dati?", "backup"], ["Come passo alla modalità offline?", "privacy"], ["Come collego il mio telefono?", "phone"], ["Come scarico un altro modello di IA?", "models"], ["Come preparo una torta al cioccolato?", null]],
   "pt": [["Como faço um backup dos meus dados?", "backup"], ["Como mudo para o modo offline?", "privacy"], ["Como conecto o meu celular?", "phone"], ["Como baixo outro modelo de IA?", "models"], ["Como faço um bolo de chocolate?", null]],
+  "ru": [["Как сделать резервную копию моих данных?", "backup"], ["Как перейти в режим офлайн?", "privacy"], ["Как подключить телефон?", "phone"], ["Как скачать другую модель ИИ?", "models"], ["Как испечь шоколадный торт?", null]],
   "tr": [["Verilerimin yedeğini nasıl alırım?", "backup"], ["Çevrimdışı moda nasıl geçerim?", "privacy"], ["Telefonumu nasıl bağlarım?", "phone"], ["Başka bir yapay zekâ modelini nasıl indiririm?", "models"], ["Çikolatalı kek nasıl yapılır?", null]],
   "zh": [["如何备份我的数据？", "backup"], ["如何切换到离线模式？", "privacy"], ["如何连接我的手机？", "phone"], ["如何下载另一个AI模型？", "models"], ["如何烤巧克力蛋糕？", null]],
   "ja": [["データをバックアップするには？", "backup"], ["オフラインモードに切り替えるには？", "privacy"], ["スマートフォンを接続するには？", "phone"], ["別のAIモデルをダウンロードするには？", "models"], ["チョコレートケーキの焼き方は？", null]],

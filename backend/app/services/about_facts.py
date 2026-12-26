@@ -5,8 +5,8 @@ Only facts that stand in the app's About page, its help or on the website alread
 them with the About page, the help and the version of the app. The postal address is not told in the chat: it stands in
 Settings > About. About the maker the app knows the name, nothing else.
 
-The sentences in the eleven languages are in about_data/<code>.json ("texts"); those in fr, es, it, pt, tr, ar, fa, zh
-and ja are drafts. Arabic script may only stand there (docs/RULES.md, R2).
+The sentences in the twelve languages are in about_data/<code>.json ("texts"); those in fr, es, it, pt, ru, tr, ar, fa,
+zh and ja are drafts. Arabic script may only stand there (docs/RULES.md, R2).
 """
 import json
 import os
@@ -37,9 +37,9 @@ FACTS = (
     "question), imports from the web, live prices and the update check. Settings > Privacy and permissions lists every "
     "connection.",
     "It is out for Windows 10 and 11 (64-bit) and for Mac (Apple silicon, macOS 15 or newer). The companion app for Android is in a closed test on Google Play.",
-    "The app is available in eleven languages: English, Chinese, Spanish, Arabic, French, Portuguese, German, Japanese, "
-    "Turkish, Persian and Italian. The answer is in the language the user writes in; how good it is depends on the "
-    "language model.",
+    "The app is available in twelve languages: English, Chinese, Spanish, Arabic, French, Portuguese, Russian, German, "
+    "Japanese, Turkish, Persian and Italian. The answer is in the language the user writes in; how good it is depends on "
+    "the language model.",
 )
 
 

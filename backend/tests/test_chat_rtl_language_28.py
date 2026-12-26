@@ -38,7 +38,7 @@ AR_SCAM = "\u0647\u0644 \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\
     (FA_SCAM, "ar", "fa"),            # Persian question, Arabic interface
     (AR_SCAM, "fa", "ar"),            # Arabic question, Persian interface
     ("Ist dieser Brief echt?", "fa", "de"),
-    ("Это мошенничество?", "ar", "ar"),  # Russian: not an app language
+    ("Είναι απάτη αυτό;", "ar", "ar"),  # Greek: not an app language
     ("OK?", "de", "de"),              # unclear: the interface language
     ("OK?", "xx", "en"),
 ])
@@ -57,7 +57,7 @@ def test_the_image_note_exists_in_the_ten_languages_with_the_name_isolated():
         assert f"⁨{IMAGE}⁩" in note and "{name}" not in note
     assert "\u062a\u0635\u0648\u06cc\u0631" in image_notice.text("fa", IMAGE)    # Persian "image"
     assert "\u0627\u0644\u0635\u0648\u0631\u0629" in image_notice.text("ar", IMAGE)  # Arabic "the image"
-    assert image_notice.text("ru", IMAGE).startswith("The image")
+    assert image_notice.text("hi", IMAGE).startswith("The image")
 
 
 def test_an_image_question_is_read_again_as_a_question_about_an_image_the_model_cannot_see():

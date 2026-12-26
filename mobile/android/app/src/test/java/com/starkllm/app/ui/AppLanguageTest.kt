@@ -21,7 +21,10 @@ class AppLanguageTest {
         // Portuguese since 2.9.0: Brazil and Portugal both get the app's Portuguese (res/values-pt)
         assertEquals("pt", AppLanguage.match(Locale.forLanguageTag("pt-BR")))
         assertEquals("pt", AppLanguage.match(Locale.forLanguageTag("pt-PT")))
-        assertEquals("", AppLanguage.match(Locale.forLanguageTag("ru-RU")))
+        // Russian since 2.10.0
+        assertEquals("ru", AppLanguage.match(Locale.forLanguageTag("ru-RU")))
+        assertEquals("ru", AppLanguage.match(Locale.forLanguageTag("ru-KZ")))
+        assertEquals("", AppLanguage.match(Locale.forLanguageTag("ko-KR")))
     }
 
     @Test
@@ -33,7 +36,8 @@ class AppLanguageTest {
         // nothing chosen, or a language the app does not have: the phone's language
         assertEquals("", AppLanguage.canonical(""))
         assertEquals("pt", AppLanguage.canonical("pt-BR"))
-        assertEquals("", AppLanguage.canonical("ru-RU"))
+        assertEquals("ru", AppLanguage.canonical("ru-RU"))
+        assertEquals("", AppLanguage.canonical("ko-KR"))
         assertEquals("", AppLanguage.canonical("nonsense"))
     }
 

@@ -29,7 +29,7 @@ from app.services import locale_rules
 from app.services.language_detect import language_of
 
 # the languages of the app's interface: the notices exist in these (api/chat.py APP_LANGUAGES)
-APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it")
+APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it")
 _CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
 
 _FILE = re.compile(r"\.(pdf|docx?|odt|rtf|txt|md|csv|xlsx?|pptx?|epub|eml|msg|png|jpe?g|tiff?|webp)\b", re.IGNORECASE)
@@ -209,6 +209,38 @@ SPEC: Dict[str, Dict[str, str]] = {
                   r"base de conhecimento|contas? de (?:luz|[áa]gua|g[áa]s|telefone|internet))\b",
         "meta": r"\b(?:pesquis\w*|procur\w*|busca\w*|internet|online|web|google)\b",
         "and": r"\s(?:e|al[ée]m disso|tamb[ée]m)\s",
+    },
+    "ru": {
+        "now": r"\b(?:сегодня\w*|сейчас|текущ\w+|актуальн\w+|последн\w+|свеж\w+|(?:этим|сегодняшним) (?:утром|вечером)|"
+               r"этой ночью|на этой неделе|в эти выходные|вчера\w*|завтра\w*|в данный момент|на данный момент|"
+               r"в прямом эфире|недавн\w+)\b",
+        "news": r"\b(?:новост\w+|заголовк\w+|(?:результат\w*|итог\w*) выборов)\b",
+        "news_strong": r"\b(?:(?:последние|свежие|главные|срочные|сегодняшние) новости|"
+                       r"новости (?:сегодня|дня|за сегодня|на сегодня)|заголовки дня)\b",
+        "news_unless": r"\bновост\w+ (?:от|из|о|об|про) (?:мо\w+|сво\w+|наш\w+)\b|"
+                       r"\b(?:мне (?:прислали|пришл\w+|написали)|я получил\w*)\b",
+        "weather": r"\b(?:погод\w+|дожд\w+|снег\w*|температур\w+)\b",
+        "weather_strong": r"\b(?:прогноз\w* погоды|какая (?:(?:сейчас|сегодня|завтра|будет) )*погода|"
+                          r"погода (?:на|в|сегодня|завтра|сейчас)|(?:будет|пойд[её]т) ли (?:дождь|снег))\b",
+        "market": r"\b(?:курс\w* (?:валют\w*|обмена)|котировк\w+|бирж\w+|акци[ийя]\w*|биткоин\w*|биткойн\w*|"
+                  r"криптовалют\w+|нефт\w+|(?:ключев\w+|процентн\w+) ставк\w+|золот\w+)\b",
+        "market_strong": r"\b(?:(?:курс|цена|стоимость|котировк\w+) (?:доллара|евро|биткоина|биткойна|золота|нефти|"
+                         r"бензина|рубля|фунта|иены|юаня|акций)|сколько (?:сейчас )?стоит (?:доллар|евро|биткоин|"
+                         r"биткойн))\b",
+        "result": r"\b(?:результат\w*|сч[её]т (?:в )?матч[ае]|кто (?:выиграл|победил|выигрывает|вед[её]т)|"
+                  r"как (?:сыграл\w*|закончил\w+) (?:матч|игра))\b",
+        "game": r"\b(?:матч\w*|игр[аыу]|футбол\w*|хокке\w+|чемпионат\w*|лиг\w+ чемпионов|премьер-лиг\w+|рпл|кхл|"
+                r"формул\w+ 1|гран-при|дерби)\b",
+        "sports_strong": r"\b(?:какой сейчас сч[её]т|сч[её]т (?:в )?матч[ае]|как ид[её]т матч)\b",
+        "happened": r"\b(?:что (?:случилось|произошло|происходит(?! если\b)|нового|творится))",
+        "when": r"\b(?:сегодня|на этой неделе|вчера|сейчас|в мире|в россии|в европе|в стране)\b",
+        "events_strong": r"\b(?:текущая ситуация|последние события|последние обновления|обстановка) "
+                         r"(?:в|во|на|по|вокруг) (?!мо[её]м\b|моей\b|этом\b|этой\b|письме\b|документе\b)",
+        "unless": r"\b(?:письм\w+|документ\w*|файл\w*|сч[её]т(?! (?:в )?матч)\w*|квитанци\w+|договор\w*|вложени\w+|"
+                  r"сообщени\w+|pdf|чек\w*|выписк\w+|уведомлени\w+|скан\w*|баз\w+ знаний|плат[её]жк\w+)\b",
+        "meta": r"\b(?:найд\w+|найти|поищ\w+|поиск\w*|искать|ищи\w*|погугл\w+|интернет\w*|онлайн|в сети|google|"
+                r"гугл\w*|яндекс\w*)\b",
+        "and": r"\s(?:и|а также|кроме того|ещ[её])\s",
     },
     "tr": {
         "now": r"\b(?:bugün\w*|bu (?:sabah|akşam|gece|hafta|hafta sonu)|şimdi|şu an\w*|güncel|son dakika|en son|son (?:durum|haberler)|"
@@ -395,7 +427,7 @@ def notice_language(message: str, ui_language: Optional[str] = None, matched: Op
 # the names of the privacy levels as the app shows them (frontend/src/i18n)
 LEVEL_NAMES = {
     "en": ("Offline", "Confidential"), "de": ("Offline", "Vertraulich"), "fr": ("Hors ligne", "Confidentiel"),
-    "es": ("Sin conexión", "Confidencial"), "it": ("Offline", "Riservato"), "pt": ("Offline", "Confidencial"), "tr": ("Çevrimdışı", "Gizli"),
+    "es": ("Sin conexión", "Confidencial"), "it": ("Offline", "Riservato"), "pt": ("Offline", "Confidencial"), "ru": ("Офлайн", "Конфиденциально"), "tr": ("Çevrimdışı", "Gizli"),
     "zh": ("离线", "机密"), "ja": ("オフライン", "機密"),
     "fa": ("\u0622\u0641\u0644\u0627\u06cc\u0646", "\u0645\u062d\u0631\u0645\u0627\u0646\u0647"), "ar": ("\u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644", "\u0633\u0631\u0651\u064a"),
 }
@@ -468,6 +500,17 @@ TEXTS = {
         "empty": ("A pesquisa na web não encontrou nada sobre isso agora. Tente de novo mais tarde ou pergunte com "
                   "outras palavras."),
         "part": "Sobre a parte da sua pergunta que precisa de informações atuais: ",
+    },
+    "ru": {
+        "off": ("Я работаю на этом компьютере, и у меня нет свежих новостей и другой актуальной информации: новостей за "
+                "сегодня, прогноза погоды, цен или результатов матчей. Чтобы найти это, включите поиск в интернете. Или "
+                "задайте вопрос о своих документах."),
+        "offline": ("Я работаю на этом компьютере, и у меня нет свежих новостей и другой актуальной информации: новостей "
+                    "за сегодня, прогноза погоды, цен или результатов матчей. На уровне конфиденциальности «{level}» "
+                    "поиск в интернете отключен, поэтому искать я не могу. Вы можете спросить меня о своих документах."),
+        "empty": ("Поиск в интернете сейчас ничего об этом не нашел. Попробуйте позже или задайте вопрос другими "
+                  "словами."),
+        "part": "О той части вашего вопроса, для которой нужна актуальная информация: ",
     },
     "tr": {
         "off": ("Bu bilgisayarda çalışıyorum ve canlı haberlere ya da güncel bilgilere, örneğin bugünün haberlerine, hava "

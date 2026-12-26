@@ -119,10 +119,10 @@
   "contact": "Può scrivere a StarkLLM all'indirizzo info@starkllm.com. Il sito è https://starkllm.com, e l'indirizzo postale è nell'app, in Impostazioni > Aggiornamenti e informazioni.",
   "person": "Christian Stark ha creato StarkLLM, l'app che Lei sta usando. L'app non sa altro su questa persona; può inviare domande a info@starkllm.com.",
   "person_docs": "Christian Stark è il nome di chi ha creato StarkLLM, l'app che Lei sta usando.",
-  "languages": "L'app è disponibile in undici lingue: {langs}. Può scrivermi in ognuna di esse, e rispondo nella lingua in cui Lei scrive. La qualità delle risposte dipende dal modello linguistico ({model}): non tutti i modelli scrivono ugualmente bene in tutte le lingue.",
+  "languages": "L'app è disponibile in dodici lingue: {langs}. Può scrivermi in ognuna di esse, e rispondo nella lingua in cui Lei scrive. La qualità delle risposte dipende dal modello linguistico ({model}): non tutti i modelli scrivono ugualmente bene in tutte le lingue.",
   "language_one": "Sì, può scrivermi in {lang}, e Le rispondo in {lang}. La qualità dipende dal modello linguistico ({model}).",
   "language_go_on": "Scriva il Suo prossimo messaggio in {lang} e continuiamo così.",
-  "language_other": "L'app è disponibile in undici lingue: {langs}. La lingua che Lei chiede non è tra queste. Può comunque scrivermi in quella lingua: la qualità della risposta dipende dal modello linguistico ({model})."
+  "language_other": "L'app è disponibile in dodici lingue: {langs}. La lingua che Lei chiede non è tra queste. Può comunque scrivermi in quella lingua: la qualità della risposta dipende dal modello linguistico ({model})."
  },
  "languages": {
   "names": {
@@ -150,6 +150,10 @@
     "find": "portoghese",
     "name": "portoghese"
    },
+   "ru": {
+    "find": "russo",
+    "name": "russo"
+   },
    "de": {
     "find": "tedesco",
     "name": "tedesco"
@@ -171,7 +175,7 @@
     "name": "italiano"
    }
   },
-  "others": "russo|hindi|olandese|polacco|ucraino|coreano|curdo|urdu|bengalese|vietnamita|svedese|greco|rumeno|ceco|ungherese|ebraico|indonesiano|serbo|croato|albanese|danese|norvegese|finlandese|bulgaro|thailandese|pashto|latino",
+  "others": "hindi|olandese|polacco|ucraino|coreano|curdo|urdu|bengalese|vietnamita|svedese|greco|rumeno|ceco|ungherese|ebraico|indonesiano|serbo|croato|albanese|danese|norvegese|finlandese|bulgaro|thailandese|pashto|latino",
   "lead": "(?:no|si|mi dispiace|purtroppo|ma|scusa|scusi|spiacente|sono spiacente|come (?:ia|modello linguistico|assistente|assistente ia)|ciao|attualmente|al momento|io|che)",
   "deny": [
    "non (?:parlo|capisco|conosco|so|posso|sono in grado di|scrivo|supporto)(?: parlare| scrivere| rispondere| risponderle| risponderti| comunicare| conversare| chattare)?(?: con (?:lei|te))?(?: in| il)? <lang>",

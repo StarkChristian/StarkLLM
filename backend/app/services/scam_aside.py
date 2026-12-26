@@ -23,7 +23,7 @@ So, for every letter of the passages with a scam_signs finding that is no warnin
   itself. A letter the warning of scam_alert or scam_premise already stands in front of gets no second line.
 
 The line is plain text of the answer (shown, saved and exported) and taken out of the earlier answers a model reads
-again (strip(), through replaced_notice.strip). The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic
+again (strip(), through replaced_notice.strip). The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic
 script in escapes (docs/RULES.md, R2).
 """
 import re
@@ -57,6 +57,10 @@ TEXTS = {
            "{files} mostra sinais de golpe. Não pague e não use a conta, o link ou o telefone que aparecem nele antes "
            "de confirmar com o remetente por um contato que você já conhece. Isso não muda nada nas suas outras "
            "cartas: os valores, as datas e a forma de pagamento continuam iguais."),
+    "ru": ("Осторожно:",
+           "В {files} есть признаки мошенничества. Не платите и не пользуйтесь указанными там банковским счетом, "
+           "ссылкой или номером телефона, пока не проверите это у отправителя по контактам, которые вы уже знаете. "
+           "На ваши остальные письма это не влияет: суммы, даты и способ оплаты в них остаются прежними."),
     "tr": ("Dikkat:",
            "{files} dolandırıcılık belirtileri gösteriyor. Göndericiyle zaten bildiğiniz iletişim bilgileri üzerinden "
            "kontrol etmeden ödeme yapmayın; içindeki hesabı, bağlantıyı veya telefon numarasını kullanmayın. Diğer "
@@ -81,6 +85,7 @@ FOLLOW = {
     "es": "Para que quede claro:",
     "it": "Per chiarezza:",
     "pt": "Para deixar claro:",
+    "ru": "Чтобы было ясно:",
     "tr": "Açıkça belirtmek gerekirse:",
     "ar": "\u0644\u0644\u062a\u0648\u0636\u064a\u062d:",
     "fa": "\u0628\u0631\u0627\u06cc \u0631\u0648\u0634\u0646\u200c\u0634\u062f\u0646 \u0645\u0648\u0636\u0648\u0639:",

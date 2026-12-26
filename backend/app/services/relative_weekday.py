@@ -23,6 +23,7 @@ _WORDS = {
     "es": {2: "pasado ma\u00f1ana", 1: "(?<!pasado )(?<!la )ma\u00f1ana", 0: "hoy", -1: "ayer"},
     "it": {2: "dopodomani", 1: "domani", 0: "oggi", -1: "ieri"},
     "pt": {2: "depois de amanh\u00e3", 1: "(?<!depois de )amanh\u00e3", 0: "hoje", -1: "ontem"},
+    "ru": {2: "\u043f\u043e\u0441\u043b\u0435\u0437\u0430\u0432\u0442\u0440\u0430", 1: "(?<!\u043f\u043e\u0441\u043b\u0435)\u0437\u0430\u0432\u0442\u0440\u0430", 0: "\u0441\u0435\u0433\u043e\u0434\u043d\u044f", -1: "(?<!\u043f\u043e\u0437\u0430)\u0432\u0447\u0435\u0440\u0430"},
     "tr": {2: "\u00f6b\u00fcr g\u00fcn", 1: "yar\u0131n", 0: "bug\u00fcn", -1: "d\u00fcn"},
     "ar": {2: "\u0628\u0639\u062f \u063a\u062f", 1: "\u063a\u062f(?:\u0627|\u064b\u0627|\u0627\u064b)", -1: "\u0623\u0645\u0633"},
     "fa": {2: "\u067e\u0633[\\s\u200c]?\u0641\u0631\u062f\u0627", 1: "(?<!\u067e\u0633)(?<!\u067e\u0633[\\s\u200c])\u0641\u0631\u062f\u0627", 0: "\u0627\u0645\u0631\u0648\u0632", -1: "\u062f\u06cc\u0631\u0648\u0632"},
@@ -30,8 +31,8 @@ _WORDS = {
     "ja": {2: "\u660e\u5f8c\u65e5|\u3042\u3055\u3063\u3066", 1: "\u660e\u65e5", 0: "\u4eca\u65e5|\u672c\u65e5", -1: "\u6628\u65e5"},
 }
 _BESIDE = re.compile(  # ", " or " (" or "is a" between the word and the weekday behind it
-    r"\s*[,(\uff08\u060c\u3001\uff0c]?\s*(?:(?:is|was|ist|war|est|es|\u00e8|\u00e9|era|ser\u00e1)\s+(?:an?\s+|ein\s+|une?\s+|uno?\s+|uma?\s+)?|\u662f|\u306f|\u0647\u0648\s+)?", re.I)
-_IF = re.compile(r"\b(?:if|whether|wenn|falls|ob|si|se|e\u011fer)\b|\u5982\u679c|\u3082\u3057|\u0625\u0630\u0627|\u0627\u06af\u0631", re.I)
+    r"\s*[,(\uff08\u060c\u3001\uff0c]?\s*(?:(?:is|was|ist|war|est|es|\u00e8|\u00e9|era|ser\u00e1|\u044d\u0442\u043e|\u0431\u0443\u0434\u0435\u0442|\u0431\u044b\u043b[\u0430\u043e]?)\s+(?:an?\s+|ein\s+|une?\s+|uno?\s+|uma?\s+)?|\u662f|\u306f|\u0647\u0648\s+|[\u2014\u2013-]\s*\u044d\u0442\u043e\s+|\u0432\u043e?\s+)?", re.I)
+_IF = re.compile(r"\b(?:if|whether|wenn|falls|ob|si|se|e\u011fer|\u0435\u0441\u043b\u0438)\b|\u5982\u679c|\u3082\u3057|\u0625\u0630\u0627|\u0627\u06af\u0631", re.I)
 _STOP = re.compile(r"[.!?\u3002\uff01\uff1f\u061f\n]")
 _QUOTES = "\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d"
 

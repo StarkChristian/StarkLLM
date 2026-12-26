@@ -21,7 +21,7 @@ Then a line is written after the answer by rule, in the language of the answer: 
 documents the notice period ends on Saturday, 13 February 2027." The model's text is never changed; today, the date of
 the document, the start date and the dates of other letters are never looked at. Like payment_check.py the line is
 plain text of the answer (shown, saved and exported) and taken out of the earlier answers a model reads again (strip,
-through replaced_notice.strip). The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic script in escapes
+through replaced_notice.strip). The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic script in escapes
 (docs/RULES.md, R2).
 """
 import re
@@ -52,6 +52,10 @@ _LANGUAGE_NAMES = {"de": "German", "fr": "French", "es": "Spanish", "it": "Itali
                    "ja": "Japanese", "ar": "Arabic"}
 # Portuguese weekdays (weekday_calendar.LOCAL_WEEKDAYS has none): the names of the corrections, and read beside a date
 PT_WEEKDAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
+# Russian weekdays, and the forms an answer writes behind "в" and "на" ("в среду", "приходится на пятницу")
+RU_WEEKDAYS = ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье")
+_RU_WEEKDAY_FORMS = {"среду": 2, "пятницу": 4, "субботу": 5, "понедельника": 0, "вторника": 1, "среды": 2, "четверга": 3,
+                     "пятницы": 4, "субботы": 5, "воскресенья": 6}
 
 
 def _code(language: Optional[str]) -> str:
@@ -152,6 +156,7 @@ def _dated(text: str) -> List[Tuple[int, int, date, bool]]:
             if d:
                 out.append((m.start(), m.end(), d, p is hijri_dates.WORD_DATE))
     out += [(s, e, d, False) for s, e, d in date_facts.pt_dates(text)]  # "15 de janeiro de 2027"
+    out += [(s, e, d, False) for s, e, d in date_facts.ru_dates(text)]  # "15 января 2027 г."
     return sorted(out, key=lambda x: x[0])
 
 
@@ -209,6 +214,8 @@ def say(d: date, language: Optional[str]) -> str:
         return f"{weekday} {reply_letters.format_date(d.isoformat(), 'it')}"
     if code == "pt":
         return f"{PT_WEEKDAYS[d.weekday()]}, {reply_letters.format_date(d.isoformat(), 'pt')}"
+    if code == "ru":
+        return f"{RU_WEEKDAYS[d.weekday()]}, {reply_letters.format_date(d.isoformat(), 'ru')}"
     if code in ("zh", "ja"):
         return f"{reply_letters.format_date(d.isoformat(), code)}（{weekday}）"
     if code == "ar":
@@ -231,6 +238,7 @@ _NOTE_IN_ANSWER = re.compile(r"\(=\s*(?:%s),\s+(\d{1,2})\s+(%s)\s+(\d{4})\s*\)" 
     "|".join(_EN_DAYS), "|".join(_EN_MONTHS)))
 _NAME_CODES = {"english": "en", "german": "de", "french": "fr", "spanish": "es", "italian": "it", "turkish": "tr",
                "portuguese": "pt",
+               "russian": "ru",
                "arabic": "ar", "persian": "fa", "chinese": "zh", "japanese": "ja"}
 
 
@@ -271,6 +279,7 @@ WEEKDAY_TEXTS = {
     "es": "**Corrección:** el {date} es {weekday}.",
     "it": "**Correzione:** il {date} è {weekday}.",
     "pt": "**Correção:** {date} é {weekday}.",
+    "ru": "**Исправление:** {date} — это {weekday}.",
     "tr": "**Düzeltme:** {date} bir {weekday} günüdür.",
     "ar": "**\u062a\u0635\u062d\u064a\u062d:** {date} \u064a\u0648\u0627\u0641\u0642 \u064a\u0648\u0645 {weekday}.",
     "fa": "**\u0627\u0635\u0644\u0627\u062d:** {date} \u0631\u0648\u0632 {weekday} \u0627\u0633\u062a.",
@@ -291,19 +300,20 @@ def _weekday_names():
     names = {}
     for i, n in enumerate(_EN_DAYS):
         names[n.lower()] = i
-    for words in [*weekday_calendar.LOCAL_WEEKDAYS.values(), " ".join(PT_WEEKDAYS)]:
+    for words in [*weekday_calendar.LOCAL_WEEKDAYS.values(), " ".join(PT_WEEKDAYS), " ".join(RU_WEEKDAYS)]:
         for i, n in enumerate(words.split()):
             names[n.lower()] = i
     extra = {"sonnabend": 5, "miercoles": 2, "sabado": 5, "lunedi": 0, "martedi": 1, "mercoledi": 2, "giovedi": 3,
              "venerdi": 4, "sali": 1, "carsamba": 2, "persembe": 3, "terca-feira": 1,
              "\u0627\u0644\u0625\u062b\u0646\u064a\u0646": 0, "\u0627\u0644\u0627\u0631\u0628\u0639\u0627\u0621": 2, "\u0627\u0644\u0627\u062d\u062f": 6}
     names.update(extra)
+    names.update(_RU_WEEKDAY_FORMS)
     for i, c in enumerate(_CJK_DAYS[:6]):
         names[f"星期{c}"] = names[f"周{c}"] = names[f"週{c}"] = names[f"礼拜{c}"] = i
     names["星期天"] = names["周日"] = names["礼拜天"] = 6
     for i, c in enumerate(_JA_DAYS):
         names[f"{c}曜日"] = i
-    latin = "|".join(re.escape(n) for n in sorted((n for n in names if n.isascii() or re.match(r"[a-zà-ÿçğıışü]", n)),
+    latin = "|".join(re.escape(n) for n in sorted((n for n in names if n.isascii() or re.match(r"[a-zà-ÿçğıışüа-яё]", n)),
                                                   key=len, reverse=True))
     arabic = "|".join(re.escape(n) for n in sorted((n for n in names if re.match("[\u0600-\u06ff]", n)), key=len,
                                                    reverse=True))
@@ -355,7 +365,7 @@ _GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo|dia)\s+
 # "这是", "，当天为"; the Turkish "tarihinde, haftanın" before "<weekday> günü" (MSI, 13 Dec 2026: "12 Ocak 2027
 # tarihinde, haftanın Perşembe günü"); the Persian "a" ("is a Wednesday"; a bold "a" + Saturday is not Sunday), "equal to"
 # and a bracket with the same day in the other calendar (MSI, 20 Dec 2026: "20 Ordibehesht 1406 (10 May 2027) is a ...")
-_GAP_AFTER = re.compile(r"\s*(?:[)\uff09]\s*(?=(?:is|falls|was|ist|fällt|est|tombe|es|cae|è|cade|é|cai|\u06cc\u06a9|\u0631\u0648\u0632|\u0645\u0637\u0627\u0628\u0642|\u0628\u0631\u0627\u0628\u0631|\u0645\u0635\u0627\u062f\u0641|\u06cc\u0639\u0646\u06cc|\u064a\u0648\u0627\u0641\u0642|\u0647\u0648)\b))?(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
+_GAP_AFTER = re.compile(r"\s*(?:[)\uff09]\s*(?=(?:is|falls|was|ist|fällt|est|tombe|es|cae|è|cade|é|cai|это|приходится|выпадает|будет|\u06cc\u06a9|\u0631\u0648\u0632|\u0645\u0637\u0627\u0628\u0642|\u0628\u0631\u0627\u0628\u0631|\u0645\u0635\u0627\u062f\u0641|\u06cc\u0639\u0646\u06cc|\u064a\u0648\u0627\u0641\u0642|\u0647\u0648)\b))?(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"tarih(?:inde|i)\s*,?\s*(?:haftanın\s+)?(?=\w+\s+günü)|"
                         r"(?:(?:which|that)\s+)?(?:falls on|is on|is|was|will be|will fall on)\s+(?:a\s+)?|a\s+|"
                         r"(?:(?:welcher|welches|der|das)\s+)?(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|"
@@ -364,6 +374,8 @@ _GAP_AFTER = re.compile(r"\s*(?:[)\uff09]\s*(?=(?:is|falls|was|ist|fällt|est|to
                         r"(?:que\s+)?(?:es|cae)\s+(?:(?:un|en)\s+)?|"
                         r"(?:che\s+)?(?:è|cade)\s+(?:(?:un|di)\s+)?|cioè\s+(?:(?:un|di)\s+)?|"
                         r"(?:que\s+)?(?:é|cai)\s+(?:(?:em|n?uma?)\s+)?(?:uma?\s+)?|ou\s+seja\s+(?:uma?\s+)?|"
+                        r"(?:[—–-]\s*)?(?:это\s+)?(?:(?:приходится|выпадает|выпал[ао]?|пришл[ао]сь|прид[её]тся|попадает)\s+на\s+|"
+                        r"(?:будет|был[ао]?)\s+)|[—–-]\s*(?:это\s+)?(?=[а-яё])|это\s+|"
                         r"(?:(?:这|那)一?天|当天|这|那|此日|该日)?\s*(?:是|为)|即|也就是|"
                         r"(?:で\s*[、，,]?\s*)?(?:(?:その日|この日|当日|同日|これ|それ)\s*[はが]|は)|で\s*[、，,]|"
                         r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
@@ -392,6 +404,7 @@ def _month_words():
         for i, n in enumerate(months):
             _MONTH_WORDS[n.lower()] = i + 1
     _MONTH_WORDS.update({k: v for k, v in reply_letters.PT_MONTHS.items() if k not in _MONTH_WORDS})  # "marco"
+    _MONTH_WORDS.update(reply_letters.RU_MONTHS)  # "декабря", "декабрь", "декабре"
     names = "|".join(re.escape(n) for n in sorted(_MONTH_WORDS, key=len, reverse=True))
     return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th|º)?\s+(?:de\s+)?(?P<m1>{names})|"
                       rf"(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?)(?![\w])(?!,?\s*(?:de\s+)?\d)|"
@@ -449,6 +462,8 @@ _BACK_REFERENCE = re.compile(
     # MSI kit (15 Dec 2026): it, tr, ar, fa, zh, ja too; fa Q15 "\u0627\u06cc\u0646 \u0631\u0648\u0632 \u06cc\u06a9\u200c\u0634\u0646\u0628\u0647 \u0627\u0633\u062a" for a Tuesday, uncorrected
     r"\b(?:(?:questa|quella)\s+data|(?:questo|quel)\s+giorno)\s+(?:cade|è|sarà)\s+(?:di\s+)?(?:un\s+)?|"
     r"\b(?:(?:esta|essa)\s+data|(?:este|esse)\s+dia)\s+(?:cai|é|será|caiu)\s+(?:em\s+|n)?(?:uma?\s+)?|"
+    r"\b(?:эт[аоу]\s+дат[аеу]|этот\s+день)\s+(?:[—–-]\s*)?(?:это\s+)?(?:(?:приходится|выпадает|выпал[ао]?|пришл[ао]сь|прид[её]тся)\s+на\s+|"
+    r"(?:будет|был[ао]?)\s+)?|"
     r"\b(?:bu|o)\s+(?:tarih|gün)(?:\s+bir)?\s+|"
     "\\b(?:\u0647\u0630\u0627|\u0630\u0644\u0643)\\s+(?:\u0627\u0644\u064a\u0648\u0645|\u0627\u0644\u062a\u0627\u0631\u064a\u062e)\\s+"
     "(?:(?:\u0647\u0648|\u064a\u0648\u0627\u0641\u0642|\u064a\u0635\u0627\u062f\u0641)\\s+)?|"
@@ -479,7 +494,7 @@ def _said_next(text: str, s: int, e: int, found) -> Optional[Tuple[int, int, int
 # Thursday, and no correction, since the weekday stood two sentences before its date)
 WEEKDAY_ASKED = re.compile(
     r"day\s+of\s+the\s+week|\bweekday|wochentag|jour\s+de\s+la\s+semaine|d[ií]a\s+de\s+la\s+semana|"
-    r"giorno\s+della\s+settimana|dia\s+da\s+semana|haftan[ıi]n\s+hangi\s+g[üu]n|"
+    r"giorno\s+della\s+settimana|dia\s+da\s+semana|д(?:ень|ня|н[её]м)\s+недели|haftan[ıi]n\s+hangi\s+g[üu]n|"
     "\u0623\u064a\u0627\u0645\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
     "\u064a\u0648\u0645\\s+\u0645\u0646\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
     "\u0631\u0648\u0632(?:\u06cc)?\\s+(?:\u0627\u0632\\s+)?\u0647\u0641\u062a\u0647|"
@@ -583,6 +598,8 @@ def weekday_name(i: int, language: Optional[str]) -> str:
         return weekday_calendar._persian_weekdays()[i]
     if code == "pt":
         return PT_WEEKDAYS[i]
+    if code == "ru":
+        return RU_WEEKDAYS[i]
     names = weekday_calendar.LOCAL_WEEKDAYS.get(_LANGUAGE_NAMES.get(code, ""), "").split()
     return names[i] if len(names) == 7 else _EN_DAYS[i]
 
@@ -620,6 +637,7 @@ MISSING_TEXTS = {
     "es": "**Corrección:** el {date} no existe; {month} tiene {days} días.",
     "it": "**Correzione:** il {date} non esiste; {month} ha {days} giorni.",
     "pt": "**Correção:** {date} não existe; {month} tem {days} dias.",
+    "ru": "**Исправление:** даты «{date}» не существует; дней в месяце {month} — {days}.",
     "tr": "**Düzeltme:** {date} diye bir tarih yoktur; {month} {days} gün çeker.",
     "ar": "**\u062a\u0635\u062d\u064a\u062d:** \u0644\u0627 \u064a\u0648\u062c\u062f \u062a\u0627\u0631\u064a\u062e "
            "{date}\u061b \u0639\u062f\u062f \u0623\u064a\u0627\u0645 \u0634\u0647\u0631 {month} {days} \u064a\u0648\u0645\u064b\u0627.",
@@ -678,6 +696,8 @@ def _month_name(month: int, code: str) -> str:
         return f"{month}月"
     if code in ("ar", "fa"):
         return reply_letters.REPLY[code]["months"][month - 1]
+    if code == "ru":  # the name itself ("февраль"); MONTHS has the form of a date ("февраля")
+        return reply_letters.RU_MONTH_NAMES[month - 1]
     if code in reply_letters.MONTHS:
         return reply_letters.MONTHS[code][month - 1]
     return {"de": _DE_MONTHS, "tr": _TR_MONTHS}.get(code, _EN_MONTHS)[month - 1]

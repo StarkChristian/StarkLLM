@@ -21,6 +21,8 @@ POINTING = {
     "it": ["Cosa mi chiede questa lettera?", "Quanto devo pagare ed entro quando?", "È vero o è una truffa?"],
     "pt": ["O que esta carta quer de mim?", "Quanto tenho que pagar e até quando?", "Isso é verdadeiro ou é golpe?",
            "Escreva uma resposta curta para isso."],
+    "ru": ["Что это письмо хочет от меня?", "Сколько мне нужно заплатить и до какого числа?", "Это настоящее или мошенничество?",
+           "Напишите на это короткий ответ."],
     "tr": ["Bu mektup benden ne istiyor?", "Ne kadar ödemem gerekiyor ve ne zamana kadar?", "Bu gerçek mi yoksa dolandırıcılık mı?"],
     "zh": ["这封信件要我做什么？", "这封信要我做什么？", "我要付多少钱，什么时候之前？", "它是真的还是诈骗？"],
     "ja": ["この手紙は私に何を求めていますか?", "いくら払う必要があって、期限はいつですか？", "これは本物ですか？"],
@@ -41,6 +43,7 @@ OTHER = {
     "es": ["¿Y la factura de la luz?", "Resume todas mis cartas"],
     "it": ["E la bolletta della luce?", "Riassumi tutte le mie lettere"],
     "pt": ["E a conta de luz?", "O que dizem todas as minhas cartas?"],
+    "ru": ["А счет за электричество?", "Что написано во всех моих письмах?"],
     "tr": ["Peki elektrik faturası?", "Tüm mektuplarımı özetle"],
     "zh": ["电费账单呢？", "总结我所有的信"],
     "ja": ["電気代の請求書は？", "全部の手紙をまとめて"],
@@ -62,7 +65,7 @@ def test_a_question_about_another_document_or_all_of_them_is_not(question):
 
 
 def test_every_language_has_both_kinds_of_case():
-    assert set(POINTING) == set(OTHER) == {"en", "de", "zh", "ar", "fa", "es", "fr", "it", "pt", "tr", "ja"}
+    assert set(POINTING) == set(OTHER) == {"en", "de", "zh", "ar", "fa", "es", "fr", "it", "pt", "ru", "tr", "ja"}
 
 
 def test_the_note_names_one_document_or_says_that_two_are_open():

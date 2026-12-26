@@ -7,7 +7,7 @@ import java.io.File
 
 /** Every text of the app is in the app's language (owner, 19 Dec 2026): none is missing and none was left in English */
 class UntranslatedTest {
-    private val languages = listOf("de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt")
+    private val languages = listOf("de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa", "pt", "ru")
 
     /** words that are the same in the language, looked at one by one */
     private val sameWord = mapOf(

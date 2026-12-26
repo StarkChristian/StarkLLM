@@ -129,7 +129,7 @@ def test_only_a_demand_for_vouchers_or_a_foreign_account_gets_the_warning_line()
 
 
 def test_the_warning_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answers():
-    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "tr", "ar", "fa", "zh", "ja"}
+    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "tr", "ar", "fa", "zh", "ja"}
     for code in scam_alert.TEXTS:
         for files in ([], ["09-notice.png"], ["a.pdf", "b.png"]):
             text = scam_alert.line(code, files)
@@ -581,3 +581,11 @@ def test_portuguese_warning_and_question():
     assert scam_alert.line("pt", ["a.pdf"]).startswith("**Atenção:** [a.pdf] parece um golpe.")
     assert scam_alert.asked_in_question("A Receita Federal exige o pagamento em bitcoin em 24 horas, senão serei preso.")
     assert not scam_alert.asked_in_question("Posso pagar a fatura da Receita Federal por transferência?")
+
+
+def test_russian_warning_and_question():
+    assert scam_alert.line("ru", ["a.pdf"]).startswith("**Предупреждение:** [a.pdf]: похоже на мошенничество.")
+    assert scam_alert.asked_in_question("Налоговая требует оплатить в bitcoin за 24 часа, иначе меня арестуют.")
+    assert scam_alert.asked_in_question("Полиция требует оплату через Western Union.")
+    assert not scam_alert.asked_in_question("Можно ли оплатить счет из налоговой переводом?")
+    assert not scam_alert.asked_in_question("Как указать bitcoin в налоговой декларации?")

@@ -32,6 +32,7 @@ TEXTS = {
     "fa": "(\u0646\u0627\u0645 \u0641\u0627\u06cc\u0644 \u0646\u0645\u0627\u06cc\u0634 \u062f\u0627\u062f\u0647 \u0646\u0645\u06cc\u200c\u0634\u0648\u062f\u060c \u0686\u0648\u0646 \u062e\u0637\u0627\u0628 \u0628\u0647 \u06cc\u06a9 \u0633\u0627\u0645\u0627\u0646\u0647\u0654 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0627\u0633\u062a)",
     "it": "(nome del file nascosto: si rivolge a un sistema di IA)",
     "pt": "(nome do arquivo oculto: ele se dirige a um sistema de IA)",
+    "ru": "(имя файла скрыто: оно обращено к системе ИИ)",
 }
 _LANGUAGE: ContextVar[str] = ContextVar("starkllm_name_language", default="en")
 _SEEN: ContextVar[Optional[Dict[str, str]]] = ContextVar("starkllm_hidden_names", default=None)

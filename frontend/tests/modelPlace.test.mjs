@@ -109,7 +109,7 @@ test('the chat box says it while the chat uses a cloud model of Ollama', () => {
 test('the texts exist in every language, name Ollama, and say Mac on a Mac', () => {
   const dir = path.join(src, 'i18n');
   const codes = fs.readdirSync(dir).filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.replace('.json', ''));
-  assert.deepEqual(codes.sort(), ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']);
+  assert.deepEqual(codes.sort(), ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']);
   for (const code of codes) {
     const texts = JSON.parse(fs.readFileSync(path.join(dir, `${code}.json`), 'utf8'));
     for (const key of TEXTS) assert.ok(texts[key] && texts[key].trim(), `${code}: ${key}`);

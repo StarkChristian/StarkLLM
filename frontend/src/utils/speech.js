@@ -41,6 +41,9 @@ const ARABIC = /[\u0629]|(?<!\p{L})\u0627\u0644(?=\p{L}{2})/gu;
 const ARABIC_FORMS = /[\u0643\u064a\u0649]/g;
 const ARABIC_WORDS = /(?<!\p{L})(?:\u0641\u064a|\u0645\u0646|\u0639\u0644\u0649|\u0623\u0646|\u0625\u0644\u0649|\u0647\u0630\u0627|\u0647\u0630\u0647|\u0644\u0627|\u0645\u0627)(?!\p{L})/gu;
 const URDU = /[\u0679\u0688\u0691\u06ba\u06d2\u06be]/g;
+const CYRILLIC = /\p{Script=Cyrillic}/gu;
+const NOT_RUSSIAN = /[\u0400\u0402-\u040f\u0450\u0452-\u045f\u0460-\u052f]/g; // Cyrillic letters Russian does not use
+const RUSSIAN_ONLY = /[\u044b\u044d\u042b\u042d]/g;
 const KANA = /[\u3041-\u3096\u309d\u309e\u30a1-\u30fa\u31f0-\u31ff]/g;
 const HAN = /\p{Script=Han}/gu;
 const count = (text, re) => (text.match(re) || []).length;
@@ -56,6 +59,13 @@ function scriptLanguage(text) {
   // one Chinese or Japanese character carries about as much as half a Latin word
   if ((other + kana + han) * 2 < latin) return null;
   if (kana + han > other / 2) return kana * 10 >= han ? 'ja' : 'zh';
+  const cyrillic = count(text, CYRILLIC);
+  if (cyrillic > other / 2) {
+    // Russian only: a letter of Ukrainian, Belarusian, Serbian, Kazakh ..., or a longer text without "y" (\u044b) and "e" (\u044d)
+    // (Bulgarian), is another language and is not read with the Russian voice
+    if (count(text, NOT_RUSSIAN) || (cyrillic >= 40 && !count(text, RUSSIAN_ONLY))) return UNKNOWN;
+    return 'ru';
+  }
   const arabic = count(text, ARABIC_LETTER);
   if (arabic <= other / 2) return UNKNOWN;
   if (count(text, URDU) * 20 > arabic) return UNKNOWN;
@@ -107,7 +117,7 @@ export function textLanguage(text, fallback = 'en') {
   return known / tokens.length >= 0.1 ? fallback : UNKNOWN;
 }
 
-const REGIONS = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', tr: 'tr-TR', pt: 'pt-PT', nl: 'nl-NL', pl: 'pl-PL', fa: 'fa-IR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
+const REGIONS = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', tr: 'tr-TR', pt: 'pt-PT', ru: 'ru-RU', nl: 'nl-NL', pl: 'pl-PL', fa: 'fa-IR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
 
 /** The language tag for the browser's speech (utterance.lang): the text's language, else the fallback. */
 export function speechLanguage(text, fallback = 'en') {

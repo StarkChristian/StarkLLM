@@ -71,6 +71,12 @@ TEXTS = {
            "O número da conta (IBAN) desta resposta não pôde ser lido com segurança; ele não aparece assim no documento.",
            "O valor desta resposta não pôde ser lido com segurança; ele não aparece assim no documento.",
            "Confira o dado na carta em papel antes de pagar."),
+    "ru": ("Проверьте перед оплатой:",
+           "Номер счета (IBAN) в этом ответе не удалось надежно прочитать: это недействительный IBAN.",
+           "Один из номеров счета в документе не удалось надежно прочитать на скане.",
+           "Номер счета (IBAN) в этом ответе не удалось надежно прочитать: в документе его в таком виде нет.",
+           "Сумму в этом ответе не удалось надежно прочитать: в документе ее в таком виде нет.",
+           "Перед оплатой сверьте эти данные с бумажным письмом."),
     "tr": ("Ödemeden önce kontrol edin:",
            "Bu yanıttaki hesap numarası (IBAN) güvenilir şekilde okunamadı; geçerli bir IBAN değil.",
            "Belgedeki bir hesap numarası taramadan güvenilir şekilde okunamadı.",
@@ -126,11 +132,11 @@ def _iban_problems(answer: str, read: str) -> Set[str]:
 
 # ---- amounts --------------------------------------------------------------------------------------------------------
 _CURRENCY_BEFORE = re.compile(
-    r"(?:€|\$|£|¥|₺|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL)\.?)"
+    r"(?:€|\$|£|¥|₺|₽|\ufdfc|\b(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|RUB)\.?)"
     r"[ \u00a0]?$")
 _CURRENCY_AFTER = re.compile(
-    r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|\ufdfc|円|元|"
-    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|"
+    r"^[ \u00a0\u200c]?(?:€|\$|£|¥|₺|₽|\ufdfc|円|元|"
+    r"(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|IRT|SAR|AED|CAD|AUD|SEK|NOK|DKK|PLN|BRL|[Rr]eais|RUB|руб(?:\.|лей|ля|ль)?|евро|доллар(?:ов|а)?|"
     r"[Ee]uros?|[Dd]ollars?|[Pp]ounds?|[Ff]ranken|[Ff]rancs?|[Ll]ira|[Ll]iras|[Yy]en|[Yy]uan|"
     r"\u06cc\u0648\u0631\u0648|\u062a\u0648\u0645\u0627\u0646|\u0631\u06cc\u0627\u0644|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u064a\u0648\u0631\u0648|\u062f\u0648\u0644\u0627\u0631|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647|\u062f\u0631\u0647\u0645|\u0644\u064a\u0631\u0629)(?![A-Za-z]))")
 # a number: groups of three after spaces ("1 234,56"), or digits with . , ' and one / ("\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648" is 84.20)
