@@ -43,9 +43,8 @@ public struct PairingInfo: Equatable, Sendable {
         guard let port = query["p"].flatMap({ Int($0) }), (1...65535).contains(port) else { return nil }
         guard let fingerprint = query["f"], Pin.isFingerprint(fingerprint) else { return nil }
         guard let code = query["c"], onlyChars(code, allowed: base64URL, length: 16...64) else { return nil }
-        let cleaned = String(String.UnicodeScalarView((query["n"] ?? "").unicodeScalars.filter { !isControl($0) }))
-            .trimmingCharacters(in: .whitespaces)
-        let name = cleaned.isEmpty ? "PC" : String(cleaned.prefix(60))
+        let cleaned = cleanName(query["n"] ?? "")
+        let name = cleaned.isEmpty ? "PC" : cleaned
         let relayURL = query["r"].flatMap { Relay.isValidURL($0) ? $0 : nil }
         let relayID = relayURL == nil ? nil : query["i"].flatMap { Relay.isValidID($0) ? $0 : nil }
         return PairingInfo(pcName: name, addresses: Array(addresses.prefix(8)), port: port, fingerprint: fingerprint,
@@ -66,8 +65,23 @@ public struct PairingInfo: Equatable, Sendable {
         return n[0] == 10 || (n[0] == 172 && (16...31).contains(n[1])) || (n[0] == 192 && n[1] == 168)
     }
 
+    /// The computer's name as plain text, at most 60 characters: no control characters and no direction marks. Everything
+    /// else stays, also the half-space of Persian names.
+    static func cleanName(_ name: String) -> String {
+        let kept = name.unicodeScalars.filter { !isControl($0) && !isDirectionMark($0) }
+        return String(String(String.UnicodeScalarView(kept)).trimmingCharacters(in: .whitespaces).prefix(60))
+    }
+
     // Java's isISOControl: U+0000–U+001F and U+007F–U+009F
     private static func isControl(_ c: Unicode.Scalar) -> Bool { c.value <= 0x1F || (0x7F...0x9F).contains(c.value) }
+
+    // Unicode's Bidi_Control
+    private static func isDirectionMark(_ c: Unicode.Scalar) -> Bool {
+        switch c.value {
+        case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: true
+        default: false
+        }
+    }
 
     /// `URLSearchParams` style: `+` is a space, `%XX` is decoded; a key without `=` is skipped; the last value wins.
     private static func parseQuery(_ raw: String) -> [String: String] {
