@@ -169,3 +169,35 @@ test('a lookup that hangs does not stretch the question past its budget', async 
     assert.ok(Date.now() - t0 < 2600, `${Date.now() - t0} ms`);
   } finally { ep.stop(); }
 });
+
+// ---------- the offer's list, as the phones read it (fixtures/offer-stun.json, shared with Android and iOS) ----------
+const OFFER = require('./fixtures/offer-stun.json');
+
+// the rules of the fixture, written out: the reference the phone implementations are compared with
+function phoneList(offered, builtIn) {
+  const valid = (Array.isArray(offered) ? offered : [])
+    .filter((e) => e && typeof e === 'object' && !Array.isArray(e) && typeof e.host === 'string' && Number.isInteger(e.port) && e.port >= 1 && e.port <= 65535)
+    .map((e) => ({ host: e.host.toLowerCase(), port: e.port }))
+    .filter((e) => /^[a-z0-9.-]{1,253}$/.test(e.host))
+    .slice(0, 3);
+  const out = [];
+  for (const e of [...valid, ...builtIn]) if (!out.some((o) => o.host === e.host && o.port === e.port)) out.push(e);
+  return out;
+}
+
+test('the offer\'s STUN list: every case of the shared fixture', () => {
+  assert.deepStrictEqual(OFFER.builtIn, u.DEFAULT_STUN, 'the built-in list is the PC\'s and the phones\' Cloudflare entry');
+  assert.ok(OFFER.cases.length >= 10);
+  for (const c of OFFER.cases) assert.deepStrictEqual(phoneList(c.offer.stun, OFFER.builtIn), c.use, c.name);
+});
+
+test('what the PC offers passes the phones\' rules unchanged', () => {
+  const saved = process.env.STARKLLM_STUN;
+  delete process.env.STARKLLM_STUN;
+  try {
+    for (const announced of [null, { url: 'wss://relay.starkllm.com', port: 3478 }, { url: 'wss://Relay.Example.org:8443/x', port: 3479 }]) {
+      const offered = directWith({ relayStun: () => announced }).d.udpStun();
+      assert.deepStrictEqual(phoneList(offered, OFFER.builtIn), offered, JSON.stringify(announced));
+    }
+  } finally { if (saved !== undefined) process.env.STARKLLM_STUN = saved; }
+});
