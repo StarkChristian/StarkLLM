@@ -28,8 +28,10 @@ TRANSLATIONS = re.compile(
     r"|mobile/android/app/src/main/res/values-(ar|fa)(-sw600dp)?/strings\.xml"  # also the tablet wording (\"device\" for \"phone\")
     r"|mobile/android/app/src/test/java/com/starkllm/app/screens/SiteShotsTest\.kt"  # made-up letters of the website's phone pictures
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
+    r"|mobile/android/play/(ar|fa)/[\w-]+\.txt"  # the Google Play listing texts in Arabic and Persian
     r"|mobile/ios/store/ar-SA/\w+\.txt|mobile/ios/store-extra/fa/\w+\.txt"  # the App Store listing (and Persian, for the website)
     r"|backend/app/services/deadlines_service\.py"
+    r"|backend/app/services/action_cards/(cards/)?[\w.-]+\.json"  # the action cards and their words in every UI language
     # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
     r"|backend/app/services/locale_data/(ar|fa)\.json"
@@ -54,6 +56,10 @@ TRANSLATIONS = re.compile(
     r"|backend/tests/fixtures/injected_names/kit\.json"  # the kit's file names that speak to an AI (#599)
     r"|backend/tests/fixtures/net_pay/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's payslips (#571)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
+    # the Persian page, tasks and answer patterns of an evaluation
+    r"|eval/plan-choice/lang/fa\.json"
+    # the Persian and Arabic questions of the evaluation kit and the words its scoring reads in answers
+    r"|eval/kit/(score\.py|questions/unanswerable\.json)"
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/memory/cases/(ar|fa)\.json"  # the memory cases in each app language (eval/memory/bank.py)
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)
