@@ -3202,5 +3202,9 @@
   "the tools you connected": "die von Ihnen verbundenen Werkzeuge",
   "an AI service that may be online": "einen KI-Dienst, der online sein kann",
   "Ctrl+Shift+Space": "Strg+Umschalt+Leertaste",
-  "Talk with StarkLLM": "Mit StarkLLM sprechen"
+  "Talk with StarkLLM": "Mit StarkLLM sprechen",
+  "Sending in a moment: {text}": "Wird gleich gesendet: {text}",
+  "Is this right? {text}": "Stimmt das? {text}",
+  "Always confirm before sending": "Vor dem Senden immer bestätigen",
+  "Not sent.": "Nicht gesendet."
 }

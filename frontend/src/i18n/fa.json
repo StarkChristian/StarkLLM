@@ -3202,5 +3202,9 @@
   "the tools you connected": "ابزارهایی که وصل کرده‌اید",
   "an AI service that may be online": "یک سرویس هوش مصنوعی که شاید آنلاین باشد",
   "Ctrl+Shift+Space": "Ctrl+Shift+Space",
-  "Talk with StarkLLM": "گفتگوی صوتی با StarkLLM"
+  "Talk with StarkLLM": "گفتگوی صوتی با StarkLLM",
+  "Sending in a moment: {text}": "تا لحظه‌ای دیگر فرستاده می‌شود: {text}",
+  "Is this right? {text}": "درست است؟ {text}",
+  "Always confirm before sending": "همیشه پیش از فرستادن تأیید شود",
+  "Not sent.": "فرستاده نشد."
 }

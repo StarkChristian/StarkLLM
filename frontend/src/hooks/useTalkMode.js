@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
+import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { mcpBridge } from '../utils/mcpBridge';
@@ -44,6 +44,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const speaking = useRef(null);     // AbortController of the answer being read
   const audio = useRef(null);
   const shown = useRef({});
+  const checked = useRef(null);      // { text, timer } of the text shown before it is sent
   const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
@@ -55,10 +56,35 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
   const go = (event) => {
-    const [next, action] = nextTurn(stepRef.current, event, shown.current.settings.tap);
+    const was = stepRef.current;
+    const [next, action] = nextTurn(was, event, shown.current.settings.tap);
     stepRef.current = next;
     setStep(next);
+    // the text shown before sending is dropped by any way out of the check but sending (Esc, Cancel, closing,
+    // another chat, speaking again)
+    if (was === 'checking' && next !== 'checking' && action !== 'send') dropChecked(event === 'cancel');
     return action;
+  };
+  const dropChecked = (cancelled) => {
+    if (checked.current) clearTimeout(checked.current.timer);
+    checked.current = null;
+    if (cancelled) { setHeard(''); setNote(t('Not sent.')); }
+  };
+  // the text was shown long enough, or "Send" was pressed
+  const sendChecked = () => {
+    const pending = checked.current;
+    if (!pending || stepRef.current !== 'checking') return;
+    clearTimeout(pending.timer);
+    checked.current = null;
+    if (shown.current.isGenerating) {      // one answer at a time in a chat: the question would not be taken
+      setNote(t('An answer is still being written. Ask again when it is finished.'));
+      go('empty');
+      return;
+    }
+    if (go('send') !== 'send') return;
+    const base = (shown.current.messages || []).length;
+    onSendMessage(pending.text, { talk: true });   // the engine asks the model for short, speakable answers
+    speakAnswer(base, pending.text);
   };
 
   const stopMonitor = () => {
@@ -133,13 +159,14 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     silence();
     if (shown.current.isGenerating) onStopGeneration?.();
   };
-  useEffect(() => () => { discard(); silence(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { dropChecked(false); discard(); silence(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // another chat: nothing goes on in the one that was left (a new chat getting its id with the answer is not another)
   const lastChat = useRef(chatId);
   useEffect(() => {
     const before = lastChat.current;
     lastChat.current = chatId;
     if (sameConversation(before, chatId, speaking.current)) return;
+    dropChecked(false);   // a text shown before sending never goes to the other chat
     discard(); silence(); stepRef.current = 'idle'; setStep('idle');
   }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
   // the window is left while the button is held: the letting go would never arrive
@@ -362,10 +389,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         go('empty');
         return;
       }
-      if (go('heard') !== 'send') return;
-      const base = (shown.current.messages || []).length;
-      onSendMessage(text, { talk: true });   // the engine asks the model for short, speakable answers
-      speakAnswer(base, text);
+      // shown a moment (Esc or "Cancel" stops it), or until "Send" with "Always confirm before sending"
+      if (go('heard') !== 'check') return;
+      checked.current = { text, timer: shown.current.settings.confirm ? null : setTimeout(sendChecked, CHECK_MS) };
     } catch {
       if (controller.signal.aborted) return;
       liveText.clear();
@@ -502,6 +528,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, leave, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }

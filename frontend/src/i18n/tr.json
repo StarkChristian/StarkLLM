@@ -3202,5 +3202,9 @@
   "the tools you connected": "bağladığınız araçlar",
   "an AI service that may be online": "çevrimiçi olabilecek bir yapay zekâ hizmeti",
   "Ctrl+Shift+Space": "Ctrl+Shift+Boşluk",
-  "Talk with StarkLLM": "StarkLLM ile sesli sohbet"
+  "Talk with StarkLLM": "StarkLLM ile sesli sohbet",
+  "Sending in a moment: {text}": "Birazdan gönderilecek: {text}",
+  "Is this right? {text}": "Doğru mu? {text}",
+  "Always confirm before sending": "Göndermeden önce her zaman onayla",
+  "Not sent.": "Gönderilmedi."
 }
