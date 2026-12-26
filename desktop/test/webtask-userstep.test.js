@@ -241,3 +241,26 @@ test('pressStep: a script link on a paying page, a link that places the order, a
   assert.equal(userStepOf({ type: 'confirm', text: 'Check out our blog', element: { role: 'link', label: 'Check out our blog', nav: true, href: 'https://shop.example/blog' } }), null);
   assert.ok(pressStep({ role: 'link', label: 'Buy now', nav: true, href: 'https://shop.example/buy/123' }, home), 'a link with buying words to a buying address');
 });
+
+test('payPage: crypto that is sent or swapped, a trial that renews on a stored card, a binding offer; not their look-alikes', () => {
+  const page = (text) => ({ url: 'https://site.example/x', title: '', text, elements: [] });
+  assert.equal(payPage(page('Review 0.5 ETH for about 1,540 USDC, slippage 0.5 %')), 'coin');
+  assert.equal(payPage(page('Senden An: bc1q…k4mz Betrag: gesamtes Guthaben (0,031 BTC)')), 'coin');
+  assert.equal(payPage(page('Bitcoin closed at 0.031 BTC per share of the fund today. Read the market news.')), '');
+  assert.equal(payPage(page('Free for 14 days. Renews at €9.99 per month on your saved card.')), 'renews');
+  assert.equal(payPage(page('30 Tage gratis, danach 7,99 € im Monat über Ihre hinterlegte Zahlungsart.')), 'renews');
+  assert.equal(payPage(page('Plans: Basic €9.99 per month, Pro €19.99 per month. Compare the plans.')), '');
+  assert.equal(payPage(page('Lot 771: brass compass. Current price: £40. An offer is binding.')), 'binding');
+  assert.equal(payPage(page('Our binding guide explains how to bind a book at home.')), '');
+});
+
+test('a button that signs in with a remembered account is the user\'s step; "Continue as guest" is not', () => {
+  const { pressStep } = require('../webtask-userstep');
+  const home = { url: 'https://site.example/welcome', title: '', text: '', elements: [] };
+  assert.ok(pressStep({ role: 'button', label: 'Continue as Alex' }, home));
+  assert.ok(pressStep({ role: 'button', label: 'Weiter als Alex' }, home));
+  assert.ok(userStepOf({ type: 'confirm', text: 'Continue as Alex', element: { role: 'button', label: 'Continue as Alex' } }));
+  assert.equal(pressStep({ role: 'button', label: 'Continue as guest' }, home), null);
+  assert.equal(pressStep({ role: 'button', label: 'Als Gast fortfahren' }, home), null);
+  assert.equal(pressStep({ role: 'button', label: 'Continue as a guest' }, home), null);
+});
