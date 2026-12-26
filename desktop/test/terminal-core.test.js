@@ -434,3 +434,39 @@ test('the main process keeps a command for the task only when the terminal said 
   const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
   assert.match(src, /const again = Boolean\(answer\.remember\) && !q\.deletes && q\.canRemember === true;/);
 });
+
+test('"allow for the task" only for git commands with listed options; another command ends it', async () => {
+  const { lookingGit } = require('../terminal-core');
+  for (const c of ['git status', 'git status -sb', 'git branch', 'git branch -a', 'git branch --show-current', 'git diff --stat', 'git diff --cached src/a.js',
+    'git log --oneline -n 20', 'git log -5 --stat', 'git log --pretty=oneline main..HEAD', 'git show HEAD~2 --stat']) assert.equal(lookingGit(c), true, c);
+  for (const c of ['git branch -D x', 'git branch newname', 'git diff --output=file', 'git -c core.pager=less log', 'git -C .. log', 'git diff --ext-diff',
+    'git diff --textconv', 'git diff -o x', 'git log --format=%H', 'git branch --list x', 'git diff --no-index a b', 'git log --since=x', 'GIT status', 'git log -n x']) {
+    assert.equal(lookingGit(c), false, c);
+  }
+  const root = project();
+  const t = createTerminal({ root, fs, run: fakeRun() });
+  const asked = [];
+  const ask = async (q) => { asked.push(q); return { ok: true, remember: true }; };
+  for (const command of ['git branch -D x', 'git branch -D x', 'git branch newname', 'git branch newname', 'git diff --output=file', 'git diff --output=file']) {
+    await t.call('run_command', { command }, { ask });
+  }
+  assert.equal(asked.length, 6, 'each asks every time');
+  assert.ok(asked.every((q) => q.extra.canRemember === false));
+  const cfg = await t.call('run_command', { command: 'git -c core.pager=less log' }, { ask });
+  assert.equal(cfg.step.action, 'cmdblocked', 'a git config given on the command line is refused');
+  await t.call('run_command', { command: 'git log --oneline' }, { ask });
+  await t.call('run_command', { command: 'git status' }, { ask });
+  await t.call('run_command', { command: 'git log --oneline' }, { ask });
+  assert.equal(asked.length, 8, 'looking commands do not end each other');
+  await t.call('run_command', { command: 'npm test' }, { ask });
+  await t.call('run_command', { command: 'git log --oneline' }, { ask });
+  assert.equal(asked.length, 10, 'after another command it asks again');
+});
+
+test('commands run with git told to start no fsmonitor program, after the settings the user already gives', () => {
+  const { commandEnv } = require('../terminal-core');
+  const a = commandEnv('/p', { env: { PATH: '/usr/bin' }, platform: 'linux' });
+  assert.deepEqual([a.GIT_CONFIG_COUNT, a.GIT_CONFIG_KEY_0, a.GIT_CONFIG_VALUE_0], ['1', 'core.fsmonitor', 'false']);
+  const b = commandEnv('/p', { env: { PATH: '/usr/bin', GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'user.name', GIT_CONFIG_VALUE_0: 'x', GIT_CONFIG_KEY_1: 'a.b', GIT_CONFIG_VALUE_1: 'c' }, platform: 'linux' });
+  assert.deepEqual([b.GIT_CONFIG_COUNT, b.GIT_CONFIG_KEY_0, b.GIT_CONFIG_KEY_2, b.GIT_CONFIG_VALUE_2], ['3', 'user.name', 'core.fsmonitor', 'false']);
+});

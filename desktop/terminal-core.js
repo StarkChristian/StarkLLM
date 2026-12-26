@@ -221,10 +221,38 @@ function commandParts(command) {
   parts.push(cur);
   return parts.map((x) => x.trim()).filter(Boolean).slice(0, 20);
 }
-// "Allow for this task" only for a command that only looks at the project (git status, diff, log, show, branch): a
-// command that uses the internet, runs the project's own scripts or changes anything asks every time.
-const LOOK_ONLY = /^git\s+(?:status|diff|log|show|branch)(?:\s+[^;&|<>`$()\r\n]*)?$/i;
-const mayRemember = (command, c) => !c.network && !c.deletes && LOOK_ONLY.test(String(command).trim()) && commandParts(command).length === 1;
+// "Allow for this task" only for a command that only looks at the project: git status, branch, diff, log or show, each
+// with only the options listed here (an allow-list: any other option, a git option before the subcommand such as -c or
+// -C, quotes, variables or other characters ask every time). A command that uses the internet, runs the project's own
+// scripts or changes anything asks every time.
+const PRETTY = /^--(?:pretty|format)=(?:oneline|short|medium|full|fuller)$/;
+const COUNT = /^(?:-\d{1,4}|-n\d{1,4}|--max-count=\d{1,4})$/;
+const SHAPE = ['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--summary', '--no-color', '--no-ext-diff', '--no-textconv'];
+const GIT_LOOK = {
+  status: { flags: ['-s', '--short', '-b', '--branch', '-sb', '--porcelain', '--long', '--no-color'], refs: false },
+  branch: { flags: ['-a', '--all', '-r', '--remotes', '--list', '-v', '-vv', '--verbose', '--show-current', '--no-color'], refs: false },
+  diff: { flags: [...SHAPE, '--cached', '--staged', '--check', '-w', '--ignore-all-space', '--ignore-space-change', '-p', '--patch', '--'], refs: true },
+  log: { flags: [...SHAPE, '--oneline', '--graph', '--decorate', '--no-decorate', '--all', '--reverse', '--first-parent', '--no-merges', '--merges', '-p', '--patch', '--'], refs: true, count: true },
+  show: { flags: [...SHAPE, '--oneline', '--no-patch', '-s', '--'], refs: true },
+};
+// a revision or a path: letters, digits and . / ~ ^ @ { } : + - , never starting with "-"
+const GIT_REF = /^(?!-)[\w./~^@{}:+-]{1,200}$/;
+function lookingGit(command) {
+  const s = String(command).trim();
+  if (!/^[A-Za-z0-9_ ./~^@{}:+=,-]{1,400}$/.test(s)) return false;
+  const [git, sub, ...rest] = s.split(/ +/);
+  const rule = git === 'git' && Object.hasOwn(GIT_LOOK, sub || '') ? GIT_LOOK[sub] : null;
+  if (!rule) return false;
+  for (let i = 0; i < rest.length; i += 1) {
+    const a = rest[i];
+    if (rule.flags.includes(a) || ((sub === 'log' || sub === 'show') && PRETTY.test(a)) || (rule.count && COUNT.test(a))) continue;
+    if (rule.count && a === '-n' && /^\d{1,4}$/.test(rest[i + 1] || '')) { i += 1; continue; }
+    if (rule.refs && GIT_REF.test(a)) continue;
+    return false;
+  }
+  return true;
+}
+const mayRemember = (command, c) => !c.network && !c.deletes && lookingGit(command) && commandParts(command).length === 1;
 
 // A short line diff ("-" removed, "+" added, two lines of context) for the user to see a change before it is made.
 function diffText(before, after, maxChars = 6000) {
@@ -515,6 +543,8 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         // walled: what the question showed; a command shown inside the wall never runs outside it (terminal-box.js)
         const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network), ...(walled === null ? {} : { walled: wall.walled === true }) });
         if (!c.readOnly) state.version++; // a command can change files
+        // what another command did is not seen: a command allowed for this task asks again after it
+        if (!c.readOnly && !canRemember) allowedCommands.clear();
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');
         // a line of the wall around the command (terminal-box.js): a key for the card, its English text for the assistant
@@ -598,6 +628,10 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   out.GIT_PAGER = 'cat';
   out.PAGER = 'cat';
   out.GIT_TERMINAL_PROMPT = '0';
+  // git status and git diff start no program named in the repository's settings (core.fsmonitor); added after the
+  // settings the user's own environment already gives this way
+  const n = /^\d{1,3}$/.test(String(out.GIT_CONFIG_COUNT || '')) ? Number(out.GIT_CONFIG_COUNT) : 0;
+  Object.assign(out, { GIT_CONFIG_COUNT: String(n + 1), [`GIT_CONFIG_KEY_${n}`]: 'core.fsmonitor', [`GIT_CONFIG_VALUE_${n}`]: 'false' });
   out.CI = '1'; // programs do not wait for input and print plain output
   out.NO_COLOR = '1';
   out.FORCE_COLOR = '0';
@@ -609,4 +643,4 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   return out;
 }
 
-module.exports = { commandEnv, createTerminal, classifyCommand, visibleCommand, commandParts, mayRemember, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
+module.exports = { commandEnv, createTerminal, classifyCommand, visibleCommand, commandParts, mayRemember, lookingGit, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
