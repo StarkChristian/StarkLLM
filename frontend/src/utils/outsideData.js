@@ -10,11 +10,30 @@
 // The output of tools of n8n and other connections is marked by the desktop app itself.
 const nonEmpty = (v) => (Array.isArray(v) ? v.length > 0 : Boolean(v) && typeof v === 'object' && Object.keys(v).length > 0);
 
-// every field an answer can carry its sources in, the saved shape and the live one
-const SOURCE_LISTS = ['sources', 'kbSources', 'wsSources', 'webSources'];
+// every field a live answer of this session carries its sources in (App.jsx fills them from the response headers)
+const LIVE_LISTS = ['kbSources', 'wsSources', 'webSources'];
 
+// A saved answer keeps an object of sources even when nothing was read (api/chat.py saves mode, language, speed, ...
+// with every answer). These parts say nothing about text from outside; every other part that holds something does,
+// also a part added later, so a new kind of source is never missed.
+const OWN_PARTS = new Set(['mode', 'kb_used', 'used', 'cloud', 'memory', 'language', 'speed', 'cut', 'prompt_tokens',
+  'warnings', 'waiting_warnings', 'unverified_quotes']);
+const holds = (v) => v === true || nonEmpty(v) || (typeof v === 'string' && v.trim() !== '') || (typeof v === 'number' && v !== 0);
+
+function sourcesRead(src) {
+  if (Array.isArray(src)) return src.length > 0;
+  if (!src || typeof src !== 'object') return false;
+  if (src.kb_used === true || src.used === true) return true;
+  return Object.entries(src).some(([k, v]) => {
+    if (k === 'web_service') return Boolean(v) && typeof v === 'object' && !v.reason; // a search service answered
+    return !OWN_PARTS.has(k) && holds(v);
+  });
+}
+
+// the saved shape (sources) and the live one (the fields of LIVE_LISTS, kbUsed, sourcesUsed, webService)
 function answerHasSources(m) {
-  if (SOURCE_LISTS.some((k) => nonEmpty(m[k]))) return true;
+  if (sourcesRead(m.sources)) return true;
+  if (LIVE_LISTS.some((k) => nonEmpty(m[k]))) return true;
   if (m.kbUsed === true || m.sourcesUsed === true) return true;
   return Boolean(m.webService) && typeof m.webService === 'object' && !m.webService.reason; // a search service answered
 }

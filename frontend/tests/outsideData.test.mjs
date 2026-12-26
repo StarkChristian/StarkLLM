@@ -36,6 +36,30 @@ test('a chat of only the user and the assistant is not marked', () => {
   assert.equal(chatHasOutsideData(null), false);
 });
 
+// the sources object api/chat.py saves with every answer, here for an answer that read nothing (App.jsx keeps it in
+// m.sources when a chat is opened again)
+const plainSaved = () => ({ mode: 'none', kb_used: false, kb: [], ws: [], evidence: [], warnings: [], waiting_warnings: [],
+  web: [], cloud: null, memory: [], language: 'de', speed: { tokens: 42, seconds: 1.5 }, prompt_tokens: 812 });
+
+test('a saved answer that read nothing is not outside data, whatever else it keeps', () => {
+  assert.equal(messageHasOutsideData({ role: 'assistant', content: 'Alles Gute!', sources: plainSaved() }), false);
+  // written by rule (chat_pipeline/answer_text.py _rule_answer), with its own notices and a cut answer
+  assert.equal(messageHasOutsideData({ role: 'assistant', content: 'x', sources: { ...plainSaved(), cut: true, unverified_quotes: [] } }), false);
+  assert.equal(messageHasOutsideData({ role: 'assistant', content: 'x', sources: { ...plainSaved(), web_service: { service: 's', reason: 'no key', found: 0 } } }), false);
+  const reopened = [{ role: 'user', content: 'Schreib einen Gruß' }, { role: 'assistant', content: 'Alles Gute!', sources: plainSaved() }];
+  assert.equal(chatHasOutsideData(reopened), false);
+});
+
+test('a saved answer that read documents, the web or a web task is outside data', () => {
+  const read = [{ ws: [{ file: 'a.pdf' }] }, { kb: ['b.pdf'] }, { web: [{ title: 't', url: 'https://a.test' }] },
+    { evidence: [{ file: 'a.pdf', label: '1' }] }, { searched: { ws: ['a.pdf'] } }, { kb_used: true }, { used: true },
+    { web_service: { service: 's', reason: '', found: 3 } }, { photo_check: [{ value: '12,00' }] }, { something_new: ['x'] }];
+  for (const extra of read) {
+    assert.equal(messageHasOutsideData({ role: 'assistant', content: 'x', sources: { ...plainSaved(), ...extra } }), true, JSON.stringify(extra));
+  }
+  assert.equal(messageHasOutsideData({ role: 'assistant', content: 'x', sources: { web_task: true, answer: 'done' } }), true);
+});
+
 test('the chat page uses this rule for the tool cards', () => {
   const src = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(src, /const hasContent = chatHasOutsideData;/);
