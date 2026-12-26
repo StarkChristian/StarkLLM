@@ -3256,5 +3256,5 @@
   "“{name}” wants to connect to this computer.": "«{name}» quiere conectarse a este ordenador.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Este teléfono no muestra ningún código. Permítalo solo si lo está vinculando ahora mismo.",
   "It may ask questions and read. You can allow more below.": "Puede hacer preguntas y leer. Puede permitirle más abajo.",
-  "Windows marks this network as public (as in a café), so phones cannot reach this PC here. At home, set it to “Private network” in the Windows network settings.": "Windows marca esta red como pública (como en una cafetería), así que los teléfonos no pueden llegar a este PC aquí. En casa, cámbiela a «Red privada» en la configuración de red de Windows."
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows marca esta red como pública (como en una cafetería), así que los teléfonos no pueden llegar a este ordenador aquí. En casa, cámbiela a «Red privada» en la configuración de red de Windows."
 }

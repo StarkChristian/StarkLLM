@@ -3256,5 +3256,5 @@
   "“{name}” wants to connect to this computer.": "«{name}» می‌خواهد به این رایانه وصل شود.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "این گوشی کدی نشان نمی‌دهد. فقط وقتی اجازه دهید که همین الان در حال جفت کردن آن هستید.",
   "It may ask questions and read. You can allow more below.": "می‌تواند پرسش کند و بخواند. اجازه‌های بیشتر را می‌توانید در پایین بدهید.",
-  "Windows marks this network as public (as in a café), so phones cannot reach this PC here. At home, set it to “Private network” in the Windows network settings.": "Windows این شبکه را عمومی می‌داند (مثل شبکهٔ یک کافه)، برای همین گوشی‌ها اینجا به این رایانه دسترسی ندارند. در خانه، آن را در تنظیمات شبکهٔ Windows روی «شبکهٔ خصوصی» بگذارید."
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows این شبکه را عمومی می‌داند (مثل شبکهٔ یک کافه)، برای همین گوشی‌ها اینجا به این رایانه دسترسی ندارند. در خانه، آن را در تنظیمات شبکهٔ Windows روی «شبکهٔ خصوصی» بگذارید."
 }
