@@ -293,13 +293,17 @@ jobs:
     steps:
       # First, before any code of the pull request runs in this job: the results of the needed jobs, and the pull
       # request rules as they are on the base branch, so a pull request cannot change the rules it is checked by.
+      # Plain git instead of actions/checkout in this job: the repository is public, so no token is needed and none
+      # is stored, and no submodule step runs.
       - name: The pull request rules of the base branch
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-          persist-credentials: false
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}
+          SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git init -q base
+          git -C base fetch -q --depth=1 --no-tags --no-recurse-submodules "$URL" "$SHA"
+          git -C base -c advice.detachedHead=false checkout -q FETCH_HEAD
       - name: Pull request rules (messages, second review)
         if: github.event_name == 'pull_request'
         env:
@@ -329,10 +333,15 @@ jobs:
           if [ -n "$bad" ]; then echo "::error::not passed: $bad"; exit 1; fi
           echo "all needed jobs passed or were skipped"
       # From here on, the pull request's own code.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: The code of the pull request
         if: success() || failure()
-        with:
-          persist-credentials: false
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git fetch -q --depth=1 --no-tags --no-recurse-submodules "$URL" "$SHA"
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
       - name: The pull request that adds the rules, by its own copy (only until they are on the base branch)
         if: (success() || failure()) && github.event_name == 'pull_request' && github.event.pull_request.number == 1069
         env:
