@@ -3187,5 +3187,10 @@
   "Used in all your workspaces": "Используется во всех ваших рабочих областях",
   "What StarkLLM knows about you": "Что StarkLLM знает о вас",
   "{title} (copy)": "{title} (копия)",
-  "{title} (removed part)": "{title} (удалённая часть)"
+  "{title} (removed part)": "{title} (удалённая часть)",
+  "List": "Список",
+  "Next month": "Следующий месяц",
+  "No deadlines on this day.": "В этот день сроков нет.",
+  "Previous month": "Предыдущий месяц",
+  "Show the deadlines as a list or as a calendar": "Показывать сроки списком или в виде календаря"
 }
