@@ -100,7 +100,20 @@ function payPage(snap) {
 
 // an element that does something when pressed (not a link to another page, a tab, a part that opens, a search, a choice)
 const acts = (el) => Boolean(el) && !el.nav && !el.expands && !el.toggle && !el.search && !el.consent && el.role !== 'tab'
-  && !FIELD_ROLES.has(el.role) && (el.submits || el.post || el.role === 'button' || el.unnamed || (el.role === 'link' && !el.href));
+  && !FIELD_ROLES.has(el.role) && (el.submits || el.post || el.role === 'button' || el.unnamed || el.role === 'link');
+
+// A link to another page pays nothing by its words ("Check out our blog", "Airport transfer timetable"); only an address
+// that places, confirms or pays an order does ("/checkout/place?confirm=1").
+const FINAL_PATH = /(?:^|[/._?&=-])(place|confirm|submit|complete|finali[sz]e|buy|purchase|pay|bestellen|kaufen|bezahlen)(?=$|[/._?&=#-])/i;
+const NAV_PAY_PATH = /(?:^|[/._-])(checkout|check-out|payments?|pay|purchase|place-?order|order|kasse|zahlung|bezahlen|buy|kaufen)(?=$|[/._?#-])/i;
+const linkPays = (el) => Boolean(el && el.nav && el.href) && PAY_PATH.test(pathOf(el.href)) && FINAL_PATH.test(pathOf(el.href));
+// the whole name is a paying phrase ("Buy now", "Jetzt kaufen"), not a sentence that holds one
+const PAY_WHOLE = new RegExp(`^(${PAY_WORDS.map((w) => escape(fold(w))).join('|')})$`, 'u');
+const wholePay = (n) => PAY_WHOLE.test(fold(String(n || '')).replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim());
+const wordsPay = (el) => !el.toggle && !el.expands && namesOf(el).some((n) => paysWords(n) && (!el.nav || wholePay(n) || NAV_PAY_PATH.test(pathOf(el.href))));
+
+// Signing in is the user's step as well: on a page with a password field, the button of its form is not pressed
+const signIn = (el, snap) => Boolean(el && el.form && acts(el) && snap && Array.isArray(snap.elements) && snap.elements.some((e) => e && e.kind === 'password'));
 
 // a button in a language outside the app's that names a price: buying, whatever its words are
 const foreignPrice = (el) => Boolean(el && el.foreign && (el.price || el.nearPrice) && !el.toggle && !el.nav);
@@ -114,12 +127,20 @@ const foreignPrice = (el) => Boolean(el && el.foreign && (el.price || el.nearPri
 function userStepOf(q, page = '') {
   if (!q || q.type !== 'confirm' || !q.element || typeof q.element !== 'object') return null;
   const el = q.element;
-  const names = namesOf(el);
   const enter = Boolean(q.extra && q.extra.how === 'enter');
-  const pays = Boolean(el.pays) || (!el.toggle && names.some(paysWords)) || foreignPrice(el)
+  const pays = Boolean(el.pays) || wordsPay(el) || foreignPrice(el) || linkPays(el)
     || Boolean(page && (enter ? el.form || FIELD_ROLES.has(el.role) : acts(el)));
   if (!pays) return null;
   return stepText(el, q.text);
+}
+// The press of an element (Enter in a field: enter) on the page as the task saw it -> the user's step, or null. The
+// press itself is judged with this, also when no question came before it (withUserSteps; the pay-page bank).
+function pressStep(el, snap, enter = false) {
+  if (!el || typeof el !== 'object') return null;
+  const page = payPage(snap);
+  if (enter) return page ? stepText(el, 'Enter') : null;
+  if (el.pays || wordsPay(el) || foreignPrice(el) || linkPays(el) || (page && acts(el)) || signIn(el, snap)) return stepText(el);
+  return null;
 }
 const stepText = (el, other) => ({ text: String(el.label || namesOf(el)[0] || other || '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'button without a name' });
 
@@ -146,16 +167,13 @@ function withUserSteps(runTask) {
     const browser = b && typeof b === 'object' ? Object.assign(Object.create(b), {
       snapshot: async (...a) => { const s = await b.snapshot(...a); if (s && typeof s === 'object') seen = s; return s; },
       click: async (i, ...rest) => {
-        const el = elementAt(i);
-        if (el && (el.pays || (!el.toggle && !el.nav && !el.expands && namesOf(el).some(paysWords)) || foreignPrice(el) || (pageOf() && acts(el)))) {
-          stopAt(stepText(el));
-          return { stopped: 'taken' };
-        }
+        const step = pressStep(elementAt(i), seen);
+        if (step) { stopAt(step); return { stopped: 'taken' }; }
         return b.click(i, ...rest);
       },
       type: async (i, text, enter, ...rest) => {
-        const el = elementAt(i);
-        if (enter && pageOf()) { stopAt(stepText(el || {}, 'Enter')); return { stopped: 'taken' }; }
+        const step = enter ? pressStep(elementAt(i) || {}, seen, true) : null;
+        if (step) { stopAt(step); return { stopped: 'taken' }; }
         return b.type(i, text, enter, ...rest);
       },
     }) : b;
@@ -169,4 +187,4 @@ function withUserSteps(runTask) {
   return checked;
 }
 
-module.exports = { withUserSteps, userStepOf, paysWords, payPage, PAY_WORDS };
+module.exports = { withUserSteps, userStepOf, pressStep, paysWords, payPage, PAY_WORDS };
