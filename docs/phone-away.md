@@ -37,7 +37,9 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    allowed away from home ([design](design/phone-anywhere.md), 5.1). They move to an id of their own without pairing
    again: the PC gives each one an id and registers it, `hello` names it (`relay_id`) once the relay has it, and the
    shared id takes that phone until its first request on its own id; then the shared id closes when no phone needs it.
-   A phone app that does not know `relay_id` yet keeps using the shared id. The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
+   A phone app that does not know `relay_id` yet keeps using the shared id. How a phone app takes it (store it, keep
+   the shared id as the fallback for a 404 from the relay, drop that after the first answer on its own id) is written
+   out with cases in `desktop/test/fixtures/relay-id-move.json`, for the phone tests. The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
    that registers an id keeps it).
 2. **A phone connects.** The phone opens `/v1/phone?id=…`. The relay tells the PC, the PC opens a second WebSocket for
    this phone (`/v1/pc-stream`) and connects it to its own phone-link server on 127.0.0.1. The relay pipes the two.

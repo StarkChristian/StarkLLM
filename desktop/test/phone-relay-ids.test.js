@@ -210,3 +210,88 @@ test('older pairings move to an id of their own: given, registered, told in hell
   assert.strictEqual(relayIdToTell(c), undefined);
   assert.deepStrictEqual(wantedIds(shared, devices.slice(0, 2)).map((w) => w.device), ['a', 'c']);
 });
+
+// ---------- the move as the phones do it (fixtures/relay-id-move.json, shared with Android and iOS) ----------
+const MOVE = require('./fixtures/relay-id-move.json');
+const RELAY_ID = /^[A-Za-z0-9_-]{22,64}$/;
+
+// the rules of the fixture, written out: the reference the phone implementations are compared with
+function phoneHello(link, hello) {
+  const told = hello.relay_id;
+  if (!link.relayUrl || typeof told !== 'string' || !RELAY_ID.test(told)) return { ...link };
+  if (told === link.relayId || told === link.oldRelayId) return { ...link };
+  return { ...link, relayId: told, oldRelayId: link.oldRelayId === null ? link.relayId : link.oldRelayId };
+}
+
+function phoneConnect(link, answer) {
+  const tried = [link.relayId];
+  let result = answer(link.relayId);
+  let next = { ...link };
+  if (result === '200') next.oldRelayId = null;
+  if (result === '404' && link.oldRelayId !== null) {
+    tried.push(link.oldRelayId);
+    result = answer(link.oldRelayId);
+    if (result === '403') next.oldRelayId = null;
+  }
+  return { tried, link: next };
+}
+
+test('the move as the phones do it: every case of the shared fixture', () => {
+  assert.ok(MOVE.hello.length >= 10 && MOVE.connect.length >= 6);
+  for (const c of MOVE.hello) assert.deepStrictEqual(phoneHello(c.link, c.hello), c.then, c.name);
+  for (const c of MOVE.connect) {
+    const asked = [];
+    const out = phoneConnect(c.link, (id) => { asked.push(id); assert.ok(id in c.answers, `${c.name}: ${id} has no answer`); return c.answers[id]; });
+    assert.deepStrictEqual(out, { tried: c.tried, link: c.then }, c.name);
+    assert.deepStrictEqual(asked, c.tried, c.name);
+    for (const r of Object.values(c.answers)) assert.ok(r in MOVE.results, `${c.name}: ${r}`);
+  }
+});
+
+test('the move as the phones do it, against the PC: what it tells is taken, its answers end the move', () => {
+  for (let i = 0; i < 50; i++) {
+    const d = { id: 'p', relay: { ...newRelayId(), moving: true, registered: true } };
+    assert.strictEqual(phoneHello({ relayUrl: 'wss://r', relayId: 'S'.repeat(22), oldRelayId: null }, { relay_id: relayIdToTell(d) }).relayId, d.relay.id);
+  }
+  const shared = { id: 'S'.repeat(22), key: 's'.repeat(43) };
+  // a stand-in PC behind a stand-in relay: an id without a PC connection is a 404, else the PC's relayCheck decides
+  function pc() {
+    const c = { id: 'c', away: true };
+    giveOwnIds([c]);
+    c.relay.registered = true;
+    const online = new Set([shared.id, c.relay.id]);
+    const answer = (id) => {
+      if (!online.has(id)) return '404';
+      return relayCheck(c, id === shared.id ? null : 'c') === 'wrong' ? '403' : '200';
+    };
+    return { c, online, answer };
+  }
+  const start = { relayUrl: 'wss://r', relayId: shared.id, oldRelayId: null };
+
+  // the plain way: told, connects on its own id, the move is over on both sides
+  let p = pc();
+  let link = phoneHello(start, { relay_id: relayIdToTell(p.c) });
+  assert.deepStrictEqual(link, { ...start, relayId: p.c.relay.id, oldRelayId: shared.id });
+  let out = phoneConnect(link, p.answer);
+  assert.deepStrictEqual(out.tried, [p.c.relay.id]);
+  assert.strictEqual(out.link.oldRelayId, null);
+  assert.strictEqual(p.c.relay.moving, undefined);
+  assert.strictEqual(relayIdToTell(p.c), undefined, 'nothing more to tell');
+
+  // the own id's connection is not up: the shared id still takes the phone, and the move goes on
+  p = pc();
+  link = phoneHello(start, { relay_id: relayIdToTell(p.c) });
+  p.online.delete(p.c.relay.id);
+  out = phoneConnect(link, p.answer);
+  assert.deepStrictEqual(out.tried, [p.c.relay.id, shared.id]);
+  assert.deepStrictEqual(out.link, link);
+  assert.strictEqual(p.c.relay.moving, true);
+
+  // the PC ended the move already (the phone did not store that): the shared id answers 403, the phone drops it
+  p = pc();
+  link = phoneHello(start, { relay_id: relayIdToTell(p.c) });
+  assert.strictEqual(relayCheck(p.c, 'c'), 'moved');
+  p.online.delete(p.c.relay.id);
+  out = phoneConnect(link, p.answer);
+  assert.deepStrictEqual(out.link, { ...link, oldRelayId: null });
+});

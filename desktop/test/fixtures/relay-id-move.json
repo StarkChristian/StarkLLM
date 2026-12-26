@@ -1,0 +1,421 @@
+{
+  "about": "A phone paired before relay ids per phone uses the PC's shared relay id. The PC gives it an id of its own and names it in GET /phone/v1/hello (\"relay_id\") once the relay has it (docs/phone-away.md, step 1; desktop/phone-relay-ids.js). These are the rules for a phone app that reads it, with cases. Written by desktop/phone-relay-ids.js (relayIdToTell, relayCheck); read by desktop/test/phone-relay-ids.test.js and meant for the phone tests (Android, iOS).",
+  "rules": [
+    "The link keeps relayUrl, relayId (the id it connects with) and oldRelayId (the id it used before the move; null when no move is going on). Both ids are stored like relayId today, before they are used.",
+    "hello: ignore relay_id unless the link has a relayUrl and relay_id is a string of 22-64 characters A-Z, a-z, 0-9, '_' and '-' (the relay's rule). It may come by any way (home, direct, relay): every way ends at the PC whose certificate the phone pinned.",
+    "hello: a missing or null relay_id changes nothing (it never removes an id); so does one equal to relayId or to oldRelayId.",
+    "hello: any other valid relay_id becomes relayId. If oldRelayId is null, the previous relayId becomes oldRelayId; if a move is already going on, oldRelayId stays (the PC still takes the phone there).",
+    "connect: open /v1/phone?id=<relayId>. Only if the relay refuses that with HTTP 404 (no PC online on that id) and oldRelayId is set, try oldRelayId once for this connection. Any other result is final for this try (the PC answered, or the relay waited for it in vain).",
+    "connect: the first answer 200 from the PC on relayId ends the move: oldRelayId becomes null (from then on the PC takes this phone only on its own id).",
+    "connect: an answer 403 {\"error\": \"wrong-device\"} on oldRelayId also ends the move (the PC took the phone on its own id already): oldRelayId becomes null; relayId stays.",
+    "An app that does not read relay_id keeps working on the shared id until it is updated."
+  ],
+  "results": {
+    "200": "the PC answered hello",
+    "403": "the PC answered 403 {\"error\": \"wrong-device\"}",
+    "404": "the relay refused the WebSocket upgrade with HTTP 404",
+    "timeout": "the relay closed with 4504: the PC did not open the stream in time"
+  },
+  "hello": [
+    {
+      "name": "no relay_id (a phone that has its own id, or an older PC)",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {},
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "relay_id null",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": null
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "an id of its own is named: the move starts",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "the id it already uses",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "named again during the move",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "another id during the move: the newer one is used, the shared id stays the fallback",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "hello": {
+        "relay_id": "AnotherOwnIdToldLater1"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "AnotherOwnIdToldLater1",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "the old id named during the move",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "hello": {
+        "relay_id": "SharedOlderPairingId_x"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "too short (21)",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "wnIdOfThisPhone_abc12"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "64 characters is allowed",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL9"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL9",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "too long (65)",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL9x"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "a character outside the rule",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc1="
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "a space inside",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThis Phone_abc12"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "not a string",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": 12345
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "a list",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": [
+          "OwnIdOfThisPhone_abc12"
+        ]
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "SharedOlderPairingId_x",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "a link without relay",
+      "link": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12"
+      },
+      "then": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      }
+    }
+  ],
+  "connect": [
+    {
+      "name": "no move: its id works",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "200"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "no move: PC offline, nothing else to try",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "404"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "the move: the own id works, the move is over",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "200"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "the move: the relay does not know the own id yet, the shared id works",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "404",
+        "SharedOlderPairingId_x": "200"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12",
+        "SharedOlderPairingId_x"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "the move: PC offline on both",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "404",
+        "SharedOlderPairingId_x": "404"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12",
+        "SharedOlderPairingId_x"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "the move: the PC already took the phone on its own id",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "404",
+        "SharedOlderPairingId_x": "403"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12",
+        "SharedOlderPairingId_x"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "the move: the PC is slow on the own id, no fallback",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "timeout"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    },
+    {
+      "name": "the move: the PC refuses the own id, no fallback",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      },
+      "answers": {
+        "OwnIdOfThisPhone_abc12": "403"
+      },
+      "tried": [
+        "OwnIdOfThisPhone_abc12"
+      ],
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": "SharedOlderPairingId_x"
+      }
+    }
+  ]
+}
