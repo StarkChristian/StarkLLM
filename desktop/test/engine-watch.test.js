@@ -10,10 +10,10 @@ const { EventEmitter } = require('events');
 const { createEngineWatch, PAUSES_MS } = require('../engine-watch-core');
 
 function watch(results, extra = {}) {
-  const seen = { restarts: 0, back: 0, gaveUp: 0, pauses: [], lines: [] };
+  const seen = { restarts: 0, down: 0, back: 0, gaveUp: 0, pauses: [], lines: [] };
   const w = createEngineWatch({
     restart: async () => { seen.restarts += 1; const r = results.shift(); if (r instanceof Error) throw r; return r || { ok: false }; },
-    back: () => { seen.back += 1; }, gaveUp: () => { seen.gaveUp += 1; }, log: (l) => seen.lines.push(l),
+    down: () => { seen.down += 1; }, back: () => { seen.back += 1; }, gaveUp: () => { seen.gaveUp += 1; }, log: (l) => seen.lines.push(l),
     pause: async (ms) => { seen.pauses.push(ms); }, ...extra
   });
   return { w, seen };
@@ -25,6 +25,7 @@ test('an engine that ends by itself is started again, and runs again', async () 
   assert.strictEqual(w.up(), true);
   await w.lost(1);
   assert.deepStrictEqual([seen.restarts, seen.back, seen.gaveUp], [1, 1, 0]);
+  assert.strictEqual(seen.down, 1);                                   // the window hears it once, before the first try
   assert.deepStrictEqual(seen.pauses, [PAUSES_MS[0]]);
   assert.strictEqual(w.state(), 'running');
 });
@@ -73,7 +74,7 @@ test('a start by hand during a restart wins: the restart stops', async () => {
   w = made;
   w.started({ fresh: true });
   await w.lost(1);
-  assert.deepStrictEqual([seen.restarts, seen.back], [0, 0]);
+  assert.deepStrictEqual([seen.restarts, seen.back, seen.down], [0, 0, 1]);   // the window heard "restarting"; the start by hand loads it anew
 });
 
 test('native-engine.js reports an engine that ends by itself, not one it stopped', () => {

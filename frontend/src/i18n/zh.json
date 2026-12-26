@@ -3191,5 +3191,6 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM 想要点击“{label}”。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。"
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
+  "Restarting the engine…": "正在重新启动引擎…"
 }

@@ -23,11 +23,12 @@ const PING_TIMEOUT_MS = 10000;
 const HUNG_AFTER = 4;         // misses in a row
 const NOT_READY_AFTER = 2;
 
-// restart(): starts the engine again, gives { ok }. back(): it runs again. gaveUp(): three starts did not help.
+// restart(): starts the engine again, gives { ok }. down(): it is gone and is being started again. back(): it runs again.
+// gaveUp(): three starts did not help.
 // native: native-engine.js; its whenLost hook calls lost(). askAlive(timeoutMs): asks the engine's /alive, resolves on any
 // answer, rejects when none comes. power(): Electron's powerMonitor (suspend, resume), asked at the first start (it
 // exists only once the app is ready). every(fn, ms): the ping's timer.
-function createEngineWatch({ restart, back = () => {}, gaveUp = () => {}, log = () => {}, native = null,
+function createEngineWatch({ restart, down = () => {}, back = () => {}, gaveUp = () => {}, log = () => {}, native = null,
   pausesMs = PAUSES_MS, steadyMs = STEADY_MS, now = () => Date.now(), pause = (ms) => new Promise((r) => setTimeout(r, ms)),
   askAlive = null, power = null, pingMs = PING_MS, pingTimeoutMs = PING_TIMEOUT_MS,
   every = (fn, ms) => { const h = setInterval(fn, ms); if (h.unref) h.unref(); return h; } }) {
@@ -99,6 +100,7 @@ function createEngineWatch({ restart, back = () => {}, gaveUp = () => {}, log = 
     const mine = run;
     state = 'restarting';
     misses = 0;
+    try { down(); } catch { /* only what the window shows */ }
     while (tries < pausesMs.length) {
       await pause(pausesMs[tries]);
       tries += 1;

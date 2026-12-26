@@ -35,6 +35,7 @@ import HouseholdModal from './components/HouseholdModal';
 import Trash from './components/Trash';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner from './components/OfflineBanner';
+import EngineRestartLine from './components/EngineRestartLine';
 import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
 import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
@@ -1879,6 +1880,7 @@ export default function App() {
       {/* the top bar with the privacy switch, above every page */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
       <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
+      <EngineRestartLine />
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
