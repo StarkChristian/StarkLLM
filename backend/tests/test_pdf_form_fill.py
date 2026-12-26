@@ -184,6 +184,48 @@ def test_what_the_user_typed_is_offered_for_the_next_form_in_the_words_of_the_fo
     assert again["a"] == "Lindenweg 7" and again["b"] == "12.08.1964"
 
 
+def _one(field, memory):
+    return pdf_form_fill.proposals([dict({"id": "x", "kind": "text"}, **field)], [{"id": "m", "content": memory}])[0]
+
+
+def test_no_phone_number_out_of_an_iban_or_another_personal_number():
+    for memory in ("Meine IBAN ist DE89 3704 0044 0532 0130 00", "My IBAN is GB82 WEST 1234 5698 7654 32",
+                   "Meine Steuernummer: 12/345/67890", "Meine Rentenversicherungsnummer: 12 150464 M 012"):
+        assert _one({"printed": "Telefon"}, memory)["value"] is None, memory
+    assert _one({"printed": "Telefon"}, "Meine IBAN: DE89370400440532013000, Telefon: 0221 123456")["value"] == "0221 123456"
+    assert _one({"printed": "Telefon"}, "Ruf mich an: +49 221 123456")["value"] == "+49 221 123456"
+
+
+def test_a_value_ends_with_its_sentence():
+    memory = "Mein Vorname: Erika. Mein Familienname: Mustermann. Mein Geburtsdatum: 12.08.1964"
+    assert [_one({"printed": w}, memory)["value"] for w in ("Vorname", "Familienname", "Geburtsdatum")] == \
+        ["Erika", "Mustermann", "12.08.1964"]
+    assert _one({"printed": "Name"}, "Mein Name: Dr. Erika Mustermann")["value"] == "Dr. Erika Mustermann"
+
+
+def test_a_heading_near_the_box_about_another_person_in_any_language():
+    me = "Mein Vorname: Erika; Mein Familienname: Mustermann; Mein Geburtsdatum: 12.08.1964"
+    for near in ("Ehe- oder Lebenspartner/in", "Partner or spouse", "About the child", "\u0647\u0645\u0633\u0631",
+                 "\u0645\u0634\u062e\u0635\u0627\u062a \u0641\u0631\u0632\u0646\u062f"):
+        for word in ("Vorname", "Familienname", "Geburtsdatum"):
+            line = _one({"printed": word, "near": near}, me)
+            assert line["other_person"] and line["value"] is None, (near, word)
+    landlord = _one({"printed": "IBAN \u0645\u0648\u062c\u0631"}, "Meine IBAN: DE89370400440532013000")
+    assert landlord["other_person"] and landlord["value"] is None
+    # a long sentence near the box, or a question with choices, is not a heading
+    kg = "Telefonische Rückfrage / Bitte fügen Sie für jedes Kind, für das Kindergeld beantragt wird, eine Anlage bei."
+    assert _one({"printed": "Telefon", "near": kg}, "Mein Telefon: 0221 123456")["value"] == "0221 123456"
+    assert _one({"printed": "IBAN", "near": "IBAN / Kontoinhaber(in) ist"},
+                "Meine IBAN: DE89370400440532013000")["value"] == "DE89370400440532013000"
+
+
+def test_a_label_of_two_words_is_offered_and_read_back():
+    fields = [{"id": "a", "kind": "text", "printed": "First name"},
+              {"id": "b", "kind": "text", "printed": "\u06a9\u062f \u067e\u0633\u062a\u06cc"}]
+    offered = pdf_form_fill.remember_lines(fields, {"a": "Clara", "b": "7194600000"}, pdf_form_fill.proposals(fields, []))
+    assert [o["text"] for o in offered] == ["First name: Clara", "\u06a9\u062f \u067e\u0633\u062a\u06cc: 7194600000"]
+
+
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
     field = {"id": "b", "kind": "text", "label": "IBAN"}
     assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")

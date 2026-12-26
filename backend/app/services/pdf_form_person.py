@@ -27,7 +27,7 @@ _OTHER = [
     "rechtsanwalt", "rechtsanwalts", "bevollmächtigte", "bevollmächtigten", "kontoinhaber", "kontoinhabers",
     "kontoinhaberin", "vermieter", "vermieters", "vermieterin", "wohnungsgeber", "wohnungsgebers", "eigentümer",
     "eigentümers", "arbeitgeber", "arbeitgebers", "dienstherrn", "familienkasse", "vormund", "e/l/k/v",
-    "abweichend von",
+    "abweichend von", "mitbewohner", "mitbewohnerin", "verstorbene",
     "child", "children", "son", "daughter", "spouse", "husband", "wife", "mother", "father", "parent", "landlord",
     "employer", "account holder", "other person", "guardian",
     "enfant", "enfants", "conjoint", "conjointe", "époux", "épouse", "partenaire", "mère", "père", "propriétaire",
@@ -45,6 +45,10 @@ _OTHER = [
     "\u0627\u0644\u0623\u0628", "\u0635\u0627\u062d\u0628 \u0627\u0644\u0639\u0645\u0644",
     "\u0641\u0631\u0632\u0646\u062f", "\u06a9\u0648\u062f\u06a9", "\u0647\u0645\u0633\u0631",
     "\u0645\u0627\u062f\u0631", "\u067e\u062f\u0631", "\u06a9\u0627\u0631\u0641\u0631\u0645\u0627",
+    # landlord and account holder: ar, fa, ja, zh
+    "\u0627\u0644\u0645\u0624\u062c\u0631", "\u0645\u0624\u062c\u0631", "\u0635\u0627\u062d\u0628 \u0627\u0644\u062d\u0633\u0627\u0628",
+    "\u0645\u0648\u062c\u0631", "\u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647", "\u0635\u0627\u062d\u0628 \u062d\u0633\u0627\u0628",
+    "\u53e3\u5ea7\u540d\u7fa9\u4eba", "\u8d26\u6237\u6301\u6709\u4eba",
 ]
 # words for the person who applies (the user)
 _SELF = [
@@ -89,6 +93,21 @@ def child_form(fields: List[Dict]) -> bool:
     return sum(1 for f in fields if _CHILD_FORM.search(_words(f.get("near")))) >= 3
 
 
+_ASKS = re.compile(r"(?:\bist|\bis|\best|\bes|:|\?)\s*$")
+
+
+def _other_heading(near: str) -> bool:
+    """A short line near the box that names another person and not the user: a heading such as "Partner or spouse",
+    "About the child", "Angaben für das 1. Haushaltsmitglied". The text around a box spans several lines in every
+    direction (pdf_form._near), so a long sentence there ("Bitte fügen Sie für jedes Kind ... bei") says nothing."""
+    for line in near.split(" / "):
+        if _ASKS.search(line):   # "Kontoinhaber(in) ist", "Account holder is:": a question with choices to tick
+            continue
+        if len(line.split()) <= 6 and _OTHER_RE.search(line) and not _SELF_RE.search(line):
+            return True
+    return False
+
+
 def about(field: Dict, about_child: bool = False) -> str:
     """"self" when the box is about the user, "other" when it is about another person (or it is not sure)."""
     words = _words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")
@@ -99,6 +118,7 @@ def about(field: Dict, about_child: bool = False) -> str:
     row = _ROW.search(str(field.get("printed") or field.get("label") or ""))
     if (row and int(row.group(1)) >= 2) or _PERSON.search(words):
         return "other"
-    if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(_words(field.get("near"))):
+    near = _words(field.get("near"))
+    if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(near) or _other_heading(near):
         return "other"
     return "other" if about_child else "self"

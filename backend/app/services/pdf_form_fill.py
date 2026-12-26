@@ -68,6 +68,9 @@ _AFTER = r"\s*(?:[:=：]|\bis\b|\bist\b|\best\b|\bes\b|\bè\b|\bé\b)\s*"
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b")
+# a full stop after a word of three letters or more, then a capital: the next sentence ("Dr. Erika" and
+# "12.08.1964" stay whole)
+_SENTENCE_END = re.compile(r"(?<=[^\W\d_]{3})\.\s+(?=[^\W\d_])(?=\w*[A-ZÄÖÜ])")
 _PHONE = re.compile(r"(?<!\w)\+?\d[\d /().-]{6,}\d(?!\w)")
 _DATE = re.compile(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2}")
 
@@ -106,7 +109,9 @@ def _match(field: Dict) -> Optional[Tuple[str, str]]:
         if found:
             at, _, kind = min(found)   # the word that comes first ("Familienname, Vorname" asks for the family name)
             plain = " ".join(str(source).replace("_", " ").split())
-            word = re.match(r"[^\s:,;(/]+", plain[max(at - 1, 0):])
+            words = [w.strip() for w in dict(_WORDS)[kind] if text.startswith(w, at)]
+            longest = max(words, key=len) if words else ""
+            word = re.match(re.escape(longest) + r"[^\s:,;(/]*", plain[max(at - 1, 0):], re.IGNORECASE)
             return kind, (word.group(0) if word else kind)
         if source is not field.get("name") and _first(text, _NEVER) is not None:
             return None
@@ -152,6 +157,7 @@ def _labelled(content: str, kind: str) -> Optional[str]:
             if m.start() and low[m.start() - 1].isalnum():
                 continue
             value = re.split(r"[,;\n]| und | and | et | y | e ", content[m.end():], maxsplit=1)[0]
+            value = _SENTENCE_END.split(value, maxsplit=1)[0]
             value = value.strip(" .\"'“”„")
             if value:
                 return value[:200]
@@ -163,6 +169,12 @@ def _found(content: str, kind: str) -> Optional[str]:
     pattern = {"email": _EMAIL, "iban": _IBAN, "phone": _PHONE}.get(kind)
     if pattern is None:
         return None
+    if kind == "phone":
+        # the digit groups of an IBAN, a tax, social security, health insurance or ID card number look like a phone
+        # number: a memory about one of them gives no phone number unless it says "phone"
+        if any(_first(_norm(content), dict(_WORDS)[k]) is not None for k in PERSONAL):
+            return None
+        content = _IBAN.sub(" ", content)
     hits = {h.strip() for h in pattern.findall(content)}
     if kind == "phone":  # a number with nothing that marks it as a phone number may be a date, a tax or an ID number
         hits = {h for h in hits if not _DATE.fullmatch(h) and (h.startswith("+") or re.search(r"[ /()-]", h))}
