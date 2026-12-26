@@ -12,8 +12,6 @@
   width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .nav:hover { background: var(--bg-hover); }
-/* the arrows point the way the months go: mirrored right to left */
-:global([dir='rtl']) .flip { transform: scaleX(-1); }
 
 .grid { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
 .grid th { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); padding: 2px 0; }

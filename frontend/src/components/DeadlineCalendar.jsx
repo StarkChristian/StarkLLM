@@ -54,12 +54,12 @@ export default function DeadlineCalendar({ deadlines, today, kindLabel, whenText
         <div className={styles.head}>
           <button type="button" className={styles.nav} onClick={() => setMonth(shiftMonth(month, -1, calendar))}
             title={t('Previous month')} aria-label={t('Previous month')}>
-            <ChevronLeft size={16} className={styles.flip} />
+            <ChevronLeft size={16} />
           </button>
           <h3 className={styles.title} aria-live="polite">{day(monthDays(month, calendar)[14], { month: 'long', year: 'numeric' })}</h3>
           <button type="button" className={styles.nav} onClick={() => setMonth(shiftMonth(month, 1, calendar))}
             title={t('Next month')} aria-label={t('Next month')}>
-            <ChevronRight size={16} className={styles.flip} />
+            <ChevronRight size={16} />
           </button>
           <button type="button" className="btn-secondary" onClick={() => choose(today, true)}>{t('Today')}</button>
         </div>
