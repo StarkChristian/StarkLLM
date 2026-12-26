@@ -9,7 +9,7 @@
     <string name="error_too_many">このパソコンにはすでに 10 台の端末がペアリングされています。先にパソコンで 1 台削除してください (設定 &gt; スマートフォン)。</string>
     <string name="error_unpaired">この端末はパソコンとのペアリングが解除されています。もう一度ペアリングしてください。</string>
     <string name="error_pc_offline">パソコンの StarkLLM は完全オフラインのため、現在端末を受け付けていません。</string>
-    <string name="several_accounts">パソコンの StarkLLM に、この端末用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンであなたのアカウントにサインインした状態で、この端末をもう一度ペアリングしてください。</string>
+    <string name="several_accounts">パソコンの StarkLLM に、この端末用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンでご自身のアカウントにサインインした状態で、この端末をもう一度ペアリングしてください。</string>
     <string name="unpair">この端末のペアリングを解除</string>
     <string name="unpair_confirm">StarkLLM を再び使うには、パソコンから新しい QR コードが必要です。パソコンの「設定 &gt; スマートフォン」でも、この端末を削除してください。</string>
     <string name="error_not_allowed">パソコンはこの端末にこの操作を許可していません。パソコンの「設定 &gt; スマートフォン」で変更できます。</string>

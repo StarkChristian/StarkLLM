@@ -25,7 +25,7 @@
     <string name="paste_pairing_link">または、パソコンの StarkLLM がコピーしたリンクを貼り付けます:</string>
     <string name="paste_link">リンクを貼り付け</string>
     <string name="scan_hint">パソコンの画面に表示された QR コードにカメラを向けてください。</string>
-    <string name="camera_permission_needed">StarkLLM がカメラを使うのは、あなたがタップしたときだけです: パソコンの QR コードを読み取るときや、パソコンに送る手紙を撮影するときです。バックグラウンドで記録することはありません。</string>
+    <string name="camera_permission_needed">StarkLLM がカメラを使うのは、タップしたときだけです: パソコンの QR コードを読み取るときや、パソコンに送る手紙を撮影するときです。バックグラウンドで記録することはありません。</string>
     <string name="not_a_starkllm_code">これは StarkLLM のペアリングコードではありません。</string>
     <string name="confirm_pair_title">%1$s とペアリングしますか?</string>
     <string name="confirm_pair_body">StarkLLM はホームネットワーク上のこのパソコン (%1$s) に接続します。コードがご自身のパソコンに表示されている場合にのみ続行してください。</string>
@@ -41,7 +41,7 @@
     <string name="error_pc_locked">パソコンの StarkLLM はロックされています。パソコンでロックを解除してから、もう一度お試しください。</string>
     <string name="error_server">パソコンの StarkLLM はこの操作を実行できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_sent">パソコンに送信した後で接続が切れました。二重に送信されることはありません。パソコンに再び接続できたら、届いているか確認してください。</string>
-    <string name="several_accounts">パソコンの StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンであなたのアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
+    <string name="several_accounts">パソコンの StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンでご自身のアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
     <string name="workspaces">ワークスペース</string>
     <string name="no_workspaces">まだワークスペースはありません。パソコンの StarkLLM で作成してください。</string>
     <string name="workspace_numbered">ワークスペース %1$s</string>
