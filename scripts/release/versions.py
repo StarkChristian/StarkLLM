@@ -12,6 +12,10 @@ Places that must equal desktop/package.json "version" (the desktop app, its engi
 
 The version must be a final version (2.8.1) or a test build (2.8.1-beta.1), the rule of desktop/build/check-version.js.
 
+README.md says the version nowhere (title, package names and links name the latest release, with `<version>` in the
+file names). If a version is written next to a StarkLLM name or in the title ("StarkLLM Desktop v2.8.4",
+"StarkLLM-v2.8.4-Setup.exe", "(v2.8.4)"), it must equal the source, so a stale README fails the check.
+
 The phone apps have their own versions and store build numbers (Android versionName/versionCode in
 mobile/android/app/build.gradle.kts, iOS MARKETING_VERSION/CURRENT_PROJECT_VERSION in mobile/ios/project.yml). They
 are released on their own and so are not compared with the desktop version; this script only checks that each is
@@ -27,6 +31,11 @@ SOURCE = "desktop/package.json"
 ALLOWED = re.compile(r"^\d+\.\d+\.\d+(-beta\.\d+)?$")
 CONFIG_PY = "backend/app/core/config.py"
 CONFIG_RE = re.compile(r'^(\s*VERSION:\s*str\s*=\s*")([^"]*)(")', re.M)
+README = "README.md"
+# a version written next to the product name ("StarkLLM Desktop v2.8.4", "StarkLLM-v2.8.4-Setup.exe") or in a
+# parenthesis ("(v2.8.4)"); "v<version>" and a version in the prose ("before 2.7.1") are not matched
+README_VERSION_RE = re.compile(
+    r"StarkLLM(?:[ -]Desktop)?[ -]v?(\d+\.\d+\.\d+(?:-beta\.\d+)?)|\(v(\d+\.\d+\.\d+(?:-beta\.\d+)?)\)")
 ANDROID = "mobile/android/app/build.gradle.kts"
 IOS = "mobile/ios/project.yml"
 PACKAGES = (("desktop/package.json", False), ("desktop/package-lock.json", True),
@@ -80,6 +89,19 @@ def mobile_versions(root):
     return result
 
 
+def readme_problems(root, source):
+    """The README must not name a version other than the source (it names none, but may name the current one)."""
+    if not (Path(root) / README).exists():
+        return []
+    found = []
+    for m in README_VERSION_RE.finditer(read(root, README)):
+        version = m.group(1) or m.group(2)
+        if version != source:
+            found.append(f"{README} names {version!r} ({m.group(0)!r}), {SOURCE} says {source!r}; "
+                         "say <version> or link to the latest release instead")
+    return found
+
+
 def problems(root):
     """(source version, [problem])."""
     source = json.loads(read(root, SOURCE)).get("version")
@@ -92,6 +114,7 @@ def problems(root):
     for _app, _name, _code, problem in mobile_versions(root):
         if problem:
             found.append(problem)
+    found.extend(readme_problems(root, source))
     return source, found
 
 

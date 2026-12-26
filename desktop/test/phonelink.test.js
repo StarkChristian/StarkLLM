@@ -398,6 +398,21 @@ test('a removed phone is refused at once', async (t) => {
   assert.deepStrictEqual(s.link.status().devices, []);
 });
 
+test('while StarkLLM is locked on the PC (app lock), a paired phone is refused with "pc-locked" and nothing is forwarded', async (t) => {
+  let locked = true;
+  const s = await paired(t, { link: { locked: () => locked } });
+  const before = s.engine.seen.length;
+  for (const p of ['/phone/v1/hello', '/phone/v1/status', '/api/v1/workspaces/']) {
+    const r = await request(s.port, { path: p, headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+    assert.strictEqual(r.status, 423, p);
+    assert.deepStrictEqual(r.json, { error: 'pc-locked' });
+  }
+  assert.strictEqual(s.engine.seen.length, before);
+  locked = false;
+  const r = await request(s.port, { path: '/api/v1/workspaces/', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual(r.status, 200);
+});
+
 test('paired phones and the switch survive a restart of the app', async (t) => {
   const s = await paired(t);
   s.link.stop();

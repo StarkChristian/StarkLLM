@@ -281,6 +281,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.TOO_MANY_DEVICES -> R.string.error_too_many
         Problem.UNPAIRED -> R.string.error_unpaired
         Problem.PC_OFFLINE -> R.string.error_pc_offline
+        Problem.PC_LOCKED -> R.string.error_pc_locked
         Problem.NOT_SIGNED_IN -> R.string.several_accounts
         Problem.NOT_ALLOWED -> R.string.error_not_allowed
         Problem.AWAY_OFF -> R.string.error_away_off

@@ -1,0 +1,87 @@
+{
+ "id": "refer.de.dismissal",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "refer",
+ "rule": "dismissal",
+ "needs": null,
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 4 Satz 1 KSchG",
+   "url": "https://www.gesetze-im-internet.de/kschg/__4.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "Rechtsantragsstelle des Arbeitsgerichts"
+  },
+  {
+   "name": "Gewerkschaft"
+  },
+  {
+   "name": "Fachanwalt für Arbeitsrecht"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "If you think the dismissal is wrong (Kündigungsschutzklage)",
+   "do": "Get advice quickly: from a union, a lawyer for labour law or the legal desk of the labour court (Rechtsantragsstelle).",
+   "why": "A claim at the labour court must be made within 3 weeks after the written dismissal arrived. StarkLLM does not judge whether the dismissal is right."
+  },
+  "de": {
+   "title": "Wenn Sie die Kündigung für falsch halten (Kündigungsschutzklage)",
+   "do": "Holen Sie schnell Rat: bei einer Gewerkschaft, einem Fachanwalt für Arbeitsrecht oder der Rechtsantragsstelle des Arbeitsgerichts.",
+   "why": "Eine Klage beim Arbeitsgericht muss innerhalb von 3 Wochen nach Eingang der schriftlichen Kündigung erhoben werden. StarkLLM beurteilt nicht, ob die Kündigung richtig ist."
+  },
+  "es": {
+   "title": "Si cree que el despido es injusto (Kündigungsschutzklage)",
+   "do": "Pida consejo rápido: a un sindicato, a un abogado laboralista o a la oficina de demandas del tribunal laboral (Rechtsantragsstelle).",
+   "why": "La demanda ante el tribunal laboral debe presentarse en 3 semanas desde que llegó el despido por escrito. StarkLLM no juzga si el despido es correcto."
+  },
+  "fr": {
+   "title": "Si vous pensez que le licenciement est injuste (Kündigungsschutzklage)",
+   "do": "Demandez vite conseil : à un syndicat, à un avocat en droit du travail ou au guichet du tribunal du travail (Rechtsantragsstelle).",
+   "why": "Une action devant le tribunal du travail doit être engagée dans les 3 semaines après l'arrivée du licenciement écrit. StarkLLM ne juge pas si le licenciement est fondé."
+  },
+  "it": {
+   "title": "Se pensa che il licenziamento sia sbagliato (Kündigungsschutzklage)",
+   "do": "Chieda subito consiglio: a un sindacato, a un avvocato del lavoro o allo sportello del tribunale del lavoro (Rechtsantragsstelle).",
+   "why": "Il ricorso al tribunale del lavoro va presentato entro 3 settimane dall'arrivo del licenziamento scritto. StarkLLM non giudica se il licenziamento è giusto."
+  },
+  "pt": {
+   "title": "Se acha que o despedimento é injusto (Kündigungsschutzklage)",
+   "do": "Peça conselho depressa: a um sindicato, a um advogado de direito do trabalho ou ao balcão do tribunal do trabalho (Rechtsantragsstelle).",
+   "why": "A ação no tribunal do trabalho tem de ser apresentada até 3 semanas depois de chegar o despedimento por escrito. O StarkLLM não avalia se o despedimento é correto."
+  },
+  "tr": {
+   "title": "İşten çıkarmanın yanlış olduğunu düşünüyorsanız (Kündigungsschutzklage)",
+   "do": "Hemen danışın: bir sendikaya, iş hukuku avukatına veya iş mahkemesinin dava bürosuna (Rechtsantragsstelle).",
+   "why": "İş mahkemesinde dava, yazılı fesih size ulaştıktan sonra 3 hafta içinde açılmalıdır. StarkLLM işten çıkarmanın doğru olup olmadığını değerlendirmez."
+  },
+  "zh": {
+   "title": "如果您认为解雇不合理（Kündigungsschutzklage）",
+   "do": "请尽快咨询：工会、劳动法律师或劳动法院的诉讼受理处（Rechtsantragsstelle）。",
+   "why": "向劳动法院起诉必须在书面解雇通知到达后 3 周内提出。StarkLLM 不判断解雇是否正确。"
+  },
+  "ja": {
+   "title": "解雇が不当だと思う場合（Kündigungsschutzklage）",
+   "do": "すぐに相談してください：労働組合、労働法の弁護士、または労働裁判所の受付窓口（Rechtsantragsstelle）。",
+   "why": "労働裁判所への訴えは、書面の解雇通知が届いてから3週間以内に起こす必要があります。StarkLLM は解雇が正しいかどうかを判断しません。"
+  },
+  "ar": {
+   "title": "إذا كنت تعتقد أن الفصل غير صحيح (Kündigungsschutzklage)",
+   "do": "اطلب المشورة بسرعة: من نقابة أو محامٍ مختص بقانون العمل أو مكتب الدعاوى في محكمة العمل (Rechtsantragsstelle).",
+   "why": "يجب رفع الدعوى أمام محكمة العمل خلال 3 أسابيع من وصول الفصل المكتوب. لا يحكم StarkLLM على صحة الفصل."
+  },
+  "fa": {
+   "title": "اگر فکر می‌کنید اخراج نادرست است (Kündigungsschutzklage)",
+   "do": "سریع مشورت بگیرید: از سندیکا، وکیل حقوق کار یا دفتر پذیرش دعوای دادگاه کار (Rechtsantragsstelle).",
+   "why": "شکایت در دادگاه کار باید ظرف ۳ هفته پس از رسیدن اخراج کتبی ثبت شود. StarkLLM دربارهٔ درست بودن اخراج قضاوت نمی‌کند."
+  }
+ },
+ "text_hash": "sha256:827e071929bfdd973169cdfc1b3e5fb962fe3cf483652b2cf58b0c0795aee153"
+}

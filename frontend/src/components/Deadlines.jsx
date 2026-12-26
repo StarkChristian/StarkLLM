@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
+import { CalendarClock, CalendarPlus, CalendarDays, List, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
+import DeadlineCalendar from './DeadlineCalendar';
 import IndexProblem from './IndexProblem';
 import { HardScanList, NotInThisList } from './PictureNote';
 import { indexUnreadable } from '../utils/indexState';
@@ -8,7 +9,7 @@ import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { savedFileName } from '../utils/givenNames';
-import { scopeQuery } from '../utils/deadlineScope';
+import { scopeQuery, withLookBack } from '../utils/deadlineScope';
 import { t, language } from '../i18n';
 import styles from './Deadlines.module.css';
 
@@ -22,6 +23,10 @@ const KIND_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment
 // and a refund or credit is money the user gets
 export const kindLabel = (d) => (d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : (KIND_LABEL[d.kind] || d.kind));
 const REMINDER_CHOICES = [7, 3, 1, 0];  // days before; 0 = on the day
+const VIEW_KEY = 'starkllm.deadlineView';  // List or Calendar, kept on this PC
+const savedView = () => {
+  try { return localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'list'; } catch { return 'list'; }
+};
 const STATE_CLASS = { overdue: 'stateOverdue', today: 'stateToday', soon: 'stateSoon', upcoming: 'stateUpcoming' };
 
 const fmtDate = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString(UI_LOCALE, opts);
@@ -69,12 +74,19 @@ function useDeadlines(token, every, scope = '') {
 // The list of all deadlines, in the inbox
 export default function Deadlines({ token, onOpen, workspaceId = null, workspaceName = '', includeKb = false }) {
   const scope = scopeQuery(workspaceId, includeKb);
-  const { data, error, headers, load } = useDeadlines(token, 20000, scope);
+  const [view, setView] = useState(savedView);
+  // the calendar also shows the last two months (past entries, not counted); the calendar file keeps `scope`
+  const { data, error, headers, load } = useDeadlines(token, 20000, view === 'calendar' ? withLookBack(scope) : scope);
   const [selected, setSelected] = useState(() => new Set());
   const [failed, setFailed] = useState(false);
   const [showDone, setShowDone] = useState(false);
 
-  const all = data?.deadlines || [];
+  const showView = (next) => {
+    setView(next);
+    try { localStorage.setItem(VIEW_KEY, next); } catch { /* private mode: the choice lasts until the tab closes */ }
+  };
+  const every = data?.deadlines || [];
+  const all = every.filter((d) => !d.past);
   const doneCount = all.filter((d) => d.done).length;
   const deadlines = showDone ? all : all.filter((d) => !d.done);
   const keys = new Set(deadlines.map((d) => d.key));
@@ -144,9 +156,19 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
           )}
         </span>
         <span className={styles.toolbarActions}>
-          <button className="btn-secondary" disabled={chosen.length === 0} onClick={() => calendar(chosen)}>
-            <CalendarPlus size={15} /> {t('Add selected to calendar')}{chosen.length > 0 ? ` (${count(chosen.length)})` : ''}
-          </button>
+          <span className={styles.viewSwitch} role="group" aria-label={t('Show the deadlines as a list or as a calendar')}>
+            <button type="button" className={view === 'list' ? styles.viewOn : styles.viewOff} aria-pressed={view === 'list'} onClick={() => showView('list')}>
+              <List size={15} /> {t('List')}
+            </button>
+            <button type="button" className={view === 'calendar' ? styles.viewOn : styles.viewOff} aria-pressed={view === 'calendar'} onClick={() => showView('calendar')}>
+              <CalendarDays size={15} /> {t('Calendar')}
+            </button>
+          </span>
+          {view === 'list' && (
+            <button className="btn-secondary" disabled={chosen.length === 0} onClick={() => calendar(chosen)}>
+              <CalendarPlus size={15} /> {t('Add selected to calendar')}{chosen.length > 0 ? ` (${count(chosen.length)})` : ''}
+            </button>
+          )}
           <button className="btn-secondary" onClick={() => calendar([])} title={t('All deadlines from today on, as a calendar file for Outlook, Google or your phone')}>
             <CalendarPlus size={15} /> {t('Add all to calendar')}
           </button>
@@ -154,6 +176,10 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
       </div>
       {failed && <p className={styles.error} role="alert">{t('The calendar file could not be made.')}</p>}
 
+      {view === 'calendar' ? (
+        <DeadlineCalendar deadlines={every} today={data.today} kindLabel={kindLabel} whenText={whenText}
+          onOpen={onOpen} onDone={setDone} onCalendar={calendar} />
+      ) : (
       <ul className={styles.list}>
         {deadlines.map((d) => (
           <li key={d.key} className={`${styles.item} ${d.state === 'overdue' && !d.done ? styles.itemOverdue : ''} ${d.done ? styles.itemDone : ''}`}>
@@ -228,6 +254,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
           </li>
         ))}
       </ul>
+      )}
       <p className={styles.hint}>{t('Found by fixed rules, word for word in your documents. Check the letter before you act on it.')}</p>
     </div>
   );

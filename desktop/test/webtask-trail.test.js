@@ -290,7 +290,7 @@ test('the shops of a task: counted or named, in ten languages; other numbers do 
 test('a step that buys still asks the user, also right after a failing page', async () => {
   const asked2 = [];
   const P = `${B}item`;
-  const { log } = await run('Buy the ticket on flights-b.example', site({ [A]: OOPS, [P]: page('Ticket', 'Ticket 20 EUR', [{ i: 1, role: 'button', label: 'Buy now', submits: true }]) }), [
+  const { log } = await run('Book the ticket on flights-b.example', site({ [A]: OOPS, [P]: page('Ticket', 'Ticket 20 EUR', [{ i: 1, role: 'button', label: 'Book now', submits: true }]) }), [
     call('open_url', { url: A }), call('open_url', { url: A }), call('open_url', { url: P }), call('click', { element: 1 }), call('finish', { answer: 'Not bought.' })], { ask: async (q) => { asked2.push(q); return { ok: false }; } });
   assert.deepStrictEqual(asked2.map((q) => q.type), ['confirm']);
   assert.ok(!log.includes('click 1'));

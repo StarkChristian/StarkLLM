@@ -56,7 +56,7 @@ const SHOP = {
     title: 'Shop',
     text: 'Coffee beans 500 g for 9.90 EUR.',
     elements: [
-      { i: 1, role: 'button', label: 'Buy now', go: 'https://shop.example/paid' },
+      { i: 1, role: 'button', label: 'Book now', go: 'https://shop.example/paid' },
       { i: 2, role: 'textbox', label: 'Password', kind: 'password' },
       { i: 3, role: 'textbox', label: 'E-mail address' },
       { i: 4, role: 'link', label: 'Details', nav: true, go: 'https://shop.example/details' },
@@ -347,7 +347,7 @@ test('a question and the answer are not steps of the guard; a step the user refu
   const same = ['ask_user', { question: 'Which size?' }];
   const r = await runTask({ task: 'x', browser, llm: script(same, q(1), same, ['finish', { answer: 'ok' }]), ask: async () => ({ ok: true, text: '500 g' }) });
   assert.strictEqual(r.status, 'done');
-  // "Buy now" refused, then tried again and again: the end names the refusal, as before
+  // "Book now" refused, then tried again and again: the end names the refusal, as before
   let asked = 0;
   const b = ['click', { element: 1 }];
   const r2 = await runTask({ task: 'x', browser: fakeBrowser(SHOP, 'https://shop.example/'), llm: script(b, b, b, b, b), ask: async () => { asked++; return { ok: false }; } });
@@ -355,9 +355,9 @@ test('a question and the answer are not steps of the guard; a step the user refu
   assert.strictEqual(r2.status, 'error');
   assert.notStrictEqual((r2.stop || {}).why, 'loop');
   // three different buttons the user refused: the end names the refusal, as before
-  const three = { 'https://s.example/': { title: 'S', text: 's', elements: [1, 2, 3].map((i) => ({ i, role: 'button', label: `Buy ${i}` })) } };
+  const three = { 'https://s.example/': { title: 'S', text: 's', elements: [1, 2, 3].map((i) => ({ i, role: 'button', label: `Book ${i}` })) } };
   const r3 = await runTask({ task: 'x', browser: fakeBrowser(three, 'https://s.example/'), llm: script(...[1, 2, 3].map((i) => ['click', { element: i }])), ask: async () => ({ ok: false }) });
-  assert.match(r3.error, /kept trying "Buy 3", which the user did not allow/);
+  assert.match(r3.error, /kept trying "Book 3", which the user did not allow/);
 });
 
 test('a step that failed was not done: the same step may be tried again, and is told as a problem, not as a repeat', async () => {

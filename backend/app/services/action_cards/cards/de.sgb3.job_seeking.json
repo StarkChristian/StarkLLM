@@ -1,0 +1,85 @@
+{
+ "id": "de.sgb3.job_seeking",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "job_seeking",
+ "needs": "end",
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 38 Abs. 1 SGB III",
+   "url": "https://www.gesetze-im-internet.de/sgb_3/__38.html",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "cite": "§ 159 Abs. 1 Satz 2 Nr. 9, Abs. 6 SGB III",
+   "url": "https://www.gesetze-im-internet.de/sgb_3/__159.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": {
+  "name": "Bundesagentur für Arbeit",
+  "url": "https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/ihre-schritte-wenn-sie-arbeitslos-werden/wie-sie-sich-arbeitsuchend-melden"
+ },
+ "refer_to": [],
+ "texts": {
+  "en": {
+   "title": "Register as looking for work (Arbeitsuchendmeldung)",
+   "do": "Tell the job agency (Agentur für Arbeit) that your job ends: online, by phone 0800 4 555500 or in person. Use only one way.",
+   "why": "If you register late, you can lose one week of unemployment money (Sperrzeit). This also applies if you go to court against the end of the job."
+  },
+  "de": {
+   "title": "Arbeitsuchend melden",
+   "do": "Melden Sie der Agentur für Arbeit, dass Ihre Arbeit endet: online, per Telefon 0800 4 555500 oder vor Ort. Nutzen Sie nur einen Weg.",
+   "why": "Wer sich zu spät meldet, kann eine Woche Arbeitslosengeld verlieren (Sperrzeit). Das gilt auch, wenn Sie gegen das Ende der Arbeit klagen."
+  },
+  "es": {
+   "title": "Inscribirse como demandante de empleo (Arbeitsuchendmeldung)",
+   "do": "Comunique a la agencia de empleo (Agentur für Arbeit) que su trabajo termina: por internet, por teléfono 0800 4 555500 o en persona. Use solo una vía.",
+   "why": "Si se inscribe tarde, puede perder una semana de prestación por desempleo (Sperrzeit). También vale si reclama ante el tribunal contra el fin del trabajo."
+  },
+  "fr": {
+   "title": "S'inscrire comme demandeur d'emploi (Arbeitsuchendmeldung)",
+   "do": "Dites à l'agence pour l'emploi (Agentur für Arbeit) que votre emploi se termine : en ligne, par téléphone au 0800 4 555500 ou sur place. Utilisez un seul moyen.",
+   "why": "En cas d'inscription tardive, vous pouvez perdre une semaine d'allocation chômage (Sperrzeit). C'est aussi le cas si vous contestez la fin de l'emploi en justice."
+  },
+  "it": {
+   "title": "Iscriversi come persona in cerca di lavoro (Arbeitsuchendmeldung)",
+   "do": "Comunichi all'agenzia per il lavoro (Agentur für Arbeit) che il suo lavoro finisce: online, al telefono 0800 4 555500 o di persona. Usi un solo modo.",
+   "why": "Se si iscrive in ritardo, può perdere una settimana di indennità di disoccupazione (Sperrzeit). Vale anche se contesta in tribunale la fine del lavoro."
+  },
+  "pt": {
+   "title": "Registar-se como pessoa à procura de emprego (Arbeitsuchendmeldung)",
+   "do": "Informe a agência de emprego (Agentur für Arbeit) de que o seu trabalho termina: online, pelo telefone 0800 4 555500 ou pessoalmente. Use apenas uma via.",
+   "why": "Se se registar tarde, pode perder uma semana de subsídio de desemprego (Sperrzeit). Isto vale também se for a tribunal contra o fim do trabalho."
+  },
+  "tr": {
+   "title": "İş arayan olarak kaydolun (Arbeitsuchendmeldung)",
+   "do": "İşinizin bittiğini iş ajansına (Agentur für Arbeit) bildirin: internetten, 0800 4 555500 numaralı telefondan ya da yerinde. Yalnızca bir yol kullanın.",
+   "why": "Geç kaydolursanız bir haftalık işsizlik parasını kaybedebilirsiniz (Sperrzeit). İşin bitmesine karşı dava açsanız bile bu geçerlidir."
+  },
+  "zh": {
+   "title": "登记为求职者（Arbeitsuchendmeldung）",
+   "do": "告诉职业介绍所（Agentur für Arbeit）您的工作即将结束：可在网上、拨打电话 0800 4 555500 或亲自前往。只用一种方式。",
+   "why": "如果登记太晚，可能会失去一周的失业金（Sperrzeit）。即使您对工作结束提起诉讼，也是如此。"
+  },
+  "ja": {
+   "title": "求職者として登録する（Arbeitsuchendmeldung）",
+   "do": "仕事が終わることを職業安定機関（Agentur für Arbeit）に伝えてください。オンライン、電話 0800 4 555500、または窓口で。方法は一つだけにしてください。",
+   "why": "登録が遅れると、失業手当を1週間分失うことがあります（Sperrzeit）。仕事の終了について裁判を起こす場合も同じです。"
+  },
+  "ar": {
+   "title": "التسجيل كباحث عن عمل (Arbeitsuchendmeldung)",
+   "do": "أخبر وكالة العمل (Agentur für Arbeit) أن عملك سينتهي: عبر الإنترنت أو بالهاتف 0800 4 555500 أو شخصيًا. استخدم طريقة واحدة فقط.",
+   "why": "إذا سجلت متأخرًا فقد تخسر أسبوعًا من إعانة البطالة (Sperrzeit). وهذا ينطبق أيضًا إذا رفعت دعوى ضد انتهاء العمل."
+  },
+  "fa": {
+   "title": "ثبت‌نام به عنوان جویای کار (Arbeitsuchendmeldung)",
+   "do": "به اداره کار (Agentur für Arbeit) اطلاع دهید که کارتان تمام می‌شود: آنلاین، با تلفن 0800 4 555500 یا حضوری. فقط از یک راه استفاده کنید.",
+   "why": "اگر دیر ثبت‌نام کنید، ممکن است یک هفته از پول بیکاری را از دست بدهید (Sperrzeit). این حتی وقتی علیه پایان کار شکایت کنید هم صدق می‌کند."
+  }
+ },
+ "text_hash": "sha256:e9723d208e7d7601b08d3403b2a67c6d4977e39c562bc7f5fd166aa6eb44dd76"
+}
