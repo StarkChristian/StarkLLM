@@ -44,7 +44,7 @@ or a measurement is open · **[planned]** agreed, not started · **[design]** a 
 |---|---|---|
 | – | Quick fix: a paying step in a web task is always the user's own | 2.9.1 |
 | 1 | Ears and voice: live voice, speed, the model chosen by the language of the message. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
-| 2 | The safe agent: permissions page and activity log, the confirmation card, a preview of jobs (off by default), then the multi-step agent, routines, deep research | design agreed; first parts and the preview in 2.10, the rest after |
+| 2 | The safe agent: permissions page and activity log, the confirmation card, a preview of jobs (off by default), then the multi-step agent, routines, deep research | design agreed; first parts in 2.10 (permissions page, activity log, confirmation cards, the stop at paying steps); the preview of jobs, off by default, in 2.11 |
 | 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | from 2.11 on |
 | 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the computer is off | after step 3 |
 | 5 | Everywhere: the phone away from home with a direct, encrypted connection; fully two-way voice | after step 4 |
@@ -177,8 +177,8 @@ work (the letters are those of the table at the end of this file):
   a calendar view of the deadlines, with Solar Hijri months (#989, #994); the content of the morning brief (#1024); a new workspace starts
   with memory off (#1018) and the page "What StarkLLM knows about you" (#1019). The design is #982.
 - [work] **The safe agent, first parts (line I).** The page "Who may do what" (#995, #1004), the activity log (#1010), one confirmation
-  card that shows the whole text before anything is sent (#1012) and the tests with hostile pages (#1016). Multi-step jobs come only as
-  a preview that is off by default, and only if the tests with hostile pages pass. See step 2; the design is #985.
+  card that shows the whole text before anything is sent (#1012) and the stop at paying, buying and transferring steps, which are
+  always the user's own (#1036; 2.9.1 has it first). Multi-step jobs are not in 2.10: see step 2. The design is #985.
 - [work] **The features of line C.** A chat that is not saved (#936), going back in a chat and a new chat from here (#940), a translation side
   by side (#935), an explanation of the boxes of a PDF form with "What do I put here?" (#969; the design #964 is in main). The original of a
   form is never changed. [main] The lock with Windows Hello, on the Mac with Touch ID, off by default (#952).
@@ -221,9 +221,8 @@ owner has read the design.
 - The agent may reach any site that the task needs, but every sending, submitting, paying and deleting asks first.
 - Models of 4B only prepare a task; the full agent starts from 12B.
 - The question is never skipped, in no version.
-- The permissions page, the activity log, the confirmation card, the tests with hostile pages and the morning brief are the first
-  parts. On 26 December they were planned for 2.10 (before: 2.11). Multi-step jobs come only as a preview that is off by default, and
-  only if the tests with hostile pages pass.
+- 2.10 brings the first parts: the permissions page, the activity log, the confirmation card and the stop at paying steps.
+  Multi-step jobs come in 2.11 only as a preview that is off by default, and only if the tests with hostile pages (#1016) pass.
 
 **Items:**
 
