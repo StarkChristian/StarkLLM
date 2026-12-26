@@ -4,6 +4,7 @@
 
 import { textDirection } from './bidi.js';
 import { keptWebSources } from './searchKey.js';
+import { aiMark, markMetaTags } from './aiMark.js';
 
 // the direction of a part, by most of its words: a Persian answer in an English page is right to left, its full stop at
 // the left end (S06); nothing for text without letters
@@ -139,9 +140,7 @@ export function printableHtml(title, items, words, dateText, lang = 'en', dir = 
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
-<meta name="generator" content="StarkLLM (AI-generated content)">
-<meta name="ai-generated" content="true">
-<meta name="keywords" content="AI-generated">
+${markMetaTags(aiMark({ model: words && words.model, kind: (words && words.kind) || (letter ? 'letter' : 'chat'), now: words && words.now }), esc)}
 <meta name="starkllm-ai-note" content="${esc(aiNote)}">
 <title>${esc(title)}</title>
 <style>

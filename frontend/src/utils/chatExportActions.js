@@ -9,14 +9,14 @@ import { letterInAnswer } from './letterInAnswer';
 import { letterExport, letterDirection } from './replyLetter';
 import { t, tIn, language } from '../i18n';
 
-export function chatExportActions({ messages, chats, activeChatId, getHeaders, toast }) {
+export function chatExportActions({ messages, chats, activeChatId, getHeaders, toast, model = '' }) {
   // Word and PDF (docs/roadmap-2026-12.md, R1): a whole chat, or one question with its answer
   const exportAsDocument = async (format, title, msgs) => {
     const items = exportItems(msgs, UI_LOCALE, serverDate, readableSource); // engine times are UTC: shown in local time like the chat
     if (!items.length) return;
     const args = {
       title: exportTitle(title), items, headers: getHeaders(), lang: language(), dir: document.documentElement.dir || 'ltr',
-      words: { user: t('You'), assistant: 'StarkLLM', sources: t('Sources'), exported: t('Exported from StarkLLM'), ai_note: t('Created with AI assistance (StarkLLM)') },
+      words: { user: t('You'), assistant: 'StarkLLM', sources: t('Sources'), exported: t('Exported from StarkLLM'), ai_note: t('Created with AI assistance (StarkLLM)'), model, kind: msgs.length === 2 ? 'chat-answer' : 'chat' },
       dateText: new Date().toLocaleDateString(UI_LOCALE),
     };
     return save(format, args);
@@ -37,7 +37,7 @@ export function chatExportActions({ messages, chats, activeChatId, getHeaders, t
   const exportLetter = (format, letter) => {
     const { title, items, words } = letterExport(letter.text, letter.subject, t('Reply letter (draft)'));
     return save(format, {
-      title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM'), ai_note: tIn(letter.lang, 'Created with AI assistance (StarkLLM)') },
+      title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM'), ai_note: tIn(letter.lang, 'Created with AI assistance (StarkLLM)'), model, kind: 'letter' },
       dateText: new Date().toLocaleDateString(UI_LOCALE), headers: getHeaders(), lang: letter.lang, dir: letterDirection(letter.lang), letter: true,
     });
   };
@@ -46,7 +46,7 @@ export function chatExportActions({ messages, chats, activeChatId, getHeaders, t
     const title = exportedTitle(chats.find(c => c.id === activeChatId)?.title, messages, t);
     if (format === 'docx' || format === 'pdf') return exportAsDocument(format, title, messages);
     exportChat(messages, title, format, {
-      locale: UI_LOCALE, lang: language(), dir: document.documentElement.dir || 'ltr', aiNote: t('Created with AI assistance (StarkLLM)'),
+      locale: UI_LOCALE, lang: language(), dir: document.documentElement.dir || 'ltr', aiNote: t('Created with AI assistance (StarkLLM)'), model,
       words: { user: t('You'), sources: t('Sources'), workspace: t('Workspace'), knowledge: t('Knowledge Base'), exported: t('Exported from StarkLLM'), print: t('Print or save as PDF') },
     });
   };

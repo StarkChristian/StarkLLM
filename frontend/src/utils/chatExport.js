@@ -7,18 +7,20 @@
  */
 import { fileBase } from './exportDocs.js';
 import { keptWebSources } from './searchKey.js';
+import { aiMark, markFrontMatter, markMetaTags, markTextLines } from './aiMark.js';
 
 export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
-export const GENERATOR = 'StarkLLM';
+export { GENERATOR } from './aiMark.js';
 
 const escHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const WORDS = { user: 'You', sources: 'Sources', workspace: 'Workspace', knowledge: 'Knowledge Base', exported: 'Exported from StarkLLM', print: 'Print or save as PDF' };
 
-/** -> { content, ext, mimeType } of a chat export. options: { locale, lang, dir, words, aiNote, now } */
+/** -> { content, ext, mimeType } of a chat export. options: { locale, lang, dir, words, aiNote, now, model } */
 export function buildChatExport(messages, chatTitle, format = 'md', options = {}) {
   const locale = options.locale || undefined;
   const aiNote = options.aiNote || AI_NOTE;
+  const mark = aiMark({ model: options.model, kind: 'chat', now: options.now || new Date() });
   const exportDate = (options.now || new Date()).toLocaleString(locale);
   const UI_LOCALE = locale;
   const words = { ...WORDS, ...options.words };
@@ -33,8 +35,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     content = JSON.stringify({
       title: chatTitle,
       exported_at: exportDate,
-      ai_generated: true,
-      generator: GENERATOR,
+      ...mark,
       ai_note: aiNote,
       messages: messages.filter(m => m.role !== 'system').map(m => (m.webService ? { ...m, webSources: keptWebSources(m) } : m))
     }, null, 2);
@@ -67,9 +68,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
 <html lang="${escHtml(options.lang || 'en')}" dir="${options.dir === 'rtl' ? 'rtl' : 'ltr'}">
 <head>
   <meta charset="UTF-8">
-  <meta name="generator" content="${GENERATOR} (AI-generated content)">
-  <meta name="ai-generated" content="true">
-  <meta name="keywords" content="AI-generated">
+  ${markMetaTags(mark, escHtml)}
   <title>${escHtml(chatTitle)} - StarkLLM</title>
   <style>
     body {
@@ -155,7 +154,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     ext = 'md';
     mimeType = 'text/markdown';
     // front matter for machines (a JSON string is a valid YAML string), the note for people
-    content += `---\ntitle: ${JSON.stringify(String(chatTitle))}\ngenerator: ${GENERATOR}\nai_generated: true\n---\n\n`;
+    content += `---\ntitle: ${JSON.stringify(String(chatTitle))}\n${markFrontMatter(mark)}\n---\n\n`;
     content += `# ${chatTitle}\n\n`;
     content += `> ${words.exported} · ${exportDate}\n>\n> ${aiNote}\n\n---\n\n`;
 
@@ -197,7 +196,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     content += `${chatTitle}\n`;
     content += `${words.exported} · ${exportDate}\n`;
     content += `${aiNote}\n`;
-    content += `ai_generated: true\n`;
+    content += `ai_generated: true\n${markTextLines(mark)}\n`;
     content += `${'='.repeat(50)}\n\n`;
 
     messages.forEach(msg => {

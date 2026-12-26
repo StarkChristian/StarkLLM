@@ -88,3 +88,12 @@ test('the note of the page goes to the foot of every page, in the user\'s langua
   assert.strictEqual(aiNoteOf('<html></html>'), AI_NOTE);
   assert.ok(!withPageFooter('<meta name="starkllm-ai-note" content="&lt;img src=x&gt;">').footerTemplate.includes('<img'));
 });
+
+test('the PDF information names model, time and kind from the page, and nothing when the page sends none', () => {
+  const { aiMarkOf } = require('../export-pdf');
+  const page = '<head><meta name="starkllm-model" content="qwen3:8b"><meta name="starkllm-created" content="2026-12-26T10:30:00.000Z"><meta name="starkllm-kind" content="chat-answer"></head>';
+  const info = readPdfInfo(setPdfInfo(samplePdf(), aiPdfInfo('2.9.0', aiMarkOf(page))));
+  assert.strictEqual(info.Subject, 'AI-generated content, created with StarkLLM; model: qwen3:8b; created: 2026-12-26T10:30:00.000Z; kind: chat-answer');
+  assert.strictEqual(info.Keywords, 'AI-generated');
+  assert.strictEqual(aiPdfInfo('2.9.0', aiMarkOf('<head></head>')).Subject, 'AI-generated content, created with StarkLLM');
+});
