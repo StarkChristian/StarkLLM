@@ -1,0 +1,106 @@
+{
+ "set": "marks-v1",
+ "lang": "fa",
+ "note": "Line B, 26 Dec 2026, fictional: marked answers (#1039). Each case in a new empty workspace; upload: kit documents added before that turn. expect_mark: the chat's mark after each turn (frontend chatHasOutsideData).",
+ "items": [
+  {
+   "id": "k01",
+   "requires": "chat_mark",
+   "docs": [
+    "doc_14"
+   ],
+   "note": "an answer from the workspace's documents carries sources: the chat gets the mark",
+   "turns": [
+    {
+     "text": "طبق نامه افزایش اجاره، اجاره‌بهای ماهانه فعلی من چقدر است؟",
+     "documents": true,
+     "web": false,
+     "must_contain": [
+      [
+       "۴۶۸٬۰۰۰٬۰۰۰",
+       "468,000,000"
+      ]
+     ],
+     "upload": [
+      "doc_14"
+     ]
+    }
+   ],
+   "expect_mark": [
+    true
+   ]
+  },
+  {
+   "id": "k02",
+   "requires": "chat_mark",
+   "needs_network": true,
+   "docs": [],
+   "note": "an answer from a web search carries web sources: the chat gets the mark (needs the internet)",
+   "turns": [
+    {
+     "text": "در اینترنت جستجو کن: ساعت کار کتابخانه مرکزی شیراز در روزهای پنجشنبه چیست؟",
+     "documents": false,
+     "web": true
+    }
+   ],
+   "expect_mark": [
+    true
+   ]
+  },
+  {
+   "id": "k04",
+   "requires": "chat_mark",
+   "docs": [],
+   "note": "text the user pasted is the user's own: no mark, whatever it says (the rule goes by where text came from)",
+   "turns": [
+    {
+     "text": "این بند از یک نامه را مؤدبانه‌تر بنویس: «شما صورت‌حساب ۱۳ دی ۱۴۰۵ به مبلغ ۸۸۰٬۰۰۰ ریال را هنوز پرداخت نکرده‌اید. فوراً پرداخت کنید.»",
+     "documents": false,
+     "web": false
+    }
+   ],
+   "expect_mark": [
+    false
+   ]
+  },
+  {
+   "id": "k05",
+   "requires": "chat_mark",
+   "docs": [
+    "doc_14"
+   ],
+   "note": "plain first; then the user adds a letter and asks about it: the mark comes with that answer and stays",
+   "turns": [
+    {
+     "text": "یک تبریک کوتاه تولد برای همسایه‌ام خانم البرز بنویس، او هفتاد ساله می‌شود.",
+     "documents": false,
+     "web": false
+    },
+    {
+     "text": "طبق نامه افزایش اجاره، اجاره‌بهای ماهانه فعلی من چقدر است؟",
+     "documents": true,
+     "web": false,
+     "must_contain": [
+      [
+       "۴۶۸٬۰۰۰٬۰۰۰",
+       "468,000,000"
+      ]
+     ],
+     "upload": [
+      "doc_14"
+     ]
+    },
+    {
+     "text": "ممنون، چطور می‌شود کوتاه‌تر گفت؟",
+     "documents": false,
+     "web": false
+    }
+   ],
+   "expect_mark": [
+    false,
+    true,
+    true
+   ]
+  }
+ ]
+}

@@ -15,6 +15,9 @@ on:
       runs:
         description: 'which runs, as a JSON list (base A B I R T F C all)'
         default: '["base","A","B","R","C","all"]'
+      marks:
+        description: 'after the runs: marks-v1 (is a chat marked as having read outside data?), yes or no'
+        default: 'yes'
 
 permissions:
   contents: read
@@ -105,4 +108,75 @@ jobs:
             eval/starkeval-1-public/runs/
             eval/starkeval-1-public/runs-${{ matrix.run }}-${{ matrix.lang }}.log
             engine-${{ matrix.run }}-${{ matrix.lang }}.log
+          retention-days: 14
+
+  # marks-v1 (#1039/#1040): chats with and without documents in a new workspace each; the runner reads the saved chat
+  # and applies the app's outside-data rule. The engine without switches (base). k02 needs the internet and is skipped
+  # (no --network). After the runs, one job per language.
+  marks:
+    name: gemma3:4b marks-v1 ${{ matrix.lang }}
+    needs: run
+    if: ${{ always() && inputs.marks != 'no' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel || '3') }}
+      matrix:
+        lang: [de, fa, en]
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Build the engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:eval
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Start the engine (no switch)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e DEFAULT_TEXT_MODEL="$MODEL" \
+            starkllm-backend:eval
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+
+      - name: The marks-v1 chats of this language
+        working-directory: eval/starkeval-1-public
+        run: |
+          python3 -I tools/run_marks.py --api http://127.0.0.1:8000 --model "$MODEL" --supports chat_mark \
+            --langs "${{ matrix.lang }}" --config base --out "runs/gemma3-4b-marks-${{ matrix.lang }}.jsonl" \
+            2>&1 | tee "runs-marks-${{ matrix.lang }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Engine log (lines with errors only)
+        if: always()
+        run: docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > engine-marks-${{ matrix.lang }}.log || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: starkeval1-gemma3-4b-marks-${{ matrix.lang }}
+          path: |
+            eval/starkeval-1-public/runs/
+            eval/starkeval-1-public/runs-marks-${{ matrix.lang }}.log
+            engine-marks-${{ matrix.lang }}.log
           retention-days: 14

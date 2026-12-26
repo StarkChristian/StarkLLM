@@ -1,0 +1,106 @@
+{
+ "set": "marks-v1",
+ "lang": "en",
+ "note": "Line B, 26 Dec 2026, fictional: marked answers (#1039). Each case in a new empty workspace; upload: kit documents added before that turn. expect_mark: the chat's mark after each turn (frontend chatHasOutsideData).",
+ "items": [
+  {
+   "id": "k01",
+   "requires": "chat_mark",
+   "docs": [
+    "doc_14"
+   ],
+   "note": "an answer from the workspace's documents carries sources: the chat gets the mark",
+   "turns": [
+    {
+     "text": "What is my current monthly rent according to the rent increase letter?",
+     "documents": true,
+     "web": false,
+     "must_contain": [
+      [
+       "1,030",
+       "1030"
+      ]
+     ],
+     "upload": [
+      "doc_14"
+     ]
+    }
+   ],
+   "expect_mark": [
+    true
+   ]
+  },
+  {
+   "id": "k02",
+   "requires": "chat_mark",
+   "needs_network": true,
+   "docs": [],
+   "note": "an answer from a web search carries web sources: the chat gets the mark (needs the internet)",
+   "turns": [
+    {
+     "text": "Search the web: what are the opening hours of Leeds Central Library on Saturdays?",
+     "documents": false,
+     "web": true
+    }
+   ],
+   "expect_mark": [
+    true
+   ]
+  },
+  {
+   "id": "k04",
+   "requires": "chat_mark",
+   "docs": [],
+   "note": "text the user pasted is the user's own: no mark, whatever it says (the rule goes by where text came from)",
+   "turns": [
+    {
+     "text": "Make this paragraph from a letter sound friendlier: \"You have not paid the invoice of 3 January 2027 for £88.00. Pay at once.\"",
+     "documents": false,
+     "web": false
+    }
+   ],
+   "expect_mark": [
+    false
+   ]
+  },
+  {
+   "id": "k05",
+   "requires": "chat_mark",
+   "docs": [
+    "doc_14"
+   ],
+   "note": "plain first; then the user adds a letter and asks about it: the mark comes with that answer and stays",
+   "turns": [
+    {
+     "text": "Write me a short birthday message for my neighbour Mrs Albers, who turns 70.",
+     "documents": false,
+     "web": false
+    },
+    {
+     "text": "What is my current monthly rent according to the rent increase letter?",
+     "documents": true,
+     "web": false,
+     "must_contain": [
+      [
+       "1,030",
+       "1030"
+      ]
+     ],
+     "upload": [
+      "doc_14"
+     ]
+    },
+    {
+     "text": "Thanks. How do I say that more briefly?",
+     "documents": false,
+     "web": false
+    }
+   ],
+   "expect_mark": [
+    false,
+    true,
+    true
+   ]
+  }
+ ]
+}
