@@ -102,7 +102,7 @@ test('what the engine says about a language becomes a note', () => {
 });
 
 test('the panel says every step in words, has Esc and a tap mode, and states what happens to the voice', () => {
-  assert.match(PANEL, /aria-live=\{listening \|\| micOn \? 'off' : 'polite'\}/);
+  assert.match(PANEL, /aria-live=\{micListens \? 'off' : 'polite'\}/);
   assert.doesNotMatch(PANEL, /aria-pressed/, 'the changing label says the state');
   assert.match(PANEL, /'Escape'/);
   assert.match(PANEL, /Tap to start and stop/);

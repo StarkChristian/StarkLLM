@@ -24,6 +24,8 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
+  // the microphone is open, or opens as the voice starts (to hear an interruption): the screen reader stays quiet then
+  const micListens = listening || micOn || (step === 'speaking' && speakInterrupts);
   const [liveOn, setLiveOn] = useState(() => liveTextEnabled());
 
   useEffect(() => {
@@ -103,7 +105,7 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
           {micOn && <span className={styles.mic}>{t('Microphone on')}</span>}
           {/* the step, and once the written-down text before it is sent: said once by a screen reader. Not while the
               microphone is open: the microphone would hear the screen reader's voice. */}
-          <p aria-live={listening || micOn ? 'off' : 'polite'} className={styles.step} dir="auto">{checking ? checkText(heard, settings.confirm, t)
+          <p aria-live={micListens ? 'off' : 'polite'} className={styles.step} dir="auto">{checking ? checkText(heard, settings.confirm, t)
             : step === 'speaking' && interruptsNow ? t('Speaking… Speak or press to interrupt.')
             : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
