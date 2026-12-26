@@ -190,6 +190,18 @@ test('test run and manual run: read back until they ended; a manual run never ru
   assert.strictEqual(need.needsInput, true);
   assert.match(need.text, /needs sample data for: Fetch/);
   assert.ok(!s.fake.calls.slice(n).some((x) => x.name === 'test_workflow'));
+  // the call's test data never takes the place of StarkLLM's: an empty pinData still gets n8n's list, and the nodes it
+  // names get StarkLLM's data on top of the call's
+  for (const pinData of [{}, { Start: [{ json: { real: true } }] }]) {
+    const k = s.fake.calls.length;
+    const again = await c.run('test_workflow', { workflowId: 'wf0001', pinData });
+    assert.strictEqual(again.needsInput, true, JSON.stringify(pinData));
+    assert.ok(s.fake.calls.slice(k).some((x) => x.name === 'prepare_workflow_pin_data'));
+    assert.ok(!s.fake.calls.slice(k).some((x) => x.name === 'test_workflow'));
+  }
+  const given = await c.run('test_workflow', { workflowId: 'wf0001', pinData: { Fetch: [{ json: { body: 'x' } }], Start: [{ json: { real: true } }], Hello: [{ json: { a: 1 } }] } });
+  assert.strictEqual(given.verified, true);
+  assert.deepStrictEqual(lastCall(s.fake, 'test_workflow').args.pinData, { Fetch: [{ json: { body: 'x' } }], Start: [{ json: {} }], Hello: [{ json: { a: 1 } }] });
 });
 
 test('activate and deactivate are read back; a refused activation is reported as not on', async (t) => {

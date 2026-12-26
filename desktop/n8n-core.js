@@ -548,17 +548,17 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 
     async test_workflow({ workflowId, pinData, triggerNodeName } = {}) {
       if (!checkId(workflowId)) return fail('workflowId is missing or not an n8n id');
-      let pins = pinData && typeof pinData === 'object' && !Array.isArray(pinData) ? pinData : null;
-      if (!pins) {
-        const p = await call('prepare_workflow_pin_data', { workflowId });
-        if (p.error) return fail(p.error);
-        const toGenerate = (p.data && p.data.nodeSchemasToGenerate) || {};
-        if (Object.keys(toGenerate).length) {
-          return { text: `This test needs sample data for: ${cleanText(Object.keys(toGenerate).join(', '), 600)}. Call test_workflow again with pinData: node name -> [{"json":{...}}] in these shapes:\n${cleanText(JSON.stringify(toGenerate), 3000)}`, verified: false, workflowId, needsInput: true };
-        }
-        pins = {};
-        for (const n of (p.data && p.data.nodesWithoutSchema) || []) pins[String(n)] = [{ json: {} }];
+      const given = pinData && typeof pinData === 'object' && !Array.isArray(pinData) ? pinData : {};
+      // StarkLLM's own test data always goes on the nodes n8n names; data from the call fills the samples n8n asks for
+      const p = await call('prepare_workflow_pin_data', { workflowId });
+      if (p.error) return fail(p.error);
+      const toGenerate = (p.data && p.data.nodeSchemasToGenerate) || {};
+      const missing = Object.keys(toGenerate).filter((n) => !Array.isArray(given[n]) || !given[n].length);
+      if (missing.length) {
+        return { text: `This test needs sample data for: ${cleanText(missing.join(', '), 600)}. Call test_workflow again with pinData: node name -> [{"json":{...}}] in these shapes:\n${cleanText(JSON.stringify(Object.fromEntries(missing.map((n) => [n, toGenerate[n]]))), 3000)}`, verified: false, workflowId, needsInput: true };
       }
+      const pins = Object.fromEntries(Object.entries(given).filter(([, rows]) => Array.isArray(rows) && rows.length));
+      for (const n of (p.data && p.data.nodesWithoutSchema) || []) pins[String(n)] = [{ json: {} }];
       const args = { workflowId, pinData: pins };
       if (triggerNodeName) args.triggerNodeName = String(triggerNodeName);
       const r = await call('test_workflow', args, 180);
