@@ -224,8 +224,8 @@ export default function ScanDialog({ token, workspace = null, onClose, onAdded }
                       <img src={p.preview} alt={t('Page {n} of {total}', { n: count(i + 1), total: count(pages.length) })} />
                       <div className={styles.pageActions}>
                         <button className={styles.iconBtn} disabled={scanning} onClick={() => edit({ rotate: { [p.id]: 90 } })} title={t('Turn')} aria-label={t('Turn')}><RotateCw size={15} /></button>
-                        <button className={styles.iconBtn} disabled={scanning || i === 0} onClick={() => edit({ order: moved(ids, p.id, -1) })} title={t('Move earlier')} aria-label={t('Move earlier')}><ArrowLeft size={15} className={styles.flip} /></button>
-                        <button className={styles.iconBtn} disabled={scanning || i === pages.length - 1} onClick={() => edit({ order: moved(ids, p.id, 1) })} title={t('Move later')} aria-label={t('Move later')}><ArrowRight size={15} className={styles.flip} /></button>
+                        <button className={styles.iconBtn} disabled={scanning || i === 0} onClick={() => edit({ order: moved(ids, p.id, -1) })} title={t('Move earlier')} aria-label={t('Move earlier')}><ArrowLeft size={15} /></button>
+                        <button className={styles.iconBtn} disabled={scanning || i === pages.length - 1} onClick={() => edit({ order: moved(ids, p.id, 1) })} title={t('Move later')} aria-label={t('Move later')}><ArrowRight size={15} /></button>
                         <button className={styles.iconBtn} disabled={scanning} onClick={() => edit({ remove: [p.id] })} title={t('Remove')} aria-label={t('Remove')}><Trash2 size={15} /></button>
                       </div>
                     </li>
