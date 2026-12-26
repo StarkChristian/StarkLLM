@@ -6,13 +6,13 @@ Updated 26 December 2026. This is the one roadmap. It replaces the version of 25
 2.9.0 was published on 25 December 2026 for Windows together with the first public Mac version. Android and iOS follow, each device
 keeps testing and preparing in the meantime. No invitations to real users, campaigns or public posts until the owner says so.
 
-**The order of the versions:** 2.9.1, one quick fix → 2.10 → the versions after it. The relay in the EU is set up before the phone
+**The order of the versions:** 2.9.2 → 2.10, ears and language → 2.11, the safe agent → eyes → memory → everywhere. The relay in the EU is set up before the phone
 apps are public. A new language goes out with each update, one at a time.
 
 **The owner's decisions of 25 December 2026**
 
-1. Live voice is the main feature of 2.10. After it the main focus is the safe agent (an agent that asks before it acts). The other
-   lines go on in parallel.
+1. Live voice is the main feature of 2.10, together with the language of the answer (ears and language). After it, in 2.11, the main focus is
+   the safe agent (an agent that asks before it acts). The other lines go on in parallel.
 2. The agent works only in StarkLLM's own browser and in connected apps, and asks before every sending, payment and deletion.
    It never types a password or a secret.
 3. The technical design of the safe agent is written now, beside the work on 2.10. Its code lives on branches until the design is agreed.
@@ -43,10 +43,10 @@ or a measurement is open · **[planned]** agreed, not started · **[design]** a 
 
 | Step | Subject | In which version |
 |---|---|---|
-| – | Quick fixes: a paying step in a web task is always the user's own; answers from documents and web search are marked correctly | 2.9.1 |
-| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message, a label for each model that says whether it fits this computer. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
-| 2 | The safe agent: permissions page and activity log, the confirmation card, a preview of jobs (off by default), then the multi-step agent, routines, deep research | design agreed; first parts in 2.10 (permissions page, activity log, confirmation cards, the stop at paying steps); the preview of jobs, off by default, in 2.11 |
-| 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | from 2.11 on |
+| – | Quick fixes: 2.9.1 is published (a paying step in a web task is always the user's own; answers from documents and web search are marked correctly). 2.9.2: n8n runs always ask, and web tasks say which steps are the user's own | 2.9.1 (published), 2.9.2 |
+| 1 | Ears and language: live voice, speed, the model chosen by the language of the message, one new language, a label for each model that says whether it fits this computer. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
+| 2 | The safe agent: permissions page and activity log, the confirmation card, the stop at paying steps, a preview of jobs (off by default), then the multi-step agent, routines, deep research; two models side by side | 2.11 (design agreed; the stop at paying steps and the questions of n8n are in 2.9.1 and 2.9.2 already) |
+| 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | after 2.11 |
 | 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the computer is off | after step 3 |
 | 5 | Everywhere: the phone away from home with a direct, encrypted connection; fully two-way voice | after step 4 |
 | 6 | Groups of agents: one model writes, a second one checks; an own model only by a joint decision | later |
@@ -76,15 +76,24 @@ Windows 2.9.0 and the first public Mac version (the former steps 1 and 3 of this
 - [published] Android and phone: the new chat page, "Today" as the start page, the side menu, tablet view, language switch before pairing.
 - Not on the Mac in this version, and said so on the website: terminal, web tasks, connections that start a program, update inside the app.
 
-## Next: version 2.9.1, one quick fix
+## Published: version 2.9.1 (26 December 2026), one quick fix
 
-- [work] **A paying step is always the user's own.** A web task never takes a step that pays, orders or sends money: it stops, shows
+- [published] **A paying step is always the user's own.** A web task never takes a step that pays, orders or sends money: it stops, shows
   the step and the user does it. The fix for the published version is on the branch of 2.9.x (#1035, version 2.9.1), the same fix for main is #1036.
-- [work] The page itself decides too whether a step pays: on a checkout page, an order review that shows a stored card or a total with a
+- [published] The page itself decides too whether a step pays: on a checkout page, an order review that shows a stored card or a total with a
   way to pay, and a form that moves money, no button that acts is pressed.
-- [work] **Marked answers.** Answers from documents and web search are marked correctly again (#1039).
+- [published] **Marked answers.** Answers from documents and web search are marked correctly again (#1039).
 - Nothing else goes into 2.9.1. The release notes are in English, as for 2.8.5; the phone apps are not changed.
 - The release checklist applies as for every version. Nothing is published before the owner has seen the changes and agreed.
+
+## Next: version 2.9.2
+
+- [work] **n8n runs always ask.** StarkLLM asks before it runs an n8n workflow and before it test-runs one, every time; the question says
+  what will happen. A test run keeps StarkLLM's own test data (#1077, #1086).
+- [work] **Web tasks say which steps are the user's own.** The text under the input, the question for a click that might pay and the help
+  pages say that paying, buying, money transfers and signing in are the user's own steps (#1081).
+- Nothing else goes into 2.9.2: texts and questions only, no change to how answers are made. The release notes are in English.
+  The release checklist applies as for every version.
 
 ## Open items from 2.9.0
 
@@ -153,7 +162,7 @@ These go on beside the steps. Each one is finished and measured on its own; none
   happens after the owner's OK.
 - [work] Test of the update from 2.8.5 to 2.9.0 with the data kept: waits for the owner's "yes" on the test computer.
 
-## Step 1: version 2.10, ears and voice, and what goes with it
+## Step 1: version 2.10, ears and language, and what goes with it
 
 Live voice is the main feature. Every step needs a measured test in all languages of the app that it touches. The contents, by line of
 work (the letters are those of the table at the end of this file):
@@ -185,9 +194,9 @@ work (the letters are those of the table at the end of this file):
 - [work] **Hints and memory (line M).** Hints before a deadline, for example the last day to cancel, with a switch for each account (#1021);
   a calendar view of the deadlines, with Solar Hijri months (#989, #994); the content of the morning brief (#1024); a new workspace starts
   with memory off (#1018) and the page "What StarkLLM knows about you" (#1019). The design is #982.
-- [work] **The safe agent, first parts (line I).** The page "Who may do what" (#995, #1004), the activity log (#1010), one confirmation
+- [work] **The safe agent, first parts (line I; they go out in 2.11, see step 2).** The page "Who may do what" (#995, #1004), the activity log (#1010), one confirmation
   card that shows the whole text before anything is sent (#1012) and the stop at paying, buying and transferring steps, which are
-  always the user's own (#1036; 2.9.1 has it first). Multi-step jobs are not in 2.10: see step 2. The design is #985.
+  always the user's own (#1036; 2.9.1 has it first). The design is #985.
 - [work] **The features of line C.** A chat that is not saved (#936), going back in a chat and a new chat from here (#940), a translation side
   by side (#935), an explanation of the boxes of a PDF form with "What do I put here?" (#969; the design #964 is in main). The original of a
   form is never changed. [main] The lock with Windows Hello, on the Mac with Touch ID, off by default (#952).
@@ -200,7 +209,7 @@ work (the letters are those of the table at the end of this file):
   They are too heavy for ordinary computers today; they come when a light, multilingual version exists (see step 5).
 
 **Done means:** the measured tests for voice, speed, languages and the new features; a full run on two Windows computers and one Mac;
-the update from 2.9.0 (or 2.9.1) with the data kept; every text in all languages read by a second reader; guide and release notes
+the update from 2.9.0, 2.9.1 or 2.9.2 with the data kept; every text in all languages read by a second reader; guide and release notes
 updated. The legal action cards stay off by default until a lawyer has read them.
 
 ## The languages: one with each update
@@ -211,10 +220,10 @@ updated. The legal action cards stay off by default until a lawyer has read them
   second reader. The wording of the notices is prepared for all three already; the iPhone texts for Portuguese and Russian too.
 - More languages after them: Bengali and others ([plan](localization-plan.md)).
 
-## Step 2: the safe agent
+## Step 2: the safe agent (version 2.11)
 
 The agent does a task in several steps instead of telling the user what to do. It is the biggest change of the market, and local and
-private is where StarkLLM is strongest. The main focus after live voice. The design is written now; code stays on branches until the
+private is where StarkLLM is strongest. The main focus after live voice (2.10). The design is written now; code stays on branches until the
 owner has read the design.
 
 **What the agent is allowed to do (owner, 25 December):**
@@ -230,8 +239,9 @@ owner has read the design.
 - The agent may reach any site that the task needs, but every sending, submitting, paying and deleting asks first.
 - Models of 4B only prepare a task; the full agent starts from 12B.
 - The question is never skipped, in no version.
-- 2.10 brings the first parts: the permissions page, the activity log, the confirmation card and the stop at paying steps.
-  Multi-step jobs come in 2.11 only as a preview that is off by default, and only if the tests with hostile pages (#1016) pass.
+- 2.11 brings the first parts: the permissions page, the activity log, the confirmation card and the stop at paying steps (the stop itself and
+  the questions of n8n are in 2.9.1 and 2.9.2 already). Multi-step jobs come in 2.11 only as a preview that is off by default, and only if
+  the tests with hostile pages (#1016) pass.
 
 **Items:**
 
@@ -256,7 +266,7 @@ owner has read the design.
 
 ## Step 3: eyes
 
-From 2.11 on, after the first parts of step 2.
+After 2.11, the safe agent.
 
 - [planned] A guided scan and a button for the scanner (eSCL).
 - [planned] A letter photographed with the phone is read on the phone and sent to the computer; the same reading of photos as on the computer.
