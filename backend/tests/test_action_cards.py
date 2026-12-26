@@ -732,6 +732,7 @@ def test_language_review_rail_company_and_polite_japanese():
     """Language review: in Spanish the rail company pays, not "the train"; polite Japanese avoids "anata"."""
     cards = catalog.cards()
     assert "La compañía ferroviaria paga" in cards["de.eu.rail_compensation"]["texts"]["es"]["why"]
+    assert "\u3054\u81ea\u8eab\u306e\u72b6\u6cc1" in cards["refer.de.tenancy"]["texts"]["ja"]["why"]
     assert all("\u3042\u306a\u305f" not in v for c in cards.values() for v in c["texts"]["ja"].values())
 
 
