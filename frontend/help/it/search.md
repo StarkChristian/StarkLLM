@@ -48,6 +48,7 @@ Nella casella dei messaggi:
 - `Enter`: invia il messaggio
 - `Shift+Enter` o `Ctrl+Enter`: va a capo
 - `Ctrl+Z`: annulla la digitazione
+- `Ctrl+Shift+Space`: apre **Parla**; se è già aperto, il focus torna al suo pulsante
 
 In **Cerca ovunque…**:
 

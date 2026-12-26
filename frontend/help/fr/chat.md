@@ -23,7 +23,7 @@ Les dates et les jours de la semaine d'une réponse sont vérifiés : si le mod�
 
 Un contrat se trouve parmi vos documents ? Vous pouvez alors demander : « Jusqu'à quand puis-je résilier ? » Si le contrat exige un préavis avant sa fin, StarkLLM compte à rebours à partir de la date de fin écrite dans le contrat, et non à partir d'aujourd'hui. Si le contrat n'indique pas de date de fin claire, StarkLLM ne calcule aucun jour : veuillez alors consulter vous-même le contrat.
 
-Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien et que les deux ne correspondent pas, StarkLLM omet la date grégorienne lorsque la date persane figure dans vos messages ou vos documents. Il ne modifie jamais la date persane.
+Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien, les deux désignent le même jour. Lorsque le jour grégorien vient de vos documents, de votre message ou d'une date que StarkLLM a calculée pour cette question, le jour persan écrit à côté est celui qui lui correspond ; la date grégorienne reste telle quelle. Lorsque le jour persan vient de vos messages ou de vos documents et que le jour grégorien à côté est un autre jour, StarkLLM omet la date grégorienne.
 
 StarkLLM calcule lui-même les dates et ne laisse pas ce travail au modèle d'IA : les jours entre deux dates, les jours restants jusqu'à une date, un délai comme « dans les 14 jours suivant la réception », les jours ouvrés et les dates du calendrier persan. Il ne connaît pas les jours fériés : ils comptent donc comme des jours ouvrés. Vérifiez une date importante dans le courrier.
 
@@ -89,5 +89,30 @@ Une question en marge vous permet de poser une question sur un passage sans modi
 3. Tapez une courte question et appuyez sur `Enter`.
 
 La réponse est produite sur ce PC à partir du texte sélectionné et de la conversation affichée ; vos documents ne sont pas parcourus à nouveau. Les questions en marge sont conservées avec la conversation, et StarkLLM en prend connaissance avec votre message suivant. Appuyez sur `Esc` pour fermer le panneau.
+
+## Conversation temporaire {#temporary}
+
+Pour une question que rien ne doit conserver, par exemple sur des dettes ou la santé, utilisez une conversation temporaire.
+
+1. Ouvrez une nouvelle conversation encore vide. La page d’accueil vide d’un espace de travail convient aussi : elle crée une nouvelle conversation temporaire.
+2. Activez **Conversation temporaire**. Son indication dit : « Activer pour une conversation qui n'est pas enregistrée et disparaît à sa fermeture. »
+3. Posez vos questions. Une note au-dessus de la conversation dit : « Conversation temporaire : ni enregistrée, ni mémorisée. Elle disparaît à sa fermeture. »
+
+Choisissez-la avant la première question : une fois que vous avez posé une question, la conversation reste ce qu’elle est. Une conversation temporaire n’apparaît ni dans la liste des conversations, ni dans la recherche, ni dans le tableau de bord, ni dans **Consulter les conversations précédentes**. Elle ne lit ni n’écrit la mémoire, et **Mémoriser** n’est pas proposé.
+
+Quand vous la fermez (ouvrir une autre conversation, appuyer sur **+**, changer d’espace de travail, fermer ou recharger la fenêtre), la conversation, ses messages et ses questions en marge sont supprimés définitivement, de même que le texte saisi mais non envoyé. Elle ne va pas dans la **Corbeille**. Si la fenêtre a été fermée brutalement, la conversation est supprimée au prochain démarrage de StarkLLM.
+
+Tant que la conversation est ouverte, ses messages ne restent sur cet ordinateur que pour que StarkLLM puisse répondre ; les sauvegardes ne contiennent jamais de conversation temporaire. Une tâche web lancée depuis une conversation temporaire ne laisse aucune page dans l’historique de la fenêtre du navigateur, et fermer la conversation met fin à la tâche.
+
+## Revenir en arrière dans une conversation {#rewind}
+
+Sous chaque question et chaque réponse entière, il y a un menu, « Revenir en arrière ou commencer un nouveau chat à partir d'ici », avec deux choix.
+
+- **Revenir jusqu'ici** : les messages suivants quittent la conversation. Pour une question, la question part aussi et son texte revient dans la zone de saisie, pour que vous puissiez le modifier. Rien n’est perdu : les messages retirés vont, comme conversation à part, dans la **Corbeille**.
+- **Nouveau chat à partir d'ici** : une nouvelle conversation dans le même espace de travail et le même dossier, avec des copies des messages jusqu’ici, avec leurs sources, ainsi que des questions en marge et des messages épinglés parmi eux. Son titre est « … (copie) ». L’ancienne conversation reste telle quelle.
+
+Après un retour en arrière, la conversation affiche la note « Des messages ont été retirés ici. Ils sont dans la corbeille. » avec le bouton **Les récupérer**. Quand vous avez posé entre-temps une nouvelle question, la note dit « Le chat a continué depuis. Les messages retirés sont dans la corbeille. » Vous pouvez alors les restaurer depuis la **Corbeille** comme conversation à part, ou les supprimer définitivement.
+
+Ce qui appartenait aux messages retirés (questions en marge, messages épinglés, suggestions pour la mémoire) part avec eux et revient avec eux. **Consulter les conversations précédentes** ne trouve jamais la partie retirée.
 
 > **Note :** Les réponses sont générées par une IA et peuvent contenir des erreurs. Vérifiez les détails importants dans le document original.

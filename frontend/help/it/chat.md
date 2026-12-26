@@ -23,7 +23,7 @@ Le date e i giorni della settimana in una risposta vengono controllati: se il mo
 
 C'è un contratto tra i Suoi documenti? Allora può chiedere: «Entro quando posso dare disdetta?» Se il contratto richiede la disdetta un certo tempo prima della fine, StarkLLM conta all'indietro dalla data di fine scritta nel contratto, non da oggi. Se il contratto non indica una data di fine chiara, StarkLLM non calcola alcun giorno: in tal caso controlli Lei il contratto.
 
-Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano e i due non coincidono, StarkLLM omette la data gregoriana quando quella persiana si trova nei Suoi messaggi o documenti. La data persiana non viene mai modificata.
+Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano, i due indicano lo stesso giorno. Quando il giorno gregoriano viene dai Suoi documenti, dal Suo messaggio o da una data che StarkLLM ha calcolato per questa domanda, accanto compare il giorno persiano che gli corrisponde; la data gregoriana resta com'è. Quando il giorno persiano viene dai Suoi messaggi o documenti e quello gregoriano accanto è un altro giorno, StarkLLM omette la data gregoriana.
 
 StarkLLM calcola le date da solo e non lo lascia al modello di IA: i giorni tra due date, i giorni che mancano a una data, un termine come «entro 14 giorni dal ricevimento», i giorni lavorativi e le date del calendario persiano. Non conosce i giorni festivi, che quindi contano come giorni lavorativi. Controlli una data importante sulla lettera.
 
@@ -89,5 +89,30 @@ Una domanda a margine Le permette di chiedere qualcosa su un passaggio senza mod
 3. Scriva una breve domanda e prema `Enter`.
 
 La risposta viene data su questo PC in base al testo selezionato e alla chat sullo schermo; i Suoi documenti non vengono cercati di nuovo. Le domande a margine vengono conservate con la chat e StarkLLM ne viene a conoscenza con il Suo prossimo messaggio. Prema `Esc` per chiudere il pannello.
+
+## Chat temporanea {#temporary}
+
+Per una domanda che nulla deve conservare, per esempio su debiti o salute, usi una chat temporanea.
+
+1. Apra una nuova chat ancora vuota. Va bene anche la pagina iniziale vuota di un’area di lavoro: crea una nuova chat temporanea.
+2. Attivi **Chat temporanea**. Il suo suggerimento dice: «Attiva per una chat che non viene salvata e scompare quando viene chiusa.»
+3. Faccia le Sue domande. Una nota sopra la chat dice: «Chat temporanea: non salvata, non ricordata. Scompare quando viene chiusa.»
+
+La scelga prima della prima domanda: una volta fatta una domanda, la chat resta quella che è. Una chat temporanea non compare nell’elenco delle chat, nella ricerca, nella dashboard né in **Consulta le chat precedenti**. Non legge né scrive la memoria e **Ricorda questo** non viene offerto.
+
+Quando la chiude (apre un’altra chat, preme **+**, cambia area di lavoro, oppure chiude o ricarica la finestra), la chat, i suoi messaggi e le sue domande a margine vengono rimossi per sempre, come anche il testo scritto ma non inviato. Non va nel **Cestino**. Se la finestra è stata chiusa di colpo, la chat viene rimossa al prossimo avvio di StarkLLM.
+
+Finché la chat è aperta, i suoi messaggi stanno su questo computer solo perché StarkLLM possa rispondere; i backup non contengono mai una chat temporanea. Un’attività web avviata da una chat temporanea non lascia nessuna pagina nella cronologia della finestra del browser, e chiudendo la chat l’attività termina.
+
+## Tornare indietro in una chat {#rewind}
+
+Sotto ogni domanda e ogni risposta intera c’è un menu, «Tornare indietro o iniziare una nuova chat da qui», con due scelte.
+
+- **Tornare fino a qui**: i messaggi successivi lasciano la chat. Per una domanda se ne va anche la domanda e il suo testo torna nel campo di scrittura, così può modificarlo. Nulla va perso: i messaggi rimossi passano, come chat a parte, nel **Cestino**.
+- **Nuova chat da qui**: una nuova chat nella stessa area di lavoro e cartella, con copie dei messaggi fin qui, con le loro fonti, e delle domande a margine e dei messaggi fissati tra di essi. Il suo titolo è «… (copia)». La vecchia chat resta com’è.
+
+Dopo il ritorno indietro la chat mostra la nota «Qui sono stati tolti dei messaggi. Sono nel cestino.» con il pulsante **Recuperarli**. Se nel frattempo ha fatto una nuova domanda, la nota dice «La chat è andata avanti nel frattempo. I messaggi tolti sono nel cestino.» Allora può ripristinarli dal **Cestino** come chat a parte oppure eliminarli per sempre.
+
+Ciò che apparteneva ai messaggi rimossi (domande a margine, messaggi fissati, suggerimenti per la memoria) se ne va con loro e torna con loro. **Consulta le chat precedenti** non trova mai la parte rimossa.
 
 > **Nota:** Le risposte sono generate dall'IA e possono contenere errori. Verifichi i dettagli importanti nel documento originale.

@@ -89,3 +89,34 @@ Kayıt her 15 saniyede bir kaydedilir. Kayıt yarıda kesildiyse pencere bir son
 **Belgeleri Yönet** içinde toplantıyı seçin ve **Kararlar**, **Açık konular** ve **Görevler** almak için **Toplantıyı özetle** düğmesine basın. Her görevi kontrol edin ve onu gelen kutusunun son tarih listesine koymak için **Listeye ekle** düğmesine ya da **Atla** düğmesine basın. **Sesi sil, metni koru** kaydı siler ancak metni korur.
 
 > **Not:** Kayıt, metin ve özet; her şey bu bilgisayarda kalır.
+
+## Bir mektubu çevirmek {#translate}
+
+Bir mektubun tamamını kendi dilinizde okumak için önizlemede açın ve **Çevir** düğmesine basın. Orijinal ile StarkLLM'in dilinde sade sözlerle bir çeviri, paragraf paragraf yan yana durur. Farsça ve Arapçada çeviri sağdan sola akar.
+
+- Uzun bir metin modele parça parça gider. Bir çubuk kaçının bittiğini gösterir, örneğin “Çevriliyor: 8 bölümden 3”. **Durdur** veya görünümü kapatmak bunu durdurur; çevrilenler kalır.
+- Her parçadan sonra StarkLLM her paragrafı denetler: tutarlar, tarihler, saatler, IBAN'lar, referans numaraları, bir unvandan sonraki adlar, hukuki biçimiyle şirket adları, e-posta ve web adresleri çeviride orijinaldeki gibi yer almalıdır. Denetimi geçemeyen veya modelin atladığı paragraf bir kez tek başına yeniden istenir. Hâlâ yanlışsa altında “Lütfen asıl metinde kontrol edin: …” diyen bir satır ve değerler görünür. Hiçbir şey tahmin edilmez.
+- Hesap numarası gibi sözcüksüz bir satır modelsiz kopyalanır.
+
+**Çeviriyi kopyala** çeviriyi kopyalar; Word veya PDF olarak da kaydedebilirsiniz. Şu notu taşır: “Basit kelimelerle makine çevirisi. Geçerli olan asıl metindir.” **Yeniden çevir** baştan başlar.
+
+Yalnızca bu bilgisayarda çalışan bir model çevirir, hiçbir zaman bulut modeli değil. Böyle bir model yoksa “Çeviri için bu bilgisayarda çalışan bir model gerekir.” yazısını görürsünüz. Çeviriden hiçbir şey saklanmaz.
+
+## PDF formu doldurma {#forms}
+
+Bir PDF formunu görüntüleyicide açın: kutuları **Bu formun kutuları** altında listelenir. Bir kutu seçin ve basit sözlerle açıklanması için **Buraya ne yazmalıyım?** düğmesine basın. Emin değilseniz formu size gönderen kuruma sorun.
+
+StarkLLM'in değer önermesi için **Doldur** düğmesine basın. Yalnızca kendi belleğinizden veya belgelerinizden bir değeri olduğunda öneri yapar ve nereden geldiğini söyler, örneğin “Belleğinizden: …”. Hiçbir şey bilmediği yerde kutuda “Bilinmiyor: lütfen yazın” yazar. Vergi, sigorta, kimlik ve banka numaralarını kendiliğinden asla girmez: bunlar “Lütfen kontrol edin: …” olarak görünür ve birini almak için **Kullan** düğmesine basarsınız. Başka bir kişiyle ilgili bir kutuda “Başka bir kişiyle ilgili: lütfen yazın” yazar. Her değeri değiştirebilirsiniz. Aslına hiçbir şey yazılmaz ve imzalar asla doldurulmaz. **Doldurulmuş kopyayı kaydet** sonucu yeni bir belge olarak kaydeder, **Doldurulmuş kopyayı aç** onu gösterir. Bir formu doldurma bu bilgisayarda kalır: açıklama, Ayarlar'da çevrimiçi bir hizmet seçilmiş olsa bile bu bilgisayardaki yapay zekâ modelinden gelir; diğer adımlar hiçbir yapay zekâ modeli kullanmaz.
+
+### Bir sonraki form için hatırlama {#form-memory}
+
+**Doldurulmuş kopyayı kaydet** düğmesinden sonra form, kendinizle ilgili yazdıklarınızı **Bir sonraki form için hatırlansın mı?** altında listeler. Her satır kısadır ve formun sözlerini kullanır, örneğin “Doğum tarihi: 12.08.1964”.
+
+- Tüm satırlar işaretlidir. Saklamak istemediklerinizin işaretini kaldırın. **İşaretlileri hatırla** düğmesine basana kadar hiçbir şey kaydedilmez.
+- Kimlik, vergi ve sigorta numaraları, banka bilgileri (IBAN), başka kişilerle ilgili kutular ve belleğinizden gelen değerler asla önerilmez.
+- Bellek kapalıysa (**Belleği kullan**) hiçbir şey önerilmez.
+- Hatırlanan bir satır sıradan bir bellek kaydıdır. Onu **Uzun Süreli Bellek** altında görürsünüz ([Uzun süreli bellek](help:memory#memory) bölümüne bakın) ve orada **Bellek kaydını sil** ile kaldırabilirsiniz. Bir sonraki form onu önerir.
+
+### Formu yazdırma {#form-print}
+
+Formu, kutularında gördüğünüz değerlerle yazdırmak için **Yazdır** düğmesine basın; bir kopyayı kaydetmeden önce de yazdırabilirsiniz. StarkLLM sayfaları bu bilgisayarda hazırlar ve sisteminizin yazdırma penceresini açar. Sayfalar siz yazdırırken pencerenin belleğinde durur ve sonra atılır; bunlar için dosya oluşturulmaz. En fazla ilk 50 sayfa yazdırılır. Formda daha fazla sayfa varsa "Yalnızca ilk 50 sayfa yazdırılır." yazar.

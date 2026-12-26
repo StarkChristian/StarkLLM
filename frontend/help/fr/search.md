@@ -48,6 +48,7 @@ Dans la zone de message :
 - `Enter` : envoyer le message
 - `Shift+Enter` ou `Ctrl+Enter` : commencer une nouvelle ligne
 - `Ctrl+Z` : annuler la saisie
+- `Ctrl+Shift+Space` : ouvrir **Parler** ; s’il est ouvert, le focus revient sur son bouton
 
 Dans **Tout rechercher…** :
 

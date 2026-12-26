@@ -89,3 +89,34 @@ L'enregistrement est sauvegardé toutes les 15 secondes. S'il a été interrompu
 Sélectionnez la réunion dans **Gérer les documents** et appuyez sur **Résumer la réunion** pour obtenir les **Décisions**, les **Points en suspens** et les **Tâches**. Vérifiez chaque tâche et appuyez sur **Ajouter à la liste** pour l'ajouter à la liste des échéances de la boîte de réception, ou sur **Passer**. **Supprimer l'audio, garder le texte** supprime l'enregistrement mais conserve le texte.
 
 > **Note :** Tout reste sur ce PC : l'enregistrement, le texte et le résumé.
+
+## Traduire une lettre {#translate}
+
+Pour lire toute une lettre dans votre langue, ouvrez-la dans l’aperçu et appuyez sur **Traduire**. L’original et une traduction en mots simples, dans la langue de StarkLLM, se trouvent côte à côte, paragraphe par paragraphe. Pour le persan et l’arabe, la traduction va de droite à gauche.
+
+- Un long texte part au modèle par parties. Une barre montre combien sont faites, par exemple « Traduction : 3 sur 8 parties ». **Arrêter**, ou la fermeture de l’affichage, y met fin ; ce qui est traduit reste.
+- Après chaque partie, StarkLLM vérifie chaque paragraphe : montants, dates, heures, IBAN, numéros de référence, noms après un titre, noms d’entreprise avec leur forme juridique, adresses e-mail et web doivent figurer dans la traduction comme dans l’original. Un paragraphe qui échoue, ou que le modèle a omis, est redemandé une fois, seul. S’il est encore faux, une ligne dessous dit « Vérifiez dans l’original : … » et montre les valeurs. Rien n’est deviné.
+- Une ligne sans mots, comme un numéro de compte, est copiée sans le modèle.
+
+**Copier la traduction** copie la traduction ; vous pouvez aussi l’enregistrer en Word ou en PDF. Elle porte la note « Traduction automatique en mots simples. C’est l’original qui compte. » **Traduire à nouveau** recommence.
+
+Seul un modèle qui tourne sur cet ordinateur traduit, jamais un modèle dans le cloud. Sans un tel modèle, vous lisez « Pour traduire, il faut un modèle qui fonctionne sur cet ordinateur. » Rien de la traduction n’est conservé.
+
+## Remplir un formulaire PDF {#forms}
+
+Ouvrez un formulaire PDF dans la visionneuse : ses cases sont listées sous **Cases de ce formulaire**. Choisissez une case et appuyez sur **Que dois-je mettre ici ?** pour qu'elle vous soit expliquée en mots simples. En cas de doute, demandez à l'administration qui vous a envoyé le formulaire.
+
+Appuyez sur **Remplir** pour que StarkLLM propose des valeurs. Il ne propose une valeur que s'il l'a dans votre propre mémoire ou dans vos documents, et il dit d'où elle vient, par exemple « De votre mémoire : … ». Là où il ne sait rien, la case indique « Inconnu : veuillez le saisir ». Les numéros fiscaux, d'assurance, de pièce d'identité et bancaires ne sont jamais saisis d'eux-mêmes : ils apparaissent comme « À vérifier : … », et vous appuyez sur **Utiliser** pour en reprendre un. Une case qui concerne une autre personne indique « Concerne une autre personne : veuillez le saisir ». Vous pouvez modifier chaque valeur. Rien n'est écrit dans l'original, et les signatures ne sont jamais remplies. **Enregistrer la copie remplie** enregistre le résultat comme un nouveau document, et **Ouvrir la copie remplie** l'affiche. Le remplissage d'un formulaire reste sur cet ordinateur : l'explication vient du modèle d'IA de cet ordinateur, même si un service en ligne est choisi dans les Paramètres, et les autres étapes n'utilisent aucun modèle d'IA.
+
+### Retenir pour le prochain formulaire {#form-memory}
+
+Après **Enregistrer la copie remplie**, le formulaire liste ce que vous avez saisi sur vous-même, sous **Retenir pour le prochain formulaire ?**. Chaque ligne est courte et reprend les mots du formulaire, par exemple « Date de naissance : 12/08/1964 ».
+
+- Toutes les lignes sont cochées. Décochez ce que vous ne voulez pas garder. Rien n'est enregistré tant que vous n'appuyez pas sur **Retenir ceux qui sont cochés**.
+- Les pièces d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
+- Si la mémoire est désactivée (**Utiliser la mémoire**), rien n'est proposé.
+- Une ligne retenue est un souvenir ordinaire. Vous la voyez sous **Mémoire à long terme** (voir [Mémoire à long terme](help:memory#memory)) et pouvez l'y supprimer avec **Supprimer ce souvenir**. Le formulaire suivant la propose.
+
+### Imprimer le formulaire {#form-print}
+
+Appuyez sur **Imprimer** pour imprimer le formulaire avec les valeurs que vous voyez dans ses cases, même avant d’enregistrer une copie. StarkLLM prépare les pages sur cet ordinateur et ouvre la fenêtre d’impression de votre système. Les pages restent dans la mémoire de la fenêtre pendant l’impression, puis sont abandonnées ; aucun fichier n’est créé pour elles. StarkLLM imprime au plus les 50 premières pages. Si le formulaire en a davantage, il affiche « Seules les 50 premières pages sont imprimées. »

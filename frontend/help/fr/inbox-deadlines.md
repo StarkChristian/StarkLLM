@@ -37,3 +37,18 @@ L'onglet **Échéances** liste chaque échéance, date de paiement, date de pré
 Vous pouvez aussi demander dans le chat jusqu'à quand vous pouvez résilier un contrat. Si le contrat indique une fin claire et un délai de préavis clair, la réponse affiche la fin, le délai et le dernier jour, afin que vous puissiez les vérifier. Si le contrat laisse place au doute, StarkLLM n'indique aucun jour et renvoie à la clause du contrat. La liste des échéances n'affiche pas la fin d'un contrat comme dernier jour pour donner le préavis. La réponse peut être fausse : vérifiez un délai important dans le contrat.
 
 Les rappels et les fichiers de calendrier restent sur ce PC jusqu'à ce que vous les ouvriez ou les partagiez vous-même.
+
+## Vérifier mon courrier {#check-letter}
+
+**Vérifier mon courrier** relit un courrier que vous écrivez ou collez vous-même, avant que vous l'envoyiez. Il indique seulement des endroits à regarder de nouveau : il ne modifie jamais votre courrier et ne dit jamais qu'un courrier est juste.
+
+1. Dans la boîte de réception, cliquez sur **Vérifier mon courrier**.
+2. Collez ou écrivez votre courrier dans la zone.
+3. Si votre courrier répond à un courrier de votre boîte de réception, choisissez celui-ci sous **Le courrier auquel vous répondez**. Avec **Aucun : seuls les jours de la semaine sont vérifiés**, StarkLLM regarde seulement si chaque jour de la semaine correspond à sa date.
+4. Cliquez sur **Vérifier le courrier**. Rien n'est vérifié avant votre clic.
+
+Le panneau **Seconde vérification** liste les endroits à regarder : une date, un montant, un IBAN ou un numéro qui ne figure pas dans le courrier auquel vous répondez, ou un jour de la semaine qui ne correspond pas à sa date. Chaque endroit a deux boutons. **Afficher** sélectionne ses mots dans votre courrier. **J’ai vérifié** masque seulement l'indication ; StarkLLM ne confirme jamais qu'un texte est juste. Si rien n'est trouvé, le panneau dit que cela ne veut pas dire que tout est juste.
+
+**Relire une fois** ajoute une seconde lecture par un modèle d'IA de cet ordinateur. Ce qu'il remarque est signalé par « Une seconde lecture a relevé ceci ; veuillez vérifier. » Si le courrier est trop long, l'ordinateur trop lent ou si aucun modèle ne peut le faire, le panneau le dit et garde la vérification rapide.
+
+Les mêmes indications apparaissent aussi sous le brouillon d'une [lettre de réponse](help:inbox-deadlines#inbox).

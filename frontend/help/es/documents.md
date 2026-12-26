@@ -89,3 +89,34 @@ La grabación se guarda cada 15 segundos. Si se interrumpió, la ventana le ofre
 Seleccione la reunión en **Gestionar documentos** y pulse **Resumir la reunión** para obtener **Decisiones**, **Puntos abiertos** y **Tareas**. Revise cada tarea y pulse **Añadir a la lista** para incluirla en la lista de plazos de la bandeja de entrada, u **Omitir**. **Eliminar audio, conservar texto** borra la grabación pero conserva el texto.
 
 > **Nota:** Todo se queda en este PC: la grabación, el texto y el resumen.
+
+## Traducir una carta {#translate}
+
+Para leer una carta entera en su idioma, ábrala en la vista previa y pulse **Traducir**. El original y una traducción en palabras sencillas, en el idioma de StarkLLM, quedan lado a lado, párrafo por párrafo. En persa y árabe, la traducción va de derecha a izquierda.
+
+- Un texto largo va al modelo por partes. Una barra muestra cuántas están hechas, por ejemplo «Traduciendo: 3 de 8 partes». **Detener**, o cerrar la vista, lo detiene; lo traducido se queda.
+- Tras cada parte, StarkLLM revisa cada párrafo: importes, fechas, horas, IBAN, números de referencia, nombres tras un título, nombres de empresa con su forma jurídica, direcciones de correo y web deben estar en la traducción como en el original. Un párrafo que falla, o que el modelo omitió, se vuelve a pedir una vez, solo. Si sigue mal, una línea debajo dice «Compruébelo en el original: …» y muestra los valores. No se adivina nada.
+- Una línea sin palabras, como un número de cuenta, se copia sin el modelo.
+
+**Copiar la traducción** copia la traducción; también puede guardarla como Word o PDF. Lleva la nota «Traducción automática con palabras sencillas. Vale el original.» **Traducir de nuevo** empieza de nuevo.
+
+Solo traduce un modelo que funciona en este ordenador, nunca un modelo en la nube. Sin uno, lee «Para traducir hace falta un modelo que funcione en este ordenador.» De la traducción no se guarda nada.
+
+## Rellenar un formulario PDF {#forms}
+
+Abra un formulario PDF en el visor: sus casillas aparecen en **Casillas de este formulario**. Elija una casilla y pulse **¿Qué pongo aquí?** para que se la expliquen con palabras sencillas. Si tiene dudas, pregunte a la oficina que le envió el formulario.
+
+Pulse **Rellenar** para que StarkLLM proponga valores. Solo propone un valor cuando lo tiene de su propia memoria o de sus documentos, y dice de dónde viene, por ejemplo «De su memoria: …». Donde no sabe nada, la casilla dice «No se sabe: escríbalo usted». Los números fiscales, de seguro, de identidad y bancarios nunca los pone por sí solo: aparecen como «Compruébelo: …», y usted pulsa **Usar** para aceptar uno. Una casilla sobre otra persona dice «Es de otra persona: escríbalo usted». Puede cambiar cada valor. No se escribe nada en el original y nunca se rellenan las firmas. **Guardar copia rellenada** guarda el resultado como un documento nuevo y **Abrir la copia rellenada** lo muestra. Rellenar un formulario se queda en este ordenador: la explicación viene del modelo de IA de este ordenador, aunque en los Ajustes se haya elegido un servicio en línea, y los demás pasos no usan ningún modelo de IA.
+
+### Guardarlo para el próximo formulario {#form-memory}
+
+Después de **Guardar copia rellenada**, el formulario enumera lo que ha escrito sobre usted, bajo **¿Guardarlo para el próximo formulario?**. Cada línea es corta y usa las palabras del formulario, por ejemplo «Fecha de nacimiento: 12/08/1964».
+
+- Todas las líneas están marcadas. Desmarque lo que no quiera conservar. No se guarda nada hasta que pulse **Guardar los marcados**.
+- Los documentos de identidad, los números fiscales y de seguro, los datos bancarios (IBAN), las casillas sobre otras personas y los valores que vinieron de su memoria nunca se ofrecen.
+- Si la memoria está desactivada (**Usar la memoria**), no se ofrece nada.
+- Una línea guardada es un recuerdo normal. La ve en **Memoria a largo plazo** (vea [Memoria a largo plazo](help:memory#memory)) y puede quitarla allí con **Eliminar recuerdo**. El siguiente formulario la propone.
+
+### Imprimir el formulario {#form-print}
+
+Pulse **Imprimir** para imprimir el formulario con los valores que ve en sus casillas, también antes de guardar una copia. StarkLLM prepara las páginas en este ordenador y abre la ventana de impresión de su sistema. Las páginas permanecen en la memoria de la ventana mientras imprime y se descartan después; no se crea ningún archivo para ellas. Se imprimen como máximo las primeras 50 páginas. Si el formulario tiene más, aparece «Solo se imprimen las primeras 50 páginas.»

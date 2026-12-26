@@ -37,3 +37,18 @@ La pestaña **Plazos** muestra todos los plazos, fechas de pago, fechas de preav
 También puede preguntar en el chat hasta cuándo puede dar de baja un contrato. Si el contrato indica un fin claro y un plazo de preaviso claro, la respuesta muestra el fin, el plazo y el último día, para que usted pueda comprobarlos. Si el contrato deja lugar a dudas, StarkLLM no indica ningún día y remite a la cláusula del contrato. La lista de plazos no muestra el fin de un contrato como último día para avisar. La respuesta puede ser errónea, así que compruebe un plazo importante en el contrato.
 
 Los recordatorios y los archivos de calendario se quedan en este PC hasta que usted mismo los abra o los comparta.
+
+## Revisar mi carta {#check-letter}
+
+**Revisar mi carta** repasa una carta que usted escribe o pega, antes de enviarla. Solo señala lugares que conviene mirar de nuevo: nunca cambia su carta y nunca dice que una carta esté bien.
+
+1. En la bandeja de entrada, haga clic en **Revisar mi carta**.
+2. Pegue o escriba su carta en el cuadro.
+3. Si su carta responde a una de su bandeja de entrada, elíjala en **La carta a la que responde**. Con **Ninguna: solo se revisan los días de la semana**, StarkLLM solo mira si cada día de la semana corresponde a su fecha.
+4. Haga clic en **Revisar la carta**. No se revisa nada antes de hacer clic.
+
+El panel **Segunda revisión** enumera los lugares que hay que mirar: una fecha, un importe, un IBAN o un número que no está en la carta a la que responde, o un día de la semana que no corresponde a su fecha. Cada lugar tiene dos botones. **Mostrar** selecciona sus palabras en su carta. **Ya lo he revisado** solo oculta el aviso; StarkLLM nunca confirma que un texto esté bien. Si no se encuentra nada, el panel dice que eso no significa que todo esté bien.
+
+**Leer otra vez** añade una segunda lectura por un modelo de IA de este ordenador. Lo que nota se marca con «Una segunda lectura notó esto; revíselo, por favor.» Si la carta es demasiado larga, el ordenador demasiado lento o ningún modelo puede hacerlo, el panel lo dice y conserva la revisión rápida.
+
+Los mismos avisos aparecen también debajo del borrador de una [carta de respuesta](help:inbox-deadlines#inbox).
