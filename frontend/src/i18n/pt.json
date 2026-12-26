@@ -3167,5 +3167,9 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Use fones de ouvido para interromper falando: sem eles, a própria voz pode interromper.",
   "Speaking… Speak or press to interrupt.": "Falando… Fale ou pressione para interromper.",
   "This is StarkLLM, an AI program on your computer.": "Aqui é o StarkLLM, um programa de IA no seu computador.",
-  "AI voice": "Voz de IA"
+  "AI voice": "Voz de IA",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "Olá, aqui é o StarkLLM. Sou uma voz de computador, não uma pessoa. Funciono no seu computador.",
+  "You are talking to a computer program (AI). What you say stays on this computer.": "Você está falando com um programa de computador (IA). O que você diz fica neste computador.",
+  "This is still StarkLLM, a computer program.": "Aqui ainda é o StarkLLM, um programa de computador.",
+  "Computer voice": "Voz de computador"
 }

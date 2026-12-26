@@ -1,14 +1,18 @@
 // "You are talking to an AI" in Talk mode (EU AI Act Art. 50(1), docs/design/live-voice.md section 10.1): the session
 // starts with the sentence, it comes again after ten minutes without talking or after a time in the background, it
-// stays written in the panel, and "AI voice" is shown whenever StarkLLM's voice speaks, in every language.
+// stays written in the panel, and "Computer voice" is shown whenever StarkLLM's voice speaks, in every language.
+// Wording: Line R's AI Act notes (spoken start line, screen line, reminder, badge).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { NOTICE_PAUSE_MS, freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
+import { NOTICE_PAUSE_MS, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
-const SENTENCE = 'This is StarkLLM, an AI program on your computer.';
+const START = 'Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.';
+const SCREEN = 'You are talking to a computer program (AI). What you say stays on this computer.';
+const REMINDER = 'This is still StarkLLM, a computer program.';
+const TEXTS = [START, SCREEN, REMINDER, 'Computer voice'];
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
 
 test('a new session says the sentence first', () => {
@@ -44,26 +48,40 @@ test('the panel opens with the sentence; a press after a pause says it before li
   assert.match(HOOK, /visibilitychange/);
 });
 
-test('the sentence is always written; it is spoken only when answers are read aloud', () => {
+test('the start says the whole sentence, a later time the short reminder', () => {
+  assert.equal(noticeKind(freshNotice(0)), 'start');
+  assert.equal(noticeKind(wentAway(noticeSaid(freshNotice(0), 0))), 'reminder');
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
-  assert.ok(say.indexOf('setNoticeShown(true)') < say.indexOf('if (!shown.current.settings.voice) return;'));
+  assert.ok(say.indexOf('noticeKind(notice.current)') < say.indexOf('noticeSaid('), 'the kind is read before it is marked said');
+  assert.match(say, new RegExp(`kind === 'start'\\s*\\? t\\('${START.replace(/[.()]/g, '\\$&')}'\\)\\s*: t\\('${REMINDER.replace(/[.()]/g, '\\$&')}'\\)`));
+});
+
+test('the notice is always written and turned off nowhere; it is spoken whenever StarkLLM speaks', () => {
+  const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
+  assert.ok(say.indexOf('setNoticeShown(kind)') < say.indexOf('if (!shown.current.settings.voice) return;'));
   assert.match(say, /There is no voice on this PC for the language of this text\./);
-  assert.match(PANEL, /noticeShown && <p className=\{styles\.notice\}/);
+  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} dir="auto">\{t\('You are talking to a computer program \(AI\)\. What you say stays on this computer\.'\)\}/);
+  assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
+  assert.doesNotMatch(HOOK + PANEL, /settings\.(notice|announce)/, 'no setting for it');
 });
 
-test('"AI voice" is shown while the sentence or an answer is spoken', () => {
-  assert.match(PANEL, /\(announcing \|\| step === 'speaking'\) && <span className=\{styles\.badge\}>\{t\('AI voice'\)\}<\/span>/);
+test('"Computer voice" is shown while the sentence or an answer is spoken', () => {
+  assert.match(PANEL, /\(announcing \|\| step === 'speaking'\) && <span className=\{styles\.badge\}>\{t\('Computer voice'\)\}<\/span>/);
+  assert.doesNotMatch(PANEL, /t\('AI voice'\)/);
 });
 
-test('both texts are in every language, and Persian writes "computer" in the plain form', () => {
+test('the four texts are in every language, and Persian writes "computer" in the plain form', () => {
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
-    assert.ok(words[SENTENCE] && words[SENTENCE] !== SENTENCE, code);
-    assert.ok(words['AI voice'], code);
+    for (const text of TEXTS) assert.ok(words[text] && words[text] !== text, `${code}: ${text}`);
   }
-  const fa = JSON.parse(fs.readFileSync(new URL('../src/i18n/fa.json', import.meta.url), 'utf8'))[SENTENCE];
+  const fa = JSON.parse(fs.readFileSync(new URL('../src/i18n/fa.json', import.meta.url), 'utf8'));
   const computer = '\u0631\u0627\u06cc\u0627\u0646\u0647';
-  const at = fa.indexOf(computer);
-  assert.ok(at >= 0);
-  assert.ok(!['\u0654', '\u200c'].includes(fa[at + computer.length]));
+  for (const text of [START, SCREEN, REMINDER, 'Computer voice']) {
+    const said = fa[text];
+    for (let at = said.indexOf(computer); at >= 0; at = said.indexOf(computer, at + 1)) {
+      assert.ok(!['\u0654', '\u200c'].includes(said[at + computer.length]), text);
+    }
+  }
+  assert.ok(fa[START].includes(computer));
 });

@@ -3167,5 +3167,9 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "برای قطع کردن با حرف زدن از هدفون استفاده کنید: بدون آن ممکن است خود صدا پاسخ را قطع کند.",
   "Speaking… Speak or press to interrupt.": "حرف می‌زنم… برای قطع کردن، حرف بزنید یا فشار دهید.",
   "This is StarkLLM, an AI program on your computer.": "این StarkLLM است، یک برنامهٔ هوش مصنوعی روی رایانه شما.",
-  "AI voice": "صدای هوش مصنوعی"
+  "AI voice": "صدای هوش مصنوعی",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "سلام، اینجا StarkLLM است. من صدای رایانه هستم، نه یک انسان. روی رایانه شما کار می‌کنم.",
+  "You are talking to a computer program (AI). What you say stays on this computer.": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید. آنچه می‌گویید روی همین رایانه می‌ماند.",
+  "This is still StarkLLM, a computer program.": "این هنوز StarkLLM است، یک برنامه روی رایانه.",
+  "Computer voice": "صدای رایانه"
 }

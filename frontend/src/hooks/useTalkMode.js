@@ -5,7 +5,7 @@ import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } 
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import { freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
@@ -13,8 +13,9 @@ import useLiveDictation from './useLiveDictation';
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
-// A session starts with "This is StarkLLM, an AI program on your computer." (utils/aiNotice.js), written in the panel
-// and spoken when answers are read aloud; it is said again after a long pause or a time in the background.
+// A session starts with the spoken "Hello, this is StarkLLM. I am a computer voice, not a person. ..." and the written
+// "You are talking to a computer program (AI). ..." (utils/aiNotice.js); after a long pause or a time in the background
+// "This is still StarkLLM, a computer program." is said and written. No setting turns this off.
 // With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
 // same microphone); they are only a preview: what is sent is the text written down once the button is let go.
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
@@ -194,13 +195,16 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }),
   });
 
-  // "This is StarkLLM, an AI program on your computer.": always written in the panel, spoken when answers are read
-  // aloud; with no voice for the language the sentence stays written and a short note says why it is not heard
+  // the AI notice (EU AI Act Art. 50(1)): always written in the panel; spoken whenever StarkLLM speaks in this
+  // session (answers read aloud); with no voice for the language it stays written and a short note says why
   const sayNotice = async () => {
+    const kind = noticeKind(notice.current);
     notice.current = noticeSaid(notice.current, Date.now());
-    setNoticeShown(true);
+    setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
-    const text = t('This is StarkLLM, an AI program on your computer.');
+    const text = kind === 'start'
+      ? t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.')
+      : t('This is still StarkLLM, a computer program.');
     const stopped = new AbortController();
     speaking.current = stopped;
     setAnnouncing(true);

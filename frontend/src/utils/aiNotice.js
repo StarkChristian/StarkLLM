@@ -1,6 +1,6 @@
 // "You are talking to an AI" in Talk mode (EU AI Act Art. 50(1); docs/design/live-voice.md §10.1, wording from
-// docs/design/ai-notices-wording.json): the sentence is said when a Talk session starts, and again when the user talks
-// after a pause of about ten minutes or after the window was in the background. Pure, so the rule can be tested.
+// the AI Act notes for 2.10, 26 December): the whole sentence is said when a Talk session starts, a short reminder when
+// the user talks after a pause of about ten minutes or after the window was in the background. Pure, so it can be tested.
 
 export const NOTICE_PAUSE_MS = 10 * 60 * 1000;
 
@@ -10,6 +10,9 @@ export function noticeDue({ said, active, away }, now) {
   if (said == null || away) return true;
   return now - active >= NOTICE_PAUSE_MS;
 }
+
+// the whole sentence when a session starts, the short reminder when it comes again after a pause or the background
+export const noticeKind = ({ said }) => (said == null ? 'start' : 'reminder');
 
 export const freshNotice = (now) => ({ said: null, active: now, away: false });
 

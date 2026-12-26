@@ -3167,5 +3167,9 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Konuşarak kesmek için kulaklık kullanın: kulaklık olmadan sesin kendisi kesebilir.",
   "Speaking… Speak or press to interrupt.": "Konuşuyorum… Kesmek için konuşun veya basın.",
   "This is StarkLLM, an AI program on your computer.": "Ben StarkLLM, bilgisayarınızdaki bir yapay zekâ programıyım.",
-  "AI voice": "Yapay zekâ sesi"
+  "AI voice": "Yapay zekâ sesi",
+  "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.": "Merhaba, ben StarkLLM. Bir bilgisayar sesiyim, insan değilim. Bilgisayarınızda çalışıyorum.",
+  "You are talking to a computer program (AI). What you say stays on this computer.": "Bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Söyledikleriniz bu bilgisayarda kalır.",
+  "This is still StarkLLM, a computer program.": "Hâlâ StarkLLM konuşuyor, bir bilgisayar programı.",
+  "Computer voice": "Bilgisayar sesi"
 }

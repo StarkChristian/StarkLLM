@@ -9,8 +9,9 @@ import styles from './TalkPanel.module.css';
 
 // Talk mode above the message box (hooks/useTalkMode.js): hold the button or the space bar and speak; the answer is
 // written in the chat and read aloud. Every step is said in words (aria-live) and not only shown by colour; Esc
-// stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key. The session's "AI program"
-// sentence stays written at the top, and "AI voice" is shown whenever StarkLLM's voice speaks (utils/aiNotice.js).
+// stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key. "You are talking to a
+// computer program (AI)" stays written at the top (with the reminder after a pause), and "Computer voice" is shown
+// whenever StarkLLM's voice speaks (utils/aiNotice.js).
 // "Show the words while I speak" is the same setting as for dictating in the message box.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
@@ -72,8 +73,9 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          {noticeShown && <p className={styles.notice} dir="auto">{t('This is StarkLLM, an AI program on your computer.')}</p>}
-          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('AI voice')}</span>}
+          {noticeShown && <p className={styles.notice} dir="auto">{t('You are talking to a computer program (AI). What you say stays on this computer.')}</p>}
+          {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
+          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
           <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
           {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
