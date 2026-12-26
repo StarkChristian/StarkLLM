@@ -4,6 +4,7 @@
 // for RSA the PKCS#1 RSAPublicKey). The same list is in scripts/install/install.ps1 ($KnownKeyPins); a test keeps the
 // two equal. How to add the key of a renewed certificate before it is used: docs/signing-on-owner-pc.md, "Key pins".
 'use strict';
+const crypto = require('crypto');
 const { execFile: nodeExecFile } = require('child_process');
 const { system32 } = require('./programs');
 
@@ -15,10 +16,17 @@ const KEY_PINS = Object.freeze([
 
 const PIN_RE = /^[0-9a-f]{64}$/;
 
-// The file comes in through the environment, so no path is ever part of the command text.
+// The file comes in through the environment, so no path is ever part of the command text. PowerShell only hands over
+// the certificate (RawData); Node computes the pin. This also works in Constrained Language Mode (App Control /
+// AppLocker PCs), where .NET classes such as SHA256 cannot be used from PowerShell.
 const PIN_SCRIPT = "$ErrorActionPreference = 'Stop'; " +
-  '$c = (Get-AuthenticodeSignature -LiteralPath $env:STARKLLM_PIN_FILE).SignerCertificate; ' +
-  "if ($c) { -join ([Security.Cryptography.SHA256]::Create().ComputeHash($c.GetPublicKey()) | ForEach-Object { $_.ToString('x2') }) }";
+  '(Get-AuthenticodeSignature -LiteralPath $env:STARKLLM_PIN_FILE).SignerCertificate | Select-Object RawData | ConvertTo-Json -Compress';
+
+// The key pin of a DER certificate: SHA-256 of its public key as PKCS#1 (what Windows' GetPublicKey() gives for RSA).
+function keyPinOfCertificate(der) {
+  const key = new crypto.X509Certificate(der).publicKey;
+  return crypto.createHash('sha256').update(key.export({ type: 'pkcs1', format: 'der' })).digest('hex');
+}
 
 // The key pin of a signed file (Windows), or null when it has no signer certificate.
 function keyPinOf(file, { execFile = nodeExecFile, timeoutMs = 20000 } = {}) {
@@ -26,10 +34,17 @@ function keyPinOf(file, { execFile = nodeExecFile, timeoutMs = 20000 } = {}) {
   delete env.PSModulePath; // Windows PowerShell cannot load its own modules with a PowerShell 7 module path
   return new Promise((resolve, reject) => {
     execFile(system32('powershell', env), ['-NoProfile', '-NonInteractive', '-Command', PIN_SCRIPT],
-      { env, windowsHide: true, timeout: timeoutMs, encoding: 'utf8' }, (error, stdout) => {
+      { env, windowsHide: true, timeout: timeoutMs, encoding: 'utf8', maxBuffer: 1024 * 1024 }, (error, stdout) => {
         if (error) return reject(error);
-        const pin = String(stdout || '').trim().toLowerCase();
-        resolve(pin || null);
+        const text = String(stdout || '').trim();
+        if (!text) return resolve(null);
+        try {
+          const raw = JSON.parse(text).RawData;
+          if (!Array.isArray(raw) || !raw.length) return resolve(null);
+          resolve(keyPinOfCertificate(Buffer.from(raw)));
+        } catch (e) {
+          reject(new Error(`the signer certificate could not be read: ${e.message}`));
+        }
       });
   });
 }
@@ -57,4 +72,4 @@ function pinnedVerifier(original, { readPin = keyPinOf, pins = KEY_PINS, log = (
   };
 }
 
-module.exports = { KEY_PINS, PIN_RE, PIN_SCRIPT, keyPinOf, pinnedVerifier };
+module.exports = { KEY_PINS, PIN_RE, PIN_SCRIPT, keyPinOf, keyPinOfCertificate, pinnedVerifier };

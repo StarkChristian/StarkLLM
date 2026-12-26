@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { KEY_PINS, PIN_RE, PIN_SCRIPT, keyPinOf, pinnedVerifier } = require('../signer-pins');
+const { KEY_PINS, PIN_RE, PIN_SCRIPT, keyPinOf, keyPinOfCertificate, pinnedVerifier } = require('../signer-pins');
 
 const KNOWN = KEY_PINS[0];
 const OTHER = 'a'.repeat(64);
@@ -51,21 +51,44 @@ test('only extends an existing check', () => {
   assert.throws(() => pinnedVerifier(undefined), /no signature check/);
 });
 
-test('keyPinOf passes the file only through the environment and normalises the answer', async () => {
+// A throwaway self-signed certificate (no private key kept) and its pin as OpenSSL computes it (PKCS#1 public key)
+const TEST_CERT_B64 =
+  'MIIDITCCAgmgAwIBAgIUXMAXD4j3m+otUTKtUk4G7ynZ/MQwDQYJKoZIhvcNAQELBQAwIDEeMBwGA1UEAwwVU3RhcmtMTE0ga2V5' +
+  'IHBpbiB0ZXN0MB4XDTI2MTIyNjE5Mjc0NVoXDTM2MTIyMzE5Mjc0NVowIDEeMBwGA1UEAwwVU3RhcmtMTE0ga2V5IHBpbiB0ZXN0' +
+  'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxBCskCKX8IODz3nMPcd9epAKZv5RbpL5ZVi0fG5wg0RFS3rm14EWiarU' +
+  'eKcrkfo5vUD35GjCXaWWdcqJaHa3f8FrjYYefq3qPd+8NeymuRIqZItUsDoe2TGc75zSkC37veJWAjFlWWgoaGl5N/XTv/QMop59' +
+  'SdEeVj1AV++aUw0ALfUlheXb4nojoLDHdDSq2+aybqLP3JEZCNsGEMZUFXafZuTDud3xpV5uAeRtyGENh7tk7Cxk+23elZPnErD+' +
+  'znwBs5fhYaMBMZJb6bMKZi67bjE0AvXw4O8d5TYVGv1z1R2DWE+hqb8gjUg5ANCWkISaXowYU//9p2r0hJ76MwIDAQABo1MwUTAd' +
+  'BgNVHQ4EFgQUvzNKUgfjOTXM0+hFNNNFg8vlmiUwHwYDVR0jBBgwFoAUvzNKUgfjOTXM0+hFNNNFg8vlmiUwDwYDVR0TAQH/BAUw' +
+  'AwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAQZqxF9H2YrNeinBeKZo1Q7IUrTNiLbcfacUBwGPc+WlnmQ6IDhHpzvDzjsjt2cjyw37l' +
+  'KDAEvtMcovhukhvyStDsFhyWc1uj+d2PqvVQblG1otK5TjuwpvQhWdrbL1sDcBWwF92Vkpel8CbqHEvabjo1SG8BhZk0gFPYGcXf' +
+  'bSgKmJgBN/3GfpW4YjuBdi5BmWyDA0aNh9vHncbxcHNsYCj5UP24spFrDX6pPjO+p+75utaCCpjwSTJuGmk+DZsL6hYZTq/ydhcP' +
+  '/Nllqsxt6vqs40MKJTqCtnJPWuxCVkkyEIPhgrNzUgjR9y7BsWaYz3SnFSw9cdHuqljcHP84vQ==';
+const TEST_CERT_PIN = 'c5640ab7ce36e54360a374e39670b300f5608376d433400c8575d1c50a134721';
+
+test('the pin of a certificate is the SHA-256 of its PKCS#1 public key (as Windows GetPublicKey)', () => {
+  assert.strictEqual(keyPinOfCertificate(Buffer.from(TEST_CERT_B64, 'base64')), TEST_CERT_PIN);
+});
+
+test('keyPinOf passes the file only through the environment, PowerShell hands over only the certificate', async () => {
   let seen;
-  const execFile = (cmd, args, opts, cb) => { seen = { cmd, args, opts }; cb(null, ` ${KNOWN.toUpperCase()}\r\n`); };
+  const raw = [...Buffer.from(TEST_CERT_B64, 'base64')];
+  const execFile = (cmd, args, opts, cb) => { seen = { cmd, args, opts }; cb(null, `${JSON.stringify({ RawData: raw })}\r\n`); };
   const file = "C:\\Users\\a'b\\AppData\\u $(x).exe";
-  assert.strictEqual(await keyPinOf(file, { execFile }), KNOWN);
+  assert.strictEqual(await keyPinOf(file, { execFile }), TEST_CERT_PIN);
   assert.match(seen.cmd, /^[A-Z]:\\.+\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe$/i);
   assert.strictEqual(seen.opts.env.STARKLLM_PIN_FILE, file);
   assert.ok(!('PSModulePath' in seen.opts.env));
   assert.ok(!seen.args.join(' ').includes(file), 'the path must not be part of the command');
   assert.strictEqual(seen.args[seen.args.length - 1], PIN_SCRIPT);
-  assert.match(PIN_SCRIPT, /GetPublicKey\(\)/);
   assert.match(PIN_SCRIPT, /-LiteralPath \$env:STARKLLM_PIN_FILE/);
+  // no .NET class from PowerShell (Constrained Language Mode on App Control / AppLocker PCs)
+  assert.doesNotMatch(PIN_SCRIPT, /\[[A-Za-z.]+\]::/);
 });
 
-test('keyPinOf: empty answer is null, a failing PowerShell rejects', async () => {
+test('keyPinOf: no signer is null, unreadable output or a failing PowerShell rejects', async () => {
   assert.strictEqual(await keyPinOf('u.exe', { execFile: (c, a, o, cb) => cb(null, '\r\n') }), null);
+  assert.strictEqual(await keyPinOf('u.exe', { execFile: (c, a, o, cb) => cb(null, '{"RawData":null}') }), null);
+  await assert.rejects(keyPinOf('u.exe', { execFile: (c, a, o, cb) => cb(null, 'not json') }), /could not be read/);
   await assert.rejects(keyPinOf('u.exe', { execFile: (c, a, o, cb) => cb(new Error('spawn failed')) }), /spawn failed/);
 });

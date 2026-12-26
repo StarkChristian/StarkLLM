@@ -60,10 +60,13 @@ Besides the name, installed copies (`desktop/signer-pins.js`) and the terminal i
 (`scripts/install/install.ps1`, `$KnownKeyPins`) accept only installers signed with a **known key**. A key pin is the
 SHA-256 of the certificate's public key as Windows gives it (`GetPublicKey()`); both lists hold the same values, a test
 keeps them equal. `node build/check-publisher.js <signed installer>` fails before the upload when the key is not listed.
+The pin is of the PKCS#1 public key; a SHA-256 of the SubjectPublicKeyInfo (what `openssl x509 -pubkey | sha256sum`
+gives) is a different value and must not be put into the lists.
 
 Today's key: Certum Code Signing 2021 CA, certificate valid 16 Nov 2026 to 16 Nov 2027.
 
-**Renewal (every year, before the certificate ends):**
+**Renewal (every year, before the certificate ends; for the certificate ending 16 Nov 2027, plan the bridging release
+for early October 2027):** keep the name and the key of the new certificate in one checklist entry.
 
 1. Get the new certificate in SimplySign. Read its key pin on the owner's PC (no signing needed):
    ```powershell
@@ -73,9 +76,13 @@ Today's key: Certum Code Signing 2021 CA, certificate valid 16 Nov 2026 to 16 No
    If Certum kept the key, the value is already listed and nothing more is needed.
 2. Otherwise add the new value to **both** lists (one pull request, with a comment naming the certificate and its dates)
    and ship one release that is still signed with the **old** certificate. Installed copies learn the new key with it.
+   Before the first release signed with the new key, the website's copy of `install.ps1` (`public/install.ps1` in the
+   website repository, as long as the one-line command loads it from there) must be the new file: copy it, deploy and
+   purge the cache. Otherwise `irm ... | iex` refuses the new installer.
 3. Sign later releases with the new certificate. Copies older than the release of step 2 refuse the automatic update
    and say so; their users install from the download page (the installer from there works as before).
-4. Keep the old value for one more year (rollbacks, older installers), then remove it in a normal pull request.
+4. Keep the old value for one more year (rollbacks, older installers), then remove it in a normal pull request. After
+   that, `install.ps1 -Version <x.y.z>` refuses releases signed only with the removed key; say so in the release notes.
 
 ## Per release
 
