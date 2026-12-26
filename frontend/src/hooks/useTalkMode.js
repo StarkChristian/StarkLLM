@@ -56,10 +56,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       return;       // no microphone now: interrupting by key still works
     }
     if (gone()) { media.getTracks().forEach((track) => track.stop()); return; }
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 1024;
-    context.createMediaStreamSource(media).connect(analyser);
+    let context;
+    let analyser;
+    try {
+      context = new AudioContext();
+      analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.createMediaStreamSource(media).connect(analyser);
+    } catch {          // no way to listen: the microphone is closed again at once
+      media.getTracks().forEach((track) => track.stop());
+      if (context) context.close().catch(() => {});
+      return;
+    }
     const samples = new Float32Array(analyser.fftSize);
     const m = { stream: media, context, start: performance.now(), detector: createDetector(), silence: null, handedOver: false };
     m.timer = setInterval(() => {

@@ -15,7 +15,8 @@ export function nextTurn(step, event, tap = false) {
     // the user spoke over the voice (utils/voiceLevel.js): the same, and the turn ends after a pause
     case 'speaking:voice': return ['listening', 'interrupt-voice'];
     case 'starting:ready': return ['listening', null];
-    case 'starting:failed': return ['idle', null];
+    case 'starting:failed':
+    case 'listening:failed': return ['idle', null];     // the recorder could not start on the microphone already open
     // let go before the microphone was open: nothing was said
     case 'starting:release': return tap ? ['starting', null] : ['idle', 'discard'];
     case 'listening:release': return tap ? ['listening', null] : ['hearing', 'stop'];
