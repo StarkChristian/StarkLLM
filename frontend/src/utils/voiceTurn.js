@@ -12,8 +12,11 @@ export function nextTurn(step, event, tap = false) {
     case 'idle:press': return ['starting', 'open'];
     case 'thinking:press':
     case 'speaking:press': return ['starting', 'interrupt'];
+    // the user spoke over the voice (utils/voiceLevel.js): the same, and the turn ends after a pause
+    case 'speaking:voice': return ['listening', 'interrupt-voice'];
     case 'starting:ready': return ['listening', null];
-    case 'starting:failed': return ['idle', null];
+    case 'starting:failed':
+    case 'listening:failed': return ['idle', null];     // the recorder could not start on the microphone already open
     // let go before the microphone was open: nothing was said
     case 'starting:release': return tap ? ['starting', null] : ['idle', 'discard'];
     // the window or the button was left while held (another window, Tab): the letting go never arrives, so nothing
@@ -22,7 +25,8 @@ export function nextTurn(step, event, tap = false) {
     case 'listening:left': return tap ? [step, null] : ['idle', 'discard'];
     case 'listening:release': return tap ? ['listening', null] : ['hearing', 'stop'];
     case 'listening:press': return tap ? ['hearing', 'stop'] : ['listening', null];
-    case 'listening:limit': return ['hearing', 'stop'];
+    case 'listening:limit':
+    case 'listening:silence': return ['hearing', 'stop'];
     case 'hearing:heard': return ['thinking', 'send'];
     case 'hearing:empty':
     case 'hearing:failed': return ['idle', null];
@@ -94,20 +98,24 @@ export function answerAfter(messages, base) {
 }
 
 const KEY = 'starkllm-talk';
-export const DEFAULT_SETTINGS = { tap: false, voice: true };
+export const DEFAULT_SETTINGS = { tap: false, voice: true };     // speak: unset = on where the echo is cancelled
 
 /** Talk mode's own settings: tap instead of hold, answers read aloud or as text only. */
 export function talkSettings(store = globalThis.localStorage) {
   try {
     const saved = JSON.parse(store.getItem(KEY) || '{}');
-    return { tap: saved.tap === true, voice: saved.voice !== false };
+    const out = { tap: saved.tap === true, voice: saved.voice !== false };
+    if (typeof saved.speak === 'boolean') out.speak = saved.speak;
+    return out;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 
 export function saveTalkSettings(settings, store = globalThis.localStorage) {
-  try { store.setItem(KEY, JSON.stringify({ tap: Boolean(settings.tap), voice: settings.voice !== false })); } catch { /* private window */ }
+  const out = { tap: Boolean(settings.tap), voice: settings.voice !== false };
+  if (typeof settings.speak === 'boolean') out.speak = settings.speak;
+  try { store.setItem(KEY, JSON.stringify(out)); } catch { /* private window */ }
 }
 
 /** What GET /voice/engines says about a language, as a note for the panel, or ''. */

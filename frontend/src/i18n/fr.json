@@ -3159,6 +3159,10 @@
   "Read answers aloud": "Lire les réponses à voix haute",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Votre voix est transcrite sur cet ordinateur et n’est pas conservée. La conversation est enregistrée comme un chat écrit.",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Parlez avec StarkLLM : maintenez un bouton, parlez et écoutez la réponse. Votre voix reste sur cet ordinateur.",
+  "Interrupt by speaking": "Interrompre en parlant",
+  "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Utilisez un casque pour interrompre en parlant : sans casque, la voix elle-même peut interrompre.",
+  "Speaking… Speak or press to interrupt.": "Je parle… Parlez ou appuyez pour interrompre.",
   "No answer came. Please try again.": "Aucune réponse n’est arrivée. Veuillez réessayer.",
-  "An answer is still being written. Ask again when it is finished.": "Une réponse est encore en cours d’écriture. Reposez la question quand elle est terminée."
+  "An answer is still being written. Ask again when it is finished.": "Une réponse est encore en cours d’écriture. Reposez la question quand elle est terminée.",
+  "Microphone on": "Micro activé"
 }

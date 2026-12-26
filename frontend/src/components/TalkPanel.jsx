@@ -10,7 +10,7 @@ import styles from './TalkPanel.module.css';
 // stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave } = talk;
+  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo } = talk;
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
 
@@ -68,7 +68,8 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          <p aria-live="polite" className={styles.step}>{stepText(step, t, settings.tap)}</p>
+          {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
+          <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}
           {!note && hint && <p className={styles.note}>{hint}</p>}
@@ -80,7 +81,9 @@ export default function TalkPanel({ talk, onClose }) {
       <div className={styles.options}>
         <label><input type="checkbox" checked={settings.tap} onChange={(e) => change({ tap: e.target.checked })} /> {t('Tap to start and stop')}</label>
         <label><input type="checkbox" checked={settings.voice} onChange={(e) => change({ voice: e.target.checked })} /> {t('Read answers aloud')}</label>
+        <label><input type="checkbox" checked={speakInterrupts} disabled={!settings.voice} onChange={(e) => change({ speak: e.target.checked })} /> {t('Interrupt by speaking')}</label>
       </div>
+      {!echo && <p className={styles.privacy}>{t('Use headphones to interrupt by speaking: without them the voice itself may interrupt.')}</p>}
       <p className={styles.privacy}>{t('Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.')}</p>
     </section>
   );
