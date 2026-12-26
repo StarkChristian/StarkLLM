@@ -3180,5 +3180,22 @@
   "Explained by the model on this computer. If in doubt, ask the office that sent the form.": "由这台电脑上的模型解释。如有疑问，请询问寄来表格的机构。",
   "This form cannot be read here. Please open it in a PDF program.": "这里无法读取这份表格。请用 PDF 程序打开它。",
   "This PDF has a password. Its boxes cannot be read.": "这个 PDF 有密码，无法读取其中的填写框。",
-  "Only the first {count} boxes are shown.": "只显示前 {count} 个填写框。"
+  "Only the first {count} boxes are shown.": "只显示前 {count} 个填写框。",
+  "Lock StarkLLM with Windows Hello": "用 Windows Hello 锁定 StarkLLM",
+  "lock, face, fingerprint, PIN, away, hide chats": "锁定, 面部, 指纹, PIN, 离开, 隐藏聊天",
+  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM 会在启动时和您离开之后要求 Windows Hello 验证。在此之前，您的聊天会一直隐藏，您的手机也无法使用 StarkLLM。StarkLLM 从不保存您的 PIN。",
+  "Windows Hello opens now. Confirm it to continue.": "Windows Hello 正在打开。请确认后继续。",
+  "1 minute": "1 分钟",
+  "5 minutes": "5 分钟",
+  "15 minutes": "15 分钟",
+  "1 hour": "1 小时",
+  "Lock again after": "多久后再次锁定",
+  "Counts while the PC is not used or the window is minimised or closed. When the PC is locked or goes to sleep, StarkLLM locks at once.": "在电脑未被使用、或窗口最小化或关闭时计时。电脑锁定或进入睡眠时，StarkLLM 会立即锁定。",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": "这台电脑上没有设置 Windows Hello。请在 Windows 设置 > 帐户 > 登录选项中设置，然后再打开此项。",
+  "Windows Hello did not confirm. Nothing was changed.": "Windows Hello 未确认。没有更改任何内容。",
+  "Busy. Try again in a moment.": "正忙。请稍后再试。",
+  "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
+  "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
+  "Unlock StarkLLM first.": "请先解锁 StarkLLM。",
+  "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。"
 }
