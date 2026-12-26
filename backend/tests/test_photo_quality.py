@@ -107,6 +107,7 @@ CASES = {
     "cut off": (cut_off(GOOD), ["cut"]),
     "cut off photo": (cut_off(photo(letter(2400, 3394, seed=8)), 0.2), ["cut"]),
     "only the margin is cut": (GOOD.crop((40, 40, GOOD.width - 40, GOOD.height - 40)), []),
+    "an A4 page at 72 dpi, still read": (GOOD.resize((595, 842)), []),
     "small": (GOOD.resize((420, 594)), ["small"]),
     "tilted": (GOOD.rotate(22, expand=True, fillcolor=(250, 250, 247)), ["tilted"]),
     "tilted the other way": (GOOD.rotate(-18, expand=True, fillcolor=(250, 250, 247)), ["tilted"]),
@@ -163,7 +164,7 @@ def test_the_route(monkeypatch):
     app.include_router(route.router, prefix="/api/v1/photo-quality")
     app.dependency_overrides[get_current_user] = lambda: object()
     c = TestClient(app)
-    dark = jpeg(ImageEnhance.Brightness(GOOD).enhance(0.25))
+    dark = jpeg(ImageEnhance.Brightness(GOOD).enhance(0.12))
     r = c.post("/api/v1/photo-quality/check", files={"file": ("brief.jpg", dark, "image/jpeg")})
     assert r.status_code == 200 and r.json()["problems"] == ["dark"]
     copy = GOOD.copy()

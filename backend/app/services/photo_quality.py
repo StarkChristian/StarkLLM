@@ -5,8 +5,8 @@ The app (PC upload, and the phone's "Photograph a letter") then says so in one f
 "Take again" / "Choose another". It never stops the upload. After reading, other checks still speak (garbled_ocr.py,
 picture_text.py, photo_check.py); this one is earlier, so the user can take the photo again while the letter is in hand.
 
-Rules on numbers only (Pillow and numpy, no model, no new library), on a copy of at most LOOK_SIDE pixels: well under a
-second for a 12-megapixel phone photo. The thresholds are set with the poor-scans bank (eval/poor-scans, 694 invented
+Rules on numbers only (Pillow and numpy, no model, no new library), on a copy of at most LOOK_SIDE pixels: about 0.1 s
+for a 12-megapixel phone photo. The thresholds are set with the poor-scans bank (eval/poor-scans, 694 invented
 pictures, and in-between strengths made with its own code), so that a hint comes where the reading really suffers and
 not where it reads well (eval/poor-scans/results/photo-check-E12.md). STARKLLM_PHOTO_COACH=off turns the look off.
 """
@@ -17,9 +17,10 @@ from typing import Dict, List, Optional
 from PIL import Image, ImageFilter, ImageOps
 
 LOOK_SIDE = 1000            # the copy that is looked at; also makes the blur measure the same for every camera
-# the size of the photo itself: below this long side Tesseract gets too few pixels per letter (an A4 page at < ~85 dpi)
-MIN_LONG_SIDE = 1000
-MIN_SHORT_SIDE = 600
+# the size of the photo itself: below this Tesseract gets too few pixels per letter (the bank's A4 pages at 72 dpi,
+# 595 x 842, still read as well as at 300 dpi)
+MIN_LONG_SIDE = 800
+MIN_SHORT_SIDE = 560
 # light: the paper (the 90th percentile of the grey) and the writing: the 5th percentile of what is clearly darker than
 # the paper (a fixed share of all pixels would be the paper itself on a page with little or thin writing, such as a
 # short Arabic letter or a handwritten note)
