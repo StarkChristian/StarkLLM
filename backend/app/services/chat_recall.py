@@ -28,7 +28,7 @@ from typing import List, Optional, Tuple
 
 from app.core.collection_names import ALSO_REBUILT
 from app.db import models
-from app.services import context_budget, household, untrusted
+from app.services import context_budget, household, temporary_chat, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +172,7 @@ def _chats(db, user_id: int, workspace_id: int) -> dict:
     """{chat id: chat} of the account's own chats in the workspace, not in the trash."""
     rows = (db.query(models.Chat).join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
             .filter(models.Chat.workspace_id == workspace_id, models.Chat.trashed_at.is_(None),
-                    household.chat_visible(user_id)).all())
+                    household.chat_visible(user_id), temporary_chat.listed()).all())
     return {c.id: c for c in rows}
 
 

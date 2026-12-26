@@ -23,7 +23,7 @@ from app.api.deps import get_workspace_or_404
 from app.services.household import memory_scope, chat_owned  # memories come from private chats: per account in a shared workspace
 from app.services.memory_service import memory_service, MemoryRejected, MAX_CHARS, MAX_GLOBAL
 from app.services.memory_extras import global_scope
-from app.services import memory_card
+from app.services import memory_card, temporary_chat
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -147,6 +147,8 @@ def add_memory(
                                           chat_owned(ws, current_user.id)).first()   # chats are private
         if not chat:
             raise HTTPException(status_code=404, detail="Chat not found")
+        if temporary_chat.is_temporary(chat):   # nothing of a temporary chat becomes memory
+            raise HTTPException(status_code=409, detail="A temporary chat is not remembered")
         if req.message_id is not None:
             msg = db.query(models.Message).filter(models.Message.id == req.message_id,
                                                   models.Message.chat_id == chat.id).first()

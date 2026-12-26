@@ -244,7 +244,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       browser: Boolean(opts && opts.browser),
       // the user was told that the model is small and goes on with it
       smallOk: Boolean(opts && opts.smallOk),
+      // a task of a temporary chat: its pages are not kept in the history of the window
+      temporary: Boolean(opts && opts.temporary),
     }),
+    // the temporary chat was closed: its running task ends
+    temporaryClosed: () => ipcRenderer.invoke('webtask:temporary-closed'),
     // how the installed models suit web tasks ({ fits: { name: 'good' | 'limited' | 'unsuitable' | '' } }), and for one
     // model a stronger one that is already on this PC ({ fit, stronger }); nothing is downloaded
     modelFits: (models) => ipcRenderer.invoke('webtask:model-fits', (Array.isArray(models) ? models : []).slice(0, 40).map((m) => String(m || '').slice(0, 200))),

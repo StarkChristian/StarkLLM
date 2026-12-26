@@ -18,6 +18,7 @@ import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
+import { TemporaryBanner } from './TemporaryChat';
 import { BranchMenu, RewindNote } from './MessageBranch';
 import { canBranchAt } from '../utils/chatRewind';
 import KeepRuleOffer from './KeepRuleOffer';
@@ -668,6 +669,7 @@ export default function ChatArea({
   onSelectStarter,
   workspaceId,
   chatId,
+  temporary,
   onUpload,
   newestDocument,
   token,
@@ -893,9 +895,10 @@ export default function ChatArea({
     <div className={styles.container}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
-        <StartPage notices={notices} newestDocument={newestDocument} onSelectStarter={onSelectStarter} onUpload={onUpload} />
+        <StartPage notices={notices} newestDocument={newestDocument} onSelectStarter={onSelectStarter} onUpload={onUpload} temporary={temporary} />
       ) : (
         <>
+          {temporary && temporary.isTemporary && <TemporaryBanner />}
           {(onExport || onSummarize) && messages.length > 1 && (
             <div className={styles.exportFloating} ref={setButtons}>
               <ChatMemoryMeter memory={memory} />
@@ -999,7 +1002,7 @@ export default function ChatArea({
               isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}
               onExportAnswer={steady.onExportAnswer}
               onKeepCompared={steady.onKeepCompared}
-              onRemember={workspaceId && token ? setRemembering : null}
+              onRemember={workspaceId && token && !(temporary && temporary.isTemporary) ? setRemembering : null}
               onOpenMemory={steady.onOpenMemory}
               onOpenChat={onOpenChat ? steady.onOpenChat : null}
               chatId={chatId}
@@ -1012,7 +1015,7 @@ export default function ChatArea({
               onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? steady.summariseUpTo : null}
               pinned={Boolean(msg.id) && isPinned(memory.ctx, msg.id)}
               onPin={msg.id && !isGenerating ? steady.setPin : null}
-              onRewind={onRewind && canBranchAt(messages, i, isGenerating) ? steady.rewind : null}
+              onRewind={onRewind && !(temporary && temporary.isTemporary) && canBranchAt(messages, i, isGenerating) ? steady.rewind : null}
               onFork={steady.fork}
             />
             {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'

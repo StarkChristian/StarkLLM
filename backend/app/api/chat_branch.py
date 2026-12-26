@@ -9,7 +9,7 @@ from app.api.auth import get_current_user
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_rewind
+from app.services import chat_rewind, temporary_chat
 
 
 def switched_on():
@@ -35,6 +35,14 @@ class ForkRequest(BaseModel):
     title: str = Field("", max_length=300)
 
 
+def _kept(chat):
+    """A temporary chat is never kept (services/temporary_chat.py): nothing of it goes into the trash or a new chat."""
+    if temporary_chat.is_temporary(chat):
+        raise HTTPException(status_code=409, detail={"code": "temporary",
+                                                     "message": "A temporary chat is not kept, so it cannot be rewound or copied."})
+    return chat
+
+
 def _problem(e: chat_rewind.RewindProblem):
     texts = {"gone": "This is no longer there.",
              "chat_changed": "The chat has gone on since. The removed part is in the trash."}
@@ -46,7 +54,7 @@ def rewind(req: RewindRequest, db: Session = Depends(get_db), user: models.User 
     """The messages from the chosen one on leave the chat into the trash; "Undo" brings them back."""
     if req.from_message_id is None and req.keep_count is None:
         raise HTTPException(status_code=422, detail="from_message_id or keep_count is needed")
-    chat = get_chat_or_404(db, req.chat_id, user.id)
+    chat = _kept(get_chat_or_404(db, req.chat_id, user.id))
     ws = db.get(models.Workspace, chat.workspace_id)
     return chat_rewind.rewind(db, chat, ws, req.from_message_id, req.keep_count, req.part_title)
 
@@ -64,7 +72,7 @@ def fork(req: ForkRequest, db: Session = Depends(get_db), user: models.User = De
     """A new chat with copies of the messages up to the chosen one; the chat itself stays as it is."""
     if req.message_id is None and req.keep_count is None:
         raise HTTPException(status_code=422, detail="message_id or keep_count is needed")
-    chat = get_chat_or_404(db, req.chat_id, user.id)
+    chat = _kept(get_chat_or_404(db, req.chat_id, user.id))
     try:
         return chat_rewind.fork(db, chat, req.message_id, user.id, req.title, req.keep_count)
     except chat_rewind.RewindProblem as e:
