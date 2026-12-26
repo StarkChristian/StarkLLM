@@ -3,7 +3,7 @@
   "languages": ["en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it"],
   "order": [
     "getting-started", "support", "dashboard", "chat", "talk", "good-answers", "chat-memory", "documents", "workspaces", "privacy", "inbox-deadlines", "web-tasks",
-    "phone", "knowledge-base", "models", "studio", "memory", "search", "settings", "appearance", "instructions",
+    "phone", "knowledge-base", "models", "studio", "memory", "search", "settings", "appearance", "accessibility", "instructions",
     "document-search", "letters-in", "account-protection", "backup", "connections", "about"
   ],
   "features": [
@@ -72,6 +72,7 @@
     { "id": "settings.apps", "help": "connections#connections" },
     { "id": "settings.ui", "help": "appearance#themes" },
     { "id": "settings.language", "help": "appearance#language" },
+    { "id": "accessibility", "help": "accessibility#keyboard" },
     { "id": "settings.shortcuts", "help": "search#shortcuts" },
     { "id": "settings.account", "help": "account-protection#account" },
     { "id": "settings.instructions", "help": "instructions#instructions" },

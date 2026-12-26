@@ -7,6 +7,9 @@
    [24, "There are no updates for the Mac version yet. On Windows you can also check from the StarkLLM icon in the taskbar tray: ", "You can also check from the StarkLLM icon in the menu bar: "],
    [28, null, ""]
   ],
+  "accessibility": [
+   [32, null, ""]
+  ],
   "account-protection": [
    [18, "The key is kept in the Windows key store of your account", "The key stays on this Mac, locked with the Keychain of your account"],
    [23, "if you reinstall Windows or move to a new PC", "if you erase this Mac or move to a new one"],
@@ -62,6 +65,9 @@
    [22, null, "Ihre Chats und Dokumente bleiben erhalten."],
    [24, "Für die Mac-Version gibt es noch keine Updates. Unter Windows können Sie auch über das StarkLLM-Symbol im Infobereich der Taskleiste suchen: ", "Sie können auch über das StarkLLM-Symbol in der Menüleiste suchen: "],
    [28, null, ""]
+  ],
+  "accessibility": [
+   [32, null, ""]
   ],
   "account-protection": [
    [18, "Der Schlüssel liegt im Windows-Schlüsselspeicher Ihres Kontos", "Der Schlüssel bleibt auf diesem Mac, verschlossen mit dem Schlüsselbund Ihres Kontos"],
@@ -119,6 +125,9 @@
    [24, "Il n'y a pas encore de mises à jour pour la version Mac. Sous Windows, vous pouvez aussi lancer la recherche depuis l'icône StarkLLM dans la zone de notification de la barre des tâches : ", "Vous pouvez aussi lancer la recherche depuis l'icône StarkLLM dans la barre des menus : "],
    [28, null, ""]
   ],
+  "accessibility": [
+   [32, null, ""]
+  ],
   "account-protection": [
    [18, "La clé est conservée dans le magasin de clés Windows de votre compte", "La clé reste sur ce Mac, verrouillée par le Trousseau de votre compte"],
    [23, "si vous réinstallez Windows ou passez à un nouveau PC", "si vous effacez ce Mac ou passez à un nouveau"],
@@ -174,6 +183,9 @@
    [22, null, "Sus conversaciones y documentos se conservan."],
    [24, "Para la versión de Mac todavía no hay actualizaciones. En Windows también puede buscarlas desde el icono de StarkLLM en la bandeja de la barra de tareas: ", "También puede buscarlas desde el icono de StarkLLM en la barra de menús: "],
    [28, null, ""]
+  ],
+  "accessibility": [
+   [32, null, ""]
   ],
   "account-protection": [
    [18, "La clave se guarda en el almacén de claves de Windows de su cuenta", "La clave permanece en este Mac, bloqueada con el Llavero de su cuenta"],
@@ -231,6 +243,9 @@
    [24, "Per la versione Mac non ci sono ancora aggiornamenti. Su Windows può verificare anche dall'icona di StarkLLM nell'area di notifica della barra delle applicazioni: ", "Può verificare anche dall'icona di StarkLLM nella barra dei menu: "],
    [28, null, ""]
   ],
+  "accessibility": [
+   [32, null, ""]
+  ],
   "account-protection": [
    [18, "La chiave è conservata nell'archivio chiavi di Windows del Suo account", "La chiave resta su questo Mac, bloccata con il Portachiavi del Suo account"],
    [23, "se reinstalla Windows o passa a un nuovo PC", "se inizializza questo Mac o passa a uno nuovo"],
@@ -286,6 +301,9 @@
    [22, null, "Seus chats e documentos são mantidos."],
    [24, "Ainda não há atualizações para a versão para Mac. No Windows, também é possível verificar pelo ícone do StarkLLM na bandeja da barra de tarefas: ", "Também é possível verificar pelo ícone do StarkLLM na barra de menus: "],
    [28, null, ""]
+  ],
+  "accessibility": [
+   [32, null, ""]
   ],
   "account-protection": [
    [18, "A chave fica guardada no repositório de chaves do Windows da sua conta", "A chave fica neste Mac, trancada com o Porta-Chaves da sua conta"],
@@ -343,6 +361,9 @@
    [24, "Mac sürümü için henüz güncelleme yoktur. Windows'ta görev çubuğunun bildirim alanındaki StarkLLM simgesinden de denetleyebilirsiniz: ", "Menü çubuğundaki StarkLLM simgesinden de denetleyebilirsiniz: "],
    [28, null, ""]
   ],
+  "accessibility": [
+   [32, null, ""]
+  ],
   "account-protection": [
    [18, "Anahtar, hesabınızın Windows anahtar deposunda saklanır", "Anahtar bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak kalır"],
    [23, "Windows'u yeniden kurarsanız veya yeni bir bilgisayara geçerseniz", "Bu Mac'i silerseniz veya yeni bir Mac'e geçerseniz"],
@@ -398,6 +419,9 @@
    [22, null, "تبقى محادثاتك ومستنداتك كما هي."],
    [24, "لا توجد تحديثات لإصدار Mac حتى الآن. وعلى Windows يمكنك التحقق أيضًا من أيقونة StarkLLM في علبة النظام بشريط المهام: ", "يمكنك التحقق أيضًا من أيقونة StarkLLM في شريط القوائم: "],
    [28, null, ""]
+  ],
+  "accessibility": [
+   [32, null, ""]
   ],
   "account-protection": [
    [18, "ويُحفظ المفتاح في مخزن مفاتيح Windows الخاص بحسابك", "ويبقى المفتاح على هذا الـ Mac مقفلًا بسلسلة المفاتيح لحسابك"],
@@ -455,6 +479,9 @@
    [24, "برای نسخهٔ مک هنوز به‌روزرسانی وجود ندارد. در Windows می‌توانید از نماد StarkLLM در ناحیهٔ اعلان نوار وظیفه هم بررسی کنید: ", "می‌توانید از نماد StarkLLM در نوار منو هم بررسی کنید: "],
    [28, null, ""]
   ],
+  "accessibility": [
+   [32, null, ""]
+  ],
   "account-protection": [
    [18, "کلید در انبار کلید Windows حساب شما نگه داشته می‌شود", "کلید روی همین مک می‌ماند و با Keychain حساب شما قفل می‌شود"],
    [23, "اگر Windows را دوباره نصب کنید یا به رایانه‌ای جدید بروید", "اگر این مک را پاک کنید یا به مک جدیدی بروید"],
@@ -511,6 +538,9 @@
    [24, "Mac 版暂时还没有更新功能。在 Windows 上，您也可以通过任务栏通知区域中的 StarkLLM 图标检查更新：", "您也可以通过菜单栏中的 StarkLLM 图标检查更新："],
    [28, null, ""]
   ],
+  "accessibility": [
+   [32, null, ""]
+  ],
   "account-protection": [
    [18, "密钥保存在您账户的 Windows 密钥存储中", "密钥留在这台 Mac 上，由您账户的钥匙串锁定"],
    [23, "如果您重装 Windows 或换到新电脑", "如果您抹掉这台 Mac 或换到新 Mac"],
@@ -566,6 +596,9 @@
    [22, null, "チャットとドキュメントはそのまま残ります。"],
    [24, "Mac 版の更新はまだありません。Windows では、タスクバーの通知領域にある StarkLLM のアイコンからも確認できます: ", "メニューバーの StarkLLM のアイコンからも確認できます: "],
    [28, null, ""]
+  ],
+  "accessibility": [
+   [32, null, ""]
   ],
   "account-protection": [
    [18, "鍵はあなたのアカウントの Windows キーストアに保管されるので", "鍵はあなたのアカウントのキーチェーンでロックされてこの Mac に残るので"],
