@@ -36,6 +36,7 @@
     <string name="error_code_closed">Questo codice è scaduto o è già stato usato. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_wrong_code">Il computer non ha accettato il codice. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_too_many">Questo computer ha già dieci telefoni associati. Ne rimuova prima uno sul computer (Impostazioni &gt; Telefono).</string>
+    <string name="error_too_many_tries">Ci sono stati troppi tentativi errati da questo dispositivo. Il computer lo accetterà di nuovo tra circa 10 minuti.</string>
     <string name="error_unpaired">Questo telefono non è più associato al computer. Lo associ di nuovo.</string>
     <string name="error_pc_offline">StarkLLM sul computer è completamente offline, quindi ora non accetta il telefono.</string>
     <string name="error_pc_locked">StarkLLM sul computer è bloccato. Lo sblocchi sul computer, poi riprovi.</string>
@@ -332,6 +333,8 @@
     <string name="pc_unreachable">Non raggiungibile</string>
     <string name="pc_engine_down">Computer raggiungibile · StarkLLM si sta avviando o è fermo</string>
     <string name="pc_engine_down_short">StarkLLM non pronto</string>
+    <string name="pc_too_many_tries">Computer raggiungibile · troppi tentativi errati</string>
+    <string name="pc_too_many_tries_short">Troppi tentativi errati</string>
     <string name="deadlines_kept">Salvato su questo telefono. Potrebbe non essere aggiornato.</string>
     <string name="workspaces_unread">Le Sue aree di lavoro compariranno qui quando il computer risponderà. Allora potrà iniziare una chat.</string>
     <string name="documents_unread">I nuovi documenti compariranno qui quando il computer risponderà.</string>
