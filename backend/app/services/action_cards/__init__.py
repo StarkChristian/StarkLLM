@@ -15,6 +15,7 @@ from datetime import date
 from typing import Dict, List, Optional
 
 from app.services.action_cards import catalog, drafts, matcher, rules
+from app.services.reply_letters import AI_NOTE  # the same visible line as on reply letters (EU AI Act, Article 50)
 
 SWITCH = "STARKLLM_ACTION_CARDS"
 
@@ -64,7 +65,9 @@ def _draft(card: Dict, facts: Dict, profile: Dict, today: date, lang: str, dates
         return None
     recipient = ((facts or {}).get("sender") or {}).get("value")
     refs = [r.get("value") for r in (facts or {}).get("references") or [] if r.get("value")]
-    return {"language": "de", "text": make(profile or {}, recipient, refs, today, dates=dates),
+    # the mark travels with the copied text itself, not only in the note on the screen
+    text = f"{make(profile or {}, recipient, refs, today, dates=dates).rstrip()}\n\n{AI_NOTE['de']}"
+    return {"language": "de", "text": text,
             "note": catalog.text(lang, "draft_note")}
 
 

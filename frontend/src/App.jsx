@@ -9,6 +9,7 @@ import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngin
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
+import { CHAT_LIST_MS, keepIfSame } from './utils/chatListPoll';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -59,6 +60,7 @@ import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
+import { useChatRewind } from './hooks/useChatRewind';
 import { chatExportActions } from './utils/chatExportActions';
 import { useSiteOffers } from './hooks/useSiteOffers';
 import { searchProblem } from './utils/openSite';
@@ -540,11 +542,18 @@ export default function App() {
         if (res.status === 401) sessionEnded();
         return res.ok ? res.json() : null;
       });
-      if (data) setChats(data);
+      if (data) setChats((shown) => keepIfSame(shown, data));
     } catch (err) {
       console.error('Error refreshing chat list:', err);
     }
   };
+
+  // a chat started on the phone shows up without a reload (utils/chatListPoll.js)
+  useEffect(() => {
+    if (!activeWorkspace || !token) return undefined;
+    const timer = setInterval(() => { if (!document.hidden) refreshChatList(activeWorkspace.id); }, CHAT_LIST_MS);
+    return () => clearInterval(timer);
+  }, [activeWorkspace?.id, token]);
 
   // Debounce search query changes
   useEffect(() => {
@@ -1567,6 +1576,11 @@ export default function App() {
     }
   };
 
+  // "Rewind to here" / "New chat from here" under a message; the removed messages wait in the trash (hooks/useChatRewind.js)
+  const openChat = (id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); };
+  const branch = useChatRewind({ getHeaders, messagesRef, setMessages, activeChatIdRef, workspaceId: activeWorkspace?.id, titleOf: (id) => (chats.find((c) => c.id === id) || {}).title || '',
+    stopAnswer, settle: () => answers.settled(place()), loadChat, openChat, toast, sessionEnded: () => sessionEnded() });
+
   const handleRegenerateMessage = async (index) => {
     if (index <= 0) return;
     const userMsgIndex = index - 1;
@@ -1929,7 +1943,8 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
-              onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
+              onOpenChat={openChat}
+              onRewind={activeChatId && branch.offered ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
@@ -2056,6 +2071,7 @@ export default function App() {
           token={token}
           onClose={() => setShowMemoryManager(false)}
           onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
+          onOpenSettings={(section) => { setShowMemoryManager(false); setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
         />
       )}
 
