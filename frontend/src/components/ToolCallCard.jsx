@@ -11,9 +11,12 @@ import { parseToolCallJson, brokenCallText, brokenCallName, brokenStopText, isCr
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 
-// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
+// the user's own n8n (desktop/n8n.js): its tools run without a question, except running, test runs, switching on and
+// deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
 const N8N_CONFIRM = {
+  run_workflow: (t) => t('This runs the workflow once in n8n with your real services: it can send, post, pay or change data there.'),
+  test_workflow: (t) => t('This test-runs the workflow in n8n with test data for triggers, sign-ins and web requests. Its other steps run for real.'),
   activate_workflow: (t) => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
   delete_workflow: (t) => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
 };
