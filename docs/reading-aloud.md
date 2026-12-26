@@ -146,3 +146,15 @@ Not possible: Mana-Persian-Piper and Gooya RizehPizeh (trained on from a podcast
 only when trained again from a free voice of the same shape: rdh CC0, lj-med_1000 public domain), Khadijah and Musa (CC0,
 but the page names a "reader" and not whose voice it is), every voice made from F5, Chatterbox Persian, OmniVoice or
 MMS (not for commercial use).
+
+## The listening test for Talk mode
+
+Before the Persian voice is offered (and to judge the Arabic one for spoken answers), `.github/workflows/voices.yml`,
+job `listening` (started by hand), lets each voice read 40 Persian and 20 Arabic everyday answers: dates in both
+calendars, amounts, names, Latin brand names, lists, questions (`backend/tools/voice_samples/listening.json` and the
+answers of `backend/tests/fixtures/spoken_fa/answers.json`). Whisper large-v3-turbo writes them down again. The
+artifact `listening-fa` / `listening-ar` holds the sound files, `results.json` and `sheet.html`: three native
+listeners per language rate every sentence from 1 to 5 (understandable, pleasant) and note wrong readings; the page
+saves the ratings as a file and sends nothing. `python -m tools.listening_test score --results results.json
+ratings-*.json` applies the bar of the plan ([design/live-voice.md](design/live-voice.md), section 6): under 15 %
+wrong words, "understandable" 4 or more, no date or amount read wrongly. The owner decides.
