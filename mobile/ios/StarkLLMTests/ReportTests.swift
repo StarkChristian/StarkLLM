@@ -61,21 +61,35 @@ struct ReportTests {
         #expect(pc.notice == PairingModel.text(for: .notAllowed) && !chat.lines[1].reported)
     }
 
+    /// the six cases of the Android app's ReportSendTextTest (5afc9d5e4); only the name of the app differs
     @Test func theEmailHasTheFormatOfTheAndroidApp() {
-        let report = AnswerReport(reason: "wrong", note: "It was 25")
-        let with = Letter.about(report, answer: "52 euros\nby Friday", question: " How much? ", version: "2.9.0")
-        #expect(with.body == "reason: wrong\nnote: It was 25\nquestion: How much?\nanswer: 52 euros\nby Friday\napp: StarkLLM for iPhone 2.9.0")
-        let without = Letter.about(AnswerReport(reason: "offensive"), answer: "52 euros", question: nil, version: "2.9.0")
-        #expect(without.body == "reason: offensive\nanswer: 52 euros\napp: StarkLLM for iPhone 2.9.0")
-        #expect(with.subject == String(localized: "report_mail_subject") && Letter.address == "info@starkllm.com")
-        #expect(Letter.empty.subject.isEmpty && Letter.empty.body.isEmpty)
+        func body(_ answer: String, _ reason: String, _ note: String, _ version: String, _ question: String? = nil) -> String {
+            Letter.about(AnswerReport(reason: reason, note: note), answer: answer, question: question, version: version).body
+        }
+        let smile = "\u{1F600}"
+        func expect(_ body: String, _ expected: String, _ comment: Comment) { #expect(Array(body.utf8) == Array(expected.utf8), comment) }
+        expect(body("Due on 3 January.", "wrong", "  It is the 4th ", "0.4.0"),
+               "reason: wrong\nnote: It is the 4th\nanswer: Due on 3 January.\napp: StarkLLM for iPhone 0.4.0", "1: the note is trimmed")
+        expect(body("Hi", "other", "   ", "0.4.0"), "reason: other\nanswer: Hi\napp: StarkLLM for iPhone 0.4.0", "2: no line for a blank note")
+        expect(body("On 3 January.", "wrong", "", "0.4.0", " When is it due? "),
+               "reason: wrong\nquestion: When is it due?\nanswer: On 3 January.\napp: StarkLLM for iPhone 0.4.0", "3: the question is trimmed")
+        for none in [nil, "", " \n "] {
+            expect(body("On 3 January.", "wrong", "", "0.4.0", none), "reason: wrong\nanswer: On 3 January.\napp: StarkLLM for iPhone 0.4.0", "3: no question")
+        }
+        let a = String(repeating: "a", count: 7999), q = String(repeating: "q", count: 7999)
+        expect(body(a + smile + "tail", "wrong", "", "1"), "reason: wrong\nanswer: " + a + smile + "\napp: StarkLLM for iPhone 1", "4: a long answer")
+        expect(body("a", "wrong", "", "1", q + smile + "tail"),
+               "reason: wrong\nquestion: " + q + smile + "\nanswer: a\napp: StarkLLM for iPhone 1", "5: a long question")
+        expect(body("a", "wrong", String(repeating: smile, count: 600), "1"),
+               "reason: wrong\nnote: " + String(repeating: smile, count: 500) + "\nanswer: a\napp: StarkLLM for iPhone 1", "6: a long note")
+        // the answer is not trimmed
+        expect(body(" 52 euros\nby Friday\n", "offensive", "", "1"), "reason: offensive\nanswer:  52 euros\nby Friday\n\napp: StarkLLM for iPhone 1", "the answer as it is")
     }
 
-    @Test func aLongQuestionAndAnswerAreCut() {
-        let flag = "\u{1F1E9}\u{1F1EA}", long = "a" + String(repeating: flag, count: 5000)
-        let lines = Letter.about(AnswerReport(reason: "other"), answer: long, question: long, version: "1").body.split(separator: "\n")
-        let whole = "a" + String(repeating: flag, count: 3999)
-        #expect(lines == ["reason: other", "question: \(whole)", "answer: \(whole)", "app: StarkLLM for iPhone 1"])
+    @Test func theEmailIsAddressedToStarkLLM() {
+        let letter = Letter.about(AnswerReport(reason: "wrong"), answer: "a", question: nil, version: "1")
+        #expect(letter.subject == String(localized: "report_mail_subject") && Letter.address == "info@starkllm.com")
+        #expect(Letter.empty.subject.isEmpty && Letter.empty.body.isEmpty)
     }
 
     @Test func theMailOpensOnlyAfterATap() {

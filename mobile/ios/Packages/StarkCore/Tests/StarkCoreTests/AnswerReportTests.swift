@@ -32,18 +32,12 @@ struct AnswerReportTests {
     @Test func aNoteIsCutWhereThePCCounts() {
         let full = String(repeating: "a", count: 500)
         #expect(AnswerReport.cut(full) == full && AnswerReport.cut(full + "b") == full)
-        // a family of 7 scalars, a Devanagari syllable of 4 and a flag of 2 at the edge: whole or not at all
-        for one in ["\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}", "\u{0915}\u{094D}\u{0937}\u{093F}", "\u{1F1E9}\u{1F1EA}"] {
-            let size = one.unicodeScalars.count
-            for before in (500 - size - 1)...501 {
-                let start = String(repeating: "a", count: before)
-                let cut = AnswerReport.cut(start + one + "zz")
-                #expect(cut.unicodeScalars.count <= 500 && (start + one + "zz").hasPrefix(cut))
-                #expect(cut.contains(one) == (before + size <= 500), "\(before)")
-            }
-            #expect(AnswerReport.cut(String(repeating: one, count: 500)).unicodeScalars.count == 500 / size * size)
-        }
-        #expect(AnswerReport.cut(String(repeating: "\u{1F1E9}\u{1F1EA}", count: 9000), limit: 8000).unicodeScalars.count == 8000)
+        // one code point outside the BMP is whole; of a family of 7 the first 3 fit, as on Android
+        let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}", start = String(repeating: "a", count: 497)
+        #expect(AnswerReport.cut(String(repeating: "\u{1F600}", count: 600)) == String(repeating: "\u{1F600}", count: 500))
+        #expect(Array(AnswerReport.cut(start + family).unicodeScalars) == Array((start + "\u{1F468}\u{200D}\u{1F469}").unicodeScalars))
+        #expect(AnswerReport.cut(String(repeating: "\u{0915}\u{094D}\u{0937}\u{093F}", count: 500)).unicodeScalars.count == 500)
+        #expect(AnswerReport.cut("ab", limit: 1) == "a" && AnswerReport.cut("").isEmpty)
     }
 
     @Test func anEmptyNoteIsNoNote() throws {

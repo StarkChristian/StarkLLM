@@ -23,7 +23,9 @@ struct Letter: Identifiable, Equatable {
     static func about(_ report: AnswerReport, answer: String, question: String?, version: String) -> Letter {
         var lines = ["reason: \(report.reason)"]
         if let note = report.note { lines.append("note: \(note)") }
-        if let question { lines.append("question: \(AnswerReport.cut(question.trimmingCharacters(in: .whitespacesAndNewlines), limit: maxText))") }
+        // trimmed before it is cut; an empty one has no line
+        let asked = AnswerReport.cut((question ?? "").trimmingCharacters(in: .whitespacesAndNewlines), limit: maxText)
+        if !asked.isEmpty { lines.append("question: \(asked)") }
         lines.append("answer: \(AnswerReport.cut(answer, limit: maxText))")
         lines.append("app: StarkLLM for iPhone \(version)")
         return Letter(subject: String(localized: "report_mail_subject"), body: lines.joined(separator: "\n"))

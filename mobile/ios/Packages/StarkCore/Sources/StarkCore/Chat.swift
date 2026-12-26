@@ -118,17 +118,10 @@ public struct AnswerReport: Codable, Equatable, Sendable {
         (self.reason, self.note) = (reason, text.isEmpty ? nil : text)
     }
 
-    /// The start of a text with at most `limit` Unicode scalars, as the PC counts them, and never half of a character:
-    /// one emoji or one Devanagari syllable can be several scalars, so `prefix` would let too much through.
+    /// The start of a text with at most `limit` code points, exactly as the PC and the Android app count and cut. An emoji
+    /// of several code points (a family) can lose its last ones at the limit there too.
     public static func cut(_ text: String, limit: Int = maxNote) -> String {
-        guard text.unicodeScalars.count > limit else { return text }
-        var end = text.startIndex, count = 0
-        for i in text.indices {
-            count += text[i].unicodeScalars.count
-            if count > limit { break }
-            end = text.index(after: i)
-        }
-        return String(text[..<end])
+        String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit)))
     }
 }
 
