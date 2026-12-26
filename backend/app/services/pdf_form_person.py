@@ -29,6 +29,13 @@ _OTHER = [
     "kontoinhaberin", "vermieter", "vermieters", "vermieterin", "wohnungsgeber", "wohnungsgebers", "eigentümer",
     "eigentümers", "arbeitgeber", "arbeitgebers", "dienstherrn", "familienkasse", "vormund", "e/l/k/v",
     "abweichend von", "mitbewohner", "mitbewohnerin", "verstorbene", "verstorben", "verstorbenen", "verstorbener",
+    "tochter", "sohn", "sohnes", "schwester", "bruder", "bruders", "geschwister", "mieter", "mieters", "mieterin",
+    "mitantragsteller", "mitantragstellerin", "mitantragstellers", "zeuge", "zeugen", "zeugin", "arzt", "arztes",
+    "ärztin", "notfallkontakt", "notfallkontakts", "weitere personen", "unterhaltsberechtigte", "unterhaltsberechtigten",
+    "zahlungsempfänger", "zahlungsempfängers", "falls abweichend", "co-applicant", "joint applicant", "sibling",
+    "siblings", "brother", "sister", "emergency contact", "referee", "next of kin", "witness", "doctor", "tenant",
+    "payee", "bailleur", "fils", "fille", "frère", "sœur", "témoin", "hermano", "hermana", "fratello", "sorella",
+    "irmão", "irmã", "kardeş",
     "deceased", "décédé", "décédée", "défunt", "défunte", "fallecido", "fallecida", "difunto", "difunta", "deceduto",
     "deceduta", "defunto", "defunta", "falecido", "falecida", "vefat eden", "ölen", "故人", "死亡者", "已故", "死者",
     "\u0627\u0644\u0645\u062a\u0648\u0641\u0649", "\u0645\u062a\u0648\u0641\u06cc",
@@ -56,7 +63,10 @@ _OTHER = [
 ]
 # words for the person who applies (the user)
 _SELF = [
-    "antragstellende", "antragstellenden", "antragstellender", "antragsteller", "antragstellerin", "anmeldende",
+    "antragstellende", "antragstellenden", "antragstellender", "antragsteller", "antragstellerin", "antragstellers",
+    "kindergeldberechtigte", "kindergeldberechtigten", "kindergeldbeziehende", "kindergeldbeziehenden",
+    "wohngeldberechtigte", "wohngeldberechtigten", "wohngeldantragsteller", "wohngeldantragstellers",
+    "wohngeldantragstellerin", "anmeldende",
     "anmeldenden", "applicant", "demandeur", "demandeuse", "solicitante", "richiedente", "requerente",
     "başvuru sahibi", "申請者", "申请人", "\u0645\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0628",
     "\u0645\u062a\u0642\u0627\u0636\u06cc",
@@ -77,9 +87,12 @@ _BOX_OTHER = [
 ]
 _CJK = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 _ROW = re.compile(r"\((\d{1,2})\)\s*$")                 # "Familienname (3)": the row of a table of people
-_PERSON = re.compile(r"\bperson\s*([2-9])\b", re.I)      # "Person 2: Vorname"
+# "Person 2: Vorname", "Person B", "2. Antragsteller", "Second person: first name", "Familienname 2"
+_PERSON = re.compile(r"\bperson\s*(?:[2-9]|[b-d])\b|\b[2-9]\.\s*(?:antragsteller|person)|\b(?:second|third|zweite|dritte)"
+                     r"\s+(?:person|applicant|antragsteller)|(?:name|vorname|geburts\w*|first name|surname)\s+[2-9]\s*$", re.I)
 _NAME_OTHER = re.compile(r"(?:^|[^a-z])(kind|kinder|partner|partnerin|ehegatte|and|andere|abweichende|kontoinhaber|"
-                         r"beschaeftigter|beschäftigter|vermieter|arbeitgeber|zählkinder|zaehlkinder|behoerde|behörde|"
+                         r"beschaeftigter|beschäftigter|vermieter|arbeitgeber|zählkinder|zaehlkinder|behoerde|behörde|child|spouse|son|"
+                         r"daughter|tochter|sohn|mieter|"
                          r"verstorbene[rn]?)(?:[^a-z]|$)|hhm\s*[2-9]")
 # a section about other people, in the printed text right around the box: "Angaben zu den Kindern", the legal
 # representatives of a registration form ("E/L/K/V": parents, partner, child, guardian)
@@ -128,15 +141,21 @@ def _other_heading(near: str) -> bool:
     return False
 
 
+def names_a_person(text: str) -> bool:
+    """True when the text names the person who applies ("Name des Antragstellers") or another person ("des Kindes")."""
+    words = _words(text)
+    return bool(_SELF_RE.search(words) or _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words))
+
+
 def about(field: Dict, about_child: bool = False) -> str:
     """"self" when the box is about the user, "other" when it is about another person (or it is not sure)."""
     words = _words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")
-    if _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words):
+    if _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words) or _PERSON.search(words):   # "des 2. Antragstellers"
         return "other"
     if _SELF_RE.search(words):
         return "self"
     row = _ROW.search(str(field.get("printed") or field.get("label") or ""))
-    if (row and int(row.group(1)) >= 2) or _PERSON.search(words):
+    if row and int(row.group(1)) >= 2:
         return "other"
     near = _words(field.get("near"))
     if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(near) or _other_heading(near):

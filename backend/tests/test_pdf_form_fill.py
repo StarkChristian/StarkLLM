@@ -270,6 +270,75 @@ def test_the_technical_name_counts_when_the_help_text_belongs_to_the_box_next_to
     assert _one({"printed": "Ort", "name": "f1_03_antrag_plz_ort"}, "Mein Wohnort: Köln")["value"] == "Köln"
 
 
+_ANNA = ["Vorname: Anna", "Familienname: Sommer", "My name: Anna Sommer", "Straße: Lindenweg 7",
+         "Geburtsdatum: 03.04.1985", "Ort: Berlin", "Telefon: +49 30 1234567"]
+
+
+def _anna(field, memories=None):
+    mems = [{"id": f"m{i}", "content": c} for i, c in enumerate(memories or _ANNA)]
+    return pdf_form_fill.proposals([dict({"id": "x", "kind": "text"}, **field)], mems)[0]
+
+
+def test_review_another_person_named_in_the_box_or_around_it_gets_nothing():
+    labels = ["Vorname der Tochter", "Name des Sohnes", "Name der Schwester", "Vorname des Mieters",
+              "Mitantragsteller: Vorname", "Vorname des 2. Antragstellers", "Name des Zeugen",
+              "Name des behandelnden Arztes", "Telefon des Notfallkontakts", "Co-applicant first name",
+              "Sibling's date of birth", "Name of emergency contact", "Name of referee", "Next of kin: name",
+              "Nom du bailleur", "Prénom du fils", "Familienname 2", "Vorname Person B", "Second person: first name"]
+    for label in labels:
+        assert _anna({"printed": label})["value"] is None, label
+    for name in ("child_first_name", "spouse_first_name"):
+        assert _anna({"printed": "First name", "name": name})["value"] is None, name
+    for heading in ("Weitere Personen im Haushalt", "Unterhaltsberechtigte Personen", "Zahlungsempfänger",
+                    "Name der versicherten Person, falls abweichend"):
+        assert _anna({"printed": "Name, Vorname", "near": f"{heading} / Name, Vorname"})["value"] is None, heading
+    assert _anna({"printed": "Familienname und Vorname des Antragstellers"})["value"] == "Sommer"
+
+
+def test_review_boxes_that_ask_for_a_kind_but_not_the_users_own_get_nothing():
+    labels = ["Name der Bank", "Name der Krankenkasse", "Name des Kreditinstituts", "Name der Schule", "Name of school",
+              "Company name", "Name der Hausverwaltung", "Name des Fahrzeughalters", "Name des Haustiers",
+              "Name on card", "Ort, Datum", "Ort der Betriebsstätte", "Ort der Eheschließung", "Ortsteil",
+              "City of destination", "Straße des Arbeitsortes", "Bisherige Wohnung: Straße", "Telefon (Fax)",
+              "Telefon dienstlich"]
+    for label in labels:
+        assert _anna({"printed": label})["value"] is None, label
+    assert _anna({"printed": "Straße"})["value"] == "Lindenweg 7" and _anna({"printed": "Telefon"})["value"]
+
+
+def test_review_a_corrected_value_replaces_the_old_one():
+    mems = [{"id": "old", "content": "Straße: Lindenweg 7", "created_at": "2026-12-01T10:00:00"},
+            {"id": "new", "content": "Straße: Lindenweg 9", "created_at": "2026-12-20T10:00:00"}]
+    line = pdf_form_fill.proposals([{"id": "x", "kind": "text", "printed": "Straße"}], mems)[0]
+    assert line["value"] == "Lindenweg 9"
+
+
+def _offered(boxes, typed):
+    fields = [dict({"id": f"b{i}", "kind": "text"}, **b) for i, b in enumerate(boxes)]
+    values = {f"b{i}": v for i, v in enumerate(typed)}
+    return [o["text"] for o in pdf_form_fill.remember_lines(fields, values, pdf_form_fill.proposals(fields, []))]
+
+
+def test_review_remember_offers_no_personal_number_and_no_other_persons_value():
+    pairs = [("Telefon / Steuernummer", "12/345/67890"), ("Telefon", "12345678901"),
+             ("Name, Versicherungsnummer", "65 170839 J 008"), ("Ort / Ausweisnummer", "L01X00T47"),
+             ("Name on card", "4111 1111 1111 1111"), ("Name / Kundennummer", "DE89370400440532013000"),
+             ("Benutzer Name", "anna85 / Geheim!23"), ("Vorname der Tochter", "Lena"),
+             ("Telefon des Notfallkontakts", "+49 30 7654321"), ("Name der Bank", "Sparkasse Köln")]
+    for label, value in pairs:
+        assert _offered([{"printed": label}], [value]) == [], label
+    # two first names typed (a household member's and the user's): which is the user's is not clear
+    assert _offered([{"printed": "Vorname", "near": "Angaben zu Tom / Vorname"}, {"printed": "Vorname"}],
+                    ["Tom", "Anna"]) == []
+    assert _offered([{"printed": "Vorname"}, {"printed": "Telefon"}], ["Anna", "+49 30 1234567"]) == \
+        ["Vorname: Anna", "Telefon: +49 30 1234567"]
+
+
+def test_review_a_memory_that_labels_a_number_as_something_else_gives_no_phone():
+    for memory in ("Name: 65 170839 J 008", "Name: 4111 1111 1111 1111"):
+        assert _anna({"printed": "Telefon"}, [memory])["value"] is None, memory
+
+
 def test_an_iban_with_wrong_check_digits_is_not_proposed():
     field = {"id": "b", "kind": "text", "label": "IBAN"}
     assert pdf_form_fill.iban_ok("DE89 3704 0044 0532 0130 00")
