@@ -364,4 +364,5 @@
     <string name="report_marked">شكرًا. وُضعت علامة على الإجابة في الكمبيوتر الخاص بك.</string>
     <string name="report_taken_back">تم سحب البلاغ.</string>
     <string name="report_pc_too_old">لا يستطيع الكمبيوتر الخاص بك وضع علامات على الإجابات بعد. حدّث StarkLLM عليه.</string>
+    <string name="report_gone">لم تعد هذه الإجابة موجودة على الكمبيوتر الخاص بك.</string>
 </resources>

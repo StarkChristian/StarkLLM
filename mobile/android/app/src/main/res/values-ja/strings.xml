@@ -353,4 +353,5 @@
     <string name="report_marked">ありがとうございます。回答にパソコンで印を付けました。</string>
     <string name="report_taken_back">報告を取り消しました。</string>
     <string name="report_pc_too_old">お使いのパソコンはまだ回答に印を付けられません。パソコンの StarkLLM を更新してください。</string>
+    <string name="report_gone">この回答はもうお使いのパソコンにありません。</string>
 </resources>

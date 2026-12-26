@@ -35,7 +35,7 @@ class ReportAnswerApiTest {
     @Test
     fun aReportIsPutOnThePcWithTheAnswer() = runBlocking {
         reply(200)
-        assertTrue(api().reportAnswer(7, AnswerReport("wrong", "The date is the 3rd")))
+        assertEquals(Reported.DONE, api().reportAnswer(7, AnswerReport("wrong", "The date is the 3rd")))
         val r = server.takeRequest()
         assertEquals("PUT", r.method)
         assertEquals("/api/v1/chat/message/7/report", r.url.encodedPath)
@@ -52,16 +52,33 @@ class ReportAnswerApiTest {
     @Test
     fun takingItBackDeletesIt() = runBlocking {
         reply(200)
-        assertTrue(api().reportAnswer(7, null))
+        assertEquals(Reported.DONE, api().reportAnswer(7, null))
         val r = server.takeRequest()
         assertEquals("DELETE", r.method)
         assertEquals("/api/v1/chat/message/7/report", r.url.encodedPath)
     }
 
     @Test
-    fun anOlderPcThatDoesNotKnowTheCallSaysSo() = runBlocking {
-        reply(404, """{"error":"not-found"}""")
-        assertFalse(api().reportAnswer(7, AnswerReport("other")))
+    fun aPhoneLinkThatDoesNotKnowTheCallSaysSo() = runBlocking {
+        reply(404, """{"error":"not-available-on-phone"}""")
+        assertEquals(Reported.PC_CANNOT, api().reportAnswer(7, AnswerReport("other")))
+        reply(405)
+        assertEquals(Reported.PC_CANNOT, api().reportAnswer(7, AnswerReport("other")))
+    }
+
+    @Test
+    fun anAnswerDeletedOnThePcIsGone() = runBlocking {
+        reply(404, """{"detail":"Message not found"}""")
+        assertEquals(Reported.GONE, api().reportAnswer(7, AnswerReport("other")))
+    }
+
+    @Test
+    fun aLongNoteIsCutAtAWholeCharacter() {
+        assertEquals(500, com.starkllm.app.AnswerReports.cut("a".repeat(600)).length)
+        // an emoji across the 500th place is left out whole, not cut in half
+        val cut = com.starkllm.app.AnswerReports.cut("a".repeat(499) + "\uD83D\uDE00" + "b")
+        assertEquals("a".repeat(499), cut)
+        assertEquals("short", com.starkllm.app.AnswerReports.cut("short"))
     }
 
     @Test
@@ -79,6 +96,7 @@ class ReportAnswerApiTest {
             {"id":4,"role":"assistant","content":"B","report":null},
             {"id":5,"role":"assistant","content":"C"}]}""")
         assertEquals(listOf(false, true, false, false), session.messages.map { it.reported })
+        assertEquals(AnswerReport("wrong"), session.messages[1].reportGiven)
         assertEquals(listOf(1, 2, 4, 5), session.messages.map { it.id })
     }
 }

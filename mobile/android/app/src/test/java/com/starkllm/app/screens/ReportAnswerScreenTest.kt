@@ -65,6 +65,14 @@ class ReportAnswerScreenTest : ScreenTest() {
     }
 
     @Test
+    fun aReportedAnswerStartsWithItsReport() {
+        answer(saved.copy(reported = true, report = com.starkllm.app.data.AnswerReport("wrong", "It is the 4th")))
+        compose.onNodeWithTag("report-button").performClick()
+        compose.onNodeWithText("It is the 4th", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("report-send").performScrollTo().assertIsEnabled()
+    }
+
+    @Test
     fun atTheLargestTextTheButtonsAreReached() {
         answer(saved, fontScale = LARGEST_TEXT)
         compose.onNodeWithTag("report-button").performClick()

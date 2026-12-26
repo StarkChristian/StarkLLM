@@ -274,6 +274,9 @@ data class SessionMessage(
     val report: JsonElement? = null,
 ) {
     val reported: Boolean get() = report is kotlinx.serialization.json.JsonObject
+    /** the reason and note given, to start the report sheet with them */
+    val reportGiven: AnswerReport? get() = (report as? kotlinx.serialization.json.JsonObject)
+        ?.let { runCatching { json.decodeFromJsonElement(AnswerReport.serializer(), it) }.getOrNull() }
 }
 
 /** A report of an answer, kept on the PC with the answer (PUT /api/v1/chat/message/{id}/report) */
@@ -323,4 +326,6 @@ data class ChatLine(
     val id: Int? = null,
     /** the user reported this answer; the mark is kept on the PC */
     val reported: Boolean = false,
+    /** the reason and note of that report, as the PC keeps them */
+    val report: AnswerReport? = null,
 )

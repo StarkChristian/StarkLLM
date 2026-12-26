@@ -356,4 +356,5 @@
     <string name="report_marked">Grazie. La risposta è contrassegnata sul Suo computer.</string>
     <string name="report_taken_back">La segnalazione è stata ritirata.</string>
     <string name="report_pc_too_old">Il Suo computer non può ancora contrassegnare le risposte. Aggiorni StarkLLM sul computer.</string>
+    <string name="report_gone">Questa risposta non è più sul Suo computer.</string>
 </resources>

@@ -356,4 +356,5 @@
     <string name="report_marked">Gracias. La respuesta está marcada en su ordenador.</string>
     <string name="report_taken_back">La notificación se ha retirado.</string>
     <string name="report_pc_too_old">Su ordenador aún no puede marcar respuestas. Actualice StarkLLM en él.</string>
+    <string name="report_gone">Esta respuesta ya no está en su ordenador.</string>
 </resources>

@@ -355,4 +355,5 @@
     <string name="report_marked">سپاس. این پاسخ روی رایانه شما علامت خورد.</string>
     <string name="report_taken_back">گزارش پس گرفته شد.</string>
     <string name="report_pc_too_old">رایانه شما هنوز نمی‌تواند پاسخ‌ها را علامت بزند. StarkLLM را روی آن به‌روز کنید.</string>
+    <string name="report_gone">این پاسخ دیگر روی رایانه شما نیست.</string>
 </resources>

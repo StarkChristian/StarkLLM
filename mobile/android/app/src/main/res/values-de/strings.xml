@@ -355,4 +355,5 @@
     <string name="report_marked">Danke. Die Antwort ist auf Ihrem Computer markiert.</string>
     <string name="report_taken_back">Die Meldung ist zurückgenommen.</string>
     <string name="report_pc_too_old">Ihr Computer kann Antworten noch nicht markieren. Aktualisieren Sie StarkLLM dort.</string>
+    <string name="report_gone">Diese Antwort ist nicht mehr auf Ihrem Computer.</string>
 </resources>

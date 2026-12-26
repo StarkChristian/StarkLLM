@@ -356,4 +356,5 @@
     <string name="report_marked">Thank you. The answer is marked on your computer.</string>
     <string name="report_taken_back">The report is taken back.</string>
     <string name="report_pc_too_old">Your computer cannot mark answers yet. Update StarkLLM on it.</string>
+    <string name="report_gone">This answer is no longer on your computer.</string>
 </resources>

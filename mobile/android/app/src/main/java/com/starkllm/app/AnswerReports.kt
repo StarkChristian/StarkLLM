@@ -2,6 +2,7 @@ package com.starkllm.app
 
 import com.starkllm.app.data.AnswerReport
 import com.starkllm.app.data.ChatLine
+import com.starkllm.app.data.Reported
 import com.starkllm.app.data.StarkApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -19,11 +20,13 @@ internal class AnswerReports(
     private val api: () -> StarkApi?,
     private val launch: (suspend CoroutineScope.() -> Unit) -> Job,
     private val failed: (Exception) -> Unit,
+    /** reads the open chat again from the PC */
+    private val reread: suspend (StarkApi, Int) -> Unit,
 ) {
     /** reason: one of [REASONS]; note: the user's own words, may be empty */
     fun report(line: ChatLine, reason: String, note: String) {
         if (reason !in REASONS) return
-        mark(line, AnswerReport(reason, note.trim().take(NOTE_MAX).ifEmpty { null }))
+        mark(line, AnswerReport(reason, cut(note.trim()).ifEmpty { null }))
     }
 
     fun takeBack(line: ChatLine) = mark(line, null)
@@ -36,13 +39,17 @@ internal class AnswerReports(
         val a = api() ?: return
         launch {
             try {
-                if (a.reportAnswer(id, report)) {
-                    state.update { s ->
-                        s.copy(lines = s.lines.map { if (it.id == id) it.copy(reported = report != null) else it },
+                when (a.reportAnswer(id, report)) {
+                    Reported.DONE -> state.update { s ->
+                        s.copy(lines = s.lines.map { if (it.id == id) it.copy(reported = report != null, report = report) else it },
                             info = Info(if (report != null) R.string.report_marked else R.string.report_taken_back))
                     }
-                } else {
-                    state.update { it.copy(info = Info(R.string.report_pc_too_old)) }
+                    Reported.PC_CANNOT -> state.update { it.copy(info = Info(R.string.report_pc_too_old)) }
+                    Reported.GONE -> {
+                        // deleted on the PC meanwhile: the chat as it is there now
+                        state.update { it.copy(info = Info(R.string.report_gone)) }
+                        (state.value.screen as? Screen.Chat)?.chatId?.let { chat -> runCatching { reread(a, chat) } }
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -56,6 +63,13 @@ internal class AnswerReports(
         val REASONS = listOf("offensive", "wrong", "other")
         /** the longest note the phone sends (the PC takes no more) */
         const val NOTE_MAX = 500
+
+        /** at most [NOTE_MAX] characters, never half of one (an emoji is two chars in Kotlin) */
+        fun cut(note: String): String {
+            if (note.length <= NOTE_MAX) return note
+            val end = if (Character.isHighSurrogate(note[NOTE_MAX - 1])) NOTE_MAX - 1 else NOTE_MAX
+            return note.substring(0, end)
+        }
         /**
          * Also send a report to StarkLLM, after the user saw the exact text and chose it. Off until a server receives
          * reports; it then needs its row in docs/privacy-network.md, the Data safety and App Privacy answers and the

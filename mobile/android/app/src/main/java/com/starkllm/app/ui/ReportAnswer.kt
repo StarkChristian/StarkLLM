@@ -72,8 +72,9 @@ internal fun ReportButton(line: ChatLine, onReport: (ChatLine, String?, String) 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onDone: (String?, String) -> Unit) {
-    var reason by rememberSaveable { mutableStateOf<String?>(null) }
-    var note by rememberSaveable { mutableStateOf("") }
+    // a reported answer: the report as it was given, so a new one does not replace it unseen
+    var reason by rememberSaveable { mutableStateOf(line.report?.reason) }
+    var note by rememberSaveable { mutableStateOf(line.report?.note.orEmpty()) }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp).testTag("report-sheet")) {
             Text(stringResource(R.string.report_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
@@ -90,7 +91,7 @@ internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onDone: (String?, 
                     }
                 }
             }
-            OutlinedTextField(note, { note = it.take(AnswerReports.NOTE_MAX) }, label = { Text(stringResource(R.string.report_note)) },
+            OutlinedTextField(note, { note = AnswerReports.cut(it) }, label = { Text(stringResource(R.string.report_note)) },
                 minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("report-note"))
             Text(stringResource(R.string.report_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 10.dp))

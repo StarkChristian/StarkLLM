@@ -358,4 +358,5 @@
     <string name="report_marked">Obrigado. A resposta está marcada no seu computador.</string>
     <string name="report_taken_back">O relato foi retirado.</string>
     <string name="report_pc_too_old">Seu computador ainda não consegue marcar respostas. Atualize o StarkLLM nele.</string>
+    <string name="report_gone">Esta resposta não está mais no seu computador.</string>
 </resources>

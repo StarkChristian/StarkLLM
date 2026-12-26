@@ -356,4 +356,5 @@
     <string name="report_marked">Teşekkürler. Yanıt bilgisayarınızda işaretlendi.</string>
     <string name="report_taken_back">Bildirim geri alındı.</string>
     <string name="report_pc_too_old">Bilgisayarınız henüz yanıtları işaretleyemiyor. Oradaki StarkLLM\'i güncelleyin.</string>
+    <string name="report_gone">Bu yanıt artık bilgisayarınızda yok.</string>
 </resources>
