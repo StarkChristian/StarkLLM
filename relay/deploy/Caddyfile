@@ -1,0 +1,20 @@
+# Caddy in front of the StarkLLM relay on a rented server (README.md). It gets and renews the certificate for the
+# relay's name by itself, passes the relay's paths to the relay on 127.0.0.1 and answers everything else with 404.
+# There is deliberately no "log" directive: Caddy then writes no access log, so no address of a PC or a phone is
+# stored. relay/deploy.test.js checks this file.
+{
+	admin off
+}
+
+relay.starkllm.com {
+	header -Server
+	@relay path /v1/pc /v1/pc-stream /v1/phone /health
+	handle @relay {
+		# WebSockets pass through as they are; X-Forwarded-For is set to the caller's address (incoming values from
+		# outside are not trusted by Caddy), and the relay reads it from 127.0.0.1 only
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		respond 404
+	}
+}

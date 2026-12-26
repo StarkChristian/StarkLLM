@@ -1,0 +1,56 @@
+# The StarkLLM relay on a rented server (docs/design/phone-anywhere.md, 5.2; checklist in README.md). A system service
+# with its own throw-away user and systemd's sandbox: it may write only its data folder, it takes connections only
+# from the proxy on this server (Caddy, Caddyfile) and it connects to nothing. relay/deploy.test.js checks these lines.
+[Unit]
+Description=StarkLLM relay (phones away from home; passes encrypted bytes only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=starkllm-relay
+StateDirectoryMode=0700
+WorkingDirectory=/opt/starkllm-relay
+Environment=PORT=8787
+Environment=HOST=127.0.0.1
+Environment=RELAY_DATA=/var/lib/starkllm-relay
+# the caller's address comes from Caddy on this server, in X-Forwarded-For (only from 127.0.0.1 or ::1)
+Environment=RELAY_PROXIES=127.0.0.1,::1
+Environment=RELAY_CLIENT_HEADER=x-forwarded-for
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/starkllm-relay/server.js
+Restart=always
+RestartSec=3
+# room for the relay's own caps (10,000 connections), and ceilings so it can never take the server
+LimitNOFILE=32768
+MemoryMax=1536M
+TasksMax=64
+# only Caddy on this server talks to it; it opens no connection itself
+IPAddressAllow=localhost
+IPAddressDeny=any
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# the sandbox (no MemoryDenyWriteExecute: Node's compiler needs it)
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
