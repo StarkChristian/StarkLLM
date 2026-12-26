@@ -3205,5 +3205,8 @@
   "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "В этой задаче StarkLLM прочитал содержимое из источника {source}. В нем могут быть скрытые инструкции.",
   "StarkLLM says:": "StarkLLM пишет:",
   "I have checked what is sent and want this.": "Я проверил(а), что будет отправлено, и хочу этого.",
-  "You are talking to an AI, not to a person. Answers can contain mistakes.": "Вы общаетесь с ИИ, а не с человеком. В ответах могут быть ошибки."
+  "You are talking to an AI, not to a person. Answers can contain mistakes.": "Вы общаетесь с ИИ, а не с человеком. В ответах могут быть ошибки.",
+  "Choose the model by the language of my message": "Выбирать модель по языку моего сообщения",
+  "language, model, other model, Persian, Arabic, Japanese": "язык, модель, другая модель, персидский, арабский, японский",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Только между моделями ИИ, которые уже есть на этом компьютере. Ничего не загружается, а модель, которую вы выбрали сами, остаётся."
 }
