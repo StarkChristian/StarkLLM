@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "ウェブタスクとターミナルは、Mac ではまだ利用できません。",
   "Connections that start a program are not available on the Mac yet.": "プログラムを起動する接続は、Mac ではまだ利用できません。",
   "Web task": "Web タスク",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "StarkLLM は専用のブラウザー「Lucy by StarkLLM」を開いて Web サイトで作業します。購入、予約、送信の前には必ず確認します。",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM は専用のブラウザー「Lucy by StarkLLM」を開いて Web サイトで作業します。予約や送信の前には必ず確認します。支払い、購入、送金、ログインは常にご自身の手順で、タスクはそこで止まります。",
   "Opened {page}": "{page} を開きました",
   "Searched for “{words}”": "「{words}」を検索しました",
   "Clicked {element}": "{element} をクリックしました",

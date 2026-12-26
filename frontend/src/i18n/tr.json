@@ -1230,7 +1230,7 @@
   "Web tasks and the terminal are not available on the Mac yet.": "Web görevleri ve terminal Mac'te henüz kullanılamıyor.",
   "Connections that start a program are not available on the Mac yet.": "Bir program başlatan bağlantılar Mac'te henüz kullanılamıyor.",
   "Web task": "Web görevi",
-  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.": "StarkLLM kendi tarayıcısını (Lucy by StarkLLM) açar ve web sitelerinde çalışır. Bir şey satın almadan, rezervasyon yapmadan ya da göndermeden önce size sorar.",
+  "StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.": "StarkLLM kendi tarayıcısını (Lucy by StarkLLM) açar ve web sitelerinde çalışır. Rezervasyon yapmadan ya da bir şey göndermeden önce size sorar. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır: görev orada durur.",
   "Opened {page}": "{page} açıldı",
   "Searched for “{words}”": "“{words}” arandı",
   "Clicked {element}": "{element} tıklandı",
