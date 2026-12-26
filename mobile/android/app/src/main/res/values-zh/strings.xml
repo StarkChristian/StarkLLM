@@ -328,6 +328,7 @@
     <string name="pc_checking">正在连接…</string>
     <string name="pc_unreachable">无法连接</string>
     <string name="pc_engine_down">电脑可连接 · StarkLLM 正在启动或已停止</string>
+    <string name="pc_engine_down_short">StarkLLM 未就绪</string>
     <string name="deadlines_kept">保存在此手机上，可能不是最新的。</string>
     <string name="workspaces_unread">电脑响应后，您的工作区会显示在这里。然后您就可以开始对话。</string>
     <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>

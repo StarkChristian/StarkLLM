@@ -331,6 +331,7 @@
     <string name="pc_checking">Conectando…</string>
     <string name="pc_unreachable">No disponible</string>
     <string name="pc_engine_down">Ordenador disponible · StarkLLM se está iniciando o está detenido</string>
+    <string name="pc_engine_down_short">StarkLLM no está listo</string>
     <string name="deadlines_kept">Guardado en este teléfono. Puede estar desactualizado.</string>
     <string name="workspaces_unread">Sus espacios de trabajo aparecerán aquí cuando el ordenador responda. Entonces podrá empezar una conversación.</string>
     <string name="documents_unread">Los documentos nuevos aparecerán aquí cuando el ordenador responda.</string>

@@ -367,7 +367,7 @@ internal fun Bar(
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val name = pc?.link?.pcName?.let { bidi(it) }
-                val state = pc?.let { s -> reachText(s.reach, s.hello)?.let { stringResource(it) } }
+                val state = pc?.let { s -> reachText(s.reach, s.hello, short = true)?.let { stringResource(it) } }
                 if (subtitle != null || name != null || state != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val line = MaterialTheme.typography.labelMedium
@@ -501,12 +501,12 @@ internal fun StarkScaffold(
  * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
  */
 @StringRes
-internal fun reachText(reach: Reach, hello: Hello?): Int? = when (reach) {
+internal fun reachText(reach: Reach, hello: Hello?, short: Boolean = false): Int? = when (reach) {
     Reach.NONE -> null
     Reach.CHECKING -> R.string.pc_checking
     Reach.CONNECTED -> connectedText(hello)
     Reach.BUSY -> R.string.connection_busy
-    Reach.ENGINE_DOWN -> R.string.pc_engine_down
+    Reach.ENGINE_DOWN -> if (short) R.string.pc_engine_down_short else R.string.pc_engine_down   // short: the top bar
     Reach.UNREACHABLE -> R.string.pc_unreachable
 }
 

@@ -16,9 +16,9 @@ class TopBarScreenTest : ScreenTest() {
 
     private fun stateWithName(online: Boolean = true) = Demo.state(online = online).let { it.copy(link = it.link!!.copy(pcName = longName)) }
 
-    private fun assertStateWhole(state: com.starkllm.app.UiState, fontScale: Float) {
+    private fun assertStateWhole(state: com.starkllm.app.UiState, fontScale: Float, short: Boolean = true) {
         show(device = FLIP5, fontScale = fontScale) { a, vm -> HomeScreen(state, vm, a, openDrawer = {}, focusAsk = 0) }
-        val text = activity.getString(reachText(state.reach, state.hello)!!)
+        val text = activity.getString(reachText(state.reach, state.hello, short)!!)
         assertTrue("the state is its own text", nodesWithText(" · $text").isNotEmpty())
         val cut = cutTexts()
         assertTrue("the state is never cut: $cut", cut.none { it.contains(text) })
@@ -28,12 +28,13 @@ class TopBarScreenTest : ScreenTest() {
     @Test
     fun aLongNameIsShortenedAndConnectedStaysWhole() = assertStateWhole(stateWithName(), 1.3f)
 
+    /** the top bar says it short ("StarkLLM is starting"), whole on the Flip5 (339 dp) at 130 %; the drawer keeps the long text */
     @Test
-    fun aStoppedEngineIsSaidInTheTopBarAfterTheName() {
+    fun aStoppedEngineIsSaidShortAndWholeInTheTopBar() {
         val down = stateWithName(online = false).afterNoHello(Problem.NOT_READY)
+        assertEquals(R.string.pc_engine_down_short, reachText(down.reach, down.hello, short = true))
         assertEquals(R.string.pc_engine_down, reachText(down.reach, down.hello))
-        show(device = FLIP5, fontScale = 1f) { a, vm -> HomeScreen(down, vm, a, openDrawer = {}, focusAsk = 0) }
-        assertTrue(nodesWithText(" · " + activity.getString(R.string.pc_engine_down)).isNotEmpty())
+        assertStateWhole(down, 1.3f, short = true)
         assertTrue(nodesWithText(activity.getString(R.string.pc_unreachable)).isEmpty())
     }
 }
