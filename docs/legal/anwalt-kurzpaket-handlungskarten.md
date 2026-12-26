@@ -67,10 +67,10 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K2. Vertrag kündigen
 
-`de.bgb.contract_cancel` · Handlungskarte · geprüft am 2026-12-23 · mit Briefentwurf
+`de.bgb.contract_cancel` · Handlungskarte · geprüft am 2026-12-26 · mit Briefentwurf
 
 - **Was tun (Text der Karte):** Sehen Sie in Ihrem Vertrag nach der Kündigungsfrist. Online geschlossene Verträge brauchen auf der Webseite einen Button „Verträge hier kündigen“. Oder senden Sie den Entwurf unten. Heben Sie die Bestätigung auf.
-- **Warum (Text der Karte):** Bei vielen verlängerten Verträgen darf die Kündigungsfrist höchstens einen Monat betragen. Eine Kündigung über den Button muss das Unternehmen bestätigen. Den genauen Tag nennt Ihr Vertrag.
+- **Warum (Text der Karte):** Bei vielen Verträgen, die seit dem 1. März 2022 geschlossen wurden und sich von selbst verlängert haben, darf die Kündigungsfrist höchstens einen Monat betragen. Eine Kündigung über den Button muss das Unternehmen bestätigen. Den genauen Tag nennt Ihr Vertrag.
 - **Frist im Programm:** Kein Tag wird gerechnet.
 - **Rechtsgrundlagen:** [§ 309 Nr. 9 BGB](https://www.gesetze-im-internet.de/bgb/__309.html); [§ 312k BGB](https://www.gesetze-im-internet.de/bgb/__312k.html)
 - **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)
@@ -80,7 +80,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 `de.bgb.withdrawal` · Handlungskarte · geprüft am 2026-12-26 · mit Briefentwurf
 
 - **Was tun (Text der Karte):** Erklären Sie klar, dass Sie widerrufen, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, ihn rechtzeitig abzusenden. Bewahren Sie einen Nachweis auf.
-- **Warum (Text der Karte):** Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben. Bei Dienstleistungen beginnen die 14 Tage mit dem Tag des Vertragsschlusses; lag er vor dem Datum dieses Briefs, zählen Sie ab diesem Tag. Nicht jeder Vertrag kann widerrufen werden, zum Beispiel bei Waren nach Maß, geöffneten versiegelten Hygieneartikeln oder Tickets für einen festen Termin. Ihre Widerrufsbelehrung sagt, ob Sie widerrufen können.
+- **Warum (Text der Karte):** Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Strom, Gas, Wasser, Fernwärme und Downloads beginnen sie mit dem Tag des Vertragsschlusses. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben. Bei Dienstleistungen beginnen die 14 Tage mit dem Tag des Vertragsschlusses; lag er vor dem Datum dieses Briefs, zählen Sie ab diesem Tag. Nicht jeder Vertrag kann widerrufen werden, zum Beispiel bei Waren nach Maß, geöffneten versiegelten Hygieneartikeln oder Tickets für einen festen Termin. Ihre Widerrufsbelehrung sagt, ob Sie widerrufen können.
 - **Frist im Programm:** 14 Tage. Start: Briefdatum; oder der eingegebene Tag, an dem die Ware ankam (§ 356 Abs. 2 Nr. 1 BGB), oder der eingegebene Tag des Vertragsschlusses (Dienstleistungen, § 355 Abs. 2 S. 2 BGB); sind beide eingegeben, zählt der frühere. Ein vom KI-Modell gelesenes Datum wird dafür nie verwendet. Wochenende/Feiertag: verschobener Tag nach § 193 BGB wird zusätzlich gezeigt, die Karte rät zum früheren.
 - **Rechtsgrundlagen:** [§ 355 Abs. 1, 2 BGB](https://www.gesetze-im-internet.de/bgb/__355.html); [§ 356 Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__356.html); [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html); [§ 193 BGB](https://www.gesetze-im-internet.de/bgb/__193.html)
 - **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)
@@ -292,6 +292,9 @@ Ein unabhängiger KI-Agent hat am 25.12.2026 jede Aussage der Karten und des Cod
 | U4 | „Damit gilt auch das Arbeitslosengeld als beantragt“ (§ 323 Abs. 1 S. 2 SGB III); die Agentur verlangt den Antrag aber als eigenen Schritt. | Satz ergänzt: Antrag auf Arbeitslosengeld als eigenen Schritt bald ausfüllen. |
 | G2 | Link jobcenter.digital leitete weiter. | Link auf die Seite der Bundesagentur zum Weiterbewilligungsantrag; Text nennt online, schriftlich, persönlich oder telefonisch (so die Seite der Bundesagentur). |
 | W14 (Rest) | Die Widerrufskarte erschien auch, wenn der Brief sagt, dass kein Widerrufsrecht besteht. | Dann erscheint statt der Karte ein neutraler Hinweis ohne Frist (K13). Frage an Sie: Ist der Wortlaut von K13 neutral genug? |
+| W10 | Strom, Gas, Wasser, Fernwärme und Downloads: die 14 Tage beginnen mit dem Vertrag (§ 356 Abs. 2 Nr. 2 BGB); die Karte nannte nur Waren und Dienstleistungen. | Satz ergänzt. |
+| W8 | Ein über die Schnittstelle gesendeter Eingangstag des Briefs konnte den Beginn der Widerrufsfrist nach hinten schieben. | Die Widerrufskarte zählt nie ab dem Eingangstag, nur ab Briefdatum oder dem eingegebenen Waren- oder Vertragstag. |
+| C1 | „Höchstens ein Monat Kündigungsfrist“ gilt für Verträge seit dem 1. März 2022 (§ 309 Nr. 9 BGB). | Datum ergänzt. |
 
 Bestätigt wurden unter anderem: „Grundsicherungsgeld (früher Bürgergeld)“; Unterlagen für die Anmeldung (§ 23 Abs. 1
 BMG); Kindergeldantrag online oder unterschrieben auf Papier (§ 67 EStG); Änderungen melden (§ 68 Abs. 1 EStG);

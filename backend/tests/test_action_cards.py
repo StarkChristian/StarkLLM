@@ -216,11 +216,11 @@ def test_build_dismissal_in_persian():
 
 def test_received_day_typed_by_the_user_counts():
     cards = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "en", TODAY,
-                     overrides={"received": "2026-12-20"})
+                     overrides={"goods": "2026-12-20"})
     assert cards[0]["deadline"]["due"] == "2027-01-03"
     assert cards[0]["deadline"]["legal_due"] == "2027-01-04"   # 3 Jan 2027 is a Sunday
-    # the text no longer says "counted from the letter date" once the user typed in the day it arrived
-    assert cards[0]["deadline_text"] == catalog.text("en", "basis_fourteen_days_received")
+    # the text no longer says "counted from the letter date" once the user typed in the day the goods arrived
+    assert cards[0]["deadline_text"] == catalog.text("en", "basis_fourteen_days_goods")
     assert ac.build(ORDER, facts("2026-12-12"), "en", TODAY)[0]["deadline_text"] == \
         catalog.text("en", "basis_fourteen_days")
     for text, basis in ((DISMISSAL, "three_days"), (DISMISSAL, "three_weeks")):
@@ -343,9 +343,9 @@ def test_a_passed_day_is_flagged():
     card = ac.build(DISMISSAL, facts("2026-12-15"), "en", D("2026-12-18"))[0]
     assert card["deadline"]["past"] is False
     # withdrawal: the earlier day passed, but by law the user still has the moved day (3 Jan 2027 is a Sunday)
-    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-04"), overrides={"received": "2026-12-20"})[0]
+    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-04"), overrides={"goods": "2026-12-20"})[0]
     assert card["deadline"]["due"] == "2027-01-03" and card["deadline"]["past"] is False
-    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-05"), overrides={"received": "2026-12-20"})[0]
+    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-05"), overrides={"goods": "2026-12-20"})[0]
     assert card["deadline"]["past"] is True
     # no date, no warning
     card = ac.build("Wohnungsgeberbestätigung\nDie Wohnung wurde bezogen.", facts(None), "en", TODAY)[0]
@@ -705,3 +705,24 @@ def test_renewal_says_six_months_only_in_some_cases():
     why = catalog.cards()["de.sgb2.renewal"]["texts"]
     assert "in some cases six months" in why["en"]["why"] and "beträgt meist ein Jahr, in manchen Fällen sechs Monate" in why["de"]["why"]
     assert not any(w in why["en"]["why"] + why["de"]["why"] for w in ("often", "oft "))
+
+
+def test_withdrawal_never_counts_from_the_day_the_letter_arrived():
+    """W8: the screen asks only for goods and contract days, but a "received" day sent to the API must not move the
+    withdrawal start later than the letter date (the letter came after the contract)."""
+    plain = ac.build(ORDER, facts("2026-12-12"), "en", TODAY)[0]
+    late = ac.build(ORDER, facts("2026-12-12"), "en", TODAY, overrides={"received": "2026-12-20"})[0]
+    assert late["deadline"]["due"] == plain["deadline"]["due"] == "2026-12-26"
+    assert late["deadline_text"] == plain["deadline_text"]
+    typed = ac.build(ORDER, facts("2026-12-12"), "en", TODAY, overrides={"received": "2026-12-20", "goods": "2026-12-15"})
+    assert typed[0]["deadline"]["due"] == "2026-12-29"
+
+
+def test_withdrawal_and_cancel_texts_name_contract_start_services_and_the_2022_rule():
+    """W10: electricity, gas, water, district heating and downloads start with the contract (§ 356 Abs. 2 Nr. 2 BGB).
+    C1: the one-month notice applies to contracts made since 1 March 2022 (§ 309 Nr. 9 BGB)."""
+    cards = catalog.cards()
+    assert "electricity, gas, water, district heating and downloads" in cards["de.bgb.withdrawal"]["texts"]["en"]["why"]
+    assert "Strom, Gas, Wasser, Fernwärme und Downloads" in cards["de.bgb.withdrawal"]["texts"]["de"]["why"]
+    cancel = cards["de.bgb.contract_cancel"]["texts"]
+    assert all("2022" in cancel[lang]["why"] or "\u06f2\u06f0\u06f2\u06f2" in cancel[lang]["why"] for lang in catalog.LANGS)

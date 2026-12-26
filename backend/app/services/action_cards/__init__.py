@@ -91,6 +91,15 @@ def _basis_text(lang: str, basis: Optional[str], values: Dict) -> Optional[str]:
     return catalog.text(lang, key)
 
 
+def _card_values(card: Dict, values: Dict) -> Dict:
+    """The withdrawal card counts from the letter date or a typed goods or contract day, never from the day the letter
+    arrived: that day can only be later than the contract, so it would give a late day."""
+    if card["rule"] != "withdrawal" or not values.get("received"):
+        return values
+    typed = [values[k] for k in ("goods", "contract") if values.get(k)]
+    return {**values, "received": None, "start": min(typed) if typed else values.get("letter_date")}
+
+
 def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = None,
           overrides: Optional[Dict] = None, model_answer: Optional[Dict] = None,
           profile: Optional[Dict] = None) -> List[Dict]:
@@ -105,7 +114,8 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
         card = catalog.cards().get(card_id)
         if not card:
             continue
-        deadline = rules.RULES[card["rule"]](land=land, **values)
+        card_values = _card_values(card, values)
+        deadline = rules.RULES[card["rule"]](land=land, **card_values)
         last = deadline.get("legal_due") or deadline.get("last_day") or deadline.get("due")
         deadline["past"] = bool(last and last < today.isoformat())  # the card must not look like there is still time
         deadline["today"] = last == today.isoformat()               # nor like it is too late on the last day itself
@@ -117,12 +127,12 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
             "id": card["id"], "version": card["version"], "checked_on": card["checked_on"], "mode": card["mode"],
             "found_by": found_by, "title": texts["title"], "do": texts["do"], "why": texts["why"],
             "deadline": deadline,
-            "deadline_text": _basis_text(lang, deadline.get("basis"), values),
+            "deadline_text": _basis_text(lang, deadline.get("basis"), card_values),
             # which days the card's date box asks for (None: the day the letter arrived)
             "asks": ["goods", "contract"] if card["rule"] == "withdrawal" else None,
             "missing": needs if needs and not deadline.get("due") else None,
             "sources": card["sources"], "official": card.get("official"), "refer_to": card.get("refer_to") or [],
-            "draft": _draft(card, facts, profile, today, lang, values),
+            "draft": _draft(card, facts, profile, today, lang, card_values),
             "text_hash": card["text_hash"],
         })
     return out
