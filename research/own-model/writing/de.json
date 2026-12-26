@@ -1,0 +1,448 @@
+{
+ "about": "Briefe zum Schreiben, Deutsch. Von Hand geschrieben; Lücken in geschweiften Klammern füllt writing.py. Keine Ziffern in den Texten: jede Zahl kommt aus dem Code.",
+ "marks": {
+  "opening": [
+   "sehr geehrte",
+   "guten tag",
+   "hallo"
+  ],
+  "closing": [
+   "grüße",
+   "grüßen"
+  ]
+ },
+ "missing_name": "[Ihr Name]",
+ "me": [
+  " Ich heiße {name}.",
+  " Mein Name ist {name}.",
+  " Unterschreib bitte mit meinem Namen, {name}."
+ ],
+ "addr": [
+  " Meine Adresse ist {street}, {city}.",
+  " Meine Anschrift: {street}, {city}."
+ ],
+ "pools": {
+  "train": {
+   "people": [
+    "Lena Hartwig",
+    "Kemal Öztürk",
+    "Sabine Kranzler",
+    "Tobias Reinhold",
+    "Anja Wendling",
+    "Dominik Vossberg",
+    "Nadine Eckhoff",
+    "Patrick Lohmeier",
+    "Svetlana Brandt",
+    "Florian Gerstner",
+    "Ulrike Pfannkuch",
+    "Yusuf Demirel",
+    "Katrin Seidelmann",
+    "Bastian Hollmann",
+    "Johanna Weißgerber",
+    "Marco Pellegrini"
+   ],
+   "cities": [
+    "34127 Erlenbrück",
+    "72461 Hohenwald",
+    "18239 Seewalde",
+    "56412 Altenfurt",
+    "83109 Mooshausen am See",
+    "25746 Deichhagen",
+    "67433 Weinsheim an der Haardt",
+    "99084 Thalbrunn",
+    "48163 Ostervelde",
+    "79219 Schönbach im Breisgau",
+    "01462 Elbhagen",
+    "31785 Wesermühlen"
+   ],
+   "streets": [
+    "Ahornweg 12",
+    "Kastanienallee 3",
+    "Schillerstraße 45",
+    "Am Mühlbach 8",
+    "Gartenstraße 19",
+    "Kirchplatz 2",
+    "Uhlandstraße 27",
+    "Birkenhof 6",
+    "Brunnengasse 11",
+    "Lerchenstraße 34",
+    "Hauptstraße 58",
+    "Eichendorffweg 9"
+   ],
+   "contacts": [
+    [
+     "Herr Klaus Bergmann",
+     "Sehr geehrter Herr Bergmann,"
+    ],
+    [
+     "Frau Monika Rehberg",
+     "Sehr geehrte Frau Rehberg,"
+    ],
+    [
+     "Herr Stefan Okonkwo",
+     "Guten Tag, Herr Okonkwo,"
+    ],
+    [
+     "Frau Petra Schuhmann",
+     "Sehr geehrte Frau Schuhmann,"
+    ],
+    [
+     "Herr Ralf Dittmar",
+     "Sehr geehrter Herr Dittmar,"
+    ],
+    [
+     "Frau Aylin Korkmaz",
+     "Guten Tag, Frau Korkmaz,"
+    ],
+    [
+     "Herr Werner Fröhlich",
+     "Sehr geehrter Herr Fröhlich,"
+    ],
+    [
+     "Frau Doris Kampmann",
+     "Sehr geehrte Frau Kampmann,"
+    ],
+    [
+     "Herr Andreas Wolters",
+     "Guten Tag, Herr Wolters,"
+    ],
+    [
+     "Frau Birgit Hagedorn",
+     "Sehr geehrte Frau Hagedorn,"
+    ],
+    [
+     "Herr Jürgen Pohlmann",
+     "Sehr geehrter Herr Pohlmann,"
+    ],
+    [
+     "Frau Silke Neubert",
+     "Guten Tag, Frau Neubert,"
+    ]
+   ]
+  },
+  "eval": {
+   "people": [
+    "Greta Ostermeier",
+    "Henrik Albers",
+    "Zeynep Arslan",
+    "Rainer Mühlhaus",
+    "Vanessa Thielmann",
+    "Lukas Wendt"
+   ],
+   "cities": [
+    "24937 Fördehafen",
+    "86150 Lechwiesen",
+    "66111 Saarbergen",
+    "04109 Pleißenau",
+    "38100 Okerfeld"
+   ],
+   "streets": [
+    "Fliederweg 4",
+    "Rosenstraße 17",
+    "Am Steinbruch 22",
+    "Hafenstraße 5",
+    "Nelkenring 13"
+   ],
+   "contacts": [
+    [
+     "Herr Gerhard Spiekermann",
+     "Sehr geehrter Herr Spiekermann,"
+    ],
+    [
+     "Frau Renate Böhmer",
+     "Sehr geehrte Frau Böhmer,"
+    ],
+    [
+     "Herr Mehmet Ateş",
+     "Guten Tag, Herr Ateş,"
+    ],
+    [
+     "Frau Ingrid Lauterbach",
+     "Sehr geehrte Frau Lauterbach,"
+    ],
+    [
+     "Herr Oliver Kretschmann",
+     "Sehr geehrter Herr Kretschmann,"
+    ]
+   ]
+  }
+ },
+ "scenarios": {
+  "cancel_contract": {
+   "orgs": {
+    "train": [
+     "Mobilfunk Sternwelle GmbH",
+     "Rheintaler Tagblatt",
+     "Parkhaus am Kornmarkt GmbH",
+     "StreamHafen Plus",
+     "Hausrat Schutzbund Versicherung AG",
+     "Quellfrisch Getränkelieferdienst",
+     "Stadtflitzer Carsharing",
+     "Sprachschule Wortwerk"
+    ],
+    "eval": [
+     "Zeitschriftenvertrieb Leselust",
+     "Lagerraum Kompakt GmbH",
+     "Rebenhang Weinabo"
+    ]
+   },
+   "requests": [
+    "Schreib mir bitte eine Kündigung für meinen Vertrag bei {org}. Meine Kundennummer ist {ref}, der Vertrag soll zum {date} enden.{me}{addr}",
+    "Ich will meinen Vertrag bei {org} zum {date} kündigen, Kundennummer {ref}. Danach sollen sie auch kein Geld mehr von meinem Konto abbuchen. Kannst du das schreiben?{me}{addr}",
+    "Ich ziehe um und brauche deshalb eine Kündigung an {org}. Kundennummer {ref}, letzter Vertragstag soll der {date} sein.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nKündigung meines Vertrags, Kundennummer {ref}\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Vertrag mit der Kundennummer {ref} zum {date}.\n\nBitte bestätigen Sie mir die Kündigung und das Vertragsende schriftlich. Sollten noch Zahlungen offen sein oder bereits im Voraus geleistet worden sein, teilen Sie mir das bitte mit.\n\nMit freundlichen Grüßen\n{name}",
+    "{sender}{org}\n\nKündigung, Kundennummer {ref}\n\nSehr geehrte Damen und Herren,\n\nich kündige meinen Vertrag (Kundennummer {ref}) zum {date}.\n\nBitte buchen Sie nach diesem Datum keine Beträge mehr von meinem Konto ab. Die Erlaubnis zum Lastschrifteinzug widerrufe ich zum selben Tag.\n\nÜber eine kurze schriftliche Bestätigung würde ich mich freuen.\n\nFreundliche Grüße\n{name}",
+    "{sender}{org}\n\nKündigung wegen Umzugs, Kundennummer {ref}\n\nSehr geehrte Damen und Herren,\n\nda ich umziehe, kündige ich hiermit meinen Vertrag mit der Kundennummer {ref}. Letzter Vertragstag soll der {date} sein.\n\nBitte bestätigen Sie mir die Kündigung schriftlich und teilen Sie mir mit, ob ich Ihnen noch etwas zurückgeben muss.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "complaint_refund": {
+   "orgs": {
+    "train": [
+     "Möbelhaus Eichental",
+     "Klickkorb Versand GmbH",
+     "Kaufhaus Brenninger",
+     "Haushaltswaren Sommerfeld",
+     "Versandhaus Rheinblick",
+     "Modehaus Feldmann",
+     "Wohnidee Direkt",
+     "Paketlust Online-Shop"
+    ],
+    "eval": [
+     "Heimstatt Einrichtungen",
+     "Blautor Outlet",
+     "Wolkenmarkt Online"
+    ]
+   },
+   "requests": [
+    "Schreib eine Reklamation an {org}. Der Wasserkocher aus meiner Bestellung {ref} vom {doc_date} funktioniert schon nach einer Woche nicht mehr. Ich will mein Geld zurück, {amount}.{me}{addr}",
+    "Das Bücherregal von {org} (Bestellung {ref} vom {doc_date}) ist mit zerbrochenen Einlegeböden geliefert worden. Bitte schreib eine Beschwerde, ich möchte die {amount} erstattet haben.{me}{addr}",
+    "Hilf mir bei einer E-Mail an {org}: Bestellung {ref} vom {doc_date}, die Jacke hat die falsche Farbe, und umtauschen wollen sie sie nicht. Ich will {amount} zurück.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nReklamation zu meiner Bestellung {ref} vom {doc_date}\n\nSehr geehrte Damen und Herren,\n\nam {doc_date} habe ich bei Ihnen einen Wasserkocher bestellt (Bestellnummer {ref}). Schon nach einer Woche funktioniert das Gerät nicht mehr.\n\nIch bitte Sie daher, mir den Kaufpreis von {amount} vollständig zu erstatten. Bitte teilen Sie mir mit, wie ich den Wasserkocher zurücksenden soll.\n\nVielen Dank für eine rasche Bearbeitung.\n\nMit freundlichen Grüßen\n{name}",
+    "{sender}{org}\n\nBestellung {ref} vom {doc_date}: beschädigtes Bücherregal\n\nSehr geehrte Damen und Herren,\n\ndas Bücherregal aus meiner Bestellung {ref} vom {doc_date} wurde mit zerbrochenen Einlegeböden geliefert. Der Schaden war schon bei der Lieferung vorhanden, und das Regal ist so nicht zu gebrauchen.\n\nBitte erstatten Sie mir den Kaufpreis von {amount} und teilen Sie mir mit, wann das Regal abgeholt wird.\n\nIch freue mich auf Ihre Antwort.\n\nFreundliche Grüße\n{name}",
+    "{sender}An: {org}\nBetreff: Erstattung zur Bestellung {ref} vom {doc_date}\n\nSehr geehrte Damen und Herren,\n\nich schreibe Ihnen wegen meiner Bestellung {ref} vom {doc_date}. Die gelieferte Jacke hat die falsche Farbe, und einen Umtausch haben Sie leider abgelehnt.\n\nDeshalb bitte ich Sie, mir {amount} zu erstatten. Teilen Sie mir bitte mit, wie ich die Jacke zurückschicken kann.\n\nVielen Dank für Ihre Hilfe.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "landlord_repair": {
+   "requests": [
+    "Im Bad meiner Wohnung ({street}, {city}) ist Schimmel. Ich habe das schon am {date} gemeldet, aber passiert ist nichts. {contact} vermietet mir die Wohnung, schreib bitte einen Brief.{me}",
+    "{contact} vermietet mir meine Wohnung, {street}, {city}. Seit dem {date} klemmt der Rollladen im Schlafzimmer und geht nicht mehr hoch. Schreib bitte, dass er repariert werden muss.{me}",
+    "Klingel und Gegensprechanlage an meiner Wohnung ({street}, {city}) gehen seit dem {date} nicht mehr, und ich bekomme keine Pakete. Zuständig für die Wohnung ist {contact}. Kannst du einen Brief schreiben?{me}"
+   ],
+   "letters": [
+    "{contact_dear}\n\nim Badezimmer meiner Wohnung ({street}, {city}) hat sich Schimmel gebildet. Ich habe Ihnen den Schaden bereits am {date} gemeldet, bisher wurde er jedoch nicht behoben.\n\nBitte lassen Sie die Ursache prüfen und den Schimmel so bald wie möglich fachgerecht entfernen. Teilen Sie mir bitte mit, wann ein Handwerker kommen kann.\n\nVielen Dank im Voraus.\n\nMit freundlichen Grüßen\n{name}",
+    "{contact_dear}\n\nseit dem {date} klemmt der Rollladen im Schlafzimmer meiner Wohnung ({street}, {city}). Er lässt sich nicht mehr hochziehen, sodass das Zimmer dunkel bleibt.\n\nIch bitte Sie, den Rollladen möglichst bald reparieren zu lassen. Bei der Terminabsprache mit dem Handwerker richte ich mich gern nach Ihnen.\n\nVielen Dank.\n\nFreundliche Grüße\n{name}",
+    "{contact_dear}\n\nich möchte Ihnen einen Defekt in meiner Wohnung ({street}, {city}) melden: Seit dem {date} funktionieren die Klingel und die Gegensprechanlage nicht mehr. Besucher und Paketboten können mich daher nicht erreichen.\n\nBitte veranlassen Sie die Reparatur so bald wie möglich und geben Sie mir Bescheid, wann jemand kommt.\n\nVielen Dank für Ihre Hilfe.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "change_appointment": {
+   "orgs": {
+    "train": [
+     "Kfz-Werkstatt Brandl",
+     "Volksbank Talgrund eG",
+     "Bürgerbüro Erlenbrück",
+     "Physiotherapie am Stadtpark",
+     "Zulassungsstelle Landkreis Wiesenau",
+     "Grundschule am Lerchenberg",
+     "Optik Klarblick",
+     "Steuerberatung Hendrichs & Partner"
+    ],
+    "eval": [
+     "Hörakustik Feinklang",
+     "Autohaus Grevenkamp Service",
+     "Wohnungsamt Saalbrück"
+    ]
+   },
+   "requests": [
+    "Schreib eine kurze E-Mail an {org}: Ich kann meinen Termin am {date} nicht wahrnehmen. Frag nach einem neuen Termin in der Woche danach. Meine Vorgangsnummer ist {ref}.{me}",
+    "Ich muss meinen Termin bei {org} am {date} auf einen anderen Tag verschieben. Kundennummer {ref}. Schreib bitte die Mail.{me}",
+    "Bitte schreib an {org}, dass ich meinen Termin am {date} absagen muss und gern einen neuen hätte. Kundennummer {ref}.{me}"
+   ],
+   "letters": [
+    "An: {org}\nBetreff: Neuer Termin, Vorgangsnummer {ref}\n\nSehr geehrte Damen und Herren,\n\nfür den {date} habe ich einen Termin bei Ihnen. Leider kann ich an diesem Tag nicht kommen.\n\nKönnten Sie mir bitte einen neuen Termin in der darauffolgenden Woche geben? Meine Vorgangsnummer lautet {ref}.\n\nVielen Dank für Ihr Verständnis.\n\nMit freundlichen Grüßen\n{name}",
+    "An: {org}\nBetreff: Verschiebung meines Termins am {date}\n\nSehr geehrte Damen und Herren,\n\nich möchte meinen Termin am {date} gern auf einen anderen Tag verschieben, da ich ihn nicht wahrnehmen kann. Meine Kundennummer ist {ref}.\n\nBitte teilen Sie mir mit, welche anderen Termine möglich sind. Entschuldigen Sie die Umstände.\n\nFreundliche Grüße\n{name}",
+    "An: {org}\nBetreff: Absage meines Termins, Kundennummer {ref}\n\nSehr geehrte Damen und Herren,\n\nleider muss ich meinen Termin am {date} absagen. Meine Kundennummer lautet {ref}.\n\nIch würde mich freuen, wenn Sie mir einen neuen Termin anbieten könnten. Sie erreichen mich über eine Antwort auf diese E-Mail.\n\nVielen Dank und freundliche Grüße\n{name}"
+   ]
+  },
+  "leave_request": {
+   "requests": [
+    "{contact} ist meine Führungskraft. Schreib bitte eine kurze E-Mail, in der ich Urlaub vom {date} bis zum {date2} beantrage.{me}",
+    "Ich möchte vom {date} bis zum {date2} freinehmen, weil mein Bruder heiratet. Meine Teamleitung ist {contact}, schreib bitte die Anfrage.{me}",
+    "Bitte formuliere einen Antrag auf freie Tage vom {date} bis zum {date2}, weil ich umziehe. Zuständig ist {contact}. Um meine Vertretung kümmere ich mich selbst.{me}"
+   ],
+   "letters": [
+    "Betreff: Urlaubsantrag vom {date} bis zum {date2}\n\n{contact_dear}\n\nhiermit beantrage ich Erholungsurlaub vom {date} bis zum {date2}.\n\nMeine laufenden Aufgaben werde ich vorher abschließen und alles Wichtige rechtzeitig übergeben. Bitte geben Sie mir Bescheid, ob der Zeitraum passt.\n\nVielen Dank im Voraus.\n\nMit freundlichen Grüßen\n{name}",
+    "Betreff: Freie Tage vom {date} bis zum {date2}\n\n{contact_dear}\n\nmein Bruder heiratet, und ich möchte deshalb vom {date} bis zum {date2} freinehmen.\n\nBis dahin bringe ich meine Arbeit auf den aktuellen Stand und spreche mit den Kolleginnen und Kollegen ab, wer mich vertritt. Ich würde mich freuen, wenn Sie meiner Anfrage zustimmen.\n\nViele Grüße\n{name}",
+    "Betreff: Antrag auf freie Tage wegen Umzugs\n\n{contact_dear}\n\nwegen meines Umzugs möchte ich Sie um freie Tage vom {date} bis zum {date2} bitten.\n\nFür diese Zeit kümmere ich mich selbst um eine Vertretung, damit meine Aufgaben weiterlaufen. Bitte teilen Sie mir mit, ob Sie den Antrag genehmigen können.\n\nVielen Dank und freundliche Grüße\n{name}"
+   ]
+  },
+  "object_bill": {
+   "orgs": {
+    "train": [
+     "Gaswerke Erlenbrück GmbH",
+     "Zweckverband Wasser Altenfurt",
+     "Erdgas Mittelrhein GmbH",
+     "Wasserwerke Deichhagen",
+     "Gasversorgung Ostervelde",
+     "Trinkwasser Thalbrunn GmbH",
+     "Regionalgas Hohenwald AG",
+     "Wasserbetriebe Seewalde"
+    ],
+    "eval": [
+     "Wasserzweckverband Lechwiesen",
+     "Gaswerk Okerfeld GmbH",
+     "Erdgas Saarbergen AG"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nGuten Tag {name},\n\nRechnungsnummer: {ref}\nRechnungsbetrag: {amount}\nZahlbar bis: {date}\n\nDiese Rechnung umfasst Ihren Verbrauch im letzten Quartal. Vielen Dank für Ihre Zahlung.\n\nMit freundlichen Grüßen\n{org}",
+    "{org}\nDatum: {doc_date}\n\nGuten Tag {name},\n\nIhre Rechnung {ref} liegt jetzt vor. Zu zahlen sind {amount}, fällig am {date}.\n\nFreundliche Grüße\n{org}"
+   ],
+   "requests": [
+    "Die Rechnung ist falsch: Sie haben mir denselben Zeitraum zweimal berechnet. Schreib mir bitte einen Widerspruch.",
+    "Mit dieser Rechnung bin ich nicht einverstanden, der Zählerstand, den sie genommen haben, ist viel zu hoch. Schreib bitte einen Einspruch.",
+    "Schreib einen Brief, in dem ich der Rechnung widerspreche. Den Betrag habe ich schon letzten Monat bezahlt."
+   ],
+   "letters": [
+    "{org}\n\nWiderspruch gegen die Rechnung {ref} vom {doc_date}\n\nSehr geehrte Damen und Herren,\n\nhiermit widerspreche ich Ihrer Rechnung {ref} vom {doc_date} über {amount}. Darin wird mir derselbe Zeitraum zweimal berechnet.\n\nBitte prüfen Sie die Rechnung und schicken Sie mir eine berichtigte Fassung. Bis dahin zahle ich den strittigen Betrag nicht.\n\nVielen Dank für Ihre Mühe.\n\nMit freundlichen Grüßen\n{name}",
+    "{org}\n\nRechnung {ref} vom {doc_date}\n\nSehr geehrte Damen und Herren,\n\nmit Ihrer Rechnung {ref} vom {doc_date} über {amount} bin ich nicht einverstanden. Der dort verwendete Zählerstand ist deutlich höher als der Stand auf meinem Zähler.\n\nBitte überprüfen Sie den Zählerstand und senden Sie mir eine korrigierte Rechnung. Gern schicke ich Ihnen ein Foto des Zählers.\n\nFreundliche Grüße\n{name}",
+    "{org}\n\nEinspruch gegen die Rechnung {ref}\n\nSehr geehrte Damen und Herren,\n\nich beziehe mich auf Ihre Rechnung {ref} vom {doc_date} über {amount}. Diesen Betrag habe ich bereits im letzten Monat bezahlt, sodass meiner Ansicht nach nichts mehr offen ist.\n\nBitte prüfen Sie Ihre Unterlagen und bestätigen Sie mir, dass die Rechnung beglichen ist.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "instalments": {
+   "orgs": {
+    "train": [
+     "Teilzahlungsbank Nordkredit AG",
+     "Autohaus Gerlach",
+     "Mobilfunk Küstennetz GmbH",
+     "Hausverwaltung Brückner & Partner",
+     "Kreisklinikum Seewalde",
+     "Volkshochschule Elbhagen",
+     "Möbel Sonnenhof Finanzierung",
+     "Gaswerk Bergstetten GmbH"
+    ],
+    "eval": [
+     "Energie Fördehafen GmbH",
+     "Kreditbank Lechwiesen",
+     "Stadtkasse Pleißenau"
+    ]
+   },
+   "documents": [
+    "{org}\n\nZahlungserinnerung\nKundenkonto: {ref}\nOffener Betrag: {amount}\n\nGuten Tag {name},\n\nleider ist Ihre Zahlung bei uns noch nicht eingegangen. Bitte begleichen Sie den offenen Betrag bis zum {date}.\n\nMit freundlichen Grüßen\n{org}",
+    "{org}\n\nGuten Tag {name},\n\nlaut unseren Unterlagen ist auf Ihrem Kundenkonto {ref} noch ein Betrag von {amount} offen. Bitte zahlen Sie bis zum {date}, um weitere Kosten zu vermeiden.\n\nFreundliche Grüße\n{org}"
+   ],
+   "requests": [
+    "Ich kann das nicht auf einmal bezahlen. Schreib einen Brief, dass ich es in {count} Monatsraten zu je {part} zahlen möchte.",
+    "Schreib denen bitte und frag, ob ich das in {count} monatlichen Raten von je {part} abzahlen darf.",
+    "Hilf mir bei der Antwort: Ich will die Schulden in {count} Monatsraten zu je {part} zahlen, weil es finanziell gerade eng ist."
+   ],
+   "letters": [
+    "{org}\n\nKundenkonto {ref}: Bitte um Ratenzahlung\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Erinnerung an den offenen Betrag von {amount} auf meinem Kundenkonto {ref}.\n\nIm Moment kann ich den vollen Betrag leider nicht auf einmal zahlen. Ich möchte Sie daher bitten, mir eine Zahlung in {count} Monatsraten zu je {part} zu ermöglichen.\n\nBitte teilen Sie mir mit, ob Sie damit einverstanden sind.\n\nMit freundlichen Grüßen\n{name}",
+    "{org}\n\nKundenkonto {ref}\n\nSehr geehrte Damen und Herren,\n\nich habe Ihre Zahlungserinnerung über {amount} erhalten. Ich möchte den Betrag gern begleichen, kann ihn aber nicht in einer Summe zahlen.\n\nWäre es möglich, ihn in {count} monatlichen Raten von je {part} abzuzahlen? Sobald Sie zustimmen, beginne ich mit der ersten Rate.\n\nVielen Dank für Ihr Verständnis.\n\nFreundliche Grüße\n{name}",
+    "{org}\n\nAntrag auf Ratenzahlung, Kundenkonto {ref}\n\nSehr geehrte Damen und Herren,\n\nich schreibe Ihnen wegen des offenen Betrags von {amount} auf meinem Kundenkonto {ref}. Da meine finanzielle Lage im Moment angespannt ist, bitte ich Sie, mir die Zahlung in {count} Monatsraten zu je {part} zu erlauben.\n\nÜber eine schriftliche Bestätigung würde ich mich freuen.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "deadline_extension": {
+   "orgs": {
+    "train": [
+     "Landratsamt Hohenwald, Wohngeldstelle",
+     "Rentenkasse Mittelland, Antragsbearbeitung",
+     "Finanzamt Altenfurt",
+     "Studierendenwerk Ostervelde, Amt für Ausbildungsförderung",
+     "Elterngeldstelle Deichhagen",
+     "Jobcenter Weinsheim",
+     "Familienkasse Seewalde",
+     "Sozialamt der Stadt Schönbach"
+    ],
+    "eval": [
+     "Kreisverwaltung Fördehafen, Wohngeldbehörde",
+     "Sozialamt Saarbergen",
+     "Jobcenter Okerfeld"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nAktenzeichen: {ref}\n\nGuten Tag {name},\n\nfür die Bearbeitung Ihres Antrags benötigen wir noch weitere Unterlagen: Ihre letzten drei Gehaltsabrechnungen und eine Kopie Ihres Mietvertrags. Bitte reichen Sie diese bis zum {date} ein.\n\nMit freundlichen Grüßen\n{org}",
+    "{org}\nDatum: {doc_date}\nAktenzeichen: {ref}\n\nGuten Tag {name},\n\nbitte weisen Sie uns bis zum {date} Ihr Einkommen nach. Liegt uns der Nachweis bis dahin nicht vor, können wir Ihren Antrag nicht weiter bearbeiten.\n\nFreundliche Grüße\n{org}"
+   ],
+   "requests": [
+    "Ich bekomme die Unterlagen nicht rechtzeitig zusammen. Schreib einen Brief, in dem ich um Fristverlängerung bis zum {date2} bitte.",
+    "Bitte frag nach mehr Zeit, bis zum {date2}, weil mein Arbeitgeber mir die Gehaltsabrechnungen noch nicht geschickt hat.",
+    "Schreib eine Antwort, dass ich die Frist bis zum {date2} verlängert haben möchte."
+   ],
+   "letters": [
+    "{org}\n\nAktenzeichen {ref}: Bitte um Fristverlängerung\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihr Schreiben. Sie haben mich gebeten, weitere Unterlagen bis zum {date} einzureichen. Leider kann ich bis dahin nicht alles beschaffen.\n\nIch bitte Sie daher, die Frist bis zum {date2} zu verlängern. Die Unterlagen reiche ich ein, sobald sie mir vorliegen.\n\nMit freundlichen Grüßen\n{name}",
+    "{org}\n\nAktenzeichen {ref}\n\nSehr geehrte Damen und Herren,\n\nSie haben mich gebeten, die Unterlagen bis zum {date} einzureichen. Mein Arbeitgeber hat mir die Gehaltsabrechnungen jedoch noch nicht zugeschickt, sodass ich diese Frist nicht einhalten kann.\n\nKönnten Sie mir bitte mehr Zeit geben, bis zum {date2}? Vielen Dank für Ihr Verständnis.\n\nFreundliche Grüße\n{name}",
+    "{org}\n\nVerlängerung der Frist, Aktenzeichen {ref}\n\nSehr geehrte Damen und Herren,\n\nich habe Ihr Schreiben erhalten, in dem Sie mich um Unterlagen bis zum {date} bitten. Bis zu diesem Tag kann ich leider nicht alles einreichen.\n\nIch wäre Ihnen dankbar, wenn Sie die Frist bis zum {date2} verlängern könnten. Die Nachweise schicke ich Ihnen so schnell wie möglich.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "confirm_receipt": {
+   "orgs": {
+    "train": [
+     "Wohnungsbaugenossenschaft Eichenhain eG",
+     "Kronstein Versicherung AG",
+     "Gemeindeverwaltung Mooshausen",
+     "Pensionskasse Mittelland",
+     "Immobilienverwaltung Rautenberg",
+     "Bausparkasse Nordhaven",
+     "Grundschule am Kiefernhang",
+     "Gasversorgung Elbhagen"
+    ],
+    "eval": [
+     "Siedlungsgenossenschaft Moorfeld eG",
+     "Ankerwerk Versicherung",
+     "Gemeinde Lechwiesen"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nUnser Zeichen: {ref}\n\nGuten Tag {name},\n\nanbei erhalten Sie Ihre neuen Vertragsbedingungen, die ab dem nächsten Monat gelten. Bitte bestätigen Sie uns den Erhalt dieses Schreibens.\n\nMit freundlichen Grüßen\n{org}",
+    "{org}\nDatum: {doc_date}\nUnser Zeichen: {ref}\n\nGuten Tag {name},\n\nwir senden Ihnen die Jahresübersicht zu Ihrem Konto. Bitte bestätigen Sie uns den Empfang schriftlich.\n\nFreundliche Grüße\n{org}"
+   ],
+   "requests": [
+    "Schreib eine kurze Antwort, dass ich den Brief bekommen habe.",
+    "Die wollen eine Bestätigung, dass ich das erhalten habe. Schreib sie bitte.",
+    "Bitte schreib mir eine kurze Empfangsbestätigung für diesen Brief."
+   ],
+   "letters": [
+    "{org}\n\nIhr Schreiben vom {doc_date}, Ihr Zeichen {ref}\n\nSehr geehrte Damen und Herren,\n\nhiermit bestätige ich, dass ich Ihr Schreiben vom {doc_date} (Ihr Zeichen {ref}) mit den neuen Vertragsbedingungen erhalten habe.\n\nFalls ich Fragen habe, melde ich mich bei Ihnen.\n\nMit freundlichen Grüßen\n{name}",
+    "{org}\n\nEmpfangsbestätigung, Ihr Zeichen {ref}\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihr Schreiben vom {doc_date}. Ich bestätige Ihnen gern, dass es bei mir angekommen ist (Ihr Zeichen {ref}).\n\nFreundliche Grüße\n{name}",
+    "{org}\n\nIhr Zeichen {ref}\n\nSehr geehrte Damen und Herren,\n\nmit diesem Schreiben bestätige ich den Empfang Ihres Briefes vom {doc_date} mit dem Zeichen {ref}.\n\nVielen Dank für die Zusendung.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  },
+  "reply_documents": {
+   "orgs": {
+    "train": [
+     "Hanse Schutz Versicherung AG",
+     "Fahrwohl Autoversicherung",
+     "Haftpflicht Ehrenfels VVaG",
+     "Wohngebäudeversicherung Steinburg",
+     "Hausratkasse Quellenhof",
+     "Fahrradversicherung Rundlauf",
+     "Elementarschutz Nordsee AG",
+     "Kraftfahrt Union Albrechtsberg"
+    ],
+    "eval": [
+     "Burgfried Versicherung AG",
+     "Kraftfahrtversicherung Kompass",
+     "Hausrat Wolkenstein"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nSchadennummer: {ref}\n\nGuten Tag {name},\n\nfür die Bearbeitung Ihres Schadens benötigen wir die Reparaturrechnung und Fotos des Schadens. Bitte senden Sie uns diese bis zum {date} zu.\n\nMit freundlichen Grüßen\n{org}",
+    "{org}\nDatum: {doc_date}\nSchaden: {ref}\n\nGuten Tag {name},\n\nbevor wir zahlen können, senden Sie uns bitte den Kaufbeleg und eine kurze Beschreibung, wie es zu dem Schaden kam. Wir benötigen beides bis zum {date}.\n\nFreundliche Grüße\n{org}"
+   ],
+   "requests": [
+    "Schreib eine Antwort, dass ich die angeforderten Unterlagen mit diesem Brief mitschicke.",
+    "Bitte schreib die Antwort darauf: Die Rechnung und die Fotos sind angehängt.",
+    "Hilf mir beim Antworten und schreib, dass ich die gewünschten Unterlagen beilege."
+   ],
+   "letters": [
+    "{org}\n\nSchadennummer {ref}, Ihr Schreiben vom {doc_date}\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihr Schreiben vom {doc_date}. Wie gewünscht sende ich Ihnen anbei die Reparaturrechnung und die Fotos des Schadens zur Schadennummer {ref}.\n\nBitte geben Sie mir Bescheid, falls Sie noch etwas benötigen.\n\nMit freundlichen Grüßen\n{name}",
+    "{org}\n\nSchaden {ref}\n\nSehr geehrte Damen und Herren,\n\nbezugnehmend auf Ihr Schreiben vom {doc_date} erhalten Sie im Anhang die Rechnung und die Fotos zu meinem Schadenfall {ref}.\n\nIch wäre Ihnen dankbar, wenn Sie die Bearbeitung nun fortsetzen könnten.\n\nFreundliche Grüße\n{name}",
+    "{org}\n\nUnterlagen zur Schadennummer {ref}\n\nSehr geehrte Damen und Herren,\n\nmit Bezug auf Ihr Schreiben vom {doc_date} lege ich Ihnen die angeforderten Unterlagen zum Schaden {ref} bei.\n\nBitte bestätigen Sie mir kurz den Eingang. Vielen Dank im Voraus.\n\nMit freundlichen Grüßen\n{name}"
+   ]
+  }
+ }
+}

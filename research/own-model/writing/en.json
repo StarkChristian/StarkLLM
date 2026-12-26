@@ -1,0 +1,450 @@
+{
+ "about": "Letters to write, English. Hand-written; gaps in braces are filled by writing.py. No digits in any text: every number comes from the code.",
+ "marks": {
+  "opening": [
+   "dear",
+   "hello"
+  ],
+  "closing": [
+   "regards",
+   "sincerely",
+   "faithfully",
+   "thank you",
+   "best wishes"
+  ]
+ },
+ "missing_name": "[Your name]",
+ "me": [
+  " My name is {name}.",
+  " I am {name}.",
+  " Sign it with my name, {name}."
+ ],
+ "addr": [
+  " My address is {street}, {city}.",
+  " I live at {street}, {city}."
+ ],
+ "pools": {
+  "train": {
+   "people": [
+    "Helen Marsh",
+    "David Achebe",
+    "Laura Pickering",
+    "Samuel Ortiz",
+    "Grace Whitfield",
+    "Imran Qureshi",
+    "Fiona Callaghan",
+    "Oliver Brandt",
+    "Megan Doyle",
+    "Victor Lindqvist",
+    "Hannah Prescott",
+    "Kwame Mensah",
+    "Rachel Tamsin",
+    "George Ellery",
+    "Amira Haddad",
+    "Luke Fenwick"
+   ],
+   "cities": [
+    "Harrowfield",
+    "Easton Weir",
+    "Millbrook Green",
+    "Corran Bay",
+    "Westerleigh",
+    "Ashcombe",
+    "Pellham Cross",
+    "Riverside Downs",
+    "Kettering Vale",
+    "Norbury Heath",
+    "Stonehaven Park",
+    "Wickford Lea"
+   ],
+   "streets": [
+    "18 Cedar Road",
+    "4 Lark Lane",
+    "27 Mortimer Street",
+    "9 Hazelmere Drive",
+    "52 Harbour View",
+    "3 Orchard Rise",
+    "71 Kingsley Avenue",
+    "14 Fern Terrace",
+    "6 Bell Court",
+    "33 Abbey Walk",
+    "21 Quarry Hill",
+    "8 Primrose Gardens"
+   ],
+   "contacts": [
+    [
+     "Mr Colin Barraclough",
+     "Dear Mr Barraclough,"
+    ],
+    [
+     "Ms Diane Woodhouse",
+     "Dear Ms Woodhouse,"
+    ],
+    [
+     "Mr Rajesh Varma",
+     "Dear Mr Varma,"
+    ],
+    [
+     "Mrs Pauline Grey",
+     "Dear Mrs Grey,"
+    ],
+    [
+     "Mr Nathan Cole",
+     "Dear Mr Cole,"
+    ],
+    [
+     "Ms Sophie Lanyon",
+     "Dear Ms Lanyon,"
+    ],
+    [
+     "Mr Edward Kemp",
+     "Dear Mr Kemp,"
+    ],
+    [
+     "Ms Yasmin Rahman",
+     "Dear Ms Rahman,"
+    ],
+    [
+     "Mr Trevor Holt",
+     "Dear Mr Holt,"
+    ],
+    [
+     "Ms Claire Dunmore",
+     "Dear Ms Dunmore,"
+    ],
+    [
+     "Mr Felix Osei",
+     "Dear Mr Osei,"
+    ],
+    [
+     "Mrs Janet Ruskin",
+     "Dear Mrs Ruskin,"
+    ]
+   ]
+  },
+  "eval": {
+   "people": [
+    "Bethany Crowe",
+    "Marcus Adeyemi",
+    "Isla Montague",
+    "Tobias Weller",
+    "Nadia Farouk",
+    "Callum Strand"
+   ],
+   "cities": [
+    "Fenmoor",
+    "Lyndale Quay",
+    "Highcroft",
+    "Saltmarsh End",
+    "Brackenridge"
+   ],
+   "streets": [
+    "5 Willow Bank",
+    "40 Thornfield Road",
+    "12 Ivy Mews",
+    "77 Dovecote Lane",
+    "2 Shepherd's Row"
+   ],
+   "contacts": [
+    [
+     "Mr Leonard Pike",
+     "Dear Mr Pike,"
+    ],
+    [
+     "Ms Harriet Vance",
+     "Dear Ms Vance,"
+    ],
+    [
+     "Mr Ahmed Siddiqui",
+     "Dear Mr Siddiqui,"
+    ],
+    [
+     "Mrs Olive Brannigan",
+     "Dear Mrs Brannigan,"
+    ],
+    [
+     "Mr Dominic Foyle",
+     "Dear Mr Foyle,"
+    ]
+   ]
+  }
+ },
+ "scenarios": {
+  "cancel_contract": {
+   "orgs": {
+    "train": [
+     "Brightline Mobile",
+     "Evening Courier Newspaper",
+     "Harbourside Parking Ltd",
+     "StreamBox Plus",
+     "Greenleaf Home Insurance",
+     "Clearwater Bottled Water Delivery",
+     "Northgate Car Club",
+     "Lumen Language School"
+    ],
+    "eval": [
+     "Silverbirch Broadband Bundles",
+     "Kestrel Magazine Subscriptions",
+     "Oakridge Storage Units"
+    ]
+   },
+   "requests": [
+    "Please write a letter cancelling my contract with {org}. My customer number is {ref} and the contract should end on {date}.{me}{addr}",
+    "I want to end my subscription with {org} on {date}. Customer number {ref}. Can you write the cancellation for me?{me}{addr}",
+    "Draft a cancellation for {org}, please: customer number {ref}, last day {date}. I would like them to confirm it in writing.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nCancellation of my contract, customer number {ref}\n\nDear Sir or Madam,\n\nI hereby cancel my contract with {org}, customer number {ref}, with effect from {date}.\n\nPlease confirm the cancellation and the end date in writing. If any payments are still due or have been made in advance, please let me know.\n\nThank you for your help.\n\nYours faithfully,\n{name}",
+    "{sender}To: {org}\nSubject: Cancellation, customer number {ref}\n\nDear Sir or Madam,\n\nI would like to cancel my subscription with {org}. My customer number is {ref}, and I would like the contract to end on {date}.\n\nPlease stop all payments after that date and send me a short written confirmation of the cancellation.\n\nKind regards,\n{name}",
+    "{sender}{org}\n\nNotice of cancellation, customer number {ref}\n\nDear Sir or Madam,\n\nWith this letter I give notice that I am ending my contract with {org} (customer number {ref}). The last day of the contract should be {date}.\n\nI would be grateful if you could confirm this in writing and tell me whether I need to return anything.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "complaint_refund": {
+   "orgs": {
+    "train": [
+     "Homestead Living",
+     "Swiftcart Online",
+     "Maple & Co Department Store",
+     "Tidewell Home Goods",
+     "Brightmarket Direct",
+     "Fairway Retail",
+     "Clover Lane Shop",
+     "Parcelpoint Store"
+    ],
+    "eval": [
+     "Lanternfield Home Store",
+     "Bluegate Outlet",
+     "Nimbus Market Online"
+    ]
+   },
+   "requests": [
+    "Write a complaint to {org}. The vacuum cleaner from my order {ref} of {doc_date} stopped working after two days. I want my money back, {amount}.{me}{addr}",
+    "The sofa I bought from {org} (order {ref}, {doc_date}) arrived with a torn cover. Please write a complaint asking for a refund of {amount}.{me}{addr}",
+    "Help me write an e-mail to {org}: order {ref} from {doc_date}, the shoes are the wrong size and they will not exchange them. I want a refund of {amount}.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nComplaint about order {ref} of {doc_date}\n\nDear Sir or Madam,\n\nOn {doc_date} I ordered a vacuum cleaner from you (order number {ref}). After only two days of normal use it stopped working.\n\nI am therefore asking for a full refund of {amount}. Please let me know how I should return the vacuum cleaner.\n\nThank you in advance for dealing with this quickly.\n\nYours faithfully,\n{name}",
+    "{sender}{org}\n\nOrder {ref} of {doc_date}: damaged sofa\n\nDear Sir or Madam,\n\nThe sofa from my order {ref} of {doc_date} was delivered with a torn cover. I did not cause this damage, and the sofa cannot be used as it is.\n\nPlease refund the purchase price of {amount} and tell me when the sofa will be collected.\n\nI look forward to your reply.\n\nKind regards,\n{name}",
+    "{sender}Subject: Refund for order {ref} of {doc_date}\n\nDear Sir or Madam,\n\nI am writing about my order {ref} from {org}, placed on {doc_date}. The shoes I received are the wrong size, and an exchange was not possible.\n\nI would therefore like a refund of {amount}. Please let me know how to send the shoes back.\n\nThank you for your help.\n\nBest regards,\n{name}"
+   ]
+  },
+  "landlord_repair": {
+   "requests": [
+    "Write a letter to my landlord, {contact}, asking for the mould in the bathroom of my flat at {street}, {city} to be removed. I first reported it on {date}.{me}",
+    "My landlord is {contact}. The kitchen window of my home at {street}, {city} has not closed properly since {date}. Please write to ask for a repair.{me}",
+    "Please write to {contact}, my landlord: the front door lock at {street}, {city} has been broken since {date} and I need it repaired soon.{me}"
+   ],
+   "letters": [
+    "{contact_dear}\n\nI am writing about my flat at {street}, {city}. There is mould on the walls and ceiling of the bathroom. I first told you about it on {date}, but it has not been dealt with yet.\n\nCould you please arrange for the cause to be found and the mould to be removed as soon as possible? Please let me know when a tradesperson can come.\n\nThank you in advance.\n\nKind regards,\n{name}",
+    "{contact_dear}\n\nSince {date} the kitchen window of my home at {street}, {city} has not closed properly. Cold air and rain come in, and the window cannot be locked.\n\nCould you please have it repaired as soon as possible? I am happy to agree on a time when someone can come to look at it.\n\nThank you very much.\n\nBest regards,\n{name}",
+    "{contact_dear}\n\nI would like to report a problem at {street}, {city}. The lock of the front door has been broken since {date}, so the flat cannot be locked safely.\n\nPlease arrange for the lock to be repaired or replaced soon, and let me know when this can be done.\n\nThank you for your help.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "change_appointment": {
+   "orgs": {
+    "train": [
+     "Kingsway Car Service Centre",
+     "Harbour Savings Bank",
+     "Elmfield Citizens' Advice Office",
+     "Riverside Physiotherapy",
+     "Northfield Passport Office",
+     "Brookside Primary School",
+     "Meadow Lane Opticians",
+     "Crestwood Tax Advisers"
+    ],
+    "eval": [
+     "Alder Point Hearing Centre",
+     "Granby Motor Workshop",
+     "Seaview Housing Office"
+    ]
+   },
+   "requests": [
+    "Write a short e-mail to {org}: I cannot come to my appointment on {date}. Ask them for a new appointment in the following week. My reference number is {ref}.{me}",
+    "I need to move my appointment at {org} on {date} to another day. Reference {ref}. Please write the e-mail.{me}",
+    "Please write to {org} that I have to cancel my appointment on {date} and would like a new one. Customer number {ref}.{me}"
+   ],
+   "letters": [
+    "Subject: New appointment, reference {ref}\n\nDear Sir or Madam,\n\nI have an appointment with {org} on {date}. Unfortunately I cannot come on that day.\n\nCould you please give me a new appointment in the following week? My reference number is {ref}.\n\nThank you for your understanding.\n\nKind regards,\n{name}",
+    "Subject: Moving my appointment on {date}\n\nDear Sir or Madam,\n\nI would like to move my appointment at {org} on {date} to another day, as I am not able to attend. My reference number is {ref}.\n\nPlease let me know which other days are possible. I apologise for any inconvenience.\n\nBest regards,\n{name}",
+    "Subject: Cancelling my appointment, customer number {ref}\n\nDear Sir or Madam,\n\nI am sorry, but I have to cancel my appointment at {org} on {date}. My customer number is {ref}.\n\nI would be grateful if you could offer me a new appointment. I can be reached by reply to this e-mail.\n\nThank you very much.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "leave_request": {
+   "requests": [
+    "Write a short e-mail to my manager, {contact}, asking for leave from {date} to {date2}.{me}",
+    "I want to take time off from {date} until {date2} for my sister's wedding. Please write the request to my team leader, {contact}.{me}",
+    "Please draft a request to {contact}, my supervisor, for days off from {date} to {date2}. I will make sure my work is covered.{me}"
+   ],
+   "letters": [
+    "Subject: Leave request from {date} to {date2}\n\n{contact_dear}\n\nI would like to request annual leave from {date} to {date2}.\n\nI will finish my current tasks before I leave and make sure that everything important is handed over. Please let me know if these dates are possible.\n\nThank you in advance.\n\nKind regards,\n{name}",
+    "Subject: Time off from {date} to {date2}\n\n{contact_dear}\n\nMy sister is getting married, and I would like to take time off from {date} until {date2}.\n\nBefore I go, I will make sure my work is up to date and agree with my colleagues who will cover for me. I would be grateful if you could approve this request.\n\nBest regards,\n{name}",
+    "Subject: Request for days off\n\n{contact_dear}\n\nI would like to ask for days off from {date} to {date2}.\n\nI will arrange for my work to be covered during this time and will be happy to discuss any questions before then. Please let me know whether you can approve it.\n\nThank you very much.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "object_bill": {
+   "orgs": {
+    "train": [
+     "Westbury Water Services",
+     "Unity Mobile",
+     "Northern Gas Supply",
+     "Fernhill Telecom",
+     "Ashgrove Energy",
+     "Calder Valley Water",
+     "Brightcell Phone Company",
+     "Greenway Power"
+    ],
+    "eval": [
+     "Tamberly Water Board",
+     "Quayside Phone Company",
+     "Hollins Energy"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nDear {name},\n\nInvoice number: {ref}\nAmount due: {amount}\nPlease pay by: {date}\n\nThis invoice covers your account for the last quarter. Thank you for your payment.\n\nYours sincerely,\n{org}",
+    "{org}\nDate: {doc_date}\n\nHello {name},\n\nyour bill {ref} is now available. Total to pay: {amount}. Payment is due on {date}.\n\nKind regards,\n{org}"
+   ],
+   "requests": [
+    "This bill is wrong: I was charged twice for the same period. Write an objection for me.",
+    "I do not agree with this bill, the meter reading they used is much too high. Please write a reply objecting to it.",
+    "Write a letter disputing this invoice. I already paid this amount last month."
+   ],
+   "letters": [
+    "{org}\n\nObjection to invoice {ref} of {doc_date}\n\nDear Sir or Madam,\n\nI object to your invoice {ref} of {doc_date} for {amount}. I have been charged twice for the same period.\n\nPlease check the invoice and send me a corrected one. Until then I will not pay the disputed amount.\n\nThank you for looking into this.\n\nYours faithfully,\n{name}",
+    "{org}\n\nInvoice {ref} of {doc_date}\n\nDear Sir or Madam,\n\nI do not agree with your invoice {ref} of {doc_date} for {amount}. The meter reading used for it is much higher than the reading on my meter.\n\nPlease check the reading and send me a corrected invoice. I am happy to send you a photo of the meter.\n\nKind regards,\n{name}",
+    "{org}\n\nDispute of invoice {ref}\n\nDear Sir or Madam,\n\nI am writing about your invoice {ref} of {doc_date} for {amount}. I already paid this amount last month, so I do not believe it is still owed.\n\nPlease check your records and confirm that the invoice has been settled.\n\nThank you in advance.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "instalments": {
+   "orgs": {
+    "train": [
+     "Granite Energy",
+     "Lowther Finance",
+     "Ashby Road Garage",
+     "Coastline Mobile",
+     "Hartley Property Management",
+     "Medway Hospital Trust",
+     "Pinecrest College",
+     "Fairbanks Furniture Credit"
+    ],
+    "eval": [
+     "Thornbury Energy",
+     "Cobalt Consumer Credit",
+     "Eastmere Council Tax Office"
+    ]
+   },
+   "documents": [
+    "{org}\n\nDear {name},\n\nPayment reminder\nAccount number: {ref}\nOutstanding amount: {amount}\n\nWe have not yet received your payment. Please pay the outstanding amount by {date}.\n\nYours sincerely,\n{org}",
+    "{org}\n\nHello {name},\n\nour records show that {amount} is still unpaid on your account {ref}. Please settle it by {date} to avoid further costs.\n\nKind regards,\n{org}"
+   ],
+   "requests": [
+    "I cannot pay all of this at once. Write a letter asking to pay in {count} monthly instalments of {part}.",
+    "Please write to them and ask if I can pay this in {count} monthly payments of {part} each.",
+    "Help me reply: I want to pay the debt in {count} monthly instalments of {part}, because money is tight at the moment."
+   ],
+   "letters": [
+    "{org}\n\nAccount number {ref}: request to pay in instalments\n\nDear Sir or Madam,\n\nThank you for your reminder about the outstanding amount of {amount} on account {ref}.\n\nAt the moment I am unable to pay the full amount at once. I would therefore like to ask whether I may pay it in {count} monthly instalments of {part}.\n\nPlease let me know if you agree.\n\nYours faithfully,\n{name}",
+    "{org}\n\nAccount {ref}\n\nDear Sir or Madam,\n\nI have received your reminder for {amount}. I would like to settle this amount, but I cannot pay it all at once.\n\nCould I pay it in {count} monthly payments of {part} each? I would start as soon as you confirm the arrangement.\n\nThank you for your understanding.\n\nKind regards,\n{name}",
+    "{org}\n\nInstalment request, account {ref}\n\nDear Sir or Madam,\n\nI am writing about the outstanding amount of {amount} on my account {ref}. Money is tight at the moment, so I would like to ask whether I may pay this debt in {count} monthly instalments of {part}.\n\nI would be grateful for your written confirmation.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "deadline_extension": {
+   "orgs": {
+    "train": [
+     "Harrowfield Borough Council, Housing Benefit",
+     "Department for Pensions, Claims Office",
+     "Riverside Tax Office",
+     "Westmoor Student Finance",
+     "Kingsbridge Planning Department",
+     "Ellerby Job Centre",
+     "Marlstone Registry Office",
+     "Northbank Social Services"
+    ],
+    "eval": [
+     "Fenmoor County Council, Benefits Team",
+     "Lyndale Revenue Office",
+     "Highcroft Licensing Department"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nCase number: {ref}\n\nDear {name},\n\nto process your application we need further documents: your last three payslips and a copy of your tenancy agreement. Please send them by {date}.\n\nYours sincerely,\n{org}",
+    "{org}\nDate: {doc_date}\nReference: {ref}\n\nDear {name},\n\nplease send us proof of your income by {date}. If we do not receive it, we cannot continue with your claim.\n\nKind regards,\n{org}"
+   ],
+   "requests": [
+    "I cannot get the documents in time. Write a letter asking them to extend the deadline to {date2}.",
+    "Please ask them for more time, until {date2}, because my employer has not sent the payslips yet.",
+    "Write a reply asking for an extension of the deadline until {date2}."
+   ],
+   "letters": [
+    "{org}\n\nCase number {ref}: request for an extension\n\nDear Sir or Madam,\n\nThank you for your letter. You asked me to send further documents by {date}. Unfortunately I cannot get all of them by then.\n\nI would therefore like to ask you to extend the deadline to {date2}. I will send the documents as soon as I have them.\n\nYours faithfully,\n{name}",
+    "{org}\n\nReference {ref}\n\nDear Sir or Madam,\n\nYou asked me to send the documents by {date}. My employer has not yet sent me my payslips, so I cannot meet this deadline.\n\nCould you please give me more time, until {date2}? Thank you for your understanding.\n\nKind regards,\n{name}",
+    "{org}\n\nExtension of the deadline, reference {ref}\n\nDear Sir or Madam,\n\nI have received your letter asking for documents by {date}. I am not able to send everything by that date.\n\nI would be grateful if you could extend the deadline until {date2}. I will send the documents as soon as possible.\n\nYours sincerely,\n{name}"
+   ]
+  },
+  "confirm_receipt": {
+   "orgs": {
+    "train": [
+     "Elmstead Housing Association",
+     "Brightwater Insurance",
+     "Carrow Valley Council",
+     "Summit Pension Fund",
+     "Oakley Property Lettings",
+     "Lindhurst Building Society",
+     "Westfield Primary School",
+     "Pebble Bay Gas"
+    ],
+    "eval": [
+     "Mossgrove Housing Trust",
+     "Anchorline Insurance",
+     "Ridgeway District Council"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nReference: {ref}\n\nDear {name},\n\nplease find enclosed your new contract conditions, which apply from next month. Please confirm that you have received this letter.\n\nYours sincerely,\n{org}",
+    "{org}\nDate: {doc_date}\nOur reference: {ref}\n\nHello {name},\n\nwe are sending you the annual statement of your account. Please confirm receipt in writing.\n\nKind regards,\n{org}"
+   ],
+   "requests": [
+    "Write a short reply confirming that I received this letter.",
+    "They want a confirmation that I got this. Please write it.",
+    "Please write a brief confirmation of receipt for this letter."
+   ],
+   "letters": [
+    "{org}\n\nYour letter of {doc_date}, reference {ref}\n\nDear Sir or Madam,\n\nI hereby confirm that I have received your letter of {doc_date} (reference {ref}) together with the new contract conditions.\n\nIf I have any questions, I will contact you.\n\nYours sincerely,\n{name}",
+    "{org}\n\nConfirmation of receipt, reference {ref}\n\nDear Sir or Madam,\n\nThank you for your letter of {doc_date}. I confirm that I have received it, reference {ref}.\n\nKind regards,\n{name}",
+    "{org}\n\nReference {ref}\n\nDear Sir or Madam,\n\nWith this letter I confirm receipt of your letter dated {doc_date} with the reference {ref}.\n\nThank you for sending it.\n\nBest regards,\n{name}"
+   ]
+  },
+  "reply_documents": {
+   "orgs": {
+    "train": [
+     "Shieldwell Home Insurance",
+     "Trustmark Car Insurance",
+     "Harbourline Travel Insurance",
+     "Kingsgate Health Fund",
+     "Beacon Contents Insurance",
+     "Cardale Legal Protection",
+     "Northway Pet Insurance",
+     "Solace Life Assurance"
+    ],
+    "eval": [
+     "Wyvern Home Insurance",
+     "Brookstone Motor Insurance",
+     "Orchard Health Cover"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nClaim number: {ref}\n\nDear {name},\n\nto process your claim we need the repair invoice and photos of the damage. Please send them to us by {date}.\n\nYours sincerely,\n{org}",
+    "{org}\nDate: {doc_date}\nClaim: {ref}\n\nHello {name},\n\nbefore we can pay, please send us the receipt and a short description of what happened. We need them by {date}.\n\nKind regards,\n{org}"
+   ],
+   "requests": [
+    "Write a reply saying that I am sending the documents they asked for with this letter.",
+    "Please write the answer to this: the invoice and the photos are attached.",
+    "Help me reply and say that I enclose the documents they want."
+   ],
+   "letters": [
+    "{org}\n\nClaim number {ref}, your letter of {doc_date}\n\nDear Sir or Madam,\n\nThank you for your letter of {doc_date}. As requested, I am enclosing the repair invoice and the photos of the damage for claim {ref}.\n\nPlease let me know if you need anything else.\n\nYours sincerely,\n{name}",
+    "{org}\n\nClaim {ref}\n\nDear Sir or Madam,\n\nIn reply to your letter of {doc_date}, please find attached the invoice and the photos for my claim {ref}.\n\nI would be grateful if you could now continue with the claim.\n\nKind regards,\n{name}",
+    "{org}\n\nDocuments for claim {ref}\n\nDear Sir or Madam,\n\nWith reference to your letter of {doc_date}, I enclose the documents you asked for regarding claim {ref}.\n\nPlease confirm that you have received them. Thank you in advance.\n\nBest regards,\n{name}"
+   ]
+  }
+ }
+}
