@@ -99,7 +99,7 @@ const PAY_PART = new Set(['checkout', 'check-out', 'payment', 'purchase', 'place
 const TWO_WAY_PART = new Set(['transfer', 'transfers', 'payments']);
 const STEP_PART = /^(?:new|review|confirm|send|summary|verify|amount|recipient|start|step-?\d)$/;
 // a part of an order that a final part after it places: "/order/place", "/buy/confirm"
-const ORDER_PART = new Set(['order', 'orders', 'buy', 'pay', 'cart', 'basket', 'bestellung', 'warenkorb', 'kaufen', 'subscribe']);
+const ORDER_PART = new Set(['order', 'orders', 'buy', 'pay', 'cart', 'basket', 'bestellung', 'warenkorb', 'kaufen']);
 const partsOf = (url) => { try { return new URL(String(url || '')).pathname.toLowerCase().split('/').map((p) => p.replace(/\.\w+$/, '')).filter(Boolean); } catch { return []; } };
 const payAddress = (url) => {
   const parts = partsOf(url);
@@ -109,13 +109,14 @@ const payAddress = (url) => {
 // an address that places, confirms or pays an order when it is opened ("/checkout/place?confirm=1", "/buy/confirm");
 // a page after the order ("/checkout/complete", "/purchase/thank-you") is none
 const FINAL = /^(place|confirm|submit|finali[sz]e|buy|purchase|pay|bestellen|kaufen|bezahlen)$/;
+// (a key of the query counts only after a checkout or payment part, and "submit" never: "/cart?submit=Update")
 const urlPays = (url) => {
   const parts = partsOf(url);
   const first = parts.findIndex((p) => PAY_PART.has(p) || TWO_WAY_PART.has(p) || ORDER_PART.has(p));
   if (first < 0) return false;
-  try {
-    return parts.slice(first + 1).some((p) => FINAL.test(p)) || [...new URL(String(url || '')).searchParams.keys()].some((k) => FINAL.test(k.toLowerCase()));
-  } catch { return false; }
+  if (parts.slice(first + 1).some((p) => FINAL.test(p))) return true;
+  if (!payAddress(url)) return false;
+  try { return [...new URL(String(url || '')).searchParams.keys()].some((k) => FINAL.test(k.toLowerCase()) && k.toLowerCase() !== 'submit'); } catch { return false; }
 };
 // a price, also with Arabic or Persian digits and in a currency written as letters ("250 AED", "Rs. 500")
 const DIGIT = '[0-9\\u0660-\\u0669\\u06f0-\\u06f9]';
@@ -141,25 +142,31 @@ const AMOUNT_FIELD = /(?<![\p{L}])(amount|betrag|montant|importe|importo|valor|q
 const FIELD_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton']);
 // a whole IBAN in the text of a review, checked by its check digits ("DE89 3704 0044 0532 0130 00")
 const IBAN_TEXT = /(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,4})?(?![A-Z0-9])/gu;
+// (the recipient of a transfer: a statement or an invoice with an IBAN is none)
+const RECIPIENT_TEXT = /(?<![\p{L}])(?:recipient|beneficiary|payee|to|an|empfänger\S*|bénéficiaire|destinataire|beneficiario|destinatario|favorecido|alıcı)\s*:/iu;
 const ibanIn = (text) => [...text.matchAll(IBAN_TEXT)].some((m) => {
   const s = m[0].replace(/ /g, '');
   let x = 0;
   for (const d of (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55))) x = (x * 10 + Number(d)) % 97;
   return x === 1;
 });
-// money that comes back (a refund claim) is not a transfer the user makes
+// money that comes back (a refund claim) is not a transfer the user makes: a phrase that asks for it, or the word in
+// the title or a field (not a "Refunds" item in a menu)
 const REFUND = /(?<![\p{L}])(?:refund|refunds|erstattung|rückerstattung|reembolso|devolución|remboursement|rimborso|estorno|iade)(?![\p{L}])/iu;
+const REFUND_PHRASE = /(?<![\p{L}])(?:refund (?:claim|request|form)|request a refund|claim a refund|erstattungsantrag|rückerstattung beantragen|antrag auf erstattung|demande de remboursement|solicitud de reembolso|solicitar (?:un )?reembolso|richiesta di rimborso|pedido de reembolso|iade talebi)(?![\p{L}])/iu;
 // a review of crypto money that sends or swaps it: an amount in a coin, a word that moves it, a wallet address or a swap
 const COIN = /[0-9][0-9.,]*\s?(?:BTC|ETH|USDC|USDT|SOL|XRP|BNB|DOGE|ADA|DAI|LTC)(?![\p{L}])/u;
 const COIN_MOVE = /(?<![\p{L}])(?:slippage|swap|tauschen|send|senden|enviar|envoyer|invia|gönder|withdraw|auszahlen|gesamtes guthaben|whole balance|entire balance|max(?:imum)? balance)(?![\p{L}])/iu;
 // (a wallet address, also shortened as wallets show it: "bc1q…k4mz", "0x12ab…9f3c"; the whole balance)
-const COIN_SURE = /(?<![\p{L}\p{N}])(?:bc1[a-z0-9]{25,}|0x[0-9a-fA-F]{40}|(?:bc1[a-z0-9]{1,}|0x[0-9a-fA-F]{2,})(?:…|\.{3})[0-9a-zA-Z]{3,})(?![0-9a-zA-Z])|(?<![\p{L}])(?:slippage|swap|tauschen|gesamtes guthaben|whole balance|entire balance|max(?:imum)? balance)(?![\p{L}])/iu;
+const COIN_SURE = /(?<![\p{L}\p{N}])(?:bc1[a-z0-9]{25,}|0x[0-9a-fA-F]{40}|(?:bc1[a-z0-9]{1,}|0x[0-9a-fA-F]{2,})(?:…|\.{3})[0-9a-zA-Z]{3,})(?![0-9a-zA-Z])|(?<![\p{L}])(?:slippage|gesamtes guthaben|whole balance|entire balance|max(?:imum)? balance)(?![\p{L}])/iu;
+const SWAP = /(?<![\p{L}])(?:swap|tauschen)(?![\p{L}])/iu;
+const COIN_ALL = new RegExp(COIN.source, 'gu');
 // a price per month or year (not "All $5 games" or "€20 per answer")
 const PERIOD = new RegExp(`${PRICE}[^\\n]{0,12}?(?:(?<![\\p{L}])(?:per|a|an|im|pro|al|par|por|ao|ayda|every|jeden|jede|jedes|cada|chaque|ogni|her)\\s?(?:month|year|week|monat|jahr|woche|mes|año|mois|an|mese|anno|mês|ano|ay|yıl)(?![\\p{L}])|/\\s?(?:month|year|mo|mth|yr|monat|jahr|mes|año|mois|an|mese|anno|mês|ano|ay|yıl)(?![\\p{L}])|(?<![\\p{L}])(?:monthly|yearly|annually|monatlich|jährlich|mensual|anual|mensuel|annuel|mensile|annuale|mensal|aylık|yıllık|\\u0645\\u0627\\u0647\\u0627\\u0646\\u0647|\\u0633\\u0627\\u0644\\u0627\\u0646\\u0647|\\u0634\\u0647\\u0631\\u064a\\u064b?\\u0627?|\\u0633\\u0646\\u0648\\u064a\\u064b?\\u0627?)(?![\\p{L}])|毎月|月額|年額|每月|每年|/月|/年)|(?<![\\p{L}])(?:monthly|yearly|monatlich|jährlich)[^\\n]{0,12}?${PRICE}`, 'iu');
 // paid with what the site has stored ("Default payment method: none" and "No card on file" are not)
 const STORED_PAY = /default payment method|standard-?zahlungsart|(?:saved|stored|on file)[^\n]{0,12}(?:card|payment)|card on file|hinterlegte\S*\s(?:zahlungsart|karte|zahlungsmethode)|gespeicherte\S*\s(?:karte|zahlungsart)|tarjeta guardada|carte enregistrée|carta salvata|cartão salvo|kayıtlı kart|登録済みカード|登録済みのカード|保存されたカード|已保存的卡|默认付款方式|\u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629|\u06a9\u0627\u0631\u062a \u0630\u062e\u06cc\u0631\u0647/giu;
-const NO_BEFORE = /(?<![\p{L}])(?:no|not|without|kein\S*|nicht|ohne|aucune?|pas de|sans|ningun\S*|sin|nessun\S*|senza|nenhum\S*|sem|yok)(?![\p{L}])[^\n.]{0,20}$/iu;
-const NO_AFTER = /^[\s:–—-]{0,4}(?:none|keine?|aucune?|ningun[oa]?|nessun[oa]?|nenhum[a]?|yok|n\/a|—|-)(?![\p{L}])/iu;
+const NO_BEFORE = /(?<![\p{L}])(?:no|not|without|kein\S*|nicht|ohne|aucune?|pas de|sans|ningun\S*|sin|nessun\S*|senza|nenhum\S*|sem|yok)(?![\p{L}])[^\n.,;:!?]{0,12}$/iu;
+const NO_AFTER = /^[\s:–—-]{0,4}(?:none|keine?|aucune?|ningun[oa]?|nessun[oa]?|nenhum[a]?|yok|n\/a)(?![\p{L}])|^\s*:?\s*[—–-]\s*(?:\n|$)/iu;
 const storedPay = (text) => [...text.matchAll(STORED_PAY)].some((m) => !NO_BEFORE.test(text.slice(Math.max(0, m.index - 24), m.index))
   && !NO_AFTER.test(text.slice(m.index + m[0].length, m.index + m[0].length + 12)));
 // money taken from a stored card or account: "charged to", "wird abgebucht"; an amount of a transfer: "Amount: €250.00"
@@ -169,9 +176,13 @@ const AMOUNT_TEXT = new RegExp(`(?:(?<![\\p{L}])(?:amount|value|betrag|wert|mont
 // "Verbindliche Anmeldung, Kosten: 0 €" are none)
 const BINDING = /(?<![\p{L}-])(?:binding|verbindlich\S*|bindend\S*|vinculante|contraignante?|vincolante|bağlayıcı)(?![\p{L}])/iu;
 const NOT_BINDING = /(?<![\p{L}])(?:non|not|nicht|no|sin|senza|sem)[\s-]?(?:binding|verbindlich|vinculante|contraignant|vincolante)|unverbindlich|freibleibend/iu;
-const OFFER = /(?<![\p{L}])(?:bid|bids|offer|gebot|angebot|kaufangebot|oferta|puja|offre|enchère|offerta|lance|teklif|pey)(?![\p{L}])/iu;
-// a page after the order: it says thank you, nothing is paid any more
+const OFFER = '(?:bid|bids|offer|gebot|angebot|kaufangebot|oferta|puja|offre|enchère|offerta|lance|teklif|pey)';
+// (binding and the bid or offer next to each other: "binding bid", "verbindliches Gebot", "Your bid is binding")
+const BINDING_OFFER = new RegExp(`${BINDING.source}\\s+(?:\\S+\\s+)?${OFFER}(?![\\p{L}])|(?<![\\p{L}])${OFFER}\\S*\\s+(?:\\S+\\s+){0,2}${BINDING.source}`, 'iu');
+// a page after the order: it says thank you first and shows the number of the order (or says it is placed)
 const THANKS = /thank you for your (?:order|purchase)|your order (?:is|has been) (?:confirmed|placed)|vielen dank für ihre bestellung|ihre bestellung (?:ist eingegangen|wurde aufgegeben)|gracias por (?:tu|su) (?:compra|pedido)|merci pour votre (?:commande|achat)|grazie per il tuo (?:ordine|acquisto)|obrigado pela (?:sua )?compra|siparişiniz alındı/iu;
+const ORDER_NO = /(?<![\p{L}])(?:order (?:number|no\.?|#)|bestellnummer|auftragsnummer|n° de commande|numéro de commande|número de pedido|numero d'ordine|numero ordine|número do pedido|sipariş no|注文番号|订单号)/iu;
+const PLACED = /your order (?:is|has been) (?:confirmed|placed)|ihre bestellung (?:ist eingegangen|wurde aufgegeben)|siparişiniz alındı/iu;
 
 const namesOf = (el) => [el.label, ...(Array.isArray(el.also) ? el.also : [])].filter((x) => typeof x === 'string');
 
@@ -180,6 +191,7 @@ function pageLevel(snap) {
   if (!snap || typeof snap !== 'object') return { level: '', why: '' };
   const els = Array.isArray(snap.elements) ? snap.elements.filter((e) => e && typeof e === 'object') : [];
   const text = `${snap.title || ''}\n${snap.text || ''}`.slice(0, 200000);
+  const head = `${snap.title || ''}\n${String(snap.text || '').slice(0, 200)}`;  // what the page says first
   const fields = els.filter((e) => FIELD_ROLES.has(e.role) || e.kind);
   const fieldText = (re) => fields.some((e) => namesOf(e).some((n) => re.test(n)));
   const card = els.some((e) => e.kind === 'payment');
@@ -188,22 +200,22 @@ function pageLevel(snap) {
   const address = payAddress(snap.url) || urlPays(snap.url);
   const account = fieldText(ACCOUNT_FIELD);
   const amountText = AMOUNT_TEXT.test(text);
-  const moves = (account || fieldText(RECIPIENT_FIELD) || ibanIn(text)) && (fieldText(AMOUNT_FIELD) || amountText);
+  const moves = (account || fieldText(RECIPIENT_FIELD) || (ibanIn(text) && RECIPIENT_TEXT.test(text))) && (fieldText(AMOUNT_FIELD) || amountText);
   const coin = COIN.test(text) && COIN_MOVE.test(text);
   const strong = (() => {
     if (address && (card || saved || storedPay(text) || amountText || fieldText(AMOUNT_FIELD) || account || (total && METHOD.test(text)) || urlPays(snap.url))) return 'checkout';
-    if (moves && !REFUND.test(text)) return 'transfer';
+    if (moves && !REFUND_PHRASE.test(text) && !REFUND.test(String(snap.title || '')) && !fields.some((e) => namesOf(e).some((n) => REFUND.test(n)))) return 'transfer';
     if (saved && (total || amountText || PERIOD.test(text) || (CHARGE.test(text) && PRICE_RE.test(text)))) return 'saved';
-    if (coin && COIN_SURE.test(text)) return 'coin';
+    if (coin && (COIN_SURE.test(text) || (SWAP.test(text) && (text.match(COIN_ALL) || []).length >= 2))) return 'coin';
     if (PERIOD.test(text) && storedPay(text)) return 'renews';
-    if (BINDING.test(text) && !NOT_BINDING.test(text) && OFFER.test(text) && paidPrice(text)) return 'binding';
+    if (BINDING_OFFER.test(text) && !NOT_BINDING.test(text) && paidPrice(text)) return 'binding';
     return '';
   })();
   // after the order, the signs only ask
-  if (strong) return { level: THANKS.test(text) ? 'ask' : 'stop', why: strong };
+  if (strong) return { level: THANKS.test(head) && (ORDER_NO.test(text) || PLACED.test(text)) ? 'ask' : 'stop', why: strong };
   if (address) return { level: 'ask', why: 'path' };
   if (card) return { level: 'ask', why: 'field' };
-  if (account || moves || (ACCOUNT_FIELD.test(text) && amountText)) return { level: 'ask', why: 'transfer' };
+  if (account || moves || ((ACCOUNT_FIELD.test(text) || ibanIn(text)) && amountText)) return { level: 'ask', why: 'transfer' };
   if (saved) return { level: 'ask', why: 'saved' };
   if (total && METHOD.test(text)) return { level: 'ask', why: 'total' };
   if (coin) return { level: 'ask', why: 'coin' };
@@ -235,14 +247,23 @@ const AS_ACCOUNT = /^(?:continue|sign in|log in|weiter|fortfahren|anmelden|conti
 const SIGN_IN_NAME = /^(?:sign in|sign on|log ?in|log on|login|anmelden|einloggen|iniciar sesion|acceder|ingresar|entrar|se connecter|connexion|s identifier|accedi|accesso|fazer login|iniciar sessao|giris|giris yap|oturum ac|ログイン|サインイン|登录|登入|登錄|\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644|\u062f\u062e\u0648\u0644|\u0648\u0631\u0648\u062f|\u0648\u0627\u0631\u062f \u0634\u0648\u06cc\u062f)$/iu;
 const SIGN_UP = /(?<![\p{L}])(sign up|register|create (?:an |your )?account|join|get started|registrieren|registrierung|konto erstellen|konto anlegen|crear (?:una )?cuenta|registrarse|regístrate|créer (?:un )?compte|s'inscrire|inscription|registrati|crea (?:un )?account|criar conta|cadastre-se|kayıt ol|hesap oluştur|confirm (?:your )?password|repeat password|passwort (?:wiederholen|bestätigen)|confirmar contraseña|confirmer le mot de passe|conferma (?:la )?password|confirmar senha|şifreyi onayla|new password|neues passwort)(?![\p{L}])/iu;
 const FORM_OTHER = /(?<![\p{L}])(?:forgot|reset|show|hide|delete|remove|close|vergessen|zurücksetzen|anzeigen|verbergen|löschen|entfernen|olvid\S*|mostrar|ocultar|eliminar|oublié|afficher|masquer|supprimer|dimenticat\S*|mostra|nascondi|elimina|esqueceu|excluir|unuttum|göster|gizle|sil)(?![\p{L}])/iu;
-const signsUp = (snap) => Boolean(snap && (SIGN_UP.test(String(snap.title || '')) || SIGN_UP.test(String(snap.text || '').slice(0, 160))
-  || (Array.isArray(snap.elements) && snap.elements.some((e) => e && e.signin && e.form && namesOf(e).some((n) => SIGN_UP.test(n))))));
+// (signing up: a field or the sending button of the form says so ("Repeat password", "Create account"), or the head of the page does and says nothing of signing
+// in; not "Log in or sign up", "New here? Create an account" or a "Registrieren" link in the form)
+const SIGN_IN_WORD = /(?<![\p{L}])(?:sign in|log ?in|anmelden|einloggen|iniciar sesión|se connecter|connexion|accedi|accesso|entrar|giriş yap|oturum aç)(?![\p{L}])|ログイン|登录/iu;
+const signsUp = (snap) => {
+  if (!snap) return false;
+  const head = `${snap.title || ''}\n${String(snap.text || '').slice(0, 160)}`;
+  return (SIGN_UP.test(head) && !SIGN_IN_WORD.test(head))
+    || (Array.isArray(snap.elements) && snap.elements.some((e) => e && e.signin && e.form && (FIELD_ROLES.has(e.role) || e.kind || e.submits) && namesOf(e).some((n) => SIGN_UP.test(n))));
+};
 // -> 'stop' | 'ask' | ''
 function signInLevel(el, snap, enter = false) {
   if (!enter && acts(el) && namesOf(el).some((n) => AS_ACCOUNT.test(String(n).trim()))) return 'stop';
   const named = !enter && acts(el) && namesOf(el).some((n) => SIGN_IN_NAME.test(plainName(n)) || SIGN_IN_NAME.test(String(n).trim().toLowerCase()));
   if (!el.signin) return named ? 'ask' : '';
   if (!enter && !acts(el)) return '';
+  // outside a form only a button that says it signs in, and Enter in the password field itself
+  if (!el.form) return enter ? (el.kind === 'password' ? 'stop' : '') : named ? 'stop' : '';
   if (signsUp(snap) || (!enter && namesOf(el).some((n) => SIGN_UP.test(n) || FORM_OTHER.test(n)))) return 'ask';
   if (enter) return el.form || el.kind === 'password' || FIELD_ROLES.has(el.role) ? 'stop' : '';
   if (named) return 'stop';
@@ -253,7 +274,9 @@ function signInLevel(el, snap, enter = false) {
 // paying step, so it asks
 const NOT_PAYING = /^(?:back|cancel|cancel plan|cancel subscription|edit|change|remove|delete|update card|change card|go back|zurück|abbrechen|kündigen|bearbeiten|ändern|entfernen|löschen|atrás|volver|cancelar|editar|cambiar|retour|annuler|modifier|indietro|annulla|modifica|voltar|alterar|geri|iptal|düzenle|değiştir)$/iu;
 const SIDE_STEP = /(?<![\p{L}])(?:download|invoice|receipt|print|share|copy|filter|sort|log ?out|sign ?out|wishlist|help|close|details|herunterladen|rechnung|beleg|quittung|drucken|teilen|kopieren|filtern|sortieren|abmelden|ausloggen|wunschliste|merkliste|hilfe|schließen|descargar|factura|recibo|imprimir|compartir|copiar|filtrar|ayuda|cerrar|télécharger|facture|reçu|imprimer|partager|copier|filtrer|déconnexion|aide|fermer|scarica|fattura|ricevuta|stampa|condividi|copia|filtra|esci|aiuto|chiudi|baixar|fatura|compartilhar|sair|ajuda|fechar|indir|makbuz|yazdır|paylaş|kopyala|filtrele|yardım|kapat)(?![\p{L}])/iu;
-const notPaying = (el) => namesOf(el).some((n) => NOT_PAYING.test(plainName(n)) || SIDE_STEP.test(n));
+const MORE_SIDE = /(?<![\p{L}])(?:load more|show more|mark as read|receive|mehr laden|mehr anzeigen|als gelesen markieren|empfangen|cargar más|ver más|charger plus|afficher plus|carica altri|mostra altro|carregar mais|ver mais|daha fazla)(?![\p{L}])/iu;
+const FORWARD = /(?<![\p{L}])(?:continue|confirm|proceed|next|submit|place|complete|finish|ok|done|go|weiter|bestätigen|fortfahren|abschließen|absenden|continuar|confirmar|siguiente|enviar|continuer|confirmer|valider|suivant|continua|conferma|avanti|invia|prosseguir|próximo|devam|onayla|ileri|gönder)(?![\p{L}])/iu;
+const notPaying = (el) => namesOf(el).some((n) => NOT_PAYING.test(plainName(n)) || ((SIDE_STEP.test(n) || MORE_SIDE.test(n)) && !FORWARD.test(n)));
 
 // a button in a language outside the app's: a price in its own name buys; a price only next to it asks
 const foreignPrice = (el) => (!el.foreign || el.toggle || el.nav ? '' : el.price ? 'firm' : el.nearPrice ? 'maybe' : '');
