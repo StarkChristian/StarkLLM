@@ -18,7 +18,7 @@ StarkLLM chiede prima di agire:
 
 - Prima di un clic che può prenotare, inviare o eliminare, la scheda Le chiede di scegliere **Permetti questo clic** o **Non permettere**.
 - Pagare, comprare, fare bonifici e accedere sono sempre passi Suoi. StarkLLM non preme mai un pulsante che paghi, compri o sposti denaro, nemmeno dopo un sì: l'attività si ferma prima e Le dice quale passo resta a Lei.
-- StarkLLM guarda anche la pagina stessa. In una pagina di pagamento, in un riepilogo d'ordine che mostra una carta salvata o un totale con un modo per pagare e in un modulo che sposta denaro, non preme alcun pulsante che esegua un'azione e non invia nulla del modulo, qualunque cosa dica il pulsante. L'attività si ferma lì e Le dice quale passo resta a Lei.
+- StarkLLM guarda anche la pagina stessa e, nel dubbio, chiede invece di fermarsi. Quando si presentano insieme più segni di pagamento (per esempio una pagina di pagamento con un campo per una carta, o un modulo per un numero di conto e un importo), non preme alcun pulsante che esegua un'azione e non invia nulla del modulo, qualunque cosa dica il pulsante; l'attività si ferma lì e Le dice quale passo resta a Lei. Quando c'è un solo segno (per esempio una carta salvata o un totale con un modo per pagare), prima Le chiede, come prima di un clic rischioso: **Permetti questo clic** o **Non permettere**. Un pulsante il cui nome intero è una parola di pagamento, come "Acquista ora", ferma comunque l'attività.
 - StarkLLM non digita mai password, dati di pagamento o codici, non risponde mai a un controllo che verifica che Lei sia una persona e non spunta mai una casella che accetta condizioni. Svolga questi passaggi Lei stesso nella finestra, poi prema **Continua** (o **Salta**).
 - Prima di lavorare su un sito di banche, pagamenti, salute o pubblica amministrazione, chiede: **Consenti per questa attività**, **Consenti sempre questo sito**, **Non ora** o **Mai su questo sito**. I siti per adulti sono bloccati.
 - Al primo banner dei cookie, chiede una volta se **Accetta** i cookie o vuole **Solo i necessari**, e ricorda la Sua risposta per tutti i siti web.
@@ -37,7 +37,7 @@ Il browser è spento nelle modalità **Offline** e **Riservato**.
 
 ## Attività web pianificate {#scheduled}
 
-Dopo un'attività web conclusa, scelga **Ripeti questa attività**, selezioni **ogni giorno** o **ogni settimana**, un giorno e un orario, e clicchi su **Pianifica**. Un'attività pianificata si esegue da sola mentre StarkLLM è in esecuzione e online. Si limita a guardare: a ogni domanda risponde "no", quindi non acquista, non prenota e non invia mai nulla. Usa i Suoi accessi solo se spunta **Può usare i Suoi accessi di Lucy by StarkLLM**. Una notifica La avvisa quando una risposta è cambiata.
+Dopo un'attività web conclusa, scelga **Ripeti questa attività**, selezioni **ogni giorno** o **ogni settimana**, un giorno e un orario, e clicchi su **Pianifica**. Un'attività pianificata si esegue da sola mentre StarkLLM è in esecuzione e online. Si limita a guardare: a ogni domanda risponde "no", quindi non acquista, non prenota e non invia mai nulla. Usa i Suoi accessi solo se spunta **Può usare i Suoi accessi di Lucy by StarkLLM**. Una notifica La avvisa quando una risposta è cambiata. Se un'esecuzione si ferma prima di un passo che spetta a Lei, non conta come conclusa: l'ultima risposta resta com'era.
 
 Le gestisce in **Impostazioni** > **Privacy e permessi**, in **Attività web pianificate**: **Esegui ora**, **Pausa**, **Rimuovi** e **Ultima risposta**.
 
