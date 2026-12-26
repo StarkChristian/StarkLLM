@@ -3253,5 +3253,5 @@
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM が代わりに支払うことはありません。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。",
   "Restarting the engine…": "エンジンを再起動しています…",
   "Not used for half a year: pair this phone again to use it.": "半年間使われていません。使うには、このスマートフォンをもう一度ペアリングしてください。",
-  "This computer renewed its secure connection and this phone did not follow in time: pair it again to use it.": "このパソコンが安全な接続を更新しましたが、このスマートフォンは期限までに切り替わりませんでした。使うには、もう一度ペアリングしてください。"
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "このパソコンがスマートフォンとの接続を更新しましたが、このスマートフォンは期限までに切り替わりませんでした。使うには、もう一度ペアリングしてください。"
 }

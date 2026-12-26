@@ -3253,5 +3253,5 @@
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
   "Restarting the engine…": "正在重新启动引擎…",
   "Not used for half a year: pair this phone again to use it.": "已有半年未使用：请重新配对这部手机后再使用。",
-  "This computer renewed its secure connection and this phone did not follow in time: pair it again to use it.": "这台电脑已更新其安全连接，而这部手机未能及时跟进：请重新配对后再使用。"
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "这台电脑已更新与手机的连接，而这部手机未能及时跟进：请重新配对后再使用。"
 }
