@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Square, X, Loader } from 'lucide-react';
+import { Mic, Square, X, Loader, Volume2 } from 'lucide-react';
 import { language, t } from '../i18n';
 import { languageLabel } from '../utils/dictation';
 import { checkText, endsOnPause, engineNote, stepText, waitsForPause } from '../utils/voiceTurn';
@@ -101,8 +101,8 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
           {noticeShown && <p className={styles.notice} dir="auto">{t('You are talking to a computer program (AI). Your voice stays on this computer.')}
             {online.length > 0 && <> {t('Your words go to {list} and the answers come from there.', { list: destinationList(online, t, language()) })}</>}</p>}
           {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
-          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
-          {micOn && <span className={styles.mic}>{t('Microphone on')}</span>}
+          {(announcing || step === 'speaking') && <span className={styles.badge}><Volume2 size={14} aria-hidden="true" />{t('Computer voice')}</span>}
+          {micOn && <span className={styles.mic}><Mic size={14} aria-hidden="true" />{t('Microphone on')}</span>}
           {/* the step, and once the written-down text before it is sent: said once by a screen reader. Not while the
               microphone is open: the microphone would hear the screen reader's voice. */}
           <p aria-live={micListens ? 'off' : 'polite'} className={styles.step} dir="auto">{checking ? checkText(heard, settings.confirm, t)

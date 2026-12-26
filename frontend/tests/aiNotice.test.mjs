@@ -69,7 +69,7 @@ test('the notice is always written and turned off nowhere; it is spoken whenever
 });
 
 test('"Computer voice" is shown while the sentence or an answer is spoken', () => {
-  assert.match(PANEL, /\(announcing \|\| step === 'speaking'\) && <span className=\{styles\.badge\}>\{t\('Computer voice'\)\}<\/span>/);
+  assert.match(PANEL, /\(announcing \|\| step === 'speaking'\) && <span className=\{styles\.badge\}><Volume2 size=\{14\} aria-hidden="true" \/>\{t\('Computer voice'\)\}<\/span>/);
   assert.doesNotMatch(PANEL, /t\('AI voice'\)/);
 });
 
@@ -243,7 +243,7 @@ test('the new list texts are in every language', () => {
 
 test('"Microphone on" stands right beside "Computer voice"', () => {
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
-  assert.match(panel, /\{t\('Computer voice'\)\}<\/span>\}\s*\{micOn && <span className=\{styles\.mic\}>\{t\('Microphone on'\)\}<\/span>\}/);
+  assert.match(panel, /\{t\('Computer voice'\)\}<\/span>\}\s*\{micOn && <span className=\{styles\.mic\}><Mic size=\{14\} aria-hidden="true" \/>\{t\('Microphone on'\)\}<\/span>\}/);
 });
 
 test('a comparison model whose place the engine cannot tell is named as maybe online too', () => {

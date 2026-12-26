@@ -22,7 +22,9 @@
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 .notice { margin: 0 0 4px; font-weight: 600; }
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-block-end: 4px;
   padding-block: 1px;
   padding-inline: 8px;
@@ -31,9 +33,12 @@
   font-size: 0.85em;
 }
 
-/* "Microphone on", beside the voice mark: shown exactly while the microphone listens over the voice */
+/* "Microphone on", beside the voice mark: shown exactly while the microphone listens over the voice. Each mark has
+   its own picture (a speaker, a microphone), so the two are told apart without reading them. */
 .mic {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-block-end: 4px;
   margin-inline-start: 6px;
   padding-block: 1px;

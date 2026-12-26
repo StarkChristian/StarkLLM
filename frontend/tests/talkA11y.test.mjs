@@ -35,7 +35,7 @@ test('hold mode: a click with no press before it (screen reader, Enter) starts, 
 test('nothing is read aloud while the microphone is open (it would hear the screen reader)', () => {
   assert.match(PANEL, /<p aria-live=\{micListens \? 'off' : 'polite'\} className=\{styles\.step\}/);
   assert.match(PANEL, /const micListens = listening \|\| micOn \|\| \(step === 'speaking' && interruptsNow\);/, 'also as the voice starts, before the microphone is open');
-  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\}>\{t\('Microphone on'\)\}<\/span>\}/);
+  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\}><Mic size=\{14\} aria-hidden="true" \/>\{t\('Microphone on'\)\}<\/span>\}/);
   assert.match(LIVE, /aria-live="off"/);
   assert.doesNotMatch(LIVE, /aria-live="polite"|role="status"/);
 });
@@ -82,5 +82,16 @@ test('"Send when I stop speaking" says why it is greyed out, in every language',
     const words = JSON.parse(read(`../src/i18n/${code}.json`));
     const said = words['Only with “Tap to start and stop”.'];
     assert.ok(said && said.includes(words['Tap to start and stop']), code);
+  }
+});
+
+test('"Computer voice" and "Microphone on" each have their own picture, hidden from screen readers', () => {
+  assert.match(PANEL, /import \{[^}]*\bVolume2\b[^}]*\} from 'lucide-react';/);
+  assert.match(PANEL, /<span className=\{styles\.badge\}><Volume2 size=\{14\} aria-hidden="true" \/>/);
+  assert.match(PANEL, /<span className=\{styles\.mic\}><Mic size=\{14\} aria-hidden="true" \/>/);
+  const css = fs.readFileSync(new URL('../src/components/TalkPanel.module.css', import.meta.url), 'utf8');
+  for (const rule of ['.badge', '.mic']) {
+    const body = css.slice(css.indexOf(`${rule} {`), css.indexOf('}', css.indexOf(`${rule} {`)));
+    assert.match(body, /display: inline-flex;/, rule);
   }
 });
