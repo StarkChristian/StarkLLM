@@ -9,7 +9,7 @@ once more without it; a line from there is added only where the page's own readi
 A mark is taken only when it is plainly not writing: about square, large (several heights of the writing and a share of
 the page), densely and darkly filled, with few holes, and not at the edge of the picture. On the 694 pictures of the bank
 these rules find the logos and nothing else; bold headings, dense kanji, struck-out words, shadows and banners with white
-writing stay (results/marks-E11.md)."""
+writing stay (eval/poor-scans/results/marks-E11.md)."""
 from typing import Callable, List, Tuple
 
 import numpy as np
