@@ -1,11 +1,14 @@
 """The content of the morning brief (docs/design/proactive.md, section 6): overdue, due soon, hints and new letters,
 each item with its source and no letter text; read only, for Line I's routine card."""
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from app.services.brief_service import KINDS, MAX_ITEMS, brief, note_key
 from test_deadlines import D, FMT, TODAY, _server_today_is_the_letters_today, client  # noqa: F401
 from test_document_inbox import _drop, _user
 from test_hints import BILL_LATER, BILL_SOON, _contract
+
+from app.db import models
+from app.db.session import SessionLocal
 
 BRIEF = "/api/v1/brief"
 NOW = datetime(2027, 1, 1, 7, 0, tzinfo=timezone.utc)
@@ -79,5 +82,53 @@ def test_api_brief_of_the_letters(tmp_path):
         client.put("/api/v1/hints/settings", json={"on": False}, headers=headers)
         assert "hint" not in {s["kind"] for s in client.get(BRIEF, headers=headers).json()["sections"]}
         assert client.get(BRIEF).status_code == 401
+    finally:
+        _drop(ids)
+
+
+def _t(i, days, done=False, **extra):
+    due = (TODAY + timedelta(days=days)).isoformat() if days is not None else None
+    return {"id": i, "meeting_id": 3, "document_id": 9, "workspace_id": 1, "filename": "meeting.m4a", "text": f"Task {i}",
+            "owner": "Anna", "due_text": "Friday", "due_date": due, "days": days, "time": "12:05", "seconds": 725,
+            "done": done, **extra}
+
+
+def test_open_tasks_from_meetings_soonest_first_with_their_meeting():
+    tasks = [_t(1, 5), _t(2, -1), _t(3, 20), _t(4, None), _t(5, 0, done=True)]
+    got = brief([], None, [], TODAY.isoformat(), now=NOW, tasks=tasks)
+    assert [s["kind"] for s in got["sections"]] == ["open_tasks"]
+    section = got["sections"][0]
+    assert [i["id"] for i in section["items"]] == ["task:2", "task:1"], "passed or within a week, not done, with a day"
+    assert section["items"][1] == {"id": "task:1", "title": "Task 1", "date": (TODAY + timedelta(days=5)).isoformat(),
+                                   "days": 5, "kind_of_date": "task", "amount": None, "note_key": "Task from a meeting",
+                                   "source": {"scope": "ws", "document_id": 9, "workspace_id": 1, "filename": "meeting.m4a",
+                                              "page": None, "line": None, "seconds": 725},
+                                   "action": None}
+    assert KINDS[-1] == "open_tasks", "after the sections the card already knows"
+    assert brief([_d("k", 1)], None, [], TODAY.isoformat())["sections"][0]["kind"] == "due_soon", "no tasks: as before"
+
+
+def test_api_brief_shows_the_open_meeting_tasks_of_the_account(tmp_path):
+    ids, headers, doc_ids = _user(tmp_path, [("meeting.m4a", "Anna sends the texts by Friday.")])
+    real_today = date.today()   # the meeting tasks count their days from the engine's own day
+    db = SessionLocal()
+    try:
+        for text, days, done in (("Send the texts", 2, 0), ("Book the room", 30, 0), ("Old one", -3, 1)):
+            db.add(models.MeetingTask(user_id=ids[0], document_id=doc_ids[0], meeting_id=1, text=text,
+                                      due_date=(real_today + timedelta(days=days)).isoformat(), seconds=10, done=done))
+        db.commit()
+    finally:
+        db.close()
+    try:
+        tasks = {s["kind"]: s for s in client.get(BRIEF, headers=headers).json()["sections"]}["open_tasks"]
+        assert tasks["count"] == 1 and tasks["items"][0]["title"] == "Send the texts"
+        assert tasks["items"][0]["source"]["filename"] == "meeting.m4a"
+        other = client.get(BRIEF, params={"workspace_id": ids[1] + 999}, headers=headers).json()
+        assert "open_tasks" not in {s["kind"] for s in other["sections"]}, "another workspace's tasks are not in its brief"
+        others, other_headers, _ = _user(tmp_path, [])
+        try:
+            assert client.get(BRIEF, headers=other_headers).json()["sections"] == [], "another account sees none of them"
+        finally:
+            _drop(others)
     finally:
         _drop(ids)

@@ -189,9 +189,14 @@ def list_meetings(workspace_id: Optional[int] = Query(None), db: Session = Depen
 @router.get("/tasks")
 def list_tasks(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The tasks the user added from meetings, those with a day first (soonest first), then the others."""
-    rows = db.query(models.MeetingTask).filter(models.MeetingTask.user_id == current_user.id).all()
+    return {"today": date.today().isoformat(), "tasks": task_list(db, current_user.id)}
+
+
+def task_list(db: Session, user_id: int) -> list:
+    """The account's meeting tasks as the list shows them (also read by the morning brief, api/brief.py)."""
+    rows = db.query(models.MeetingTask).filter(models.MeetingTask.user_id == user_id).all()
     docs = {d.id: d for d in db.query(models.Document).filter(models.Document.id.in_([r.document_id for r in rows] or [-1]),
-                                                            models.Document.workspace_id.in_(_visible_ws(current_user.id))).all()}
+                                                            models.Document.workspace_id.in_(_visible_ws(user_id))).all()}
     rows = [r for r in rows if r.document_id in docs]   # not the tasks of a shared workspace the account left
     today = date.today()
     out = []
@@ -203,7 +208,7 @@ def list_tasks(db: Session = Depends(get_db), current_user: models.User = Depend
                     "days": (date.fromisoformat(r.due_date) - today).days if r.due_date else None,
                     "time": meetings_stamp(r.seconds), "seconds": r.seconds, "done": bool(r.done)})
     out.sort(key=lambda t: (t["done"], t["due_date"] is None, t["due_date"] or "", t["meeting_id"], t["seconds"]))
-    return {"today": today.isoformat(), "tasks": out}
+    return out
 
 
 def meetings_stamp(seconds) -> str:
