@@ -1,9 +1,5 @@
 # StarkLLM Release Notes
 
-## Version 2.9.1
-
-- Fixed how answers from documents and web search are marked.
-
 ## Version 2.9.0 — StarkLLM for Mac, Portuguese, tables from PDFs, dates that are counted
 
 - **StarkLLM for Mac.** The first version for Macs with Apple silicon. See "StarkLLM for Mac" below.
