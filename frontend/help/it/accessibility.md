@@ -15,7 +15,7 @@ StarkLLM si può usare senza mouse e con un lettore di schermo. Questa pagina di
 - Dopo aver rinominato, spostato, segnato come fatta o buttato una chat o una lettera, il focus passa a quella riga o a quella vicina, così può proseguire da lì.
 - Quando un'attività web Le pone una domanda, la domanda riceve il focus (non uno dei suoi pulsanti, perché un `Enter` destinato alla casella del messaggio non risponda per errore). Dopo la Sua risposta, il focus passa alla casella del messaggio. `Esc` annulla la modifica di un messaggio inviato.
 - In una finestra stretta il menu laterale si apre dal pulsante del menu; quando sceglie una pagina o una chat, il focus torna a quel pulsante.
-- Per parlare con la tastiera, prema `Ctrl+Shift+Space` per aprire **Parla** (vedi [Parla](help:talk#start)); tenga premuta la barra spaziatrice su **Tieni premuto per parlare** oppure attivi **Tocca per iniziare e finire**. `Esc` ferma, e un secondo `Esc` chiude il pannello. Con **Conferma sempre prima di inviare** il focus va su **Invia**: `Enter` invia, `Esc` annulla.
+- Per parlare con la tastiera, prema `Ctrl+Shift+Space` per aprire **Parla** (vedi [Parla](help:talk#start)); tenga premuta la barra spaziatrice su **Tieni premuto per parlare**, prema `Enter` una volta per iniziare e un'altra per inviare, oppure attivi **Tocca per iniziare e finire**. `Esc` ferma, e un secondo `Esc` chiude il pannello. Con **Conferma sempre prima di inviare** il focus va su **Invia**: `Enter` invia, `Esc` annulla.
 
 ## Con un lettore di schermo {#screen-reader}
 

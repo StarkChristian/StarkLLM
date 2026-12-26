@@ -9,7 +9,7 @@ Con **Hablar** usted habla con StarkLLM y escucha la respuesta. Usted dice lo qu
 ## Mantener una conversación {#start}
 
 1. Abra una conversación y haga clic en **Hablar** (el icono de ondas de sonido debajo del cuadro de mensaje). El panel Hablar se abre encima del cuadro de mensaje.
-2. Mantenga pulsado **Mantener pulsado para hablar**, o la barra espaciadora mientras el botón está seleccionado, y hable. El panel indica que está escuchando. Suelte cuando termine; una pulsación demasiado corta se ignora.
+2. Mantenga pulsado **Mantener pulsado para hablar**, o la barra espaciadora mientras el botón está seleccionado, y hable. El panel indica que está escuchando. Suelte cuando termine; una pulsación demasiado corta se ignora. Pulsar `Enter` en el botón, o hacer clic con un lector de pantalla, funciona como un toque: la primera vez empieza y la segunda envía. Mientras el micrófono está abierto, el lector de pantalla permanece en silencio para que el micrófono no lo oiga.
 3. StarkLLM escribe lo que ha dicho, lo envía y responde. La respuesta aparece en la conversación y se lee en voz alta.
 
 También puede abrir Hablar con `Ctrl+Shift+Space`. En un Mac, use `Cmd` en lugar de `Ctrl`. Si Hablar ya está abierto, la tecla devuelve el foco a **Mantener pulsado para hablar**. La tecla aparece en [Búsqueda y atajos de teclado](help:search#shortcuts) como «Hablar con StarkLLM».

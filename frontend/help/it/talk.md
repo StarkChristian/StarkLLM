@@ -9,7 +9,7 @@ Con **Parla** Lei parla con StarkLLM e ascolta la risposta. Lei dice ciò che vu
 ## Fare una conversazione {#start}
 
 1. Apra una chat e clicchi su **Parla** (l'icona delle onde sonore sotto la casella dei messaggi). Il pannello Parla si apre sopra la casella dei messaggi.
-2. Tenga premuto **Tieni premuto per parlare**, oppure la barra spaziatrice finché il pulsante è selezionato, e parli. Il pannello indica che sta ascoltando. Rilasci quando ha finito; una pressione troppo breve viene ignorata.
+2. Tenga premuto **Tieni premuto per parlare**, oppure la barra spaziatrice finché il pulsante è selezionato, e parli. Il pannello indica che sta ascoltando. Rilasci quando ha finito; una pressione troppo breve viene ignorata. Premere `Enter` sul pulsante, o fare clic con un lettore di schermo, funziona come un tocco: la prima volta inizia, la seconda invia. Finché il microfono è aperto, il lettore di schermo resta in silenzio, così il microfono non lo sente.
 3. StarkLLM trascrive ciò che ha detto, lo invia e risponde. La risposta compare nella chat e viene letta ad alta voce.
 
 Può aprire Parla anche con `Ctrl+Shift+Space`. Su un Mac, usi `Cmd` invece di `Ctrl`. Se Parla è già aperto, il tasto riporta il focus su **Tieni premuto per parlare**. Il tasto è elencato in [Ricerca e scorciatoie da tastiera](help:search#shortcuts) come «Parla con StarkLLM».

@@ -9,7 +9,7 @@ keywords: sesli sohbet, konuşmak, ses, mikrofon, sesli oku, yanıtı sesli oku,
 ## Sohbet etme {#start}
 
 1. Bir sohbet açın ve **Sesli sohbet** düğmesine tıklayın (mesaj kutusunun altındaki ses dalgası simgesi). Sesli sohbet paneli mesaj kutusunun üstünde açılır.
-2. **Konuşmak için basılı tutun** düğmesini basılı tutun, veya düğme seçiliyken boşluk tuşunu basılı tutun ve konuşun. Panel dinlediğini söyler. Bitirince bırakın; çok kısa bir basış yok sayılır.
+2. **Konuşmak için basılı tutun** düğmesini basılı tutun, veya düğme seçiliyken boşluk tuşunu basılı tutun ve konuşun. Panel dinlediğini söyler. Bitirince bırakın; çok kısa bir basış yok sayılır. Düğmede `Enter` tuşuna basmak ya da ekran okuyucuyla tıklamak dokunmak gibi çalışır: ilk basış başlatır, ikincisi gönderir. Mikrofon açıkken ekran okuyucu sessiz kalır, böylece mikrofon onu duymaz.
 3. StarkLLM söylediklerinizi yazıya döker, gönderir ve yanıtlar. Yanıt sohbette yazılır ve sesli okunur.
 
 Sesli sohbeti `Ctrl+Shift+Space` ile de açabilirsiniz. Mac'te `Ctrl` yerine `Cmd` kullanın. Sesli sohbet zaten açıksa tuş odağı **Konuşmak için basılı tutun** düğmesine geri getirir. Tuş, [Arama ve klavye kısayolları](help:search#shortcuts) sayfasında “StarkLLM ile sesli sohbet” olarak listelenir.

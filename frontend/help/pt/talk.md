@@ -9,7 +9,7 @@ Com **Falar** você fala com o StarkLLM e ouve a resposta. Você diz o que quer,
 ## Ter uma conversa {#start}
 
 1. Abra um chat e clique em **Falar** (o ícone de ondas sonoras abaixo da caixa de mensagem). O painel Falar abre acima da caixa de mensagem.
-2. Mantenha pressionado **Segure para falar**, ou a barra de espaço enquanto o botão está selecionado, e fale. O painel informa que está ouvindo. Solte quando terminar; um toque curto demais é ignorado.
+2. Mantenha pressionado **Segure para falar**, ou a barra de espaço enquanto o botão está selecionado, e fale. O painel informa que está ouvindo. Solte quando terminar; um toque curto demais é ignorado. Pressionar `Enter` no botão, ou clicar nele com um leitor de tela, funciona como um toque: a primeira vez começa e a segunda envia. Enquanto o microfone está aberto, o leitor de tela fica em silêncio, para que o microfone não o ouça.
 3. O StarkLLM escreve o que você disse, envia e responde. A resposta aparece no chat e é lida em voz alta.
 
 Você também pode abrir Falar com `Ctrl+Shift+Space`. No Mac, use `Cmd` em vez de `Ctrl`. Se Falar já estiver aberto, a tecla devolve o foco para **Segure para falar**. A tecla aparece em [Pesquisa e atalhos de teclado](help:search#shortcuts) como “Falar com o StarkLLM”.

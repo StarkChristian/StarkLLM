@@ -9,7 +9,7 @@ Mit **Sprechen** reden Sie mit StarkLLM und hören die Antwort. Sie sagen, was S
 ## Ein Gespräch führen {#start}
 
 1. Öffnen Sie einen Chat und klicken Sie auf **Sprechen** (das Symbol mit den Schallwellen unter dem Eingabefeld). Das Sprechen-Feld öffnet sich über dem Eingabefeld.
-2. Halten Sie **Zum Sprechen gedrückt halten** gedrückt, oder die Leertaste, solange die Taste ausgewählt ist, und sprechen Sie. Das Feld sagt, dass StarkLLM zuhört. Lassen Sie los, wenn Sie fertig sind; ein viel zu kurzer Druck wird ignoriert.
+2. Halten Sie **Zum Sprechen gedrückt halten** gedrückt, oder die Leertaste, solange die Taste ausgewählt ist, und sprechen Sie. Das Feld sagt, dass StarkLLM zuhört. Lassen Sie los, wenn Sie fertig sind; ein viel zu kurzer Druck wird ignoriert. Ein Druck auf `Enter` auf der Taste oder ein Klick mit einem Screenreader wirkt wie ein Tippen: Der erste Druck startet, der zweite sendet. Solange das Mikrofon offen ist, bleibt ein Screenreader still, damit das Mikrofon ihn nicht hört.
 3. StarkLLM schreibt auf, was Sie gesagt haben, sendet es und antwortet. Die Antwort steht im Chat und wird vorgelesen.
 
 Sie können das Sprechen auch mit `Ctrl+Shift+Space` öffnen. Auf einem Mac verwenden Sie `Cmd` statt `Ctrl`. Ist das Sprechen-Feld schon offen, setzt die Taste den Fokus zurück auf **Zum Sprechen gedrückt halten**. Die Taste steht unter [Suche und Tastenkürzel](help:search#shortcuts) als „Mit StarkLLM sprechen“.

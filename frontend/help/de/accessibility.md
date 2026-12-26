@@ -15,7 +15,7 @@ StarkLLM lässt sich ohne Maus und mit einem Screenreader benutzen. Diese Seite 
 - Nachdem Sie einen Chat oder Brief umbenannt, verschoben, als erledigt markiert oder weggeworfen haben, geht der Fokus zu dieser Zeile oder zur nächsten, sodass Sie dort weitermachen können.
 - Wenn eine Web-Aufgabe Ihnen eine Frage stellt, erhält die Frage den Fokus (nicht eine ihrer Schaltflächen, damit ein `Enter`, das für das Nachrichtenfeld gedacht war, nicht versehentlich antwortet). Nach Ihrer Antwort geht der Fokus zum Nachrichtenfeld weiter. `Esc` bricht das Bearbeiten einer gesendeten Nachricht ab.
 - In einem schmalen Fenster öffnet sich das Seitenmenü über die Menüschaltfläche; wenn Sie eine Seite oder einen Chat wählen, geht der Fokus zu dieser Schaltfläche zurück.
-- Um per Tastatur zu sprechen, drücken Sie `Ctrl+Shift+Space`, um **Sprechen** zu öffnen (siehe [Sprechen](help:talk#start)); halten Sie die Leertaste auf **Zum Sprechen gedrückt halten** gedrückt oder schalten Sie **Zum Starten und Beenden tippen** ein. `Esc` stoppt, ein zweites `Esc` schließt das Feld. Mit **Vor dem Senden immer bestätigen** liegt der Fokus auf **Senden**: `Enter` sendet, `Esc` bricht ab.
+- Um per Tastatur zu sprechen, drücken Sie `Ctrl+Shift+Space`, um **Sprechen** zu öffnen (siehe [Sprechen](help:talk#start)); halten Sie die Leertaste auf **Zum Sprechen gedrückt halten** gedrückt, drücken Sie darauf einmal `Enter` zum Starten und noch einmal zum Senden, oder schalten Sie **Zum Starten und Beenden tippen** ein. `Esc` stoppt, ein zweites `Esc` schließt das Feld. Mit **Vor dem Senden immer bestätigen** liegt der Fokus auf **Senden**: `Enter` sendet, `Esc` bricht ab.
 
 ## Mit einem Screenreader {#screen-reader}
 

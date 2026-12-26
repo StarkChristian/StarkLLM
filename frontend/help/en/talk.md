@@ -9,7 +9,7 @@ With **Talk** you speak to StarkLLM and hear the answer. You say what you want, 
 ## Have a conversation {#start}
 
 1. Open a chat and click **Talk** (the sound-wave icon under the message box). The Talk panel opens above the message box.
-2. Hold **Hold to speak**, or the space bar while the button is selected, and speak. The panel says that it is listening. Let go when you are done; a press that is much too short is ignored.
+2. Hold **Hold to speak**, or the space bar while the button is selected, and speak. The panel says that it is listening. Let go when you are done; a press that is much too short is ignored. Pressing `Enter` on the button, or clicking it with a screen reader, works like a tap: the first press starts and the second sends. While the microphone is open, a screen reader stays quiet, so that the microphone does not hear it.
 3. StarkLLM writes down what you said, sends it and answers. The answer is written in the chat and read aloud.
 
 You can also open Talk with `Ctrl+Shift+Space`. On a Mac, use `Cmd` instead of `Ctrl`. If Talk is already open, the key puts the focus back on **Hold to speak**. The key is listed in [Search and keyboard shortcuts](help:search#shortcuts) as “Talk with StarkLLM”.

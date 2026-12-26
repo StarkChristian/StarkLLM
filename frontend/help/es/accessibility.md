@@ -15,7 +15,7 @@ StarkLLM se puede usar sin ratón y con un lector de pantalla. Esta página dice
 - Después de cambiar el nombre, mover, marcar como hecha o tirar una conversación o una carta, el foco pasa a esa fila o a la contigua, para que pueda seguir desde ahí.
 - Cuando una tarea web le hace una pregunta, la pregunta recibe el foco (no uno de sus botones, para que un `Enter` pensado para el cuadro de mensaje no la responda por error). Tras su respuesta, el foco sigue al cuadro de mensaje. `Esc` cancela la edición de un mensaje enviado.
 - En una ventana estrecha el menú lateral se abre desde el botón de menú; cuando elige una página o una conversación, el foco vuelve a ese botón.
-- Para hablar con el teclado, pulse `Ctrl+Shift+Space` para abrir **Hablar** (véase [Hablar](help:talk#start)); mantenga pulsada la barra espaciadora sobre **Mantener pulsado para hablar** o active **Tocar para empezar y terminar**. `Esc` detiene y un segundo `Esc` cierra el panel. Con **Confirmar siempre antes de enviar**, el foco va a **Enviar**: `Enter` envía, `Esc` cancela.
+- Para hablar con el teclado, pulse `Ctrl+Shift+Space` para abrir **Hablar** (véase [Hablar](help:talk#start)); mantenga pulsada la barra espaciadora sobre **Mantener pulsado para hablar**, pulse `Enter` una vez para empezar y otra para enviar, o active **Tocar para empezar y terminar**. `Esc` detiene y un segundo `Esc` cierra el panel. Con **Confirmar siempre antes de enviar**, el foco va a **Enviar**: `Enter` envía, `Esc` cancela.
 
 ## Con un lector de pantalla {#screen-reader}
 
