@@ -20,9 +20,10 @@ export const NOTICE_WORDING = {
 /** Every place on the internet the words of a spoken question can reach in this chat, for the panel (no place is left
  *  out): the online provider or Ollama cloud model of the chat, the cloud model of a comparison, the cloud model that
  *  read the image the next question is about, web search, web tasks and the tools of other apps the user connected
- *  (MCP servers, n8n). A chat model whose place the engine cannot tell counts as online, on the safe side. Each place
- *  once; [] when all stays here.
- *  where: { cloudHost, cloudModel, modelUnsure, compareCloud, imageCloudHost, webSearch, webTask, tools } */
+ *  (MCP servers, n8n). A chat or comparison model whose place the engine cannot tell counts as online, on the safe side,
+ *  and so does the chat model until the engine has said where it runs. Each place once; [] when all stays here.
+ *  where: { cloudHost, cloudModel, modelUnsure, placePending, compareCloud, compareUnsure, imageCloudHost, webSearch,
+ *  webTask, tools } */
 export function onlineDestinations(where = {}) {
   const hosts = [];
   const add = (host) => { if (host && !hosts.includes(host)) hosts.push(host); };
@@ -37,13 +38,19 @@ export function onlineDestinations(where = {}) {
   return out;
 }
 
-// the chat's model runs where the engine cannot tell (neither this computer nor a known service): maybe online
-const unsureModel = (where) => Boolean(where.modelUnsure) && !answeredOnline(where.cloudHost, where.cloudModel);
+// a model runs where the engine cannot tell (neither this computer nor a known service), or the engine has not said yet
+// where the chat's model runs: maybe online
+const unsureModel = (where) => (Boolean(where.modelUnsure || where.placePending) && !answeredOnline(where.cloudHost, where.cloudModel))
+  || (Boolean(where.compareUnsure) && !where.compareCloud);
 
 /** Whether an AI model on the internet makes the answer, or may make it (not only web search, a web task or a tool):
  *  the spoken start says so. */
 export const answerMadeOnline = (where = {}) => Boolean(answeredOnline(where.cloudHost, where.cloudModel) || where.compareCloud
   || where.imageCloudHost || unsureModel(where));
+
+/** How long the opening sentence waits for the engine to say where the chat's model runs (it answers within a moment
+ *  after the app opens). */
+export const PLACE_WAIT_MS = 3000;
 
 /** Whether tools of other apps are on (the answer of the desktop app's enabledTools): they may get the words. */
 export const toolsOn = (answer) => Boolean(answer && Array.isArray(answer.tools) && answer.tools.length > 0);

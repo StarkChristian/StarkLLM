@@ -176,7 +176,7 @@ test('the page hands every source to Talk: settings, comparison, image, web sear
   // the place the engine said, not the name: a cloud model copied under another name (ollama cp) counts
   const appSource = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   assert.match(appSource, /compareCloud=\{Boolean\(compareModel\) && placeOf\(compareModel, modelPlaces\) === 'cloud'\}/);
-  assert.match(appSource, /onPlaces: setModelPlaces,/);
+  assert.match(appSource, /onPlaces: \(places\) => \{ setModelPlaces\(places\); setPlacesKnown\(true\); \},/);
   const hook = fs.readFileSync(new URL('../src/hooks/useInstalledModel.js', import.meta.url), 'utf8');
   assert.match(hook, /onPlaces\?\.\(placesOf\(data\.models\)\);/);
   assert.match(inputBar, /imageCloudHost: imageFollowUp \? imageFollowUpCloud \|\| null : null/);
@@ -229,7 +229,7 @@ test('a chat model whose place the engine cannot tell is named as maybe online, 
   const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
   assert.match(inputBar, /modelUnsure: Boolean\(modelUnsure\) && currentProvider\(\) === 'ollama',/);
   const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.match(app, /modelUnsure=\{modelPlace === 'unknown'\}/);
+  assert.match(app, /modelUnsure=\{placesKnown && modelPlace === 'unknown'\}/);
 });
 
 test('the new list texts are in every language', () => {
@@ -244,4 +244,48 @@ test('the new list texts are in every language', () => {
 test('"Microphone on" stands right beside "Computer voice"', () => {
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /\{t\('Computer voice'\)\}<\/span>\}\s*\{micOn && <span className=\{styles\.mic\} role="status">\{t\('Microphone on'\)\}<\/span>\}/);
+});
+
+test('a comparison model whose place the engine cannot tell is named as maybe online too', () => {
+  const t = (key) => key;
+  const names = (where) => onlineDestinations(where).map((p) => p.host || p.kind);
+  assert.deepEqual(names({ compareUnsure: true }), ['unsure']);
+  assert.deepEqual(names({ compareUnsure: true, modelUnsure: true }), ['unsure'], 'named once');
+  assert.deepEqual(names({ compareUnsure: true, cloudHost: 'api.openai.com' }), ['unsure', 'api.openai.com']);
+  assert.equal(destinationList(onlineDestinations({ compareUnsure: true }), t, 'en'), 'an AI service that may be online');
+  assert.equal(answerMadeOnline({ compareUnsure: true }), true);
+  const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.match(inputBar, /compareUnsure: Boolean\(compareModel\) && Boolean\(compareUnsure\) && currentProvider\(\) === 'ollama',/);
+  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /compareUnsure=\{Boolean\(compareModel\) && placesKnown && placeOf\(compareModel, modelPlaces\) === 'unknown'\}/);
+});
+
+test('"not asked yet" is not the engine\'s "unknown": a local model is not named online once the engine has said it', async () => {
+  const { PLACE_WAIT_MS } = await import('../src/utils/aiNotice.js');
+  const names = (where) => onlineDestinations(where).map((p) => p.host || p.kind);
+  // before the engine answers: careful (maybe online); after it: only what it said
+  assert.deepEqual(names({ placePending: true }), ['unsure']);
+  assert.deepEqual(names({ placePending: false, modelUnsure: false }), [], 'a local model');
+  assert.equal(answerMadeOnline({ placePending: true }), true);
+  assert.deepEqual(names({ placePending: true, cloudModel: true }), ['ollama.com'], 'a cloud name is known at once');
+  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /onPlaces: \(places\) => \{ setModelPlaces\(places\); setPlacesKnown\(true\); \}/);
+  assert.match(app, /modelUnsure=\{placesKnown && modelPlace === 'unknown'\}/);
+  assert.match(app, /placePending=\{!placesKnown && modelPlace !== 'cloud'\}/);
+  // the opening sentence waits for the engine's answer (at most PLACE_WAIT_MS), then says it once, rightly
+  assert.equal(PLACE_WAIT_MS, 3000);
+  const hook = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
+  const say = hook.slice(hook.indexOf('const sayNotice'), hook.indexOf('const speakAnswer'));
+  assert.match(say, /for \(let waited = 0; shown\.current\.reach\.placePending && waited < PLACE_WAIT_MS; waited \+= 100\)/);
+  assert.match(say, /if \(closings\.current !== mine\) return;/, 'no sentence after the panel was closed meanwhile');
+  assert.ok(say.indexOf('PLACE_WAIT_MS') < say.indexOf('const online = answerMadeOnline'), 'decided after the wait');
+});
+
+test('Line D review: Japanese and Chinese wording of the notice sentence', () => {
+  const ja = JSON.parse(fs.readFileSync(new URL('../src/i18n/ja.json', import.meta.url), 'utf8'));
+  const zh = JSON.parse(fs.readFileSync(new URL('../src/i18n/zh.json', import.meta.url), 'utf8'));
+  const key = 'Your words go to {list} and the answers come from there.';
+  assert.ok(!ja[key].includes('あなた'), 'no "you" pronoun in Japanese app texts');
+  assert.ok(ja[key].includes('{list}') && zh[key].includes('{list}'));
+  assert.ok(!zh[key].includes('话语'));
 });

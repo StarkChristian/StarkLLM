@@ -5,7 +5,7 @@ import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } 
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, askedHere, endsOnPause, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered, waitsForPause } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
+import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
 import useLiveDictation from './useLiveDictation';
@@ -243,6 +243,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     notice.current = noticeSaid(notice.current, Date.now());
     setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
+    // the engine says where the chat's model runs a moment after the app opens: the sentence waits for it (not longer
+    // than PLACE_WAIT_MS; still not said, the model counts as maybe online)
+    const mine = closings.current;
+    for (let waited = 0; shown.current.reach.placePending && waited < PLACE_WAIT_MS; waited += 100) {
+      await new Promise((done) => { setTimeout(done, 100); });
+    }
+    if (closings.current !== mine) return;                          // closed or cancelled meanwhile
     // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
     const online = answerMadeOnline({ cloudHost: currentCloudHost(), cloudModel: shown.current.cloudModel, ...shown.current.reach });
     const start = online

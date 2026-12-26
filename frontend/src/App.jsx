@@ -244,6 +244,7 @@ export default function App() {
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
   const [modelPlace, setModelPlace] = useState('unknown');   // 'cloud': the chat's model runs on Ollama's servers
   const [modelPlaces, setModelPlaces] = useState({});        // { name: place } of the installed models, as the engine said
+  const [placesKnown, setPlacesKnown] = useState(false);     // the engine has said it (before, 'unknown' means "not asked yet")
 
   // Generation state (for stop button)
   const [, setAnswersChanged] = useState(0);
@@ -448,7 +449,7 @@ export default function App() {
   };
 
   useInstalledModel({
-    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace, onPlaces: setModelPlaces,
+    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace, onPlaces: (places) => { setModelPlaces(places); setPlacesKnown(true); },
     onReplace: (wanted, model) => {
       setCurrentModel(model);
       toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
@@ -1968,6 +1969,7 @@ export default function App() {
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
               compareCloud={Boolean(compareModel) && placeOf(compareModel, modelPlaces) === 'cloud'}
+              compareUnsure={Boolean(compareModel) && placesKnown && placeOf(compareModel, modelPlaces) === 'unknown'}
               onSetCompareModel={setCompareModel}
               comparePicking={comparePicking}
               onSetComparePicking={setComparePicking}
@@ -1989,7 +1991,8 @@ export default function App() {
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
               cloudModel={modelPlace === 'cloud'}
-              modelUnsure={modelPlace === 'unknown'}
+              modelUnsure={placesKnown && modelPlace === 'unknown'}
+              placePending={!placesKnown && modelPlace !== 'cloud'}
               // the cloud badge: the model provider is chosen on Settings › Model settings
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}

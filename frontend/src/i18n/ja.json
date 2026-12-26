@@ -3195,7 +3195,7 @@
   "No answer came. Please try again.": "回答が届きませんでした。もう一度お試しください。",
   "An answer is still being written. Ask again when it is finished.": "回答の作成が終わってから、もう一度お尋ねください。",
   "The answer could not be read aloud.": "回答を読み上げられませんでした。",
-  "Your words go to {list} and the answers come from there.": "あなたの言葉は {list} に送られ、回答はそこから届きます。",
+  "Your words go to {list} and the answers come from there.": "話した内容は {list} に送られ、回答はそこから届きます。",
   "a web search service": "Web 検索サービス",
   "the websites of the web task": "Web タスクの Web サイト",
   "Microphone on": "マイクがオン",

@@ -3195,7 +3195,7 @@
   "No answer came. Please try again.": "没有收到回答。请再试一次。",
   "An answer is still being written. Ask again when it is finished.": "回答还在生成中。请等它完成后再问。",
   "The answer could not be read aloud.": "无法朗读回答。",
-  "Your words go to {list} and the answers come from there.": "您的话语会发送到 {list}，回答也来自那里。",
+  "Your words go to {list} and the answers come from there.": "您说的话会发送到 {list}，回答也来自那里。",
   "a web search service": "网页搜索服务",
   "the websites of the web task": "网页任务的网站",
   "Microphone on": "麦克风已开启",
