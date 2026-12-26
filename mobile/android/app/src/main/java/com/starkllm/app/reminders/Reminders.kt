@@ -10,12 +10,10 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -27,26 +25,36 @@ import com.starkllm.app.data.LinkStore
 import com.starkllm.app.data.RECENT_OVERDUE_DAYS
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.openDeadlines
+import com.starkllm.app.data.phoneToday
 import com.starkllm.app.ui.AppLanguage
 import com.starkllm.app.widget.DeadlinesWidget
 import java.util.concurrent.TimeUnit
 
 /**
  * Deadline reminders without a cloud push service: every few hours the phone asks the paired PC for its deadlines
- * (only works on the home network; elsewhere nothing happens) and shows a reminder for what is overdue, due today or
- * within a week, once a day per deadline. It also refreshes the home-screen widget.
+ * (only works on the home network) and shows a reminder for what is overdue, due today or within a week, once a day per
+ * deadline. When the PC cannot be reached (switched off, or the phone is away from home), the reminders come from the
+ * list last read from it, kept on the phone and counted again for today ([remindFrom]). It also refreshes the
+ * home-screen widget.
  */
 object Reminders {
     private const val WORK = "deadline-reminders"
     const val CHANNEL = "deadlines"
 
     fun schedule(context: Context) {
-        val request = PeriodicWorkRequestBuilder<ReminderWorker>(3, TimeUnit.HOURS)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+        keep(context)
         // and once right away, so that switching it on shows at once what is due
         WorkManager.getInstance(context).enqueueUniqueWork("$WORK-now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ReminderWorker>().build())
+    }
+
+    /**
+     * The work every few hours, without the "now" run. No network needed: without one the reminders come from the
+     * deadlines kept on the phone. UPDATE replaces the work of older versions, which waited for a network and so never
+     * ran with the phone offline, and keeps its timing.
+     */
+    fun keep(context: Context) {
+        val request = PeriodicWorkRequestBuilder<ReminderWorker>(3, TimeUnit.HOURS).build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     fun cancel(context: Context) {
@@ -67,13 +75,13 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val prefs = AppPrefs(applicationContext)
         DeadlinesWidget.update(applicationContext)      // counted again for today, also when the PC cannot be reached
         val link = LinkStore(applicationContext).current() ?: return Result.success()
-        val deadlines = runCatching { StarkApi(link).deadlines() }.getOrNull() ?: return Result.success()   // not at home
-        val open = openDeadlines(deadlines.deadlines)
+        val read = runCatching { StarkApi(link).deadlines() }.getOrNull()      // null: PC off, or not at home
         // another PC is used now, or this one was unpaired while it was asked
         if (LinkStore(applicationContext).current()?.id != link.id) return Result.success()
-        prefs.cachedDeadlines = open
-        DeadlinesWidget.update(applicationContext)
+        val open = remindFrom(prefs, read?.deadlines) ?: return Result.success()
+        if (read != null) DeadlinesWidget.update(applicationContext)
         if (!prefs.reminders) return Result.success()
+        val today = phoneToday().toString()        // the phone's day, with or without the PC
         val allowed = ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!allowed) return Result.success()
         Reminders.channel(applicationContext)
@@ -94,7 +102,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val shown = runCatching { applicationContext.getSystemService(NotificationManager::class.java).activeNotifications.map { it.id }.toSet() }
             .getOrDefault(emptySet())
         val top = toRemind(open).take(5)
-        val fresh = top.filter { !prefs.alreadyReminded(it.key, deadlines.today) }.map { it.key }.toSet()
+        val fresh = top.filter { !prefs.alreadyReminded(it.key, today) }.map { it.key }.toSet()
         for ((d, place) in postingOrder(toPost(top, fresh, shown))) {
             val whenText = when (d.state) {
                 "overdue" -> words.getString(R.string.deadline_overdue)
@@ -117,10 +125,21 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .setPublicVersion(redacted)
                 .build()
             runCatching { NotificationManagerCompat.from(applicationContext).notify(d.key.hashCode(), n) }
-            prefs.markReminded(d.key, deadlines.today)
+            prefs.markReminded(d.key, today)
         }
         return Result.success()
     }
+}
+
+/**
+ * The open deadlines the reminders come from, most pressing first. A list just [read] from the PC is kept on the phone
+ * (encrypted, AppPrefs.cachedDeadlines) and used; when the PC could not be read, the list kept from the last read is
+ * used, its days and states counted again for today on the phone, so a deadline that was "in 3 days" is "today" three
+ * days later with the PC switched off. null: no list of the PC in use was ever kept (nothing to remind of).
+ */
+internal fun remindFrom(prefs: AppPrefs, read: List<Deadline>?): List<Deadline>? {
+    if (read != null) prefs.cachedDeadlines = openDeadlines(read)
+    return if (prefs.deadlinesKept) prefs.cachedDeadlines else null
 }
 
 /**
