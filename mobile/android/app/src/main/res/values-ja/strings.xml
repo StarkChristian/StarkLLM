@@ -354,4 +354,7 @@
     <string name="report_taken_back">報告を取り消しました。</string>
     <string name="report_pc_too_old">お使いのパソコンはまだ回答に印を付けられません。パソコンの StarkLLM を更新してください。</string>
     <string name="report_gone">この回答はもうお使いのパソコンにありません。</string>
+    <string name="contact_text">ご質問や回答の問題がありましたら、%1$s までご連絡ください。%2$d日以内にお返事します。</string>
+    <string name="report_send_also">この報告を StarkLLM にも送信する</string>
+    <string name="report_send_preview">次のテキストがそのまま送信されます：</string>
 </resources>

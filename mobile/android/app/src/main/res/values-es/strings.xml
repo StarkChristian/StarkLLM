@@ -357,4 +357,7 @@
     <string name="report_taken_back">La notificación se ha retirado.</string>
     <string name="report_pc_too_old">Su ordenador aún no puede marcar respuestas. Actualice StarkLLM en él.</string>
     <string name="report_gone">Esta respuesta ya no está en su ordenador.</string>
+    <string name="contact_text">¿Preguntas o algún problema con una respuesta? Escriba a %1$s. Respondemos en un plazo de %2$d días.</string>
+    <string name="report_send_also">Enviar también esta notificación a StarkLLM</string>
+    <string name="report_send_preview">Se envía exactamente este texto:</string>
 </resources>

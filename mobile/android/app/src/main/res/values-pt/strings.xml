@@ -359,4 +359,7 @@
     <string name="report_taken_back">O relato foi retirado.</string>
     <string name="report_pc_too_old">Seu computador ainda não consegue marcar respostas. Atualize o StarkLLM nele.</string>
     <string name="report_gone">Esta resposta não está mais no seu computador.</string>
+    <string name="contact_text">Dúvidas ou algum problema com uma resposta? Escreva para %1$s. Respondemos em até %2$d dias.</string>
+    <string name="report_send_also">Enviar este relato também para o StarkLLM</string>
+    <string name="report_send_preview">Exatamente este texto é enviado:</string>
 </resources>

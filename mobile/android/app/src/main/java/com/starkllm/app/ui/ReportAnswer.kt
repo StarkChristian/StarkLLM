@@ -17,6 +17,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.starkllm.app.AnswerReports
+import com.starkllm.app.BuildConfig
 import com.starkllm.app.R
 import com.starkllm.app.data.ChatLine
 
@@ -58,6 +60,7 @@ internal fun ReportButton(line: ChatLine, onReport: (ChatLine, String?, String) 
         Text(stringResource(if (line.reported) R.string.report_reported else R.string.report_answer), Modifier.padding(start = 6.dp),
             style = MaterialTheme.typography.labelMedium, color = tint)
     }
+    // onSend: wired once StarkLLM has a server for reports (AnswerReports.SEND_TO_STARKLLM); until then never offered
     if (open) ReportSheet(line, onClose = { open = false }) { reason, note ->
         open = false
         onReport(line, reason, note)
@@ -68,13 +71,17 @@ internal fun ReportButton(line: ChatLine, onReport: (ChatLine, String?, String) 
  * Reporting an answer (owner's choice of 26 Dec 2026): why, an optional note, and the answer itself, so the user sees
  * what is reported. The report is kept on the user's computer; nothing is sent anywhere else
  * ([AnswerReports.SEND_TO_STARKLLM] is off). onDone: a reason reports the answer, null takes the report back.
+ * onSend (owner, 26 Dec 2026: "opt-in send, showing the exact text before sending"): when given, an unticked "Also
+ * send to StarkLLM" shows the exact text, and only that text goes to onSend, after the report is marked.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onDone: (String?, String) -> Unit) {
+internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onSend: ((String) -> Unit)? = null, onDone: (String?, String) -> Unit) {
     // a reported answer: the report as it was given, so a new one does not replace it unseen
     var reason by rememberSaveable { mutableStateOf(line.report?.reason) }
     var note by rememberSaveable { mutableStateOf(line.report?.note.orEmpty()) }
+    var send by rememberSaveable { mutableStateOf(false) }
+    val sendText = reason?.let { AnswerReports.sendText(line.text, it, note, BuildConfig.VERSION_NAME) }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp).testTag("report-sheet")) {
             Text(stringResource(R.string.report_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
@@ -93,14 +100,32 @@ internal fun ReportSheet(line: ChatLine, onClose: () -> Unit, onDone: (String?, 
             }
             OutlinedTextField(note, { note = AnswerReports.cut(it) }, label = { Text(stringResource(R.string.report_note)) },
                 minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("report-note"))
-            Text(stringResource(R.string.report_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 10.dp))
+            if (onSend != null) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp).selectable(selected = send, role = Role.Checkbox) { send = !send }
+                    .testTag("report-send-also"), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = send, onCheckedChange = null)
+                    Text(stringResource(R.string.report_send_also), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            if (send && sendText != null) {
+                Text(stringResource(R.string.report_send_preview), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                Text(sendText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(10.dp).testTag("report-send-text"))
+            } else {
+                Text(stringResource(R.string.report_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 10.dp))
+            }
+            ContactText()
             FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (line.reported) TextButton(onClick = { onDone(null, "") }, modifier = Modifier.testTag("report-take-back")) {
                     Text(stringResource(R.string.report_undo))
                 }
-                Button(onClick = { reason?.let { onDone(it, note) } }, enabled = reason != null, modifier = Modifier.testTag("report-send")) {
+                Button(onClick = {
+                    reason?.let { onDone(it, note) }
+                    if (send) sendText?.let { onSend?.invoke(it) }
+                }, enabled = reason != null, modifier = Modifier.testTag("report-send")) {
                     Text(stringResource(R.string.report_answer))
                 }
             }

@@ -76,5 +76,22 @@ internal class AnswerReports(
          * network guard (plan: side-session note line-e-report-answer-design.md).
          */
         const val SEND_TO_STARKLLM = false
+
+        /** the longest answer that goes with a report sent to StarkLLM */
+        const val ANSWER_MAX = 8000
+
+        /**
+         * The text a report sent to StarkLLM would carry, exactly as the sheet shows it before the user sends: the
+         * reason, the user's note, the answer and the app's version. No question, no chat, no name of the computer or the
+         * phone, no token.
+         */
+        fun sendText(answer: String, reason: String, note: String, appVersion: String): String = buildString {
+            append("reason: ").append(reason).append('\n')
+            cut(note.trim()).takeIf { it.isNotEmpty() }?.let { append("note: ").append(it).append('\n') }
+            val a = if (answer.length <= ANSWER_MAX) answer
+                else answer.substring(0, if (Character.isHighSurrogate(answer[ANSWER_MAX - 1])) ANSWER_MAX - 1 else ANSWER_MAX)
+            append("answer: ").append(a).append('\n')
+            append("app: StarkLLM for Android ").append(appVersion)
+        }
     }
 }
