@@ -11240,73 +11240,73 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏• لا تغادر المستندات ونموذج الذكاء الاصطناعي جهاز الكمبيوتر أبدًا. وما يحتفظ به هذا الجهاز مذكور في القائمة ضمن الخصوصية.\n‏• الاتصال مشفّر، ولا يثق هذا الجهاز إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n‏• مفتاح الاتصال محفوظ في سلسلة مفاتيح هذا الجهاز. ولا يحتوي التطبيق على إعلانات ولا تتبع.\n‏• الإعدادات > قفل التطبيق يطلب Face ID أو Touch ID أو رمز الدخول عند فتح التطبيق."
+            "value": "‏• تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. ويستقبل هذا الجهاز الإجابات مع المقاطع التي تقتبسها، ومحادثاتك، ومساحات عملك، ومواعيدك النهائية، وقائمة بأحدث مستنداتك مع الاسم والمرسل والمبلغ. وما يحتفظ به هذا الجهاز مذكور في القائمة ضمن الخصوصية.\n‏• الاتصال مشفّر، ولا يثق هذا الجهاز إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n‏• مفتاح الاتصال محفوظ في سلسلة مفاتيح هذا الجهاز. ولا يحتوي التطبيق على إعلانات ولا تتبع.\n‏• الإعدادات > قفل التطبيق يطلب Face ID أو Touch ID أو رمز الدخول عند فتح التطبيق."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Dokumente und KI-Modell verlassen nie Ihren Computer. Was dieses Gerät aufbewahrt, steht im Menü unter Privatsphäre.\n• Die Verbindung ist verschlüsselt, und dieses Gerät vertraut nur dem Computer, dessen QR-Code es gescannt hat.\n• Der Schlüssel für die Verbindung liegt im Schlüsselbund dieses Geräts. Die App hat keine Werbung und kein Tracking.\n• Einstellungen > App-Sperre fragt beim Öffnen nach Face ID, Touch ID oder Code."
+            "value": "• Ihre Dokumente und das KI-Modell bleiben auf Ihrem Computer. Dieses Gerät erhält Antworten mit den Textstellen, die sie zitieren, sowie Ihre Chats, Arbeitsbereiche und Fristen und eine Liste Ihrer neuesten Dokumente mit Name, Absender und Betrag. Was dieses Gerät aufbewahrt, steht im Menü unter Privatsphäre.\n• Die Verbindung ist verschlüsselt, und dieses Gerät vertraut nur dem Computer, dessen QR-Code es gescannt hat.\n• Der Schlüssel für die Verbindung liegt im Schlüsselbund dieses Geräts. Die App hat keine Werbung und kein Tracking.\n• Einstellungen > App-Sperre fragt beim Öffnen nach Face ID, Touch ID oder Code."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Documents and the AI model never leave your computer. What this device keeps is listed under Privacy in the menu.\n• The connection is encrypted, and this device trusts only the computer whose QR code it scanned.\n• The key for the connection is in this device's Keychain. The app has no ads and no tracking.\n• Settings > App lock asks for Face ID, Touch ID or the passcode when the app opens."
+            "value": "• Your documents and the AI model stay on your computer. This device receives answers with the passages they quote, your chats, workspaces and deadlines, and a list of your newest documents with name, sender and amount. What this device keeps is listed under Privacy in the menu.\n• The connection is encrypted, and this device trusts only the computer whose QR code it scanned.\n• The key for the connection is in this device's Keychain. The app has no ads and no tracking.\n• Settings > App lock asks for Face ID, Touch ID or the passcode when the app opens."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• Los documentos y el modelo de IA nunca salen de su ordenador. Lo que guarda este dispositivo está en el menú, en Privacidad.\n• La conexión está cifrada y este dispositivo solo confía en el ordenador cuyo código QR escaneó.\n• La clave de la conexión está en el llavero de este dispositivo. La app no tiene anuncios ni rastreo.\n• Ajustes > Bloqueo de la app pide Face ID, Touch ID o el código al abrirla."
+            "value": "• Sus documentos y el modelo de IA permanecen en su ordenador. Este dispositivo recibe las respuestas con los pasajes que citan, sus conversaciones, sus espacios de trabajo y sus plazos, y una lista de sus documentos más recientes con nombre, remitente e importe. Lo que guarda este dispositivo está en el menú, en Privacidad.\n• La conexión está cifrada y este dispositivo solo confía en el ordenador cuyo código QR escaneó.\n• La clave de la conexión está en el llavero de este dispositivo. La app no tiene anuncios ni rastreo.\n• Ajustes > Bloqueo de la app pide Face ID, Touch ID o el código al abrirla."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏• اسناد و مدل هوش مصنوعی هرگز از رایانه شما خارج نمی‌شوند. آنچه این دستگاه نگه می‌دارد در منو، بخش حریم خصوصی آمده است.\n‏• اتصال رمزگذاری‌شده است و این دستگاه فقط به رایانه‌ای اعتماد می‌کند که کد QR آن را اسکن کرده است.\n‏• کلید اتصال در جاکلیدی این دستگاه است. برنامه هیچ تبلیغ یا ردیابی ندارد.\n‏• تنظیمات > قفل برنامه هنگام باز شدن برنامه Face ID یا Touch ID یا رمز دستگاه را می‌خواهد."
+            "value": "‏• اسناد شما و مدل هوش مصنوعی روی رایانه شما می‌مانند. این دستگاه پاسخ‌ها را همراه با بخش‌هایی که نقل می‌کنند، و گفتگوها، فضاهای کاری و مهلت‌های شما، و فهرستی از تازه‌ترین اسناد شما با نام، فرستنده و مبلغ را دریافت می‌کند. آنچه این دستگاه نگه می‌دارد در منو، بخش حریم خصوصی آمده است.\n‏• اتصال رمزگذاری‌شده است و این دستگاه فقط به رایانه‌ای اعتماد می‌کند که کد QR آن را اسکن کرده است.\n‏• کلید اتصال در جاکلیدی این دستگاه است. برنامه هیچ تبلیغ یا ردیابی ندارد.\n‏• تنظیمات > قفل برنامه هنگام باز شدن برنامه Face ID یا Touch ID یا رمز دستگاه را می‌خواهد."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• Les documents et le modèle d'IA ne quittent jamais votre ordinateur. Ce que cet appareil conserve est indiqué dans le menu, sous Confidentialité.\n• La connexion est chiffrée et cet appareil ne fait confiance qu'à l'ordinateur dont il a scanné le code QR.\n• La clé de la connexion est dans le trousseau de cet appareil. L'app n'a ni publicité ni pistage.\n• Réglages > Verrouillage de l'app demande Face ID, Touch ID ou le code à l'ouverture."
+            "value": "• Vos documents et le modèle d'IA restent sur votre ordinateur. Cet appareil reçoit les réponses avec les passages qu'elles citent, vos conversations, vos espaces de travail et vos échéances, ainsi qu'une liste de vos documents les plus récents avec leur nom, leur expéditeur et leur montant. Ce que cet appareil conserve est indiqué dans le menu, sous Confidentialité.\n• La connexion est chiffrée et cet appareil ne fait confiance qu'à l'ordinateur dont il a scanné le code QR.\n• La clé de la connexion est dans le trousseau de cet appareil. L'app n'a ni publicité ni pistage.\n• Réglages > Verrouillage de l'app demande Face ID, Touch ID ou le code à l'ouverture."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• Documenti e modello di IA non lasciano mai il computer. Ciò che questo dispositivo conserva è indicato nel menu, in Privacy.\n• La connessione è cifrata e questo dispositivo si fida solo del computer di cui ha scansionato il codice QR.\n• La chiave della connessione è nel portachiavi di questo dispositivo. L'app non ha pubblicità né tracciamento.\n• Impostazioni > Blocco dell'app chiede Face ID, Touch ID o il codice all'apertura."
+            "value": "• I Suoi documenti e il modello di IA restano sul Suo computer. Questo dispositivo riceve le risposte con i passi che citano, le Sue chat, le aree di lavoro e le scadenze, e un elenco dei Suoi documenti più recenti con nome, mittente e importo. Ciò che questo dispositivo conserva è indicato nel menu, in Privacy.\n• La connessione è cifrata e questo dispositivo si fida solo del computer di cui ha scansionato il codice QR.\n• La chiave della connessione è nel portachiavi di questo dispositivo. L'app non ha pubblicità né tracciamento.\n• Impostazioni > Blocco dell'app chiede Face ID, Touch ID o il codice all'apertura."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• ドキュメントと AI モデルがパソコンの外に出ることはありません。このデバイスに保存されるものは、メニューの「プライバシー」に書かれています。\n• 接続は暗号化され、このデバイスは QR コードを読み取ったパソコンだけを信頼します。\n• 接続用の鍵はこのデバイスのキーチェーンにあります。アプリに広告やトラッキングはありません。\n• 設定 > アプリのロック で、アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。"
+            "value": "• ドキュメントと AI モデルはパソコンに残ります。このデバイスには、回答とその回答が引用する文章、チャット、ワークスペース、期限、そして名前・差出人・金額付きの最新ドキュメントの一覧が届きます。このデバイスに保存されるものは、メニューの「プライバシー」に書かれています。\n• 接続は暗号化され、このデバイスは QR コードを読み取ったパソコンだけを信頼します。\n• 接続用の鍵はこのデバイスのキーチェーンにあります。アプリに広告やトラッキングはありません。\n• 設定 > アプリのロック で、アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Os documentos e o modelo de IA nunca saem do seu computador. O que este dispositivo guarda está listado em Privacidade, no menu.\n• A conexão é criptografada, e este dispositivo só confia no computador cujo código QR ele escaneou.\n• A chave da conexão fica no Keychain deste dispositivo. O aplicativo não tem anúncios nem rastreamento.\n• Ajustes > Bloqueio do aplicativo pede Face ID, Touch ID ou o código quando o aplicativo abre."
+            "value": "• Seus documentos e o modelo de IA ficam no seu computador. Este dispositivo recebe as respostas com os trechos que elas citam, seus chats, espaços de trabalho e prazos, e uma lista dos seus documentos mais recentes com nome, remetente e valor. O que este dispositivo guarda está listado em Privacidade, no menu.\n• A conexão é criptografada, e este dispositivo só confia no computador cujo código QR ele escaneou.\n• A chave da conexão fica no Keychain deste dispositivo. O aplicativo não tem anúncios nem rastreamento.\n• Ajustes > Bloqueio do aplicativo pede Face ID, Touch ID ou o código quando o aplicativo abre."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Документы и модель ИИ никогда не покидают ваш компьютер. Что хранит это устройство, указано в меню в разделе «Конфиденциальность».\n• Соединение зашифровано, и это устройство доверяет только тому компьютеру, чей QR-код оно отсканировало.\n• Ключ соединения хранится в Связке ключей этого устройства. В приложении нет рекламы и отслеживания.\n• Настройки > Блокировка приложения запрашивает Face ID, Touch ID или код-пароль при открытии приложения."
+            "value": "• Ваши документы и модель ИИ остаются на вашем компьютере. Это устройство получает ответы с цитируемыми в них фрагментами, ваши чаты, рабочие области и сроки, а также список ваших последних документов с названием, отправителем и суммой. Что хранит это устройство, указано в меню в разделе «Конфиденциальность».\n• Соединение зашифровано, и это устройство доверяет только тому компьютеру, чей QR-код оно отсканировало.\n• Ключ соединения хранится в Связке ключей этого устройства. В приложении нет рекламы и отслеживания.\n• Настройки > Блокировка приложения запрашивает Face ID, Touch ID или код-пароль при открытии приложения."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz. Bu cihazın neleri sakladığı menüde Gizlilik altında yazar.\n• Bağlantı şifrelidir ve bu cihaz yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Bağlantının anahtarı bu cihazın Anahtar Zinciri'ndedir. Uygulamada reklam ve izleme yoktur.\n• Ayarlar > Uygulama kilidi, uygulama açılırken Face ID, Touch ID veya parolayı ister."
+            "value": "• Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Bu cihaza, alıntıladıkları bölümlerle birlikte yanıtlar, sohbetleriniz, çalışma alanlarınız ve son tarihleriniz ile adı, göndereni ve tutarıyla birlikte en yeni belgelerinizin listesi gelir. Bu cihazın neleri sakladığı menüde Gizlilik altında yazar.\n• Bağlantı şifrelidir ve bu cihaz yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Bağlantının anahtarı bu cihazın Anahtar Zinciri'ndedir. Uygulamada reklam ve izleme yoktur.\n• Ayarlar > Uygulama kilidi, uygulama açılırken Face ID, Touch ID veya parolayı ister."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• 文档和 AI 模型绝不会离开您的电脑。这台设备保存的内容列在菜单的“隐私”中。\n• 连接是加密的，这台设备只信任它扫描过二维码的那台电脑。\n• 连接密钥保存在这台设备的钥匙串中。应用没有广告，也没有跟踪。\n• 设置 > 应用锁会在打开应用时要求面容 ID、触控 ID 或密码。"
+            "value": "• 您的文档和 AI 模型留在您的电脑上。此设备会收到回答及其引用的段落，以及您的对话、工作区、截止日期，还有一份列出名称、发件人和金额的最新文档列表。这台设备保存的内容列在菜单的“隐私”中。\n• 连接是加密的，这台设备只信任它扫描过二维码的那台电脑。\n• 连接密钥保存在这台设备的钥匙串中。应用没有广告，也没有跟踪。\n• 设置 > 应用锁会在打开应用时要求面容 ID、触控 ID 或密码。"
           }
         }
       }
@@ -11860,73 +11860,73 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏يعمل StarkLLM على جهاز الكمبيوتر. وهذا التطبيق نافذته على جهازك: أنت تسأل، والكمبيوتر يقرأ ويجيب. بدون سحابة."
+            "value": "‏يعمل StarkLLM على جهاز الكمبيوتر. وهذا التطبيق نافذته على جهازك: أنت تسأل، والكمبيوتر يقرأ ويجيب. بدون حساب سحابي."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM läuft auf Ihrem Computer. Diese App ist sein Fenster auf Ihrem Gerät: Sie fragen, Ihr Computer liest und antwortet. Keine Cloud."
+            "value": "StarkLLM läuft auf Ihrem Computer. Diese App ist sein Fenster auf Ihrem Gerät: Sie fragen, Ihr Computer liest und antwortet. Kein Cloud-Konto."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM runs on your computer. This app is its window on your device: you ask, your computer reads and answers. No cloud."
+            "value": "StarkLLM runs on your computer. This app is its window on your device: you ask, your computer reads and answers. No cloud account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM funciona en su ordenador. Esta app es su ventana en el dispositivo: usted pregunta, su ordenador lee y responde. Sin nube."
+            "value": "StarkLLM funciona en su ordenador. Esta app es su ventana en el dispositivo: usted pregunta, su ordenador lee y responde. Sin cuenta en la nube."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه شما اجرا می‌شود. این برنامه پنجرهٔ آن روی دستگاه شماست: شما می‌پرسید، رایانه‌تان می‌خواند و پاسخ می‌دهد. بدون فضای ابری."
+            "value": "‏StarkLLM روی رایانه شما اجرا می‌شود. این برنامه پنجرهٔ آن روی دستگاه شماست: شما می‌پرسید، رایانه‌تان می‌خواند و پاسخ می‌دهد. بدون حساب ابری."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM fonctionne sur votre ordinateur. Cette app est sa fenêtre sur votre appareil : vous demandez, votre ordinateur lit et répond. Pas de cloud."
+            "value": "StarkLLM fonctionne sur votre ordinateur. Cette app est sa fenêtre sur votre appareil : vous demandez, votre ordinateur lit et répond. Pas de compte cloud."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM funziona sul Suo computer. Questa app è la sua finestra sul dispositivo: Lei chiede, il computer legge e risponde. Niente cloud."
+            "value": "StarkLLM funziona sul Suo computer. Questa app è la sua finestra sul dispositivo: Lei chiede, il computer legge e risponde. Nessun account cloud."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM はあなたのパソコンで動作します。このアプリはデバイス上の窓口です: あなたが質問し、パソコンが読み取って答えます。クラウドは使いません。"
+            "value": "StarkLLM はあなたのパソコンで動作します。このアプリはデバイス上の窓口です: あなたが質問し、パソコンが読み取って答えます。クラウドのアカウントは不要です。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O StarkLLM roda no seu computador. Este aplicativo é a janela dele no seu dispositivo: você pergunta, seu computador lê e responde. Sem nuvem."
+            "value": "O StarkLLM roda no seu computador. Este aplicativo é a janela dele no seu dispositivo: você pergunta, seu computador lê e responde. Sem conta na nuvem."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM работает на вашем компьютере. Это приложение — его окно на вашем устройстве: вы спрашиваете, ваш компьютер читает и отвечает. Без облака."
+            "value": "StarkLLM работает на вашем компьютере. Это приложение — его окно на вашем устройстве: вы спрашиваете, ваш компьютер читает и отвечает. Без облачной учётной записи."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM bilgisayarınızda çalışır. Bu uygulama onun cihazınızdaki penceresidir: siz sorarsınız, bilgisayarınız okur ve yanıtlar. Bulut yok."
+            "value": "StarkLLM bilgisayarınızda çalışır. Bu uygulama onun cihazınızdaki penceresidir: siz sorarsınız, bilgisayarınız okur ve yanıtlar. Bulut hesabı yok."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM 在您的电脑上运行。这个应用是它在您设备上的窗口：您提问，电脑阅读并回答。不使用云端。"
+            "value": "StarkLLM 在您的电脑上运行。这个应用是它在您设备上的窗口：您提问，电脑阅读并回答。无需云账户。"
           }
         }
       }
@@ -17807,73 +17807,73 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏مدى خصوصية StarkLLM على جهاز الكمبيوتر الآن. لا تغادر مستنداتك ونموذج الذكاء الاصطناعي الكمبيوتر أبدًا."
+            "value": "‏مدى خصوصية StarkLLM على جهاز الكمبيوتر الآن. تبقى مستنداتك ونموذج الذكاء الاصطناعي على الكمبيوتر. ويستقبل هذا الجهاز الإجابات مع المقاطع التي تقتبسها، ومحادثاتك، ومساحات عملك، ومواعيدك النهائية، وقائمة بأحدث مستنداتك مع الاسم والمرسل والمبلغ."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie privat StarkLLM auf Ihrem Computer gerade ist. Ihre Dokumente und das KI-Modell verlassen den Computer nie."
+            "value": "Wie privat StarkLLM auf Ihrem Computer gerade ist. Ihre Dokumente und das KI-Modell bleiben auf dem Computer. Dieses Gerät erhält Antworten mit den Textstellen, die sie zitieren, sowie Ihre Chats, Arbeitsbereiche und Fristen und eine Liste Ihrer neuesten Dokumente mit Name, Absender und Betrag."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How private StarkLLM on your computer is right now. Your documents and the AI model never leave the computer."
+            "value": "How private StarkLLM on your computer is right now. Your documents and the AI model stay on the computer. This device receives answers with the passages they quote, your chats, workspaces and deadlines, and a list of your newest documents with name, sender and amount."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qué tan privado es ahora StarkLLM en su ordenador. Sus documentos y el modelo de IA nunca salen del ordenador."
+            "value": "Qué tan privado es ahora StarkLLM en su ordenador. Sus documentos y el modelo de IA permanecen en el ordenador. Este dispositivo recibe las respuestas con los pasajes que citan, sus conversaciones, sus espacios de trabajo y sus plazos, y una lista de sus documentos más recientes con nombre, remitente e importe."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏StarkLLM روی رایانه شما الان چقدر خصوصی است. اسناد شما و مدل هوش مصنوعی هرگز از رایانه بیرون نمی‌روند."
+            "value": "‏StarkLLM روی رایانه شما الان چقدر خصوصی است. اسناد شما و مدل هوش مصنوعی روی رایانه می‌مانند. این دستگاه پاسخ‌ها را همراه با بخش‌هایی که نقل می‌کنند، و گفتگوها، فضاهای کاری و مهلت‌های شما، و فهرستی از تازه‌ترین اسناد شما با نام، فرستنده و مبلغ را دریافت می‌کند."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le niveau de confidentialité actuel de StarkLLM sur votre ordinateur. Vos documents et le modèle d'IA ne quittent jamais l'ordinateur."
+            "value": "Le niveau de confidentialité actuel de StarkLLM sur votre ordinateur. Vos documents et le modèle d'IA restent sur l'ordinateur. Cet appareil reçoit les réponses avec les passages qu'elles citent, vos conversations, vos espaces de travail et vos échéances, ainsi qu'une liste de vos documents les plus récents avec leur nom, leur expéditeur et leur montant."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quanto è privato ora StarkLLM sul Suo computer. I Suoi documenti e il modello di IA non lasciano mai il computer."
+            "value": "Quanto è privato ora StarkLLM sul Suo computer. I Suoi documenti e il modello di IA restano sul computer. Questo dispositivo riceve le risposte con i passi che citano, le Sue chat, le aree di lavoro e le scadenze, e un elenco dei Suoi documenti più recenti con nome, mittente e importo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パソコンの StarkLLM の現在のプライバシーの状態です。ドキュメントと AI モデルがパソコンの外に出ることはありません。"
+            "value": "パソコンの StarkLLM の現在のプライバシーの状態です。ドキュメントと AI モデルはパソコンに残ります。このデバイスには、回答とその回答が引用する文章、チャット、ワークスペース、期限、そして名前・差出人・金額付きの最新ドキュメントの一覧が届きます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quão privado o StarkLLM no seu computador está agora. Seus documentos e o modelo de IA nunca saem do computador."
+            "value": "Quão privado o StarkLLM no seu computador está agora. Seus documentos e o modelo de IA ficam no computador. Este dispositivo recebe as respostas com os trechos que elas citam, seus chats, espaços de trabalho e prazos, e uma lista dos seus documentos mais recentes com nome, remetente e valor."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Насколько конфиденциально работает StarkLLM на вашем компьютере прямо сейчас. Ваши документы и модель ИИ никогда не покидают компьютер."
+            "value": "Насколько конфиденциально работает StarkLLM на вашем компьютере прямо сейчас. Ваши документы и модель ИИ остаются на компьютере. Это устройство получает ответы с цитируемыми в них фрагментами, ваши чаты, рабочие области и сроки, а также список ваших последних документов с названием, отправителем и суммой."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarınızdaki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli bilgisayardan asla çıkmaz."
+            "value": "Bilgisayarınızdaki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli bilgisayarda kalır. Bu cihaza, alıntıladıkları bölümlerle birlikte yanıtlar, sohbetleriniz, çalışma alanlarınız ve son tarihleriniz ile adı, göndereni ve tutarıyla birlikte en yeni belgelerinizin listesi gelir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型从不离开电脑。"
+            "value": "您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型留在电脑上。此设备会收到回答及其引用的段落，以及您的对话、工作区、截止日期，还有一份列出名称、发件人和金额的最新文档列表。"
           }
         }
       }
@@ -19971,73 +19971,73 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى، وليس أثناء قفل الجهاز. دون خدمة سحابية. قد يُظهر التذكير نص الموعد النهائي على شاشة القفل. وعند تفعيل قفل التطبيق يكتفي بالقول إن هناك موعدًا."
+            "value": "‏عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى، وليس أثناء قفل الجهاز. دون حساب سحابي. قد يُظهر التذكير نص الموعد النهائي على شاشة القفل. وعند تفعيل قفل التطبيق يكتفي بالقول إن هناك موعدًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn dieses Gerät zu Hause ist, fragt es ab und zu den Computer. iOS entscheidet, wann, und nicht bei gesperrtem Gerät. Kein Cloud-Dienst. Eine Erinnerung kann den Text der Frist auf dem Sperrbildschirm zeigen. Bei eingeschalteter App-Sperre sagt sie nur, dass es eine gibt."
+            "value": "Wenn dieses Gerät zu Hause ist, fragt es ab und zu den Computer. iOS entscheidet, wann, und nicht bei gesperrtem Gerät. Kein Cloud-Konto. Eine Erinnerung kann den Text der Frist auf dem Sperrbildschirm zeigen. Bei eingeschalteter App-Sperre sagt sie nur, dass es eine gibt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When this device is at home, it asks the computer now and then. iOS decides when, and not while the device is locked. No cloud service. A reminder can show the deadline's text on the lock screen. With the app lock on, it only says that there is one."
+            "value": "When this device is at home, it asks the computer now and then. iOS decides when, and not while the device is locked. No cloud account. A reminder can show the deadline's text on the lock screen. With the app lock on, it only says that there is one."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cuando este dispositivo está en casa, consulta al ordenador de vez en cuando. iOS decide cuándo, y no con el dispositivo bloqueado. Sin servicio en la nube. Un recordatorio puede mostrar el texto del plazo en la pantalla de bloqueo. Con el bloqueo de la app activado, solo dice que hay uno."
+            "value": "Cuando este dispositivo está en casa, consulta al ordenador de vez en cuando. iOS decide cuándo, y no con el dispositivo bloqueado. Sin cuenta en la nube. Un recordatorio puede mostrar el texto del plazo en la pantalla de bloqueo. Con el bloqueo de la app activado, solo dice que hay uno."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند و هنگام قفل بودن دستگاه انجام نمی‌شود. بدون سرویس ابری. یادآور می‌تواند متن مهلت را روی صفحهٔ قفل نشان دهد. وقتی قفل برنامه روشن است، فقط می‌گوید که مهلتی هست."
+            "value": "‏وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند و هنگام قفل بودن دستگاه انجام نمی‌شود. بدون حساب ابری. یادآور می‌تواند متن مهلت را روی صفحهٔ قفل نشان دهد. وقتی قفل برنامه روشن است، فقط می‌گوید که مهلتی هست."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quand cet appareil est à la maison, il interroge l'ordinateur de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun service cloud. Un rappel peut afficher le texte de l'échéance sur l'écran verrouillé. Avec le verrouillage de l'app, il dit seulement qu'il y en a une."
+            "value": "Quand cet appareil est à la maison, il interroge l'ordinateur de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun compte cloud. Un rappel peut afficher le texte de l'échéance sur l'écran verrouillé. Avec le verrouillage de l'app, il dit seulement qu'il y en a une."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quando questo dispositivo è a casa, interroga il computer di tanto in tanto. iOS decide quando, e non con il dispositivo bloccato. Nessun servizio cloud. Un promemoria può mostrare il testo della scadenza nella schermata di blocco. Con il blocco dell'app attivo dice solo che ce n'è una."
+            "value": "Quando questo dispositivo è a casa, interroga il computer di tanto in tanto. iOS decide quando, e non con il dispositivo bloccato. Nessun account cloud. Un promemoria può mostrare il testo della scadenza nella schermata di blocco. Con il blocco dell'app attivo dice solo che ce n'è una."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "このデバイスが自宅にあるとき、ときどきパソコンに確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドサービスは使いません。リマインダーはロック画面に期限の内容を表示することがあります。アプリのロックがオンのときは、期限があることだけを知らせます。"
+            "value": "このデバイスが自宅にあるとき、ときどきパソコンに確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドのアカウントは不要です。リマインダーはロック画面に期限の内容を表示することがあります。アプリのロックがオンのときは、期限があることだけを知らせます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando este dispositivo está em casa, ele consulta o computador de vez em quando. O iOS decide quando, e não enquanto o dispositivo está bloqueado. Nenhum serviço em nuvem. Um lembrete pode mostrar o texto do prazo na Tela Bloqueada. Com o bloqueio do aplicativo ativado, ele só diz que há um."
+            "value": "Quando este dispositivo está em casa, ele consulta o computador de vez em quando. O iOS decide quando, e não enquanto o dispositivo está bloqueado. Sem conta na nuvem. Um lembrete pode mostrar o texto do prazo na Tela Bloqueada. Com o bloqueio do aplicativo ativado, ele só diz que há um."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Когда это устройство дома, оно время от времени спрашивает компьютер. Когда именно, решает iOS, и не пока устройство заблокировано. Без облачных сервисов. Напоминание может показывать текст срока на экране блокировки. Когда включена блокировка приложения, оно лишь сообщает, что срок есть."
+            "value": "Когда это устройство дома, оно время от времени спрашивает компьютер. Когда именно, решает iOS, и не пока устройство заблокировано. Без облачной учётной записи. Напоминание может показывать текст срока на экране блокировки. Когда включена блокировка приложения, оно лишь сообщает, что срок есть."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hizmeti yok. Hatırlatıcı, son tarihin metnini kilit ekranında gösterebilir. Uygulama kilidi açıkken yalnızca bir son tarih olduğunu söyler."
+            "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hesabı yok. Hatırlatıcı, son tarihin metnini kilit ekranında gösterebilir. Uygulama kilidi açıkken yalnızca bir son tarih olduğunu söyler."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "这台设备在家时会不时查询电脑。何时查询由 iOS 决定，设备锁定时不会查询。不使用云服务。提醒可能会在锁定屏幕上显示截止日期的内容。开启应用锁时，只提示有截止日期。"
+            "value": "这台设备在家时会不时查询电脑。何时查询由 iOS 决定，设备锁定时不会查询。无需云账户。提醒可能会在锁定屏幕上显示截止日期的内容。开启应用锁时，只提示有截止日期。"
           }
         }
       }
