@@ -44,11 +44,11 @@ export default function FormPreview({ rows, values, workspaceId, documentId, tok
             {pages.map((p) => <option key={p} value={p}>{t('Page {page}', { page: p })}</option>)}
           </select>
         )}
-        <button type="button" className={styles.askBtn} onClick={() => show()} disabled={state === 'loading'}>
+        <button type="button" className={styles.askBtn} onClick={() => { if (state !== 'loading') show(); }} aria-disabled={state === 'loading'}>
           <Eye size={14} aria-hidden="true" /> {t('Show the page')}
         </button>
       </div>
-      {state === 'loading' && <p className={styles.note} role="status">…</p>}
+      {state === 'loading' && <p className={styles.note} aria-hidden="true">…</p>}
       {state === 'failed' && <p className={styles.failed} role="alert">{t('The page could not be shown.')}</p>}
       {state === 'shown' && picture && (
         <img className={styles.page} src={picture} alt={t('Page {page} with your values', { page })} />

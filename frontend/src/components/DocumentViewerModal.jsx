@@ -37,6 +37,9 @@ export default function DocumentViewerModal({
   const [form, setForm] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [openedId, setOpenedId] = useState(null);   // the filled copy of a form, opened from the fill list
+  const titleRef = useRef(null);
+  const focusTitle = useRef(false);   // after the filled copy opens, the focus goes to its title, not the page
+  const openCopy = (id) => { focusTitle.current = true; setOpenedId(id); };
   useEffect(() => { setOpenedId(null); }, [documentId, isOpen]);
   useEscape(onClose, isOpen);
   useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document' && id === docData?.id) onClose(); });
@@ -142,6 +145,13 @@ export default function DocumentViewerModal({
     };
   }, [isOpen, workspaceId, documentId, openedId, initialFilename, initialPage, token]);
 
+  useEffect(() => {
+    if (!loading && focusTitle.current && titleRef.current) {
+      focusTitle.current = false;
+      titleRef.current.focus();
+    }
+  }, [loading, docData]);
+
   const totalPages = docData?.pages?.length || 1;
   const currentText = docData?.pages?.find(p => p.page === currentPage)?.text || docData?.full_text || '';
 
@@ -212,7 +222,7 @@ export default function DocumentViewerModal({
         <div className={styles.header}>
           <div className={styles.titleArea}>
             <FileText size={20} color="#b78cff" />
-            <h3 id="dlg-viewer-title" className={styles.title} title={docData?.filename || initialFilename} dir="auto">
+            <h3 id="dlg-viewer-title" ref={titleRef} tabIndex={-1} className={styles.title} title={docData?.filename || initialFilename} dir="auto">
               {docData?.filename || initialFilename || t('Document Viewer')}
             </h3>
             {docData?.file_type && (
@@ -261,7 +271,6 @@ export default function DocumentViewerModal({
             <button
               type="button"
               className={`${styles.tableToggle} ${showForm ? styles.tableToggleOn : ''}`}
-              aria-pressed={showForm}
               onClick={() => { setShowForm((v) => !v); setShowTables(false); }}
             >
               <ClipboardList size={14} aria-hidden="true" />
@@ -315,7 +324,7 @@ export default function DocumentViewerModal({
               {error}
             </div>
           ) : showForm ? (
-            <FormFields form={form} workspaceId={workspaceId} documentId={docData.id} token={token} onOpen={setOpenedId} />
+            <FormFields form={form} workspaceId={workspaceId} documentId={docData.id} token={token} onOpen={openCopy} />
           ) : showTables ? (
             <div className={styles.tables}>
               {tables.length > 1 && (
