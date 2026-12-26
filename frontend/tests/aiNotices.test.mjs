@@ -29,7 +29,7 @@ test('the line of the agent names the sender in every language', () => {
 test('the chat note and the spoken start say AI in every language', () => {
   for (const lang of LANGS) {
     for (const key of ['chat_note', 'spoken_start']) {
-      assert.match(wording[key][lang], /AI|KI|IA|yapay|人工|ذكاء|هوش/, `${key} / ${lang}`);
+      assert.match(wording[key][lang], /AI|KI|IA|yapay|人工|\u0630\u0643\u0627\u0621|\u0647\u0648\u0634/, `${key} / ${lang}`);
     }
   }
 });
