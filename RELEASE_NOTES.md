@@ -3,8 +3,9 @@
 ## Version 2.9.1 — Paying is always your own step in web tasks
 
 - **Paying, buying and money transfers.** In a web task, StarkLLM no longer offers to press a button that pays, buys or moves money, not even after a yes. The task stops before it, and its answer tells you which step is left for you. The same holds for every button of a form that asks for a card. Booking, sending and deleting still ask you first, as before.
+- **Marked answers.** Fixed how answers from documents and web search are marked.
 
-Nothing else has changed. Your documents and chats stay as they are.
+Your documents and chats stay as they are.
 
 **Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
 
