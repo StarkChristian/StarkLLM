@@ -15,7 +15,7 @@ import useLiveDictation from './useLiveDictation';
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
-// A session starts with the spoken "Hello, this is StarkLLM. I am a computer voice, not a person. ..." and the written
+// A session starts with the spoken "Hello, this is StarkLLM. I am an AI voice, not a person. ..." and the written
 // "You are talking to a computer program (AI). ..." (utils/aiNotice.js); after a long pause or a time in the background
 // "This is still StarkLLM, a computer program." is said and written, and also after half an hour of unbroken talk.
 // No setting turns this off.
@@ -254,8 +254,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
     const online = answerMadeOnline({ cloudHost: currentCloudHost(), cloudModel: shown.current.cloudModel, ...shown.current.reach });
     const start = online
-      ? t('Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.')
-      : t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.');
+      ? t('Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.')
+      : t('Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.');
     const text = kind === 'start' ? start : t('This is still StarkLLM, a computer program.');
     const stopped = new AbortController();
     speaking.current = stopped;

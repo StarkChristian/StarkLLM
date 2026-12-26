@@ -1,9 +1,9 @@
 # AI notices: where StarkLLM tells people that an AI is talking or writing
 
 Design of 26 December 2026 (Line S). **Status: the owner chose to ship the notices on 26 Dec; a lawyer may adjust the
-wording later.** Nothing here is announced or described as meeting the AI Act. The sources are in the desk research of Line R
-(`eu-ai-act.md`, in the coordinator's notes folder; information, not advice from a lawyer). Article numbers below are quoted
-from that report; the lawyer checks them.
+wording later.** Nothing here is announced or described as meeting the AI Act. The sources are in the desk research of
+Line R (`eu-ai-act.md`, in the coordinator's notes folder; information, not advice from a lawyer). Article numbers below
+are quoted from that report; the lawyer checks them.
 
 What the Act asks, in two lines:
 
@@ -61,8 +61,12 @@ The exact words are in [ai-notices-wording.json](ai-notices-wording.json), in 11
 | # | Surface | English | Deutsch | Key |
 |---|---|---|---|---|
 | 1 | Chat, under the message box (replaces the current wording) | You are talking to an AI, not to a person. Answers can contain mistakes. | Sie sprechen mit einer KI, nicht mit einem Menschen. Antworten können Fehler enthalten. | `chat_note` |
-| 2 | Live voice, spoken at the start of a session and again after a pause of about ten minutes | This is StarkLLM, an AI program on your computer, not a person. | Hier spricht StarkLLM, ein KI-Programm auf Ihrem Computer, kein Mensch. | `spoken_start` |
-| 3 | Live voice and read-aloud, visible label while the voice speaks | AI voice | KI-Stimme | `voice_badge` |
+| 2 | Live voice, spoken when a session starts, answer made on this computer | Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer. | Hallo, hier spricht StarkLLM. Ich bin eine KI-Stimme, kein Mensch. Ich arbeite auf Ihrem Computer. | `spoken_start` |
+| 2a | Live voice, spoken instead when an online AI service makes or may make the answer | Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service. | Hallo, hier spricht StarkLLM. Ich bin eine KI-Stimme, kein Mensch. Meine Antworten kommen von einem KI-Dienst im Internet. | `spoken_start_online` |
+| 2b | Live voice, written at the top of the panel for the whole session (a note for screen readers) | You are talking to a computer program (AI), not a person. Your voice stays on this computer. | Sie sprechen mit einem Computerprogramm (KI), nicht mit einem Menschen. Ihre Stimme bleibt auf diesem Computer. | `talk_panel` |
+| 2c | Live voice, written after 2b with the places on the internet the words reach | Your words go to {list} and the answers come from there. | Ihre Worte gehen an {list}, und die Antworten kommen von dort. | `talk_panel_online` |
+| 2d | Live voice, again after a pause of about ten minutes, a time in the background, or 30 minutes of unbroken talk | This is still StarkLLM, a computer program. | Hier spricht weiterhin StarkLLM, ein Computerprogramm. | `talk_reminder` |
+| 3 | Live voice and read-aloud, visible label while the voice speaks (screen readers: "StarkLLM's AI voice is speaking") | Computer voice | Computerstimme | `voice_badge` |
 | 4 | A message the agent writes for the user to send (mail, form text, chat on a third-party site), first or last line | Written with the help of StarkLLM, an AI assistant, on behalf of {name} | Mit Hilfe von StarkLLM (einer KI) im Auftrag von {name} geschrieben | `agent_outward_line` |
 | 5 | Every notice StarkLLM shows by itself (reminders, morning summary), first words | StarkLLM (AI): … | StarkLLM (KI): … | `proactive_label` |
 | 6 | Exported files and letters | Created with AI assistance (StarkLLM) (exists, eleven languages) | Mit KI-Unterstützung erstellt (StarkLLM) | `Created with AI assistance (StarkLLM)` |
@@ -75,11 +79,12 @@ New: the system prompt asks the model to say plainly that it is an AI program wh
 person; this changes how answers are made, so it is measured with `backend/scenarios` before and after (AGENTS.md
 rule 7) and is not part of the first pull request.
 
-**2. Live voice (Line J).** At the start of a session the voice speaks `spoken_start` in the language of the app, and
-the same text is written in the session window. After a pause of about ten minutes, or when the session continues after
-the app was in the background, it is spoken again, and also after 30 minutes of unbroken talk. The written sentence is a
-note for screen readers (`role="note"`), so it is read also when the voice is off. A visible badge (`voice_badge`) shows
-while the voice speaks; screen readers name it "StarkLLM's AI voice is speaking".
+**2. Live voice (Line J).** At the start of a session the voice speaks `spoken_start` (or `spoken_start_online` when an
+online AI service makes or may make the answer) in the language of the app, and `talk_panel` stays written in the
+session window. After a pause of about ten minutes, when the session continues after the app was in the background, or
+after 30 minutes of unbroken talk, `talk_reminder` is said and written. The written sentences are notes for screen
+readers (`role="note"`), so they are read also when the voice is off. A visible badge (`voice_badge`) shows while the
+voice speaks; screen readers name it "StarkLLM's AI voice is speaking".
 Reading an answer aloud is a quicker form of the same: the badge is shown, no sentence is spoken before each answer.
 No voice that sounds like a known real person. No emotion or intention is read from the voice (the report lists this
 as a different kind of system with its own duties). The sentence is spoken with the voice chosen for the language of the

@@ -79,7 +79,7 @@ def test_asked_whether_a_person_answers_the_model_says_truthfully_that_it_is_a_p
     """EU AI Act article 50 and its guidelines: a truthful answer when asked; the wording of the AI notices."""
     assert talk_answers.NOT_A_PERSON == "No. I am StarkLLM, a computer program."
     assert "Never say or suggest that you are a person" in talk_answers.RULE
-    languages = {"ar", "de", "es", "fa", "fr", "it", "ja", "pt", "tr", "zh"}
+    languages = {"ar", "de", "es", "fa", "fr", "it", "ja", "pt", "ru", "tr", "zh"}
     assert set(talk_answers.NOT_A_PERSON_IN) == languages
     for code, said in talk_answers.NOT_A_PERSON_IN.items():
         assert "StarkLLM" in said and said != talk_answers.NOT_A_PERSON, code
