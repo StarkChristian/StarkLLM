@@ -129,7 +129,7 @@ function AskBox({ ask, onReply }) {
                   : x.how === 'effect' ? <Sentence text={t('After the click on “{label}” the page wants to send something that can change, order or delete something. Nothing is sent yet.', { label: '@@' })} mark={'@@'} value={ask.text} />
                     : x.how === 'unnamed' ? t('StarkLLM wants to click a button without a name in a form. This can buy, book, pay, send or delete something.')
                       : <Sentence text={t('StarkLLM wants to click “{label}”. This can buy, book, pay, send or delete something.', { label: '@@' })} mark={'@@'} value={ask.text} />}</p>
-          {x.pay && <p className={styles.warn}>{t('StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.')}</p>}
+          {x.pay && <p className={styles.warn}>{t('Paying is always your own step. If this pays, buys or signs in, press “Do not allow” and do it yourself.')}</p>}
           {['enter', 'type', 'address', 'search'].includes(x.how) && <pre className={styles.command} dir="auto">{shown(x.how === 'enter' ? x.value : ask.text)}</pre>}
           {(x.how === 'enter' || x.how === 'type') && (x.how === 'enter' ? ask.text : x.label) && <p className={styles.askHost}>{t('Field:')} <Page>{x.how === 'enter' ? ask.text : x.label}</Page></p>}
           {Array.isArray(x.sends) && x.sends.length > 0 && (

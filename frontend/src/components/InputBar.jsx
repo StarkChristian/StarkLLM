@@ -443,7 +443,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       )}
       {useWebTask && (
         <p className={styles.onlineNote} role="status">
-          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.')}
+          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops when it recognizes one.')}
           {webTaskBridge() && webTaskBridge().openBrowser && (
             <button
               type="button"
