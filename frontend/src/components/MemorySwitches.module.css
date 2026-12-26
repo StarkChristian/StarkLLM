@@ -33,3 +33,6 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+/* "Use memory" is off: say what that means for the facts in the list */
+.off { margin: 0 0 0 28px; font-size: 0.82rem; color: var(--text-secondary); }
+:global([dir='rtl']) .off { margin: 0 28px 0 0; }

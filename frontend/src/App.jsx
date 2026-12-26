@@ -2061,6 +2061,7 @@ export default function App() {
           token={token}
           onClose={() => setShowMemoryManager(false)}
           onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
+          onOpenSettings={(section) => { setShowMemoryManager(false); setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
         />
       )}
 

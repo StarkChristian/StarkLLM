@@ -54,6 +54,7 @@ const TICK_MS = 50;
 const KEEPALIVE_MS = 15000;      // an ACK when nothing was sent for this long (keeps both routers' mappings)
 const DEAD_MS = 45000;           // nothing heard for this long: the path is gone
 const LINGER_MS = 10000;         // a closed session still acknowledges the peer's last packets
+const CLOSE_WAIT_MS = 1000;      // stop(): the longest wait for queued packets before the socket closes
 const BUFFER_LIMIT = 1024 * 1024; // bytes waiting to be sent before write() waits
 const READ_LIMIT = 1024 * 1024;   // bytes delivered but not read yet before the stream stops acknowledging
 
@@ -235,7 +236,7 @@ class UdpStream extends Duplex {
 
   out(type, body) {
     this.lastSent = this.now();
-    try { this.sendRaw(packet(type, this.session, this.skey, body)); } catch (e) { /* the socket is gone; the timer ends it */ }
+    try { this.sendRaw(packet(type, this.session, this.skey, body)); } catch { /* the socket is gone; the timer ends it */ }
   }
 
   _write(chunk, _enc, cb) {
@@ -486,9 +487,22 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     if (s.resolve) { const r = s.resolve; s.resolve = null; r(stream); }
   }
 
+  // packets handed to the socket and not yet sent: the socket is closed only after them, because on Windows a packet
+  // still queued when its socket closes is dropped (the other side would never hear a stream's last packets or reset)
+  let queued = 0;
+  let closing = null;   // { socket, timer } while stop() waits for the queue
+  function closeNow() {
+    if (!closing) return;
+    const c = closing;
+    closing = null;
+    clearTimeout(c.timer);
+    try { c.socket.close(); } catch { /* closed */ }
+  }
+
   function send(buf, to) {
     if (!socket || stopped) return;
-    socket.send(buf, to.port, to.host, () => {});
+    queued += 1;
+    socket.send(buf, to.port, to.host, () => { queued -= 1; if (closing && queued <= 0) closeNow(); });
   }
 
   function ensure() {
@@ -588,11 +602,17 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     taken,
     sessions: () => sessions.size,
     stop() {
-      stopped = true;
+      if (stopped) return;
+      // the streams first, while the socket still sends: each tells its other side with a reset
       for (const s of sessions.values()) { clearTimeout(s.timer); if (s.stream) s.stream.destroy(); if (s.resolve) s.resolve(null); }
+      stopped = true;
       sessions.clear();
       lingering.clear();
-      if (socket) { try { socket.close(); } catch (e) { /* closed */ } socket = null; }
+      if (!socket) return;
+      closing = { socket, timer: setTimeout(closeNow, CLOSE_WAIT_MS) };
+      if (closing.timer.unref) closing.timer.unref();
+      socket = null;
+      if (queued <= 0) closeNow();
     }
   };
 }
