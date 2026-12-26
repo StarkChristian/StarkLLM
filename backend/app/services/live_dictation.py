@@ -14,7 +14,7 @@ from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
-from app.services import dictation, dictation_names
+from app.services import dictation, dictation_names, turn_text
 
 RATE = dictation.RATE
 TICK_SECONDS = 1.0          # how often the part not written down yet is decoded
@@ -110,6 +110,9 @@ class LiveSession:
         self._lock = threading.Lock()     # the sound (feed runs while a pass decodes)
         self._work = threading.Lock()     # one pass at a time
         self.turns = turns                # turn_detection.TurnTracker: where speech starts and a turn ends (or None)
+        if turns is not None and turns.ender is None:
+            # no end-of-turn model: the live text tells whether the sentence looks finished (turn_text.py)
+            turns.ender = lambda audio: turn_text.finished(self.heard_text(), self.language)
 
     # ------------------------------------------------------------------------------------------- sound in
 
@@ -120,7 +123,15 @@ class LiveSession:
         with self._lock:
             self._audio = np.concatenate([self._audio, samples])
             self._heard += len(samples)
-        return self.turns.feed(samples) if self.turns is not None else []
+        if self.turns is None:
+            return []
+        self.turns.end_pause = turn_text.end_pause(self.language)
+        return self.turns.feed(samples)
+
+    def heard_text(self) -> str:
+        """What was heard so far: the committed text and the partial words after it."""
+        partial = "".join(w.w for w in self.agreement.previous)
+        return (self.text + partial).strip()
 
     def has_new(self) -> bool:
         return self._heard > self._decoded

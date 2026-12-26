@@ -8,7 +8,8 @@ likely each frame is speech; TurnTracker turns that into two events for the page
 
 `at` is seconds from the start of the session. With an `ender` (a model that tells the end of a turn from a pause in
 the middle of a sentence, such as smart-turn), a turn may already end after SHORT_PAUSE when the ender is sure; without
-one, or when it is not sure, only the longer END_PAUSE ends it.
+one, or when it is not sure, only the longer END_PAUSE ends it (end_pause: per language, turn_text.end_pause). A
+turn never ends before SHORT_PAUSE.
 
 Detectors: Silero VAD, the small model that faster-whisper brings with it (assets/silero_vad_v6.onnx, already on every
 computer with StarkLLM; nothing is downloaded), run with onnxruntime one frame at a time; and, if that cannot load, the
@@ -100,9 +101,11 @@ def make_detector() -> Callable[[np.ndarray], float]:
 class TurnTracker:
     """detector(frame) -> probability of speech; ender(audio) -> probability that the turn is over (optional)."""
 
-    def __init__(self, detector: Optional[Callable] = None, ender: Optional[Callable] = None):
+    def __init__(self, detector: Optional[Callable] = None, ender: Optional[Callable] = None,
+                 end_pause: float = END_PAUSE):
         self.detector = detector or make_detector()
         self.ender = ender
+        self.end_pause = end_pause  # may change once the language is known (live_dictation.LiveSession)
         self._rest = np.zeros(0, dtype=np.float32)
         self._recent = deque(maxlen=int(ENDER_SECONDS * RATE / FRAME))   # the last frames, for the ender only
         self._frames = 0            # frames decided so far
@@ -142,7 +145,7 @@ class TurnTracker:
             self._silence, self._asked = 0, False
             return None
         self._silence += 1
-        over = self._silence >= frames_for(END_PAUSE)
+        over = self._silence >= frames_for(max(SHORT_PAUSE, self.end_pause))
         if not over and self.ender is not None and not self._asked and self._silence >= frames_for(SHORT_PAUSE):
             self._asked = True
             try:
