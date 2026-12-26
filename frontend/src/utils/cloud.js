@@ -20,6 +20,15 @@ export function cloudHostFor(provider, baseUrl) {
   return host;
 }
 
+/** The provider chosen in the settings ('ollama' unless another was chosen). */
+export function currentProvider() {
+  try {
+    return localStorage.getItem('llm_provider') || 'ollama';
+  } catch {
+    return 'ollama';
+  }
+}
+
 export function currentCloudHost() {
   try {
     return cloudHostFor(localStorage.getItem('llm_provider') || 'ollama', localStorage.getItem('llm_base_url') || '');

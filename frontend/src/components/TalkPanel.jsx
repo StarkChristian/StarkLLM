@@ -1,19 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mic, Square, X, Loader } from 'lucide-react';
 import { language, t } from '../i18n';
 import { languageLabel } from '../utils/dictation';
-import { engineNote, stepText } from '../utils/voiceTurn';
+import { endsOnPause, engineNote, stepText, waitsForPause } from '../utils/voiceTurn';
+import { destinationList, onlineDestinations } from '../utils/aiNotice';
+import { currentCloudHost } from '../utils/cloud';
+import { liveTextEnabled, setLiveTextEnabled, talkShowsLive } from '../utils/liveSegments';
+import LiveTranscript from './LiveTranscript';
 import styles from './TalkPanel.module.css';
 
 // Talk mode above the message box (hooks/useTalkMode.js): hold the button or the space bar and speak; the answer is
 // written in the chat and read aloud. Every step is said in words (aria-live) and not only shown by colour; Esc
-// stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key. The session's "AI program"
-// sentence stays written at the top, and "AI voice" is shown whenever StarkLLM's voice speaks (utils/aiNotice.js).
+// stops, a second Esc closes. "Tap to start and stop" is for people who cannot hold a key. "You are talking to a
+// computer program (AI)" stays written at the top (with the reminder after a pause), and "Computer voice" is shown
+// whenever StarkLLM's voice speaks (utils/aiNotice.js).
+// "Show the words while I speak" is the same setting as for dictating in the message box.
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo, announcing, noticeShown } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
+  // every place on the internet the words can reach in this chat, for the notice (none is left out)
+  const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
+  const [liveOn, setLiveOn] = useState(() => liveTextEnabled());
 
   useEffect(() => {
     opened();
@@ -69,10 +78,14 @@ export default function TalkPanel({ talk, onClose }) {
           <span>{label}</span>
         </button>
         <div className={styles.status}>
-          {noticeShown && <p className={styles.notice} dir="auto">{t('This is StarkLLM, an AI program on your computer.')}</p>}
-          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('AI voice')}</span>}
+          {noticeShown && <p className={styles.notice} dir="auto">{t('You are talking to a computer program (AI). Your voice stays on this computer.')}
+            {online.length > 0 && <> {t('Your words go to {list} and the answers come from there.', { list: destinationList(online, t, language()) })}</>}</p>}
+          {noticeShown === 'reminder' && <p className={styles.notice} dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
+          {(announcing || step === 'speaking') && <span className={styles.badge}>{t('Computer voice')}</span>}
           {micOn && <span className={styles.mic} role="status">{t('Microphone on')}</span>}
-          <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.') : stepText(step, t, settings.tap)}</p>
+          <p aria-live="polite" className={styles.step}>{step === 'speaking' && speakInterrupts ? t('Speaking… Speak or press to interrupt.')
+            : listening && waitsForPause(settings, turns, pauseLost) ? t('Listening… It is sent when you stop speaking.') : stepText(step, t, settings.tap)}</p>
+          {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
           {heard && <p className={styles.heard} dir="auto">{heard}</p>}
           {note && <p className={styles.note} role="status">{note}</p>}
           {!note && hint && <p className={styles.note}>{hint}</p>}
@@ -83,8 +96,10 @@ export default function TalkPanel({ talk, onClose }) {
       </div>
       <div className={styles.options}>
         <label><input type="checkbox" checked={settings.tap} onChange={(e) => change({ tap: e.target.checked })} /> {t('Tap to start and stop')}</label>
+        {turns && <label><input type="checkbox" checked={endsOnPause(settings, turns)} disabled={!settings.tap} onChange={(e) => change({ ends: e.target.checked })} /> {t('Send when I stop speaking')}</label>}
         <label><input type="checkbox" checked={settings.voice} onChange={(e) => change({ voice: e.target.checked })} /> {t('Read answers aloud')}</label>
         <label><input type="checkbox" checked={speakInterrupts} disabled={!settings.voice} onChange={(e) => change({ speak: e.target.checked })} /> {t('Interrupt by speaking')}</label>
+        <label><input type="checkbox" checked={liveOn} onChange={(e) => { setLiveTextEnabled(e.target.checked); setLiveOn(e.target.checked); }} /> {t('Show the words while I speak')}</label>
       </div>
       {!echo && <p className={styles.privacy}>{t('Use headphones to interrupt by speaking: without them the voice itself may interrupt.')}</p>}
       <p className={styles.privacy}>{t('Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.')}</p>

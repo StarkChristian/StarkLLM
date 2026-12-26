@@ -3,23 +3,31 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
+import { mcpBridge } from '../utils/mcpBridge';
+import { currentCloudHost, currentProvider } from '../utils/cloud';
+import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
-// A session starts with "This is StarkLLM, an AI program on your computer." (utils/aiNotice.js), written in the panel
-// and spoken when answers are read aloud; it is said again after a long pause or a time in the background.
-export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
+// A session starts with the spoken "Hello, this is StarkLLM. I am a computer voice, not a person. ..." and the written
+// "You are talking to a computer program (AI). ..." (utils/aiNotice.js); after a long pause or a time in the background
+// "This is still StarkLLM, a computer program." is said and written. No setting turns this off.
+// With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
+// same microphone); they are only a preview: what is sent is the text written down once the button is let go.
+export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false, reach = {} }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
   const [engines, setEngines] = useState(null);
+  const [turns, setTurns] = useState(false);      // the engine can say where a turn ends (GET /voice/live)
+  const [pauseLost, setPauseLost] = useState(false);  // this turn's live session could not start or ended early
   const [announcing, setAnnouncing] = useState(false);
   const [noticeShown, setNoticeShown] = useState(false);
   const notice = useRef(freshNotice(Date.now()));
@@ -36,10 +44,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const speaking = useRef(null);     // AbortController of the answer being read
   const audio = useRef(null);
   const shown = useRef({});
+  const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
   const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
-  shown.current = { messages, isGenerating, settings };
+  const [tools, setTools] = useState(false);   // tools of other apps (MCP servers, n8n) are on: a question can reach them
+  const reachAll = { ...reach, tools };
+  shown.current = { messages, isGenerating, settings, cloudModel, turns, reach: reachAll };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
@@ -97,6 +108,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   };
   const closeMicrophone = () => {
     stopMonitor();
+    liveText.stop();     // the words heard so far stay shown until the written-down text replaces them
     if (limit.current) { clearTimeout(limit.current); limit.current = null; }
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
@@ -115,6 +127,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     recorder.current = null;
     if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch { /* stopped */ } }
     closeMicrophone();
+    liveText.clear();
   };
   const interrupt = () => {
     silence();
@@ -154,11 +167,28 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   })[result] || t('The text could not be written down. Please try again.');
 
   // the panel opens: the speech model is loaded now, and the engines for the user's languages are looked up
+  // whether tools of other apps are on: App.jsx sends them with every question (with Ollama), so the notice names them
+  const lookTools = () => {
+    const bridge = mcpBridge();
+    if (!bridge || currentProvider() !== 'ollama') { setTools(false); return; }
+    Promise.resolve(bridge.enabledTools({ model: '' })).then((answer) => setTools(toolsOn(answer))).catch(() => setTools(false));
+  };
+
   const opened = () => {
+    lookTools();
     const query = `ui_language=${encodeURIComponent(language())}`;
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
       .then((r) => (r.ok ? r.json() : null)).then((found) => setEngines(found)).catch(() => {});
+    fetch('/api/v1/voice/live', { headers: auth })
+      .then((r) => (r.ok ? r.json() : null)).then((answer) => setTurns(turnsOffered(answer))).catch(() => setTurns(false));
+    // answers read aloud: StarkLLM's voice for the language is loaded now, so the first sentence is heard sooner
+    if (shown.current.settings.voice) {
+      fetch('/api/v1/voice/speak/prepare', {
+        method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: '', language: language() }),
+      }).catch(() => {});
+    }
     if (noticeDue(notice.current, Date.now())) sayNotice();
   };
 
@@ -206,13 +236,26 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }),
   });
 
-  // "This is StarkLLM, an AI program on your computer.": always written in the panel, spoken when answers are read
-  // aloud; with no voice for the language the sentence stays written and a short note says why it is not heard
+  // the AI notice (EU AI Act Art. 50(1)): always written in the panel; spoken whenever StarkLLM speaks in this
+  // session (answers read aloud); with no voice for the language it stays written and a short note says why
   const sayNotice = async () => {
+    const kind = noticeKind(notice.current);
     notice.current = noticeSaid(notice.current, Date.now());
-    setNoticeShown(true);
+    setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
-    const text = t('This is StarkLLM, an AI program on your computer.');
+    // the engine says where the chat's model runs a moment after the app opens: the sentence waits for it (not longer
+    // than PLACE_WAIT_MS; still not said, the model counts as maybe online)
+    const mine = closings.current;
+    for (let waited = 0; shown.current.reach.placePending && waited < PLACE_WAIT_MS; waited += 100) {
+      await new Promise((done) => { setTimeout(done, 100); });
+    }
+    if (closings.current !== mine) return;                          // closed or cancelled meanwhile
+    // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
+    const online = answerMadeOnline({ cloudHost: currentCloudHost(), cloudModel: shown.current.cloudModel, ...shown.current.reach });
+    const start = online
+      ? t('Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.')
+      : t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.');
+    const text = kind === 'start' ? start : t('This is still StarkLLM, a computer program.');
     const stopped = new AbortController();
     speaking.current = stopped;
     setAnnouncing(true);
@@ -281,10 +324,10 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
       done();
-    } catch (error) {
+    } catch {
       if (stopped.signal.aborted) return;
       done();
-      toast?.error(t('Failed to play audio: ') + error.message);
+      toast?.error(t('The answer could not be read aloud.'));     // the browser's own message is technical English
     }
   };
 
@@ -302,6 +345,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const body = await response.json().catch(() => null);
       if (request.current !== controller) return;
       request.current = null;
+      liveText.clear();
       const result = outcome(response.status, body);
       if (result !== 'ok') {
         setNote(problemText(result));
@@ -324,6 +368,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       speakAnswer(base, text);
     } catch {
       if (controller.signal.aborted) return;
+      liveText.clear();
       setNote(t('The text could not be written down. Please try again.'));
       go('failed');
     }
@@ -333,6 +378,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const openMicrophone = async (given = null) => {
     setNote('');
     setHeard('');
+    liveText.clear();
     try {
       const media = given || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       if (!given && stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
@@ -348,6 +394,15 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       };
       recorder.current = r;
       r.start();
+      // live words if the user turned them on; with "Send when I stop speaking" the engine says when the turn is over
+      setPauseLost(false);
+      liveText.start(media, {
+        turns: endsOnPause(shown.current.settings, shown.current.turns),
+        onSpeech: (event) => {
+          if (event.state === 'end' && endsOnPause(shown.current.settings, shown.current.turns) && go('silence') === 'stop') stopRecording();
+        },
+        onLost: () => setPauseLost(true),    // no end of speech will come: the second tap ends the turn
+      });
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
     } catch (error) {
@@ -376,6 +431,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
 
   const press = async () => {
     held.current = true;
+    lookTools();         // turned on or off since the panel opened
     // after a long pause or a time in the background the session starts again with the sentence
     if (stepRef.current === 'idle' && !saying.current && noticeDue(notice.current, Date.now())) {
       const mine = closings.current;
@@ -446,6 +502,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, announcing, noticeShown,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, leave, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }

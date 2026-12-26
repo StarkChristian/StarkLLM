@@ -55,6 +55,7 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { placeOf } from './utils/modelPlace';
 import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
@@ -242,6 +243,8 @@ export default function App() {
   // desktop app downloads). A hard-coded name here made every chat on a fresh install ask for a model that is not installed.
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
   const [modelPlace, setModelPlace] = useState('unknown');   // 'cloud': the chat's model runs on Ollama's servers
+  const [modelPlaces, setModelPlaces] = useState({});        // { name: place } of the installed models, as the engine said
+  const [placesKnown, setPlacesKnown] = useState(false);     // the engine has said it (before, 'unknown' means "not asked yet")
 
   // Generation state (for stop button)
   const [, setAnswersChanged] = useState(0);
@@ -446,7 +449,7 @@ export default function App() {
   };
 
   useInstalledModel({
-    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
+    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace, onPlaces: (places) => { setModelPlaces(places); setPlacesKnown(true); },
     onReplace: (wanted, model) => {
       setCurrentModel(model);
       toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
@@ -1184,7 +1187,7 @@ export default function App() {
       if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
-        setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
+        setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full, cloudHost: imageCloudHost });
       }
     } catch (err) {
       if (!answer.stopped) {
@@ -1962,8 +1965,11 @@ export default function App() {
             <InputBar 
               onSendImage={handleImageQuestion}
               imageFollowUp={imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) ? imageFollowUp.name || 'image.png' : ''}
+              imageFollowUpCloud={(imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) && imageFollowUp.cloudHost) || ''}
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
+              compareCloud={Boolean(compareModel) && placeOf(compareModel, modelPlaces) === 'cloud'}
+              compareUnsure={Boolean(compareModel) && placesKnown && placeOf(compareModel, modelPlaces) === 'unknown'}
               onSetCompareModel={setCompareModel}
               comparePicking={comparePicking}
               onSetComparePicking={setComparePicking}
@@ -1985,6 +1991,8 @@ export default function App() {
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
               cloudModel={modelPlace === 'cloud'}
+              modelUnsure={placesKnown && modelPlace === 'unknown'}
+              placePending={!placesKnown && modelPlace !== 'cloud'}
               // the cloud badge: the model provider is chosen on Settings › Model settings
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}
