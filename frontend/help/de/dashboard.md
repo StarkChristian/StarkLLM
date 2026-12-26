@@ -18,7 +18,7 @@ Die **Übersicht** ist die erste Seite, die Sie sehen. Sie zeigt, was in Ihren D
 
 **Alle Fristen** öffnet die Fristenliste im **Posteingang**. Siehe [Posteingang und Fristen](help:inbox-deadlines#deadlines).
 
-**Anstehende Termine** listet die Fristen, Zahlungen und Termine, die StarkLLM in Ihren Dokumenten gefunden hat, mit Betrag, Dateiname und Seite. Klicken Sie auf ein Datum, um das Dokument mit der markierten Zeile zu öffnen. Ein Datum mit „?“ ist im Brief unklar; prüfen Sie es also selbst. **Zum Kalender** speichert alle Termine als Kalenderdatei, die Sie in Outlook, Google Kalender oder auf Ihrem Telefon öffnen können. Die Datei wird auf diesem PC erstellt.
+**Anstehende Termine** listet die Fristen, Zahlungen und Termine, die StarkLLM in Ihren Dokumenten gefunden hat, mit Betrag, Dateiname und Seite. Klicken Sie auf ein Datum, um das Dokument mit der markierten Zeile zu öffnen. Ein Datum mit „?“ ist im Brief unklar; prüfen Sie es also selbst. **Zum Kalender** speichert alle Termine als Kalenderdatei, die Sie in Outlook, Google Kalender oder auf Ihrem Telefon öffnen können. Die Datei wird auf diesem Computer erstellt.
 
 > **Hinweis:** Die Daten werden wörtlich aus Ihren Dokumenten übernommen. Prüfen Sie den Brief, bevor Sie aufgrund eines Datums handeln.
 
@@ -29,7 +29,7 @@ Die **Übersicht** ist die erste Seite, die Sie sehen. Sie zeigt, was in Ihren D
 - **Durch neueren Brief ersetzt**: Es gibt einen neueren Brief in derselben Sache.
 - **Vom KI-Modell gelesen, bitte prüfen**: Der Text wurde vom KI-Modell gelesen, das Fehler machen kann.
 
-Darunter stehen drei kleine Karten zu diesem PC:
+Darunter stehen drei kleine Karten zu diesem Computer:
 
 - **Uhrzeit**: die Uhr.
 - **Systemstatus**: ob die StarkLLM-Engine und ihre Modelle bereit sind.

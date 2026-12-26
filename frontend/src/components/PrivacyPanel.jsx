@@ -59,7 +59,7 @@ function featureLabel(key) {
 // the rows of the table "What each mode blocks" (utils/privacyLevel.js, BLOCKS)
 function blockLabel(id) {
   switch (id) {
-    case 'on_this_pc': return t('Chat, documents, search and the AI model on this PC');
+    case 'on_this_pc': return t('Chat, documents, search and the AI model on this computer');
     case 'web_search_import': return t('Web search and imports from the web (pages, YouTube, GitHub)');
     case 'web_tasks': return t('Web tasks in Lucy by StarkLLM');
     case 'updates_downloads': return t('Updates and downloads (models, languages, engine)');
@@ -74,7 +74,7 @@ function blockLabel(id) {
 }
 
 function outcomeLabel(o, error) {
-  if (o === 'blocked' && error === 'local address') return t('Blocked (this PC or home network)');
+  if (o === 'blocked' && error === 'local address') return t('Blocked (this computer or home network)');
   if (o === 'blocked' && error && error !== 'offline mode') return t('Blocked');
   if (o === 'blocked') return t('Blocked (offline)');
   if (o === 'cut') return t('Ended by the switch');
@@ -164,7 +164,7 @@ export default function PrivacyPanel({ token }) {
   const localProblem = (code) => {
     switch (code) {
       case 'invalid': return t('This is not an address like http://127.0.0.1:5678.');
-      case 'not-this-pc': return t('Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.');
+      case 'not-this-pc': return t('Only addresses of this computer can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.');
       case 'path': return t('Type only the address with its port, without a path or anything after it.');
       case 'own': return t('This address belongs to StarkLLM itself and cannot be added.');
       case 'too-many': return t('The list is full. Remove an entry first.');
@@ -297,9 +297,9 @@ export default function PrivacyPanel({ token }) {
           </p>
           {webTaskBridge().localTools && (
             <>
-              <h3 className={styles.sub} ref={showIfAsked}>{t('Local tools on this PC')}</h3>
+              <h3 className={styles.sub} ref={showIfAsked}>{t('Local tools on this computer')}</h3>
               <p className={styles.summary}>
-                {t('Lucy by StarkLLM does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
+                {t('Lucy by StarkLLM does not open pages of this computer or your home network. Here you can allow single tools that you run on this computer yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
               </p>
               <p className={styles.summary}>
                 {t('A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.')}
@@ -331,12 +331,12 @@ export default function PrivacyPanel({ token }) {
 
       <h3 className={styles.sub} data-setting="connection-log">{t('Connections')}</h3>
       <p className={styles.summary}>
-        {t('{left} left this PC, {blocked} were blocked. {local} requests stayed on this PC (they are only counted).', { left, blocked, local: data.localRequests })}
+        {t('{left} left this computer, {blocked} were blocked. {local} requests stayed on this computer (they are only counted).', { left, blocked, local: data.localRequests })}
       </p>
       <div className={styles.toolbar}>
         <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label={t('Show')}>
           <option value="all">{t('All')}</option>
-          <option value="left">{t('Left this PC')}</option>
+          <option value="left">{t('Left this computer')}</option>
           <option value="blocked">{t('Blocked')}</option>
         </select>
         <label className={styles.liveLabel}>
@@ -376,7 +376,7 @@ export default function PrivacyPanel({ token }) {
         </div>
       )}
       <p className={styles.fine}>
-        <AlertTriangle size={13} /> {t('The list shows the host and the size, never the address path, a search term or a file name. It is kept on this PC only. Connections of other programs (Ollama itself, Docker, your browser) are not StarkLLM\'s: see docs/verify-privacy.md to check them with Windows tools.')}
+        <AlertTriangle size={13} /> {t('The list shows the host and the size, never the address path, a search term or a file name. It is kept on this computer only. Connections of other programs (Ollama itself, Docker, your browser) are not StarkLLM\'s: see docs/verify-privacy.md to check them with Windows tools.')}
       </p>
     </div>
   );

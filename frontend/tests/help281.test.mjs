@@ -164,7 +164,7 @@ test('Lucy: an existing user, or one who hid her, never gets the welcome', () =>
 });
 
 test('Lucy: her welcome is translated into every UI language, names ? and F1, and Persian writes the plain word for computer', () => {
-  const key = 'Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.';
+  const key = 'Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this computer, without the internet.';
   const i18n = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n');
   for (const f of fs.readdirSync(i18n).filter((x) => x.endsWith('.json'))) {
     const text = JSON.parse(fs.readFileSync(path.join(i18n, f), 'utf8'))[key];

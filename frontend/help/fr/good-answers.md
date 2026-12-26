@@ -4,7 +4,7 @@ summary: Quelques habitudes simples qui aident StarkLLM à bien répondre à vos
 keywords: bonnes réponses, meilleures réponses, conseils, mauvaise réponse, erreur, nouvelle conversation, nouveau sujet, demander, vérifier, longue conversation
 ---
 
-StarkLLM travaille avec un modèle d'IA sur votre propre PC. Quelques habitudes l'aident beaucoup.
+StarkLLM travaille avec un modèle d'IA sur votre propre ordinateur. Quelques habitudes l'aident beaucoup.
 
 ## Poser une question sur un courrier {#ask}
 

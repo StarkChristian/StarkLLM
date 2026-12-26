@@ -4,7 +4,7 @@ summary: Voyez ce que StarkLLM a lu dans vos courriers, marquez-les comme trait�
 keywords: boîte de réception, courriers, lettres, courrier, échéances, date limite, paiement, rappel, calendrier, ics, dossiers, arnaque, lettre de réponse, conseiller fiscal, comptable, exporter, zip
 ---
 
-La **Boîte de réception** montre ce que StarkLLM a lu dans chaque nouveau courrier ou document : expéditeur, type, date, références, montants et dates. Tout est lu sur ce PC selon des règles fixes, mot pour mot depuis vos documents. Vérifiez le courrier avant d'agir.
+La **Boîte de réception** montre ce que StarkLLM a lu dans chaque nouveau courrier ou document : expéditeur, type, date, références, montants et dates. Tout est lu sur cet ordinateur selon des règles fixes, mot pour mot depuis vos documents. Vérifiez le courrier avant d'agir.
 
 ## Traiter votre boîte de réception {#inbox}
 
@@ -36,4 +36,4 @@ L'onglet **Échéances** liste chaque échéance, date de paiement, date de pré
 
 Vous pouvez aussi demander dans le chat jusqu'à quand vous pouvez résilier un contrat. Si le contrat indique une fin claire et un délai de préavis clair, la réponse affiche la fin, le délai et le dernier jour, afin que vous puissiez les vérifier. Si le contrat laisse place au doute, StarkLLM n'indique aucun jour et renvoie à la clause du contrat. La liste des échéances n'affiche pas la fin d'un contrat comme dernier jour pour donner le préavis. La réponse peut être fausse : vérifiez un délai important dans le contrat.
 
-Les rappels et les fichiers de calendrier restent sur ce PC jusqu'à ce que vous les ouvriez ou les partagiez vous-même.
+Les rappels et les fichiers de calendrier restent sur cet ordinateur jusqu'à ce que vous les ouvriez ou les partagiez vous-même.

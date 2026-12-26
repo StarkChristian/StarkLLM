@@ -54,7 +54,7 @@ class MailSecrets {
     const key = accountKey(id);
     const text = String(password == null ? '' : password);
     if (!text || text.length > MAX_PASSWORD) throw new MailSecretError('bad-password', 'Enter the password of the e-mail account.');
-    if (!this.available()) throw new MailSecretError('no-key-store', 'This PC has no safe place for the password (the Windows key store is not available).');
+    if (!this.available()) throw new MailSecretError('no-key-store', 'This computer has no safe place for the password (the Windows key store is not available).');
     const accounts = this.read();
     accounts[key] = this.keyStore.wrap(Buffer.from(text, 'utf8')).toString('base64');
     this.write(accounts);

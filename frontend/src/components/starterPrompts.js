@@ -8,7 +8,7 @@ export const starterPrompts = () => [
   {
     icon: Upload,
     title: t('Add a letter or document'),
-    desc: t('A photo, a scan or a file: StarkLLM reads it on this PC'),
+    desc: t('A photo, a scan or a file: StarkLLM reads it on this computer'),
     upload: true
   },
   {

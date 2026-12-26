@@ -67,7 +67,7 @@ class FetchLimit(requests.exceptions.RequestException):
     """An answer that is too large or takes too long; the message is shown to the user."""
 
 
-NOT_ON_THE_INTERNET = "The page leads to this PC or the home network."
+NOT_ON_THE_INTERNET = "The page leads to this computer or the home network."
 
 
 class NotOnTheInternet(requests.exceptions.ConnectionError):

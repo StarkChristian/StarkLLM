@@ -4,7 +4,7 @@ summary: Haga una copia de seguridad cifrada de todos sus documentos, conversaci
 keywords: copia de seguridad, respaldo, restaurar, copia cifrada, copia automática, frase de contraseña, memoria USB, disco USB, NAS, carpeta en la nube, starkbackup, zip, copiar, recuperar datos
 ---
 
-Una copia de seguridad es un solo archivo con todos sus documentos, conversaciones y ajustes. Guárdela en una unidad USB, un NAS o una carpeta en la nube, lejos de este PC. Las copias de seguridad se hacen en **Ajustes** > **Protección y copia de seguridad** > **Copia de seguridad y restauración**. Solo el administrador de este StarkLLM puede crear o restaurar copias de seguridad.
+Una copia de seguridad es un solo archivo con todos sus documentos, conversaciones y ajustes. Guárdela en una unidad USB, un NAS o una carpeta en la nube, lejos de este ordenador. Las copias de seguridad se hacen en **Ajustes** > **Protección y copia de seguridad** > **Copia de seguridad y restauración**. Solo el administrador de este StarkLLM puede crear o restaurar copias de seguridad.
 
 ## Crear y restaurar copias de seguridad {#backup}
 
@@ -26,7 +26,7 @@ En la aplicación de escritorio, la **Copia de seguridad automática** crea una 
 2. En **Copias que conservar**, elija cuántas copias quiere guardar. Cuando hay más, se sustituyen los archivos de copia de seguridad más antiguos del propio StarkLLM. Nada más de la carpeta se toca.
 3. Escriba dos veces una frase de contraseña y haga clic en **Activar la copia de seguridad automática**.
 
-La frase de contraseña se guarda bloqueada en el almacén de claves de Windows de su cuenta, para que StarkLLM pueda hacer las copias sin preguntarle. Anótela también: después de reinstalar Windows o en otro PC la necesitará para abrir las copias. Una carpeta en la nube sirve, porque el archivo de copia de seguridad está cifrado.
+La frase de contraseña se guarda bloqueada en el almacén de claves de Windows de su cuenta, para que StarkLLM pueda hacer las copias sin preguntarle. Anótela también: después de reinstalar Windows o en otro ordenador la necesitará para abrir las copias. Una carpeta en la nube sirve, porque el archivo de copia de seguridad está cifrado.
 
 La página muestra la última copia y la siguiente. **Hacer copia de seguridad ahora** crea una al momento y **Desactivar** detiene las copias semanales. Si una copia falla, por ejemplo porque la unidad USB no está conectada, la página indica el motivo y StarkLLM lo vuelve a intentar más tarde.
 
@@ -43,7 +43,7 @@ En **Probar un archivo de copia de seguridad**, elija un archivo de copia, escri
 3. StarkLLM prueba primero el archivo. Un archivo dañado, un archivo modificado o una frase de contraseña incorrecta se rechazan, y no cambia nada.
 4. Si StarkLLM se lo pide, ciérrelo por completo y vuelva a abrirlo para terminar la restauración.
 
-Sus datos de antes de la restauración se guardan aparte en este PC. Cuando haya comprobado los datos restaurados, haga clic en **Eliminar los datos antiguos**. Si la protección está activada, StarkLLM puede mostrar una **Nueva clave de recuperación para este PC**: anótela, solo se muestra una vez.
+Sus datos de antes de la restauración se guardan aparte en este ordenador. Cuando haya comprobado los datos restaurados, haga clic en **Eliminar los datos antiguos**. Si la protección está activada, StarkLLM puede mostrar una **Nueva clave de recuperación para este ordenador**: anótela, solo se muestra una vez.
 
 ### Copias de seguridad antiguas (.zip)
 

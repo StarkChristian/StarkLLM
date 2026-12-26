@@ -18,7 +18,7 @@ La **Dashboard** è la prima pagina che vede. Mostra ciò che nei Suoi documenti
 
 **Tutte le scadenze** apre l'elenco delle scadenze nella **Posta in arrivo**. Veda [Posta in arrivo e scadenze](help:inbox-deadlines#deadlines).
 
-**Prossime date** elenca le scadenze, i pagamenti e gli appuntamenti che StarkLLM ha trovato nei Suoi documenti, con l'importo, il nome del file e la pagina. Clicchi su una data per aprire il documento con la riga evidenziata. Una data mostrata con "?" non è chiara nella lettera, quindi la verifichi Lei. **Aggiungi al calendario** salva tutte le date come file di calendario, che può aprire in Outlook, Google Calendar o sul telefono. Il file viene creato su questo PC.
+**Prossime date** elenca le scadenze, i pagamenti e gli appuntamenti che StarkLLM ha trovato nei Suoi documenti, con l'importo, il nome del file e la pagina. Clicchi su una data per aprire il documento con la riga evidenziata. Una data mostrata con "?" non è chiara nella lettera, quindi la verifichi Lei. **Aggiungi al calendario** salva tutte le date come file di calendario, che può aprire in Outlook, Google Calendar o sul telefono. Il file viene creato su questo computer.
 
 > **Nota:** Le date sono copiate parola per parola dai Suoi documenti. Controlli la lettera prima di agire in base a una data.
 
@@ -29,7 +29,7 @@ La **Dashboard** è la prima pagina che vede. Mostra ciò che nei Suoi documenti
 - **Sostituita da una lettera più recente**: esiste una lettera più recente sulla stessa questione.
 - **Letto dal modello di IA, controlli**: il testo è stato letto dal modello di IA, che può sbagliare.
 
-Più in basso ci sono tre piccole schede su questo PC:
+Più in basso ci sono tre piccole schede su questo computer:
 
 - **Ora di sistema**: l'orologio.
 - **Stato del sistema**: se il motore di StarkLLM e i suoi modelli sono pronti.

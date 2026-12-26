@@ -33,7 +33,7 @@ Les dossiers permettent de ranger les conversations d'un espace de travail.
 
 ### Dossiers de la base de connaissances
 
-Votre base de connaissances est un ensemble de dossiers sur ce PC que tous les espaces de travail peuvent utiliser. Vous choisissez ceux dans lesquels un espace de travail cherche :
+Votre base de connaissances est un ensemble de dossiers sur cet ordinateur que tous les espaces de travail peuvent utiliser. Vous choisissez ceux dans lesquels un espace de travail cherche :
 
 1. Dans la conversation, activez **Base de connaissances** dans la zone de message.
 2. Appuyez sur le bouton à côté, qui indique les dossiers parcourus (par exemple **Recherche dans tous les dossiers de la base de connaissances**).
@@ -43,14 +43,14 @@ Pour ajouter des dossiers, voir [Base de connaissances](help:knowledge-base#kb).
 
 ## Espaces de travail partagés {#shared}
 
-Un espace de travail partagé contient les courriers d'un foyer. Les autres comptes de ce PC voient ses courriers, sa boîte de réception, ses échéances et ses dossiers dès qu'ils acceptent votre invitation. Vos conversations restent privées, tout comme vos autres espaces de travail, vos souvenirs, vos rappels et votre base de connaissances.
+Un espace de travail partagé contient les courriers d'un foyer. Les autres comptes de cet ordinateur voient ses courriers, sa boîte de réception, ses échéances et ses dossiers dès qu'ils acceptent votre invitation. Vos conversations restent privées, tout comme vos autres espaces de travail, vos souvenirs, vos rappels et votre base de connaissances.
 
 1. Dans la conversation, appuyez sur l'icône de personnes (**Espaces de travail partagés**) à côté de **Espace de travail** dans la barre latérale.
 2. Tapez un nom, par exemple « Notre maison », et appuyez sur **Créer un espace de travail partagé**.
-3. Sous l'espace de travail, tapez le **Nom du compte** d'un autre compte de ce PC et appuyez sur **Inviter**.
+3. Sous l'espace de travail, tapez le **Nom du compte** d'un autre compte de cet ordinateur et appuyez sur **Inviter**.
 
 La personne invitée voit un chiffre sur l'icône de personnes. Elle ouvre **Espaces de travail partagés** et appuie sur **Accepter** ou **Refuser**.
 
 Le propriétaire peut retirer des membres, annuler des invitations et choisir **Supprimer l'espace de travail**. Un membre peut **Quitter**. Supprimer un espace de travail partagé supprime tous ses courriers et les conversations de chaque membre qui s'y trouvent, et c'est irréversible. **Qui a fait quoi** indique qui a ajouté, supprimé ou marqué quel courrier.
 
-> **Note :** Vous ne pouvez inviter que des comptes qui existent sur ce PC. Tant qu'une personne n'a pas accepté, elle ne voit rien de l'espace de travail.
+> **Note :** Vous ne pouvez inviter que des comptes qui existent sur cet ordinateur. Tant qu'une personne n'a pas accepté, elle ne voit rien de l'espace de travail.

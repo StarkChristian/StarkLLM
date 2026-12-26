@@ -198,7 +198,7 @@ export default function SystemStatusWidget({ token }) {
             icon={Server}
             iconColor="#9a3cff"
             label={t('StarkLLM engine')}
-            sublabel={t('On this PC')}
+            sublabel={t('On this computer')}
             status={data?.backend?.status ?? 'online'}
             error={data?.backend?.error}
           />

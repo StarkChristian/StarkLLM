@@ -141,7 +141,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
           {loading && (
             <div className={styles.loading}>
               <Loader size={22} className="spinner" />
-              <p>{t('Writing the draft on this PC…')}</p>
+              <p>{t('Writing the draft on this computer…')}</p>
               <p className={styles.muted}>{t('The local model writes the letter from the facts of this letter. This can take a minute.')}</p>
             </div>
           )}

@@ -201,7 +201,7 @@ def _allowed_hosts() -> set:
 async def local_only(request: Request, call_next):
     allowed = _allowed_hosts()
     if _host_name(request.headers.get("host", "")) not in allowed:
-        return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
+        return JSONResponse({"detail": "StarkLLM answers only on this computer (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
     if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
         if _host_name(origin) not in allowed:

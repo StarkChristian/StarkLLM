@@ -17,7 +17,7 @@ from app.services import reranker
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-OWNER_ONLY = "Only the PC owner (an administrator account) can download or remove the reranker."
+OWNER_ONLY = "Only the owner of this computer (an administrator account) can download or remove the reranker."
 
 
 def require_owner(current_user: models.User = Depends(get_current_user), db=Depends(get_db)) -> models.User:

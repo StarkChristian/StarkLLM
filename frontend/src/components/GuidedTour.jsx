@@ -11,13 +11,13 @@ import { TOUR_STEPS, tourStep, cardPosition } from '../utils/tour';
 
 function stepText(id) {
   switch (id) {
-    case 'chat': return [t('Chat with your documents'), t('Ask a question in your own words. StarkLLM answers from your documents, here on this PC, and shows where each answer comes from.')];
-    case 'documents': return [t('Add documents'), t('Add letters, scans, photos or PDFs: with Add a letter or document on the Dashboard, with + in the chat, or by dropping files on the window. They are read on this PC.')];
+    case 'chat': return [t('Chat with your documents'), t('Ask a question in your own words. StarkLLM answers from your documents, here on this computer, and shows where each answer comes from.')];
+    case 'documents': return [t('Add documents'), t('Add letters, scans, photos or PDFs: with Add a letter or document on the Dashboard, with + in the chat, or by dropping files on the window. They are read on this computer.')];
     case 'workspaces': return [t('Workspaces'), t('A workspace keeps the documents and chats of one topic together, for example taxes or the flat. Switch workspaces or create a new one in the sidebar.')];
-    case 'privacy': return [t('The privacy switch'), t('Connected, Offline or Confidential: you decide what may leave this PC. Offline sends nothing to the internet. Confidential also stops tasks in project folders and copying to the clipboard.')];
+    case 'privacy': return [t('The privacy switch'), t('Connected, Offline or Confidential: you decide what may leave this computer. Offline sends nothing to the internet. Confidential also stops tasks in project folders and copying to the clipboard.')];
     case 'inbox': return [t('Deadlines and inbox'), t('The Inbox gathers the letters StarkLLM has read, with sender, dates and amounts. Deadlines found in them are listed there and on the Dashboard, so none is missed.')];
     case 'web-tasks': return [t('Web tasks'), t('In the desktop app, StarkLLM can do a task on websites for you in its own browser window. It asks before any click that buys, books, pays, sends or deletes, and you can take over at any time.')];
-    case 'phone': return [t('Your phone'), t('Pair the StarkLLM app for Android in Settings > Phone. Then you can ask about your documents and send photos of letters from your phone, encrypted to this PC.')];
+    case 'phone': return [t('Your phone'), t('Pair the StarkLLM app for Android in Settings > Phone. Then you can ask about your documents and send photos of letters from your phone, encrypted to this computer.')];
     default: return [t('Settings and themes'), t('Settings has everything else: themes, language, privacy and backups. Help is always one click away: the ? button on every page, or F1.')];
   }
 }

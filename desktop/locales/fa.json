@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM نمی‌تواند در پوشهٔ پشتیبان بنویسد. پوشهٔ دیگری انتخاب کنید یا مجوزهای آن را بررسی کنید.",
   "There is not enough free space in the backup folder.": "فضای خالی کافی در پوشهٔ پشتیبان وجود ندارد.",
   "Use a passphrase of at least 12 characters.": "از عبارت عبوری با دست‌کم ۱۲ نویسه استفاده کنید.",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "عبارت عبور نسخهٔ پشتیبان روی این رایانه در دسترس نیست. آن را دوباره در تنظیمات وارد کنید.",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "عبارت عبور نسخهٔ پشتیبان روی این رایانه در دسترس نیست. آن را دوباره در تنظیمات وارد کنید.",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM هنوز آماده نیست. تهیهٔ نسخهٔ پشتیبان بعداً دوباره امتحان می‌شود.",
   "Documents are still being processed. The backup will be tried again later.": "اسناد هنوز در حال پردازش هستند. تهیهٔ نسخهٔ پشتیبان بعداً دوباره امتحان می‌شود.",
   "The search index is in use right now. The backup will be tried again later.": "نمایهٔ جستجو همین حالا در حال استفاده است. تهیهٔ نسخهٔ پشتیبان بعداً دوباره امتحان می‌شود.",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello روی این رایانه راه‌اندازی نشده است. آن را در تنظیمات Windows > حساب‌ها > گزینه‌های ورود راه‌اندازی کنید.",
   "Busy. Try again in a moment.": "مشغول است. کمی بعد دوباره امتحان کنید.",
   "Too many tries. Try again later.": "تلاش‌ها بیش از حد بود. بعداً دوباره امتحان کنید.",
-  "The lock is turned off on this PC by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
+  "The lock is turned off on this computer by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID در دسترس نیست، برای همین قفل خاموش شد. حساب Mac شما همچنان از داده‌هایتان محافظت می‌کند.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID پس از تلاش‌های بیش از حد مسدود شده است. صفحهٔ Mac را قفل کنید (Ctrl+Cmd+Q) و با گذرواژهٔ Mac باز کنید، یا صفحه‌کلید دارای Touch ID را دوباره وصل کنید، سپس دوباره امتحان کنید."
 }

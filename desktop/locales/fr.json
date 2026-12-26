@@ -410,7 +410,7 @@
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM ne peut pas écrire dans le dossier de sauvegarde. Choisissez un autre dossier ou vérifiez ses autorisations.",
   "There is not enough free space in the backup folder.": "Il n'y a pas assez d'espace libre dans le dossier de sauvegarde.",
   "Use a passphrase of at least 12 characters.": "Utilisez une phrase secrète d'au moins 12 caractères.",
-  "The backup passphrase is not available on this PC. Enter it again in Settings.": "La phrase secrète de la sauvegarde n'est pas disponible sur ce PC. Saisissez-la de nouveau dans les Paramètres.",
+  "The backup passphrase is not available on this computer. Enter it again in Settings.": "La phrase secrète de la sauvegarde n'est pas disponible sur cet ordinateur. Saisissez-la de nouveau dans les Paramètres.",
   "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM n'est pas encore prêt. La sauvegarde sera retentée plus tard.",
   "Documents are still being processed. The backup will be tried again later.": "Des documents sont encore en cours de traitement. La sauvegarde sera retentée plus tard.",
   "The search index is in use right now. The backup will be tried again later.": "L'index de recherche est en cours d'utilisation. La sauvegarde sera retentée plus tard.",
@@ -442,7 +442,7 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello n'est pas configuré sur ce PC. Configurez-le dans Paramètres Windows > Comptes > Options de connexion.",
   "Busy. Try again in a moment.": "Occupé. Réessayez dans un instant.",
   "Too many tries. Try again later.": "Trop d'essais. Réessayez plus tard.",
-  "The lock is turned off on this PC by your organisation.": "Votre organisation a désactivé le verrouillage sur ce PC.",
+  "The lock is turned off on this computer by your organisation.": "Votre organisation a désactivé le verrouillage sur cet ordinateur.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID n'est pas disponible, le verrouillage a donc été désactivé. Votre compte Mac protège toujours vos données.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID est bloqué après trop d'essais. Verrouillez l'écran de votre Mac (Ctrl+Cmd+Q) et déverrouillez-le avec le mot de passe du Mac, ou rebranchez le clavier avec Touch ID, puis réessayez."
 }

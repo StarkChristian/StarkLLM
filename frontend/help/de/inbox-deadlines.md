@@ -4,7 +4,7 @@ summary: Sehen Sie, was StarkLLM in Ihren Briefen gelesen hat, markieren Sie Bri
 keywords: Posteingang, Briefe, Post, Fristen, Fälligkeit, Zahlung, Erinnerung, Kalender, ics, Vorgänge, Betrug, Antwortbrief, Steuerberater, Steuerberatung, Export, zip
 ---
 
-Der **Posteingang** zeigt, was StarkLLM in jedem neuen Brief oder Dokument gelesen hat: Absender, Art, Datum, Aktenzeichen, Beträge und Termine. Alles wird auf diesem PC nach festen Regeln gelesen, wörtlich aus Ihren Dokumenten. Prüfen Sie den Brief, bevor Sie handeln.
+Der **Posteingang** zeigt, was StarkLLM in jedem neuen Brief oder Dokument gelesen hat: Absender, Art, Datum, Aktenzeichen, Beträge und Termine. Alles wird auf diesem Computer nach festen Regeln gelesen, wörtlich aus Ihren Dokumenten. Prüfen Sie den Brief, bevor Sie handeln.
 
 ## Den Posteingang abarbeiten {#inbox}
 
@@ -36,4 +36,4 @@ Der Reiter **Fristen** listet jede Frist, jeden Zahlungstermin, jede Kündigungs
 
 Sie können auch im Chat fragen, bis wann Sie einen Vertrag kündigen können. Nennt der Vertrag ein klares Ende und eine klare Kündigungsfrist, zeigt die Antwort Ende, Frist und letzten Tag, damit Sie sie prüfen können. Lässt der Vertrag Raum für Zweifel, nennt StarkLLM keinen Tag und verweist auf die Klausel im Vertrag. Die Liste der Fristen zeigt das Vertragsende nicht als letzten Tag für die Kündigung. Die Antwort kann falsch sein, prüfen Sie eine wichtige Frist deshalb im Vertrag.
 
-Erinnerungen und Kalenderdateien bleiben auf diesem PC, bis Sie sie selbst öffnen oder weitergeben.
+Erinnerungen und Kalenderdateien bleiben auf diesem Computer, bis Sie sie selbst öffnen oder weitergeben.

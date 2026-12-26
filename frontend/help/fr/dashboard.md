@@ -18,7 +18,7 @@ Le **Tableau de bord** est la première page que vous voyez. Il montre ce qui de
 
 **Toutes les échéances** ouvre la liste des échéances dans la **Boîte de réception**. Voir [Boîte de réception et échéances](help:inbox-deadlines#deadlines).
 
-**Prochaines dates** liste les échéances, paiements et rendez-vous que StarkLLM a trouvés dans vos documents, avec le montant, le nom du fichier et la page. Cliquez sur une date pour ouvrir le document avec la ligne mise en évidence. Une date affichée avec « ? » n'est pas claire dans le courrier : vérifiez-la vous-même. **Ajouter au calendrier** enregistre toutes les dates dans un fichier de calendrier que vous pouvez ouvrir dans Outlook, Google Agenda ou sur votre téléphone. Le fichier est créé sur ce PC.
+**Prochaines dates** liste les échéances, paiements et rendez-vous que StarkLLM a trouvés dans vos documents, avec le montant, le nom du fichier et la page. Cliquez sur une date pour ouvrir le document avec la ligne mise en évidence. Une date affichée avec « ? » n'est pas claire dans le courrier : vérifiez-la vous-même. **Ajouter au calendrier** enregistre toutes les dates dans un fichier de calendrier que vous pouvez ouvrir dans Outlook, Google Agenda ou sur votre téléphone. Le fichier est créé sur cet ordinateur.
 
 > **Note :** Les dates sont recopiées mot pour mot depuis vos documents. Vérifiez le courrier avant d'agir sur la base d'une date.
 
@@ -29,7 +29,7 @@ Le **Tableau de bord** est la première page que vous voyez. Il montre ce qui de
 - **Remplacé par un courrier plus récent** : il existe un courrier plus récent sur le même sujet.
 - **Lu par le modèle d'IA, veuillez vérifier** : le texte a été lu par le modèle d'IA, qui peut faire des erreurs.
 
-En dessous se trouvent trois petites cartes concernant ce PC :
+En dessous se trouvent trois petites cartes concernant cet ordinateur :
 
 - **Heure du système** : l'horloge.
 - **État du système** : indique si le moteur de StarkLLM et ses modèles sont prêts.

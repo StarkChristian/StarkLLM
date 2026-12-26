@@ -53,7 +53,7 @@ class WeakPictureModel(UnreadPicture):
 
     def __init__(self, model: str, better: str):
         ValueError.__init__(self, f"The picture model {model} can hardly read writing, so this picture was not read. Install "
-                                  f"{better} in the Model Hub (recommended for this PC), then re-index the document.")
+                                  f"{better} in the Model Hub (recommended for this computer), then re-index the document.")
 
 
 def _uncased(word: str) -> bool:

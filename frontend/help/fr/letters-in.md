@@ -8,7 +8,7 @@ StarkLLM peut lire les courriers que vous photographiez ou numérisez, et il peu
 
 ## Lecture des photos et des scans {#ocr}
 
-Ouvrez **Lecture des photos et des scans**. StarkLLM lit les photos et les scans sur ce PC. Dix langues sont fournies avec le programme : l'anglais, le chinois, l'espagnol, l'arabe, le français, l'allemand, le japonais, le turc, le persan et l'italien. Tant que vous n'avez rien choisi, l'anglais, l'allemand et la langue de l'application sont cochés.
+Ouvrez **Lecture des photos et des scans**. StarkLLM lit les photos et les scans sur cet ordinateur. Dix langues sont fournies avec le programme : l'anglais, le chinois, l'espagnol, l'arabe, le français, l'allemand, le japonais, le turc, le persan et l'italien. Tant que vous n'avez rien choisi, l'anglais, l'allemand et la langue de l'application sont cochés.
 
 1. Cochez les langues de vos courriers, quatre au plus à la fois. Plus il y en a, plus la lecture est lente et incertaine.
 2. Si une langue n'est pas installée, choisissez d'abord **Télécharger** à côté d'elle. Seul ce téléchargement utilise Internet, et rien sur vous ni sur vos documents n'est envoyé.
@@ -48,4 +48,4 @@ Seuls les e-mails arrivés après l'ajout du compte sont importés. **Importer d
 
 ## Vos coordonnées pour les courriers {#details}
 
-Ouvrez **Vos coordonnées pour les courriers** et renseignez **Nom et prénom**, **Rue et numéro**, **Code postal**, **Ville** et, si vous le souhaitez, **Pays (facultatif)**. Choisissez **Enregistrer**. Les courriers de réponse de la [boîte de réception](help:inbox-deadlines#inbox) les utilisent comme expéditeur. Elles sont conservées uniquement sur ce PC, chiffrées lorsque la protection est activée. StarkLLM n'envoie jamais de courriers.
+Ouvrez **Vos coordonnées pour les courriers** et renseignez **Nom et prénom**, **Rue et numéro**, **Code postal**, **Ville** et, si vous le souhaitez, **Pays (facultatif)**. Choisissez **Enregistrer**. Les courriers de réponse de la [boîte de réception](help:inbox-deadlines#inbox) les utilisent comme expéditeur. Elles sont conservées uniquement sur cet ordinateur, chiffrées lorsque la protection est activée. StarkLLM n'envoie jamais de courriers.

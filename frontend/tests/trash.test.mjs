@@ -30,7 +30,7 @@ test('a letter can be deleted where it is seen: the inbox row and the preview, i
 
 test('every way to delete for good goes through the question with the name', () => {
   const src = component('Trash');
-  assert.match(src, /message=\{t\('This is deleted from this PC: \{name\}\. It cannot be undone\.[^']*', \{ name: what \}\)\}/);
+  assert.match(src, /message=\{t\('This is deleted from this computer: \{name\}\. It cannot be undone\.[^']*', \{ name: what \}\)\}/);
   assert.equal((src.match(/deleteNow\(/g) || []).length, 1, 'only the question starts it');
   assert.match(src, /onConfirm=\{\(\) => deleteNow\(question\)\}/);
   for (const f of ['App.jsx', 'components/DocumentManager.jsx', 'components/Sidebar.jsx', 'components/Inbox.jsx', 'components/DocumentViewerModal.jsx']) {
@@ -40,7 +40,7 @@ test('every way to delete for good goes through the question with the name', () 
 
 test('the texts say that the trash is still on this PC and that only the user empties it', () => {
   const src = component('Trash');
-  for (const part of ['It is still on this PC.', 'is still on this PC, but StarkLLM does not use it', 'Nothing is deleted from the trash by itself; only you empty it.', 'Backups you made before may still contain it']) {
+  for (const part of ['It is still on this computer.', 'is still on this computer, but StarkLLM does not use it', 'Nothing is deleted from the trash by itself; only you empty it.', 'Backups you made before may still contain it']) {
     assert.ok(src.includes(part), part);
   }
 });

@@ -8,7 +8,7 @@ StarkLLM puede leer las cartas que usted fotografía o escanea, y puede recoger 
 
 ## Lectura de fotos y escaneos {#ocr}
 
-Abra **Lectura de fotos y escaneos**. StarkLLM lee las fotos y los escaneos en este PC. Diez idiomas vienen incluidos con el programa: inglés, chino, español, árabe, francés, alemán, japonés, turco, persa e italiano. Mientras usted no elija, están marcados el inglés, el alemán y el idioma de la aplicación.
+Abra **Lectura de fotos y escaneos**. StarkLLM lee las fotos y los escaneos en este ordenador. Diez idiomas vienen incluidos con el programa: inglés, chino, español, árabe, francés, alemán, japonés, turco, persa e italiano. Mientras usted no elija, están marcados el inglés, el alemán y el idioma de la aplicación.
 
 1. Marque los idiomas de sus cartas, como máximo cuatro a la vez. Cuantos más haya, más lenta e insegura es la lectura.
 2. Si un idioma no está instalado, elija primero **Descargar** junto a él. Solo esta descarga usa internet, y no se envía nada sobre usted ni sobre sus documentos.
@@ -48,4 +48,4 @@ Solo se importan los correos que llegan después de añadir la cuenta. **Importa
 
 ## Sus datos para cartas {#details}
 
-Abra **Sus datos para cartas** y rellene **Nombre y apellidos**, **Calle y número**, **Código postal**, **Ciudad o localidad** y, si quiere, **País (opcional)**. Elija **Guardar**. Las cartas de respuesta de la [bandeja de entrada](help:inbox-deadlines#inbox) usan estos datos como remitente. Se guardan solo en este PC, cifrados cuando la protección está activada. StarkLLM nunca envía cartas.
+Abra **Sus datos para cartas** y rellene **Nombre y apellidos**, **Calle y número**, **Código postal**, **Ciudad o localidad** y, si quiere, **País (opcional)**. Elija **Guardar**. Las cartas de respuesta de la [bandeja de entrada](help:inbox-deadlines#inbox) usan estos datos como remitente. Se guardan solo en este ordenador, cifrados cuando la protección está activada. StarkLLM nunca envía cartas.

@@ -11,7 +11,7 @@ const read = (f) => fs.readFileSync(path.join(src, f), 'utf8');
 const LANGS = ['zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
 const NOTES = [
   'Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.',
-  'Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.'
+  'Downloading models is off while StarkLLM is fully offline. Models that are already on this computer can be used.'
 ];
 
 test('Documents: web, video and repository buttons are off while offline, with a sentence that says why', () => {

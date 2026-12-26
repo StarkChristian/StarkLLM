@@ -239,7 +239,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
                 <label className={styles.check}>
                   <input type="checkbox" checked={withSystem} onChange={(e) => setWithSystem(e.target.checked)} />
                   <span>
-                    <MonitorSpeaker size={14} /> {t('Also record the sound of this PC (an online call on this PC)')}
+                    <MonitorSpeaker size={14} /> {t('Also record the sound of this computer (an online call on this computer)')}
                     <small>{t('No participant is added to the call. Windows may ask which screen to share: only the sound is recorded.')}</small>
                   </span>
                 </label>
@@ -253,7 +253,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
                 </label>
               </div>
 
-              <p className={styles.hint}>{t('Everything stays on this PC: the recording, the text and the summary. With protection on, the recording is stored encrypted.')}</p>
+              <p className={styles.hint}>{t('Everything stays on this computer: the recording, the text and the summary. With protection on, the recording is stored encrypted.')}</p>
               <button className={styles.recordBtn} disabled={!consent} onClick={start}>
                 <Mic size={16} /> {t('Start recording')}
               </button>
@@ -270,8 +270,8 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
               <div className={styles.meter} role="meter" aria-label={t('Input level')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
                 <div className={styles.meterFill} style={{ width: `${Math.round((phase === 'paused' ? 0 : level) * 100)}%` }} />
               </div>
-              {systemMissing && <p className={styles.hint}>{t('The sound of this PC could not be added: only the microphone is recorded.')}</p>}
-              <p className={styles.hint}>{t('Saved every 15 seconds. If StarkLLM or the PC stops, the recording up to then is kept.')}</p>
+              {systemMissing && <p className={styles.hint}>{t('The sound of this computer could not be added: only the microphone is recorded.')}</p>}
+              <p className={styles.hint}>{t('Saved every 15 seconds. If StarkLLM or the computer stops, the recording up to then is kept.')}</p>
               <div className={styles.liveButtons}>
                 {phase === 'recording'
                   ? <button className="btn-secondary" onClick={pause}><Pause size={15} /> {t('Pause')}</button>
@@ -287,7 +287,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
 
           {phase === 'done' && (
             <div className={styles.done}>
-              <p>{t('The meeting is being written down on this PC. It appears as a document in the workspace when it is ready; that can take a while for a long meeting.')}</p>
+              <p>{t('The meeting is being written down on this computer. It appears as a document in the workspace when it is ready; that can take a while for a long meeting.')}</p>
               <button className="btn-secondary" onClick={onClose}>{t('Close')}</button>
             </div>
           )}
