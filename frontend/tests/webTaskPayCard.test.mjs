@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (rel) => readFileSync(new URL(`../src/${rel}`, import.meta.url), 'utf8');
-const card = read('components/WebTaskCard.jsx');
+// the web task's confirm card is drawn by AgentConfirmCard.jsx (WebTaskConfirm), called from WebTaskCard.jsx
+const card = read('components/WebTaskCard.jsx') + read('components/AgentConfirmCard.jsx');
 const K1 = 'StarkLLM wants to click “{label}”. This click might pay, buy or sign in.';
 const K2 = 'StarkLLM wants to click a button without a name. This click might pay, buy or sign in.';
 const K3 = 'StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.';

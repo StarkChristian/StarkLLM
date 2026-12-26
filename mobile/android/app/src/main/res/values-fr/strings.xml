@@ -162,7 +162,7 @@
     <string name="app_lock_hint">Demander l\'empreinte, le visage ou le code à l\'ouverture</string>
     <string name="app_lock_unavailable">Configurez d\'abord un verrouillage d\'écran sur le téléphone</string>
     <string name="reminders">Rappels d\'échéances</string>
-    <string name="reminders_hint">Quand le téléphone est à la maison, il consulte l\'ordinateur toutes les quelques heures. Aucun service cloud.</string>
+    <string name="reminders_hint">Quand le téléphone est à la maison, il consulte l\'ordinateur toutes les quelques heures. Aucun compte cloud.</string>
     <string name="shortcuts">Raccourcis</string>
     <string name="shortcuts_hint">Ajoutez la tuile « Demander à StarkLLM » aux réglages rapides et le widget « Échéances StarkLLM » à l\'écran d\'accueil. Partagez des PDF et des photos d\'autres apps vers StarkLLM.</string>
     <string name="about">À propos</string>
@@ -218,7 +218,7 @@
     <string name="lucy">Lucy, le robot de StarkLLM</string>
     <string name="help_hello">Bonjour, je suis Lucy ! Voici tout ce que l\'app sait faire. Touchez un sujet.</string>
     <string name="intro1_title">Vos documents restent à la maison</string>
-    <string name="intro1_body">StarkLLM fonctionne sur votre ordinateur. Cette app est sa fenêtre sur votre téléphone : vous demandez, votre ordinateur lit et répond. Pas de cloud.</string>
+    <string name="intro1_body">StarkLLM fonctionne sur votre ordinateur. Cette app est sa fenêtre sur votre téléphone : vous demandez, votre ordinateur lit et répond. Pas de compte cloud.</string>
     <string name="intro2_title">Demandez, photographiez, gardez le fil</string>
     <string name="intro2_body">Interrogez vos courriers et vos livres, photographiez un nouveau courrier pour votre ordinateur, dictez une question et recevez des rappels d\'échéances.</string>
     <string name="intro3_title">Connectez une seule fois</string>
@@ -239,7 +239,7 @@
     <string name="help_pcs_title">Ordinateurs et droits du téléphone</string>
     <string name="help_pcs">• Sur l\'ordinateur, Paramètres &gt; Téléphone fixe pour chaque téléphone : seulement demander, demander et envoyer, ou aussi gérer l\'ordinateur.\n• « Cet ordinateur » montre modèle, sauvegarde et protection, et avec « gérer » propose Sauvegarder maintenant et Passer entièrement hors ligne, chaque fois après votre empreinte.\n• Plusieurs ordinateurs : changez dans le menu.</string>
     <string name="help_privacy_title">Confidentialité et sécurité</string>
-    <string name="help_privacy">• Les documents et le modèle d\'IA ne quittent jamais votre ordinateur. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.\n• La connexion est chiffrée et le téléphone ne fait confiance qu\'à l\'ordinateur dont il a scanné le code QR.\n• La clé du téléphone est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.\n• La liste des langues réglées sur votre téléphone est envoyée à votre ordinateur avec l\'enregistrement, pour qu\'il reconnaisse votre langue. Votre ordinateur ne conserve pas cette liste.</string>
+    <string name="help_privacy">• Vos documents et le modèle d\'IA restent sur votre ordinateur. Cet appareil reçoit les réponses avec les passages qu\'elles citent, vos conversations, vos espaces de travail et vos échéances, ainsi qu\'une liste de vos documents les plus récents avec leur nom, leur expéditeur et leur montant. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.\n• La connexion est chiffrée et le téléphone ne fait confiance qu\'à l\'ordinateur dont il a scanné le code QR.\n• La clé du téléphone est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.\n• La liste des langues réglées sur votre téléphone est envoyée à votre ordinateur avec l\'enregistrement, pour qu\'il reconnaisse votre langue. Votre ordinateur ne conserve pas cette liste.</string>
     <string name="help_trouble_title">Si quelque chose ne marche pas</string>
     <string name="help_trouble">• « ordinateur injoignable » : l\'ordinateur est-il allumé, StarkLLM fonctionne-t-il, le téléphone est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas l\'ordinateur associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « L\'ordinateur ne l\'autorise pas » : changez le niveau sur l\'ordinateur dans Paramètres &gt; Téléphone.\n• « Entièrement hors ligne » : rétablissez la connexion sur l\'ordinateur dans Paramètres &gt; Confidentialité et autorisations.</string>
     <string name="camera_unavailable">L\'appareil photo n\'est pas utilisable pour l\'instant (ce téléphone n\'en a pas, ou une autre app l\'utilise). Fermez les autres apps photo et réessayez.</string>
@@ -319,7 +319,7 @@
     <string name="nav_documents">Documents</string>
     <string name="nav_privacy">Confidentialité</string>
     <string name="privacy_open_hint">Le niveau de confidentialité de StarkLLM sur l\'ordinateur</string>
-    <string name="privacy_intro">Le niveau de confidentialité actuel de StarkLLM sur votre ordinateur. Vos documents et le modèle d\'IA ne quittent jamais l\'ordinateur.</string>
+    <string name="privacy_intro">Le niveau de confidentialité actuel de StarkLLM sur votre ordinateur. Vos documents et le modèle d\'IA restent sur l\'ordinateur. Cet appareil reçoit les réponses avec les passages qu\'elles citent, vos conversations, vos espaces de travail et vos échéances, ainsi qu\'une liste de vos documents les plus récents avec leur nom, leur expéditeur et leur montant.</string>
     <string name="mode_connected_hint">L\'ordinateur répond à ce téléphone à la maison et, si vous l\'avez autorisé, en déplacement.</string>
     <string name="mode_offline">Entièrement hors ligne</string>
     <string name="mode_offline_hint">StarkLLM sur l\'ordinateur refuse toute connexion, y compris celle de ce téléphone.</string>

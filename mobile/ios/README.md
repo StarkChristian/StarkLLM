@@ -106,6 +106,10 @@ Russian (`ru`, with the terms of the desktop's `frontend/src/i18n/ru.json` and t
 settings are «Настройки», as in iOS) is prepared the same way: in both catalogs, checked by `scripts/check-catalogs.py`,
 kept by `scripts/import-android-strings.py`, and not shipped until `ru` is added to `XCSTRINGS_LANGUAGES_TO_COMPILE`.
 
+Hindi (`hi`) and Indonesian (`id`) are prepared the same way, with the terms of the desktop's
+`frontend/src/i18n/hi.json` and `id.json` and of the Android texts, the polite form, and the word for "computer" of the
+desktop app. Neither is shipped until it is added to `XCSTRINGS_LANGUAGES_TO_COMPILE`.
+
 ## Brand
 
 Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
