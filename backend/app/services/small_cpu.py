@@ -77,6 +77,29 @@ def active(provider: Optional[str] = None, base_url: Optional[str] = None) -> bo
         return False
 
 
+# The chat model stays loaded between questions (2.10, fix F3 of docs/design/speed-and-routing-2.10.md). Ollama unloads a
+# model 5 minutes after its last request, and model_stay.py asks for more only while memory is not short, which on these
+# PCs it mostly is. A cold load on the processor (no memory mapping there) and the prompt read again then came on top of
+# every question after a pause. The hold is a wish, not a lock: Ollama still unloads the model when another one needs the
+# memory.
+CHAT_HOLD = "30m"
+
+
+def hold(model: Optional[str]) -> dict:
+    """{"keep_alive": CHAT_HOLD} for a request to a model the chats use, on a small PC, to the Ollama on this PC; else {}.
+    Never raises."""
+    try:
+        from app.core import netguard
+        from app.services import model_window
+        from app.services.llm_service import llm_service, on_this_pc
+        if (model and model_window.used_by_chats(model) and not netguard.is_cloud_model(model)
+                and on_this_pc(llm_service.base_url) and active()):
+            return {"keep_alive": CHAT_HOLD}
+    except Exception as e:  # pragma: no cover - the hold must never cost the answer
+        logger.debug(f"chat model not held: {type(e).__name__}")
+    return {}
+
+
 def passage_tokens(window: Optional[int] = None) -> int:
     """The tokens of document text for one answer in this window (PASSAGE_TOKENS when the window is unknown)."""
     return LARGE_WINDOW_TOKENS if (window or 0) >= LARGE_WINDOW else PASSAGE_TOKENS

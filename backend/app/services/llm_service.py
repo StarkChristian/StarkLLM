@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system, small_cpu
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -546,8 +546,8 @@ class LLMService:
             "model": model,
             "messages": messages,
             "stream": stream,
-            # Ollama ignores this for models without a thinking mode.
-            "think": settings.OLLAMA_THINK,
+            "think": settings.OLLAMA_THINK,  # Ollama ignores this for models without a thinking mode.
+            **small_cpu.hold(model),  # a small PC keeps the chat model loaded between questions
         }
         options = dict(options or {})
         if "num_ctx" not in options:
