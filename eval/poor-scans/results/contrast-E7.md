@@ -32,7 +32,23 @@ tr 31 → 83, ja 11 → 67, zh 17 → 61%. 40 more pictures are now read by Tess
 3.4 points on hard-blurred letters, 16.7 on hard handwritten forms and 6.2 on receipts in shadow; not stretching such
 pages at all lost 6.0 / 18.5 / 6.2. On those pictures the 1% level lies about halfway between print and paper, on blurred
 or thin print, where the cut helps. The 0.8 limit was chosen from these results (no group drops from 0.75 to 0.85;
-0.9 loses receipts), so it fits this bank; the receipts and faint pages of real use may sit elsewhere.
+0.9 loses receipts), so it was checked on pictures it had not seen (below).
+
+**Held-out check** (110 new invented pictures from the same generator with another seed, `make_holdout.py`): every
+receipt in every state with its own lid, slip and ink shade (lid 232–255, slip 226–252, print 30–125). One letter per
+language in hard blur, hard faint and 72 dpi on paper of 228–255. The 8 hard handwritten forms. Old and new step,
+each in its own run.
+
+| facts read right (plausible but wrong) | old | new |
+|---|---|---|
+| all 110 | 41.8% (3.7%) | **62.5%** (4.3%) |
+| receipts (72) | 26.7% | **63.5%** |
+| letters (30) and forms (8) | unchanged in every language and state | |
+
+No group drops. Only receipts change (35 pictures). Receipts by state: sharp 31 → 88%, faint 0 → 91%, fold 38 → 88%,
+JPEG 0 → 72%, tilted 0 → 59%, blur 56 → 59%. Perspective, shadow and hard faint are unchanged. By language: de 17 → 50,
+en 19 → 56, es 42 → 86, fr 25 → 61, it 36 → 64, tr 22 → 58, ja 28 → 75, zh 25 → 58%. Plausible-but-wrong grows from
+3.7% to 4.3%: more receipts are read, and of those some figures are wrong. Every fact: `scored-E7-holdout.json`.
 
 Every fact of the 165 pictures with the new step: `scored-E7.json`. To repeat: `measure.py --stretch cut1|app|skip
 --only list.txt` (cut1 = before, app = the app's step, skip = no stretching on pages with under 1% print).
