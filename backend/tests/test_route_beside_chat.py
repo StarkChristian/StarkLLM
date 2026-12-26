@@ -24,7 +24,8 @@ def _routed(chat_id, model="model-b", asked="model-a"):
 def test_a_routed_chat_lends_its_model_to_requests_beside_it():
     assert model_route.choose("qwen3:4b-instruct", [QWEN, GEMMA], SMALL_PC, "fa", chat_id=7) == "gemma3:4b"
     assert model_route.of_chat(7, "qwen3:4b-instruct") == "gemma3:4b"
-    assert model_route.of_chat(7, "qwen3:4b-instruct:latest") == "gemma3:4b"     # the same model by another name
+    model_route._chats[12] = {"model": "gemma3:4b", "asked": "mistral", "code": "fa", "other": None, "count": 0}
+    assert model_route.of_chat(12, "mistral:latest") == "gemma3:4b"               # the same model by another name
 
 
 def test_otherwise_the_asked_model_stays():
