@@ -257,9 +257,11 @@ def doubtful_amounts(answer: str, read: str) -> List[str]:
         return []
 
 
-def _unexplained(answer: str, read: str) -> List[tuple]:
-    """(value, decimal) of the answer's amounts the text read does not hold and that are not worked out of it."""
-    asked = [(v, decimal) for v, currency, decimal in _money(_plain(answer)) if currency and v]
+def _unexplained(answer: str, read: str, asked: Optional[List[tuple]] = None) -> List[tuple]:
+    """(value, decimal) of the answer's amounts the text read does not hold and that are not worked out of it. asked:
+    other (value in cents, decimal) to look at instead of the answer's amounts with a currency (answer_values.py)."""
+    if asked is None:
+        asked = [(v, decimal) for v, currency, decimal in _money(_plain(answer)) if currency and v]
     if not asked:
         return []
     # the Latin form the model's copy has behind Persian and Arabic digits ("\u06f9\u066c\u06f8\u06f5\u06f0 (9,850) \u0631\u06cc\u0627\u0644",

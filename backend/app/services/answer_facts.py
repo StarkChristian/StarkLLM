@@ -26,6 +26,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
+from app.services import harness_switches
 from app.services import date_check, date_facts, month_covered, notice_end, notice_question, pay_amount, sum_facts, world_time
 
 MAX_DATES = 4
@@ -133,6 +134,8 @@ def reminder(prompt: str, question: str, passages: str, today: Optional[date], s
 
 def for_chat(ct) -> List[str]:
     """The chat's part (api/chat.py, the reminders behind the question)."""
+    if not harness_switches.on("answer_facts"):
+        return []
     req = getattr(ct, "req", None)
     passages = "\n".join(t or "" for t in (getattr(ct, "ws_context", ""), getattr(ct, "kb_context", "")))
     found = [w for name in ("warnings", "waiting_warnings", "scam_removal") for w in getattr(ct, name, None) or []]

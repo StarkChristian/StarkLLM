@@ -15,6 +15,7 @@ import re
 from datetime import date
 from typing import Optional
 
+from app.services import harness_switches
 from app.services import asked_weekday, date_check, date_facts, day_count_fix, relative_weekday
 from app.services.locale_rules import normalize_digits
 
@@ -65,6 +66,8 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
     and a miscounted number of days left; only from start on (the text before it was given out already and is there to
     be read with it). mine: the dates of the user (user_dates.py); one given back with another month comes first.
     meant: the day a question for a weekday means without naming it (asked_weekday.py)."""
+    if not harness_switches.on("weekday_fix"):
+        return text
     if mine:
         text = mine.fix(text)
     try:
@@ -144,4 +147,6 @@ class Stream:
 
 
 def wrap(sanitizer, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None, meant=None):
+    if not harness_switches.on("weekday_fix"):
+        return sanitizer
     return Stream(sanitizer, today, language, question, passages, mine, meant)

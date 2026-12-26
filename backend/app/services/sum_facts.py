@@ -23,6 +23,7 @@ from decimal import Decimal
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
+from app.services import harness_switches
 from app.services import dates_service as ds
 from app.services import summary_check as sc
 from app.services.locale_rules import normalize_digits
@@ -449,6 +450,9 @@ def line(found: Optional[Sum], answer: str, language: Optional[str]) -> str:
 
 def after_notes(ct, language: Optional[str], notes):
     """The notes after the answer (api/chat.py, _call_prepare) with the calculation in front of them."""
+    if not harness_switches.on("sum_facts"):
+        return notes
+
     def run(answer: str) -> str:
         shown = line(getattr(ct, "_sum", None), answer, language)
         return shown + notes(_without_total(answer, ct._sum) if shown else answer)

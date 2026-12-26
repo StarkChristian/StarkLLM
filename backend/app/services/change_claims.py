@@ -28,7 +28,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Iterable, List, Optional, Tuple
 
-from app.services import n8n_claims, refused_calls
+from app.services import harness_switches, n8n_claims, refused_calls
 from app.services.memory_service import is_tool_result
 
 logger = logging.getLogger("app.api.chat")
@@ -349,6 +349,8 @@ def strip(answer: str) -> str:
 def after_notes(ct, language: Optional[str], notes):
     """The chat's notes after the answer (api/chat.py, _call_prepare) with this one in front of them. What ran is read
     here, before the model answers."""
+    if not harness_switches.on("change_claims"):
+        return notes
     try:
         chat, tiers = _ran(ct)
     except Exception as e:  # noqa: BLE001 - a check of the answer is never a reason to fail it
@@ -381,5 +383,5 @@ def _ran(ct) -> Tuple[List[Turn], dict]:
 def system_notes(history) -> list:
     """The line for the model on the next message when its last answer carries the note (which strip takes out)."""
     last = next((m.content or "" for m in reversed(history or []) if m.role == "assistant"), "")
-    from app.services import date_check, payment_check, scam_aside  # their notes stand after this one
-    return [{"role": "system", "content": MODEL_NOTE}] if _LINE.search(date_check.strip(payment_check.strip(scam_aside.strip(last)))) else []
+    from app.services import answer_values, date_check, payment_check, scam_aside  # their notes stand after this one
+    return [{"role": "system", "content": MODEL_NOTE}] if _LINE.search(date_check.strip(payment_check.strip(scam_aside.strip(answer_values.strip(last))))) else []

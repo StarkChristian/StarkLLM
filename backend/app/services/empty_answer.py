@@ -13,7 +13,7 @@ import logging
 import re
 from typing import Callable, List, Optional, Tuple
 
-from app.services import change_claims, refused_calls
+from app.services import answer_values, change_claims, refused_calls
 
 logger = logging.getLogger(__name__)
 MAX_STEPS = 12
@@ -155,7 +155,7 @@ def after_notes(ct, language: Optional[str], notes):
         if not asked or not ct._steps or t[2] in answer or change_claims.note(language) in rest or not change_claims.claims(answer):
             return rest
         return f"\n\n{t[2]}\n\n{_lines(t, ct._steps)}" + rest
-    return run
+    return answer_values.after_notes(ct, language, run)   # last of all: values not in the text read, if switched on
 
 
 def is_empty(error: Exception) -> bool:

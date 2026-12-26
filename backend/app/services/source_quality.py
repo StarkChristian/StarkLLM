@@ -408,6 +408,9 @@ def no_good_source(results: List[Dict], message: str, *, strict_document_mode: b
     back at this chat and names no document (chat_reference.py): "What did we decide?" is answered from the chat."""
     if whole_document or named_files or overview or chat_answers or not results:
         return None
+    from app.services import harness_switches
+    if not harness_switches.on("source_quality"):
+        return None
     if any(r.get("_exact_code") for r in results):
         return None  # a passage holds the code or number the question asks for (exact_codes.py)
     if not about_documents(message, strict_document_mode) and not about_documents(
