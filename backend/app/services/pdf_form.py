@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Tuple
 
 import pypdfium2.raw as c
 
-from app.services import pdf_form_legend, pdf_reader
+from app.services import pdf_form_legend, pdf_form_question, pdf_reader
 
 MAX_FIELDS = 1000         # fields listed from one file (a 13-page Wohngeld form has 722); more are read in part
 MAX_WIDGETS = 5000        # widgets looked at in one file, push buttons included
@@ -262,6 +262,16 @@ def _mark_unsure(found: List[Dict], lines) -> None:
                                      and _LETTERS.search(field["printed"] or ""))
 
 
+def _with_question(found: List[Dict], lines, rtl: bool) -> None:
+    """A box to tick labelled only "Ja" or "Nein" gets the question it answers before its label."""
+    taken = {field["printed"] for field in found if field["kind"] in ("text", "choice") and field["printed"]}
+    for field in found:
+        if field["kind"] in ("check", "radio") and pdf_form_question.is_answer(field["label"]):
+            asked = pdf_form_question.question(field["rect"], lines, rtl, taken)
+            if asked:
+                field["label"] = _clip(f"{whole_words(asked, lines)}: {field['label'].strip()}")
+
+
 def _close(rect, lines, label: str) -> str:
     """The printed label and every line on the box's row or just above or below it."""
     x0, y0, x1, y1 = rect
@@ -330,6 +340,7 @@ def read(path: str) -> Dict:
                 for field in found:
                     field["label"] = field["tooltip"] or field["printed"] or field["name"]
                 _mark_unsure(found, lines)
+                _with_question(found, lines, rtl)
                 found.sort(key=lambda f: (-round(f["rect"][3] / 4), f["rect"][2] * -1 if rtl else f["rect"][0]))
                 fields += found
                 if not result.get("title"):
