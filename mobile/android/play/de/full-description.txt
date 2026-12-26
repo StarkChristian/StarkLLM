@@ -1,9 +1,9 @@
-Fragen Sie Ihre Dokumente vom Handy aus. Das Handy fragt, Ihr Computer antwortet: Dokumente, Suchindex und KI-Modell bleiben auf Ihrem Windows-Computer.
+Fragen Sie Ihre Dokumente vom Handy aus. Das Handy fragt, Ihr Computer antwortet: Dokumente, Suchindex und KI-Modell bleiben auf Ihrem Computer (Windows oder Mac).
 
-Diese App ist die Handy-Begleit-App von StarkLLM, dem kostenlosen Dokumenten-Assistenten für Windows. Sie braucht StarkLLM 2.4.0 oder neuer auf Ihrem Computer: www.starkllm.com
+Diese App ist die Handy-Begleit-App von StarkLLM, dem kostenlosen Dokumenten-Assistenten für Windows und Mac. Sie braucht StarkLLM auf Ihrem Computer, 2.4.0 oder neuer unter Windows oder 2.9.0 oder neuer auf dem Mac: www.starkllm.com
 
 SO FUNKTIONIERT ES
-• Am Computer einschalten: Öffnen Sie in StarkLLM auf Ihrem Windows-Computer Einstellungen > Telefon und schalten Sie die Verbindung zum Handy ein. Ab Werk ist sie aus.
+• Am Computer einschalten: Öffnen Sie in StarkLLM auf Ihrem Computer Einstellungen > Telefon und schalten Sie die Verbindung zum Handy ein. Ab Werk ist sie aus.
 • Mit einem QR-Code koppeln: Wählen Sie am Computer „QR-Code anzeigen“ und scannen Sie ihn einmal mit der App. Sie können mehrere Computer koppeln, zum Beispiel zu Hause und im Büro.
 • Zu Hause und unterwegs: Zu Hause erreicht das Handy den Computer in Ihrem Heimnetz. Unterwegs, nur wenn Sie es am Computer für dieses Handy einschalten (StarkLLM 2.6.0 oder neuer), erreicht es den Computer direkt oder über das StarkLLM-Relay, Ende-zu-Ende-verschlüsselt: Das Relay kann Ihre Fragen und Dokumente nicht lesen. Die Verbindung ist mit dem eigenen Zertifikat des Computers verschlüsselt; das Handy erhält es einmal über den Kopplungscode, den Ihr Computer anzeigt.
 
@@ -13,7 +13,7 @@ WAS DIE APP KANN
 • Diktieren: Halten Sie die Mikrofontaste gedrückt. Das Sprachmodell auf Ihrem Computer macht Text daraus, kein Online-Dienst.
 • Fristen: Überfällig, heute, diese Woche und später, wie am Computer. Erinnerungen (wahlweise) fragen den Computer, während das Handy zu Hause ist, und ein Widget auf dem Startbildschirm zeigt die nächsten drei.
 • Drei Stufen je Handy: Am Computer legen Sie fest, was jedes Handy darf: nur fragen; auch Dokumente senden; auch sofort sichern und StarkLLM vollständig offline schalten, jeweils mit Ihrem Fingerabdruck auf dem Handy bestätigt.
-• App-Sperre, Themes, Sprachen: App-Sperre mit Fingerabdruck, 25 Themes und die elf Sprachen von StarkLLM: Englisch, Deutsch, Spanisch, Französisch, Italienisch, Türkisch, Portugiesisch, Arabisch, Persisch, Japanisch und Chinesisch.
+• App-Sperre, Themes, Sprachen: App-Sperre mit Fingerabdruck, 25 Themes und die zwölf Sprachen von StarkLLM: Englisch, Deutsch, Spanisch, Französisch, Italienisch, Türkisch, Portugiesisch, Russisch, Arabisch, Persisch, Japanisch und Chinesisch.
 
 IHRE DOKUMENTE BLEIBEN AUF IHREM COMPUTER
 • Dokumente, Suchindex und KI-Modell bleiben auf dem Computer. Das Handy behält auch Arbeitsbereiche, Fristen und wartende Fragen, verschlüsselt, sowie die gekoppelten Computer und seine Einstellungen.
@@ -23,6 +23,7 @@ IHRE DOKUMENTE BLEIBEN AUF IHREM COMPUTER
 VORAUSSETZUNGEN
 • Handy: Android 10 oder neuer
 • Computer: StarkLLM 2.4.0 oder neuer unter Windows 10 oder 11
+• Oder ein Mac: StarkLLM 2.9.0 oder neuer auf einem Mac mit Apple-Chip (macOS 15 oder neuer)
 • Netz: Handy und Computer im selben Heimnetz; unterwegs mit StarkLLM 2.6.0 oder neuer, für jedes Handy eingeschaltet
 Noch nicht in dieser ersten Version: die Anmeldung vom Handy aus, wenn StarkLLM auf dem Computer mehrere Konten hat.
 

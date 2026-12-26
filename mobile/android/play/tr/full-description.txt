@@ -1,9 +1,9 @@
-Belgelerinizi telefonunuzdan sorun. Telefon sorar, bilgisayarınız yanıtlar: belgeler, arama dizini ve yapay zekâ modeli Windows bilgisayarınızda kalır.
+Belgelerinizi telefonunuzdan sorun. Telefon sorar, bilgisayarınız yanıtlar: belgeler, arama dizini ve yapay zekâ modeli bilgisayarınızda (Windows veya Mac) kalır.
 
-Bu uygulama, Windows için ücretsiz belge asistanı StarkLLM’in telefon tamamlayıcısıdır. Bilgisayarınızda StarkLLM 2.4.0 veya üstü gerekir: www.starkllm.com
+Bu uygulama, Windows ve Mac için ücretsiz belge asistanı StarkLLM’in telefon tamamlayıcısıdır. Bilgisayarınızda StarkLLM gerekir (Windows’ta 2.4.0 veya üstü, Mac’te 2.9.0 veya üstü): www.starkllm.com
 
 NASIL ÇALIŞIR
-• Bilgisayarda açın: Windows bilgisayarınızdaki StarkLLM’de Ayarlar > Telefon’u açın ve telefon bağlantısını etkinleştirin. Varsayılan olarak kapalıdır.
+• Bilgisayarda açın: Bilgisayarınızdaki StarkLLM’de Ayarlar > Telefon’u açın ve telefon bağlantısını etkinleştirin. Varsayılan olarak kapalıdır.
 • QR koduyla eşleştirin: Bilgisayarda “QR kodunu göster”i seçin ve uygulamayla bir kez tarayın. Birden çok bilgisayarı eşleştirebilirsiniz, örneğin evdekini ve ofistekini.
 • Evde ve dışarıda: Evde telefon bilgisayara ev ağınızda ulaşır. Evin dışında, yalnızca bilgisayarda bu telefon için açarsanız (StarkLLM 2.6.0 veya üstü), bilgisayara doğrudan ya da StarkLLM aktarıcısı üzerinden, uçtan uca şifreli olarak ulaşır: aktarıcı sorularınızı ve belgelerinizi okuyamaz. Bağlantı, bilgisayarın kendi sertifikasıyla şifrelenir; telefon bu sertifikayı bir kez, bilgisayarınızda gösterilen eşleştirme koduyla alır.
 
@@ -13,7 +13,7 @@ UYGULAMA NELER YAPAR
 • Dikte: Mikrofon düğmesini basılı tutun. Sesi metne bir çevrimiçi hizmet değil, bilgisayarınızdaki konuşma modeli çevirir.
 • Son tarihler: Bilgisayardaki gibi gecikmiş, bugün, bu hafta ve daha sonra. İsteğe bağlı hatırlatıcılar telefon evdeyken bilgisayarı yoklar, ana ekrandaki bir widget sonraki üç tarihi gösterir.
 • Telefon başına üç düzey: Her telefonun ne yapabileceğini bilgisayarda seçersiniz: yalnızca sormak; belge de göndermek; ayrıca hemen yedek almak ve StarkLLM’i tamamen çevrimdışı yapmak; her biri telefondaki parmak izinizle onaylanır.
-• Kilit, temalar, diller: Parmak iziyle uygulama kilidi, 25 tema ve StarkLLM’in on bir dili: İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Türkçe, Portekizce, Arapça, Farsça, Japonca ve Çince.
+• Kilit, temalar, diller: Parmak iziyle uygulama kilidi, 25 tema ve StarkLLM’in on iki dili: İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Türkçe, Portekizce, Rusça, Arapça, Farsça, Japonca ve Çince.
 
 BELGELERINIZ BILGISAYARINIZDA KALIR
 • Belgeler, arama dizini ve yapay zekâ modeli bilgisayarda kalır. Telefon ayrıca çalışma alanlarını, son tarihleri ve bekleyen soruları şifreli olarak, ayrıca eşleştirilmiş bilgisayarları ve kendi ayarlarını saklar.
@@ -23,6 +23,7 @@ BELGELERINIZ BILGISAYARINIZDA KALIR
 GEREKSINIMLER
 • Telefon: Android 10 veya üstü
 • Bilgisayar: Windows 10 veya 11’de StarkLLM 2.4.0 veya üstü
+• Ya da bir Mac: Apple çipli bir Mac’te (macOS 15 veya üstü) StarkLLM 2.9.0 veya üstü
 • Ağ: Telefon ve bilgisayar aynı ev ağında; evin dışında StarkLLM 2.6.0 veya üstüyle, her telefon için açılmış
 Bu ilk sürümde henüz yok: bilgisayardaki StarkLLM’de birden çok hesap varken telefondan oturum açma.
 
