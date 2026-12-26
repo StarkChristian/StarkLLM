@@ -94,7 +94,7 @@ def test_a_notice_and_an_objection_count_working_days_only_in_their_last_stage()
     assert _stage("2027-03-30", "2027-03-23", cancel=True) == 3, "notice: the 3-day stage"
     assert _stage("2027-03-30", "2027-03-16", cancel=True) == 14, "the 14-day stage stays in calendar days"
     assert _stage("2027-03-30", "2027-02-27", cancel=True) is None, "31 days before: no hint yet, holidays or not"
-    assert stage_of("objection_ahead", 20, working=2) == 14, "a working-day count never skips the stages before"
+    assert stage_of("objection_ahead", 4, working=4) == 14 and stage_of("objection_ahead", 4, working=3) == 3
 
 
 def test_appointments_and_overdue_dates_do_not_count_working_days():
@@ -165,7 +165,7 @@ def test_api_a_german_bill_after_a_weekend_gets_its_hint_early(tmp_path, monkeyp
 def test_api_a_persian_bill_counts_friday_as_a_day_off(tmp_path, monkeypatch):
     from app.core import ui_language
     monkeypatch.setattr(ui_language, "saved", lambda: "de")   # a German app; the letter's own date line decides
-    k = _first_day(True, True)
+    k = _first_day(True, False)
     y, m, d = gregorian_to_jalali(D(k))
     got = _hints_of(tmp_path, [("barq.pdf", FA_BILL.format(date=f"{y}/{m:02d}/{d:02d}".translate(FA_DIGITS)))])
     assert [(h["kind"], h["stage"], h["date"]) for h in got] == [("payment_ahead", 3, D(k).isoformat())]
