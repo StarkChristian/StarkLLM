@@ -428,5 +428,21 @@
   "StarkLLM tells you here": "StarkLLM memberi tahu Anda di sini",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS bertanya apakah StarkLLM boleh memakai kuncinya di Keychain (\"StarkLLM Safe Storage\"). Silakan jawab pertanyaan itu, lalu coba lagi. Sampai saat itu StarkLLM tidak dapat membuka atau menyimpan kata sandi dan kunci.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM tidak diizinkan memakai kuncinya di Keychain macOS (\"StarkLLM Safe Storage\"), jadi tidak dapat membuka atau menyimpan kata sandi dan kunci. Tidak ada yang tersimpan. Coba lagi, atau tutup StarkLLM dan buka lagi, lalu pilih \"Izinkan\" saat macOS bertanya.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS meminta akses ke Keychain. Anda dapat menjawab sekarang atau nanti."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS meminta akses ke Keychain. Anda dapat menjawab sekarang atau nanti.",
+  "Busy. Try again in a moment.": "Sedang sibuk. Coba lagi sebentar lagi.",
+  "Not unlocked. Try again.": "Belum terbuka. Coba lagi.",
+  "StarkLLM is locked": "StarkLLM terkunci",
+  "The lock is turned off on this PC by your organisation.": "Organisasi Anda menonaktifkan kunci di komputer ini.",
+  "Too many tries. Try again later.": "Terlalu banyak percobaan. Coba lagi nanti.",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID diblokir setelah terlalu banyak percobaan. Kunci layar Mac Anda (Ctrl+Cmd+Q) lalu buka dengan kata sandi Mac Anda, atau sambungkan ulang keyboard dengan Touch ID, lalu coba lagi.",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID tidak tersedia, jadi kunci dinonaktifkan. Akun Mac Anda tetap melindungi data Anda.",
+  "Touch ID is not set up on this Mac.": "Touch ID belum disiapkan di Mac ini.",
+  "Unlock StarkLLM": "Buka kunci StarkLLM",
+  "Unlock with Touch ID": "Buka kunci dengan Touch ID",
+  "Unlock with Windows Hello": "Buka kunci dengan Windows Hello",
+  "Waiting for Touch ID...": "Menunggu Touch ID...",
+  "Waiting for Windows Hello...": "Menunggu Windows Hello...",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello belum disiapkan di komputer ini. Siapkan di Pengaturan Windows > Akun > Opsi masuk.",
+  "Your chats and documents stay hidden until you unlock.": "Chat dan dokumen Anda tetap tersembunyi sampai Anda membuka kuncinya.",
+  "unlock StarkLLM": "buka kunci StarkLLM"
 }

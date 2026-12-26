@@ -38,6 +38,7 @@
     <string name="error_too_many">Sepuluh ponsel sudah disandingkan dengan komputer ini. Hapus satu di komputer terlebih dahulu (Pengaturan &gt; Ponsel).</string>
     <string name="error_unpaired">Ponsel ini tidak lagi disandingkan dengan komputer. Sandingkan lagi.</string>
     <string name="error_pc_offline">StarkLLM di komputer sedang offline sepenuhnya, jadi tidak menerima ponsel saat ini.</string>
+    <string name="error_pc_locked">StarkLLM di komputer terkunci. Buka kuncinya di komputer, lalu coba lagi.</string>
     <string name="error_server">StarkLLM di komputer tidak dapat melakukannya. Coba lagi sebentar lagi.</string>
     <string name="error_sent">Koneksi terputus setelah ini dikirim ke komputer. Ini tidak dikirim untuk kedua kalinya; setelah komputer dapat dijangkau lagi, periksa apakah sudah sampai.</string>
     <string name="several_accounts">StarkLLM di komputer tidak punya akun yang sedang masuk untuk ponsel ini. Buka StarkLLM di komputer dan masuk. Jika komputer punya beberapa akun, sandingkan ponsel ini lagi saat akun Anda sedang masuk di komputer.</string>
@@ -339,4 +340,5 @@
     <string name="share_ask">Tanyakan tentang ini di chat baru</string>
     <string name="share_waits">Tersimpan. Chat baru dengan teks ini terbuka saat komputer menjawab.</string>
     <string name="share_as_document">Kirim ke komputer sebagai dokumen</string>
+    <string name="update_available">Versi baru tersedia — dapatkan dari Google Play atau situs web</string>
 </resources>

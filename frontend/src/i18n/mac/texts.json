@@ -300,7 +300,8 @@
   "zh": "用触控 ID 锁定 StarkLLM",
   "ja": "Touch ID で StarkLLM をロック",
   "ru": "Блокировать StarkLLM с помощью Touch ID",
-  "hi": "Touch ID से StarkLLM लॉक करें"
+  "hi": "Touch ID से StarkLLM लॉक करें",
+  "id": "Kunci StarkLLM dengan Touch ID"
  },
  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": {
   "en": "StarkLLM asks for Touch ID when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your password or fingerprint.",
@@ -315,7 +316,8 @@
   "zh": "StarkLLM 会在启动时和您离开之后要求触控 ID 验证。在此之前，您的聊天会一直隐藏，您的手机也无法使用 StarkLLM。StarkLLM 从不保存您的密码或指纹。",
   "ja": "StarkLLM は起動時と離席後に Touch ID を求めます。それまでチャットは表示されず、スマートフォンからも StarkLLM を使えません。StarkLLM がパスワードや指紋を保存することはありません。",
   "ru": "StarkLLM запрашивает Touch ID при запуске и после того, как вы отходили. До этого ваши чаты скрыты, а телефон не может пользоваться StarkLLM. StarkLLM никогда не сохраняет ваш пароль или отпечаток пальца.",
-  "hi": "StarkLLM शुरू होने पर और आपके दूर रहने के बाद Touch ID माँगता है। तब तक आपकी चैट छिपी रहती हैं और आपका फ़ोन StarkLLM का इस्तेमाल नहीं कर सकता। StarkLLM आपका पासवर्ड या फ़िंगरप्रिंट कभी सेव नहीं करता।"
+  "hi": "StarkLLM शुरू होने पर और आपके दूर रहने के बाद Touch ID माँगता है। तब तक आपकी चैट छिपी रहती हैं और आपका फ़ोन StarkLLM का इस्तेमाल नहीं कर सकता। StarkLLM आपका पासवर्ड या फ़िंगरप्रिंट कभी सेव नहीं करता।",
+  "id": "StarkLLM meminta Touch ID saat dimulai dan setelah Anda pergi. Sampai saat itu, chat Anda tetap tersembunyi dan ponsel Anda tidak dapat menggunakan StarkLLM. StarkLLM tidak pernah menyimpan kata sandi atau sidik jari Anda."
  },
  "Windows Hello opens now. Confirm it to continue.": {
   "en": "Touch ID opens now. Confirm it to continue.",
@@ -330,7 +332,8 @@
   "zh": "触控 ID 正在打开。请确认后继续。",
   "ja": "Touch ID が開きます。確認して続けてください。",
   "ru": "Сейчас откроется Touch ID. Подтвердите, чтобы продолжить.",
-  "hi": "Touch ID अभी खुल रहा है। आगे बढ़ने के लिए पुष्टि करें।"
+  "hi": "Touch ID अभी खुल रहा है। आगे बढ़ने के लिए पुष्टि करें।",
+  "id": "Touch ID akan terbuka. Konfirmasi untuk melanjutkan."
  },
  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": {
   "en": "Touch ID is not set up on this Mac. Set it up in System Settings > Touch ID & Password, then turn this on.",
@@ -345,7 +348,8 @@
   "zh": "这台 Mac 上没有设置触控 ID。请在系统设置 > 触控 ID 与密码中设置，然后再打开此项。",
   "ja": "この Mac では Touch ID が設定されていません。システム設定 > Touch ID とパスワードで設定してから、これをオンにしてください。",
   "ru": "Touch ID не настроен на этом Mac. Настройте его в Системных настройках > Touch ID и пароль, затем включите эту функцию.",
-  "hi": "इस Mac पर Touch ID सेट अप नहीं है। इसे सिस्टम सेटिंग्स > Touch ID और पासवर्ड में सेट अप करें, फिर इसे चालू करें।"
+  "hi": "इस Mac पर Touch ID सेट अप नहीं है। इसे सिस्टम सेटिंग्स > Touch ID और पासवर्ड में सेट अप करें, फिर इसे चालू करें।",
+  "id": "Touch ID belum disiapkan di Mac ini. Siapkan di Pengaturan Sistem > Touch ID & Kata Sandi, lalu aktifkan ini."
  },
  "Windows Hello did not confirm. Nothing was changed.": {
   "en": "Touch ID did not confirm. Nothing was changed.",
@@ -360,6 +364,7 @@
   "zh": "触控 ID 未确认。没有更改任何内容。",
   "ja": "Touch ID で確認されませんでした。何も変更されていません。",
   "ru": "Touch ID не подтвердил. Ничего не изменено.",
-  "hi": "Touch ID ने पुष्टि नहीं की। कुछ भी नहीं बदला गया।"
+  "hi": "Touch ID ने पुष्टि नहीं की। कुछ भी नहीं बदला गया।",
+  "id": "Touch ID tidak mengonfirmasi. Tidak ada yang diubah."
  }
 }
