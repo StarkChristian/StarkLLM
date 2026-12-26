@@ -7,13 +7,13 @@ import { verbOf, fromWebTask, fromTool, redLines, needsTick, VERBS, factsText, f
 test('the verb comes from the button\'s own words, in every language of the app', () => {
   const cases = [
     ['Pay now', 'pay'], ['Jetzt zahlungspflichtig bestellen', 'pay'], ['Pagar ahora', 'pay'], ['Ödeme yap', 'pay'],
-    ['支払う', 'pay'], ['پرداخت', 'pay'], ['ادفع الآن', 'pay'],
+    ['支払う', 'pay'], ['\u067e\u0631\u062f\u0627\u062e\u062a', 'pay'], ['\u0627\u062f\u0641\u0639\u0020\u0627\u0644\u0622\u0646', 'pay'],
     ['Buy now', 'buy'], ['In den Warenkorb und kaufen', 'buy'], ['Commander', 'buy'], ['Acquista', 'buy'], ['Satın al', 'buy'],
-    ['购买', 'buy'], ['خرید', 'buy'],
+    ['购买', 'buy'], ['\u062e\u0631\u06cc\u062f', 'buy'],
     ['Book a table', 'book'], ['Jetzt buchen', 'book'], ['Réserver', 'book'], ['Prenota', 'book'], ['予約する', 'book'],
-    ['Delete account', 'delete'], ['Löschen', 'delete'], ['Supprimer', 'delete'], ['Sil', 'delete'], ['حذف', 'delete'], ['删除', 'delete'],
+    ['Delete account', 'delete'], ['Löschen', 'delete'], ['Supprimer', 'delete'], ['Sil', 'delete'], ['\u062d\u0630\u0641', 'delete'], ['删除', 'delete'],
     ['Publish', 'publish'], ['Post', 'publish'], ['Veröffentlichen', 'publish'], ['投稿する', 'publish'],
-    ['Send', 'send'], ['Absenden', 'send'], ['Envoyer', 'send'], ['Invia', 'send'], ['Gönder', 'send'], ['送信', 'send'], ['ارسال', 'send'],
+    ['Send', 'send'], ['Absenden', 'send'], ['Envoyer', 'send'], ['Invia', 'send'], ['Gönder', 'send'], ['送信', 'send'], ['\u0627\u0631\u0633\u0627\u0644', 'send'],
     ['Weiter', 'change'], ['Next', 'change'],
   ];
   for (const [label, verb] of cases) assert.equal(verbOf(label), verb, label);
