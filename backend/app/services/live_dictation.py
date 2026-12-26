@@ -108,6 +108,7 @@ class LiveSession:
         self._sentences: List[float] = [] # where committed sentences end
         self._lock = threading.Lock()     # the sound (feed runs while a pass decodes)
         self._work = threading.Lock()     # one pass at a time
+        self._closed = False              # the session ended: no pass starts any more
 
     # ------------------------------------------------------------------------------------------- sound in
 
@@ -115,11 +116,13 @@ class LiveSession:
         """16 kHz mono PCM16 (little endian), as the page sends it."""
         samples = np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768.0
         with self._lock:
+            if self._closed:              # a late message after the end: its sound is not kept
+                return
             self._audio = np.concatenate([self._audio, samples])
             self._heard += len(samples)
 
     def has_new(self) -> bool:
-        return self._heard > self._decoded
+        return not self._closed and self._heard > self._decoded
 
     def too_long(self) -> bool:
         return self._heard / RATE > MAX_SECONDS
@@ -128,8 +131,10 @@ class LiveSession:
         return len(self._audio) / RATE
 
     def close(self) -> None:
-        """The sound goes."""
+        """The sound goes, and no pass starts after this (one already decoding cannot be stopped inside the model;
+        it ends without its words being decoded when it has only chosen the language so far)."""
         with self._lock:
+            self._closed = True
             self._audio = np.zeros(0, dtype=np.float32)
 
     # ------------------------------------------------------------------------------------------- passes
@@ -137,6 +142,8 @@ class LiveSession:
     def tick(self) -> List[Dict]:
         """One pass over the part not written down yet. Returns the messages for the page."""
         with self._work:
+            if self._closed:
+                return []
             with self._lock:
                 audio, start = self._audio.copy(), self._start
                 behind = (self._heard - self._decoded) / RATE
@@ -149,6 +156,8 @@ class LiveSession:
     def finish(self) -> List[Dict]:
         """The speaker is done: the rest is decoded once and committed, and the sound goes."""
         with self._work:
+            if self._closed:
+                return []
             with self._lock:
                 audio, start = self._audio.copy(), self._start
                 self._decoded = self._heard
@@ -175,6 +184,8 @@ class LiveSession:
             self.language = choice["language"]
             events.append({"type": "language", "language": choice["language"],
                            "uncertain": bool(choice.get("uncertain")), "alternatives": list(choice.get("alternatives") or [])})
+        if self._closed:                  # the page left while the language was being chosen
+            return events
         words = self.engine.words(audio, self.language, self.text[-PROMPT_CHARS:], self.names)
         words = [Word(w.w, w.t0 + start, w.t1 + start, w.p) for w in words]
         paused = final or (len(audio) - parts[-1][1]) / RATE >= dictation.PASSAGE_PAUSE
