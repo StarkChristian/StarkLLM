@@ -3192,5 +3192,7 @@
   "Too many tries. Try again later.": "Zu viele Versuche. Versuchen Sie es später noch einmal.",
   "The lock is turned off on this PC by your organisation.": "Die Sperre ist auf diesem PC von Ihrer Organisation abgeschaltet.",
   "Unlock StarkLLM first.": "Entsperren Sie zuerst StarkLLM.",
-  "Something went wrong. Nothing was changed.": "Etwas ist schiefgegangen. Es wurde nichts geändert."
+  "Something went wrong. Nothing was changed.": "Etwas ist schiefgegangen. Es wurde nichts geändert.",
+  "No answer came. Please try again.": "Es kam keine Antwort. Bitte versuchen Sie es noch einmal.",
+  "An answer is still being written. Ask again when it is finished.": "Eine Antwort wird noch geschrieben. Fragen Sie noch einmal, wenn sie fertig ist."
 }

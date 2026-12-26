@@ -3192,5 +3192,7 @@
   "Too many tries. Try again later.": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
   "The lock is turned off on this PC by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
   "Unlock StarkLLM first.": "افتح قفل StarkLLM أولًا.",
-  "Something went wrong. Nothing was changed.": "حدث خطأ ما. لم يتغير شيء."
+  "Something went wrong. Nothing was changed.": "حدث خطأ ما. لم يتغير شيء.",
+  "No answer came. Please try again.": "لم تصل إجابة. يُرجى المحاولة مرة أخرى.",
+  "An answer is still being written. Ask again when it is finished.": "ما زالت الإجابة قيد الكتابة. اسأل مرة أخرى عندما تنتهي."
 }

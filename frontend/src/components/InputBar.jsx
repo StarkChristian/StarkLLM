@@ -416,7 +416,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           <div className={styles.actions}>
             <HintButton
               className={`${styles.iconBtn} ${talking ? styles.recordingBtn : ''}`}
-              onClick={() => setTalking(!talking)}
+              onClick={() => { if (!talking && (isRecording || isTranscribing)) cancelRecording(); setTalking(!talking); }}   // one microphone at a time
               aria-expanded={talking}
               name={t('Talk')}
               text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')}
@@ -433,7 +433,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             <HintButton
               className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
               onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
-              disabled={isTranscribing}
+              disabled={isTranscribing || talking}
               name={isRecording ? t('Stop recording') : t('Record voice message')}
               text={isRecording ? undefined : t('Speak instead of typing. StarkLLM writes your words into the message box.')}
             >

@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 import { currentCloudHost } from '../utils/cloud';
@@ -30,6 +30,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const notice = useRef(freshNotice(Date.now()));
   const held = useRef(false);
   const saying = useRef(false);      // the sentence is being said for a press: letting go waits for it
+  const closings = useRef(0);       // counts closings of the panel (and Esc): a press from before one is over
   const stepRef = useRef('idle');
   const stream = useRef(null);
   const recorder = useRef(null);
@@ -70,10 +71,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       return;       // no microphone now: interrupting by key still works
     }
     if (gone()) { media.getTracks().forEach((track) => track.stop()); return; }
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 1024;
-    context.createMediaStreamSource(media).connect(analyser);
+    let context;
+    let analyser;
+    try {
+      context = new AudioContext();
+      analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.createMediaStreamSource(media).connect(analyser);
+    } catch {          // no way to listen: the microphone is closed again at once
+      media.getTracks().forEach((track) => track.stop());
+      if (context) context.close().catch(() => {});
+      return;
+    }
     const samples = new Float32Array(analyser.fftSize);
     const m = { stream: media, context, start: performance.now(), detector: createDetector(), silence: null, handedOver: false };
     m.timer = setInterval(() => {
@@ -239,6 +248,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       notice.current = talked(notice.current, Date.now());
       if (speaking.current === stopped) { speaking.current = null; go('finished'); }
     };
+    // no answer comes when the chat did not take the question: stop waiting and say so
+    let quiet = null;
+    const watch = setInterval(() => {
+      if (speaking.current !== stopped) { clearInterval(watch); return; }
+      const now = Date.now();
+      quiet = quietSince(quiet, Boolean(answerAfter(shown.current.messages, base)) || Boolean(shown.current.isGenerating), now);
+      if (!noAnswerYet(quiet, now)) return;
+      clearInterval(watch);
+      stopped.abort();
+      setNote(t('No answer came. Please try again.'));
+      done();
+    }, 250);
     try {
       const first = await partAt(0);
       if (stopped.signal.aborted) return;
@@ -288,6 +309,11 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       notice.current = talked(notice.current, Date.now());
       // the text is sent as it is: the engine may drop the recording, and the language counts as used
       if (body.id) fetch('/api/v1/voice/done', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: body.id, kept: true }) }).catch(() => {});
+      if (shown.current.isGenerating) {      // one answer at a time in a chat: the question would not be taken
+        setNote(t('An answer is still being written. Ask again when it is finished.'));
+        go('empty');
+        return;
+      }
       if (go('heard') !== 'send') return;
       const base = (shown.current.messages || []).length;
       onSendMessage(text, { talk: true });   // the engine asks the model for short, speakable answers
@@ -357,10 +383,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     held.current = true;
     // after a long pause or a time in the background the session starts again with the sentence
     if (stepRef.current === 'idle' && !saying.current && noticeDue(notice.current, Date.now())) {
+      const mine = closings.current;
       saying.current = true;
       silence();
       await sayNotice();
       saying.current = false;
+      if (closings.current !== mine) return;                          // closed or cancelled during the sentence: no recording
       if (!shown.current.settings.tap && !held.current) return;     // let go during the sentence: nothing to send
     } else if (saying.current) {
       return;
@@ -383,7 +411,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
     act(go('release'));
   };
-  const cancel = () => act(go('cancel'));
+  // closing the panel or Esc: a press still waiting for the opening sentence never opens the microphone
+  const cancel = () => {
+    closings.current += 1;
+    held.current = false;
+    if (stepRef.current === 'idle') silence();       // the opening sentence stops with the panel
+    act(go('cancel'));
+  };
   useEffect(() => {
     const away = () => { if (document.hidden) notice.current = wentAway(notice.current); };
     document.addEventListener('visibilitychange', away);
