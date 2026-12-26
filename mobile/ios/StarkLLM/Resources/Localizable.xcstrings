@@ -19930,6 +19930,95 @@
         }
       }
     },
+    "pc_engine_down": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الكمبيوتر متاح · StarkLLM يبدأ أو متوقف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer erreichbar · StarkLLM startet oder ist beendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer reachable · StarkLLM is starting or stopped"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenador disponible · StarkLLM se está iniciando o está detenido"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه در دسترس است · StarkLLM در حال راه‌اندازی است یا متوقف شده"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordinateur joignable · StarkLLM démarre ou est arrêté"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क है · StarkLLM शुरू हो रहा है या बंद है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer dapat dijangkau · StarkLLM sedang dimulai atau berhenti"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer raggiungibile · StarkLLM si sta avviando o è fermo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンに接続できます · StarkLLM は起動中か停止中です"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computador acessível · O StarkLLM está iniciando ou parado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер доступен · StarkLLM запускается или остановлен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayara ulaşılabiliyor · StarkLLM başlatılıyor veya durdu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑可连接 · StarkLLM 正在启动或已停止"
+          }
+        }
+      }
+    },
     "pc_offline_detail_ios": {
       "extractionState": "manual",
       "localizations": {

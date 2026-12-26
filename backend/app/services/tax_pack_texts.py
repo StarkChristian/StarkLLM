@@ -14,7 +14,7 @@ from typing import Dict
 
 from app.services import locale_rules
 
-LANGS = ("en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa")
+LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa")
 CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
 
 CATEGORY_NAMES = {
@@ -24,6 +24,7 @@ CATEGORY_NAMES = {
     "fr": {"tax": "Impôts", "insurance": "Assurances", "housing": "Logement", "work": "Travail", "health": "Santé", "other": "Autres"},
     "it": {"tax": "Tasse", "insurance": "Assicurazioni", "housing": "Casa", "work": "Lavoro", "health": "Salute", "other": "Altro"},
     "pt": {"tax": "Impostos", "insurance": "Seguros", "housing": "Moradia", "work": "Trabalho", "health": "Saúde", "other": "Outros"},
+    "ru": {"tax": "Налоги", "insurance": "Страхование", "housing": "Жилье", "work": "Работа", "health": "Здоровье", "other": "Прочее"},
     "tr": {"tax": "Vergi", "insurance": "Sigorta", "housing": "Konut", "work": "Çalışma", "health": "Sağlık", "other": "Diğer"},
 }
 
@@ -69,6 +70,13 @@ KIND_NAMES = {
            "medical": "Documento médico", "price_change": "Mudança de condições",
            "payment_notice": "Aviso de débito automático", "notice": "Notificação oficial", "insurance": "Seguro",
            "prize": "Aviso de prêmio", "message": "SMS", "receipt": "Recibo", None: "Documento"},
+    "ru": {"debt_collection": "Взыскание долга", "reminder": "Напоминание об оплате", "fine": "Штраф",
+           "tax_notice": "Налоговое уведомление", "payslip": "Расчетный листок", "rent_increase": "Повышение арендной платы",
+           "termination": "Расторжение договора", "statement": "Выписка",
+           "invoice": "Счет", "job_offer": "Предложение о работе", "contract": "Договор", "invitation": "Приглашение",
+           "medical": "Медицинский документ", "price_change": "Изменение условий",
+           "payment_notice": "Уведомление о списании", "notice": "Официальное уведомление", "insurance": "Страхование",
+           "prize": "Уведомление о выигрыше", "message": "СМС", "receipt": "Чек", None: "Документ"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
            "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
            "termination": "Fesih bildirimi",
@@ -229,6 +237,32 @@ TEXTS = {
                        "next_year": "vence em {due}: pertence ao pacote {next} (pagamento no próximo ano)"},
            "made": "Criado em {date}. {count} documentos.",
            "mixed": "Valores em moedas diferentes são somados separadamente."},
+    # Russian has several plural forms and the texts one form each: the number stands behind a colon
+    "ru": {"columns": ["Дата", "Отправитель", "Тип", "Категория", "Сумма", "Валюта", "Срок оплаты", "Статус",
+                       "Имя файла", "Страница", "Исходный файл"],
+           "refund": "возврат", "refunds": "Возвраты (полученные деньги)", "income": "Зарплата (полученные деньги)",
+           "same_bill": "тот же счет, что и {file}, учтен один раз", "possibly_same": "возможно, тот же счет, что и {file}",
+           "bill_note": "Письма об одном и том же счете (счет и напоминание об оплате по нему) суммируются только один раз. Те, что, возможно, относятся к одному счету, суммируются все: проверьте их.",
+           "status": {"paid": "оплачено", "done": "готово", "open": "открыто", "": "не отмечено"},
+           "package": "Налоговые_документы_{year}", "overview": "Обзор_{year}", "summary_file": "Сводка_{year}",
+           "sheet": "Документы", "totals_sheet": "Итоги",
+           "title": "Документы для налогового консультанта, {year}", "ai": "С помощью ИИ",
+           "ai_note": "Создано StarkLLM на этом компьютере. Типы, суммы и даты прочитаны из документов по фиксированным "
+                      "правилам; категории определены набором правил{model}, а список был проверен перед экспортом. "
+                      "Сверьте каждую сумму с исходным документом.",
+           "model_note": ", для некоторых документов — с подсказками локальной модели ИИ",
+           "totals": "Итоги по категориям", "category": "Категория", "count": "Документы", "total": "Итого",
+           "no_amount": "без суммы: {count}", "left_out": "Не включено",
+           "left_scam": "С признаками мошенничества: {count}", "left_duplicate": "Дубликаты: {count}",
+           "left_user": "Исключено вами: {count}", "left_missing": "Файлы, которые не удалось прочитать: {count}",
+           "left_replaced": "Заменено более новым письмом: {count}", "left_not_financial": "Не о деньгах: {count}",
+           "left_next_year": "Срок оплаты в следующем году (в пакете {next}): {count}", "left_items": "Не включенные документы",
+           "reasons": {"scam": "признаки мошенничества", "duplicate": "то же письмо, что и другой документ",
+                       "replaced": "заменено более новым письмом", "not_financial": "не о деньгах",
+                       "user": "исключено вами", "missing": "файл не удалось прочитать",
+                       "next_year": "срок оплаты {due}: относится к пакету {next} (оплата в следующем году)"},
+           "made": "Создано {date}. Документов: {count}.",
+           "mixed": "Суммы в разных валютах суммируются отдельно."},
     "tr": {"columns": ["Tarih", "Gönderen", "Tür", "Kategori", "Tutar", "Para birimi", "Son ödeme tarihi", "Durum",
                        "Dosya adı", "Sayfa", "Orijinal dosya"],
            "refund": "iade", "refunds": "İadeler (alınan para)", "income": "Maaş (alınan para)",
@@ -279,18 +313,19 @@ TEXTS_ONE = {
            "left_replaced": "{count} substituído por uma carta mais recente",
            "left_not_financial": "{count} não trata de dinheiro",
            "left_next_year": "{count} vence no próximo ano (no pacote {next})"},
+    "ru": {},  # one form for every number (TEXTS)
     "tr": {},
 }
 
 
 # the languages written in Latin letters: their names are used for files and folders; "," as the decimal sign
 LATIN = ("en", "de", "es", "fr", "it", "pt", "tr")
-COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "tr")
+COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "ru", "tr")
 # how a date is written in the overview (day.month.year, day/month/year, year/month/day; else ISO)
 DATE_FORMS = {"de": "{d}.{m}.{y}", "tr": "{d}.{m}.{y}", "es": "{d}/{m}/{y}", "fr": "{d}/{m}/{y}", "it": "{d}/{m}/{y}",
-              "pt": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
+              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
 EXCEL_DATE_FORMS = {"de": "DD.MM.YYYY", "tr": "DD.MM.YYYY", "es": "DD/MM/YYYY", "fr": "DD/MM/YYYY", "it": "DD/MM/YYYY",
-                    "pt": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
+                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
 
 # the words of the categories, receipts and totals in the languages of other scripts and in Portuguese (tax_pack._RULES
 # has the others), in the accent-free lower case text tax_pack reads (locale_rules.strip_accents)
@@ -306,6 +341,17 @@ WORDS: Dict[str, Dict[str, str]] = {
                    r"\bimobiliaria\b|financiamento imobiliario",
         "receipt": r"\brecibo\b|comprovante de pagamento|comprovante de transferencia|cupom fiscal",
         "total": r"valor total|total a pagar|valor a pagar|valor liquido|\btotal geral\b",
+    },
+    # Russian in the text tax_pack reads: strip_accents writes "и" for "й" and "е" for "ё", so the endings are \w
+    "ru": {
+        "tax": r"налогов\w+ (?:инспекци|служб|орган|уведомлени|вычет|деклараци)\w*|\bндфл\b|\bфнс\b|"
+               r"налог\w* на (?:доходы|имущество)|транспортн\w+ налог\w*|возврат\w* налога",
+        "work": r"расчетн\w+ лист\w+|заработн\w+ плат\w+|\bзарплат\w+|\bработодател\w+|отдел\w* кадров|трудов\w+ договор\w*",
+        "insurance": r"\bстраховщик\w*|\bполис\w*|\bстрахов\w+",
+        "health": r"\bбольниц\w+|\bполиклиник\w+|\bклиник\w+|\bаптек\w+|\bврач\w*|\bстоматолог\w*|медицинск\w+|\bлаборатори\w+",
+        "housing": r"\bаренд\w+|\bквартплат\w+|коммунальн\w+|\bэлектроэнерги\w+|\bжкх\b|\bипотек\w+|управляющ\w+ компани\w+",
+        "receipt": r"\bчек\b|кассов\w+ чек\w*|\bквитанци\w+|подтверждени\w+ (?:оплаты|платежа|перевода)",
+        "total": r"итого к оплате|\bитого\b|общая сумма|сумма к оплате|всего к оплате",
     },
 }
 
