@@ -3,7 +3,7 @@ import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, askedHere, nextTurn, noAnswerYet, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 
@@ -230,10 +230,16 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
   };
 
-  const speakAnswer = async (base) => {
+  const speakAnswer = async (base, question) => {
     const stopped = new AbortController();
     speaking.current = stopped;
+    // the question shows in the chat a moment after it is sent; once it was there and is gone, another chat was
+    // opened before the answer came, and that chat's messages are not the answer to this question
+    let seen = false;
+    const here = () => { const asked = askedHere(shown.current.messages, base, question); seen = seen || asked; return asked; };
+    const left = () => !here() && seen;
     const latest = () => {
+      if (!here()) return { content: '', writing: true };
       const answer = answerAfter(shown.current.messages, base);
       // until the answer is there, it counts as still being written
       return { content: answer ? answer.content : '', writing: !answer || Boolean(shown.current.isGenerating) };
@@ -247,8 +253,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     let quiet = null;
     const watch = setInterval(() => {
       if (speaking.current !== stopped) { clearInterval(watch); return; }
+      if (left()) { clearInterval(watch); stopped.abort(); done(); return; }   // left for another chat: nothing more
       const now = Date.now();
-      quiet = quietSince(quiet, Boolean(answerAfter(shown.current.messages, base)) || Boolean(shown.current.isGenerating), now);
+      quiet = quietSince(quiet, (here() && Boolean(answerAfter(shown.current.messages, base))) || Boolean(shown.current.isGenerating), now);
       if (!noAnswerYet(quiet, now)) return;
       clearInterval(watch);
       stopped.abort();
@@ -311,7 +318,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       if (go('heard') !== 'send') return;
       const base = (shown.current.messages || []).length;
       onSendMessage(text, { talk: true });   // the engine asks the model for short, speakable answers
-      speakAnswer(base);
+      speakAnswer(base, text);
     } catch {
       if (controller.signal.aborted) return;
       setNote(t('The text could not be written down. Please try again.'));
