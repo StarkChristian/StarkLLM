@@ -29,6 +29,9 @@ const drawn = new Map();
 function message(i) {
   const user = i % 2 === 0;
   const msg = { id: i + 1, role: user ? 'user' : 'assistant', content: user ? `Question ${i}` : `Answer **${i}**`, timestamp: '2026-12-01T10:00:00Z' };
+  // the chat has read a document from the start: a new source below does not change the chat's outside-data mark
+  // (src/utils/outsideData.js), which every message is drawn with once when it is set
+  if (i === 1) msg.kbSources = ['letter.pdf'];
   Object.defineProperty(msg, 'speedStats', { enumerable: true, get: () => { drawn.set(i, (drawn.get(i) || 0) + 1); return null; } });
   return msg;
 }

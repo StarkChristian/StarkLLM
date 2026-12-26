@@ -47,7 +47,8 @@ def store(monkeypatch, tmp_path):
 
 @pytest.fixture
 def api(store, monkeypatch):
-    """A user with a workspace and a chat, and an app client logged in as that user."""
+    """A user with a workspace and a chat, and an app client logged in as that user. The workspaces are of before
+    memory was off by default (memory_on_by_default=1), so "Use memory" is on in them as it was for these tests."""
     from fastapi.testclient import TestClient
     from app.api.auth import create_access_token, get_password_hash
     from app.db import models
@@ -60,7 +61,7 @@ def api(store, monkeypatch):
             name = f"mem_{who}_{uuid.uuid4().hex[:8]}"
             u = models.User(username=name, hashed_password=get_password_hash("x" * 12))
             db.add(u); db.commit()
-            ws = models.Workspace(name=f"Memory {who}", user_id=u.id); db.add(ws); db.commit()
+            ws = models.Workspace(name=f"Memory {who}", user_id=u.id, memory_on_by_default=1); db.add(ws); db.commit()
             chat = models.Chat(workspace_id=ws.id, title=f"Trip planning {who}"); db.add(chat); db.commit()
             q = models.Message(chat_id=chat.id, role="user", content="I live in Graz and I prefer trains."); db.add(q)
             a = models.Message(chat_id=chat.id, role="assistant", content="Noted: Graz, trains."); db.add(a)

@@ -17,6 +17,8 @@ StarkLLM peut travailler avec d'autres programmes sur ce PC. Trois pages y sont 
 
 Lorsque l'IA veut utiliser un outil dans la conversation, elle vous le demande d'abord. Les outils qui se contentent de lire peuvent être autorisés pour une session. Les outils qui modifient, exécutent, envoient ou suppriment demandent à chaque fois et affichent tout ce qu'ils enverraient. Les mots de passe et les clés sont conservés dans le Gestionnaire d'identification de Windows.
 
+Si une réponse d'une conversation a utilisé vos documents, une page web ou une recherche web, StarkLLM demande plus soigneusement dans cette conversation : un outil qui modifie, exécute, envoie ou supprime quelque chose demande en plus que vous cochiez **J'ai vérifié les arguments et je veux que cela s'exécute.**, et un outil qui se contente de lire redemande, même si vous l'avez autorisé pour la session. Depuis la version 2.9.1, cela vaut aussi pour une réponse que vous venez de recevoir, et pas seulement pour les conversations que vous rouvrez plus tard.
+
 Vous pouvez aussi installer une connexion sous forme de paquet (un fichier .mcpb) avec **Choisir un fichier .mcpb…** ou en le déposant sur la page. StarkLLM affiche d'abord son contenu ; ne l'installez que si vous faites confiance à sa provenance.
 
 **Afficher le journal des appels** liste chaque appel d'outil. **Arrêter toutes les connexions** met fin d'un coup à toutes les connexions en cours et oublie les outils que vous avez autorisés pour cette session.

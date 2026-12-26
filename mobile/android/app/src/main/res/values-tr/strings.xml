@@ -318,12 +318,12 @@
     <string name="tag_check_hint">Bu mektup yapay zekâ asistanlarına yönelik gizli bir not içeriyor. StarkLLM bunu yok saydı; ödemeden önce mektubu kontrol edin.</string>
     <string name="nav_documents">Belgeler</string>
     <string name="nav_privacy">Gizlilik</string>
-    <string name="privacy_open_hint">PC\'deki StarkLLM ne kadar gizli</string>
-    <string name="privacy_intro">PC\'nizdeki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli PC\'den asla çıkmaz.</string>
-    <string name="mode_connected_hint">PC bu telefona evde ve izin verdiyseniz ev dışında yanıt verir.</string>
+    <string name="privacy_open_hint">Bilgisayardaki StarkLLM ne kadar gizli</string>
+    <string name="privacy_intro">Bilgisayarınızdaki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli bilgisayardan asla çıkmaz.</string>
+    <string name="mode_connected_hint">Bilgisayar bu telefona evde ve izin verdiyseniz ev dışında yanıt verir.</string>
     <string name="mode_offline">Tamamen çevrimdışı</string>
-    <string name="mode_offline_hint">PC\'deki StarkLLM bu telefonunki dahil her bağlantıyı reddeder.</string>
-    <string name="privacy_switch_note">Telefon yalnızca daha gizli hâle getirebilir. Geri almak için PC\'de değiştirin.</string>
+    <string name="mode_offline_hint">Bilgisayardaki StarkLLM bu telefonunki dahil her bağlantıyı reddeder.</string>
+    <string name="privacy_switch_note">Telefon yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin.</string>
     <string name="mode_now">şimdi</string>
     <string name="documents_none">Yeni belge yok.</string>
     <string name="language">Dil</string>

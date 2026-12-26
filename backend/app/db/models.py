@@ -53,6 +53,9 @@ class Workspace(Base):
     # A shared household workspace (services/household.py): user_id is its owner, the members are in workspace_members.
     shared = Column(Integer, default=0, nullable=False)
     key_version = Column(Integer, nullable=True)   # current version of its own data key (workspace_keys), with protection on
+    # "Use memory" where the account never chose (services/chat_recall.py): off for a new workspace (owner's decision);
+    # 1 for the workspaces that existed before this column (db/schema.py adds it with DEFAULT 1), so nobody loses memory
+    memory_on_by_default = Column(Integer, default=0, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="workspaces")
@@ -93,6 +96,9 @@ class Chat(Base):
     summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
     pins = Column(String, nullable=True)   # {"messages": [ids], "documents": [ids]} the user pinned (services/chat_pins.py)
     trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
+    # the part a "Rewind to here" took out of a chat (services/chat_rewind.py): that chat, and its last message then
+    rewound_from = Column(Integer, nullable=True)
+    rewound_after = Column(Integer, nullable=True)
 
     workspace = relationship("Workspace", back_populates="chats")
     folder = relationship("ChatFolder", back_populates="chats")

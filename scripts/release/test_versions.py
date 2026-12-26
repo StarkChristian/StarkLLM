@@ -4,7 +4,6 @@
     python3 scripts/release/test_versions.py        (from the repository root; exit 1 when a test fails)
 """
 import json
-import os
 import shutil
 import sys
 import tempfile

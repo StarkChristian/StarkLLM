@@ -54,12 +54,18 @@ const isStored = (messages, k) => {
 };
 // What to delete from this message on: { from_message_id?, keep_count }, or null when the engine has none of it.
 export function cutFrom(messages, index) {
-  let keep = 0;
-  for (let k = 0; k < index; k++) if (isStored(messages, k)) keep++;
+  const keep = storedCount(messages, index);
   const first = messages.slice(index).findIndex((m, k) => isStored(messages, index + k));
   if (first < 0) return null;
   const id = messages[index + first].id;
   return id ? { from_message_id: id, keep_count: keep } : { keep_count: keep };
+}
+
+// How many of the first `end` messages the engine has.
+export function storedCount(messages, end) {
+  let n = 0;
+  for (let k = 0; k < Math.min(end, messages.length); k++) if (isStored(messages, k)) n++;
+  return n;
 }
 
 // What React knows a message by. A stored message's id and the place of a message that is not stored yet can be the
