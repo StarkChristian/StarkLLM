@@ -419,5 +419,5 @@ test('the automatic backup and the phone link ask for the proof before they use 
   assert.deepEqual(sent, []);
   const main = code('main.js');
   assert.match(main, /getApi: async \(\) => \{\n\s+const token = local\.current\(\);\n\s+return token && \(await trust\.current\(apiUrl\(\)\)\) \?/);
-  assert.match(main, /engineReady: \(\) => trust\.current\(apiUrl\(\)\)/);
+  assert.match(main, /engineReady: async \(\) => engineWatch\.up\(\) && trust\.current\(apiUrl\(\)\)/);
 });

@@ -423,12 +423,7 @@ function createMainWindow() {
     showUntrusted();
   });
 
-  mainWindow.on('close', (_event) => {
-    if (!isQuitting) {
-      // Allow standard close on Windows
-      mainWindow = null;
-    }
-  });
+  mainWindow.on('close', () => { if (!isQuitting) mainWindow = null; }); // the standard close on Windows
 }
 
 // fraction: 0..1 for a download with a known size (the bar then shows it), otherwise the bar is an animation.
@@ -447,17 +442,22 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
+// An engine that ends by itself is started again (engine-watch-core.js); a window that shows the app loads it anew
+const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine,
+  restart: () => startEngine(APP_URL, () => {}), back: () => { if (mainWindow && !mainWindow.isDestroyed() && sameOrigin(mainWindow.webContents.getURL(), APP_URL)) loadApp(); },
+  gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
+
 // Starts Docker, Ollama and the engine (see engine.js), then shows the app or a page that says what is missing.
 async function startAndLoad() {
-  if (starting) return;
-  starting = true;
+  if (starting || engineWatch.busy()) return; // a restart of the watch under way finishes first
+  starting = true; engineWatch.stop();
   let result;
   try {
     result = await startEngine(APP_URL, setSplashStatus);
   } catch (e) {
     result = { ok: false, stage: 'engine', detail: t('Unexpected error: {error}', { error: e.message }) };
   }
-  starting = false;
+  starting = false; if (result.ok) engineWatch.started({ fresh: true });
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (result.ok && result.ollama && !result.warnings.length) {
     await showApp();
@@ -781,7 +781,7 @@ function phone() {
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
       getApi: () => ({ url: apiUrl(), token: local.current() }),
-      engineReady: () => trust.current(apiUrl()),
+      engineReady: async () => engineWatch.up() && trust.current(apiUrl()), // not while the watch starts it again
       locked: () => require('./hello-lock').isLocked(), // the app lock: phones wait until StarkLLM is unlocked on the PC
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),

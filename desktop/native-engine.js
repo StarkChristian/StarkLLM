@@ -374,6 +374,9 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
 
 let engineProcess = null;
 let engineStopFile = null;
+// called with the exit code when the engine ends by itself, not stopped by stopNative (engine-watch-core.js)
+let onLost = null;
+const whenLost = (fn) => { onLost = fn; };
 
 // Every start writes this line first, so the log shows when each run began (and an old error is not read as new).
 const START_MARKER = '--- engine start ';
@@ -407,8 +410,11 @@ function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, plat
     ...(platform === 'darwin' ? { detached: true } : {}) // its own process group: stopped as a whole (stopNative)
   });
   engineProcess = child;
-  child.on('exit', () => {
-    if (engineProcess === child) engineProcess = null;
+  child.on('exit', (code, signal) => {
+    if (engineProcess === child) {
+      engineProcess = null;
+      if (onLost) onLost(code === null ? signal : code);
+    }
     try { fs.closeSync(out); } catch { /* already closed */ }
   });
   return child;
@@ -544,4 +550,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };
+module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, whenLost, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };
