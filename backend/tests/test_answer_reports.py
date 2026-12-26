@@ -90,7 +90,11 @@ def test_only_known_reasons_a_short_note_and_only_answers(chats):
     assert _put(me, me["a"], {"reason": "wrong", "note": "x" * 500}).status_code == 200
     assert _put(me, me["q"], {"reason": "wrong"}).status_code == 400, "the user's own question is not an answer"
     assert _stored(me["q"]).report is None
-    assert _put(me, me["a"], {"reason": "wrong", "note": "half \ud83d"}).status_code == 400, "half of a character is no text"
+    # half of a character, as the JSON escape a client may send (the test client cannot write such a text itself)
+    half = client.put(f"/api/v1/chat/message/{me['a']}/report", content=b'{"reason": "wrong", "note": "half \\ud83d"}',
+                      headers={**me["headers"], "Content-Type": "application/json"})
+    assert half.status_code in (400, 422), half.text
+    assert json.loads(_stored(me["a"]).report)["note"] == "x" * 500, "the report before stays"
     assert _put(me, me["a"], {"reason": "wrong", "note": "\U0001F600" * 500}).json()["report"]["note"] == "\U0001F600" * 500
 
 
@@ -103,6 +107,12 @@ def test_only_the_owner_reaches_a_message(chats):
     assert _put(me, 10**30, {"reason": "offensive"}).status_code == 422, "a number no database id can have"
     assert client.delete(f"/api/v1/chat/message/{10**30}/report", headers=me["headers"]).status_code == 422
     assert _stored(me["a"]).report is None
+
+
+def test_half_of_a_character_is_no_note():
+    with pytest.raises(ValueError):
+        answer_reports.made("wrong", "half \ud83d")
+    assert answer_reports.made("wrong", "\U0001F600 fine")["note"] == "\U0001F600 fine"
 
 
 def test_a_stored_value_that_cannot_be_read_counts_as_none():
