@@ -195,7 +195,7 @@ class DataKeyManager {
 
   requireKeyStore() {
     if (!this.keyStore.isAvailable()) {
-      throw new DataKeyError('no-key-store', 'This PC has no safe place for the key (the Windows key store is not available).');
+      throw new DataKeyError('no-key-store', 'This computer has no safe place for the key (the Windows key store is not available).');
     }
   }
 
@@ -205,7 +205,7 @@ class DataKeyManager {
     if (this.status().hasKey) throw new DataKeyError('exists', 'There is already a key.');
     // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A new
     // key only after the user said that the recovery key is lost (keepOld); the envelope is kept all the same (install).
-    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', 'The key of this PC is missing. Use your recovery key.');
+    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', 'The key of this computer is missing. Use your recovery key.');
     return this.install(crypto.randomBytes(KEY_BYTES));
   }
 
@@ -291,7 +291,7 @@ class DataKeyManager {
     try {
       wrapped = fs.readFileSync(this.file('data-key.wrapped'));
     } catch (e) {
-      throw new DataKeyError('no-key', 'There is no key on this PC.');
+      throw new DataKeyError('no-key', 'There is no key on this computer.');
     }
     try {
       const key = this.keyStore.unwrap(wrapped);
@@ -346,7 +346,7 @@ class DataKeyManager {
       const t = file.match(/old-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/);
       return { key, source: t ? 'older' : 'current', file, keptAt: t ? `${t[1]}-${t[2]}-${t[3]}T${t[4]}:${t[5]}:${t[6]}Z` : null };
     }
-    throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this PC.');
+    throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this computer.');
   }
 
   // New PC or new Windows account: the recovery key opens the data key, which is then wrapped for this account. A key of

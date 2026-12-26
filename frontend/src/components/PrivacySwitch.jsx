@@ -22,8 +22,8 @@ export function levelName(level) {
 
 // what the level allows and blocks, in one sentence (the tooltip, and the text under the switch in Settings)
 export function levelHelp(level) {
-  if (level === 'confidential') return t('Confidential: like Offline, and StarkLLM also runs no tasks in a project folder and copies nothing to the clipboard. Your documents never leave this PC.');
-  if (level === 'offline') return t('Offline: nothing goes to the internet. No web search, web tasks, updates, downloads, online AI providers, tool servers or phone link. Everything on this PC keeps working.');
+  if (level === 'confidential') return t('Confidential: like Offline, and StarkLLM also runs no tasks in a project folder and copies nothing to the clipboard. Your documents never leave this computer.');
+  if (level === 'offline') return t('Offline: nothing goes to the internet. No web search, web tasks, updates, downloads, online AI providers, tool servers or phone link. Everything on this computer keeps working.');
   return t('Connected: the internet features you turned on are allowed (web search, web tasks, updates, model downloads, online AI providers, phone link). Every connection is listed in Settings > Privacy and permissions.');
 }
 
@@ -57,7 +57,7 @@ export default function PrivacySwitch({ token, level }) {
       await setLevel(token, target);
     } catch (e) {
       if (e.code === 'not_allowed') toast.error(t('Only the administrator of this StarkLLM, or the account that turned "Fully offline" on, can turn it off.'));
-      else if (e.code === 'engine_unreachable') toast.error(t('The engine on this PC could not be reached, so its switch was not changed. Try again when StarkLLM has started.'));
+      else if (e.code === 'engine_unreachable') toast.error(t('The engine on this computer could not be reached, so its switch was not changed. Try again when StarkLLM has started.'));
       else toast.error(t('The switch could not be changed: {error}', { error: e.message }));
       // the switch shows what really is set, not what was asked for
       refreshLevel(token).catch(() => {});

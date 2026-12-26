@@ -85,7 +85,7 @@ test('Studio gets the switch from App and asks for the voice at every turn', () 
   const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const at = app.indexOf('<StudioModal');
   assert.match(app.slice(at, app.indexOf('/>', at)), /offline=\{offline\}/);
-  const msg = 'There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.';
+  const msg = 'There is no voice on this computer that can read this aloud. Voices that work over the internet are not used.';
   for (const code of ['zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it']) {
     const dict = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(dict[msg] && dict[msg] !== msg, code);

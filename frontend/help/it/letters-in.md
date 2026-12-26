@@ -8,7 +8,7 @@ StarkLLM può leggere le lettere che fotografa o scansiona e può raccogliere da
 
 ## Lettura di foto e scansioni {#ocr}
 
-Apra **Lettura di foto e scansioni**. StarkLLM legge foto e scansioni su questo PC. Dieci lingue sono incluse nel programma: inglese, cinese, spagnolo, arabo, francese, tedesco, giapponese, turco, persiano e italiano. Finché Lei non sceglie, sono spuntati l'inglese, il tedesco e la lingua dell'app.
+Apra **Lettura di foto e scansioni**. StarkLLM legge foto e scansioni su questo computer. Dieci lingue sono incluse nel programma: inglese, cinese, spagnolo, arabo, francese, tedesco, giapponese, turco, persiano e italiano. Finché Lei non sceglie, sono spuntati l'inglese, il tedesco e la lingua dell'app.
 
 1. Spunti le lingue delle Sue lettere, al massimo quattro insieme. Più lingue rendono la lettura più lenta e meno sicura.
 2. Se una lingua non è installata, scelga prima **Scarica** accanto ad essa. Solo questo download usa Internet e non viene inviato nulla su di Lei o sui Suoi documenti.
@@ -48,4 +48,4 @@ Vengono importate solo le e-mail che arrivano dopo l'aggiunta dell'account. **Im
 
 ## I Suoi dati per le lettere {#details}
 
-Apra **I Suoi dati per le lettere** e compili **Nome e cognome**, **Via e numero civico**, **CAP**, **Città o comune** e, se vuole, **Paese (facoltativo)**. Scelga **Salva**. Le lettere di risposta dalla [posta in arrivo](help:inbox-deadlines#inbox) usano questi dati come mittente. Sono salvati solo su questo PC, cifrati quando la protezione è attiva. StarkLLM non invia mai lettere.
+Apra **I Suoi dati per le lettere** e compili **Nome e cognome**, **Via e numero civico**, **CAP**, **Città o comune** e, se vuole, **Paese (facoltativo)**. Scelga **Salva**. Le lettere di risposta dalla [posta in arrivo](help:inbox-deadlines#inbox) usano questi dati come mittente. Sono salvati solo su questo computer, cifrati quando la protezione è attiva. StarkLLM non invia mai lettere.

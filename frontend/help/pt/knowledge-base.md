@@ -1,10 +1,10 @@
 ---
 title: Base de conhecimento
-summary: Deixe o StarkLLM ler pastas inteiras de documentos neste PC, mantê-las pesquisáveis e usá-las nas suas respostas.
+summary: Deixe o StarkLLM ler pastas inteiras de documentos neste computador, mantê-las pesquisáveis e usá-las nas suas respostas.
 keywords: base de conhecimento, pasta, pastas, índice, indexação, sincronizar, documentos, arquivos, pesquisar meus arquivos, adicionar pasta, tipos de arquivo, kb
 ---
 
-A Base de conhecimento é um conjunto de pastas neste PC que o StarkLLM lê e mantém pesquisáveis. Quando você a ativa no chat, as respostas podem usar o que está escrito nesses documentos.
+A Base de conhecimento é um conjunto de pastas neste computador que o StarkLLM lê e mantém pesquisáveis. Quando você a ativa no chat, as respostas podem usar o que está escrito nesses documentos.
 
 ## Adicionar e gerenciar pastas {#kb}
 

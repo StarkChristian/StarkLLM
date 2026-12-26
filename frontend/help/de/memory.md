@@ -68,4 +68,4 @@ Mit der Weltkugel an einem Eintrag verwenden Sie ihn in **allen meinen Arbeitsbe
 
 Wurde ein Eintrag ein halbes Jahr in keiner Antwort verwendet, zeigt er **Stimmt das noch?** mit **Ja, stimmt noch**, **Ändern** und **Löschen**. Nichts wird von selbst gelöscht.
 
-> **Hinweis:** Das Gedächtnis wird auf diesem PC gespeichert. Ist der Schutz eingeschaltet, wird der Text Ihrer Einträge verschlüsselt gespeichert. Siehe [Konto und Schutz](help:account-protection#protection).
+> **Hinweis:** Das Gedächtnis wird auf diesem Computer gespeichert. Ist der Schutz eingeschaltet, wird der Text Ihrer Einträge verschlüsselt gespeichert. Siehe [Konto und Schutz](help:account-protection#protection).

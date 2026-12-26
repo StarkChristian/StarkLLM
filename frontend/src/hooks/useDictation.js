@@ -46,7 +46,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
     unclear: t('The recording could not be understood. Please try again.'),
     too_large: t('The recording is too long. Please dictate in shorter parts.'),
     unreadable: t('The recording could not be read. Please try again.'),
-    no_model: t('The speech model is not on this PC yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
+    no_model: t('The speech model is not on this computer yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
     gone: t('The recording is no longer in memory. Please dictate again.'),
     failed: t('The text could not be written down. Please try again.'),
   });

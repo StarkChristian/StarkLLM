@@ -10,7 +10,7 @@ StarkLLM, bu bilgisayarda çalışan bir yapay zekâ modeliyle yanıt verir. İl
 
 Model Merkezi'ni kenar çubuğunun alt kısmına yakın **Yapay Zeka Modeli** düğmesiyle (kullanılan modeli gösterir) açın veya `Ctrl+K` tuşlarına basıp **Model Merkezi ve Değiştirici** seçeneğini seçin.
 
-Merkez en üstte **Bu PC** bilgilerini (bellek, ekran kartı, boş disk alanı) ve StarkLLM'in bu bilgisayar için hangi modeli önerdiğini, nedeniyle birlikte gösterir. Ayrıca **Görüntülerle ilgili sorular için** bir model de belirtebilir.
+Merkez en üstte **Bu bilgisayar** bilgilerini (bellek, ekran kartı, boş disk alanı) ve StarkLLM'in bu bilgisayar için hangi modeli önerdiğini, nedeniyle birlikte gösterir. Ayrıca **Görüntülerle ilgili sorular için** bir model de belirtebilir.
 
 Belleği az olan bir bilgisayarda önerilen model dilinize de bağlıdır, çünkü bazı küçük modeller bazı dilleri diğerlerinden daha iyi yazar.
 
@@ -35,7 +35,7 @@ Modeli **Yapay zekâ modeli** altında seçin; liste her modelin bu bilgisayara 
 
 Diğer her şey, başta kapalı olan **Uzmanlar için** bölümündedir. **Yapay zekânın çalıştığı yer** altında seçin:
 
-- **Bu PC'de**: model bu bilgisayarda çalışır.
+- **Bu bilgisayarda**: model bu bilgisayarda çalışır.
 - **Çevrimiçi veya başka**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Adres**, **Anahtar** ve **Model** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz. Masaüstü uygulaması anahtarı bu bilgisayarın korumalı anahtar deposunda saklar ve bir daha göstermez; anahtar yedeklere dahil değildir. **Kaydet ve bu yapay zekâyı kullan** düğmesini seçene kadar hiçbir şey değişmez.
 
 Bunun altında yanıtlara ince ayar yapabilirsiniz:

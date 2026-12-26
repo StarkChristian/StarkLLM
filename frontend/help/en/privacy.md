@@ -11,8 +11,8 @@ StarkLLM makes no connection to the internet unless you turn on a feature that n
 The switch is at the end of the top bar on every page. It has three positions:
 
 - **Connected**: the internet features you turned on are allowed, for example web search, web tasks, updates, model downloads, online AI providers and the phone link.
-- **Offline**: nothing goes to the internet. Web search, web tasks, updates, downloads, online AI providers, tool servers and the phone link are off. Everything on this PC keeps working: chat, documents, search and the AI model.
-- **Confidential**: like Offline, and StarkLLM also runs no tasks in a project folder and its copy buttons put nothing on the clipboard. Your documents never leave this PC.
+- **Offline**: nothing goes to the internet. Web search, web tasks, updates, downloads, online AI providers, tool servers and the phone link are off. Everything on this computer keeps working: chat, documents, search and the AI model.
+- **Confidential**: like Offline, and StarkLLM also runs no tasks in a project folder and its copy buttons put nothing on the clipboard. Your documents never leave this computer.
 
 Hold the pointer over a position to read what it allows. A more private mode is set at once. A less private mode asks first: choose **Switch to Connected** (or **Switch to Offline**) to confirm, or **Stay private** to keep the current mode. Offline and Confidential also end what is running at that moment: downloads and online answers stop at once. Two exceptions: a web search that is already running can take a few more seconds, and with Docker, a download of the engine itself that has already started runs to its end.
 
@@ -28,11 +28,11 @@ Open **Settings** > **Privacy and permissions**. There you find:
 
 - **Privacy mode**: the same switch as in the top bar, with a short explanation.
 - **What each mode blocks**: a table that shows, feature by feature, what is **Allowed** and what is **Switched off** in each mode.
-- In the desktop app, the section for **Lucy by StarkLLM**, the browser window used for web tasks: **Delete its cookies and sign-ins**, your choice for **Cookie banners in web tasks** (**Accept**, **Only necessary**, or not decided yet), the site rules you set ("always allowed" or "never", each with **Remove**), **Local tools on this PC** and **Scheduled web tasks**. See [Web tasks](help:web-tasks).
+- In the desktop app, the section for **Lucy by StarkLLM**, the browser window used for web tasks: **Delete its cookies and sign-ins**, your choice for **Cookie banners in web tasks** (**Accept**, **Only necessary**, or not decided yet), the site rules you set ("always allowed" or "never", each with **Remove**), **Local tools on this computer** and **Scheduled web tasks**. See [Web tasks](help:web-tasks).
 - **Connections**: the list of every outgoing connection of the app and its engine, with time, destination, purpose, size and result.
 
-Above the list you can show **All** connections, only those that **Left this PC**, or only those that were **Blocked**. Untick **Live** to stop the list from updating, use **Refresh** to update it by hand, export it as **CSV** or **JSON**, or delete it with **Clear list**.
+Above the list you can show **All** connections, only those that **Left this computer**, or only those that were **Blocked**. Untick **Live** to stop the list from updating, use **Refresh** to update it by hand, export it as **CSV** or **JSON**, or delete it with **Clear list**.
 
-The list shows the host and the size, never a page address, a search term or a file name. It is kept on this PC only. StarkLLM sends no usage data (telemetry) in any mode.
+The list shows the host and the size, never a page address, a search term or a file name. It is kept on this computer only. StarkLLM sends no usage data (telemetry) in any mode.
 
 Programs that StarkLLM does not control, such as Ollama itself, Docker or your own browser, are not in this list.

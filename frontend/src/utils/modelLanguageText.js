@@ -19,8 +19,8 @@ export function gradeText(grade, code) {
 export function languageSentence(text, code) {
   if (!text?.name || !code) return '';
   const values = { model: isolate(text.name), other: isolate(text.instead_of || ''), language: named(code) };
-  if (text.grade === 'poor') return t('No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.', values);
-  if (text.instead_of) return [t('StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.', values), text.tool_model ? secondModel(text.tool_model) : ''].filter(Boolean).join(' ');
+  if (text.grade === 'poor') return t('No AI model that fits on this computer writes {language} well. {model} is the best one available, but it makes many mistakes.', values);
+  if (text.instead_of) return [t('StarkLLM recommends {model}: it fits on this computer and writes {language} better than {other}.', values), text.tool_model ? secondModel(text.tool_model) : ''].filter(Boolean).join(' ');
   return '';
 }
 
@@ -34,7 +34,7 @@ export const toolModelText = (model, toolModel) => t('For this, StarkLLM needs t
 /** The hint above the chat: better = { name, no_tools } of /models/language, or null. */
 export function hintSentence(model, code, better) {
   const first = t('With the AI model {model}, StarkLLM makes many mistakes in {language}.', { model: isolate(model), language: named(code) });
-  const second = better ? t('{model} writes it better and fits on this PC.', { model: isolate(better.name) }) : t('No AI model that fits on this PC writes it better.');
+  const second = better ? t('{model} writes it better and fits on this computer.', { model: isolate(better.name) }) : t('No AI model that fits on this computer writes it better.');
   return [first, second, better?.no_tools ? forWebTasks(model) : ''].filter(Boolean).join(' ');
 }
 

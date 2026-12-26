@@ -275,7 +275,7 @@ def invite(db, workspace_id: int, owner_id: int, username: str) -> models.Worksp
     ws = _owned_shared(db, workspace_id, owner_id)
     user = _account_named(db, (username or "").strip())
     if user is None:
-        raise HouseholdError("no_account", "There is no account with this name on this PC.", 404)
+        raise HouseholdError("no_account", "There is no account with this name on this computer.", 404)
     if user.id == owner_id:
         raise HouseholdError("self", "You are already in this workspace.")
     m = db.query(models.WorkspaceMember).filter_by(workspace_id=ws.id, user_id=user.id).first()

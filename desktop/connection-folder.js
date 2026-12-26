@@ -49,7 +49,7 @@ function createFolderQuestion({ findEntry, mcp, confirm, pick, log = () => {} })
     const now = find(); // removed, or given its folder, while the question was open
     if (!now) return { error: 'unknown' };
     const r = withFolder(findEntry(now.catalogId), now, folder);
-    if (r.error) return { error: 'folder', message: t('This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.') };
+    if (r.error) return { error: 'folder', message: t('This folder cannot be used. Please choose a folder on this computer whose path has no comma or semicolon.') };
     await mcp.stopAndWait(id);
     const saved = mcp.updateServer(id, () => r.server);
     log(`Connection ${now.catalogId}: the folder was chosen`);

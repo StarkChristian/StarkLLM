@@ -31,4 +31,4 @@ Ouvrez **Paramètres** > **Réponses et modèle d'IA**. Vous y choisissez s'il f
 
 - **Quand un long chat est résumé** : à quel point la mémoire doit être remplie (75 % par défaut).
 - **Dernières questions gardées mot pour mot** : ce nombre de questions, avec leurs réponses, n'est jamais résumé (3 par défaut).
-- **Combien l'IA lit à la fois** : la taille du contexte du modèle actuel. StarkLLM ne dépasse jamais ce que ce PC permet pour lui. Plus grand : l'IA lit davantage en une fois, mais demande plus de mémoire et répond plus lentement.
+- **Combien l'IA lit à la fois** : la taille du contexte du modèle actuel. StarkLLM ne dépasse jamais ce que cet ordinateur permet pour lui. Plus grand : l'IA lit davantage en une fois, mais demande plus de mémoire et répond plus lentement.

@@ -220,8 +220,8 @@ class CloudModelRefused(LLMBackendError):
     online service), and the part of the app that asked may use only models on this PC (generate_chat allow_cloud)."""
 
     def __init__(self, model: str, host: str = ""):
-        super().__init__(f"Model '{model}' runs online, not on your PC. This part of StarkLLM uses only models on this PC. "
-                         f"Choose a model on this PC, then try again.", "cloud_refused", 403)
+        super().__init__(f"Model '{model}' runs online, not on your computer. This part of StarkLLM uses only models on this computer. "
+                         f"Choose a model on this computer, then try again.", "cloud_refused", 403)
         self.model, self.host = model, host
 
 
@@ -229,8 +229,8 @@ class NoLocalModel(LLMBackendError):
     """Neither the model asked for nor the engine's own model runs on this PC (local_or_default)."""
 
     def __init__(self, model: str):
-        super().__init__(f"Model '{model}' runs online, not on your PC, and no model on this PC is set up for this. "
-                         f"Choose a model on this PC (in the chat's model list or in Models), then try again.",
+        super().__init__(f"Model '{model}' runs online, not on your computer, and no model on this computer is set up for this. "
+                         f"Choose a model on this computer (in the chat's model list or in Models), then try again.",
                          "no_local_model", 409)
         self.model = model
 
@@ -302,7 +302,7 @@ def require_local(model: str) -> None:
             netguard.check_model(model)
         except (netguard.OfflineBlocked, netguard.ModelHostUnknown) as e:
             raise _transport_error(model, e) from e
-    netguard.record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="only models on this PC")
+    netguard.record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="only models on this computer")
     raise CloudModelRefused(model, host)
 
 
@@ -369,11 +369,11 @@ def _transport_error(model: str, e: requests.exceptions.RequestException,
                      seconds: float = None) -> LLMBackendError | None:
     """seconds: the read timeout of the request that failed (a streamed answer waits longer)."""
     if isinstance(e, netguard.CloudModelOnPhone):
-        return LLMBackendError(f"Model '{model}' runs online, not on your PC. Questions from the phone are answered only by "
-                               f"models on the PC. Choose another model.", "cloud_on_phone", 403)
+        return LLMBackendError(f"Model '{model}' runs online, not on your computer. Questions from the phone are answered only by "
+                               f"models on the computer. Choose another model.", "cloud_on_phone", 403)
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError(f"StarkLLM is fully offline, so model '{model}' (which runs online) cannot be used. Turn off the "
-                               f"fully offline switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
+                               f"fully offline switch in Settings > Privacy and permissions, or choose a model on this computer.", "offline", 403)
     if isinstance(e, requests.exceptions.Timeout):
         return LLMBackendError(
             f"Model '{model}' did not answer within {int(seconds or REQUEST_TIMEOUT_SECONDS)} seconds. It may still be loading, or this computer is too slow "
@@ -387,7 +387,7 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     """Message for an OpenAI-compatible service (cloud API, LM Studio, vLLM) that did not answer; never includes the API key."""
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError("StarkLLM is fully offline: it does not contact online AI services. Turn off the fully offline "
-                               "switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
+                               "switch in Settings > Privacy and permissions, or choose a model on this computer.", "offline", 403)
     status = getattr(getattr(e, "response", None), "status_code", None)
     if status in (401, 403):
         return LLMBackendError("The service rejected the API key (HTTP %s). Check the key in the model settings." % status, "auth", 502)
@@ -567,13 +567,13 @@ class LLMService:
         connection is closed and Ollama stops. Raises Cancelled, TimeoutError, or the errors of generate_chat."""
         from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
         if not on_this_pc(self.base_url):
-            raise CloudRefused(f"'{model}' does not run on this PC.")
+            raise CloudRefused(f"'{model}' does not run on this computer.")
         try:
             here = runs_here(model)
         except netguard.ModelHostUnknown as e:
             raise CloudRefused(f"Ollama did not say where '{model}' runs.") from e
         if not here:
-            raise CloudRefused(f"'{model}' does not run on this PC.")
+            raise CloudRefused(f"'{model}' does not run on this computer.")
         size = request_window(model, messages, ANSWER_TOKENS)
         payload = one_system.for_model(ollama_payload(model, messages, schema, size, stream=True))
         until = time.monotonic() + timeout

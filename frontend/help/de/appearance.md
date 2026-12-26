@@ -4,7 +4,7 @@ summary: Ändern Sie Farbschema und Schriftgröße, blenden Sie Lucy ein oder au
 keywords: Farbschema, Design, Theme, Farbe, Farben, dunkler Modus, Dunkelmodus, heller Modus, hoher Kontrast, Schriftgröße, Textgröße, Lucy, Sprache, Sprache der Oberfläche, Übersetzung, Kalender, Sonnen-Hidschri, persisches Datum, Hidschri, gregorianisch, von rechts nach links
 ---
 
-Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre Einstellungen werden auf diesem PC gespeichert.
+Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre Einstellungen werden auf diesem Computer gespeichert.
 
 ## Farbschemas und Schriftgröße {#themes}
 

@@ -360,7 +360,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             hint={tab === 'new' ? t('New letters and documents show up here with what StarkLLM read in them.') : t('Add a letter, a scan or a photo, or put files into your knowledge base folder.')}
           />
           <LucyHelper
-            text={tab === 'new' ? t('Nothing new here. When a new letter comes in, I will tell you what is in it.') : t('No documents yet. Add a letter or a photo, and I will read it here on your PC.')}
+            text={tab === 'new' ? t('Nothing new here. When a new letter comes in, I will tell you what is in it.') : t('No documents yet. Add a letter or a photo, and I will read it here on your computer.')}
             state={tab === 'new' ? 'talk' : 'point'}
           />
         </>

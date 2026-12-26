@@ -94,7 +94,7 @@ def get_network_log(limit: int = Query(500, ge=1, le=5000), current_user: models
 def delete_network_log(current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
     # it is one list for the whole PC
     if not is_admin(current_user, db):
-        raise HTTPException(status_code=403, detail="Only the administrator of this PC may clear the list of connections.")
+        raise HTTPException(status_code=403, detail="Only the administrator of this computer may clear the list of connections.")
     netguard.clear_log()
     logger.warning("The list of connections was cleared (account %s)", current_user.id)
     return {"ok": True}

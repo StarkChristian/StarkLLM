@@ -22,7 +22,7 @@ test('the recovery key field is shown while locked and after the refusal', () =>
 test('"Turn on protection" follows it: create, refusal, message and field, recovery', () => {
   const src = read('components/ProtectionSettings.jsx');
   const begin = src.slice(src.indexOf('const begin = async'), src.indexOf('const afterKey'));
-  assert.match(begin, /createKey\(\{ keepOld \}\);\s+if \(needsRecoveryKey\(r\)\) \{\s+setNeedRecovery\(true\);\s+throw new Error\(t\('The key of this PC is missing/);
+  assert.match(begin, /createKey\(\{ keepOld \}\);\s+if \(needsRecoveryKey\(r\)\) \{\s+setNeedRecovery\(true\);\s+throw new Error\(t\('The key of this computer is missing/);
   assert.match(src, /\{showsUnlock\(\{ locked, needRecovery \}\) && \(/);
   const card = src.slice(src.indexOf('{showsUnlock('), src.indexOf("t('Unlock with recovery key')"));
   assert.match(card, /value=\{recoveryInput\}/);
@@ -34,7 +34,7 @@ test('"Turn on protection" follows it: create, refusal, message and field, recov
 test('the sentence is there in every language', () => {
   for (const c of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {
     const d = JSON.parse(read(`i18n/${c}.json`));
-    const key = Object.keys(d).find((k) => k.startsWith('The key of this PC is missing'));
+    const key = Object.keys(d).find((k) => k.startsWith('The key of this computer is missing'));
     assert.ok(key && d[key] && d[key] !== key, c);
   }
 });

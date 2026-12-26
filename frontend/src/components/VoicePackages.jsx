@@ -27,7 +27,7 @@ export default function VoicePackages({ token }) {
       <li key={code} style={{ padding: '10px 0', borderTop: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <strong style={{ flex: '1 1 8em' }}><bdi>{name}</bdi></strong>
-          {pack?.installed && <span className={styles.panelDesc}><CheckCircle size={14} aria-hidden="true" /> {pack.removable ? t('On this PC ({size})', { size }) : t('Came with StarkLLM')}</span>}
+          {pack?.installed && <span className={styles.panelDesc}><CheckCircle size={14} aria-hidden="true" /> {pack.removable ? t('On this computer ({size})', { size }) : t('Came with StarkLLM')}</span>}
           {pack?.removable && state.can_manage && (
             <button type="button" className="btn-secondary" disabled={busy} aria-label={`${t('Remove')}: ${name}`} onClick={() => remove(code)}><Trash2 size={14} /> {t('Remove')}</button>
           )}
@@ -53,7 +53,7 @@ export default function VoicePackages({ token }) {
       </div>
       <p className={styles.panelDesc}>{t('Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.')}</p>
       {state.offline && <p className={styles.panelDesc}>{t('StarkLLM is offline, so the voice cannot be fetched now.')}</p>}
-      {!state.can_manage && <p className={styles.panelDesc}>{t('Ask the PC owner (an administrator account) to download this.')}</p>}
+      {!state.can_manage && <p className={styles.panelDesc}>{t('Ask the owner of this computer (an administrator account) to download this.')}</p>}
       {failure && <p className={styles.panelDesc} role="alert">{t('The download did not work: {error}', { error: failure })}</p>}
       <ul style={list}>{row(language())}</ul>
       <details>

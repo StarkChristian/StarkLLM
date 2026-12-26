@@ -4,7 +4,7 @@ summary: Finden Sie Chats, Dokumente und Arbeitsbereiche mit „Überall suchen�
 keywords: Suche, suchen, finden, globale Suche, überall suchen, Befehlspalette, Ctrl+K, Strg+K, Chat finden, Dokument finden, Tastatur, Tastenkürzel, Tastenkombinationen, Tasten, Hotkeys
 ---
 
-StarkLLM kann alle Ihre Arbeitsbereiche, Chats und Dokumente auf einmal durchsuchen. Die Suche läuft auf diesem PC.
+StarkLLM kann alle Ihre Arbeitsbereiche, Chats und Dokumente auf einmal durchsuchen. Die Suche läuft auf diesem Computer.
 
 ## Überall suchen {#search}
 

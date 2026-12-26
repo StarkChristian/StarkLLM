@@ -11,8 +11,8 @@ StarkLLM stellt keine Verbindung zum Internet her, solange Sie keine Funktion ei
 Der Schalter sitzt auf jeder Seite am Ende der oberen Leiste. Er hat drei Stellungen:
 
 - **Verbunden**: Die Internetfunktionen, die Sie eingeschaltet haben, sind erlaubt, zum Beispiel Websuche, Web-Aufgaben, Updates, Modell-Downloads, Online-KI-Anbieter und die Telefonverbindung.
-- **Offline**: Nichts geht ins Internet. Websuche, Web-Aufgaben, Updates, Downloads, Online-KI-Anbieter, Werkzeug-Server und die Telefonverbindung sind aus. Alles auf diesem PC funktioniert weiter: Chat, Dokumente, Suche und das KI-Modell.
-- **Vertraulich**: wie Offline; zusätzlich führt StarkLLM keine Aufgaben in einem Projektordner aus, und seine Kopier-Schaltflächen legen nichts in die Zwischenablage. Ihre Dokumente verlassen diesen PC nie.
+- **Offline**: Nichts geht ins Internet. Websuche, Web-Aufgaben, Updates, Downloads, Online-KI-Anbieter, Werkzeug-Server und die Telefonverbindung sind aus. Alles auf diesem Computer funktioniert weiter: Chat, Dokumente, Suche und das KI-Modell.
+- **Vertraulich**: wie Offline; zusätzlich führt StarkLLM keine Aufgaben in einem Projektordner aus, und seine Kopier-Schaltflächen legen nichts in die Zwischenablage. Ihre Dokumente verlassen diesen Computer nie.
 
 Halten Sie den Mauszeiger über eine Stellung, um zu lesen, was sie erlaubt. Ein privaterer Modus wird sofort eingestellt. Ein weniger privater Modus fragt zuerst: Wählen Sie **Zu „Verbunden“ wechseln** (oder **Zu „Offline“ wechseln**), um zu bestätigen, oder **Privat bleiben**, um den aktuellen Modus zu behalten. Offline und Vertraulich beenden auch, was in diesem Moment läuft: Downloads und Online-Antworten stoppen sofort. Zwei Ausnahmen: Eine Websuche, die schon läuft, kann noch einige Sekunden dauern, und mit Docker läuft ein schon begonnener Download der Engine selbst bis zum Ende.
 
@@ -28,11 +28,11 @@ In der Desktop-App zeigt auch das Menü im Infobereich der Taskleiste den aktuel
 
 - **Datenschutz-Modus**: denselben Schalter wie in der oberen Leiste, mit einer kurzen Erklärung.
 - **Was jeder Modus blockiert**: eine Tabelle, die Funktion für Funktion zeigt, was in jedem Modus **Erlaubt** und was **Ausgeschaltet** ist.
-- In der Desktop-App den Abschnitt zu **Lucy by StarkLLM**, dem Browserfenster für Web-Aufgaben: **Seine Cookies und Anmeldungen löschen**, Ihre Wahl für **Cookie-Banner in Web-Aufgaben** (**Annehmen**, **Nur notwendige** oder noch nicht entschieden), die Website-Regeln, die Sie festgelegt haben („immer erlaubt“ oder „nie“, jeweils mit **Entfernen**), **Lokale Werkzeuge auf diesem PC** und **Geplante Web-Aufgaben**. Siehe [Web-Aufgaben](help:web-tasks).
+- In der Desktop-App den Abschnitt zu **Lucy by StarkLLM**, dem Browserfenster für Web-Aufgaben: **Seine Cookies und Anmeldungen löschen**, Ihre Wahl für **Cookie-Banner in Web-Aufgaben** (**Annehmen**, **Nur notwendige** oder noch nicht entschieden), die Website-Regeln, die Sie festgelegt haben („immer erlaubt“ oder „nie“, jeweils mit **Entfernen**), **Lokale Werkzeuge auf diesem Computer** und **Geplante Web-Aufgaben**. Siehe [Web-Aufgaben](help:web-tasks).
 - **Verbindungen**: die Liste aller ausgehenden Verbindungen der App und ihrer Engine, mit Zeit, Ziel, Zweck, Größe und Ergebnis.
 
-Über der Liste können Sie **Alle** Verbindungen anzeigen, nur die, die **Haben den PC verlassen**, oder nur die, die **Blockiert** wurden. Entfernen Sie das Häkchen bei **Live**, damit sich die Liste nicht mehr aktualisiert, aktualisieren Sie sie mit **Aktualisieren** von Hand, exportieren Sie sie als **CSV** oder **JSON**, oder löschen Sie sie mit **Liste leeren**.
+Über der Liste können Sie **Alle** Verbindungen anzeigen, nur die, die **Haben den Computer verlassen**, oder nur die, die **Blockiert** wurden. Entfernen Sie das Häkchen bei **Live**, damit sich die Liste nicht mehr aktualisiert, aktualisieren Sie sie mit **Aktualisieren** von Hand, exportieren Sie sie als **CSV** oder **JSON**, oder löschen Sie sie mit **Liste leeren**.
 
-Die Liste zeigt den Host und die Größe, nie eine Seitenadresse, einen Suchbegriff oder einen Dateinamen. Sie wird nur auf diesem PC aufbewahrt. StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie).
+Die Liste zeigt den Host und die Größe, nie eine Seitenadresse, einen Suchbegriff oder einen Dateinamen. Sie wird nur auf diesem Computer aufbewahrt. StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie).
 
 Programme, die StarkLLM nicht steuert, etwa Ollama selbst, Docker oder Ihr eigener Browser, stehen nicht in dieser Liste.

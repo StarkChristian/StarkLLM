@@ -1,20 +1,20 @@
 ---
 title: Preguntar a Lucy y contactar con el soporte
-summary: Pregunte a Lucy «¿Cómo hago…?» y obtenga la respuesta de esta ayuda en su PC, o envíe una pregunta o una sugerencia al equipo de StarkLLM.
+summary: Pregunte a Lucy «¿Cómo hago…?» y obtenga la respuesta de esta ayuda en su ordenador, o envíe una pregunta o una sugerencia al equipo de StarkLLM.
 keywords: preguntar, Lucy, pregunta, cómo hago, soporte, contacto, ayuda, sugerencia, idea, mejora, opinión, correo electrónico, datos técnicos
 ---
 
-Cuando no sepa cómo funciona algo, pregunte primero a Lucy. Responde con esta ayuda, en este PC. Si la ayuda no tiene la respuesta, puede enviar su pregunta al equipo de soporte de StarkLLM o decirnos cómo podría mejorar StarkLLM.
+Cuando no sepa cómo funciona algo, pregunte primero a Lucy. Responde con esta ayuda, en este ordenador. Si la ayuda no tiene la respuesta, puede enviar su pregunta al equipo de soporte de StarkLLM o decirnos cómo podría mejorar StarkLLM.
 
 ## Preguntar a Lucy {#ask-lucy}
 
 Abra el **Centro de ayuda** con el botón **?** o `F1`. Mientras no haya ningún artículo abierto, escriba su pregunta en **Preguntar a Lucy**, por ejemplo «¿Cómo hago una copia de seguridad?», y pulse **Preguntar**.
 
 - Lucy busca las partes de la ayuda que responden a su pregunta y las muestra en **De la ayuda:**. Haga clic en una para abrir el artículo en ese lugar.
-- Si su modelo de IA se ejecuta en este PC, además escribe una respuesta breve a partir de esas partes. Solo usa la ayuda y lo que la aplicación sabe de sí misma (por ejemplo, quién la creó): si la ayuda no responde a la pregunta, muestra el propio texto de la ayuda.
+- Si su modelo de IA se ejecuta en este ordenador, además escribe una respuesta breve a partir de esas partes. Solo usa la ayuda y lo que la aplicación sabe de sí misma (por ejemplo, quién la creó): si la ayuda no responde a la pregunta, muestra el propio texto de la ayuda.
 - Si la ayuda no dice nada al respecto, responde **No encontré nada sobre esto en la ayuda.** y ofrece **Preguntar al soporte** y **Sugerir una mejora**.
 
-Su pregunta nunca sale de este PC. Lucy funciona en todos los modos de privacidad, también en Sin conexión y Confidencial, y nunca usa un proveedor de IA en línea ni un modelo en la nube.
+Su pregunta nunca sale de este ordenador. Lucy funciona en todos los modos de privacidad, también en Sin conexión y Confidencial, y nunca usa un proveedor de IA en línea ni un modelo en la nube.
 
 ## Enviar una pregunta o una sugerencia {#support}
 

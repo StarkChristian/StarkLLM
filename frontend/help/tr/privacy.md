@@ -31,7 +31,7 @@ Masaüstü uygulamasında bildirim alanı menüsü de geçerli modu gösterir.
 - Masaüstü uygulamasında, web görevleri için kullanılan tarayıcı penceresi **Lucy by StarkLLM** bölümü: **Çerezlerini ve oturumlarını sil**, **Web görevlerinde çerez bildirimleri** için seçiminiz (**Kabul et**, **Yalnızca gerekli olanlar** veya henüz karar verilmedi), belirlediğiniz site kuralları ("her zaman izinli" veya "asla", her biri **Kaldır** ile), **Bu bilgisayardaki yerel araçlar** ve **Zamanlanmış web görevleri**. Bkz. [Web görevleri](help:web-tasks).
 - **Bağlantılar**: uygulamanın ve motorunun giden her bağlantısının zaman, hedef, amaç, boyut ve sonuçla birlikte listesi.
 
-Listenin üstünde **Tümü**, yalnızca **Bu PC'den çıktı** olanları veya yalnızca **Engellendi** olanları gösterebilirsiniz. Listenin güncellenmesini durdurmak için **Canlı** kutusunun işaretini kaldırın, elle güncellemek için **Yenile** düğmesini kullanın, listeyi **CSV** veya **JSON** olarak dışa aktarın ya da **Listeyi temizle** ile silin.
+Listenin üstünde **Tümü**, yalnızca **Bu bilgisayardan çıktı** olanları veya yalnızca **Engellendi** olanları gösterebilirsiniz. Listenin güncellenmesini durdurmak için **Canlı** kutusunun işaretini kaldırın, elle güncellemek için **Yenile** düğmesini kullanın, listeyi **CSV** veya **JSON** olarak dışa aktarın ya da **Listeyi temizle** ile silin.
 
 Liste yalnızca ana bilgisayarı ve boyutu gösterir; asla bir sayfa adresini, arama terimini veya dosya adını göstermez. Liste yalnızca bu bilgisayarda tutulur. StarkLLM hiçbir modda kullanım verisi (telemetri) göndermez.
 

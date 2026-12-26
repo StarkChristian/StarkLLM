@@ -1,10 +1,10 @@
 ---
 title: Cuenta y protección
-summary: Cambie su contraseña y bloquee sus documentos y conversaciones en este PC con la Protección, una clave de recuperación y una frase de contraseña opcional.
+summary: Cambie su contraseña y bloquee sus documentos y conversaciones en este ordenador con la Protección, una clave de recuperación y una frase de contraseña opcional.
 keywords: cuenta, contraseña, cambiar contraseña, nombre de usuario, protección, cifrado, bloquear, desbloquear, clave de recuperación, frase de contraseña, BitLocker, seguridad, portátil perdido, portátil robado
 ---
 
-Su cuenta es con lo que inicia sesión en StarkLLM. La **Protección** bloquea sus documentos y el texto que StarkLLM guarda sobre ellos, de modo que quien copie los archivos de este PC solo vea datos ilegibles.
+Su cuenta es con lo que inicia sesión en StarkLLM. La **Protección** bloquea sus documentos y el texto que StarkLLM guarda sobre ellos, de modo que quien copie los archivos de este ordenador solo vea datos ilegibles.
 
 ## Su cuenta {#account}
 
@@ -20,7 +20,7 @@ Abra **Ajustes** > **Protección y copia de seguridad** > **Protección**. La pr
 ### Activar la protección
 
 1. Haga clic en **Activar la protección**.
-2. StarkLLM muestra **Su clave de recuperación** una sola vez. Anótela o cópiela y guárdela lejos de este PC. Es la única forma de volver a entrar si reinstala Windows o se cambia a un PC nuevo.
+2. StarkLLM muestra **Su clave de recuperación** una sola vez. Anótela o cópiela y guárdela lejos de este ordenador. Es la única forma de volver a entrar si reinstala Windows o se cambia a un ordenador nuevo.
 3. Marque **He anotado la clave de recuperación y la guardo en un lugar seguro.** y haga clic en **Continuar**.
 4. En **Compruebe antes de activar**, StarkLLM indica cuántos documentos y textos se van a bloquear. Haga clic en **Bloquear todo ahora**.
 5. Mantenga StarkLLM abierto mientras trabaja. Si se detiene, vuelva a iniciarlo: no se pierde nada y puede continuar.
@@ -37,7 +37,7 @@ La sección **Qué significa esto para usted** indica qué queda protegido y qu�
 
 ### Desbloquear StarkLLM
 
-Si **Protección** muestra **Bloqueado**, haga clic en **Desbloquear con el almacén de claves de Windows**. Si configuró una frase de contraseña de inicio, escríbala y haga clic en **Desbloquear con frase de contraseña**. En un PC nuevo o con una cuenta de Windows nueva, escriba su clave de recuperación y haga clic en **Desbloquear con la clave de recuperación**.
+Si **Protección** muestra **Bloqueado**, haga clic en **Desbloquear con el almacén de claves de Windows**. Si configuró una frase de contraseña de inicio, escríbala y haga clic en **Desbloquear con frase de contraseña**. En un ordenador nuevo o con una cuenta de Windows nueva, escriba su clave de recuperación y haga clic en **Desbloquear con la clave de recuperación**.
 
 > **Nota:** Sin la clave de recuperación y sin su cuenta de Windows, nadie puede abrir los documentos protegidos.
 

@@ -66,7 +66,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
     }
     const r = await bridge.add({ ...form, env });
     if (r && (r.error === 'cancelled' || r.error === 'busy')) return;
-    if (r && r.error === 'invalid') { setError(t('Check the server: a name, and a program to start or an address on this PC (http://127.0.0.1:…).')); return; }
+    if (r && r.error === 'invalid') { setError(t('Check the server: a name, and a program to start or an address on this computer (http://127.0.0.1:…).')); return; }
     after(r);
     if (r && r.ok) setForm(null);
   };
@@ -81,9 +81,9 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
     <div style={{ marginTop: '1.4rem' }}>
       {allowAdd && (
         <>
-          <h3>{t('Tool servers (MCP) on this PC')}</h3>
+          <h3>{t('Tool servers (MCP) on this computer')}</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-            {t('Add MCP servers that run on this PC, for example a file, calendar or database server. StarkLLM starts a program you name, or connects to an address on this PC. Every tool is off until you turn it on, and every call waits for your yes in the chat.')}
+            {t('Add MCP servers that run on this computer, for example a file, calendar or database server. StarkLLM starts a program you name, or connects to an address on this computer. Every tool is off until you turn it on, and every call waits for your yes in the chat.')}
           </p>
           <div className={styles.infoBox} style={{ margin: '0.6rem 0' }}>
             <AlertTriangle size={14} /> {t('A server is a program of its own: it runs with your rights and may use the internet. Add only servers you trust. Your secrets are not passed to it, only the variables you set here.')}
@@ -158,7 +158,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
           <input placeholder={t('Name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <select value={form.transport} onChange={(e) => setForm({ ...form, transport: e.target.value })} aria-label={t('Kind of server')}>
             <option value="stdio">{t('A program StarkLLM starts')}</option>
-            <option value="http">{t('A server that already runs on this PC (address)')}</option>
+            <option value="http">{t('A server that already runs on this computer (address)')}</option>
           </select>
           {form.transport === 'http' ? (
             <input placeholder="http://127.0.0.1:8000/mcp" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />

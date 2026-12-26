@@ -75,10 +75,10 @@ function pageTexts(kind) {
     waiting: mac ? t('Waiting for Touch ID...') : t('Waiting for Windows Hello...'),
     errors: {
       canceled: t('Not unlocked. Try again.'),
-      'not-set-up': mac ? t('Touch ID is not set up on this Mac.') : t('Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.'),
+      'not-set-up': mac ? t('Touch ID is not set up on this Mac.') : t('Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.'),
       busy: t('Busy. Try again in a moment.'),
       'too-many': t('Too many tries. Try again later.'),
-      blocked: t('The lock is turned off on this PC by your organisation.'),
+      blocked: t('The lock is turned off on this computer by your organisation.'),
       failed: t('Not unlocked. Try again.'),
       'locked-out': t('Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.'),
     },
