@@ -1,6 +1,6 @@
 {
  "id": "note.de.no_withdrawal",
- "version": 2,
+ "version": 3,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "note",
@@ -65,7 +65,7 @@
   "ja": {
    "title": "手紙によると撤回権はありません（Widerrufsrecht）",
    "do": "この手紙には、ここでは撤回権がないと書かれています。撤回の説明（Widerrufsbelehrung）や約款（AGB）で確かめるか、消費者センター（Verbraucherzentrale）に相談できます。",
-   "why": "法律上、撤回権のない契約もあります（§ 312g Abs. 2 BGB）。それがあなたの契約に当てはまるかどうかを StarkLLM は判断しません。"
+   "why": "法律上、撤回権のない契約もあります（§ 312g Abs. 2 BGB）。それがご自身の契約に当てはまるかどうかを StarkLLM は判断しません。"
   },
   "ar": {
    "title": "حسب الرسالة لا يوجد حق انسحاب (Widerrufsrecht)",
@@ -78,5 +78,5 @@
    "why": "برخی قراردادها طبق قانون حق انصراف ندارند (§ 312g Abs. 2 BGB). StarkLLM دربارهٔ اینکه این برای قرارداد شما صدق می‌کند یا نه نظر نمی‌دهد."
   }
  },
- "text_hash": "sha256:baf358a69b7cc2030f208f6956407dec469a7d81201c70d887830606eae646f6"
+ "text_hash": "sha256:205f282b054c4d9244abc0cd1cee4e001ecb395866c3fddc0e1c67139b0796c2"
 }

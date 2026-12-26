@@ -166,7 +166,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K12. Ihr Vermieter kündigt die Wohnung
 
-`refer.de.tenancy` · nur Verweis auf Beratung · geprüft am 2026-12-23
+`refer.de.tenancy` · nur Verweis auf Beratung · geprüft am 2026-12-26
 
 - **Was tun (Text der Karte):** Holen Sie bald Rat bei einem Mieterverein oder einem Anwalt. Unterschreiben Sie vorher nichts.
 - **Warum (Text der Karte):** Ob die Kündigung wirksam ist und welche Fristen gelten, hängt von Ihrem Fall ab. StarkLLM kann das nicht beurteilen.

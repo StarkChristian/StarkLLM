@@ -1,6 +1,6 @@
 {
  "id": "de.eu.rail_compensation",
- "version": 3,
+ "version": 4,
  "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
@@ -33,7 +33,7 @@
   "es": {
    "title": "Dinero por un tren con retraso (Fahrgastrechte)",
    "do": "Pida la indemnización con el formulario de derechos de los pasajeros o en su cuenta de DB. Guarde el billete y la prueba del retraso.",
-   "why": "Al menos el 25 % del billete con 60 a 119 minutos de retraso, el 50 % desde 120 minutos. El tren paga en un mes y puede rechazar importes de menos de 4 euros. No vale si conocía el retraso antes de comprar. No, si la empresa demuestra que el retraso se debió a hechos extraordinarios, como una tormenta; las huelgas del propio personal ferroviario sí cuentan. Los abonos tienen sus propias reglas."
+   "why": "Al menos el 25 % del billete con 60 a 119 minutos de retraso, el 50 % desde 120 minutos. La compañía ferroviaria paga en un mes y puede rechazar importes de menos de 4 euros. No vale si conocía el retraso antes de comprar. No, si la empresa demuestra que el retraso se debió a hechos extraordinarios, como una tormenta; las huelgas del propio personal ferroviario sí cuentan. Los abonos tienen sus propias reglas."
   },
   "fr": {
    "title": "Remboursement pour un train en retard (Fahrgastrechte)",
@@ -76,5 +76,5 @@
    "why": "دست‌کم ۲۵٪ بهای بلیت برای ۶۰ تا ۱۱۹ دقیقه تأخیر، و ۵۰٪ از ۱۲۰ دقیقه به بالا. راه‌آهن ظرف یک ماه پرداخت می‌کند و می‌تواند مبالغ کمتر از ۴ یورو را نپذیرد. برای تأخیری که پیش از خرید می‌دانستید نیست. اگر شرکت راه‌آهن نشان دهد که تأخیر به‌خاطر رویدادهای استثنایی مثل طوفان بوده، پولی پرداخت نمی‌شود؛ اعتصاب کارکنان خود راه‌آهن همچنان حساب می‌شود. بلیت‌های دوره‌ای قوانین خودشان را دارند."
   }
  },
- "text_hash": "sha256:0c439253d8733abb4e8d0609cfd46ed86209c1071c34150ae689324e9a69f9c8"
+ "text_hash": "sha256:a0e782ad3de2f10e46a021861613e49eeac4e3d237485ddefbddd6c227557023"
 }

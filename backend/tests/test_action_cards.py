@@ -726,3 +726,10 @@ def test_withdrawal_and_cancel_texts_name_contract_start_services_and_the_2022_r
     assert "Strom, Gas, Wasser, Fernwärme und Downloads" in cards["de.bgb.withdrawal"]["texts"]["de"]["why"]
     cancel = cards["de.bgb.contract_cancel"]["texts"]
     assert all("2022" in cancel[lang]["why"] or "\u06f2\u06f0\u06f2\u06f2" in cancel[lang]["why"] for lang in catalog.LANGS)
+
+
+def test_language_review_rail_company_and_polite_japanese():
+    """Language review: in Spanish the rail company pays, not "the train"; polite Japanese avoids "anata"."""
+    cards = catalog.cards()
+    assert "La compañía ferroviaria paga" in cards["de.eu.rail_compensation"]["texts"]["es"]["why"]
+    assert all("\u3042\u306a\u305f" not in v for c in cards.values() for v in c["texts"]["ja"].values())
