@@ -63,7 +63,7 @@ Dos pequeños interruptores en el cuadro de mensaje eligen de dónde sale la res
 
 En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado aparece como una etiqueta de color en el cuadro de mensaje; su **x** lo desactiva:
 
-- **Tarea web** y **Terminal**: en la aplicación de escritorio para Windows, StarkLLM trabaja en sitios web con su propio navegador, o en una carpeta de proyecto que usted elija. Le pregunta antes de comprar, reservar o enviar algo, y antes de cada comando o cambio de archivo. El **Terminal** aparece en el menú solo después de activar **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y permisos**. Consulte [Tareas web](help:web-tasks#start).
+- **Tarea web** y **Terminal**: en la aplicación de escritorio para Windows, StarkLLM trabaja en sitios web con su propio navegador, o en una carpeta de proyecto que usted elija. Le pregunta antes de reservar o enviar algo, y antes de cada comando o cambio de archivo. Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted. El **Terminal** aparece en el menú solo después de activar **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y permisos**. Consulte [Tareas web](help:web-tasks#start).
 - **Comparar modelos**: hace la misma pregunta a un segundo modelo de este PC. Después usted elige **Conservar la primera respuesta** o **Conservar la segunda respuesta**.
 
 Si en Ajustes hay elegido un proveedor en la nube, un aviso indica qué servicio recibe su pregunta.
