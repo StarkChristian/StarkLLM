@@ -151,6 +151,38 @@ struct AheadTests {
         #expect(n.planned.isEmpty && !r.plansAhead)
     }
 
+    // MARK: overdue
+
+    @Test func anOverdueDeadlineIsRemindedOfOnceAtTheNextNine() async {
+        let r = await on()
+        let late = DeadlinesAhead([.init(key: "k", date: "2026-11-28"), .init(key: "today", date: "2026-11-30")])
+        await r.planAhead { late }
+        #expect(n.planned == ["2026-12-01"], "noon: tomorrow at nine; what is due today is not overdue")
+        r.now = { Self.at(20) }
+        await r.planAhead { late }
+        #expect(n.planned == ["2026-12-01"])
+        r.now = { Self.at(8, day: 1, month: 12) }
+        await r.planAhead { DeadlinesAhead([.init(key: "k", date: "2026-11-28")]) }
+        #expect(n.planned == ["2026-12-01"], "still to come")
+        for (hour, day) in [(12, 1), (8, 2), (12, 2), (12, 9)] {
+            r.now = { Self.at(hour, day: day, month: 12) }
+            await r.planAhead { DeadlinesAhead([.init(key: "k", date: "2026-11-28")]) }
+            #expect(n.planned.isEmpty, "never again")
+        }
+        // the PC has given it another key; another one is new
+        await r.planAhead { DeadlinesAhead([.init(key: "k2", older: ["k"], date: "2026-11-28"), .init(key: "x", date: "2026-12-08")]) }
+        #expect(n.planned == ["2026-12-10"])
+        await r.planAhead { DeadlinesAhead([.init(key: "k2", older: ["k"], date: "2026-11-28")]) }
+        #expect(n.planned.isEmpty, "the new one is done")
+    }
+
+    @Test func anOverdueDeadlineBeforeNineComesToday() async {
+        let r = await on()
+        r.now = { Self.at(8) }
+        await r.planAhead { DeadlinesAhead([.init(key: "k", date: "2026-11-28")]) }
+        #expect(n.planned == ["2026-11-30"])
+    }
+
     @Test func atNineOnTheGregorianDay() throws {
         let request = try #require(SystemNotifier.request("2026-12-05", title: "t", body: "b"))
         let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
@@ -203,7 +235,14 @@ struct AheadTests {
     }
 
     /// 30 November 2026 at this hour, where the phone is
-    private static func at(_ hour: Int) -> Date {
-        Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 30, hour: hour))!
+    nonisolated private static func at(_ hour: Int, day: Int = 30, month: Int = 11) -> Date {
+        Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+    }
+}
+
+private extension DeadlinesAhead {
+    /// one deadline far ahead with these reminder days
+    init(remindOn: [String], hintsFrom: [String] = []) {
+        self.init([.init(key: "far", date: "2099-12-31", remindOn: remindOn)], hintsFrom: hintsFrom)
     }
 }

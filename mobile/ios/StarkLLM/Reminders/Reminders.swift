@@ -33,7 +33,8 @@ protocol Notifier: Sendable {
 /// app ask the paired PC at home for its deadlines; what is overdue, due today or within a week is shown, once a day per
 /// deadline. Best effort: iOS decides when, and while the device is locked the token cannot be read, so nothing happens.
 /// So each time the PC is read, its reminder days of the next 30 days are planned with iOS as well (`planAhead`): these come
-/// at nine without the PC, at most one a day and without any contents.
+/// at nine without the PC, at most one a day and without any contents. One whose time passes while the device is switched
+/// off is shown by iOS as soon as it is on again (seen on iOS 27.3), so nothing is done about it here.
 @MainActor @Observable
 final class Reminders {
     nonisolated static let taskID = "com.starkllm.app.deadlines"
@@ -57,6 +58,8 @@ final class Reminders {
     var locked: () -> Bool = { false }
 
     private static let onKey = "reminders", remindedKey = "reminded", aheadKey = "remindersAhead", hintsKey = "hintsAhead"
+    /// the day of each overdue deadline's one reminder
+    private static let overdueKey = "remindersOverdue"
     /// planned reminders come at this hour of the phone's day
     nonisolated static let hour = 9
     /// iOS keeps at most 64 planned notifications of an app; the PC looks 30 days ahead
@@ -168,7 +171,8 @@ final class Reminders {
         // an older PC does not know the question
         guard let ahead = answer else { return dropPlan() }
         let today = today, late = isLate, rang = rangToday
-        let days = Set(ahead.remindOn.filter { isoDay($0) != nil })
+        let overdue = overdueDays(ahead.deadlines, next: late ? Self.iso(dayHere(tomorrow)) : today)
+        let days = Set(ahead.remindOn.filter { isoDay($0) != nil } + overdue)
         let shown = (prefs.dictionary(forKey: Self.remindedKey) as? [String: String] ?? [:]).values.contains(today)
         notifier.removePlanned(shown: planned.filter { $0 < today || !days.contains($0) })
         prefs.set(ahead.hintsFrom.filter { isoDay($0) != nil }.sorted(), forKey: Self.hintsKey)
@@ -176,6 +180,20 @@ final class Reminders {
         await replan(rang && days.contains(today) ? [today] + next : Array(next))
         plansAhead = isOn && prefs.object(forKey: Self.aheadKey) != nil
     }
+
+    /// A deadline that is over and still open is reminded of once more, at the next nine o'clock, and never again: its day is
+    /// kept with its key for as long as the PC has it open.
+    private func overdueDays(_ open: [DeadlinesAhead.Entry], next: String) -> [String] {
+        let before = prefs.dictionary(forKey: Self.overdueKey) as? [String: String] ?? [:]
+        var days: [String: String] = [:]
+        for d in open where !d.key.isEmpty && isoDay(d.date) != nil && d.date < today {
+            days[d.key] = ([d.key] + d.older).lazy.compactMap { before[$0] }.first ?? next
+        }
+        prefs.set(days, forKey: Self.overdueKey)
+        return Array(days.values)
+    }
+
+    private var tomorrow: Date { Calendar(identifier: .gregorian).date(byAdding: .day, value: 1, to: now()) ?? now() + 86_400 }
 
     /// the days of the plan, today's also after it was shown
     private var planned: [String] { prefs.stringArray(forKey: Self.aheadKey) ?? [] }
@@ -222,7 +240,7 @@ final class Reminders {
     private func dropPlan() {
         plansAhead = false
         prefs.removeObject(forKey: Self.aheadKey)
-        prefs.removeObject(forKey: Self.hintsKey)
+        for key in [Self.hintsKey, Self.overdueKey] { prefs.removeObject(forKey: key) }
         notifier.cancelPlanned()
     }
 
