@@ -93,7 +93,8 @@ _PERSON = re.compile(r"\bperson\s*(?:[2-9]|[b-d])\b|\b[2-9]\.\s*(?:antragsteller
 _NAME_OTHER = re.compile(r"(?:^|[^a-z])(kind|kinder|partner|partnerin|ehegatte|and|andere|abweichende|kontoinhaber|"
                          r"beschaeftigter|beschäftigter|vermieter|arbeitgeber|zählkinder|zaehlkinder|behoerde|behörde|child|spouse|son|"
                          r"daughter|tochter|sohn|mieter|"
-                         r"verstorbene[rn]?)(?:[^a-z]|$)|hhm\s*[2-9]")
+                         r"verstorbene[rn]?)(?:[^a-z]|$)|hhm\s*[2-9]|(?:applicant|antragsteller|person)\s*[2-9]|"
+                         r"second\s+applicant|co\s+applicant")
 # a section about other people, in the printed text right around the box: "Angaben zu den Kindern", the legal
 # representatives of a registration form ("E/L/K/V": parents, partner, child, guardian)
 _SECTION_OTHER = re.compile(r"angaben (?:zu den|zum|zur) (?:kindern|kind|partner|partnerin|ehegatten)\b|e/l/k/v"

@@ -287,7 +287,8 @@ def test_review_another_person_named_in_the_box_or_around_it_gets_nothing():
               "Nom du bailleur", "Prénom du fils", "Familienname 2", "Vorname Person B", "Second person: first name"]
     for label in labels:
         assert _anna({"printed": label})["value"] is None, label
-    for name in ("child_first_name", "spouse_first_name"):
+    for name in ("child_first_name", "spouse_first_name", "applicant2_first_name", "applicant_2_first_name",
+                 "second_applicant_first_name", "partner_first_name"):
         assert _anna({"printed": "First name", "name": name})["value"] is None, name
     for heading in ("Weitere Personen im Haushalt", "Unterhaltsberechtigte Personen", "Zahlungsempfänger",
                     "Name der versicherten Person, falls abweichend"):
@@ -298,7 +299,8 @@ def test_review_another_person_named_in_the_box_or_around_it_gets_nothing():
 def test_review_boxes_that_ask_for_a_kind_but_not_the_users_own_get_nothing():
     labels = ["Name der Bank", "Name der Krankenkasse", "Name des Kreditinstituts", "Name der Schule", "Name of school",
               "Company name", "Name der Hausverwaltung", "Name des Fahrzeughalters", "Name des Haustiers",
-              "Name on card", "Ort, Datum", "Ort der Betriebsstätte", "Ort der Eheschließung", "Ortsteil",
+              "Name on card", "Ort, Datum", "Datum, Ort", "Date and place",
+              "Ort der Betriebsstätte", "Ort der Eheschließung", "Ortsteil",
               "City of destination", "Straße des Arbeitsortes", "Bisherige Wohnung: Straße", "Telefon (Fax)",
               "Telefon dienstlich"]
     for label in labels:

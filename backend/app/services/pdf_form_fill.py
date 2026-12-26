@@ -72,8 +72,10 @@ _NOT_A_PERSON = ["bank", "krankenkasse", "kreditinstitut", "schule", "school", "
                  "école", "banque", "escuela", "banco", "scuola", "escola", "okul", "şirket"]
 _EARLIER = ["bisherige", "bisherigen", "frühere", "früheren", "vorherige", "vorherigen", "alte anschrift",
             "previous", "former", "ancienne", "anterior", "precedente", "önceki", "ortsteil", "arbeitsort", "destination"]
-_PLACE_DATE = re.compile(r"\b(?:ort|place|lieu|lugar|luogo|local|yer)\s*(?:,|/|und|and|et|y|e|ve)\s*"
-                         r"(?:datum|date|fecha|data|tarih)")
+_PLACE = r"(?:ort|place|lieu|lugar|luogo|local|yer)"
+_DATE_WORD = r"(?:datum|date|fecha|data|tarih)"
+_AND = r"\s*(?:,|/|und|and|et|y|e|ve)\s*"
+_PLACE_DATE = re.compile(rf"\b{_PLACE}{_AND}{_DATE_WORD}\b|\b{_DATE_WORD}{_AND}{_PLACE}\b")   # "Ort, Datum", "Datum, Ort"
 _OF_WORDS = r"\s+(?:der|des|of|du|de|del|della|dello)\b"
 _OF = {"name": re.compile(r"\b(?:name|vorname|nachname|familienname|nom|nombre|nome)" + _OF_WORDS),
        "place": re.compile(r"\b(?:ort|stadt|straße|strasse|city|town|street)" + _OF_WORDS)}
