@@ -64,7 +64,7 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
-  ['GET', /^\/api\/v1\/(brief|hints)$/, 'ask'], // the morning brief and the hints before deadlines: read only
+  ['GET', /^\/api\/v1\/(brief(\/ahead)?|hints)$/, 'ask'], // the brief, its next 30 days, the hints: read only
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
   ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'],

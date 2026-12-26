@@ -676,7 +676,9 @@ test('levels of the allow-list', () => {
 test('the phone may read the morning brief and the hints, and change nothing of them', () => {
   assert.strictEqual(neededLevel('GET', '/api/v1/brief'), 'ask');
   assert.strictEqual(neededLevel('GET', '/api/v1/hints'), 'ask');
-  for (const p of ['/api/v1/brief/', '/api/v1/brief/1', '/api/v1/hints/', '/api/v1/briefs', '/api/v1/hintsx']) {
+  assert.strictEqual(neededLevel('GET', '/api/v1/brief/ahead'), 'ask'); // the next 30 days, kept while the computer is off
+  for (const p of ['/api/v1/brief/', '/api/v1/brief/1', '/api/v1/hints/', '/api/v1/briefs', '/api/v1/hintsx',
+    '/api/v1/brief/ahead/', '/api/v1/brief/aheadx', '/api/v1/hints/ahead', '/api/v1/hints/off']) {
     assert.strictEqual(neededLevel('GET', p), null, p);
   }
   // a hint's choices, the switch and the memory stay on the PC
@@ -684,6 +686,7 @@ test('the phone may read the morning brief and the hints, and change nothing of 
   assert.strictEqual(neededLevel('PUT', '/api/v1/hints/settings'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/hints/turn-back-on'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/brief'), null);
+  assert.strictEqual(neededLevel('PUT', '/api/v1/brief/ahead'), null);
   // the two chat reads still pass after they were joined, and nothing next to them
   assert.strictEqual(neededLevel('GET', '/api/v1/chat/sessions/3'), 'ask');
   assert.strictEqual(neededLevel('GET', '/api/v1/chat/session/3'), 'ask');

@@ -29,3 +29,18 @@ def get_brief(
     states = hints_service.states_of(db.query(models.HintState).filter(models.HintState.user_id == current_user.id).all())
     documents = in_workspace(document_inbox(db, current_user.id), workspace_id)["documents"]
     return brief_service.brief(deadlines, brief_service.hints_for(current_user, deadlines, states), documents, today, since)
+
+
+@router.get("/ahead")
+def get_ahead(
+    days: int = Query(default=brief_service.AHEAD_DAYS, ge=1, le=60),
+    workspace_id: Optional[int] = Query(default=None),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """The next 30 days for the phone (design 7.3): the open deadlines with the days to remind, and the days a hint
+    starts, so the phone can remind while the computer is off. Read only, the same data the phone reads today."""
+    from app.api.dashboard import _deadlines
+    today, deadlines = _deadlines(db, current_user.id, workspace_id)
+    states = hints_service.states_of(db.query(models.HintState).filter(models.HintState.user_id == current_user.id).all())
+    return brief_service.ahead(deadlines, hints_service.is_on(current_user), states, today, days)

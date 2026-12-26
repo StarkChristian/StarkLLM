@@ -96,6 +96,37 @@ def hints(deadlines: Iterable[Dict], states: Dict) -> Dict:
     return {"hints": found[:MAX_SHOWN], "more": max(0, len(found) - MAX_SHOWN), "off": off}
 
 
+def ahead(deadlines: Iterable[Dict], states: Dict, days: int) -> List[Dict]:
+    """The days in the next `days` days (0 = today) on which a hint starts, for the phone's reminders while the computer
+    is off (design 7.3): [{"in_days", "key", "kind", "stage", "deadline_key", "date", "action"}], soonest first.
+    A hint is listed on the first day of each stage (today for the stage it is in now), with the same rules as hints():
+    "Not for this letter" hides every stage, "Not now" only the stage it was chosen in; at most MAX_SHOWN start on one
+    day, the nearest date first. No title, sender or amount: the phone joins the entry by deadline_key."""
+    found = []
+    for d in deadlines:
+        keys, seen = d.get("keys") or [d["key"]], None
+        for k in range(days + 1):
+            then = {**d, "days": d["days"] - k}
+            kind = kind_of(then)
+            stage = stage_of(kind, then["days"]) if kind else None
+            if stage is None or (kind, stage) == seen:
+                continue
+            seen = (kind, stage)
+            if not _hidden(keys, kind, stage, states):
+                found.append({"in_days": k, "key": hint_key(kind, d["key"]), "kind": kind, "stage": stage,
+                              "deadline_key": d["key"], "date": d["date"],
+                              "action": None if d.get("suspicious") else ACTIONS.get(kind),
+                              "_order": (d["date"], d.get("time") or "", d["filename"])})
+    found.sort(key=lambda h: (h["in_days"], h["_order"]))
+    out, per_day = [], {}
+    for h in found:
+        per_day[h["in_days"]] = per_day.get(h["in_days"], 0) + 1
+        if per_day[h["in_days"]] <= MAX_SHOWN:
+            h.pop("_order")
+            out.append(h)
+    return out
+
+
 def states_of(rows: Iterable) -> Dict:
     """The stored rows (models.HintState) as the states hints() reads: "never" is for the deadline, whatever the kind."""
     out = {}
