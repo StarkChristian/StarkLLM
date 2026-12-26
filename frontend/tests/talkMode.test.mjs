@@ -117,3 +117,10 @@ test('the recording goes only to this PC, is released after use, and the microph
   assert.doesNotMatch(HOOK, /https?:\/\//);
   assert.doesNotMatch(HOOK, /localStorage\.setItem\([^)]*audio/i);
 });
+
+test('opening the panel with answers read aloud loads the voice in advance, and only then', () => {
+  const opening = HOOK.slice(HOOK.indexOf('const opened'), HOOK.indexOf('const voiceFor'));
+  assert.match(opening, /if \(shown\.current\.settings\.voice\) \{\s*fetch\('\/api\/v1\/voice\/speak\/prepare'/);
+  assert.match(opening, /language: language\(\)/);
+  assert.match(opening, /\.catch\(\(\) => \{\}\)/, 'an engine without it changes nothing');
+});

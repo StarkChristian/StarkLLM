@@ -140,6 +140,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
       .then((r) => (r.ok ? r.json() : null)).then((found) => setEngines(found)).catch(() => {});
+    // answers read aloud: StarkLLM's voice for the language is loaded now, so the first sentence is heard sooner
+    if (shown.current.settings.voice) {
+      fetch('/api/v1/voice/speak/prepare', {
+        method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: '', language: language() }),
+      }).catch(() => {});
+    }
     if (noticeDue(notice.current, Date.now())) sayNotice();
   };
 
