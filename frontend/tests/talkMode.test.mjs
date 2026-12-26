@@ -123,3 +123,24 @@ test('the Talk button promises only what is always true: the voice stays on this
   assert.ok(inputBar.includes("t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')"));
   assert.doesNotMatch(inputBar, /Everything stays on this computer/, 'with an online AI the words leave it');
 });
+
+test('Talk stops waiting when no answer comes, and does not send while an answer is being written', async () => {
+  const { quietSince, noAnswerYet, NO_ANSWER_MS } = await import('../src/utils/voiceTurn.js');
+  assert.equal(quietSince(null, true, 1000), null, 'an answer there or being written: not quiet');
+  assert.equal(quietSince(null, false, 1000), 1000);
+  assert.equal(quietSince(1000, false, 5000), 1000, 'the quiet keeps its start');
+  assert.equal(quietSince(1000, true, 5000), null, 'writing again ends the quiet');
+  assert.equal(noAnswerYet(1000, 1000 + NO_ANSWER_MS - 1), false);
+  assert.equal(noAnswerYet(1000, 1000 + NO_ANSWER_MS), true);
+  assert.equal(noAnswerYet(null, 1e12), false);
+  const speak = HOOK.slice(HOOK.indexOf('const speakAnswer'), HOOK.indexOf('const writeDown'));
+  assert.match(speak, /if \(!noAnswerYet\(quiet, now\)\) return;\s*clearInterval\(watch\);\s*stopped\.abort\(\);\s*setNote\(t\('No answer came\. Please try again\.'\)\);\s*done\(\);/);
+  assert.match(speak, /if \(speaking\.current !== stopped\) \{ clearInterval\(watch\); return; \}/, 'the check ends with its turn');
+  assert.match(HOOK, /if \(shown\.current\.isGenerating\) \{[^}]*An answer is still being written[^}]*go\('empty'\);\s*return;\s*\}\s*if \(go\('heard'\) !== 'send'\) return;/);
+});
+
+test('one microphone at a time: Talk and dictating into the message box do not record together', () => {
+  const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.match(inputBar, /onClick=\{\(\) => \{ if \(!talking && \(isRecording \|\| isTranscribing\)\) cancelRecording\(\); setTalking\(!talking\); \}\}/);
+  assert.match(inputBar, /onClick=\{toggleRecording\}\s*disabled=\{isTranscribing \|\| talking\}/);
+});

@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Sprechen Sie mit StarkLLM: Halten Sie eine Taste gedrückt, sprechen Sie und hören Sie die Antwort. Ihre Stimme bleibt auf diesem Computer.",
   "Interrupt by speaking": "Durch Sprechen unterbrechen",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Für das Unterbrechen durch Sprechen Kopfhörer benutzen: Ohne sie kann die Stimme selbst unterbrechen.",
-  "Speaking… Speak or press to interrupt.": "Ich spreche … Sprechen oder drücken, um zu unterbrechen."
+  "Speaking… Speak or press to interrupt.": "Ich spreche … Sprechen oder drücken, um zu unterbrechen.",
+  "No answer came. Please try again.": "Es kam keine Antwort. Bitte versuchen Sie es noch einmal.",
+  "An answer is still being written. Ask again when it is finished.": "Eine Antwort wird noch geschrieben. Fragen Sie noch einmal, wenn sie fertig ist."
 }

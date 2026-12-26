@@ -3161,5 +3161,7 @@
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "与 StarkLLM 对话：按住按钮说话，然后听回答。您的声音只留在这台电脑上。",
   "Interrupt by speaking": "说话即可打断",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "要通过说话打断，请使用耳机：没有耳机时，朗读的声音本身可能会触发打断。",
-  "Speaking… Speak or press to interrupt.": "正在朗读… 说话或按下即可打断。"
+  "Speaking… Speak or press to interrupt.": "正在朗读… 说话或按下即可打断。",
+  "No answer came. Please try again.": "没有收到回答。请再试一次。",
+  "An answer is still being written. Ask again when it is finished.": "回答还在生成中。请等它完成后再问。"
 }
