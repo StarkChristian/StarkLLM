@@ -18,12 +18,15 @@ final class PCModel {
     let service: ChatService
     private(set) var hello: Hello? {
         didSet {
-            if hello != nil { pcOffline = false }
+            if hello != nil { pcOffline = false; engineDown = false }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
         }
     }
     /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
     private(set) var pcOffline = false
+    /// the PC is there, and StarkLLM on it is starting or stopped (its phone link answers "engine-not-ready"): until it
+    /// answers again (Android: `engineDown`)
+    private(set) var engineDown = false { didSet { if engineDown != oldValue { reachChanged() } } }
     private(set) var workspaces: [Workspace]?
     /// the PC sent its workspaces since the app started; before that they are the kept ones (#668)
     private(set) var workspacesRead = false
@@ -193,6 +196,7 @@ final class PCModel {
         if pcOffline { return String(localized: "connection_pc_offline_ios") }
         if checking { return String(localized: "pairing_progress") }
         if silent { return String(localized: "connection_busy") }
+        if engineDown { return String(localized: "pc_engine_down") }
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
         switch hello.route {
         case .home: return String(localized: "connected")
@@ -264,15 +268,16 @@ final class PCModel {
         if problem.removesPairing, !gone { onUnpaired() }
     }
 
-    /// what a failed request says about the PC: not there, or (silent) there and busy
+    /// what a failed request says about the PC: not there, (silent) there and busy, or (engineDown) there without StarkLLM
     private func noAnswer(_ problem: Problem) {
         silent = problem == .noAnswer
-        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) {
+        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady].contains(problem) {
             hello = nil
+            engineDown = problem == .notReady
             // what is shown is old now
             deadlinesOld()
         }
-        if problem == .pcOffline { pcOffline = true }
+        if problem == .pcOffline { pcOffline = true } else if problem == .notReady { pcOffline = false }
     }
 
     /// they could not be read again: the list says so
@@ -456,6 +461,7 @@ final class PCModel {
         guard !gone, queue?.add(q) == true else { return nil }
         readWaiting()
         hello = nil
+        engineDown = false
         notice = nil
         info = String(localized: "queue_saved_ios")
         waitForPC()
@@ -527,7 +533,15 @@ final class PCModel {
             return
         }
         // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
-        guard let now = try? await service.hello(), now.signedIn, !gone else { return }
+        do {
+            let now = try await service.hello()
+            engineDown = false
+            guard now.signedIn, !gone else { return }
+        } catch {
+            // the line under the PC's name: it is back and StarkLLM on it is still starting, or it is gone
+            if !gone { engineDown = (error as? APIError)?.problem == .notReady }
+            return
+        }
         await refresh()
     }
 
@@ -563,7 +577,8 @@ final class PCModel {
                     await arrived(q, chatID: id, complete: false)      // the PC has the question and goes on writing
                 } else if let problem, problem.staysWaiting {
                     _ = queue.setSending(q.id, false)
-                    if problem.problem != .notReady { hello = nil }
+                    hello = nil
+                    engineDown = problem.problem == .notReady
                     goOn = false
                 } else {
                     // a broken connection or a broken-off answer: the PC may have it

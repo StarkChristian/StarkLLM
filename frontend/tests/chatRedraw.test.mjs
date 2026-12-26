@@ -22,13 +22,16 @@ await build({
   build: { ssr: path.join(root, 'tests/ui/chat-redraw.jsx'), outDir: out, emptyOutDir: true, minify: false, rollupOptions: { output: { entryFileNames: 'chat.mjs' } } },
 });
 const page = miniPage();
-const { chatIn } = await import(pathToFileURL(path.join(out, 'chat.mjs')));
+const { chatIn, toastsIn } = await import(pathToFileURL(path.join(out, 'chat.mjs')));
 
 // speedStats is read by the drawing of a message and by nothing else: the getter counts the drawings
 const drawn = new Map();
 function message(i) {
   const user = i % 2 === 0;
   const msg = { id: i + 1, role: user ? 'user' : 'assistant', content: user ? `Question ${i}` : `Answer **${i}**`, timestamp: '2026-12-01T10:00:00Z' };
+  // the chat has read a document from the start: a new source below does not change the chat's outside-data mark
+  // (src/utils/outsideData.js), which every message is drawn with once when it is set
+  if (i === 1) msg.kbSources = ['letter.pdf'];
   Object.defineProperty(msg, 'speedStats', { enumerable: true, get: () => { drawn.set(i, (drawn.get(i) || 0) + 1); return null; } });
   return msg;
 }
@@ -98,5 +101,18 @@ test('the engine hears of an open chat only while it is open: another chat, anot
     assert.deepEqual(await tick(), []);
   } finally {
     Object.assign(globalThis, { setInterval: real.set, clearInterval: real.clear, fetch: real.fetch });
+  }
+});
+
+test('the notes of the page are one object: a new one with every word made React look through every message (#741)', () => {
+  const toasts = toastsIn(miniPage());
+  try {
+    toasts();
+    toasts();
+    assert.equal(toasts.seen.length, 2);
+    assert.equal(toasts.seen[0], toasts.seen[1]);
+    assert.equal(typeof toasts.seen[1].error, 'function');
+  } finally {
+    toasts.close();
   }
 });

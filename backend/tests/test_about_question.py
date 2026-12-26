@@ -1,4 +1,4 @@
-"""Questions about the app itself (services/about_question.py): recognised in eleven languages, and only these."""
+"""Questions about the app itself (services/about_question.py): recognised in twelve languages, and only these."""
 import json
 from pathlib import Path
 
@@ -14,7 +14,7 @@ FOLLOW = [(code, *row) for code, bank in BANK.items() for row in bank["follow"]]
 
 
 def test_the_bank_has_enough_questions_in_every_language():
-    assert set(BANK) == set(about_question.DATA) == {"en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa"}
+    assert set(BANK) == set(about_question.DATA) == {"en", "de", "es", "fr", "it", "pt", "ru", "tr", "zh", "ja", "ar", "fa"}
     for code, bank in BANK.items():
         assert len(bank["ask"]) >= 12 and len(bank["harmless"]) >= 10, code
 
