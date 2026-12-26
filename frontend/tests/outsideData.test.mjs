@@ -26,7 +26,7 @@ test('an answer of this session counts by the fields the live response fills', (
 
 test('the live answer fields this rule reads are the ones the chat page fills', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  for (const k of ['kbSources', 'wsSources', 'webSources', 'kbUsed', 'sourcesUsed', 'webService']) assert.match(app, new RegExp(`\\b${k}:`), k);
+  for (const k of ['kbSources', 'wsSources', 'webSources', 'kbUsed', 'sourcesUsed', 'webService', 'memorySources']) assert.match(app, new RegExp(`\\b${k}:`), k);
 });
 
 test('a chat of only the user and the assistant is not marked', () => {
@@ -63,6 +63,44 @@ test('a saved answer that read documents, the web or a web task is outside data'
 test('the chat page uses this rule for the tool cards', () => {
   const src = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(src, /const hasContent = chatHasOutsideData;/);
+});
+
+// a chat opened again: App.jsx keeps the saved sources in m.sources; a saved message has no webTask, image or imageName
+test('a chat opened again that ran a web task or was about a picture is still marked', () => {
+  const ask = { role: 'user', content: 'Wie teuer ist das Ticket?' };
+  // record_web_task (api/web_task_schema.py web_task_sources), also a task that found nothing
+  assert.equal(chatHasOutsideData([ask, { role: 'assistant', content: 'Es kostet 49 EUR.', sources: { web_task: true, answer: 'Es kostet 49 EUR.', findings: ['49 EUR'] } }]), true);
+  assert.equal(chatHasOutsideData([ask, { role: 'assistant', content: 'Nichts gefunden.', sources: { web_task: true, answer: '' } }]), true);
+  // image_question (api/chat.py): the question ends with the picture's name, the answer keeps photo_check, also empty
+  const picture = { role: 'user', content: 'Was steht auf der Rechnung?\n\n\u{1F5BC} rechnung.jpg' };
+  const answer = { role: 'assistant', content: 'Der Betrag ist 12,00 EUR.', sources: { language: 'de', photo_check: [] } };
+  assert.equal(chatHasOutsideData([picture, answer]), true);
+  assert.equal(chatHasOutsideData([picture]), true, 'the question alone (an answer that was stopped is saved without sources)');
+  assert.equal(chatHasOutsideData([ask, answer]), true, 'the answer alone');
+  assert.equal(chatHasOutsideData([{ role: 'user', content: 'Was steht auf der Rechnung?\n\n\u{1F5BC}\uFE0F rechnung.jpg' }]), true);
+  assert.equal(chatHasOutsideData([{ role: 'user', content: 'Ein Bild \u{1F5BC} von gestern' }, { role: 'assistant', content: 'ok', sources: { language: 'de' } }]), false);
+});
+
+test('a web search that found nothing is not outside data, one that found pages is', () => {
+  const live = { role: 'assistant', content: 'x', webService: { service: 'brave', reason: '', found: 0 } };
+  assert.equal(messageHasOutsideData(live), false);
+  assert.equal(messageHasOutsideData({ ...live, webService: { service: 'brave', reason: '', found: 2 } }), true);
+  assert.equal(messageHasOutsideData({ ...live, webService: { service: 'brave' } }), true, 'no count: counted as found');
+  const saved = (ws) => ({ role: 'assistant', content: 'x', sources: { mode: 'none', web: [], language: 'de', web_service: ws } });
+  assert.equal(messageHasOutsideData(saved({ service: 's', reason: '', found: 0 })), false);
+  assert.equal(messageHasOutsideData(saved({ service: 's', reason: '', found: 4 })), true);
+});
+
+test('text quoted from an earlier chat is outside data, the user\'s own memories are not', () => {
+  const quoted = { kind: 'chat', id: 'c1', chat_id: 7, title: 'Stromvertrag', date: '2026-12-01', text: 'Die Kündigungsfrist ist ...' };
+  const own = { id: 'm1', text: 'Ich wohne in Köln.', pinned: true };
+  const saved = (memory) => ({ role: 'assistant', content: 'x', sources: { mode: 'none', kb: [], ws: [], web: [], language: 'de', memory } });
+  assert.equal(messageHasOutsideData(saved([own])), false);
+  assert.equal(messageHasOutsideData(saved([own, quoted])), true);
+  const live = { role: 'assistant', content: 'x', memorySources: [{ id: 'm1', text: 'Ich wohne in Köln.', pinned: true }] };
+  assert.equal(messageHasOutsideData(live), false);
+  assert.equal(messageHasOutsideData({ ...live, memorySources: [{ kind: 'chat', id: 'c1', chatId: 7, title: 'Stromvertrag', date: '', text: '...' }] }), true);
+  assert.equal(messageHasOutsideData({ ...live, memorySources: [{ kind: 'recall_offer', id: 'o1' }] }), false, 'only the offer to look');
 });
 
 test('the n8n card says why it asks in every language', () => {
