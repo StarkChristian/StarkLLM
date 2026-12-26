@@ -10,10 +10,10 @@ import { NOTICE_PAUSE_MS, NOTICE_REPEAT_MS, NOTICE_WORDING, answerMadeOnline, an
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
-const START = 'Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.';
-const SCREEN = 'You are talking to a computer program (AI). Your voice stays on this computer.';
+const START = 'Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.';
+const SCREEN = 'You are talking to a computer program (AI), not a person. Your voice stays on this computer.';
 const REMINDER = 'This is still StarkLLM, a computer program.';
-const START_ONLINE = 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.';
+const START_ONLINE = 'Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.';
 const SCREEN_ONLINE = 'Your words go to {list} and the answers come from there.';
 const TEXTS = [START, SCREEN, REMINDER, 'Computer voice', START_ONLINE, SCREEN_ONLINE];
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
@@ -73,7 +73,7 @@ test('the notice is always written and turned off nowhere; it is spoken whenever
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('setNoticeShown(kind)') < say.indexOf('if (!shown.current.settings.voice) return;'));
   assert.match(say, /There is no voice on this PC for the language of this text\./);
-  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays/);
+  assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('You are talking to a computer program \(AI\), not a person\. Your voice stays/);
   assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
   assert.doesNotMatch(HOOK + PANEL, /settings\.(notice|announce)/, 'no setting for it');
 });
@@ -99,18 +99,17 @@ test('the texts are in every language, and Persian writes "computer" in the plai
   assert.ok(fa[START].includes(computer));
 });
 
-test('the texts carry the names of the shared wording file, and match it in every language once it is here', () => {
+test('the texts carry the names of the shared wording file, and match it in every language', () => {
   assert.deepEqual(NOTICE_WORDING, { spoken_start: START, talk_panel: SCREEN, talk_reminder: REMINDER, voice_badge: 'Computer voice',
     spoken_start_online: START_ONLINE, talk_panel_online: SCREEN_ONLINE });
   for (const text of Object.values(NOTICE_WORDING)) assert.ok((HOOK + PANEL).includes(`t('${text}'`), text);
-  const file = new URL('../../docs/design/ai-notices-wording.json', import.meta.url);
-  if (!fs.existsSync(file)) return;       // the file of line S, in the repository once its pull request is merged
-  const shared = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const shared = JSON.parse(fs.readFileSync(new URL('../../docs/design/ai-notices-wording.json', import.meta.url), 'utf8'));
   for (const [name, text] of Object.entries(NOTICE_WORDING)) {
-    if (!shared[name] || shared[name].en !== text) continue;     // an older wording there: not compared yet
-    for (const code of LANGUAGES) {
+    assert.ok(shared[name], `${name} is in the wording file`);
+    assert.equal(shared[name].en, text, `${name} en`);       // a different wording in code and file fails
+    for (const code of [...LANGUAGES, 'ru']) {
       const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
-      if (shared[name][code]) assert.equal(words[text], shared[name][code], `${name} ${code}`);
+      assert.equal(words[text], shared[name][code], `${name} ${code}`);
     }
   }
 });
@@ -125,10 +124,10 @@ test('with an online AI provider, the notice does not say that everything stays 
   assert.equal(answeredOnline(null, false), null);
   assert.match(PANEL, /const online = onlineDestinations\(\{ cloudHost: currentCloudHost\(\), cloudModel: talk\.cloudModel, \.\.\.talk\.reach \}\)/);
   assert.match(fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8'), /useTalkMode\(\{[^}]*toast, cloudModel, reach \}\)/);
-  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online\.length > 0 && <> \{t\('Your words go to \{list\} and the answers come from there\.', \{ list: destinationList\(online, t, language\(\)\) \}\)\}<\/>\}<\/p>/,
+  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\), not a person\. Your voice stays on this computer\.'\)\}\s*\{online\.length > 0 && <> \{t\('Your words go to \{list\} and the answers come from there\.', \{ list: destinationList\(online, t, language\(\)\) \}\)\}<\/>\}<\/p>/,
     'the first part always, the second whenever the words can reach a place on the internet');
   assert.match(HOOK, /const online = answerMadeOnline\(\{ cloudHost: currentCloudHost\(\), cloudModel: shown\.current\.cloudModel, \.\.\.shown\.current\.reach \}\)/);
-  assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. I run on your computer\.'\)/);
+  assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am an AI voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am an AI voice, not a person\. I run on your computer\.'\)/);
   assert.doesNotMatch(START_ONLINE + SCREEN_ONLINE, /stays on this computer|run on your computer/);
   assert.doesNotMatch(SCREEN, /what you say|words/i, 'the part always shown claims only what is always true: the voice');
   assert.doesNotMatch(REMINDER, /stays|run on/, 'the reminder makes no claim about where the answer is made');
