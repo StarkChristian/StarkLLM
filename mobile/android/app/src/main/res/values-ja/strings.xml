@@ -218,7 +218,7 @@
     <string name="lucy">Lucy、StarkLLM のロボット</string>
     <string name="help_hello">こんにちは、Lucy です! このアプリでできることをすべて紹介します。トピックをタップしてください。</string>
     <string name="intro1_title">ドキュメントは自宅に</string>
-    <string name="intro1_body">StarkLLM はあなたのパソコンで動作します。このアプリはスマートフォン上の窓口です: あなたが質問し、パソコンが読み取って答えます。クラウドのアカウントは不要です。</string>
+    <string name="intro1_body">StarkLLM はご自身のパソコンで動作します。このアプリはスマートフォン上の窓口です: 質問すると、パソコンが読み取って答えます。クラウドのアカウントは不要です。</string>
     <string name="intro2_title">質問、撮影、管理</string>
     <string name="intro2_body">手紙や本について質問したり、新しい手紙を撮影してパソコンに送ったり、質問を音声入力したり、期限のリマインダーを受け取ったりできます。</string>
     <string name="intro3_title">接続は一度だけ</string>
@@ -288,7 +288,7 @@
     <string name="queue_saved">パソコンに接続できません。質問はこのスマートフォンに保存され、パソコンに接続でき次第送信されます。</string>
     <string name="queue_answered">回答あり</string>
     <string name="queue_open">回答を開く</string>
-    <string name="queue_hint">質問はこのスマートフォン上にのみ暗号化して保存され、あなたのパソコンにだけ送信されます。</string>
+    <string name="queue_hint">質問はこのスマートフォン上にのみ暗号化して保存され、ご自身のパソコンにだけ送信されます。</string>
     <string name="widget_cover_name">StarkLLM の期限 (カバー画面)</string>
     <string name="kind_debt_collection">債権回収</string>
     <string name="kind_reminder">督促</string>

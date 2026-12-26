@@ -20,7 +20,7 @@
     <string name="app_lock_unavailable">先に端末で画面ロックを設定してください</string>
     <string name="reminders_hint">端末が自宅にあるとき、数時間ごとにパソコンを確認します。クラウドのアカウントは不要です。</string>
     <string name="queue_not_kept">パソコンに接続できず、空き容量がないなどの理由で、質問をこの端末に保存できませんでした。質問は入力欄に残っています。</string>
-    <string name="intro1_body">StarkLLM はあなたのパソコンで動作します。このアプリは端末上の窓口です: あなたが質問し、パソコンが読み取って答えます。クラウドのアカウントは不要です。</string>
+    <string name="intro1_body">StarkLLM はご自身のパソコンで動作します。このアプリは端末上の窓口です: 質問すると、パソコンが読み取って答えます。クラウドのアカウントは不要です。</string>
     <string name="intro3_body">パソコンで: StarkLLM の「設定 &gt; スマートフォン」で「QR コードを表示」。この端末で読み取れば、お互いを認識します。</string>
     <string name="help_connect">• パソコンで: StarkLLM &gt; 設定 &gt; スマートフォン &gt; オンにする &gt; QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• 端末とパソコンは同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。\n• 他のパソコン: メニュー &gt; このパソコン &gt; 別のパソコンとペアリング。</string>
     <string name="help_deadlines">• パソコンは、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。パソコンにも反映されます。\n• 設定 &gt; 期限のリマインダー: 端末が自宅にあるとき、数時間ごとにパソコンを確認します。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押し &gt; ウィジェット。</string>
@@ -35,7 +35,7 @@
     <string name="error_unreachable_away">パソコンに接続できません。パソコンの電源は入っていて、StarkLLM は起動していますか? 自宅の場合: 端末とパソコンは同じ Wi-Fi に接続していますか? 外出先の場合: パソコンでこの端末の外出先での接続を許可していますか (設定 &gt; スマートフォン)?</string>
     <string name="calendar_unavailable">この端末には、日付を登録できるカレンダーアプリがありません。</string>
     <string name="queue_saved">パソコンに接続できません。質問はこの端末に保存され、パソコンに接続でき次第送信されます。</string>
-    <string name="queue_hint">質問はこの端末上にのみ暗号化して保存され、あなたのパソコンにだけ送信されます。</string>
+    <string name="queue_hint">質問はこの端末上にのみ暗号化して保存され、ご自身のパソコンにだけ送信されます。</string>
     <string name="mode_connected_hint">パソコンは自宅で、許可していれば外出先でも、この端末に応答します。</string>
     <string name="mode_offline_hint">パソコンの StarkLLM はこの端末を含むすべての接続を拒否します。</string>
     <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すにはパソコンで変更してください。</string>
