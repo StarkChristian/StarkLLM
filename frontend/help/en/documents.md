@@ -89,3 +89,18 @@ The recording is saved every 15 seconds. If it was interrupted, the window offer
 Select the meeting in **Manage Documents** and press **Summarize the meeting** to get **Decisions**, **Open points** and **Tasks**. Check each task and press **Add to the list** to put it into the deadline list of the inbox, or **Skip**. **Delete audio, keep text** removes the recording but keeps the text.
 
 > **Note:** Everything stays on this PC: the recording, the text and the summary.
+
+## Fill in a PDF form {#forms}
+
+Open a PDF form in the viewer: its boxes are listed under **Boxes of this form**. Choose a box and press **What do I put here?** to have it explained in plain words. The explanation is made by the model on this computer; if in doubt, ask the office that sent the form.
+
+Press **Fill in** to let StarkLLM propose values. It proposes a value only where it has one from your own memory or documents, and it says where it comes from, for example “From your memory: …”. Where it knows nothing, the box says “Not known: please type it”. Tax, insurance, ID and bank numbers are never put in by themselves: they show “Please check: …”, and you press **Use** to take one over. A box about another person says “About another person: please type it”. You can change every value. Nothing is written into the original, signatures are never filled in, and nothing is sent anywhere. **Save filled copy** saves the result as a new document, and **Open the filled copy** shows it.
+
+### Remember for the next form {#form-memory}
+
+After **Save filled copy**, the form lists what you typed about yourself, under **Remember for the next form?**. Each line is short and uses the words of the form, for example “Date of birth: 12.08.1964”.
+
+- All lines are ticked. Untick what you do not want to keep. Nothing is saved until you press **Remember the ticked ones**.
+- IDs, tax and insurance numbers, bank numbers (IBAN), boxes about other people and values that came from your memory are never offered.
+- If memory is turned off (**Use memory**), nothing is offered.
+- A remembered line is an ordinary memory. You see it under **Long-Term Memory** (see [Long-term memory](help:memory#memory)) and can remove it there with **Delete memory**. The next form proposes it.

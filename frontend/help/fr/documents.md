@@ -89,3 +89,18 @@ L'enregistrement est sauvegardé toutes les 15 secondes. S'il a été interrompu
 Sélectionnez la réunion dans **Gérer les documents** et appuyez sur **Résumer la réunion** pour obtenir les **Décisions**, les **Points en suspens** et les **Tâches**. Vérifiez chaque tâche et appuyez sur **Ajouter à la liste** pour l'ajouter à la liste des échéances de la boîte de réception, ou sur **Passer**. **Supprimer l'audio, garder le texte** supprime l'enregistrement mais conserve le texte.
 
 > **Note :** Tout reste sur ce PC : l'enregistrement, le texte et le résumé.
+
+## Remplir un formulaire PDF {#forms}
+
+Ouvrez un formulaire PDF dans la visionneuse : ses cases sont listées sous **Cases de ce formulaire**. Choisissez une case et appuyez sur **Que dois-je mettre ici ?** pour qu'elle vous soit expliquée en mots simples. L'explication vient du modèle de cet ordinateur ; en cas de doute, demandez à l'administration qui vous a envoyé le formulaire.
+
+Appuyez sur **Remplir** pour que StarkLLM propose des valeurs. Il ne propose une valeur que s'il l'a dans votre propre mémoire ou dans vos documents, et il dit d'où elle vient, par exemple « De votre mémoire : … ». Là où il ne sait rien, la case indique « Inconnu : veuillez le saisir ». Les numéros fiscaux, d'assurance, de pièce d'identité et bancaires ne sont jamais saisis d'eux-mêmes : ils apparaissent comme « À vérifier : … », et vous appuyez sur **Utiliser** pour en reprendre un. Une case qui concerne une autre personne indique « Concerne une autre personne : veuillez le saisir ». Vous pouvez modifier chaque valeur. Rien n'est écrit dans l'original, les signatures ne sont jamais remplies et rien n'est envoyé nulle part. **Enregistrer la copie remplie** enregistre le résultat comme un nouveau document, et **Ouvrir la copie remplie** l'affiche.
+
+### Retenir pour le prochain formulaire {#form-memory}
+
+Après **Enregistrer la copie remplie**, le formulaire liste ce que vous avez saisi sur vous-même, sous **Retenir pour le prochain formulaire ?**. Chaque ligne est courte et reprend les mots du formulaire, par exemple « Date de naissance : 12/08/1964 ».
+
+- Toutes les lignes sont cochées. Décochez ce que vous ne voulez pas garder. Rien n'est enregistré tant que vous n'appuyez pas sur **Retenir ceux qui sont cochés**.
+- Les pièces d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
+- Si la mémoire est désactivée (**Utiliser la mémoire**), rien n'est proposé.
+- Une ligne retenue est un souvenir ordinaire. Vous la voyez sous **Mémoire à long terme** (voir [Mémoire à long terme](help:memory#memory)) et pouvez l'y supprimer avec **Supprimer ce souvenir**. Le formulaire suivant la propose.

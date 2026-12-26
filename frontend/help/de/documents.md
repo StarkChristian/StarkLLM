@@ -89,3 +89,18 @@ Die Aufnahme wird alle 15 Sekunden gespeichert. Wurde sie unterbrochen, bietet d
 Wählen Sie die Besprechung in **Dokumente verwalten** aus und drücken Sie auf **Besprechung zusammenfassen**, um **Entscheidungen**, **Offene Punkte** und **Aufgaben** zu erhalten. Prüfen Sie jede Aufgabe und drücken Sie auf **In die Liste aufnehmen**, um sie in die Fristenliste des Posteingangs zu übernehmen, oder auf **Überspringen**. **Aufnahme löschen, Text behalten** entfernt die Aufnahme, behält aber den Text.
 
 > **Hinweis:** Alles bleibt auf diesem PC: die Aufnahme, der Text und die Zusammenfassung.
+
+## Ein PDF-Formular ausfüllen {#forms}
+
+Öffnen Sie ein PDF-Formular im Betrachter: Seine Felder stehen unter **Felder dieses Formulars**. Wählen Sie ein Feld und drücken Sie auf **Was trage ich hier ein?**, um es in einfachen Worten erklären zu lassen. Die Erklärung stammt vom Modell auf diesem Computer; im Zweifel fragen Sie das Amt, das Ihnen das Formular geschickt hat.
+
+Drücken Sie auf **Ausfüllen**, damit StarkLLM Werte vorschlägt. Es schlägt nur dort einen Wert vor, wo es ihn aus Ihrem Gedächtnis oder Ihren Dokumenten hat, und sagt, woher er kommt, zum Beispiel „Aus Ihrem Gedächtnis: …“. Wo es nichts weiß, steht im Feld „Nicht bekannt: bitte eintippen“. Steuer-, Versicherungs-, Ausweis- und Bankangaben setzt es nie von selbst ein: Sie erscheinen als „Bitte prüfen: …“, und Sie drücken auf **Übernehmen**, um einen Wert zu übernehmen. Ein Feld, das zu einer anderen Person gehört, zeigt „Gehört zu einer anderen Person: bitte eintippen“. Sie können jeden Wert ändern. Im Original wird nichts verändert, Unterschriften werden nie ausgefüllt, und nichts wird irgendwohin gesendet. **Ausgefüllte Kopie speichern** speichert das Ergebnis als neues Dokument, **Ausgefüllte Kopie öffnen** zeigt es.
+
+### Für das nächste Formular merken {#form-memory}
+
+Nach **Ausgefüllte Kopie speichern** listet das Formular auf, was Sie über sich selbst eingetippt haben, unter **Für das nächste Formular merken?**. Jede Zeile ist kurz und verwendet die Worte des Formulars, zum Beispiel „Geburtsdatum: 12.08.1964“.
+
+- Alle Zeilen sind angekreuzt. Nehmen Sie das Häkchen weg, was Sie nicht behalten möchten. Gespeichert wird erst, wenn Sie auf **Angekreuzte merken** drücken.
+- Ausweis-, Steuer- und Versicherungsnummern, Bankangaben (IBAN), Felder zu anderen Personen und Werte, die aus Ihrem Gedächtnis stammen, werden nie angeboten.
+- Ist das Gedächtnis ausgeschaltet (**Gedächtnis verwenden**), wird nichts angeboten.
+- Eine gemerkte Zeile ist ein ganz normaler Eintrag im Gedächtnis. Sie sehen sie unter **Langzeitgedächtnis** (siehe [Langzeitgedächtnis](help:memory#memory)) und können sie dort mit **Eintrag löschen** entfernen. Das nächste Formular schlägt sie vor.

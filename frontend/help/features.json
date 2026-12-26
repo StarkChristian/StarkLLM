@@ -32,6 +32,8 @@
     { "id": "open-with", "help": "documents#open-with" },
     { "id": "document-manager", "help": "documents#manage" },
     { "id": "pdf-tables", "help": "documents#tables" },
+    { "id": "pdf-forms", "help": "documents#forms" },
+    { "id": "pdf-form-memory", "help": "documents#form-memory" },
     { "id": "trash", "help": "documents#trash" },
     { "id": "meeting-recorder", "help": "documents#meeting" },
     { "id": "workspaces", "help": "workspaces#create" },

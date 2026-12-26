@@ -89,3 +89,18 @@ La grabación se guarda cada 15 segundos. Si se interrumpió, la ventana le ofre
 Seleccione la reunión en **Gestionar documentos** y pulse **Resumir la reunión** para obtener **Decisiones**, **Puntos abiertos** y **Tareas**. Revise cada tarea y pulse **Añadir a la lista** para incluirla en la lista de plazos de la bandeja de entrada, u **Omitir**. **Eliminar audio, conservar texto** borra la grabación pero conserva el texto.
 
 > **Nota:** Todo se queda en este PC: la grabación, el texto y el resumen.
+
+## Rellenar un formulario PDF {#forms}
+
+Abra un formulario PDF en el visor: sus casillas aparecen en **Casillas de este formulario**. Elija una casilla y pulse **¿Qué pongo aquí?** para que se la expliquen con palabras sencillas. La explicación la da el modelo de este ordenador; si tiene dudas, pregunte a la oficina que le envió el formulario.
+
+Pulse **Rellenar** para que StarkLLM proponga valores. Solo propone un valor cuando lo tiene de su propia memoria o de sus documentos, y dice de dónde viene, por ejemplo «De su memoria: …». Donde no sabe nada, la casilla dice «No se sabe: escríbalo usted». Los números fiscales, de seguro, de identidad y bancarios nunca los pone por sí solo: aparecen como «Compruébelo: …», y usted pulsa **Usar** para aceptar uno. Una casilla sobre otra persona dice «Es de otra persona: escríbalo usted». Puede cambiar cada valor. No se escribe nada en el original, nunca se rellenan las firmas y no se envía nada a ninguna parte. **Guardar copia rellenada** guarda el resultado como un documento nuevo y **Abrir la copia rellenada** lo muestra.
+
+### Guardarlo para el próximo formulario {#form-memory}
+
+Después de **Guardar copia rellenada**, el formulario enumera lo que ha escrito sobre usted, bajo **¿Guardarlo para el próximo formulario?**. Cada línea es corta y usa las palabras del formulario, por ejemplo «Fecha de nacimiento: 12/08/1964».
+
+- Todas las líneas están marcadas. Desmarque lo que no quiera conservar. No se guarda nada hasta que pulse **Guardar los marcados**.
+- Los documentos de identidad, los números fiscales y de seguro, los datos bancarios (IBAN), las casillas sobre otras personas y los valores que vinieron de su memoria nunca se ofrecen.
+- Si la memoria está desactivada (**Usar la memoria**), no se ofrece nada.
+- Una línea guardada es un recuerdo normal. La ve en **Memoria a largo plazo** (vea [Memoria a largo plazo](help:memory#memory)) y puede quitarla allí con **Eliminar recuerdo**. El siguiente formulario la propone.
