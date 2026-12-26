@@ -18,7 +18,7 @@ StarkLLM harekete geçmeden önce sorar:
 
 - Rezervasyon yapabilecek, gönderebilecek veya silebilecek bir tıklamadan önce kart, **Bu tıklamaya izin ver** veya **İzin verme** seçeneklerinden birini seçmenizi ister.
 - Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır. StarkLLM, ödeme yapan, satın alan veya para gönderen bir düğmeye, evet dedikten sonra bile asla basmaz: görev bundan önce durur ve size hangi adımın kaldığını söyler.
-- StarkLLM sayfanın kendisine de bakar. Ödeme sayfasında, kayıtlı bir kart veya ödeme yolu olan bir toplam gösteren sipariş özetinde ve para hareketi yapan bir formda, düğmenin üzerinde ne yazarsa yazsın işlem yapan hiçbir düğmeye basmaz ve formdan hiçbir şey göndermez. Görev orada durur ve size hangi adımın kaldığını söyler.
+- StarkLLM sayfanın kendisine de bakar. Ödeme sayfasında, kayıtlı bir kart veya ödeme yolu olan bir toplam gösteren sipariş özetinde ve para aktaran bir formda, düğmenin üzerinde ne yazarsa yazsın işlem yapan hiçbir düğmeye basmaz ve formdan hiçbir şey göndermez. Görev orada durur ve size hangi adımın kaldığını söyler.
 - StarkLLM asla şifre, ödeme bilgisi veya kod yazmaz, insan olduğunuzu doğrulayan bir denetimi asla yanıtlamaz ve koşulları kabul eden bir kutuyu asla işaretlemez. Bu adımları pencerede kendiniz yapın, ardından **Devam** (veya **Atla**) düğmesine basın.
 - Bir banka, ödeme, sağlık veya kamu sitesinde çalışmadan önce sorar: **Bu görev için izin ver**, **Bu siteye her zaman izin ver**, **Şimdi değil** veya **Bu sitede asla**. Yetişkinlere yönelik siteler engellenir.
 - İlk çerez bildiriminde çerezleri **Kabul et** mi yoksa **Yalnızca gerekli olanlar** mı istediğinizi bir kez sorar ve yanıtınızı tüm web siteleri için hatırlar.
