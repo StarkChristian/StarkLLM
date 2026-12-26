@@ -28,7 +28,7 @@ class TopBarScreenTest : ScreenTest() {
     @Test
     fun aLongNameIsShortenedAndConnectedStaysWhole() = assertStateWhole(stateWithName(), 1.3f)
 
-    /** the top bar says it short ("StarkLLM is starting"), whole on the Flip5 (339 dp) at 130 %; the drawer keeps the long text */
+    /** the top bar says it short ("StarkLLM not ready"), whole on the Flip5 (339 dp) at 130 %; the drawer keeps the long text */
     @Test
     fun aStoppedEngineIsSaidShortAndWholeInTheTopBar() {
         val down = stateWithName(online = false).afterNoHello(Problem.NOT_READY)
