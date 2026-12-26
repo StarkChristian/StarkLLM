@@ -15,7 +15,7 @@ import styles from './TalkPanel.module.css';
 // computer program (AI)" stays written at the top (with the reminder after a pause), and "Computer voice" is shown
 // whenever StarkLLM's voice speaks (utils/aiNotice.js).
 // "Show the words while I speak" is the same setting as for dictating in the message box.
-export default function TalkPanel({ talk, onClose }) {
+export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
   const button = useRef(null);
   const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, leave, micOn, speakInterrupts, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
@@ -29,6 +29,7 @@ export default function TalkPanel({ talk, onClose }) {
     button.current?.focus();
     return () => cancel();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (focusAsk) button.current?.focus(); }, [focusAsk]);   // the shortcut again while open
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {

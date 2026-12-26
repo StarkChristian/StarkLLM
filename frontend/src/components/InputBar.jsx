@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
 import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database, AudioLines } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
@@ -23,6 +23,7 @@ import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
 import useTalkMode from '../hooks/useTalkMode';
 import TalkPanel from './TalkPanel';
+import { isTalkKey, shortcutText } from '../utils/shortcuts';
 import { currentProvider } from '../utils/cloud';
 
 export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, compareCloud = false, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, modelUnsure = false, placePending = false, compareUnsure = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
@@ -69,6 +70,20 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
   const textareaRef = useRef(null);
   const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveWords, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
+  // Ctrl+Shift+Space opens Talk mode from anywhere on the page; when it is open, the hold button gets the focus again
+  // (docs/design/live-voice.md section 10). Not while a dialog is open.
+  const [talkFocus, setTalkFocus] = useState(0);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!isTalkKey(e) || document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      if (talking) { setTalkFocus((n) => n + 1); return; }
+      if (isRecording || isTranscribing) cancelRecording();    // one microphone at a time
+      setTalking(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [talking, isRecording, isTranscribing]); // eslint-disable-line react-hooks/exhaustive-deps
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
 
@@ -264,7 +279,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
 
   return (
     <div className={styles.container}>
-      {talking && <TalkPanel talk={talk} onClose={() => setTalking(false)} />}
+      {talking && <TalkPanel talk={talk} focusAsk={talkFocus} onClose={() => setTalking(false)} />}
       {cloudHost && (
         <div className={styles.aboveBox}>
           <button
@@ -432,6 +447,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
               onClick={() => { if (!talking && (isRecording || isTranscribing)) cancelRecording(); setTalking(!talking); }}   // one microphone at a time
               aria-expanded={talking}
               name={t('Talk')}
+              shortcut={shortcutText(t('Ctrl+Shift+Space'))}
               text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')}
             >
               <AudioLines size={22} />

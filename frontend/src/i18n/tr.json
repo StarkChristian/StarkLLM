@@ -3200,5 +3200,7 @@
   "the websites of the web task": "web görevinin web siteleri",
   "Microphone on": "Mikrofon açık",
   "the tools you connected": "bağladığınız araçlar",
-  "an AI service that may be online": "çevrimiçi olabilecek bir yapay zekâ hizmeti"
+  "an AI service that may be online": "çevrimiçi olabilecek bir yapay zekâ hizmeti",
+  "Ctrl+Shift+Space": "Ctrl+Shift+Boşluk",
+  "Talk with StarkLLM": "StarkLLM ile sesli sohbet"
 }
