@@ -3229,7 +3229,7 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Чтобы прерывать голосом, используйте наушники: без них голос программы может прервать сам себя.",
   "Speaking… Speak or press to interrupt.": "Говорю… Скажите что-нибудь или нажмите, чтобы прервать.",
   "Microphone on": "Микрофон включен",
-  "This is StarkLLM, an AI program on your computer, not a person.": "Говорит StarkLLM, программа искусственного интеллекта на вашем компьютере, а не человек.",
-  "AI voice": "Голос ИИ",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Вы говорите с компьютерной программой (ИИ), а не с человеком. Ваш голос остается на этом компьютере.",
+  "Computer voice": "Компьютерный голос",
   "StarkLLM's AI voice is speaking": "Говорит голос ИИ StarkLLM"
 }
