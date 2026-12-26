@@ -18,6 +18,7 @@ StarkLLM asks before it acts:
 
 - Before a click that can book, send or delete, the card asks you to choose **Allow this click** or **Do not allow**.
 - Paying, buying, money transfers and signing in are always your own steps. StarkLLM never presses a button that pays, buys or moves money, not even after a yes: the task stops before it and tells you which step is left for you.
+- StarkLLM also looks at the page itself. On a checkout page, on an order review that shows a saved card or a total with a way to pay, and on a form that moves money, it presses no button that acts and sends nothing from the form, whatever the button says. The task stops there and tells you which step is left for you.
 - StarkLLM never types passwords, payment details or codes, never answers a check that you are a person, and never ticks a box that accepts terms. Do these steps yourself in the window, then press **Continue** (or **Skip**).
 - Before it works on a bank, payment, health or government site, it asks: **Allow for this task**, **Always allow this site**, **Not now** or **Never on this site**. Adult sites are blocked.
 - At the first cookie banner, it asks once whether you **Accept** cookies or want **Only necessary**, and remembers your answer for all websites.
