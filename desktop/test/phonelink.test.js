@@ -843,7 +843,8 @@ test('a phone paired without an account uses the local user, as before', async (
 test('a phone keeps its own sealed session after a restart, and loses its pairing when its account signs out', async (t) => {
   const seal = (x) => Buffer.from(`sealed:${x}`).toString('base64');
   const unseal = (x) => Buffer.from(x, 'base64').toString().replace(/^sealed:/, '');
-  const s = await setup(t, { link: { seal, unseal } });
+  const lines = [];
+  const s = await setup(t, { link: { seal, unseal, log: (line) => lines.push(line) } });
   s.api.token = null;
   await s.link.setEnabled(true);
   const q = new URL(s.link.startPairing({ user: 'anna', session: 'ANNA-PHONE-SESSION' }).uri).searchParams;
@@ -852,6 +853,7 @@ test('a phone keeps its own sealed session after a restart, and loses its pairin
   assert.strictEqual(r.status, 200);
   const saved = fs.readFileSync(path.join(s.dir, 'phone-link.json'), 'utf8');
   assert.ok(!saved.includes('ANNA-PHONE-SESSION'), 'the session is not in the file as plain text');
+  assert.ok(lines.some((l) => l.includes('sealed by the key store')) && !lines.some((l) => /Windows/.test(l)), 'the log names no system: this also runs on a Mac');
   s.link.stop();
   const again = s.make();
   t.after(() => again.stop());
@@ -866,4 +868,11 @@ test('a phone keeps its own sealed session after a restart, and loses its pairin
   assert.strictEqual(again.status().devices.length, 0);
   const gone = await request(port2, { path: '/phone/v1/hello', headers, pin: q.get('f') });
   assert.strictEqual(gone.status, 401);
+});
+
+test("the certificate does not name the computer: with TLS 1.2 it is sent in the clear", async (t) => {
+  const s = await setup(t);
+  await s.link.setEnabled(true);
+  const cert = new crypto.X509Certificate(fs.readFileSync(path.join(s.dir, 'phone-link-cert.pem')));
+  assert.strictEqual(cert.subject, 'CN=StarkLLM phone link');
 });
