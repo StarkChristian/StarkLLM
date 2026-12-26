@@ -3175,7 +3175,7 @@
   "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
   "Unlock StarkLLM first.": "请先解锁 StarkLLM。",
   "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。",
-  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "要添加信件，请点击“添加信件或文档”，或把文件拖到此窗口。信件也可以自动进来：来自扫描仪保存文件的文件夹或电子邮件，见设置中的“来自文件夹的信件”和“来自电子邮件的信件”。",
+  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "要添加信件，请点击“添加信件或文档”，或把文件拖到此窗口。信件也可以自动到达：来自扫描仪保存文件的文件夹，或来自电子邮件。见设置中的“来自文件夹的信件”和“来自电子邮件的信件”。",
   "Reading your letter… it will appear under New.": "正在阅读您的信… 读完后会出现在“新”中。",
   "Reading your letters… they will appear under New.": "正在阅读您的信件… 读完后会出现在“新”中。"
 }
