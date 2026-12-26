@@ -15,7 +15,8 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_stay, model_window
+from app.services import (chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_route, model_stay,
+                          model_window)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -128,6 +129,8 @@ def make_summary(chat_id: int, req: SummaryRequest, db: Session = Depends(get_db
         if not msg:
             raise HTTPException(status_code=404, detail="Message not found")
     model = _chat_model(cloud_keys.attach(req, current_user.id), current_user.default_model)
+    if (req.provider or "ollama") == "ollama" and not req.base_url:     # the model that answers the chat
+        model = model_route.of_chat(chat.id, model, chat_settings.read(current_user)["route_by_language"])
     result = chat_compaction.compact(chat.id, model, req.provider or "ollama", req.base_url, req.api_key,
                                      req.upto_message_id, manual=True)
     if not result.get("ok"):

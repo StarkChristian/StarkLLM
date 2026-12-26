@@ -89,7 +89,7 @@ def _choose(model, installed, hw, code, chat_id, tools_needed, enabled, tiers) -
     chosen = (_usable(candidate, installed, hw, code, tools_needed) if candidate else None) or model
     if chat_id:
         with _lock:
-            _chats[chat_id] = {"model": chosen, "code": code, "other": None, "count": 0}
+            _chats[chat_id] = {"model": chosen, "asked": model, "code": code, "other": None, "count": 0}
             while len(_chats) > MAX_CHATS:
                 _chats.pop(next(iter(_chats)))
     if chosen != model:
@@ -130,6 +130,16 @@ def notice_line(ct) -> str:
     if ct.model_name == ct.wanted_model:
         return hint(ct.model_name, ct.route_hint, ct._notice_code) if getattr(ct, "route_hint", None) else ""
     return model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
+
+
+def of_chat(chat_id, model: str, enabled: bool = True) -> str:
+    """The model of a request beside a chat (a side question, a summary made by hand): the model that answers the chat
+    when it was chosen here in place of the asked one, else model. On a small PC another model would push the chat's
+    model out of the memory, and the next question would wait for it to load again (Topol Job C, 26 Dec 2026)."""
+    kept = _chats.get(chat_id) if enabled and chat_id and model else None
+    if kept and kept.get("model") != model and model_choice.installed_name(model, [kept.get("asked") or ""]):
+        return kept["model"]
+    return model
 
 
 def forget(chat_id) -> None:
