@@ -97,3 +97,52 @@ side: more neutral wording or an earlier day.
   vermischen?
 - EN: Art. 19 of Regulation (EU) 2021/782 sets no time limit for compensation; Art. 28(2) sets 3 months for
   complaints. Should the card say "best within 3 months", or would that mix up compensation and complaints?
+
+## Teil C / Part C: drei neue Karten (K14–K16) / three new cards (K14–K16)
+
+Noch ohne Agentenprüfung; Wortlaut in Abschnitt 4a des Kurzpakets. / Not yet checked by an agent; wording in section
+4a of the short pack.
+
+**C1. Zählen ab Briefdatum / Counting from the letter date (K14, K15)**
+- DE: Einspruch (§ 355 AO) und Widerspruch (§ 84 SGG): ein Monat ab Bekanntgabe, die bei der Post am vierten Tag nach
+  der Aufgabe zur Post liegt (§ 122 Abs. 2 Nr. 1 AO, § 37 Abs. 2 SGB X). Die Karte zählt ab dem Briefdatum, also einige
+  Tage früher, und sagt das. Ist das vertretbar, oder soll sie den Tag des Gesetzes nennen?
+- EN: Objection to a tax or social decision: one month from notification, which for post is the fourth day after
+  posting. The card counts from the letter date, a few days earlier, and says so. Acceptable, or should it show the
+  statutory day?
+
+**C2. Begründung / Reasons (K14, K15)**
+- DE: K14 sagt „Eine Begründung ist nicht zwingend, soll aber angegeben werden“ (§ 357 Abs. 3 AO). K15 sagt „Das
+  Gesetz verlangt keine Begründung“ (§ 84 SGG nennt nur Frist und Form). Richtig?
+- EN: K14: "a reason is not strictly required, but it should be given" (§ 357(3) AO). K15: "the law does not ask for a
+  reason" (§ 84 SGG names only period and form). Correct?
+
+**C3. Aufschiebende Wirkung / Suspensive effect (K15)**
+- DE: „Oft wird der Bescheid bis zur Entscheidung über den Widerspruch nicht umgesetzt (aufschiebende Wirkung), aber
+  nicht immer: zum Beispiel nicht, wenn das Jobcenter eine Leistung aufhebt, zurücknimmt oder mindert“ (§ 86a SGG,
+  § 39 SGB II). Genau genug, auch für Beitragsbescheide der Krankenkasse (§ 86a Abs. 2 Nr. 1 SGG)?
+- EN: "Often the decision is not carried out until the objection is decided, but not always: for example not when the
+  job centre cancels, withdraws or reduces a benefit." Accurate enough, also for contribution decisions of a health
+  insurance fund?
+
+**C4. Familienkasse und Zahlung / Familienkasse and payment (K14)**
+- DE: K14 gilt auch für Bescheide der Familienkasse (Kindergeld nach dem EStG, Einspruch nach der AO). Richtig? Und:
+  „Der Betrag bleibt während des Einspruchs fällig, außer das Amt setzt die Zahlung auf Antrag aus“ (§ 361 AO).
+- EN: K14 also covers decisions of the Familienkasse (child benefit under the EStG, objection under the AO). Correct?
+  And: "the amount stays due during the objection, unless the office suspends payment on request" (§ 361 AO).
+
+**C5. Mieterhöhung / Rent increase (K16)**
+- DE: Die Karte nennt die Bedenkzeit bis zum Ende des zweiten Kalendermonats nach Zugang (§ 558b Abs. 2 BGB), zählt
+  ohne eingegebenen Eingangstag ab dem Briefdatum und fasst § 558 (15 Monate, 20 % bzw. 15 %) und § 561 BGB kurz
+  zusammen. Ist das so neutral und richtig? Soll sie zusätzlich sagen, dass eine teilweise Zustimmung möglich ist oder
+  dass die Zahlung der höheren Miete als Zustimmung gelten kann?
+- EN: The card gives the time to decide until the end of the second calendar month after receipt (§ 558b(2) BGB),
+  counts from the letter date unless the arrival day is entered, and summarises § 558 and § 561 BGB briefly. Neutral
+  and correct? Should it also say that partial consent is possible, or that paying the higher rent may count as
+  consent?
+
+**C6. Allgemeine Information? / General information? (K14–K16)**
+- DE: Bleiben diese drei Karten allgemeine Information im Sinne von Frage B1, obwohl sie bei einem konkreten Bescheid
+  erscheinen?
+- EN: Do these three cards stay general information in the sense of question B1, although they appear on a specific
+  decision?

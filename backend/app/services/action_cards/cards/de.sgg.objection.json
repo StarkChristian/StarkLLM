@@ -1,0 +1,108 @@
+{
+ "id": "de.sgg.objection",
+ "version": 1,
+ "checked_on": "2026-12-26",
+ "jurisdiction": "DE",
+ "mode": "guide",
+ "rule": "objection",
+ "needs": "received",
+ "draft": null,
+ "due_label": "social_objection_due",
+ "sources": [
+  {
+   "cite": "§ 84 Abs. 1 SGG",
+   "url": "https://www.gesetze-im-internet.de/sgg/__84.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 37 Abs. 2 SGB X",
+   "url": "https://www.gesetze-im-internet.de/sgb_10/__37.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 64 Abs. 3 SGG",
+   "url": "https://www.gesetze-im-internet.de/sgg/__64.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 86a SGG",
+   "url": "https://www.gesetze-im-internet.de/sgg/__86a.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 39 SGB II",
+   "url": "https://www.gesetze-im-internet.de/sgb_2/__39.html",
+   "checked_on": "2026-12-26"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "Sozialverband VdK"
+  },
+  {
+   "name": "Sozialverband Deutschland (SoVD)"
+  },
+  {
+   "name": "Fachanwalt für Sozialrecht"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "If you think a decision of the job centre, health insurance or another social benefits office is wrong (Widerspruch)",
+   "do": "An objection (Widerspruch) is possible within one month: in writing to the office that made the decision, electronically where it offers this, or in person there. Name the decision (date, reference number). The law does not ask for a reason. Read the information on legal remedies (Rechtsbehelfsbelehrung) at the end of the decision.",
+   "why": "The month starts when the decision is made known: for a letter by post, on the fourth day after it was posted. Often the decision is not carried out until the objection is decided (suspensive effect), but not always: for example not when the job centre cancels, withdraws or reduces a benefit. StarkLLM does not judge whether the decision is right."
+  },
+  "de": {
+   "title": "Wenn Sie einen Bescheid vom Jobcenter, der Krankenkasse oder einer anderen Sozialleistungsstelle für falsch halten (Widerspruch)",
+   "do": "Ein Widerspruch ist innerhalb eines Monats möglich: schriftlich an die Stelle, die den Bescheid erlassen hat, elektronisch, wo sie das anbietet, oder dort persönlich zur Niederschrift. Nennen Sie den Bescheid (Datum, Aktenzeichen). Das Gesetz verlangt keine Begründung. Lesen Sie die Rechtsbehelfsbelehrung am Ende des Bescheids.",
+   "why": "Die Frist beginnt mit der Bekanntgabe: bei einem Brief mit der Post am vierten Tag nach der Aufgabe zur Post. Oft wird der Bescheid bis zur Entscheidung über den Widerspruch nicht umgesetzt (aufschiebende Wirkung), aber nicht immer: zum Beispiel nicht, wenn das Jobcenter eine Leistung aufhebt, zurücknimmt oder mindert. StarkLLM beurteilt nicht, ob der Bescheid richtig ist."
+  },
+  "es": {
+   "title": "Si cree que una resolución del Jobcenter, de la caja de seguro de enfermedad u otra oficina de prestaciones sociales es incorrecta (Widerspruch)",
+   "do": "Es posible presentar una oposición (Widerspruch) en el plazo de un mes: por escrito a la oficina que dictó la resolución, por vía electrónica si la ofrece, o en persona allí. Indique la resolución (fecha, número de expediente). La ley no exige motivación. Lea la información sobre recursos (Rechtsbehelfsbelehrung) al final de la resolución.",
+   "why": "El mes empieza cuando se notifica la resolución: si llega por correo, el cuarto día después de enviarse. A menudo la resolución no se aplica hasta que se decide la oposición (efecto suspensivo), pero no siempre: por ejemplo, no cuando el Jobcenter anula, revoca o reduce una prestación. StarkLLM no valora si la resolución es correcta."
+  },
+  "fr": {
+   "title": "Si vous pensez qu'une décision du Jobcenter, de la caisse d'assurance maladie ou d'un autre organisme social est erronée (Widerspruch)",
+   "do": "Une opposition (Widerspruch) est possible dans un délai d'un mois : par écrit auprès de l'organisme qui a pris la décision, par voie électronique s'il le propose, ou en personne sur place. Indiquez la décision (date, numéro de dossier). La loi n'exige pas de justification. Lisez les informations sur les voies de recours (Rechtsbehelfsbelehrung) à la fin de la décision.",
+   "why": "Le mois commence à la notification de la décision : pour une lettre envoyée par la poste, le quatrième jour après son envoi. Souvent, la décision n'est pas appliquée tant que l'opposition n'est pas tranchée (effet suspensif), mais pas toujours : par exemple pas lorsque le Jobcenter annule, retire ou réduit une prestation. StarkLLM ne juge pas si la décision est correcte."
+  },
+  "it": {
+   "title": "Se ritiene che una decisione del Jobcenter, della cassa malattia o di un altro ente di prestazioni sociali sia sbagliata (Widerspruch)",
+   "do": "Un'opposizione (Widerspruch) è possibile entro un mese: per iscritto all'ente che ha emesso la decisione, per via elettronica se lo offre, o di persona presso l'ente. Indichi la decisione (data, numero di pratica). La legge non richiede una motivazione. Legga le informazioni sui mezzi di ricorso (Rechtsbehelfsbelehrung) alla fine della decisione.",
+   "why": "Il mese inizia quando la decisione è notificata: per una lettera spedita per posta, il quarto giorno dopo la spedizione. Spesso la decisione non viene applicata finché non si decide sull'opposizione (effetto sospensivo), ma non sempre: per esempio no quando il Jobcenter annulla, revoca o riduce una prestazione. StarkLLM non valuta se la decisione è corretta."
+  },
+  "pt": {
+   "title": "Se você acha que uma decisão do Jobcenter, da caixa de seguro-saúde (Krankenkasse) ou de outro órgão de benefícios sociais está errada (Widerspruch)",
+   "do": "É possível apresentar uma contestação (Widerspruch) no prazo de um mês: por escrito ao órgão que emitiu a decisão, por meio eletrônico, se ele oferecer, ou pessoalmente lá. Indique a decisão (data, número do processo). A lei não exige justificativa. Leia as informações sobre recursos (Rechtsbehelfsbelehrung) no fim da decisão.",
+   "why": "O mês começa quando a decisão é dada a conhecer: para uma carta pelo correio, no quarto dia depois da postagem. Muitas vezes a decisão não é aplicada até que a contestação seja decidida (efeito suspensivo), mas nem sempre: por exemplo, não quando o Jobcenter cancela, revoga ou reduz um benefício. O StarkLLM não avalia se a decisão está correta."
+  },
+  "tr": {
+   "title": "Jobcenter'ın, sağlık sigortası kasasının veya başka bir sosyal yardım kurumunun kararının yanlış olduğunu düşünüyorsanız (Widerspruch)",
+   "do": "Bir ay içinde itiraz (Widerspruch) etmek mümkündür: kararı veren kuruma yazılı olarak, kurum sunuyorsa elektronik olarak ya da orada şahsen. Kararı belirtin (tarih, dosya numarası). Kanun gerekçe istemez. Kararın sonundaki itiraz yolları bilgisini (Rechtsbehelfsbelehrung) okuyun.",
+   "why": "Bir aylık süre kararın tebliğiyle başlar: postayla gönderilen bir mektupta postaya verildikten sonraki dördüncü gün. Çoğu zaman karar, itiraz hakkında karar verilene kadar uygulanmaz (erteleyici etki), ama her zaman değil: örneğin Jobcenter bir yardımı kaldırdığında, geri aldığında veya azalttığında karar uygulanır. StarkLLM kararın doğru olup olmadığını değerlendirmez."
+  },
+  "zh": {
+   "title": "如果您认为 Jobcenter、医疗保险公司或其他社会福利机构的决定有误（Widerspruch）",
+   "do": "可以在一个月内提出异议（Widerspruch）：以书面形式寄给作出决定的机构，如该机构提供电子方式也可以电子方式提出，或亲自到那里提出。请写明是哪份决定书（日期、档案号）。法律不要求说明理由。请阅读决定书末尾的法律救济说明（Rechtsbehelfsbelehrung）。",
+   "why": "一个月从决定书被告知之日起算：邮寄的信件在交邮后第四天视为告知。很多时候，在对异议作出决定之前，决定暂不执行（中止效力），但并非总是如此：例如 Jobcenter 取消、撤回或减少一项福利时，决定照常执行。StarkLLM 不判断决定书是否正确。"
+  },
+  "ja": {
+   "title": "Jobcenter、健康保険の金庫、その他の社会給付機関の決定が間違っていると思う場合（Widerspruch）",
+   "do": "1か月以内に異議（Widerspruch）を申し立てることができます。決定を出した機関に書面で、その機関が対応していれば電子的に、または窓口で直接申し立てます。どの決定書か（日付、整理番号）を書いてください。法律は理由を求めていません。決定書の最後にある不服申立ての案内（Rechtsbehelfsbelehrung）をお読みください。",
+   "why": "1か月の期間は決定が通知された日から始まります。郵便の場合は、投函から4日目に通知されたものとみなされます。異議について決まるまで決定が実行されないことが多いですが（停止効）、いつもではありません。例えば Jobcenter が給付を取り消す、撤回する、減額する場合は実行されます。StarkLLM は決定が正しいかどうかを判断しません。"
+  },
+  "ar": {
+   "title": "إذا كنت ترى أن قرارًا من مركز العمل (Jobcenter) أو صندوق التأمين الصحي أو جهة أخرى للإعانات الاجتماعية خاطئ (Widerspruch)",
+   "do": "يمكن تقديم اعتراض (Widerspruch) خلال شهر واحد: كتابيًا إلى الجهة التي أصدرت القرار، أو إلكترونيًا إذا كانت توفر ذلك، أو شخصيًا هناك. اذكر القرار (التاريخ، رقم الملف). القانون لا يشترط تعليلًا. اقرأ المعلومات عن طرق الطعن (Rechtsbehelfsbelehrung) في آخر القرار.",
+   "why": "يبدأ الشهر عند إبلاغ القرار: إذا أُرسل بالبريد، ففي اليوم الرابع بعد تسليمه للبريد. غالبًا لا يُنفَّذ القرار حتى يُبتّ في الاعتراض (أثر موقف)، لكن ليس دائمًا: مثلًا يُنفَّذ القرار عندما يلغي مركز العمل إعانة أو يسحبها أو يخفضها. لا يحكم StarkLLM على صحة القرار."
+  },
+  "fa": {
+   "title": "اگر فکر می‌کنید تصمیم جاب‌سنتر (Jobcenter)، صندوق بیمه درمانی یا یک نهاد دیگر کمک‌های اجتماعی اشتباه است (Widerspruch)",
+   "do": "اعتراض (Widerspruch) تا یک ماه ممکن است: به‌صورت کتبی به نهادی که تصمیم را گرفته، به‌صورت الکترونیکی اگر آن نهاد این امکان را دارد، یا حضوری در همان‌جا. نامه تصمیم را مشخص کنید (تاریخ، شماره پرونده). قانون دلیل نمی‌خواهد. راهنمای راه‌های اعتراض (Rechtsbehelfsbelehrung) را در پایان نامه تصمیم بخوانید.",
+   "why": "مهلت یک‌ماهه از زمان ابلاغ تصمیم شروع می‌شود: برای نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن آن به پست. اغلب تا وقتی درباره اعتراض تصمیم گرفته نشده، تصمیم اجرا نمی‌شود (اثر تعلیقی)، ولی نه همیشه: مثلاً وقتی جاب‌سنتر یک کمک‌هزینه را لغو می‌کند، پس می‌گیرد یا کم می‌کند، تصمیم اجرا می‌شود. StarkLLM درباره درست بودن تصمیم داوری نمی‌کند."
+  }
+ },
+ "text_hash": "sha256:f0c1c86ceee4bbf2695c15a050962de7a82bfe573cc98a66723a1090d4489f55"
+}

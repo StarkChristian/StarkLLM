@@ -1,0 +1,76 @@
+"""Action cards for the letters people get most often (26 Dec 2026): an objection to a tax or Familienkasse decision
+(Einspruch, § 355 AO), an objection to a decision of the job centre, a health insurance fund or another social office
+(Widerspruch, § 84 SGG), and a landlord's request to agree to a higher rent (§ 558b BGB). Every day is counted so that
+it can only be earlier than the law's, and every card names its day without telling the user to act."""
+from datetime import date
+
+from app.services import action_cards as ac
+from app.services.action_cards import catalog, matcher, rules
+
+D = date.fromisoformat
+TODAY = D("2026-12-15")
+NEW = ("de.ao.objection", "de.sgg.objection", "de.bgb.rent_increase")
+
+
+def _facts(day):
+    return {"letter": True, "date": {"value": day}, "sender": {"value": "Absender"}, "references": []}
+
+
+def test_objection_month_counts_from_the_letter_date_and_shows_the_moved_day():
+    # the law counts from the fourth day after posting (§ 122 Abs. 2 Nr. 1 AO, § 37 Abs. 2 SGB X): the letter date is
+    # earlier. 1 Jan 2027 is a holiday (Friday): by law the last day moves to Monday 4 Jan
+    r = rules.objection(letter_date=D("2026-12-01"))
+    assert (r["due"], r["legal_due"], r["basis"]) == ("2027-01-01", "2027-01-04", "one_month")
+    # no 29 Feb in 2027: the month ends on the 28th (§ 188 Abs. 3 BGB), a Sunday, moved to Monday 1 March
+    r = rules.objection(letter_date=D("2027-01-29"))
+    assert (r["due"], r["legal_due"]) == ("2027-02-28", "2027-03-01")
+    # a typed arrival day counts only when the letter has no date: it never moves the day later
+    assert rules.objection(letter_date=D("2026-12-01"), received=D("2026-12-09"))["due"] == "2027-01-01"
+    r = rules.objection(received=D("2026-12-09"))
+    assert (r["due"], r["basis"]) == ("2027-01-09", "one_month_received")
+    assert rules.objection()["due"] is None
+
+
+def test_rent_consent_runs_to_the_end_of_the_second_calendar_month():
+    # § 558b Abs. 2 BGB: letter of 27 Nov 2026 -> end of January 2027 (a Sunday: by law Monday 1 Feb)
+    r = rules.rent_consent(letter_date=D("2026-11-27"))
+    assert (r["due"], r["legal_due"], r["basis"]) == ("2027-01-31", "2027-02-01", "two_months")
+    # it arrived on 2 Dec: then the end of February
+    assert rules.rent_consent(letter_date=D("2026-11-27"), received=D("2026-12-02"))["due"] == "2027-02-28"
+    assert rules.rent_consent()["due"] is None
+
+
+def test_each_card_names_its_day_neutrally_in_every_language():
+    cards = catalog.cards()
+    for cid in NEW:
+        card = cards[cid]
+        assert card["mode"] == "guide" and card["draft"] is None
+        assert all(s["url"].startswith("https://www.gesetze-im-internet.de/") for s in card["sources"])
+        for lang in catalog.LANGS:
+            assert ac.labels(lang)[card["due_label"]] and ac.labels(lang)[card["due_label"] + "_today"], (cid, lang)
+            assert "StarkLLM" in card["texts"][lang]["why"], (cid, lang)        # it never judges the case
+    assert ac.labels("de")["tax_objection_due"].startswith("Letzter Tag für einen Einspruch (falls")
+    assert ac.labels("de")["social_objection_due"].startswith("Letzter Tag für einen Widerspruch (falls")
+    assert ac.labels("de")["rent_due"] == "Bedenkzeit bis"
+
+
+def test_card_on_screen_carries_its_day_name_and_how_it_was_counted():
+    cards = ac.build("Finanzamt Beispielstadt. Einkommensteuerbescheid 2025. Gegen diesen Bescheid ist der Einspruch "
+                     "innerhalb eines Monats zulässig.", _facts("2026-12-01"), "de", TODAY)
+    assert [c["id"] for c in cards] == ["de.ao.objection"]
+    assert cards[0]["due_label"] == "tax_objection_due"
+    assert cards[0]["deadline"]["due"] == "2027-01-01"
+    assert cards[0]["deadline_text"] == catalog.text("de", "basis_one_month")
+    # without a letter date the card asks for the day the letter arrived instead of guessing
+    undated = ac.build("Finanzamt Beispielstadt. Einkommensteuerbescheid 2025. Gegen diesen Bescheid ist der Einspruch "
+                       "zulässig.", {"letter": True}, "de", TODAY)
+    assert undated[0]["missing"] == "received" and undated[0]["deadline"]["due"] is None
+
+
+def test_social_offices_and_tax_offices_are_told_apart():
+    social = "Beispiel Krankenkasse. Bescheid über Ihren Antrag. Gegen diesen Bescheid können Sie Widerspruch einlegen."
+    assert matcher.situations(social) == ["social_decision"]
+    tax_word_only = "Beispiel Krankenkasse. Bescheid über Ihren Antrag. Gegen diesen Bescheid ist der Einspruch zulässig."
+    assert matcher.situations(tax_word_only) == []
+    # a decision on the objection itself is the next step (court): no card
+    assert matcher.situations("Jobcenter Beispielkreis. Widerspruchsbescheid. Der Widerspruch wird zurückgewiesen.") == []
