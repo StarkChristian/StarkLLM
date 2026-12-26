@@ -20,17 +20,18 @@ apps are public. A new language goes out with each update, one at a time.
 
 **More decisions of the owner (25 and 26 December 2026)**
 
-5. A quick **2.9.1** comes before 2.10, with only one fix: a paying step in a web task is always the user's own.
+5. A quick **2.9.1** comes before 2.10, with two fixes: a paying step in a web task is always the user's own, and answers from documents and web search are marked correctly.
 6. The whole app, its help, the website and the phone apps say "computer", not "PC". "PC" stays only where something is for Windows only.
 7. The privacy promise reads "StarkLLM sends nothing unless you turn on an online feature", and the few exceptions are named on the same
    page. On the phones it reads "No cloud account". No absolute word is used without its exceptions.
 8. Text that the AI made is marked in the open: a visible line and the fields model, time and kind on every export and every copy.
    A public note says why there is no hidden mark in text yet; a test of a text watermark comes later, with an engine that allows it.
-   For live speech a hidden mark is tested, and the screen always says "AI voice".
+   For live speech a hidden mark is tested; the voice says at the start that it is a computer voice and not a person, and the screen always says "Computer voice".
 9. The legal action cards: an agent reviews them now, and a lawyer reads them before a stable release switches them on for everyone.
 10. Persian speech stays on Whisper in 2.10. A speech model whose training audio was taken from videos or films without clear rights is not used.
 11. The relay that introduces the phone to the computer runs on a server in the EU before the phone apps are public.
 12. Each update brings one new language: Russian, then Hindi, then Indonesian.
+13. Two new items (26 December): in 2.10 a label next to each model in the model list that says whether it fits this computer; in 2.11 a side-by-side comparison of two models on the same question. Both work fully on the computer; nothing is sent anywhere.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
@@ -42,8 +43,8 @@ or a measurement is open · **[planned]** agreed, not started · **[design]** a 
 
 | Step | Subject | In which version |
 |---|---|---|
-| – | Quick fix: a paying step in a web task is always the user's own | 2.9.1 |
-| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
+| – | Quick fixes: a paying step in a web task is always the user's own; answers from documents and web search are marked correctly | 2.9.1 |
+| 1 | Ears and voice: live voice, speed, the model chosen by the language of the message, a label for each model that says whether it fits this computer. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
 | 2 | The safe agent: permissions page and activity log, the confirmation card, a preview of jobs (off by default), then the multi-step agent, routines, deep research | design agreed; first parts in 2.10 (permissions page, activity log, confirmation cards, the stop at paying steps); the preview of jobs, off by default, in 2.11 |
 | 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | from 2.11 on |
 | 4 | Memory and proactive help: calendar of deadlines, what StarkLLM knows about me, reminders on the phone while the computer is off | after step 3 |
@@ -79,6 +80,9 @@ Windows 2.9.0 and the first public Mac version (the former steps 1 and 3 of this
 
 - [work] **A paying step is always the user's own.** A web task never takes a step that pays, orders or sends money: it stops, shows
   the step and the user does it. The fix for the published version is on the branch of 2.9.x (#1035, version 2.9.1), the same fix for main is #1036.
+- [work] The page itself decides too whether a step pays: on a checkout page, an order review that shows a stored card or a total with a
+  way to pay, and a form that moves money, no button that acts is pressed.
+- [work] **Marked answers.** Answers from documents and web search are marked correctly again (#1039).
 - Nothing else goes into 2.9.1. The release notes are in English, as for 2.8.5; the phone apps are not changed.
 - The release checklist applies as for every version. Nothing is published before the owner has seen the changes and agreed.
 
@@ -158,11 +162,16 @@ work (the letters are those of the table at the end of this file):
   (#996), then interrupting the answer by speaking (#1000), and the words shown while the user speaks, off by default. One speech engine
   for each language (#988), a tool that measures every stage on a test computer (#998), the listening test for Persian and Arabic
   (#1003). The plan is #978. Persian stays on Whisper. The Persian voice is the weakest part and is tested on its own. A hidden mark in
-  the speech of the model (AudioSeal) is tested for its cost and delay and used if the cost is small; the screen always says "AI voice".
+  the speech of the model (AudioSeal) is tested for its cost and delay and used if the cost is small. At the start of a session the voice says:
+  "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer."; the panel says "You are talking to a computer
+  program (AI)", the notice comes back after a pause, and the badge "Computer voice" shows while the voice speaks. No setting turns it off.
 - [work] **Speed and model choice (line K).** Four speed fixes, each one measured first on the test computer (#983, #997, #1022, #1023, #1028),
   a page that waits no longer than ten minutes for a model (#1001), and a test of embedding models in all languages (#1029). The model
   is chosen by the language of the message, only when that model is installed, and nothing is downloaded by itself (#1025; Arabic and
   Japanese on small computers: #1032).
+- [planned] **A label next to each model in the model list:** "Fits your computer", "Slow on this computer" or "Too big". It is worked out
+  from the graphics card, the memory and the processor that StarkLLM finds on this computer. Fully local; nothing is sent anywhere. The
+  label advises and never blocks: installed models are never removed or replaced by the app.
 - [work] **"Computer" instead of "PC" (line D).** In the app, its help, the website and the phone apps, language by language, read by a
   second reader. "PC" stays only where something is for Windows only.
 - [work] **The privacy promise (line D).** One wording in the app, in the help, on the website and on the phones, with the exceptions
@@ -172,7 +181,7 @@ work (the letters are those of the table at the end of this file):
   Android (#1013) and on the iPhone. Every export and every copy of an AI text carries a visible line and the fields model, time and kind
   (#1011). The button that copies a block of code copies it without the line, and a text that the user selects by hand cannot be marked;
   both are said in a public note that also explains why there is no hidden text mark yet (`docs/ai-text-marking.md`). Reading aloud and
-  the voices of the studio get an "AI voice" label. The design is prepared for legal review (#1006).
+  the voices of the studio get a "Computer voice" label. The design is prepared for legal review (#1006).
 - [work] **Hints and memory (line M).** Hints before a deadline, for example the last day to cancel, with a switch for each account (#1021);
   a calendar view of the deadlines, with Solar Hijri months (#989, #994); the content of the morning brief (#1024); a new workspace starts
   with memory off (#1018) and the page "What StarkLLM knows about you" (#1019). The design is #982.
@@ -231,6 +240,9 @@ owner has read the design.
   task of today is extended, then the connected apps. A paying step is always the user's own (2.9.1).
 - [design] Routines: tasks that run by themselves on the computer with the result on the phone; the morning brief first (#418, #1027), with a Windows
   notification for due dates. The design of these helpers, their visible memory and their permissions is open (#902).
+- [planned] In 2.11: **two models side by side.** The same question goes to two installed models, the answers stand next to each other and
+  the user picks the better one. Fully local; nothing is sent anywhere. Today's mode "Compare models" asks the second model and the
+  user keeps one answer; this makes the comparison a page of its own.
 - [work] Deep research on the user's own documents and on the web, with a source for each statement, and a second check of an answer (#986, #1002).
 - [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
   Documents first. Websites stay signed in, Lucy asks once for each site.
