@@ -25,6 +25,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const notice = useRef(freshNotice(Date.now()));
   const held = useRef(false);
   const saying = useRef(false);      // the sentence is being said for a press: letting go waits for it
+  const closings = useRef(0);       // counts closings of the panel (and Esc): a press from before one is over
   const stepRef = useRef('idle');
   const stream = useRef(null);
   const recorder = useRef(null);
@@ -351,10 +352,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     held.current = true;
     // after a long pause or a time in the background the session starts again with the sentence
     if (stepRef.current === 'idle' && !saying.current && noticeDue(notice.current, Date.now())) {
+      const mine = closings.current;
       saying.current = true;
       silence();
       await sayNotice();
       saying.current = false;
+      if (closings.current !== mine) return;                          // closed or cancelled during the sentence: no recording
       if (!shown.current.settings.tap && !held.current) return;     // let go during the sentence: nothing to send
     } else if (saying.current) {
       return;
@@ -377,7 +380,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
     act(go('release'));
   };
-  const cancel = () => act(go('cancel'));
+  // closing the panel or Esc: a press still waiting for the opening sentence never opens the microphone
+  const cancel = () => {
+    closings.current += 1;
+    held.current = false;
+    if (stepRef.current === 'idle') silence();       // the opening sentence stops with the panel
+    act(go('cancel'));
+  };
   useEffect(() => {
     const away = () => { if (document.hidden) notice.current = wentAway(notice.current); };
     document.addEventListener('visibilitychange', away);
