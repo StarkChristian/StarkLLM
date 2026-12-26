@@ -2,6 +2,15 @@
 // the AI Act notes for 2.10, 26 December): the whole sentence is said when a Talk session starts, a short reminder when
 // the user talks after a pause of about ten minutes or after the window was in the background. Pure, so it can be tested.
 
+// The texts under their names in docs/design/ai-notices-wording.json (line S), so both say the same in every language
+// (tests/aiNotice.test.mjs compares them). The hook and the panel write them out in t('...') for the language check.
+export const NOTICE_WORDING = {
+  spoken_start: 'Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.',
+  talk_panel: 'You are talking to a computer program (AI). What you say stays on this computer.',
+  talk_reminder: 'This is still StarkLLM, a computer program.',
+  voice_badge: 'Computer voice',
+};
+
 export const NOTICE_PAUSE_MS = 10 * 60 * 1000;
 
 // said: when the sentence was last said (null: not yet in this session); active: the last talk (press, answer heard

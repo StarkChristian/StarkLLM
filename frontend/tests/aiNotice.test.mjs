@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { NOTICE_PAUSE_MS, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
+import { NOTICE_PAUSE_MS, NOTICE_WORDING, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
@@ -84,4 +84,19 @@ test('the four texts are in every language, and Persian writes "computer" in the
     }
   }
   assert.ok(fa[START].includes(computer));
+});
+
+test('the texts carry the names of the shared wording file, and match it in every language once it is here', () => {
+  assert.deepEqual(NOTICE_WORDING, { spoken_start: START, talk_panel: SCREEN, talk_reminder: REMINDER, voice_badge: 'Computer voice' });
+  for (const text of Object.values(NOTICE_WORDING)) assert.ok((HOOK + PANEL).includes(`t('${text}')`), text);
+  const file = new URL('../../docs/design/ai-notices-wording.json', import.meta.url);
+  if (!fs.existsSync(file)) return;       // the file of line S, in the repository once its pull request is merged
+  const shared = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const [name, text] of Object.entries(NOTICE_WORDING)) {
+    if (!shared[name] || shared[name].en !== text) continue;     // an older wording there: not compared yet
+    for (const code of LANGUAGES) {
+      const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+      if (shared[name][code]) assert.equal(words[text], shared[name][code], `${name} ${code}`);
+    }
+  }
 });
