@@ -30,9 +30,9 @@ test('an answer\'s sources split into memories, quoted earlier chats and the off
 });
 
 test('the switches default to memory on and the look into earlier chats off', () => {
-  assert.deepEqual(memorySwitches(null), { memory: true, recall: false, indexed: 0 });
+  assert.deepEqual(memorySwitches(null), { memory: false, recall: false, indexed: 0 }, 'memory is off unless turned on');
   assert.deepEqual(memorySwitches({ memory: false, recall: true, indexed: 12 }), { memory: false, recall: true, indexed: 12 });
-  assert.deepEqual(memorySwitches({ memory: 'no', indexed: -1 }), { memory: true, recall: false, indexed: 0 });
+  assert.deepEqual(memorySwitches({ memory: 'no', indexed: -1 }), { memory: false, recall: false, indexed: 0 });
 });
 
 test('the switches are in the memory panel and on the workspace settings page; off asks whether to delete the index', () => {

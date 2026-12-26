@@ -33,7 +33,7 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
+from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
@@ -2460,13 +2460,7 @@ def truncate_chat(
         keep = req.keep_count
     else:
         raise HTTPException(status_code=422, detail="from_message_id or keep_count is needed")
-    if keep < len(messages):
-        msgs_to_delete = messages[keep:]
-        answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
-        chat_recall.forget_messages([m.id for m in msgs_to_delete])     # never quoted again in another chat
-        for msg in msgs_to_delete:
-            db.delete(msg)
-        db.commit()
+    chat_rewind.delete_after(db, chat_obj, messages[keep:])   # with their pins (services/chat_rewind.py)
 
     return {"status": "success", "kept": keep, "deleted": max(0, len(messages) - keep)}
 

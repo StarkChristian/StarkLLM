@@ -7,6 +7,15 @@
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .summary { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: var(--text-secondary); }
 .toolbarActions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* List | Calendar */
+.viewSwitch { display: inline-flex; border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
+.viewOn, .viewOff {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: none; font: inherit; font-size: 0.85rem;
+  cursor: pointer;
+}
+.viewOn { background: var(--bg-active); color: var(--accent-bright); font-weight: 600; }
+.viewOff { background: transparent; color: var(--text-secondary); }
+.viewOff:hover { background: var(--bg-hover); }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .item {

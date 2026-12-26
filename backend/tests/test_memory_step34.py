@@ -273,6 +273,10 @@ def test_global_facts_work_in_another_workspace_of_the_same_account_only(api, st
     body = {"workspace_id": ws2, "message": "Which trains do I like?", "stream": False, "model": "m"}
     r = api.client.post("/api/v1/chat/", headers=api.me["headers"], json=body)
     assert r.status_code == 200, r.text
+    assert json.loads(urllib.parse.unquote(r.headers["X-Memory-Sources"])) == [], "a new workspace starts with memory off"
+    on = api.client.put(f"/api/v1/chat/memory/{ws2}/settings", headers=api.me["headers"], json={"memory": True})
+    assert on.status_code == 200 and on.json()["memory"] is True
+    r = api.client.post("/api/v1/chat/", headers=api.me["headers"], json=body)
     assert [c["text"] for c in json.loads(urllib.parse.unquote(r.headers["X-Memory-Sources"]))] == ["My name is Anna and I like trains."]
     # another account (a household member) never gets it, in any workspace; and cannot change or delete it
     r = api.client.post("/api/v1/chat/", headers=api.other["headers"], json={**body, "workspace_id": api.other["ws"]})
