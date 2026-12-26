@@ -23,10 +23,9 @@ from typing import Iterable, List, Optional, Tuple
 
 from app.core.chroma_store import open_chroma
 from app.core.collection_names import ALSO_REBUILT, ASIDE, NAMES_LOCK, put_back
-from app.core import netguard
 from app.core.config import settings
 from app.services import context_budget, model_window, trash
-from app.services.llm_service import llm_service
+from app.services.llm_service import llm_service, local_or_default
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
 from app.services.protected_collection import wrap as protect_collection
 from app.services.document_checks import INSTRUCTIONS_TO_AI
@@ -476,7 +475,8 @@ The user's messages:
 {user_messages}
 """
         # in the chat's own window: a larger or smaller one would load the model again before the next question
-        model = model if model and not netguard.is_cloud_model(model) else self.summarize_model
+        # only a model of this PC (Ollama is asked: a cloud model can have any name), else the engine's own one
+        model = local_or_default(model or self.summarize_model)
         room = model_window.room_for(model, [{"role": "user", "content": prompt.replace(user_messages, "")}])
         if context_budget.estimate_tokens(user_messages) > room:
             prompt = prompt.replace(user_messages, context_budget.cut_to_tokens(user_messages, max(200, room), keep_tail=0.6))

@@ -38,6 +38,7 @@
     <string name="error_too_many">Mit diesem PC sind bereits zehn Telefone gekoppelt. Entfernen Sie zuerst eines auf dem PC (Einstellungen &gt; Telefon).</string>
     <string name="error_unpaired">Dieses Telefon ist nicht mehr mit dem PC gekoppelt. Koppeln Sie es erneut.</string>
     <string name="error_pc_offline">StarkLLM auf dem PC ist vollständig offline und nimmt das Telefon gerade nicht an.</string>
+    <string name="error_pc_locked">StarkLLM auf dem PC ist gesperrt. Entsperren Sie es am PC und versuchen Sie es dann noch einmal.</string>
     <string name="error_server">StarkLLM auf dem PC konnte das nicht ausführen. Versuchen Sie es gleich noch einmal.</string>
     <string name="error_sent">Die Verbindung brach ab, nachdem dies an den PC gesendet wurde. Es wird kein zweites Mal gesendet; prüfen Sie, sobald der PC wieder erreichbar ist, ob es angekommen ist.</string>
     <string name="several_accounts">StarkLLM auf dem PC hat für dieses Telefon kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem PC und melden Sie sich an. Hat der PC mehrere Konten, koppeln Sie das Telefon erneut, während Ihr Konto auf dem PC angemeldet ist.</string>
@@ -341,4 +342,5 @@
     <string name="share_ask">In einem neuen Chat dazu fragen</string>
     <string name="share_waits">Gemerkt. Ein neuer Chat mit diesem Text öffnet sich, sobald der PC antwortet.</string>
     <string name="share_as_document">Als Dokument an den PC senden</string>
+    <string name="update_available">Eine neue Version ist verfügbar – holen Sie sie bei Google Play oder auf der Website</string>
 </resources>

@@ -73,6 +73,9 @@ def read(url: str) -> Page:
                              timeout=20)
     except netguard.OfflineBlocked:
         raise
+    except netguard.FetchLimit as e:
+        # fetch connects only to addresses of the internet, also when a name or a redirect leads elsewhere
+        raise PageProblem("address" if str(e) == netguard.NOT_ON_THE_INTERNET else "unreachable") from e
     except Exception as e:
         raise PageProblem("unreachable") from e
     return from_html(got.url, got.content, host)

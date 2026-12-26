@@ -16,7 +16,8 @@
     "ru uses gemma3:4b (same PC, 21 Dec 2026: naturalness 4.33 against 3.67, the same facts, 88.9 %, 14.3 s against 18.4 s;",
     "the tier's model put LaTeX and emojis into Russian answers and garbled a list).",
     "The highest tier that applies wins. Macs with Apple Silicon (one memory for processor and graphics) use only the",
-    "unified tiers, by their memory; these are not measured on Macs yet (docs/macos-port-plan.md)."
+    "unified tiers, by their memory. Measured on one Mac with 24 GB only (docs/mac-model-measurements.md); that a Mac below",
+    "20 GB gets the small models is calculated from it, not measured."
   ],
   "sizes": {
     "_about": "The download size of every model a first start can fetch, as the start screen names it before the download begins. Same figures as RECOMMENDED_MODELS (the tests compare them).",
@@ -37,7 +38,7 @@
     { "id": "gpu_24", "kind": "gpu", "gpu_gb": 20, "text": "qwen3:14b", "vision": "gemma3:12b" },
     { "id": "unified",    "kind": "unified", "ram_gb": 0,  "text": "qwen3:4b-instruct", "text_also": ["gemma3:4b"], "vision": "gemma3:4b",
       "text_by_language": {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b", "hi": "gemma3:4b", "id": "gemma3:4b", "ja": "gemma3:4b", "ru": "gemma3:4b"} },
-    { "id": "unified_16", "kind": "unified", "ram_gb": 15, "text": "qwen3:8b",  "vision": "qwen2.5vl:7b" },
+    { "id": "unified_24", "kind": "unified", "ram_gb": 20, "text": "qwen3:8b",  "vision": "qwen2.5vl:7b" },
     { "id": "unified_32", "kind": "unified", "ram_gb": 30, "text": "qwen3:14b", "vision": "gemma3:12b" }
   ]
 }

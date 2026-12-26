@@ -1,27 +1,47 @@
-# Homebrew (macOS) - draft
+# Homebrew (macOS)
 
-`starkllm.rb` is a draft cask for the Mac version of StarkLLM, which is being built. **Nothing is published:** there is
-no tap repository yet and no Mac file in any release.
+`brew install --cask starkchristian/tap/starkllm` installs StarkLLM on a Mac from our own tap, the repository
+`StarkChristian/homebrew-tap`. **Nothing is published yet** (checked 22 Dec 2026: the tap repository does not exist,
+no release has a Mac file, and Homebrew's own cask repository has no StarkLLM). The first Mac release is planned
+for 2.9.0.
 
-## When the first Mac release exists
+| File | What |
+|---|---|
+| `starkllm.rb` | the cask, as a template (version `0.0.0`, sha256 zeros): the dmg from the GitHub release, Apple silicon, macOS 15 or newer, copies `StarkLLM.app`, `zap` list for a full removal |
+| `update.py <version> [--out FILE]` | writes the cask for a release: version and the SHA-256 GitHub shows for `StarkLLM-v<version>-mac-arm64.dmg`, which must equal the line in `SHA256SUMS`. Exit 3 when the release has no Mac file |
+| `update.py --check FILE` | the rules for a cask: release URL only, no scripts, no `auto_updates`, no placeholder |
+| `.github/workflows/homebrew-tap.yml` | after a published final release with a Mac file: writes the cask and puts it into the tap as `Casks/starkllm.rb`. **Off until the secret `HOMEBREW_TAP_TOKEN` exists** |
+| `../test_packaging.py` | tests for all of this without a Mac (`.github/workflows/packaging.yml`) |
 
-1. The release carries `StarkLLM-v<version>-mac-arm64.dmg` and `StarkLLM-v<version>-mac-x64.dmg`, signed with the
-   Developer ID of Christian Stark and notarized (the same names `scripts/install/install.sh` looks for).
-2. Set `version` and both `sha256` values in `starkllm.rb` (from `SHA256SUMS` of the release, or the SHA-256 GitHub
-   shows for each file).
-3. With the owner's OK: create the public repository `StarkChristian/homebrew-tap` and put the file there as
-   `Casks/starkllm.rb`.
-4. Check on a Mac: `brew audit --cask --strict --online starkchristian/tap/starkllm`, then
-   `brew install --cask starkchristian/tap/starkllm` and `brew uninstall --zap --cask starkllm`.
+## What the owner does once (Homebrew)
 
-Users then install with
+1. Create the **public** repository `StarkChristian/homebrew-tap` (the name must start with `homebrew-`), with a
+   README (tick "Add a README file"). Nothing else goes in by hand.
+2. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token:
+   repository access "Only select repositories" → `homebrew-tap`; Repository permissions → **Contents: Read and
+   write**; nothing else.
+3. Repository StarkLLM → Settings → Secrets and variables → Actions → New repository secret: name
+   **`HOMEBREW_TAP_TOKEN`**, value the token.
+
+From then on every published final release that has `StarkLLM-v<version>-mac-arm64.dmg` and lists it in `SHA256SUMS`
+(`docs/mac-release-page.md`) updates the tap. By hand: Actions → "Release published: Homebrew cask" → Run workflow →
+the version. Without the secret, or for a release without a Mac file, the workflow only says so.
+
+## Check on a Mac after the first release
 
 ```sh
+brew tap starkchristian/tap
+brew audit --cask --strict --online starkchristian/tap/starkllm
 brew install --cask starkchristian/tap/starkllm
+brew uninstall --zap --cask starkllm
 ```
 
-Homebrew checks the SHA-256 of the download and keeps the quarantine flag, so Gatekeeper checks the signature and the
-notarization on the first start as usual. The official `homebrew/cask` repository wants an app that is already known
-and used; our own tap needs no approval from anyone.
+`brew audit` has not run on this cask yet (no Mac file exists to audit against); what it reports is fixed in
+`starkllm.rb` here, not in the tap.
 
-`auto_updates true`: the app updates itself (electron-updater), so `brew upgrade` leaves it alone unless `--greedy`.
+## How it behaves
+
+Homebrew checks the SHA-256 of the download and keeps the quarantine flag, so Gatekeeper checks the signature and the
+notarization on the first start as usual. The Mac app does not install updates by itself (it tells about a new version),
+so the cask has no `auto_updates`: `brew upgrade` brings the new version. The official `homebrew/cask` repository wants
+an app that is already known and used; our own tap needs no approval from anyone.
