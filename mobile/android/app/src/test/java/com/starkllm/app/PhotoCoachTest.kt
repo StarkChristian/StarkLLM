@@ -27,7 +27,7 @@ class PhotoCoachTest {
 
     @Test
     fun everyWordOfThePcHasItsTextAndAnUnknownOneIsNotSaid() {
-        for (p in listOf("dark", "bright", "blurry", "small", "tilted")) assert(photoProblemText(p) != null) { p }
+        for (p in listOf("dark", "bright", "blurry", "cut", "shadow", "small", "tilted")) assert(photoProblemText(p) != null) { p }
         assertNull(photoProblemText("upside-down"))
         assertEquals(R.string.photo_dark, photoProblemText("dark"))
     }

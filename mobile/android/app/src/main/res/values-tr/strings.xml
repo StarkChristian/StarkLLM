@@ -350,4 +350,6 @@
     <string name="photo_blurry">Fotoğraf bulanık. Lütfen kamerayı sabit tutup yeniden çekin.</string>
     <string name="photo_small">Fotoğraf çok küçük, bazı kelimeler okunamayabilir. Lütfen daha yakından çekin.</string>
     <string name="photo_tilted">Sayfa fotoğrafta çok eğri. Lütfen kamerayı sayfanın tam üstünde düz tutun.</string>
+    <string name="photo_cut">Sayfanın bir kısmı fotoğrafta kesik. Lütfen sayfanın tamamı görünecek şekilde yeniden çekin.</string>
+    <string name="photo_shadow">Sayfanın bir kısmı gölgede. Lütfen fotoğrafı eşit ışıkta, sayfada gölge olmadan yeniden çekin.</string>
 </resources>

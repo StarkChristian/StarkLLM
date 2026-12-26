@@ -349,4 +349,6 @@
     <string name="photo_blurry">Das Foto ist unscharf. Bitte halten Sie die Kamera ruhig und machen Sie es noch einmal.</string>
     <string name="photo_small">Das Foto ist sehr klein, manche Wörter sind vielleicht nicht lesbar. Bitte gehen Sie näher heran.</string>
     <string name="photo_tilted">Die Seite ist auf dem Foto sehr schief. Bitte halten Sie die Kamera gerade über die Seite.</string>
+    <string name="photo_cut">Ein Teil der Seite ist auf dem Foto abgeschnitten. Bitte machen Sie es noch einmal mit der ganzen Seite im Bild.</string>
+    <string name="photo_shadow">Ein Teil der Seite liegt im Schatten. Bitte machen Sie das Foto noch einmal bei gleichmäßigem Licht, ohne Schatten auf der Seite.</string>
 </resources>

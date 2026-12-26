@@ -347,4 +347,6 @@
     <string name="photo_blurry">写真がぼやけています。カメラを動かさずに撮り直してください。</string>
     <string name="photo_small">写真が小さすぎて、読めない文字があるかもしれません。もっと近づいて撮ってください。</string>
     <string name="photo_tilted">写真のページが大きく傾いています。カメラをページの真上でまっすぐに持ってください。</string>
+    <string name="photo_cut">写真でページの一部が切れています。ページ全体が写るように撮り直してください。</string>
+    <string name="photo_shadow">ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。</string>
 </resources>

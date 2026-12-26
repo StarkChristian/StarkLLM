@@ -26,6 +26,8 @@ test('the engine names the problems; the first one is said, in the user\'s langu
   assert.equal(calls[0][1].method, 'POST');
   assert.equal(coachText(problems), 'T:The photo is too dark. Please take it again in more light.');
   for (const p of ['bright', 'blurry', 'small', 'tilted']) assert.match(coachText([p]), /^T:The (photo|page) /);
+  for (const p of ['cut', 'shadow']) assert.match(coachText([p]), /^T:Part of the page /);
+  assert.match(coachText(['cut', 'shadow']), /cut off/);
   assert.equal(coachText([]), '');
   assert.deepEqual(coachLabels(), { title: 'T:Check the photo', use: 'T:Use anyway', other: 'T:Choose another' });
 });
@@ -43,7 +45,7 @@ test('never in the way: other files, an older engine, no connection or a word no
 
 test('every text is in all eleven languages', () => {
   const keys = [...src.matchAll(/t\('([^']+)'\)/g)].map((m) => m[1]);
-  assert.equal(keys.length, 8);
+  assert.equal(keys.length, 10);
   for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa', 'pt']) {
     const texts = JSON.parse(read(`../src/i18n/${lang}.json`));
     for (const k of keys) assert.ok(texts[k] && texts[k] !== k, `${lang}: ${k}`);

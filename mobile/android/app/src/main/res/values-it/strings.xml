@@ -350,4 +350,6 @@
     <string name="photo_blurry">La foto è sfocata. Tenga ferma la fotocamera e la rifaccia.</string>
     <string name="photo_small">La foto è molto piccola e alcune parole potrebbero non leggersi. Si avvicini di più.</string>
     <string name="photo_tilted">La pagina è molto storta nella foto. Tenga la fotocamera dritta sopra la pagina.</string>
+    <string name="photo_cut">Una parte della pagina è tagliata nella foto. La rifaccia con tutta la pagina nell\'immagine.</string>
+    <string name="photo_shadow">Una parte della pagina è in ombra. Rifaccia la foto con una luce uniforme, senza ombre sulla pagina.</string>
 </resources>

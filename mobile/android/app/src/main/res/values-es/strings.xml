@@ -350,4 +350,6 @@
     <string name="photo_blurry">La foto está borrosa. Mantenga la cámara quieta y hágala de nuevo.</string>
     <string name="photo_small">La foto es muy pequeña y puede que algunas palabras no se lean. Acérquese más.</string>
     <string name="photo_tilted">La página sale muy torcida en la foto. Sostenga la cámara recta encima de la página.</string>
+    <string name="photo_cut">Una parte de la página queda cortada en la foto. Hágala de nuevo con la página entera en la imagen.</string>
+    <string name="photo_shadow">Una parte de la página está en sombra. Haga la foto de nuevo con una luz uniforme, sin sombras sobre la página.</string>
 </resources>

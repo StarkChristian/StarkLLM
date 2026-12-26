@@ -1,4 +1,7 @@
-"""The look at a photo of a letter before it is read (services/photo_quality.py), with rendered letters made worse."""
+"""The look at a photo of a letter before it is read (services/photo_quality.py), with rendered letters made worse.
+
+The thresholds themselves come from the poor-scans bank (eval/poor-scans/results/photo-check-E12.md); these cases keep
+them where they are: a hint where the reading suffers, none where it reads well."""
 import io
 import random
 
@@ -52,22 +55,58 @@ def faded(img, amount):
     return Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), amount)
 
 
+def shadowed(img, strength):
+    """Light falling off towards one corner and a soft dark patch, like a hand or the phone over the page (as the
+    poor-scans bank makes it)."""
+    import numpy as np
+    a = np.asarray(img, dtype=np.float64)
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    f = 1.0 - strength * (xx / w * 0.7 + yy / h * 0.5) / 1.2
+    f *= 1.0 - strength * 0.55 * np.exp(-(((xx - w * 0.72) / (w * 0.30)) ** 2 + ((yy - h * 0.62) / (h * 0.22)) ** 2))
+    return Image.fromarray(np.clip(a * f[..., None], 0, 255).astype("uint8"))
+
+
+def few_lines(width=1240, height=1754) -> Image.Image:
+    """A short note: three lines of thin writing on a large page (little ink, as a handwritten note or a short letter)."""
+    img = Image.new("RGB", (width, height), (250, 250, 247))
+    d = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=width // 45)
+    for i, words in enumerate(("Liebe Frau Muster", "bitte rufen Sie mich an", "Danke, Anna")):
+        d.text((width * 0.1, height * (0.15 + 0.05 * i)), words, fill=(90, 90, 100), font=font)
+    return img
+
+
+def cut_off(img, share=0.25):
+    """The right side of the page is not in the picture: the lines run out of it."""
+    return img.crop((0, 0, int(img.width * (1 - share)), img.height))
+
+
 GOOD = letter()
 CASES = {
     "clean scan": (GOOD, []),
     "phone photo": (photo(letter(2400, 3394, seed=2)), []),
     "a bit dim": (ImageEnhance.Brightness(GOOD).enhance(0.45), []),
+    "dim, still read": (ImageEnhance.Brightness(GOOD).enhance(0.25), []),
     "a bit soft": (GOOD.filter(ImageFilter.GaussianBlur(0.8)), []),
     "a bit turned": (GOOD.rotate(7, expand=True, fillcolor=(250, 250, 247)), []),
     "a bit faded": (faded(GOOD, 0.5), []),
-    "dark": (ImageEnhance.Brightness(GOOD).enhance(0.25), ["dark"]),
-    "dark photo": (ImageEnhance.Brightness(photo(letter(2400, 3394, seed=3))).enhance(0.22), ["dark"]),
-    "washed out": (faded(GOOD, 0.8), ["bright"]),
+    "faded, still read": (faded(GOOD, 0.8), []),
+    "a short note in thin writing": (few_lines(), []),
+    "dark": (ImageEnhance.Brightness(GOOD).enhance(0.12), ["dark"]),
+    "dark photo": (ImageEnhance.Brightness(photo(letter(2400, 3394, seed=3))).enhance(0.11), ["dark"]),
+    "washed out": (faded(GOOD, 0.88), ["bright"]),
     "blurred": (GOOD.filter(ImageFilter.GaussianBlur(4)), ["blurry"]),
     "blurred photo": (photo(letter(2400, 3394, seed=4)).filter(ImageFilter.GaussianBlur(7)), ["blurry"]),
     "rather blurred": (GOOD.filter(ImageFilter.GaussianBlur(3)), ["blurry"]),
     "softer, still read": (GOOD.filter(ImageFilter.GaussianBlur(1.5)), []),
     "turned photo": (photo(letter(2400, 3394, seed=6), angle=20), ["tilted"]),
+    "a light shadow": (shadowed(GOOD, 0.30), []),
+    "a strong shadow": (shadowed(GOOD, 0.62), ["shadow"]),
+    "a strong shadow on a photo": (shadowed(photo(letter(2400, 3394, seed=7)), 0.62), ["shadow"]),
+    "cut off": (cut_off(GOOD), ["cut"]),
+    "cut off photo": (cut_off(photo(letter(2400, 3394, seed=8)), 0.2), ["cut"]),
+    "only the margin is cut": (GOOD.crop((40, 40, GOOD.width - 40, GOOD.height - 40)), []),
     "small": (GOOD.resize((420, 594)), ["small"]),
     "tilted": (GOOD.rotate(22, expand=True, fillcolor=(250, 250, 247)), ["tilted"]),
     "tilted the other way": (GOOD.rotate(-18, expand=True, fillcolor=(250, 250, 247)), ["tilted"]),

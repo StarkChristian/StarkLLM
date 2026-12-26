@@ -350,4 +350,6 @@
     <string name="photo_blurry">The photo is blurry. Please hold the camera still and take it again.</string>
     <string name="photo_small">The photo is very small, so some words may not be readable. Please take it closer.</string>
     <string name="photo_tilted">The page is very crooked in the photo. Please hold the camera straight above the page.</string>
+    <string name="photo_cut">Part of the page is cut off in the photo. Please take it again with the whole page in the picture.</string>
+    <string name="photo_shadow">Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.</string>
 </resources>

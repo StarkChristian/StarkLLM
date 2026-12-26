@@ -159,6 +159,8 @@ internal fun photoProblemText(problem: String): Int? = when (problem) {
     "dark" -> R.string.photo_dark
     "bright" -> R.string.photo_bright
     "blurry" -> R.string.photo_blurry
+    "cut" -> R.string.photo_cut
+    "shadow" -> R.string.photo_shadow
     "small" -> R.string.photo_small
     "tilted" -> R.string.photo_tilted
     else -> null

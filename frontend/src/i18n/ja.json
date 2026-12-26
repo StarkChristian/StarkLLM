@@ -3144,5 +3144,7 @@
   "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "写真が明るすぎて、文字が薄くなっています。フラッシュや強い光を使わずに撮り直してください。",
   "The photo is blurry. Please hold the phone still and take it again.": "写真がぼやけています。スマートフォンを動かさずに撮り直してください。",
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "写真が小さすぎて、読めない文字があるかもしれません。もっと大きな写真を使うか、近づいて撮ってください。",
-  "The page is very crooked in the photo. Please hold the phone straight above the page.": "写真のページが大きく傾いています。スマートフォンをページの真上でまっすぐに持ってください。"
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "写真のページが大きく傾いています。スマートフォンをページの真上でまっすぐに持ってください。",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "写真でページの一部が切れています。ページ全体が写るように撮り直してください。",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。"
 }

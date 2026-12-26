@@ -1,39 +1,53 @@
-"""A quick look at a photo of a letter BEFORE it is read: too dark, too bright, blurred, too small or strongly tilted.
+"""A quick look at a photo of a letter BEFORE it is read: too dark, too pale, blurred, part of the page cut off, a strong
+shadow on the page, too small or strongly tilted.
 
 The app (PC upload, and the phone's "Photograph a letter") then says so in one friendly line, with "Use anyway" and
 "Take again" / "Choose another". It never stops the upload. After reading, other checks still speak (garbled_ocr.py,
 picture_text.py, photo_check.py); this one is earlier, so the user can take the photo again while the letter is in hand.
 
-Rules on numbers only (Pillow and numpy, no model, no new library), on a copy of at most LOOK_SIDE pixels: about 50 ms
-for a 12-megapixel phone photo. The thresholds were set with rendered letters made darker, brighter, blurred, smaller and
-turned (tests/test_photo_quality.py makes them the same way); a normal phone photo of a page on a table passes.
-STARKLLM_PHOTO_COACH=off turns the look off (nothing is ever said).
+Rules on numbers only (Pillow and numpy, no model, no new library), on a copy of at most LOOK_SIDE pixels: well under a
+second for a 12-megapixel phone photo. The thresholds are set with the poor-scans bank (eval/poor-scans, 694 invented
+pictures, and in-between strengths made with its own code), so that a hint comes where the reading really suffers and
+not where it reads well (eval/poor-scans/results/photo-check-E12.md). STARKLLM_PHOTO_COACH=off turns the look off.
 """
 import io
 import os
 from typing import Dict, List, Optional
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 LOOK_SIDE = 1000            # the copy that is looked at; also makes the blur measure the same for every camera
 # the size of the photo itself: below this long side Tesseract gets too few pixels per letter (an A4 page at < ~85 dpi)
 MIN_LONG_SIDE = 1000
 MIN_SHORT_SIDE = 600
-# light: the paper (the 90th percentile of the grey) and the ink (the 2nd percentile), 0..255
-DARK_PAPER = 75             # rendered letter at 25 % light: 62, phone photo at 22 %: 54; at 45 %: 112 (read after autocontrast)
-BRIGHT_INK = 175            # washed out: the darkest text is a light grey (letter faded by 80 %: 218, by 50 %: 163)
-BRIGHT_SPREAD = 40          # ... and paper and ink are this close
+# light: the paper (the 90th percentile of the grey) and the writing: the 5th percentile of what is clearly darker than
+# the paper (a fixed share of all pixels would be the paper itself on a page with little or thin writing, such as a
+# short Arabic letter or a handwritten note)
+WRITING = 20                # this much darker than the paper is writing (paper grain and JPEG noise stay above)
+MIN_WRITING = 200           # fewer such pixels: no writing to judge
+DARK_PAPER = 35             # the bank's pages made darker (eval/poor-scans/results/photo-check-E12.md) read as well as the
+                            # bright ones down to a paper level of 38; at 31 (an angled photo at 15 % light) some facts were lost
+BRIGHT_INK = 216            # pale: the writing is a light grey (the bank's toner-low letters, 204-208, read well)
+BRIGHT_SPREAD = 45          # ... and paper and writing are this close
 BLANK_SPREAD = 8            # closer still: an empty page (a back side), nothing to say
 # sharpness of the copy after its contrast is stretched (a dim photo is not called blurred), see _sharpness: a sharp
-# scan or phone photo 1.4-1.5, slightly soft (blur radius 0.6 px of the copy) ~0.8, radius 1.2: 0.16-0.27, 1.5: 0.09-0.14
-BLURRED = 0.15
+# page 1.1-1.5; the bank's blur at 300 dpi, sigma 2.2: 0.66-0.79 (83 % of the facts read, as sharp), 2.8: 0.51-0.63
+# (72 %), 3.4: 0.37-0.49 (65 %), 4.6: 0.20-0.32 (36 %); its angled phone photos 0.61-0.76 read well
+BLURRED = 0.45
 MIN_INK = 0.004             # share of dark pixels below which the page is (nearly) blank: no blur or tilt verdict
 # tilt: the reader straightens up to ocr_service.MAX_SKEW (10 degrees) by itself; more than this is said
 TILTED = 12
 LOOK_TILT = 30
 CLEAR_TILT = 1.3            # the best angle must give clearly sharper line steps than straight
+# the paper of the page in cells of CELL pixels of the copy: its level is the 90th percentile of the cell
+CELL = 25
+SHADOW = 0.835              # the darkest paper of the page (5th percentile of the cells) below this share of the lightest:
+                            # the bank's shadow at strength 0.40 (0.81-0.83) already loses phone numbers and IBANs, at 0.30
+                            # (0.85-0.87) it reads nearly as well as without
+CUT = 0.004                 # share of one edge of the picture covered by letter strokes that run out of the picture
+STROKE = 40                 # a longer dark run along an edge is a table or a border, not a letter cut off
 
-PROBLEMS = ("dark", "bright", "blurry", "small", "tilted")      # in this order of weight; the app names the first one
+PROBLEMS = ("dark", "bright", "blurry", "cut", "shadow", "small", "tilted")   # in this order of weight; the app names the first
 
 
 def enabled() -> bool:
@@ -53,8 +67,7 @@ def _grey(img: Image.Image) -> Image.Image:
 def _sharpness(a) -> float:
     """Energy of the second differences (the Laplacian) over that of the first: high where the edges of the letters are
     steep, low where they are smeared. Unlike the variance of the Laplacian alone it hardly depends on how much text the
-    page has or how much table is around it (measured: the same blur gives 0.27 on a scan and 0.16 on a photo; the plain
-    variance gave 912 and 163)."""
+    page has or how much table is around it."""
     import numpy as np
     inner = a[1:-1, 1:-1]
     lap = (a[1:-1, :-2] + a[1:-1, 2:] + a[:-2, 1:-1] + a[2:, 1:-1]) - 4 * inner
@@ -78,6 +91,71 @@ def _tilt(ink) -> float:
     return float(best) if scores[best] > CLEAR_TILT * straight else 0.0
 
 
+def _paper(a):
+    """The paper level of each CELL x CELL cell (its 90th percentile: the writing in it does not count)."""
+    import numpy as np
+    gh, gw = max(a.shape[0] // CELL, 1), max(a.shape[1] // CELL, 1)
+    cells = a[:gh * CELL, :gw * CELL].reshape(gh, CELL, gw, CELL).transpose(0, 2, 1, 3).reshape(gh, gw, -1)
+    return np.percentile(cells, 90, axis=2)
+
+
+def _page(paper):
+    """The cells of the page: the bright part when the photo shows a darker table around it, else all. The table and
+    the page are told apart by Otsu's threshold, used only when it separates two clear groups."""
+    import numpy as np
+    v = paper.ravel()
+    hist = np.bincount(np.clip(v, 0, 255).astype(int), minlength=256) / v.size
+    w = np.cumsum(hist)
+    mu = np.cumsum(hist * np.arange(256))
+    between = (mu[-1] * w - mu) ** 2 / np.maximum(w * (1 - w), 1e-9)
+    t = int(np.argmax(between))
+    page = paper > t
+    if between[t] < 0.6 * max(float(np.var(v)), 1e-9) or page.mean() > 0.97 or page.mean() < 0.2:
+        return np.ones_like(paper, dtype=bool)
+    return page
+
+
+def _shadow(paper) -> float:
+    """The darkest paper of the page against its lightest (5th and 95th percentile of the cells, one cell in from the
+    page's edge): 1.0 for even light."""
+    import numpy as np
+    page = _page(paper)
+    inner = page.copy()
+    inner[1:] &= page[:-1]
+    inner[:-1] &= page[1:]
+    inner[:, 1:] &= page[:, :-1]
+    inner[:, :-1] &= page[:, 1:]
+    values = paper[inner] if inner.sum() >= 6 else paper[page]
+    low, high = np.percentile(values, (5, 95))
+    return float(low / max(high, 1.0))
+
+
+def _cut(a, paper) -> float:
+    """The largest share of one edge of the picture covered by letter strokes that run out of it: writing that goes on
+    past the edge, so part of the page is not in the photo. Only an edge that lies on the paper counts (a table or a
+    dark border around the page is fine), and only short dark runs (letters, not a long border)."""
+    import numpy as np
+    h, w = a.shape
+    rows = np.minimum(np.arange(h) // CELL, paper.shape[0] - 1)
+    cols = np.minimum(np.arange(w) // CELL, paper.shape[1] - 1)
+    local = paper[rows][:, cols]
+    rel = a / np.maximum(local, 1.0)
+    ink = np.asarray(Image.fromarray(((rel < 0.6) * 255).astype("uint8")).filter(ImageFilter.MedianFilter(3))) > 0
+    on_paper = (rel > 0.85) & (local > 0.6 * float(np.percentile(paper, 95)))
+    band = 3
+    edges = ((ink[:band].any(axis=0), on_paper[:band]), (ink[h - band:].any(axis=0), on_paper[h - band:]),
+             (ink[:, :band].any(axis=1), on_paper[:, :band]), (ink[:, w - band:].any(axis=1), on_paper[:, w - band:]))
+    worst = 0.0
+    for line, paper_band in edges:
+        if paper_band.mean() < 0.5:
+            continue
+        starts = np.flatnonzero(np.diff(np.concatenate(([0], line.astype(np.int8), [0]))) == 1)
+        ends = np.flatnonzero(np.diff(np.concatenate(([0], line.astype(np.int8), [0]))) == -1)
+        runs = ends - starts
+        worst = max(worst, float(runs[runs <= STROKE].sum()) / line.size)
+    return worst
+
+
 def _upright_size(img: Image.Image) -> tuple:
     """The size as the photo is seen: a phone writes a turned photo with an EXIF note instead of turning its pixels."""
     w, h = img.size
@@ -91,15 +169,21 @@ def measure(img: Image.Image, size: Optional[tuple] = None) -> Dict:
     width, height = size or _upright_size(img)
     grey = _grey(img)
     a = np.asarray(grey, dtype=np.float64)
-    ink_level, paper = (float(v) for v in np.percentile(a, (2, 90)))
-    spread = max(paper - ink_level, 1.0)
+    ink_level, paper_level = (float(v) for v in np.percentile(a, (2, 90)))
+    writing = a[a < paper_level - WRITING]
+    darkest = float(np.percentile(writing, 5)) if writing.size >= MIN_WRITING else paper_level
+    spread = max(paper_level - ink_level, 1.0)
     stretched = np.clip((a - ink_level) * (255.0 / spread), 0, 255)
     ink = stretched < 128
-    out = {"width": int(width), "height": int(height), "paper": round(paper, 1), "ink": round(ink_level, 1),
-           "sharpness": None, "tilt": 0.0}
+    out = {"width": int(width), "height": int(height), "paper": round(paper_level, 1), "ink": round(darkest, 1),
+           "sharpness": None, "tilt": 0.0, "shadow": 1.0, "cut": 0.0}
     if ink.mean() >= MIN_INK and spread >= 12:
         out["sharpness"] = round(_sharpness(stretched), 3)
         out["tilt"] = _tilt(ink)
+    if a.shape[0] >= 4 * CELL and a.shape[1] >= 4 * CELL and paper_level - darkest >= BLANK_SPREAD:
+        paper = _paper(a)
+        out["shadow"] = round(_shadow(paper), 3)
+        out["cut"] = round(_cut(a, paper), 4)
     return out
 
 
@@ -111,6 +195,10 @@ def problems(m: Dict) -> List[str]:
         found.add("bright")
     if m["sharpness"] is not None and m["sharpness"] < BLURRED:
         found.add("blurry")
+    if m.get("cut", 0.0) >= CUT:
+        found.add("cut")
+    if m.get("shadow", 1.0) < SHADOW and "dark" not in found:
+        found.add("shadow")
     if max(m["width"], m["height"]) < MIN_LONG_SIDE or min(m["width"], m["height"]) < MIN_SHORT_SIDE:
         found.add("small")
     if abs(m["tilt"]) >= TILTED:

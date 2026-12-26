@@ -347,4 +347,6 @@
     <string name="photo_blurry">照片模糊。请拿稳相机，重新拍摄。</string>
     <string name="photo_small">照片太小，有些字可能看不清。请靠近一些拍摄。</string>
     <string name="photo_tilted">照片里的页面太歪了。请把相机平稳地放在页面正上方拍摄。</string>
+    <string name="photo_cut">照片中页面有一部分被截掉了。请重新拍摄，让整页都在画面里。</string>
+    <string name="photo_shadow">页面有一部分在阴影里。请在光线均匀的地方重新拍摄，不要让阴影落在页面上。</string>
 </resources>
