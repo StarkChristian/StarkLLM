@@ -185,7 +185,10 @@ test('the shell scripts parse', { skip: !linux && 'bash scripts are checked on L
   }
 });
 
-test('update.sh switches to a new release, goes back when it does not answer, and keeps three', { skip: !linux && 'needs Linux' }, async (t) => {
+// update.sh asks the health check with curl, as on the server (install.sh checks that it is there)
+const hasCurl = linux && require('child_process').spawnSync('sh', ['-c', 'command -v curl']).status === 0;
+test('update.sh switches to a new release, goes back when it does not answer, and keeps three',
+  { skip: (!linux && 'needs Linux') || (!hasCurl && 'needs curl, as on the server') }, async (t) => {
   const os = require('os');
   const http = require('http');
   const { spawn } = require('child_process');
