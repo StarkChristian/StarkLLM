@@ -68,6 +68,8 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
+| `STARKLLM_SMALL_MODEL_CONTEXT` | (none) | `1`: a chat model of 4 billion parameters or fewer gets at most 10 passages, the best first and none repeated, and the whole workspace only up to 6144 tokens (eval switch, off until measured). |
+| `STARKLLM_ANSWERABLE_CHECK` | (none) | `1`: before a document answer with a not clearly good search result, the local model is asked once whether a passage answers the question and must give a quote that StarkLLM finds word for word; otherwise the answer says the documents do not contain it (eval switch, off until measured). |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |

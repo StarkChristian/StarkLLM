@@ -57,7 +57,7 @@ except ImportError:
 from app.services.chat_pipeline.web_search import (  # noqa: F401
     WEB_SEARCH_ENGINES, WIKIPEDIA_AGENT, _SEARCH_REGIONS, search_regions, _QUESTION_WORDS, wiki_keywords, wikipedia_search, search_query,
 )
-from app.services.chat_pipeline import own_search, web_search
+from app.services.chat_pipeline import own_search, web_search, answerable_stage
 from app.services.chat_pipeline.intent import names_documents
 from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
@@ -1966,7 +1966,7 @@ async def chat(
     ct.handed_over = False  # its worker ends it
     chat_trace.start(ct, chat_settings.read(current_user))  # the local trace for testers, off by default (#563)
     try:
-        for stage in (_gather_chat, _gather_turn, _gather_documents, _retrieve, _retrieve_checks, _fit_sections,
+        for stage in (_gather_chat, _gather_turn, _gather_documents, _retrieve, answerable_stage.check_answerable, _retrieve_checks, _fit_sections,
                       _fit_mode, _fit_tools, _fit_prompt, _fit_messages, _call_prepare):
             _began = time.perf_counter()
             answer = await stage(ct)
