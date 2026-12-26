@@ -3172,5 +3172,5 @@
   "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "このページには AI アシスタントに向けた文章があります。StarkLLM を操ろうとしている可能性があります。",
   "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "StarkLLM はこのタスクで {source} の内容を読みました。隠れた指示が含まれている可能性があります。",
   "I have checked what is sent and want this.": "送信される内容を確認しました。実行します。",
-  "StarkLLM says:": "StarkLLM のコメント:"
+  "StarkLLM says:": "StarkLLM のコメント："
 }

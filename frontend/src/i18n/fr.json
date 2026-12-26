@@ -3171,6 +3171,6 @@
   "This step was not in the plan you saw.": "Cette étape ne figurait pas dans le plan que vous avez vu.",
   "The page has text addressed to an AI assistant. It may try to steer StarkLLM.": "La page contient un texte adressé à un assistant IA. Il peut essayer d’orienter StarkLLM.",
   "StarkLLM read content from {source} in this task. It may contain hidden instructions.": "StarkLLM a lu du contenu de {source} dans cette tâche. Il peut contenir des instructions cachées.",
-  "I have checked what is sent and want this.": "J’ai vérifié ce qui est envoyé et je le veux.",
+  "I have checked what is sent and want this.": "J’ai vérifié ce qui est envoyé et je suis d’accord.",
   "StarkLLM says:": "StarkLLM dit :"
 }
