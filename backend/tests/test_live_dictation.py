@@ -182,6 +182,30 @@ def test_the_end_writes_down_the_rest_and_lets_the_sound_go():
     assert [c["text"] for c in of(events, "commit")] == ["bis morgen"] and s.kept_seconds() == 0
 
 
+def test_no_pass_starts_after_the_session_ended():
+    engine = Script([[W(" hello", 0.0, 0.4)]])
+    s = L.LiveSession(engine, ["en"], speech=talking)
+    s.feed(sound(1))
+    s.close()
+    s.feed(sound(1))                        # a message that arrives late
+    assert s.kept_seconds() == 0 and not s.has_new() and s.tick() == [] and s.finish() == []
+    assert engine.calls == [] and engine.choices == []
+
+
+def test_a_page_that_leaves_while_the_language_is_chosen_gets_no_words_decoded():
+    class Leaving(Script):
+        def language(self, audio, languages, recent=None, seconds=0.0):
+            session.close()                 # the page leaves while this pass runs in its thread
+            return super().language(audio, languages, recent, seconds)
+
+    engine = Leaving([[W(" salam", 0.0, 0.4)]])
+    session = L.LiveSession(engine, ["fa", "de"], speech=talking)
+    session.feed(sound(3))
+    session.tick()
+    assert engine.choices and engine.calls == []
+    assert session.kept_seconds() == 0 and session.tick() == []
+
+
 def test_the_name_of_the_app_is_written_as_it_is_spelled():
     s = L.LiveSession(Script([[W(" Stark", 0.0, 0.4), W(" L.L.M.", 0.4, 0.9)]]), ["en"], speech=paused)
     s.feed(sound(2))
