@@ -28,7 +28,7 @@ test('the check finds what must not be there, and what is missing', () => {
 
 test('the check reads a packed app', async (t) => {
   let asar;
-  try { asar = require('@electron/asar'); } catch (e) { t.skip('@electron/asar is not installed'); return; }
+  try { asar = require('@electron/asar'); } catch { t.skip('@electron/asar is not installed'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pack-'));
   for (const f of [...NEEDED, 'tools/x.js', 'node_modules/lib/test/a.js']) {
     fs.mkdirSync(path.dirname(path.join(dir, 'app', f)), { recursive: true });

@@ -25,7 +25,7 @@ async function showText({ text, dir, makeWindow }) {
     await win.loadFile(file);
     if (!early) await closed;
     return true;
-  } catch (e) {
+  } catch {
     if (win && !win.isDestroyed()) win.destroy();
     return false;
   } finally {

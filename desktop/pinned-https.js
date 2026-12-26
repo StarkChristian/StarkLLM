@@ -43,10 +43,10 @@ function pinnedFetch({ pin = '', onPin = () => {}, connect } = {}) {
     const port = Number(u.port) || 443;
     const socket = await connectChecked({
       host, port, pinned, connect,
-      onFirst: (fp) => { pinned = fp; try { onPin(fp); } catch (e) { /* saved next time */ } },
+      onFirst: (fp) => { pinned = fp; try { onPin(fp); } catch { /* saved next time */ } },
     });
     const body = opts.body == null ? null : Buffer.from(String(opts.body), 'utf8');
-    const headers = { ...(opts.headers || {}), Host: u.host };
+    const headers = { ...opts.headers, Host: u.host };
     if (body) headers['Content-Length'] = String(body.length);
     return new Promise((resolve, reject) => {
       // no agent: the request goes over the socket that was checked above, not over a new connection

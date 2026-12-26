@@ -18,7 +18,7 @@ const morePrivate = (a, b) => (rank(a) >= rank(b) ? a : b);
 
 // Permissions of the app's own page that a level takes away (window-security.js decides the rest).
 function permissionBlocked(permission, level) {
-  return level === 'confidential' && /^clipboard/.test(String(permission));
+  return level === 'confidential' && String(permission).startsWith('clipboard');
 }
 
 // The question before the app becomes less private from the tray menu (the page asks its own, in the page).

@@ -20,7 +20,7 @@ export default function MeetingTasks({ token, onOpen }) {
     try {
       const res = await fetch('/api/v1/meetings/tasks', { headers });
       if (res.ok) setTasks((await res.json()).tasks || []);
-    } catch (_) { /* nothing shown */ }
+    } catch { /* nothing shown */ }
   };
   useEffect(() => {
     if (!token) return undefined;

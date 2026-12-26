@@ -181,7 +181,7 @@ test('the Nordlicht sign-up page of the test kit', () => {
   assert.strictEqual((signup.match(/type="password" autocomplete="new-password"/g) || []).length, 2);
   for (const id of ['name', 'email', 'pw', 'pw2', 'news', 'terms', 'create']) assert.ok(signup.includes(`id="${id}"`), id);
   // the check is named in a way the code recognises in each language, and the first step does not show it
-  for (const lang of ['en', 'de']) assert.ok(new RegExp(lang + ": \{[^}]*?capTitle: '[^']*CAPTCHA").test(texts), lang);
+  for (const lang of ['en', 'de']) assert.ok(new RegExp(lang + ": {[^}]*?capTitle: '[^']*CAPTCHA").test(texts), lang);
   assert.ok(/capTitle: '[^']*CAPTCHA[^']*'/.test(textsFa), 'fa');
   // the Persian file has every key of the English texts
   const keys = (block) => new Set(block.match(/[a-zA-Z0-9]+(?=: ['{])/g));

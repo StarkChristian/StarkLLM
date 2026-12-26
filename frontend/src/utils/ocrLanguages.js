@@ -44,7 +44,7 @@ export function ocrLanguageName(code, locale, fallback = code) {
   try {
     const name = new Intl.DisplayNames([locale], { type: 'language' }).of(tag);
     return name && name !== tag ? name : fallback;
-  } catch (_) {
+  } catch {
     return fallback;
   }
 }
