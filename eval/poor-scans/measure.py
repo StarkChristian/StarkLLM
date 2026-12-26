@@ -28,6 +28,10 @@ def main():
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--langs", default="")
     ap.add_argument("--workdir", required=True, help="scratch folder (the app writes data/ below it)")
+    ap.add_argument("--psm", default="3", help="Tesseract page layout (the app reads with 3)")
+    ap.add_argument("--dpi400", action="store_true", help="pictures a third larger, as a 400 dpi scan of a 300 dpi page")
+    ap.add_argument("--japanese-once", action="store_true", help="no second reading as Chinese (before 26 Dec 2026)")
+    ap.add_argument("--only", default="", help="file with one picture name per line: measure only these")
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     os.chdir(args.workdir)
@@ -37,6 +41,17 @@ def main():
     sys.path.insert(0, BACKEND)
     from app.services import document_health, garbled_ocr
     from app.services import ocr_service as O
+    from app.services import picture_text
+    if args.psm != "3":
+        config = O.OcrService._config
+        O.OcrService._config = lambda self, base="": config(self, base.replace("--psm 3", "--psm " + args.psm))
+    if args.dpi400:
+        O.MAX_LONG_SIDE = 4800
+        prepare = O.OcrService.prepare
+        O.OcrService.prepare = lambda self, img: prepare(self, img.resize((img.width * 4 // 3, img.height * 4 // 3)))
+    if args.japanese_once:
+        picture_text.chinese_not_japanese = lambda text: False
+    only = {l.strip() for l in open(args.only, encoding="ascii") if l.strip()} if args.only else None
 
     svc = O.OcrService()
     st = svc.status()
@@ -63,7 +78,7 @@ def main():
         done = {json.loads(l)["file"] for l in open(args.out, encoding="ascii")}
     with open(args.out, "a", encoding="ascii") as out:
         for k, entry in enumerate(manifest):
-            if k % n != i or entry["file"] in done or (langs and entry["lang"] not in langs):
+            if k % n != i or entry["file"] in done or (langs and entry["lang"] not in langs) or (only and entry["file"] not in only):
                 continue
             seen.clear()
             t = time.time()
@@ -93,3 +108,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import resource
+    print("peak memory MB: tesseract %.0f, this process %.0f" % (resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024,
+                                                         resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), flush=True)

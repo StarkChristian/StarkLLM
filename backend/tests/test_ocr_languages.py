@@ -354,6 +354,29 @@ def test_ticking_persian_beside_german_does_not_spoil_the_persian_page(folder, m
     assert reads == [["ara", "fas", "eng"]]
 
 
+# a Chinese page that osd took for Japanese, as the Japanese data reads it, and as the Chinese data reads it
+ZH_AS_JA = "C) 2s wEssRaa\n\u7fe0 \u6e56 \u82d1 3 \u682a 1202 \u5ba4\n\u4e0a \u6d77 \u5e02 \u793a\u4f8b \u533a \u7d46 \u6e56 \u8def 18 \u53f7\n\u65e5 \u671f : 2027-01-12\nWAS: 1,716.007\u00a2\n\u7279 \u6295 \u898f\u5b9a \u53ce \u53d6 \u6ede \u925b \u91d1 \u3002 \u9069 \u81f4 \u7533 021-5555-0142 (\u5468\u4e00 \u81f3 \u5468 \u4e94)"
+ZH = "\u7fe0\u6e56\u82d1\u7269\u4e1a\u670d\u52a1\u6709\u9650\u516c\u53f8\n\u65e5\u671f\uff1a2027-01-12\n\u672c\u671f\u5e94\u7f34\u91d1\u989d\uff1a1,716.00\u5143\n\u54a8\u8be2\u7535\u8bdd 021-5555-0142\uff08\u5468\u4e00\u81f3\u5468\u4e94\uff09"
+JA = "\u3044\u3064\u3082\u3054\u5229\u7528\u3044\u305f\u3060\u304d\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u4eca\u6708\u306e\u96fb\u6c17\u6599\u91d1\u306e\u304a\u652f\u6255\u3044\u304c\u78ba\u8a8d\u3067\u304d\u3066\u304a\u308a\u307e\u305b\u3093\u3002\u304a\u652f\u6255\u3044\u671f\u9650\u307e\u3067\u306b\u304a\u632f\u8fbc\u307f\u304f\u3060\u3055\u3044\u3002\u91d1\u984d 8,420\u5186"
+
+
+def test_a_chinese_page_osd_takes_for_japanese_is_read_again_as_chinese(folder, monkeypatch, tmp_path):
+    path = tmp_path / "letter.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    svc, reads = _reader(monkeypatch, "Japanese", sorted(L.BUNDLED), {("jpn", "eng"): ZH_AS_JA, ("chi_sim", "eng"): ZH})
+    page = svc.text_of_picture(str(path))[0]
+    assert reads == [["jpn", "eng"], ["chi_sim", "eng"]]
+    assert page.text == ZH
+
+
+def test_a_japanese_page_is_read_once(folder, monkeypatch, tmp_path):
+    path = tmp_path / "letter.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    svc, reads = _reader(monkeypatch, "Japanese", sorted(L.BUNDLED), {("jpn", "eng"): JA})
+    page = svc.text_of_picture(str(path))[0]
+    assert reads == [["jpn", "eng"]] and page.text == JA
+
+
 def test_the_language_of_the_app_is_read_until_the_user_chooses(admin, folder, monkeypatch):
     monkeypatch.delenv("OCR_LANGUAGES", raising=False)
     monkeypatch.setattr(ocr_service, "_check", _all_bundled)

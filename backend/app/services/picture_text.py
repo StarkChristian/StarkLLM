@@ -45,6 +45,23 @@ SCRIPT_LANGUAGES: Dict[str, tuple] = {
     "Korean": ("kor",), "Hangul": ("kor",),
 }
 
+# osd takes many Chinese pages for Japanese (the same characters), and the Japanese data alone reads simplified Chinese
+# badly: whole lines come out as Latin letters, 元 as "7¢". A Japanese page always has kana between its kanji; a page
+# read with the Japanese data that has hardly any is read again with the Chinese data (eval/poor-scans, 26 Dec 2026:
+# facts of the Chinese letters read right 58% -> 69%, Japanese pages unchanged).
+JAPANESE_SCRIPTS = ("Japanese", "Hiragana", "Katakana")
+_HAN = re.compile("[\u3400-\u4dbf\u4e00-\u9fff]")
+_KANA = re.compile("[\u3041-\u3096\u30a1-\u30fa]")
+MIN_HAN = 20             # fewer characters say nothing
+MAX_KANA_SHARE = 0.05    # Japanese letters have about a third kana
+
+
+def chinese_not_japanese(text: Optional[str]) -> bool:
+    """True when a page read as Japanese has many Han characters and hardly any kana."""
+    han = len(_HAN.findall(text or ""))
+    kana = len(_KANA.findall(text or ""))
+    return han >= MIN_HAN and kana < MAX_KANA_SHARE * (han + kana)
+
 # the letters of the scripts the vision model is asked to copy: a copy of a Persian page is in Arabic letters
 SCRIPT_LETTERS: Dict[str, "re.Pattern"] = {
     "Arabic": re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]"),

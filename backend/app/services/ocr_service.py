@@ -259,6 +259,12 @@ class OcrService:
         own += ["eng"] if "eng" in installed else []
         return [] if tesseract_lang(own) == tesseract_lang(status.get("languages")) else own
 
+    def _chinese_languages(self) -> List[str]:
+        """Chinese data to read a page again with that osd took for Japanese (picture_text.chinese_not_japanese)."""
+        installed = set(self.status().get("installed") or [])
+        own = [c for c in ("chi_sim", "chi_tra") if c in installed]
+        return own + ["eng"] if own and "eng" in installed else own
+
     def _latin_again(self, text: str) -> List[str]:
         """The languages to read a Latin page with once more: its own language first, when its words are plainly of an
         installed language that is not chosen, and the chosen ones; [] otherwise."""
@@ -308,6 +314,11 @@ class OcrService:
                 again = self._read(prepared, latin)
                 if again.readable and again.confidence >= result.confidence - 2:
                     result = again
+        if script in picture_text.JAPANESE_SCRIPTS and picture_text.chinese_not_japanese(result.text):
+            chinese = self._chinese_languages()
+            again = self._read(prepared, chinese) if chinese else None
+            if again and again.readable and again.confidence >= result.confidence - 2:
+                result, script = again, "HanS"
         if result.readable and result.lines:
             result.unsure = ocr_numbers.check(result.lines)
         result.rotated = turn

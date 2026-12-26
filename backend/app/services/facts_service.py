@@ -15,7 +15,7 @@ from app.services.dates_service import (
     letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
-from app.services import locale_rules
+from app.services import cjk_capital, locale_rules
 
 # Kinds of documents, most specific first: a "Mahnung" from an "Inkassobüro" is debt collection, a
 # "Kündigungsbestätigung" is a confirmation and not a contract, a "Beitragsrechnung" of an insurer is an invoice.
@@ -520,8 +520,8 @@ def document_facts(pages: Dict[int, str], filename: Optional[str] = None, added=
     """All facts of one document; pages is {page number (1-based): text}. The file name is used to recognise files
     that are never letters (a log, a table, JSON, Markdown, program code). added: the day the document was added (a date
     without a year in a letter without a date is counted from it)."""
-    # Persian, Arabic-Indic and full-width digits as Latin ones (one character for one): "\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" is 751,000 IRR
-    pages = {p: locale_rules.normalize_digits(t) for p, t in (pages or {}).items() if (t or "").strip()}
+    # Persian, Arabic-Indic and full-width digits as Latin ones, Chinese written amounts also in figures: "\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" is 751,000 IRR
+    pages = {p: cjk_capital.with_figures(locale_rules.normalize_digits(t)) for p, t in (pages or {}).items() if (t or "").strip()}
     full = "\n".join(pages[p] for p in sorted(pages))
     if is_long_document(pages):
         # no letter: no kind, sender, amounts or dates, and no scam signs (a novel's "a million pounds" is no demand).
