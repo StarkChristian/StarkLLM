@@ -38,4 +38,21 @@ class ReportSendTextTest {
         assertFalse(answer.last().isHighSurrogate())
         assertTrue(text.endsWith("app: StarkLLM for Android 1"))
     }
+
+    @Test
+    fun aLongQuestionIsCutAtAWholeCharacterToo() {
+        val long = "q".repeat(AnswerReports.ANSWER_MAX - 1) + "\uD83D\uDE00" + "tail"
+        val text = AnswerReports.sendText("a", "wrong", "", "1", long)
+        val question = text.substringAfter("question: ").substringBefore("\nanswer:")
+        assertEquals(AnswerReports.ANSWER_MAX, question.codePointCount(0, question.length))
+        assertTrue(question.endsWith("\uD83D\uDE00"))
+    }
+
+    @Test
+    fun aLongNoteIsCutAt500CodePointsInTheSentText() {
+        val text = AnswerReports.sendText("a", "wrong", "\uD83D\uDE00".repeat(600), "1")
+        val note = text.substringAfter("note: ").substringBefore("\nanswer:")
+        assertEquals(AnswerReports.NOTE_MAX, note.codePointCount(0, note.length))
+        assertFalse(note.last().isHighSurrogate())
+    }
 }

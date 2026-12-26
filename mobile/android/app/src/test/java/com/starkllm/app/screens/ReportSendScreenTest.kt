@@ -73,6 +73,17 @@ class ReportSendScreenTest : ScreenTest() {
     }
 
     @Test
+    fun tickedBeforeAReasonTheSheetDoesNotSayNothingIsSent() {
+        show(fontScale = 1.3f) { _, _ -> ReportSheet(saved, onClose = {}, onSend = { sentTexts += it }) { r, n -> marked += r to n } }
+        compose.onNodeWithTag("report-where").performScrollTo()
+        compose.onNodeWithTag("report-send-also").performScrollTo().performClick()
+        assertTrue("no reason yet: no preview", none("report-send-text"))
+        assertTrue("and not \"nothing is sent anywhere else\" beside the ticked box", none("report-where"))
+        compose.onNodeWithTag("report-send-also").performScrollTo().performClick()
+        compose.onNodeWithTag("report-where").performScrollTo()
+    }
+
+    @Test
     fun notTickedNothingIsSent() {
         show { _, _ -> ReportSheet(saved, onClose = {}, onSend = { sentTexts += it }) { r, n -> marked += r to n } }
         compose.onNodeWithTag("report-offensive").performClick()

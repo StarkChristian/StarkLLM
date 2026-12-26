@@ -121,9 +121,10 @@ internal fun ReportSheet(line: ChatLine, question: String? = null, onClose: () -
                 Text(sendText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(10.dp).testTag("report-send-text"))
-            } else {
+            } else if (!send) {
+                // "Nothing is sent anywhere else" is true only while Also send is unticked
                 Text(stringResource(R.string.report_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 10.dp))
+                    modifier = Modifier.padding(top = 10.dp).testTag("report-where"))
             }
             ContactText()
             FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
