@@ -13,7 +13,8 @@ import org.junit.Test
 
 /** The top bar's line: the computer's name and its state; a long name is shortened, the state stays whole (Mac re-test, 26 Dec 2026) */
 class TopBarScreenTest : ScreenTest() {
-    private val longName = "MacBook von Christian im Arbeitszimmer oben"
+    // too long for the Flip5 top bar next to its state at 130 % (a 43-character name still fits there next to "Verbunden")
+    private val longName = "MacBook im Arbeitszimmer oben links neben dem großen Fenster"
 
     private fun stateWithName(online: Boolean = true) = Demo.state(online = online).let { it.copy(link = it.link!!.copy(pcName = longName)) }
 
