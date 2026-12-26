@@ -790,6 +790,7 @@ function phone() {
       refreshToken: () => local.obtain(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
+      renewSession: (session) => phoneSessionFor(session),   // a phone's own session, renewed while it is used
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),

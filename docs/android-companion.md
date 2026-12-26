@@ -63,7 +63,10 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 1. **Off by default.** Settings > Phone > "Turn on" starts it; "Turn off" closes the port. While the app is fully
    offline it is closed too, and it opens again when the user goes back online.
 2. **Its own certificate.** At the first start the app creates an EC P-256 key and a self-signed certificate
-   (`desktop/selfcert.js`, Node's crypto, no package) in the profile folder (`phone/`).
+   (`desktop/selfcert.js`, Node's crypto, no package) in the profile folder (`phone/`). The key is sealed by the key
+   store of the computer (DPAPI on Windows, the Keychain on macOS; `phone-link-key.sealed`, `desktop/phone-keep.js`);
+   a plain key file of an older version is sealed and removed at the next start. Without a key store it stays a file
+   only this user may read.
 3. **Pairing by QR code.** "Show QR code" makes a one-time code (128 bits, valid 5 minutes, works once; closed after
    10 wrong codes). The QR code holds
    `starkllm://pair?v=1&n=<PC name>&a=<addresses>&p=<port>&f=<SHA-256 of the certificate, base64url>&c=<code>`.
@@ -75,6 +78,8 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.
+   A phone not used for 180 days is no longer let in (`401 pairing-expired`; Settings > Phone says to pair it again;
+   `desktop/phone-keep.js`).
 6. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
    level; everything else gets 404, also with `..` or encoded slashes in the path. Settings > Phone sets the level of
    each phone ("This phone may:"); a new pairing gets "work"; a call above the phone's level gets 403.
@@ -110,7 +115,8 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    phone needs no password. With several accounts, a phone belongs to the account that was signed in in StarkLLM's
    window when its QR code was shown (Settings > Phone lists it as "account <name>"). The desktop app then gets a
    session for that phone from the engine (`POST /auth/phone-session`: only with the desktop key and the account's own
-   session; one year; a new password of the account ends it) and keeps it in `phone-link.json`, encrypted by Windows
+   session; 90 days, renewed by the desktop app with the phone's own session once it is 30 days old and the phone is
+   used; a new password of the account ends it) and keeps it in `phone-link.json`, encrypted by Windows
    (safeStorage, DPAPI). So the phone stays paired after restarts and when the window stays closed. Signing out of that
    account in the window removes its phones. Without Windows encryption, and for phones paired before, the phone link
    uses that account's session of the window: the window hands it over when the account signs in, the desktop app checks it with

@@ -173,7 +173,7 @@ def _digest(token: str) -> str:
 # login is used.
 LOCAL_USERNAME = "local"
 PHONE_KIND = "phone"
-PHONE_SESSION_DAYS = 365
+PHONE_SESSION_DAYS = 90   # the desktop app renews it while the phone is used (desktop/phone-keep.js)
 
 
 DOCKER_ACCOUNTS = ("Accounts are created in the StarkLLM window on this PC. Without the desktop app, use this command: "
@@ -291,7 +291,8 @@ def _desktop_session(db: Session, again: bool = False):
 @router.post("/phone-session", response_model=Token)
 def phone_session(_app=Depends(require_app), current_user: User = Depends(get_current_user)):
     """The session of a paired phone (Settings > Phone). Only the desktop app on this PC asks for it, with
-    the account's own session of the window; the phone never sees it. It lasts a year and ends with a new password."""
+    the account's own session of the window, or with the phone's session it renews; the phone never sees it. It
+    lasts 90 days (renewed while the phone is used) and ends with a new password."""
     token = session_token(current_user, timedelta(days=PHONE_SESSION_DAYS), kind=PHONE_KIND)
     return {"access_token": token, "token_type": "bearer"}
 
