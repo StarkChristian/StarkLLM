@@ -3143,6 +3143,7 @@
   "The next answer comes from one model only.": "次の回答は 1 つのモデルだけから届きます。",
   "StarkLLM no longer works in this folder.": "StarkLLM はこのフォルダーで作業しなくなります。",
   "Temporary chat": "一時チャット",
+  "The temporary chat could not be turned on or off. Please try again.": "一時チャットをオンまたはオフにできませんでした。もう一度お試しください。",
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "このチャットは保存されず、内容も記憶されません。閉じると消えます。",
   "Turn on for a chat that is not saved and disappears when you close it.": "オンにすると、保存されず閉じると消えるチャットになります。",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "一時チャット：保存も記憶もされません。閉じると消えます。",

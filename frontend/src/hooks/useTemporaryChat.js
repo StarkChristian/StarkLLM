@@ -9,6 +9,7 @@ export function useTemporaryChat({ token, getHeaders, workspaceId, activeChatId,
   const [temporaryId, setTemporaryId] = useState(null);
   const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);   // the last switch did not work: the start page says so
   const idRef = useRef(null);
   const headersRef = useRef(getHeaders);
   headersRef.current = getHeaders;
@@ -44,19 +45,22 @@ export function useTemporaryChat({ token, getHeaders, workspaceId, activeChatId,
   const toggle = useCallback(async (on) => {
     if (busy || !workspaceId) return;
     setBusy(true);
+    setFailed(false);
     try {
       const r = await switchTemporary({ fetch: (...a) => fetch(...a), headers: headersRef.current(), workspaceId, chatId: activeChatId, on });
       if (r.status === 401 && onUnauthorized) onUnauthorized();
-      if (!r.ok) return;
+      if (!r.ok) { setFailed(r.status !== 401); return; }
       idRef.current = r.temporary ? r.chatId : null;
       setTemporaryId(idRef.current);
       if (r.chat && onOpened) onOpened(r.chat);
       if (onListChanged) onListChanged();
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }, [busy, workspaceId, activeChatId, onOpened, onListChanged, onUnauthorized]);
 
   const isTemporary = temporaryId != null && String(temporaryId) === String(activeChatId);
-  return { available, isTemporary, busy, toggle };
+  return { available, isTemporary, busy, failed, toggle };
 }

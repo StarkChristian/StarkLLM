@@ -77,3 +77,19 @@ test('a temporary chat offers no "Rewind to here" or "New chat from here": nothi
   assert.match(area, /onRewind=\{onRewind && !\(temporary && temporary\.isTemporary\) && canBranchAt\(/);
   assert.match(area, /\{onRewind && <BranchMenu /, 'without onRewind no branch menu, so no fork either');
 });
+
+test('the switch keeps the focus while busy, says when it failed, keeps its hint and has edges in high contrast', () => {
+  const jsx = fs.readFileSync(new URL('../src/components/TemporaryChat.jsx', import.meta.url), 'utf8');
+  assert.ok(!/\sdisabled=\{/.test(jsx), 'not switched off while busy, so the focus stays on it');
+  assert.match(jsx, /aria-disabled=\{busy \? 'true' : undefined\}/);
+  assert.match(jsx, /onClick=\{\(\) => \{ if \(!busy\) onToggle\(!on\); \}\}/);
+  assert.match(jsx, /aria-describedby=\{hintId\}/);
+  assert.match(jsx, /className=\{styles\.hint\} id=\{hintId\}/);
+  // the alert line is always there, empty until a switch fails, so that its words are heard
+  assert.match(jsx, /role="alert">\{failed \? t\('The temporary chat could not be turned on or off\. Please try again\.'\) : ''\}/);
+  const css = fs.readFileSync(new URL('../src/components/TemporaryChat.module.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(forced-colors: active\) \{[^}]*\.switch \{ border-color: ButtonText;/);
+  const hook = fs.readFileSync(new URL('../src/hooks/useTemporaryChat.js', import.meta.url), 'utf8');
+  assert.match(hook, /setFailed\(r\.status !== 401\)/);
+  assert.match(hook, /catch \{\s*setFailed\(true\);/);
+});

@@ -21,9 +21,9 @@
   cursor: pointer;
 }
 
-.switch:hover:not(:disabled) { color: var(--text-primary); }
+.switch:hover:not([aria-disabled='true']) { color: var(--text-primary); }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.switch:disabled { opacity: 0.6; cursor: default; }
+.switch[aria-disabled='true'] { opacity: 0.6; cursor: default; }
 
 .knob {
   position: relative;
@@ -58,6 +58,13 @@
   max-width: 460px;
 }
 
+.failed {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--danger-text);
+  text-align: center;
+}
+
 .banner {
   display: flex;
   align-items: center;
@@ -70,6 +77,18 @@
   border-radius: var(--radius-md, 10px);
   color: var(--text-primary);
   font-size: 0.85rem;
+}
+
+/* Windows high contrast: the switch, its knob and the note keep visible edges in the system colours */
+@media (forced-colors: active) {
+  .switch { border-color: ButtonText; color: ButtonText; }
+  .on { border-color: Highlight; }
+  .knob { background: Canvas; border: 1px solid ButtonText; }
+  .knob::after { background: ButtonText; forced-color-adjust: none; }
+  .on .knob { background: Highlight; }
+  .on .knob::after { background: HighlightText; }
+  .switch:focus-visible { outline-color: Highlight; }
+  .banner { border-color: CanvasText; }
 }
 
 @media (prefers-reduced-motion: reduce) {

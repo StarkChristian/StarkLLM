@@ -3143,6 +3143,7 @@
   "The next answer comes from one model only.": "La próxima respuesta viene de un solo modelo.",
   "StarkLLM no longer works in this folder.": "StarkLLM ya no trabaja en esta carpeta.",
   "Temporary chat": "Chat temporal",
+  "The temporary chat could not be turned on or off. Please try again.": "No se pudo activar ni desactivar el chat temporal. Inténtelo de nuevo.",
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Este chat no se guarda y no se recuerda nada de él. Desaparece al cerrarlo.",
   "Turn on for a chat that is not saved and disappears when you close it.": "Activar para un chat que no se guarda y desaparece al cerrarlo.",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat temporal: no se guarda ni se recuerda. Desaparece al cerrarlo.",

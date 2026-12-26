@@ -3143,6 +3143,7 @@
   "The next answer comes from one model only.": "下一个回答只来自一个模型。",
   "StarkLLM no longer works in this folder.": "StarkLLM 不再在此文件夹中工作。",
   "Temporary chat": "临时对话",
+  "The temporary chat could not be turned on or off. Please try again.": "无法打开或关闭临时对话。请再试一次。",
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "此对话不会保存，内容也不会被记住。关闭后即消失。",
   "Turn on for a chat that is not saved and disappears when you close it.": "开启后，此对话不会保存，关闭后即消失。",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "临时对话：不保存，不记住。关闭后即消失。",
