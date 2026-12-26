@@ -3224,5 +3224,9 @@
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Ваш голос превращается в текст на этом компьютере и не сохраняется. Разговор сохраняется так же, как набранный чат.",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Говорите со StarkLLM: удерживайте кнопку, говорите и слушайте ответ. Ваш голос остается на этом компьютере.",
   "No answer came. Please try again.": "Ответа нет. Попробуйте еще раз.",
-  "An answer is still being written. Ask again when it is finished.": "Ответ еще пишется. Спросите снова, когда он будет готов."
+  "An answer is still being written. Ask again when it is finished.": "Ответ еще пишется. Спросите снова, когда он будет готов.",
+  "Interrupt by speaking": "Прерывать голосом",
+  "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Чтобы прерывать голосом, используйте наушники: без них голос программы может прервать сам себя.",
+  "Speaking… Speak or press to interrupt.": "Говорю… Скажите что-нибудь или нажмите, чтобы прервать.",
+  "Microphone on": "Микрофон включен"
 }
