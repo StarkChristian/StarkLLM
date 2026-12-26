@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onRoot
@@ -74,6 +75,51 @@ class TwoPaneTest : ScreenTest() {
         assertTrue("the page is left of the list: $list $page", page.right <= list.left)
         assertEquals(0f, page.left, 1f)
         screenshot("two-pane-home-fa")
+    }
+
+    /**
+     * Tablet check of 2.9.0 (25 Dec 2026): TalkBack did not see the list; its items were 2 px wide in the accessibility
+     * tree, because the page's closed drawer lay over the list. Each item is now there at its full width.
+     */
+    @Test
+    fun talkBackSeesTheListBesideThePage() {
+        // as with TalkBack on: Compose builds its accessibility tree only while a screen reader is running
+        val manager = ApplicationProvider.getApplicationContext<Application>()
+            .getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        org.robolectric.Shadows.shadowOf(manager).apply {
+            setEnabled(true)
+            setTouchExplorationEnabled(true)
+            setEnabledAccessibilityServiceList(listOf(android.accessibilityservice.AccessibilityServiceInfo()))
+        }
+        start(SIDEWAYS)
+        val view = generateSequence(listOf(activity.window.decorView)) { level ->
+            level.flatMap { v -> if (v is android.view.ViewGroup) (0 until v.childCount).map(v::getChildAt) else emptyList() }.ifEmpty { null }
+        }.flatten().first { it.javaClass.simpleName == "AndroidComposeView" }
+        val provider = androidx.core.view.ViewCompat.getAccessibilityNodeProvider(view)
+        assertTrue("the window has an accessibility tree", provider != null)
+        val item = compose.onAllNodes(hasTestTag("drawer-new-chat")).fetchSemanticsNodes().single()
+        val info = provider!!.createAccessibilityNodeInfo(item.id)
+        assertTrue("New chat in the list is in the accessibility tree; ${treeReport(provider, manager, item)}", info != null)
+        val shown = android.graphics.Rect().also { info!!.getBoundsInScreen(it) }
+        assertTrue("New chat in the list is ${shown.width()} px wide for TalkBack, not cut by the page: $shown", shown.width() > item.boundsInRoot.width * 0.9f)
+    }
+
+    /** what TalkBack would get: how many nodes are in the tree, and every node at the item's place (in drawing order) */
+    private fun treeReport(
+        provider: androidx.core.view.accessibility.AccessibilityNodeProviderCompat,
+        manager: android.view.accessibility.AccessibilityManager,
+        item: androidx.compose.ui.semantics.SemanticsNode,
+    ): String {
+        val all = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+        val inTree = all.filter { provider.createAccessibilityNodeInfo(it.id) != null }
+        val center = item.boundsInRoot.center
+        val over = all.filter { it.boundsInRoot.contains(center) }.joinToString(" | ") { n ->
+            val tag = n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
+            "${n.id}${tag?.let { " $it" } ?: ""} ${n.boundsInRoot} tree=${n in inTree}"
+        }
+        return "screen reader on: ${manager.isEnabled}/${manager.isTouchExplorationEnabled}, root in tree: " +
+            "${provider.createAccessibilityNodeInfo(-1) != null}, nodes in tree ${inTree.size} of ${all.size}, " +
+            "item ${item.id} ${item.boundsInRoot}, nodes at its centre: $over"
     }
 
     @Test

@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -34,16 +37,23 @@ internal fun isWideWindow(): Boolean = LocalConfiguration.current.screenWidthDp 
 
 /**
  * [list] at the start side and [page] beside it when [wide]; only [page] otherwise. In Persian and Arabic the list is
- * on the right (a Row follows the layout direction). [page] stays the same composition when the window gets wide or
+ * on the right (start follows the layout direction). [page] stays the same composition when the window gets wide or
  * narrow (the tablet is turned): what is typed in a chat is kept.
+ *
+ * The page comes first and the list after it, so the list is the later, upper layer: the page's closed drawer lies
+ * beside the page, under the list, and TalkBack sees the whole list (its items were cut to 2 px when the page came
+ * last; a zIndex changes the drawing order only, not the order the accessibility tree is built in).
  */
 @Composable
 internal fun TwoPane(wide: Boolean, list: @Composable () -> Unit, page: @Composable () -> Unit) {
-    Row(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
+        val besideList = if (wide) ListPaneWidth + DividerDefaults.Thickness else 0.dp
+        Box(Modifier.fillMaxSize().padding(start = besideList).clipToBounds().testTag("page-pane")) { page() }
         if (wide) {
-            Box(Modifier.width(ListPaneWidth).fillMaxHeight().testTag("list-pane")) { list() }
-            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxHeight()) {
+                Box(Modifier.width(ListPaneWidth).fillMaxHeight().testTag("list-pane")) { list() }
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
-        Box(Modifier.weight(1f).fillMaxHeight().testTag("page-pane")) { page() }
     }
 }
