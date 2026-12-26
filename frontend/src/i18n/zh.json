@@ -3146,6 +3146,7 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "此对话不会保存，内容也不会被记住。关闭后即消失。",
   "Turn on for a chat that is not saved and disappears when you close it.": "开启后，此对话不会保存，关闭后即消失。",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "临时对话：不保存，不记住。关闭后即消失。",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "此工作区的记忆已关闭。下面的事实会保留，但在您打开之前，任何回答都不会使用它们。",
   "Go back or start a new chat from here": "返回或从这里开始新的聊天",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "删除这个问题及其后的所有内容。问题会回到输入框，您可以修改它。可以撤消。",
   "Removes everything after this answer. You can undo this.": "删除这个回答之后的所有内容。可以撤消。",

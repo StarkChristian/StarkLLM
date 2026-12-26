@@ -3146,6 +3146,7 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "لا تُحفظ هذه المحادثة ولا يُتذكَّر شيء منها. تختفي عند إغلاقها.",
   "Turn on for a chat that is not saved and disappears when you close it.": "شغّله لمحادثة لا تُحفظ وتختفي عند إغلاقها.",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "محادثة مؤقتة: لا تُحفظ ولا تُتذكَّر. تختفي عند إغلاقها.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه. تبقى الحقائق أدناه محفوظة، لكن لا تستخدمها أي إجابة حتى تشغّلها.",
   "Go back or start a new chat from here": "الرجوع أو بدء محادثة جديدة من هنا",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "يحذف هذا السؤال وكل ما بعده. يعود السؤال إلى مربع الرسالة لكي تغيّره. يمكنك التراجع عن ذلك.",
   "Removes everything after this answer. You can undo this.": "يحذف كل ما بعد هذه الإجابة. يمكنك التراجع عن ذلك.",

@@ -3146,6 +3146,7 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Este chat no se guarda y no se recuerda nada de él. Desaparece al cerrarlo.",
   "Turn on for a chat that is not saved and disappears when you close it.": "Activar para un chat que no se guarda y desaparece al cerrarlo.",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat temporal: no se guarda ni se recuerda. Desaparece al cerrarlo.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "La memoria está desactivada en este espacio de trabajo. Los datos de abajo se guardan, pero ninguna respuesta los usa hasta que la active.",
   "Go back or start a new chat from here": "Volver atrás o empezar un chat nuevo desde aquí",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "Quita esta pregunta y todo lo que viene después. La pregunta vuelve al cuadro de mensaje para que pueda cambiarla. Puede deshacerlo.",
   "Removes everything after this answer. You can undo this.": "Quita todo lo que viene después de esta respuesta. Puede deshacerlo.",

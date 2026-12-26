@@ -3146,6 +3146,7 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "این گفتگو ذخیره نمی‌شود و چیزی از آن به خاطر سپرده نمی‌شود. با بستن آن ناپدید می‌شود.",
   "Turn on for a chat that is not saved and disappears when you close it.": "برای گفتگویی که ذخیره نمی‌شود و با بستن ناپدید می‌شود، روشن کنید.",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "گفتگوی موقت: ذخیره نمی‌شود و به خاطر سپرده نمی‌شود. با بستن آن ناپدید می‌شود.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "حافظه در این فضای کاری خاموش است. نکته‌های زیر نگه داشته می‌شوند، اما تا وقتی آن را روشن نکنید هیچ پاسخی از آن‌ها استفاده نمی‌کند.",
   "Go back or start a new chat from here": "برگشتن یا شروع گفتگوی تازه از اینجا",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "این پرسش و همه‌ی پیام‌های بعد از آن را برمی‌دارد. پرسش به کادر پیام برمی‌گردد تا بتوانید آن را تغییر دهید. می‌توانید این کار را برگردانید.",
   "Removes everything after this answer. You can undo this.": "همه‌ی پیام‌های بعد از این پاسخ را برمی‌دارد. می‌توانید این کار را برگردانید.",

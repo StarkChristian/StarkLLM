@@ -3146,6 +3146,7 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Bu sohbet kaydedilmez ve hiçbir şeyi hatırlanmaz. Kapatıldığında kaybolur.",
   "Turn on for a chat that is not saved and disappears when you close it.": "Kaydedilmeyen ve kapatıldığında kaybolan bir sohbet için açın.",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "Geçici sohbet: kaydedilmez, hatırlanmaz. Kapatıldığında kaybolur.",
+  "Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.": "Bu çalışma alanında hafıza kapalı. Aşağıdaki bilgiler saklanır, ama siz açana kadar hiçbir yanıt onları kullanmaz.",
   "Go back or start a new chat from here": "Geri dön veya buradan yeni bir sohbet başlat",
   "Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.": "Bu soruyu ve sonrasındaki her şeyi kaldırır. Soru, değiştirebilmeniz için mesaj kutusuna geri gelir. Bunu geri alabilirsiniz.",
   "Removes everything after this answer. You can undo this.": "Bu yanıttan sonraki her şeyi kaldırır. Bunu geri alabilirsiniz.",
