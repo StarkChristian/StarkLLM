@@ -151,6 +151,12 @@ def sentence_signs(sentence, reader, latin=latin_signs):
     return pieces + ([now] if any(s not in MARKS for s, _ in now) else [])
 
 
+def loud(sound):
+    """As loud as Piper makes its voices: the loudest point of a piece at the full level (at most four times as loud).
+    Without it Persian was about 10 dB quieter than the German voice."""
+    return np.clip(sound * min(4.0, 0.99 / max(float(np.abs(sound).max(initial=0)), 1e-6)), -0.99, 0.99)
+
+
 class Mana:
     def __init__(self, model):
         import onnxruntime
@@ -165,7 +171,7 @@ class Mana:
             "tokens": np.array([[self.signs[s] for s, _ in piece]], dtype=np.int64),
             "stress": np.array([[n for _, n in piece]], dtype=np.int64), "voice": np.array([MANA], dtype=np.int64),
             "speed": one(speed), "pitch_shift": one(0), "pitch_range": one(1)})[0].reshape(-1)
-        return (np.clip(sound, -0.99, 0.99) * 32767).astype("<i2")
+        return (loud(sound) * 32767).astype("<i2")
 
 
 def speak(text, reader, voice, write, speed=1.0):

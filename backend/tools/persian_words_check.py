@@ -66,7 +66,6 @@ def main():
     parser.add_argument("--out", default="voices")
     out = parser.parse_args().out
     os.makedirs(out, exist_ok=True)
-    voice_packages.PACKAGES["fa"]["offered"] = True            # only in this process
     voice_packages.download("fa")
     model = voice_service.voice_models()[voice_packages.PACKAGES["fa"]["voice"]]
     sys.path.append(os.path.dirname(os.path.abspath(persian_text.__file__)))
