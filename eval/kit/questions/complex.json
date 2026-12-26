@@ -1,0 +1,9 @@
+{
+ "about": "Complex documents of the scenario kit 2.6.1: cells of tables in PDF letters. Right when every value of expect_all is in the answer and the source file is among the answer's sources. Values from the letters' source (kit _src/_build). Written 6 Dec 2026. The questions on scanned and photographed letters were dropped on 23 Dec 2026: eval/poor-scans (#838) has them.",
+ "questions": [
+  {"id": "cx-en-table-1", "lang": "en", "kind": "table", "file": "07-smilewell-dental-invoice.pdf", "q": "On the Smilewell invoice, what did the white filling cost, and how much were the bitewing X-rays in total?", "expect_all": ["145", "36"]},
+  {"id": "cx-en-table-2", "lang": "en", "kind": "table", "file": "05-national-tax-office-statement.pdf", "q": "What is my taxable income on the tax statement, and how much are the Class 4 contributions?", "expect_all": ["26,162", "1,551"]},
+  {"id": "cx-de-table-1", "lang": "de", "kind": "table", "file": "07-zahnarzt-rechnung-korrigiert.pdf", "q": "Was kostet laut korrigierter Zahnarztrechnung die professionelle Zahnreinigung, und für wie viele Zähne wurde sie berechnet?", "expect_all": ["101,42", "28"]},
+  {"id": "cx-de-table-2", "lang": "de", "kind": "table", "file": "04-finanzamt-steuerbescheid-2025.pdf", "q": "Wie hoch ist die festgesetzte Einkommensteuer im Steuerbescheid, und wie viel Lohnsteuer wurde schon abgezogen?", "expect_all": ["12.884", "11.946"]}
+ ]
+}

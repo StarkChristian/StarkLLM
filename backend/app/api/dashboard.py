@@ -930,7 +930,7 @@ def _deadlines(db, user_id: int, workspace_id: int = None, include_kb: bool = Fa
     return today, deadlines
 
 
-def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb: bool = False):
+def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb: bool = False, past_days: int = 0):
     """_deadlines, and whether the search index of these letters could be read (index_state)."""
     from app.services.deadlines_service import add_done, add_reminders, build_deadlines, in_workspace
     inbox = document_inbox(db, user_id)
@@ -941,7 +941,7 @@ def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb:
     done = db.query(models.DeadlineDone).filter(household.decisions_visible(models.DeadlineDone, user_id)).all()
     shared_ids = {d["id"] for d in inbox["documents"] if d.get("shared")}
     who = household.names(db, [r.actor_id for r in done if r.scope == "ws" and r.document_id in shared_ids])
-    deadlines = add_reminders(build_deadlines(inbox, inbox["today"]), rows, inbox["today"])
+    deadlines = add_reminders(build_deadlines(inbox, inbox["today"], past_days), rows, inbox["today"])
     incoming = {(doc["scope"], doc["id"], f["value"], f["kind"], f.get("text"), f.get("amount")) for doc in inbox["documents"]
                 for f in doc["facts"].get("dates", []) if f.get("incoming")}
     for d in deadlines:  # money the user gets is no payment to make
@@ -955,6 +955,7 @@ def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb:
 def get_deadlines(
     workspace_id: Optional[int] = Query(default=None),
     include_kb: bool = Query(default=False),
+    past_days: int = Query(default=0, ge=0, le=62),  # the calendar's look back (deadlines_service.MAX_PAST_DAYS)
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -962,13 +963,11 @@ def get_deadlines(
     from, its page and line, what is due, and the reminders the user set. State: overdue, today, soon (within a
     week) or upcoming. Deadlines the user marked done are in the list with done=true (so the mark can be undone) and
     are not counted. Found by fixed rules in the document text; no model is asked. workspace_id: only the letters of
-    the workspace the user has open (the knowledge base's too with include_kb, as in its chat); without it, all."""
-    today, deadlines, index = _deadlines_and_index(db, current_user.id, workspace_id, include_kb)
-    open_ones = [d for d in deadlines if not d["done"]]
-    counts = {s: sum(1 for d in open_ones if d["state"] == s) for s in ("overdue", "today", "soon", "upcoming")}
-    counts["done"] = len(deadlines) - len(open_ones)
-    return {"today": today, "deadlines": deadlines, "counts": counts, "index": index,
-            "reminders_due": sum(1 for d in deadlines if d["reminder_active"])}
+    the workspace the user has open (the knowledge base's too with include_kb, as in its chat); without it, all.
+    past_days: passed deadlines up to that many days old stay, with past=true (the calendar view), not counted."""
+    from app.services.deadlines_service import summary
+    today, deadlines, index = _deadlines_and_index(db, current_user.id, workspace_id, include_kb, past_days)
+    return {"today": today, "deadlines": deadlines, "index": index, **summary(deadlines)}
 
 
 class RemindersIn(BaseModel):

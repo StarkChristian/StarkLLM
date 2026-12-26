@@ -119,13 +119,17 @@ function AskBox({ ask, onReply }) {
         <ShieldAlert size={18} />
         <div className={styles.askBody}>
           {(hostOf(ask.url) || x.host) && <p className={styles.askSite} dir="ltr">{x.how === 'address' || x.how === 'effect' || x.how === 'search' ? shown(x.host) : hostOf(ask.url)}</p>}
-          <p>{x.how === 'enter' ? t('StarkLLM wants to type this text into a field and press Enter. This can send something.')
+          <p>{x.pay === 'ask' && (!x.how || x.how === 'enter' || x.how === 'unnamed') ? (x.how === 'enter' ? t('StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.')
+            : x.how === 'unnamed' ? t('StarkLLM wants to click a button without a name. This click might pay, buy or sign in.')
+              : <Sentence text={t('StarkLLM wants to click “{label}”. This click might pay, buy or sign in.', { label: '@@' })} mark={'@@'} value={ask.text} />)
+            : x.how === 'enter' ? t('StarkLLM wants to type this text into a field and press Enter. This can send something.')
             : x.how === 'type' ? t('StarkLLM wants to type this text into a page. It may hold something StarkLLM read in your files, in a page you are signed in to or on another site.')
               : x.how === 'address' ? t('StarkLLM wants to open this address. It may hold something StarkLLM read in your files, in a page you are signed in to or on another site, or it may change something there.')
                 : x.how === 'search' ? t('StarkLLM wants to search the web with these words. They may hold something StarkLLM read in your files or in a page you are signed in to.')
                   : x.how === 'effect' ? <Sentence text={t('After the click on “{label}” the page wants to send something that can change, order or delete something. Nothing is sent yet.', { label: '@@' })} mark={'@@'} value={ask.text} />
                     : x.how === 'unnamed' ? t('StarkLLM wants to click a button without a name in a form. This can buy, book, pay, send or delete something.')
                       : <Sentence text={t('StarkLLM wants to click “{label}”. This can buy, book, pay, send or delete something.', { label: '@@' })} mark={'@@'} value={ask.text} />}</p>
+          {x.pay && <p className={styles.warn}>{t('StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.')}</p>}
           {['enter', 'type', 'address', 'search'].includes(x.how) && <pre className={styles.command} dir="auto">{shown(x.how === 'enter' ? x.value : ask.text)}</pre>}
           {(x.how === 'enter' || x.how === 'type') && (x.how === 'enter' ? ask.text : x.label) && <p className={styles.askHost}>{t('Field:')} <Page>{x.how === 'enter' ? ask.text : x.label}</Page></p>}
           {Array.isArray(x.sends) && x.sends.length > 0 && (

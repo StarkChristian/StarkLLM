@@ -31,7 +31,23 @@ OWN_DOCUMENT = re.compile(
     r"reports?|offers?|certificates?|insurance)\b")
 
 
+# A keyword counts only at the start of a word: "paper" is not in "wallpaper", "file" not in "profile", "section" not in
+# "intersection" (roadmap: "in my flat" in an English letter must not switch to the documents only). The words of
+# _WHOLE end there too, a plural allowed: "the table" is not "the tablet", "the author" not "the authority", "report"
+# not "reported". The other keywords may go on ("documents", "uploaded", "summarized", the "documento" of the Romance
+# languages), as before.
+_WHOLE = {"paper", "report", "file", "slide", "the table", "the author", "the chart", "the graph"}
+
+
+def _keyword(word: str) -> str:
+    start = "" if not word[:1].isalnum() else r"(?<![\w])"
+    return start + re.escape(word) + (r"s?(?!\w)" if word in _WHOLE else "")
+
+
+_KEYWORDS = re.compile("|".join(_keyword(w) for w in sorted(DOCUMENT_WORDS, key=len, reverse=True)))
+
+
 def names_documents(message: str) -> bool:
     """Keyword heuristic: catches document and file questions instantly."""
     low = (message or "").lower()
-    return any(word in low for word in DOCUMENT_WORDS) or bool(OWN_DOCUMENT.search(low))
+    return bool(_KEYWORDS.search(low)) or bool(OWN_DOCUMENT.search(low))

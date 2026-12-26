@@ -179,10 +179,10 @@ function send(res, status, body) {
  * relayUrl: the StarkLLM relay for phones away from home (docs/phone-away.md); createRelay: phone-relay.js (tests).
  * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
  * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
- * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets.
+ * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets. locked(): the app lock is on.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
  */
-function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
+function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
   pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
@@ -634,8 +634,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     const viaRelay = isRelayed(req.socket);
     const viaDirect = directOf(req.socket);
     const away = viaRelay || Boolean(viaDirect);
-    // wrong tokens through the relay are counted per token (one stranger cannot block every phone away from home); a
-    // direct connection belongs to the phone whose key it showed
+    // wrong tokens through the relay are counted per token (one stranger cannot block every phone away from home); a direct connection belongs to the phone whose key it showed
     const address = viaRelay ? `relay:${hash(String(req.headers[DEVICE_HEADER] || '')).toString('hex').slice(0, 16)}`
       : viaDirect ? `direct:${viaDirect.deviceId}` : plainAddress(req.socket.remoteAddress);
     if (guard.isOffline()) return send(res, 503, { error: 'offline' });
@@ -679,6 +678,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       sockets.set(req.socket, device.id);
     }
     seen(device);
+    if (locked()) return send(res, 423, { error: 'pc-locked' });   // the app lock (hello-lock.js): unlocked on the PC first
     const level = levelOf(device);
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);

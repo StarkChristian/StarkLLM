@@ -1,0 +1,82 @@
+{
+ "id": "de.aufenthg.renewal",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "guide",
+ "rule": "residence",
+ "needs": "expiry",
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 81 Abs. 4, 5 AufenthG",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__81.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": null,
+ "refer_to": [
+  {
+   "name": "mbeon (Migrationsberatung online)",
+   "url": "https://www.mbeon.de"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "Extend your residence permit (Verlängerung des Aufenthaltstitels)",
+   "do": "Apply to your immigration office (Ausländerbehörde) before the permit runs out. Book an appointment early and keep proof that you applied.",
+   "why": "If you apply in time, your permit counts as valid until the office decides (Fiktion). The office gives you a certificate for this (Fiktionsbescheinigung). This does not apply to a Schengen visa. If you are late, ask an advice service."
+  },
+  "de": {
+   "title": "Aufenthaltstitel verlängern",
+   "do": "Stellen Sie den Antrag bei Ihrer Ausländerbehörde, bevor der Titel abläuft. Buchen Sie früh einen Termin und bewahren Sie einen Nachweis über den Antrag auf.",
+   "why": "Wer rechtzeitig beantragt, dessen Titel gilt bis zur Entscheidung weiter (Fiktion). Dafür gibt die Behörde eine Fiktionsbescheinigung. Das gilt nicht für ein Schengen-Visum. Wenn Sie zu spät sind, fragen Sie eine Beratungsstelle."
+  },
+  "es": {
+   "title": "Prorrogar el permiso de residencia (Verlängerung des Aufenthaltstitels)",
+   "do": "Solicítelo en la oficina de extranjería (Ausländerbehörde) antes de que caduque el permiso. Pida cita pronto y guarde una prueba de la solicitud.",
+   "why": "Si lo solicita a tiempo, su permiso sigue valiendo hasta que la oficina decida (Fiktion). La oficina le da un certificado (Fiktionsbescheinigung). No vale para un visado Schengen. Si llega tarde, pida ayuda a un servicio de asesoría."
+  },
+  "fr": {
+   "title": "Prolonger votre titre de séjour (Verlängerung des Aufenthaltstitels)",
+   "do": "Faites la demande au service des étrangers (Ausländerbehörde) avant la fin du titre. Prenez rendez-vous tôt et gardez une preuve de la demande.",
+   "why": "Si vous demandez à temps, votre titre reste valable jusqu'à la décision (Fiktion). Le service vous remet une attestation (Fiktionsbescheinigung). Cela ne vaut pas pour un visa Schengen. En cas de retard, demandez à un service de conseil."
+  },
+  "it": {
+   "title": "Rinnovare il permesso di soggiorno (Verlängerung des Aufenthaltstitels)",
+   "do": "Faccia domanda all'ufficio stranieri (Ausländerbehörde) prima della scadenza. Prenoti presto un appuntamento e conservi una prova della domanda.",
+   "why": "Se fa domanda in tempo, il permesso vale fino alla decisione (Fiktion). L'ufficio le dà un certificato (Fiktionsbescheinigung). Non vale per un visto Schengen. Se è in ritardo, chieda a un servizio di consulenza."
+  },
+  "pt": {
+   "title": "Prolongar a autorização de residência (Verlängerung des Aufenthaltstitels)",
+   "do": "Faça o pedido no serviço de estrangeiros (Ausländerbehörde) antes de a autorização expirar. Marque cedo e guarde prova do pedido.",
+   "why": "Se pedir a tempo, a autorização continua válida até à decisão (Fiktion). O serviço dá-lhe um certificado (Fiktionsbescheinigung). Não vale para um visto Schengen. Se estiver atrasado, peça ajuda a um serviço de aconselhamento."
+  },
+  "tr": {
+   "title": "Oturma izninizi uzatın (Verlängerung des Aufenthaltstitels)",
+   "do": "İzniniz bitmeden önce yabancılar dairesine (Ausländerbehörde) başvurun. Erken randevu alın ve başvurduğunuza dair kanıt saklayın.",
+   "why": "Zamanında başvurursanız izniniz karar verilene kadar geçerli sayılır (Fiktion). Daire bunun için bir belge verir (Fiktionsbescheinigung). Bu, Schengen vizesi için geçerli değildir. Geç kaldıysanız bir danışma merkezine sorun."
+  },
+  "zh": {
+   "title": "延长居留许可（Verlängerung des Aufenthaltstitels）",
+   "do": "请在居留许可到期前向外国人管理局（Ausländerbehörde）申请。尽早预约，并保留申请的证明。",
+   "why": "按时申请的，居留许可在管理局作出决定前继续有效（Fiktion）。管理局会为此发给证明（Fiktionsbescheinigung）。这不适用于申根签证。如果已经晚了，请咨询咨询机构。"
+  },
+  "ja": {
+   "title": "在留許可を延長する（Verlängerung des Aufenthaltstitels）",
+   "do": "許可が切れる前に外国人局（Ausländerbehörde）に申請してください。早めに予約し、申請した証拠を保管してください。",
+   "why": "期限内に申請すれば、決定が出るまで許可は有効とみなされます（Fiktion）。外国人局はその証明書（Fiktionsbescheinigung）を出します。シェンゲンビザには当てはまりません。遅れた場合は相談窓口に聞いてください。"
+  },
+  "ar": {
+   "title": "تمديد تصريح الإقامة (Verlängerung des Aufenthaltstitels)",
+   "do": "قدّم الطلب إلى دائرة الأجانب (Ausländerbehörde) قبل انتهاء التصريح. احجز موعدًا مبكرًا واحتفظ بإثبات الطلب.",
+   "why": "إذا قدّمت الطلب في الوقت المحدد يبقى تصريحك ساريًا حتى صدور القرار (Fiktion). وتعطيك الدائرة شهادة بذلك (Fiktionsbescheinigung). هذا لا ينطبق على تأشيرة شنغن. إذا تأخرت فاسأل جهة استشارة."
+  },
+  "fa": {
+   "title": "تمدید اجازهٔ اقامت (Verlängerung des Aufenthaltstitels)",
+   "do": "پیش از پایان اجازهٔ اقامت، به ادارهٔ اتباع خارجی (Ausländerbehörde) درخواست بدهید. زود وقت بگیرید و مدرکی از درخواست نگه دارید.",
+   "why": "اگر به‌موقع درخواست بدهید، اجازهٔ شما تا تصمیم اداره معتبر می‌ماند (Fiktion). اداره برای این یک گواهی می‌دهد (Fiktionsbescheinigung). این برای ویزای شینگن نیست. اگر دیر شده، از یک مرکز مشاوره بپرسید."
+  }
+ },
+ "text_hash": "sha256:948de44ddde22f4a56a7539ef753ee1650817fe7f3d99b6baf99ca78b9440ddc"
+}

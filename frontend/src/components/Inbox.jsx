@@ -3,6 +3,7 @@ import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, Folde
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
 import DeadlineHints from './DeadlineHints';
+import ActionCards, { useActionCards } from './ActionCards';
 import { dueAmounts, replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
@@ -82,6 +83,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
   const [openCase, setOpenCase] = useState(null);
   const [taxPack, setTaxPack] = useState(false); // the yearly package for the tax advisor
   const [replying, setReplying] = useState(null); // the letter a reply letter is written for
+  const actionCards = useActionCards(token); // law & services cards: nothing unless STARKLLM_ACTION_CARDS=on
 
   const load = async () => {
     try {
@@ -270,6 +272,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             ))}
           </ul>
         )}
+        {!doc.replaced && <ActionCards doc={doc} hub={actionCards} />}
       </li>
     );
   };

@@ -1,0 +1,77 @@
+{
+ "id": "de.bmg.registration",
+ "version": 1,
+ "checked_on": "2026-12-23",
+ "jurisdiction": "DE",
+ "mode": "act",
+ "rule": "registration",
+ "needs": "moved_in",
+ "draft": null,
+ "sources": [
+  {
+   "cite": "§ 17 Abs. 1, 2 BMG",
+   "url": "https://www.gesetze-im-internet.de/bmg/__17.html",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "official": null,
+ "refer_to": [],
+ "texts": {
+  "en": {
+   "title": "Register your new address (Anmeldung)",
+   "do": "Register at the registration office (Bürgeramt) of your new town. Take your ID or passport and this confirmation from your landlord. Some towns offer it online.",
+   "why": "The law gives two weeks after moving in. If you move abroad without a new flat in Germany, you must deregister within two weeks."
+  },
+  "de": {
+   "title": "Wohnsitz anmelden",
+   "do": "Melden Sie sich beim Bürgeramt Ihrer neuen Gemeinde an. Nehmen Sie Ausweis oder Pass und diese Wohnungsgeberbestätigung mit. Manche Orte bieten das online an.",
+   "why": "Das Gesetz gibt dafür zwei Wochen nach dem Einzug. Wer ins Ausland zieht und keine neue Wohnung in Deutschland hat, muss sich innerhalb von zwei Wochen abmelden."
+  },
+  "es": {
+   "title": "Registrar su nueva dirección (Anmeldung)",
+   "do": "Regístrese en la oficina municipal (Bürgeramt) de su nueva localidad. Lleve su documento de identidad o pasaporte y esta confirmación del arrendador. Algunas localidades lo ofrecen por internet.",
+   "why": "La ley da dos semanas después de la mudanza. Si se va al extranjero sin nueva vivienda en Alemania, debe darse de baja en dos semanas."
+  },
+  "fr": {
+   "title": "Déclarer votre nouvelle adresse (Anmeldung)",
+   "do": "Déclarez-vous au bureau des citoyens (Bürgeramt) de votre nouvelle commune. Prenez votre pièce d'identité ou passeport et cette attestation du bailleur. Certaines villes le proposent en ligne.",
+   "why": "La loi donne deux semaines après l'emménagement. Si vous partez à l'étranger sans logement en Allemagne, vous devez vous désinscrire dans les deux semaines."
+  },
+  "it": {
+   "title": "Registrare il nuovo indirizzo (Anmeldung)",
+   "do": "Si registri all'ufficio anagrafe (Bürgeramt) del nuovo comune. Porti documento d'identità o passaporto e questa conferma del locatore. Alcuni comuni lo offrono online.",
+   "why": "La legge dà due settimane dal trasloco. Se si trasferisce all'estero senza una nuova casa in Germania, deve cancellarsi entro due settimane."
+  },
+  "pt": {
+   "title": "Registar a nova morada (Anmeldung)",
+   "do": "Registe-se no serviço municipal (Bürgeramt) da sua nova localidade. Leve o documento de identificação ou passaporte e esta confirmação do senhorio. Algumas localidades oferecem isto online.",
+   "why": "A lei dá duas semanas depois da mudança. Se for para o estrangeiro sem nova casa na Alemanha, tem de anular o registo em duas semanas."
+  },
+  "tr": {
+   "title": "Yeni adresinizi kaydettirin (Anmeldung)",
+   "do": "Yeni yerleşim yerinizin nüfus dairesine (Bürgeramt) kaydolun. Kimliğinizi veya pasaportunuzu ve ev sahibinden aldığınız bu onayı götürün. Bazı yerlerde bu internetten yapılabilir.",
+   "why": "Yasa, taşındıktan sonra iki hafta süre verir. Almanya'da yeni bir evi olmadan yurt dışına taşınan kişi iki hafta içinde kaydını sildirmelidir."
+  },
+  "zh": {
+   "title": "登记新住址（Anmeldung）",
+   "do": "请到新住地的市民服务处（Bürgeramt）登记。带上身份证或护照，以及房东开具的这份确认。有些城市可以网上办理。",
+   "why": "法律规定搬入后两周内办理。如果搬到国外且在德国没有新住处，必须在两周内注销登记。"
+  },
+  "ja": {
+   "title": "新しい住所を届け出る（Anmeldung）",
+   "do": "新しい市町村の住民窓口（Bürgeramt）で届け出てください。身分証またはパスポートと、家主からのこの確認書を持参してください。オンラインでできる町もあります。",
+   "why": "法律では入居後2週間以内です。ドイツに新しい住まいがなく国外へ引っ越す場合は、2週間以内に転出届が必要です。"
+  },
+  "ar": {
+   "title": "تسجيل عنوانك الجديد (Anmeldung)",
+   "do": "سجّل لدى مكتب المواطنين (Bürgeramt) في بلدتك الجديدة. خذ معك بطاقة الهوية أو جواز السفر وهذا التأكيد من المؤجر. بعض البلدات تتيح ذلك عبر الإنترنت.",
+   "why": "يمنح القانون أسبوعين بعد الانتقال إلى السكن. ومن ينتقل إلى الخارج دون سكن جديد في ألمانيا عليه إلغاء التسجيل خلال أسبوعين."
+  },
+  "fa": {
+   "title": "ثبت نشانی جدید (Anmeldung)",
+   "do": "در ادارهٔ امور شهروندان (Bürgeramt) شهر جدیدتان ثبت‌نام کنید. کارت شناسایی یا گذرنامه و این تأییدیهٔ صاحبخانه را همراه ببرید. برخی شهرها این کار را آنلاین ارائه می‌دهند.",
+   "why": "قانون دو هفته پس از اسباب‌کشی مهلت می‌دهد. اگر بدون خانهٔ جدید در آلمان به خارج می‌روید، باید ظرف دو هفته ثبت را لغو کنید."
+  }
+ },
+ "text_hash": "sha256:eaff5ca407c2313fd91edb54635dcb776944f6ed28c7d54deb1eb1ee9a182427"
+}

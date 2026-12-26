@@ -63,7 +63,7 @@ Deux petits interrupteurs dans la zone de message choisissent d'où vient la ré
 
 Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
 
-- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant d'acheter, de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Le **Terminal** n'apparaît dans le menu qu'après avoir activé **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et autorisations**. Voir [Tâches web](help:web-tasks#start).
+- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Payer, acheter, faire des virements et se connecter sont toujours vos propres étapes. Le **Terminal** n'apparaît dans le menu qu'après avoir activé **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et autorisations**. Voir [Tâches web](help:web-tasks#start).
 - **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.

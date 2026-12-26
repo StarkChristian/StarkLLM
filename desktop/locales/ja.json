@@ -428,5 +428,21 @@
   "StarkLLM tells you here": "StarkLLM はここでお知らせします",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS が、StarkLLM がキーチェーンの自分の鍵（「StarkLLM Safe Storage」）を使ってよいか確認しています。その質問に答えてから、もう一度お試しください。それまで StarkLLM はパスワードや鍵を開くことも保存することもできません。",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM は macOS のキーチェーンにある自分の鍵（「StarkLLM Safe Storage」）を使う許可を得られなかったため、パスワードや鍵を開くことも保存することもできません。何も保存されていません。もう一度試すか、StarkLLM を閉じて開き直し、macOS に聞かれたら「許可」を選んでください。",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS がキーチェーンについて確認しています。今でも後でも答えられます。"
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS がキーチェーンについて確認しています。今でも後でも答えられます。",
+  "Unlock StarkLLM": "StarkLLM のロックを解除",
+  "unlock StarkLLM": "StarkLLM のロックを解除",
+  "StarkLLM is locked": "StarkLLM はロックされています",
+  "Your chats and documents stay hidden until you unlock.": "ロックを解除するまで、チャットと文書は表示されません。",
+  "Unlock with Touch ID": "Touch ID でロックを解除",
+  "Unlock with Windows Hello": "Windows Hello でロックを解除",
+  "Waiting for Touch ID...": "Touch ID を待っています...",
+  "Waiting for Windows Hello...": "Windows Hello を待っています...",
+  "Not unlocked. Try again.": "ロックは解除されませんでした。もう一度お試しください。",
+  "Touch ID is not set up on this Mac.": "この Mac では Touch ID が設定されていません。",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "この PC では Windows Hello が設定されていません。Windows の設定 > アカウント > サインイン オプションで設定してください。",
+  "Busy. Try again in a moment.": "処理中です。少ししてからもう一度お試しください。",
+  "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
+  "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID を使えないため、ロックをオフにしました。データは引き続き Mac のアカウントで保護されています。",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "試行回数が多すぎたため Touch ID は使えなくなっています。Mac の画面をロックし (Ctrl+Cmd+Q)、Mac のパスワードでロックを解除するか、Touch ID 付きキーボードを接続し直してから、もう一度お試しください。"
 }

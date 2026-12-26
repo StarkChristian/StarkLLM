@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src file:; font-src file:">
+  <title>StarkLLM</title>
+  <!-- The lock page over the window while StarkLLM is locked (hello-lock.js). Its texts come from the desktop app. -->
+  <style>
+    @font-face { font-family: 'Geist'; src: url('assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; }
+    :root { --bg: #0a0d14; --fg: #f2eefb; --muted: #9d96b6; --violet: #8c14fc; --violet-soft: #b78cff; --err: #ef6a6a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { background: radial-gradient(60% 50% at 50% 42%, rgba(140,20,252,.16), transparent 70%), var(--bg); color: var(--fg);
+           font-family: 'Geist', 'Segoe UI', system-ui, sans-serif; display: grid; place-items: center; user-select: none; }
+    main { width: min(420px, 88vw); display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+    img { width: 64px; height: 64px; }
+    h1 { font-size: 1.7rem; font-weight: 650; letter-spacing: -.03em; }
+    p { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+    button { padding: 12px 18px; border-radius: 10px; border: 0; background: linear-gradient(135deg, var(--violet), var(--violet-soft)); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .error { color: var(--err); font-size: .92rem; min-height: 1.3em; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="assets/logo-mark.png" alt="">
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <button id="unlock" type="button"></button>
+    <p class="error" id="error" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    // asked at the start and when the user comes back, once; the question may come before the texts are here
+    let ask = null;
+    let pending = false;
+    window.helloLock.onAsk(() => { if (ask) ask(); else pending = true; });
+    (async () => {
+      const T = await window.helloLock.texts();
+      if (!T) return;
+      document.documentElement.lang = T.lang;
+      document.documentElement.dir = T.dir;
+      const $ = (id) => document.getElementById(id);
+      $('title').textContent = T.title;
+      $('intro').textContent = T.intro;
+      $('unlock').textContent = T.button;
+      let busy = false;
+      async function unlock() {
+        if (busy) return;
+        busy = true;
+        $('error').textContent = '';
+        $('unlock').disabled = true;
+        $('unlock').textContent = T.waiting;
+        try {
+          const r = await window.helloLock.unlock();
+          if (r && r.ok) return;                    // the page goes away
+          $('error').textContent = T.errors[r && r.error] || T.errors.failed;
+        } catch {
+          $('error').textContent = T.errors.failed;
+        } finally {
+          busy = false;
+          $('unlock').disabled = false;
+          $('unlock').textContent = T.button;
+          $('unlock').focus();
+        }
+      }
+      $('unlock').onclick = unlock;
+      $('unlock').focus();
+      ask = unlock;
+      if (pending) unlock();
+    })();
+  </script>
+</body>
+</html>
