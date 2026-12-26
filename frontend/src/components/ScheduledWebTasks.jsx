@@ -74,6 +74,7 @@ export default function ScheduledWebTasks() {
               ) : (
                 <div className={styles.muted}>{t('Not run yet')}</div>
               )}
+              {s.lastRun && s.lastStatus === 'stopped' && s.lastStep && <p className={styles.muted}>{t('Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.')}</p>}
               {s.lastAnswer && (
                 <details>
                   <summary>{t('Last answer')}</summary>
