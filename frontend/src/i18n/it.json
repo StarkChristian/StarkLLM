@@ -3174,5 +3174,8 @@
   "Too many tries. Try again later.": "Troppi tentativi. Riprovi più tardi.",
   "The lock is turned off on this PC by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo PC.",
   "Unlock StarkLLM first.": "Prima sblocchi StarkLLM.",
-  "Something went wrong. Nothing was changed.": "Qualcosa non ha funzionato. Non è stato cambiato nulla."
+  "Something went wrong. Nothing was changed.": "Qualcosa non ha funzionato. Non è stato cambiato nulla.",
+  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "Per aggiungere una lettera, prema \"Aggiungi una lettera o un documento\" o trascini il file in questa finestra. Le lettere possono anche arrivare da sole, dalla cartella in cui salva il Suo scanner o per e-mail: veda Impostazioni, \"Lettere da una cartella\" e \"Lettere dalle e-mail\".",
+  "Reading your letter… it will appear under New.": "Sto leggendo la Sua lettera… apparirà in \"Nuovo\".",
+  "Reading your letters… they will appear under New.": "Sto leggendo le Sue lettere… appariranno in \"Nuovo\"."
 }

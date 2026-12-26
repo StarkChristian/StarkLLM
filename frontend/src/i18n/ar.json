@@ -3174,5 +3174,8 @@
   "Too many tries. Try again later.": "محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.",
   "The lock is turned off on this PC by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
   "Unlock StarkLLM first.": "افتح قفل StarkLLM أولًا.",
-  "Something went wrong. Nothing was changed.": "حدث خطأ ما. لم يتغير شيء."
+  "Something went wrong. Nothing was changed.": "حدث خطأ ما. لم يتغير شيء.",
+  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "لإضافة خطاب، اضغط على \"إضافة خطاب أو مستند\" أو اسحب الملف إلى هذه النافذة. يمكن أن تصل الخطابات أيضًا من تلقاء نفسها، من المجلد الذي يحفظ فيه الماسح الضوئي أو من البريد الإلكتروني: انظر الإعدادات، \"خطابات من مجلد\" و\"خطابات من البريد الإلكتروني\".",
+  "Reading your letter… it will appear under New.": "جارٍ قراءة خطابك… سيظهر ضمن \"جديد\".",
+  "Reading your letters… they will appear under New.": "جارٍ قراءة خطاباتك… ستظهر ضمن \"جديد\"."
 }

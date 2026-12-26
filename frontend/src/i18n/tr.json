@@ -3174,5 +3174,8 @@
   "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
   "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
   "Unlock StarkLLM first.": "Önce StarkLLM'in kilidini açın.",
-  "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi."
+  "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi.",
+  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "Mektup eklemek için \"Mektup veya belge ekle\" düğmesine basın veya dosyayı bu pencereye sürükleyin. Mektuplar, tarayıcınızın kaydettiği klasörden ya da e-postadan kendiliğinden de gelebilir: Ayarlar, \"Bir klasörden mektuplar\" ve \"E-postadan gelen mektuplar\" bölümlerine bakın.",
+  "Reading your letter… it will appear under New.": "Mektubunuz okunuyor… \"Yeni\" altında görünecek.",
+  "Reading your letters… they will appear under New.": "Mektuplarınız okunuyor… \"Yeni\" altında görünecekler."
 }

@@ -3174,5 +3174,8 @@
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
   "The lock is turned off on this PC by your organisation.": "この PC では、組織によってロックがオフにされています。",
   "Unlock StarkLLM first.": "先に StarkLLM のロックを解除してください。",
-  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。"
+  "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。",
+  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "手紙を追加するには「手紙やドキュメントを追加」を押すか、ファイルをこのウィンドウにドロップしてください。スキャナーの保存先フォルダーやメールから、手紙が自動で届くようにもできます（設定の「フォルダーからの手紙」と「メールからの手紙」）。",
+  "Reading your letter… it will appear under New.": "手紙を読んでいます… 読み終わると「新着」に表示されます。",
+  "Reading your letters… they will appear under New.": "手紙を読んでいます… 読み終わると「新着」に表示されます。"
 }

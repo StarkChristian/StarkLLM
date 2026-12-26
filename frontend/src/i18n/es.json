@@ -3174,5 +3174,8 @@
   "Too many tries. Try again later.": "Demasiados intentos. Inténtelo más tarde.",
   "The lock is turned off on this PC by your organisation.": "Su organización ha desactivado el bloqueo en este PC.",
   "Unlock StarkLLM first.": "Desbloquee primero StarkLLM.",
-  "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada."
+  "Something went wrong. Nothing was changed.": "Algo ha fallado. No se ha cambiado nada.",
+  "To add a letter, press \"Add a letter or document\" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, \"Letters from a folder\" and \"Letters from e-mail\".": "Para añadir una carta, pulse \"Añadir una carta o un documento\" o arrastre el archivo a esta ventana. Las cartas también pueden llegar solas, desde la carpeta donde guarda su escáner o por correo electrónico: vea Ajustes, \"Cartas desde una carpeta\" y \"Cartas del correo electrónico\".",
+  "Reading your letter… it will appear under New.": "Leyendo su carta… aparecerá en \"Nueva\".",
+  "Reading your letters… they will appear under New.": "Leyendo sus cartas… aparecerán en \"Nueva\"."
 }

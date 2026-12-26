@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
@@ -21,6 +21,8 @@ import { LucyHelper } from './Lucy';
 import styles from './Inbox.module.css';
 import { tabKeys } from '../utils/menuKeys';
 import { moveToTrash, useTrashChanged } from '../utils/trash';
+import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
+import { readingNote } from '../utils/inboxAdd';
 
 // The document inbox (docs/document-inbox-design.md, B4): what StarkLLM read in each new letter, to check and mark
 // done, and the letters grouped into cases by sender. Every fact links to the page it was read from. StarkLLM only
@@ -65,7 +67,8 @@ function TitleText({ doc }) {
   return titleParts(doc).map((part, i) => <React.Fragment key={i}>{i > 0 && ' · '}<bdi>{part}</bdi></React.Fragment>);
 }
 
-export default function Inbox({ token, onViewChange, onCountChange, workspace = null, includeKb = false }) {
+// onUpload: the upload of the Dashboard's "Add a letter or document" (App.jsx handleFileUpload); none without a workspace
+export default function Inbox({ token, onViewChange, onCountChange, workspace = null, includeKb = false, onUpload = null }) {
   const headers = { Authorization: `Bearer ${token}` };
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
@@ -82,6 +85,8 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
   const [openCase, setOpenCase] = useState(null);
   const [taxPack, setTaxPack] = useState(false); // the yearly package for the tax advisor
   const [replying, setReplying] = useState(null); // the letter a reply letter is written for
+  const fileRef = useRef(null);
+  const [reading, setReading] = useState(null); // letters just added: { files, before } until they show up, or { failed }
   const actionCards = useActionCards(token); // law & services cards: nothing unless STARKLLM_ACTION_CARDS=on
 
   const load = async () => {
@@ -138,6 +143,18 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
   const openDeadline = (d) => open({ scope: d.scope, id: d.document_id, workspace_id: d.workspace_id }, { page: d.page, text: d.text });
 
   const docs = data?.documents || [];
+  // the letters added here are read; the note goes once the list has more documents than before
+  useEffect(() => { if (reading && !reading.failed && docs.length > reading.before) setReading(null); }, [docs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const addLetters = async (e) => {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    let added = 0;
+    for (const f of files) {
+      try { await onUpload(f); added += 1; } catch { /* the chat shows the error */ }
+    }
+    if (files.length) setReading(added ? { files: added, before: docs.length } : { failed: true });
+    if (added) load();
+  };
   const byKey = useMemo(() => Object.fromEntries(docs.map((d) => [`${d.scope}-${d.id}`, d])), [docs]);
   const newDocs = docs.filter((d) => d.status === 'new');
   const cases = data?.cases || [];
@@ -358,7 +375,10 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             icon={InboxIcon}
             title={tab === 'new' ? t('No new letters') : t('No documents yet')}
             hint={tab === 'new' ? t('New letters and documents show up here with what StarkLLM read in them.') : t('Add a letter, a scan or a photo, or put files into your knowledge base folder.')}
+            action={tab === 'new' && onUpload && !reading ? { label: t('Add a letter or document'), onClick: () => fileRef.current && fileRef.current.click() } : undefined}
           />
+          {/* how a letter gets here: there is no other add button in the Inbox */}
+          {tab === 'new' && <p className={styles.hint}>{t('To add a letter, press "Add a letter or document" or drop the file on this window. Letters can also come in by themselves, from the folder your scanner saves to or from e-mail: see Settings, "Letters from a folder" and "Letters from e-mail".')}</p>}
           <LucyHelper
             text={tab === 'new' ? t('Nothing new here. When a new letter comes in, I will tell you what is in it.') : t('No documents yet. Add a letter or a photo, and I will read it here on your PC.')}
             state={tab === 'new' ? 'talk' : 'point'}
@@ -368,6 +388,8 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         <ul className={styles.list}>{shown.map((d) => renderDoc(d))}</ul>
       )}
 
+      {reading && <p className={styles.hint} role="status">{readingNote(reading, t)}</p>}
+      {onUpload && <input ref={fileRef} type="file" multiple accept={UPLOAD_ACCEPT} hidden onChange={addLetters} />}
       {data && tab !== 'deadlines' && <p className={styles.hint}>{t('Found by fixed rules, word for word in your documents. Check the letter before you act on it.')}</p>}
 
       {taxPack && <TaxPackDialog token={token} onClose={() => setTaxPack(false)} />}
