@@ -1,8 +1,8 @@
 # Google Play store listing
 
 The texts and images of the Google Play page of StarkLLM for Android, one folder per language
-(`en` is the default language of the listing). There are eleven languages: `en`, `de`, `es`, `fr`, `it`, `tr` (texts and
-pictures) and `pt`, `ar`, `fa`, `ja`, `zh` (texts only, see below). The steps for the closed test before production
+(`en` is the default language of the listing). There are twelve languages: `en`, `de`, `es`, `fr`, `it`, `tr` (texts and
+pictures) and `pt`, `ru`, `ar`, `fa`, `ja`, `zh` (texts only, see below; `ru` follows after the language review). The steps for the closed test before production
 are in [CLOSED-TEST.md](CLOSED-TEST.md).
 
 | File | Play Console field | Limit |
