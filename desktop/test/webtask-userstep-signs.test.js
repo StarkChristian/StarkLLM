@@ -80,7 +80,7 @@ test('F4: "per month" is whole words; a stored card that is denied is none', () 
 });
 
 test('F5: a thank-you page, a list of payments and an airport transfer do not end the task; an address that places an order does', () => {
-  const thanks = at('https://shop.example/checkout/complete', 'Thank you for your order\nVisa •••• 1234 charged €20.00');
+  const thanks = at('https://shop.example/checkout/complete', 'Thank you for your order\nOrder number 4711\nVisa •••• 1234 charged €20.00');
   assert.notEqual(level(button('Continue shopping'), thanks), 'stop');
   assert.notEqual(level(button('Download receipt'), at('https://shop.example/account/payments', 'Visa •••• 1234')), 'stop');
   assert.equal(level(button('Filter'), at('https://bank.example/payments', 'Amount €20.00\nAmount €35.00')), '');
@@ -155,4 +155,64 @@ test('a question about a step that might pay is marked for the card (extra.pay);
   await withUserSteps(async ({ browser, ask }) => { await browser.snapshot(); await ask({ type: 'confirm', text: 'Book table', url: plain.url, element: plain.elements[0] }); return { status: 'done', answer: '', steps: [] }; })(
     { browser: { snapshot: async () => plain }, ask: async (q) => { plainAsked.push(q); return { ok: true }; }, emit: () => {}, signal: {} });
   assert.ok(!(plainAsked[0].extra && plainAsked[0].extra.pay), 'no sign of paying: the card stays as it is');
+});
+
+// Third review: one word on a page must not turn a stop into a question, nor a harmless page into a stop.
+const signinForm = (more = []) => [{ i: 1, role: 'textbox', label: 'Password', kind: 'password', form: true, signin: 1 }, ...more];
+test('G1: a sign-in page that mentions signing up still signs in at its own button; a sign-up form asks', () => {
+  for (const [title, text, extra] of [['Log in or sign up', '', []], ['Log in', 'New here? Create an account', []],
+    ['Anmelden', '', [{ i: 3, role: 'link', label: 'Registrieren', form: true, signin: 1, nav: true }]]]) {
+    const page = { url: 'https://site.example/login', title, text, elements: signinForm(extra) };
+    assert.equal(level(button('Continue', { form: true, submits: true, signin: 1 }), page), 'stop', title + text);
+  }
+  assert.equal(level(button('Create account', { form: true, submits: true, signin: 1 }), at('https://site.example/join', '', signinForm())), 'ask');
+});
+
+test('G2: "Thank you for your order" in a review, "Refunds" in a menu and "Continue with invoice" do not turn a stop into a question', () => {
+  assert.equal(level(button('Continue'), at('https://shop.example/checkout/review', 'Thank you for your order\nVisa •••• 1234\nTotal €20.00')), 'stop');
+  const fields = [{ i: 1, role: 'textbox', label: 'IBAN' }, { i: 2, role: 'textbox', label: 'Amount' }];
+  assert.equal(level(button('Send', { submits: true }), at('https://bank.example/x', 'Accounts  Transfers  Refunds  Help\nNew transfer', fields)), 'stop');
+  const stopPage = at('https://shop.example/checkout', 'Visa •••• 1234\nTotal €20.00');
+  for (const label of ['Continue with invoice', 'Confirm details', 'Weiter mit Rechnung']) assert.equal(level(button(label), stopPage), 'stop', label);
+  for (const label of ['Download invoice', 'Show details', 'Load more']) assert.equal(level(button(label), stopPage), 'ask', label);
+});
+
+test('G3: an account statement or an invoice with a whole IBAN and an amount asks at most; with a recipient it is a transfer', () => {
+  const statement = at('https://bank.example/statement', 'Account DE89 3704 0044 0532 0130 00\nAmount: €250.00\nAmount: €19.99');
+  assert.notEqual(pageLevel(statement).level, 'stop');
+  for (const label of ['Load more', 'Mark as read']) assert.notEqual(level(button(label), statement), 'stop', label);
+  assert.equal(pageLevel(at('https://bank.example/x', 'Recipient: M. Lindqvist\nIBAN DE89 3704 0044 0532 0130 00\nAmount: €250.00')).level, 'stop');
+});
+
+test('G4: "submit" in a query and a newsletter that is confirmed place no order', async () => {
+  for (const url of ['https://shop.example/cart?qty=2&submit=Update', 'https://shop.example/orders?status=open&submit=Go']) assert.notEqual(pageLevel(at(url, '')).level, 'stop', url);
+  const opened = [];
+  const run = withUserSteps(async ({ browser }) => { await browser.open('https://news.example/newsletter/subscribe/confirm?t=1'); return { status: 'done', answer: 'ok', steps: [] }; });
+  await run({ browser: { open: async (u) => { opened.push(u); return { url: u }; } }, ask: async () => ({ ok: true }), emit: () => {}, signal: {} });
+  assert.equal(opened.length, 1);
+  assert.equal(pageLevel(at('https://shop.example/checkout?confirm=1', '')).level, 'stop');
+});
+
+test('G5: a sign-in box outside a form covers only its own button and its password field', () => {
+  const shop = at('https://shop.example/lamps', 'Lamps', [{ i: 1, role: 'textbox', label: 'Password', kind: 'password', signin: 1 }]);
+  assert.equal(level(button('Show more', { signin: 1 }), shop), '');
+  assert.equal(level({ i: 2, role: 'textbox', label: 'Filter', signin: 1 }, shop, true), '');
+  assert.equal(level(button('Log in', { signin: 1 }), shop), 'stop');
+  assert.equal(level(shop.elements[0], shop, true), 'stop');
+});
+
+test('G6: "binding" counts only next to the bid or offer it describes', () => {
+  assert.notEqual(level(button('Add to cart'), at('https://ski.example/x', 'Ski binding €129.00\nSpecial offer')), 'stop');
+  assert.equal(level(button('Bid'), at('https://auction.example/x', 'Your bid is binding\nCurrent bid €80.00')), 'stop');
+});
+
+test('G7: a denial only right before or after the sign: "- PayPal" and "No commitment, saved card" are no denial', () => {
+  assert.equal(level(button('Continue'), at('https://app.example/x', 'Default payment method - PayPal\nPlan: €9.99 per month')), 'stop');
+  assert.equal(level(button('Start'), at('https://app.example/x', 'No commitment, saved card is billed €9.99 per month')), 'stop');
+  assert.equal(level(button('Save'), at('https://app.example/x', 'Default payment method: -\nPlan: €9.99 per month')), '');
+});
+
+test('G8: a wallet home page with a "Swap" menu item is no swap; a swap of one coin for another is', () => {
+  assert.notEqual(level(button('Receive'), at('https://wallet.example/', 'Balance 1.5 ETH\nSend  Receive  Swap')), 'stop');
+  assert.equal(level(button('Confirm'), at('https://wallet.example/swap/review', 'Swap 1.5 ETH for 4,000 USDC')), 'stop');
 });
