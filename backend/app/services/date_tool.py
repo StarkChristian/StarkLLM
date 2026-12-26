@@ -315,7 +315,7 @@ def conversion_lines(question: str, code: Optional[str], today: Optional[date] =
     if today:
         loose, new_year = unwritten(q, today, dates)
         lines += [convert_line(x.day, x.solar, code)[:-1] + f" (the question names no year: {x.year} is taken, the year of today)."
-                  for x in loose if asked or (code != "fa" and x.solar)]
+                  for x in loose if asked or (x.solar and (code != "fa" or asks_weekday(q)))]
         if new_year:
             lines.append("- Nowruz, the Persian new year, is 1 Farvardin: " + convert_line(new_year, True, code)[len("- calendar conversion: "):])
         if asked and not lines and date_facts._TODAY.search(normalize_digits(q)):
@@ -352,6 +352,20 @@ class Loose(NamedTuple):
     day: date
     solar: bool     # written in the Solar Hijri calendar
     year: str       # the year taken, as the line says it: the question names none
+
+
+# "what weekday is 15 Bahman?", Persian "which day is 1 Dey?": the weekday of a Solar Hijri day written without its year
+# (roadmap: the weekday of a Solar Hijri date in plain chat). Besides date_check.WEEKDAY_ASKED the Persian and Arabic
+# "which day" (escaped, scripts/check-languages.py).
+_WHICH_DAY = re.compile("\u0686\u0647[\\s\u200c]+\u0631\u0648\u0632(?:\u06cc)?(?![\u0621-\u06d3])|"
+                        "\u0623\u064a\\s+\u064a\u0648\u0645(?![\u0621-\u064a])")
+
+
+def asks_weekday(question: str) -> bool:
+    """The question asks which weekday a day is, in the languages of the app."""
+    from app.services.date_check import WEEKDAY_ASKED
+    q = question or ""
+    return bool(WEEKDAY_ASKED.search(q) or _WHICH_DAY.search(q))
 
 
 def counts_days(question: str) -> bool:
@@ -410,8 +424,8 @@ def unwritten(question: str, today: date, dates: List[date]) -> Tuple[List[Loose
     new_year = nowruz(q, today) if not dates else None
     full = [d for d in dates if d != date_facts.stated_today(q)]
     loose = loose_days(q, today, count and not asked, full[0].year if len(full) == 1 else None)
-    if not (asked or count):  # "5 mehr", "may 5": only a question about days or calendars means a day by it
-        loose = []
+    if not (asked or count):  # "5 mehr", "may 5": only a question about days or calendars means a day by it,
+        loose = [x for x in loose if x.solar] if asks_weekday(q) else []  # or one for the weekday of a Solar Hijri day
     return [x for x in loose if x.day not in dates][:2], new_year
 
 
