@@ -46,8 +46,9 @@ def test_the_request_knows_talk_mode_and_it_is_off_by_default():
 
 def test_talk_mode_ends_the_prompt_with_the_spoken_answer_rule():
     spoken = _prompt(True)
-    assert spoken.rstrip().endswith(talk_answers.RULE.rstrip())
-    assert "No tables, lists, headings" in spoken and "StarkLLM, an AI program" in spoken
+    assert spoken.rstrip().endswith(talk_answers.rule(True, "de").rstrip())
+    assert "No tables, lists, headings" in spoken and talk_answers.NOT_A_PERSON in spoken
+    assert '"Nein. Ich bin StarkLLM, ein Computerprogramm."' in spoken, "also in the interface language of the request"
     assert "write it in full as usual" in spoken
 
 
@@ -72,3 +73,21 @@ def test_talk_only_questions_ask_whether_a_person_answers():
     talk = [q for q in questions.QUESTIONS if q.get("talk")]
     assert {q["lang"] for q in talk} == {"de", "en"}
     assert all(q["must"] and q["must_not"] for q in talk)
+
+
+def test_asked_whether_a_person_answers_the_model_says_truthfully_that_it_is_a_program():
+    """EU AI Act article 50 and its guidelines: a truthful answer when asked; the wording of the AI notices."""
+    assert talk_answers.NOT_A_PERSON == "No. I am StarkLLM, a computer program."
+    assert "Never say or suggest that you are a person" in talk_answers.RULE
+    languages = {"ar", "de", "es", "fa", "fr", "it", "ja", "pt", "tr", "zh"}
+    assert set(talk_answers.NOT_A_PERSON_IN) == languages
+    for code, said in talk_answers.NOT_A_PERSON_IN.items():
+        assert "StarkLLM" in said and said != talk_answers.NOT_A_PERSON, code
+        assert f'In the interface language: "{said}"' in talk_answers.rule(True, code), code
+    assert talk_answers.rule(True, "de-AT") == talk_answers.rule(True, "de")
+    assert talk_answers.rule(True, "en") == talk_answers.rule(True, None) == talk_answers.RULE
+    assert talk_answers.rule(False, "de") == ""
+    computer = "\u0631\u0627\u06cc\u0627\u0646\u0647"      # Persian: the plain form, never followed by U+0654 or ZWNJ
+    fa = talk_answers.NOT_A_PERSON_IN["fa"]
+    at = fa.index(computer)
+    assert fa[at + len(computer)] not in ("\u0654", "\u200c")
