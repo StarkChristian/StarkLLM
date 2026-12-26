@@ -1,7 +1,7 @@
 {
  "id": "de.sgb3.unemployment",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
  "rule": "unemployment",
@@ -32,59 +32,59 @@
  "texts": {
   "en": {
    "title": "Register as unemployed (Arbeitslosmeldung)",
-   "do": "Register as unemployed with the job agency, in person or online. Online you need your ID card with the online function (eID). This also counts as your application for unemployment money (Arbeitslosengeld).",
+   "do": "Register as unemployed with the job agency, in person or online. Online you need your ID card with the online function (eID). This also counts as your application for unemployment money (Arbeitslosengeld). The agency then still asks you to fill in the application for the money as a step of its own. Do it soon so the money is not delayed.",
    "why": "Unemployment money is only paid after you have registered as unemployed. This is a second step: registering as looking for work is not enough."
   },
   "de": {
    "title": "Arbeitslos melden",
-   "do": "Melden Sie sich bei der Agentur für Arbeit arbeitslos, vor Ort oder online. Online brauchen Sie den Ausweis mit Online-Funktion (eID). Damit gilt auch das Arbeitslosengeld als beantragt.",
+   "do": "Melden Sie sich bei der Agentur für Arbeit arbeitslos, vor Ort oder online. Online brauchen Sie den Ausweis mit Online-Funktion (eID). Damit gilt auch das Arbeitslosengeld als beantragt. Die Agentur bittet Sie danach, den Antrag auf Arbeitslosengeld als eigenen Schritt auszufüllen. Tun Sie das bald, damit sich das Geld nicht verzögert.",
    "why": "Arbeitslosengeld gibt es erst ab der Arbeitslosmeldung. Das ist ein zweiter Schritt: Die Arbeitsuchendmeldung reicht dafür nicht."
   },
   "es": {
    "title": "Inscribirse como desempleado (Arbeitslosmeldung)",
-   "do": "Inscríbase como desempleado en la agencia de empleo, en persona o por internet. Por internet necesita su documento con función en línea (eID). Esto cuenta también como solicitud de la prestación (Arbeitslosengeld).",
+   "do": "Inscríbase como desempleado en la agencia de empleo, en persona o por internet. Por internet necesita su documento con función en línea (eID). Esto cuenta también como solicitud de la prestación (Arbeitslosengeld). Después la agencia le pide rellenar la solicitud de la prestación como un paso aparte. Hágalo pronto para que el pago no se retrase.",
    "why": "La prestación por desempleo solo se paga después de inscribirse como desempleado. Es un segundo paso: inscribirse como demandante de empleo no basta."
   },
   "fr": {
    "title": "S'inscrire comme chômeur (Arbeitslosmeldung)",
-   "do": "Inscrivez-vous comme chômeur à l'agence pour l'emploi, sur place ou en ligne. En ligne, il faut la carte d'identité avec fonction en ligne (eID). Cela vaut aussi demande d'allocation chômage (Arbeitslosengeld).",
+   "do": "Inscrivez-vous comme chômeur à l'agence pour l'emploi, sur place ou en ligne. En ligne, il faut la carte d'identité avec fonction en ligne (eID). Cela vaut aussi demande d'allocation chômage (Arbeitslosengeld). Ensuite, l'agence vous demande de remplir la demande d'allocation comme une étape à part. Faites-le vite pour que le versement ne soit pas retardé.",
    "why": "L'allocation chômage n'est versée qu'après l'inscription comme chômeur. C'est une deuxième étape : l'inscription comme demandeur d'emploi ne suffit pas."
   },
   "it": {
    "title": "Iscriversi come disoccupato (Arbeitslosmeldung)",
-   "do": "Si iscriva come disoccupato all'agenzia per il lavoro, di persona o online. Online serve il documento con funzione online (eID). Questo vale anche come domanda di indennità (Arbeitslosengeld).",
+   "do": "Si iscriva come disoccupato all'agenzia per il lavoro, di persona o online. Online serve il documento con funzione online (eID). Questo vale anche come domanda di indennità (Arbeitslosengeld). Poi l'agenzia le chiede di compilare la domanda di indennità come un passo a parte. Lo faccia presto, così il pagamento non tarda.",
    "why": "L'indennità di disoccupazione si paga solo dopo l'iscrizione come disoccupato. È un secondo passo: l'iscrizione come persona in cerca di lavoro non basta."
   },
   "pt": {
    "title": "Registar-se como desempregado (Arbeitslosmeldung)",
-   "do": "Registe-se como desempregado na agência de emprego, pessoalmente ou online. Online precisa do documento com função online (eID). Isto conta também como pedido do subsídio (Arbeitslosengeld).",
+   "do": "Registe-se como desempregado na agência de emprego, pessoalmente ou online. Online precisa do documento com função online (eID). Isto conta também como pedido do subsídio (Arbeitslosengeld). Depois a agência pede-lhe que preencha o pedido do subsídio como um passo à parte. Faça-o cedo para que o pagamento não se atrase.",
    "why": "O subsídio de desemprego só é pago depois do registo como desempregado. É um segundo passo: o registo como pessoa à procura de emprego não chega."
   },
   "tr": {
    "title": "İşsiz olarak kaydolun (Arbeitslosmeldung)",
-   "do": "İş ajansına yerinde ya da internetten işsiz olarak kaydolun. İnternetten çevrimiçi işlevli kimlik kartı (eID) gerekir. Bu aynı zamanda işsizlik parası (Arbeitslosengeld) başvurusu sayılır.",
+   "do": "İş ajansına yerinde ya da internetten işsiz olarak kaydolun. İnternetten çevrimiçi işlevli kimlik kartı (eID) gerekir. Bu aynı zamanda işsizlik parası (Arbeitslosengeld) başvurusu sayılır. Ajans ardından işsizlik parası başvurusunu ayrı bir adım olarak doldurmanızı ister. Ödemenin gecikmemesi için bunu kısa sürede yapın.",
    "why": "İşsizlik parası ancak işsiz olarak kaydolduktan sonra ödenir. Bu ikinci bir adımdır: iş arayan kaydı yeterli değildir."
   },
   "zh": {
    "title": "登记为失业者（Arbeitslosmeldung）",
-   "do": "请到职业介绍所亲自或在网上登记为失业者。网上登记需要带在线功能的身份证件（eID）。这同时视为申请失业金（Arbeitslosengeld）。",
+   "do": "请到职业介绍所亲自或在网上登记为失业者。网上登记需要带在线功能的身份证件（eID）。这同时视为申请失业金（Arbeitslosengeld）。 之后职业介绍所还会请您另外填写失业金申请表。请尽快填写，以免付款推迟。",
    "why": "只有登记为失业者之后才会支付失业金。这是第二步：只登记为求职者是不够的。"
   },
   "ja": {
    "title": "失業者として登録する（Arbeitslosmeldung）",
-   "do": "職業安定機関で、窓口またはオンラインで失業者として登録してください。オンラインではオンライン機能付きの身分証（eID）が必要です。これで失業手当（Arbeitslosengeld）の申請も行ったことになります。",
+   "do": "職業安定機関で、窓口またはオンラインで失業者として登録してください。オンラインではオンライン機能付きの身分証（eID）が必要です。これで失業手当（Arbeitslosengeld）の申請も行ったことになります。 その後、職業安定機関から失業手当の申請書を別の手続きとして記入するよう求められます。支払いが遅れないよう、早めに記入してください。",
    "why": "失業手当は失業者として登録した後にだけ支払われます。これは二つ目の手続きで、求職者登録だけでは足りません。"
   },
   "ar": {
    "title": "التسجيل كعاطل عن العمل (Arbeitslosmeldung)",
-   "do": "سجّل نفسك كعاطل عن العمل لدى وكالة العمل، شخصيًا أو عبر الإنترنت. عبر الإنترنت تحتاج بطاقة الهوية مع الوظيفة الإلكترونية (eID). ويُعد هذا أيضًا طلبًا لإعانة البطالة (Arbeitslosengeld).",
+   "do": "سجّل نفسك كعاطل عن العمل لدى وكالة العمل، شخصيًا أو عبر الإنترنت. عبر الإنترنت تحتاج بطاقة الهوية مع الوظيفة الإلكترونية (eID). ويُعد هذا أيضًا طلبًا لإعانة البطالة (Arbeitslosengeld). بعد ذلك تطلب منك الوكالة ملء طلب إعانة البطالة كخطوة مستقلة. افعل ذلك قريبًا حتى لا يتأخر الدفع.",
    "why": "لا تُدفع إعانة البطالة إلا بعد التسجيل كعاطل عن العمل. هذه خطوة ثانية: التسجيل كباحث عن عمل لا يكفي."
   },
   "fa": {
    "title": "ثبت‌نام به عنوان بیکار (Arbeitslosmeldung)",
-   "do": "حضوری یا آنلاین در اداره کار به عنوان بیکار ثبت‌نام کنید. برای آنلاین به کارت شناسایی با قابلیت آنلاین (eID) نیاز دارید. این کار درخواست پول بیکاری (Arbeitslosengeld) هم حساب می‌شود.",
+   "do": "حضوری یا آنلاین در اداره کار به عنوان بیکار ثبت‌نام کنید. برای آنلاین به کارت شناسایی با قابلیت آنلاین (eID) نیاز دارید. این کار درخواست پول بیکاری (Arbeitslosengeld) هم حساب می‌شود. پس از آن، اداره کار از شما می‌خواهد فرم درخواست پول بیکاری را جداگانه پر کنید. زود این کار را بکنید تا پرداخت دیر نشود.",
    "why": "پول بیکاری فقط پس از ثبت‌نام به عنوان بیکار پرداخت می‌شود. این قدم دوم است: ثبت‌نام به عنوان جویای کار کافی نیست."
   }
  },
- "text_hash": "sha256:6f4db69b387ebf89caab087d0f417b9764ef0482116a77400d96d9a69c21898f"
+ "text_hash": "sha256:66542d98b062a22d413f579dccac4485bddefc9dca39bd03176bc2cd583871f4"
 }

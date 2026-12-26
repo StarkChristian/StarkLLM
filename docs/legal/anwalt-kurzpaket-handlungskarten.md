@@ -77,12 +77,12 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K3. Widerruf eines Online- oder Telefonvertrags
 
-`de.bgb.withdrawal` · Handlungskarte · geprüft am 2026-12-24 · mit Briefentwurf
+`de.bgb.withdrawal` · Handlungskarte · geprüft am 2026-12-26 · mit Briefentwurf
 
 - **Was tun (Text der Karte):** Erklären Sie klar, dass Sie widerrufen, zum Beispiel mit dem Entwurf unten. Ein Grund ist nicht nötig. Es genügt, ihn rechtzeitig abzusenden. Bewahren Sie einen Nachweis auf.
-- **Warum (Text der Karte):** Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben. Bei Dienstleistungen beginnen die 14 Tage mit dem Tag des Vertragsschlusses; lag er vor dem Datum dieses Briefs, zählen Sie ab diesem Tag.
+- **Warum (Text der Karte):** Bei Waren beginnen die 14 Tage, wenn sie ankommen. Bei Dienstleistungen kann das Recht früher enden: Lesen Sie die Widerrufsbelehrung, die Sie bekommen haben. Bei Dienstleistungen beginnen die 14 Tage mit dem Tag des Vertragsschlusses; lag er vor dem Datum dieses Briefs, zählen Sie ab diesem Tag. Nicht jeder Vertrag kann widerrufen werden, zum Beispiel bei Waren nach Maß, geöffneten versiegelten Hygieneartikeln oder Tickets für einen festen Termin. Ihre Widerrufsbelehrung sagt, ob Sie widerrufen können.
 - **Frist im Programm:** 14 Tage. Start: Briefdatum; oder der eingegebene Tag, an dem die Ware ankam (§ 356 Abs. 2 Nr. 1 BGB), oder der eingegebene Tag des Vertragsschlusses (Dienstleistungen, § 355 Abs. 2 S. 2 BGB); sind beide eingegeben, zählt der frühere. Ein vom KI-Modell gelesenes Datum wird dafür nie verwendet. Wochenende/Feiertag: verschobener Tag nach § 193 BGB wird zusätzlich gezeigt, die Karte rät zum früheren.
-- **Rechtsgrundlagen:** [§ 355 Abs. 1, 2 BGB](https://www.gesetze-im-internet.de/bgb/__355.html); [§ 356 Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__356.html); [§ 193 BGB](https://www.gesetze-im-internet.de/bgb/__193.html)
+- **Rechtsgrundlagen:** [§ 355 Abs. 1, 2 BGB](https://www.gesetze-im-internet.de/bgb/__355.html); [§ 356 Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__356.html); [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html); [§ 193 BGB](https://www.gesetze-im-internet.de/bgb/__193.html)
 - **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)
 
 ### K4. Wohnsitz anmelden
@@ -116,9 +116,9 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K7. Befreiung vom Rundfunkbeitrag beantragen
 
-`de.rundfunk.exemption` · Handlungskarte · geprüft am 2026-12-24 · mit Briefentwurf
+`de.rundfunk.exemption` · Handlungskarte · geprüft am 2026-12-26 · mit Briefentwurf
 
-- **Was tun (Text der Karte):** Mit diesem Bescheid können Sie die Befreiung vom Rundfunkbeitrag beantragen. Sie kommt nicht automatisch: Füllen Sie das Formular auf rundfunkbeitrag.de aus, drucken Sie es und senden Sie es mit einer Kopie des Bescheids. Bei BAföG oder anderer Ausbildungsförderung nur, wenn Sie nicht bei Ihren Eltern wohnen.
+- **Was tun (Text der Karte):** Mit diesem Bescheid können Sie die Befreiung vom Rundfunkbeitrag beantragen. Sie kommt nicht automatisch: Füllen Sie das Formular auf rundfunkbeitrag.de aus, drucken Sie es aus, unterschreiben Sie es und senden Sie es mit einer Kopie des Bescheids. Bei BAföG oder anderer Ausbildungsförderung nur, wenn Sie nicht bei Ihren Eltern wohnen.
 - **Warum (Text der Karte):** Die Befreiung beginnt mit dem Beginn Ihrer Leistung. Frühere Zeit zählt höchstens 3 Jahre ab dem Antrag zurück.
 - **Frist im Programm:** Kein Tag wird gerechnet.
 - **Rechtsgrundlagen:** [rundfunkbeitrag.de: Empfänger von Sozialleistungen](https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/empfaenger-von-sozialleistungen)
@@ -126,13 +126,13 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K8. Grundsicherungsgeld (früher Bürgergeld) weiter beantragen (Weiterbewilligungsantrag)
 
-`de.sgb2.renewal` · Handlungskarte · geprüft am 2026-12-24
+`de.sgb2.renewal` · Handlungskarte · geprüft am 2026-12-26
 
-- **Was tun (Text der Karte):** Senden Sie den Antrag für den nächsten Zeitraum an Ihr Jobcenter, online über jobcenter.digital oder auf Papier.
+- **Was tun (Text der Karte):** Stellen Sie den Antrag für den nächsten Zeitraum bei Ihrem Jobcenter: online, schriftlich, persönlich oder telefonisch.
 - **Warum (Text der Karte):** Grundsicherungsgeld gibt es nur auf Antrag und nicht für die Zeit davor. Der Bewilligungszeitraum ist meist ein Jahr, oft sechs Monate. Ein Antrag wirkt auf den Ersten des Monats zurück, in dem Sie ihn stellen.
 - **Frist im Programm:** Weiterbewilligungsantrag bis zum letzten Tag des Bewilligungszeitraums (§ 37, § 41 Abs. 3 SGB II).
 - **Rechtsgrundlagen:** [§ 37 Abs. 1, 2 SGB II](https://www.gesetze-im-internet.de/sgb_2/__37.html); [§ 41 Abs. 3 SGB II](https://www.gesetze-im-internet.de/sgb_2/__41.html)
-- **Offizielle Seite:** [Jobcenter digital](https://www.jobcenter.digital)
+- **Offizielle Seite:** [Bundesagentur für Arbeit: Weiterbewilligungsantrag](https://www.arbeitsagentur.de/grundsicherung/weiterbewilligungsantrag)
 
 ### K9. Arbeitsuchend melden
 
@@ -146,9 +146,9 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 
 ### K10. Arbeitslos melden
 
-`de.sgb3.unemployment` · Handlungskarte · geprüft am 2026-12-23
+`de.sgb3.unemployment` · Handlungskarte · geprüft am 2026-12-26
 
-- **Was tun (Text der Karte):** Melden Sie sich bei der Agentur für Arbeit arbeitslos, vor Ort oder online. Online brauchen Sie den Ausweis mit Online-Funktion (eID). Damit gilt auch das Arbeitslosengeld als beantragt.
+- **Was tun (Text der Karte):** Melden Sie sich bei der Agentur für Arbeit arbeitslos, vor Ort oder online. Online brauchen Sie den Ausweis mit Online-Funktion (eID). Damit gilt auch das Arbeitslosengeld als beantragt. Die Agentur bittet Sie danach, den Antrag auf Arbeitslosengeld als eigenen Schritt auszufüllen. Tun Sie das bald, damit sich das Geld nicht verzögert.
 - **Warum (Text der Karte):** Arbeitslosengeld gibt es erst ab der Arbeitslosmeldung. Das ist ein zweiter Schritt: Die Arbeitsuchendmeldung reicht dafür nicht.
 - **Frist im Programm:** Spätestens am ersten Tag ohne Arbeit; frühestens 3 Monate vorher (§§ 137, 141 SGB III).
 - **Rechtsgrundlagen:** [§ 137 Abs. 1 SGB III](https://www.gesetze-im-internet.de/sgb_3/__137.html); [§ 141 SGB III](https://www.gesetze-im-internet.de/sgb_3/__141.html); [§ 323 Abs. 1 Satz 2 SGB III](https://www.gesetze-im-internet.de/sgb_3/__323.html)
@@ -273,6 +273,15 @@ Ein unabhängiger KI-Agent hat am 25.12.2026 jede Aussage der Karten und des Cod
 | W9 | „Mehrere Lieferungen: die letzte“ ist bei regelmäßigen Lieferungen (Abo) falsch: dort zählt die erste (§ 356 Abs. 2 Nr. 1 d BGB). | Hinweis nennt beide Fälle. |
 | W4/W5 | Ohne Eingabe zählt die Karte ab Briefdatum; bei Dienstleistungen liegt der Vertrag oft davor. | Text sagt jetzt: früherer Vertrag oder frühere Lieferung ergibt einen früheren Tag. |
 
+**Behoben am 26.12.2026 (Hinweise, die fehlten):**
+
+| Punkt | Befund | Änderung |
+|---|---|---|
+| W14 (Text) | Die Widerrufskarte sagte nicht, dass manche Verträge kein Widerrufsrecht haben (§ 312g Abs. 2 BGB). | Satz mit Beispielen (Waren nach Maß, geöffnete versiegelte Hygieneartikel, Tickets für einen festen Termin) und Verweis auf die Widerrufsbelehrung; § 312g Abs. 2 BGB bei den Quellen. |
+| F3 | Rundfunkbeitrag: „unterschreiben“ fehlte beim Formular. | Ergänzt. |
+| U4 | „Damit gilt auch das Arbeitslosengeld als beantragt“ (§ 323 Abs. 1 S. 2 SGB III); die Agentur verlangt den Antrag aber als eigenen Schritt. | Satz ergänzt: Antrag auf Arbeitslosengeld als eigenen Schritt bald ausfüllen. |
+| G2 | Link jobcenter.digital leitete weiter. | Link auf die Seite der Bundesagentur zum Weiterbewilligungsantrag; Text nennt online, schriftlich, persönlich oder telefonisch (so die Seite der Bundesagentur). |
+
 Bestätigt wurden unter anderem: „Grundsicherungsgeld (früher Bürgergeld)“; Unterlagen für die Anmeldung (§ 23 Abs. 1
 BMG); Kindergeldantrag online oder unterschrieben auf Papier (§ 67 EStG); Änderungen melden (§ 68 Abs. 1 EStG);
 Arbeitslosmeldung online mit eID; die Regeln für Kindergeld, Aufenthaltstitel, Kündigungsschutzklage,
@@ -284,11 +293,8 @@ Arbeitslosmeldung und Weiterbewilligung ergeben den richtigen oder einen früher
 |---|---|---|
 | F1 | Rundfunkbeitrag: „Mit diesem Bescheid können Sie … beantragen“ beurteilt den eigenen Fall. | „Wer … bekommt, kann … beantragen. Prüfen Sie, ob Ihre Leistung auf der Liste steht.“ |
 | D3 | Verweis-Karte Kündigung zeigt die Klagefrist als „Erledigen bis“ – klingt wie eine Aufforderung zu klagen. | „Frist für eine Klage beim Arbeitsgericht (falls Sie klagen wollen)“ (siehe Frage 6) |
-| W14 | Die Widerrufskarte erscheint auch, wenn der Brief sagt, dass kein Widerrufsrecht besteht; sie sagt nicht, dass viele Verträge keines haben (§ 312g Abs. 2 BGB). | Ausschluss erkennen; Satz zu § 312g Abs. 2 ergänzen. |
-| F3 | Rundfunkbeitrag: Es fehlt „unterschreiben“ beim Formular. | Ergänzen. |
+| W14 (Rest) | Die Widerrufskarte erscheint auch, wenn der Brief sagt, dass kein Widerrufsrecht besteht. | Solche Sätze erkennen und die Karte dann nicht zeigen. |
 | F7 (nicht geprüft) | Ob ein formloser Befreiungsantrag angenommen wird, steht auf keiner amtlichen Seite. | Entwurf nur als Begleitschreiben zum unterschriebenen Formular (siehe Frage 7). |
-| U4 | „Damit gilt auch das Arbeitslosengeld als beantragt“ stimmt nach § 323 Abs. 1 S. 2 SGB III, die Agentur behandelt den Antrag aber als eigenen Schritt. | Hinweis auf den eigenen Antrag ergänzen. |
-| G2 | Link jobcenter.digital leitet weiter; der Weiterbewilligungsantrag liegt auf arbeitsagentur.de und braucht ein Konto. Nicht alle Jobcenter sind sicher erfasst. | Link ändern; Papier, persönlich, Telefon nennen. |
 | J3 | Ob sich eine rückwärts gerechnete Frist (3 Monate vor Ende) nach § 26 Abs. 3 SGB X verschiebt, ist nicht geklärt. | Geringe Folge: Die Karte rät ohnehin zum früheren Tag. |
 | J1 (nicht geprüft) | Rückwärtsrechnung der 3 Monate: kein amtliches Beispiel. Nach einer Lesart einen Tag zu spät. | Einen Tag mehr abziehen. Ihre Einschätzung? |
 

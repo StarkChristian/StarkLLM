@@ -183,7 +183,7 @@ def test_every_text_in_eleven_languages():
         assert set(table[lang]) == set(table["en"]), lang
     for card in catalog.cards().values():
         assert set(card["texts"]) == set(catalog.LANGS)
-        assert card["checked_on"] in ("2026-12-23", "2026-12-24")
+        assert card["checked_on"] in ("2026-12-23", "2026-12-24", "2026-12-26")
         # the German legal term stays in brackets in the other languages (or in the title itself)
         for lang in ("en", "fa", "ja"):
             assert "(" in card["texts"][lang]["title"] or "\uff08" in card["texts"][lang]["title"] \
@@ -606,3 +606,26 @@ def test_withdrawal_texts_name_subscriptions_and_earlier_contracts():
     assert "first" in catalog.text("en", "goods_hint") and "die erste" in catalog.text("de", "goods_hint")
     assert "earlier" in catalog.text("en", "basis_fourteen_days")
     assert "früher" in catalog.text("de", "basis_fourteen_days")
+
+
+def test_card_texts_name_the_steps_people_miss():
+    """W14: not every contract can be withdrawn (§ 312g Abs. 2 BGB). F3: the fee form must be signed. U4: the
+    unemployment money form is a step of its own. G2: the renewal card links the renewal page itself."""
+    cards = catalog.cards()
+    withdrawal = cards["de.bgb.withdrawal"]
+    assert "§ 312g Abs. 2 BGB" in [s["cite"] for s in withdrawal["sources"]]
+    assert "Not every contract" in withdrawal["texts"]["en"]["why"]
+    assert "Nicht jeder Vertrag" in withdrawal["texts"]["de"]["why"]
+    assert all(withdrawal["texts"][lang]["why"].count("Widerrufsbelehrung") == 2 for lang in catalog.LANGS)
+    sign = {"en": "sign it", "de": "unterschreiben", "es": "fírmelo", "fr": "signez-le", "it": "lo firmi",
+            "pt": "assine-o", "tr": "imzalayın", "zh": "\u7b7e\u540d", "ja": "\u7f72\u540d",
+            "ar": "\u0648\u0648\u0642\u0651\u0639\u0647", "fa": "\u0627\u0645\u0636\u0627"}
+    fee = cards["de.rundfunk.exemption"]["texts"]
+    assert all(word in fee[lang]["do"] for lang, word in sign.items())
+    money = cards["de.sgb3.unemployment"]["texts"]
+    assert "step of its own" in money["en"]["do"] and "eigenen Schritt" in money["de"]["do"]
+    assert all(len(money[lang]["do"].split(".")) > 4 for lang in ("en", "de", "es", "fr", "it", "pt", "tr"))
+    renewal = cards["de.sgb2.renewal"]
+    assert renewal["official"]["url"] == "https://www.arbeitsagentur.de/grundsicherung/weiterbewilligungsantrag"
+    assert not any("jobcenter.digital" in t["do"] for t in renewal["texts"].values())
+    assert "by phone" in renewal["texts"]["en"]["do"] and "telefonisch" in renewal["texts"]["de"]["do"]
