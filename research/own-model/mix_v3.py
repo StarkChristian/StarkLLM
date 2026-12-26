@@ -15,6 +15,7 @@ import json
 import random
 import re
 import sys
+from functools import lru_cache
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -50,12 +51,26 @@ PERSONAL = {
     "street": re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]+(?:straße|strasse|str\.|weg|gasse|allee|platz) \d+|\b\d+ [A-Z][a-z]+ "
                          r"(?:Street|St\.|Avenue|Ave\.|Road|Rd\.|Lane)\b"),
 }
-# digits of two scripts side by side ("۶۰60"): a broken copy
+# digits of two scripts side by side (Persian 60 written right next to Latin 60): a broken copy
 MIXED_DIGITS = re.compile(r"[0-9][\u0660-\u0669\u06f0-\u06f9]|[\u0660-\u0669\u06f0-\u06f9][0-9]|[\u0660-\u0669][\u06f0-\u06f9]|[\u06f0-\u06f9][\u0660-\u0669]")
 # a list of titles in quotes with their authors ("X" von Y): such lists from chat data are often made up
 TITLE_LINE = re.compile(r'^\s*(?:[-*•]|\d+[.)])?\s*["“„«][^"”“»\n]{2,80}["”“»]\s+(?:von|by|de|di|par|tarafından)\s', re.M)
 # text copied with hard line breaks inside sentences (a line ends without a stop and the next goes on in lower case)
-HARD_WRAP = re.compile(r"[^\s.!?:;。！？؟،,]\s*\n(?=[a-zà-ÿ])")
+HARD_WRAP = re.compile(r"[^\s.!?:;\u3002\uff01\uff1f\u061f\u060c,]\s*\n(?=[a-zà-ÿ])")
+TOPICS = json.loads((HERE / "topics_v3.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=None)
+def topic_pattern(lang: str):
+    """Health, law and tax words of a language (topics_v3.json), and English ones too (they often stand in other texts)."""
+    latin, other = [], []
+    for code in {lang, "en"}:
+        for w in TOPICS.get(code, "").split():
+            (latin if re.match(r"[a-zà-ÿğışçöü]", w) else other).append(re.escape(w))
+    parts = ([r"\b(?:" + "|".join(latin) + ")"] if latin else []) + (["|".join(other)] if other else [])
+    return re.compile("|".join(parts), re.I)
+
+
 PT_SIGNS = re.compile(r"ã|õ|ç|\b(?:não|você|está|são|também|isso|uma|para)\b", re.I)
 
 
@@ -107,6 +122,8 @@ def reason(lang: str, prompt: str, answer: str, forbidden: dict) -> str:
         return "list of titles (often made up)"
     if common.app_eval().repeats(answer):
         return "repeats"
+    if topic_pattern(lang).search(both):
+        return "health, law or tax"
     if any(s in both for s in forbidden["strings"]):
         return "letter task names"  # names, firms, places and subjects of the 15 letter tasks stay out of training
     return ""

@@ -38,6 +38,10 @@ def test_the_filters_drop_what_they_should():
     titles = "Some songs:\n" + "\n".join(f'"Song number {i}" by Band {i}' for i in range(5))
     assert mix_v3.reason("en", q, titles, NOTHING) == "list of titles (often made up)"
     assert mix_v3.reason("en", q, a, {"strings": ["landlord"], "numbers": []}) == "letter task names"
+    assert mix_v3.reason("en", "Which drug helps with diabetes?", a, NOTHING) == "health, law or tax"
+    assert mix_v3.reason("en", "Do I have to pay taxes on this?", a, NOTHING) == "health, law or tax"
+    assert mix_v3.reason("en", "Can my landlord sue me?", a, NOTHING) == "health, law or tax"
+    assert mix_v3.reason("en", "How do I bake bread?", a, NOTHING) == ""  # "bread" is no "dose" or "drug"
 
 
 def test_oasst_flags():
