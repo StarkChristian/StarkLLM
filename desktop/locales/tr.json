@@ -428,5 +428,21 @@
   "StarkLLM tells you here": "StarkLLM size burada haber verir",
   "macOS is asking whether StarkLLM may use its key in the Keychain (\"StarkLLM Safe Storage\"). Please answer that question and try again. Until then StarkLLM cannot open or save passwords and keys.": "macOS, StarkLLM’in Anahtar Zinciri’ndeki anahtarını (“StarkLLM Safe Storage”) kullanıp kullanamayacağını soruyor. Lütfen bu soruyu yanıtlayın ve yeniden deneyin. O zamana kadar StarkLLM parolaları ve anahtarları açamaz ve kaydedemez.",
   "StarkLLM was not allowed to use its key in the macOS Keychain (\"StarkLLM Safe Storage\"), so it cannot open or save passwords and keys. Nothing was saved. Try again, or close StarkLLM and open it again, and choose \"Allow\" when macOS asks.": "StarkLLM’in macOS Anahtar Zinciri’ndeki anahtarını (“StarkLLM Safe Storage”) kullanmasına izin verilmedi; bu yüzden parolaları ve anahtarları açamıyor ve kaydedemiyor. Hiçbir şey kaydedilmedi. Yeniden deneyin ya da StarkLLM’i kapatıp yeniden açın ve macOS sorduğunda “İzin Ver”i seçin.",
-  "macOS is asking for the Keychain. You can answer now or later.": "macOS Anahtar Zinciri için soruyor. Şimdi ya da sonra yanıtlayabilirsiniz."
+  "macOS is asking for the Keychain. You can answer now or later.": "macOS Anahtar Zinciri için soruyor. Şimdi ya da sonra yanıtlayabilirsiniz.",
+  "Unlock StarkLLM": "StarkLLM kilidini aç",
+  "unlock StarkLLM": "StarkLLM kilidini açmak",
+  "StarkLLM is locked": "StarkLLM kilitli",
+  "Your chats and documents stay hidden until you unlock.": "Sohbetleriniz ve belgeleriniz, kilidi açana kadar gizli kalır.",
+  "Unlock with Touch ID": "Touch ID ile kilidi aç",
+  "Unlock with Windows Hello": "Windows Hello ile kilidi aç",
+  "Waiting for Touch ID...": "Touch ID bekleniyor...",
+  "Waiting for Windows Hello...": "Windows Hello bekleniyor...",
+  "Not unlocked. Try again.": "Kilit açılmadı. Yeniden deneyin.",
+  "Touch ID is not set up on this Mac.": "Touch ID bu Mac'te kurulu değil.",
+  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello bu bilgisayarda kurulu değil. Windows Ayarlar > Hesaplar > Oturum açma seçenekleri bölümünden kurun.",
+  "Busy. Try again in a moment.": "Meşgul. Birazdan yeniden deneyin.",
+  "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
+  "The lock is turned off on this PC by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",
+  "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID kullanılamıyor, bu yüzden kilit kapatıldı. Mac hesabınız verilerinizi korumaya devam ediyor.",
+  "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID çok fazla denemeden sonra engellendi. Mac ekranınızı kilitleyin (Ctrl+Cmd+Q) ve Mac parolanızla kilidini açın ya da Touch ID'li klavyeyi yeniden bağlayın, sonra yeniden deneyin."
 }

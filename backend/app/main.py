@@ -284,9 +284,12 @@ def health_check():
 def version():
     """The web UI only reaches /api/ through its proxy; the About page reads the version here.
     code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker).
-    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so)."""
+    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so).
+    chat_rewind: whether chats offer "Rewind to here" and "New chat from here" (STARKLLM_CHAT_REWIND)."""
     from app.api.system import code_runner_enabled
-    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available()}
+    from app.services import chat_rewind
+    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available(),
+            "chat_rewind": chat_rewind.enabled()}
 
 # Every outgoing connection of the engine is recorded, and refused while the app is fully offline (roadmap phase 3)
 netguard.install()
