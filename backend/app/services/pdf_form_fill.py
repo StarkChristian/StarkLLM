@@ -82,6 +82,8 @@ _OF = {"name": re.compile(r"\b(?:name|vorname|nachname|familienname|nom|nombre|n
 _SECRET = ["kundennummer", "versicherungsnummer", "versichertennummer", "mitgliedsnummer", "vertragsnummer",
            "kreditkarte", "card", "karte", "passwort", "password", "kennwort", "pin", "benutzer", "user", "login",
            "konto", "account", "ausweis", "pass "]
+# "Straße und Hausnummer: Lindenweg 7": the street label may name the house number too
+_NUMBER_TOO = r"(?:\s*(?:und|and|&|,|/)\s*(?:hausnummer|hausnr\.?|house number|nr\.?|number|numéro|número|numero))?"
 # words a value starts after in a memory: "my street: ...", "meine Straße ist ...", "my IBAN is ..."
 _AFTER = r"\s*(?:[:=：]|\bis\b|\bist\b|\best\b|\bes\b|\bè\b|\bé\b)\s*"
 
@@ -254,7 +256,8 @@ def _labelled(content: str, kind: str) -> Optional[str]:
     low = content.lower()
     for word in dict(_WORDS)[kind]:
         word = word.strip()
-        for m in re.finditer(re.escape(word) + r"\w*" + _AFTER, low):
+        also = _NUMBER_TOO if kind == "street" else ""
+        for m in re.finditer(re.escape(word) + r"\w*" + also + _AFTER, low):
             if m.start() and low[m.start() - 1].isalnum():
                 continue
             value = re.split(r"[,;\n]| und | and | et | y | e ", content[m.end():], maxsplit=1)[0]

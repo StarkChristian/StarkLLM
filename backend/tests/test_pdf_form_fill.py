@@ -308,6 +308,17 @@ def test_review_boxes_that_ask_for_a_kind_but_not_the_users_own_get_nothing():
     assert _anna({"printed": "Straße"})["value"] == "Lindenweg 7" and _anna({"printed": "Telefon"})["value"]
 
 
+def test_review_persian_and_arabic_second_applicant_and_added_household_member_get_nothing():
+    for label in ("\u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f \u0634\u062e\u0635 \u0627\u0641\u0632\u0648\u062f\u0647 \u0628\u0647 \u062e\u0627\u0646\u0648\u0627\u0631", "\u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f \u0645\u062a\u0642\u0627\u0636\u06cc \u062f\u0648\u0645", "\u062a\u0644\u0641\u0646 \u0645\u062a\u0642\u0627\u0636\u06cc \u062f\u0648\u0645",
+                  "\u062a\u0627\u0631\u064a\u062e \u0645\u064a\u0644\u0627\u062f \u0645\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u062b\u0627\u0646\u064a", "\u0647\u0627\u062a\u0641 \u0627\u0644\u0634\u062e\u0635 \u0627\u0644\u062b\u0627\u0646\u064a"):
+        assert _anna({"printed": label})["value"] is None, label
+    assert _anna({"printed": "\u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f \u0645\u062a\u0642\u0627\u0636\u06cc"}, ["\u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f: 03.04.1985"])["value"] == "03.04.1985"
+
+
+def test_a_street_memory_that_names_the_house_number_too_is_read():
+    assert _anna({"printed": "Straße"}, ["Straße und Hausnummer: Lindenweg 7"])["value"] == "Lindenweg 7"
+
+
 def test_review_a_corrected_value_replaces_the_old_one():
     mems = [{"id": "old", "content": "Straße: Lindenweg 7", "created_at": "2026-12-01T10:00:00"},
             {"id": "new", "content": "Straße: Lindenweg 9", "created_at": "2026-12-20T10:00:00"}]

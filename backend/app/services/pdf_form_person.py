@@ -36,6 +36,9 @@ _OTHER = [
     "siblings", "brother", "sister", "emergency contact", "referee", "next of kin", "witness", "doctor", "tenant",
     "payee", "bailleur", "fils", "fille", "frère", "sœur", "témoin", "hermano", "hermana", "fratello", "sorella",
     "irmão", "irmã", "kardeş",
+    # a second or third applicant or person: fa, ar (before the words for the applicant, who is the user)
+    "\u0645\u062a\u0642\u0627\u0636\u06cc \u062f\u0648\u0645", "\u0645\u062a\u0642\u0627\u0636\u06cc \u0633\u0648\u0645", "\u0646\u0641\u0631 \u062f\u0648\u0645", "\u0646\u0641\u0631 \u0633\u0648\u0645", "\u0634\u062e\u0635 \u062f\u0648\u0645", "\u0634\u062e\u0635 \u0633\u0648\u0645",
+    "\u0645\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u062b\u0627\u0646\u064a", "\u0645\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u062b\u0627\u0644\u062b", "\u0627\u0644\u0645\u062a\u0642\u062f\u0645 \u0627\u0644\u062b\u0627\u0646\u064a", "\u0627\u0644\u0634\u062e\u0635 \u0627\u0644\u062b\u0627\u0646\u064a", "\u0627\u0644\u0634\u062e\u0635 \u0627\u0644\u062b\u0627\u0644\u062b",
     "deceased", "décédé", "décédée", "défunt", "défunte", "fallecido", "fallecida", "difunto", "difunta", "deceduto",
     "deceduta", "defunto", "defunta", "falecido", "falecida", "vefat eden", "ölen", "故人", "死亡者", "已故", "死者",
     "\u0627\u0644\u0645\u062a\u0648\u0641\u0649", "\u0645\u062a\u0648\u0641\u06cc",
@@ -84,6 +87,7 @@ _BOX_OTHER = [
     "\u0627\u0644\u062c\u0647\u0629", "\u0627\u0644\u062f\u0627\u0626\u0631\u0629", "\u0627\u062f\u0627\u0631\u0647",
     "\u0633\u0627\u0632\u0645\u0627\u0646",
     "aufgenommen", "aufgenommene", "aufgenommenen", "aufgenommener", "weitere person", "weiteren person",
+    "\u0627\u0641\u0632\u0648\u062f\u0647 \u0628\u0647 \u062e\u0627\u0646\u0648\u0627\u0631", "\u0627\u0636\u0627\u0641\u0647 \u0634\u062f\u0647 \u0628\u0647 \u062e\u0627\u0646\u0648\u0627\u0631", "\u0627\u0644\u0645\u0636\u0627\u0641 \u0625\u0644\u0649 \u0627\u0644\u0623\u0633\u0631\u0629", "\u0623\u0636\u064a\u0641 \u0625\u0644\u0649 \u0627\u0644\u0623\u0633\u0631\u0629",
 ]
 _CJK = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 _ROW = re.compile(r"\((\d{1,2})\)\s*$")                 # "Familienname (3)": the row of a table of people
