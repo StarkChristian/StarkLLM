@@ -83,6 +83,17 @@ final class Reminders {
         self.cancel = cancel
         isOn = prefs.bool(forKey: Self.onKey)
         plansAhead = prefs.object(forKey: Self.aheadKey) != nil
+        dropRawKeys()
+    }
+
+    /// Versions before stored the keys as they were, and the notifications had them as their names: these go. At most, a
+    /// reminder of today comes once more.
+    private func dropRawKeys() {
+        let reminded = prefs.dictionary(forKey: Self.remindedKey) as? [String: String] ?? [:]
+        let raw = reminded.keys.filter { !Self.isHash($0) }
+        guard !raw.isEmpty else { return }
+        prefs.set(reminded.filter { Self.isHash($0.key) }, forKey: Self.remindedKey)
+        notifier.remove(raw.sorted())
     }
 
     static func live(store: LinkStore) -> Reminders {
@@ -146,7 +157,7 @@ final class Reminders {
             var reminder = Self.reminder(d, locked: locked())
             reminder.quiet = rang
             await notifier.show(reminder)
-            reminded[d.key] = deadlines.today
+            reminded[Self.hash(d.key)] = deadlines.today
         }
         prefs.set(reminded, forKey: Self.remindedKey)
         // the deadlines themselves are shown: today's planned reminder says nothing more
@@ -183,7 +194,7 @@ final class Reminders {
     }
 
     /// A deadline that is over and still open is reminded of once more, at the next nine o'clock, and never again: its day is
-    /// kept for as long as the PC has it open, with the SHA-256 of its key, whatever a PC puts into one.
+    /// kept for as long as the PC has it open, with the SHA-256 of its key.
     private func overdueDays(_ open: [DeadlinesAhead.Entry], next: String) -> [String] {
         let before = prefs.dictionary(forKey: Self.overdueKey) as? [String: String] ?? [:]
         var days: [String: String] = [:]
@@ -194,9 +205,12 @@ final class Reminders {
         return Array(days.values)
     }
 
+    /// What is stored of a deadline's key, and what its notification is named with: a key can hold an amount
     static func hash(_ key: String) -> String {
         SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
     }
+
+    private static func isHash(_ text: String) -> Bool { text.wholeMatch(of: #/[0-9a-f]{64}/#) != nil }
 
     private var tomorrow: Date { Calendar(identifier: .gregorian).date(byAdding: .day, value: 1, to: now()) ?? now() + 86_400 }
 
@@ -258,7 +272,7 @@ final class Reminders {
 
     /// a deadline was done, or is gone on the PC: its reminder does not stay among the notifications
     func settle(_ now: [Deadline]) {
-        let open = Set(now.filter { !$0.done }.map(\.key))
+        let open = Set(now.filter { !$0.done }.map { Self.hash($0.key) })
         let settled = (prefs.dictionary(forKey: Self.remindedKey) ?? [:]).keys.filter { !open.contains($0) }
         if !settled.isEmpty { notifier.remove(settled.sorted()) }
     }
@@ -275,13 +289,13 @@ final class Reminders {
     /// those shown today already
     static func due(_ all: Deadlines, reminded: [String: String], now: Date = Date()) -> [Deadline] {
         openDeadlines(all.deadlines, now: now).filter(\.isPressing).prefix(most)
-            .filter { reminded[$0.key] != all.today }
+            .filter { reminded[hash($0.key)] != all.today }
     }
 
     static func reminder(_ d: Deadline, locked: Bool) -> Reminder {
-        if locked { return Reminder(id: d.key, title: String(localized: "reminder_public_title"), body: String(localized: "reminder_public_text")) }
+        if locked { return Reminder(id: hash(d.key), title: String(localized: "reminder_public_title"), body: String(localized: "reminder_public_text")) }
         let when = d.relativeText
-        return Reminder(id: d.key, title: L.line("\(when.prefix(1).uppercased() + when.dropFirst()): \(d.shownTitle)"), body: d.text)
+        return Reminder(id: hash(d.key), title: L.line("\(when.prefix(1).uppercased() + when.dropFirst()): \(d.shownTitle)"), body: d.text)
     }
 
     nonisolated static func submit() {

@@ -176,6 +176,37 @@ struct AheadTests {
         #expect(n.planned.isEmpty, "the new one is done")
     }
 
+    /// the detailed reminders and the planned ones: neither a key nor an amount in anything stored, nor in a notification's name
+    @Test func nothingStoredHoldsAKeyOrAnAmount() async throws {
+        let key = "ws:12:2026-12-02:deadline:96.00EUR", over = "ws:14:2026-11-28:deadline:148.90GBP"
+        let all = try JSONDecoder().decode(Deadlines.self, from: Data("""
+        {"today":"2026-11-30","deadlines":[{"key":"\(key)","date":"2026-12-02","state":"soon","days":2,"sender":"Tax office","amount":"96,00 EUR"},
+        {"key":"\(over)","date":"2026-11-28","state":"overdue","days":-2,"sender":"Harbour","amount":"148,90 GBP"}]}
+        """.utf8))
+        let r = reminders(all, ahead: { DeadlinesAhead([.init(key: over, date: "2026-11-28"), .init(key: key, date: "2026-12-02", remindOn: ["2026-12-01"])]) })
+        await r.set(true)
+        #expect(n.shown.count == 2 && n.planned == ["2026-12-01"])
+        let own = prefs.dictionaryRepresentation().filter { $0.key.lowercased().contains("remind") || $0.key == "hintsAhead" }
+        #expect(own.count >= 4 && (own["reminded"] as? [String: String])?.count == 2)
+        let stored = "\(own) \(n.shown.map(\.id))"
+        for word in ["ws:", "deadline:", "EUR", "GBP", "96.00", "148.90", "96,00", "148,90", "Tax", "Harbour"] {
+            #expect(!stored.contains(word), "\(word)")
+        }
+        await r.check()
+        #expect(n.shown.count == 2, "still known as shown today")
+    }
+
+    @Test func rawKeysOfAnOlderVersionGoAtStart() async throws {
+        let known = Reminders.hash("known")
+        prefs.set(true, forKey: "reminders")
+        prefs.set(["ws:12:2026-12-02:deadline:96.00EUR": "2026-11-30", known: "2026-11-30"], forKey: "reminded")
+        _ = reminders()
+        #expect(prefs.dictionary(forKey: "reminded") as? [String: String] == [known: "2026-11-30"])
+        #expect(n.removed == ["ws:12:2026-12-02:deadline:96.00EUR"], "its notification had the key as its name")
+        _ = reminders()
+        #expect(n.removed.count == 1)
+    }
+
     @Test func noKeyIsStoredAsItIs() async {
         let r = await on()
         await r.planAhead { DeadlinesAhead([.init(key: "ws:12:2026-11-28:deadline:96.00EUR", date: "2026-11-28", remindOn: ["2026-12-05"])]) }

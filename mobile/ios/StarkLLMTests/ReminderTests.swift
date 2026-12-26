@@ -31,7 +31,7 @@ struct ReminderTests {
         var widget = 0
         r.onDeadlines = { widget = $0.count }
         await r.set(true)
-        #expect(n.shown.map(\.id) == ["over", "soon"] && pc.scheduled == 1 && widget == 4)
+        #expect(n.shown.map(\.id) == ["over", "soon"].map(Reminders.hash) && pc.scheduled == 1 && widget == 4)
         #expect(Bidi.plain(n.shown[1].title).contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
         await r.run()
         #expect(n.shown.count == 2 && pc.scheduled == 2)
@@ -48,9 +48,9 @@ struct ReminderTests {
         var now = pc.value!.deadlines
         now[now.firstIndex { $0.key == "soon" }!].done = true
         r.settle(now)
-        #expect(n.removed == ["soon"])
+        #expect(n.removed == ["soon"].map(Reminders.hash))
         r.settle(now.filter { $0.key != "over" })
-        #expect(n.removed == ["soon", "over", "soon"])
+        #expect(n.removed == ["soon"].map(Reminders.hash) + ["over", "soon"].map(Reminders.hash).sorted())
     }
 
     @Test func withTheAppLockNoContents() async throws {
@@ -110,7 +110,7 @@ struct ReminderTests {
         let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(many)]}"#.utf8))
         let now = noonUTC(2026, 11, 20)
         #expect(Reminders.due(all, reminded: [:], now: now).count == 5)
-        #expect(Reminders.due(all, reminded: ["8": "t", "7": "y"], now: now).map(\.key) == ["7", "6", "5", "4"], "the newest overdue ones")
+        #expect(Reminders.due(all, reminded: [Reminders.hash("8"): "t", Reminders.hash("7"): "y"], now: now).map(\.key) == ["7", "6", "5", "4"], "the newest overdue ones")
     }
 
     @Test func oldOverdueOnesDoNotTakeThePlacesAndTheMostPressingIsOnTop() async throws {
@@ -122,7 +122,7 @@ struct ReminderTests {
         #expect(Reminders.due(all, reminded: [:], now: now).map(\.key) == ["today", "soon", "yesterday"])
         let n = FakeNotifier()
         await reminders(n, FakeDeadlines(all), now: now).set(true)
-        #expect(n.shown.map(\.id) == ["yesterday", "soon", "today"], "the newest notification is on top")
+        #expect(n.shown.map(\.id) == ["yesterday", "soon", "today"].map(Reminders.hash), "the newest notification is on top")
     }
 
     @Test func aSlowPcIsGivenUp() async {
