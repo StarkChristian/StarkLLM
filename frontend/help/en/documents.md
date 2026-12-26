@@ -92,9 +92,9 @@ Select the meeting in **Manage Documents** and press **Summarize the meeting** t
 
 ## Fill in a PDF form {#forms}
 
-Open a PDF form in the viewer: its boxes are listed under **Boxes of this form**. Choose a box and press **What do I put here?** to have it explained in plain words. The explanation is made by the model on this computer; if in doubt, ask the office that sent the form.
+Open a PDF form in the viewer: its boxes are listed under **Boxes of this form**. Choose a box and press **What do I put here?** to have it explained in plain words. If in doubt, ask the office that sent the form.
 
-Press **Fill in** to let StarkLLM propose values. It proposes a value only where it has one from your own memory or documents, and it says where it comes from, for example “From your memory: …”. Where it knows nothing, the box says “Not known: please type it”. Tax, insurance, ID and bank numbers are never put in by themselves: they show “Please check: …”, and you press **Use** to take one over. A box about another person says “About another person: please type it”. You can change every value. Nothing is written into the original, and signatures are never filled in. **Save filled copy** saves the result as a new document, and **Open the filled copy** shows it.
+Press **Fill in** to let StarkLLM propose values. It proposes a value only where it has one from your own memory or documents, and it says where it comes from, for example “From your memory: …”. Where it knows nothing, the box says “Not known: please type it”. Tax, insurance, ID and bank numbers are never put in by themselves: they show “Please check: …”, and you press **Use** to take one over. A box about another person says “About another person: please type it”. You can change every value. Nothing is written into the original, and signatures are never filled in. **Save filled copy** saves the result as a new document, and **Open the filled copy** shows it. Filling in a form stays on this computer: the explanation comes from the AI model on this computer, even if an online service is chosen in Settings, and the other steps use no AI model.
 
 ### Remember for the next form {#form-memory}
 

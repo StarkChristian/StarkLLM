@@ -92,9 +92,9 @@ Seleccione la reunión en **Gestionar documentos** y pulse **Resumir la reunión
 
 ## Rellenar un formulario PDF {#forms}
 
-Abra un formulario PDF en el visor: sus casillas aparecen en **Casillas de este formulario**. Elija una casilla y pulse **¿Qué pongo aquí?** para que se la expliquen con palabras sencillas. La explicación la da el modelo de este ordenador; si tiene dudas, pregunte a la oficina que le envió el formulario.
+Abra un formulario PDF en el visor: sus casillas aparecen en **Casillas de este formulario**. Elija una casilla y pulse **¿Qué pongo aquí?** para que se la expliquen con palabras sencillas. Si tiene dudas, pregunte a la oficina que le envió el formulario.
 
-Pulse **Rellenar** para que StarkLLM proponga valores. Solo propone un valor cuando lo tiene de su propia memoria o de sus documentos, y dice de dónde viene, por ejemplo «De su memoria: …». Donde no sabe nada, la casilla dice «No se sabe: escríbalo usted». Los números fiscales, de seguro, de identidad y bancarios nunca los pone por sí solo: aparecen como «Compruébelo: …», y usted pulsa **Usar** para aceptar uno. Una casilla sobre otra persona dice «Es de otra persona: escríbalo usted». Puede cambiar cada valor. No se escribe nada en el original y nunca se rellenan las firmas. **Guardar copia rellenada** guarda el resultado como un documento nuevo y **Abrir la copia rellenada** lo muestra.
+Pulse **Rellenar** para que StarkLLM proponga valores. Solo propone un valor cuando lo tiene de su propia memoria o de sus documentos, y dice de dónde viene, por ejemplo «De su memoria: …». Donde no sabe nada, la casilla dice «No se sabe: escríbalo usted». Los números fiscales, de seguro, de identidad y bancarios nunca los pone por sí solo: aparecen como «Compruébelo: …», y usted pulsa **Usar** para aceptar uno. Una casilla sobre otra persona dice «Es de otra persona: escríbalo usted». Puede cambiar cada valor. No se escribe nada en el original y nunca se rellenan las firmas. **Guardar copia rellenada** guarda el resultado como un documento nuevo y **Abrir la copia rellenada** lo muestra. Rellenar un formulario se queda en este ordenador: la explicación viene del modelo de IA de este ordenador, aunque en los Ajustes se haya elegido un servicio en línea, y los demás pasos no usan ningún modelo de IA.
 
 ### Guardarlo para el próximo formulario {#form-memory}
 

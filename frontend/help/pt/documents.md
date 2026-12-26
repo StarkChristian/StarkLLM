@@ -92,9 +92,9 @@ Selecione a reunião em **Gerenciar documentos** e clique em **Resumir a reuniã
 
 ## Preencher um formulário PDF {#forms}
 
-Abra um formulário PDF no visualizador: os campos dele aparecem em **Campos deste formulário**. Escolha um campo e clique em **O que coloco aqui?** para que ele seja explicado em palavras simples. A explicação vem do modelo deste computador; em caso de dúvida, pergunte à repartição que lhe enviou o formulário.
+Abra um formulário PDF no visualizador: os campos dele aparecem em **Campos deste formulário**. Escolha um campo e clique em **O que coloco aqui?** para que ele seja explicado em palavras simples. Em caso de dúvida, pergunte à repartição que lhe enviou o formulário.
 
-Clique em **Preencher** para o StarkLLM propor valores. Ele só propõe um valor quando o encontra na sua própria memória ou nos seus documentos, e diz de onde vem, por exemplo “Da sua memória: …”. Onde não sabe nada, o campo diz “Não se sabe: escreva-o”. Números de imposto, de seguro, de documento de identidade e bancários nunca são colocados por ele: aparecem como “Verifique: …”, e você clica em **Usar** para aceitar um. Um campo sobre outra pessoa diz “É sobre outra pessoa: escreva-o”. Você pode mudar cada valor. Nada é escrito no original, e assinaturas nunca são preenchidas. **Guardar cópia preenchida** guarda o resultado como um novo documento, e **Abrir a cópia preenchida** o mostra.
+Clique em **Preencher** para o StarkLLM propor valores. Ele só propõe um valor quando o encontra na sua própria memória ou nos seus documentos, e diz de onde vem, por exemplo “Da sua memória: …”. Onde não sabe nada, o campo diz “Não se sabe: escreva-o”. Números de imposto, de seguro, de documento de identidade e bancários nunca são colocados por ele: aparecem como “Verifique: …”, e você clica em **Usar** para aceitar um. Um campo sobre outra pessoa diz “É sobre outra pessoa: escreva-o”. Você pode mudar cada valor. Nada é escrito no original, e assinaturas nunca são preenchidas. **Guardar cópia preenchida** guarda o resultado como um novo documento, e **Abrir a cópia preenchida** o mostra. Preencher um formulário fica neste computador: a explicação vem do modelo de IA deste computador, mesmo que um serviço online esteja escolhido nas Configurações, e as demais etapas não usam nenhum modelo de IA.
 
 ### Guardar para o próximo formulário {#form-memory}
 
