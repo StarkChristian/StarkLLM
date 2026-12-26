@@ -3159,5 +3159,6 @@
   "The lock is turned off on this PC by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
   "Unlock StarkLLM first.": "请先解锁 StarkLLM。",
   "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了：{step}。付款、购买、转账和登录始终由您自己完成。"
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了：{step}。付款、购买、转账和登录始终由您自己完成。",
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy 在一个需要您自己完成的步骤前停下了。付款、购买、转账和登录始终由您自己完成。"
 }

@@ -3159,5 +3159,6 @@
   "The lock is turned off on this PC by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo PC.",
   "Unlock StarkLLM first.": "Prima sblocchi StarkLLM.",
   "Something went wrong. Nothing was changed.": "Qualcosa non ha funzionato. Non è stato cambiato nulla.",
-  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy si è fermata prima di un passo che fa Lei: {step}. Pagare, comprare, fare bonifici e accedere sono sempre passi Suoi."
+  "Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.": "Lucy si è fermata prima di un passo che fa Lei: {step}. Pagare, comprare, fare bonifici e accedere sono sempre passi Suoi.",
+  "Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.": "Lucy si è fermata prima di un passo che fa Lei. Pagare, comprare, fare bonifici e accedere sono sempre passi Suoi."
 }

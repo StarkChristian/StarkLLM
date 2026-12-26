@@ -13,8 +13,15 @@ example check flights."
 3. Before a click that can **book, send, post, delete or sign up**, the card asks: *Allow this click* or
    *Do not allow*. A "no" holds for the whole task. A click that **pays, buys or moves money** is never made, not even
    after a yes: the task stops there and its answer says that this step is the user's (`desktop/webtask-userstep.js`).
-   The page counts too: on a checkout, an order review that shows a stored card or a total with a way to pay, or a
-   form to move money, no button that acts is pressed and Enter in its fields sends nothing, whatever the button says. The button of a sign-in form is not pressed either, and a link counts by the address it opens: a link to an article is not a purchase because of its words, a link that places an order is one. The same holds for a review that sends or swaps crypto money, a free trial that renews by itself on a stored card, a binding offer, and a button that signs in with an account the site remembers ("Continue as …").
+   The page counts too, and when in doubt StarkLLM asks instead of stopping. Signs that come together end the task: a
+   checkout address with a card or IBAN field, a stored card with a total or a charge, a form for an IBAN and an amount,
+   a review that sends or swaps crypto money, a free trial that renews on a stored card, a binding offer. There no button
+   that acts is pressed and Enter in its fields sends nothing; going back, cancelling or changing something asks. One
+   sign alone (a checkout address, a stored card, a total with a way to pay) asks first, also for a button that would
+   not ask otherwise. A word that also means something else ("Transfer files", "Purchase history") asks; a paying
+   phrase as the whole name ("Buy now", "Transfer") stops. A link counts by the address it opens, and an address that
+   places an order is not opened. The button of a sign-in form, Enter in its fields and "Continue as …" are the
+   user's steps; signing up still asks.
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
    The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a

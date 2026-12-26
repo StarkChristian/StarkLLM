@@ -28,3 +28,11 @@ test('no user step, or one without text: no line', () => {
   assert.deepEqual(webTaskFactLines({ userStep: 'Buy now' }, tr), []);
   assert.equal(webTaskFactParts({}, tr).above, '');
 });
+
+test('a step without a name of its own (Enter, a button without a name): the sentence without it, no English word', () => {
+  for (const kind of ['enter', 'unnamed']) {
+    const lines = webTaskFactLines({ userStep: { text: '', kind } }, tr);
+    assert.deepEqual(lines, ['Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.'], kind);
+    assert.ok(!/Enter|without a name/.test(lines[0]), kind);
+  }
+});

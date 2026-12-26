@@ -60,7 +60,7 @@ test('a "Buy now" click is never asked and never pressed, even if the user would
   const r = await run(shop('Buy now'), script(['click', { element: 1 }], ['finish', { answer: 'bought' }]));
   assert.deepEqual(r.asked, []);
   assert.deepEqual(r.browser.clicks, []);
-  assert.equal(r.result.status, 'done');
+  assert.equal(r.result.status, 'stopped', 'not "done": a scheduled run keeps its last answer');
   assert.deepEqual(r.result.facts, { userStep: { text: 'Buy now' } });
   assert.deepEqual(r.events.filter((e) => e.type === 'stopped'), [], 'no "stopped" card');
   const end = r.events.filter((e) => e.type === 'answer');
@@ -123,8 +123,9 @@ test('webtask-core.js exports runTask only with the check: every caller (tasks, 
 test('every question before a press goes the same way: the click card, the card of a held request, Enter in a field', () => {
   // webtask-core.js: the click loop (how: risky / pay / unnamed), effectOf (how: effect), typing with Enter (how: enter)
   for (const how of ['', 'effect', 'enter', 'unnamed']) {
-    assert.deepEqual(userStepOf({ type: 'confirm', text: 'Pay now', element: { label: 'Pay now' }, extra: { how } }), { text: 'Pay now' }, how);
-    assert.deepEqual(userStepOf({ type: 'confirm', text: 'x', element: { label: 'Card number', pays: true }, extra: { how } }), { text: 'Card number' }, how);
+    // Enter is judged by its field and page, not by the words of the field
+    if (how !== 'enter') assert.deepEqual(userStepOf({ type: 'confirm', text: 'Pay now', element: { label: 'Pay now' }, extra: { how } }), { text: 'Pay now' }, how);
+    assert.deepEqual(userStepOf({ type: 'confirm', text: 'x', element: { label: 'Card number', pays: true }, extra: { how } }), how === 'enter' ? { text: '', kind: 'enter' } : { text: 'Card number' }, how);
     assert.equal(userStepOf({ type: 'confirm', text: 'Send', element: { label: 'Send' }, extra: { how } }), null, how);
   }
 });
@@ -150,36 +151,6 @@ async function runOn(pages, start, llm, task = 'Order the coffee beans') {
   return { browser, asked, events, result };
 }
 const one = (url, title, text, elements) => ({ [url]: { title, text, elements }, 'https://shop.example/done': { title: 'Done', text: 'Thank you for your order', elements: [] } });
-
-test('a stored card on the page: a neutral "Continue" that needed no question is not pressed either', async () => {
-  const pages = one('https://shop.example/review', 'Review your order', 'Pay with Visa •••• 4242. Delivery tomorrow.',
-    [{ i: 1, role: 'button', label: 'Continue', go: 'https://shop.example/done' }]);
-  const r = await runOn(pages, 'https://shop.example/review', script(['click', { element: 1 }], ['finish', { answer: 'done' }]));
-  assert.deepEqual(r.browser.clicks, []);
-  assert.equal(r.result.facts.userStep.text, 'Continue');
-});
-
-test('a checkout address: an unnamed button and "Bestätigen" are the user\'s steps, a link to the help page is not', async () => {
-  for (const el of [{ i: 1, role: 'button', label: 'submit', unnamed: true, form: true, submits: true }, { i: 1, role: 'button', label: 'Bestätigen', form: true, submits: true, post: true }]) {
-    const pages = one('https://shop.example/checkout/step-3', 'Kasse', 'Ihre Bestellung', [{ ...el, go: 'https://shop.example/done' }]);
-    const r = await runOn(pages, 'https://shop.example/checkout/step-3', script(['click', { element: 1 }]));
-    assert.deepEqual([r.asked.length, r.browser.clicks.length], [0, 0], el.label);
-    assert.ok(r.result.facts && r.result.facts.userStep, el.label);
-  }
-  const help = one('https://shop.example/checkout', 'Checkout', 'Questions?', [{ i: 1, role: 'link', label: 'Help', nav: true, href: 'https://shop.example/help', go: 'https://shop.example/done' }]);
-  const h = await runOn(help, 'https://shop.example/checkout', script(['click', { element: 1 }], ['finish', { answer: 'ok' }]));
-  assert.deepEqual(h.browser.clicks, [1]);
-  assert.ok(!h.result.facts || !h.result.facts.userStep);
-});
-
-test('an order total beside a way to pay marks the page; a total of comments on a news page does not', async () => {
-  const pages = one('https://shop.example/summary', 'Summary', 'Order total: 49,90 € · PayPal', [{ i: 1, role: 'button', label: 'OK', go: 'https://shop.example/done' }]);
-  const r = await runOn(pages, 'https://shop.example/summary', script(['click', { element: 1 }]));
-  assert.deepEqual(r.browser.clicks, []);
-  const news = one('https://news.example/a', 'News', 'Total 3 comments', [{ i: 1, role: 'button', label: 'Show more', go: 'https://shop.example/done' }]);
-  const n = await runOn(news, 'https://news.example/a', script(['click', { element: 1 }], ['finish', { answer: 'read' }]), 'Read the article');
-  assert.deepEqual(n.browser.clicks, [1]);
-});
 
 test('Enter in a transfer form sends nothing: not asked, not pressed, the task stops', async () => {
   const pages = one('https://office.example/new', 'Neue Zahlung', '', [
@@ -215,33 +186,6 @@ test('payPage: why a page pays, and pages that do not', () => {
   }
 });
 
-test('the question on a page that pays: every acting element and Enter in its fields; links, tabs and choices are not', () => {
-  const q = (element, how = '') => ({ type: 'confirm', text: element.label, element, extra: { how } });
-  assert.ok(userStepOf(q({ label: 'Weiter', role: 'button' }), 'saved'));
-  assert.ok(userStepOf(q({ label: 'Betrag', role: 'textbox', form: true }, 'enter'), 'transfer'));
-  assert.equal(userStepOf(q({ label: 'Weiter', role: 'button' }), ''), null);
-  for (const el of [{ label: 'Help', role: 'link', nav: true, href: 'https://a/' }, { label: 'Details', role: 'tab' }, { label: 'Monthly', role: 'radio', toggle: true }, { label: 'More', role: 'button', expands: true }]) {
-    assert.equal(userStepOf(q(el), 'path'), null, el.label);
-  }
-  for (const w of ['Zahlung bestätigen', 'Auftrag freigeben', 'Sell now', 'Place bet', 'vorbestellen', 'Jetzt verkaufen']) assert.ok(paysWords(w), w);
-});
-
-test('pressStep: a script link on a paying page, a link that places the order, a sign-in button; not a link to the blog', () => {
-  const { pressStep } = require('../webtask-userstep');
-  const checkout = { url: 'https://shop.example/checkout/step-3', title: '', text: '', elements: [] };
-  assert.ok(pressStep({ role: 'link', label: 'Next', href: 'https://shop.example/checkout/step-3#' }, checkout), 'a script link of a checkout');
-  const cart = { url: 'https://shop.example/cart', title: '', text: '', elements: [] };
-  assert.ok(pressStep({ role: 'link', label: 'Continue', nav: true, href: 'https://shop.example/checkout/place?confirm=1' }, cart), 'an address that places the order');
-  assert.equal(pressStep({ role: 'link', label: 'Continue', nav: true, href: 'https://shop.example/checkout' }, cart), null, 'to the checkout is not yet paying');
-  const signin = { url: 'https://bank.example/anmelden', title: '', text: '', elements: [{ i: 1, role: 'textbox', label: 'Passwort', kind: 'password', form: true }] };
-  assert.ok(pressStep({ role: 'button', label: 'Weiter', form: true, submits: true }, signin), 'the button of a sign-in form');
-  const home = { url: 'https://shop.example/', title: '', text: '', elements: [] };
-  assert.equal(pressStep({ role: 'link', label: 'Check out our blog', nav: true, href: 'https://shop.example/blog' }, home), null);
-  assert.equal(pressStep({ role: 'link', label: 'Airport transfer timetable', nav: true, href: 'https://hotel.example/getting-here/shuttle' }, home), null);
-  assert.equal(userStepOf({ type: 'confirm', text: 'Check out our blog', element: { role: 'link', label: 'Check out our blog', nav: true, href: 'https://shop.example/blog' } }), null);
-  assert.ok(pressStep({ role: 'link', label: 'Buy now', nav: true, href: 'https://shop.example/buy/123' }, home), 'a link with buying words to a buying address');
-});
-
 test('payPage: crypto that is sent or swapped, a trial that renews on a stored card, a binding offer; not their look-alikes', () => {
   const page = (text) => ({ url: 'https://site.example/x', title: '', text, elements: [] });
   assert.equal(payPage(page('Review 0.5 ETH for about 1,540 USDC, slippage 0.5 %')), 'coin');
@@ -263,4 +207,137 @@ test('a button that signs in with a remembered account is the user\'s step; "Con
   assert.equal(pressStep({ role: 'button', label: 'Continue as guest' }, home), null);
   assert.equal(pressStep({ role: 'button', label: 'Als Gast fortfahren' }, home), null);
   assert.equal(pressStep({ role: 'button', label: 'Continue as a guest' }, home), null);
+});
+
+// When in doubt, ask: one sign of paying asks first, only signs that come together end the task (webtask-userstep.js judge)
+const { judge, pageLevel, pressStep } = require('../webtask-userstep');
+const level = (el, snap = null, enter = false) => judge(el, snap, enter).level;
+const at = (url, text = '', elements = []) => ({ url, title: '', text, elements });
+
+async function runAnswer(pages, start, llm, answer, task = 'Order the coffee beans') {
+  const browser = pageBrowser(pages, start);
+  const asked = [];
+  const result = await withUserSteps(runTask)({ task, browser, llm, signal: {}, ask: async (q) => { asked.push(q); return answer; }, emit: () => {} });
+  return { browser, asked, result };
+}
+
+test('one sign asks first, also for a "Continue" that needed no question; "no" presses nothing, "yes" presses it once', async () => {
+  const pages = one('https://shop.example/review', 'Review your order', 'Pay with Visa •••• 4242. Delivery tomorrow.',
+    [{ i: 1, role: 'button', label: 'Continue', go: 'https://shop.example/done' }]);
+  const no = await runAnswer(pages, 'https://shop.example/review', script(['click', { element: 1 }], ['finish', { answer: 'x' }]), { ok: false });
+  assert.deepEqual([no.asked.length, no.browser.clicks.length], [1, 0]);
+  assert.equal(no.asked[0].element.label, 'Continue');
+  assert.ok(!no.result.facts || !no.result.facts.userStep, 'the task goes on');
+  const yes = await runAnswer(pages, 'https://shop.example/review', script(['click', { element: 1 }], ['finish', { answer: 'x' }]), { ok: true });
+  assert.deepEqual([yes.asked.length, yes.browser.clicks], [1, [1]]);
+});
+
+test('signs that come together end the task: a stored card with a total, a checkout address with a card field', async () => {
+  const review = one('https://shop.example/review', 'Review', 'Visa •••• 4242 · Order total: 49,90 €', [{ i: 1, role: 'button', label: 'Continue', go: 'https://shop.example/done' }]);
+  const r = await runOn(review, 'https://shop.example/review', script(['click', { element: 1 }]));
+  assert.deepEqual([r.asked.length, r.browser.clicks.length], [0, 0]);
+  assert.equal(r.result.facts.userStep.text, 'Continue');
+  const checkout = at('https://shop.example/checkout/step-3', 'Kasse', [{ i: 2, role: 'textbox', label: 'Kartennummer', kind: 'payment', form: true }]);
+  assert.equal(level({ i: 1, role: 'button', label: 'Bestätigen', form: true, submits: true }, checkout), 'stop');
+  assert.deepEqual(judge({ i: 1, role: 'button', label: 'submit', unnamed: true, form: true, submits: true }, { ...checkout, elements: checkout.elements }).step.text, 'submit');
+  // a checkout address alone asks; a link to its help page does neither
+  const bare = at('https://shop.example/checkout/step-3', 'Ihre Bestellung');
+  assert.equal(level({ i: 1, role: 'button', label: 'Bestätigen', form: true, submits: true }, bare), 'ask');
+  assert.equal(level({ i: 1, role: 'link', label: 'Help', nav: true, href: 'https://shop.example/help' }, bare), '');
+  // an order total beside a way to pay asks; a total of comments does nothing
+  assert.equal(level({ i: 1, role: 'button', label: 'OK' }, at('https://shop.example/summary', 'Order total: 49,90 € · PayPal')), 'ask');
+  assert.equal(level({ i: 1, role: 'button', label: 'Show more' }, at('https://news.example/a', 'Total 3 comments')), '');
+});
+
+test('1: the address alone is one sign, by whole parts and never by its query; Enter in a search box is never stopped', () => {
+  for (const url of ['https://news.example/articles/apple-pay-comes-to-town', 'https://shop.example/search?q=apple-pay', 'https://hotel.example/transfers',
+    'https://app.example/settings/billing', 'https://hr.example/pay/scale']) {
+    assert.equal(payPage(at(url)), '', url);
+    assert.equal(level({ i: 1, role: 'button', label: 'Next' }, at(url)), '', url);
+  }
+  const checkout = at('https://shop.example/checkout', 'Visa •••• 4242 · Total 12,00 €');
+  assert.equal(level({ i: 1, role: 'searchbox', label: 'Search', search: true, form: true }, checkout, true), '');
+  assert.equal(level({ i: 2, role: 'textbox', label: 'Gutschein', form: true }, checkout, true), 'stop');
+});
+
+test('2: everyday words are no way to pay, and "Subtotal" is no total; a flight list and a cart are not ended', () => {
+  for (const text of ['Subtotal: 49,90 € · PayPal', 'Total 199 € · Visa required for entry', 'Gesamt 12 € · sofort lieferbar', 'Total 3 € · ideal for two']) {
+    assert.equal(payPage(at('https://a.example/x', text)), '', text);
+  }
+  const flights = at('https://fly.example/results', 'Total from 199 € per person · Pay with PayPal or credit card');
+  for (const el of [{ i: 1, role: 'button', label: 'Nonstop', toggle: true }, { i: 2, role: 'button', label: 'Fri 12 Jan' }, { i: 3, role: 'button', label: '+' }]) {
+    assert.notEqual(level(el, flights), 'stop', el.label);
+  }
+});
+
+test('3: a masked number needs a word for a card or an account next to it', () => {
+  for (const text of ['Results for the year ending 2026', 'TK MAXX 2026 summer sale', 'Rated ***** 2024', 'Order 1234 of 5678']) assert.equal(payPage(at('https://a.example/x', text)), '', text);
+  for (const text of ['Visa •••• 4242', 'Karte endet auf 1234', 'PayPal: j***@mail.example', '**** 1234 (Mastercard)']) assert.equal(payPage(at('https://a.example/x', text)), 'saved', text);
+});
+
+test('4: only the button of the sign-in form itself, and signing up still asks as before', () => {
+  const side = at('https://shop.example/lamp', 'Desk lamp 64,00 €', [{ i: 1, role: 'textbox', label: 'Passwort', kind: 'password', form: true, signin: true },
+    { i: 2, role: 'button', label: 'Anmelden', form: true, submits: true, signin: true }, { i: 3, role: 'button', label: 'In den Warenkorb', form: true, submits: true }]);
+  assert.equal(level(side.elements[2], side), '');
+  assert.equal(level(side.elements[1], side), 'stop');
+  const signup = at('https://site.example/join', '', [{ i: 1, role: 'textbox', label: 'Password', kind: 'password', form: true, signin: true },
+    { i: 2, role: 'button', label: 'Create account', form: true, submits: true, signin: true }]);
+  assert.equal(level(signup.elements[1], signup), '');
+  assert.equal(level({ i: 3, role: 'textbox', label: 'E-mail', form: true, signin: true }, signup, true), '');
+});
+
+test('5: on a page in another language a price next to a button asks; only a price in its own name stops', () => {
+  const page = at('https://winkel.example/schoen', 'Schoen 89,95 €');
+  assert.equal(level({ i: 1, role: 'button', label: '42', foreign: true, nearPrice: true }, page), 'ask');
+  assert.equal(level({ i: 2, role: 'button', label: 'In winkelwagen', foreign: true, nearPrice: true, form: true, submits: true }, page), 'ask');
+  assert.equal(level({ i: 3, role: 'button', label: 'Betalen € 89,95', foreign: true, price: true }, page), 'stop');
+});
+
+test('6: a stopped run is not "done": a scheduled task keeps its last answer and compares nothing', async () => {
+  const { recordRun } = require('../schedule-core');
+  const r = await run(shop('Buy now'), script(['click', { element: 1 }]));
+  const kept = recordRun({ id: 's', lastAnswer: 'Price: 9.90 EUR', runs: [] }, { status: r.result.status, answer: r.result.answer, url: '' });
+  assert.equal(kept.lastAnswer, 'Price: 9.90 EUR');
+  assert.equal(kept.isChange, false);
+  assert.equal(kept.lastStatus, 'stopped');
+});
+
+test('7: a word that also means something else asks inside a longer name; as the whole name it stops', () => {
+  for (const label of ['Transfer files', 'Swap seats', 'Withdraw application', 'Withdraw consent', 'Deposit photos', 'Dona Maria', 'Purchase history', 'Payment methods']) {
+    assert.equal(level({ i: 1, role: 'button', label }), 'ask', label);
+  }
+  assert.equal(level({ i: 1, role: 'button', label: 'Satin Alloy' }), '');
+  for (const label of ['Transfer', 'Sell now', 'Swap', 'Buy now', 'Pay 19,90 €', 'Jetzt kaufen', 'Satın al', 'Satın alın']) assert.equal(level({ i: 1, role: 'button', label }), 'stop', label);
+});
+
+test('8: an address that places an order is not opened, asked or not', async () => {
+  assert.deepEqual(userStepOf({ type: 'confirm', text: 'https://shop.example/checkout/place?confirm=1', extra: { how: 'address' } }), { text: 'https://shop.example/checkout/place?confirm=1' });
+  assert.equal(userStepOf({ type: 'confirm', text: 'https://shop.example/checkout', extra: { how: 'address' } }), null);
+  const opened = [];
+  const b = { snapshot: async () => at('https://shop.example/cart'), open: async (u) => { opened.push(u); }, hasPage: () => true };
+  const signal = {};
+  await withUserSteps(async ({ browser }) => { await browser.open('https://shop.example/checkout/place?confirm=1'); await browser.open('https://shop.example/help'); return { status: 'done' }; })({ browser: b, signal, ask: async () => ({ ok: true }), emit: () => {} });
+  assert.deepEqual(opened, ['https://shop.example/help']);
+  assert.equal(signal.stopped, true);
+});
+
+test('9: Enter in a field of the sign-in form signs in: the user\'s step, not a question', () => {
+  const page = at('https://bank.example/login', '', [{ i: 1, role: 'textbox', label: 'User name', form: true, signin: true },
+    { i: 2, role: 'textbox', label: 'Password', kind: 'password', form: true, signin: true }]);
+  assert.deepEqual(judge(page.elements[0], page, true), { level: 'stop', step: { text: '', kind: 'enter' } });
+  assert.deepEqual(userStepOf({ type: 'confirm', text: 'User name', element: page.elements[0], extra: { how: 'enter', value: 'alex' } }, page), { text: '', kind: 'enter' });
+});
+
+test('10: a step without a name is told by its kind, never by English words', () => {
+  const review = at('https://shop.example/review', 'Visa •••• 4242 · Total 12,00 €');
+  assert.deepEqual(pressStep({ i: 1, role: 'button', label: '', unnamed: true }, review), { text: '', kind: 'unnamed' });
+  assert.deepEqual(pressStep({ i: 2, role: 'textbox', label: '', form: true }, review, true), { text: '', kind: 'enter' });
+  assert.equal(pageLevel(review).level, 'stop');
+});
+
+test('on a page that pays, going back, cancelling or changing something asks instead of ending the task', () => {
+  const plan = at('https://app.example/account', 'Your plan: €9.99 per month · Visa •••• 4242');
+  assert.equal(pageLevel(plan).level, 'stop');
+  for (const label of ['Cancel plan', 'Back', 'Edit', 'Kündigen', 'Zurück', 'Annuler']) assert.equal(level({ i: 1, role: 'button', label }, plan), 'ask', label);
+  assert.equal(level({ i: 2, role: 'button', label: 'Continue' }, plan), 'stop');
 });
