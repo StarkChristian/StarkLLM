@@ -197,3 +197,18 @@ test('another chat opened before the first answer came: its old answers are not 
   assert.match(speak, /const left = \(\) => !here\(\) && seen;/, 'not before the question was shown once (it shows a moment after sending)');
   assert.match(HOOK, /speakAnswer\(base, text\);/);
 });
+
+test('tap mode: leaving the window keeps the recording and its sign, under the same length cap', async () => {
+  const { LONGEST_SECONDS } = await import('../src/utils/voiceTurn.js');
+  const t = (key) => key;
+  // leaving changes nothing in tap mode: the step stays 'listening', so the panel still says "Listening…" on return
+  assert.deepEqual(run(['press', 'ready', 'left', 'left'], true), { step: 'listening', actions: ['open'] });
+  assert.equal(stepText('listening', t, true), 'Listening… Tap again when you are done.');
+  // the cap ends it as in hold mode: the recording stops and is sent
+  assert.deepEqual(nextTurn('listening', 'limit', true), ['hearing', 'stop']);
+  assert.equal(LONGEST_SECONDS, 120, 'the time the engine keeps a recording');
+  // the timer is set for every recording, whatever the mode, and leaving does not clear it
+  assert.match(HOOK, /limit\.current = setTimeout\(\(\) => \{ if \(go\('limit'\) === 'stop'\) stopRecording\(\); \}, LONGEST_SECONDS \* 1000\);/);
+  const leave = HOOK.slice(HOOK.indexOf('function leave()'), HOOK.indexOf('const change ='));
+  assert.doesNotMatch(leave, /clearTimeout|limit\.current/);
+});
