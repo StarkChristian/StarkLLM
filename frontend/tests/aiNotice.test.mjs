@@ -110,10 +110,14 @@ test('with an online AI provider, the notice does not say that everything stays 
   assert.equal(answeredOnline(null), null, 'a model on this computer');
   assert.equal(answeredOnline(''), null);
   assert.equal(answeredOnline('api.openai.com'), 'api.openai.com');
-  assert.match(PANEL, /const online = answeredOnline\(currentCloudHost\(\)\)/);
+  assert.equal(answeredOnline(null, true), 'ollama.com', "one of Ollama's cloud models answers from Ollama's servers");
+  assert.equal(answeredOnline('api.openai.com', true), 'api.openai.com');
+  assert.equal(answeredOnline(null, false), null);
+  assert.match(PANEL, /const online = answeredOnline\(currentCloudHost\(\), talk\.cloudModel\)/);
+  assert.match(fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8'), /useTalkMode\(\{[^}]*toast, cloudModel \}\)/);
   assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online && <> \{t\('Your words go to \{provider\} and the answer comes from there, like a typed message\.', \{ provider: isolate\(online\) \}\)\}<\/>\}<\/p>/,
     'the first part always, the second only with an online provider');
-  assert.match(HOOK, /const online = answeredOnline\(currentCloudHost\(\)\)/);
+  assert.match(HOOK, /const online = answeredOnline\(currentCloudHost\(\), shown\.current\.cloudModel\)/);
   assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. I run on your computer\.'\)/);
   assert.doesNotMatch(START_ONLINE + SCREEN_ONLINE, /stays on this computer|run on your computer/);
   assert.doesNotMatch(SCREEN, /what you say|words/i, 'the part always shown claims only what is always true: the voice');

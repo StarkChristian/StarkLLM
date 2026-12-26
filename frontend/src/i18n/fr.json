@@ -3194,5 +3194,6 @@
   "Unlock StarkLLM first.": "Déverrouillez d'abord StarkLLM.",
   "Something went wrong. Nothing was changed.": "Un problème est survenu. Rien n'a été modifié.",
   "No answer came. Please try again.": "Aucune réponse n’est arrivée. Veuillez réessayer.",
-  "An answer is still being written. Ask again when it is finished.": "Une réponse est encore en cours d’écriture. Reposez la question quand elle est terminée."
+  "An answer is still being written. Ask again when it is finished.": "Une réponse est encore en cours d’écriture. Reposez la question quand elle est terminée.",
+  "The answer could not be read aloud.": "La réponse n’a pas pu être lue à voix haute."
 }

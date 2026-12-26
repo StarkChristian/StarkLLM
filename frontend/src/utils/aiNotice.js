@@ -15,8 +15,9 @@ export const NOTICE_WORDING = {
   talk_panel_online: 'Your words go to {provider} and the answer comes from there, like a typed message.',      // shown after talk_panel
 };
 
-/** The online provider that answers, or null when the answer is made on this computer (cloudHost: utils/cloud.js). */
-export const answeredOnline = (cloudHost) => cloudHost || null;
+/** The online provider that answers, or null when the answer is made on this computer (cloudHost: utils/cloud.js;
+ * cloudModel: the chat's model is one of Ollama's cloud models, which run on Ollama's servers). */
+export const answeredOnline = (cloudHost, cloudModel = false) => cloudHost || (cloudModel ? 'ollama.com' : null);
 
 export const NOTICE_PAUSE_MS = 10 * 60 * 1000;
 

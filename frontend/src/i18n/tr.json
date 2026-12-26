@@ -3194,5 +3194,6 @@
   "Unlock StarkLLM first.": "Önce StarkLLM'in kilidini açın.",
   "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi.",
   "No answer came. Please try again.": "Yanıt gelmedi. Lütfen yeniden deneyin.",
-  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun."
+  "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun.",
+  "The answer could not be read aloud.": "Yanıt sesli okunamadı."
 }

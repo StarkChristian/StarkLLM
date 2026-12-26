@@ -19,7 +19,7 @@ import styles from './TalkPanel.module.css';
 export default function TalkPanel({ talk, onClose }) {
   const button = useRef(null);
   const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, speakInterrupts, echo, announcing, noticeShown } = talk;
-  const online = answeredOnline(currentCloudHost());    // where the answer comes from, for the notice
+  const online = answeredOnline(currentCloudHost(), talk.cloudModel);    // where the answer comes from, for the notice
   const busy = step === 'hearing' || step === 'thinking';
   const listening = step === 'starting' || step === 'listening';
   const [liveOn, setLiveOn] = useState(() => liveTextEnabled());

@@ -28,7 +28,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const toast = useToast();
   // Talk mode: speak and hear the answer (TalkPanel.jsx)
   const [talking, setTalking] = useState(false);
-  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast });
+  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel });
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button

@@ -160,3 +160,8 @@ test('closing the panel while the opening sentence plays never opens the microph
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /return \(\) => cancel\(\);/, 'the panel cancels when it closes');
 });
+
+test('a voice that cannot play shows a plain sentence, not the browser\'s technical message', () => {
+  assert.ok(HOOK.includes("toast?.error(t('The answer could not be read aloud.'));"));
+  assert.doesNotMatch(HOOK, /error\.message/, 'no raw error text is shown in Talk');
+});

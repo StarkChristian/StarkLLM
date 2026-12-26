@@ -19,7 +19,7 @@ import useLiveDictation from './useLiveDictation';
 // "This is still StarkLLM, a computer program." is said and written. No setting turns this off.
 // With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
 // same microphone); they are only a preview: what is sent is the text written down once the button is let go.
-export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
+export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
   const [heard, setHeard] = useState('');
@@ -44,7 +44,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
-  shown.current = { messages, isGenerating, settings };
+  shown.current = { messages, isGenerating, settings, cloudModel };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
@@ -213,7 +213,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
     // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
-    const online = answeredOnline(currentCloudHost());
+    const online = answeredOnline(currentCloudHost(), shown.current.cloudModel);
     const start = online
       ? t('Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.')
       : t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.');
@@ -276,10 +276,10 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
       done();
-    } catch (error) {
+    } catch {
       if (stopped.signal.aborted) return;
       done();
-      toast?.error(t('Failed to play audio: ') + error.message);
+      toast?.error(t('The answer could not be read aloud.'));     // the browser's own message is technical English
     }
   };
 
@@ -435,6 +435,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (next) => { const merged = { ...shown.current.settings, ...next }; saveTalkSettings(merged); setSettings(merged); };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown, cloudModel,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }
