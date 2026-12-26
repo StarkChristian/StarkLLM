@@ -11,9 +11,13 @@
 //
 // Before a later certificate change, one release lists both names (old and new), so installed versions accept the next
 // one: "publisherName": ["Old name", "New name"]. See docs/signing-on-owner-pc.md.
+//
+// The signing key must also be one of the key pins in desktop/signer-pins.js (and scripts/install/install.ps1): installed
+// versions refuse an update signed with a key they do not know. See docs/signing-on-owner-pc.md, "Key pins".
 const sig = require('./signature');
+const { KEY_PINS } = require('../signer-pins');
 
-function checkPublisher(installer, pkg = require('../package.json'), inspect = sig.inspect) {
+function checkPublisher(installer, pkg = require('../package.json'), inspect = sig.inspect, pins = KEY_PINS) {
   const names = sig.configuredPublisherNames(pkg);
   const info = inspect(installer);
   if (info.state !== 'valid') return { ok: false, message: `${installer} has no valid signature (${info.status})`, info, names };
@@ -25,7 +29,12 @@ function checkPublisher(installer, pkg = require('../package.json'), inspect = s
     return { ok: false, info, names, message: `signer does not match the configured publisherName.\n  configured: ${JSON.stringify(names)}\n  signed as : ${info.subject}\n` +
       'Installed copies would refuse the update. Fix package.json (and build again, the name is written into app-update.yml) or the certificate.' };
   }
-  return { ok: true, info, names, message: `publisherName matches: ${JSON.stringify(names)} == ${info.subject}` };
+  // signtool reads the key; the osslsigncode dry runs (self-signed test certificate) have none to compare
+  if (info.keyPin !== undefined && !pins.includes(info.keyPin)) {
+    return { ok: false, info, names, message: `the signing key ${info.keyPin || '(none)'} is not in desktop/signer-pins.js.\n` +
+      'Installed copies would refuse the update. Add the key in an earlier release first (docs/signing-on-owner-pc.md, "Key pins").' };
+  }
+  return { ok: true, info, names, message: `publisherName matches: ${JSON.stringify(names)} == ${info.subject}${info.keyPin ? `; key ${info.keyPin} is known` : ''}` };
 }
 
 function subjectFromStore(thumbprint) {

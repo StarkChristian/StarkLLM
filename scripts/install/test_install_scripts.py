@@ -46,7 +46,8 @@ class StaticPs1(unittest.TestCase):
     def test_verifies_before_running(self):
         t = self.text
         for needle in ["Get-FileHash", "-Algorithm SHA256", "Get-AuthenticodeSignature", "-ne 'Valid'",
-                       "Christian Stark", "Certum", "releases/latest", "SHA256SUMS", "digest", "latest.yml"]:
+                       "Christian Stark", "Certum", "releases/latest", "SHA256SUMS", "digest", "latest.yml",
+                       "$KnownKeyPins -notcontains (KeyPin $sig.SignerCertificate)", "GetPublicKey()"]:
             self.assertIn(needle, t)
         # the installer runs only after both checks, and only once
         self.assertEqual(t.count("Start-Process -FilePath $file"), 1)

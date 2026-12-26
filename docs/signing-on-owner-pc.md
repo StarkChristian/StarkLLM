@@ -54,6 +54,29 @@ change of address or country in a later certificate does not lock users out (ele
 names, `"publisherName": ["Old name", "New name"]`, and is signed with the old certificate. Only after users have
 received that release, the next one may be signed with the new certificate.
 
+## Key pins (and a certificate renewal)
+
+Besides the name, installed copies (`desktop/signer-pins.js`) and the terminal install script
+(`scripts/install/install.ps1`, `$KnownKeyPins`) accept only installers signed with a **known key**. A key pin is the
+SHA-256 of the certificate's public key as Windows gives it (`GetPublicKey()`); both lists hold the same values, a test
+keeps them equal. `node build/check-publisher.js <signed installer>` fails before the upload when the key is not listed.
+
+Today's key: Certum Code Signing 2021 CA, certificate valid 16 Nov 2026 to 16 Nov 2027.
+
+**Renewal (every year, before the certificate ends):**
+
+1. Get the new certificate in SimplySign. Read its key pin on the owner's PC (no signing needed):
+   ```powershell
+   $c = Get-Item Cert:\CurrentUser\My\<new thumbprint>
+   -join ([Security.Cryptography.SHA256]::Create().ComputeHash($c.GetPublicKey()) | ForEach-Object { $_.ToString('x2') })
+   ```
+   If Certum kept the key, the value is already listed and nothing more is needed.
+2. Otherwise add the new value to **both** lists (one pull request, with a comment naming the certificate and its dates)
+   and ship one release that is still signed with the **old** certificate. Installed copies learn the new key with it.
+3. Sign later releases with the new certificate. Copies older than the release of step 2 refuse the automatic update
+   and say so; their users install from the download page (the installer from there works as before).
+4. Keep the old value for one more year (rollbacks, older installers), then remove it in a normal pull request.
+
 ## Per release
 
 Run in PowerShell, SimplySign Desktop logged in. `<tag>` is the release commit.
