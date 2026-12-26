@@ -5,6 +5,9 @@ Stand / as of: 24.12.2026 · Karten-Version / card version: `checked_on` 2026-12
 > **Neu / new (24.12.2026):** Der Inhaber hat entschieden: keine anwaltliche Durchsicht; stattdessen eine unabhängige
 > Prüfung durch einen KI-Agenten gegen den amtlichen Gesetzestext. Ergebnis und Abgleich: **Abschnitt F**. / The owner
 > decided: no lawyer review; instead an independent agent review against the official law text. Result: **section F**.
+>
+> **25.12.2026:** Der Inhaber hat diese Entscheidung nach Durchsicht der Recherche zu § 6 Abs. 2 RDG bestätigt. / The
+> owner re-confirmed this decision after reading the research on § 6(2) RDG.
 
 ## Worum es geht · What this is about
 

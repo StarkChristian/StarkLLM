@@ -30,7 +30,7 @@
 .askButtons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
 .askInput { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color, #888); background: transparent; color: inherit; }
 .primary, .secondary { padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.95em; }
-.primary { background: var(--accent-color, #6d5dfc); color: #fff; border: none; }
+.primary { background: var(--accent-color, #6d5dfc); color: var(--on-accent, #fff); border: none; }
 .primary:disabled { opacity: 0.5; cursor: default; }
 .secondary { background: transparent; color: inherit; border: 1px solid var(--border-color, #888); }
 .error { margin: 8px 0 0; color: #dc2626; }

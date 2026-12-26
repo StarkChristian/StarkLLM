@@ -27,6 +27,9 @@ offered the final release in the app.
 - [ ] Version set with `python3 scripts/release/versions.py --set X.Y.Z` (source `desktop/package.json`; it also writes
       `desktop/package-lock.json`, `backend/app/core/config.py` and `frontend/package.json`; CI fails on a mismatch).
 - [ ] `RELEASE_NOTES.md` has a section for **every** published version up to this one (none missing).
+- [ ] `README.md` is current: it says no version number (title, package names `StarkLLM-v<version>-...` and links point
+      to the latest release; `versions.py` fails when it names another version), and its requirements, install steps,
+      languages and features still match this release (including the Mac).
 - [ ] CI is fully green on the release commit: every workflow, including the Windows backend tests. A job that was
       cancelled without a runner is run again until it passes, or the reason is written down.
 
