@@ -198,6 +198,27 @@ final class Reminders {
         if !isOn || prefs.object(forKey: Self.aheadKey) == nil { notifier.cancelPlanned() }
     }
 
+    #if DEBUG
+    /// test builds only, `-StarkRemindAfter 60`: a planned reminder comes after so many seconds instead of at nine
+    nonisolated static var rehearsal: Double? {
+        let seconds = UserDefaults.standard.double(forKey: "StarkRemindAfter")
+        return seconds > 0 ? seconds : nil
+    }
+
+    /// Switches the reminders on and plans one from a PC's answer with a sender and an amount, to look at it on the lock screen
+    func rehearse() async {
+        guard Self.rehearsal != nil else { return }
+        await set(true)
+        let day = Self.iso(dayHere(now() + 86_400))
+        await planAhead {
+            try JSONDecoder().decode(DeadlinesAhead.self, from: Data("""
+            {"deadlines":[{"key":"k","date":"\(day)","sender":"Harbour Services Ltd","amount":"96,00 EUR","title":"Contract",
+            "filename":"contract.pdf","done":false,"remind_on":["\(day)"]}],"hints":[]}
+            """.utf8))
+        }
+    }
+    #endif
+
     private func dropPlan() {
         plansAhead = false
         prefs.removeObject(forKey: Self.aheadKey)
@@ -316,6 +337,11 @@ struct SystemNotifier: Notifier {
         at.calendar = Calendar(identifier: .gregorian)
         at.hour = Reminders.hour
         at.minute = 0
+        #if DEBUG
+        if let soon = Reminders.rehearsal {
+            at = Calendar(identifier: .gregorian).dateComponents([.calendar, .year, .month, .day, .hour, .minute, .second], from: Date() + soon)
+        }
+        #endif
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
