@@ -100,7 +100,8 @@ struct ReportSheet: View {
                 .lineLimit(2...4)
                 .accessibilityIdentifier("report_note")
         } footer: {
-            QuietText("report_where")
+            // only here: "nothing is sent anywhere else" is not said beside "Write to StarkLLM"
+            QuietText("report_where").accessibilityIdentifier("report_where")
         }
         .themedRows()
         if line.reported {
@@ -119,7 +120,7 @@ struct ReportSheet: View {
             Button { desk.write(letter(report)) } label: { Label("report_write", systemImage: "envelope").frame(minHeight: 44) }
                 .accessibilityIdentifier("report_write")
         } footer: {
-            QuietText(desk.sent ? "report_mail_sent" : "report_write_hint")
+            QuietText(desk.sent ? "report_mail_sent" : "report_write_hint").accessibilityIdentifier("report_write_hint")
         }
         .themedRows()
     }

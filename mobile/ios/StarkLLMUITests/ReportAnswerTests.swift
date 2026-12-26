@@ -33,6 +33,7 @@ final class ReportAnswerTests: XCTestCase {
         let note = app.descendants(matching: .any)["report_note"].firstMatch
         reach(note).tap()
         note.typeText("It was 25")
+        XCTAssert(reach(app.staticTexts["report_where"]).exists, "it does not say where the report stays")
         shot("2-note")
         send.tap()
 
@@ -43,6 +44,7 @@ final class ReportAnswerTests: XCTestCase {
         shot("3-done")
         // the Simulator has no mail account
         reach(app.buttons["report_write"]).tap()
+        XCTAssert(app.staticTexts["report_write_hint"].exists && !app.staticTexts["report_where"].exists, "\"nothing is sent\" beside the email")
         let copy = app.buttons["report_copy_address"]
         XCTAssert(reach(copy).exists, "no address to copy")
         XCTAssert(app.staticTexts["report_address"].exists)
