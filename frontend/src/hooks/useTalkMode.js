@@ -6,6 +6,7 @@ import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -14,6 +15,8 @@ import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/a
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
 // A session starts with "This is StarkLLM, an AI program on your computer." (utils/aiNotice.js), written in the panel
 // and spoken when answers are read aloud; it is said again after a long pause or a time in the background.
+// With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
+// same microphone); they are only a preview: what is sent is the text written down once the button is let go.
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
@@ -35,6 +38,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const speaking = useRef(null);     // AbortController of the answer being read
   const audio = useRef(null);
   const shown = useRef({});
+  const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
   shown.current = { messages, isGenerating, settings };
@@ -85,6 +89,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   };
   const closeMicrophone = () => {
     stopMonitor();
+    liveText.stop();     // the words heard so far stay shown until the written-down text replaces them
     if (limit.current) { clearTimeout(limit.current); limit.current = null; }
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
@@ -103,6 +108,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     recorder.current = null;
     if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch { /* stopped */ } }
     closeMicrophone();
+    liveText.clear();
   };
   const interrupt = () => {
     silence();
@@ -255,6 +261,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const body = await response.json().catch(() => null);
       if (request.current !== controller) return;
       request.current = null;
+      liveText.clear();
       const result = outcome(response.status, body);
       if (result !== 'ok') {
         setNote(problemText(result));
@@ -272,6 +279,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       speakAnswer(base);
     } catch {
       if (controller.signal.aborted) return;
+      liveText.clear();
       setNote(t('The text could not be written down. Please try again.'));
       go('failed');
     }
@@ -281,6 +289,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const openMicrophone = async (given = null) => {
     setNote('');
     setHeard('');
+    liveText.clear();
     try {
       const media = given || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       if (!given && stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
@@ -296,6 +305,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       };
       recorder.current = r;
       r.start();
+      liveText.start(media);     // nothing happens unless the user turned live words on
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
     } catch (error) {
@@ -370,6 +380,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (next) => { const merged = { ...shown.current.settings, ...next }; saveTalkSettings(merged); setSettings(merged); };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel, announcing, noticeShown,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }

@@ -74,3 +74,10 @@ export function liveAddress(location, session) {
   const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${scheme}//${location.host}/api/v1/voice/live/${encodeURIComponent(session)}`;
 }
+
+/** Talk mode (hooks/useTalkMode.js): the live words are shown while the button is held and while that recording is
+ *  written down; once the written-down text is there it replaces them. */
+export const TALK_LIVE_STEPS = ['starting', 'listening', 'hearing'];
+export function talkShowsLive(step, heard) {
+  return !heard && TALK_LIVE_STEPS.includes(step);
+}
