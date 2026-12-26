@@ -130,5 +130,8 @@ test('the provider is set apart from the sentence around it, so right-to-left te
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.doesNotMatch(words[SCREEN_ONLINE], /[\u2066-\u2069]/, `${code}: the marks come from isolate(), not the text`);
+    const shown = words[SCREEN_ONLINE].replace('{provider}', isolate('api.openai.com'));
+    assert.equal(shown.match(/\u2068/g).length, 1, `${code}: exactly one pair once filled in`);
+    assert.equal(shown.match(/\u2069/g).length, 1, code);
   }
 });
