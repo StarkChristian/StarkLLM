@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { isolate } from '../src/utils/bidi.js';
-import { NOTICE_PAUSE_MS, NOTICE_WORDING, answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
+import { NOTICE_PAUSE_MS, NOTICE_WORDING, answerMadeOnline, answeredOnline, destinationList, onlineDestinations, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
@@ -14,7 +14,7 @@ const START = 'Hello, this is StarkLLM. I am a computer voice, not a person. I r
 const SCREEN = 'You are talking to a computer program (AI). Your voice stays on this computer.';
 const REMINDER = 'This is still StarkLLM, a computer program.';
 const START_ONLINE = 'Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.';
-const SCREEN_ONLINE = 'Your words go to {provider} and the answer comes from there, like a typed message.';
+const SCREEN_ONLINE = 'Your words go to {list} and the answers come from there.';
 const TEXTS = [START, SCREEN, REMINDER, 'Computer voice', START_ONLINE, SCREEN_ONLINE];
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
 
@@ -113,31 +113,73 @@ test('with an online AI provider, the notice does not say that everything stays 
   assert.equal(answeredOnline(null, true), 'ollama.com', "one of Ollama's cloud models answers from Ollama's servers");
   assert.equal(answeredOnline('api.openai.com', true), 'api.openai.com');
   assert.equal(answeredOnline(null, false), null);
-  assert.match(PANEL, /const online = answeredOnline\(currentCloudHost\(\), talk\.cloudModel\)/);
-  assert.match(fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8'), /useTalkMode\(\{[^}]*toast, cloudModel \}\)/);
-  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online && <> \{t\('Your words go to \{provider\} and the answer comes from there, like a typed message\.', \{ provider: isolate\(online\) \}\)\}<\/>\}<\/p>/,
-    'the first part always, the second only with an online provider');
-  assert.match(HOOK, /const online = answeredOnline\(currentCloudHost\(\), shown\.current\.cloudModel\)/);
+  assert.match(PANEL, /const online = onlineDestinations\(\{ cloudHost: currentCloudHost\(\), cloudModel: talk\.cloudModel, \.\.\.talk\.reach \}\)/);
+  assert.match(fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8'), /useTalkMode\(\{[^}]*toast, cloudModel, reach \}\)/);
+  assert.match(PANEL, /dir="auto">\{t\('You are talking to a computer program \(AI\)\. Your voice stays on this computer\.'\)\}\s*\{online\.length > 0 && <> \{t\('Your words go to \{list\} and the answers come from there\.', \{ list: destinationList\(online, t, language\(\)\) \}\)\}<\/>\}<\/p>/,
+    'the first part always, the second whenever the words can reach a place on the internet');
+  assert.match(HOOK, /const online = answerMadeOnline\(\{ cloudHost: currentCloudHost\(\), cloudModel: shown\.current\.cloudModel, \.\.\.shown\.current\.reach \}\)/);
   assert.match(HOOK, /const start = online\s*\? t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. My answers come from an online AI service\.'\)\s*: t\('Hello, this is StarkLLM\. I am a computer voice, not a person\. I run on your computer\.'\)/);
   assert.doesNotMatch(START_ONLINE + SCREEN_ONLINE, /stays on this computer|run on your computer/);
   assert.doesNotMatch(SCREEN, /what you say|words/i, 'the part always shown claims only what is always true: the voice');
   assert.doesNotMatch(REMINDER, /stays|run on/, 'the reminder makes no claim about where the answer is made');
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
-    assert.ok(words[SCREEN_ONLINE].includes('{provider}'), `${code}: the provider is named`);
+    assert.ok(words[SCREEN_ONLINE].includes('{list}'), `${code}: the places are named`);
+    assert.equal(words['Your words go to {provider} and the answer comes from there, like a typed message.'], undefined, `${code}: old text gone`);
     assert.equal(words['You are talking to a computer program (AI). What you say stays on this computer.'], undefined, `${code}: old text gone`);
   }
 });
 
-test('the provider is set apart from the sentence around it, so right-to-left text keeps its order', () => {
+test('every name is set apart from the sentence around it, so right-to-left text keeps its order', () => {
   assert.equal(isolate('api.openai.com'), '\u2068api.openai.com\u2069');
+  const places = onlineDestinations({ cloudHost: 'api.openai.com', imageCloudHost: 'ollama.com', webSearch: true });
   for (const code of LANGUAGES) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
-    assert.doesNotMatch(words[SCREEN_ONLINE], /[\u2066-\u2069]/, `${code}: the marks come from isolate(), not the text`);
-    const shown = words[SCREEN_ONLINE].replace('{provider}', isolate('api.openai.com'));
-    assert.equal(shown.match(/\u2068/g).length, 1, `${code}: exactly one pair once filled in`);
-    assert.equal(shown.match(/\u2069/g).length, 1, code);
+    const tr = (key) => words[key] || key;
+    for (const key of [SCREEN_ONLINE, 'a web search service', 'the websites of the web task']) {
+      assert.doesNotMatch(words[key], /[\u2066-\u2069]/, `${code}: the marks come from isolate(), not the text`);
+    }
+    const shown = words[SCREEN_ONLINE].replace('{list}', destinationList(places, tr, code));
+    assert.equal(shown.match(/\u2068/g).length, 2, `${code}: one pair per host name`);
+    assert.equal(shown.match(/\u2069/g).length, 2, code);
+    assert.ok(shown.includes(isolate('api.openai.com')) && shown.includes(isolate('ollama.com')), code);
+    assert.ok(shown.includes(words['a web search service']), `${code}: web search named`);
   }
+});
+
+test('the notice names every place on the internet the words can reach, each source on its own and each once', () => {
+  const t = (key) => key;
+  const names = (where) => onlineDestinations(where).map((p) => p.host || p.kind);
+  assert.deepEqual(names({}), [], 'nothing leaves: no second part');
+  assert.deepEqual(names({ cloudHost: null, cloudModel: false, compareCloud: false, imageCloudHost: null, webSearch: false, webTask: false }), []);
+  assert.deepEqual(names({ cloudHost: 'api.openai.com' }), ['api.openai.com'], 'the online provider of the chat');
+  assert.deepEqual(names({ cloudModel: true }), ['ollama.com'], "one of Ollama's cloud models for the chat");
+  assert.deepEqual(names({ compareCloud: true }), ['ollama.com'], 'the cloud model of a comparison');
+  assert.deepEqual(names({ imageCloudHost: 'ollama.com' }), ['ollama.com'], 'the cloud model that read the image');
+  assert.deepEqual(names({ webSearch: true }), ['search'], 'web search');
+  assert.deepEqual(names({ webTask: true }), ['task'], 'web tasks');
+  assert.deepEqual(names({ cloudHost: 'api.openai.com', cloudModel: true, compareCloud: true, imageCloudHost: 'ollama.com', webSearch: true, webTask: true }),
+    ['api.openai.com', 'ollama.com', 'search', 'task'], 'all of them, each place once');
+  assert.equal(destinationList(onlineDestinations({ cloudHost: 'api.openai.com', webSearch: true, webTask: true }), t, 'en'),
+    `${isolate('api.openai.com')}, a web search service, and the websites of the web task`);
+  assert.equal(destinationList(onlineDestinations({ cloudModel: true }), t, 'de'), isolate('ollama.com'));
+  // the spoken start says "online AI" only when an AI model on the internet makes the answer
+  assert.equal(answerMadeOnline({ webSearch: true, webTask: true }), false);
+  for (const where of [{ cloudHost: 'api.openai.com' }, { cloudModel: true }, { compareCloud: true }, { imageCloudHost: 'ollama.com' }]) {
+    assert.equal(answerMadeOnline(where), true, JSON.stringify(where));
+  }
+});
+
+test('the page hands every source to Talk: settings, comparison, image, web search, web tasks', () => {
+  const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.match(inputBar, /compareCloud: Boolean\(compareModel\) && cloudName\(compareModel\) && currentProvider\(\) === 'ollama'/);
+  assert.match(inputBar, /imageCloudHost: imageFollowUp \? imageFollowUpCloud \|\| null : null/);
+  assert.match(inputBar, /webSearch: Boolean\(useWebSearch\) && !offline/);
+  assert.match(inputBar, /webTask: Boolean\(useWebTask\) && Boolean\(webTaskAvailable\) && !offline/);
+  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /setImageFollowUp\(\{[^}]*answer: full, cloudHost: imageCloudHost \}\)/, 'the image follow-up remembers who read the image');
+  assert.match(app, /imageFollowUpCloud=\{\(imageFollowUp && String\(imageFollowUp\.chatId\) === String\(activeChatId\) && imageFollowUp\.cloudHost\) \|\| ''\}/);
+  assert.match(app, /compareModel && savedProvider === 'ollama'/, 'App compares only with Ollama, as the notice assumes');
 });
 
 test('no Talk text claims that everything stays on this computer: with an online AI the words leave it', () => {

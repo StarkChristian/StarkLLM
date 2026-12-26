@@ -3175,7 +3175,6 @@
   "Send when I stop speaking": "話し終えたら送信する",
   "Listening… It is sent when you stop speaking.": "聞いています… 話し終えると送信されます。",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "こんにちは、StarkLLM です。私はコンピューターの音声で、人間ではありません。答えはインターネット上の AI サービスから届きます。",
-  "Your words go to {provider} and the answer comes from there, like a typed message.": "話した言葉は {provider} に送られ、答えもそこから届きます。入力したメッセージと同じです。",
   "Lock StarkLLM with Windows Hello": "Windows Hello で StarkLLM をロック",
   "lock, face, fingerprint, PIN, away, hide chats": "ロック, 顔, 指紋, PIN, 離席, チャットを隠す",
   "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM は起動時と離席後に Windows Hello を求めます。それまでチャットは表示されず、スマートフォンからも StarkLLM を使えません。StarkLLM が PIN を保存することはありません。",
@@ -3195,5 +3194,8 @@
   "Something went wrong. Nothing was changed.": "問題が発生しました。何も変更されていません。",
   "No answer came. Please try again.": "回答が届きませんでした。もう一度お試しください。",
   "An answer is still being written. Ask again when it is finished.": "まだ回答を書いています。終わってからもう一度聞いてください。",
-  "The answer could not be read aloud.": "回答を読み上げられませんでした。"
+  "The answer could not be read aloud.": "回答を読み上げられませんでした。",
+  "Your words go to {list} and the answers come from there.": "あなたの言葉は {list} に送られ、回答はそこから届きます。",
+  "a web search service": "Web 検索サービス",
+  "the websites of the web task": "Web タスクの Web サイト"
 }

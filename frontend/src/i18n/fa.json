@@ -3175,7 +3175,6 @@
   "Send when I stop speaking": "وقتی حرفم تمام شد، بفرست",
   "Listening… It is sent when you stop speaking.": "گوش می‌دهم… وقتی حرفتان تمام شد، فرستاده می‌شود.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "سلام، StarkLLM هستم. من صدای رایانه هستم، نه یک انسان. پاسخ‌هایم از یک سرویس هوش مصنوعی در اینترنت می‌آید.",
-  "Your words go to {provider} and the answer comes from there, like a typed message.": "کلمه‌های شما به {provider} فرستاده می‌شوند و پاسخ از همان‌جا می‌آید، مثل یک پیام تایپ‌شده.",
   "Lock StarkLLM with Windows Hello": "قفل کردن StarkLLM با Windows Hello",
   "lock, face, fingerprint, PIN, away, hide chats": "قفل، چهره، اثر انگشت، PIN، دور از رایانه، پنهان کردن گفتگوها",
   "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM هنگام شروع و پس از اینکه دور بودید Windows Hello را می‌خواهد. تا آن وقت گفتگوهای شما پنهان می‌مانند و گوشی شما نمی‌تواند از StarkLLM استفاده کند. StarkLLM هرگز PIN شما را ذخیره نمی‌کند.",
@@ -3195,5 +3194,8 @@
   "Something went wrong. Nothing was changed.": "مشکلی پیش آمد. چیزی تغییر نکرد.",
   "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
   "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید.",
-  "The answer could not be read aloud.": "پاسخ با صدای بلند خوانده نشد."
+  "The answer could not be read aloud.": "پاسخ با صدای بلند خوانده نشد.",
+  "Your words go to {list} and the answers come from there.": "سخنان شما به {list} می‌رود و پاسخ‌ها از آنجا می‌آیند.",
+  "a web search service": "یک سرویس جستجوی وب",
+  "the websites of the web task": "وب‌سایت‌های کار وب"
 }

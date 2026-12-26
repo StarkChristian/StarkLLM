@@ -3175,7 +3175,6 @@
   "Send when I stop speaking": "Senden, wenn ich aufhöre zu sprechen",
   "Listening… It is sent when you stop speaking.": "Ich höre zu… Gesendet wird, sobald Sie aufhören zu sprechen.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Hallo, hier spricht StarkLLM. Ich bin eine Computerstimme, kein Mensch. Meine Antworten kommen von einem KI-Dienst im Internet.",
-  "Your words go to {provider} and the answer comes from there, like a typed message.": "Ihre Worte gehen an {provider}, und die Antwort kommt von dort, wie bei einer getippten Nachricht.",
   "Lock StarkLLM with Windows Hello": "StarkLLM mit Windows Hello sperren",
   "lock, face, fingerprint, PIN, away, hide chats": "sperren, Gesicht, Fingerabdruck, PIN, abwesend, Chats verbergen",
   "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM fragt beim Start und nachdem Sie weg waren nach Windows Hello. Bis dahin bleiben Ihre Chats verborgen und Ihr Telefon kann StarkLLM nicht benutzen. StarkLLM speichert Ihre PIN nie.",
@@ -3195,5 +3194,8 @@
   "Something went wrong. Nothing was changed.": "Etwas ist schiefgegangen. Es wurde nichts geändert.",
   "No answer came. Please try again.": "Es kam keine Antwort. Bitte versuchen Sie es noch einmal.",
   "An answer is still being written. Ask again when it is finished.": "Eine Antwort wird noch geschrieben. Fragen Sie noch einmal, wenn sie fertig ist.",
-  "The answer could not be read aloud.": "Die Antwort konnte nicht vorgelesen werden."
+  "The answer could not be read aloud.": "Die Antwort konnte nicht vorgelesen werden.",
+  "Your words go to {list} and the answers come from there.": "Ihre Worte gehen an {list}, und die Antworten kommen von dort.",
+  "a web search service": "einen Websuchdienst",
+  "the websites of the web task": "die Websites der Web-Aufgabe"
 }

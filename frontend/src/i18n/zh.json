@@ -3175,7 +3175,6 @@
   "Send when I stop speaking": "我说完后自动发送",
   "Listening… It is sent when you stop speaking.": "正在听… 您说完后会自动发送。",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "您好，这里是 StarkLLM。我是电脑语音，不是真人。我的回答来自互联网上的 AI 服务。",
-  "Your words go to {provider} and the answer comes from there, like a typed message.": "您说的话会发送给 {provider}，回答也来自那里，和打字发送的消息一样。",
   "Lock StarkLLM with Windows Hello": "用 Windows Hello 锁定 StarkLLM",
   "lock, face, fingerprint, PIN, away, hide chats": "锁定, 面部, 指纹, PIN, 离开, 隐藏聊天",
   "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM 会在启动时和您离开之后要求 Windows Hello 验证。在此之前，您的聊天会一直隐藏，您的手机也无法使用 StarkLLM。StarkLLM 从不保存您的 PIN。",
@@ -3195,5 +3194,8 @@
   "Something went wrong. Nothing was changed.": "出了点问题。没有更改任何内容。",
   "No answer came. Please try again.": "没有收到回答。请再试一次。",
   "An answer is still being written. Ask again when it is finished.": "回答还在生成中。请等它完成后再问。",
-  "The answer could not be read aloud.": "无法朗读回答。"
+  "The answer could not be read aloud.": "无法朗读回答。",
+  "Your words go to {list} and the answers come from there.": "您的话语会发送到 {list}，回答也来自那里。",
+  "a web search service": "网页搜索服务",
+  "the websites of the web task": "网页任务的网站"
 }

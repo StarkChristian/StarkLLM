@@ -23,12 +23,21 @@ import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
 import useTalkMode from '../hooks/useTalkMode';
 import TalkPanel from './TalkPanel';
+import { cloudName } from '../utils/modelPlace';
+import { currentProvider } from '../utils/cloud';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
   // Talk mode: speak and hear the answer (TalkPanel.jsx)
   const [talking, setTalking] = useState(false);
-  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel });
+  // where else the words of a spoken question can go in this chat, for Talk's notice (utils/aiNotice.js)
+  const reach = {
+    compareCloud: Boolean(compareModel) && cloudName(compareModel) && currentProvider() === 'ollama',   // App.jsx compares only then
+    imageCloudHost: imageFollowUp ? imageFollowUpCloud || null : null,
+    webSearch: Boolean(useWebSearch) && !offline,
+    webTask: Boolean(useWebTask) && Boolean(webTaskAvailable) && !offline,
+  };
+  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel, reach });
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button

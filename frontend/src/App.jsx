@@ -1183,7 +1183,7 @@ export default function App() {
       if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
-        setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
+        setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full, cloudHost: imageCloudHost });
       }
     } catch (err) {
       if (!answer.stopped) {
@@ -1961,6 +1961,7 @@ export default function App() {
             <InputBar 
               onSendImage={handleImageQuestion}
               imageFollowUp={imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) ? imageFollowUp.name || 'image.png' : ''}
+              imageFollowUpCloud={(imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) && imageFollowUp.cloudHost) || ''}
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
               onSetCompareModel={setCompareModel}

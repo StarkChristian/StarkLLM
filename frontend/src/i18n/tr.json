@@ -3175,7 +3175,6 @@
   "Send when I stop speaking": "Konuşmayı bitirdiğimde gönder",
   "Listening… It is sent when you stop speaking.": "Dinliyorum… Konuşmayı bitirdiğinizde gönderilir.",
   "Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.": "Merhaba, ben StarkLLM. Ben bir bilgisayar sesiyim, insan değilim. Yanıtlarım internetteki bir yapay zekâ hizmetinden geliyor.",
-  "Your words go to {provider} and the answer comes from there, like a typed message.": "Sözleriniz {provider} hizmetine gider ve yanıt oradan gelir; yazılı bir mesajda olduğu gibi.",
   "Lock StarkLLM with Windows Hello": "StarkLLM'i Windows Hello ile kilitle",
   "lock, face, fingerprint, PIN, away, hide chats": "kilit, yüz, parmak izi, PIN, uzakta, sohbetleri gizle",
   "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": "StarkLLM açılırken ve siz uzaktayken geçen süreden sonra Windows Hello ister. O zamana kadar sohbetleriniz gizli kalır ve telefonunuz StarkLLM'i kullanamaz. StarkLLM PIN'inizi asla saklamaz.",
@@ -3195,5 +3194,8 @@
   "Something went wrong. Nothing was changed.": "Bir sorun oluştu. Hiçbir şey değiştirilmedi.",
   "No answer came. Please try again.": "Yanıt gelmedi. Lütfen yeniden deneyin.",
   "An answer is still being written. Ask again when it is finished.": "Bir yanıt hâlâ yazılıyor. Bittiğinde yeniden sorun.",
-  "The answer could not be read aloud.": "Yanıt sesli okunamadı."
+  "The answer could not be read aloud.": "Yanıt sesli okunamadı.",
+  "Your words go to {list} and the answers come from there.": "Sözleriniz şuraya gider: {list}. Yanıtlar oradan gelir.",
+  "a web search service": "bir web arama hizmeti",
+  "the websites of the web task": "web görevinin web siteleri"
 }

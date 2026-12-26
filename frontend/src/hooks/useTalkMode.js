@@ -5,7 +5,7 @@ import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } 
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, quietSince, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { answeredOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import { answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../utils/aiNotice';
 import { currentCloudHost } from '../utils/cloud';
 import useLiveDictation from './useLiveDictation';
 
@@ -19,7 +19,7 @@ import useLiveDictation from './useLiveDictation';
 // "This is still StarkLLM, a computer program." is said and written. No setting turns this off.
 // With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
 // same microphone); they are only a preview: what is sent is the text written down once the button is let go.
-export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false }) {
+export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false, reach = {} }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
   const [heard, setHeard] = useState('');
@@ -45,7 +45,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
-  shown.current = { messages, isGenerating, settings, cloudModel, turns };
+  shown.current = { messages, isGenerating, settings, cloudModel, turns, reach };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
@@ -216,7 +216,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
     // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
-    const online = answeredOnline(currentCloudHost(), shown.current.cloudModel);
+    const online = answerMadeOnline({ cloudHost: currentCloudHost(), cloudModel: shown.current.cloudModel, ...shown.current.reach });
     const start = online
       ? t('Hello, this is StarkLLM. I am a computer voice, not a person. My answers come from an online AI service.')
       : t('Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer.');
@@ -438,6 +438,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (next) => { const merged = { ...shown.current.settings, ...next }; saveTalkSettings(merged); setSettings(merged); };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown, cloudModel, turns,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, announcing, noticeShown, cloudModel, reach, turns,
     speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }
