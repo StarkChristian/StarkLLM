@@ -60,7 +60,11 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
+| `STARKLLM_CHAT_REWIND` | `1` | `0`: no "Rewind to here" and no "New chat from here" in chats. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
+| `STARKLLM_ANSWER_REPAIR` | (none) | `on`: one second try when a check after the answer finds a concrete mistake (an amount or account number no letter holds, a wrong date or weekday); without it only the note under the answer, as before (eval switch, off until measured). |
+| `STARKLLM_REPAIR_SECONDS` | `45` | How long that one second try may take (at least 5); after that the first answer stays. |
+| `STARKLLM_ANSWER_TEMPLATES` | (none) | `on`: questions about letters (deadline, amount, summary, what to do, scam check) get a short guide to the points of the answer (eval switch, off until measured). |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
@@ -128,7 +132,7 @@ of the repository.
 ## Passed between the app's own processes (not settings)
 
 `STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
-while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer) and `STARKLLM_PORT`
+while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
 (which program listens on the engine's port) are set by the desktop app for a script it runs. `STARKLLM_AUTH` is a
 placeholder in the setup text for other apps (Settings > Other apps). `STARKLLM_BUSY`, `STARKLLM_ENGINE_MISSING` and
 `STARKLLM_USER` are error codes inside the desktop app.

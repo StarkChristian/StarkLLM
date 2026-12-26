@@ -39,6 +39,7 @@
     <string name="error_too_many">Ten phones are paired with this PC already. Remove one on the PC first (Settings &gt; Phone).</string>
     <string name="error_unpaired">This phone is no longer paired with the PC. Pair it again.</string>
     <string name="error_pc_offline">StarkLLM on the PC is fully offline, so it does not accept the phone right now.</string>
+    <string name="error_pc_locked">StarkLLM on the PC is locked. Unlock it on the PC, then try again.</string>
     <string name="error_server">StarkLLM on the PC could not do this. Try again in a moment.</string>
     <string name="error_sent">The connection broke after this was sent to the PC. It is not sent a second time; once the PC can be reached again, check whether it arrived.</string>
     <string name="several_accounts">StarkLLM on the PC has no signed-in account for this phone. Open StarkLLM on the PC and sign in. If the PC has several accounts, pair this phone again while your account is signed in on the PC.</string>
@@ -342,4 +343,5 @@
     <string name="share_ask">Ask about it in a new chat</string>
     <string name="share_waits">Kept. A new chat with this text opens when the PC answers.</string>
     <string name="share_as_document">Send to the PC as a document</string>
+    <string name="update_available">A new version is available — get it from Google Play or the website</string>
 </resources>
