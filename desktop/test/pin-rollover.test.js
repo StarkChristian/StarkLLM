@@ -237,6 +237,31 @@ test('a plan cut off while it was written (the .tmp is left): nothing is removed
   assert.ok(fs.existsSync(path.join(dir, 'phone-link-cert.pem')));
 });
 
+test('a switch cut off before its plan was renamed into place: the old certificate is kept, the phones still connect, and the switch is done again', async (t) => {
+  const dir = tmp(t);
+  const clock = { now: Date.UTC(2027, 0, 1), devices: [phone('a')] };
+  const { k } = keeper(t, dir, clock);
+  const cur = k.current();
+  clock.now = schedule(cur.certPem).announceAt;
+  k.check();
+  const n = k.next();
+  const plan = fs.readFileSync(path.join(dir, 'phone-link-rollover.json'), 'utf8');
+  // what the switch writes, left as .tmp: the power went off before the rename
+  fs.writeFileSync(path.join(dir, 'phone-link-rollover.json.tmp'), JSON.stringify({ gen: 1, next: null, ready: {}, behind: [] }));
+  k.close();
+  const b = keeper(t, dir, clock).k;
+  assert.strictEqual(b.current().fingerprint, cur.fingerprint, 'the plan still names the old one, and its files are there');
+  assert.strictEqual(b.next().fingerprint, n.fingerprint, 'the notice the phones have is still the same');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'phone-link-rollover.json'), 'utf8'), plan);
+  ask(b, clock.devices[0], n.fingerprint);           // the phone is ready: the switch is done again, completely
+  await wait(10);
+  assert.strictEqual(b.current().fingerprint, n.fingerprint);
+  assert.ok(!fs.existsSync(path.join(dir, 'phone-link-rollover.json.tmp')));
+  assert.ok(fs.existsSync(path.join(dir, 'phone-link-cert.pem')), 'the old files stay until a later start reads the plan back');
+  assert.strictEqual(keeper(t, dir, clock).k.current().fingerprint, n.fingerprint);
+  assert.ok(!fs.existsSync(path.join(dir, 'phone-link-cert.pem')));
+});
+
 test('a computer that was off past the notice date gives a short notice and says so', (t) => {
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1), devices: [phone('a')] };

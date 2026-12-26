@@ -84,6 +84,15 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
     try { const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch { /* Windows: no folder flush */ }
   }
   const load = (gen, make) => loadCertificate({ dir, seal, unseal, log, create, prefix: prefixOf(gen), make });
+  // a certificate's files on the disk before the plan names them (a power cut must not leave a named, empty file)
+  function flushFiles(gen) {
+    for (const end of ['cert.pem', 'key.pem', 'key.sealed']) {
+      const f = path.join(dir, `${prefixOf(gen)}-${end}`);
+      if (!fs.existsSync(f)) continue;
+      const fd = fs.openSync(f, 'r+');
+      try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    }
+  }
   function removeFiles(gen) {
     for (const end of ['cert.pem', 'key.pem', 'key.sealed']) fs.rmSync(path.join(dir, `${prefixOf(gen)}-${end}`), { force: true });
   }
@@ -110,6 +119,7 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
       const gen = state.gen + 1;
       removeFiles(gen);
       next = load(gen, true);
+      flushFiles(gen);
       state.next = { gen, announced: now(), switchBy: schedule(current.certPem, now()).switchBy };
       state.ready = {};
       save();
@@ -145,6 +155,7 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
   /** the certificate to listen with: { keyPem, certPem, fingerprint } */
   function currentCertificate() {
     current = load(state.gen, true);
+    if (current.created) flushFiles(state.gen);
     if (clean && !current.created) for (const g of gens(dir)) if (g < state.gen) removeFiles(g);   // the ones before, once the plan read back
     clean = false;
     if (current.created && (state.next || state.behind.length)) {   // a new start (the key could not be opened)
