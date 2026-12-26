@@ -56,6 +56,7 @@ cannot be written, the engine does not start and says so.
 | Variable | Default | What it does |
 |---|---|---|
 | `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
+| `STARKLLM_TRANSLATE` | `on` | `off`: no "translate the whole document side by side" (the engine answers that it is off). |
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
