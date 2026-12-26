@@ -28,7 +28,7 @@ function collectKeys() {
   return [...keys];
 }
 
-SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js');
+SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js', 'hello-lock.js');
 
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 const CODES = i18n.LANGUAGES.filter((c) => c !== 'en');
@@ -52,7 +52,8 @@ test('a language is chosen from the saved choice, else from Windows, else Englis
   assert.equal(i18n.init(dir, 'de-DE'), 'de');
   assert.equal(i18n.init(dir, 'pt-BR'), 'pt');
   assert.equal(i18n.init(dir, 'pt-PT'), 'pt');
-  assert.equal(i18n.init(dir, 'ru-RU'), 'en');
+  assert.equal(i18n.init(dir, 'ru-RU'), 'ru');
+  assert.equal(i18n.init(dir, 'nl-NL'), 'en');
   assert.equal(i18n.init(dir, 'ja-JP'), 'ja');
   assert.equal(i18n.init(dir, 'ar-SA'), 'ar');
   assert.equal(i18n.init(dir, 'fa-IR'), 'fa');

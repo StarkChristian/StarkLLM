@@ -46,16 +46,16 @@ function announce(offline) {
 export async function readOffline(token) {
   let engine = null;
   let app = null;
-  try { const s = await engineStatus(token); engine = s ? Boolean(s.offline) : null; } catch (_) { /* engine not reachable */ }
-  try { const d = desktop(); if (d && d.getPrivacy) { const p = await d.getPrivacy(); app = p && !p.error ? Boolean(p.offline) : null; } } catch (_) { /* browser */ }
-  if (engine === true && app === false) { try { await desktop().setOffline(true); app = true; } catch (_) { /* keep */ } }
+  try { const s = await engineStatus(token); engine = s ? Boolean(s.offline) : null; } catch { /* engine not reachable */ }
+  try { const d = desktop(); if (d && d.getPrivacy) { const p = await d.getPrivacy(); app = p && !p.error ? Boolean(p.offline) : null; } } catch { /* browser */ }
+  if (engine === true && app === false) { try { await desktop().setOffline(true); app = true; } catch { /* keep */ } }
   if (app === true && engine === false) {
     try {
       // the desktop app sets the engine itself (as the owner of this PC); an older one leaves it to the account
       const r = await desktop().setOffline(true);
       if (r && 'engineError' in r) engine = r.engine === true ? true : engine;
       else { await engineSet(token, true); engine = true; }
-    } catch (_) { /* keep */ }
+    } catch { /* keep */ }
   }
   return { offline: engine === true || app === true, desktop: app, engine };
 }
@@ -105,13 +105,13 @@ export async function readNetworkLog(token, limit = 3000) {
   try {
     const res = await fetch(`/api/v1/privacy/network-log?limit=${limit}`, { headers: auth(token) });
     if (res.ok) { const b = await res.json(); engine = b.entries || []; status = b.status; features = b.features || {}; }
-  } catch (_) { /* engine not reachable */ }
+  } catch { /* engine not reachable */ }
   let app = [];
   let appCounts = {};
   const d = desktop();
   if (d && d.getNetworkLog) {
-    try { const l = await d.getNetworkLog(limit); if (Array.isArray(l)) app = l; } catch (_) { /* old desktop app */ }
-    try { const p = await d.getPrivacy(); appCounts = (p && p.localCounts) || {}; } catch (_) { /* old desktop app */ }
+    try { const l = await d.getNetworkLog(limit); if (Array.isArray(l)) app = l; } catch { /* old desktop app */ }
+    try { const p = await d.getPrivacy(); appCounts = (p && p.localCounts) || {}; } catch { /* old desktop app */ }
   }
   const entries = [...engine, ...app].sort((a, b) => String(b.time).localeCompare(String(a.time)));
   const local = Object.values({ ...(status ? status.local_requests : {}) }).reduce((a, b) => a + b, 0)
@@ -173,8 +173,8 @@ export async function readLevel(token) {
   let engine = null;
   let app = null;
   const d = desktop();
-  try { engine = levelOf(await engineStatus(token)); } catch (_) { /* engine not reachable */ }
-  try { if (d && d.getPrivacy) { const p = await d.getPrivacy(); app = p && !p.error ? levelOf(p) : null; } } catch (_) { /* browser */ }
+  try { engine = levelOf(await engineStatus(token)); } catch { /* engine not reachable */ }
+  try { if (d && d.getPrivacy) { const p = await d.getPrivacy(); app = p && !p.error ? levelOf(p) : null; } } catch { /* browser */ }
   if (engine && app && engine !== app) {
     const wanted = morePrivate(engine, app);
     try {
@@ -187,7 +187,7 @@ export async function readLevel(token) {
         if (app === 'connected') { await d.setOffline(true); app = 'offline'; }
         if (rank(engine) < rank(wanted)) engine = await engineSetLevel(token, wanted);
       }
-    } catch (_) { /* keep */ }
+    } catch { /* keep */ }
   }
   return { level: morePrivate(engine || 'connected', app || 'connected'), desktop: app, engine };
 }

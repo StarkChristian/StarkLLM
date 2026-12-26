@@ -17,6 +17,8 @@ StarkLLM can work together with other programs on this PC. There are three pages
 
 When the AI wants to use a tool in the chat, it asks you first. Tools that only read may be allowed for one session. Tools that change, run, send or delete ask every time and show everything they would send. Passwords and keys are kept in Windows Credential Manager.
 
+If an answer in a chat has used your documents, a web page or a web search, StarkLLM asks more carefully in that chat: a tool that changes, runs, sends or deletes something also needs a tick in the box **I have checked the arguments and want this to run.**, and a tool that only reads asks again, even if you allowed it for this session. Since version 2.9.1 this also holds for an answer you have just received, not only for chats you open again later.
+
 You can also install a packaged connection (a .mcpb file) with **Choose a .mcpb file…** or by dropping it on the page. StarkLLM shows what it contains first; install it only if you trust where it comes from.
 
 **Show the call log** lists every tool call. **Stop all connections** ends every running connection at once and forgets the tools you allowed for this session.
