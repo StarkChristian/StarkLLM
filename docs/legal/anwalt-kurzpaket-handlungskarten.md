@@ -179,7 +179,7 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 `note.de.no_withdrawal` · nur Hinweis, ohne Frist und ohne Entwurf · geprüft am 2026-12-26
 
 - **Wann:** statt der Widerrufskarte (K3), wenn ein Satz des Briefs klar sagt, dass für diesen Vertrag kein Widerrufsrecht besteht (z. B. „Bei diesem Artikel besteht kein Widerrufsrecht“, „Ihr Widerrufsrecht ist ausgeschlossen“). Nicht bei der allgemeinen Liste der Ausnahmen in einer Widerrufsbelehrung („besteht nicht bei Verträgen …“, „erlischt vorzeitig, wenn …“), nicht bei „nicht ausgeschlossen“ und nicht bei Regeln für andere Waren; dann bleibt die Widerrufskarte.
-- **Text:** Der Brief sagt, dass hier kein Widerrufsrecht besteht. Prüfen können Sie das in der Widerrufsbelehrung oder den AGB, oder bei einer Verbraucherzentrale.
+- **Text:** Der Brief sagt, dass hier kein Widerrufsrecht besteht. Sie können das in der Widerrufsbelehrung oder den AGB prüfen oder bei einer Verbraucherzentrale nachfragen.
 - **Darunter:** Bei manchen Verträgen gibt es nach dem Gesetz kein Widerrufsrecht (§ 312g Abs. 2 BGB). StarkLLM beurteilt nicht, ob das für Ihren Vertrag gilt.
 - **Rechtsgrundlagen:** [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html)
 - **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)

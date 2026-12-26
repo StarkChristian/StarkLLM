@@ -680,3 +680,11 @@ def test_chinese_and_japanese_have_no_space_after_a_full_stop_and_spanish_desist
                 assert not re.search("[\u3002\uff01\uff1f] ", value), (card["id"], lang, key)
     why = catalog.cards()["de.bgb.withdrawal"]["texts"]["es"]["why"]
     assert "No se puede desistir de todos los contratos" in why and "se pueden desistir," not in why
+
+
+def test_no_withdrawal_note_wording_after_language_review():
+    """Language review of the note: one checks a document but asks an advice centre; StarkLLM does not assess."""
+    texts = catalog.cards()["note.de.no_withdrawal"]["texts"]
+    assert texts["de"]["do"].endswith("prüfen oder bei einer Verbraucherzentrale nachfragen.")
+    assert "valora" in texts["es"]["why"] and "évalue" in texts["fr"]["why"]
+    assert "valuta" in texts["it"]["why"] and "avalia" in texts["pt"]["why"]
