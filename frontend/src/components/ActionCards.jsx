@@ -87,7 +87,7 @@ function Draft({ draft, labels }) {
   );
 }
 
-const ASKS_RECEIVED = new Set(['three_days', 'fourteen_days', 'three_weeks']);
+const ASKS_RECEIVED = new Set(['three_days', 'fourteen_days', 'three_weeks', 'two_months']);
 
 // a neutral note in place of a card (the letter says there is no withdrawal right): one line and where to check it
 function Note({ card, labels }) {
@@ -118,10 +118,11 @@ function Card({ card, labels, onCount }) {
       <p>{card.do}</p>
       <p className={styles.why}>{card.why}</p>
       {refer && <p className={styles.referNote}>{labels.refer}</p>}
-      {/* a referral card only names the court day, it never asks the user to go to court */}
-      <DateLine label={refer ? labels.refer_due : labels.do_by} iso={d.due} />
+      {/* a referral card only names the court day, it never asks the user to go to court; a card with its own name
+          for the day ("last day for an objection, if you want to make one") uses it */}
+      <DateLine label={labels[card.due_label] || (refer ? labels.refer_due : labels.do_by)} iso={d.due} />
       {d.past && <p className={styles.pastDue}>{labels.past_due}</p>}
-      {d.today && <p className={styles.pastDue}>{refer ? labels.refer_due_today : labels.due_today}</p>}
+      {d.today && <p className={styles.pastDue}>{labels[`${card.due_label}_today`] || (refer ? labels.refer_due_today : labels.due_today)}</p>}
       {d.due && card.deadline_text && <p className={styles.basis}>{card.deadline_text}</p>}
       {d.legal_due && <p className={styles.basis}>{fill(labels.legal_due, { date: fmt(d.legal_due) })}</p>}
       <DateLine label={labels.earliest} iso={d.earliest} />
