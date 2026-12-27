@@ -177,7 +177,19 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
 
   return (
     <>
-      <Card><ModelRow gen={gen} /></Card>
+      <Card>
+        <ModelRow gen={gen} />
+        {prefs && (
+          <SettingRow id="model-by-language" note={note('model-by-language')} hint={t('Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.')}>
+            <Switch checked={prefs.route_by_language !== false} onChange={(on) => chatValue('model-by-language', { route_by_language: on }, true)} label={nameOf('model-by-language')} />
+          </SettingRow>
+        )}
+        {prefs && (
+          <SettingRow id="model-tip" note={note('model-tip')}>
+            <Switch checked={prefs.route_tips !== false} onChange={(on) => chatValue('model-tip', { route_tips: on }, true)} label={nameOf('model-tip')} />
+          </SettingRow>
+        )}
+      </Card>
       <Card title={t('How StarkLLM answers you')}>
         <Row id="panel-instructions" label={t('About you and how to answer')} hint={t('Answer language, how StarkLLM calls you, and what it should know about you')} state={me && personaSummary(me, t, language())} onOpen={() => onOpen('instructions')} />
         <Row id="panel-workspace-prompt" label={nameOf('workspace-instructions')} state={hasWsText !== null && stateOf(hasWsText)} onOpen={() => onOpen('workspace-prompt')}

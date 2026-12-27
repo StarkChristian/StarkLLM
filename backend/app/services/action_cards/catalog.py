@@ -40,6 +40,9 @@ def problems(card: Dict) -> list:
         out.append(f"unknown rule {card.get('rule')!r}")
     if card.get("draft") and card["draft"] not in drafts.DRAFTS:
         out.append(f"unknown draft {card.get('draft')!r}")
+    label = card.get("due_label")
+    if label and not (label in texts()["en"] and label + "_today" in texts()["en"]):
+        out.append(f"due_label {label!r} needs the texts {label} and {label}_today")
     if card.get("mode") not in ("act", "guide", "refer", "note"):
         out.append("mode must be act, guide, refer or note")
     for source in card.get("sources") or []:

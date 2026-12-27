@@ -24,6 +24,9 @@ SITUATIONS: Dict[str, Tuple[str, ...]] = {
     "residence_permit": ("de.aufenthg.renewal",),
     "rail_delay": ("de.eu.rail_compensation",),
     "landlord_termination": ("refer.de.tenancy",),
+    "social_decision": ("de.sgg.objection",),
+    "tax_decision": ("de.ao.objection",),
+    "rent_increase": ("de.bgb.rent_increase",),
 }
 # shown instead of the withdrawal card when the letter says there is no right of withdrawal
 NO_WITHDRAWAL_NOTE = "note.de.no_withdrawal"
@@ -98,6 +101,25 @@ _RAIL_CONTEXT = _rx(r"Deutsche\s+Bahn", r"DB\s+Fernverkehr", r"DB\s+Regio", r"Fa
 _TENANCY = _rx(r"Mietverh[äa]ltnis", r"Mietvertrag", r"Wohnung")
 _LANDLORD_NOTICE = _rx(r"Eigenbedarf", r"k[üu]ndigen\s+wir", r"k[üu]ndige\s+ich", r"hiermit\s+(?:\w+\s+){0,4}k[üu]ndig",
                        r"R[äa]umungs(?:klage|frist|aufforderung|urteil)", r"R[äa]umung\s+(?:der|Ihrer)\s+Wohnung")
+# a decision with its note on legal remedies: Widerspruch (social offices, § 84 SGG) or Einspruch (tax office and
+# Familienkasse, § 355 AO). A decision ON an objection is the next step (court), not this card
+_DECISION_ANY = _rx(r"[\wÄÖÜäöüß]*bescheid" + _END, r"[\wÄÖÜäöüß]*bescheides", r"[\wÄÖÜäöüß]*bescheids")
+_AFTER_OBJECTION = _rx(r"Widerspruchsbescheid", r"Einspruchsentscheidung")
+# only offices whose decisions go to the social courts (§ 51 SGG); BAföG, Wohngeld and Unterhaltsvorschuss go to the
+# administrative courts, where some Länder have no Widerspruch at all, so their letters get no card even from a Sozialamt
+_SOCIAL_OFFICE = _rx(r"Jobcenter", r"Agentur\s+f[üu]r\s+Arbeit", r"[\wÄÖÜäöüß]*krankenkasse", r"Pflegekasse",
+                     r"AOK" + _END, r"BKK" + _END, r"IKK" + _END, r"Rentenversicherung", r"Sozialamt",
+                     r"Elterngeldstelle")
+_NOT_SGG = _rx(r"Wohngeld", r"BAf[öo]G", r"Ausbildungsf[öo]rderung", r"Unterhaltsvorschuss")
+_WIDERSPRUCH = _rx(r"Widerspruch" + _END, r"widersprechen")
+_TAX_OFFICE = _rx(r"Finanzamt", r"Familienkasse")
+_EINSPRUCH = _rx(r"Einspruch" + _END)
+# a request to agree to a higher rent up to the local comparable rent (§ 558 BGB); increases after modernisation and
+# stepped or index rents need no consent and are not this card
+_RENT_UP = _rx(r"Mieterh[öo]hung", r"Erh[öo]hung\s+(?:der|Ihrer)\s+(?:Netto|Grund|Kalt)?miete", r"orts[üu]bliche[n]?\s+Vergleichsmiete")
+_CONSENT = _rx(r"Zustimmung", r"zuzustimmen", r"zustimmen")
+_NO_CONSENT_RENT = _rx(r"Modernisierung", r"§\s*559", r"Staffelmiete", r"Indexmiete", r"Verbraucherpreisindex",
+                       r"Sozialwohnung", r"[öo]ffentlich\s+gef[öo]rdert", r"Wohnberechtigungsschein", r"Kostenmiete")
 
 # the words of the sentence a needed date stands in
 _END_WORDS = _rx(r"zum" + _END, r"endet", r"enden", r"Ende[sn]?" + _END, r"beendet", r"Beendigung", r"letzte[rn]?\s+Arbeitstag", r"Ablauf",
@@ -190,6 +212,13 @@ def situations(text: str) -> List[str]:
         found.append("rail_delay")
     if _TENANCY.search(t) and _LANDLORD_NOTICE.search(t) and not _JOB.search(t) and not _OWN_NOTICE.search(t):
         found.append("landlord_termination")
+    if _DECISION_ANY.search(t) and not _AFTER_OBJECTION.search(t):
+        if _SOCIAL_OFFICE.search(t) and _WIDERSPRUCH.search(t) and not _NOT_SGG.search(t):
+            found.append("social_decision")
+        if _TAX_OFFICE.search(t) and _EINSPRUCH.search(t):
+            found.append("tax_decision")
+    if _RENT_UP.search(t) and _CONSENT.search(t) and not _NO_CONSENT_RENT.search(t):
+        found.append("rent_increase")
     return found
 
 
