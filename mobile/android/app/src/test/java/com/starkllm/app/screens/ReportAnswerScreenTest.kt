@@ -1,6 +1,9 @@
 package com.starkllm.app.screens
 
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -36,7 +39,9 @@ class ReportAnswerScreenTest : ScreenTest() {
         answer(saved)
         compose.onNodeWithTag("report-button").performClick()
         compose.onNodeWithTag("report-quote").assertExists()
-        compose.onNodeWithText(saved.text, substring = true, useUnmergedTree = true).assertExists()
+        // the answer itself is on the page too: look for its words inside the sheet's quote only
+        compose.onNode(hasText(saved.text, substring = true) and (hasTestTag("report-quote") or hasAnyAncestor(hasTestTag("report-quote"))),
+            useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("report-send").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("report-wrong").performClick()
         compose.onNodeWithTag("report-note").performScrollTo().performTextInput("It is the 4th")
