@@ -127,6 +127,8 @@ def build(text: str, facts: Dict, lang: str, today: date, land: Optional[str] = 
             "id": card["id"], "version": card["version"], "checked_on": card["checked_on"], "mode": card["mode"],
             "found_by": found_by, "title": texts["title"], "do": texts["do"], "why": texts["why"],
             "deadline": deadline,
+            # the name of the day on screen when the card has its own ("last day for an objection, if you want to")
+            "due_label": card.get("due_label"),
             "deadline_text": _basis_text(lang, deadline.get("basis"), card_values),
             # which days the card's date box asks for (None: the day the letter arrived)
             "asks": ["goods", "contract"] if card["rule"] == "withdrawal" else None,

@@ -637,13 +637,11 @@ class RealPcTest {
         assertNull("nothing says that it was sent", vm.state.value.info)
         assertNull("and it is no error", vm.state.value.notice)
         assertEquals("the photo can be deleted", 1, done)
-        Thread.sleep(300)
-        assertEquals("the PC got nothing", 0, pc.uploads.size)
-        // the next one goes through
+        // the next one goes through, and it is the only one the PC got: the connection of the first was closed by Cancel
         vm.upload(vm.state.value.workspaces!!.first(), "zwei.pdf", ByteArray(100_000).toRequestBody("application/pdf".toMediaType())) { done++ }
         until("sent") { !vm.state.value.uploading }
         assertEquals(R.string.uploaded, vm.state.value.info?.text)
-        assertEquals("zwei.pdf", pc.uploads.single().getValue("name").jsonPrimitive.content)
+        assertEquals("the PC got only the second", listOf("zwei.pdf"), pc.uploads.map { it.getValue("name").jsonPrimitive.content })
         assertEquals(2, done)
     }
 
@@ -663,8 +661,10 @@ class RealPcTest {
         vm.cancelUpload()
         goOn.countDown()
         until("cancelled") { !vm.state.value.uploading && done == 2 }
-        Thread.sleep(300)
-        assertEquals(0, pc.uploads.size)
+        // a third one after Cancel: once it arrived, anything of the two before would have arrived first
+        vm.upload(ws, "drei.pdf", ByteArray(10).toRequestBody("application/pdf".toMediaType())) { done++ }
+        until("sent") { !vm.state.value.uploading && done == 3 }
+        assertEquals("the PC got only the third", listOf("drei.pdf"), pc.uploads.map { it.getValue("name").jsonPrimitive.content })
     }
 
     @Test
