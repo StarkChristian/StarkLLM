@@ -3,7 +3,7 @@ from app.api import (
     cloud_key, search_key,
     workspaces, documents, document_tables, pdf_forms, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
-    connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, mail, household, engine_proof,
+    connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, brief, mail, household, engine_proof,
     side_questions, help, chat_context, chat_folders, chat_branch, trash, file_questions, web_pages, voice_packages,
     voice_live, ui_language, temporary_chat, photo_quality,
     action_cards,
@@ -47,6 +47,7 @@ api_router.include_router(tax_pack.router, prefix="/taxpack", tags=["tax package
 api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"])
 api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
 api_router.include_router(hints.router, prefix="/hints", tags=["hints"])
+api_router.include_router(brief.router, prefix="/brief", tags=["brief"])
 # law & services phase 1: answers {"enabled": false} unless STARKLLM_ACTION_CARDS=on
 api_router.include_router(action_cards.router, prefix="/action-cards", tags=["action cards"])
 api_router.include_router(mail.router, prefix="/mail", tags=["mail"])
