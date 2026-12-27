@@ -3,12 +3,10 @@ name: Source code of the GPL parts
 # For every release: the source code of the GPL and LGPL parts that the packages contain (piper-tts and espeak-ng, and the
 # libraries inside the av package: FFmpeg, x264, x265 ...), attached to the release with SHA256SUMS-sources. The list, with
 # the pinned hashes and commits, is scripts/release/gpl-sources.json; NOTICE and docs/source-offer.md say how to ask for
-# more. SHA256SUMS (what the install scripts check) is not touched. Runs when a release is published; can be started by
-# hand for a release that is already out.
+# more. SHA256SUMS (what the install scripts check) is not touched. Started by hand only, for a release that is already
+# out; nothing is attached without that start.
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -29,11 +27,10 @@ jobs:
       - name: Tag
         id: t
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ inputs.tag }}
           INPUT_REF: ${{ inputs.ref }}
         run: |
-          tag="${RELEASE_TAG:-$INPUT_TAG}"
+          tag="$INPUT_TAG"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "ref=${INPUT_REF:-$tag}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -49,7 +46,8 @@ jobs:
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ steps.t.outputs.tag }}" sources/* --clobber
+          RELEASE_TAG: ${{ steps.t.outputs.tag }}
+        run: gh release upload "$RELEASE_TAG" sources/* --clobber
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sources
