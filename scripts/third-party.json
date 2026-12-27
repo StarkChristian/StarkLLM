@@ -47,7 +47,7 @@
    "part": "Inside Python packages",
    "name": "FFmpeg libraries",
    "version": "8.1.3",
-   "licence": "LGPL-3.0-or-later",
+   "licence": "GPL-3.0-or-later as linked with x264 and x265 (the libraries alone report LGPL-3.0-or-later)",
    "link": "https://ffmpeg.org/",
    "where": "av (av.libs); built by pyav-ffmpeg 8.1.3-1; source in the release files"
   },
@@ -72,8 +72,8 @@
    "name": "LAME",
    "licence": "LGPL-2.0-or-later",
    "link": "https://lame.sourceforge.io/",
-   "where": "av (av.libs); source not reachable on 26 Dec 2026, see NOTICE",
-   "version": "bwlame 4.1.0 (to be confirmed)"
+   "where": "av (av.libs); source not among the release files, see NOTICE",
+   "version": "bwlame 4.1.0"
   },
   {
    "part": "Inside Python packages",
@@ -132,7 +132,7 @@
    "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
    "link": "https://gcc.gnu.org/",
    "where": "ctranslate2 (ctranslate2.libs, Linux)",
-   "version": "GCC 14.2.1 (to be confirmed)"
+   "version": "GCC 14.2.1"
   },
   {
    "part": "Inside Python packages",
@@ -188,10 +188,18 @@
   },
   {
    "part": "Runtimes and tools",
-   "name": "Chromium and FFmpeg in Electron",
+   "name": "Chromium in Electron",
    "licence": "see LICENSES.chromium.html in the app's folder",
    "link": "https://github.com/electron/electron",
    "where": "desktop app"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "FFmpeg of Chromium in Electron",
+   "version": "Electron 45.8.2",
+   "licence": "LGPL-2.1-or-later",
+   "link": "https://chromium.googlesource.com/chromium/third_party/ffmpeg",
+   "where": "desktop app (ffmpeg.dll, libffmpeg.dylib); source: the Chromium sources of that Electron version"
   },
   {
    "part": "Runtimes and tools",
@@ -283,8 +291,8 @@
    "name": "libiconv",
    "licence": "LGPL-2.1-or-later",
    "link": "https://www.gnu.org/software/libiconv/",
-   "where": "libiconv-2.dll",
-   "version": "to be confirmed"
+   "where": "libiconv-2.dll; source on request",
+   "version": "as in the installer"
   },
   {
    "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
@@ -362,7 +370,7 @@
    "licence": "GPL-2.0-or-later",
    "link": "https://www.cl.cam.ac.uk/~mgk25/jbigkit/",
    "where": "libjbig-0.dll; source in the release files",
-   "version": "2.1 (to be confirmed)"
+   "version": "2.1"
   },
   {
    "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",

@@ -8,11 +8,12 @@ of the GPL and LGPL parts" of `NOTICE` (every package carries it; the Docker ima
 
 ## What a release carries
 
-Every release has, next to the installers, the source files of the parts below (`source-<name>-<version>.tar.*`) and the
-list `SHA256SUMS-sources`. They are written by `.github/workflows/source-offer.yml` from `scripts/release/gpl-sources.json`
+A release has, next to the installers, the source files named in `scripts/release/gpl-sources.json`
+(`source-<name>-<version>.tar.*`) and the list `SHA256SUMS-sources`; parts marked "on request" below are not among them. They are written by `.github/workflows/source-offer.yml` from `scripts/release/gpl-sources.json`
 (pinned hashes and commits; a different file stops the run). The workflow `engine-images.yml` adds the package lists of
 the two Docker images (`starkllm-backend-<version>-packages.txt`, `starkllm-frontend-<version>-packages.txt`).
-`SHA256SUMS`, the file the install scripts check, is not touched.
+`SHA256SUMS`, the file the install scripts check, is not touched. The workflow `source-offer.yml` is started by hand
+(Actions, "Source code of the GPL parts", Run workflow, with the tag of a release that is out).
 
 ## Piper and espeak-ng (read-aloud voices)
 
@@ -44,7 +45,7 @@ source and version of each). Read from the files of the wheels on 26 December 20
 
 | Part | Version | Licence | In the release files |
 | --- | --- | --- | --- |
-| FFmpeg | 8.1.3 | LGPL-3.0-or-later as built (the libraries say so) | `source-ffmpeg-8.1.3.tar.xz` |
+| FFmpeg | 8.1.3 | GPL-3.0-or-later as linked with x264 and x265 (the libraries alone report LGPL-3.0-or-later) | `source-ffmpeg-8.1.3.tar.xz` |
 | x264 | commit `b35605ace3ddf7c1a5d67a2eb553f034aef41d55` (API 165) | GPL-2.0-or-later | `source-x264-b35605ace3dd.tar.gz` |
 | x265 | 4.3 | GPL-2.0-or-later | `source-x265-4.3.tar.gz` |
 | GnuTLS (Linux, Docker image) | 3.8.13 | LGPL-2.1-or-later | `source-gnutls-3.8.13.tar.xz` |
@@ -54,17 +55,20 @@ source and version of each). Read from the files of the wheels on 26 December 20
 | build files | 8.1.3-1 | | `source-pyav-ffmpeg-8.1.3-1.tar.gz` |
 | MP3 encoder (a LAME fork, "bwlame") | 4.1.0 | LGPL | not yet: see below |
 
-The x264 and x265 libraries are separate files inside the package (`libx264-165`, `libx265`); the FFmpeg libraries report
-"LGPL version 3 or later".
+The x264 and x265 libraries are separate files inside the package (`libx264-165`, `libx265`). The FFmpeg libraries report
+"LGPL version 3 or later", because pyav-ffmpeg applies a patch (`patches/ffmpeg.patch`, in the build files) that lets
+FFmpeg's `configure` link x264 and x265 without `--enable-gpl`. x264 and x265 are GPL-2.0-or-later, and the package is built
+with `--enable-version3`, so StarkLLM treats the package as GPL-3.0-or-later and names it so everywhere.
 
 ## Other parts
 
 | Part | Where | What is known |
 | --- | --- | --- |
-| libgomp (GCC OpenMP runtime) | Linux package of ctranslate2 4.9.4 (Docker image) | GPL-3.0-or-later with the GCC Runtime Library Exception; from the build image of the wheel, GCC 14.2.1 (Red Hat 14.2.1-11) according to the library next to it; to be confirmed. Source: https://gcc.gnu.org/git/gcc.git, `libgomp` |
-| libgfortran, libquadmath | Linux package of numpy (Docker image) | same licence; GCC 10.2.1 (according to the OpenBLAS library next to them); to be confirmed |
-| JBIG-KIT | Tesseract for Windows (UB Mannheim installer 5.4.0.20240606) | GPL-2.0-or-later; version 2.1 is the only one published since 2014 (`source-jbigkit-2.1.tar.gz`); to be confirmed against `libjbig-0.dll` of the installer |
-| libiconv | Tesseract for Windows | LGPL-2.1-or-later; version to be confirmed |
+| libgomp (GCC OpenMP runtime) | Linux package of ctranslate2 4.9.4 (Docker image) | GPL-3.0-or-later with the GCC Runtime Library Exception; from the build image of the wheel, GCC 14.2.1 (Red Hat 14.2.1-11) according to the library next to it. Source: https://gcc.gnu.org/git/gcc.git, `libgomp` |
+| libgfortran, libquadmath | Linux package of numpy (Docker image) | same licence; GCC 10.2.1 according to the OpenBLAS library next to them (the exact version is named on request) |
+| JBIG-KIT | Tesseract for Windows (UB Mannheim installer 5.4.0.20240606) | GPL-2.0-or-later; version 2.1 is the only one published since 2014 (`source-jbigkit-2.1.tar.gz`) |
+| libiconv | Tesseract for Windows | LGPL-2.1-or-later; the version inside the installer; source at https://ftp.gnu.org/gnu/libiconv/, sent on request |
+| FFmpeg of Chromium | the desktop app (Electron 45.8.2: `ffmpeg.dll` on Windows, `libffmpeg.dylib` on macOS) | LGPL-2.1-or-later; source: the Chromium sources of that Electron version (https://github.com/electron/electron, https://chromium.googlesource.com/chromium/third_party/ffmpeg); the texts are in `LICENSES.chromium.html` in the app's folder |
 | Debian packages | Docker backend image (python:3.11-slim, apt) | the list of a release: `starkllm-backend-<version>-packages.txt`; source at https://sources.debian.org and https://snapshot.debian.org |
 | Alpine packages | Docker frontend image (nginx) | `starkllm-frontend-<version>-packages.txt`; source at https://git.alpinelinux.org/aports |
 
@@ -74,14 +78,17 @@ The Windows package of ctranslate2 uses Intel's OpenMP runtime (`libiomp5md.dll`
 
 - **bwlame 4.1.0**: pyav-ffmpeg 8.1.3-1 builds the MP3 encoder from https://github.com/basswood-io/bwlame/archive/refs/tags/v4.1.0.tar.gz
   (SHA-256 `f07647a8db7cf511cb6a82e69483bc3c1ad87355995a74193801029c368cb45c` in its build file). On 26 December 2026 that
-  address and the repository answered "not found", so the source is not among the release files. Ask upstream, or check
-  whether the LAME source (https://lame.sourceforge.io/) matches.
-- **GCC libraries and JBIG-KIT, libiconv**: see the table above.
+  address and the repository answered "not found" (again on 27 December 2026), so the source is not among the release files.
+  Before a release carries this `av` version: get the archive from its author or from the build cache of pyav-ffmpeg and keep
+  a copy with the release files, or move to a pyav-ffmpeg release whose MP3 encoder source can be reached (its pull request 284,
+  merged on 25 December 2026, replaces bwlame).
+- **Parts "on request"**: libiconv (Tesseract installer), Chromium's FFmpeg in Electron and the exact GCC versions are not in
+  `gpl-sources.json`; their source is sent on request (see the written offer).
 
 ## Written offer
 
 For at least three years after the day a version of StarkLLM is published, and for as long as that version is offered for
-download on https://github.com/StarkChristian/StarkLLM/releases, anyone who has received that version can ask for the
+download on https://github.com/StarkChristian/StarkLLM/releases, anyone can ask for the
 source code of the parts above, as it was in that version.
 
 1. Write to **info@starkllm.com**, subject "Source code" and the version of StarkLLM (Settings, About).
