@@ -59,6 +59,24 @@ def _usable(name: str, installed: List[dict], hw: dict, code: str, tools_needed:
     return real
 
 
+def _other_writer(model: str, installed: List[dict], hw: dict, code: str, tools_needed: bool) -> Optional[str]:
+    """When the tier's own model is poor in the language and the tier's better writer is not installed: the best other
+    installed model that writes it (usable or good), fits the PC and is neither a cloud nor an uncensored model; a model
+    that fits well before one that only fits tightly, then the smaller one. None when there is none: never a download.
+    Topol, 27 Dec 2026: qwen3:4b-instruct recalled 1 of 5 facts of a long Persian chat, every other model 5 of 5."""
+    if not code or model_languages.grade(model, code) != "poor":
+        return None
+    found = []
+    for m in installed or []:
+        name = m.get("name") if isinstance(m, dict) else None
+        if not name or model_choice.installed_name(model, [name]) or model_languages.grade(name, code) == "poor":
+            continue
+        if model_languages.grade(name, code) == "unknown" or not _usable(name, installed, hw, code, tools_needed):
+            continue
+        fit = model_fit.assess(m.get("size") or 0, hw, installed=True)["fit"]
+        found.append((-model_languages.rank(name, code), fit != "good", m.get("size") or 0, name))
+    return min(found)[3] if found else None
+
 def choose(model: str, installed: List[dict], hw: dict, language: Optional[str], chat_id=None,
            tools_needed: bool = False, enabled: bool = True, tiers: list = None) -> str:
     """The model that answers this question: model itself, or the tier's better writer of the message's language.
@@ -86,7 +104,8 @@ def _choose(model, installed, hw, code, chat_id, tools_needed, enabled, tiers) -
         if kept["count"] < SWITCH_AFTER:
             return _usable(kept["model"], installed, hw, kept["code"], tools_needed) or model
     candidate = (tier.get("text_by_language") or {}).get(code) or tier["text"]   # a language not named: the tier's own
-    chosen = (_usable(candidate, installed, hw, code, tools_needed) if candidate else None) or model
+    chosen = ((_usable(candidate, installed, hw, code, tools_needed) if candidate else None)
+              or _other_writer(model, installed, hw, code, tools_needed) or model)
     if chat_id:
         with _lock:
             _chats[chat_id] = {"model": chosen, "asked": model, "code": code, "other": None, "count": 0}

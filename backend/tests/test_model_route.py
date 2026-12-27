@@ -53,6 +53,36 @@ def test_the_languages_the_tier_gives_gemma3_4b_go_to_it_when_it_is_installed(co
     assert choose("qwen3:4b-instruct", [QWEN], code) == "qwen3:4b-instruct"           # never downloaded
 
 
+PC_16 = {"ram_total": 16 * 1024 ** 3, "gpus": []}                          # tier "cpu" too, with room for an 8b model
+QWEN_8 = {"name": "qwen3:8b", "size": int(5.2 * GB)}
+
+
+def test_persian_without_gemma3_4b_gets_another_installed_model_that_writes_it():
+    """Topol, 27 Dec 2026: qwen3:4b-instruct recalled 1 of 5 facts of a long Persian chat, the other models 5 of 5."""
+    assert choose("qwen3:4b-instruct", [QWEN, QWEN_8], "fa", hw=PC_16) == "qwen3:8b"
+    e4b = {"name": "gemma4:e4b", "size": 3 * GB}                          # fits well: before the tight 8b one
+    assert choose("qwen3:4b-instruct", [QWEN, QWEN_8, e4b], "fa", hw=PC_16) == "gemma4:e4b"
+    assert choose("qwen3:4b-instruct", [QWEN, QWEN_8, GEMMA], "fa", hw=PC_16) == "gemma3:4b"   # the tier's writer first
+
+
+def test_persian_with_only_the_model_with_tools_keeps_it_and_gets_the_tip_never_a_download():
+    assert choose("qwen3:4b-instruct", [QWEN], "fa") == "qwen3:4b-instruct"
+    assert choose("qwen3:4b-instruct", [QWEN, QWEN_8], "fa") == "qwen3:4b-instruct"        # 8 GB: the 8b does not fit
+    assert model_route.missing_better("qwen3:4b-instruct", [QWEN], SMALL_PC, "fa") == "gemma3:4b"
+
+
+@pytest.mark.parametrize("other", ["dolphin3:8b", "huihui_ai/qwen3-abliterated:8b", "gpt-oss:20b-cloud", "llama3.2:3b"])
+def test_never_an_uncensored_a_cloud_or_an_unmeasured_model_in_its_place(other):
+    assert choose("qwen3:4b-instruct", [QWEN, {"name": other, "size": 2 * GB}], "fa", hw=PC_16) == "qwen3:4b-instruct"
+
+
+def test_only_where_the_tier_model_is_poor_and_not_for_a_turn_with_tools():
+    assert choose("qwen3:4b-instruct", [QWEN, QWEN_8], "de", hw=PC_16) == "qwen3:4b-instruct"
+    assert choose("qwen3:4b-instruct", [QWEN, QWEN_8], "ar", hw=PC_16) == "qwen3:4b-instruct"
+    g12 = {"name": "gemma3:12b", "size": int(8.1 * GB)}                   # no tools
+    assert choose("qwen3:4b-instruct", [QWEN, g12], "fa", hw=PC_16, tools_needed=True) == "qwen3:4b-instruct"
+
+
 def test_the_notice_and_the_tip_in_russian():
     line = model_route.notice("qwen3:4b-instruct", "gemma3:4b", "ru-RU")
     assert line.startswith("\u042d\u0442\u043e\u0442 \u043e\u0442\u0432\u0435\u0442") and "gemma3:4b" in line
