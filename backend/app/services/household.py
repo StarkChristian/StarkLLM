@@ -104,8 +104,10 @@ def folder_visible(user_id: int):
 
 
 def visible_chat_ids(user_id: int):
+    """The chats the account finds in the search: its own, not a temporary one (services/temporary_chat.py)."""
+    from app.services.temporary_chat import listed
     return (select(models.Chat.id).join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-            .where(chat_visible(user_id)))
+            .where(chat_visible(user_id), listed()))
 
 
 def shared_document_ids(user_id: int):

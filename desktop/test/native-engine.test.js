@@ -550,7 +550,8 @@ function fakeStart(plan, logs) {
       const child = new EventEmitter();
       const code = plan[calls.starts++];
       answering = code === null;
-      if (code !== null) setImmediate(() => child.emit('exit', code));
+      if (typeof code === 'string') setImmediate(() => child.emit('exit', null, code)); // killed or crashed by a signal
+      else if (code !== null) setImmediate(() => child.emit('exit', code));
       return child;
     },
     answers: async () => answering,
@@ -571,6 +572,16 @@ test('native-start: a missing Python module gets one more start after the packag
   const { opts, calls } = fakeStart([1, null], [["ModuleNotFoundError: No module named 'sqlalchemy'"]]);
   const run = await startWithRetry(opts);
   assert.deepStrictEqual([calls.starts, calls.waits, run.exited], [2, 1, null]);
+});
+
+test('native-start: an engine killed by a signal has ended at once, it is not waited for as if it still ran', async () => {
+  const { startWithRetry } = require('../native-start');
+  let f = fakeStart(['SIGKILL'], []);
+  let run = await startWithRetry(f.opts);
+  assert.deepStrictEqual([run.exited, run.timedOut, f.calls.stops, f.calls.starts], ['SIGKILL', false, 0, 1]);
+  f = fakeStart(['SIGSEGV', null], [['No module named x']]);      // the second start of a missing module, as for an exit code
+  run = await startWithRetry(f.opts);
+  assert.deepStrictEqual([f.calls.starts, run.exited], [2, null]);
 });
 
 test('native-start: at most two starts, and none again for a blocked file or another error', async () => {
