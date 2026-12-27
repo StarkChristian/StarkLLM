@@ -154,7 +154,7 @@ test('the reply is written in the language the user chooses, else in that of the
   assert.deepEqual(draftRequest(doc, 'cancel', 'en', ''), { scope: 'ws', document_id: 4, kind: 'cancel', ui_language: 'en' });
   assert.equal(draftRequest(doc, 'cancel', 'en', 'fa').language, 'fa');
   assert.equal('language' in draftRequest(doc, 'cancel', 'en', 'xx'), false);
-  assert.equal(REPLY_LANGUAGES.length, 13);
+  assert.equal(REPLY_LANGUAGES.length, 14);
   // by number of speakers, as the language list of the interface
   const { languageList } = await import('../src/i18n/locales.js');
   assert.deepEqual(REPLY_LANGUAGES.slice(1), languageList(REPLY_LANGUAGES.slice(2)).map((l) => l.code));

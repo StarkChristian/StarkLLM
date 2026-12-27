@@ -749,6 +749,8 @@ def _money(value: Decimal, lang: str) -> str:
         return text.replace(",", "\u0001").replace(".", ",").replace("\u0001", ".")
     if lang in ("fr", "ru"):
         return text.replace(",", " ").replace(".", ",")
+    if lang == "hi":  # India: the last three digits, then groups of two ("1,25,000.00")
+        return re.sub(r"\d[\d,]*(?=\.)", lambda m: re.sub(r"(?<=\d)(?=(?:\d{2})*\d{3}$)", ",", m.group(0).replace(",", "")), text)
     return text
 
 

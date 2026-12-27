@@ -23,7 +23,7 @@ So, for every letter of the passages with a scam_signs finding that is no warnin
   itself. A letter the warning of scam_alert or scam_premise already stands in front of gets no second line.
 
 The line is plain text of the answer (shown, saved and exported) and taken out of the earlier answers a model reads
-again (strip(), through replaced_notice.strip). The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic
+again (strip(), through replaced_notice.strip). The texts in fr, es, it, pt, ru, hi, tr, ar, fa, zh and ja are drafts. Arabic
 script in escapes (docs/RULES.md, R2).
 """
 import re
@@ -57,6 +57,10 @@ TEXTS = {
            "{files} mostra sinais de golpe. Não pague e não use a conta, o link ou o telefone que aparecem nele antes "
            "de confirmar com o remetente por um contato que você já conhece. Isso não muda nada nas suas outras "
            "cartas: os valores, as datas e a forma de pagamento continuam iguais."),
+    "hi": ("सावधान:",
+           "{files} में धोखाधड़ी के संकेत हैं। जब तक आप भेजने वाले से ऐसे संपर्क से पुष्टि न कर लें जिसे आप पहले से जानते हैं, "
+           "तब तक भुगतान न करें और उसमें दिए गए बैंक खाते, लिंक या फ़ोन नंबर का इस्तेमाल न करें। "
+           "इससे आपके बाक़ी पत्रों पर कोई असर नहीं पड़ता: उनकी राशि, तारीख़ें और भुगतान का तरीक़ा वैसे ही रहते हैं।"),
     "ru": ("Осторожно:",
            "В {files} есть признаки мошенничества. Не платите и не пользуйтесь указанными там банковским счетом, "
            "ссылкой или номером телефона, пока не проверите это у отправителя по контактам, которые вы уже знаете. "
@@ -85,6 +89,7 @@ FOLLOW = {
     "es": "Para que quede claro:",
     "it": "Per chiarezza:",
     "pt": "Para deixar claro:",
+    "hi": "साफ़ शब्दों में:",
     "ru": "Чтобы было ясно:",
     "tr": "Açıkça belirtmek gerekirse:",
     "ar": "\u0644\u0644\u062a\u0648\u0636\u064a\u062d:",

@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
-const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
+const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
 const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
@@ -85,7 +85,7 @@ function validateCatalog(cat) {
   const err = (id, msg) => errors.push(`${id}: ${msg}`);
   if (!cat || !Array.isArray(cat.entries)) return ['catalog: no entries'];
   const texts = cat.texts || {};
-  for (const [k, v] of Object.entries(texts)) if (!isLocalized(v, {})) err(`texts.${k}`, 'needs en, de, es, fr, it, pt, ru, tr');
+  for (const [k, v] of Object.entries(texts)) if (!isLocalized(v, {})) err(`texts.${k}`, 'needs en, de, es, fr, it, pt, ru, hi, tr');
   const ids = new Set();
   for (const e of cat.entries) {
     const id = (e && e.id) || '?';

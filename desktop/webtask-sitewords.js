@@ -34,6 +34,8 @@ const RISKY_WORDS = [
   ...require('./webtask-risky/fa.json'), ...require('./webtask-risky/ar.json'),
   // pt (the words are in webtask-risky/)
   ...require('./webtask-risky/pt.json'),
+  // hi: all its words (buying, paying, booking, sending, deleting, signing up), as whole words like the others
+  ...require('./webtask-risky/hi.json'),
 ];
 // Turkish adds endings to its words: these beginnings ask with any ending ("siparişi onayla", "ödemeyi tamamla").
 const RISKY_TR = /(?<![\p{L}\p{N}])(sipariş|ödeme|ödeyin|ödey|öde(?![\p{L}])|rezerv|satın ?al|onayl|gönder|yayınl|yayiml|abone|başvur|kaydol|kayıt ol|üye ol|bağış|havale|aktar|yatır|para çek|bakiye yükle|yenile|yükselt|kirala|imzala|hesap oluştur|iptal et|silin|silme|teklif ver|alışverişi tamamla|satin ?al)/u;

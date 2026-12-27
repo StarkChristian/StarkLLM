@@ -192,7 +192,7 @@ test('a timed-out answer says the model was silent, not that the user stopped it
   assert.equal(answerEnd(stopped), 'stopped');
   assert.equal(withTimeoutEnd(stopped), stopped);
   const fs = await import('node:fs');
-  for (const code of ['de', 'es', 'fr', 'it', 'pt', 'ru', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+  for (const code of ['de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'tr', 'zh', 'ja', 'ar', 'fa']) {
     const dict = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(dict['This answer stopped because the AI model wrote nothing for three minutes. Please try again.'], code);
   }
