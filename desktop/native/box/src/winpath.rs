@@ -44,6 +44,18 @@ pub fn real_path(path: &str) -> Result<String, String> {
 
 /// A known folder's final path; a folder that does not exist on this computer is left out. Its own final path is
 /// used when it can be opened (a known folder may itself be a link, such as a moved profile).
+/// The final path of a file, links followed, as a drive path; None when it cannot be opened or lies on the network.
+pub fn real_file(path: &str) -> Option<String> {
+    let w = wide(path);
+    let h = Owned(unsafe {
+        CreateFileW(w.as_ptr(), FILE_READ_ATTRIBUTES, FILE_SHARE_ALL, std::ptr::null(), OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, null_mut())
+    });
+    if !h.valid() {
+        return None;
+    }
+    final_path_of(&h)
+}
+
 fn known_folder(id: &GUID) -> Option<String> {
     let mut p: *mut u16 = null_mut();
     let hr = unsafe { SHGetKnownFolderPath(id, KF_FLAG_DONT_VERIFY, null_mut(), &mut p) };
@@ -101,6 +113,14 @@ const FOLDERID_USER_PROFILES: GUID = guid(0x0762D272, 0xC50A, 0x4BB0, [0xA3, 0x8
 const FOLDERID_PROFILE: GUID = guid(0x5E6C858F, 0x0E22, 0x4760, [0x9A, 0xFE, 0xEA, 0x33, 0x17, 0xB6, 0x71, 0x73]);
 const FOLDERID_ROAMING_APP_DATA: GUID = guid(0x3EB685DB, 0x65F9, 0x4CF6, [0xA0, 0x3A, 0xE3, 0xEF, 0x65, 0x72, 0x9F, 0x3D]);
 const FOLDERID_LOCAL_APP_DATA: GUID = guid(0xF1B32785, 0x6FBA, 0x4FCF, [0x9D, 0x55, 0x7B, 0x8E, 0x7F, 0x15, 0x70, 0x91]);
+
+/// The real paths of the Windows folder and the Program Files folders, where a PowerShell is installed
+/// (crate::request::is_shell); None when Windows cannot be found (then no command counts as a PowerShell).
+pub fn shell_folders() -> Option<(String, Vec<String>)> {
+    let windows = windows_folder().or_else(|| known_folder(&FOLDERID_WINDOWS))?;
+    let pf = [&FOLDERID_PROGRAM_FILES, &FOLDERID_PROGRAM_FILES_X86].into_iter().filter_map(known_folder).collect();
+    Some((windows, pf))
+}
 
 /// The known folders of this computer; Err when Windows or the profile cannot be found (then nothing is opened).
 pub fn known() -> Result<Known, String> {

@@ -1,11 +1,12 @@
 # starkllm-box (spike, not built into the app)
 
 A small Windows program that runs one terminal command of StarkLLM's task assistant walled off: an AppContainer per task
-(rights only on the project folder, a temp folder and the tool folders; a PowerShell runs in it as a normal app
-container, because it cannot start in the restricted kind, and can read Windows settings but not change them), the
-internet only when the user said yes to exactly that command (a plain program call such as `git clone` then starts
-directly, without PowerShell, in the restricted kind), and a job object (process and memory limits, no desktop access,
-everything ended together). macOS and Linux need no program of their own (`sandbox-exec`, `bwrap`; see
+(rights only on the project folder, a temp folder and the tool folders; a PowerShell from its install folder runs in it
+as a normal app container, because it cannot start in the restricted kind, and can read Windows settings but not change
+them; a plain program call such as `npm test` or `git clone` starts directly, without PowerShell, in the restricted
+kind, unless it is a program installed in the Windows or a Program Files folder that the restricted kind cannot start),
+the internet only when the user said yes to exactly that command, and a job object (process and memory limits, no
+desktop access, everything ended together). macOS and Linux need no program of their own (`sandbox-exec`, `bwrap`; see
 `desktop/sandbox-core.js`).
 
 The folders are checked by their real paths (`src/winpath.rs`, `src/places.rs`), and the rights are set by the helper's

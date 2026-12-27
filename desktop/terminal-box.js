@@ -103,8 +103,8 @@ function boxFor({ folder, runCommand, on = ON, runner = '', helper = '', bwrap =
     }
     let spec;
     try {
-      // online: a plain program call starts without PowerShell, in the restricted container
-      const direct = runner === 'windows' && network === true
+      // a plain program call starts without PowerShell, in the restricted container
+      const direct = runner === 'windows'
         ? box.directCall(command, { pathVar: pathVar || pathOf(fullEnv()), exists: (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } } }) : null;
       spec = box.spawnSpec({ runner, command, project: folder, temp, task, network: network === true, read, home, direct,
         seconds: Math.max(1, Math.min(3600, Math.ceil(timeoutMs / 1000))), helper, bwrap, sandboxExec });

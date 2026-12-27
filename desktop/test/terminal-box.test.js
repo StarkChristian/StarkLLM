@@ -59,7 +59,7 @@ test('Windows: opened once, each command through the helper, closed at the end',
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('Windows: a plain program call allowed online starts without PowerShell', async () => {
+test('Windows: a plain program call starts without PowerShell, online or not', async () => {
   if (process.platform !== 'win32') return; // paths of the request are Windows paths
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-boxt-'));
   const project = path.join(root, 'proj');
@@ -70,13 +70,16 @@ test('Windows: a plain program call allowed online starts without PowerShell', a
   const { spawn, calls } = fakeSpawn({});
   const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', env: () => ({ Path: bin }) });
   await b.run('git fetch origin', { timeoutMs: 10000, network: true });
-  await b.run('git fetch origin', { timeoutMs: 10000 });
-  const [online, offline] = calls.slice(1).map((c) => c.input);
+  await b.run('git status', { timeoutMs: 10000 });
+  await b.run('git status; git log', { timeoutMs: 10000 });
+  const [online, offline, chained] = calls.slice(1).map((c) => c.input);
   assert.equal(online.at(-5), '3', 'the program and two words');
   assert.equal(online.at(-4).toLowerCase(), path.join(bin, 'git.exe').toLowerCase());
   assert.deepEqual(online.slice(-3, -1), ['fetch', 'origin']);
-  assert.match(offline.at(-2), /git fetch origin$/, 'without the internet it runs in PowerShell as before');
-  assert.match(offline.join(' '), /powershell\.exe/i);
+  assert.equal(online[6], '1', 'the internet only for the command the user said yes to');
+  assert.equal(offline.at(-3).toLowerCase(), path.join(bin, 'git.exe').toLowerCase(), 'offline the same');
+  assert.equal(offline[6], '0');
+  assert.match(chained.join(' '), /powershell\.exe/i, 'two commands run in PowerShell as before');
   await b.close();
   fs.rmSync(root, { recursive: true, force: true });
 });

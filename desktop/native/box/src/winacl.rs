@@ -110,8 +110,9 @@ unsafe fn revoke_on(h: HANDLE, sid: PSID) -> Result<bool, ()> {
     if ok { Ok(removed) } else { Err(()) }
 }
 
-/// Whether the entry holds any allow or deny entry of this SID (needs only READ_CONTROL).
-unsafe fn holds(h: HANDLE, sid: PSID) -> Result<bool, ()> {
+/// Whether the entry holds any allow or deny entry of this SID, or with `allow_only` an allow entry (needs only
+/// READ_CONTROL).
+unsafe fn holds(h: HANDLE, sid: PSID, allow_only: bool) -> Result<bool, ()> {
     let Some((dacl, sd, _)) = dacl_of(h) else { return Err(()) };
     let mut found = false;
     if !dacl.is_null() {
@@ -123,7 +124,8 @@ unsafe fn holds(h: HANDLE, sid: PSID) -> Result<bool, ()> {
                     continue;
                 }
                 let head = &*(ace as *const ACE_HEADER);
-                if (head.AceType == ACCESS_ALLOWED_ACE_TYPE || head.AceType == ACCESS_DENIED_ACE_TYPE) && EqualSid((ace as *mut u8).add(8) as PSID, sid) != 0 {
+                let kind = head.AceType == ACCESS_ALLOWED_ACE_TYPE || (!allow_only && head.AceType == ACCESS_DENIED_ACE_TYPE);
+                if kind && EqualSid((ace as *mut u8).add(8) as PSID, sid) != 0 {
                     found = true;
                     break;
                 }
@@ -132,6 +134,22 @@ unsafe fn holds(h: HANDLE, sid: PSID) -> Result<bool, ()> {
     }
     LocalFree(sd);
     Ok(found)
+}
+
+/// Whether the restricted containers may read this file without a right of the task: an allow entry of ALL
+/// RESTRICTED APPLICATION PACKAGES (S-1-15-2-2) on it, its own or inherited, as Windows gives on its own folders.
+pub fn open_to_restricted(path: &str) -> bool {
+    let h = open_entry(&wide(path), READ_CONTROL);
+    if !h.valid() {
+        return false;
+    }
+    let mut sid: PSID = null_mut();
+    if unsafe { ConvertStringSidToSidW(wide("S-1-15-2-2").as_ptr(), &mut sid) } == 0 {
+        return false;
+    }
+    let found = unsafe { holds(h.0, sid, true) } == Ok(true);
+    unsafe { LocalFree(sid) };
+    found
 }
 
 fn open_entry(w: &[u16], access: u32) -> Owned {
@@ -190,7 +208,7 @@ pub fn walk(root: &str, sid: PSID, access: u32, grant: bool) -> Result<Count, St
             }
         } else {
             // the link itself may have inherited the right when the command made it: taken back, not entered
-            let done = if writable { unsafe { revoke_on(h.0, sid) }.is_ok() } else { (unsafe { holds(h.0, sid) }) == Ok(false) };
+            let done = if writable { unsafe { revoke_on(h.0, sid) }.is_ok() } else { (unsafe { holds(h.0, sid, false) }) == Ok(false) };
             if !done {
                 c.failed += 1;
             }

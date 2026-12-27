@@ -180,13 +180,49 @@ pub fn command_line(cmd: &str, args: &[String]) -> String {
     std::iter::once(quote_arg(cmd)).chain(args.iter().map(|a| quote_arg(a))).collect::<Vec<_>>().join(" ")
 }
 
-/// Whether the command is a PowerShell (Windows PowerShell or PowerShell 7, by the name of its program): it runs in a
-/// normal app container, because a PowerShell cannot start in the restricted kind (it needs event logging and the
-/// registry settings that only normal app containers may use). Any other program, such as one StarkLLM starts directly
-/// (a plain call allowed online: git, node, pip), runs in the restricted kind, and so do the programs it starts.
+/// Whether the command is a PowerShell from its install folder: Windows PowerShell in the Windows folder
+/// (System32 or SysWOW64\WindowsPowerShell\v1.0\powershell.exe) or PowerShell 7 in a Program Files folder
+/// (PowerShell\<version>\pwsh.exe). Only it runs in a normal app container, because a PowerShell cannot start in the
+/// restricted kind (it needs event logging and registry settings that only normal app containers may use). Folders
+/// the user can write to never count, whatever the program's name; any other program, such as one StarkLLM starts
+/// directly (python x.py, npm test, git clone), runs in the restricted kind, and so do the programs it starts.
+/// `windows` and `program_files` are the real paths of those folders on this computer.
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn is_shell(cmd: &str) -> bool {
-    cmd.rsplit(['\\', '/']).next().is_some_and(|name| name.eq_ignore_ascii_case("powershell.exe") || name.eq_ignore_ascii_case("pwsh.exe"))
+pub fn is_shell(cmd: &str, windows: &str, program_files: &[String]) -> bool {
+    let low = cmd.to_lowercase();
+    // a plain drive path: no other separators, no . or .. or empty names
+    if low.contains('/') || low.starts_with(r"\\") || low.split('\\').skip(1).any(|n| n.is_empty() || n == "." || n == "..") {
+        return false;
+    }
+    let win = windows.trim_end_matches('\\').to_lowercase();
+    if ["system32", "syswow64"].iter().any(|d| low == format!(r"{win}\{d}\windowspowershell\v1.0\powershell.exe")) {
+        return true;
+    }
+    program_files.iter().any(|pf| {
+        let base = format!(r"{}\powershell\", pf.trim_end_matches('\\').to_lowercase());
+        low.strip_prefix(&base).and_then(|rest| rest.strip_suffix(r"\pwsh.exe")).is_some_and(|v| !v.is_empty() && !v.contains('\\'))
+    })
+}
+
+/// Whether a program that the restricted containers cannot read may run in a normal app container instead: only
+/// when it is installed in the Windows folder or a Program Files folder, written as its real path (`real`, links
+/// followed: no link, short name or other spelling leads there). Anything else stays in the restricted kind and does
+/// not start; a PowerShell started by StarkLLM, and what it starts, is not decided here (is_shell).
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn may_widen(cmd: &str, real: &str, windows: &str, program_files: &[String]) -> bool {
+    let plain = !cmd.contains('/') && !cmd.starts_with(r"\\") && !cmd.split('\\').skip(1).any(|n| n.is_empty() || n == "." || n == "..");
+    let installed = std::iter::once(windows).chain(program_files.iter().map(|p| p.as_str()))
+        .any(|root| crate::places::inside(real, root) && !crate::places::inside(root, real));
+    plain && cmd.eq_ignore_ascii_case(real) && installed
+}
+
+/// Where Windows PowerShell finds its own commands (Get-Content, Write-Output ...): its module folders. Given to it
+/// in the wall, because the value it would build itself comes from settings a container may not read.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn windows_powershell_modules(windows: &str, program_files: &[String]) -> String {
+    let mut all = vec![format!(r"{}\System32\WindowsPowerShell\v1.0\Modules", windows.trim_end_matches('\\'))];
+    all.extend(program_files.iter().map(|pf| format!(r"{}\WindowsPowerShell\Modules", pf.trim_end_matches('\\'))));
+    all.join(";")
 }
 
 /// The environment variables a walled command gets from the helper's own (the same list as desktop/sandbox-core.js
@@ -211,13 +247,45 @@ mod tests {
     const WIN: &str = "C:\\Windows";
 
     #[test]
-    fn only_a_powershell_runs_in_a_normal_container() {
-        for cmd in [r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows\SysWOW64\WindowsPowerShell\v1.0\PowerShell.EXE", r"C:\Program Files\PowerShell\7\pwsh.exe"] {
-            assert!(is_shell(cmd), "{cmd}");
+    fn only_a_powershell_from_its_install_folder_runs_in_a_normal_container() {
+        let pf = vec![r"C:\Program Files".to_string(), r"C:\Program Files (x86)".to_string()];
+        let shell = |c: &str| is_shell(c, r"C:\Windows", &pf);
+        for cmd in [r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"c:\windows\SysWOW64\WindowsPowerShell\v1.0\PowerShell.EXE",
+            r"C:\Program Files\PowerShell\7\pwsh.exe", r"C:\Program Files\PowerShell\7-preview\pwsh.exe", r"C:\Program Files (x86)\PowerShell\7\pwsh.exe"] {
+            assert!(shell(cmd), "{cmd}");
         }
-        for cmd in [r"C:\Program Files\Git\cmd\git.exe", r"C:\node\node.exe", r"C:\Windows\System32\cmd.exe", r"C:\x\powershell.exe.bat", r"C:\x\notpwsh.exe", ""] {
-            assert!(!is_shell(cmd), "{cmd}");
+        for cmd in [r"C:\Users\u\bin\pwsh.exe", r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\pwsh.exe", r"C:\proj\powershell.exe",
+            r"C:\Program Files\PowerShell\pwsh.exe", r"C:\Program Files\PowerShell\7\x\pwsh.exe", r"C:\Program Files\Other\pwsh.exe",
+            r"C:\Windows\System32\WindowsPowerShell\v1.0\..\..\..\..\Users\u\powershell.exe", r"C:\Windows\System32\WindowsPowerShell\v1.0\\powershell.exe",
+            r"C:\Program Files\PowerShell\..\..\Users\u\pwsh.exe", r"C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+            r"\\server\c$\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows\System32\cmd.exe", r"C:\Program Files\Git\cmd\git.exe", ""] {
+            assert!(!shell(cmd), "{cmd}");
         }
+        assert!(!is_shell(r"D:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows", &pf), "another Windows folder");
+    }
+
+    #[test]
+    fn only_programs_installed_in_windows_or_program_files_may_widen() {
+        let pf = vec![r"C:\Program Files".to_string(), r"C:\Program Files (x86)".to_string()];
+        let widen = |cmd: &str, real: &str| may_widen(cmd, real, r"C:\Windows", &pf);
+        assert!(widen(r"C:\Program Files\nodejs\node.exe", r"C:\Program Files\nodejs\node.exe"));
+        assert!(widen(r"c:\program files\Git\cmd\git.exe", r"C:\Program Files\Git\cmd\git.exe"));
+        assert!(widen(r"C:\Windows\System32\tool.exe", r"C:\Windows\System32\tool.exe"));
+        // a link in Program Files that leads elsewhere (nvm), or a link elsewhere that leads there: no
+        assert!(!widen(r"C:\Program Files\nodejs\node.exe", r"C:\Users\u\AppData\Roaming\nvm\v22\node.exe"));
+        assert!(!widen(r"C:\Users\u\bin\node.exe", r"C:\Program Files\nodejs\node.exe"));
+        assert!(!widen(r"C:\PROGRA~1\nodejs\node.exe", r"C:\Program Files\nodejs\node.exe"));
+        for p in [r"C:\Users\u\tools\x.exe", r"C:\proj\node.exe", r"C:\Program Files", r"C:\Program Filesx\a.exe", r"D:\Program Files\a.exe"] {
+            assert!(!widen(p, p), "{p}");
+        }
+        assert!(!widen(r"C:\Program Files\a\..\b.exe", r"C:\Program Files\a\..\b.exe"));
+        assert!(!widen(r"C:/Program Files/a.exe", r"C:/Program Files/a.exe"));
+    }
+
+    #[test]
+    fn windows_powershell_gets_its_module_folders() {
+        let pf = vec![r"C:\Program Files".to_string()];
+        assert_eq!(windows_powershell_modules(r"C:\Windows\", &pf), r"C:\Windows\System32\WindowsPowerShell\v1.0\Modules;C:\Program Files\WindowsPowerShell\Modules");
     }
 
     fn req(fields: &[&str]) -> Vec<u8> {

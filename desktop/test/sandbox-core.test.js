@@ -85,7 +85,7 @@ test('which runner, and how a command starts inside it', () => {
   assert.equal(box.exitNote(1, 'windows'), '');
 });
 
-test('Windows, online: a plain program call starts directly, everything else in PowerShell', () => {
+test('Windows: a plain program call starts directly, everything else in PowerShell', () => {
   const files = new Set(['C:\\Git\\cmd\\git.exe', 'C:\\node\\npm.cmd', 'C:\\node\\npm.ps1', 'C:\\node\\node.exe', 'C:\\node\\node_modules\\npm\\bin\\npm-cli.js',
     'C:\\py\\pip.exe', 'C:\\tools\\yarn.cmd', 'C:\\Windows\\System32\\curl.exe', 'C:\\first\\pip.ps1']);
   const o = { pathVar: 'C:\\Git\\cmd;"C:\\node";relative;C:\\py;C:\\tools;C:\\Windows\\System32', exists: (f) => files.has(f) };
@@ -102,7 +102,7 @@ test('Windows, online: a plain program call starts directly, everything else in 
   const d = { cmd: 'C:\\Git\\cmd\\git.exe', args: ['fetch'] };
   const f = spec(true, d).input.toString('utf8').split('\0');
   assert.deepEqual(f.slice(-4, -1), ['2', 'C:\\Git\\cmd\\git.exe', 'fetch'], 'the program itself, no PowerShell');
-  assert.match(spec(false, d).input.toString('utf8'), /powershell\.exe/i, 'only a command allowed online starts directly');
+  assert.deepEqual(spec(false, d).input.toString('utf8').split('\0').slice(-4, -1), ['2', 'C:\\Git\\cmd\\git.exe', 'fetch'], 'offline as well');
   assert.match(spec(true, null).input.toString('utf8'), /powershell\.exe/i);
 });
 

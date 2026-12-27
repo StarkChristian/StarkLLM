@@ -117,12 +117,12 @@ function runnerOf({ platform = process.platform, helper = '', sandboxExec = '', 
   return '';
 }
 
-// Windows: an online command that is one plain program call (git clone x, pip install y, npm ci) is started directly,
-// without the PowerShell around it, so the program runs in the restricted container (the helper gives only a PowerShell
-// the normal one, src/request.rs is_shell): no registry, fewer Windows folders. Plain: a name and words without quotes,
-// variables, pipes or other signs PowerShell would read, the name found on PATH as an .exe before any script of that
-// name; npm and npx are started as node with their own script, as their .cmd and .ps1 do. Everything else returns null
-// and runs in PowerShell as before.
+// Windows: a command that is one plain program call (python x.py, npm test, git clone x, pip install y) is started
+// directly, without the PowerShell around it, so the program and all it starts run in the restricted container (the
+// helper gives only a PowerShell from its install folder the normal one, src/request.rs is_shell): no registry, fewer
+// Windows folders. Plain: a name and words without quotes, variables, pipes or other signs PowerShell would read, the
+// name found on PATH as an .exe before any script of that name; npm and npx are started as node with their own script,
+// as their .cmd and .ps1 do. Everything else returns null and runs in PowerShell as before.
 const PS_NAMES = new Set(['curl', 'wget', 'sc', 'where', 'sort', 'tee', 'diff', 'start', 'kill', 'ps', 'echo', 'type', 'cat', 'ls', 'dir', 'cp',
   'mv', 'rm', 'del', 'md', 'rd', 'cd', 'cls', 'copy', 'move', 'ren', 'set', 'man', 'mount', 'write', 'compare', 'fc', 'gc', 'gl', 'gp', 'ni', 'si']);
 const NODE_TOOLS = { npm: 'npm-cli.js', npx: 'npx-cli.js' };
@@ -152,8 +152,8 @@ function spawnSpec({ runner, command, project, temp, task = '', network = false,
   const why = unsafeFolder(project, { platform, home });
   if (why) bad(`the project folder cannot be walled off (${why})`);
   if (runner === 'windows') {
-    // a plain program call (directCall), only ever for a command the user allowed online
-    if (direct && network === true) return { file: helper, args: [], input: encodeRequest({ action: 'run', task, folder: project, temp, cmd: direct.cmd, args: direct.args, network, seconds, read }) };
+    // a plain program call (directCall): the program itself, in the restricted container
+    if (direct) return { file: helper, args: [], input: encodeRequest({ action: 'run', task, folder: project, temp, cmd: direct.cmd, args: direct.args, network, seconds, read }) };
     const ps = shell || 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
     const args = ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
       `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; ${command}`];
