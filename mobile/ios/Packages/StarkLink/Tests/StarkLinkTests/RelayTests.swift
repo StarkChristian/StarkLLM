@@ -118,10 +118,14 @@ struct RelayTests {
             do { _ = try await phone.ask(ChatRequest(workspaceID: 1, message: "?"), onText: { _ in }); return nil } catch { return error as? APIError }
         }
         try await harness.pc("engine/off")
-        #expect(try await phone.hello().signedIn, "the phone link answers before the engine does")
+        // the app then says that StarkLLM is not running there, not "Connected"
+        await #expect("hello is refused as well while the engine is down") {
+            _ = try await phone.hello()
+        } throws: { ($0 as? APIError)?.problem == .notReady }
         var error = await asking()
         #expect(error?.problem == .notReady && error?.staysWaiting == true)
         try await harness.pc("engine/on")
+        #expect(try await phone.hello().signedIn)
         try await harness.pc("account/out")
         #expect(try await !phone.hello().signedIn)
         error = await asking()
