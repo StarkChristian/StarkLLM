@@ -142,8 +142,8 @@ struct UploadTests {
     }
 
     @Test func onlyWhatThePcTakes() throws {
-        #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(try source("a.exe", Data([1]))) }
-        #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(try source("empty.pdf", Data())) }
+        #expect(throws: UploadFile.Refused.type) { _ = try UploadFile.from(try source("a.exe", Data([1]))) }
+        #expect(throws: UploadFile.Refused.empty) { _ = try UploadFile.from(try source("empty.pdf", Data())) }
         let big = try source("big.pdf", Data([1]))
         let handle = try FileHandle(forWritingTo: big)
         try handle.truncate(atOffset: UInt64(UploadFile.maxSize + 1))

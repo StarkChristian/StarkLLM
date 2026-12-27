@@ -30,13 +30,16 @@ struct UploadFile: Sendable {
     let name: String
 
     enum Refused: Error, Equatable {
-        case tooLarge, unreadable, noSpace
+        case tooLarge, unreadable, noSpace, empty, type
 
         var text: String {
             switch self {
             case .tooLarge: String(localized: "upload_too_large")
             case .unreadable: String(localized: "upload_unreadable")
             case .noSpace: String(localized: "upload_no_space")
+            // the same words as when the PC refuses it
+            case .empty: String(localized: "upload_reason_empty")
+            case .type: String(localized: "upload_reason_type")
             }
         }
 
@@ -79,7 +82,7 @@ struct UploadFile: Sendable {
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         let ext = source.pathExtension.lowercased()
         if !extensions.contains(ext) {
-            guard UTType(filenameExtension: ext)?.conforms(to: .image) == true else { throw Refused.unreadable }
+            guard UTType(filenameExtension: ext)?.conforms(to: .image) == true else { throw Refused.type }
             try check(source)
             return try from(imageData: try Data(contentsOf: source), name: source.deletingPathExtension().lastPathComponent,
                             maxPixels: maxPixels, protection: protection)
@@ -89,9 +92,9 @@ struct UploadFile: Sendable {
     }
 
     private static func check(_ file: URL) throws {
-        let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize else { throw Refused.unreadable }
         if size > maxSize { throw Refused.tooLarge }
-        if size == 0 { throw Refused.unreadable }
+        if size == 0 { throw Refused.empty }
     }
 
     /// a photo of the library, in its own format when the PC reads it, else as JPEG
