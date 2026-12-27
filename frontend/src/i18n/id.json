@@ -3279,5 +3279,8 @@
   "Interrupt by speaking": "Sela dengan berbicara",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Gunakan headphone untuk menyela dengan berbicara: tanpa headphone, suara itu sendiri bisa menyela.",
   "Speaking… Speak or press to interrupt.": "Berbicara… Bicara atau tekan untuk menyela.",
-  "Microphone on": "Mikrofon menyala"
+  "Microphone on": "Mikrofon menyala",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Anda sedang berbicara dengan program komputer (AI), bukan manusia. Suara Anda tetap di komputer ini.",
+  "Computer voice": "Suara komputer",
+  "StarkLLM's AI voice is speaking": "Suara AI StarkLLM sedang berbicara"
 }

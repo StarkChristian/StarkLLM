@@ -3279,5 +3279,8 @@
   "Interrupt by speaking": "बोलकर बीच में रोकें",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "बोलकर बीच में रोकने के लिए हेडफ़ोन लगाएँ: उनके बिना आवाज़ खुद ही बीच में रोक सकती है।",
   "Speaking… Speak or press to interrupt.": "बोल रहा है… बीच में रोकने के लिए बोलें या दबाएँ।",
-  "Microphone on": "माइक्रोफ़ोन चालू है"
+  "Microphone on": "माइक्रोफ़ोन चालू है",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "आप एक कंप्यूटर प्रोग्राम (AI) से बात कर रहे हैं, किसी इंसान से नहीं। आपकी आवाज़ इसी कंप्यूटर पर रहती है।",
+  "Computer voice": "कंप्यूटर की आवाज़",
+  "StarkLLM's AI voice is speaking": "StarkLLM की AI आवाज़ बोल रही है"
 }
