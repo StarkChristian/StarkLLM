@@ -40,4 +40,5 @@
     <string name="privacy_switch_note">Perangkat hanya dapat membuatnya lebih privat. Untuk kembali, ubah di komputer.</string>
     <string name="language_system">Bahasa perangkat</string>
     <string name="deadlines_kept">Tersimpan di perangkat ini. Mungkin sudah usang.</string>
+    <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau perangkat ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru.</string>
 </resources>
