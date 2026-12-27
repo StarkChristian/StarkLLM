@@ -83,9 +83,9 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    answered 200 with its token over the new certificate. A phone that missed the notice is listed in Settings > Phone
    as needing to pair again. The rules and cases both apps follow: `desktop/test/fixtures/pin-rollover.json`.
    On Android (`data/PinRollover.kt`) a link keeps an id of its own (older links: their fingerprint), so the token,
-   waiting questions and settings stay put when the pin changes. When the relay, which reaches only this PC, shows a
-   certificate that is neither pin nor next pin, the app says that the computer renewed its connection and asks to
-   pair again.
+   waiting questions and settings stay put when the pin changes. A phone that missed the change meets a certificate
+   that is neither pin nor next pin and says, as for another device at the computer's address, that nothing was sent
+   and to pair again with a new QR code if StarkLLM was reinstalled or the phone was not used for a long time.
 5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.

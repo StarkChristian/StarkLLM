@@ -32,8 +32,7 @@
     <string name="pair_button">ペアリング</string>
     <string name="pairing_progress">接続中…</string>
     <string name="error_unreachable">パソコンに接続できません。パソコンの電源は入っていますか? StarkLLM は起動していますか? スマートフォンとパソコンは同じ Wi-Fi に接続していますか?</string>
-    <string name="error_wrong_pc">パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合は、新しい QR コードでもう一度ペアリングしてください。</string>
-    <string name="error_pair_again">パソコンがスマートフォンとの接続を更新しましたが、このスマートフォンは期限までに切り替わりませんでした。使うには、もう一度ペアリングしてください。</string>
+    <string name="error_wrong_pc">パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合や、このスマートフォンを長い間使っていなかった場合は、新しい QR コードでもう一度ペアリングしてください。</string>
     <string name="error_code_closed">このコードは有効期限が切れたか、すでに使用されています。パソコンで新しい QR コードを表示してください。</string>
     <string name="error_wrong_code">パソコンがコードを受け付けませんでした。パソコンで新しい QR コードを表示してください。</string>
     <string name="error_too_many">このパソコンにはすでに 10 台のスマートフォンがペアリングされています。先にパソコンで 1 台削除してください (設定 &gt; スマートフォン)。</string>

@@ -130,7 +130,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val problem = (e as? ApiException)?.problem ?: Problem.UNREACHABLE
         // only the paired PC's own "not-paired" removes the pairing; another device at its address (WRONG_PC) does not
         if (problem.removesPairing) _state.update { it.copy(notice = Notice(problem)) }.also { forgetCurrent() }   // first: it is kept
-        val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC || problem == Problem.PAIR_AGAIN ||
+        val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC ||
             problem == Problem.PC_OFFLINE
         val silent = problem == Problem.NO_ANSWER
         _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent) }

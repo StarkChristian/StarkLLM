@@ -276,7 +276,6 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.UNREACHABLE -> R.string.error_unreachable
         Problem.UNREACHABLE_AWAY -> R.string.error_unreachable_away
         Problem.WRONG_PC -> R.string.error_wrong_pc
-        Problem.PAIR_AGAIN -> R.string.error_pair_again
         Problem.CODE_CLOSED -> R.string.error_code_closed
         Problem.WRONG_CODE -> R.string.error_wrong_code
         Problem.TOO_MANY_DEVICES -> R.string.error_too_many

@@ -18,8 +18,7 @@
     <string name="pair_button">Emparelhar</string>
     <string name="pairing_progress">A ligar…</string>
     <string name="error_unreachable">Não é possível aceder ao computador. Ele está ligado, o StarkLLM está aberto, e o telemóvel e o computador estão no mesmo Wi-Fi?</string>
-    <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador emparelhado (o certificado dele é diferente). Nada foi enviado e o emparelhamento continua. Se o StarkLLM foi reinstalado no computador, emparelhe de novo com um novo código QR.</string>
-    <string name="error_pair_again">O computador renovou a sua ligação aos telemóveis e este telemóvel não acompanhou a tempo: emparelhe-o de novo para o usar.</string>
+    <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador emparelhado (o certificado dele é diferente). Nada foi enviado e o emparelhamento continua. Se o StarkLLM foi reinstalado no computador ou este telemóvel não foi usado durante muito tempo, emparelhe de novo com um novo código QR.</string>
     <string name="error_too_many">Já há dez telemóveis emparelhados com este computador. Remova um no computador primeiro (Configurações &gt; Celular).</string>
     <string name="error_unpaired">Este telemóvel já não está emparelhado com o computador. Emparelhe de novo.</string>
     <string name="error_pc_offline">O StarkLLM do computador está totalmente offline, por isso não aceita o telemóvel agora.</string>

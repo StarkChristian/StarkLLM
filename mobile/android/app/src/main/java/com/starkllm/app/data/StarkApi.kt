@@ -52,12 +52,7 @@ enum class Problem(val removesPairing: Boolean = false) {
     /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
     NOT_READY,
     /** StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there */
-    PC_LOCKED,
-    /**
-     * The relay, which reaches only this PC, met a certificate that is neither pin nor nextPin: the PC renewed its
-     * certificate and this phone did not take the new one in time (PinRollover). Nothing was sent; it is paired again.
-     */
-    PAIR_AGAIN;
+    PC_LOCKED;
 
     /** a question for a PC like this is kept on the phone when it is asked */
     val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
@@ -66,7 +61,7 @@ enum class Problem(val removesPairing: Boolean = false) {
      * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
      * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
      */
-    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == PAIR_AGAIN || this == AWAY_OFF || this == PC_LOCKED
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
 }
 
 /** How often the PC was silent while it answered one read: it is asked twice */
@@ -379,7 +374,6 @@ class StarkApi(
         val order = routeOrder(addresses, directClient != null, relayClient != null, current, homeAgain)
         var last: Exception? = null
         var otherDevice: SSLException? = null
-        var renewed = false      // the relay, which reaches only this PC, met another certificate
         for (address in order) {
             val c = (clientFor(address) ?: continue).let { if (method == "GET") reading(it) else it }      // null: the direct way ended in between
             // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
@@ -417,7 +411,6 @@ class StarkApi(
                 // the certificate is not the pinned one: another device has this address now (another network, a
                 // router that gave the address away); nothing was sent to it. The PC may still be at its other address.
                 if (isPinMismatch(e)) otherDevice = e else last = e      // or closed during the handshake
-                if (isPinMismatch(e) && address == WAY_RELAY) renewed = true
             } catch (e: IOException) {
                 if (call.isCanceled()) throw e
                 localFile(e)?.let { throw ApiException(if (it.noSpace) Problem.NO_SPACE else Problem.FILE_UNREADABLE, it.cause?.message.orEmpty()) }
@@ -449,7 +442,7 @@ class StarkApi(
                 }
             }
         }
-        if (otherDevice != null) throw ApiException(if (renewed) Problem.PAIR_AGAIN else Problem.WRONG_PC, otherDevice.message.orEmpty())
+        if (otherDevice != null) throw ApiException(Problem.WRONG_PC, otherDevice.message.orEmpty())
         throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, last?.message.orEmpty())
     }
 
