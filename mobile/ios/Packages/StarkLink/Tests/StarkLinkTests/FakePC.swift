@@ -31,6 +31,13 @@ final class FakePC: @unchecked Sendable {
         set { lock.withLock { _helloStatus = newValue } }
     }
 
+    /// the hello is refused: the PC takes this device on another id at the relay
+    private var _wrongDevice = false
+    var wrongDevice: Bool {
+        get { lock.withLock { _wrongDevice } }
+        set { lock.withLock { _wrongDevice = newValue } }
+    }
+
     var port: Int { channel.localAddress!.port! }
     var pin: String { Pin.fingerprint(ofCertificateDER: certificate.der) }
     var requests: [HTTPRequestHead] { lock.withLock { _requests } }
@@ -170,6 +177,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
 
     private func respond(_ context: ChannelHandlerContext, _ head: HTTPRequestHead) {
         switch head.uri {
+        case "/phone/v1/hello" where pc()?.wrongDevice == true:
+            send(context, .forbidden, #"{"error":"wrong-device"}"#)
         case "/phone/v1/hello":
             guard let status = pc()?.helloStatus else { return }
             guard status == 200 else { return send(context, .init(statusCode: status), #"{"error":"no"}"#) }

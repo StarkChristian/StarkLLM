@@ -45,7 +45,7 @@ extension LinkStore {
             self.keepPins(for: pc.id, helloOver: over, announcing: next)
         }
         return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, nextPin: pc.nextFingerprint, token: token,
-                              relayURL: pc.relayURL, relayID: pc.relayID,
+                              relayURL: pc.relayURL, relayID: pc.relayID, earlierRelayID: pc.earlierRelayID,
                               // the PC writes its dates in the user's calendar; "auto" is what it does anyway
                               moreHeaders: {
                                   let choice = CalendarChoice.current
@@ -53,6 +53,7 @@ extension LinkStore {
                               },
                               onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } },
                               keepPins: keepPins,
+                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, for: pc.id)) != nil },
                               onRouteChanged: { route in
                                   UserDefaults.standard.set(route != .home, forKey: away)
                                   onRoute(route)

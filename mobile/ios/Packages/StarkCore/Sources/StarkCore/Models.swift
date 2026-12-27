@@ -87,18 +87,20 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var nextPin: String?
     /// the day the PC means to change to it: information only, the phone decides nothing by its own clock
     public var pinSwitch: String?
+    /// the id this PC has at the relay now (2.10; older PCs send none, then the one of the pairing code stays)
+    public var relayID: String?
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
-        case nextPin = "next_pin", pinSwitch = "pin_switch"
+        case nextPin = "next_pin", pinSwitch = "pin_switch", relayID = "relay_id"
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
                 level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [],
-                nextPin: String? = nil, pinSwitch: String? = nil) {
+                nextPin: String? = nil, pinSwitch: String? = nil, relayID: String? = nil) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
         (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
-        (self.nextPin, self.pinSwitch) = (nextPin, pinSwitch)
+        (self.nextPin, self.pinSwitch, self.relayID) = (nextPin, pinSwitch, relayID)
     }
 
     public init(from decoder: Decoder) throws {
@@ -110,7 +112,9 @@ public struct Hello: Decodable, Equatable, Sendable {
                   // something that is no text: the hello itself is still good
                   nextPin: c.contains(.nextPin) && (try? c.decodeNil(forKey: .nextPin)) != true
                       ? (try? c.decode(String.self, forKey: .nextPin)) ?? "" : nil,
-                  pinSwitch: try? c.decode(String.self, forKey: .pinSwitch))
+                  pinSwitch: try? c.decode(String.self, forKey: .pinSwitch),
+                  // one that is no relay id is left out: the hello itself is still good
+                  relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil })
     }
 
     /// the way this answer came, for the top bar ("Connected · away · direct")

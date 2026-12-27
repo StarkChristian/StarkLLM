@@ -6,7 +6,8 @@ do not edit it by hand. StarkLLM itself is licensed under the Apache License 2.0
 
 Versions of packages that another package brings in are the ones at the time of writing; a release's exact list
 is its SBOM (`sbom-*.cdx.json`). Licence texts: the `*.dist-info` folders of the engine, the `LICENSE*` files of
-the other parts, and `third-party-licenses.txt` for the web UI.
+the other parts, and `third-party-licenses.txt` for the web UI. Source code of the GPL and LGPL parts, with a written
+offer: `NOTICE` and `docs/source-offer.md`.
 
 ## Engine: Python packages
 
@@ -182,22 +183,23 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 
 | Component | Version | Licence | Link | Where |
 | --- | --- | --- | --- | --- |
-| espeak-ng |  | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng | piper-tts (espeakbridge, espeak-ng-data) |
+| espeak-ng | 1.52.0.1 (commit 724808c) | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng/tree/724808c5a83f9ef95fdd0db886ba7ba537ff224a | piper-tts (espeakbridge, espeak-ng-data); compiled by the build of piper-tts 1.9.2; source offer in NOTICE |
+| piper-tts (source) | 1.9.2 (tag v1.9.2) | GPL-3.0-or-later | https://github.com/OHF-voice/piper1-gpl/tree/d38c23a6bfcd8f35341a01f44136883a622402bd | source of the piper-tts package above; source offer in NOTICE |
 | libtashkeel (model) |  | MIT | https://github.com/mush42/libtashkeel | piper-tts (piper_tts/tashkeel) |
 | Nakdimon (model) |  | MIT | https://github.com/elazarg/nakdimon | piper-tts (piper_tts/hebrew; not in the Windows and macOS packages) |
 | g2pW |  | Apache-2.0 | https://github.com/GitYCC/g2pW | piper-tts |
-| FFmpeg libraries | 8 | LGPL-3.0-or-later | https://ffmpeg.org/ | av (av.libs) |
-| x264 |  | GPL-2.0-or-later | https://www.videolan.org/developers/x264.html | av (av.libs) |
-| x265 |  | GPL-2.0-or-later | https://www.videolan.org/developers/x265.html | av (av.libs) |
-| LAME |  | LGPL-2.0-or-later | https://lame.sourceforge.io/ | av (av.libs) |
-| GnuTLS, Nettle, GMP, libunistring |  | LGPL-2.1-or-later / LGPL-3.0-or-later OR GPL-2.0-or-later | https://www.gnutls.org/ | av (av.libs, Linux) |
+| FFmpeg libraries | 8.1.3 | GPL-3.0-or-later as linked with x264 and x265 (the libraries alone report LGPL-3.0-or-later) | https://ffmpeg.org/ | av (av.libs); built by pyav-ffmpeg 8.1.3-1; source in the release files |
+| x264 | commit b35605a (API 165) | GPL-2.0-or-later | https://www.videolan.org/developers/x264.html | av (av.libs); source in the release files |
+| x265 | 4.3 | GPL-2.0-or-later | https://www.videolan.org/developers/x265.html | av (av.libs); source in the release files |
+| LAME | bwlame 4.1.0 | LGPL-2.0-or-later | https://lame.sourceforge.io/ | av (av.libs); source not among the release files, see NOTICE |
+| GnuTLS, Nettle, GMP, libunistring | 3.8.13, 4.0, 6.3.0, 1.5 | LGPL-2.1-or-later / LGPL-3.0-or-later OR GPL-2.0-or-later | https://www.gnutls.org/ | av (av.libs, Linux); source in the release files |
 | dav1d, libvpx, libwebp, Opus, SVT-AV1, opencore-amr, libvpl |  | BSD-2-Clause / BSD-3-Clause / BSD-3-Clause-Clear / Apache-2.0 / MIT | https://github.com/PyAV-Org/pyav-ffmpeg | av (av.libs) |
 | Silero VAD (model) | 6 | MIT | https://github.com/snakers4/silero-vad | faster-whisper (assets) |
 | PDFium, with FreeType, HarfBuzz, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, AGG, Abseil |  | BSD-3-Clause / Apache-2.0 and the permissive licences in the package's BUILD_LICENSES | https://pdfium.googlesource.com/pdfium/ | pypdfium2 |
 | OpenBLAS, libgfortran, libquadmath |  | BSD-3-Clause / GPL-3.0-or-later WITH GCC-exception-3.1 / LGPL-2.1-or-later | https://github.com/numpy/numpy/blob/main/LICENSE.txt | numpy (numpy.libs) |
 | libjpeg-turbo, libtiff, libpng, FreeType, HarfBuzz, Little CMS, OpenJPEG, libwebp, libavif, zstd, xz, brotli, XCB |  | see Pillow's LICENSE file | https://github.com/python-pillow/Pillow/blob/main/LICENSE | pillow (pillow.libs) |
 | Libraries in ONNX Runtime |  | see ThirdPartyNotices.txt | https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt | onnxruntime |
-| libgomp |  | GPL-3.0-or-later WITH GCC-exception-3.1 | https://gcc.gnu.org/ | ctranslate2 (ctranslate2.libs) |
+| libgomp | GCC 14.2.1 | GPL-3.0-or-later WITH GCC-exception-3.1 | https://gcc.gnu.org/ | ctranslate2 (ctranslate2.libs, Linux) |
 | Rust crates |  | see the packages' sboms folders | https://crates.io/ | chromadb, cryptography, hf-xet, orjson, primp, pydantic-core, rpds-py, tokenizers, watchfiles |
 
 ## Runtimes and tools
@@ -210,11 +212,12 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | uv |  | Apache-2.0 OR MIT | https://github.com/astral-sh/uv | desktop app (Connections) |
 | node |  | MIT and the licences of its libraries (LICENSE) | https://nodejs.org/ | desktop app (Connections) |
 | npm |  | Artistic-2.0 | https://github.com/npm/cli | desktop app (Connections, with node) |
-| Chromium and FFmpeg in Electron |  | see LICENSES.chromium.html in the app's folder | https://github.com/electron/electron | desktop app |
+| Chromium in Electron |  | see LICENSES.chromium.html in the app's folder | https://github.com/electron/electron | desktop app |
+| FFmpeg of Chromium in Electron | Electron 45.8.2 | LGPL-2.1-or-later | https://chromium.googlesource.com/chromium/third_party/ffmpeg | desktop app (ffmpeg.dll, libffmpeg.dylib); source: the Chromium sources of that Electron version |
 | Tesseract OCR |  | Apache-2.0 | https://github.com/tesseract-ocr/tesseract | engine |
 | Leptonica |  | BSD-2-Clause | http://www.leptonica.org/ | engine (OCR) |
 | libpng (macOS) | 1.6 | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | engine (OCR, macOS) |
-| tessdata_fast (osd, eng, deu, fra, spa, ita, por, rus, tur, ara, fas, chi_sim, jpn) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
+| tessdata_fast (osd, eng, deu, fra, spa, ita, por, rus, hin, ind, tur, ara, fas, chi_sim, jpn) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
 
 ## Tesseract OCR for Windows (libraries of the UB Mannheim build)
 
@@ -228,7 +231,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | bzip2 |  | bzip2-1.0.6 | https://sourceware.org/bzip2/ | libbz2-1.dll |
 | OpenSSL |  | Apache-2.0 | https://www.openssl.org/ | libcrypto-3-x64.dll |
 | Expat |  | MIT | https://libexpat.github.io/ | libexpat-1.dll |
-| libiconv |  | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv/ | libiconv-2.dll |
+| libiconv | as in the installer | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv/ | libiconv-2.dll, source on request |
 | LZ4 |  | BSD-2-Clause | https://lz4.org/ | liblz4.dll |
 | XZ Utils (liblzma) |  | 0BSD | https://tukaani.org/xz/ | liblzma-5.dll |
 | zlib |  | Zlib | https://www.zlib.net/ | zlib1.dll |
@@ -239,7 +242,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | libpng |  | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | libpng16-16.dll |
 | libwebp |  | BSD-3-Clause | https://developers.google.com/speed/webp | libwebp-7.dll, libwebpmux-3.dll, libsharpyuv-0.dll |
 | libdeflate |  | MIT | https://github.com/ebiggers/libdeflate | libdeflate.dll |
-| JBIG-KIT |  | GPL-2.0-or-later | https://www.cl.cam.ac.uk/~mgk25/jbigkit/ | libjbig-0.dll |
+| JBIG-KIT | 2.1 | GPL-2.0-or-later | https://www.cl.cam.ac.uk/~mgk25/jbigkit/ | libjbig-0.dll, source in the release files |
 | LERC |  | Apache-2.0 | https://github.com/Esri/lerc | libLerc.dll |
 
 ## Models, voices and fonts

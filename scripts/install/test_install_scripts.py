@@ -45,16 +45,38 @@ class StaticPs1(unittest.TestCase):
 
     def test_verifies_before_running(self):
         t = self.text
-        for needle in ["Get-FileHash", "-Algorithm SHA256", "Get-AuthenticodeSignature", "-ne 'Valid'",
-                       "Christian Stark", "Certum", "releases/latest", "SHA256SUMS", "digest", "latest.yml",
-                       "$KnownKeyPins -notcontains (KeyPin $sig.SignerCertificate)", "GetPublicKey()"]:
+        for needle in ["Get-FileHash -LiteralPath $path -Algorithm $alg -ErrorAction Stop", "certutil.exe') -hashfile $path $alg", "$got = Hash $file 'SHA256'", "Get-AuthenticodeSignature",
+                       "-ne 'Valid'", "Christian Stark", "Certum", "releases/latest", "SHA256SUMS", "digest", "latest.yml",
+                       "(Base64Hex $sha512) -ne (Hash $file 'SHA512')",
+                       "$KnownKeyPins -notcontains (KeyPin $sig.SignerCertificate)", "PublicKey.EncodedKeyValue.RawData"]:
             self.assertIn(needle, t)
         # the installer runs only after both checks, and only once
         self.assertEqual(t.count("Start-Process -FilePath $file"), 1)
         run = t.index("Start-Process -FilePath $file")
-        self.assertLess(t.index("Get-FileHash -LiteralPath $file -Algorithm SHA256"), run)
+        self.assertLess(t.index("$got = Hash $file 'SHA256'"), run)
         self.assertLess(t.index("Get-AuthenticodeSignature -LiteralPath $file"), run)
         self.assertLess(t.index("if ($NoRun)"), run)
+
+    def test_constrained_language_mode(self):
+        # App Control / AppLocker PCs run PowerShell in Constrained Language Mode: there only a few .NET types may be
+        # called. [regex] is one of them; the TLS line is inside try/catch and only adds TLS 1.2 where it is allowed.
+        code = "\n".join(l for l in self.text.splitlines() if not l.lstrip().startswith("#"))
+        allowed = {"regex", "Net.ServicePointManager", "Net.SecurityProtocolType"}
+        for typ in re.findall(r"\[([A-Za-z][\w.]*)\]::", code):
+            self.assertIn(typ, allowed, "a .NET call that Constrained Language Mode refuses: [%s]::" % typ)
+        tls = [l for l in code.splitlines() if "ServicePointManager" in l]
+        self.assertEqual(len(tls), 1)
+        self.assertIn("try {\n" + tls[0] + "\n    } catch { }", code)
+        for blocked in ["::new(", "GetPublicKey()", "[Convert]", "[Text.Encoding]", "[IO.Path]",
+                        "[math]", "[Environment]", "New-Object"]:
+            self.assertNotIn(blocked, code)
+        # an error of PowerShell itself in that mode ends with a pointer to the signed installer
+        self.assertIn("LanguageMode -ne 'FullLanguage'", code)
+        self.assertIn("https://starkllm.com/download instead", code)
+        # Get-FileHash first; certutil only when it is refused, and a refused certutil also points to the download page
+        hash_fn = code[code.index("function Hash("):code.index("function KeyPin(")]
+        self.assertLess(hash_fn.index("Get-FileHash"), hash_fn.index("certutil.exe"))
+        self.assertIn("+ $useSetup)", hash_fn)
 
     def test_silent_per_user(self):
         self.assertIn("'/S', '/currentuser'", self.text)

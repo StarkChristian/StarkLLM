@@ -10,7 +10,10 @@ struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var fingerprint: String
     var deviceID: String
     var relayURL: String?
+    /// the id of the PC at the relay: from the pairing code, or the one it named in a hello since
     var relayID: String?
+    /// the id before that one, for as long as the relay does not know the new one
+    var earlierRelayID: String?
     /// The fingerprint of the certificate at the first pairing. nil: the certificate is still that one (and what an
     /// earlier version of the app stored).
     var linkID: String?
@@ -164,6 +167,17 @@ final class LinkStore: @unchecked Sendable {
                 guard (try? write(s)) != nil else { return nil }
             }
             return pins
+        }
+    }
+
+    /// the PC named its id at the relay in a hello; a pairing without a relay address stays without
+    func setRelayIDs(_ ids: RelayIDs, for id: String) throws {
+        try lock.withLock {
+            var s = read()
+            guard let i = s.pcs.firstIndex(where: { $0.id == id }), s.pcs[i].relayURL != nil,
+                  s.pcs[i].relayID != ids.current || s.pcs[i].earlierRelayID != ids.earlier else { return }
+            (s.pcs[i].relayID, s.pcs[i].earlierRelayID) = (ids.current, ids.earlier)
+            try write(s)
         }
     }
 
