@@ -40,4 +40,5 @@
     <string name="privacy_switch_note">डिवाइस इसे सिर्फ़ और निजी बना सकता है। वापस जाने के लिए इसे कंप्यूटर पर बदलें।</string>
     <string name="language_system">डिवाइस की भाषा</string>
     <string name="deadlines_kept">इस डिवाइस पर सहेजा गया। पुराना हो सकता है।</string>
+    <string name="pc_unreachable_no_internet">संपर्क नहीं हो रहा · इस डिवाइस पर इंटरनेट नहीं है</string>
 </resources>

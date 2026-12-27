@@ -38,6 +38,7 @@
     <string name="error_code_closed">Este código expirou ou já foi usado. Mostre um novo código QR no computador.</string>
     <string name="error_wrong_code">O computador não aceitou o código. Mostre um novo código QR no computador.</string>
     <string name="error_too_many">Já há dez celulares pareados com este computador. Remova um no computador primeiro (Configurações &gt; Celular).</string>
+    <string name="error_too_many_tries">Houve tentativas erradas demais deste dispositivo. O computador volta a aceitá-lo em cerca de 10 minutos.</string>
     <string name="error_unpaired">Este celular não está mais pareado com o computador. Pareie de novo.</string>
     <string name="error_pc_offline">O StarkLLM do computador está totalmente offline, por isso não aceita o celular agora.</string>
     <string name="error_pc_locked">O StarkLLM do computador está bloqueado. Desbloqueie-o no computador e tente de novo.</string>
@@ -331,9 +332,18 @@
     <string name="language">Idioma</string>
     <string name="language_system">Idioma do celular</string>
     <string name="pc_checking">Conectando…</string>
+    <string name="pc_checking_away">Conectando de fora de casa…</string>
+    <string name="pc_unreachable_pc_not_online">Inacessível · o computador não está online (em repouso, desligado ou StarkLLM fechado)</string>
+    <string name="pc_unreachable_no_internet">Inacessível · este celular está sem internet</string>
+    <string name="pc_unreachable_relay_down">Inacessível · o relay do StarkLLM não responde</string>
+    <string name="pc_not_online_short">Computador offline</string>
+    <string name="no_internet_short">Sem internet</string>
+    <string name="relay_down_short">O relay não responde</string>
     <string name="pc_unreachable">Inacessível</string>
     <string name="pc_engine_down">Computador acessível · O StarkLLM está iniciando ou parado</string>
     <string name="pc_engine_down_short">StarkLLM não está pronto</string>
+    <string name="pc_too_many_tries">Computador acessível · tentativas erradas demais</string>
+    <string name="pc_too_many_tries_short">Tentativas erradas demais</string>
     <string name="deadlines_kept">Salvo neste celular. Pode estar desatualizado.</string>
     <string name="workspaces_unread">Seus espaços de trabalho aparecem aqui quando o computador responder. Aí você pode iniciar um chat.</string>
     <string name="documents_unread">Os documentos novos aparecem aqui quando o computador responder.</string>

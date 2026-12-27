@@ -15,6 +15,16 @@ const { Duplex } = require('stream');
 const WebSocket = require('ws');
 const { createRelay } = require('./server');
 const { createPhoneLink, DEVICE_HEADER } = require('../desktop/phonelink');
+
+// pairing waits for "Allow" on the computer (desktop/pair-confirm.js): here the test allows it
+async function allowWhenAsked(link) {
+  for (let i = 0; i < 500; i++) {
+    const r = link.status().pairRequest;
+    if (r) return link.answerPairing(r.id, true);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error('no pairing request');
+}
 const { createRelayClient } = require('../desktop/phone-relay');
 const { createDirect, preamble, ACK } = require('../desktop/phone-direct');
 const { createGuard } = require('../desktop/netguard');
@@ -151,7 +161,7 @@ test('simulation: direct on localhost first, the relay when the direct way is bl
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone A' }));
+    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone A' })); allowWhenAsked(link).catch(reject);
   });
   link.setAway(true);
   link.setDeviceAway(paired.device_id, true);
@@ -261,7 +271,7 @@ test('simulation over UDP: candidates swapped inside the TLS through the relay, 
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone U' }));
+    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone U' })); allowWhenAsked(link).catch(reject);
   });
   link.setAway(true);
   link.setDeviceAway(paired.device_id, true);

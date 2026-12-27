@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">The device can only make it more private. To go back, change it on the computer.</string>
     <string name="language_system">Device language</string>
     <string name="deadlines_kept">Saved on this device. May be out of date.</string>
+    <string name="pc_unreachable_no_internet">Not reachable · this device has no internet</string>
 </resources>

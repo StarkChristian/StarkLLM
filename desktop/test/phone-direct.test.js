@@ -340,7 +340,8 @@ async function directSetup(t, { portMap = true } = {}) {
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
     // the relay is not needed here: phones away from home come in directly
     relayUrl: 'ws://127.0.0.1:9', createRelay: () => ({ start() {}, stop() {}, state: () => 'online' }),
-    createDirect, portMapper: portMap ? mapper : null, directListenHost: '127.0.0.1'
+    createDirect, portMapper: portMap ? mapper : null, directListenHost: '127.0.0.1',
+    createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null })
   });
   t.after(() => { link.stop(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
   await link.setEnabled(true);

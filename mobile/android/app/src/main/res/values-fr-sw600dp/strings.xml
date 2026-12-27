@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">L\'appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur l\'ordinateur.</string>
     <string name="language_system">Langue de l\'appareil</string>
     <string name="deadlines_kept">Enregistré sur cet appareil. Peut ne plus être à jour.</string>
+    <string name="pc_unreachable_no_internet">Injoignable · cet appareil n\'a pas internet</string>
 </resources>

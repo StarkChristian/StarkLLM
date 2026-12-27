@@ -36,6 +36,7 @@
     <string name="error_code_closed">این کد منقضی شده یا قبلاً استفاده شده است. یک کد QR جدید روی رایانه نمایش دهید.</string>
     <string name="error_wrong_code">رایانه این کد را نپذیرفت. یک کد QR جدید روی رایانه نمایش دهید.</string>
     <string name="error_too_many">ده گوشی از قبل با این رایانه جفت شده‌اند. ابتدا یکی را روی رایانه بردارید (تنظیمات ← گوشی).</string>
+    <string name="error_too_many_tries">از این دستگاه بیش از حد تلاش اشتباه انجام شد. رایانه پس از حدود ۱۰ دقیقه دوباره آن را می‌پذیرد.</string>
     <string name="error_unpaired">این گوشی دیگر با رایانه جفت نیست. دوباره جفتش کنید.</string>
     <string name="error_pc_offline">StarkLLM روی رایانه کاملاً آفلاین است، به همین دلیل فعلاً گوشی را نمی‌پذیرد.</string>
     <string name="error_pc_locked">StarkLLM روی رایانه قفل است. قفل آن را روی رایانه باز کنید و سپس دوباره امتحان کنید.</string>
@@ -328,9 +329,18 @@
     <string name="language">زبان</string>
     <string name="language_system">زبان گوشی</string>
     <string name="pc_checking">در حال اتصال…</string>
+    <string name="pc_checking_away">در حال اتصال از بیرون از خانه…</string>
+    <string name="pc_unreachable_pc_not_online">در دسترس نیست · رایانه آنلاین نیست (در حالت خواب، خاموش یا StarkLLM بسته است)</string>
+    <string name="pc_unreachable_no_internet">در دسترس نیست · این گوشی اینترنت ندارد</string>
+    <string name="pc_unreachable_relay_down">در دسترس نیست · سرور واسط StarkLLM پاسخ نمی‌دهد</string>
+    <string name="pc_not_online_short">رایانه آنلاین نیست</string>
+    <string name="no_internet_short">اینترنت وصل نیست</string>
+    <string name="relay_down_short">سرور واسط پاسخ نمی‌دهد</string>
     <string name="pc_unreachable">در دسترس نیست</string>
     <string name="pc_engine_down">رایانه در دسترس است · StarkLLM در حال راه‌اندازی است یا متوقف شده</string>
     <string name="pc_engine_down_short">StarkLLM آماده نیست</string>
+    <string name="pc_too_many_tries">رایانه در دسترس است · تلاش‌های اشتباه بیش از حد</string>
+    <string name="pc_too_many_tries_short">تلاش‌های اشتباه بیش از حد</string>
     <string name="deadlines_kept">ذخیره‌شده در این گوشی. ممکن است به‌روز نباشد.</string>
     <string name="workspaces_unread">فضاهای کاری شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند. آن وقت می‌توانید گفتگو را شروع کنید.</string>
     <string name="documents_unread">اسناد تازه وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
