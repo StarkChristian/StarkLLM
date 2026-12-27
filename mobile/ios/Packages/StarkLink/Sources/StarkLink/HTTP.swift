@@ -120,6 +120,7 @@ final class ResponseHandler: ChannelInboundHandler, RemovableChannelHandler, @un
     private let continuation: AsyncThrowingStream<Data, Error>.Continuation
     private let reads: Bool
     private let readTimeout: TimeAmount
+    private let answerTimeout: TimeAmount
     private let outcome: PinOutcome
     /// the direct UDP way: after the whole answer the connection is handed back for the next request, unless the PC
     /// said it closes it
@@ -131,14 +132,17 @@ final class ResponseHandler: ChannelInboundHandler, RemovableChannelHandler, @un
     private var timer: Scheduled<Void>?
 
     /// `readTimeout`: the longest silence of the PC while it answers a read (between any two pieces, not the whole
-    /// answer) and during the TLS handshake. Where the model works, the first word may take five minutes.
+    /// answer) and during the TLS handshake. Where the model works, the answer may take five minutes to
+    /// begin; `answerTimeout`: the longest silence after that. The PC ends an answer itself when its engine says nothing
+    /// for six minutes, so a longer silence means that the connection is dead: the answer must not stay "being written".
     init(head: EventLoopPromise<HTTPResponseHead>, continuation: AsyncThrowingStream<Data, Error>.Continuation,
-         reads: Bool, readTimeout: TimeAmount, outcome: PinOutcome, onIdle: (@Sendable (Channel) -> Void)? = nil) {
+         reads: Bool, readTimeout: TimeAmount, answerTimeout: TimeAmount = .minutes(7), outcome: PinOutcome, onIdle: (@Sendable (Channel) -> Void)? = nil) {
         self.onIdle = onIdle
         self.head = head
         self.continuation = continuation
         self.reads = reads
         self.readTimeout = readTimeout
+        self.answerTimeout = answerTimeout
         self.outcome = outcome
     }
 
@@ -155,9 +159,8 @@ final class ResponseHandler: ChannelInboundHandler, RemovableChannelHandler, @un
     private func watch(_ context: ChannelHandlerContext, for time: TimeAmount) {
         let bound = NIOLoopBound(context, eventLoop: context.eventLoop)
         timer = context.eventLoop.scheduleTask(in: time) { [self] in
-            // an answer that streams in (the model) may pause as long as it likes
-            guard !ended, reads || !gotHead else { return }
-            let limit = reads || !outcome.wasVerified ? readTimeout : .minutes(5)
+            guard !ended else { return }
+            let limit = reads || !outcome.wasVerified ? readTimeout : gotHead ? answerTimeout : .minutes(5)
             let quiet = NIODeadline.now() - last
             guard quiet >= limit else { return watch(bound.value, for: limit - quiet) }
             if outcome.wasVerified { outcome.silent() }
