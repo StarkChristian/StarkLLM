@@ -27,6 +27,17 @@ const oneLine = (text, max = 120) => {
 };
 
 // a program and its arguments as one command line; arguments with spaces or quotes are quoted
+// whether the command runs walled off (desktop/terminal-box.js); absent (the wall switched off) adds nothing
+function wallLines(walled, network) {
+  if (walled === false) {
+    return [t('Not walled off on this computer'), t('This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.')];
+  }
+  if (walled !== true) return [];
+  return network
+    ? [t('Runs walled off: only this folder, with internet'), t('This command can change only the files in this folder. It can use the internet, because you said yes for this command.')]
+    : [t('Runs walled off: only this folder, no internet'), t('This command can change only the files in this folder. It cannot see your other files or use the internet.')];
+}
+
 function commandLine(command, args = []) {
   return [command, ...args].map((v) => {
     const a = String(v);
@@ -234,10 +245,12 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${fieldText(file)}\n\n${String(diff || '')}`,
       button: t('Allow')
     }, wanted),
-    runCommand: ({ command, folder, again, network, deletes, since, changed = [] }, wanted) => ask({
+    runCommand: ({ command, folder, again, network, deletes, since, changed = [], walled }, wanted) => ask({
       message: t('Run this command?'),
-      intro: [t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
-        network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '',
+      // walled off, it does not run with all the user's rights: the mark below says what it can reach
+      intro: [walled === true ? t('The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.', { folder: oneLine(folder, 300) })
+        : t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
+        network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '', ...wallLines(walled, network),
         again ? t('The same command then runs again in this task without asking, until a file is changed with the assistant\'s file tools.') : ''].filter(Boolean).join('\n'),
       body: `${command}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
       button: t('Run')

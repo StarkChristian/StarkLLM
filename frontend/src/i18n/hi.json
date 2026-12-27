@@ -3256,5 +3256,13 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "यह चैट सहेजी नहीं जाती और इसकी कोई बात याद नहीं रखी जाती। इसे बंद करने पर यह गायब हो जाती है।",
   "Turn on for a chat that is not saved and disappears when you close it.": "ऐसी चैट के लिए चालू करें जो सहेजी नहीं जाती और बंद करने पर गायब हो जाती है।",
   "The temporary chat could not be turned on or off. Please try again.": "अस्थायी चैट को चालू या बंद नहीं किया जा सका। कृपया फिर कोशिश करें।",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।"
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।",
+  "Runs walled off: only this folder, no internet": "अलग रखकर चलता है: सिर्फ़ यह फ़ोल्डर, इंटरनेट नहीं",
+  "Runs walled off: only this folder, with internet": "अलग रखकर चलता है: सिर्फ़ यह फ़ोल्डर, इंटरनेट के साथ",
+  "Not walled off on this computer": "इस कंप्यूटर पर अलग नहीं रखा जाता",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "यह कमांड सिर्फ़ इस फ़ोल्डर की फ़ाइलें बदल सकता है। यह आपकी दूसरी फ़ाइलें नहीं देख सकता और इंटरनेट इस्तेमाल नहीं कर सकता।",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "यह कमांड सिर्फ़ इस फ़ोल्डर की फ़ाइलें बदल सकता है। यह इंटरनेट इस्तेमाल कर सकता है, क्योंकि आपने इस कमांड के लिए हाँ कहा।",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "यह कंप्यूटर कमांड को अलग नहीं रख सकता। यह कमांड आपकी दूसरी फ़ाइलों और इंटरनेट तक पहुँच सकता है, जैसे कोई प्रोग्राम जिसे आप ख़ुद चलाते हैं।",
+  "The command was stopped: it ran too long.": "कमांड रोक दिया गया: यह बहुत देर तक चला।",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "कमांड शुरू नहीं हुआ: इसे अलग रखने की व्यवस्था नहीं हो सकी। कुछ भी नहीं चलाया गया।"
 }

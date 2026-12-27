@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM quiere hacer clic en un botón sin nombre. Este clic podría pagar, comprar o iniciar sesión.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM quiere escribir este texto en un campo y pulsar Intro. Esto podría pagar, comprar o iniciar sesión.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM nunca paga por usted. Si esto paga, compra o inicia sesión, pulse «No permitir» y hágalo usted mismo.",
-  "Restarting the engine…": "Reiniciando el motor…"
+  "Restarting the engine…": "Reiniciando el motor…",
+  "Runs walled off: only this folder, no internet": "Se ejecuta aislado: solo esta carpeta, sin internet",
+  "Runs walled off: only this folder, with internet": "Se ejecuta aislado: solo esta carpeta, con internet",
+  "Not walled off on this computer": "Sin aislamiento en este ordenador",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Este comando solo puede cambiar los archivos de esta carpeta. No puede ver sus otros archivos ni usar internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Este comando solo puede cambiar los archivos de esta carpeta. Puede usar internet porque usted dijo que sí para este comando.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Este ordenador no puede aislar comandos. El comando puede llegar a sus otros archivos y a internet, como un programa que usted mismo abre.",
+  "The command was stopped: it ran too long.": "El comando se detuvo: tardaba demasiado.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "El comando no se inició: no se pudo preparar el aislamiento. No se ejecutó nada."
 }

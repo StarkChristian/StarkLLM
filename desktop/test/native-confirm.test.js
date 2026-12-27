@@ -254,6 +254,20 @@ test('changed tools are used again only after the yes in the dialog, which shows
   await invoke('mcp:remove', id);
 });
 
+test('the command question says whether the command runs walled off; nothing while the wall is switched off', async () => {
+  const q = { command: 'npm test', folder: 'proj' };
+  const intro = async (extra) => { reset({ response: 1 }); await confirm.runCommand({ ...q, ...extra }); return calls[0].detail; };
+  assert.doesNotMatch(await intro({}), /walled off/);
+  assert.match(await intro({}), /in the folder proj\. It runs with your rights\./);
+  assert.match(await intro({ walled: false }), /It runs with your rights\./, 'not walled off: it does');
+  assert.doesNotMatch(await intro({ walled: true }), /your rights/, 'walled off: it does not run with all of them');
+  assert.match(await intro({ walled: true }), /in the folder proj\. It runs walled off, with limited rights\.\n/);
+  assert.match(await intro({ walled: true }), /^The task assistant wants to run this in the folder proj\. It runs walled off/);
+  assert.match(await intro({ walled: true }), /Runs walled off: only this folder, no internet\nThis command can change only the files in this folder\. It cannot see/);
+  assert.match(await intro({ walled: true, network: true }), /with internet\n.*because you said yes for this command/);
+  assert.match(await intro({ walled: false }), /Not walled off on this computer\nThis computer cannot wall off commands/);
+});
+
 test('names and values with line breaks stay one entry of the question', async () => {
   const { argumentsText } = require('../native-confirm');
   const text = argumentsText({ 'x\nharmless': '1', 'a b': { 'k\nk': 1 }, ok: 'one\r\ntwo\rthree', n: 5 });

@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "يريد StarkLLM النقر على زر بلا اسم. قد تؤدي هذه النقرة إلى دفع أو شراء أو تسجيل دخول.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "يريد StarkLLM كتابة هذا النص في حقل والضغط على Enter. قد يؤدي ذلك إلى دفع أو شراء أو تسجيل دخول.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "لا يدفع StarkLLM عنك أبدًا. إذا كانت هذه الخطوة تدفع أو تشتري أو تسجّل الدخول، فاضغط على “عدم السماح” وقم بها بنفسك.",
-  "Restarting the engine…": "جارٍ إعادة تشغيل المحرك…"
+  "Restarting the engine…": "جارٍ إعادة تشغيل المحرك…",
+  "Runs walled off: only this folder, no internet": "يعمل معزولًا: هذا المجلد فقط، بلا إنترنت",
+  "Runs walled off: only this folder, with internet": "يعمل معزولًا: هذا المجلد فقط، مع الإنترنت",
+  "Not walled off on this computer": "غير معزول على هذا الكمبيوتر",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "يستطيع هذا الأمر تغيير الملفات في هذا المجلد فقط. لا يرى ملفاتك الأخرى ولا يستطيع استخدام الإنترنت.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "يستطيع هذا الأمر تغيير الملفات في هذا المجلد فقط. ويستطيع استخدام الإنترنت لأنك وافقت على ذلك لهذا الأمر.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "لا يستطيع هذا الكمبيوتر عزل الأوامر. يمكن للأمر الوصول إلى ملفاتك الأخرى وإلى الإنترنت، مثل برنامج تشغّله بنفسك.",
+  "The command was stopped: it ran too long.": "تم إيقاف الأمر: استغرق وقتًا طويلًا جدًا.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "لم يبدأ الأمر: تعذّر إعداد العزل حوله. لم يُشغَّل أي شيء."
 }

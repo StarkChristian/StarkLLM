@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "O StarkLLM quer clicar em um botão sem nome. Este clique pode pagar, comprar ou entrar na conta.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "O StarkLLM quer digitar este texto em um campo e pressionar Enter. Isso pode pagar, comprar ou entrar na conta.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "O StarkLLM nunca paga por você. Se isso pagar, comprar ou entrar na conta, pressione “Não permitir” e faça isso você mesmo.",
-  "Restarting the engine…": "Reiniciando o mecanismo…"
+  "Restarting the engine…": "Reiniciando o mecanismo…",
+  "Runs walled off: only this folder, no internet": "Roda isolado: só esta pasta, sem internet",
+  "Runs walled off: only this folder, with internet": "Roda isolado: só esta pasta, com internet",
+  "Not walled off on this computer": "Sem isolamento neste computador",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Este comando só pode alterar os arquivos desta pasta. Ele não vê seus outros arquivos nem usa a internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Este comando só pode alterar os arquivos desta pasta. Ele pode usar a internet porque você disse sim para este comando.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Este computador não consegue isolar comandos. O comando pode acessar seus outros arquivos e a internet, como um programa que você mesmo abre.",
+  "The command was stopped: it ran too long.": "O comando foi interrompido: demorou demais.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "O comando não começou: não foi possível preparar o isolamento. Nada foi executado."
 }

@@ -445,5 +445,12 @@
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello не настроен на этом компьютере. Настройте его в Параметрах Windows > Учетные записи > Варианты входа.",
   "Your chats and documents stay hidden until you unlock.": "Ваши чаты и документы скрыты, пока вы не разблокируете StarkLLM.",
   "unlock StarkLLM": "разблокировать StarkLLM",
-  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Движок StarkLLM остановился, и его не удалось запустить снова. Его журнал находится в {log}."
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Движок StarkLLM остановился, и его не удалось запустить снова. Его журнал находится в {log}.",
+  "Runs walled off: only this folder, no internet": "Выполняется изолированно: только эта папка, без интернета",
+  "Runs walled off: only this folder, with internet": "Выполняется изолированно: только эта папка, с интернетом",
+  "Not walled off on this computer": "На этом компьютере без изоляции",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Эта команда может изменять только файлы в этой папке. Она не видит другие ваши файлы и не может пользоваться интернетом.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Эта команда может изменять только файлы в этой папке. Она может пользоваться интернетом, потому что вы разрешили это для этой команды.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Этот компьютер не умеет изолировать команды. Команда может добраться до других ваших файлов и до интернета, как программа, которую вы запускаете сами.",
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "Помощник по задачам хочет выполнить это в папке {folder}. Команда выполняется в изоляции, с ограниченными правами."
 }

@@ -3256,5 +3256,13 @@
   "Too long for this box.": "Слишком длинно для этого поля.",
   "This form cannot take these letters.": "Эта форма не принимает эти буквы.",
   "This box could not be filled in.": "Это поле не удалось заполнить.",
-  "Restarting the engine…": "Движок перезапускается…"
+  "Restarting the engine…": "Движок перезапускается…",
+  "Runs walled off: only this folder, no internet": "Выполняется изолированно: только эта папка, без интернета",
+  "Runs walled off: only this folder, with internet": "Выполняется изолированно: только эта папка, с интернетом",
+  "Not walled off on this computer": "На этом компьютере без изоляции",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Эта команда может изменять только файлы в этой папке. Она не видит другие ваши файлы и не может пользоваться интернетом.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Эта команда может изменять только файлы в этой папке. Она может пользоваться интернетом, потому что вы разрешили это для этой команды.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Этот компьютер не умеет изолировать команды. Команда может добраться до других ваших файлов и до интернета, как программа, которую вы запускаете сами.",
+  "The command was stopped: it ran too long.": "Команда остановлена: она выполнялась слишком долго.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "Команда не запущена: не удалось настроить изоляцию. Ничего не выполнено."
 }

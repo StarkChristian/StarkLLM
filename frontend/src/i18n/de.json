@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM möchte auf eine Schaltfläche ohne Namen klicken. Dieser Klick könnte etwas bezahlen, kaufen oder Sie anmelden.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM möchte diesen Text in ein Feld schreiben und die Eingabetaste drücken. Das könnte etwas bezahlen, kaufen oder Sie anmelden.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM bezahlt nie für Sie. Wenn dieser Schritt bezahlt, kauft oder Sie anmeldet, drücken Sie „Nicht erlauben“ und erledigen Sie das selbst.",
-  "Restarting the engine…": "Die Engine wird neu gestartet…"
+  "Restarting the engine…": "Die Engine wird neu gestartet…",
+  "Runs walled off: only this folder, no internet": "Läuft abgeschottet: nur dieser Ordner, kein Internet",
+  "Runs walled off: only this folder, with internet": "Läuft abgeschottet: nur dieser Ordner, mit Internet",
+  "Not walled off on this computer": "Auf diesem Computer nicht abgeschottet",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Dieser Befehl kann nur die Dateien in diesem Ordner ändern. Er sieht Ihre anderen Dateien nicht und kann das Internet nicht nutzen.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Dieser Befehl kann nur die Dateien in diesem Ordner ändern. Er kann das Internet nutzen, weil Sie für diesen Befehl Ja gesagt haben.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Dieser Computer kann Befehle nicht abschotten. Der Befehl kann Ihre anderen Dateien und das Internet erreichen, wie ein Programm, das Sie selbst starten.",
+  "The command was stopped: it ran too long.": "Der Befehl wurde gestoppt: Er lief zu lange.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "Der Befehl wurde nicht gestartet: Die Abschottung konnte nicht eingerichtet werden. Es wurde nichts ausgeführt."
 }

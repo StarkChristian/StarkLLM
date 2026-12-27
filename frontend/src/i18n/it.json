@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM vuole cliccare su un pulsante senza nome. Questo clic potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM vuole scrivere questo testo in un campo e premere Invio. Questo potrebbe pagare, acquistare o eseguire un accesso.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM non paga mai al posto Suo. Se questo passaggio paga, acquista o esegue un accesso, prema «Non permettere» e lo faccia Lei.",
-  "Restarting the engine…": "Riavvio del motore…"
+  "Restarting the engine…": "Riavvio del motore…",
+  "Runs walled off: only this folder, no internet": "Eseguito in isolamento: solo questa cartella, senza internet",
+  "Runs walled off: only this folder, with internet": "Eseguito in isolamento: solo questa cartella, con internet",
+  "Not walled off on this computer": "Nessun isolamento su questo computer",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Questo comando può modificare solo i file di questa cartella. Non vede gli altri Suoi file e non può usare internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Questo comando può modificare solo i file di questa cartella. Può usare internet perché Lei ha detto sì per questo comando.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Questo computer non può isolare i comandi. Il comando può raggiungere gli altri Suoi file e internet, come un programma che avvia Lei stesso.",
+  "The command was stopped: it ran too long.": "Il comando è stato fermato: durava troppo.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "Il comando non è partito: non è stato possibile predisporre l’isolamento. Non è stato eseguito nulla."
 }

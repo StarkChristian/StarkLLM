@@ -253,7 +253,9 @@ function clip(text, max = MAX_OUTPUT) {
 
 // fs: node's fs (sync calls); run(command, { cwd, timeoutMs, signal }) -> Promise<{ code, output, timedOut }>
 // ask(question) -> Promise<{ ok, remember }> (the same as for the web part); offline() -> boolean
-function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS }) {
+// walled (terminal-box.js): null says nothing, false marks every command as not walled off, true as inside the wall
+function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS, walled = null }) {
+  const wall = walled === null ? {} : { walled: walled === true };
   const p = platform === 'win32' ? path.win32 : path.posix;
   const realRoot = fs.realpathSync(root);
   const folderName = p.basename(realRoot) || realRoot;
@@ -451,8 +453,8 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         const since = allowedCommands.get(command);
         if (!c.readOnly && !(since && !since.size && !c.deletes)) {
           const res = refusedCommands.has(command) ? { ok: false, again: true }
-            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline() },
-              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel) } });
+            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...wall },
+              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...wall } });
           if (signal && signal.stopped) return {};
           if (!res || !res.ok) {
             refusedCommands.add(command);
@@ -462,12 +464,16 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
           else allowedCommands.delete(command);
         }
-        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal });
+        // network: the card said "uses the internet" and the user said yes; a wall around the command (sandbox-core.js)
+        // opens the internet only then
+        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network) });
         if (!c.readOnly) state.version++; // a command can change files
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');
-        const output = clip(shown || '(no output)');
-        return { history: `run_command: ${command} -> ${r.timedOut ? 'stopped after the time limit' : 'exit code ' + r.code}`, step: { action: 'command', detail: command, extra: { code: r.code, timedOut: Boolean(r.timedOut), output: clip(shown, 3000) } },
+        // a line of the wall around the command (terminal-box.js): a key for the card, its English text for the assistant
+        const note = r.note === 'timeout' || r.note === 'box' ? { note: r.note } : {};
+        const output = clip([shown, r.noteText ? String(r.noteText) : ''].filter(Boolean).join('\n') || '(no output)');
+        return { history: `run_command: ${command} -> ${r.timedOut ? 'stopped after the time limit' : 'exit code ' + r.code}`, step: { action: 'command', detail: command, extra: { code: r.code, timedOut: Boolean(r.timedOut), output: clip(shown, 3000), ...wall, ...note, ...(walled === null ? {} : { network: Boolean(c.network) }) } },
           output: `Command: ${command}\n${head}\n${output}` };
       }
       default:

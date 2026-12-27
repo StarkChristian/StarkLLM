@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM が名前のないボタンをクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM がこの文字を入力欄に入力して Enter キーを押そうとしています。これで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM が代わりに支払うことはありません。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。",
-  "Restarting the engine…": "エンジンを再起動しています…"
+  "Restarting the engine…": "エンジンを再起動しています…",
+  "Runs walled off: only this folder, no internet": "隔離して実行：このフォルダーのみ、インターネットなし",
+  "Runs walled off: only this folder, with internet": "隔離して実行：このフォルダーのみ、インターネットあり",
+  "Not walled off on this computer": "このパソコンでは隔離されません",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "このコマンドが変更できるのは、このフォルダー内のファイルだけです。ほかのファイルを見ることも、インターネットを使うこともできません。",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "このコマンドが変更できるのは、このフォルダー内のファイルだけです。このコマンドを許可したため、インターネットを使えます。",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "このパソコンではコマンドを隔離できません。ご自身で起動するプログラムと同じように、このコマンドはほかのファイルやインターネットにアクセスできます。",
+  "The command was stopped: it ran too long.": "コマンドを停止しました：実行時間が長すぎました。",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "コマンドを開始しませんでした：隔離の準備ができませんでした。何も実行されていません。"
 }

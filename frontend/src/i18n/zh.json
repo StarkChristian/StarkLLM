@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM 想要点击一个没有名称的按钮。这次点击可能会付款、购买或登录。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM 想在一个输入框中输入这段文字并按回车键。这可能会付款、购买或登录。",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM 从不替您付款。如果这一步会付款、购买或登录，请按“不允许”，然后由您自己完成。",
-  "Restarting the engine…": "正在重新启动引擎…"
+  "Restarting the engine…": "正在重新启动引擎…",
+  "Runs walled off: only this folder, no internet": "隔离运行：仅限此文件夹，不能上网",
+  "Runs walled off: only this folder, with internet": "隔离运行：仅限此文件夹，可以上网",
+  "Not walled off on this computer": "此电脑上未隔离",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "此命令只能更改此文件夹中的文件，看不到您的其他文件，也不能上网。",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "此命令只能更改此文件夹中的文件。因为您对此命令表示同意，它可以上网。",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "此电脑无法隔离命令。就像您自己启动的程序一样，该命令可以访问您的其他文件和互联网。",
+  "The command was stopped: it ran too long.": "命令已停止：运行时间太长。",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "命令未启动：无法设置隔离。没有运行任何内容。"
 }

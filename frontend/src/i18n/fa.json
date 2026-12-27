@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی دکمه‌ای بی‌نام کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید.",
-  "Restarting the engine…": "موتور دوباره راه‌اندازی می‌شود…"
+  "Restarting the engine…": "موتور دوباره راه‌اندازی می‌شود…",
+  "Runs walled off: only this folder, no internet": "اجرای جداشده: فقط همین پوشه، بدون اینترنت",
+  "Runs walled off: only this folder, with internet": "اجرای جداشده: فقط همین پوشه، با اینترنت",
+  "Not walled off on this computer": "روی این رایانه جدا نمی‌شود",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "این فرمان فقط می‌تواند فایل‌های همین پوشه را تغییر دهد. فایل‌های دیگر شما را نمی‌بیند و نمی‌تواند از اینترنت استفاده کند.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "این فرمان فقط می‌تواند فایل‌های همین پوشه را تغییر دهد. می‌تواند از اینترنت استفاده کند، چون برای این فرمان اجازه دادید.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "این رایانه نمی‌تواند فرمان‌ها را جدا کند. فرمان مثل برنامه‌ای که خودتان اجرا می‌کنید، به فایل‌های دیگر شما و اینترنت دسترسی دارد.",
+  "The command was stopped: it ran too long.": "فرمان متوقف شد: بیش از حد طول کشید.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "فرمان اجرا نشد: جداسازی آن آماده نشد. هیچ چیزی اجرا نشد."
 }

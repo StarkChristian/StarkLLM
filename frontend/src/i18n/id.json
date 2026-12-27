@@ -3256,5 +3256,13 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Chat ini tidak disimpan dan tidak ada isinya yang diingat. Chat ini hilang saat Anda menutupnya.",
   "Turn on for a chat that is not saved and disappears when you close it.": "Aktifkan untuk chat yang tidak disimpan dan hilang saat Anda menutupnya.",
   "The temporary chat could not be turned on or off. Please try again.": "Chat sementara tidak dapat diaktifkan atau dinonaktifkan. Silakan coba lagi.",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat sementara: tidak disimpan, tidak diingat. Chat ini hilang saat Anda menutupnya."
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat sementara: tidak disimpan, tidak diingat. Chat ini hilang saat Anda menutupnya.",
+  "Runs walled off: only this folder, no internet": "Berjalan terpisah: hanya folder ini, tanpa internet",
+  "Runs walled off: only this folder, with internet": "Berjalan terpisah: hanya folder ini, dengan internet",
+  "Not walled off on this computer": "Tidak dipisahkan di komputer ini",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Perintah ini hanya bisa mengubah file di folder ini. Perintah ini tidak bisa melihat file Anda yang lain atau memakai internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Perintah ini hanya bisa mengubah file di folder ini. Perintah ini bisa memakai internet karena Anda mengizinkannya untuk perintah ini.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Komputer ini tidak bisa memisahkan perintah. Perintah ini bisa menjangkau file Anda yang lain dan internet, seperti program yang Anda jalankan sendiri.",
+  "The command was stopped: it ran too long.": "Perintah dihentikan: berjalan terlalu lama.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "Perintah tidak dimulai: pemisahan tidak bisa disiapkan. Tidak ada yang dijalankan."
 }

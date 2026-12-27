@@ -3256,5 +3256,13 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur un bouton sans nom. Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM veut écrire ce texte dans un champ et appuyer sur Entrée. Cela pourrait payer, acheter ou vous connecter.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même.",
-  "Restarting the engine…": "Redémarrage du moteur…"
+  "Restarting the engine…": "Redémarrage du moteur…",
+  "Runs walled off: only this folder, no internet": "Exécution isolée : ce dossier seulement, sans Internet",
+  "Runs walled off: only this folder, with internet": "Exécution isolée : ce dossier seulement, avec Internet",
+  "Not walled off on this computer": "Pas d’isolement sur cet ordinateur",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Cette commande peut modifier uniquement les fichiers de ce dossier. Elle ne voit pas vos autres fichiers et ne peut pas utiliser Internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Cette commande peut modifier uniquement les fichiers de ce dossier. Elle peut utiliser Internet, car vous avez dit oui pour cette commande.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Cet ordinateur ne peut pas isoler les commandes. La commande peut accéder à vos autres fichiers et à Internet, comme un programme que vous lancez vous-même.",
+  "The command was stopped: it ran too long.": "La commande a été arrêtée : elle durait trop longtemps.",
+  "The command did not start: the wall around it could not be set up. Nothing was run.": "La commande n’a pas démarré : l’isolement n’a pas pu être mis en place. Rien n’a été exécuté."
 }
