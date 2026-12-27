@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">El dispositivo solo puede hacerlo más privado. Para volver, cámbielo en el ordenador.</string>
     <string name="language_system">Idioma del dispositivo</string>
     <string name="deadlines_kept">Guardado en este dispositivo. Puede estar desactualizado.</string>
+    <string name="pc_unreachable_no_internet">No disponible · este dispositivo no tiene internet</string>
 </resources>

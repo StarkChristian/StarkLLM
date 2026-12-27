@@ -47,7 +47,7 @@ const MESSAGES = {
   get 'folder-not-writable'() { return t('StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.'); },
   get 'disk-full'() { return t('There is not enough free space in the backup folder.'); },
   get 'weak-passphrase'() { return t('Use a passphrase of at least 12 characters.'); },
-  get 'no-passphrase'() { return t('The backup passphrase is not available on this PC. Enter it again in Settings.'); },
+  get 'no-passphrase'() { return t('The backup passphrase is not available on this computer. Enter it again in Settings.'); },
   get 'engine-not-ready'() { return t('StarkLLM is not ready yet. The backup will be tried again later.'); },
   get busy() { return t('Documents are still being processed. The backup will be tried again later.'); },
   get index_busy() { return t('The search index is in use right now. The backup will be tried again later.'); },
@@ -131,7 +131,7 @@ class BackupScheduler {
     if (!c.folder) throw new BackupError('no-folder', MESSAGES['no-folder']);   // check everything before storing anything
     if (passphrase) {
       if (String(passphrase).length < MIN_PASSPHRASE) throw new BackupError('weak-passphrase', MESSAGES['weak-passphrase']);
-      if (!this.keyStore.isAvailable()) throw new BackupError('no-key-store', 'This PC has no safe place for the passphrase (the Windows key store is not available).');
+      if (!this.keyStore.isAvailable()) throw new BackupError('no-key-store', 'This computer has no safe place for the passphrase (the Windows key store is not available).');
       this.fs.mkdirSync(this.dir, { recursive: true });
       this.fs.writeFileSync(this.file('backup-passphrase.wrapped'), this.keyStore.wrap(Buffer.from(String(passphrase), 'utf8')), { mode: 0o600 });
     }
