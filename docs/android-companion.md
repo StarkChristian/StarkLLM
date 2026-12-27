@@ -197,6 +197,22 @@ Each release:
 4. For a personal developer account: a closed test with at least 12 testers for 14 days before production; then
    promote the tested release to production.
 
+## APK for a GitHub release (prepared; publishing needs the owner's OK)
+
+For phones and tablets without Google Play, a released version is also offered as an APK on GitHub Releases. It is the
+"signed, universal APK" that Google Play makes from the released bundle, so it has the same app identity as the app from
+Google Play: Android updates one with the other, and no key of our own is used for it.
+
+1. Release the bundle on Google Play (see above). In Play Console: Test and release > App bundle explorer > the version >
+   Downloads > Signed, universal APK. Note the app signing key's certificate fingerprint from Test and release >
+   App integrity > App signing ("SHA-256 certificate fingerprint").
+2. On the owner's PC (needs the Android SDK build-tools, a JDK and `ANDROID_HOME`):
+   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <fingerprint> -ExpectedVersion 0.4.0`
+   It checks that the APK is `com.starkllm.app`, no debug build, the expected version, and signed only with the app
+   signing key's certificate. It writes `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and `release-notes.md` to
+   `github-release\`. It publishes nothing.
+3. The owner looks at the APK, its SHA-256 and the notes; the GitHub release is published only with the owner's OK.
+
 Data safety form: no data collected, none shared (the app talks only to the user's own PC and, when the user allows it,
 directly or through the end-to-end encrypted relay; addresses for the direct way are exchanged inside that encryption and
 never stored; for the UDP way the app sends one STUN request to Cloudflare's public STUN server for its own public
