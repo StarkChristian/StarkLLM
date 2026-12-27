@@ -91,6 +91,10 @@ def test_a_turn_with_tools_never_goes_to_a_model_whose_tools_were_not_measured()
     assert choose("qwen3:4b-instruct", [QWEN, g4], "fa", hw=PC_16, chat_id=9) == "gemma4:12b"
     assert choose("qwen3:4b-instruct", [QWEN, g4], "fa", hw=PC_16, chat_id=9, tools_needed=True) == "qwen3:4b-instruct"
     assert choose("qwen3:4b-instruct", [QWEN, g4], None, hw=PC_16, chat_id=9, tools_needed=True) == "qwen3:4b-instruct"
+    big = {"ram_total": 64 * 1024 ** 3, "gpus": []}                       # still tier "cpu"
+    q38 = {"name": "qwen3.8:27b", "size": 17 * GB}
+    assert choose("qwen3:4b-instruct", [QWEN, q38, g4], "fa", hw=big) in ("qwen3.8:27b", "gemma4:12b")
+    assert choose("qwen3:4b-instruct", [QWEN, q38, g4], "fa", hw=big, tools_needed=True) == "qwen3:4b-instruct"
 
 
 def test_the_notice_and_the_tip_in_russian():
