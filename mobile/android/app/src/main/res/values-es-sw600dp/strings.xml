@@ -45,4 +45,5 @@
     <string name="pair_allow_body">StarkLLM en el ordenador muestra el nombre de este dispositivo y un código. Haga clic allí en «Permitir» solo si es el mismo código:</string>
     <string name="error_pair_refused">Este dispositivo no se permitió en el ordenador. Para volver a intentarlo, muestre allí un código QR nuevo.</string>
     <string name="error_pair_busy">El ordenador ya está preguntando por otro dispositivo. Responda allí a esa solicitud y vuelva a intentarlo.</string>
+    <string name="pc_unreachable_no_internet">No disponible · este dispositivo no tiene internet</string>
 </resources>

@@ -45,4 +45,5 @@
     <string name="pair_allow_body">StarkLLM on the computer shows this device\'s name and a code. Click \"Allow\" there only if it is the same code:</string>
     <string name="error_pair_refused">This device was not allowed on the computer. To try again, show a new QR code there.</string>
     <string name="error_pair_busy">The computer is already asking about another device. Answer that request there, then try again.</string>
+    <string name="pc_unreachable_no_internet">Not reachable · this device has no internet</string>
 </resources>

@@ -45,4 +45,5 @@
     <string name="pair_allow_body">Bilgisayardaki StarkLLM bu cihazın adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:</string>
     <string name="error_pair_refused">Bu cihaza bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin.</string>
     <string name="error_pair_busy">Bilgisayar şu anda başka bir cihaz için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin.</string>
+    <string name="pc_unreachable_no_internet">Ulaşılamıyor · bu cihazın internet bağlantısı yok</string>
 </resources>

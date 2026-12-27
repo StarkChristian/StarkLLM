@@ -44,4 +44,5 @@
     <string name="pair_allow_body">कंप्यूटर पर StarkLLM इस डिवाइस का नाम और एक कोड दिखाता है। वहाँ \"अनुमति दें\" पर तभी क्लिक करें जब कोड वही हो:</string>
     <string name="error_pair_refused">कंप्यूटर पर इस डिवाइस को अनुमति नहीं दी गई। फिर से कोशिश करने के लिए वहाँ नया QR कोड दिखाएँ।</string>
     <string name="error_pair_busy">कंप्यूटर अभी किसी दूसरे डिवाइस के बारे में पूछ रहा है। वहाँ उस अनुरोध का जवाब दें, फिर दोबारा कोशिश करें।</string>
+    <string name="pc_unreachable_no_internet">संपर्क नहीं हो रहा · इस डिवाइस पर इंटरनेट नहीं है</string>
 </resources>

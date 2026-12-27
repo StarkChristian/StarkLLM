@@ -330,6 +330,13 @@
     <string name="language">Lingua</string>
     <string name="language_system">Lingua del telefono</string>
     <string name="pc_checking">Connessione…</string>
+    <string name="pc_checking_away">Connessione da fuori casa…</string>
+    <string name="pc_unreachable_pc_not_online">Non raggiungibile · il computer non è online (in standby, spento o StarkLLM chiuso)</string>
+    <string name="pc_unreachable_no_internet">Non raggiungibile · questo telefono non ha internet</string>
+    <string name="pc_unreachable_relay_down">Non raggiungibile · il relay di StarkLLM non risponde</string>
+    <string name="pc_not_online_short">Computer non online</string>
+    <string name="no_internet_short">Senza internet</string>
+    <string name="relay_down_short">Il relay non risponde</string>
     <string name="pc_unreachable">Non raggiungibile</string>
     <string name="pc_engine_down">Computer raggiungibile · StarkLLM si sta avviando o è fermo</string>
     <string name="pc_engine_down_short">StarkLLM non pronto</string>

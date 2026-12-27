@@ -45,4 +45,5 @@
     <string name="pair_allow_body">StarkLLM روی رایانه نام این دستگاه و یک کد را نشان می‌دهد. فقط اگر کد یکی بود، آنجا روی «اجازه دادن» کلیک کنید:</string>
     <string name="error_pair_refused">به این دستگاه روی رایانه اجازه داده نشد. برای تلاش دوباره، آنجا یک کد QR جدید نمایش دهید.</string>
     <string name="error_pair_busy">رایانه همین حالا درباره دستگاه دیگری می‌پرسد. آنجا به آن درخواست پاسخ دهید و بعد دوباره تلاش کنید.</string>
+    <string name="pc_unreachable_no_internet">در دسترس نیست · این دستگاه اینترنت ندارد</string>
 </resources>

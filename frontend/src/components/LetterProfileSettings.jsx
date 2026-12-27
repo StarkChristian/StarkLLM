@@ -76,7 +76,7 @@ export default function LetterProfileSettings({ token }) {
             />
           </div>
         ))}
-        <p className={styles.hint}><Lock size={12} /> {t('Stored only on this PC, and encrypted when protection is on (Settings, Protection). StarkLLM never sends letters.')}</p>
+        <p className={styles.hint}><Lock size={12} /> {t('Stored only on this computer, and encrypted when protection is on (Settings, Protection). StarkLLM never sends letters.')}</p>
         <button type="submit" className="btn-primary" disabled={saving}>
           {saving ? <Loader size={14} className="spinner" /> : saved ? <CheckCircle size={14} /> : <Save size={14} />}
           {' '}{saved ? t('Saved') : t('Save')}

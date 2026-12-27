@@ -45,4 +45,5 @@
     <string name="pair_allow_body">يعرض StarkLLM على الكمبيوتر اسم هذا الجهاز ورمزًا. انقر هناك على «السماح» فقط إذا كان الرمز نفسه:</string>
     <string name="error_pair_refused">لم يُسمح لهذا الجهاز على الكمبيوتر. لإعادة المحاولة، اعرض هناك رمز QR جديدًا.</string>
     <string name="error_pair_busy">يسأل الكمبيوتر الآن عن جهاز آخر. أجب عن ذلك الطلب هناك، ثم حاول مرة أخرى.</string>
+    <string name="pc_unreachable_no_internet">يتعذر الوصول · لا يوجد إنترنت على هذا الجهاز</string>
 </resources>

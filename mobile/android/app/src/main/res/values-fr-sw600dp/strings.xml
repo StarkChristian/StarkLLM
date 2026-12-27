@@ -45,4 +45,5 @@
     <string name="pair_allow_body">StarkLLM sur l\'ordinateur affiche le nom de cet appareil et un code. Cliquez sur « Autoriser » uniquement si c\'est le même code :</string>
     <string name="error_pair_refused">Cet appareil n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>
     <string name="error_pair_busy">L\'ordinateur pose déjà la question pour un autre appareil. Répondez-y sur l\'ordinateur, puis réessayez.</string>
+    <string name="pc_unreachable_no_internet">Injoignable · cet appareil n\'a pas internet</string>
 </resources>

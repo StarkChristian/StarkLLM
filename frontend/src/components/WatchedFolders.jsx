@@ -23,11 +23,11 @@ export default function WatchedFolders({ token }) {
   const [busy, setBusy] = useState(null);
 
   const addError = (detail) => ({
-    'Please enter the full path of a folder on this PC.': t('Please enter the full path of a folder on this PC.'),
-    'This folder was not found on this PC.': t('This folder was not found on this PC.'),
+    'Please enter the full path of a folder on this computer.': t('Please enter the full path of a folder on this computer.'),
+    'This folder was not found on this computer.': t('This folder was not found on this computer.'),
     "This is StarkLLM's own data folder. Please choose another folder.": t("This is StarkLLM's own data folder. Please choose another folder."),
     'This folder is watched already.': t('This folder is watched already.'),
-    'This can only be done in the StarkLLM window on this PC.': t('This can only be done in the StarkLLM window on this PC.'),
+    'This can only be done in the StarkLLM window on this computer.': t('This can only be done in the StarkLLM window on this computer.'),
   }[detail] || detail);
 
   const errorText = (error) => {

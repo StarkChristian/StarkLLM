@@ -45,4 +45,5 @@
     <string name="pair_allow_body">パソコンの StarkLLM に、この端末の名前とコードが表示されます。同じコードの場合だけ、パソコンで「許可」をクリックしてください：</string>
     <string name="error_pair_refused">この端末はパソコンで許可されませんでした。もう一度試すには、パソコンで新しい QR コードを表示してください。</string>
     <string name="error_pair_busy">パソコンは別の端末についてすでに確認中です。パソコンでその確認に答えてから、もう一度お試しください。</string>
+    <string name="pc_unreachable_no_internet">接続できません · この端末はインターネットに接続されていません</string>
 </resources>

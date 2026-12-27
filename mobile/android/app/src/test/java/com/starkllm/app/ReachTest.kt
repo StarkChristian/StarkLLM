@@ -1,5 +1,6 @@
 package com.starkllm.app
 
+import com.starkllm.app.data.AwayWhy
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Link
 import com.starkllm.app.data.Problem
@@ -62,6 +63,16 @@ class ReachTest {
     fun everyStateHasItsText() {
         assertNull(reachText(Reach.NONE, null))
         assertEquals(R.string.pc_checking, reachText(Reach.CHECKING, hello))
+        assertEquals("the home network did not answer", R.string.pc_checking_away, reachText(Reach.CHECKING, hello, away = true))
+        assertEquals("only while checking", R.string.pc_unreachable, reachText(Reach.UNREACHABLE, null, away = true))
+        // away from home, and the relay said why (item 18); the top bar says the reason alone
+        assertEquals(R.string.pc_unreachable_pc_not_online, reachText(Reach.UNREACHABLE, null, why = AwayWhy.PC_NOT_ONLINE))
+        assertEquals(R.string.pc_unreachable_no_internet, reachText(Reach.UNREACHABLE, null, why = AwayWhy.NO_INTERNET))
+        assertEquals(R.string.pc_unreachable_relay_down, reachText(Reach.UNREACHABLE, null, why = AwayWhy.RELAY_DOWN))
+        assertEquals(R.string.no_internet_short, reachText(Reach.UNREACHABLE, null, short = true, why = AwayWhy.NO_INTERNET))
+        assertEquals(R.string.pc_not_online_short, reachText(Reach.UNREACHABLE, null, short = true, why = AwayWhy.PC_NOT_ONLINE))
+        assertEquals(R.string.relay_down_short, reachText(Reach.UNREACHABLE, null, short = true, why = AwayWhy.RELAY_DOWN))
+        assertEquals("a reason is only for not reachable", R.string.pc_checking, reachText(Reach.CHECKING, null, why = AwayWhy.NO_INTERNET))
         assertEquals(R.string.connected, reachText(Reach.CONNECTED, hello))
         assertEquals(R.string.connected_away, reachText(Reach.CONNECTED, hello.copy(via = "relay")))
         assertEquals(R.string.connected_away_direct, reachText(Reach.CONNECTED, hello.copy(via = "direct")))
@@ -100,6 +111,9 @@ class ReachTest {
         // other failures as before
         assertEquals(Reach.UNREACHABLE, down.afterNoHello(Problem.UNREACHABLE).reach)
         assertEquals(Reach.UNREACHABLE, UiState(link = link, hello = hello).afterNoHello(null).reach)
+        val away = UiState(link = link, hello = hello).afterNoHello(Problem.UNREACHABLE_AWAY, AwayWhy.NO_INTERNET)
+        assertEquals(AwayWhy.NO_INTERNET, away.awayWhy)
+        assertNull("the next hello that fails without a reason takes it away", away.afterNoHello(Problem.UNREACHABLE).awayWhy)
         assertEquals(Reach.BUSY, UiState(link = link, hello = hello).afterNoHello(Problem.NO_ANSWER).reach)
     }
 
