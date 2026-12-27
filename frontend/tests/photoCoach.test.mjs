@@ -43,10 +43,10 @@ test('never in the way: other files, an older engine, no connection or a word no
   assert.deepEqual(await photoProblems(file('a.jpg'), {}, answering(200, {})), []);
 });
 
-test('every text is in all twelve languages', () => {
+test('every text is in all fourteen languages', () => {
   const keys = [...src.matchAll(/t\('([^']+)'\)/g)].map((m) => m[1]);
   assert.equal(keys.length, 10);
-  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa', 'pt', 'ru']) {
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa', 'pt', 'ru', 'hi', 'id']) {
     const texts = JSON.parse(read(`../src/i18n/${lang}.json`));
     for (const k of keys) assert.ok(texts[k] && texts[k] !== k, `${lang}: ${k}`);
   }

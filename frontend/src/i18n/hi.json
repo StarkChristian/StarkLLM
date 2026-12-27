@@ -3256,5 +3256,15 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "यह चैट सहेजी नहीं जाती और इसकी कोई बात याद नहीं रखी जाती। इसे बंद करने पर यह गायब हो जाती है।",
   "Turn on for a chat that is not saved and disappears when you close it.": "ऐसी चैट के लिए चालू करें जो सहेजी नहीं जाती और बंद करने पर गायब हो जाती है।",
   "The temporary chat could not be turned on or off. Please try again.": "अस्थायी चैट को चालू या बंद नहीं किया जा सका। कृपया फिर कोशिश करें।",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।"
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।",
+  "Check the photo": "फ़ोटो जाँचें",
+  "Use anyway": "फिर भी इस्तेमाल करें",
+  "Choose another": "दूसरी चुनें",
+  "The photo is too dark. Please take it again in more light.": "फ़ोटो बहुत अँधेरी है। कृपया ज़्यादा रोशनी में फिर से लें।",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "फ़ोटो बहुत चमकीली है और लिखावट फीकी है। कृपया फ़्लैश या तेज़ रोशनी के बिना फिर से लें।",
+  "The photo is blurry. Please hold the phone still and take it again.": "फ़ोटो धुँधली है। कृपया फ़ोन को स्थिर पकड़ें और फिर से लें।",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "फ़ोटो बहुत छोटी है, इसलिए कुछ शब्द शायद पढ़े न जा सकें। कृपया बड़ी फ़ोटो लें या पास से लें।",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "फ़ोटो में पन्ना बहुत टेढ़ा है। कृपया फ़ोन को पन्ने के ठीक ऊपर सीधा पकड़ें।",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "फ़ोटो में पन्ने का कुछ हिस्सा कट गया है। कृपया पूरा पन्ना तस्वीर में रखकर फिर से लें।",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "पन्ने का कुछ हिस्सा छाया में है। कृपया एक-सी रोशनी में, पन्ने पर बिना छाया के, फ़ोटो फिर से लें।"
 }
