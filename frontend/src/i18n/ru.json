@@ -3260,7 +3260,7 @@
   "Hints before deadlines": "Напоминания перед сроками",
   "The last day to give notice to {name} is {date} ({when}).": "Последний день, чтобы расторгнуть договор с {name}: {date} ({when}).",
   "The last day to object to the letter from {name} is {date} ({when}).": "Последний день, чтобы возразить на письмо от {name}: {date} ({when}).",
-  "A payment to {name} is due on {date} ({when}).": "Платёж для {name} нужно внести {date} ({when}).",
+  "A payment to {name} is due on {date} ({when}).": "Срок оплаты для {name}: {date} ({when}).",
   "You have an appointment with {name} on {date} ({when}).": "У вас встреча с {name}: {date} ({when}).",
   "A deadline from {name} has passed: {date} ({when}).": "Срок из письма от {name} прошёл: {date} ({when}).",
   "A cancellation letter can be prepared from this letter.": "По этому письму можно подготовить письмо о расторжении.",
