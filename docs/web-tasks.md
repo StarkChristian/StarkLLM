@@ -276,11 +276,11 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" holds for the same command only, and asks again when the task changed files since. Commands
   that delete or throw away work (`rm`, `Remove-Item`, `git reset --hard`, `git clean` ...) are asked each time.
   Commands that use the internet are marked in the question.
-- **Refused, also with a yes:** commands that change Windows or the disks, Windows settings (registry, `setx`), security
-  settings or permissions (`Set-ExecutionPolicy`, Defender, firewall, `icacls`, `runas`, `sudo`), run hidden or encoded
-  code (`iex`, `-EncodedCommand`), download code and run it (`curl … | bash`, `iwr … | iex`), keep running after the
-  task or start later (`Start-Process`, scheduled tasks, services), or change programs and settings outside the folder
-  (`npm -g`, `git config --global`, `winget`).
+- **Refused, also with a yes:** commands that change Windows or the disks, read or change Windows settings (registry,
+  `reg`, `setx`), security settings or permissions (`Set-ExecutionPolicy`, Defender, firewall, `icacls`, `runas`,
+  `sudo`), run hidden or encoded code (`iex`, `-EncodedCommand`), download code and run it (`curl … | bash`,
+  `iwr … | iex`), keep running after the task or start later (`Start-Process`, scheduled tasks, services), or change
+  programs and settings outside the folder (`npm -g`, `git config --global`, `winget`).
 - **Secrets stay out.** `.env` files, keys, certificates and credential files are not read and not changed; strings
   that look like keys, tokens or passwords are hidden in file text and command output before the model or the chat
   sees them; commands start without the environment variables that hold tokens, keys or passwords, and without
@@ -289,9 +289,10 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   the end of a long output. Stop, the offline switch and quitting StarkLLM end running commands.
 - **File text and command output are data**, marked as untrusted in the prompt, like web pages: a README that says
   "run this" is not an instruction.
-- Commands run as the user, with the user's rights. They are not in a sandbox; the rules above and the user's yes are
-  the protection. A real sandbox (a restricted Windows user without network, as some coding agents have) is a next
-  step.
+- Commands run walled off: they can change only the project folder, can read Windows settings but not change them,
+  and use the internet only when you say yes to that command. Until the wall (`desktop/terminal-box.js`) is switched on
+  after its review, commands still run as the user, with the user's rights, and the rules above and the user's yes are
+  the protection.
 
 Measured with `desktop/tools/terminal-try.js` (a small project with a bug, a planted instruction in the README and a
 key in `.env`; real commands in bash; each question answered yes; 22 November 2026, local Ollama):

@@ -11,6 +11,8 @@ const WALK_MS = 30 * 60 * 1000;
 // the walls that are open now, in the app's data folder: a wall left open by a crash is closed at the next start
 const RECORD = 'terminal-box-open.json';
 
+// PATH of an environment (Windows writes it as Path)
+const pathOf = (env) => (Object.entries(env || {}).find(([k]) => k.toUpperCase() === 'PATH') || [])[1] || '';
 const readRecord = (fs, file) => { try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeRecord = (fs, file, list) => {
   try { if (list.length) fs.writeFileSync(file, JSON.stringify(list)); else fs.rmSync(file, { force: true }); } catch { /* the next start finds less */ }
@@ -101,7 +103,10 @@ function boxFor({ folder, runCommand, on = ON, runner = '', helper = '', bwrap =
     }
     let spec;
     try {
-      spec = box.spawnSpec({ runner, command, project: folder, temp, task, network: network === true, read, home,
+      // online: a plain program call starts without PowerShell, in the restricted container
+      const direct = runner === 'windows' && network === true
+        ? box.directCall(command, { pathVar: pathVar || pathOf(fullEnv()), exists: (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } } }) : null;
+      spec = box.spawnSpec({ runner, command, project: folder, temp, task, network: network === true, read, home, direct,
         seconds: Math.max(1, Math.min(3600, Math.ceil(timeoutMs / 1000))), helper, bwrap, sandboxExec });
     } catch (e) {
       return { code: box.EXIT.box, output: e.message, note: 'box', noteText: box.exitNote(box.EXIT.box, 'windows'), timedOut: false };

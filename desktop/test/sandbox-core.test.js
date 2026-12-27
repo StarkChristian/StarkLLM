@@ -85,6 +85,27 @@ test('which runner, and how a command starts inside it', () => {
   assert.equal(box.exitNote(1, 'windows'), '');
 });
 
+test('Windows, online: a plain program call starts directly, everything else in PowerShell', () => {
+  const files = new Set(['C:\\Git\\cmd\\git.exe', 'C:\\node\\npm.cmd', 'C:\\node\\npm.ps1', 'C:\\node\\node.exe', 'C:\\node\\node_modules\\npm\\bin\\npm-cli.js',
+    'C:\\py\\pip.exe', 'C:\\tools\\yarn.cmd', 'C:\\Windows\\System32\\curl.exe', 'C:\\first\\pip.ps1']);
+  const o = { pathVar: 'C:\\Git\\cmd;"C:\\node";relative;C:\\py;C:\\tools;C:\\Windows\\System32', exists: (f) => files.has(f) };
+  assert.deepEqual(box.directCall('git clone https://github.com/a/b.git', o), { cmd: 'C:\\Git\\cmd\\git.exe', args: ['clone', 'https://github.com/a/b.git'] });
+  assert.deepEqual(box.directCall('git.exe  fetch origin', o), { cmd: 'C:\\Git\\cmd\\git.exe', args: ['fetch', 'origin'] });
+  assert.deepEqual(box.directCall('npm install @types/node lodash@^4.17', o), { cmd: 'C:\\node\\node.exe', args: ['C:\\node\\node_modules\\npm\\bin\\npm-cli.js', 'install', '@types/node', 'lodash@^4.17'] });
+  assert.deepEqual(box.directCall('pip install -r requirements.txt', o), { cmd: 'C:\\py\\pip.exe', args: ['install', '-r', 'requirements.txt'] });
+  assert.equal(box.directCall('pip install x', { ...o, pathVar: `C:\\first;${o.pathVar}` }), null, 'a script of that name comes first in PowerShell');
+  for (const c of ['yarn add x', 'curl https://x.example', 'npm install x; git push', 'git clone "https://x/y"', 'git push $remote', 'npm install x | more',
+    'git clone `x', 'npm ci > out.txt', 'npx -y x,y', 'git fetch #x', '& git fetch', '.\\git.exe fetch', 'C:\\Git\\cmd\\git.exe fetch', 'git.cmd fetch', 'nothing here', '']) {
+    assert.equal(box.directCall(c, o), null, c);
+  }
+  const spec = (network, direct) => box.spawnSpec({ runner: 'windows', task: 'T1', command: 'git fetch', project: 'C:\\code\\p', temp: 'C:\\t\\b', helper: 'C:\\b.exe', network, direct });
+  const d = { cmd: 'C:\\Git\\cmd\\git.exe', args: ['fetch'] };
+  const f = spec(true, d).input.toString('utf8').split('\0');
+  assert.deepEqual(f.slice(-4, -1), ['2', 'C:\\Git\\cmd\\git.exe', 'fetch'], 'the program itself, no PowerShell');
+  assert.match(spec(false, d).input.toString('utf8'), /powershell\.exe/i, 'only a command allowed online starts directly');
+  assert.match(spec(true, null).input.toString('utf8'), /powershell\.exe/i);
+});
+
 test('the terminal tells the runner whether the command may use the internet (asked as such on the card)', async () => {
   const fs = require('fs');
   const os = require('os');

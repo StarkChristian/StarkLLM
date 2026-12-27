@@ -106,10 +106,11 @@ const BLOCKED_COMMANDS = [
   [/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/, 'it has more than one line: run one command at a time'],
   [/\bcmd(\.exe)?\s+\/[ck]\b|\b(start-job|start-threadjob|invoke-command|icm|saps|register-objectevent|register-wmievent|invoke-cimmethod|invoke-wmimethod|wmic)\b|win32_process|\[scriptblock\]::create|\bnew-pssession\b/i, 'it starts other programs or commands in a way StarkLLM cannot check'],
   [/\b(powershell|pwsh)(\.exe)?\b[^\n]*(^|\s)[-/\u2013\u2014](e|ec|en|enc|enco|encod|encode|encoded|encodedc\w*|encodeda\w*)([\s:]|$)/i, 'it runs hidden or encoded code'],
-  [/registry::|\bhk(lm|cu|cr|u|cc):/i, 'it changes Windows settings'],
+  // the registry, read or changed: drive names (HKCU:), full key names, a registry drive, reg.exe and the editors
+  [/registry::|\bhk(lm|cu|cr|u|cc):|\bhkey_(current_user|local_machine|users|classes_root|current_config)\b|-psprovider\s*:?\s*registry\b|\bnew-psdrive\b[^\n]*\bregistry\b|\bmicrosoft\.win32\.registry|\b(regedit|regedt32|regini)\b/i, 'it reads or changes Windows settings'],
   [/(downloadstring|downloadfile|downloaddata)\s*\(/i, 'it downloads code and runs it'],
   [/(?<![\w.\\/-])format(\.com)?(?![\w.\\/-])|\b(format-volume|diskpart|bcdedit|shutdown|restart-computer|stop-computer|vssadmin|wbadmin|cipher\s+\/w|clear-disk|initialize-disk|mkfs(\.\w+)?|dd\s+if=)\b/i, 'it changes Windows or the disks'],
-  [/\b(reg(\.exe)?\s+(add|delete|import|load)|(set|new|remove)-itemproperty\b[^\n]*\bhk(lm|cu|cr|u)\b|setx)\b/i, 'it changes Windows settings'],
+  [/\b(reg(\.exe)?\s+(add|delete|import|load|unload|restore|query|export|save|copy|compare|flags)|(set|new|remove)-itemproperty\b[^\n]*\bhk(lm|cu|cr|u)\b|setx)\b/i, 'it reads or changes Windows settings'],
   [/\b(set-executionpolicy|set-mppreference|add-mppreference|remove-mppreference|netsh|new-netfirewallrule|set-netfirewall\w*|disable-netfirewall\w*|takeown|icacls|cacls|net\s+(user|localgroup|share)|runas|sudo|doas|chmod\s+[0-7]*7[0-7]*\s+\/|chown|set-acl|uac)\b|-verb\s+runas/i, 'it changes security settings or permissions'],
   [/\b(invoke-expression|iex)\b|\s-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{16,}|frombase64string|\bbase64\s+(-d|--decode)\b/i, 'it runs hidden or encoded code'],
   [/\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n]*\|\s*(sh|bash|zsh|iex|invoke-expression|powershell|pwsh|python3?|node|cmd)\b/i, 'it downloads code and runs it'],

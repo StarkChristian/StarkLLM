@@ -59,6 +59,28 @@ test('Windows: opened once, each command through the helper, closed at the end',
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+test('Windows: a plain program call allowed online starts without PowerShell', async () => {
+  if (process.platform !== 'win32') return; // paths of the request are Windows paths
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-boxt-'));
+  const project = path.join(root, 'proj');
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(project);
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'git.exe'), '');
+  const { spawn, calls } = fakeSpawn({});
+  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', env: () => ({ Path: bin }) });
+  await b.run('git fetch origin', { timeoutMs: 10000, network: true });
+  await b.run('git fetch origin', { timeoutMs: 10000 });
+  const [online, offline] = calls.slice(1).map((c) => c.input);
+  assert.equal(online.at(-5), '3', 'the program and two words');
+  assert.equal(online.at(-4).toLowerCase(), path.join(bin, 'git.exe').toLowerCase());
+  assert.deepEqual(online.slice(-3, -1), ['fetch', 'origin']);
+  assert.match(offline.at(-2), /git fetch origin$/, 'without the internet it runs in PowerShell as before');
+  assert.match(offline.join(' '), /powershell\.exe/i);
+  await b.close();
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test('Windows: when the wall cannot be set up, nothing is run', async () => {
   if (process.platform !== 'win32') return;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-boxt-'));

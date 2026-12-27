@@ -180,6 +180,15 @@ pub fn command_line(cmd: &str, args: &[String]) -> String {
     std::iter::once(quote_arg(cmd)).chain(args.iter().map(|a| quote_arg(a))).collect::<Vec<_>>().join(" ")
 }
 
+/// Whether the command is a PowerShell (Windows PowerShell or PowerShell 7, by the name of its program): it runs in a
+/// normal app container, because a PowerShell cannot start in the restricted kind (it needs event logging and the
+/// registry settings that only normal app containers may use). Any other program, such as one StarkLLM starts directly
+/// (a plain call allowed online: git, node, pip), runs in the restricted kind, and so do the programs it starts.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn is_shell(cmd: &str) -> bool {
+    cmd.rsplit(['\\', '/']).next().is_some_and(|name| name.eq_ignore_ascii_case("powershell.exe") || name.eq_ignore_ascii_case("pwsh.exe"))
+}
+
 /// The environment variables a walled command gets from the helper's own (the same list as desktop/sandbox-core.js
 /// `minimalEnv`); everything else, secrets included, stays outside.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -200,6 +209,16 @@ pub fn passes_env(name: &str) -> bool {
 mod tests {
     use super::*;
     const WIN: &str = "C:\\Windows";
+
+    #[test]
+    fn only_a_powershell_runs_in_a_normal_container() {
+        for cmd in [r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows\SysWOW64\WindowsPowerShell\v1.0\PowerShell.EXE", r"C:\Program Files\PowerShell\7\pwsh.exe"] {
+            assert!(is_shell(cmd), "{cmd}");
+        }
+        for cmd in [r"C:\Program Files\Git\cmd\git.exe", r"C:\node\node.exe", r"C:\Windows\System32\cmd.exe", r"C:\x\powershell.exe.bat", r"C:\x\notpwsh.exe", ""] {
+            assert!(!is_shell(cmd), "{cmd}");
+        }
+    }
 
     fn req(fields: &[&str]) -> Vec<u8> {
         format!("{}\0", fields.join("\0")).into_bytes()

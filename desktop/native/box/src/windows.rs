@@ -1,7 +1,7 @@
-//! The Windows wall: a Less Privileged AppContainer per task, rights only on the project folder, the temp folder and
-//! the tool folders (set by the helper's own walk, src/winacl.rs, on folders checked by their real paths,
-//! src/winpath.rs), the registry reading capability (Windows PowerShell needs it to start), the internet capability
-//! only when the request says so, and a job object that ends every process of the command with it. The Windows calls
+//! The Windows wall: an AppContainer per task, rights only on the project folder, the temp folder and the tool folders
+//! (set by the helper's own walk, src/winacl.rs, on folders checked by their real paths, src/winpath.rs); a PowerShell
+//! runs in it as a normal app container, every other program as a Less Privileged one; the internet capability only
+//! when the request says so, and a job object that ends every process of the command with it. The Windows calls
 //! are declared in src/winapi.rs.
 #![allow(non_snake_case, clippy::upper_case_acronyms)]
 
@@ -116,23 +116,18 @@ fn run_command(req: &Request) -> Result<u32, String> {
     }
     unsafe {
         let mut net_sid: PSID = null_mut();
-        let mut reg_sid: PSID = null_mut();
         let mut caps: Vec<SID_AND_ATTRIBUTES> = Vec::new();
-        // Windows PowerShell reads its settings in the registry at start; this right is only for reading there
-        if ConvertStringSidToSidW(wide(REGISTRY_READ).as_ptr(), &mut reg_sid) == 0 {
-            FreeSid(sid);
-            return Err("the registry reading right could not be made".into());
-        }
-        caps.push(SID_AND_ATTRIBUTES { Sid: reg_sid, Attributes: SE_GROUP_ENABLED });
         if req.network {
             if ConvertStringSidToSidW(wide(INTERNET_CLIENT).as_ptr(), &mut net_sid) == 0 {
-                LocalFree(reg_sid);
                 FreeSid(sid);
                 return Err("the internet right could not be made".into());
             }
             caps.push(SID_AND_ATTRIBUTES { Sid: net_sid, Attributes: SE_GROUP_ENABLED });
         }
-        let sc = SECURITY_CAPABILITIES { AppContainerSid: sid, Capabilities: caps.as_mut_ptr(), CapabilityCount: caps.len() as u32, Reserved: 0 };
+        let sc = SECURITY_CAPABILITIES { AppContainerSid: sid, Capabilities: if caps.is_empty() { null_mut() } else { caps.as_mut_ptr() }, CapabilityCount: caps.len() as u32, Reserved: 0 };
+        // a PowerShell runs in a normal app container (it cannot start in the restricted kind); every other program in
+        // the restricted kind (crate::request::is_shell)
+        let restricted = !crate::request::is_shell(&req.cmd);
         let opt_out: u32 = PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT;
         let handles: [HANDLE; 3] = [GetStdHandle(STD_INPUT), GetStdHandle(STD_OUTPUT), GetStdHandle(STD_ERROR)];
         let n_handles = handles.iter().filter(|h| !h.is_null() && **h as isize != -1).count();
@@ -142,13 +137,12 @@ fn run_command(req: &Request) -> Result<u32, String> {
         let lp = list.as_mut_ptr() as *mut c_void;
         let cleanup = |msg: String| -> Result<u32, String> {
             if !net_sid.is_null() { LocalFree(net_sid); }
-            LocalFree(reg_sid);
             FreeSid(sid);
             Err(msg)
         };
         if InitializeProcThreadAttributeList(lp, 3, 0, &mut size) == 0
             || UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, &sc as *const _ as *const c_void, std::mem::size_of::<SECURITY_CAPABILITIES>(), null_mut(), null_mut()) == 0
-            || UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY, &opt_out as *const _ as *const c_void, 4, null_mut(), null_mut()) == 0
+            || (restricted && UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY, &opt_out as *const _ as *const c_void, 4, null_mut(), null_mut()) == 0)
             || (n_handles == 3 && UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles.as_ptr() as *const c_void, std::mem::size_of_val(&handles), null_mut(), null_mut()) == 0)
         {
             return cleanup("the start of the command could not be prepared".into());
@@ -202,7 +196,6 @@ fn run_command(req: &Request) -> Result<u32, String> {
         CloseHandle(pi.hProcess);
         CloseHandle(job); // ends what the command left running
         if !net_sid.is_null() { LocalFree(net_sid); }
-        LocalFree(reg_sid);
         FreeSid(sid);
         Ok(code)
     }

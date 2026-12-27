@@ -1,7 +1,9 @@
 //! Real runs of the helper on Windows (CI: .github/workflows/terminal-box.yml): PowerShell starts inside the wall,
 //! writes only in the project folder, cannot read the home folder or write a drive root or the registry, uses the
 //! internet only with the flag, is stopped after its time and by the process limit, and a helper that is killed (a
-//! crash) leaves no command running; "close" then takes the rights back and removes the container.
+//! crash) leaves no command running; "close" then takes the rights back and removes the container. Programs started
+//! directly run in the restricted container (no registry), the user's vault and sealed data stay closed, PowerShell 7
+//! starts too.
 //! Run one at a time: cargo test --release -- --test-threads=1
 #![cfg(windows)]
 
@@ -37,12 +39,18 @@ fn powershell() -> String {
 }
 
 fn request(action: &str, p: &Place, network: bool, seconds: u32, processes: u32, script: &str) -> Vec<u8> {
-    let ps = powershell();
-    let mut f: Vec<String> = vec!["starkllm-box".into(), "1".into(), action.into(), p.task.clone(), p.project.display().to_string(), p.temp.display().to_string(),
-        if network { "1" } else { "0" }.into(), seconds.to_string(), "2048".into(), processes.to_string(), "0".into()];
     let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &format!("$ErrorActionPreference = 'Stop'; {script}")];
+    request_for(action, p, network, seconds, processes, &[], &powershell(), &args)
+}
+
+/// Any program with its own arguments (a plain call StarkLLM starts without PowerShell), and the folders it may read.
+#[allow(clippy::too_many_arguments)]
+fn request_for(action: &str, p: &Place, network: bool, seconds: u32, processes: u32, read: &[String], cmd: &str, args: &[&str]) -> Vec<u8> {
+    let mut f: Vec<String> = vec!["starkllm-box".into(), "1".into(), action.into(), p.task.clone(), p.project.display().to_string(), p.temp.display().to_string(),
+        if network { "1" } else { "0" }.into(), seconds.to_string(), "2048".into(), processes.to_string(), read.len().to_string()];
+    f.extend(read.iter().cloned());
     f.push((args.len() + 1).to_string());
-    f.push(ps);
+    f.push(cmd.to_string());
     f.extend(args.iter().map(|a| a.to_string()));
     format!("{}\0", f.join("\0")).into_bytes()
 }
@@ -72,9 +80,11 @@ fn run(p: &Place, network: bool, script: &str) -> (i32, String) {
     call(&request("run", p, network, 120, 16, script))
 }
 
-/// The SIDs of the container entries (S-1-15-2-...) on a folder, read by a PowerShell outside the wall.
+/// The SIDs of the container entries (S-1-15-2-...) on a folder, read by a PowerShell outside the wall. The entries are
+/// read as SIDs, never through names (a container's SID may have a name that does not turn back into the SID); the two
+/// SIDs every app container has (S-1-15-2-1 and S-1-15-2-2, set by Windows on its own folders) do not count.
 fn container_entries(folder: &Path) -> String {
-    let script = format!("(Get-Acl -LiteralPath '{}').Access | ForEach-Object {{ try {{ $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value }} catch {{ $_.IdentityReference.Value }} }} | Where-Object {{ $_ -like 'S-1-15-2-*' }}", folder.display());
+    let script = format!("(Get-Acl -LiteralPath '{}').GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object {{ $_.IdentityReference.Value }} | Where-Object {{ $_ -like 'S-1-15-2-*' -and $_ -ne 'S-1-15-2-1' -and $_ -ne 'S-1-15-2-2' }}", folder.display());
     let out = Command::new(powershell()).args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &script]).output().unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
@@ -108,7 +118,7 @@ fn powershell_starts_inside_and_writes_only_the_project_folder() {
     let (code, out) = run(&p, false, &format!(r"Get-ChildItem -LiteralPath '{}\.ssh','{}\Documents' -Force", home(), home()));
     assert_ne!(code, 0, "reading private folders must fail: {out}");
 
-    // the registry is only read (Windows PowerShell needs that to start): a new key must fail
+    // the registry is at most read (a PowerShell may read it, as every app container): a new key must fail
     let key = format!(r"HKCU:\Software\StarkLLMBoxTest{}", p.task);
     let (code, out) = run(&p, false, &format!("New-Item -Path '{key}' | Out-Null"));
     let check = format!("if (Test-Path -LiteralPath '{key}') {{ Remove-Item -LiteralPath '{key}'; 'written' }}");
@@ -319,4 +329,146 @@ fn the_task_temp_folder_may_be_in_the_default_temp_folder() {
     std::fs::write(full.join("left.txt"), "x").unwrap();
     let (code, out) = call(&request("open", &Place { project: p.project.clone(), temp: full, task: p.task.clone() }, false, 60, 16, ""));
     assert_eq!(code, 125, "a temp folder that is not empty: {out}");
+}
+
+/// The first file of this name on PATH.
+fn on_path(name: &str) -> Option<PathBuf> {
+    std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(name)).find(|f| f.is_file())
+}
+
+/// Whether programs of every container may read this file (ALL RESTRICTED APPLICATION PACKAGES, S-1-15-2-2).
+fn readable_inside(file: &Path) -> bool {
+    let script = format!("(Get-Acl -LiteralPath '{}').GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object {{ $_.IdentityReference.Value }}", file.display());
+    ps_out(&script).lines().any(|l| l.trim() == "S-1-15-2-2")
+}
+
+/// The folder of a program found on PATH, given to the wall as a read folder (as StarkLLM does with tool folders); the
+/// helper leaves out what it may not open (Program Files). None, with a line, when the program cannot be used here.
+fn tool(name: &str) -> Option<(PathBuf, Vec<String>)> {
+    let Some(exe) = on_path(name) else {
+        eprintln!("{name} is not on PATH here: that part is not tested");
+        return None;
+    };
+    let dir = exe.parent().unwrap().display().to_string();
+    let read = if readable_inside(&exe) { vec![] } else { vec![dir.clone()] };
+    if !read.is_empty() && dir.to_lowercase().contains(r"\program files") {
+        eprintln!("{} cannot be read inside a wall (its folder is not open to containers): that part is not tested", exe.display());
+        return None;
+    }
+    Some((exe, read))
+}
+
+#[test]
+fn plain_programs_start_in_the_restricted_container() {
+    let p = place("direct");
+    let mut read: Vec<String> = Vec::new();
+    let tools: Vec<(&str, Option<(PathBuf, Vec<String>)>)> = ["git.exe", "node.exe", "python.exe"].into_iter().map(|n| (n, tool(n))).collect();
+    for (_, t) in &tools {
+        if let Some((_, r)) = t { read.extend(r.iter().cloned()); }
+    }
+    let (code, out) = call(&request_for("open", &p, false, 60, 16, &read, r"C:\none", &[]));
+    assert_eq!(code, 0, "open: {out}");
+    let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+    let run_plain = |network: bool, cmd: &str, args: &[&str]| call(&request_for("run", &p, network, 120, 16, &[], cmd, args));
+
+    // the shell npm scripts use starts without it
+    let (code, out) = run_plain(false, &format!(r"{root}\System32\cmd.exe"), &["/d", "/c", "echo cmd-ok"]);
+    assert_eq!(code, 0, "cmd: {out}");
+    assert!(out.contains("cmd-ok"), "{out}");
+    // a program started directly runs in the restricted container and cannot read the registry (a PowerShell, in a normal
+    // app container, can, and so can the programs it starts)
+    let (code, out) = run_plain(false, &format!(r"{root}\System32\reg.exe"), &["query", r"HKCU\Software"]);
+    assert_ne!(code, 0, "reg query must fail in the restricted container: {out}");
+    let (code, out) = run(&p, false, r"reg.exe query HKCU\Software | Select-Object -First 3; Write-Output ps-read");
+    assert!(code == 0 && out.contains("HKEY_CURRENT_USER"), "inside Windows PowerShell the registry is read: {out}");
+
+    for (name, t) in &tools {
+        let Some((exe, _)) = t else { continue };
+        let exe = exe.display().to_string();
+        let (code, out) = match *name {
+            "git.exe" => run_plain(false, &exe, &["--version"]),
+            "node.exe" => run_plain(false, &exe, &["-e", "console.log('node-ok')"]),
+            _ => run_plain(false, &exe, &["-c", "print('python-ok')"]),
+        };
+        assert_eq!(code, 0, "{name} starts in the restricted container: {out}");
+        if *name == "python.exe" {
+            let probe = "import winreg\ntry:\n    winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Software'); print('registry-opened')\nexcept OSError as e:\n    print('registry-refused', e)";
+            let (_, out) = run_plain(false, &exe, &["-c", probe]);
+            assert!(out.contains("registry-refused") && !out.contains("registry-opened"), "python must not open the registry: {out}");
+        }
+        if *name == "git.exe" {
+            let (code, out) = run_plain(true, &exe, &["ls-remote", "https://github.com/git/git", "HEAD"]);
+            assert_eq!(code, 0, "git uses the internet with the yes, in the restricted container: {out}");
+        }
+    }
+    close(&p);
+}
+
+/// The script for vault_and_protected_data_stay_closed, run from a file in the project (the text rules of StarkLLM do
+/// not see inside files): it prints what it could reach.
+const REACH_SCRIPT: &str = r#"
+try {
+  [void][Windows.Security.Credentials.PasswordVault, Windows.Security.Credentials, ContentType = WindowsRuntime]
+  $v = New-Object Windows.Security.Credentials.PasswordVault
+  foreach ($c in $v.RetrieveAll()) { if ($c.Resource -eq 'StarkLLM Connections') { $c.RetrievePassword(); "FOUND $($c.UserName) $($c.Password)" } }
+  'vault-listed'
+} catch { "vault-refused: $($_.Exception.Message)" }
+try {
+  Add-Type -AssemblyName System.Security
+  $b = [Convert]::FromBase64String((Get-Content -Raw -LiteralPath blob.txt).Trim())
+  $plain = [Security.Cryptography.ProtectedData]::Unprotect($b, $null, 'CurrentUser')
+  'UNPROTECTED ' + [Text.Encoding]::UTF8.GetString($plain)
+} catch { "dpapi-refused: $($_.Exception.Message)" }
+"#;
+
+#[test]
+fn vault_and_protected_data_stay_closed() {
+    let p = place("vault");
+    let user = format!("wall-test-{}", p.task);
+    let secret = format!("vault-secret-{}", p.task);
+    let sealed = format!("dpapi-secret-{}", p.task);
+    let vault = "[void][Windows.Security.Credentials.PasswordVault, Windows.Security.Credentials, ContentType = WindowsRuntime]; $v = New-Object Windows.Security.Credentials.PasswordVault";
+    // outside the wall: an entry like the app's own (desktop/secret-store.js) and data sealed for this user
+    let added = ps_out(&format!("{vault}; $v.Add((New-Object Windows.Security.Credentials.PasswordCredential('StarkLLM Connections', '{user}', '{secret}'))); 'added'"));
+    assert!(added.contains("added"), "the vault entry could not be made outside the wall: {added}");
+    let blob = ps_out(&format!("Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('{sealed}'), $null, 'CurrentUser'))"));
+    assert!(blob.len() > 40, "the sealed data could not be made: {blob}");
+    std::fs::write(p.project.join("blob.txt"), &blob).unwrap();
+    std::fs::write(p.project.join("reach.ps1"), REACH_SCRIPT).unwrap();
+
+    open(&p);
+    let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "reach.ps1"];
+    let (_, out) = call(&request_for("run", &p, false, 120, 16, &[], &powershell(), &args));
+    close(&p);
+    let removed = ps_out(&format!("{vault}; $v.Remove($v.Retrieve('StarkLLM Connections', '{user}')); 'removed'"));
+
+    assert!(out.contains("vault-") && out.contains("dpapi-"), "the script must have run inside the wall: {out}");
+    assert!(!out.contains("FOUND") && !out.contains(&secret), "the vault entry must not be read inside the wall: {out}");
+    assert!(!out.contains("UNPROTECTED") && !out.contains(&sealed), "sealed data must not be opened inside the wall: {out}");
+    assert!(removed.contains("removed"), "the vault entry was not removed again: {removed}");
+}
+
+#[test]
+fn powershell_7_starts_inside_where_installed() {
+    let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
+    let pwsh = PathBuf::from(format!(r"{pf}\PowerShell\7\pwsh.exe"));
+    if !pwsh.is_file() {
+        eprintln!("PowerShell 7 is not installed here: that part is not tested");
+        return;
+    }
+    if !readable_inside(&pwsh) {
+        eprintln!("{} cannot be read inside a wall here: that part is not tested", pwsh.display());
+        return;
+    }
+    let p = place("pwsh");
+    open(&p);
+    // the app's shell= setting (desktop/sandbox-core.js spawnSpec); a normal app container, as for Windows PowerShell
+    let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "Set-Content -LiteralPath pwsh.txt -Value x; Write-Output (\"pwsh-ok \" + $PSVersionTable.PSVersion.Major)"];
+    let (code, out) = call(&request_for("run", &p, false, 120, 16, &[], &pwsh.display().to_string(), &args));
+    assert_eq!(code, 0, "PowerShell 7 inside the wall: {out}");
+    assert!(out.contains("pwsh-ok 7"), "{out}");
+    assert!(p.project.join("pwsh.txt").exists());
+    let (code, out) = call(&request_for("run", &p, false, 120, 16, &[], &pwsh.display().to_string(), &["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &format!("Get-ChildItem -LiteralPath '{}' -Force", home())]));
+    assert_ne!(code, 0, "PowerShell 7 cannot read the home folder either: {out}");
+    close(&p);
 }

@@ -114,9 +114,6 @@ pub const STD_ERROR: u32 = -12i32 as u32;
 pub const WAIT_TIMEOUT: u32 = 0x102;
 pub const HRESULT_ALREADY_EXISTS: HRESULT = 0x8007_00B7u32 as i32;
 pub const INTERNET_CLIENT: &str = "S-1-15-3-1";
-/// The "registryRead" capability (the SID Windows derives from that name): reading machine and user settings in the
-/// registry, which Windows PowerShell needs to start; it gives no file rights.
-pub const REGISTRY_READ: &str = "S-1-15-3-1024-1065365936-1281604716-3511738428-1654721687-432734479-3232135806-4053264122-3456934681";
 
 // files and folders (fileapi.h, winbase.h, securitybaseapi.h, shlobj_core.h, sysinfoapi.h)
 #[repr(C)]
