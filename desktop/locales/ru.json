@@ -444,5 +444,6 @@
   "Waiting for Windows Hello...": "Ожидание Windows Hello...",
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello не настроен на этом компьютере. Настройте его в Параметрах Windows > Учетные записи > Варианты входа.",
   "Your chats and documents stay hidden until you unlock.": "Ваши чаты и документы скрыты, пока вы не разблокируете StarkLLM.",
-  "unlock StarkLLM": "разблокировать StarkLLM"
+  "unlock StarkLLM": "разблокировать StarkLLM",
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Движок StarkLLM остановился, и его не удалось запустить снова. Его журнал находится в {log}."
 }
