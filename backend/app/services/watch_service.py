@@ -22,6 +22,7 @@ Rules:
 The polling follows the knowledge base watcher (kb_service: folder_files, mtime polling, a thread that stops with
 the engine); the inbox flow is separate from the knowledge base.
 """
+import errno
 import hashlib
 import logging
 import os
@@ -125,18 +126,66 @@ def _readable(path: str) -> bool:
         return False
 
 
+_WINDOWS = os.name == "nt"
+_NOT_SAME_DEVICE = 17          # Windows: ERROR_NOT_SAME_DEVICE
+MOVE_TRIES = 1000              # " (2)" ... " (1000)", then the file stays where it is
+
+
+def _copy_new(src: str, dst: str):
+    """Copies src into a file that does not exist yet (FileExistsError otherwise), with its times."""
+    with open(src, "rb") as f, open(dst, "xb") as g:
+        shutil.copyfileobj(f, g)
+    shutil.copystat(src, dst)
+
+
+def move_no_replace(src: str, dst: str):
+    """Moves src to dst only when nothing is at dst; FileExistsError otherwise. Taking the name and moving are one
+    step, so a file that appears at dst in the meantime is never replaced."""
+    if _WINDOWS:
+        try:
+            os.rename(src, dst)                    # refuses an existing target
+            return
+        except FileExistsError:
+            raise
+        except OSError as e:
+            if getattr(e, "winerror", None) != _NOT_SAME_DEVICE:
+                raise
+        _copy_new(src, dst)                        # another drive mounted inside the folder
+        os.unlink(src)
+        return
+    try:
+        os.link(src, dst)                          # refuses an existing target
+    except FileExistsError:
+        raise
+    except OSError as e:
+        if e.errno == errno.EXDEV:
+            _copy_new(src, dst)
+            os.unlink(src)
+            return
+        # a file system without hard links: take the name with an empty file, then move onto that file only
+        os.close(os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        try:
+            os.replace(src, dst)
+        except BaseException:
+            os.unlink(dst)
+            raise
+        return
+    os.unlink(src)
+
+
 def move_to_imported(folder_path: str, path: str) -> str:
     """Moves the file into <folder>\\imported; a name that is taken gets " (2)", " (3)" ... Never overwrites."""
     target_dir = os.path.join(folder_path, IMPORTED_SUBFOLDER)
     os.makedirs(target_dir, exist_ok=True)
     base, ext = os.path.splitext(os.path.basename(path))
-    target = os.path.join(target_dir, base + ext)
-    n = 2
-    while os.path.exists(target):
-        target = os.path.join(target_dir, f"{base} ({n}){ext}")
-        n += 1
-    shutil.move(path, target)
-    return target
+    for n in range(1, MOVE_TRIES + 1):
+        target = os.path.join(target_dir, base + ext if n == 1 else f"{base} ({n}){ext}")
+        try:
+            move_no_replace(path, target)
+            return target
+        except FileExistsError:
+            continue
+    raise FileExistsError(errno.EEXIST, "No free name in the imported folder", target_dir)
 
 
 def folder_label(path: str) -> str:
