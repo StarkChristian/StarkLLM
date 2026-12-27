@@ -3277,6 +3277,11 @@
   "There are no more hints for this deadline.": "Zu dieser Frist kommen keine Hinweise mehr.",
   "Hints are on again.": "Hinweise sind wieder eingeschaltet.",
   "Restarting the engine…": "Die Engine wird neu gestartet…",
+  "Choose the model by the language of my message": "Modell nach der Sprache meiner Nachricht wählen",
+  "language, model, other model, Persian, Arabic, Japanese": "Sprache, Modell, anderes Modell, Persisch, Arabisch, Japanisch",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Nur zwischen KI-Modellen, die schon auf diesem PC sind. Es wird nichts heruntergeladen, und ein Modell, das Sie selbst gewählt haben, bleibt.",
+  "Show a tip when a better model for my language is not installed": "Einen Tipp zeigen, wenn ein besseres Modell für meine Sprache nicht installiert ist",
+  "tip, better model, install, Persian, Turkish": "Tipp, besseres Modell, installieren, Persisch, Türkisch",
   "Not used for half a year: pair this phone again to use it.": "Ein halbes Jahr nicht benutzt: Verbinden Sie dieses Telefon erneut, um es zu verwenden.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Dieser Computer hat seine Verbindung für Telefone erneuert, und dieses Telefon hat die Änderung nicht rechtzeitig übernommen: Verbinden Sie es erneut, um es zu verwenden."
 }

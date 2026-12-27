@@ -3277,6 +3277,11 @@
   "This hint is hidden until the date comes closer.": "Pengingat ini disembunyikan sampai tanggalnya lebih dekat.",
   "There are no more hints for this deadline.": "Tidak akan ada pengingat lagi untuk tenggat ini.",
   "Hints are on again.": "Pengingat aktif lagi.",
+  "Choose the model by the language of my message": "Pilih model sesuai bahasa pesan saya",
+  "language, model, other model, Persian, Arabic, Japanese": "bahasa, model, model lain, Persia, Arab, Jepang",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Hanya di antara model AI yang sudah ada di komputer ini. Tidak ada yang diunduh, dan model yang Anda pilih sendiri tetap dipakai.",
+  "Show a tip when a better model for my language is not installed": "Tampilkan saran jika model yang lebih cocok untuk bahasa saya belum terpasang",
+  "tip, better model, install, Persian, Turkish": "saran, model lebih cocok, pasang, instal, Persia, Turki",
   "Not used for half a year: pair this phone again to use it.": "Tidak dipakai selama setengah tahun: pasangkan ulang ponsel ini untuk menggunakannya.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Komputer ini memperbarui koneksinya untuk ponsel, dan ponsel ini tidak mengikuti tepat waktu: pasangkan lagi untuk memakainya."
 }

@@ -15,7 +15,8 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_stay, model_window, temporary_chat
+from app.services import (chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_route, model_stay,
+                          model_window, temporary_chat)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -54,7 +55,24 @@ def get_settings(current_user: models.User = Depends(get_current_user)):
 @router.put("/settings")
 def put_settings(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     user = db.get(models.User, current_user.id)
-    return chat_settings.save(db, user, body)
+    # the tips already given and "Don't show again" (model_route) stay when the page sends the settings without them
+    now = chat_settings.read(user)
+    return chat_settings.save(db, user, {"route_hints": now["route_hints"], "route_tips": now["route_tips"], **(body or {})})
+
+
+@router.post("/route-tip")
+def route_tip(body: dict, current_user: models.User = Depends(get_current_user)):
+    """Whether an answer starts with the tip that comes back in every new chat (services/model_route.py), so the window
+    offers "Don't show again" under it."""
+    text = str((body or {}).get("text") or "")[:2000]
+    return {"offer": chat_settings.read(current_user)["route_tips"] and model_route.repeating_tip(text)}
+
+
+@router.put("/route-tips")
+def put_route_tips(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """{"show": false}: "Don't show again" under the tip; {"show": true} shows it again."""
+    user = db.get(models.User, current_user.id)
+    return chat_settings.save(db, user, dict(chat_settings.read(user), route_tips=(body or {}).get("show") is True))
 
 
 @router.get("/trace")
@@ -127,6 +145,8 @@ def make_summary(chat_id: int, req: SummaryRequest, db: Session = Depends(get_db
         if not msg:
             raise HTTPException(status_code=404, detail="Message not found")
     model = _chat_model(cloud_keys.attach(req, current_user.id), current_user.default_model)
+    if (req.provider or "ollama") == "ollama" and not req.base_url:     # the model that answers the chat
+        model = model_route.of_chat(chat.id, model, chat_settings.read(current_user)["route_by_language"])
     result = chat_compaction.compact(chat.id, model, req.provider or "ollama", req.base_url, req.api_key,
                                      req.upto_message_id, manual=True)
     if not result.get("ok"):

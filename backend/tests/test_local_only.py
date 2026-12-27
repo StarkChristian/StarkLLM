@@ -21,6 +21,14 @@ def test_a_foreign_host_name_is_refused():
     assert r.status_code == 403 and "this PC" in r.json()["detail"]
 
 
+def test_the_docker_proxy_name_only_in_docker(monkeypatch):
+    monkeypatch.delenv("STARKLLM_NATIVE_ENGINE", raising=False)
+    assert client.get("/health", headers={"host": "backend:8000"}).status_code == 200
+    monkeypatch.setenv("STARKLLM_NATIVE_ENGINE", "1")
+    assert client.get("/health", headers={"host": "backend:8000"}).status_code == 403
+    assert client.get("/health", headers={"host": "127.0.0.1:18000"}).status_code == 200
+
+
 def test_changes_from_another_web_site_are_refused_but_reading_and_local_pages_work():
     def blocked(r):
         return r.status_code == 403 and "other web sites" in r.json().get("detail", "")

@@ -3277,6 +3277,11 @@
   "There are no more hints for this deadline.": "Bu son tarih için artık hatırlatma yapılmayacak.",
   "Hints are on again.": "Hatırlatmalar yeniden açık.",
   "Restarting the engine…": "Motor yeniden başlatılıyor…",
+  "Choose the model by the language of my message": "Modeli mesajımın diline göre seç",
+  "language, model, other model, Persian, Arabic, Japanese": "dil, model, başka model, Farsça, Arapça, Japonca",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Yalnızca bu bilgisayarda zaten olan yapay zekâ modelleri arasında. Hiçbir şey indirilmez ve kendi seçtiğiniz model korunur.",
+  "Show a tip when a better model for my language is not installed": "Dilim için daha iyi bir model kurulu değilse ipucu göster",
+  "tip, better model, install, Persian, Turkish": "ipucu, daha iyi model, yükle, kur, Farsça, Türkçe",
   "Not used for half a year: pair this phone again to use it.": "Yarım yıldır kullanılmadı: kullanmak için bu telefonu yeniden eşleştirin.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Bu bilgisayar telefonlarla bağlantısını yeniledi ve bu telefon zamanında geçiş yapmadı: kullanmak için yeniden eşleştirin."
 }
