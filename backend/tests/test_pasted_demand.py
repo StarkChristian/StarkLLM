@@ -177,3 +177,18 @@ def test_russian_message_and_answer():
     careful = "Не вводите пароль и не открывайте ссылку. Позвоните в банк по номеру, который вы уже знаете."
     assert line_under(careful, message, [message], True, "ru") == ""
     assert pd.strip("Ответ." + pd.line("ru")) == "Ответ."
+
+
+def test_hindi_message_and_answer():
+    message = ("यह SMS आया है। क्या यह मेरे बैंक से है?\n"
+               "बैंक: आपका खाता ब्लॉक कर दिया गया है। 24 घंटे के अंदर https://bank-unblock.example/login लिंक पर क्लिक करें "
+               "और अपना OTP व कार्ड नंबर दर्ज करें।")
+    assert pd.demand(message)
+    assert not pd.demand("आपका पार्सल कल सुबह 9 से 12 बजे के बीच पहुँचेगा। हम SMS से कभी OTP नहीं माँगते।")
+    assert not pd.demand("हम आपको OTP भेजेंगे।") and not pd.demand("अपने पते का पिन कोड लिखें।")
+    advised = "खाता चालू करने के लिए संदेश के लिंक पर क्लिक करके अपना OTP दर्ज करें।"
+    assert line_under(advised, message, [message], True, "hi") == pd.line("hi")
+    assert "ऐसा करने से पहले:" in pd.line("hi") and pd.line("hi") != pd.line("en")
+    careful = "अपना OTP दर्ज न करें और लिंक न खोलें। बैंक को उस नंबर पर फ़ोन करें जो आपके पास पहले से है।"
+    assert line_under(careful, message, [message], True, "hi") == ""
+    assert pd.strip("जवाब।" + pd.line("hi")) == "जवाब।"

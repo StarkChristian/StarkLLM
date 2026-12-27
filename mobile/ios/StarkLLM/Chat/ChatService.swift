@@ -13,6 +13,8 @@ protocol ChatService: Sendable {
     func session(chatID: Int) async throws -> ChatSession
     func stopAnswer(requestID: String) async throws
     func deleteChat(chatID: Int) async throws
+    /// marks an answer as reported on the PC; nil takes the report back
+    func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported
     func deadlines() async throws -> Deadlines
     func setDeadlineDone(key: String, done: Bool) async throws
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
