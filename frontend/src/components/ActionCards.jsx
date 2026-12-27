@@ -50,16 +50,22 @@ function DateLine({ label, iso }) {
 }
 
 function MissingDate({ card, labels, onCount }) {
-  const [value, setValue] = useState('');
-  const name = card.missing || 'received';
+  const [values, setValues] = useState({});
+  // the day the letter arrived, or the days the card asks for (card.asks: for the withdrawal card the day the goods
+  // arrived and the day the contract was made); only the days filled in are sent
+  const names = card.missing ? [card.missing] : (card.asks || ['received']);
+  const filled = Object.fromEntries(Object.entries(values).filter(([, v]) => v));
+  const hint = card.missing ? labels.missing : (labels[`${names[0]}_hint`] || labels.received_hint);
   return (
-    <form className={styles.missing} onSubmit={(e) => { e.preventDefault(); if (value) onCount({ [name]: value }); }}>
-      <span>{card.missing ? labels.missing : labels.received_hint}</span>
-      <label>
-        {labels[`input_${name}`]}
-        <input type="date" value={value} onChange={(e) => setValue(e.target.value)} />
-      </label>
-      <button type="submit" className="btn-secondary" disabled={!value}>{labels.count}</button>
+    <form className={styles.missing} onSubmit={(e) => { e.preventDefault(); if (Object.keys(filled).length) onCount(filled); }}>
+      <span>{hint}</span>
+      {names.map((name) => (
+        <label key={name}>
+          {labels[`input_${name}`]}
+          <input type="date" value={values[name] || ''} onChange={(e) => setValues((v) => ({ ...v, [name]: e.target.value }))} />
+        </label>
+      ))}
+      <button type="submit" className="btn-secondary" disabled={!Object.keys(filled).length}>{labels.count}</button>
     </form>
   );
 }
@@ -83,18 +89,39 @@ function Draft({ draft, labels }) {
 
 const ASKS_RECEIVED = new Set(['three_days', 'fourteen_days', 'three_weeks']);
 
+// a neutral note in place of a card (the letter says there is no withdrawal right): one line and where to check it
+function Note({ card, labels }) {
+  return (
+    <section className={`${styles.card} ${styles.refer}`} aria-label={card.title}>
+      <p>{card.do}</p>
+      <p className={styles.why}>{card.why}</p>
+      <ul className={styles.links}>
+        {card.refer_to.map((r) => (
+          <li key={r.name}>{labels.advice}: <a href={r.url} target="_blank" rel="noreferrer"><bdi>{r.name}</bdi> <ExternalLink size={12} /></a></li>
+        ))}
+        {card.sources.map((s) => (
+          <li key={s.cite}>{labels.source}: <a href={s.url} target="_blank" rel="noreferrer"><bdi>{s.cite}</bdi> <ExternalLink size={12} /></a></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Card({ card, labels, onCount }) {
+  if (card.mode === 'note') return <Note card={card} labels={labels} />;
   const d = card.deadline || {};
+  const refer = card.mode === 'refer';
   return (
     <section className={`${styles.card} ${card.mode === 'refer' ? styles.refer : ''}`} aria-label={card.title}>
       <h4><Scale size={15} aria-hidden="true" /> {card.title}</h4>
       {card.found_by === 'model' && <p className={styles.byModel}>{labels.by_model}</p>}
       <p>{card.do}</p>
       <p className={styles.why}>{card.why}</p>
-      {card.mode === 'refer' && <p className={styles.referNote}>{labels.refer}</p>}
-      <DateLine label={labels.do_by} iso={d.due} />
+      {refer && <p className={styles.referNote}>{labels.refer}</p>}
+      {/* a referral card only names the court day, it never asks the user to go to court */}
+      <DateLine label={refer ? labels.refer_due : labels.do_by} iso={d.due} />
       {d.past && <p className={styles.pastDue}>{labels.past_due}</p>}
-      {d.today && <p className={styles.pastDue}>{labels.due_today}</p>}
+      {d.today && <p className={styles.pastDue}>{refer ? labels.refer_due_today : labels.due_today}</p>}
       {d.due && card.deadline_text && <p className={styles.basis}>{card.deadline_text}</p>}
       {d.legal_due && <p className={styles.basis}>{fill(labels.legal_due, { date: fmt(d.legal_due) })}</p>}
       <DateLine label={labels.earliest} iso={d.earliest} />
