@@ -4,7 +4,7 @@ the plan read it whole and the chat step then left passages out; now the plan us
 left out. The prompt is built as chat.py builds it (passage labels, the search's order)."""
 import pytest
 
-from app.services import context_budget as cb, retrieval_plan, search_rank, small_cpu
+from app.services import chat_settings, context_budget as cb, retrieval_plan, search_rank, small_cpu
 from app.services.chat_pipeline.citations import _build_citation_label, _citation_filename
 from app.services.untrusted import BEGIN_DATA, END_DATA
 
@@ -45,17 +45,22 @@ class _Rag:
                  "_vector_sim": 0.9 - 0.01 * i} for i, p in enumerate(ranked)], []
 
 
-def _turn(prefs):
+CHOSEN = {"context_sizes": {"qwen3:8b": 4096}}   # the kit's "ctx 4096": the chat runs in SMALLEST_CHAT (8192)
+
+
+def _turn(plan_prefs, chat_window):
+    """One single-turn answer: the plan made with plan_prefs, the prompt fitted to chat_window (chat_compaction.fit: the
+    chosen size, else the engine's window)."""
     ws, _kb = retrieval_plan.retrieve(_Rag(_pieces()), model="qwen3:8b", provider="ollama", base_url=None,
                                       workspace_id=1, user_id=1, query_text=QUESTION, use_kb=False,
-                                      use_context_compression=False, prefs=prefs)
+                                      use_context_compression=False, prefs=plan_prefs)
     body = "\n\n".join(f"[Document: {_build_citation_label(r)[0]}]\n{r['content']}" for r in ws)
     order = {_build_citation_label(r)[0]: (i, _citation_filename(r.get("metadata") or {}))
              for i, r in enumerate(search_rank.best_first(ws))}
     messages = [{"role": "system", "content": f"{RULES}\n<<<{BEGIN_DATA}>>>\n{body}\n<<<{END_DATA}>>>"},
                 {"role": "user", "content": QUESTION}]
     numbers = {}
-    out = cb.fit_chat_messages(messages, cb.SMALLEST_CHAT, numbers=numbers, order=order)
+    out = cb.fit_chat_messages(messages, chat_window, numbers=numbers, order=order)
     return ws, out, numbers
 
 
@@ -65,15 +70,23 @@ def _engine(monkeypatch):
     monkeypatch.setattr(small_cpu, "active", lambda *a, **k: False)
 
 
-def test_the_old_plan_sends_the_workspace_whole_and_the_chat_window_cuts_it():
-    """What Topol logged ("too little room in window 8192: N passage(s) left out"): the plan without the chosen size."""
-    ws, _out, numbers = _turn(None)
+def test_before_the_fix_a_chosen_8192_cut_the_workspace_read_whole():
+    """What Topol logged on 2.9.0 ("too little room in window 8192: N passage(s) left out"): the chat ran in the chosen
+    8192, but the plan ignored the choice and read the workspace whole for the engine's 24576."""
+    ws, _out, numbers = _turn(None, cb.SMALLEST_CHAT)
     assert len(ws) == len(_pieces()) and all(r.get("_whole_workspace") for r in ws)
     assert numbers["documents_left_out"]
 
 
-def test_with_a_chosen_window_nothing_is_left_out_of_a_single_turn():
-    ws, out, numbers = _turn({"context_sizes": {"qwen3:8b": 4096}})
+def test_no_size_chosen_the_workspace_is_read_whole_and_nothing_is_left_out():
+    """The default: plan and chat both use the engine's window."""
+    ws, out, numbers = _turn(chat_settings.clean({}), 24576)
+    assert len(ws) == len(_pieces()) and all(r.get("_whole_workspace") for r in ws)
+    assert numbers["documents_left_out"] == [] and "could not be given to you in full" not in out[0]["content"]
+
+
+def test_after_the_fix_a_chosen_8192_leaves_nothing_out_of_a_single_turn():
+    ws, out, numbers = _turn(CHOSEN, cb.SMALLEST_CHAT)
     assert not any(r.get("_whole_workspace") for r in ws) and 0 < len(ws) < len(_pieces())
     assert numbers["documents_left_out"] == [] and numbers["dropped"] == 0
     assert "b_gas_bill.txt" in out[0]["content"]          # the letter asked about is among the passages
@@ -82,5 +95,5 @@ def test_with_a_chosen_window_nothing_is_left_out_of_a_single_turn():
 
 def test_the_plan_logs_the_chosen_window(caplog):
     caplog.set_level("INFO", logger="app.services.retrieval_plan")
-    _turn({"context_sizes": {"qwen3:8b": 4096}})
+    _turn(CHOSEN, cb.SMALLEST_CHAT)
     assert any(f"window={cb.SMALLEST_CHAT} " in r.getMessage() for r in caplog.records)
