@@ -173,7 +173,7 @@ def test_a_request_that_waits_for_the_first_byte_ends_too(outside, level):
 @pytest.mark.parametrize("level", CLOSED)
 def test_the_import_of_a_page_ends(outside, level):
     with serving() as s:
-        ended(cut(s, Work(lambda: netguard.fetch(s.url, feature="web_import", timeout=30)), level))
+        ended(cut(s, Work(lambda: netguard.fetch(s.url, feature="web_import", timeout=30, internet_only=False)), level))
 
 
 def test_the_old_switch_ends_them_too(outside):
@@ -311,6 +311,8 @@ def test_the_download_of_a_reading_language_ends_and_works_again(outside, monkey
     monkeypatch.setattr(ocr, "data_dir", lambda: str(tmp_path / "ocr"))
     monkeypatch.setattr(ocr, "_manifest_file", lambda: str(tmp_path / "list.json"))
     monkeypatch.setattr(ocr, "downloaded", lambda: [])
+    monkeypatch.setitem(ocr.ocr_pack_pins.PINS, "fra", (len(data), ocr.ocr_pack_pins.git_object_id(data)))
+    monkeypatch.delitem(ocr.ocr_pack_pins.SHA256, "fra")
     step = len(data) // 60
     with serving() as s:
         s.parts = lambda path: [data[i:i + step] for i in range(0, len(data), step)]
@@ -359,10 +361,12 @@ class Hub(Server):
 
 
 @pytest.mark.parametrize("level", CLOSED)
-def test_the_download_of_a_speech_model_ends_and_works_again(outside, tmp_path, level):
+def test_the_download_of_a_speech_model_ends_and_works_again(outside, tmp_path, level, monkeypatch):
     hub = pytest.importorskip("huggingface_hub")
     from huggingface_hub import constants
     assert constants.HF_HUB_DISABLE_XET, "hf-xet connects past the network layer (app/core/config.py)"
+    # the tests keep the Hub offline (conftest.py); this one downloads from its own server on this PC
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", False)
     data = os.urandom(30_000_000)
     s = Hub({"model.bin": data})
 

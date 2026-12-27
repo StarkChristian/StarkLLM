@@ -58,7 +58,7 @@ public struct PairResponse: Decodable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         deviceID = try c.decode(String.self, forKey: .deviceID)
         token = try c.decode(String.self, forKey: .token)
-        pcName = try c.value(.pcName, "")
+        pcName = PairingInfo.cleanName(try c.value(.pcName, ""))
         version = try c.value(.version, "")
         level = try c.value(.level, "work")
     }
@@ -79,15 +79,21 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var features: [String]
     /// the PC searches the web for a question of this phone; an older one drops `use_web_search` without a word
     public var searchesWeb: Bool { features.contains("web_search") }
+    /// the PC keeps the user's reports of its answers ("Report this answer")
+    public var keepsReports: Bool { features.contains("answer_reports") }
+    /// the id this PC has at the relay now (2.10; older PCs send none, then the one of the pairing code stays)
+    public var relayID: String?
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
+        case relayID = "relay_id"
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
-                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = []) {
+                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [], relayID: String? = nil) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
         (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
+        self.relayID = relayID
     }
 
     public init(from decoder: Decoder) throws {
@@ -95,7 +101,9 @@ public struct Hello: Decodable, Equatable, Sendable {
         self.init(pcName: try c.value(.pcName, ""), version: try c.value(.version, ""),
                   deviceID: try c.value(.deviceID, ""), signedIn: try c.value(.signedIn, false),
                   level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""),
-                  features: try c.value(.features, []))
+                  features: try c.value(.features, []),
+                  // one that is no relay id is left out: the hello itself is still good
+                  relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil })
     }
 
     /// the way this answer came, for the top bar ("Connected · away · direct")

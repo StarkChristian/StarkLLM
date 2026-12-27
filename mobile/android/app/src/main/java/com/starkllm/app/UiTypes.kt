@@ -6,6 +6,7 @@ import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.EngineStatus
+import com.starkllm.app.data.FEATURE_ANSWER_REPORTS
 import com.starkllm.app.data.FEATURE_WEB_SEARCH
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Home
@@ -129,6 +130,10 @@ data class UiState(
     val silent: Boolean = false,
     /** a hello is on its way to find out whether the PC can be reached (start, back from the background, Refresh; #645) */
     val checking: Boolean = false,
+    /** the PC answered its hello with "engine-not-ready": the computer is there, StarkLLM on it is starting or stopped */
+    val engineDown: Boolean = false,
+    /** the last hello was refused for too many wrong tries from this phone (429): it passes after about 10 minutes */
+    val tooManyTries: Boolean = false,
     val notice: Notice? = null,
     val info: Info? = null,
     val workspaces: List<Workspace>? = null,
@@ -201,17 +206,30 @@ data class UiState(
  * CONNECTED; while one is on its way it is CHECKING (an older answer is not shown as "Connected" meanwhile), and a PC
  * that did not answer it in time is UNREACHABLE.
  */
-enum class Reach { NONE, CHECKING, CONNECTED, BUSY, UNREACHABLE }
+enum class Reach { NONE, CHECKING, CONNECTED, BUSY, ENGINE_DOWN, TOO_MANY_TRIES, UNREACHABLE }
 
-internal fun reachOf(paired: Boolean, answered: Boolean, silent: Boolean, checking: Boolean): Reach = when {
+internal fun reachOf(paired: Boolean, answered: Boolean, silent: Boolean, checking: Boolean, engineDown: Boolean = false, tooManyTries: Boolean = false): Reach = when {
     !paired -> Reach.NONE
     checking -> Reach.CHECKING
+    tooManyTries -> Reach.TOO_MANY_TRIES
+    engineDown -> Reach.ENGINE_DOWN
     silent -> Reach.BUSY
     answered -> Reach.CONNECTED
     else -> Reach.UNREACHABLE
 }
 
-val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, checking)
+val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, checking, engineDown, tooManyTries)
+
+/**
+ * A hello that failed: not connected; silent (NO_ANSWER) is there and busy; NOT_READY is a computer that answers while
+ * StarkLLM on it is starting or stopped (the desktop's phone link answers hello with 503 engine-not-ready then);
+ * TOO_MANY_TRIES is a computer that answers and does not take this phone for a while (429 try-later)
+ */
+internal fun UiState.afterNoHello(problem: Problem?): UiState {
+    val silent = problem == Problem.NO_ANSWER
+    return copy(hello = if (silent) hello else null, silent = silent, checking = false, engineDown = problem == Problem.NOT_READY,
+        tooManyTries = problem == Problem.TOO_MANY_TRIES)
+}
 
 /** the PC answered its last hello: what needs it (the web search, the live Lucy) may look available */
 val UiState.online: Boolean get() = reach == Reach.CONNECTED
@@ -222,7 +240,16 @@ val UiState.online: Boolean get() = reach == Reach.CONNECTED
  */
 val UiState.offersWebSearch: Boolean get() = hello?.features.orEmpty().contains(FEATURE_WEB_SEARCH) && pc?.offline != true
 
+/** answers can be reported: the PC says it keeps reports (an older PC: no Report button, no promise it cannot keep) */
+val UiState.offersReports: Boolean get() = hello?.features.orEmpty().contains(FEATURE_ANSWER_REPORTS)
+
 /** back after this time in the background, the lists of Today are read again, not only the hello */
 internal const val LISTS_OLD_MS = 3 * 60_000L
 
 internal fun listsAreOld(awayMs: Long): Boolean = awayMs >= LISTS_OLD_MS
+
+/**
+ * The notice that this phone was removed on the PC stays until the user dismisses it or picks a computer: what happens
+ * next for the next paired PC (it starts loading, it cannot be reached) does not cover it (Line T, 26 Dec 2026).
+ */
+fun UiState.noticeAfter(next: Notice?): Notice? = if (notice?.problem?.removesPairing == true) notice else next

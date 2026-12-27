@@ -56,6 +56,9 @@ function request(port, { method = 'GET', path: p = '/', headers = {}, body = nul
   });
 }
 
+// the person at the PC allows every pairing at once (the confirm itself: pair-confirm.test.js and the tests below)
+const allowAll = () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null });
+
 async function setup(t, opts = {}) {
   const engine = await fakeEngine(opts.engine);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phonelink-'));
@@ -65,7 +68,7 @@ async function setup(t, opts = {}) {
   const make = () => createPhoneLink({
     dir, guard, getApi: () => api, refreshToken: async () => { calls.refresh += 1; }, version: '2.4.0', pcName: 'GEEKOM',
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', ...opts.link
+    firstPort: 0, listenHost: '127.0.0.1', createConfirm: allowAll, ...opts.link
   });
   const link = make();
   t.after(() => {
@@ -84,6 +87,8 @@ async function paired(t, opts) {
   const port = s.link.status().port;
   const r = await request(port, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name: 'Galaxy Z Flip5' }, pin: q.get('f') });
   assert.strictEqual(r.status, 200);
+  // a new phone starts at "ask"; most tests here use what "work" allows
+  if (!(opts && opts.level === 'ask')) s.link.setLevel(r.json.device_id, 'work');
   return { ...s, port, pin: q.get('f'), token: r.json.token, deviceId: r.json.device_id };
 }
 
@@ -127,6 +132,19 @@ test('a phone\'s session goes to an engine that proved itself only', async (t) =
   assert.strictEqual(r.status, 503);
   assert.strictEqual(r.json.error, 'engine-not-ready');
   assert.strictEqual(s.engine.seen.length, before, 'nothing was sent');
+});
+
+test('while the engine does not run, the hello says so instead of "Connected" (engine-watch-core.js)', async (t) => {
+  let running = true;
+  const s = await paired(t, { link: { engineReady: async () => running } });
+  const hello = () => request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual((await hello()).status, 200);
+  running = false;                                       // ended, or being started again by the watch
+  const r = await hello();
+  assert.strictEqual(r.status, 503);
+  assert.deepStrictEqual(r.json, { error: 'engine-not-ready', pc_name: 'GEEKOM', version: '2.4.0' });   // the phone maps it to NOT_READY
+  running = true;
+  assert.strictEqual((await hello()).status, 200);
 });
 
 // ---- pairing
@@ -376,7 +394,7 @@ test('an engine that sends nothing any more does not keep the phone waiting for 
     const { createPhoneLink, DEVICE_HEADER } = require('./phonelink'); const { createGuard } = require('./netguard');
     const engine = net.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.write('HTTP/1.1 200 OK\\r\\ntransfer-encoding: chunked\\r\\n\\r\\n5\\r\\nHello\\r\\n')); });
     engine.listen(0, '127.0.0.1', async () => {
-      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1' });
+      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createConfirm: () => ({ ask: async () => 'allow', cancel() {}, current: () => null }) });
       await link.setEnabled(true);
       const q = new URL(link.startPairing().uri).searchParams, port = link.status().port;
       const req = (p, method, headers, body, done) => { const r = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => { let x = ''; res.on('data', (c) => { x += c; }); res.on('end', () => done(x)); res.on('error', () => done('BROKEN ' + x)); }); r.on('error', () => done('BROKEN')); r.end(body); };
@@ -396,6 +414,21 @@ test('a removed phone is refused at once', async (t) => {
   const r = await request(s.port, { path: '/api/v1/workspaces/', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(r.status, 401);
   assert.deepStrictEqual(s.link.status().devices, []);
+});
+
+test('while StarkLLM is locked on the PC (app lock), a paired phone is refused with "pc-locked" and nothing is forwarded', async (t) => {
+  let locked = true;
+  const s = await paired(t, { link: { locked: () => locked } });
+  const before = s.engine.seen.length;
+  for (const p of ['/phone/v1/hello', '/phone/v1/status', '/api/v1/workspaces/']) {
+    const r = await request(s.port, { path: p, headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+    assert.strictEqual(r.status, 423, p);
+    assert.deepStrictEqual(r.json, { error: 'pc-locked' });
+  }
+  assert.strictEqual(s.engine.seen.length, before);
+  locked = false;
+  const r = await request(s.port, { path: '/api/v1/workspaces/', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual(r.status, 200);
 });
 
 test('paired phones and the switch survive a restart of the app', async (t) => {
@@ -490,9 +523,10 @@ test('the QR code of a pairing address is a square of a valid size', () => {
 
 // ---- what a phone may do (levels set in Settings > Phone)
 
-test('a new phone may "work": ask, send documents, mark deadlines done; not run actions on the PC', async (t) => {
-  const s = await paired(t);
-  assert.strictEqual(s.link.status().devices[0].level, 'work');
+test('a new phone may only "ask"; set to "work" it sends documents and marks deadlines done; not run actions on the PC', async (t) => {
+  const s = await paired(t, { level: 'ask' });
+  assert.strictEqual(s.link.status().devices[0].level, 'ask');
+  s.link.setLevel(s.deviceId, 'work');
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(hello.json.level, 'work');
   for (const [method, p] of [['GET', '/api/v1/chat/models'], ['PUT', '/api/v1/dashboard/deadlines/done'], ['POST', '/api/v1/documents/1/upload'],
@@ -828,7 +862,8 @@ test('a phone paired without an account uses the local user, as before', async (
 test('a phone keeps its own sealed session after a restart, and loses its pairing when its account signs out', async (t) => {
   const seal = (x) => Buffer.from(`sealed:${x}`).toString('base64');
   const unseal = (x) => Buffer.from(x, 'base64').toString().replace(/^sealed:/, '');
-  const s = await setup(t, { link: { seal, unseal } });
+  const lines = [];
+  const s = await setup(t, { link: { seal, unseal, log: (line) => lines.push(line) } });
   s.api.token = null;
   await s.link.setEnabled(true);
   const q = new URL(s.link.startPairing({ user: 'anna', session: 'ANNA-PHONE-SESSION' }).uri).searchParams;
@@ -837,6 +872,7 @@ test('a phone keeps its own sealed session after a restart, and loses its pairin
   assert.strictEqual(r.status, 200);
   const saved = fs.readFileSync(path.join(s.dir, 'phone-link.json'), 'utf8');
   assert.ok(!saved.includes('ANNA-PHONE-SESSION'), 'the session is not in the file as plain text');
+  assert.ok(lines.some((l) => l.includes('sealed by the key store')) && !lines.some((l) => /Windows/.test(l)), 'the log names no system: this also runs on a Mac');
   s.link.stop();
   const again = s.make();
   t.after(() => again.stop());
@@ -851,4 +887,11 @@ test('a phone keeps its own sealed session after a restart, and loses its pairin
   assert.strictEqual(again.status().devices.length, 0);
   const gone = await request(port2, { path: '/phone/v1/hello', headers, pin: q.get('f') });
   assert.strictEqual(gone.status, 401);
+});
+
+test("the certificate does not name the computer: with TLS 1.2 it is sent in the clear", async (t) => {
+  const s = await setup(t);
+  await s.link.setEnabled(true);
+  const cert = new crypto.X509Certificate(fs.readFileSync(path.join(s.dir, 'phone-link-cert.pem')));
+  assert.strictEqual(cert.subject, 'CN=StarkLLM phone link');
 });

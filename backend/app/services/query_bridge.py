@@ -145,8 +145,15 @@ def translate(question: str, target: str, model: str, chat: Callable) -> Optiona
 
 
 def local_model(model: Optional[str]) -> bool:
-    """A model this PC runs (Ollama, not a ":cloud" model): only those translate the question."""
-    return bool(model) and not re.search(r"[:-]cloud\b", model)
+    """A model this PC runs (Ollama, not a cloud model, also not one under another name): only those translate the
+    question."""
+    if not model or re.search(r"[:-]cloud\b", model):
+        return False
+    from app.services import llm_service
+    try:
+        return llm_service.runs_here(model)
+    except Exception:   # Ollama does not say where it runs: not used
+        return False
 
 
 def reset() -> None:

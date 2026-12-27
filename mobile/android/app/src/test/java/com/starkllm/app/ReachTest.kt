@@ -2,6 +2,7 @@ package com.starkllm.app
 
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Link
+import com.starkllm.app.data.Problem
 import com.starkllm.app.ui.reachText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,5 +84,39 @@ class ReachTest {
         val waiting = com.starkllm.app.data.QueuedQuestion("q", link.id, 1, text = "Frage")
         for (s in listOf(UiState(), idle.copy(busy = true), idle.copy(checking = true), idle.copy(answeringFor = 1), idle.copy(uploading = true),
             idle.copy(queueSending = "q"), idle.copy(transcribing = true), idle.copy(queue = listOf(waiting)))) assertEquals(false, s.mayRecheck)
+    }
+
+    /** Line K's engine restart: the phone link answers hello with 503 engine-not-ready while StarkLLM on the PC does not run */
+    @Test
+    fun aComputerThatAnswersWhileStarkLlmIsStoppedIsNotUnreachable() {
+        val down = UiState(link = link, hello = hello, checking = true).afterNoHello(Problem.NOT_READY)
+        assertEquals(Reach.ENGINE_DOWN, down.reach)
+        assertFalse("never Connected", down.online)
+        assertNull(down.hello)
+        assertEquals(R.string.pc_engine_down, reachText(down.reach, down.hello))
+        // another hello on its way says "checking"; one that is answered ends it (AppViewModel sets engineDown = false)
+        assertEquals(Reach.CHECKING, down.copy(checking = true).reach)
+        assertEquals(Reach.CONNECTED, down.copy(hello = hello, engineDown = false).reach)
+        // other failures as before
+        assertEquals(Reach.UNREACHABLE, down.afterNoHello(Problem.UNREACHABLE).reach)
+        assertEquals(Reach.UNREACHABLE, UiState(link = link, hello = hello).afterNoHello(null).reach)
+        assertEquals(Reach.BUSY, UiState(link = link, hello = hello).afterNoHello(Problem.NO_ANSWER).reach)
+    }
+
+    /** 429 try-later: the computer answers and does not take this phone for about 10 minutes (too many wrong tries) */
+    @Test
+    fun aComputerThatBlocksThisPhoneForAWhileSaysSo() {
+        val blocked = UiState(link = link, hello = hello, checking = true).afterNoHello(Problem.TOO_MANY_TRIES)
+        assertEquals(Reach.TOO_MANY_TRIES, blocked.reach)
+        assertFalse("never Connected", blocked.online)
+        assertNull(blocked.hello)
+        assertEquals(R.string.pc_too_many_tries, reachText(blocked.reach, blocked.hello))
+        assertEquals(R.string.pc_too_many_tries_short, reachText(blocked.reach, blocked.hello, short = true))
+        // not the engine's state, and it ends like it
+        assertFalse(blocked.engineDown)
+        assertEquals(Reach.ENGINE_DOWN, blocked.afterNoHello(Problem.NOT_READY).reach)
+        assertEquals(Reach.CHECKING, blocked.copy(checking = true).reach)
+        assertEquals(Reach.CONNECTED, blocked.copy(hello = hello, engineDown = false, tooManyTries = false).reach)
+        assertEquals(Reach.UNREACHABLE, blocked.afterNoHello(Problem.UNREACHABLE).reach)
     }
 }

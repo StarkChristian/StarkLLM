@@ -39,7 +39,11 @@ function outcomeText(item) {
   switch (item.outcome) {
     case 'imported': return t('Imported');
     case 'duplicate': return t('Already there');
-    case 'skipped': return item.detail === 'too_large' ? t('Skipped: too large') : t('Skipped: the file does not match its type');
+    case 'skipped': return ({
+      too_large: t('Skipped: too large'),
+      too_many: t('Skipped: too many attachments in one mail'),
+      unreadable: t('Skipped: the mail could not be read'),
+    })[item.detail] || t('Skipped: the file does not match its type');
     default: return errorText(item.detail);
   }
 }

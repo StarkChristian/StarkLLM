@@ -86,13 +86,9 @@ logging.getLogger("uvicorn.access").addFilter(_PathOnly())
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 os.makedirs(settings.CHROMA_PERSIST_DIRECTORY, exist_ok=True)
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:3000",
-    "http://localhost:8080",
-    "http://localhost",
-]
+# Pages of other ports that may use the engine from a browser: the published ports, and dev servers only in dev mode
+# (app/core/origins.py). The engine's own page needs no CORS.
+from app.core import origins as _origins
 
 CORS_HEADERS = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS, PATCH",
@@ -154,7 +150,7 @@ async def cors_middleware(request: Request, call_next):
 
     # Handle preflight (OPTIONS) immediately — don't even call the route
     if request.method == "OPTIONS":
-        if origin in ALLOWED_ORIGINS:
+        if _origins.allowed_cors(origin):
             headers = {**CORS_HEADERS, "Access-Control-Allow-Origin": origin}
         else:
             headers = {}
@@ -164,7 +160,7 @@ async def cors_middleware(request: Request, call_next):
     response = await call_next(request)
 
     # Inject CORS headers into every response (including 401/403/500)
-    if origin in ALLOWED_ORIGINS:
+    if _origins.allowed_cors(origin):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID, X-KB-Used, X-KB-Sources, X-WS-Sources, X-Web-Sources, X-Web-Sources-Urls, X-Cloud-Provider, X-Chat-Renamed, X-Question-ID"
@@ -177,24 +173,7 @@ async def cors_middleware(request: Request, call_next):
 # requests of its own pages (Origin) or of programs on the PC (curl, MCP clients), which send no Origin. Registered last,
 # so it runs first.
 # ---------------------------------------------------------------------------
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "backend"}  # "backend": the web UI's proxy inside Docker
-
-
-def _host_name(value: str) -> str:
-    value = (value or "").strip().lower()
-    if "://" in value:
-        value = value.split("://", 1)[1]
-    value = value.split("/", 1)[0]
-    if value.startswith("["):
-        return value[1:value.find("]")] if "]" in value else value
-    return value.rsplit(":", 1)[0] if value.count(":") == 1 else value
-
-
-def _allowed_hosts() -> set:
-    extra = {h.strip().lower() for h in os.getenv("STARKLLM_ALLOWED_HOSTS", "").split(",") if h.strip()}
-    if os.getenv("PYTEST_CURRENT_TEST"):
-        extra.add("testserver")  # FastAPI's test client
-    return LOCAL_HOSTS | extra
+from app.core.local_hosts import LOCAL_HOSTS, host_name as _host_name, allowed_hosts as _allowed_hosts  # noqa: E402,F401
 
 
 @app.middleware("http")
@@ -204,7 +183,7 @@ async def local_only(request: Request, call_next):
         return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
     if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
-        if _host_name(origin) not in allowed:
+        if not _origins.may_use(origin, request.headers.get("host", ""), allowed, request.url.scheme):
             return JSONResponse({"detail": "Requests from other web sites are not allowed."}, status_code=403)
     return await call_next(request)
 
@@ -214,6 +193,8 @@ async def phone_requests(request: Request, call_next):
     """Requests of a paired phone are marked: the desktop app says so when it passes one on, and a phone's own session
     says so too. Their questions are answered only by models on this PC (netguard.check_model)."""
     from app.api.auth import is_phone_session
+    from app.core import request_account
+    request_account.begin()   # get_current_user names the account; records kept per account use it
     netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
                                or is_phone_session(request.headers.get("authorization", "")))
     return await call_next(request)
@@ -244,7 +225,7 @@ async def statement_error_handler(request: Request, exc: StatementError):
 async def http_exception_handler(request: Request, exc: HTTPException):
     origin = request.headers.get("origin", "")
     extra_headers = {}
-    if origin in ALLOWED_ORIGINS:
+    if _origins.allowed_cors(origin):
         extra_headers["Access-Control-Allow-Origin"] = origin
         extra_headers["Access-Control-Allow-Credentials"] = "true"
     return JSONResponse(
@@ -258,7 +239,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 async def generic_exception_handler(request: Request, exc: Exception):
     origin = request.headers.get("origin", "")
     extra_headers = {}
-    if origin in ALLOWED_ORIGINS:
+    if _origins.allowed_cors(origin):
         extra_headers["Access-Control-Allow-Origin"] = origin
         extra_headers["Access-Control-Allow-Credentials"] = "true"
     return JSONResponse(
@@ -282,9 +263,12 @@ def health_check():
 def version():
     """The web UI only reaches /api/ through its proxy; the About page reads the version here.
     code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker).
-    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so)."""
+    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so).
+    chat_rewind: whether chats offer "Rewind to here" and "New chat from here" (STARKLLM_CHAT_REWIND)."""
     from app.api.system import code_runner_enabled
-    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available()}
+    from app.services import chat_rewind
+    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available(),
+            "chat_rewind": chat_rewind.enabled()}
 
 # Every outgoing connection of the engine is recorded, and refused while the app is fully offline (roadmap phase 3)
 netguard.install()
@@ -393,6 +377,13 @@ def on_startup():
         from app.services import mail_import
         mail_import.start()
 
+    try:  # a temporary chat lives only while it is open: one left by a hard close goes now (services/temporary_chat.py)
+        from app.db.session import SessionLocal
+        from app.services import temporary_chat
+        with SessionLocal() as _db:
+            temporary_chat.wipe_leftovers(_db)
+    except Exception as e:
+        logger.warning(f"Could not remove temporary chats of an earlier run: {type(e).__name__}")
     from app.services import trash
     trash.start()   # sorts out what an interrupted deletion or an older version left; it empties nothing
 

@@ -17,6 +17,8 @@ StarkLLM can work together with other programs on this PC. There are three pages
 
 When the AI wants to use a tool in the chat, it asks you first. Tools that only read may be allowed for one session. Tools that change, run, send or delete ask every time and show everything they would send. Passwords and keys are kept in Windows Credential Manager.
 
+If an answer in a chat has used your documents, a web page or a web search, StarkLLM asks more carefully in that chat: a tool that changes, runs, sends or deletes something also needs a tick in the box **I have checked the arguments and want this to run.**, and a tool that only reads asks again, even if you allowed it for this session. Since version 2.9.1 this also holds for an answer you have just received, not only for chats you open again later.
+
 You can also install a packaged connection (a .mcpb file) with **Choose a .mcpb file…** or by dropping it on the page. StarkLLM shows what it contains first; install it only if you trust where it comes from.
 
 **Show the call log** lists every tool call. **Stop all connections** ends every running connection at once and forgets the tools you allowed for this session.
@@ -57,4 +59,4 @@ In the chat you can now ask the assistant to list, explain, create, change and t
 - **Connection:** opening this page checks that n8n answers; **Reconnect** checks again. When n8n was not running, the connection comes back by itself within a few minutes. When n8n refuses the saved token (this happens after n8n restarts), StarkLLM removes it: create a new token in n8n and paste it here.
 - **Where:** only an address on this PC or in your home network, or a host you add under **Other hosts** (https only). The token is kept in Windows Credential Manager.
 
-> **Note:** n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.
+> **Note:** n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n. Use a current version of n8n (2.50.19 or newer, 3.7.5 or newer, or 3.8.1 or newer) and keep it up to date: its makers publish fixes regularly.

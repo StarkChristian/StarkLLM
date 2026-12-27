@@ -63,7 +63,7 @@ Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la ri
 
 In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità attiva appare come un'etichetta colorata nella casella dei messaggi; la sua **x** la disattiva:
 
-- **Attività web** e **Terminale**: nell'app desktop su Windows, StarkLLM lavora sui siti web nel proprio browser oppure in una cartella di progetto scelta da Lei. Le chiede conferma prima di acquistare, prenotare o inviare qualcosa, e prima di ogni comando o modifica a un file. Il **Terminale** compare nel menu solo dopo aver attivato **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e permessi**. Veda [Attività web](help:web-tasks#start).
+- **Attività web** e **Terminale**: nell'app desktop su Windows, StarkLLM lavora sui siti web nel proprio browser oppure in una cartella di progetto scelta da Lei. Le chiede conferma prima di prenotare o inviare qualcosa, e prima di ogni comando o modifica a un file. Pagare, comprare, fare bonifici e accedere sono sempre passi Suoi. Il **Terminale** compare nel menu solo dopo aver attivato **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e permessi**. Veda [Attività web](help:web-tasks#start).
 - **Confronta modelli**: fa la stessa domanda a un secondo modello su questo PC. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
 
 Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.

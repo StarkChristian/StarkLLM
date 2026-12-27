@@ -31,6 +31,12 @@ struct ModelsTests {
         // no PC up to 2.8.3 sends features: no web search for a phone
         #expect(!hello.searchesWeb)
         #expect(try decode(Hello.self, #"{"features":["something","web_search"]}"#).searchesWeb)
+        // the PC's own id at the relay (2.10); one that is no id is left out and the hello stays good
+        let id = String(repeating: "A", count: 22)
+        #expect(try decode(Hello.self, #"{"relay_id":"\#(id)"}"#).relayID == id)
+        for other in ["{}", #"{"relay_id":null}"#, #"{"relay_id":""}"#, #"{"relay_id":"a b"}"#, #"{"relay_id":5}"#] {
+            #expect(try decode(Hello.self, other).relayID == nil, "\(other)")
+        }
         // an older PC sends no level: "work"
         #expect(try decode(Hello.self, "{}").level == "work")
     }
@@ -68,16 +74,17 @@ struct ModelsTests {
         #expect(p(403, #"{"error":"not-allowed"}"#) == .notAllowed)
         #expect(p(403, #"{"error":"away-off"}"#) == .awayOff)
         #expect(p(403, #"{"error":"pair-at-home"}"#) == .pairAtHome)
+        #expect(p(423, #"{"error":"pc-locked"}"#) == .pcLocked)
         #expect(p(401, "Unauthorized") == .notSignedIn)
         #expect(p(500, "boom") == .server)
-        #expect(p(503, #"{"error":"engine-not-ready"}"#) == .notReady && p(429, #"{"error":"try-later"}"#) == .notReady)
+        #expect(p(503, #"{"error":"engine-not-ready"}"#) == .notReady && p(429, #"{"error":"try-later"}"#) == .tooManyTries)
         // the engine may have had the request when it broke
         #expect(p(502, #"{"error":"engine-not-reached"}"#) == .server)
-        for waits in [Problem.unreachable, .unreachableAway, .pcOffline, .notReady, .notSignedIn, .wrongPC, .awayOff] {
+        for waits in [Problem.unreachable, .unreachableAway, .pcOffline, .notReady, .tooManyTries, .notSignedIn, .wrongPC, .awayOff, .pcLocked] {
             #expect(APIError(waits).staysWaiting && !APIError(waits, sent: true).staysWaiting)
         }
         for ends in [Problem.notAllowed, .server, .noAnswer, .unpaired] { #expect(!APIError(ends).staysWaiting) }
-        #expect(!APIError(.notSignedIn).keepsForLater && !APIError(.wrongPC).keepsForLater)
+        #expect(!APIError(.notSignedIn).keepsForLater && !APIError(.wrongPC).keepsForLater && !APIError(.pcLocked).keepsForLater)
         #expect(!Problem.wrongPC.removesPairing)
         #expect(Problem.refusesWay(status: 403, body: Data(#"{"error":"direct-off"}"#.utf8)))
         #expect(!Problem.refusesWay(status: 403, body: Data(#"{"error":"not-allowed"}"#.utf8)))

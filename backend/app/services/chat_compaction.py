@@ -181,6 +181,12 @@ def for_prompt(db, chat, history: list) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ when to summarise
 
+def _small(req) -> bool:
+    """The small-PC profile holds for this answer (services/small_cpu.py). Never raises."""
+    from app.services import small_cpu
+    return small_cpu.active(getattr(req, "provider", None), getattr(req, "base_url", None))
+
+
 def fit(messages: list, model: str, req, options: dict, background_tasks=None, chat=None) -> list:
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
@@ -213,8 +219,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
-        return prompt_cache.arrange(messages, getattr(chat, "id", None))
-    out = prompt_cache.arrange(out, getattr(chat, "id", None))
+        return prompt_cache.arrange(messages, getattr(chat, "id", None), _small(req))
+    out = prompt_cache.arrange(out, getattr(chat, "id", None), _small(req))
     out = earlier_messages.add(out, found, window)
     if chat is not None:
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
@@ -399,9 +405,11 @@ def _turn_lines(rows: list, limit: int = CHUNK_TOKENS) -> list:
     """The messages to fold as (line, its summary_check.Turn, message id where a message ends, else None); old tool
     results and long answers shortened like in the prompt. What the user wrote is read whole: a message longer than
     `limit` tokens comes in parts (at most MAX_PARTS)."""
-    from app.services import relative_days, summary_check
+    from app.services import endless_answer, relative_days, summary_check
     rows = [r for r in rows if r.role in ("user", "assistant")]
-    turns = [t._replace(text=relative_days.dated(t.text, relative_days.local_day(r.created_at))) if t.user else t
+    # an answer stopped because it repeated itself is read with the piece once (endless_answer.strip)
+    turns = [t._replace(text=relative_days.dated(t.text, relative_days.local_day(r.created_at))) if t.user
+             else t._replace(text=endless_answer.strip(t.text)) if r.role == "assistant" else t
              for r, t in zip(rows, summary_check.turns(rows))]
     said = {i for i, t in enumerate(turns) if t.user}
     msgs = [{"role": r.role, "content": t.text} for r, t in zip(rows, turns)]
@@ -468,7 +476,7 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
     out = []
     try:
         for piece in llm_service.generate_chat(model, messages, stream=True, options=options, provider=provider or "ollama",
-                                               api_key=api_key, base_url=base_url):
+                                               api_key=api_key, base_url=base_url, allow_cloud=True):  # the chat's model
             if summaries._last_chat > started or (stopped is not None and stopped()):
                 logger.info("Chat summary given up: a new question came in")
                 return None

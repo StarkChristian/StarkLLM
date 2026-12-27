@@ -17,6 +17,8 @@ StarkLLM kann mit anderen Programmen auf diesem PC zusammenarbeiten. Dafür gibt
 
 Wenn die KI im Chat ein Werkzeug verwenden will, fragt sie Sie zuerst. Werkzeuge, die nur lesen, können Sie für eine Sitzung erlauben. Werkzeuge, die etwas ändern, ausführen, senden oder löschen, fragen jedes Mal und zeigen alles, was sie senden würden. Passwörter und Schlüssel werden in der Windows-Anmeldeinformationsverwaltung aufbewahrt.
 
+Hat eine Antwort in einem Chat Ihre Dokumente, eine Webseite oder eine Websuche verwendet, fragt StarkLLM in diesem Chat genauer nach: Ein Werkzeug, das etwas ändert, ausführt, sendet oder löscht, braucht zusätzlich Ihr Häkchen bei **Ich habe die Argumente geprüft und möchte, dass dies ausgeführt wird.**, und ein Werkzeug, das nur liest, fragt erneut, auch wenn Sie es für die Sitzung erlaubt haben. Seit Version 2.9.1 gilt das auch für eine Antwort, die Sie gerade erhalten haben, nicht nur für Chats, die Sie später erneut öffnen.
+
 Sie können auch eine verpackte Verbindung (eine .mcpb-Datei) mit **.mcpb-Datei wählen …** installieren oder sie auf die Seite ziehen. StarkLLM zeigt zuerst, was sie enthält; installieren Sie sie nur, wenn Sie der Quelle vertrauen.
 
 **Aufrufprotokoll anzeigen** listet jeden Werkzeugaufruf auf. **Alle Verbindungen stoppen** beendet alle laufenden Verbindungen auf einmal und vergisst die Werkzeuge, die Sie für diese Sitzung erlaubt haben.
@@ -57,4 +59,4 @@ Im Chat können Sie den Assistenten nun bitten, Workflows aufzulisten, zu erklä
 - **Verbindung:** Beim Öffnen dieser Seite prüft StarkLLM, ob n8n antwortet; **Neu verbinden** prüft erneut. Lief n8n nicht, kommt die Verbindung innerhalb weniger Minuten von selbst zurück. Lehnt n8n das gespeicherte Token ab (das passiert, wenn n8n neu startet), entfernt StarkLLM es: Erstellen Sie in n8n ein neues Token und fügen Sie es hier ein.
 - **Wo:** Nur eine Adresse auf diesem PC oder in Ihrem Heimnetz oder ein Host, den Sie unter **Weitere Hosts** hinzufügen (nur https). Das Token liegt in der Windows-Anmeldeinformationsverwaltung.
 
-> **Hinweis:** n8n ist ein eigenständiges Programm seiner eigenen Hersteller. StarkLLM enthält es nicht und installiert es nicht; Sie betreiben Ihr eigenes n8n.
+> **Hinweis:** n8n ist ein eigenständiges Programm seiner eigenen Hersteller. StarkLLM enthält es nicht und installiert es nicht; Sie betreiben Ihr eigenes n8n. Verwenden Sie eine aktuelle Version von n8n (2.50.19 oder neuer, 3.7.5 oder neuer oder 3.8.1 oder neuer) und halten Sie sie auf dem neuesten Stand: Die Hersteller veröffentlichen regelmäßig Korrekturen.

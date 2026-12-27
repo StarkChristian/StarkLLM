@@ -97,8 +97,15 @@ const TINY_B = 3;
 // A model that is poor in the user's language (model-languages.js) comes after all others that fit; model_choice.py
 // has the same number. More than the graphics card counts (1000).
 const POOR_IN_LANGUAGE = 2000;
+// A model the user made from another one (`ollama create`, e.g. "starkllm-letters:v2" from qwen3:4b): the list knows its
+// family, not its name. The app never makes it the chat model by itself while another chat model fits; the user picks it.
+// Found on the test PC (2.9.0-beta.1): such a model, the newest of the list, ranked like qwen3 and became the chat model.
+// model_choice.py has the same rule and number (more than the language and the graphics card count together).
+const OWN_MODEL = 5000;
+const ownModel = (table, m) => !table.some(([re]) => re.test(String(m.name).toLowerCase()))
+  && table.some(([re]) => re.test(String(m.family || '').toLowerCase()));
 
-function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly = false, poor = () => false } = {}) {
+function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly = false, penalizeOwn = false, poor = () => false } = {}) {
   const scored = candidates
     .map((m) => ({ m, where: fit(m, hw) }))
     .filter((x) => x.where)
@@ -107,7 +114,8 @@ function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly 
       score: (x.where === 'gpu' ? 1000 : 0) + rank(table, x.m) * 10 + Math.min(paramsB(x.m), 40) * 3
         - (penalizeTiny && paramsB(x.m) < TINY_B ? 400 : 0)
         - (penalizeVisionOnly && /vl\b|vl:|-vl|vision|llava/i.test(x.m.name) ? 30 : 0)
-        - (poor(x.m) ? POOR_IN_LANGUAGE : 0),
+        - (poor(x.m) ? POOR_IN_LANGUAGE : 0)
+        - (penalizeOwn && ownModel(table, x.m) ? OWN_MODEL : 0),
     }))
     .sort((a, b) => b.score - a.score);
   return scored[0] || null;
@@ -166,7 +174,7 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
   if (saved && saved.text && has(saved.text)) {
     text = saved.text;
   } else {
-    const t = best(official.filter(canChat), TEXT_RANK, hw, { penalizeTiny: true, penalizeVisionOnly: true, poor });
+    const t = best(official.filter(canChat), TEXT_RANK, hw, { penalizeTiny: true, penalizeVisionOnly: true, penalizeOwn: true, poor });
     if (t && paramsB(t.m) < TINY_B) notes.push(`installed chat models are small (largest fitting: ${t.m.name})`);
     if (t && paramsB(t.m) >= TINY_B) {
       text = t.m.name;

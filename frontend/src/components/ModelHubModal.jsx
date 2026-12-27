@@ -30,6 +30,8 @@ import UncensoredSection, { HealthLine } from './UncensoredSection';
 import UncensoredPage from './UncensoredPage';
 import ConfirmDialog from './ConfirmDialog';
 import UncensoredMark from './UncensoredMark';
+import CloudMark from './CloudMark';
+import { placeOf } from '../utils/modelPlace';
 import { splitByLanguage } from '../utils/modelLanguage';
 import { sentenceParts, cardPlace, namedModels } from '../utils/modelCardLink';
 import { lessMotion } from '../utils/chatScroll';
@@ -586,7 +588,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                       <div key={m.name} data-model-id={m.name} tabIndex={-1} role="group" aria-label={m.name} className={`${styles.card} ${isPointed(m.name) ? styles.pointedCard : ''}`}>
                         <div>
                           <div className={styles.cardTop}>
-                            <h3 className={styles.cardName}>{m.name}<UncensoredMark model={m.name} /></h3>
+                            <h3 className={styles.cardName}>{m.name}<UncensoredMark model={m.name} /><CloudMark place={placeOf(m.name, { [m.name]: m.place })} /></h3>
                             {isCurrent && (
                               <span className={styles.installedBadge}>
                                 {t('Active')}

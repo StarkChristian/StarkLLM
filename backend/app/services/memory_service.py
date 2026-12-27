@@ -23,10 +23,9 @@ from typing import Iterable, List, Optional, Tuple
 
 from app.core.chroma_store import open_chroma
 from app.core.collection_names import ALSO_REBUILT, ASIDE, NAMES_LOCK, put_back
-from app.core import netguard
 from app.core.config import settings
 from app.services import context_budget, model_window, trash
-from app.services.llm_service import llm_service
+from app.services.llm_service import llm_service, local_or_default
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
 from app.services.protected_collection import wrap as protect_collection
 from app.services.document_checks import INSTRUCTIONS_TO_AI
@@ -59,10 +58,12 @@ _INVISIBLE = re.compile("[­᠎​-‏  ‪-‮⁠-⁤⁦-⁩﻿"
 # (ToolCallCard.jsx, "Result of the tool {tool}:"). It is tool output, not something the user said.
 _TOOL_RESULT = re.compile(
     r"^\s*(?:Result of the tool|Ergebnis des Werkzeugs|Resultado de la herramienta|Resultado da ferramenta|R[ée]sultat de l[’']outil|"
-    r"Risultato dello strumento|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:"
+    r"Risultato dello strumento|Hasil alat|Результат инструмента|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:"
     # Arabic, Persian, Japanese, Chinese
     r"|^\s*(?:\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u0623\u062f\u0627\u0629|\u0646\u062a\u06cc\u062c\u0647[\u0654\u200c]?\u06cc? ?\u0627\u0628\u0632\u0627\u0631) [^\n]{1,120}:"
-    r"|^\s*ツール\s*[^\n]{1,120}の結果\s*[:：]|^\s*工具\s*[^\n]{1,120}的结果\s*[:：]", re.IGNORECASE)
+    r"|^\s*ツール\s*[^\n]{1,120}の結果\s*[:：]|^\s*工具\s*[^\n]{1,120}的结果\s*[:：]"
+    # Hindi
+    r"|^\s*टूल\s*[^\n]{1,120}का नतीजा\s*:", re.IGNORECASE)
 
 
 class MemoryRejected(ValueError):
@@ -433,7 +434,8 @@ class MemoryService(MemoryExtras):
 
     @staticmethod
     def _memory_is_on(user_id: int, workspace_id: int) -> bool:
-        """The "Use memory" switch of the workspace for this account (on when it cannot be read: as before)."""
+        """The "Use memory" switch of the workspace for this account (off when it cannot be read: memory is off unless
+        the user turned it on, or the workspace is of before that rule)."""
         from app.db.session import SessionLocal
         from app.db import models
         from app.services import chat_recall
@@ -442,7 +444,7 @@ class MemoryService(MemoryExtras):
             return bool(chat_recall.settings_for(db.get(models.User, user_id), workspace_id)["memory"])
         except Exception as e:
             logger.warning(f"The memory switch could not be read: {e}")
-            return True
+            return False
         finally:
             db.close()
 
@@ -474,7 +476,8 @@ The user's messages:
 {user_messages}
 """
         # in the chat's own window: a larger or smaller one would load the model again before the next question
-        model = model if model and not netguard.is_cloud_model(model) else self.summarize_model
+        # only a model of this PC (Ollama is asked: a cloud model can have any name), else the engine's own one
+        model = local_or_default(model or self.summarize_model)
         room = model_window.room_for(model, [{"role": "user", "content": prompt.replace(user_messages, "")}])
         if context_budget.estimate_tokens(user_messages) > room:
             prompt = prompt.replace(user_messages, context_budget.cut_to_tokens(user_messages, max(200, room), keep_tail=0.6))

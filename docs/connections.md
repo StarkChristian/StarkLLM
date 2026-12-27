@@ -208,6 +208,10 @@ the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http
 Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
 
+**Which n8n.** Use n8n 2.50.19 or newer, 3.7.5 or newer, or 3.8.1 or newer, and keep n8n up to date: older versions miss
+fixes from n8n's makers. The help page says the same (all languages). The versions named below (2.49.9, 3.5) are only
+the ones the tests and measurements were taken with; they are not a recommendation.
+
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and one of two
   ways to sign in. `n8n.json` keeps only the address, the added hosts and which way (`auth`: `oauth` or `token`).
   - **Sign in with n8n (recommended, 2.8.2; `desktop/n8n-oauth.js`).** Why: n8n's static instance-MCP token becomes

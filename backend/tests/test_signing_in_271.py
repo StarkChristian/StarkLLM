@@ -17,7 +17,7 @@ client = TestClient(app)
 @pytest.fixture
 def user(monkeypatch):
     monkeypatch.setattr(auth.settings, "SECRET_KEY", "c" * 64)
-    auth._wrong.clear()
+    auth._forget_tries()
     db = SessionLocal()
     u = models.User(username="u" + uuid.uuid4().hex[:10], hashed_password=get_password_hash("secret123"), own_password=1)
     db.add(u)
@@ -25,7 +25,7 @@ def user(monkeypatch):
     db.refresh(u)
     yield u
     db.close()
-    auth._wrong.clear()
+    auth._forget_tries()
 
 
 def _login(name, pw):
@@ -100,3 +100,29 @@ def test_code_of_a_chat_never_runs_in_the_engine_without_docker(monkeypatch):
     assert system.code_runner_enabled() is False
     monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
     assert system.code_runner_enabled() is False
+
+
+def test_many_made_up_names_do_not_switch_off_the_wait_of_a_real_account(user, monkeypatch):
+    now = [5000.0]
+    monkeypatch.setattr(auth.time, "monotonic", lambda: now[0])
+    for i in range(auth.UNKNOWN_NAMES_KEPT + 500):
+        now[0] += 0.1
+        auth._wrong_password("name junk%d" % i)
+    now[0] += 120
+    codes = [_login(user.username, f"no{i}").status_code for i in range(8)]
+    assert codes == [401] * 5 + [429] * 3, "the real account is still counted"
+    assert auth._wait_for(str(user.id)) > 0
+    assert len(auth._unknown) == auth.UNKNOWN_NAMES_KEPT, "names that do not exist stay bounded, the oldest go"
+    assert "name junk0" not in auth._unknown and "name junk%d" % (auth.UNKNOWN_NAMES_KEPT + 499) in auth._unknown
+
+
+def test_wrong_passwords_over_all_names_are_limited_per_minute(user, monkeypatch):
+    now = [9000.0]
+    monkeypatch.setattr(auth.time, "monotonic", lambda: now[0])
+    for i in range(auth.WRONG_PER_MINUTE):
+        assert _login("sprayed%d" % i, "x").status_code == 401
+    assert _login(user.username, "no").status_code == 401, "an account without wrong passwords still gets an answer"
+    r = _login(user.username, "no")
+    assert r.status_code == 429, "after the minute's limit, a name that already failed waits"
+    now[0] += 61
+    assert _login(user.username, "secret123").status_code == 200
