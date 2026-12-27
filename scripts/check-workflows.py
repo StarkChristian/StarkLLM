@@ -21,6 +21,8 @@ Rules:
            for every push to a matching branch.
   download The package workflows (PACKAGES) fetch files with .github/scripts/download.ps1, which tries again when the
            server or the network fails; a plain `Invoke-WebRequest ... -OutFile` fails the whole build on one 503.
+  main     The Mac app workflow (ON_MAIN) also runs for main itself, on a schedule or on pushes to main: a merge that
+           combines branches never had a pull request of its own.
 
 Only the few keys the rules need are read, with plain text matching (no YAML library on every machine).
 """
@@ -36,6 +38,7 @@ HEAVY = {"desktop-windows.yml", "native-desktop-e2e.yml", "native-engine.yml", "
          "mac-suites.yml"}
 DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
 PACKAGES = {"native-engine-package.yml"}
+ON_MAIN = {"desktop-mac.yml"}
 
 
 def top_block(text, key):
@@ -123,6 +126,11 @@ def skips_drafts(text):
 
 def push_patterns(text):
     """The branch names with a pattern character under `on: push: branches:` (flow or block list)."""
+    return [n for n in push_branches(text) if any(c in n for c in "*?[!")]
+
+
+def push_branches(text):
+    """The branch names under `on: push: branches:` (flow or block list)."""
     block = "\n".join(top_block(text, "on") or []) + "\n"
     m = re.search(r"^  push:\n((?:    .*\n|      .*\n)*)", block, re.M)
     if not m:
@@ -136,7 +144,7 @@ def push_patterns(text):
         lst = re.search(r"^    branches:\s*\n((?:      - .*\n)*)", body, re.M)
         if lst:
             names = [re.sub(r"\s*#.*$", "", l.split("- ", 1)[1]).strip().strip("'\"") for l in lst.group(1).splitlines()]
-    return [n for n in names if any(c in n for c in "*?[!")]
+    return names
 
 
 def cancels_on_pull_requests(text):
@@ -172,6 +180,9 @@ def problems(files):
         if plain:
             out.append(f"{name}: downloads without tries again (line {', '.join(map(str, plain))}); "
                        "use & .github/scripts/download.ps1 -Url ... -OutFile ...")
+    for name in sorted(ON_MAIN & files.keys()):
+        if "schedule" not in triggers(files[name]) and "main" not in push_branches(files[name]):
+            out.append(f"{name}: never runs for main itself (add a schedule, or push: branches: [main])")
     for name in sorted(HEAVY & files.keys()):
         missing = skips_drafts(files[name])
         if missing:
@@ -246,6 +257,13 @@ jobs: {}
     found = problems({"native-engine-package.yml": plain_get, "other.yml": plain_get})
     assert len(found) == 1 and "line 7" in found[0] and "download.ps1" in found[0], found
     assert problems({"native-engine-package.yml": helper}) == problems({"native-engine-package.yml": probe}) == []
+    pr_only = "on:\n  pull_request:\n  workflow_dispatch:\n"
+    nightly = "on:\n  pull_request:\n  schedule:\n    - cron: '30 2 * * *'\n"
+    pushed = "on:\n  push:\n    branches: [main]\n"
+    def on_main(files):
+        return [f for f in problems(files) if "never runs for main" in f]
+    assert [f.split(":")[0] for f in on_main({"desktop-mac.yml": pr_only, "other.yml": pr_only})] == ["desktop-mac.yml"]
+    assert on_main({"desktop-mac.yml": nightly}) == on_main({"desktop-mac.yml": pushed}) == []
     print("self-test passed")
 
 
