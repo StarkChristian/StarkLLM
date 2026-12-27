@@ -32,3 +32,12 @@ test('its texts are in every language of the app', () => {
     for (const key of keys) assert.ok(texts[key], `${code}: ${key}`);
   }
 });
+
+test('Settings > Answers turns the tip back on, next to the switch for the model by language', () => {
+  const page = read('components/SettingsAnswers.jsx');
+  const routing = page.indexOf('id="model-by-language"');
+  const tip = page.indexOf('id="model-tip"');
+  assert.ok(routing > 0 && tip > routing && tip - routing < 600, 'right after the routing switch');
+  assert.match(page, /<Switch checked=\{prefs\.route_tips !== false\} onChange=\{\(on\) => chatValue\('model-tip', \{ route_tips: on \}, true\)\}/);
+  assert.match(read('utils/settingsRegister.js'), /\{ id: 'model-tip', page: 'answers', old: 'model' \}/);
+});

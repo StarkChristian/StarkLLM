@@ -3254,5 +3254,7 @@
   "Restarting the engine…": "Reiniciando o mecanismo…",
   "Choose the model by the language of my message": "Escolher o modelo pelo idioma da minha mensagem",
   "language, model, other model, Persian, Arabic, Japanese": "idioma, modelo, outro modelo, persa, árabe, japonês",
-  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Só entre os modelos de IA que já estão neste PC. Nada é baixado, e um modelo que você mesmo escolheu é mantido."
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Só entre os modelos de IA que já estão neste PC. Nada é baixado, e um modelo que você mesmo escolheu é mantido.",
+  "Show a tip when a better model for my language is not installed": "Mostrar uma dica quando um modelo melhor para o meu idioma não está instalado",
+  "tip, better model, install, Persian, Turkish": "dica, modelo melhor, instalar, persa, turco"
 }

@@ -184,6 +184,11 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
             <Switch checked={prefs.route_by_language !== false} onChange={(on) => chatValue('model-by-language', { route_by_language: on }, true)} label={nameOf('model-by-language')} />
           </SettingRow>
         )}
+        {prefs && (
+          <SettingRow id="model-tip" note={note('model-tip')}>
+            <Switch checked={prefs.route_tips !== false} onChange={(on) => chatValue('model-tip', { route_tips: on }, true)} label={nameOf('model-tip')} />
+          </SettingRow>
+        )}
       </Card>
       <Card title={t('How StarkLLM answers you')}>
         <Row id="panel-instructions" label={t('About you and how to answer')} hint={t('Answer language, how StarkLLM calls you, and what it should know about you')} state={me && personaSummary(me, t, language())} onOpen={() => onOpen('instructions')} />
