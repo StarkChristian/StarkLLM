@@ -60,6 +60,7 @@ import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
+import { useTemporaryChat } from './hooks/useTemporaryChat';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
 import { useChatRewind } from './hooks/useChatRewind';
@@ -774,6 +775,11 @@ export default function App() {
     }
   };
 
+  // a temporary chat (hooks/useTemporaryChat.js): the switch of the start page; leaving the chat removes it for good
+  const temporary = useTemporaryChat({ token, getHeaders, workspaceId: activeWorkspace?.id, activeChatId, onUnauthorized: sessionEnded,
+    onListChanged: () => { if (activeWorkspace) refreshChatList(activeWorkspace.id); },
+    onOpened: (chat) => { leaveChat(); activeChatIdRef.current = chat.id; setActiveChatId(chat.id); setImageFollowUp(null); setMessages([]); } });
+
   // a chat or a document went into the trash, was deleted for good, or came back (components/Trash.jsx)
   const openBeforeTrash = useRef(null);
   useTrashChanged(({ kind, id, workspaceId, gone, forever }) => {
@@ -1052,7 +1058,7 @@ export default function App() {
       });
     });
     try {
-      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline, temporary: temporary.isTemporary };
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {
@@ -1948,6 +1954,7 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
+              temporary={temporary}
               onOpenChat={openChat}
               onRewind={activeChatId && branch.offered ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
               onOpenMemory={() => setShowMemoryManager(true)}

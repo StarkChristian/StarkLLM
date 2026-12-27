@@ -8,6 +8,7 @@ name: All tests on macOS
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'backend/requirements.txt'
       - 'backend/serve_native.py'
@@ -25,6 +26,7 @@ concurrency:
 
 jobs:
   package:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     uses: ./.github/workflows/engine-package-mac.yml
 
   backend:
@@ -69,6 +71,7 @@ jobs:
           { echo "### Backend tests on ${{ matrix.os }}"; echo; tail -1 "$RUNNER_TEMP/backend.txt"; } >>"$GITHUB_STEP_SUMMARY"
 
   frontend-and-desktop:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     strategy:
       fail-fast: false
       matrix:
