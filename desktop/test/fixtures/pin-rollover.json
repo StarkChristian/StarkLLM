@@ -11,7 +11,7 @@
     "ready mark: while it holds a nextPin, the phone sends it in the header X-StarkLLM-Next-Pin on hello. Old apps send nothing.",
     "PC: the certificate lasts 2 years. The next one is made 90 days before the current one would be switched, and hello names it (next_pin, pin_switch) from then on. A device counts as ready after a hello whose X-StarkLLM-Next-Pin equals the next fingerprint.",
     "PC: it switches once every paired phone is ready, and at the latest on the fixed date (announcement + 90 days), always before the current certificate expires. Phones not ready by then are listed in Settings > Phone as needing to pair again.",
-    "Scope: a planned change only. After a stolen key there is no rollover: new certificate, phones pair again.",
+    "Scope: a planned change only. When the key must be replaced at once there is no rollover: new certificate, phones pair again.",
     "The iPhone share extension reads the list only: it accepts pin and nextPin and never promotes."
   ],
   "hello": [
