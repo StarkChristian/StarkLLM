@@ -3256,5 +3256,10 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "यह चैट सहेजी नहीं जाती और इसकी कोई बात याद नहीं रखी जाती। इसे बंद करने पर यह गायब हो जाती है।",
   "Turn on for a chat that is not saved and disappears when you close it.": "ऐसी चैट के लिए चालू करें जो सहेजी नहीं जाती और बंद करने पर गायब हो जाती है।",
   "The temporary chat could not be turned on or off. Please try again.": "अस्थायी चैट को चालू या बंद नहीं किया जा सका। कृपया फिर कोशिश करें।",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।"
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।",
+  "A phone wants to connect": "एक फ़ोन कनेक्ट होना चाहता है",
+  "It may ask questions and read. You can allow more below.": "यह सवाल पूछ सकता है और पढ़ सकता है। नीचे आप और अनुमति दे सकते हैं।",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "यह फ़ोन कोई कोड नहीं दिखाता। अनुमति तभी दें जब आप इसे अभी पेयर कर रहे हों।",
+  "“{name}” wants to connect to this computer.": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है।",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है। अनुमति तभी दें जब आपका फ़ोन यही कोड दिखाए:"
 }
