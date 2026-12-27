@@ -59,12 +59,13 @@ function inspect(file) {
   if (backend() === 'signtool') {
     const script = `$s = Get-AuthenticodeSignature -LiteralPath '${file.replace(/'/g, "''")}'; ` +
       `[pscustomobject]@{ Status = [string]$s.Status; Subject = $s.SignerCertificate.Subject; Thumbprint = $s.SignerCertificate.Thumbprint; ` +
+      `KeyPin = $(if ($s.SignerCertificate) { -join ([Security.Cryptography.SHA256]::Create().ComputeHash($s.SignerCertificate.GetPublicKey()) | ForEach-Object { $_.ToString('x2') }) }); ` +
       `Timestamped = [bool]$s.TimeStamperCertificate } | ConvertTo-Json -Compress`;
     const r = powershell(script);
     if (r.status !== 0) throw new Error(`Get-AuthenticodeSignature failed for ${file}: ${r.stderr || r.stdout}`);
     const j = JSON.parse(r.stdout);
     const state = j.Status === 'Valid' ? 'valid' : j.Status === 'NotSigned' ? 'unsigned' : 'invalid';
-    return { state, status: j.Status, subject: j.Subject || null, thumbprint: j.Thumbprint || null, timestamped: !!j.Timestamped };
+    return { state, status: j.Status, subject: j.Subject || null, thumbprint: j.Thumbprint || null, keyPin: j.KeyPin || null, timestamped: !!j.Timestamped };
   }
   const args = ['verify'];
   if (process.env.STARKLLM_TEST_CA) args.push('-CAfile', process.env.STARKLLM_TEST_CA);

@@ -101,7 +101,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.nav_deadlines), subtitle = pcSubtitle(state), onMenu = openDrawer) {
+        Bar(stringResource(R.string.nav_deadlines), pc = state, onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -208,7 +208,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             }
             // a PC that cannot be reached is not "Loading": what it did not tell (model, what this phone may do) is left out
             val model = state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") }
-            if (model != null || state.reach != Reach.UNREACHABLE) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
+            if (model != null || state.reach != Reach.UNREACHABLE && state.reach != Reach.ENGINE_DOWN) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
             val locale = LocalConfiguration.current.locales[0]
             pc?.backup?.let { b ->
                 val text = if (!b.enabled) stringResource(R.string.backup_off) else listOfNotNull(
