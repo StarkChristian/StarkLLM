@@ -1,7 +1,7 @@
 {
  "id": "de.sgb3.job_seeking",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
  "rule": "job_seeking",
@@ -47,13 +47,13 @@
   },
   "it": {
    "title": "Iscriversi come persona in cerca di lavoro (Arbeitsuchendmeldung)",
-   "do": "Comunichi all'agenzia per il lavoro (Agentur für Arbeit) che il suo lavoro finisce: online, al telefono 0800 4 555500 o di persona. Usi un solo modo.",
+   "do": "Comunichi all'agenzia per il lavoro (Agentur für Arbeit) che il Suo lavoro finisce: online, al telefono 0800 4 555500 o di persona. Usi un solo modo.",
    "why": "Se si iscrive in ritardo, può perdere una settimana di indennità di disoccupazione (Sperrzeit). Vale anche se contesta in tribunale la fine del lavoro."
   },
   "pt": {
-   "title": "Registar-se como pessoa à procura de emprego (Arbeitsuchendmeldung)",
-   "do": "Informe a agência de emprego (Agentur für Arbeit) de que o seu trabalho termina: online, pelo telefone 0800 4 555500 ou pessoalmente. Use apenas uma via.",
-   "why": "Se se registar tarde, pode perder uma semana de subsídio de desemprego (Sperrzeit). Isto vale também se for a tribunal contra o fim do trabalho."
+   "title": "Registrar-se como pessoa à procura de emprego (Arbeitsuchendmeldung)",
+   "do": "Avise a agência de emprego (Agentur für Arbeit) que seu trabalho vai terminar: online, pelo telefone 0800 4 555500 ou pessoalmente. Use só um desses meios.",
+   "why": "Se você se registrar tarde, pode perder uma semana de seguro-desemprego (Sperrzeit). Isso vale também se você entrar na justiça contra o fim do trabalho."
   },
   "tr": {
    "title": "İş arayan olarak kaydolun (Arbeitsuchendmeldung)",
@@ -81,5 +81,5 @@
    "why": "اگر دیر ثبت‌نام کنید، ممکن است یک هفته از پول بیکاری را از دست بدهید (Sperrzeit). این حتی وقتی علیه پایان کار شکایت کنید هم صدق می‌کند."
   }
  },
- "text_hash": "sha256:e9723d208e7d7601b08d3403b2a67c6d4977e39c562bc7f5fd166aa6eb44dd76"
+ "text_hash": "sha256:d08c425c54c0ec933eeffd4b2dbdb305b79ed535a6909c215dd0775226d8f60d"
 }
