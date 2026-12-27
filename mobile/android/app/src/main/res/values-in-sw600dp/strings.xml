@@ -40,4 +40,5 @@
     <string name="privacy_switch_note">Perangkat hanya dapat membuatnya lebih privat. Untuk kembali, ubah di komputer.</string>
     <string name="language_system">Bahasa perangkat</string>
     <string name="deadlines_kept">Tersimpan di perangkat ini. Mungkin sudah usang.</string>
+    <string name="pc_unreachable_no_internet">Tidak dapat dijangkau · perangkat ini tidak ada internet</string>
 </resources>

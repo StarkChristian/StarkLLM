@@ -40,4 +40,5 @@
     <string name="privacy_switch_note">Устройство может только повысить конфиденциальность. Чтобы вернуть прежний режим, измените его на компьютере.</string>
     <string name="language_system">Язык устройства</string>
     <string name="deadlines_kept">Сохранено на этом устройстве. Данные могут быть устаревшими.</string>
+    <string name="pc_unreachable_no_internet">Недоступен · на этом устройстве нет интернета</string>
 </resources>
