@@ -86,6 +86,11 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    waiting questions and settings stay put when the pin changes. A phone that missed the change meets a certificate
    that is neither pin nor next pin and says, as for another device at the computer's address, that nothing was sent
    and to pair again with a new QR code if StarkLLM was reinstalled or the phone was not used for a long time.
+   Each answer is judged by the certificate of the connection that carried it (read from that connection's TLS
+   session in the network interceptor, `Reached.certificate`), never by whether the connection is new, so a kept
+   or HTTP/2 connection is read correctly. This relies on one thing on the PC: when it switches, it closes every
+   open connection (`onSwitch` in `desktop/phonelink.js` stops and starts the server, which destroys them), so no
+   answer without `next_pin` can still arrive over the old certificate and make the phone drop its next pin.
 5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.

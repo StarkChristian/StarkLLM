@@ -116,7 +116,8 @@ class PinRolloverTest {
     @Before
     fun start() {
         server.useHttps(tls)
-        // HTTP/1.1 as the PC's phone link (Node https): "Connection: close" then really closes the connection
+        // HTTP/1.1 as the PC's phone link (Node https): "Connection: close" then really closes the connection, as the PC
+        // closes every connection when it switches (docs/android-companion.md, renewal)
         server.protocols = listOf(Protocol.HTTP_1_1)
         server.start(InetAddress.getByName("127.0.0.1"), 0)
     }
