@@ -159,6 +159,7 @@ def test_the_note_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answer
     ("de", ["nicht sicher gelesen", "Papierbrief", "bevor Sie zahlen", "keine gültige IBAN"]),
     ("pt", ["não pôde ser lido com segurança", "carta em papel", "antes de pagar", "não é um IBAN válido"]),
     ("ru", ["не удалось надежно прочитать", "бумажным письмом", "Перед оплатой", "недействительный IBAN"]),
+    ("hi", ["ठीक से पढ़ा नहीं जा सका", "काग़ज़ वाले पत्र", "भुगतान से पहले", "मान्य IBAN नहीं"]),
     ("fa", ["\u062e\u0648\u0627\u0646\u062f\u0647 \u0646\u0634\u062f", "\u0646\u0627\u0645\u0647 \u06a9\u0627\u063a\u0630\u06cc", "\u067e\u06cc\u0634 \u0627\u0632 \u067e\u0631\u062f\u0627\u062e\u062a", "IBAN"]),
 ])
 def test_the_note_says_unreliable_and_check_on_paper(code, words):
@@ -335,3 +336,10 @@ def test_a_scan_with_an_unreadable_iban_through_the_chat(chat_env, stream):
     shown, _ = ask("Wie viel muss ich für die Rechnung zahlen?", stream=stream)
     assert shown.startswith(state["reply"])
     assert shown.endswith(pc.line("de", ["iban_unreadable"]))
+
+
+def test_indian_amounts_are_read():
+    assert list(pc._money("कुल राशि ₹1,25,000.50 है")) == list(pc._money("Total: INR 125,000.50")) == [(12500050, True, True)]
+    assert list(pc._money("Rs. 1,500")) == list(pc._money("1,500 रुपये")) == [(150000, True, False)]
+    assert 20000000 in [cents for cents, _, _ in pc._money("2 लाख रुपये")]
+    assert pc.strip("जवाब।" + pc.line("hi", ["iban_invalid"])) == "जवाब।"

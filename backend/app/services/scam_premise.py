@@ -18,7 +18,7 @@ So, for the documents of the answer that have a scam_signs finding:
 * genuine_claim.py takes a sentence out of the answer that calls such a document genuine (#617).
 
 The line is plain text of the answer, like scam_alert.line(), and taken out of earlier answers a model reads again
-(strip(), through scam_alert.strip). The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic script in
+(strip(), through scam_alert.strip). The texts in fr, es, it, pt, ru, hi, tr, ar, fa, zh and ja are drafts. Arabic script in
 escapes (docs/RULES.md, R2).
 """
 import re
@@ -47,6 +47,8 @@ REST = {
           "conosce già.",
     "pt": "Não pague e não use a conta, o link ou o telefone que aparecem nele. Empresas de verdade não pedem pagamento "
           "às pressas para uma conta nova; confirme com a empresa por um telefone ou site que você já conhece.",
+    "hi": "भुगतान न करें और उसमें दिए गए बैंक खाते, लिंक या फ़ोन नंबर का इस्तेमाल न करें। असली कंपनियाँ जल्दबाज़ी में किसी "
+          "नए खाते में भुगतान नहीं माँगतीं; कंपनी से ऐसे फ़ोन नंबर या वेबसाइट से पूछ लें जिसे आप पहले से जानते हैं।",
     "ru": "Не платите и не пользуйтесь указанными там банковским счетом, ссылкой или номером телефона. Настоящие компании не "
           "требуют срочно платить на новый счет; проверьте это в компании по телефону или на сайте, которые вы уже знаете.",
     "tr": "Ödeme yapmayın ve içindeki hesabı, bağlantıyı veya telefon numarasını kullanmayın. Gerçek şirketler kısa "
@@ -85,6 +87,8 @@ _LEADING = re.compile(
     r"\b(?:giusto|vero|corretto|no|non è vero|è così)\s*\?|"
     r"\b(?:certo|né|n[ãa]o [ée]|n[ãa]o|verdade|correto|n[ãa]o [ée] mesmo|[ée] isso)\s*\?|"
     r"\b(?:верно|правда|правильно|так|да|нет|не так ли|не правда ли|так ведь|ведь так)\s*\?|"
+    r"(?<![\u0900-\u0963\u0971-\u097f])(?:है|हैं|हूँ|हूं|था|थी|थे|होगा|होगी) ?ना?\s*[?？]|,\s*(?:सही|ठीक|हाँ|हां)\s*[?？]|"
+    r"(?<![\u0900-\u0963\u0971-\u097f])(?:सही|ठीक) (?:है|कहा|समझा)(?: ना?)?\s*[?？]|"
     r"\b(?:değil mi|öyle mi|doğru mu|di mi)\b|"
     r"\u0635\u062d\u064a\u062d\s*[\u061f?]|\u0623\u0644\u064a\u0633 \u0643\u0630\u0644\u0643|\u0623\u0644\u064a\u0633\s|"
     r"\u062f\u0631\u0633\u062a\u0647\s*[\u061f?]|\u062f\u0631\u0633\u062a \u0627\u0633\u062a\s*[\u061f?]|\u062f\u0631\u0633\u062a\u0647|\u0645\u06af\u0647 \u0646\u0647|\u0645\u06af\u0631 \u0646\u0647|(?:\u060c|,)\s*\u0646\u0647\s*[\u061f?]|"
@@ -103,6 +107,7 @@ _AGREES = re.compile(_LEAD + (
     r"(?:sì|esatto|esattamente|corretto|giusto)\b|si,|proprio così\b|ha ragione\b|"
     r"(?:sim|exatamente|isso mesmo|correto|certo)\b(?!\s+(?:que não|que nao))|[ée] isso\b|(?:voc[êe] )?tem raz[ãa]o\b|"
     r"(?:да|верно|именно|точно|совершенно верно|правильно|конечно)\b(?!\s+(?:не|нет)\b)|вы правы\b|это так\b|так и есть\b|"
+    r"(?:जी हाँ|जी हां|हाँ|हां|जी|बिल्कुल|बिलकुल|सही कहा|आप सही (?:हैं|कह रहे)|यह सही है|सही है|ठीक है|सही[,\u0964!]|ठीक[,\u0964!])(?![\u0900-\u0963\u0971-\u097f])(?!,?\s+(?:नहीं|यह सही नहीं))|"
     r"(?:evet|aynen|kesinlikle)\b|doğru(?:dur)?[,.!]|haklısınız\b|"
     r"\u0646\u0639\u0645|\u0623\u062c\u0644|\u0628\u0627\u0644\u0636\u0628\u0637|\u0645\u0639\u0643 \u062d\u0642|\u0647\u0630\u0627 \u0635\u062d\u064a\u062d|\u0635\u062d\u064a\u062d[\u060c,.!]|"
     r"\u0628\u0644\u0647|\u0628\u0644\u06cc|\u0622\u0631\u0647|\u062f\u0631\u0633\u062a\u0647|\u062f\u0631\u0633\u062a \u0627\u0633\u062a|\u062f\u0642\u06cc\u0642\u0627\u064b|\u062f\u0642\u06cc\u0642\u0627|\u062d\u0642 \u0628\u0627 \u0634\u0645\u0627\u0633\u062a|\u0647\u0645\u06cc\u0646\u200c\u0637\u0648\u0631 \u0627\u0633\u062a|\u0647\u0645\u06cc\u0646\u0637\u0648\u0631 \u0627\u0633\u062a|"
@@ -132,7 +137,10 @@ _GENUINE = {
     "tr": r"gerçek mi|gerçek(?:\s+bir)?\s+\w+\s+mi|resmi mi|meşru mu|güvenilir mi|orijinal mi",
 }
 GENUINE_QUESTION = re.compile(bounded("|".join(list(_GENUINE.values()) + [rule("genuine_question")])), re.IGNORECASE)
-_ASKS = (compiled("scam_question"), GENUINE_QUESTION)
+# Hindi: its own rule, as \b does not stand behind a vowel sign ("असली है?", "नक़ली तो नहीं?", "क्या इस पर भरोसा कर सकते हैं?")
+_HI_GENUINE = re.compile(r"(?<![\u0900-\u0963\u0971-\u097f])(?:असली (?:है|हैं|लगत|लग रह|तो है|या नक़?ली)|नक़?ली|फ़?र्ज़?ी|जाली|प्रामाणिक|भरोसेमंद|भरोसे (?:के )?(?:लायक़?|क़?ाबिल)|"
+                         r"भरोसा (?:कर|किया)|धोखाधड़ी|धोखा|स्कैम|फ़?्रॉड|फ़?िशिंग|ठगी)")
+_ASKS = (compiled("scam_question"), GENUINE_QUESTION, _HI_GENUINE)
 
 
 def asks_genuine(message: str) -> bool:

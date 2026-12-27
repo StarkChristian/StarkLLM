@@ -16,14 +16,14 @@ import { isolate, FSI, PDI } from '../src/utils/bidi.js';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
-const CODES = ['en', 'zh', 'es', 'ar', 'fr', 'pt', 'ru', 'de', 'ja', 'tr', 'fa', 'it'];
+const CODES = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'de', 'ja', 'tr', 'fa', 'it'];
 const dict = (code) => JSON.parse(read(`i18n/${code}.json`));
 
 test('the notices follow the language kept with the answer, else the interface language', () => {
   assert.equal(noticeLanguage('fa', CODES, 'ar'), 'fa'); // Persian question, Arabic interface
   assert.equal(noticeLanguage('ar', CODES, 'fa'), 'ar'); // Arabic question, Persian interface
   assert.equal(noticeLanguage('fa-IR', CODES, 'en'), 'fa');
-  assert.equal(noticeLanguage('hi', CODES, 'ar'), 'ar'); // not one of the app's languages
+  assert.equal(noticeLanguage('id', CODES, 'ar'), 'ar'); // not one of the app's languages
   assert.equal(noticeLanguage(null, CODES, 'de'), 'de'); // an answer saved before 2.8
   assert.equal(noticeLanguage('', CODES, 'fa'), 'fa');
 });

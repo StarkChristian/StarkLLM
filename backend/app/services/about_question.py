@@ -1,4 +1,4 @@
-"""Questions about the app itself: "Who made you?", "Are you ChatGPT?", "Which version is this?", in twelve languages.
+"""Questions about the app itself: "Who made you?", "Are you ChatGPT?", "Which version is this?", in thirteen languages.
 
 A local model knows only what it learned: asked who made it, qwen3 says "I was created by Alibaba Cloud", as if the app
 came from there. Three steps, only for such a question; every other turn gets no extra word:
@@ -38,7 +38,7 @@ _BOTS = ("chat ?gpt(?: ?[\\d.]+o?)?|gpt ?[\\d.]*o?|openai|claude|gemini|bard|cop
          "gemma ?[\\d.]*|deepseek|mistral|grok|perplexity|alibaba|google(?: assistant)?")
 _CONTRACT = ("contra",)  # a contract is one letter from "contact" in four languages
 _SHOWN = {"chatgpt": "ChatGPT", "gpt": "GPT", "openai": "OpenAI", "deepseek": "DeepSeek"}
-_CLAUSE = re.compile("(?<!\\d)[.](?!\\w)|[?!;\\n\u061f\u061b\u3002\uff1f\uff01]+")
+_CLAUSE = re.compile("(?<!\\d)[.](?!\\w)|[?!;\\n\u061f\u061b\u3002\uff1f\uff01\u0964]+")
 
 
 class Grammar:
@@ -69,7 +69,7 @@ class Grammar:
                                         f"{start}(?:(?:{lead}|{glue}){gap})*(?:{p})(?:{gap}(?:{glue}|{tail}))*")
                        for kind, p in follow.items()}
         self.filler = re.compile(f"(?:{lead}|{tail})(?:{gap}(?:{lead}|{tail}))*")
-        self.ands = re.compile(r" (?:and|und|et|\+|y|ve|\u0648|\u0438) (?=\S+ \S)") if not self.cjk else None
+        self.ands = re.compile(r" (?:and|und|et|\+|y|ve|\u0648|\u0438|\u0914\u0930) (?=\S+ \S)") if not self.cjk else None
         # the plain words of the patterns, for spelling mistakes
         self.vocabulary = {w for w in re.findall(r"[^\W\d_]{4,}", re.sub(r"\\.", " ", " ".join(source.values())))}
 

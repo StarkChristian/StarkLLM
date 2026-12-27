@@ -102,7 +102,7 @@ def test_a_scam_sms_pasted_into_the_question():
 
 
 def test_every_language_has_both_texts():
-    for code in ("en", "de", "fr", "es", "it", "pt", "ru", "tr", "fa", "ar", "zh", "ja"):
+    for code in ("en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "fa", "ar", "zh", "ja"):
         mark, sentence = sc.TEXTS[code]
         assert mark.startswith("[") and mark.endswith("]") and len(sentence) > 30, code
     assert sc.scrub_answer("Call 0171 3920051.", {"tel:1713920051"}, "xx").endswith(sc.TEXTS["en"][1])
@@ -126,3 +126,10 @@ def test_russian_marks_and_payment_labels():
     assert sc.scrub_answer("Позвоните по номеру 0171 3920051.", {"tel:1713920051"}, "ru").endswith(sc.TEXTS["ru"][1])
     keys = sc.payment_details("Номер счета: 0012 3456 7\nПолучатель: ООО Быстрые платежи")
     assert "acct:001234567" in keys and "name:ооо быстрые платежи" in keys
+
+
+def test_hindi_marks_and_payment_labels():
+    assert sc.TEXTS["hi"][0] == "[हटाया गया: संदिग्ध संदेश का संपर्क]"
+    assert sc.scrub_answer("0171 3920051 पर फ़ोन करें।", {"tel:1713920051"}, "hi").endswith(sc.TEXTS["hi"][1])
+    keys = sc.payment_details("खाता संख्या: 0012 3456 7\nलाभार्थी: राजेश कुमार ट्रेडर्स")
+    assert "acct:001234567" in keys and "name:राजेश कुमार ट्रेडर्स" in keys

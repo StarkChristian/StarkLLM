@@ -25,11 +25,11 @@ import java.util.Locale
  */
 object AppLanguage {
     /** The app's languages by total number of speakers, largest first (owner, 2 Dec; as in locales_config.xml) */
-    val TAGS = listOf("en", "zh-CN", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it")
+    val TAGS = listOf("en", "zh-CN", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "tr", "fa", "it")
 
     /** Each language in its own name, so it can be found whatever the app's language is now */
     val NAMES = mapOf(
-        "en" to "English", "zh-CN" to "\u4e2d\u6587", "es" to "Español", "ar" to "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+        "en" to "English", "zh-CN" to "\u4e2d\u6587", "hi" to "\u0939\u093f\u0928\u094d\u0926\u0940", "es" to "Español", "ar" to "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
         "fr" to "Français", "pt" to "Português", "ru" to "\u0420\u0443\u0441\u0441\u043a\u0438\u0439", "de" to "Deutsch", "ja" to "\u65e5\u672c\u8a9e", "tr" to "Türkçe",
         "fa" to "\u0641\u0627\u0631\u0633\u06cc", "it" to "Italiano",
     )
