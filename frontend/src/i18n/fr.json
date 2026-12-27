@@ -3285,5 +3285,10 @@
   "language, model, other model, Persian, Arabic, Japanese": "langue, modèle, autre modèle, persan, arabe, japonais",
   "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Seulement entre les modèles d'IA déjà présents sur ce PC. Rien n'est téléchargé, et un modèle que vous avez choisi vous-même est conservé.",
   "Show a tip when a better model for my language is not installed": "Afficher un conseil quand un modèle plus adapté à ma langue n'est pas installé",
-  "tip, better model, install, Persian, Turkish": "conseil, meilleur modèle, installer, persan, turc"
+  "tip, better model, install, Persian, Turkish": "conseil, meilleur modèle, installer, persan, turc",
+  "A phone wants to connect": "Un téléphone veut se connecter",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "« {name} » veut se connecter à cet ordinateur. Autorisez-le seulement si votre téléphone affiche le même code :",
+  "“{name}” wants to connect to this computer.": "« {name} » veut se connecter à cet ordinateur.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "Ce téléphone n’affiche pas de code. Autorisez-le seulement si vous l’associez en ce moment.",
+  "It may ask questions and read. You can allow more below.": "Il peut poser des questions et lire. Vous pouvez autoriser plus ci-dessous."
 }

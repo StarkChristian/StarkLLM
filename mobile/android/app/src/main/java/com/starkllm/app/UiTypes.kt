@@ -132,6 +132,8 @@ data class UiState(
     val checking: Boolean = false,
     /** the PC answered its hello with "engine-not-ready": the computer is there, StarkLLM on it is starting or stopped */
     val engineDown: Boolean = false,
+    /** the last hello was refused for too many wrong tries from this phone (429): it passes after about 10 minutes */
+    val tooManyTries: Boolean = false,
     val notice: Notice? = null,
     val info: Info? = null,
     val workspaces: List<Workspace>? = null,
@@ -204,26 +206,29 @@ data class UiState(
  * CONNECTED; while one is on its way it is CHECKING (an older answer is not shown as "Connected" meanwhile), and a PC
  * that did not answer it in time is UNREACHABLE.
  */
-enum class Reach { NONE, CHECKING, CONNECTED, BUSY, ENGINE_DOWN, UNREACHABLE }
+enum class Reach { NONE, CHECKING, CONNECTED, BUSY, ENGINE_DOWN, TOO_MANY_TRIES, UNREACHABLE }
 
-internal fun reachOf(paired: Boolean, answered: Boolean, silent: Boolean, checking: Boolean, engineDown: Boolean = false): Reach = when {
+internal fun reachOf(paired: Boolean, answered: Boolean, silent: Boolean, checking: Boolean, engineDown: Boolean = false, tooManyTries: Boolean = false): Reach = when {
     !paired -> Reach.NONE
     checking -> Reach.CHECKING
+    tooManyTries -> Reach.TOO_MANY_TRIES
     engineDown -> Reach.ENGINE_DOWN
     silent -> Reach.BUSY
     answered -> Reach.CONNECTED
     else -> Reach.UNREACHABLE
 }
 
-val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, checking, engineDown)
+val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, checking, engineDown, tooManyTries)
 
 /**
  * A hello that failed: not connected; silent (NO_ANSWER) is there and busy; NOT_READY is a computer that answers while
- * StarkLLM on it is starting or stopped (the desktop's phone link answers hello with 503 engine-not-ready then)
+ * StarkLLM on it is starting or stopped (the desktop's phone link answers hello with 503 engine-not-ready then);
+ * TOO_MANY_TRIES is a computer that answers and does not take this phone for a while (429 try-later)
  */
 internal fun UiState.afterNoHello(problem: Problem?): UiState {
     val silent = problem == Problem.NO_ANSWER
-    return copy(hello = if (silent) hello else null, silent = silent, checking = false, engineDown = problem == Problem.NOT_READY)
+    return copy(hello = if (silent) hello else null, silent = silent, checking = false, engineDown = problem == Problem.NOT_READY,
+        tooManyTries = problem == Problem.TOO_MANY_TRIES)
 }
 
 /** the PC answered its last hello: what needs it (the web search, the live Lucy) may look available */
