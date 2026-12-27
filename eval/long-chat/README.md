@@ -24,6 +24,7 @@ are not those of v1.1: score older runs again before comparing. It also counts w
 | `bank.py` | reads and scores them; `python bank.py` checks the files themselves |
 | `added.py`, `added/<lang>.txt` | the turns of v1.1 |
 | `run.py` | plays them in a running app and writes the results |
+| `lc_turn.py` | one streamed turn by hand (`--api --token --ws --msg`), one JSON line in pure ASCII so a Windows console never fails on the answer |
 | `../large-docs/run.py` | needed next to this folder: the sign-in and the uploads |
 
 The score is a first filter (pass 1, half 0.5). Read the answers listed at the end of `summary.md`.

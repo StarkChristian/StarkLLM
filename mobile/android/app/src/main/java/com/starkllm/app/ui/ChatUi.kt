@@ -162,7 +162,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val bar = !compact || tabletop
     // the PC's state from a hello that was answered (#645): Connecting… / Connected / Not reachable, never an older one
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.home_title), subtitle = pcSubtitle(state), dot = state.online, onMenu = openDrawer) {
+        Bar(stringResource(R.string.home_title), pc = state, dot = state.online, onMenu = openDrawer) {
             if (!bar) {
                 WorkspaceChip(state, vm, Modifier)
                 IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
@@ -176,7 +176,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                 val page = rememberScrollState().also { LaunchedEffect(state.notice) { if (state.notice != null) it.scrollTo(0) } }   // a new notice is shown from the top
                 // pull down to read everything from the PC again
                 PullToRefreshBox(isRefreshing = state.busy, onRefresh = vm::refreshAll, modifier = Modifier.weight(1f)) {
-                    Column(Modifier.fillMaxSize().testTag("home-page").verticalScroll(page).padding(horizontal = 16.dp)) {
+                    Column(Modifier.fillMaxSize().fadeBottomWhileMore(page).testTag("home-page").verticalScroll(page).padding(horizontal = 16.dp)) {
                         NoticeCard(state, vm, Modifier.padding(top = 6.dp).testTag("notice"), whole = true)   // moves with the page: fixed above it, it covered half of the date
                         Spacer(Modifier.height(if (compact) 4.dp else 12.dp))
                         // design B: today's date as a violet kicker, the greeting large, Lucy in the connection ring beside it
@@ -510,7 +510,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
 @Composable
 internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.workspaces), subtitle = pcSubtitle(state), onMenu = openDrawer) {
+        Bar(stringResource(R.string.workspaces), pc = state, onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -538,7 +538,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(workspaceName(screen.workspace.name), subtitle = pcSubtitle(state), onBack = { vm.back() }) },
+        topBar = { Bar(workspaceName(screen.workspace.name), pc = state, onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },

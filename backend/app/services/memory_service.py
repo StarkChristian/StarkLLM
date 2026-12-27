@@ -58,10 +58,12 @@ _INVISIBLE = re.compile("[­᠎​-‏  ‪-‮⁠-⁤⁦-⁩﻿"
 # (ToolCallCard.jsx, "Result of the tool {tool}:"). It is tool output, not something the user said.
 _TOOL_RESULT = re.compile(
     r"^\s*(?:Result of the tool|Ergebnis des Werkzeugs|Resultado de la herramienta|Resultado da ferramenta|R[ée]sultat de l[’']outil|"
-    r"Risultato dello strumento|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:"
+    r"Risultato dello strumento|Hasil alat|Результат инструмента|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:"
     # Arabic, Persian, Japanese, Chinese
     r"|^\s*(?:\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u0623\u062f\u0627\u0629|\u0646\u062a\u06cc\u062c\u0647[\u0654\u200c]?\u06cc? ?\u0627\u0628\u0632\u0627\u0631) [^\n]{1,120}:"
-    r"|^\s*ツール\s*[^\n]{1,120}の結果\s*[:：]|^\s*工具\s*[^\n]{1,120}的结果\s*[:：]", re.IGNORECASE)
+    r"|^\s*ツール\s*[^\n]{1,120}の結果\s*[:：]|^\s*工具\s*[^\n]{1,120}的结果\s*[:：]"
+    # Hindi
+    r"|^\s*टूल\s*[^\n]{1,120}का नतीजा\s*:", re.IGNORECASE)
 
 
 class MemoryRejected(ValueError):
@@ -432,7 +434,8 @@ class MemoryService(MemoryExtras):
 
     @staticmethod
     def _memory_is_on(user_id: int, workspace_id: int) -> bool:
-        """The "Use memory" switch of the workspace for this account (on when it cannot be read: as before)."""
+        """The "Use memory" switch of the workspace for this account (off when it cannot be read: memory is off unless
+        the user turned it on, or the workspace is of before that rule)."""
         from app.db.session import SessionLocal
         from app.db import models
         from app.services import chat_recall
@@ -441,7 +444,7 @@ class MemoryService(MemoryExtras):
             return bool(chat_recall.settings_for(db.get(models.User, user_id), workspace_id)["memory"])
         except Exception as e:
             logger.warning(f"The memory switch could not be read: {e}")
-            return True
+            return False
         finally:
             db.close()
 
