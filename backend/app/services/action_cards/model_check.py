@@ -27,6 +27,11 @@ _DESCRIPTIONS = {
     "residence_permit": "a residence permit and its expiry date, or the immigration office about an extension",
     "rail_delay": "a train delay or cancellation and passenger rights",
     "landlord_termination": "the landlord ends the reader's tenancy",
+    "social_decision": "a decision (Bescheid) of the Jobcenter, a health or care insurance fund, the employment agency "
+                       "or the pension insurance that can be objected to (Widerspruch)",
+    "tax_decision": "a decision (Bescheid) of the tax office (Finanzamt) or the Familienkasse that can be objected to "
+                    "(Einspruch)",
+    "rent_increase": "the landlord asks the reader to agree to a higher rent (Mieterhöhung, ortsübliche Vergleichsmiete)",
 }
 
 

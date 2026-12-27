@@ -3280,5 +3280,10 @@
   "This hint is hidden until the date comes closer.": "此提示已隐藏，日期临近时会再次显示。",
   "There are no more hints for this deadline.": "此截止日期将不再提示。",
   "Hints are on again.": "提示已重新开启。",
-  "Restarting the engine…": "正在重新启动引擎…"
+  "Restarting the engine…": "正在重新启动引擎…",
+  "Choose the model by the language of my message": "按我消息的语言选择模型",
+  "language, model, other model, Persian, Arabic, Japanese": "语言, 模型, 其他模型, 波斯语, 阿拉伯语, 日语",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "只在这台电脑上已有的 AI 模型之间选择。不会下载任何内容，您自己选择的模型会保留。",
+  "Show a tip when a better model for my language is not installed": "未安装更适合我所用语言的模型时显示提示",
+  "tip, better model, install, Persian, Turkish": "提示, 更合适的模型, 安装, 波斯语, 土耳其语"
 }
