@@ -30017,12 +30017,12 @@
       }
     },
     "upload_cut": {
-      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "comment": "New on iOS (no Android text yet).",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏انقطع الاتصال أثناء إرسال الملف."
           }
         },
@@ -30040,67 +30040,67 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "La conexión se interrumpió mientras se enviaba el archivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏هنگام ارسال فایل، اتصال قطع شد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "La connexion a été interrompue pendant l'envoi du fichier."
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "फ़ाइल भेजते समय कनेक्शन टूट गया।"
           }
         },
         "id": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Koneksi terputus saat file sedang dikirim."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "La connessione si è interrotta durante l'invio del file."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "ファイルの送信中に接続が中断されました。"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "A conexão foi interrompida enquanto o arquivo era enviado."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Соединение прервалось во время отправки файла."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dosya gönderilirken bağlantı kesildi."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "发送文件时连接中断。"
           }
         }
