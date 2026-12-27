@@ -374,6 +374,9 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
 
 let engineProcess = null;
 let engineStopFile = null;
+// called with the exit code when the engine ends by itself, not stopped by stopNative (engine-watch-core.js)
+let onLost = null;
+const whenLost = (fn) => { onLost = fn; };
 
 // Every start writes this line first, so the log shows when each run began (and an old error is not read as new).
 const START_MARKER = '--- engine start ';
@@ -407,8 +410,11 @@ function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, plat
     ...(platform === 'darwin' ? { detached: true } : {}) // its own process group: stopped as a whole (stopNative)
   });
   engineProcess = child;
-  child.on('exit', () => {
-    if (engineProcess === child) engineProcess = null;
+  child.on('exit', (code, signal) => {
+    if (engineProcess === child) {
+      engineProcess = null;
+      if (onLost) onLost(code === null ? signal : code);
+    }
     try { fs.closeSync(out); } catch { /* already closed */ }
   });
   return child;
@@ -450,6 +456,7 @@ function isAlive(pid) {
 // macOS: ends the engine and the programs it started (OCR, read-aloud), and waits for it like taskkill on Windows: an
 // engine that still answers while the app starts again would be taken for the running one. Asked first, forced after 3 s.
 function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 20 } = {}) {
+  if (!(Number.isInteger(pid) && pid > 1)) return; // -0 or -1 would signal this app's own group, or every process
   const send = (signal) => { try { kill(-pid, signal); return true; } catch { return false; } };
   if (!send('SIGTERM')) return;
   for (let i = 0; i < tries; i++) {
@@ -544,4 +551,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };
+module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, whenLost, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };

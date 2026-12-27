@@ -88,6 +88,8 @@ final class PCModel {
     var useWebSearch: Bool { didSet { prefs.set(useWebSearch, forKey: key("web")) } }
     /// only a PC that says so searches the web for a phone, and not while it is fully offline
     var offersWebSearch: Bool { hello?.searchesWeb == true && !pcOffline }
+    /// "Report this answer": a PC that keeps no reports is not asked to
+    var offersReports: Bool { hello?.keepsReports == true && !pcOffline }
 
     private let prefs: UserDefaults
     private let onUnpaired: () -> Void
