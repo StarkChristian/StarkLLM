@@ -47,7 +47,7 @@ mod probe {
         fn LocalFree(p: *mut c_void) -> *mut c_void;
         fn GetLastError() -> u32;
     }
-    #[link(name = "combase")]
+    #[link(name = "runtimeobject")]
     extern "system" {
         fn RoInitialize(kind: u32) -> i32;
         fn RoActivateInstance(class: Hstring, out: *mut *mut c_void) -> i32;
