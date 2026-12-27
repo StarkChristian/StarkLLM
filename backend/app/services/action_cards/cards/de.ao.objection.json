@@ -1,0 +1,108 @@
+{
+ "id": "de.ao.objection",
+ "version": 1,
+ "checked_on": "2026-12-26",
+ "jurisdiction": "DE",
+ "mode": "guide",
+ "rule": "objection",
+ "needs": "received",
+ "draft": null,
+ "due_label": "tax_objection_due",
+ "sources": [
+  {
+   "cite": "§ 355 Abs. 1 AO",
+   "url": "https://www.gesetze-im-internet.de/ao_1977/__355.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 122 Abs. 2 AO",
+   "url": "https://www.gesetze-im-internet.de/ao_1977/__122.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 357 AO",
+   "url": "https://www.gesetze-im-internet.de/ao_1977/__357.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 361 AO",
+   "url": "https://www.gesetze-im-internet.de/ao_1977/__361.html",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "cite": "§ 108 Abs. 3 AO",
+   "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html",
+   "checked_on": "2026-12-26"
+  }
+ ],
+ "official": {
+  "name": "ELSTER",
+  "url": "https://www.elster.de"
+ },
+ "refer_to": [
+  {
+   "name": "Lohnsteuerhilfeverein"
+  },
+  {
+   "name": "Steuerberaterin oder Steuerberater"
+  }
+ ],
+ "texts": {
+  "en": {
+   "title": "If you think a tax decision is wrong (Einspruch)",
+   "do": "An objection (Einspruch) is possible within one month: in writing to the tax office (Finanzamt) or family benefits office (Familienkasse) named in the decision, electronically (at the tax office for example through Mein ELSTER), or in person there. Name the decision (type of tax, year, date). A reason is not strictly required, but it should be given. Read the information on legal remedies (Rechtsbehelfsbelehrung) at the end of the decision.",
+   "why": "The month starts when the decision is made known: for a letter by post, on the fourth day after it was posted. The amount stays due during the objection, unless the office suspends payment on request (Aussetzung der Vollziehung). StarkLLM does not judge whether the decision is right."
+  },
+  "de": {
+   "title": "Wenn Sie einen Steuerbescheid für falsch halten (Einspruch)",
+   "do": "Ein Einspruch ist innerhalb eines Monats möglich: schriftlich an das Finanzamt oder die Familienkasse aus dem Bescheid, elektronisch (beim Finanzamt zum Beispiel über Mein ELSTER) oder dort persönlich zur Niederschrift. Nennen Sie den Bescheid (Steuerart, Jahr, Datum). Eine Begründung ist nicht zwingend, soll aber angegeben werden. Lesen Sie die Rechtsbehelfsbelehrung am Ende des Bescheids.",
+   "why": "Die Frist beginnt mit der Bekanntgabe: bei einem Brief mit der Post am vierten Tag nach der Aufgabe zur Post. Der Betrag bleibt während des Einspruchs fällig, außer das Amt setzt die Zahlung auf Antrag aus (Aussetzung der Vollziehung). StarkLLM beurteilt nicht, ob der Bescheid richtig ist."
+  },
+  "es": {
+   "title": "Si cree que una resolución fiscal es incorrecta (Einspruch)",
+   "do": "Es posible presentar una reclamación (Einspruch) en el plazo de un mes: por escrito a la oficina tributaria (Finanzamt) o a la caja de prestaciones familiares (Familienkasse) que figura en la resolución, por vía electrónica (en el Finanzamt, por ejemplo, a través de Mein ELSTER) o en persona allí. Indique la resolución (tipo de impuesto, año, fecha). La motivación no es obligatoria, pero debería indicarse. Lea la información sobre recursos (Rechtsbehelfsbelehrung) al final de la resolución.",
+   "why": "El mes empieza cuando se notifica la resolución: si llega por correo, el cuarto día después de enviarse. El importe sigue debiéndose durante la reclamación, salvo que la oficina suspenda el pago a petición suya (Aussetzung der Vollziehung). StarkLLM no valora si la resolución es correcta."
+  },
+  "fr": {
+   "title": "Si vous pensez qu'un avis d'imposition est erroné (Einspruch)",
+   "do": "Une réclamation (Einspruch) est possible dans un délai d'un mois : par écrit auprès du centre des impôts (Finanzamt) ou de la caisse d'allocations familiales (Familienkasse) indiqué dans l'avis, par voie électronique (au Finanzamt par exemple via Mein ELSTER) ou en personne sur place. Indiquez l'avis (type d'impôt, année, date). Une justification n'est pas obligatoire, mais elle devrait être donnée. Lisez les informations sur les voies de recours (Rechtsbehelfsbelehrung) à la fin de l'avis.",
+   "why": "Le mois commence à la notification de l'avis : pour une lettre envoyée par la poste, le quatrième jour après son envoi. Le montant reste dû pendant la réclamation, sauf si l'administration suspend le paiement sur demande (Aussetzung der Vollziehung). StarkLLM ne juge pas si l'avis est correct."
+  },
+  "it": {
+   "title": "Se ritiene che un avviso fiscale sia sbagliato (Einspruch)",
+   "do": "Un ricorso (Einspruch) è possibile entro un mese: per iscritto all'ufficio delle imposte (Finanzamt) o alla cassa per gli assegni familiari (Familienkasse) indicati nell'avviso, per via elettronica (presso il Finanzamt per esempio tramite Mein ELSTER) o di persona presso di loro. Indichi l'avviso (tipo di imposta, anno, data). Una motivazione non è obbligatoria, ma dovrebbe essere data. Legga le informazioni sui mezzi di ricorso (Rechtsbehelfsbelehrung) alla fine dell'avviso.",
+   "why": "Il mese inizia quando l'avviso è notificato: per una lettera spedita per posta, il quarto giorno dopo la spedizione. L'importo resta dovuto durante il ricorso, a meno che l'ufficio non sospenda il pagamento su richiesta (Aussetzung der Vollziehung). StarkLLM non valuta se l'avviso è corretto."
+  },
+  "pt": {
+   "title": "Se você acha que uma notificação de imposto está errada (Einspruch)",
+   "do": "É possível apresentar uma impugnação (Einspruch) no prazo de um mês: por escrito à repartição de finanças (Finanzamt) ou à caixa de benefícios familiares (Familienkasse) indicada na notificação, por meio eletrônico (no Finanzamt, por exemplo, pelo Mein ELSTER) ou pessoalmente lá. Indique a notificação (tipo de imposto, ano, data). A justificativa não é obrigatória, mas deve ser informada. Leia as informações sobre recursos (Rechtsbehelfsbelehrung) no fim da notificação.",
+   "why": "O mês começa quando a notificação é comunicada: para uma carta pelo correio, no quarto dia depois da postagem. O valor continua devido durante a impugnação, a menos que a repartição suspenda o pagamento a pedido (Aussetzung der Vollziehung). O StarkLLM não avalia se a notificação está correta."
+  },
+  "tr": {
+   "title": "Bir vergi kararının yanlış olduğunu düşünüyorsanız (Einspruch)",
+   "do": "Bir ay içinde itiraz (Einspruch) etmek mümkündür: kararda adı geçen vergi dairesine (Finanzamt) veya aile yardımları kasasına (Familienkasse) yazılı olarak, elektronik olarak (vergi dairesinde örneğin Mein ELSTER üzerinden) ya da orada şahsen. Kararı belirtin (vergi türü, yıl, tarih). Gerekçe zorunlu değildir, ancak belirtilmesi beklenir. Kararın sonundaki itiraz yolları bilgisini (Rechtsbehelfsbelehrung) okuyun.",
+   "why": "Bir aylık süre kararın tebliğiyle başlar: postayla gönderilen bir mektupta postaya verildikten sonraki dördüncü gün. Daire talep üzerine ödemeyi ertelemedikçe (Aussetzung der Vollziehung) tutar itiraz sırasında da ödenmesi gereken borç olarak kalır. StarkLLM kararın doğru olup olmadığını değerlendirmez."
+  },
+  "zh": {
+   "title": "如果您认为税务决定有误（Einspruch）",
+   "do": "可以在一个月内提出异议（Einspruch）：以书面形式寄给决定书上写明的税务局（Finanzamt）或家庭福利局（Familienkasse），以电子方式提出（例如在税务局通过 Mein ELSTER），或亲自到那里提出。请写明是哪份决定书（税种、年份、日期）。理由不是必须的，但应当写明。请阅读决定书末尾的法律救济说明（Rechtsbehelfsbelehrung）。",
+   "why": "一个月从决定书被告知之日起算：邮寄的信件在交邮后第四天视为告知。提出异议期间，金额仍须按期支付，除非该机关应申请暂停付款（Aussetzung der Vollziehung）。StarkLLM 不判断决定书是否正确。"
+  },
+  "ja": {
+   "title": "税の決定が間違っていると思う場合（Einspruch）",
+   "do": "1か月以内に異議（Einspruch）を申し立てることができます。決定書に記載された税務署（Finanzamt）または家族手当金庫（Familienkasse）に書面で、電子的に（税務署では例えば Mein ELSTER で）、または窓口で直接申し立てます。どの決定書か（税の種類、年、日付）を書いてください。理由は必須ではありませんが、書くことが求められています。決定書の最後にある不服申立ての案内（Rechtsbehelfsbelehrung）をお読みください。",
+   "why": "1か月の期間は決定が通知された日から始まります。郵便の場合は、投函から4日目に通知されたものとみなされます。異議を申し立てても、役所が申請により支払いを猶予しない限り（Aussetzung der Vollziehung）、金額の支払期限は変わりません。StarkLLM は決定が正しいかどうかを判断しません。"
+  },
+  "ar": {
+   "title": "إذا كنت ترى أن قرارًا ضريبيًا خاطئ (Einspruch)",
+   "do": "يمكن تقديم اعتراض (Einspruch) خلال شهر واحد: كتابيًا إلى مكتب الضرائب (Finanzamt) أو صندوق الإعانات العائلية (Familienkasse) المذكور في القرار، أو إلكترونيًا (لدى مكتب الضرائب مثلًا عبر Mein ELSTER)، أو شخصيًا هناك. اذكر القرار (نوع الضريبة، السنة، التاريخ). التعليل ليس إلزاميًا، لكن ينبغي ذكره. اقرأ المعلومات عن طرق الطعن (Rechtsbehelfsbelehrung) في آخر القرار.",
+   "why": "يبدأ الشهر عند إبلاغ القرار: إذا أُرسل بالبريد، ففي اليوم الرابع بعد تسليمه للبريد. يبقى المبلغ مستحقًا أثناء الاعتراض، إلا إذا أوقف المكتب الدفع بناءً على طلب (Aussetzung der Vollziehung). لا يحكم StarkLLM على صحة القرار."
+  },
+  "fa": {
+   "title": "اگر فکر می‌کنید یک تصمیم مالیاتی اشتباه است (Einspruch)",
+   "do": "اعتراض (Einspruch) تا یک ماه ممکن است: به‌صورت کتبی به اداره مالیات (Finanzamt) یا صندوق کمک‌هزینه خانواده (Familienkasse) که در نامه تصمیم آمده، به‌صورت الکترونیکی (در اداره مالیات مثلاً از راه Mein ELSTER) یا حضوری در همان‌جا. نامه تصمیم را مشخص کنید (نوع مالیات، سال، تاریخ). آوردن دلیل اجباری نیست، ولی بهتر است دلیل نوشته شود. راهنمای راه‌های اعتراض (Rechtsbehelfsbelehrung) را در پایان نامه تصمیم بخوانید.",
+   "why": "مهلت یک‌ماهه از زمان ابلاغ تصمیم شروع می‌شود: برای نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن آن به پست. در مدت اعتراض، مبلغ همچنان باید پرداخت شود، مگر اینکه اداره بنا به درخواست، پرداخت را متوقف کند (Aussetzung der Vollziehung). StarkLLM درباره درست بودن تصمیم داوری نمی‌کند."
+  }
+ },
+ "text_hash": "sha256:943ca18d55f152b703a76b09c6b4176a721839a42192b6b4e4fea3124f3ba0ed"
+}
