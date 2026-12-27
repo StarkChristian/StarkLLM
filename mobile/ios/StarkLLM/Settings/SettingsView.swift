@@ -5,6 +5,7 @@ struct SettingsView: View {
     let lock: AppLock
     @Bindable var reminders: Reminders
     @Environment(\.openURL) private var openURL
+    @State private var desk = MailDesk()
     @Environment(\.dynamicTypeSize) private var size
     @ScaledMetric(relativeTo: .headline) private var logo = 36.0
     @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
@@ -91,13 +92,17 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
+                    ContactLine(desk: desk)
+                    if desk.noAccount { NoMailAccount(desk: desk) }
                 }
             }
             .themedRows()
         }
+        .modifier(ShowsAddress(desk: desk))
         .labelStyle(RowLabelStyle())
         .navigationTitle(Text("nav_settings"))
         .modifier(TitleSize())
+        .mail(desk)
         .alert("permission_title", isPresented: $reminders.denied) {
             Button("open_settings") { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) } }
             Button("cancel", role: .cancel) {}
