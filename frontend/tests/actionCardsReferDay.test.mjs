@@ -12,8 +12,8 @@ const TEXTS = JSON.parse(read('../../backend/app/services/action_cards/texts.jso
 test('a referral card names the court day neutrally, also on the last day', () => {
   const card = CARDS.slice(CARDS.indexOf('function Card('));
   assert.match(card, /const refer = card\.mode === 'refer';/);
-  assert.match(card, /<DateLine label=\{refer \? labels\.refer_due : labels\.do_by\} iso=\{d\.due\} \/>/);
-  assert.match(card, /refer \? labels\.refer_due_today : labels\.due_today/);
+  assert.match(card, /<DateLine label=\{labels\[card\.due_label\] \|\| \(refer \? labels\.refer_due : labels\.do_by\)\} iso=\{d\.due\} \/>/);
+  assert.match(card, /\(refer \? labels\.refer_due_today : labels\.due_today\)/);
 });
 
 test('the neutral names exist in all eleven languages', () => {
