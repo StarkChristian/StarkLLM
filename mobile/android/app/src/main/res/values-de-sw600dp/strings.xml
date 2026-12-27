@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">Das Gerät kann es nur privater machen. Zurück geht es am Computer.</string>
     <string name="language_system">Sprache des Geräts</string>
     <string name="deadlines_kept">Auf diesem Gerät gespeichert. Kann veraltet sein.</string>
+    <string name="pc_unreachable_no_internet">Nicht erreichbar · dieses Gerät hat kein Internet</string>
 </resources>
