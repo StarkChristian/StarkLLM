@@ -330,6 +330,8 @@
     <string name="pc_checking">कनेक्ट हो रहा है…</string>
     <string name="pc_checking_away">बाहर से कनेक्ट हो रहा है…</string>
     <string name="pc_unreachable">संपर्क नहीं हो रहा</string>
+    <string name="pc_engine_down">कंप्यूटर से संपर्क हो रहा है · StarkLLM शुरू हो रहा है या बंद है</string>
+    <string name="pc_engine_down_short">StarkLLM तैयार नहीं</string>
     <string name="deadlines_kept">इस फ़ोन पर सहेजा गया। पुराना हो सकता है।</string>
     <string name="workspaces_unread">कंप्यूटर के जवाब देने पर आपके वर्कस्पेस यहाँ दिखेंगे। फिर आप चैट शुरू कर सकते हैं।</string>
     <string name="documents_unread">कंप्यूटर के जवाब देने पर नए दस्तावेज़ यहाँ दिखेंगे।</string>
@@ -344,4 +346,21 @@
     <string name="share_waits">सहेज लिया। कंप्यूटर के जवाब देने पर इस टेक्स्ट के साथ नई चैट खुलेगी।</string>
     <string name="share_as_document">कंप्यूटर को दस्तावेज़ के रूप में भेजें</string>
     <string name="update_available">नया वर्ज़न उपलब्ध है — इसे Google Play या वेबसाइट से लें</string>
+    <string name="report_answer">रिपोर्ट करें</string>
+    <string name="report_reported">रिपोर्ट किया गया</string>
+    <string name="report_title">इस जवाब की रिपोर्ट करें</string>
+    <string name="report_offensive">अपमानजनक या हानिकारक</string>
+    <string name="report_wrong">गलत या भ्रामक</string>
+    <string name="report_other">कुछ और</string>
+    <string name="report_note">टिप्पणी (वैकल्पिक)</string>
+    <string name="report_where">जवाब आपके कंप्यूटर पर चिह्नित होता है। और कहीं कुछ नहीं भेजा जाता।</string>
+    <string name="report_undo">रिपोर्ट वापस लें</string>
+    <string name="report_marked">धन्यवाद। जवाब आपके कंप्यूटर पर चिह्नित है।</string>
+    <string name="report_taken_back">रिपोर्ट वापस ले ली गई।</string>
+    <string name="report_pc_too_old">आपका कंप्यूटर अभी जवाब चिह्नित नहीं कर सकता। उस पर StarkLLM अपडेट करें।</string>
+    <string name="report_gone">यह जवाब अब आपके कंप्यूटर पर नहीं है।</string>
+    <string name="contact_text">कोई सवाल है, या किसी जवाब में कोई समस्या है? %1$s पर लिखें। हम %2$d दिनों के अंदर जवाब देते हैं।</string>
+    <string name="report_send_also">यह रिपोर्ट StarkLLM को भी भेजें</string>
+    <string name="report_send_question">मेरा सवाल भी शामिल करें</string>
+    <string name="report_send_preview">ठीक यही टेक्स्ट भेजा जाता है:</string>
 </resources>
