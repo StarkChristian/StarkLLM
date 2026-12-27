@@ -29,7 +29,7 @@ libraries. Backups are off (`allowBackup="false"`), so nothing goes to Google's 
 
 ```text
 StarkLLM stores no user data on a server. The relay, reached through Cloudflare's network, sees the phone's IP address
-only while a connection is open and keeps no record of it. Everything the app keeps is on the phone and on the user's own computer: removing the computer in
+only while a connection is open and keeps no record of it. Neither the relay nor Cloudflare can read the content: they see only the IP addresses, when a connection is open and how much data passes. Everything the app keeps is on the phone and on the user's own computer: removing the computer in
 the app, or uninstalling the app, deletes it from the phone.
 ```
 

@@ -22,6 +22,7 @@ Away from home (only if you switched it on for this phone on your computer):
   connection and to limit misuse, keeps them in memory only, and writes no record of them.
 - The relay is reached through the network of Cloudflare, Inc., which passes each connection on to it. Cloudflare
   therefore also sees the IP address of your phone and your computer for these connections, but not their content.
+  The relay and Cloudflare see only the IP addresses, when a connection is open and how much data passes.
 - If "Try a direct connection first" is switched on at the computer, the phone and the computer may each ask
   Cloudflare's public STUN server (stun.cloudflare.com) for their public address. Cloudflare, Inc. sees the IP address
   of the phone or computer for that request, as any server does. The request contains nothing else: no name, no
@@ -36,3 +37,6 @@ Before it goes live, check:
 - that the computer's settings still use the names "Phones away from home" and "Try a direct connection first" in the
   language of each page;
 - the iPhone app connects the same way (Line G confirmed, 26 Dec 2026), so the heading names both apps.
+- the German page carries the metadata point as: "Sie sehen nur die IP-Adressen, wann eine Verbindung besteht und
+  wie viele Daten übertragen werden." Here "Sie" means the relay and Cloudflare (Line O checked the claim about content,
+  27 Dec 2026).
