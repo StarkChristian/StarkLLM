@@ -5,7 +5,7 @@ from app.api import (
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, brief, mail, household, engine_proof,
     side_questions, help, chat_context, chat_folders, chat_branch, trash, file_questions, web_pages, voice_packages,
-    ui_language, temporary_chat,
+    voice_live, ui_language, temporary_chat,
     action_cards,
 )
 
@@ -28,6 +28,7 @@ api_router.include_router(temporary_chat.router, prefix="/chat", tags=["temporar
 api_router.include_router(memory_router.router, prefix="/chat", tags=["memory"])
 api_router.include_router(voice.router, prefix="/voice", tags=["voice"])
 api_router.include_router(voice_packages.router, prefix="/voice/packages", tags=["voice"])
+api_router.include_router(voice_live.router, prefix="/voice", tags=["voice"])
 api_router.include_router(knowledge_base.router, prefix="/knowledge-base", tags=["knowledge-base"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 api_router.include_router(search.router, prefix="/search", tags=["search"])
