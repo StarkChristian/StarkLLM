@@ -3303,5 +3303,6 @@
   "Sending in a moment: {text}": "थोड़ी देर में भेजा जा रहा है: {text}",
   "Is this right? {text}": "क्या यह सही है? {text}",
   "Always confirm before sending": "भेजने से पहले हमेशा पुष्टि करें",
-  "Not sent.": "नहीं भेजा गया।"
+  "Not sent.": "नहीं भेजा गया।",
+  "Only with “Tap to start and stop”.": "सिर्फ़ “शुरू और बंद करने के लिए टैप करें” के साथ।"
 }
