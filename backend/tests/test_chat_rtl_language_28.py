@@ -57,7 +57,8 @@ def test_the_image_note_exists_in_the_ten_languages_with_the_name_isolated():
         assert f"⁨{IMAGE}⁩" in note and "{name}" not in note
     assert "\u062a\u0635\u0648\u06cc\u0631" in image_notice.text("fa", IMAGE)    # Persian "image"
     assert "\u0627\u0644\u0635\u0648\u0631\u0629" in image_notice.text("ar", IMAGE)  # Arabic "the image"
-    assert image_notice.text("hi", IMAGE).startswith("The image")
+    assert image_notice.text("hi", IMAGE).startswith("आपके पिछले सवाल की इमेज") and f"⁨{IMAGE}⁩" in image_notice.text("hi", IMAGE)
+    assert image_notice.text("ko", IMAGE).startswith("The image")
 
 
 def test_an_image_question_is_read_again_as_a_question_about_an_image_the_model_cannot_see():

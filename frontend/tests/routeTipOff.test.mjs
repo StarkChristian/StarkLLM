@@ -27,7 +27,7 @@ test('its texts are in every language of the app', () => {
   const card = read('components/RouteTipOff.jsx');
   const keys = [...card.matchAll(/\bt\('([^']+)'\)|\bt\("([^"]+)"\)/g)].map((m) => m[1] || m[2]);
   assert.deepEqual(keys.sort(), ["Don't show again", 'Saved', 'This could not be saved. Please try again.']);
-  for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']) {
+  for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']) {
     const texts = JSON.parse(read(`i18n/${code}.json`));
     for (const key of keys) assert.ok(texts[key], `${code}: ${key}`);
   }

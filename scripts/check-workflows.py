@@ -10,9 +10,13 @@ Rules:
            Workflows that other workflows call (`workflow_call:`) are left out: a concurrency group there would be
            shared with the caller's runs, release runs included. So is the release workflow itself (NEVER_CANCEL):
            a release run is never stopped; it starts on pull requests only to check its own files.
+  once     A workflow that another pull request workflow calls (`uses: ./.github/workflows/x.yml`) does not also
+           start on its own for the same pull request: its own `pull_request` paths share no path with the
+           caller's, so the same package is not built twice on the same push.
 
 Only the few keys the rules need are read, with plain text matching (no YAML library on every machine).
 """
+import fnmatch
 import re
 import sys
 from pathlib import Path
@@ -42,6 +46,41 @@ def triggers(text):
     return {m.group(1) for line in block[1:] if (m := re.match(r"^  ([a-z_]+):", line))}
 
 
+def pr_paths(text):
+    """The `paths:` of the pull_request trigger: a list, or None when every pull request starts the workflow."""
+    block = top_block(text, "on") or []
+    inside, paths, listing = False, None, False
+    for line in block[1:]:
+        if re.match(r"^  [a-z_]+:", line):
+            inside = line.startswith("  pull_request:")
+            continue
+        if not inside:
+            continue
+        m = re.match(r"^    paths:\s*(\[.*\])?\s*(#.*)?$", line)
+        if m:
+            paths, listing = [], not m.group(1)
+            if m.group(1):
+                paths = [x.strip().strip("'\"") for x in m.group(1)[1:-1].split(",") if x.strip()]
+            continue
+        item = re.match(r"^      - ['\"]?([^'\"#]+?)['\"]?\s*(#.*)?$", line)
+        if listing and item:
+            paths.append(item.group(1))
+        elif re.match(r"^    \S", line):
+            listing = False
+    return paths
+
+
+def called(text):
+    return set(re.findall(r"uses:\s*\./\.github/workflows/([\w.-]+\.yml)", text))
+
+
+def shared_paths(mine, theirs):
+    """Paths of `mine` that a pull request matching `theirs` can also touch (None means every path)."""
+    if mine is None or theirs is None:
+        return ["(every path)"]
+    return [p for p in mine if any(p == q or fnmatch.fnmatchcase(p, q) for q in theirs)]
+
+
 def cancels_on_pull_requests(text):
     block = top_block(text, "concurrency")
     if not block:
@@ -64,6 +103,16 @@ def problems(files):
         if "pull_request" in on and not cancels_on_pull_requests(text):
             out.append(f"{name}: starts on pull requests but does not stop its older run on a newer push "
                        "(add concurrency with cancel-in-progress for pull requests)")
+    for caller, text in sorted(files.items()):
+        if "pull_request" not in triggers(text):
+            continue
+        for name in sorted(called(text)):
+            if name not in files or "pull_request" not in triggers(files[name]):
+                continue
+            both = shared_paths(pr_paths(files[name]), pr_paths(text))
+            if both:
+                out.append(f"{name}: starts on its own for pull requests that {caller} already runs it for "
+                           f"({', '.join(both)}); leave these paths to {caller}")
     return out
 
 
@@ -87,6 +136,17 @@ jobs: {}
     assert problems({"desktop-release.yml": never}) == []
     found = problems({"missing.yml": missing, "never.yml": never})
     assert [f.split(":")[0] for f in found] == ["missing.yml", "never.yml"], found
+
+    package = "on:\n  pull_request:\n    paths: ['backend/**', '.github/scripts/dlls.py']\n  workflow_call:\n"
+    own_only = "on:\n  pull_request:\n    paths:\n      - '.github/scripts/dlls.py'  # only here\n  workflow_call:\n"
+    e2e = ("on:\n  pull_request:\n    paths: ['desktop/**', 'backend/**']\n" + ok.split("\n", 4)[4]
+           + "  package:\n    uses: ./.github/workflows/package.yml\n")
+    assert pr_paths(package) == ["backend/**", ".github/scripts/dlls.py"]
+    assert pr_paths(own_only) == [".github/scripts/dlls.py"] and pr_paths(called) is None
+    twice = problems({"package.yml": package, "e2e.yml": e2e})
+    assert len(twice) == 1 and twice[0].startswith("package.yml:") and "backend/**" in twice[0], twice
+    assert problems({"package.yml": own_only, "e2e.yml": e2e}) == []
+    assert problems({"package.yml": no_pr + "  workflow_call:\n", "e2e.yml": e2e}) == []
     print("self-test passed")
 
 

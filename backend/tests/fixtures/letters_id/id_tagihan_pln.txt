@@ -1,0 +1,24 @@
+PT PLN (Persero) Unit Layanan Pelanggan Kota Sejahtera
+Jl. Merdeka No. 10, Kota Sejahtera 40111
+
+Kepada Yth.
+Bapak Budi Contoh
+Jl. Melati No. 5, RT 03/RW 07
+Kelurahan Sukamaju, Kota Sejahtera 40123
+
+Tagihan Listrik
+
+ID Pelanggan: 532100123456
+Nomor Tagihan: INV-2026-12-004471
+Tanggal Tagihan: 14 Desember 2026
+Periode pemakaian: 1 November 2026 s.d. 30 November 2026
+
+Pemakaian: 182 kWh
+Tarif: Rp 1.444,70 per kWh
+
+Total tagihan: Rp 262.935
+Jatuh tempo: 20/12/2026
+
+Pembayaran dapat dilakukan di kantor pos, bank, atau aplikasi PLN Mobile.
+Jika Bapak sudah membayar tagihan ini, abaikan pemberitahuan ini.
+Informasi: Contact Center PLN 123.
