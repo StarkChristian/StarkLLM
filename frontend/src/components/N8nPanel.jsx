@@ -164,7 +164,7 @@ export default function N8nPanel() {
         <HelpButton topic="connections#n8n" label={t('Your own n8n')} />
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.')}
+        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Running or testing a workflow, switching one on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.')}
       </p>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}

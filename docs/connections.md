@@ -320,10 +320,9 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   question, switched off; after content of other sources it needs the tick and is not built), and only a verified
   create replaces the "malformed" result for the model.
   When that question asks to run the new workflow now ("und führe ihn einmal aus", "run it once", "show me now",
-  and the same in the ten languages; not "activate" and not a schedule such as "jeden Morgen"), StarkLLM runs it once
-  right after a verified create, the way `run_workflow` does and after the same policy check, never switches it on,
-  and adds the run's output to the result ("StarkLLM ran it once because the user asked"). When that run cannot
-  happen or fails, the result tells the model to run it with `run_workflow` without asking again.
+  and the same in the ten languages; not "activate" and not a schedule such as "jeden Morgen"), the result tells the
+  model to run it with `run_workflow` without asking again in words: since 2.9.2 every run asks for its own yes on the
+  card, and the yes of the create does not count for it. It never switches it on.
   The message is read as written and also with German umlauts spelled out ("fuehre", "ausfuehren", "taeglich") and
   with accents left out. Results describe switching on in the user's words (say "activate it" and confirm the card);
   tool names are marked "for you", and every result that names a tool tells the model never to name tools to the
@@ -331,8 +330,11 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
   `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
   they say "Advanced, for large models".
-- **Questions** (owner's decision, 8 Dec 2026, kept on 15 Dec for 2.8.2): everything runs without a question except
-  `activate_workflow` and `delete_workflow`, which wait for the yes in the chat's tool card. `restore_backup` is the
+- **Questions** (owner's decision, 8 Dec 2026, kept on 15 Dec for 2.8.2; for 2.9.2 on 26 Dec: "always ask before
+  running or testing a workflow"): everything runs without a question except `run_workflow`, `test_workflow`,
+  `activate_workflow` and `delete_workflow`, which wait for the yes in the chat's tool card every time. The card of a
+  run says it uses the real services; the card of a test run says which steps get test data and that the others run
+  for real. `restore_backup` is the
   undo (it makes its own backup first) and runs without a question in the chat, also for a deleted workflow; the
   **Restore** button in Settings asks first in the panel's dialog. The card of activate and delete shows the
   workflow's name as n8n has it now; for an unknown workflow it says so and names the closest workflows (when a restore
