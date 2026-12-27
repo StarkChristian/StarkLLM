@@ -329,6 +329,12 @@
     <string name="language_system">Sprache des Telefons</string>
     <string name="pc_checking">Verbinde …</string>
     <string name="pc_checking_away">Verbinde von unterwegs …</string>
+    <string name="pc_unreachable_pc_not_online">Nicht erreichbar · der Computer ist nicht online (Ruhezustand, aus oder StarkLLM geschlossen)</string>
+    <string name="pc_unreachable_no_internet">Nicht erreichbar · dieses Telefon hat kein Internet</string>
+    <string name="pc_unreachable_relay_down">Nicht erreichbar · das StarkLLM-Relay antwortet nicht</string>
+    <string name="pc_not_online_short">Computer nicht online</string>
+    <string name="no_internet_short">Kein Internet</string>
+    <string name="relay_down_short">Relay antwortet nicht</string>
     <string name="pc_unreachable">Nicht erreichbar</string>
     <string name="pc_engine_down">Computer erreichbar · StarkLLM startet oder ist beendet</string>
     <string name="pc_engine_down_short">StarkLLM nicht bereit</string>

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import com.starkllm.app.R
 import com.starkllm.app.data.AnswerSources
+import com.starkllm.app.data.AwayWhy
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.RecentChat
@@ -33,6 +34,9 @@ class ReachAndBidiScreenTest : ScreenTest() {
         home(Demo.state(online = false))
         assertTrue("the PC's port did not answer", nodesWithText(activity.getString(R.string.pc_unreachable)).isNotEmpty())
         assertTrue(nodesWithText(connected).isEmpty())
+        close()
+        home(Demo.state(online = false).copy(awayWhy = AwayWhy.PC_NOT_ONLINE))
+        assertTrue("the relay said why", nodesWithText(activity.getString(R.string.pc_not_online_short)).isNotEmpty())
         close()
         home(Demo.state())
         assertTrue(nodesWithText(connected).isNotEmpty())

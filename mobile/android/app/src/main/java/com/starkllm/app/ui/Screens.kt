@@ -105,6 +105,7 @@ import com.starkllm.app.UiState
 import com.starkllm.app.Reach
 import com.starkllm.app.online
 import com.starkllm.app.reach
+import com.starkllm.app.data.AwayWhy
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.Route
@@ -249,7 +250,7 @@ internal fun StatusLine(state: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (state.online) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            stringResource(reachText(state.reach, state.hello, away = state.checkingAway) ?: R.string.not_connected),
+            stringResource(reachText(state.reach, state.hello, away = state.checkingAway, why = state.awayWhy) ?: R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -367,7 +368,7 @@ internal fun Bar(
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val name = pc?.link?.pcName?.let { bidi(it) }
-                val state = pc?.let { s -> reachText(s.reach, s.hello, short = true, away = s.checkingAway)?.let { stringResource(it) } }
+                val state = pc?.let { s -> reachText(s.reach, s.hello, short = true, away = s.checkingAway, why = s.awayWhy)?.let { stringResource(it) } }
                 if (subtitle != null || name != null || state != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val line = MaterialTheme.typography.labelMedium
@@ -501,13 +502,19 @@ internal fun StarkScaffold(
  * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
  */
 @StringRes
-internal fun reachText(reach: Reach, hello: Hello?, short: Boolean = false, away: Boolean = false): Int? = when (reach) {
+internal fun reachText(reach: Reach, hello: Hello?, short: Boolean = false, away: Boolean = false, why: AwayWhy? = null): Int? = when (reach) {
     Reach.NONE -> null
     Reach.CHECKING -> if (away) R.string.pc_checking_away else R.string.pc_checking      // away: the home network did not answer
     Reach.CONNECTED -> connectedText(hello)
     Reach.BUSY -> R.string.connection_busy
     Reach.ENGINE_DOWN -> if (short) R.string.pc_engine_down_short else R.string.pc_engine_down   // short: the top bar
-    Reach.UNREACHABLE -> R.string.pc_unreachable
+    // away from home, and the relay said why (item 18); short: the top bar, the reason alone
+    Reach.UNREACHABLE -> when (why) {
+        AwayWhy.PC_NOT_ONLINE -> if (short) R.string.pc_not_online_short else R.string.pc_unreachable_pc_not_online
+        AwayWhy.NO_INTERNET -> if (short) R.string.no_internet_short else R.string.pc_unreachable_no_internet
+        AwayWhy.RELAY_DOWN -> if (short) R.string.relay_down_short else R.string.pc_unreachable_relay_down
+        null -> R.string.pc_unreachable
+    }
 }
 
 /** "Connected", "Connected · away · direct" or "Connected · away · via relay": the way the last answer came */

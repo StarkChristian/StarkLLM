@@ -338,6 +338,12 @@
     <string name="language_system">لغة الهاتف</string>
     <string name="pc_checking">جارٍ الاتصال…</string>
     <string name="pc_checking_away">جارٍ الاتصال من خارج المنزل…</string>
+    <string name="pc_unreachable_pc_not_online">يتعذر الوصول · الكمبيوتر غير متصل (في وضع السكون أو مطفأ أو StarkLLM مغلق)</string>
+    <string name="pc_unreachable_no_internet">يتعذر الوصول · لا يوجد إنترنت على هذا الهاتف</string>
+    <string name="pc_unreachable_relay_down">يتعذر الوصول · مرحّل StarkLLM لا يستجيب</string>
+    <string name="pc_not_online_short">الكمبيوتر غير متصل</string>
+    <string name="no_internet_short">لا يوجد إنترنت</string>
+    <string name="relay_down_short">المرحّل لا يستجيب</string>
     <string name="pc_unreachable">يتعذر الوصول</string>
     <string name="pc_engine_down">الكمبيوتر متاح · StarkLLM يبدأ أو متوقف</string>
     <string name="pc_engine_down_short">StarkLLM غير جاهز</string>

@@ -329,6 +329,12 @@
     <string name="language_system">زبان گوشی</string>
     <string name="pc_checking">در حال اتصال…</string>
     <string name="pc_checking_away">در حال اتصال از بیرون از خانه…</string>
+    <string name="pc_unreachable_pc_not_online">در دسترس نیست · رایانه آنلاین نیست (در حالت خواب، خاموش یا StarkLLM بسته است)</string>
+    <string name="pc_unreachable_no_internet">در دسترس نیست · این گوشی اینترنت ندارد</string>
+    <string name="pc_unreachable_relay_down">در دسترس نیست · سرور واسط StarkLLM پاسخ نمی‌دهد</string>
+    <string name="pc_not_online_short">رایانه آنلاین نیست</string>
+    <string name="no_internet_short">اینترنت وصل نیست</string>
+    <string name="relay_down_short">سرور واسط پاسخ نمی‌دهد</string>
     <string name="pc_unreachable">در دسترس نیست</string>
     <string name="pc_engine_down">رایانه در دسترس است · StarkLLM در حال راه‌اندازی است یا متوقف شده</string>
     <string name="pc_engine_down_short">StarkLLM آماده نیست</string>

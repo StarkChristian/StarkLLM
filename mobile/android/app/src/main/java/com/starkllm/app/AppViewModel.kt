@@ -54,7 +54,8 @@ import java.util.UUID
 
 private const val RETRY_MS = 30_000L
 /** the longest wait for the hello over all ways together: home addresses (4 s each, twice), direct, then the relay */
-private const val HELLO_WITHIN_MS = 20_000L
+/** "Not reachable" after this at the latest, also away from home (item 18: it took about 70 s on a tablet) */
+internal const val HELLO_WITHIN_MS = 15_000L
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = LinkStore(app)
@@ -133,7 +134,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC ||
             problem == Problem.PC_OFFLINE
         val silent = problem == Problem.NO_ANSWER
-        _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent) }
+        _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent, awayWhy = (e as? ApiException)?.why) }
     }
 
     /** null when the PC refuses or fails it: the screen goes on without it. A PC that is silent is not asked for the next. */
@@ -150,7 +151,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
-    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem) }
+    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem, (e as? ApiException)?.why) }
 
     /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
     private suspend fun checkedHello(a: StarkApi): Hello {

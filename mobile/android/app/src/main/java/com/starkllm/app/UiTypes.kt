@@ -1,6 +1,7 @@
 package com.starkllm.app
 
 import androidx.annotation.StringRes
+import com.starkllm.app.data.AwayWhy
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
@@ -132,6 +133,8 @@ data class UiState(
     val checking: Boolean = false,
     /** during that hello: the home network did not answer, the way away from home is tried */
     val checkingAway: Boolean = false,
+    /** the last hello did not reach the PC away from home, and the relay said why (null: not known) */
+    val awayWhy: AwayWhy? = null,
     /** the PC answered its hello with "engine-not-ready": the computer is there, StarkLLM on it is starting or stopped */
     val engineDown: Boolean = false,
     val notice: Notice? = null,
@@ -223,9 +226,9 @@ val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, ch
  * A hello that failed: not connected; silent (NO_ANSWER) is there and busy; NOT_READY is a computer that answers while
  * StarkLLM on it is starting or stopped (the desktop's phone link answers hello with 503 engine-not-ready then)
  */
-internal fun UiState.afterNoHello(problem: Problem?): UiState {
+internal fun UiState.afterNoHello(problem: Problem?, why: AwayWhy? = null): UiState {
     val silent = problem == Problem.NO_ANSWER
-    return copy(hello = if (silent) hello else null, silent = silent, checking = false, engineDown = problem == Problem.NOT_READY)
+    return copy(hello = if (silent) hello else null, silent = silent, checking = false, engineDown = problem == Problem.NOT_READY, awayWhy = why)
 }
 
 /** the PC answered its last hello: what needs it (the web search, the live Lucy) may look available */

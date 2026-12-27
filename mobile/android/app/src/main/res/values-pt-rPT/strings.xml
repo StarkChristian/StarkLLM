@@ -139,6 +139,9 @@
     <string name="language_system">Idioma do telemóvel</string>
     <string name="pc_checking">A ligar…</string>
     <string name="pc_checking_away">A ligar de fora de casa…</string>
+    <string name="pc_unreachable_pc_not_online">Inacessível · o computador não está online (em suspensão, desligado ou StarkLLM fechado)</string>
+    <string name="pc_unreachable_no_internet">Inacessível · este telemóvel não tem internet</string>
+    <string name="pc_unreachable_relay_down">Inacessível · o relay do StarkLLM não responde</string>
     <string name="deadlines_kept">Guardado neste telemóvel. Pode estar desatualizado.</string>
     <string name="workspaces_unread">Os seus espaços de trabalho aparecem aqui quando o computador responder. Aí pode iniciar um chat.</string>
     <string name="chats_unread">Os seus chats aparecem aqui quando o computador responder.</string>

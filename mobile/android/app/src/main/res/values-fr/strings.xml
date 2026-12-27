@@ -330,6 +330,12 @@
     <string name="language_system">Langue du téléphone</string>
     <string name="pc_checking">Connexion…</string>
     <string name="pc_checking_away">Connexion hors de chez vous…</string>
+    <string name="pc_unreachable_pc_not_online">Injoignable · l\'ordinateur n\'est pas en ligne (en veille, éteint ou StarkLLM fermé)</string>
+    <string name="pc_unreachable_no_internet">Injoignable · ce téléphone n\'a pas internet</string>
+    <string name="pc_unreachable_relay_down">Injoignable · le relais StarkLLM ne répond pas</string>
+    <string name="pc_not_online_short">Ordinateur hors ligne</string>
+    <string name="no_internet_short">Pas d\'internet</string>
+    <string name="relay_down_short">Le relais ne répond pas</string>
     <string name="pc_unreachable">Injoignable</string>
     <string name="pc_engine_down">Ordinateur joignable · StarkLLM démarre ou est arrêté</string>
     <string name="pc_engine_down_short">StarkLLM pas prêt</string>

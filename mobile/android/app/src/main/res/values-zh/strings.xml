@@ -327,6 +327,12 @@
     <string name="language_system">手机语言</string>
     <string name="pc_checking">正在连接…</string>
     <string name="pc_checking_away">外出中，正在连接…</string>
+    <string name="pc_unreachable_pc_not_online">无法连接 · 电脑不在线（睡眠、关机或 StarkLLM 已关闭）</string>
+    <string name="pc_unreachable_no_internet">无法连接 · 此手机没有网络</string>
+    <string name="pc_unreachable_relay_down">无法连接 · StarkLLM 中继没有响应</string>
+    <string name="pc_not_online_short">电脑不在线</string>
+    <string name="no_internet_short">没有网络</string>
+    <string name="relay_down_short">中继无响应</string>
     <string name="pc_unreachable">无法连接</string>
     <string name="pc_engine_down">电脑可连接 · StarkLLM 正在启动或已停止</string>
     <string name="pc_engine_down_short">StarkLLM 未就绪</string>

@@ -330,6 +330,12 @@
     <string name="language_system">Telefonun dili</string>
     <string name="pc_checking">Bağlanıyor…</string>
     <string name="pc_checking_away">Evden uzakta bağlanıyor…</string>
+    <string name="pc_unreachable_pc_not_online">Ulaşılamıyor · bilgisayar çevrim içi değil (uykuda, kapalı ya da StarkLLM kapalı)</string>
+    <string name="pc_unreachable_no_internet">Ulaşılamıyor · bu telefonun internet bağlantısı yok</string>
+    <string name="pc_unreachable_relay_down">Ulaşılamıyor · StarkLLM aktarıcısı yanıt vermiyor</string>
+    <string name="pc_not_online_short">Bilgisayar çevrim dışı</string>
+    <string name="no_internet_short">İnternet yok</string>
+    <string name="relay_down_short">Aktarıcı yanıt vermiyor</string>
     <string name="pc_unreachable">Ulaşılamıyor</string>
     <string name="pc_engine_down">Bilgisayara ulaşılabiliyor · StarkLLM başlatılıyor veya durdu</string>
     <string name="pc_engine_down_short">StarkLLM hazır değil</string>

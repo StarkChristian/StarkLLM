@@ -55,6 +55,9 @@ class RelaySocketFactory(private val relayUrl: String, private val id: String, p
 /** the relay's answer when the PC is not there: off, not allowed away from home, or not running */
 class RelayClosedException(val status: Int, message: String) : IOException(message)
 
+/** the relay's close code when the PC did not open the phone's stream in its time (relay/server.js, pcWaitMs) */
+internal const val RELAY_PC_DID_NOT_OPEN = 4504
+
 private val EOF = ByteArray(0)
 
 class RelaySocket(private val relayUrl: String, private val id: String, private val client: OkHttpClient) : Socket() {
@@ -81,7 +84,8 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(1000, null)
-                end(null)
+                // before "ready": the relay closed it because the PC did not take this phone (asleep, or just gone)
+                end(if (!connected && code == RELAY_PC_DID_NOT_OPEN) RelayClosedException(code, "relay $code") else null)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = end(null)
