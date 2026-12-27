@@ -329,6 +329,8 @@
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="pc_checking">कनेक्ट हो रहा है…</string>
     <string name="pc_unreachable">संपर्क नहीं हो रहा</string>
+    <string name="pc_engine_down">कंप्यूटर से संपर्क हो रहा है · StarkLLM शुरू हो रहा है या बंद है</string>
+    <string name="pc_engine_down_short">StarkLLM तैयार नहीं</string>
     <string name="deadlines_kept">इस फ़ोन पर सहेजा गया। पुराना हो सकता है।</string>
     <string name="workspaces_unread">कंप्यूटर के जवाब देने पर आपके वर्कस्पेस यहाँ दिखेंगे। फिर आप चैट शुरू कर सकते हैं।</string>
     <string name="documents_unread">कंप्यूटर के जवाब देने पर नए दस्तावेज़ यहाँ दिखेंगे।</string>
