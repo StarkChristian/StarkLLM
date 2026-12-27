@@ -18,7 +18,7 @@ final class PCModel {
     let service: ChatService
     private(set) var hello: Hello? {
         didSet {
-            if hello != nil { pcOffline = false; engineDown = false }
+            if hello != nil { pcOffline = false; engineDown = false; otherDevice = false }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
         }
     }
@@ -64,6 +64,10 @@ final class PCModel {
     private(set) var tryAgain: (@MainActor () async -> Void)?
     /// the PC took the last request and did not answer: it is there, what is shown stays
     private(set) var silent = false { didSet { if silent != oldValue { reachChanged() } } }
+    /// At the PC's address only a certificate was met that is not the paired PC's: another device, StarkLLM installed anew,
+    /// or a planned change of the certificate that this phone missed. The phone cannot tell these apart; pairing again helps
+    /// with the last two.
+    private(set) var otherDevice = false
     /// a short confirmation (not an error)
     var info: String?
     /// the questions that wait for this PC, oldest first
@@ -276,6 +280,7 @@ final class PCModel {
         if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady].contains(problem) {
             hello = nil
             engineDown = problem == .notReady
+            otherDevice = problem == .wrongPC
             // what is shown is old now
             deadlinesOld()
         }

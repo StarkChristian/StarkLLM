@@ -68,13 +68,15 @@ final class PairingModel {
         guard case .confirm(let info) = state else { return }
         state = .pairing(info)
         // the same PC paired before: the PC replaces that pairing instead of listing this device twice
-        let earlier = store.all.first { $0.fingerprint == info.fingerprint }
+        let earlier = store.all.first { $0.pins.accepts(info.fingerprint) }
         do {
             let answer = try await service.pair(info, deviceName: deviceName, earlier: earlier,
                                                 earlierToken: earlier.flatMap(store.token(for:)))
             let pc = PairedPC(pcName: answer.pcName.isEmpty ? info.pcName : answer.pcName, addresses: info.addresses,
                               port: info.port, fingerprint: info.fingerprint, deviceID: answer.deviceID,
-                              relayURL: info.relayURL, relayID: info.relayID)
+                              relayURL: info.relayURL, relayID: info.relayID,
+                              // everything stays under the id it has, also with another certificate
+                              linkID: earlier.flatMap { $0.id == info.fingerprint ? nil : $0.id })
             try store.save(pc, token: answer.token)
             let hello = try? await service.hello(pc, token: answer.token)
             state = .paired(pcName: pc.pcName, version: hello?.version ?? answer.version)

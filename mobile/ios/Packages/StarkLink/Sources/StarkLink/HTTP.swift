@@ -78,6 +78,8 @@ public struct LinkResponse: Sendable {
     public let headers: HTTPHeaders
     public let body: AsyncThrowingStream<Data, Error>
     let channel: Channel
+    /// of the certificate the PC showed on this connection
+    var fingerprint: String?
 
     public var isSuccess: Bool { (200..<300).contains(status) }
 

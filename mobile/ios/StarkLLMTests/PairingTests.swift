@@ -114,7 +114,7 @@ struct PairingTests {
         model.scanned(code)
         await model.confirm()
         #expect(model.state == .failed(String(localized: "error_code_closed")))
-        #expect(PairingModel.text(for: .wrongPC) == String(localized: "error_wrong_pc"))
+        #expect(PairingModel.text(for: .wrongPC) == String(localized: "error_wrong_pc_ios"))
     }
 
     @Test func aDeniedCameraIsNotABlackScanner() {
@@ -132,6 +132,53 @@ struct PairingTests {
         #expect(vault.token(for: "pc2") == nil)
         vault.removeToken(for: "pc1")
         #expect(vault.token(for: "pc1") == nil)
+    }
+
+    /// a PC with another certificate than at the first pairing is still the same PC: everything is stored under its id
+    @Test func theLinkIdStaysWhenTheCertificateChanges() async throws {
+        let first = String(repeating: "C", count: 43)
+        let vault = MemoryVault(), links = store(vault: vault)
+        try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.5"], port: 1, fingerprint: first, deviceID: "d0"), token: "T")
+        var pc = try #require(links.current)
+        #expect(pc.id == first && pc.linkID == nil)
+        // the PC announces its next certificate, then a hello comes over it
+        #expect(links.keepPins(for: first, helloOver: first, announcing: fp) == LinkPins(pin: first, nextPin: fp))
+        #expect(links.current?.nextFingerprint == fp && links.current?.id == first)
+        #expect(links.keepPins(for: first, helloOver: fp, announcing: nil) == LinkPins(pin: fp))
+        pc = try #require(links.current)
+        #expect(pc.id == first && pc.fingerprint == fp && pc.nextFingerprint == nil && links.token(for: pc) == "T")
+        #expect(links.keepPins(for: first, helloOver: first, announcing: nil) == LinkPins(pin: fp), "a late answer over the old one")
+        #expect(links.keepPins(for: "other", helloOver: first, announcing: nil) == nil)
+
+        // paired again with the code of the new certificate: one PC, under the same id, and the PC is told which it replaces
+        let service = FakeService()
+        let model = PairingModel(store: links, service: service, deviceName: "iPhone")
+        model.scanned(code)
+        await model.confirm()
+        #expect(model.isPaired && service.replaced == ["d0"])
+        #expect(links.all.count == 1 && links.current?.id == first && links.current?.fingerprint == fp)
+        #expect(links.current.flatMap(links.token(for:)) == "TOKEN-1" && vault.count == 1)
+    }
+
+    /// paired again while the next certificate is announced: the code may already carry that one
+    @Test func theCodeOfTheNextCertificateIsTheSamePc() async throws {
+        let first = String(repeating: "C", count: 43)
+        let links = store(), service = FakeService()
+        try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.5"], port: 1, fingerprint: first, deviceID: "d0",
+                                nextFingerprint: fp), token: "T")
+        let model = PairingModel(store: links, service: service, deviceName: "iPhone")
+        model.scanned(code)
+        await model.confirm()
+        #expect(service.replaced == ["d0"] && links.all.count == 1)
+        #expect(links.current?.id == first && links.current?.pins == LinkPins(pin: fp))
+    }
+
+    /// what the app stored before there was a link id
+    @Test func aPairingOfAnEarlierVersionKeepsItsId() throws {
+        let json = #"{"pcName":"PC","addresses":["10.0.0.5"],"port":1,"fingerprint":"\#(fp)","deviceID":"d"}"#
+        let pc = try JSONDecoder().decode(PairedPC.self, from: Data(json.utf8))
+        #expect(pc.id == fp && pc.linkID == nil)
+        #expect(try !String(decoding: JSONEncoder().encode(pc), as: UTF8.self).contains("linkID"))
     }
 
     @Test func theAddressThatAnsweredGoesFirst() throws {

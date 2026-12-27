@@ -5,6 +5,8 @@ import Foundation
 
 /// the header that carries the device token
 public let deviceHeader = "X-StarkLLM-Device"
+/// on hello: the next certificate this phone has stored, so the PC knows that it may change to it
+public let nextPinHeader = "X-StarkLLM-Next-Pin"
 
 extension KeyedDecodingContainer {
     func value<T: Decodable>(_ key: Key, _ fallback: T) throws -> T {
@@ -81,15 +83,22 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var searchesWeb: Bool { features.contains("web_search") }
     /// the PC keeps the user's reports of its answers ("Report this answer")
     public var keepsReports: Bool { features.contains("answer_reports") }
+    /// the fingerprint of the PC's next certificate, while it has one ready; "" when it sent something unusable
+    public var nextPin: String?
+    /// the day the PC means to change to it: information only, the phone decides nothing by its own clock
+    public var pinSwitch: String?
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
+        case nextPin = "next_pin", pinSwitch = "pin_switch"
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
-                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = []) {
+                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [],
+                nextPin: String? = nil, pinSwitch: String? = nil) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
         (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
+        (self.nextPin, self.pinSwitch) = (nextPin, pinSwitch)
     }
 
     public init(from decoder: Decoder) throws {
@@ -97,7 +106,11 @@ public struct Hello: Decodable, Equatable, Sendable {
         self.init(pcName: try c.value(.pcName, ""), version: try c.value(.version, ""),
                   deviceID: try c.value(.deviceID, ""), signedIn: try c.value(.signedIn, false),
                   level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""),
-                  features: try c.value(.features, []))
+                  features: try c.value(.features, []),
+                  // something that is no text: the hello itself is still good
+                  nextPin: c.contains(.nextPin) && (try? c.decodeNil(forKey: .nextPin)) != true
+                      ? (try? c.decode(String.self, forKey: .nextPin)) ?? "" : nil,
+                  pinSwitch: try? c.decode(String.self, forKey: .pinSwitch))
     }
 
     /// the way this answer came, for the top bar ("Connected · away · direct")
