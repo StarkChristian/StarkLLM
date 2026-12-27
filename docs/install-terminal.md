@@ -80,12 +80,18 @@ the environment works instead: `$env:STARKLLM_VERSION='2.6.1'; $env:STARKLLM_NOR
    checks).
 5. **Authenticode** (`Get-AuthenticodeSignature`): status `Valid` (an intact file, a certificate chain Windows trusts),
    signer name exactly `Open Source Developer Christian Stark` and issuer name `Certum Code Signing <year> CA`
-   (today `Certum Code Signing 2021 CA`). Prints signer, issuer and whether it is time-stamped.
+   (today `Certum Code Signing 2021 CA`), and the certificate's public key must be one of the known signing keys
+   (`$KnownKeyPins`, the same list as `desktop/signer-pins.js`). Prints signer, issuer and whether it is time-stamped.
 6. Any failed check deletes the download and stops; the installer has **not** run.
 7. Runs the installer silently for the current user: `/S /currentuser`. No administrator rights; the NSIS installer is
    "assisted" (`oneClick: false`, `perMachine` not set), so per-user is its default. Installs to
    `%LOCALAPPDATA%\Programs\StarkLLM`, reads the real folder from the uninstall entry, prints it and removes the download.
    If StarkLLM is running it stops and asks to close it first.
+
+Checksums come from `Get-FileHash`, or else from `certutil.exe -hashfile` of Windows, and the script calls no .NET
+type except `[regex]`, so it also works where PowerShell runs in Constrained Language Mode (PCs with App Control or
+AppLocker). If a step is still refused there, or no checksum tool may run, it stops with a message that points to the
+signed installer on https://starkllm.com/download.
 
 It never changes the execution policy, SmartScreen, Defender, certificates or the zone of the file. Messages are in
 English, or German on a German Windows. Failures as a file (`.\install.ps1`) end with exit code 1; with `irm | iex` it
@@ -98,11 +104,12 @@ when the limit is hit.
 
 * `python3 scripts/install/test_install_scripts.py` (Linux, Mac, CI): ASCII only (Windows PowerShell 5.1 reads files
   without BOM as ANSI, so German umlauts are `\u` escapes), the order of the checks, silent per-user install, HTTPS
-  only, no security switch, exactly one `exit` (file mode only); parses with `pwsh` when it is installed.
+  only, no security switch, exactly one `exit` (file mode only), no .NET call that Constrained Language Mode refuses;
+  parses with `pwsh` when it is installed.
 * `.github/workflows/install-scripts.yml` on Windows, with Windows PowerShell 5.1 and PowerShell 7: parse; a wrong
   version gives a clear message; `-NoRun` downloads and verifies the real latest release (SHA-256, SHA-512, signature
-  by Christian Stark/Certum) and installs nothing; the unsigned 2.0.8 is refused (`NotSigned`) and deleted; Windows
-  PowerShell 5.1 installs in the `irm | iex` way, the installed `StarkLLM.exe` is checked and uninstalled.
+  by Christian Stark/Certum) and installs nothing, with Windows PowerShell 5.1 also in Constrained Language Mode; the
+  unsigned 2.0.8 is refused (`NotSigned`) and deleted; Windows PowerShell 5.1 installs in the `irm | iex` way, the installed `StarkLLM.exe` is checked and uninstalled.
 
 ### SHA256SUMS
 

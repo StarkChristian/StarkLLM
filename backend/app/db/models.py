@@ -18,6 +18,7 @@ class User(Base):
     hashed_password = Column(String)
     chat_settings = Column(String, nullable=True)   # Settings > Chat as JSON (services/chat_settings.py)
     memory_settings = Column(String, nullable=True)   # memory switches per workspace as JSON (services/chat_recall.py)
+    hint_settings = Column(String, nullable=True)   # "Show hints before deadlines" as JSON (services/hints_service.py)
     own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
     # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
     own_password_for = Column(String, nullable=True)
@@ -96,6 +97,7 @@ class Chat(Base):
     summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
     pins = Column(String, nullable=True)   # {"messages": [ids], "documents": [ids]} the user pinned (services/chat_pins.py)
     trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
+    temporary = Column(Integer, nullable=True)   # 1: kept only while it is open, in no list (services/temporary_chat.py)
     # the part a "Rewind to here" took out of a chat (services/chat_rewind.py): that chat, and its last message then
     rewound_from = Column(Integer, nullable=True)
     rewound_after = Column(Integer, nullable=True)
@@ -367,6 +369,25 @@ class DeadlineReminder(Base):
     created_at   = Column(DateTime, default=datetime.utcnow)
 
 
+class HintState(Base):
+    """What the user chose for a hint before a deadline (docs/design/proactive.md, 4.5): "later" (Not now) hides it until
+    its next stage, "never" (Not for this letter) hides every hint of that deadline. The deadline is identified by its
+    key (deadlines_service.deadline_key), like a reminder, so the choice survives re-indexing; scope and document_id
+    (the key's own parts) let it go with its letter (DOCUMENT_LINKED). Nothing leaves the PC."""
+    __tablename__ = "hint_states"
+    __table_args__ = (UniqueConstraint("user_id", "deadline_key", "kind", name="uq_hint_state"),)
+
+    id           = Column(Integer, primary_key=True, index=True)
+    user_id      = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    deadline_key = Column(String, nullable=False)                 # "ws:12:2027-01-31:deadline"
+    scope        = Column(String, nullable=True)                  # "ws" or "kb" of the key
+    document_id  = Column(Integer, nullable=True)                 # the letter of the key
+    kind         = Column(String, nullable=False)                 # "notice_ahead", ... ("*" for never)
+    stage        = Column(Integer, nullable=True)                 # the stage it was put off at (30, 14, 3, ...)
+    state        = Column(String, nullable=False)                 # "later" or "never"
+    changed_at   = Column(DateTime, default=datetime.utcnow)
+
+
 class DeadlineDone(Base):
     """A deadline the user marked done (a paid invoice, a kept appointment), independent of its letter: it leaves the
     list, the dashboard and the calendar file, the letter stays, and the mark can be undone. Identified like a
@@ -529,7 +550,7 @@ class WorkspaceActivity(Base):
 from sqlalchemy import delete as _delete, event as _event, select as _select, update as _update  # noqa: E402
 from sqlalchemy.orm import Session as _Session, with_loader_criteria  # noqa: E402
 
-DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, MeetingRecording, MeetingTask)
+DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, HintState, MeetingRecording, MeetingTask)
 
 
 def _remove_meeting_audio(connection_or_session, condition) -> None:

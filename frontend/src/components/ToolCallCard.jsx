@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ToolCallCard.module.css';
+import { confirmHeadline } from './AgentConfirmCard';
+import { fromTool } from '../utils/agentConfirm';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
 import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult, isFailedResult } from '../utils/toolResult';
 import { tIn } from '../i18n';
@@ -485,6 +487,9 @@ export default function ToolCallCard({
 
       <div className={styles.toolDesc}>{toolDesc}</div>
 
+      {status === 'pending' && external && !steer && (
+        <div className={styles.toolDesc} dir="auto"><strong>{confirmHeadline(fromTool({ toolName, label: externalToolLabel(toolName), policy }), t)}</strong></div>
+      )}
       {status === 'pending' && (
         <>
           <div className={styles.argsLabel}>
