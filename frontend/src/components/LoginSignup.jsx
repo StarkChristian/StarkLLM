@@ -159,7 +159,7 @@ export default function LoginSignup({ onLoginSuccess: signedIn }) {
         {/* Desktop app, single user on this PC: no account needed (see desktop/preload.js) */}
         {localToken && (
           <button type="button" className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 16 }} disabled={loading} onClick={continueHere}>
-            {t('Continue on this PC')}
+            {t('Continue on this computer')}
           </button>
         )}
 
@@ -193,7 +193,7 @@ export default function LoginSignup({ onLoginSuccess: signedIn }) {
                 </div>
                 <button type="submit" className="btn-primary" disabled={loading} style={{ width: '100%', justifyContent: 'center' }}>{t('Save password')}</button>
               </>
-            ) : <p>{t('Choose it in the StarkLLM window on this PC: Settings › Account.')}</p>}
+            ) : <p>{t('Choose it in the StarkLLM window on this computer: Settings › Account.')}</p>}
           </form>
         )}
         <form onSubmit={handleSubmit} className={styles.form}>

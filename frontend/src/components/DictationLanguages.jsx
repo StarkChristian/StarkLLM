@@ -10,7 +10,7 @@ import { liveTextEnabled, setLiveTextEnabled } from '../utils/liveSegments';
 const MODEL_NAMES = () => ({
   base: t('Standard: small and fast'),
   small: t('Medium: fewer mistakes, a little slower'),
-  large: t('Large: the fewest mistakes, slow on most PCs'),
+  large: t('Large: the fewest mistakes, slow on most computers'),
 });
 
 // The speech model for dictation: which one is used, and a larger one with its size. Nothing is fetched by itself.
@@ -49,7 +49,7 @@ function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
     <div className={styles.formGroup}>
       <label className={styles.label} htmlFor="dictation-model">{t('Speech model for dictation')}</label>
       <select id="dictation-model" className="input-field" value={state.model || 'auto'} disabled={busy} onChange={(e) => onChoose(e.target.value)}>
-        <option value="auto">{t('Automatic: the best one on this PC that is quick enough')}</option>
+        <option value="auto">{t('Automatic: the best one on this computer that is quick enough')}</option>
         {choices.filter((c) => c.here || c.model === 'base').map((c) => <option key={c.model} value={c.model}>{names[c.model]}</option>)}
       </select>
       {state.models.poor && <p className={styles.hint}>{t('With the current speech model, StarkLLM makes many mistakes in {language}.', { language: languageLabel(state.models.poor, language()) })}</p>}
@@ -61,7 +61,7 @@ function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
           <button type="button" className="btn-secondary" disabled={busy} onClick={() => get(c.model)}>
             {t('Fetch it now ({size} MB)', { size: c.size_mb })}
           </button>
-          {!c.quick && <> {t('Probably too slow on this PC.')}</>}
+          {!c.quick && <> {t('Probably too slow on this computer.')}</>}
         </p>
       ))}
     </div>
@@ -160,7 +160,7 @@ export default function DictationLanguages({ token }) {
       </label>
       <p className={styles.hint}>{t('Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.')}</p>
 
-      <p className={styles.hint}><Lock size={12} /> {t('Stored only on this PC: language codes and counters, never sound or text. A recording stays in memory for at most two minutes, so that it can be written down again in another language, and is never saved.')}</p>
+      <p className={styles.hint}><Lock size={12} /> {t('Stored only on this computer: language codes and counters, never sound or text. A recording stays in memory for at most two minutes, so that it can be written down again in another language, and is never saved.')}</p>
       <button type="button" className="btn-secondary" disabled={busy || state.failed}
         onClick={() => call('DELETE', 'languages', null, t('Your languages could not be saved.'))}>
         <Trash2 size={14} /> {t('Forget my languages')}
