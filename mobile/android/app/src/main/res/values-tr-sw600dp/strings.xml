@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin.</string>
     <string name="language_system">Cihazın dili</string>
     <string name="deadlines_kept">Bu cihazda kayıtlı. Güncel olmayabilir.</string>
+    <string name="pc_unreachable_no_internet">Ulaşılamıyor · bu cihazın internet bağlantısı yok</string>
 </resources>

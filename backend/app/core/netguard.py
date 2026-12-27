@@ -48,7 +48,7 @@ MAX_KEEP = 5000
 # Feature keys the panel shows (the UI translates them); the text is the English default of the purpose.
 FEATURES: Dict[str, str] = {
     "model_download": "Download of an AI model by the local Ollama",
-    "ollama_cloud_model": "A cloud model of Ollama (it runs on Ollama's servers, not on this PC)",
+    "ollama_cloud_model": "A cloud model of Ollama (it runs on Ollama's servers, not on this computer)",
     "web_search": "Web search the user switched on for a question",
     "web_search_key": "Web search with the user's own key of a search service",
     "web_import": "Import of a web page the user entered",
@@ -568,7 +568,7 @@ def fetch(url: str, *, feature: str, purpose: str = "", headers: Optional[Dict] 
                         raise FetchLimit("The page leads to an address that is not a web page.")
                     # a page of the internet does not lead the engine to this PC or into the home network
                     if classify(urlparse(url).hostname or "") == "internet" and classify(urlparse(target).hostname or "") != "internet":
-                        raise FetchLimit("The page leads to this PC or the home network.")
+                        raise FetchLimit("The page leads to this computer or the home network.")
                     continue
                 resp.raise_for_status()
                 data = bytearray()

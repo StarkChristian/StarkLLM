@@ -20,7 +20,7 @@ import logging
 import re
 import requests
 from app.core.protection import protection
-from app.services import household, picture_text, temporary_chat
+from app.services import deadline_ids, household, picture_text, temporary_chat
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -998,8 +998,8 @@ def _group(db, user_id: int, key: str):
     """(the deadline's own key parts, the parts of every key in its duplicate group). A letter, its copy and the photo
     of it are one deadline: reminders and the done mark belong to the whole group, whichever document's key is sent."""
     from app.services.deadlines_service import parse_key
-    _checked_key(db, user_id, key)
     _, deadlines = _deadlines(db, user_id)
+    _checked_key(db, user_id, key := deadline_ids.internal(user_id, key, deadlines))  # a phone's id (brief/ahead) too
     found = next((d for d in deadlines if key in d["keys"]), None)
     keys = found["keys"] if found else [key]
     return parse_key(found["key"] if found else key), [parse_key(k) for k in keys]

@@ -72,16 +72,22 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    pose as the PC. A device with another certificate at one address is skipped (nothing is sent to it) and the next
    address is tried; when none has the pinned certificate the app says that another device answered and keeps the
    pairing. Only the PC's own `not-paired` answer over the pinned connection removes the pairing on the phone.
-5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
+5. **Allowed on the PC.** `POST /phone/v1/pair {code, name, nonce}` with the right code waits (up to 2 minutes)
+   until the person at the PC clicks "Allow" in Settings > Phone. Both screens show the same six-digit code, which
+   each side works out on its own from `c`, `f` and the phone's random `nonce` (`pair-confirm.js`; shared cases in
+   `desktop/test/fixtures/pair-match.json`). "Do not allow" answers 403 `pairing-refused`, no click in time 410
+   `pairing-timeout` (both close the code); a second phone meanwhile gets 409 `pairing-busy`. A phone that cancels
+   leaves nothing stored and the code open. An older app without `nonce` is asked about too, without a code.
+6. **Device token.** After "Allow" the pairing returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.
-6. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
+7. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
    level; everything else gets 404, also with `..` or encoded slashes in the path. Settings > Phone sets the level of
-   each phone ("This phone may:"); a new pairing gets "work"; a call above the phone's level gets 403.
+   each phone ("This phone may:"); a new pairing gets "ask" (one paired before levels existed keeps "work"); a call above the phone's level gets 403.
 
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
-   | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status` |
+   | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status`, `brief` (the morning brief), `brief/ahead` (the next 30 days of deadlines and the days a hint starts, kept so reminders come while the PC is off; a deadline's `key` and a hint's `deadline_key` are opaque, `d:` and 32 hex digits, with no amount or name in them: the phone keeps them as they are and sends the same `key` to `dashboard/deadlines/done` and for reminders; there is no `id` field), `hints` (hints before deadlines; choosing "Not now" stays on the PC) |
    | ask | POST | `auth/login`, `chat/`, `chat/stop` (the phone's own answers only, see below), `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
    | work | POST, PUT, DELETE | `documents/{ws}/upload`, `dashboard/deadlines/done`, `chat/session/{id}`, `chat/save-partial` |
    | manage | POST | `/phone/v1/actions/backup-now`, `/phone/v1/actions/go-offline`: actions of the desktop app, not of the engine; the phone app asks for the fingerprint first (checked on the phone, not on the PC) |

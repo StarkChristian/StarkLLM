@@ -19,10 +19,10 @@ const networkText = (n) => ({ offline: t('Works offline'), lan: t('Home network'
 const fieldErrorText = (code) => ({
   required: t('Required'),
   folder: t('Please choose a full folder path.'),
-  'folder-plain': t('Please choose a folder on this PC whose path has no comma or semicolon.'),
+  'folder-plain': t('Please choose a folder on this computer whose path has no comma or semicolon.'),
   number: t('Please enter a number from 1 to 65535.'),
-  'not-local': t('Only addresses on this PC are allowed here.'),
-  'lan-not-allowed': t('Only addresses on this PC are allowed here.'),
+  'not-local': t('Only addresses on this computer are allowed here.'),
+  'lan-not-allowed': t('Only addresses on this computer are allowed here.'),
   'binds-all': t('Refused: this would listen on every network interface (0.0.0.0).'),
   'invalid-url': t('Please enter an address such as http://127.0.0.1:8188.'),
 }[code] || t('This value is not valid.'));
@@ -119,7 +119,7 @@ function InstallForm({ entry, onDone, onCancel }) {
       {entry.readOnlyByDefault && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('Read-only until you allow changes.')}</p>}
       {entry.network === 'lan' && (
         <div className={styles.infoBox} style={{ marginBottom: '0.6rem' }}>
-          <AlertTriangle size={14} /> {t('This connection leaves this PC: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
+          <AlertTriangle size={14} /> {t('This connection leaves this computer: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
         </div>
       )}
       {entry.fields.map((f) => (
@@ -300,7 +300,7 @@ export default function ConnectionsPanel() {
         <h2>{t('Connections')}</h2>
       </div>
       <p className={styles.panelDesc}>
-        {t('Connect StarkLLM to apps on this PC with a few clicks. StarkLLM installs what is needed by itself. Every tool starts switched off, and every call asks you first.')}
+        {t('Connect StarkLLM to apps on this computer with a few clicks. StarkLLM installs what is needed by itself. Every tool starts switched off, and every call asks you first.')}
       </p>
       {meta.offline && <div className={styles.infoBox}><AlertTriangle size={14} /> {errorText({ error: 'offline' })}</div>}
       {meta.secretStore === 'none' && <div className={styles.infoBox}><AlertTriangle size={14} /> {t('Secrets cannot be stored safely on this system, so connections with a password or key cannot be installed.')}</div>}

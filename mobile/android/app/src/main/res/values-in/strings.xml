@@ -326,6 +326,13 @@
     <string name="language">Bahasa</string>
     <string name="language_system">Bahasa ponsel</string>
     <string name="pc_checking">Menghubungkan…</string>
+    <string name="pc_checking_away">Menghubungkan dari luar rumah…</string>
+    <string name="pc_unreachable_pc_not_online">Tidak dapat dijangkau · komputer tidak online (mode tidur, mati, atau StarkLLM ditutup)</string>
+    <string name="pc_unreachable_no_internet">Tidak dapat dijangkau · ponsel ini tidak terhubung ke internet</string>
+    <string name="pc_unreachable_relay_down">Tidak dapat dijangkau · relay StarkLLM tidak merespons</string>
+    <string name="pc_not_online_short">Komputer tidak online</string>
+    <string name="no_internet_short">Tidak ada internet</string>
+    <string name="relay_down_short">Relay tidak merespons</string>
     <string name="pc_unreachable">Tidak dapat dijangkau</string>
     <string name="pc_engine_down">Komputer dapat dijangkau · StarkLLM sedang dimulai atau berhenti</string>
     <string name="pc_engine_down_short">StarkLLM belum siap</string>
@@ -360,4 +367,7 @@
     <string name="report_send_also">Kirim juga laporan ini ke StarkLLM</string>
     <string name="report_send_question">Sertakan pertanyaan saya</string>
     <string name="report_send_preview">Persis teks ini yang dikirim:</string>
+    <string name="error_too_many_tries">Terlalu banyak percobaan yang salah dari perangkat ini. Komputer akan menerimanya lagi setelah sekitar 10 menit.</string>
+    <string name="pc_too_many_tries">Komputer dapat dijangkau · terlalu banyak percobaan yang salah</string>
+    <string name="pc_too_many_tries_short">Terlalu banyak percobaan yang salah</string>
 </resources>

@@ -83,7 +83,22 @@
    "title": "صاحبخانه اجاره را فسخ می‌کند",
    "do": "زود از انجمن مستأجران (Mieterverein) یا وکیل مشورت بگیرید. پیش از آن چیزی امضا نکنید.",
    "why": "اینکه فسخ معتبر است و چه مهلت‌هایی اعمال می‌شود به پروندهٔ شما بستگی دارد. StarkLLM نمی‌تواند در این باره قضاوت کند."
+  },
+  "ru": {
+   "title": "Арендодатель расторгает договор аренды",
+   "do": "Как можно скорее получите консультацию в союзе квартиросъёмщиков (Mieterverein) или у адвоката. До этого ничего не подписывайте.",
+   "why": "Действительно ли расторжение и какие сроки действуют, зависит от вашего случая. StarkLLM не может это оценить."
+  },
+  "hi": {
+   "title": "आपका मकान-मालिक किरायेदारी ख़त्म कर रहा है",
+   "do": "जल्दी किसी किरायेदार संघ (Mieterverein) या वकील से सलाह लें। उससे पहले किसी भी चीज़ पर हस्ताक्षर न करें।",
+   "why": "किरायेदारी ख़त्म करना वैध है या नहीं और कौन-सी समय-सीमाएँ लागू होती हैं, यह आपके मामले पर निर्भर करता है। StarkLLM इसे नहीं परख सकता।"
+  },
+  "id": {
+   "title": "Pemilik rumah mengakhiri sewa Anda",
+   "do": "Segera minta nasihat dari perkumpulan penyewa (Mieterverein) atau pengacara. Jangan menandatangani apa pun sebelum itu.",
+   "why": "Apakah pengakhiran itu sah dan jangka waktu mana yang berlaku bergantung pada kasus Anda. StarkLLM tidak dapat menilai hal ini."
   }
  },
- "text_hash": "sha256:15311f1707ebbd21f1df87b78886fe31afdad9dab625a444346bded6f0b58e6c"
+ "text_hash": "sha256:2b09515609a1406db1955019f40534b0b3c99ea19744a190c552fb244519f8d5"
 }

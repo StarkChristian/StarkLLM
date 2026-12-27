@@ -56,7 +56,7 @@ test('the switches: knob at the inline start when off, at the inline end when on
 test('the new texts are in every UI language', () => {
   const keys = ['Modes', 'Turn off web task', 'Add to your message, or choose a mode',
     'Lucy does the task on websites in her own browser and asks before buying or sending.',
-    'Ask a second model on this PC and see both answers.', 'Works in one folder you choose and asks before every change.',
+    'Ask a second model on this computer and see both answers.', 'Works in one folder you choose and asks before every change.',
     'Search the Knowledge Base folders for the answer', 'Search the web for the answer', 'Show the terminal in the + menu'];
   for (const lang of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {
     const cat = JSON.parse(read(`i18n/${lang}.json`));
