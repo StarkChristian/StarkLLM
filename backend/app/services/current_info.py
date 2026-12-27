@@ -29,7 +29,7 @@ from app.services import locale_rules
 from app.services.language_detect import language_of
 
 # the languages of the app's interface: the notices exist in these (api/chat.py APP_LANGUAGES)
-APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "pt", "de", "ja", "tr", "fa", "it")
+APP_LANGUAGES = ("en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "id", "de", "ja", "tr", "fa", "it")
 _CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
 
 _FILE = re.compile(r"\.(pdf|docx?|odt|rtf|txt|md|csv|xlsx?|pptx?|epub|eml|msg|png|jpe?g|tiff?|webp)\b", re.IGNORECASE)
@@ -210,6 +210,38 @@ SPEC: Dict[str, Dict[str, str]] = {
         "meta": r"\b(?:pesquis\w*|procur\w*|busca\w*|internet|online|web|google)\b",
         "and": r"\s(?:e|al[ée]m disso|tamb[ée]m)\s",
     },
+    "ru": {
+        "now": r"\b(?:сегодня\w*|сейчас|текущ\w+|актуальн\w+|последн\w+|свеж\w+|(?:этим|сегодняшним) (?:утром|вечером)|"
+               r"этой ночью|на этой неделе|в эти выходные|вчера\w*|завтра\w*|в данный момент|на данный момент|"
+               r"в прямом эфире|недавн\w+)\b",
+        "news": r"\b(?:новост\w+|заголовк\w+|(?:результат\w*|итог\w*) выборов)\b",
+        "news_strong": r"\b(?:(?:последние|свежие|главные|срочные|сегодняшние) новости|"
+                       r"новости (?:сегодня|дня|за сегодня|на сегодня)|заголовки дня)\b",
+        "news_unless": r"\bновост\w+ (?:от|из|о|об|про) (?:мо\w+|сво\w+|наш\w+)\b|"
+                       r"\b(?:мне (?:прислали|пришл\w+|написали)|я получил\w*)\b",
+        "weather": r"\b(?:погод\w+|дожд\w+|снег\w*|температур\w+)\b",
+        "weather_strong": r"\b(?:прогноз\w* погоды|какая (?:(?:сейчас|сегодня|завтра|будет) )*погода|"
+                          r"погода (?:на|в|сегодня|завтра|сейчас)|(?:будет|пойд[её]т) ли (?:дождь|снег))\b",
+        "market": r"\b(?:курс\w* (?:валют\w*|обмена)|котировк\w+|бирж\w+|акци[ийя]\w*|биткоин\w*|биткойн\w*|"
+                  r"криптовалют\w+|нефт\w+|(?:ключев\w+|процентн\w+) ставк\w+|золот\w+)\b",
+        "market_strong": r"\b(?:(?:курс|цена|стоимость|котировк\w+) (?:доллара|евро|биткоина|биткойна|золота|нефти|"
+                         r"бензина|рубля|фунта|иены|юаня|акций)|сколько (?:сейчас )?стоит (?:доллар|евро|биткоин|"
+                         r"биткойн))\b",
+        "result": r"\b(?:результат\w*|сч[её]т (?:в )?матч[ае]|кто (?:выиграл|победил|выигрывает|вед[её]т)|"
+                  r"как (?:сыграл\w*|закончил\w+) (?:матч|игра))\b",
+        "game": r"\b(?:матч\w*|игр[аыу]|футбол\w*|хокке\w+|чемпионат\w*|лиг\w+ чемпионов|премьер-лиг\w+|рпл|кхл|"
+                r"формул\w+ 1|гран-при|дерби)\b",
+        "sports_strong": r"\b(?:какой сейчас сч[её]т|сч[её]т (?:в )?матч[ае]|как ид[её]т матч)\b",
+        "happened": r"\b(?:что (?:случилось|произошло|происходит(?! если\b)|нового|творится))",
+        "when": r"\b(?:сегодня|на этой неделе|вчера|сейчас|в мире|в россии|в европе|в стране)\b",
+        "events_strong": r"\b(?:текущая ситуация|последние события|последние обновления|обстановка) "
+                         r"(?:в|во|на|по|вокруг) (?!мо[её]м\b|моей\b|этом\b|этой\b|письме\b|документе\b)",
+        "unless": r"\b(?:письм\w+|документ\w*|файл\w*|сч[её]т(?! (?:в )?матч)\w*|квитанци\w+|договор\w*|вложени\w+|"
+                  r"сообщени\w+|pdf|чек\w*|выписк\w+|уведомлени\w+|скан\w*|баз\w+ знаний|плат[её]жк\w+)\b",
+        "meta": r"\b(?:найд\w+|найти|поищ\w+|поиск\w*|искать|ищи\w*|погугл\w+|интернет\w*|онлайн|в сети|google|"
+                r"гугл\w*|яндекс\w*)\b",
+        "and": r"\s(?:и|а также|кроме того|ещ[её])\s",
+    },
     "tr": {
         "now": r"\b(?:bugün\w*|bu (?:sabah|akşam|gece|hafta|hafta sonu)|şimdi|şu an\w*|güncel|son dakika|en son|son (?:durum|haberler)|"
                r"dün(?:kü)?\b|dün akşam|yarın\w*|canlı)\b",
@@ -269,7 +301,77 @@ SPEC: Dict[str, Dict[str, str]] = {
         "meta": r"検索|調べ|ネット|ウェブ|グーグル",
         "and": r"そして|それと|それから|あと、",
     },
+    # Hindi: \b does not know the vowel signs, so every part has the edges of a Devanagari word (_HI)
+    "hi": {
+        "now": r"आज|अभी|इस (?:समय|वक़्त|वक्त|हफ़्ते|हफ्ते|सप्ताह|महीने)|फ़िलहाल|फिलहाल|ताज़ा|ताजा|लेटेस्ट|नवीनतम|कल|लाइव|"
+               r"हाल ही|वर्तमान|मौजूदा",
+        "news": r"ख़बर(?:ें|ों)?|खबर(?:ें|ों)?|समाचार|न्यूज़|न्यूज|सुर्ख़ियाँ|सुर्खियां|सुर्खियाँ|हेडलाइन(?:्स)?|चुनाव (?:के )?(?:नतीजे|परिणाम)",
+        "news_strong": r"(?:ताज़ा|ताजा|मुख्य|बड़ी|ब्रेकिंग) (?:ख़बर(?:ें)?|खबर(?:ें)?|समाचार|न्यूज़|न्यूज)|"
+                       r"आज (?:की|के) (?:ख़बर(?:ें)?|खबर(?:ें)?|समाचार|सुर्ख़ियाँ|सुर्खियां)|देश[- ]दुनिया की (?:ख़बर|खबर)(?:ें)?",
+        "news_unless": r"(?:मेरे|मेरी|अपने|अपनी|हमारे|हमारी) [^।?!]{0,30}?(?:ख़बर|खबर|समाचार)|मुझे [^।?!]{0,40}?(?:मिल[ाीे]|भेज[ाीे]|आय[ाी]|आई)",
+        "weather": r"मौसम|बारिश|बरसात|तापमान|बर्फ़बारी|बर्फबारी",
+        "weather_strong": r"मौसम (?:का|की) (?:हाल|जानकारी|पूर्वानुमान|अनुमान)|मौसम कैसा (?:है|रहेगा|होगा)|"
+                          r"(?:बारिश|बर्फ़बारी|बर्फबारी) (?:होगी|हो रही है|होने वाली है)",
+        "market": r"शेयर (?:बाज़ार|बाजार|मार्केट)|सेंसेक्स|निफ़्टी|निफ्टी|विनिमय दर|एक्सचेंज रेट|बिटकॉइन|क्रिप्टो|कच्चे तेल|"
+                  r"ब्याज दर(?:ें|ों)?|रेपो रेट|सोने (?:का|की|के) (?:भाव|दाम|रेट|क़ीमत|कीमत)",
+        "market_strong": r"(?:डॉलर|यूरो|पाउंड|बिटकॉइन|सोने|चाँदी|चांदी|पेट्रोल|डीज़ल|डीजल|कच्चे तेल) (?:का|की|के) "
+                         r"(?:भाव|दाम|रेट|क़ीमत|कीमत|मूल्य)|(?:डॉलर|यूरो|पाउंड) (?:कितने|कितना) (?:का|के|रुपये)|"
+                         r"(?:डॉलर|यूरो|पाउंड) (?:की )?(?:विनिमय दर|एक्सचेंज रेट)",
+        "result": r"स्कोर|नतीजा|नतीजे|परिणाम|कौन जीता|किसने जीता|कौन जीत रहा",
+        "game": r"मैच|क्रिकेट|फ़ुटबॉल|फुटबॉल|आईपीएल|ipl|वर्ल्ड कप|विश्व कप|टूर्नामेंट|लीग|हॉकी|f1",
+        "sports_strong": r"मैच का (?:स्कोर|नतीजा|परिणाम)|लाइव स्कोर|स्कोर क्या (?:है|चल रहा)",
+        "happened": r"क्या (?:हुआ|हो रहा है|चल रहा है|नया है)",
+        "when": r"आज|इस (?:हफ़्ते|हफ्ते|सप्ताह)|दुनिया में|देश में|भारत में|हाल ही में|इस समय",
+        "unless": r"पत्र(?:ों)?|चिट्ठ(?:ी|ियों)|दस्तावेज़(?:ों)?|दस्तावेज(?:ों)?|फ़ाइल(?:ों)?|फाइल(?:ों)?|बिल(?:ों)?|इनवॉइस|अनुबंध|कॉन्ट्रैक्ट|"
+                  r"अटैचमेंट|ईमेल|मेल|संदेश(?:ों)?|मैसेज|pdf|रसीद(?:ों)?|स्टेटमेंट|स्कैन|अपलोड|नोटिस|नॉलेज बेस",
+        "meta": r"खोज(?:ो|ें|िए|कर)?|सर्च|ढूँढ(?:ो|ें|िए|कर)?|ढूंढ(?:ो|ें|िए|कर)?|इंटरनेट|वेब|गूगल|ऑनलाइन",
+        "and": r"\s(?:और|तथा|साथ ही)\s",
+    },
+    # Indonesian: every rule of every language reads every question, so a word that another language of the app also has
+    # ("kurs", "liga", "bola", "cari", "pesan", "dan") stands here only in an Indonesian phrase
+    "id": {
+        "now": r"\b(?:hari ini|(?:malam|pagi|siang|sore|minggu|pekan|bulan|akhir pekan) ini|sekarang|saat ini|terkini|terbaru|"
+               r"teranyar|kemarin|semalam|tadi malam|besok|lusa|baru-baru ini|belakangan ini|akhir-akhir ini|barusan)\b",
+        "news": r"\b(?:berita(?! acara)|kabar (?:terbaru|terkini)|headline|tajuk utama|hasil (?:pemilu|pilpres|pilkada|quick count))\b",
+        "news_strong": r"\b(?:berita (?:terkini|terbaru|hari ini|utama|terhangat|terpopuler|dunia|nasional|internasional)|"
+                       r"kabar (?:terkini|terbaru)|headline hari ini|tajuk utama|apa (?:saja )?berita(?:nya)?)\b",
+        "news_unless": r"\b(?:berita|kabar) (?:dari|tentang) (?:saya|aku|kami|ibu|ayah|keluarga|dia|mereka|teman)\b|"
+                       r"\b(?:saya|aku) (?:terima|dapat|mendapat|menerima)\b|\bdikirim(?:i|kan)? (?:ke|kepada) saya\b",
+        "weather": r"\b(?:cuaca|hujan|gerimis|salju|bersalju|mendung|suhu (?:udara|di luar)|bmkg|gempa)\b",
+        "weather_strong": r"\b(?:(?:prakiraan|perkiraan|ramalan|info|informasi) cuaca|(?:bagaimana|gimana) cuaca(?:nya)?|"
+                          r"cuaca(?:nya)? (?:di|hari ini|besok|bagaimana|gimana)|(?:apakah|apa) (?:akan |bakal )?(?:turun )?hujan|"
+                          r"(?:akan|bakal) (?:turun )?hujan|info gempa)\b",
+        "market": r"\b(?:kurs (?:dolar|dollar|euro|rupiah|yen|yuan|ringgit|riyal|poundsterling|usd|eur|sgd|myr|mata uang|valas|bi|jisdor|hari ini)|nilai tukar|bursa (?:saham|efek)|ihsg|lq45|saham|bitcoin|"
+                  r"kripto|suku bunga|bi rate|inflasi|harga (?:emas|perak|minyak|bbm|bensin|pertamax|pertalite)|emas antam)\b",
+        "market_strong": r"\b(?:(?:harga|nilai|kurs|nilai tukar) (?:emas|perak|minyak|bitcoin|bbm|bensin|pertamax|pertalite|solar|"
+                         r"saham|dolar|dollar|euro|rupiah|yen|yuan|ringgit|riyal|poundsterling|usd|eur|sgd|myr)|(?:dolar|dollar|euro|rupiah|yen|yuan|ringgit|riyal|poundsterling|usd|eur|sgd|myr|bitcoin) (?:berapa|ke|terhadap) (?:rupiah|rp|idr|berapa)|"
+                         r"(?:1|satu) (?:dolar|dollar|euro|usd|eur) berapa|berapa (?:rupiah )?(?:1|satu|se) ?(?:dolar|dollar|euro|usd)|"
+                         r"emas antam|ihsg (?:hari ini|sekarang|naik|turun|ditutup|dibuka)|(?:bagaimana|gimana|berapa) ihsg)\b",
+        "result": r"\b(?:skor|hasil|klasemen|kedudukan|siapa (?:yang )?menang|siapa pemenang(?:nya)?)\b",
+        "game": r"\b(?:pertandingan|sepak ?bola|liga [12]|bri liga|liga (?:indonesia|inggris|spanyol|italia|jerman|champions|eropa)|"
+                r"timnas|piala (?:dunia|aff|asia|eropa|sudirman|thomas|uber)|bulu ?tangkis|indonesia open|bola (?:basket|voli)|"
+                r"proliga|persib|persija|persebaya|arema)\b",
+        "sports_strong": r"\b(?:skor (?:pertandingan|akhir|sementara|bola|timnas)|hasil (?:pertandingan|liga [12]|bri liga|timnas|"
+                         r"piala dunia|bulu ?tangkis)|klasemen (?:liga|sementara|bri)|siapa (?:yang )?menang (?:tadi malam|"
+                         r"semalam|kemarin|hari ini|pertandingan))\b",
+        "happened": r"\b(?:apa (?:saja )?(?:yang )?(?:sedang |lagi |telah |sudah |baru saja )?terjadi"
+                    r"(?! (?:jika|kalau|bila|apabila|pada|dengan|kepada|ke)\b)|apa yang baru|ada (?:kejadian|peristiwa|berita) apa|"
+                    r"apa yang (?:sedang|lagi) (?:ramai|viral|trending|heboh|hangat))\b",
+        "when": r"\b(?:hari ini|minggu ini|pekan ini|kemarin|semalam|tadi malam|sekarang|saat ini|di dunia|di indonesia|"
+                r"di tanah air|di jakarta|di luar negeri|di eropa|di amerika)\b",
+        "events_strong": r"\b(?:perkembangan|situasi|kondisi|kabar) (?:terkini|terbaru|terakhir) (?:di|soal|tentang|mengenai) "
+                         r"(?!surat\b|dokumen\b|berkas\b|kasus saya\b|kontrak\b|tagihan\b|akun\b|rekening\b)",
+        "unless": r"\b(?:surat(?:nya)?(?! as)|dokumen(?:nya)?|berkas|tagihan|faktur|kontrak|lampiran|surel|kuitansi|kwitansi|struk|"
+                  r"pemberitahuan|unggah\w*|pindai\w*|basis pengetahuan|kotak masuk|rekening koran|berita acara|slip gaji|"
+                  r"pesan(?:nya| (?:ini|itu|saya|masuk|tersebut|whatsapp|wa|sms)))\b",
+        "meta": r"\b(?:carikan|cari(?:lah)? (?:di|dari|lewat|info|informasi|berita)|(?:tolong|coba) cari|mencari|telusuri|menelusuri|"
+                r"pencarian|googling)\b",
+        "and": r"\s(?:dan juga|serta|selain itu)\s|\sdan\s(?=(?:apa|siapa|kapan|berapa|bagaimana|gimana|di mana|dimana|mengapa|kenapa|"
+               r"tolong|jelaskan|sebutkan)\b)",
+    },
 }
+_HI = r"(?<![\u0900-\u0963\u0971-\u097f])(?:{})(?![\u0900-\u0963\u0971-\u097f])"
+SPEC["hi"] = {part: (words if part == "and" else _HI.format(words)) for part, words in SPEC["hi"].items()}
 
 # Persian and Arabic: locale_data/<code>.json, "current_info"
 for _code, _data in locale_rules.DATA.items():
@@ -333,7 +435,7 @@ _TOPIC = {code: _compile(code, "|".join(f"(?:{spec[k]})" for k in ("news", "news
                                                                       "market", "market_strong", "game", "sports_strong")
                                         if spec.get(k))) for code, spec in SPEC.items()}
 _META = {code: _compile(code, spec.get("meta")) for code, spec in SPEC.items()}
-_SPLIT = re.compile("[.?!;\u061b\u061f\u060c,，、。？！；\n]+|" + "|".join(
+_SPLIT = re.compile("[.?!;\u061b\u061f\u060c,，、。？！；\u0964\n]+|" + "|".join(
     f"(?:{spec['and']})" for spec in SPEC.values() if spec.get("and")), re.IGNORECASE)
 
 
@@ -395,8 +497,8 @@ def notice_language(message: str, ui_language: Optional[str] = None, matched: Op
 # the names of the privacy levels as the app shows them (frontend/src/i18n)
 LEVEL_NAMES = {
     "en": ("Offline", "Confidential"), "de": ("Offline", "Vertraulich"), "fr": ("Hors ligne", "Confidentiel"),
-    "es": ("Sin conexión", "Confidencial"), "it": ("Offline", "Riservato"), "pt": ("Offline", "Confidencial"), "tr": ("Çevrimdışı", "Gizli"),
-    "zh": ("离线", "机密"), "ja": ("オフライン", "機密"),
+    "es": ("Sin conexión", "Confidencial"), "it": ("Offline", "Riservato"), "pt": ("Offline", "Confidencial"), "ru": ("Офлайн", "Конфиденциально"), "tr": ("Çevrimdışı", "Gizli"),
+    "zh": ("离线", "机密"), "ja": ("オフライン", "機密"), "hi": ("ऑफ़लाइन", "गोपनीय"), "id": ("Offline", "Rahasia"),
     "fa": ("\u0622\u0641\u0644\u0627\u06cc\u0646", "\u0645\u062d\u0631\u0645\u0627\u0646\u0647"), "ar": ("\u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644", "\u0633\u0631\u0651\u064a"),
 }
 
@@ -469,6 +571,17 @@ TEXTS = {
                   "outras palavras."),
         "part": "Sobre a parte da sua pergunta que precisa de informações atuais: ",
     },
+    "ru": {
+        "off": ("Я работаю на этом компьютере, и у меня нет свежих новостей и другой актуальной информации: новостей за "
+                "сегодня, прогноза погоды, цен или результатов матчей. Чтобы найти это, включите поиск в интернете. Или "
+                "задайте вопрос о своих документах."),
+        "offline": ("Я работаю на этом компьютере, и у меня нет свежих новостей и другой актуальной информации: новостей "
+                    "за сегодня, прогноза погоды, цен или результатов матчей. На уровне конфиденциальности «{level}» "
+                    "поиск в интернете отключен, поэтому искать я не могу. Вы можете спросить меня о своих документах."),
+        "empty": ("Поиск в интернете сейчас ничего об этом не нашел. Попробуйте позже или задайте вопрос другими "
+                  "словами."),
+        "part": "О той части вашего вопроса, для которой нужна актуальная информация: ",
+    },
     "tr": {
         "off": ("Bu bilgisayarda çalışıyorum ve canlı haberlere ya da güncel bilgilere, örneğin bugünün haberlerine, hava "
                 "durumuna, fiyatlara veya maç skorlarına erişimim yok. Bunu aramak için web aramasını açın. Ya da bana "
@@ -493,6 +606,25 @@ TEXTS = {
                     "プライバシーレベル「{level}」では Web 検索がオフのため、調べることができません。ご自身のドキュメントについて質問できます。"),
         "empty": "Web 検索では、今のところこれについて何も見つかりませんでした。後でもう一度試すか、別の言葉で質問してください。",
         "part": "ご質問のうち最新の情報が必要な部分について：",
+    },
+    "hi": {
+        "off": ("मैं इसी कंप्यूटर पर चलने वाला AI हूँ और मेरे पास लाइव ख़बरें या दूसरी ताज़ा जानकारी नहीं है, जैसे आज की ख़बरें, मौसम, "
+                "क़ीमतें या मैच के स्कोर। इसे ढूँढने के लिए वेब खोज चालू करें। या मुझसे अपने दस्तावेज़ों के बारे में पूछें।"),
+        "offline": ("मैं इसी कंप्यूटर पर चलने वाला AI हूँ और मेरे पास लाइव ख़बरें या दूसरी ताज़ा जानकारी नहीं है, जैसे आज की ख़बरें, "
+                    "मौसम, क़ीमतें या मैच के स्कोर। “{level}” मोड में वेब खोज बंद है, इसलिए इसे ढूँढा नहीं जा सकता। "
+                    "आप मुझसे अपने दस्तावेज़ों के बारे में पूछ सकते हैं।"),
+        "empty": "वेब खोज को अभी इस बारे में कुछ नहीं मिला। बाद में फिर कोशिश करें या सवाल दूसरे शब्दों में पूछें।",
+        "part": "आपके सवाल के उस हिस्से के बारे में, जिसके लिए ताज़ा जानकारी चाहिए: ",
+    },
+    "id": {
+        "off": ("Saya AI yang berjalan di komputer ini dan tidak memiliki berita langsung atau informasi terkini lainnya, seperti "
+                "berita hari ini, cuaca, harga, atau skor pertandingan. Untuk mencarinya, aktifkan pencarian web. Atau tanyakan "
+                "kepada saya tentang dokumen Anda sendiri."),
+        "offline": ("Saya AI yang berjalan di komputer ini dan tidak memiliki berita langsung atau informasi terkini lainnya, seperti "
+                    "berita hari ini, cuaca, harga, atau skor pertandingan. Dalam mode “{level}”, pencarian web nonaktif, jadi "
+                    "saya tidak dapat mencarinya. Anda dapat bertanya kepada saya tentang dokumen Anda sendiri."),
+        "empty": "Pencarian web tidak menemukan apa pun tentang hal ini saat ini. Coba lagi nanti atau tanyakan dengan kata-kata lain.",
+        "part": "Tentang bagian pertanyaan Anda yang memerlukan informasi terkini: ",
     },
     "fa": {
         "off": ("\u0645\u0646 \u0631\u0648\u06cc \u0647\u0645\u06cc\u0646 \u0631\u0627\u06cc\u0627\u0646\u0647 \u06a9\u0627\u0631 \u0645\u06cc\u200c\u06a9\u0646\u0645 \u0648 \u0628\u0647 \u0627\u062e\u0628\u0627\u0631 \u0632\u0646\u062f\u0647 \u0648 \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0631\u0648\u0632\u060c \u0645\u062b\u0644 \u062e\u0628\u0631\u0647\u0627\u06cc \u0627\u0645\u0631\u0648\u0632\u060c \u0648\u0636\u0639 \u0647\u0648\u0627\u060c \u0642\u06cc\u0645\u062a\u200c\u0647\u0627 \u06cc\u0627 \u0646\u062a\u06cc\u062c\u0647\u0654 "
