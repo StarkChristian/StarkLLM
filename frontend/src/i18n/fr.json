@@ -3142,6 +3142,11 @@
   "Your next message is a normal question again.": "Votre prochain message redevient une question normale.",
   "The next answer comes from one model only.": "La prochaine réponse vient d’un seul modèle.",
   "StarkLLM no longer works in this folder.": "StarkLLM ne travaille plus dans ce dossier.",
+  "Temporary chat": "Conversation temporaire",
+  "The temporary chat could not be turned on or off. Please try again.": "La conversation temporaire n'a pas pu être activée ou désactivée. Veuillez réessayer.",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Cette conversation n'est pas enregistrée et rien n'en est mémorisé. Elle disparaît à sa fermeture.",
+  "Turn on for a chat that is not saved and disappears when you close it.": "Activer pour une conversation qui n'est pas enregistrée et disparaît à sa fermeture.",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Conversation temporaire : ni enregistrée, ni mémorisée. Elle disparaît à sa fermeture.",
   "Form ({count})": "Formulaire ({count})",
   "Boxes of this form": "Cases de ce formulaire",
   "Box to write in": "Case à remplir",
@@ -3250,5 +3255,6 @@
   "StarkLLM wants to click “{label}”. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur « {label} ». Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur un bouton sans nom. Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM veut écrire ce texte dans un champ et appuyer sur Entrée. Cela pourrait payer, acheter ou vous connecter.",
-  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même."
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même.",
+  "Restarting the engine…": "Redémarrage du moteur…"
 }
