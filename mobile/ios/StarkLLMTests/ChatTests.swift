@@ -373,6 +373,13 @@ class FakeChat: ChatService, @unchecked Sendable {
         lock.withLock { _done.append("\(key) \(done)") }
     }
     func deleteChat(chatID: Int) async throws { if deleteFails { throw APIError(.notAllowed) } }
+    private var _reports: [String] = []
+    var reports: [String] { lock.withLock { _reports } }
+    var reported: Result<Reported, APIError> = .success(.done)
+    func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported {
+        lock.withLock { _reports.append("\(messageID) " + (report.map { "\($0.reason) \($0.note ?? "")" } ?? "-")) }
+        return try reported.get()
+    }
 
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         lock.withLock { _asked.append(request) }
