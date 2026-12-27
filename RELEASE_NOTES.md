@@ -1,5 +1,15 @@
 # StarkLLM Release Notes
 
+## Version 2.9.2 — n8n runs always ask, and web tasks say which steps are yours
+
+- **n8n workflows.** StarkLLM now asks before it runs an n8n workflow and before it test-runs one, every time, as it already did before switching one on or deleting one. The question says what will happen: a run uses the real services and can send, post, pay or change data; a test run uses test data for triggers, sign-ins and web requests, and its other steps run for real. The yes for creating a workflow does not start a run.
+- **Test runs.** For a test run, StarkLLM asks n8n which steps need test data and fills those steps with its own test data. Other sample data can fill the rest, but it never replaces StarkLLM's test data.
+- **Web tasks.** The text under the input and the question for a click that might pay now say what the task does: paying, buying, money transfers and signing in are your own steps, and the task stops when it recognizes one. If a click might pay, buy or sign in, "Do not allow" leaves the step to you. The help pages say the same.
+
+Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.9.1 — Paying and signing in are always your own steps in web tasks
 
 - **Paying, buying, money transfers and signing in.** In a web task, StarkLLM does not do these steps for you, not even after a yes. When it is sure, the task stops before the step, and its answer tells you which step is left for you. When it is not sure, it asks first: the question says that the click might pay, buy or sign in, and "Do not allow" leaves the step to you. Booking, sending and deleting still ask you first, as before.
