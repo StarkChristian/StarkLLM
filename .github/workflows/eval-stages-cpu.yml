@@ -15,6 +15,9 @@ on:
       runs:
         description: 'which runs, as a JSON list (base A B I R T F C all)'
         default: '["base","A","B","R","C","all"]'
+      langs:
+        description: 'which languages, as a JSON list (de fa en)'
+        default: '["de","fa","en"]'
       marks:
         description: 'after the runs: marks-v1 (is a chat marked as having read outside data?), yes or no'
         default: 'yes'
@@ -38,7 +41,7 @@ jobs:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.max_parallel || '3') }}
       matrix:
-        lang: [de, fa, en]
+        lang: ${{ fromJSON(inputs.langs || '["de","fa","en"]') }}
         run: ${{ fromJSON(inputs.runs || '["base","A","B","R","C","all"]') }}
     env:
       MODEL: gemma3:4b
