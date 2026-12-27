@@ -138,7 +138,7 @@
     <string name="privacy_switch_note">O telemóvel só pode deixar tudo mais privado. Para voltar atrás, mude no computador.</string>
     <string name="language_system">Idioma do telemóvel</string>
     <string name="pc_checking">A ligar…</string>
-    <string name="pc_checking_away">A ligar fora de casa…</string>
+    <string name="pc_checking_away">A ligar de fora de casa…</string>
     <string name="deadlines_kept">Guardado neste telemóvel. Pode estar desatualizado.</string>
     <string name="workspaces_unread">Os seus espaços de trabalho aparecem aqui quando o computador responder. Aí pode iniciar um chat.</string>
     <string name="chats_unread">Os seus chats aparecem aqui quando o computador responder.</string>
