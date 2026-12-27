@@ -16,6 +16,9 @@ on:
       - '.github/scripts/mac-*'
       - '.github/workflows/desktop-mac.yml'
       - '.github/workflows/engine-package-mac.yml'
+  # main gets no pull request of its own: once a night, only when main changed in the last day (the job "changed")
+  schedule:
+    - cron: '30 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,8 +35,30 @@ env:
   OLLAMA_SHA256: c335802128e9ac33fc0599fa9da661c3d44fbe0dc0176bb6a2f4134386205942
 
 jobs:
-  package:
+  changed:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - name: Did main change since the last night? (only the nightly run asks)
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            since=$(date -u -d '25 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&since=$since&per_page=1" --jq length)
+            [ "$n" -gt 0 ] || run=false
+            echo "commits on main since $since: $n"
+          fi
+          echo "run=$run" >>"$GITHUB_OUTPUT"
+
+  package:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
     uses: ./.github/workflows/engine-package-mac.yml
 
   desktop:
@@ -63,7 +88,8 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           list='["daily","safety","privacy"]'
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | grep -qx '.github/scripts/mac-endurance.mjs'; then
+          # the long endurance scenario: by hand, or when a pull request changes it (not in the nightly run)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || { [ "$GITHUB_EVENT_NAME" = pull_request ] && gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | grep -qx '.github/scripts/mac-endurance.mjs'; }; then
             list='["daily","safety","privacy","endurance"]'
           fi
           echo "scenarios=$list" >>"$GITHUB_OUTPUT"
