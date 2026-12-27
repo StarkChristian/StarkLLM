@@ -70,9 +70,15 @@ def window(model: str, provider: Optional[str], base_url: Optional[str], prefs: 
     return top
 
 
+def budget_window(model: str, provider: Optional[str], base_url: Optional[str], prefs: Optional[dict] = None) -> int:
+    """window() in estimated tokens, as chat_compaction.fit counts it: divided by the engine's own counts of this model
+    (context_budget.largest_correction, #561). The plan's budgets use it, so a workspace read whole is not cut later."""
+    return int(window(model, provider, base_url, prefs) / context_budget.largest_correction(model))
+
+
 def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None, prefs=None) -> int:
     """Tokens the layered summaries of a whole-document question may take in this model's window (#560)."""
-    win = window(model, provider, base_url, prefs)
+    win = budget_window(model, provider, base_url, prefs)
     budget = context_budget.section_budgets(win, num_predict)["summaries"]
     # a small PC without a graphics card reads a few dozen tokens per second (small_cpu.py)
     return min(budget, small_cpu.passage_tokens(win)) if small_cpu.active(provider, base_url) else budget
@@ -195,11 +201,12 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     (document_need.py). prefs: the user's chat settings (Settings > Chat), for the context size chosen there."""
     started = time.perf_counter()
     win = window(model, provider, base_url, prefs)
+    est = int(win / context_budget.largest_correction(model))  # budget_window(): as chat_compaction.fit counts it
     local = (provider or "ollama") == "ollama" and not base_url
-    k = min(few, passages_in(win, num_predict, local)) if few else passages_in(win, num_predict, local)
+    k = min(few, passages_in(est, num_predict, local)) if few else passages_in(est, num_predict, local)
     # a small PC without a graphics card: fewer passages and a budget in tokens for all of them (small_cpu.py)
     small = small_cpu.active(provider, base_url)
-    whole_tokens, room = whole_budget(win, num_predict), small_cpu.passage_tokens(win)
+    whole_tokens, room = whole_budget(est, num_predict), small_cpu.passage_tokens(est)
     if small:
         k = min(k, small_cpu.MAX_PASSAGES)
         share = 1 - small_cpu.KB_SHARE if search.get("use_kb") else 1
@@ -253,7 +260,7 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
         r.setdefault("_raw_chars", len(r.get("content") or ""))
         r["_kept_chars"] = len(r.get("content") or "")
-    logger.info(f"Retrieval plan: {mode}{' (small CPU)' if small else ''} | window={win} k={k} pieces={count} ws={len(ws)} "
+    logger.info(f"Retrieval plan: {mode}{' (small CPU)' if small else ''} | window={win}{f' (~{est} est.)' if est != win else ''} k={k} pieces={count} ws={len(ws)} "
                 f"tokens~{sum(context_budget.estimate_tokens(r.get('content')) for r in ws)} "
                 f"{(time.perf_counter() - started) * 1000:.0f} ms")
     return ws, kb

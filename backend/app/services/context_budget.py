@@ -142,6 +142,13 @@ def correction(model, messages) -> float:
     return _calibration.get((model, main_script(messages)), 1.0)
 
 
+def largest_correction(model) -> float:
+    """The largest factor learned for this model in any script (1.0 unknown): a plan made before the prompt exists
+    (retrieval_plan.py) divides the window by it, so it never plans more than fit() later allows for any script."""
+    known = [f for (m, _script), f in list(_calibration.items()) if m == model]
+    return max(known) if model and known else 1.0
+
+
 def calibrated_messages(messages, model=None) -> int:
     """estimate_messages corrected by the engine's own counts for this model (#561)."""
     est = estimate_messages(messages)

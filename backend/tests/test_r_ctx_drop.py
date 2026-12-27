@@ -28,7 +28,7 @@ class _Collection:
 
     def get(self, include=None):
         return {"ids": [p[0] for p in self.pieces], "documents": [p[2] for p in self.pieces],
-                "metadatas": [{"file_name": p[1], "source": p[1], "chunk": int(p[0][-1]) + 1} for p in self.pieces]}
+                "metadatas": [{"file_name": p[1], "source": p[1], "chunk": int(p[0].rsplit("_c", 1)[1]) + 1} for p in self.pieces]}
 
 
 class _Rag:
@@ -41,7 +41,7 @@ class _Rag:
 
     def query_merged(self, n_results, max_ws_chars, **search):
         ranked = sorted(self.collection.pieces, key=lambda p: (not p[1].startswith("b_gas"), p[0]))[:n_results]
-        return [{"id": p[0], "content": p[2], "metadata": {"file_name": p[1], "chunk": int(p[0][-1]) + 1},
+        return [{"id": p[0], "content": p[2], "metadata": {"file_name": p[1], "chunk": int(p[0].rsplit("_c", 1)[1]) + 1},
                  "_vector_sim": 0.9 - 0.01 * i} for i, p in enumerate(ranked)], []
 
 
@@ -97,3 +97,41 @@ def test_the_plan_logs_the_chosen_window(caplog):
     caplog.set_level("INFO", logger="app.services.retrieval_plan")
     _turn(CHOSEN, cb.SMALLEST_CHAT)
     assert any(f"window={cb.SMALLEST_CHAT} " in r.getMessage() for r in caplog.records)
+
+
+# ---- the engine's own token counts (#561): the plan counts the window as fit() does --------------------------------
+
+def _sized(tokens: int):
+    """Pieces of the workspace adding up to just under `tokens` as the plan counts them (estimate + header each)."""
+    text = "Rent and deposit of the flat, paid on the first of the month to the account of the landlord. " * 7
+    each = cb.estimate_tokens(text) + retrieval_plan.PIECE_HEADER_TOKENS
+    return [(f"{LETTERS[i % 8]}_c{i}", f"{LETTERS[i % 8]}.txt", text) for i in range(max(1, (tokens - 1) // each))]
+
+
+def _default_turn(pieces, monkeypatch, factor):
+    monkeypatch.setitem(cb._calibration, ("qwen3:8b", "latin"), factor)
+    monkeypatch.setattr(_Rag, "__init__", lambda self, _p: setattr(self, "collection", _Collection(pieces)))
+    corrected = int(24576 / cb.correction("qwen3:8b", [{"content": RULES}]))  # what chat_compaction.fit passes on
+    return _turn(chat_settings.clean({}), corrected)
+
+
+def test_with_a_correction_above_one_a_workspace_just_under_the_whole_limit_loses_nothing(monkeypatch):
+    factor = 1.6
+    limit = retrieval_plan.whole_budget(int(24576 / factor))
+    ws, out, numbers = _default_turn(_sized(limit), monkeypatch, factor)
+    assert all(r.get("_whole_workspace") for r in ws)                     # still read whole
+    assert numbers["documents_left_out"] == [] and "could not be given to you in full" not in out[0]["content"]
+
+
+def test_with_a_correction_above_one_a_workspace_over_the_corrected_limit_gets_the_best_passages(monkeypatch):
+    """Under the uncounted limit (24576) but over the counted one: before, read whole and then cut by fit()."""
+    factor = 1.6
+    pieces = _sized(retrieval_plan.whole_budget(24576))
+    assert sum(cb.estimate_tokens(p[2]) + retrieval_plan.PIECE_HEADER_TOKENS for p in pieces) > retrieval_plan.whole_budget(int(24576 / factor))
+    ws, out, numbers = _default_turn(pieces, monkeypatch, factor)
+    assert not any(r.get("_whole_workspace") for r in ws)
+    assert numbers["documents_left_out"] == []
+
+
+def test_largest_correction():
+    assert cb.largest_correction("never-seen:1b") == 1.0
