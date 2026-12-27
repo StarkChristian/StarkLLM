@@ -643,9 +643,10 @@ class StarkApi(
         val scope = this
         val calls = Calls()
         // the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion handler of
-        // the job runs only after the read ended). This watcher is cancelled with it at once and closes the connection,
-        // which ends the read with an IOException.
-        val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+        // the job runs only after the read ended). This watcher is cancelled with it and closes the connection, which ends
+        // the read with an IOException. Unconfined: it closes it within cancel() itself, so nothing more goes out after
+        // Cancel or Stop returned (closing the socket does not write to the network).
+        val watcher = launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {
