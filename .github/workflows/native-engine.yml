@@ -6,6 +6,7 @@ name: Engine without Docker (Windows)
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine.yml']
   workflow_dispatch:
 
@@ -16,6 +17,7 @@ concurrency:
 
 jobs:
   native-engine:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -111,6 +113,7 @@ jobs:
   # All backend tests in one job took 40 to 45 minutes and ran into the limit: four parts at the same time, every test
   # file in exactly one of them.
   native-tests:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
