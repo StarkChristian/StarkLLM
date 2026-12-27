@@ -1,6 +1,7 @@
 """Watched folders for letters (2.7, plan option 8): new files in a folder go into a workspace's inbox like an upload.
 The stable-size wait, duplicates, the filters, the catch-up at the start, the optional move, protection at rest and
 the Settings API."""
+import errno
 import os
 import uuid
 from types import SimpleNamespace
@@ -266,6 +267,73 @@ def test_imported_files_are_moved_into_the_imported_subfolder_when_turned_on(env
     (env.scans / "Neu.pdf").write_bytes(PDF + b"8")
     _settle(w, clock, folder["id"])
     assert (env.scans / "Neu.pdf").exists() and len(_docs(env)) == 2
+
+
+def test_moving_never_replaces_a_file(tmp_path):
+    src, dst = tmp_path / "Brief.pdf", tmp_path / "taken.pdf"
+    src.write_bytes(b"new letter")
+    dst.write_bytes(b"the user's file")
+    with pytest.raises(FileExistsError):
+        watch_service.move_no_replace(str(src), str(dst))
+    assert src.read_bytes() == b"new letter" and dst.read_bytes() == b"the user's file"
+    free = tmp_path / "free.pdf"
+    watch_service.move_no_replace(str(src), str(free))
+    assert not src.exists() and free.read_bytes() == b"new letter"
+
+
+def test_a_file_that_appears_while_moving_is_kept(tmp_path, monkeypatch):
+    # another program writes "imported/Brief.pdf" just when StarkLLM moves its own Brief.pdf there
+    (tmp_path / "Brief.pdf").write_bytes(b"new letter")
+    real = watch_service.move_no_replace
+    calls = []
+
+    def just_then(src, dst):
+        if not calls:
+            with open(dst, "wb") as f:
+                f.write(b"written by another program")
+        calls.append(dst)
+        return real(src, dst)
+
+    monkeypatch.setattr(watch_service, "move_no_replace", just_then)
+    target = watch_service.move_to_imported(str(tmp_path), str(tmp_path / "Brief.pdf"))
+    imported = tmp_path / "imported"
+    assert (imported / "Brief.pdf").read_bytes() == b"written by another program"
+    assert target == str(imported / "Brief (2).pdf") and (imported / "Brief (2).pdf").read_bytes() == b"new letter"
+    assert not (tmp_path / "Brief.pdf").exists()
+
+
+@pytest.mark.parametrize("code", [errno.EPERM, errno.EXDEV])
+def test_moving_without_hard_links_or_across_drives_never_replaces_either(tmp_path, monkeypatch, code):
+    def no_link(src, dst):
+        raise OSError(code, "not here")
+
+    monkeypatch.setattr(watch_service, "_WINDOWS", False)
+    monkeypatch.setattr(watch_service.os, "link", no_link)
+    src, dst = tmp_path / "Brief.pdf", tmp_path / "taken.pdf"
+    src.write_bytes(b"new letter")
+    dst.write_bytes(b"the user's file")
+    with pytest.raises(FileExistsError):
+        watch_service.move_no_replace(str(src), str(dst))
+    assert src.read_bytes() == b"new letter" and dst.read_bytes() == b"the user's file"
+    free = tmp_path / "free.pdf"
+    watch_service.move_no_replace(str(src), str(free))
+    assert not src.exists() and free.read_bytes() == b"new letter"
+
+
+def test_on_windows_the_rename_that_refuses_a_target_is_used(tmp_path, monkeypatch):
+    def rename(src, dst):          # Windows' rename: an existing target is refused
+        if os.path.exists(dst):
+            raise FileExistsError(errno.EEXIST, "exists", dst)
+        os.replace(src, dst)
+
+    monkeypatch.setattr(watch_service, "_WINDOWS", True)
+    monkeypatch.setattr(watch_service.os, "rename", rename)
+    (tmp_path / "Brief.pdf").write_bytes(b"new letter")
+    (tmp_path / "imported").mkdir()
+    (tmp_path / "imported" / "Brief.pdf").write_bytes(b"the user's file")
+    target = watch_service.move_to_imported(str(tmp_path), str(tmp_path / "Brief.pdf"))
+    assert target.endswith("Brief (2).pdf")
+    assert (tmp_path / "imported" / "Brief.pdf").read_bytes() == b"the user's file"
 
 
 def test_files_that_were_there_before_are_not_moved(env):

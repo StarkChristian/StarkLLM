@@ -29,6 +29,9 @@ cd frontend && npm ci && npm test               # app window (React)
 cd backend && python -m pytest -q               # engine (Python)
 ```
 
+To work on the app window with its development server (`cd frontend && npm run dev`), start the engine with `STARKLLM_DEV=1`;
+without it the engine answers only its own page and the ports Docker publishes (docs/settings.md).
+
 The Android app (`mobile/android`) is built and tested by GitHub Actions.
 
 ## Licence

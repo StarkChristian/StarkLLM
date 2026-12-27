@@ -70,6 +70,9 @@ internal class Silence {
     fun again(): Boolean = ++times < 2
 }
 
+/** what became of a report of an answer (StarkApi.reportAnswer) */
+enum class Reported { DONE, PC_CANNOT, GONE }
+
 class ApiException(val problem: Problem, val detail: String = "") : IOException("$problem $detail")
 
 private val JSON_TYPE = "application/json".toMediaType()
@@ -530,6 +533,21 @@ class StarkApi(
 
     suspend fun home(): Home = get("/api/v1/dashboard/home", Home.serializer())
 
+    /** Marks an answer as reported on the PC, or takes the mark back (report null) */
+    suspend fun reportAnswer(messageId: Int, report: AnswerReport?): Reported = withContext(Dispatchers.IO) {
+        val path = "/api/v1/chat/message/$messageId/report"
+        val res = if (report == null) execute("DELETE", path)
+        else execute("PUT", path, json.encodeToString(AnswerReport.serializer(), report).toRequestBody(JSON_TYPE))
+        if (res.code == 404 || res.code == 405) {
+            // the phone link of an older StarkLLM does not know the call; the engine's 404: the answer was deleted there
+            val body = runCatching { res.peekBody(512).string() }.getOrDefault("")
+            res.close()
+            return@withContext if (res.code == 405 || body.contains("not-available-on-phone")) Reported.PC_CANNOT else Reported.GONE
+        }
+        check(res).close()
+        Reported.DONE
+    }
+
     suspend fun inboxCount(): Int = get("/api/v1/dashboard/inbox/count", InboxCount.serializer()).newCount
 
     suspend fun engineStatus(): EngineStatus = get("/api/v1/dashboard/system-status", EngineStatus.serializer())
@@ -611,9 +629,10 @@ class StarkApi(
         val scope = this
         val calls = Calls()
         // the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion handler of
-        // the job runs only after the read ended). This watcher is cancelled with it at once and closes the connection,
-        // which ends the read with an IOException.
-        val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+        // the job runs only after the read ended). This watcher is cancelled with it and closes the connection, which ends
+        // the read with an IOException. Unconfined: it closes it within cancel() itself, so nothing more goes out after
+        // Cancel or Stop returned (closing the socket does not write to the network).
+        val watcher = launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {

@@ -20,8 +20,8 @@ Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 - [ ] The Play Console account is verified and the app `com.starkllm.app` exists (name, default language English).
 - [ ] **The store texts match the app** (checked against the code on the day of the change): home and away from home
       (direct or through the relay, only when switched on per phone, StarkLLM 2.6.0 or later on the PC), 25 themes
-      (`ui/Themes.kt`), eleven languages (`res/xml/locales_config.xml`), "no cloud storage". Read them once more against
-      the app version you upload, and change them in all eleven languages if the app changed since.
+      (`ui/Themes.kt`), twelve languages (`res/xml/locales_config.xml`), "no cloud storage". Read them once more against
+      the app version you upload, and change them in all twelve languages if the app changed since.
 - [ ] Testers need a **Windows PC with StarkLLM 2.4.0 or later** and must be on the same home network as the phone when
       they pair (pairing is never possible through the relay). Choose testers who can do this, or give them the installer
       from `www.starkllm.com`. This is the hardest part of reaching 12.
