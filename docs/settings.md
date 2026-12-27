@@ -56,6 +56,8 @@ cannot be written, the engine does not start and says so.
 | Variable | Default | What it does |
 |---|---|---|
 | `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
+| `STARKLLM_TEMPORARY_CHAT` | `on` | `off`: no new temporary chats (a chat that is removed when it is closed); the switch on the start page is hidden. |
+| `STARKLLM_PDF_FORMS` | `on` | `off`: the boxes of a PDF form, "What do I put here?" and "Fill in" are not offered in the document viewer (docs/design/pdf-forms.md). |
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
@@ -132,7 +134,8 @@ of the repository.
 ## Passed between the app's own processes (not settings)
 
 `STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
-while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
+while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_PIN_FILE` (the file whose signing
+key the update check compares), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
 (which program listens on the engine's port) are set by the desktop app for a script it runs. `STARKLLM_AUTH` is a
 placeholder in the setup text for other apps (Settings > Other apps). `STARKLLM_BUSY`, `STARKLLM_ENGINE_MISSING` and
 `STARKLLM_USER` are error codes inside the desktop app.
