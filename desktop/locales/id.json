@@ -444,5 +444,6 @@
   "Waiting for Windows Hello...": "Menunggu Windows Hello...",
   "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello belum disiapkan di komputer ini. Siapkan di Pengaturan Windows > Akun > Opsi masuk.",
   "Your chats and documents stay hidden until you unlock.": "Chat dan dokumen Anda tetap tersembunyi sampai Anda membuka kuncinya.",
-  "unlock StarkLLM": "buka kunci StarkLLM"
+  "unlock StarkLLM": "buka kunci StarkLLM",
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Mesin StarkLLM berhenti dan tidak dapat dimulai lagi. Log-nya ada di {log}."
 }
