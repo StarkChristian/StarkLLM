@@ -11,7 +11,7 @@
 //  * Which certificate is current is written in phone-link-rollover.json (written whole and flushed to the disk, then
 //    renamed into place), so a switch is complete or not done at all. The files of the one before are removed at a
 //    later start, once that file reads back; when it cannot be read, the newest certificate with complete files is used.
-//  * After a stolen key there is no rollover: a new certificate is made and the phones pair again.
+//  * When the key must be replaced at once there is no rollover: a new certificate is made and the phones pair again.
 
 const crypto = require('crypto');
 const fs = require('fs');
