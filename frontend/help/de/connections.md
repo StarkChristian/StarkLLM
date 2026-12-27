@@ -59,4 +59,4 @@ Im Chat können Sie den Assistenten nun bitten, Workflows aufzulisten, zu erklä
 - **Verbindung:** Beim Öffnen dieser Seite prüft StarkLLM, ob n8n antwortet; **Neu verbinden** prüft erneut. Lief n8n nicht, kommt die Verbindung innerhalb weniger Minuten von selbst zurück. Lehnt n8n das gespeicherte Token ab (das passiert, wenn n8n neu startet), entfernt StarkLLM es: Erstellen Sie in n8n ein neues Token und fügen Sie es hier ein.
 - **Wo:** Nur eine Adresse auf diesem Computer oder in Ihrem Heimnetz oder ein Host, den Sie unter **Weitere Hosts** hinzufügen (nur https). Das Token liegt in der Windows-Anmeldeinformationsverwaltung.
 
-> **Hinweis:** n8n ist ein eigenständiges Programm seiner eigenen Hersteller. StarkLLM enthält es nicht und installiert es nicht; Sie betreiben Ihr eigenes n8n.
+> **Hinweis:** n8n ist ein eigenständiges Programm seiner eigenen Hersteller. StarkLLM enthält es nicht und installiert es nicht; Sie betreiben Ihr eigenes n8n. Verwenden Sie eine aktuelle Version von n8n (2.50.19 oder neuer, 3.7.5 oder neuer oder 3.8.1 oder neuer) und halten Sie sie auf dem neuesten Stand: Die Hersteller veröffentlichen regelmäßig Korrekturen.
