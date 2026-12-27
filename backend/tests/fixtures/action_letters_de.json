@@ -203,6 +203,53 @@
         "refer.de.tenancy"
       ],
       "inputs": {}
+    },
+    {
+      "id": "tax_assessment",
+      "letter_date": "2026-12-01",
+      "cards": [
+        "de.ao.objection"
+      ],
+      "inputs": {
+        "end": null
+      },
+      "text": "Finanzamt Beispielstadt · Postfach 10 20 30 · 00140 Beispielstadt\n\nFrau\nAyla Muster\nBirkenweg 5\n00141 Beispielstadt\n\nBeispielstadt, 01.12.2026\nSteuernummer 000/111/22222\n\nBescheid für 2025 über Einkommensteuer und Solidaritätszuschlag\n\nFestsetzung\nDie Einkommensteuer wird auf 1.240,00 EUR festgesetzt. Bereits gezahlt: 980,00 EUR. Bitte zahlen Sie den Restbetrag von 260,00 EUR bis zum 04.01.2027.\n\nRechtsbehelfsbelehrung\nDer Bescheid kann mit dem Einspruch angefochten werden. Der Einspruch ist beim oben genannten Finanzamt schriftlich einzureichen, diesem elektronisch zu übermitteln oder dort zur Niederschrift zu erklären. Die Frist für die Einlegung des Einspruchs beträgt einen Monat. Sie beginnt mit Ablauf des Tages, an dem Ihnen dieser Bescheid bekannt geworden ist.\n\nMit freundlichen Grüßen\nIhr Finanzamt"
+    },
+    {
+      "id": "child_benefit_refused",
+      "letter_date": "2026-11-20",
+      "cards": [
+        "de.ao.objection"
+      ],
+      "inputs": {},
+      "text": "Familienkasse Beispielregion\n\nHerrn\nJonas Beispiel\nAhornstraße 9\n00142 Beispielstadt\n\n20.11.2026\nKindergeld-Nr. 000FK123456\n\nAblehnung Ihres Antrags auf Kindergeld\n\nSehr geehrter Herr Beispiel,\n\nIhr Antrag vom 02.10.2026 auf Kindergeld für Ihr Kind Lena wird abgelehnt, weil die angeforderten Ausbildungsnachweise nicht vorgelegt wurden.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Einspruch eingelegt werden. Der Einspruch ist bei der oben genannten Familienkasse schriftlich oder elektronisch einzureichen oder dort zur Niederschrift zu erklären.\n\nMit freundlichen Grüßen\nIhre Familienkasse"
+    },
+    {
+      "id": "jobcenter_cancellation",
+      "letter_date": "2026-12-03",
+      "cards": [
+        "de.sgg.objection"
+      ],
+      "inputs": {},
+      "text": "Jobcenter Beispielkreis · Am Markt 4 · 00143 Beispielstadt\n\nHerrn\nKarim Muster\nEichenring 12\n00143 Beispielstadt\n\n03.12.2026\nBG-Nummer 00000BG0012345\n\nAufhebungs- und Erstattungsbescheid\n\nSehr geehrter Herr Muster,\n\ndie Entscheidung vom 15.05.2026 über die Bewilligung von Leistungen zur Sicherung des Lebensunterhalts wird für die Zeit vom 01.09.2026 bis 30.09.2026 teilweise aufgehoben, weil Sie Einkommen aus einer Beschäftigung erzielt haben. Die zu viel gezahlten Leistungen in Höhe von 312,40 EUR sind zu erstatten.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann jeder Betroffene innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch ist schriftlich, in elektronischer Form oder zur Niederschrift beim Jobcenter Beispielkreis einzulegen.\n\nMit freundlichen Grüßen\nIm Auftrag\nB. Beispiel"
+    },
+    {
+      "id": "health_insurance_refusal",
+      "letter_date": "2026-12-07",
+      "cards": [
+        "de.sgg.objection"
+      ],
+      "inputs": {},
+      "text": "Beispiel Krankenkasse · Gesundheitsweg 1 · 00144 Beispielstadt\n\nFrau\nSara Beispiel\nLärchenweg 7\n00144 Beispielstadt\n\n07.12.2026\nVersichertennummer X000000000\n\nIhr Antrag auf Kostenübernahme für eine Haushaltshilfe\n\nSehr geehrte Frau Beispiel,\n\nwir haben Ihren Antrag vom 12.11.2026 geprüft. Leider können wir die Kosten für eine Haushaltshilfe nicht übernehmen, weil in Ihrem Haushalt eine andere Person lebt, die den Haushalt weiterführen kann. Dieser Bescheid ergeht nach § 38 SGB V.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen. Der Widerspruch ist schriftlich oder zur Niederschrift bei der Beispiel Krankenkasse einzulegen.\n\nMit freundlichen Grüßen\nIhre Beispiel Krankenkasse"
+    },
+    {
+      "id": "rent_increase_comparable",
+      "letter_date": "2026-11-27",
+      "cards": [
+        "de.bgb.rent_increase"
+      ],
+      "inputs": {},
+      "text": "Hausverwaltung Beispiel GmbH · Lindenplatz 2 · 00145 Beispielstadt\n\nHerrn und Frau\nTomás und Eva Muster\nRosenweg 8\n00145 Beispielstadt\n\nBeispielstadt, 27.11.2026\n\nMieterhöhung auf die ortsübliche Vergleichsmiete nach § 558 BGB\nWohnung Rosenweg 8, 2. OG links\n\nSehr geehrte Frau Muster, sehr geehrter Herr Muster,\n\nIhre Nettokaltmiete beträgt seit dem 01.06.2025 unverändert 640,00 EUR. Nach dem Mietspiegel der Stadt Beispielstadt liegt die ortsübliche Vergleichsmiete für Ihre Wohnung bei 7,80 EUR je Quadratmeter. Wir bitten Sie daher um Ihre Zustimmung zur Erhöhung der Nettokaltmiete auf 702,00 EUR ab dem 01.02.2027.\n\nBitte senden Sie uns die beigefügte Zustimmungserklärung unterschrieben zurück.\n\nMit freundlichen Grüßen\nHausverwaltung Beispiel GmbH"
     }
   ],
   "look_alikes": [
@@ -217,10 +264,6 @@
     {
       "id": "rental_payment_reminder",
       "text": "Hausverwaltung Beispiel\n02.12.2026\nMiete Dezember\nFür Ihre Wohnung Rosenweg 8 ist die Miete für Dezember noch nicht eingegangen. Bitte überweisen Sie 750 EUR."
-    },
-    {
-      "id": "rent_increase",
-      "text": "Hausverwaltung Beispiel\n01.12.2026\nMieterhöhung nach § 558 BGB\nWir bitten um Ihre Zustimmung zur Erhöhung der Miete für die Wohnung Rosenweg 8 ab dem 01.03.2027."
     },
     {
       "id": "tenant_notice_confirmed",
@@ -251,10 +294,6 @@
       "text": "Newsletter Dezember\nNeu im Shop: Wintermode. Ihre nächste Bestellung ist ab 50 EUR versandkostenfrei."
     },
     {
-      "id": "tax_notice",
-      "text": "Finanzamt Beispielstadt\n01.12.2026\nEinkommensteuerbescheid 2025\nDie Einkommensteuer wird auf 1.240 EUR festgesetzt. Gegen diesen Bescheid ist der Einspruch innerhalb eines Monats zulässig."
-    },
-    {
       "id": "job_contract_extended",
       "text": "Beispiel GmbH\n01.12.2026\nVerlängerung Ihres Arbeitsvertrags\nWir freuen uns, Ihren befristeten Arbeitsvertrag bis zum 31.12.2027 zu verlängern."
     },
@@ -273,6 +312,26 @@
     {
       "id": "renewal_refused",
       "text": "Jobcenter Beispielstadt\n01.12.2026\nIhr Antrag auf Weiterbewilligung von Bürgergeld wird abgelehnt."
+    },
+    {
+      "id": "tax_objection_decided",
+      "text": "Finanzamt Beispielstadt\n01.12.2026\nEinspruchsentscheidung\nDer Einspruch gegen den Bescheid für 2024 über Einkommensteuer wird als unbegründet zurückgewiesen. Gegen diese Entscheidung kann Klage beim Finanzgericht erhoben werden."
+    },
+    {
+      "id": "jobcenter_objection_decided",
+      "text": "Jobcenter Beispielkreis\n01.12.2026\nWiderspruchsbescheid\nDer Widerspruch vom 02.10.2026 gegen den Bescheid vom 15.09.2026 wird zurückgewiesen. Gegen diesen Widerspruchsbescheid kann innerhalb eines Monats Klage beim Sozialgericht erhoben werden."
+    },
+    {
+      "id": "rent_increase_modernisation",
+      "text": "Hausverwaltung Beispiel\n01.12.2026\nMieterhöhung nach Modernisierung (§ 559 BGB)\nNach dem Einbau neuer Fenster erhöht sich Ihre Miete ab dem 01.03.2027 um 38,00 EUR. Ihrer Zustimmung bedarf es dafür nicht."
+    },
+    {
+      "id": "index_rent_adjustment",
+      "text": "Vermietung Beispiel\n01.12.2026\nAnpassung der Indexmiete\nNach dem Verbraucherpreisindex erhöht sich die Miete ab dem 01.03.2027 um 2,1 %. Eine Zustimmung ist nach dem Mietvertrag nicht erforderlich."
+    },
+    {
+      "id": "health_insurance_newsletter",
+      "text": "Beispiel Krankenkasse\n01.12.2026\nNeuigkeiten für unsere Versicherten\nAb Januar gibt es neue Kurse zur Rückengesundheit. Sie können der Nutzung Ihrer Daten für Werbung jederzeit widersprechen."
     }
   ]
 }

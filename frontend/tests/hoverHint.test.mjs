@@ -48,7 +48,8 @@ test('the icon buttons of the chat and of the sidebar footer explain themselves,
   assert.match(self, /if \(onPointerEnter\) onPointerEnter\(e\);/);
   assert.match(self, /if \(onFocus\) onFocus\(e\);/);
   assert.match(self, /role="tooltip"/);
-  assert.match(self, /aria-describedby=\{anchor && text \? id : undefined\}/);
+  // the sentence is the description while it is shown; a description the caller gives stays next to it
+  assert.match(self, /aria-describedby=\{\[rest\['aria-describedby'\], anchor && text \? id : null\]\.filter\(Boolean\)\.join\(' '\) \|\| undefined\}/);
   assert.doesNotMatch(self, /title=/);
 });
 
